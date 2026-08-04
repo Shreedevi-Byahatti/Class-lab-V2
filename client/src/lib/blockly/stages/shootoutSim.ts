@@ -110,13 +110,35 @@ export type ShootoutConfig = {
   /** Flavor name shown on the keeper. */
   keeperName?: string;
   /** (PURELY VISUAL — read only by the stage) which striker sprite sheet to
-   *  render. Defaults to the blue kit; the final swaps in the gold champion kit. */
-  strikerSheet?: "striker" | "strikerChampion" | "strikerGirl";
+   *  render. Defaults to the blue kit; the final swaps in the gold champion kit.
+   *  `strikerGirlChampion` is the girl-picker's gold kit, resolved at runtime by
+   *  resolveStrikerConfig (never authored in JSON). */
+  strikerSheet?: "striker" | "strikerChampion" | "strikerGirl" | "strikerGirlChampion";
   /** Static forcing twins (identical trio to PitchConfig). */
   maxBlocks?: number;
   requireBlockType?: string[];
   forcingHint?: string;
 };
+
+/**
+ * Resolve the striker sprite the stage should render from the raw (authored)
+ * config + the child's pick. ONE place so personalization can't depend on which
+ * render path (SproutSidebar stepFocus vs AppLabPanel) a project happens to use:
+ *  - an authored champion kit (the final) becomes the GIRL champion for a
+ *    girl-picker, so the reward matches her player;
+ *  - an unset sheet is filled with the child's pick;
+ *  - an authored non-champion sheet always wins (the author meant it).
+ */
+export function resolveStrikerConfig(
+  raw: ShootoutConfig,
+  characterSheet: Record<string, string> | undefined,
+): ShootoutConfig {
+  const chosen = characterSheet?.strikerSheet as ShootoutConfig["strikerSheet"] | undefined;
+  if (raw.strikerSheet === "strikerChampion" && chosen === "strikerGirl")
+    return { ...raw, strikerSheet: "strikerGirlChampion" };
+  if (chosen && !raw.strikerSheet) return { ...raw, strikerSheet: chosen };
+  return raw;
+}
 
 /** A running shootout. All mutation goes through the mutators + `shoot()` so the
  *  score, the win, and the forcing check stay consistent. */
@@ -357,7 +379,14 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       power = Math.max(0, Math.min(powerMax, power + toInt(n)));
     },
     shoot() {
-      if (matchOver) return; // over-long loops are safe no-ops
+      if (matchOver) {
+        // over-long loops are safe no-ops for the SCORE, but clear the last
+        // outcome so the stage doesn't re-flash a phantom GOOOAL / re-roar /
+        // inflate the read-streak on kicks fired after the match is decided.
+        lastOutcome = "none";
+        saveReason = null;
+        return;
+      }
       if (winMode === "claim") return; // the compare-Final has no kicks
       // (P2) a shot fired outside a world-opened round is a silent no-op — the
       // event hat is load-bearing (a bare `shoot` under the flag cannot win).

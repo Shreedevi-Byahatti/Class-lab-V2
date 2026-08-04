@@ -274,20 +274,22 @@ export function playKickThwack(): void {
   } catch { /* fire-and-forget */ }
 }
 
-/** Stadium ROAR on a goal, three detuned swells + a bright cheer ping. */
-export function playCrowdRoar(): void {
+/** Stadium ROAR on a goal, three detuned swells + a bright cheer ping. `streak`
+ *  bends the whole roar UP in pitch, so goal 5 of a hot streak out-roars goal 1. */
+export function playCrowdRoar(streak = 0): void {
   if (isMuted()) return;
   const c = getCtx();
   if (!c) return;
+  const k = 1 + Math.min(streak, 6) * 0.05; // rising with the run
   try {
-    sweep(c, 190, 850, 700, 0, "sawtooth", 0.07);
-    sweep(c, 240, 980, 760, 80, "sawtooth", 0.06);
-    sweep(c, 160, 720, 820, 160, "sawtooth", 0.055);
-    note(c, 1568, 220, 240, "triangle", 0.05);
+    sweep(c, 190 * k, 850 * k, 700, 0, "sawtooth", 0.07);
+    sweep(c, 240 * k, 980 * k, 760, 80, "sawtooth", 0.06);
+    sweep(c, 160 * k, 720 * k, 820, 160, "sawtooth", 0.055);
+    note(c, 1568 * k, 220, 240, "triangle", 0.05);
   } catch { /* fire-and-forget */ }
 }
 
-/** The crowd's falling "awww" on a save or miss. */
+/** The crowd's falling "awww" on a wide miss (the keeper wasn't involved). */
 export function playCrowdAww(): void {
   if (isMuted()) return;
   const c = getCtx();
@@ -295,6 +297,20 @@ export function playCrowdAww(): void {
   try {
     sweep(c, 520, 210, 620, 0, "triangle", 0.1);
     sweep(c, 640, 260, 620, 60, "triangle", 0.065);
+  } catch { /* fire-and-forget */ }
+}
+
+/** The keeper's glove-slam DENIAL, a leather snap + a low thud. Distinct from the
+ *  crowd's "aww": THIS is the keeper stopping you, and it makes the save feel like
+ *  the antagonist won a round, not just the crowd sighing. */
+export function playKeeperSave(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 150, 90, 0, "square", 0.14); // the glove slap
+    sweep(c, 320, 90, 170, 30, "sawtooth", 0.08); // the denial thud
+    note(c, 88, 150, 40, "sine", 0.12); // low weight
   } catch { /* fire-and-forget */ }
 }
 

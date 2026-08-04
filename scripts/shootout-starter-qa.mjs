@@ -37,6 +37,7 @@ const STOP = "STOP";
 async function runProgram(task, blocksDoc) {
   const sim = createShootoutSim(task.stageConfig ?? {});
   const when = new Map();
+  let droveRounds = false;
   const haltIfWon = () => { if (sim.won) throw new Error(STOP); };
 
   const evalValue = (b) => {
@@ -81,6 +82,7 @@ async function runProgram(task, blocksDoc) {
         break;
       }
       case "shootout_play": {
+        droveRounds = true;
         for (let g = 0; g < 64; g++) {
           const { message, done } = sim.beginRound();
           if (done) break;
@@ -95,7 +97,7 @@ async function runProgram(task, blocksDoc) {
 
   try {
     const roots = blocksDoc?.blocks?.blocks ?? [];
-    // pass 1: register all when-hats; pass 2: run the flag chains
+    // pass 1: register all whistle hats.
     for (const root of roots) {
       if (root.type === "event_when_whistle") {
         const body = root.inputs?.DO?.block;
@@ -104,8 +106,21 @@ async function runProgram(task, blocksDoc) {
         when.set("whistle", arr);
       }
     }
+    // pass 2: run the flag chains (tally steps shoot inline; a legacy
+    // shootout_play driver, if any, pumps the rounds here + sets droveRounds).
     for (const root of roots) {
       if (root.type === "event_when_flag_clicked") await execChain(root.next?.block);
+    }
+    // pass 3: a lone 🔔 whistle hat AUTO-DRIVES the rounds (drivesRounds=true —
+    // its generator appends `await rt.playShootout()`), so when no explicit
+    // driver ran, pump the rounds now, mirroring the real engine.
+    if (when.has("whistle") && !droveRounds) {
+      for (let g = 0; g < 64; g++) {
+        const { message, done } = sim.beginRound();
+        if (done) break;
+        for (const h of when.get(message) ?? []) await h();
+        if (sim.endRound().over) break;
+      }
     }
   } catch (e) {
     if ((e instanceof Error ? e.message : String(e)) !== STOP) throw e;
@@ -129,17 +144,19 @@ const whistleBody = (t) => {
 };
 const types = (chain) => (chain ?? []).map((b) => b.type).join(",");
 
-// The Robo convention, full purity (user call): NO step ships starterBlocks.
-// The project seed (SEED_BY_PROJECT, a lone green-flag hat) opens every
-// canvas, Reset returns to exactly that, and the child builds everything.
+// The Act-1 tally steps + the qualifier stay STARTERLESS (the project seed, a
+// lone green-flag hat, opens the canvas and the child builds everything).
 const STARTERLESS_STEPS = [
   "first-firm-shot", "past-the-keeper", "raise-your-game", "qualify",
-  "when-the-whistle-blows", "shake-the-marker",
-  "the-decider", "design-your-champion-kit",
+  "design-your-champion-kit",
 ];
 const SCAFFOLD_CHECKS = Object.fromEntries(
   STARTERLESS_STEPS.map((id) => [id, (t) => t.starterBlocks === undefined]),
 );
+// The whistle-driven Act-2/final steps ship a SCAFFOLD: the 🔔 when-the-whistle
+// hat is pre-placed (a G3-4 kid shouldn't have to hunt for the driver hat) with
+// an EMPTY body the child fills. Assert the hat is present + the child part empty.
+const SCAFFOLD_WHISTLE_STEPS = ["when-the-whistle-blows", "shake-the-marker", "the-decider"];
 // DEBUG steps ship a FULL broken plan the child fixes (stepType "debug").
 // The contract: a starter exists, it has the SAME block shape as the solution
 // (only fields differ — the bug is a value, not a missing block), and running
@@ -174,6 +191,12 @@ const main = async () => {
     // scaffold structure (R1): every step with a spec must match it exactly
     if (SCAFFOLD_CHECKS[t.id]) {
       check("starter is the locked SCAFFOLD (child parts empty)", SCAFFOLD_CHECKS[t.id](t));
+    }
+    // whistle-driven steps: the 🔔 hat is pre-placed with an EMPTY body to fill.
+    if (SCAFFOLD_WHISTLE_STEPS.includes(t.id)) {
+      const body = whistleBody(t);
+      check("ships a scaffold 🔔 whistle hat", body !== null);
+      check("child part (whistle body) is EMPTY", body !== null && body.length === 0);
     }
 
     // debug steps: the broken pre-loaded plan must exist, mirror the

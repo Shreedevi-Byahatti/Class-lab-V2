@@ -21,12 +21,19 @@ import { Confetti } from "./Confetti";
  * Per-project finale hero image. When set, the completion card shows this
  * celebration art instead of the kid's creation or the bare 🏆 emoji — the
  * lesson's own climax. World Cup ends on the trophy lift (the same image the
- * champions step opens on); the child's designed shirt already had its moment
- * in the designer step and on the in-game champion striker.
+ * champions step opens on) MATCHED to the striker the child picked, so a
+ * girl-picker lifts the cup as the girl — parity with the in-lesson finale
+ * (LessonDiagrams.tsx WcChampionsScene). The child's designed shirt already
+ * had its moment in the designer step and on the in-game champion striker.
  */
-const FINALE_HERO: Record<string, string> = {
-  "world-cup-penalties": "/tiny/football/gold-trophy.png",
-};
+function finaleHero(project: { projectId: string; characterSheet?: Record<string, string> }): string | undefined {
+  if (project.projectId === "world-cup-penalties") {
+    return project.characterSheet?.strikerSheet === "strikerGirl"
+      ? "/tiny/football/girl-trophy.png"
+      : "/tiny/football/gold-trophy.png";
+  }
+  return undefined;
+}
 
 export function ProjectCompletionCelebration() {
   const projects = useStore((s) => s.projects);
@@ -89,7 +96,7 @@ export function ProjectCompletionCelebration() {
       .reverse()
       .find((a) => a && a.kind === "image");
   const heroUrl =
-    FINALE_HERO[project.projectId] ?? rocketUrl ?? (heroAsset?.kind === "image" ? heroAsset.public_url : null);
+    finaleHero(project) ?? rocketUrl ?? (heroAsset?.kind === "image" ? heroAsset.public_url : null);
 
   const minutes = Math.floor(project.totalElapsedMs / 60000);
   const completedTasks = project.completedTaskIds.length;

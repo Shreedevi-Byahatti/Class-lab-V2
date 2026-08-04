@@ -31,7 +31,7 @@ const COLOR_DECISIONS = "#FF6680"; // decisions pink (matches blocks-movement.ts
 
 // A `when-*` hat: a top block with a statement input DO, whose body is captured
 // (not run inline) and registered under a message the world driver fires.
-function whenHat(opcode: string, label: string, msg: string, tooltip: string) {
+function whenHat(opcode: string, label: string, msg: string, tooltip: string, drivesRounds = false) {
   Blockly.Blocks[opcode] = {
     init(this: Blockly.Block) {
       this.appendDummyInput().appendField(label);
@@ -42,7 +42,12 @@ function whenHat(opcode: string, label: string, msg: string, tooltip: string) {
   };
   javascriptGenerator.forBlock[opcode] = function (block) {
     const body = javascriptGenerator.statementToCode(block, "DO");
-    return `registerWhen("${msg}", async () => {\n${body}});\n`;
+    // A `drivesRounds` hat (the whistle) is the ONLY event block the kid places:
+    // it registers its per-round rule AND runs the shootout, so there is no
+    // separate "start the shootout" driver to confuse a G3-4 kid (one cohesive
+    // event block). `registerWhen` runs first, then the driver fires the rounds.
+    const drive = drivesRounds ? "await rt.playShootout();\n" : "";
+    return `registerWhen("${msg}", async () => {\n${body}});\n${drive}`;
   };
 }
 
@@ -62,7 +67,7 @@ javascriptGenerator.forBlock["shootout_play"] = function () {
 };
 
 // ── The event hats ──────────────────────────────────────────────────────────
-whenHat("event_when_whistle", "🔔  when the whistle blows", "whistle", "Runs the blocks inside each time the referee blows the whistle for a penalty.");
+whenHat("event_when_whistle", "🔔  when the whistle blows", "whistle", "The referee runs the blocks inside every round of the shootout, each time the whistle blows.", true);
 whenHat("event_when_receive", "📨  when I get the pass", "pass", "Runs the blocks inside when your winger passes the ball back to you.");
 // Defined for P3, surfaced in NO P2 toolbox (no forced non-scoring job yet):
 whenHat("event_when_saved", "🧤  when the keeper saves", "saved", "Runs the blocks inside whenever the keeper stops your shot.");
