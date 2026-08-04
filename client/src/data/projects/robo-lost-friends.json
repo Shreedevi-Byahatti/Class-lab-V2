@@ -48,7 +48,7 @@
         "assets": {
           "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/tiny/assets/pib-target-mushroom.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/robo-sheet.png"
         }
       },
       "stepType": "practice"
@@ -79,7 +79,7 @@
         "assets": {
           "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/tiny/assets/pib-target-cookie.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/robo-sheet.png"
         }
       },
       "stepType": "practice"
@@ -111,7 +111,7 @@
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/robo-sheet.png"
         }
       },
       "stepType": "practice"
