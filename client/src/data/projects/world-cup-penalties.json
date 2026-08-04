@@ -108,8 +108,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "SET, put a value in the variable 💪",
-              "text": "**Set** puts a value in the variable. The old value is gone. The new value stays. **Set power to 3** puts 3 in the power variable. Then ⚽ shoot uses it: 3 is a firm kick. No set means power 0. Too soft.",
+              "term": "Make your POWER variable 💪",
+              "text": "**power** is YOUR variable: a box you make and name 'power' to remember your kick. **Set** puts a value inside it, **set power to 3** puts 3 in the power box (the old value is gone, the newest stays). Then ⚽ shoot uses what's inside, and you watch the meter fill. No set means power 0. Too soft.",
               "diagram": "set-replace"
             },
             "teacherNote": "The slide's three frames are the whole story; put 3 in, 5 replaces it, shoot reads the variable. Then point at the power meter and the green band on the pitch; the kick must land inside it."
@@ -200,8 +200,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Variables can hold CHOICES too 🎯",
-              "text": "Some variables hold a **choice**, not a number. **Aim** holds left, centre or right. The kick goes where aim points. Kova covers the centre, so pick a side he is NOT on.",
+              "term": "Make an AIM variable 🎯",
+              "text": "**aim** is another variable you make and name. Some variables hold a **choice**, not a number: aim holds left, centre or right, and the kick goes where aim points. Set aim to a side Kova is NOT on, and watch it go.",
               "diagram": "aim-choice"
             },
             "teacherNote": "Introduce aim as a second kind of variable: power holds a NUMBER, aim holds a CHOICE. Trace the picture left to right: the block puts 'left' in the aim variable, and the kick follows aim to the open side. Ask 'why not centre?'; Kova is standing there. The next puzzle is exactly this picture: set aim away from him, then shoot."
