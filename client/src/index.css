@@ -569,6 +569,21 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
+/* Youngest tier (experience:"youngest"): the drag flyout + category rail are
+ * replaced by the big tap-to-connect tray (YoungestBlockTray), so hide both.
+ * The real Blockly canvas stays mounted (opacity:0) so the run pipeline + the
+ * teacher's PeekPanel mirror keep working on real blocks. */
+.applab-youngest .blocklyFlyout,
+.applab-youngest .blocklyFlyoutScrollbar,
+.applab-youngest .blocklyToolbox {
+  display: none !important;
+}
+/* The big green GO button breathes so a 5-year-old knows it's the thing to tap. */
+@keyframes rlf-gopulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
 /* v1.7+: continuous-toolbox layout, category rail + always-open palette
  * as the leftmost edge of BlockLab, workspace + stage to the right. */
 .applab-merged-toolbox .blocklyToolbox {

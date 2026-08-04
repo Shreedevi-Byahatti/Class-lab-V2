@@ -34,6 +34,7 @@ import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { generateRunCode } from "@/lib/blockly/runCode";
+import { YoungestBlockTray } from "./YoungestBlockTray";
 import { isStudentSession } from "@/lib/studentSession";
 import { apiWhoami } from "@/lib/api";
 import { computeBypass } from "@/components/auth/AuthGate";
@@ -213,7 +214,13 @@ export function AppLabPanel({
   perTaskRetain = false,
   teacherSolution,
   teacherSolutionBlocks,
+  experience,
 }: {
+  /** Youngest tier (experience:"youngest"): hide the drag flyout + canvas and
+   *  drive the program with the big-button tap tray (YoungestBlockTray). The
+   *  real Blockly workspace still exists underneath, so the teacher's live
+   *  PeekPanel mirror stays real. */
+  experience?: "youngest";
   projectId: string;
   /** Per-task retention (teach lessons). When true, each step keeps its OWN
    *  workspace: entering a step loads that step's saved blocks → its debug
@@ -278,6 +285,9 @@ export function AppLabPanel({
   const handle = useStore((s) => s.profile.handle);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  // Youngest tier: the id of the block currently executing (glows its tray chip).
+  // Wired to the run highlight later; null keeps the tray inert for now.
+  const [highlightId] = useState<string | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // We carry refs for BOTH stage shapes; only one is mounted at a time per
   // stageType. For maze stages, the parent may own the ref (when SproutSidebar
@@ -924,8 +934,8 @@ export function AppLabPanel({
       // in the left sidebar (AppLabSidebarToolbox) instead. The flyout is
       // unaffected, Blockly renders it as a child of the workspace SVG,
       // not the toolbox HTML.
-      className="h-full w-full flex flex-col applab-merged-toolbox"
-      style={{ background: "var(--ctp-base)" }}
+      className={`h-full w-full flex flex-col applab-merged-toolbox${experience === "youngest" ? " applab-youngest" : ""}`}
+      style={{ background: experience === "youngest" ? "transparent" : "var(--ctp-base)" }}
     >
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
        *  The top toolbar strip is gone, Play / Reset / Share now float
@@ -950,8 +960,20 @@ export function AppLabPanel({
           <div
             ref={containerRef}
             className="absolute inset-0"
-            style={{ background: "var(--ctp-base)" }}
+            // Youngest tier: the real Blockly canvas stays mounted (so the run
+            // pipeline + the teacher's PeekPanel mirror work on real blocks) but
+            // is hidden — the child taps the YoungestBlockTray instead of dragging.
+            style={{ background: "var(--ctp-base)", ...(experience === "youngest" ? { opacity: 0, pointerEvents: "none" as const } : null) }}
           />
+
+          {experience === "youngest" && (
+            <YoungestBlockTray
+              workspaceRef={workspaceRef}
+              status={status}
+              highlightId={highlightId}
+              allowRepeat={(stageConfig as { allowRepeat?: boolean } | undefined)?.allowRepeat}
+            />
+          )}
 
           {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag
@@ -1009,21 +1031,27 @@ export function AppLabPanel({
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
               aria-label={status === "running" ? "Stop" : "Play"}
-              className="group pointer-events-auto relative w-11 h-11 rounded-full inline-flex items-center justify-center transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+              className={`group pointer-events-auto relative ${experience === "youngest" ? "w-[76px] h-[76px]" : "w-11 h-11"} rounded-full inline-flex items-center justify-center transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed`}
               style={{
-                fontSize: 19,
+                fontSize: experience === "youngest" ? 22 : 19,
+                fontWeight: 900,
                 background: status === "running"
                   ? "linear-gradient(135deg, #FF3344, #E03060)"
                   : "linear-gradient(135deg, #00C853, #2EBC4F)",
                 color: "white",
-                border: "3px solid white",
+                border: experience === "youngest" ? "4px solid white" : "3px solid white",
                 boxShadow: status === "running"
                   ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
-                  : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
+                  : experience === "youngest"
+                    ? "0 8px 24px rgba(0,200,83,0.6), inset 0 -4px 0 rgba(0,0,0,0.2)"
+                    : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
+                animation: experience === "youngest" && status !== "running" ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
               }}
             >
-              <span aria-hidden>{status === "running" ? "⏹" : "▶️"}</span>
-              <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>
+              {experience === "youngest"
+                ? <span aria-hidden style={{ letterSpacing: status === "running" ? 0 : 1 }}>{status === "running" ? "⏹" : "GO"}</span>
+                : <span aria-hidden>{status === "running" ? "⏹" : "▶️"}</span>}
+              {experience !== "youngest" && <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>}
             </button>
             <button
               onClick={onReset}

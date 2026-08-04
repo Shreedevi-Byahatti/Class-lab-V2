@@ -946,6 +946,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
   "robot-home-jump": TOOLBOX_ROBOT_HOME_JUMP,
   "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
+  "robo-junior": TOOLBOX_ROBOT_HOME_LOOPS, // K/G1 tap tier: Start + 4 Move + repeat (flyout hidden; the tap tray drives it)
   "robot-home-vars": TOOLBOX_ROBOT_HOME_VARS,
   "robot-home-stealth": TOOLBOX_ROBOT_HOME_STEALTH,
   "robot-home-weave": TOOLBOX_ROBOT_HOME_WEAVE,

@@ -146,6 +146,7 @@ export const SEED_BY_PROJECT: Record<string, unknown> = {
   // Robo's Big Day Out uses the same empty-canvas seed as Robot Home ,
   // a fresh green-flag hat per level so the kid builds from scratch.
   "robo-big-day-out": ROBOT_HOME_SEED,
+  "robo-junior": ROBOT_HOME_SEED, // K/G1 tap tier: just the green-flag hat; the tap tray appends under it
   // Tiny (L1-L10), every coding step opens on a lone green-flag hat so the
   // child drags blocks UNDER the flag (steps with `starterBlocks` overwrite this
   // via the starterBlocks effect). Without this, a hatless step opens blank and

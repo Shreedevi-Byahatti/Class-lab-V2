@@ -956,6 +956,10 @@ export function ProjectWorkspacePage() {
   // dropped (no drawing board / blocks in text-coding). Stays DARK (never the
   // tinyDesign light chrome).
   const isCodeLab = lesson.sidebarMode === "codeLab";
+  // Youngest tier (K/G1): tap-to-connect + minimal navigation. KEEP LabConcepts
+  // (the teacher still teaches) + BlockLab + the bug Report; drop only LabChat +
+  // LabBoard. The normal stepFocus layout is preserved — no bespoke workspace.
+  const isYoungest = (lesson as { experience?: string }).experience === "youngest";
 
   // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
   //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
@@ -1147,6 +1151,7 @@ export function ProjectWorkspacePage() {
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <AppLabPanel
         projectId={projectId}
+        experience={(lesson as { experience?: "youngest" }).experience}
         toolboxName={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.toolbox
             ?? lesson.toolbox
@@ -1224,8 +1229,8 @@ export function ProjectWorkspacePage() {
              * familiar spot (it also keeps a collapsed cell in the rail). LabBoard
              * + BlockLab center tabs stay dropped: no drawing board or blocks in a
              * text-coding lesson. The LabConcepts reader stays for theory/quiz. */
-            chatbotPanel={chatbotNode}
-            whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
+            chatbotPanel={isYoungest ? undefined : chatbotNode}
+            whiteboardPanel={isCodeLab || isYoungest ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={isCodeLab ? undefined : appLabNode}
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
