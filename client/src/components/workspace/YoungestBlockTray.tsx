@@ -273,9 +273,9 @@ export function YoungestBlockTray({
           <button
             onClick={() => (running ? onStop?.() : onRun?.())}
             aria-label={running ? "Stop" : "Play"}
-            className="press-bounce flex items-center justify-center rounded-full ml-3"
+            className="press-bounce flex items-center justify-center rounded-full ml-4"
             style={{
-              width: 76, height: 76, fontSize: 22, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
+              width: 98, height: 98, fontSize: 27, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
               background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #00C853, #2EBC4F)",
               border: "4px solid white",
               boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 8px 22px rgba(0,200,83,0.55)",

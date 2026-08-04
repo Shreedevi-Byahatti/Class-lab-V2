@@ -70,7 +70,13 @@
           "y": 1
         },
         "obstacles": [],
-        "targetEmoji": "☀️"
+        "targetEmoji": "☀️",
+        "assets": {
+          "robotSheet": "/robo/junior/robo-sheet.png",
+          "target": "/robo/junior/sun.png",
+          "floorBg": "#8ec84a"
+        },
+        "theme": "meadow"
       },
       "theory": {
         "title": "Events, when ▶️ Play is clicked",
@@ -131,7 +137,13 @@
         },
         "obstacles": [],
         "targetEmoji": "🚪",
-        "predictStop": true
+        "predictStop": true,
+        "assets": {
+          "robotSheet": "/robo/junior/robo-sheet.png",
+          "target": "/robo/junior/door.png",
+          "floorBg": "#8ec84a"
+        },
+        "theme": "meadow"
       },
       "theory": {
         "title": "Sequencing, order matters",
@@ -191,8 +203,13 @@
         },
         "obstacles": [],
         "crashOnWall": false,
-        "theme": "forest",
-        "targetEmoji": "🐱"
+        "theme": "meadow",
+        "targetEmoji": "🐱",
+        "assets": {
+          "robotSheet": "/robo/junior/robo-sheet.png",
+          "target": "/robo/junior/whiskers.png",
+          "floorBg": "#8ec84a"
+        }
       },
       "theory": {
         "title": "Mixing directions",
@@ -253,9 +270,14 @@
         },
         "obstacles": [],
         "crashOnWall": false,
-        "theme": "forest",
+        "theme": "meadow",
         "targetEmoji": "🐶",
-        "allowRepeat": true
+        "allowRepeat": true,
+        "assets": {
+          "robotSheet": "/robo/junior/robo-sheet.png",
+          "target": "/robo/junior/beep.png",
+          "floorBg": "#8ec84a"
+        }
       },
       "theory": {
         "title": "Loops, the magic time-saver",
@@ -313,13 +335,18 @@
         },
         "obstacles": [],
         "crashOnWall": false,
-        "theme": "party",
+        "theme": "meadow",
         "targetPos": {
           "x": 1,
           "y": 0
         },
         "targetEmoji": "🏠",
-        "allowRepeat": true
+        "allowRepeat": true,
+        "assets": {
+          "robotSheet": "/robo/junior/robo-sheet.png",
+          "target": "/robo/junior/home.png",
+          "floorBg": "#8ec84a"
+        }
       },
       "theory": {
         "title": "You're a coder now",

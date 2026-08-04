@@ -4,14 +4,16 @@ import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/sta
 /**
  * Stage-first "Play" view for the youngest tier (experience:"youngest").
  *
- * The MAZE is the hero — it fills the middle, so a 5-year-old watches Robo, not
- * an empty code canvas. The tap controls + GO live in a compact DOCK at the
- * bottom (the passed AppLabPanel, run in embeddedStage mode, drives the big maze
- * above via the shared mazeStageRef). A slim bar on top carries the one-line
- * instruction + prev/next.
- *
- * This renders as the BlockLab tab's content, so LabConcepts stays a sibling tab
- * (the teacher still teaches) and there is no separate small rail-maze.
+ * A teardown of the flat first cut found the killer problems: the maze was a
+ * tiny square marooned in a pale-blue void (~72% empty), everything was
+ * near-white on near-white (no figure/ground), and there was no world at all.
+ * This view fixes the STRUCTURE:
+ *   • a warm full-bleed SCENE (sky → grass, clouds, trees) fills the screen — no
+ *     dead margins; the empty sides become scenery.
+ *   • the maze is a FRAMED board sitting IN that world (not floating in a void).
+ *   • the tap controls + GO live in a compact dock at the bottom.
+ * Real character art (Robo + friends) drops in via the maze's `assets`; until
+ * then the board renders its emoji cast on a saturated field.
  */
 export function YoungestWorkspace({
   mazeStageRef,
@@ -32,30 +34,51 @@ export function YoungestWorkspace({
   onPrev?: () => void;
   onNext?: () => void;
 }) {
-  const navBtn = "shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-[18px] font-black transition disabled:opacity-30";
+  const navBtn = "shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-[20px] font-black transition disabled:opacity-25 pointer-events-auto";
   return (
-    <div className="h-full w-full flex flex-col" style={{ background: "#eaf0fb" }}>
-      {/* Slim instruction + step nav. */}
-      <div className="shrink-0 flex items-center gap-2 px-3 py-2" style={{ background: "#ffffff", borderBottom: "1px solid #e6e9f2" }}>
-        <button className={navBtn} onClick={onPrev} disabled={stepIndex <= 0} aria-label="Previous step" style={{ background: "#eef1f8", color: "#5a6a95" }}>←</button>
-        <div className="flex-1 min-w-0 text-center leading-tight">
-          <span className="text-[15px] font-extrabold" style={{ color: "#2a3566" }}>{task?.title}</span>
-          {task?.instructions && <span className="text-[13px] ml-2" style={{ color: "#5a6a95" }}>{task.instructions}</span>}
+    <div className="h-full w-full flex flex-col relative overflow-hidden" style={{ background: "linear-gradient(180deg,#8fd0ff 0%,#c8ecff 46%,#8ccf4e 46%,#6fb63a 100%)" }}>
+      {/* ── scene decoration (behind everything) ── */}
+      <div aria-hidden className="absolute inset-0 pointer-events-none select-none">
+        <div style={cloud(64, "auto", 120, 120)} /><div style={cloud(120, 180, "auto", 90, 0.75)} />
+        <div style={hill(-60, "#9ad257", 0.6)} /><div style={hill(null, "#8ac84a", 0.6)} />
+        <span style={bush("6%", 42)}>🌳</span><span style={bush("92%", 42)}>🌳</span>
+        <span style={bush("13%", 26, true)}>🌷</span><span style={bush("85%", 26, true)}>🍄</span>
+      </div>
+
+      {/* ── instruction speech bubble + step nav ── */}
+      <div className="shrink-0 relative z-10 flex items-center gap-2 px-3 pt-3">
+        <button className={navBtn} onClick={onPrev} disabled={stepIndex <= 0} aria-label="Previous step" style={{ background: "rgba(255,255,255,0.85)", color: "#5a6a95" }}>←</button>
+        <div className="flex-1 flex justify-center">
+          <div className="max-w-[92%] rounded-2xl px-4 py-2 text-center" style={{ background: "#fff", border: "2px solid #ffe1a6", boxShadow: "0 6px 18px rgba(0,0,0,0.12)" }}>
+            <span className="text-[16px] font-extrabold" style={{ color: "#22314f" }}>{task?.title}</span>
+            {task?.instructions && <span className="text-[14px] ml-2" style={{ color: "#5a6a95" }}>{task.instructions}</span>}
+          </div>
         </div>
-        <button className={navBtn} onClick={onNext} disabled={stepIndex >= stepCount - 1} aria-label="Next step" style={{ background: "#eef1f8", color: "#5a6a95" }}>→</button>
+        <button className={navBtn} onClick={onNext} disabled={stepIndex >= stepCount - 1} aria-label="Next step" style={{ background: "rgba(255,255,255,0.85)", color: "#5a6a95" }}>→</button>
       </div>
 
-      {/* THE HERO: the maze fills the middle. MazeStage self-sizes, so a tiny 3x3
-       *  grid renders BIG here (big Robo, big target). */}
-      <div className="flex-1 min-h-0 relative">
-        <MazeStage ref={mazeStageRef} config={task?.stageConfig as unknown as MazeConfig} solved={isDone} />
+      {/* ── THE HERO: the framed maze board sits IN the world ── */}
+      <div className="flex-1 min-h-0 relative z-10 flex items-center justify-center p-3">
+        <div className="relative" style={{ height: "100%", aspectRatio: "1/1", maxWidth: "100%", borderRadius: 24, border: "6px solid #ffffff", boxShadow: "0 18px 44px -12px rgba(20,60,10,0.5)", overflow: "hidden" }}>
+          <MazeStage ref={mazeStageRef} config={task?.stageConfig as unknown as MazeConfig} solved={isDone} />
+        </div>
       </div>
 
-      {/* THE CONTROL DOCK: program chips + tap tray + GO (the AppLabPanel runs in
-       *  embeddedStage mode; its Blockly canvas is hidden, its tray + GO show). */}
-      <div className="shrink-0 relative" style={{ height: 208, borderTop: "1px solid #dfe4f0", background: "#f4f7fd" }}>
+      {/* ── the control dock: tap tray + program + GO ── */}
+      <div className="shrink-0 relative z-10" style={{ height: 200, borderTop: "1px solid rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.72)", backdropFilter: "blur(6px)" }}>
         {appLab}
       </div>
     </div>
   );
+}
+
+// ── scene-decoration style helpers (kept tiny; the real art replaces these) ──
+function cloud(top: number, topAuto: number | "auto" | null, right: number | "auto", w: number, op = 0.9): React.CSSProperties {
+  return { position: "absolute", top, right: right === "auto" ? undefined : right, left: right === "auto" ? 180 : undefined, width: w, height: w * 0.28, background: "#fff", borderRadius: 999, opacity: op };
+}
+function hill(left: number | null, bg: string, op: number): React.CSSProperties {
+  return { position: "absolute", bottom: "44%", left: left ?? undefined, right: left === null ? -40 : undefined, width: 340, height: 120, borderRadius: "50% / 100% 100% 0 0", background: bg, opacity: op, transform: "translateY(60px)" };
+}
+function bush(left: string, size: number, low = false): React.CSSProperties {
+  return { position: "absolute", left, bottom: low ? "6%" : "9%", fontSize: size, opacity: 0.92 };
 }
