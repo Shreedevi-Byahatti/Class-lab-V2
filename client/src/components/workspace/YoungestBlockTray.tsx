@@ -185,7 +185,7 @@ export function YoungestBlockTray({
   const running = status === "running";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2.5 px-4 pb-4 pt-4 pointer-events-none">
+    <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-1.5 px-4 pb-3 pt-2 pointer-events-none">
       {/* The program: a simple left-to-right strip of the steps so far. */}
       <div
         className="pointer-events-auto flex items-center gap-2 rounded-2xl px-3.5 min-h-[52px] max-w-[92%] overflow-x-auto thin-scroll"
@@ -275,7 +275,7 @@ export function YoungestBlockTray({
             aria-label={running ? "Stop" : "Play"}
             className="press-bounce flex items-center justify-center rounded-full ml-4"
             style={{
-              width: 98, height: 98, fontSize: 27, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
+              width: 84, height: 84, fontSize: 24, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
               background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #00C853, #2EBC4F)",
               border: "4px solid white",
               boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 8px 22px rgba(0,200,83,0.55)",

@@ -1223,8 +1223,8 @@ export function ProjectWorkspacePage() {
             // right — no tab hopping, and the old empty space is now the lesson.
             <div className="flex-1 min-h-0 flex">
               <div
-                className="shrink-0 h-full overflow-hidden"
-                style={{ width: "43%", borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-base)" }}
+                className="shrink-0 h-full overflow-hidden flex flex-col justify-center"
+                style={{ width: "50%", borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-base)" }}
               >
                 {conceptsNode}
               </div>

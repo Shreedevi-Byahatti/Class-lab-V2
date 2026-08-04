@@ -64,8 +64,9 @@ export function YoungestWorkspace({
         </div>
       </div>
 
-      {/* ── the control dock: tap tray + program + GO ── */}
-      <div className="shrink-0 relative z-10" style={{ height: 200, borderTop: "1px solid rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.72)", backdropFilter: "blur(6px)" }}>
+      {/* ── the control dock: tap tray + program + GO. SOLID white so the buttons
+       *  read clearly, and short so it always fits above the fold on a laptop. ── */}
+      <div className="shrink-0 relative z-10" style={{ height: 172, borderTop: "1px solid #dfe4f0", background: "#ffffff", boxShadow: "0 -6px 16px rgba(0,0,0,0.06)" }}>
         {appLab}
       </div>
     </div>
