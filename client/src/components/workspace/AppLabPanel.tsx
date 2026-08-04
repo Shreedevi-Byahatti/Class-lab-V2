@@ -956,12 +956,13 @@ export function AppLabPanel({
           <div
             ref={containerRef}
             className="absolute inset-0"
-            style={{ background: "var(--ctp-base)" }}
+            style={{ background: "var(--ctp-base)", ...(experience === "youngest" ? { opacity: 0, pointerEvents: "none" as const } : null) }}
           />
 
-          {/* Youngest mode: the big tap-to-connect tray replaces the drag flyout
-           *  (hidden via the .applab-youngest CSS scope). */}
-          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} />}
+          {/* Youngest mode: the raw Blockly canvas (hat + stacked blocks) is
+           *  hidden above; the child's program shows as a clean horizontal chip
+           *  strip + big Move buttons, and each chip lights up as Robo runs it. */}
+          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} status={status} />}
 
           {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag
