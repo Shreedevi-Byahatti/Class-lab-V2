@@ -18,6 +18,7 @@ import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
+import { YoungestWorkspace } from "@/components/workspace/YoungestWorkspace";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
 import { NotesPanel } from "@/components/workspace/NotesPanel";
@@ -1119,6 +1120,8 @@ export function ProjectWorkspacePage() {
   // BlockLab screen — no LabChat / LabBoard / LabConcepts tabs for a 5-year-old
   // to get lost in. Absent flag = every other lesson keeps all its tabs.
   const isYoungest = (lesson as { experience?: string }).experience === "youngest";
+  const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const currentIsDone = !!(currentTask && project?.completedTaskIds.includes(currentTask.id));
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
   // a teach/story step shows a friendly empty kitchen (the story plays on the
@@ -1189,6 +1192,14 @@ export function ProjectWorkspacePage() {
 
   return (
     <div className="h-full flex">
+      {isYoungest ? (
+        <YoungestWorkspace
+          mazeStageRef={mazeStageRef}
+          task={currentTask}
+          isDone={currentIsDone}
+          appLab={appLabNode}
+        />
+      ) : (<>
       {/* Files sidebar hides ENTIRELY on the BlockLab tab, the kid said
        *  they didn't want the Files+Assets column duplicating space next
        *  to the continuous-toolbox category rail + palette. So BlockLab
@@ -1447,6 +1458,7 @@ export function ProjectWorkspacePage() {
           }}
         />
       )}
+      </>)}
 
       {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} forcedFilename={forcedImageName ?? undefined} seedIdea={forcedSeedIdea ?? undefined} seedSourceUrls={forcedSourceUrls ?? undefined} onClose={() => { setFabOpen(null); setForcedSeedIdea(null); setForcedSourceUrls(null); }} />}
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
