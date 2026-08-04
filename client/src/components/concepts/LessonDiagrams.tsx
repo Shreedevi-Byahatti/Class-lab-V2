@@ -21,6 +21,7 @@
  */
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+import { useStore } from "@/store";
 
 export const INK = "#2b3350";
 export const OPEN_GREEN = "#2b8a3e";
@@ -655,13 +656,19 @@ function QualifierBoardDiagram() {
  *  A clean, full-bleed celebration image (the trophy lift) with just the
  *  "WORLD CHAMPIONS!" title over a bottom scrim. No summary panel: the NEXT
  *  beat ("what we've learned") names the four coding ideas. */
-export const WcChampionsScene = () => (
+export const WcChampionsScene = ({ projectId }: { projectId?: string }) => {
+  // The finale hero matches the player the child picked: a girl-picker lifts the
+  // cup as the girl striker, everyone else as the boy. Falls back to the boy when
+  // no pick is stored (older saves / the boy default).
+  const picked = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.strikerSheet : undefined));
+  const heroSrc = picked === "strikerGirl" ? "/tiny/football/girl-trophy.png" : "/tiny/football/gold-trophy.png";
+  return (
   <div className="absolute inset-0 overflow-hidden" style={{ background: "#101532" }} aria-label="World Champions">
     <style>{LD_KEYFRAMES}</style>
     <style>{`@keyframes ld-hero { from { transform: scale(1) } to { transform: scale(1.06) } }`}</style>
     {/* the celebration image, full-bleed with a slow proud zoom */}
     <img
-      src="/tiny/football/gold-trophy.png"
+      src={heroSrc}
       alt=""
       draggable={false}
       className="absolute inset-0 w-full h-full object-cover"
@@ -690,7 +697,8 @@ export const WcChampionsScene = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 /* ─── journey stop icons (emoji-free discs for the road/recap slides) ────── */
 

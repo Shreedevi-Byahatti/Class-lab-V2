@@ -336,7 +336,7 @@ export function ConceptBeatsPlayer({
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
-              <Scene />
+              <Scene projectId={projectId ?? undefined} />
             </BeatCaptionContext.Provider>
           ) : (
             /* Beat with a not-yet-animated scene id → on-brand placeholder
@@ -1119,7 +1119,7 @@ export function InteractionPanel({ onDone }: { kind: string; onDone: () => void 
  *  SCENE REGISTRY
  * ═══════════════════════════════════════════════════════════════════════ */
 
-const SCENES: Record<string, React.ComponentType> = {
+const SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
   // World Cup Shootout — the champions finale hero.
   "wc-champions": WcChampionsScene,
   // Events (slide 1)

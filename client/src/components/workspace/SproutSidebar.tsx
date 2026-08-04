@@ -630,9 +630,12 @@ export function SproutSidebar({
                 config={(() => {
                   // Personalization: the child's picked striker fills the plain
                   // default; an authored strikerSheet (the final's champion kit)
-                  // still wins, so the reward look survives.
+                  // still wins, so the reward look survives — but a girl-picker
+                  // gets the GIRL champion kit, so the reward matches their player.
                   const cfg = currentTask.stageConfig as (Record<string, unknown> & { strikerSheet?: string }) | undefined;
                   const chosen = ps?.characterSheet?.strikerSheet;
+                  if (cfg?.strikerSheet === "strikerChampion" && chosen === "strikerGirl")
+                    return { ...cfg, strikerSheet: "strikerGirlChampion" } as unknown as ShootoutConfig;
                   if (chosen && cfg && !cfg.strikerSheet) return { ...cfg, strikerSheet: chosen } as unknown as ShootoutConfig;
                   return cfg as unknown as ShootoutConfig;
                 })()}

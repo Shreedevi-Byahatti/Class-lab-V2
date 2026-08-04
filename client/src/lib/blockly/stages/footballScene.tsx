@@ -24,6 +24,11 @@ const FB_SHEETS = {
   // sheet as the edit reference so the kick cinematics animate identically.
   // Steps opt in via stageConfig.strikerSheet: "strikerGirl".
   strikerGirl: { src: "/tiny/footballsheet/striker-girl_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
+  // The GIRL striker in the GOLD champion kit — the girl-picker's counterpart to
+  // strikerChampion (same offline blue→gold hue-remap of striker-girl_packed, so
+  // pose geometry maps 1:1). The final resolves the authored champion sheet to
+  // this when the child picked the girl, so the reward look matches their player.
+  strikerGirlChampion: { src: "/tiny/footballsheet/striker-girl-champion_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
   // defender.png (red rival kit) sliced → 4×1: [ready, shuffle-left, shuffle-right, jump].
   // The SAME sheet renders EVERY defender — a two-man wall is twins by design.
   // (A second AI-generated look drifted in size + kit and read as a different
