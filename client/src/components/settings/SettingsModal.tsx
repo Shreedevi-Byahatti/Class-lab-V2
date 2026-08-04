@@ -3,10 +3,12 @@ import { useMatch } from "react-router-dom";
 import { Modal } from "../shared/Modal";
 import {
   apiGetMe,
+  apiInviteBatch,
   apiInviteTeacher,
   apiListInvites,
   apiWhoami,
   SettingsMe,
+  type InviteBatchResult,
   type InviteRow,
 } from "@/lib/api";
 import { useStore } from "@/store";
@@ -500,15 +502,91 @@ function ManageTeachersSection() {
 function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState("");
   const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [emailConfigured, setEmailConfigured] = useState(false);
   const [busyEmail, setBusyEmail] = useState<string | null>(null);
   const [lastLink, setLastLink] = useState<{ email: string; link: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Bulk invite state. Big lists are chunked client-side (50 per call,
+  // the server's cap) and run sequentially so progress is honest and a
+  // mid-run failure keeps everything already minted.
+  const [bulkText, setBulkText] = useState("");
+  const [bulkSend, setBulkSend] = useState(false);
+  const [bulkRunning, setBulkRunning] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
+  const [bulkResults, setBulkResults] = useState<InviteBatchResult[]>([]);
+  const [bulkNote, setBulkNote] = useState<string | null>(null);
+
   async function refresh() {
-    try { setInvites((await apiListInvites()).invites); } catch { /* non-fatal */ }
+    try {
+      const r = await apiListInvites();
+      setInvites(r.invites);
+      setTotalCount(r.totalCount);
+      setEmailConfigured(r.emailConfigured);
+    } catch { /* non-fatal */ }
   }
   useEffect(() => { void refresh(); }, []);
+
+  function parseBulkEmails(): string[] {
+    return [...new Set(
+      bulkText
+        .split(/[\s,;]+/)
+        .map((e) => e.trim().toLowerCase())
+        .filter((e) => e.includes("@") && e.includes(".")),
+    )];
+  }
+
+  async function runBulk() {
+    const emails = parseBulkEmails();
+    if (emails.length === 0 || bulkRunning) return;
+    setBulkRunning(true);
+    setBulkResults([]);
+    setBulkNote(null);
+    setError(null);
+    const CHUNK = 50;
+    const all: InviteBatchResult[] = [];
+    let sendFailure: string | null = null;
+    try {
+      for (let i = 0; i < emails.length; i += CHUNK) {
+        setBulkProgress({ done: i, total: emails.length });
+        const chunk = emails.slice(i, i + CHUNK);
+        const r = await apiInviteBatch(chunk, bulkSend && emailConfigured);
+        all.push(...r.results);
+        if (bulkSend && emailConfigured && !r.emailed && r.emailError) sendFailure = r.emailError;
+        setBulkResults([...all]);
+      }
+      setBulkProgress({ done: emails.length, total: emails.length });
+      const minted = all.filter((r) => r.link).length;
+      const skipped = all.filter((r) => r.status === "already_activated").length;
+      const failed = all.filter((r) => r.status === "error").length;
+      setBulkNote(
+        sendFailure
+          ? `Minted ${minted} links but email delivery failed (${sendFailure}). Use the CSV to deliver them manually.`
+          : `Done: ${minted} link${minted === 1 ? "" : "s"} minted${bulkSend && emailConfigured ? " and emailed" : ""}` +
+            (skipped ? `, ${skipped} already active` : "") +
+            (failed ? `, ${failed} failed` : "") + ".",
+      );
+      void refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk invite failed");
+      setBulkNote(all.length > 0 ? `Stopped early. ${all.filter((r) => r.link).length} links were already minted, download the CSV below.` : null);
+    } finally {
+      setBulkRunning(false);
+    }
+  }
+
+  function downloadCsv() {
+    const rows = [["email", "status", "link"], ...bulkResults.map((r) => [r.email, r.status, r.link ?? ""])];
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `classlab-invites-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function mintLink(target: string, opts: { confirmReissue?: boolean } = {}) {
     setBusyEmail(target);
@@ -614,11 +692,115 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
           <div className="text-[12px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
         )}
 
+        {/* ── Bulk invite ─────────────────────────────────────────── */}
+        <div
+          className="rounded-lg p-3 space-y-2.5"
+          style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+        >
+          <div className="text-[11px] font-bold uppercase tracking-wider"
+               style={{ color: "var(--ctp-subtext0)" }}>
+            Bulk invite
+          </div>
+          <textarea
+            value={bulkText}
+            onChange={(e) => setBulkText(e.target.value)}
+            placeholder={"Paste emails, one per line (commas and spaces work too)\nasha@school.com\nrahul@school.com"}
+            rows={4}
+            className="input w-full text-[12px] font-mono resize-y"
+            disabled={bulkRunning}
+          />
+          <div className="flex items-center gap-3 flex-wrap">
+            <label
+              className="flex items-center gap-1.5 text-[12px] font-medium"
+              style={{ color: emailConfigured ? "var(--ctp-text)" : "var(--ctp-overlay1)" }}
+              title={emailConfigured ? "Sends each teacher their activation link" : "Set RESEND_API_KEY and INVITE_EMAIL_FROM on the server to enable"}
+            >
+              <input
+                type="checkbox"
+                checked={bulkSend && emailConfigured}
+                onChange={(e) => setBulkSend(e.target.checked)}
+                disabled={!emailConfigured || bulkRunning}
+              />
+              Email each teacher their link
+            </label>
+            {!emailConfigured && (
+              <span className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
+                (email not configured, links will be minted for manual delivery)
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn-primary shrink-0 ml-auto"
+              disabled={bulkRunning || parseBulkEmails().length === 0}
+              onClick={() => void runBulk()}
+            >
+              {bulkRunning && bulkProgress
+                ? `Inviting ${bulkProgress.done} of ${bulkProgress.total}…`
+                : `Invite ${parseBulkEmails().length || ""} teacher${parseBulkEmails().length === 1 ? "" : "s"}`}
+            </button>
+          </div>
+
+          {bulkNote && (
+            <div className="text-[12px] font-medium" style={{ color: "var(--ctp-green)" }}>
+              {bulkNote}
+            </div>
+          )}
+
+          {bulkResults.length > 0 && (
+            <>
+              <div className="space-y-1 max-h-[200px] overflow-y-auto">
+                {bulkResults.map((r) => (
+                  <div key={r.email} className="flex items-center gap-2 text-[11px] px-2 py-1 rounded"
+                       style={{ background: "var(--ctp-mantle)" }}>
+                    <span className="flex-1 min-w-0 truncate font-semibold" style={{ color: "var(--ctp-text)" }}>
+                      {r.email}
+                    </span>
+                    <span
+                      className="font-bold shrink-0"
+                      style={{
+                        color:
+                          r.status === "invited" ? "var(--ctp-green)"
+                          : r.status === "reinvited" ? "var(--ctp-yellow)"
+                          : r.status === "already_activated" ? "var(--ctp-overlay1)"
+                          : "var(--ctp-red)",
+                      }}
+                      title={r.error}
+                    >
+                      {r.status === "invited" ? "✓ invited"
+                        : r.status === "reinvited" ? "↻ new link"
+                        : r.status === "already_activated" ? "already active"
+                        : "failed"}
+                    </span>
+                    {r.link && (
+                      <button
+                        type="button"
+                        className="font-bold shrink-0"
+                        style={{ color: "var(--ctp-mauve)" }}
+                        onClick={() => void navigator.clipboard.writeText(r.link!).catch(() => {})}
+                      >
+                        Copy link
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="text-[12px] font-bold"
+                style={{ color: "var(--ctp-blue)" }}
+                onClick={downloadCsv}
+              >
+                ⬇ Download results CSV
+              </button>
+            </>
+          )}
+        </div>
+
         {invites.length > 0 && (
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider mb-2"
                  style={{ color: "var(--ctp-subtext0)" }}>
-              Invited teachers
+              Invited teachers{totalCount > invites.length ? ` · latest ${invites.length} of ${totalCount}` : ""}
             </div>
             <div className="space-y-1.5 max-h-[320px] overflow-y-auto">
               {invites.map((inv) => (

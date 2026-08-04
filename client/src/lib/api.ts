@@ -362,9 +362,32 @@ export function apiInviteTeacher(email: string, confirmReissue = false) {
 
 export type InviteRow = { email: string; invitedAt: string; activated: boolean };
 
-/** Admin-only: invite roster with activation status. */
+/** Admin-only: invite roster with activation status. Capped at the
+ *  latest 500 rows server-side; totalCount reports the full size. */
 export function apiListInvites() {
-  return request<{ invites: InviteRow[] }>("GET", "/api/auth/invites");
+  return request<{ invites: InviteRow[]; totalCount: number; emailConfigured: boolean }>(
+    "GET",
+    "/api/auth/invites",
+  );
+}
+
+export type InviteBatchResult = {
+  email: string;
+  status: "invited" | "reinvited" | "already_activated" | "error";
+  link?: string;
+  error?: string;
+};
+
+/** Admin-only: bulk-mint up to 50 invites per call (callers chunk bigger
+ *  lists). sendEmail delivers via the server's email provider when
+ *  configured; links always come back for manual delivery / CSV. */
+export function apiInviteBatch(emails: string[], sendEmail: boolean) {
+  return request<{
+    results: InviteBatchResult[];
+    emailed: boolean;
+    emailConfigured: boolean;
+    emailError?: string;
+  }>("POST", "/api/auth/invite-batch", { emails, sendEmail });
 }
 
 // ── Student play API (token-authenticated, no JWT) ───────────────────
