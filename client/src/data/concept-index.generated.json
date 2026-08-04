@@ -223,6 +223,42 @@
     ]
   },
   {
+    "id": "robo-junior",
+    "tasks": [
+      {
+        "id": "wake-up",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "front-door",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "save-whiskers",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "spring-beep",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "big-party",
+        "conceptIds": [
+          "sequencing",
+          "loops"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tiny-l1-signal",
     "tasks": [
       {

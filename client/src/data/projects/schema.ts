@@ -87,6 +87,12 @@ const MazeConfig = z
     crashOnWall: z.boolean().optional(),
     fogOfWar: z.boolean().optional(),
     visionRadius: z.number().int().positive().optional(),
+    /** Youngest tier (experience:"youngest"): expose a tap "Repeat ✕N" control
+     *  (a spinner sets N) so a pre-reader builds a loop by tapping, not dragging. */
+    allowRepeat: z.boolean().optional(),
+    /** Youngest tier: before GO, ask the child to TAP the square where Robo will
+     *  stop (predict-then-check) — a reading-free comprehension signal for the teacher. */
+    predictStop: z.boolean().optional(),
     /** VARIABLE (L6), a child-authored counter that gates the win. The
      *  `🍞 add 1 to Crumbs` block calls `changeVar`; when `gateCount` is set the
      *  home door stays LOCKED until `varValue >= gateCount`. Forces the child to

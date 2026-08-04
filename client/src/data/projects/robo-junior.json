@@ -1,0 +1,343 @@
+{
+  "id": "robo-junior",
+  "title": "Robo's Big Day Out — Junior",
+  "subtitle": "Robo's first steps — tap to help Robo find friends and get home!",
+  "ageBand": "K-1",
+  "experience": "youngest",
+  "estimatedMinutes": 15,
+  "stage": "maze",
+  "sidebarMode": "stepFocus",
+  "thumbnail": "/pets/cat.png",
+  "outcomes": {
+    "skills": [
+      "Press GO to run a plan",
+      "Tap steps in the right order to walk Robo",
+      "Use a Repeat block instead of tapping the same step over and over"
+    ],
+    "concepts": [
+      "Events, code runs when you press GO",
+      "Sequencing, the order of steps matters",
+      "Loops, one block that repeats"
+    ],
+    "tools": [
+      "ClassLab BlockLab (tap-to-connect)",
+      "MazeStage"
+    ]
+  },
+  "crew": [
+    {
+      "id": "whiskers",
+      "name": "Whiskers",
+      "emoji": "🐱",
+      "tagline": "sleepy cat",
+      "voiceLine": "Mrrow! Thanks Robo, I was stuck up in this tree forever! Take my scarf, it'll keep you warm out there."
+    },
+    {
+      "id": "beep",
+      "name": "Beep",
+      "emoji": "🐶",
+      "tagline": "bouncy puppy",
+      "voiceLine": "Bark bark! You found me, Robo! Here, take my bouncy spring! Now you can do the same move again and again with just ONE block."
+    }
+  ],
+  "toolbox": "robo-junior",
+  "tasks": [
+    {
+      "id": "wake-up",
+      "title": "Wake up, Robo!",
+      "stepType": "practice",
+      "whatYoullLearn": "Press GO to make your plan run.",
+      "conceptIds": [
+        "events"
+      ],
+      "introducesConcept": "events",
+      "instructions": "Tap ⬆️ Up once to add a step. Then press the big green GO and watch Robo wake up!",
+      "hints": [
+        "Tap the big ⬆️ Up button one time.",
+        "Now press the big green GO button and watch Robo move."
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 1,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 1
+        },
+        "obstacles": [],
+        "targetEmoji": "☀️"
+      },
+      "theory": {
+        "title": "Events, when ▶️ Play is clicked",
+        "graphic": "events",
+        "body": "Programs don't run on their own, they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶️ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y**, that's event-driven thinking, and it's everywhere.",
+        "beats": [
+          {
+            "scene": "events-wait",
+            "caption": "Code sleeps, until an **event** wakes it up.",
+            "say": "This block is asleep. It needs an **event**, something that happens, to wake it up and run."
+          },
+          {
+            "scene": "events-tap",
+            "caption": "Tap **▶️ Play**, that's the event!",
+            "say": "Watch, press the big GO button. THAT'S an event. The code wakes up and runs!"
+          },
+          {
+            "scene": "events-life",
+            "caption": "The ring, the tap, the alarm, all **events**!",
+            "say": "The doorbell ring. The finger tap. The alarm clock. Each one starts something. Each one is an event!"
+          },
+          {
+            "scene": "events-your-turn",
+            "caption": "**Your turn!** Tap ⬆️ into Robo's plan.",
+            "say": "Now your turn! Tap the Move up block into Robo's plan. Then press the big GO and watch Robo go!"
+          }
+        ]
+      },
+      "stageType": "maze"
+    },
+    {
+      "id": "front-door",
+      "title": "Out the front door",
+      "stepType": "practice",
+      "whatYoullLearn": "Steps run in the order you place them.",
+      "conceptIds": [
+        "sequencing"
+      ],
+      "introducesConcept": "sequencing",
+      "instructions": "Tap ⬆️ Up three times to walk Robo to the 🚪 door. Then press GO.",
+      "hints": [
+        "Three steps up means tapping ⬆️ Up three times.",
+        "Watch the chips fill up: Up, Up, Up.",
+        "Press GO and watch Robo walk to the door."
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 1,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [],
+        "targetEmoji": "🚪",
+        "predictStop": true
+      },
+      "theory": {
+        "title": "Sequencing, order matters",
+        "graphic": "sequencing",
+        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up, but only if they're stacked into Robo's plan, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game, all just steps, in the right order.",
+        "beats": [
+          {
+            "scene": "seq-one",
+            "caption": "One block moves Robo **one** step.",
+            "say": "You already did this! One Move up block moves Robo one step. Just one."
+          },
+          {
+            "scene": "seq-three",
+            "caption": "Blocks run in **order**, top one first!",
+            "say": "Watch! Three blocks make three steps. The top block runs first. Then the next. Then the next!"
+          },
+          {
+            "scene": "seq-life",
+            "caption": "Socks **before** shoes, order matters!",
+            "say": "Order matters everywhere! Socks before shoes. Crack the egg before you cook it. That is called sequencing!"
+          },
+          {
+            "scene": "seq-your-turn",
+            "caption": "**Your turn!** Stack three ⬆️ blocks.",
+            "say": "Now your turn! Stack three Move up blocks into Robo's plan. Then press the big GO!"
+          }
+        ]
+      },
+      "stageType": "maze"
+    },
+    {
+      "id": "save-whiskers",
+      "title": "Find Whiskers 🐱",
+      "stepType": "practice",
+      "whatYoullLearn": "Mix Up and Right to turn a corner.",
+      "conceptIds": [
+        "sequencing"
+      ],
+      "instructions": "Whiskers 🐱 is up and to the side! Mix ⬆️ Up and ➡️ Right to reach her, then press GO.",
+      "hints": [
+        "Whiskers is up AND to the right. You'll need both buttons.",
+        "Try tapping Up, then Right — watch which way Robo turns.",
+        "Press GO. If Robo isn't there yet, tap Oops and fix a step."
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 1,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 1
+        },
+        "obstacles": [],
+        "crashOnWall": false,
+        "theme": "forest",
+        "targetEmoji": "🐱"
+      },
+      "theory": {
+        "title": "Mixing directions",
+        "body": "Real paths aren't straight lines, they have **turns**. To reach Whiskers 🐱 you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app.",
+        "beats": [
+          {
+            "scene": "mix-path",
+            "caption": "Mix ⬆️ and ➡️ to make **turns**!",
+            "say": "Real paths have turns! Mix Move up and Move right blocks to walk around things."
+          },
+          {
+            "scene": "dodge-tree",
+            "caption": "A tree in the way? Go **around** it!",
+            "say": "A tree is blocking the path! No problem. Go up and around it, then back down to Whiskers. Up, over, and down!"
+          },
+          {
+            "scene": "mix-trace",
+            "caption": "**Trace** the path with your finger first!",
+            "say": "Here is a coder trick! Trace the path with your finger first. Plan it, then build it!"
+          },
+          {
+            "scene": "mix-your-turn",
+            "caption": "**Your turn!** Tap ➡️ Move right to turn.",
+            "say": "Now your turn! You know Move up. Tap the Move right block too, and mix them to reach Whiskers!"
+          }
+        ]
+      },
+      "rescuesFriend": "whiskers",
+      "stageType": "maze"
+    },
+    {
+      "id": "spring-beep",
+      "title": "Spring Beep 🐶 free!",
+      "stepType": "practice",
+      "whatYoullLearn": "One Repeat block does many steps.",
+      "conceptIds": [
+        "loops"
+      ],
+      "introducesConcept": "loops",
+      "instructions": "Beep 🐶 is WAY up — five squares! Tap Repeat and set it to 5, then press GO. One block, five steps!",
+      "hints": [
+        "Tapping ⬆️ Up five times works… but that's a lot of taps!",
+        "Tap the green 🔁 Repeat button, then use +/− to set the number to 5.",
+        "One Repeat block climbs all five squares. Press GO and watch!"
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 1,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [],
+        "crashOnWall": false,
+        "theme": "forest",
+        "targetEmoji": "🐶",
+        "allowRepeat": true
+      },
+      "theory": {
+        "title": "Loops, the magic time-saver",
+        "graphic": "loops",
+        "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked, but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Tapping 100 times? No thanks!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second, all loops underneath. One small block, repeated. That's power.",
+        "beats": [
+          {
+            "scene": "loops-stack",
+            "caption": "Tapping the **same** step over and over is a lot of work!",
+            "say": "Beep is FIVE squares up. You could tap Up five times… but that's a lot of tapping. There's a better way!"
+          },
+          {
+            "scene": "loops-squash",
+            "caption": "Watch: ONE **repeat** block does all five moves!",
+            "say": "Watch the magic! All five blocks squish into one repeat block. One block, five moves!"
+          },
+          {
+            "scene": "loops-life",
+            "caption": "Repeating has a name, it's a **loop**!",
+            "say": "You do this every day! Brush brush brush. Clap clap clap. Repeating has a name. It is called a loop!"
+          },
+          {
+            "scene": "loops-your-turn",
+            "caption": "**Your turn!** Tap the new 🔁 repeat block.",
+            "say": "Now your turn! Beep gave you a new shelf called Loops. Tap the repeat block, set it to 5, and press the big GO!"
+          }
+        ]
+      },
+      "rescuesFriend": "beep",
+      "stageType": "maze"
+    },
+    {
+      "id": "big-party",
+      "title": "🎉 The Big Party!",
+      "stepType": "practice",
+      "whatYoullLearn": "Bring everyone home — you used every tool!",
+      "conceptIds": [
+        "sequencing",
+        "loops"
+      ],
+      "instructions": "Everyone's rescued! Walk Robo home 🏠 to start the party. Press GO!",
+      "hints": [
+        "Home 🏠 is straight up. Tap ⬆️ Up to get there.",
+        "You can use Repeat again if you like!",
+        "Press GO and let the party begin!"
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 1,
+          "y": 2
+        },
+        "obstacles": [],
+        "crashOnWall": false,
+        "theme": "party",
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "targetEmoji": "🏠",
+        "allowRepeat": true
+      },
+      "theory": {
+        "title": "You're a coder now",
+        "beats": [
+          {
+            "scene": "party-trio",
+            "caption": "You used **all three** tools!",
+            "say": "Sequencing puts blocks in order. Loops repeat them. Decisions choose the way. You used all three!"
+          },
+          {
+            "scene": "party-crew",
+            "caption": "That's what real **coders** do!",
+            "say": "Robo and all his friends are home because of YOUR code. That is what real coders do, every single day!"
+          }
+        ],
+        "body": "Look at the program you just wrote. Every block was YOUR choice. The whole adventure, every rescue, every loop, every smart decision, every turn, came from code you put together.\n\nYou mixed **sequencing** (order), **loops** (repeat), and **decisions** (choose) into one plan that actually works. That's not a toy. That's the exact same thinking that builds real apps, games, and robots.\n\nThe blocks get bigger later. The idea never changes. You already know it."
+      },
+      "stageType": "maze"
+    }
+  ]
+}
