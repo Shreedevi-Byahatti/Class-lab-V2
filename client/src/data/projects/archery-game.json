@@ -664,22 +664,27 @@
     },
     {
       "id": "read-the-live-wire",
-      "title": "Read the Rings",
+      "title": "Score the Rings",
       "stepType": "practice",
       "estimatedMinutes": 6,
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Inside when SPACE, add an if arrow on gold? block that adds 200 to score, then Run.",
+      "instructions": "Different rings score differently — gold 200, red 150, blue 100. Add an if for each ring, then take 3 shots to reach 450 Volt.",
       "hints": [
-        "Four rings glow, but only gold carries the power. Check the colour before you fire.",
-        "Inside your when space pressed block, drop an if block with an arrow on gold? sensor.",
-        "Put an add 200 to score block inside the if, aim at the gold, and Run. Only gold scores."
+        "Each ring is worth different points: gold 200, red 150, blue 100. The higher rings power the grid faster.",
+        "Inside when space, add three if blocks — touching gold add 200, touching red add 150, touching blue add 100.",
+        "Take 3 shots. Different rings add up — reach 450 Volt to light the grid."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
-        "scoreTarget": 200,
+        "scoreTarget": 450,
+        "reticle": {
+          "startX": 0,
+          "startY": 0,
+          "drift": 30
+        },
         "requireBlockType": [
           "controls_if",
           "archery_touching",
@@ -687,21 +692,21 @@
           "archery_take_shots",
           "archery_add_score"
         ],
-        "forcingHint": "Use an if block with a ring sensor inside when space, and keep the take shots block so you can fire.",
+        "forcingHint": "Score different rings inside when space — gold 200, red 150, blue 100 — and keep the take shots block so you can fire.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
       },
       "toolbox": "archery-4",
       "theory": {
-        "title": "Read the Rings",
+        "title": "Score the Rings",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-read.png",
             "imageDescription": "Cole studies the target rings on a rooftop, the gold glowing brightest, reading where the arrow landed.",
-            "caption": "Only gold is live.\nFire only on gold.",
-            "say": "The beacon's control glows with four coloured rings, and only the gold one is live. Hit a dead ring and the beacon stays dark, so you have to read the colour before you shoot. Teach your bow one rule: if your aim is on gold, fire and score, and skip the dead rings."
+            "caption": "Each ring, a different power.\nGold 200, red 150, blue 100.",
+            "say": "The grid's control has four rings, and each one carries a different charge — gold is worth 200 Volt, red 150, blue 100. A marksman reads the ring and scores it right. Add up three good shots to reach 450 and light the grid."
           },
           {
             "type": "concept",
@@ -720,7 +725,7 @@
             }
           }
         ],
-        "body": "The arrow will not always land on gold, Vega warns. A marksman READS where it lands and scores it right. Gold is worth most, black the least. Check the ring, then score it."
+        "body": "Every ring carries a different charge, Vega says. Gold is worth most, then red, then blue. Read where your arrow lands and score it right — add three rings up to 450 Volt."
       },
       "solutionBlocks": {
         "blocks": {
@@ -755,7 +760,150 @@
                     "block": {
                       "type": "archery_take_shots",
                       "fields": {
-                        "N": "1"
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "archery_touching",
+                              "fields": {
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
                       }
                     }
                   }
@@ -804,57 +952,6 @@
             }
           ]
         }
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "x": 32,
-              "y": 32,
-              "next": {
-                "block": {
-                  "type": "archery_glide",
-                  "inputs": {
-                    "X": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    },
-                    "Y": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    }
-                  },
-                  "next": {
-                    "block": {
-                      "type": "archery_take_shots",
-                      "fields": {
-                        "N": "1"
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "type": "archery_when_space",
-              "x": 340,
-              "y": 32,
-              "fields": {
-                "KEY": "space"
-              }
-            }
-          ]
-        }
       }
     },
     {
@@ -866,20 +963,20 @@
         "debugging",
         "conditionals"
       ],
-      "instructions": "Run and watch: the turret's if checks the wrong ring, scoring 0. Fix the ring.",
+      "instructions": "The turret scores every ring — but its gold rule points at the wrong colour, so gold shots score nothing. Run, watch gold fail, and fix it to reach 450.",
       "hints": [
-        "Run it and watch. The arrows land on the gold, but the volts stay on 0. So the if is never firing.",
-        "An if only runs when its question is true. The aim is on gold. Look inside the if: what colour is it checking?",
-        "The sensor says blue, but blue is a dead ring. Click the ring dropdown and change blue to gold, then Run again."
+        "Run it first — watch the gold shots. They light up but the score doesn't move.",
+        "The turret has three rules, but the 200-Volt rule is checking the wrong ring. Gold should add 200 — find where that rule points.",
+        "Change the wrong ring back to gold, then Run. Reach 450 Volt."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
-        "scoreTarget": 600,
+        "scoreTarget": 450,
         "reticle": {
           "startX": 0,
           "startY": 0,
-          "drift": 0
+          "drift": 15
         },
         "requireBlockType": [
           "archery_when_space",
@@ -888,7 +985,7 @@
           "archery_add_score",
           "archery_take_shots"
         ],
-        "forcingHint": "The turret fires but scores nothing. Its if is checking a dead ring. Change the ring colour to gold so it reads the live ring.",
+        "forcingHint": "The turret fires but its gold rule scores nothing — its if is checking a dead ring. Change that ring back to gold.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
@@ -901,8 +998,8 @@
             "type": "story",
             "image": "/demo/archery/p-turret.png",
             "imageDescription": "The Shadow slinks away after sabotaging Vega's turret, which misfires wide of the gold ring in sparks while Cole and Vega look on.",
-            "caption": "Wrong ring, no score.\nFind it and fix it.",
-            "say": "The Shadow got to Vega's backup turret and crossed its wiring. It fires on its own, and it looks perfect, but watch the volts: they never move. The machine is doing exactly what it was told, and what it was told is wrong. Your job tonight is not to shoot. It is to find the Shadow's bug."
+            "caption": "The turret's gold rule\nis pointing at the wrong ring.",
+            "say": "This turret already scores the rings like you just learned — but something's wrong. Its gold rule, the one worth 200 Volt, is checking a dead ring instead of gold, so every gold shot scores nothing. Run it, watch which colour fails, then fix the ring."
           },
           {
             "type": "concept",
@@ -921,7 +1018,7 @@
             }
           }
         ],
-        "body": "The Shadow tampered with Vega's turret. It fires on its own, but it scores nothing. Something in its wiring is wrong. Run it, watch it whiff, and fix the colour its if is checking."
+        "body": "The turret was built to score all three rings, Vega says, but a wire is crossed — the 200-Volt rule reads the wrong ring. Run it, find the miss, fix the ring."
       },
       "starterBlocks": {
         "blocks": {
@@ -956,7 +1053,7 @@
                         "block": {
                           "type": "archery_touching",
                           "fields": {
-                            "RING": "blue"
+                            "RING": "black"
                           }
                         }
                       },
@@ -972,12 +1069,64 @@
                                 }
                               }
                             }
-                          },
-                          "next": {
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
                             "block": {
-                              "type": "archery_broadcast",
+                              "type": "archery_touching",
                               "fields": {
-                                "MSG": "hit"
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
                               }
                             }
                           }
@@ -1040,12 +1189,64 @@
                                 }
                               }
                             }
-                          },
-                          "next": {
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
                             "block": {
-                              "type": "archery_broadcast",
+                              "type": "archery_touching",
                               "fields": {
-                                "MSG": "hit"
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
                               }
                             }
                           }
@@ -1062,25 +1263,28 @@
     },
     {
       "id": "clear-the-whole-panel",
-      "title": "Eyes in the Dark",
+      "title": "Clear the Whole Panel",
       "stepType": "practice",
       "estimatedMinutes": 6,
       "conceptIds": [
         "randomness",
         "conditionals"
       ],
-      "instructions": "Make the aim jump with pick random, then add an if for every ring, and Run to reach 250.",
+      "instructions": "The aim JUMPS to a random spot each shot with pick random. Add an if for EVERY ring — gold, red, blue, black — so no shot is wasted, then reach 600 Volt in 5 shots.",
       "hints": [
-        "The Shadow cut the power, so you shoot blind. Make the aim jump to random spots.",
-        "Drop a pick random -80 to 80 into the glide's x AND y, so it lands anywhere.",
-        "The aim hits every ring now, so add an if for red, blue and black too, then Run."
+        "The aim won't hold still — pick random makes it jump to a new ring each shot. You can't predict it, so cover every ring.",
+        "Add four if blocks: gold add 200, red add 150, blue add 100, black add 50. Then, at the end of when space, glide to pick random -58 to 58 for x and y so the aim jumps each shot.",
+        "Every shot lands somewhere. With an if for every ring, none is wasted — reach 600 Volt in 5 shots."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
-        "scoreTarget": 250,
+        "scoreTarget": 600,
+        "challenge": true,
         "reticle": {
-          "drift": 50
+          "startX": 0,
+          "startY": 0,
+          "drift": 0
         },
         "requireBlockType": [
           "archery_pick_random",
@@ -1088,23 +1292,24 @@
           "archery_when_space",
           "archery_take_shots",
           "controls_if",
-          "archery_touching"
+          "archery_touching",
+          "archery_add_score"
         ],
-        "forcingHint": "Make the aim jump with pick random, then add an if for every ring so no shot is wasted.",
+        "forcingHint": "Cover EVERY ring with an if inside when space, then glide to pick random -58 to 58 so the aim jumps each shot. Keep the take shots block.",
         "assets": {
           "bg": "/demo/archery/bg-blackout.webp"
         }
       },
       "toolbox": "archery-random",
       "theory": {
-        "title": "Eyes in the Dark",
+        "title": "Clear the Whole Panel",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-dark.png",
             "imageDescription": "On a near pitch-dark rooftop the Shadow (a hooded silhouette) has cut the power; Cole aims blind and his arrows scatter all over the target.",
-            "caption": "The lights are out.\nRead every ring.",
-            "say": "The Shadow killed the power to the whole district, and now you are shooting blind. Your aim starts somewhere random and drifts, so you cannot control where each arrow lands. Make the aim wander with pick random, then teach your bow to read EVERY ring it lands on, and drain the panel in the dark."
+            "caption": "The aim jumps at random.\nCover every ring.",
+            "say": "This panel's aim won't hold still — pick random makes it leap to a new spot every shot, high rings and low rings alike. You can't predict where it lands, so a real coder covers every case: an if for gold, red, blue, and black, so no shot is ever wasted. Five shots, 600 Volt."
           },
           {
             "type": "concept",
@@ -1179,7 +1384,7 @@
             }
           }
         ],
-        "body": "The Shadow cut the lights. You cannot aim true in the dark, so let the aim jump with pick random and read every ring it lands on. Gold 200, red 150, blue 100, black 50. Reach 250."
+        "body": "You can't control where a jumping aim lands, Vega says — so don't try. Cover every ring with an if, and every shot scores something. That's how a coder handles the unknown."
       },
       "solutionBlocks": {
         "blocks": {
@@ -1191,62 +1396,9 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "archery_glide",
-                  "inputs": {
-                    "X": {
-                      "block": {
-                        "type": "archery_pick_random",
-                        "inputs": {
-                          "MIN": {
-                            "shadow": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": -80
-                              }
-                            }
-                          },
-                          "MAX": {
-                            "shadow": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": 80
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "Y": {
-                      "block": {
-                        "type": "archery_pick_random",
-                        "inputs": {
-                          "MIN": {
-                            "shadow": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": -80
-                              }
-                            }
-                          },
-                          "MAX": {
-                            "shadow": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": 80
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "next": {
-                    "block": {
-                      "type": "archery_take_shots",
-                      "fields": {
-                        "N": "5"
-                      }
-                    }
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "5"
                   }
                 }
               }
@@ -1370,6 +1522,59 @@
                                       }
                                     }
                                   }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "archery_glide",
+                                    "inputs": {
+                                      "X": {
+                                        "block": {
+                                          "type": "archery_pick_random",
+                                          "inputs": {
+                                            "MIN": {
+                                              "shadow": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": -58
+                                                }
+                                              }
+                                            },
+                                            "MAX": {
+                                              "shadow": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 58
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "Y": {
+                                        "block": {
+                                          "type": "archery_pick_random",
+                                          "inputs": {
+                                            "MIN": {
+                                              "shadow": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": -58
+                                                }
+                                              }
+                                            },
+                                            "MAX": {
+                                              "shadow": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 58
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
                                 }
                               }
                             }
@@ -1394,32 +1599,9 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "archery_glide",
-                  "inputs": {
-                    "X": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    },
-                    "Y": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    }
-                  },
-                  "next": {
-                    "block": {
-                      "type": "archery_take_shots",
-                      "fields": {
-                        "N": "5"
-                      }
-                    }
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "5"
                   }
                 }
               }
@@ -1453,6 +1635,96 @@
                                 "type": "math_number",
                                 "fields": {
                                   "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "archery_touching",
+                              "fields": {
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "archery_touching",
+                                      "fields": {
+                                        "RING": "black"
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "archery_add_score",
+                                      "inputs": {
+                                        "N": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 50
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
                                 }
                               }
                             }

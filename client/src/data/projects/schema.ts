@@ -593,6 +593,10 @@ const ArcheryConfig = z
     winMode: z.enum(["aim", "score", "shoot", "readRing", "loop", "show", "versus"]).optional(),
     scoreTarget: z.number().int().positive().optional(),
     totalShots: z.number().int().positive().optional(),
+    /** Deliberately "slightly challenging": the taught solution is not 100%
+     *  auto-winnable (a random-aim / pick-random step), so the playtest gate
+     *  accepts a high-but-sub-100% win rate for it, like the Duel. */
+    challenge: z.boolean().optional(),
     /** When false, `shoot` (loose the arrow) does NOT auto-score its ring — the
      *  kid must bank points explicitly (`when SPACE { shoot; add 200 to score }`),
      *  so scoring is a taught VARIABLE move, not automatic. Default (true)

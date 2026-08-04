@@ -93,6 +93,9 @@ function execBody(head, st) {
     else if (b.type === "archery_shoot") resolve(st);
     else if (b.type === "archery_broadcast") st.broadcastFired = true;
     else if (b.type === "controls_if") { if (evalBool(b.inputs?.IF0?.block, st)) execBody(b.inputs?.DO0?.block, st); }
+    // a glide INSIDE when-space re-aims for the NEXT press (the shot is already frozen
+    // at st.sx/sy this press; the next press reads the new st.x/y). pick_random re-rolls.
+    else if (b.type === "archery_glide") { [st.x, st.y] = clampBoard(numOf(b.inputs?.X), numOf(b.inputs?.Y)); st.moved = true; }
     b = b.next?.block;
   }
 }
@@ -154,18 +157,20 @@ function playDuel(step) {
 const data = JSON.parse(readFileSync(new URL("../client/src/data/projects/archery-game.json", import.meta.url)));
 const steps = data.tasks.filter((t) => t.stageType === "archery");
 let allOk = true;
-console.log("step                     winMode  target drift  shots  win%  (versus: 2000 runs, >=95%; else 200, =100%)");
+console.log("step                     winMode  target drift  shots  win%  (versus/challenge: 2000+ runs, >=95/80%; else =100%)");
 for (const s of steps) {
   const cfg = s.stageConfig ?? {};
   const drift = cfg.reticle?.drift ?? 0;
   if (!s.solutionBlocks) { console.log(`${s.id.padEnd(24)} NO solutionBlocks`); allOk = false; continue; }
   const isVersus = cfg.winMode === "versus";
-  // the Duel is a random-opponent game (target >=95% winnable, not 100%); big-N to
-  // tighten the estimate. Every other step is 100%-winnable with the taught solution.
-  const runs = isVersus ? 2000 : drift ? 200 : 1;
+  // A step is RANDOM if the aim drifts or the solution rolls pick_random — those need
+  // many runs. `challenge:true` steps are deliberately sub-100% ("slightly challenging",
+  // like the Duel); everything else must be 100%-winnable with the taught solution.
+  const usesRandom = drift > 0 || JSON.stringify(s.solutionBlocks).includes("archery_pick_random");
+  const runs = isVersus ? 2000 : usesRandom ? 4000 : 1;
   let wins = 0; for (let i = 0; i < runs; i++) if ((isVersus ? playDuel : play)(s)) wins++;
   const pct = Math.round((wins / runs) * 100);
-  const ok = isVersus ? pct >= 95 : pct === 100;
+  const ok = isVersus ? pct >= 95 : cfg.challenge ? pct >= 80 : pct === 100;
   if (!ok) allOk = false;
   const n = findTop(s.solutionBlocks, "event_when_flag_clicked")?.next ? "y" : (findTops(s.solutionBlocks, "archery_when_space").length ? "hat" : "?");
   console.log(`${s.id.padEnd(24)} ${(cfg.winMode ?? "score").padEnd(7)} ${String(cfg.scoreTarget ?? "-").padStart(6)} ${String(drift).padStart(5)} ${String(n).padStart(6)}  ${pct}%   ${ok ? "PASS" : "FAIL <<<"}`);
