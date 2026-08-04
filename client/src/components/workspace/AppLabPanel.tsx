@@ -10,6 +10,7 @@ import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
+import { YoungestBlockTray } from "./YoungestBlockTray";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
@@ -213,8 +214,13 @@ export function AppLabPanel({
   perTaskRetain = false,
   teacherSolution,
   teacherSolutionBlocks,
+  experience,
 }: {
   projectId: string;
+  /** Youngest-learner mode ("youngest"): the drag flyout is hidden and a big
+   *  tap-to-connect tray (YoungestBlockTray) is shown instead. Absent = today's
+   *  drag flyout, unchanged. */
+  experience?: "youngest";
   /** Per-task retention (teach lessons). When true, each step keeps its OWN
    *  workspace: entering a step loads that step's saved blocks → its debug
    *  starter (if any, until solved) → the seed green-flag hat, and never a
@@ -924,7 +930,7 @@ export function AppLabPanel({
       // in the left sidebar (AppLabSidebarToolbox) instead. The flyout is
       // unaffected, Blockly renders it as a child of the workspace SVG,
       // not the toolbox HTML.
-      className="h-full w-full flex flex-col applab-merged-toolbox"
+      className={`h-full w-full flex flex-col applab-merged-toolbox${experience === "youngest" ? " applab-youngest" : ""}`}
       style={{ background: "var(--ctp-base)" }}
     >
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
@@ -952,6 +958,10 @@ export function AppLabPanel({
             className="absolute inset-0"
             style={{ background: "var(--ctp-base)" }}
           />
+
+          {/* Youngest mode: the big tap-to-connect tray replaces the drag flyout
+           *  (hidden via the .applab-youngest CSS scope). */}
+          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} />}
 
           {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag

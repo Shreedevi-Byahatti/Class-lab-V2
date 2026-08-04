@@ -223,6 +223,29 @@
     ]
   },
   {
+    "id": "robo-lost-friends",
+    "tasks": [
+      {
+        "id": "wake-robo",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "find-first-friend",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "around-the-rock",
+        "conceptIds": [
+          "sequencing"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tiny-l1-signal",
     "tasks": [
       {

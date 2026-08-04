@@ -447,14 +447,16 @@ export function SproutSidebar({
             <h3 className="min-w-0 text-[14px] font-extrabold leading-tight" style={{ color: "#3a3f55", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "break-word" }}>
               {currentTask.title}
             </h3>
-            <button
-              type="button"
-              onClick={() => onOpenConcept(currentTask)}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
-              style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
-            >
-              📚 Learn
-            </button>
+            {(lesson as { experience?: string }).experience !== "youngest" && (
+              <button
+                type="button"
+                onClick={() => onOpenConcept(currentTask)}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
+                style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
+              >
+                📚 Learn
+              </button>
+            )}
           </div>
           {currentTask.instructions && (
             <div className="text-[13.5px] leading-relaxed" style={{ color: "#3a3f55" }}>{renderInstr(currentTask.instructions)}</div>

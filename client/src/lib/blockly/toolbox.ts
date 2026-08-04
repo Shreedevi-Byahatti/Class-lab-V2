@@ -310,6 +310,33 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
   ],
 };
 
+/** Youngest-learner palette (Kindergarten / early Grade 1): the flag hat +
+ *  the four Move blocks ONLY. No loops/if (nesting can't be tap-placed), no
+ *  workshop typing. Rendered as a big tap tray in `experience:"youngest"`
+ *  mode (YoungestBlockTray), and it doubles as the drag flyout fallback. */
+export const TOOLBOX_ROBO_LOST_FRIENDS = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+      ],
+    },
+  ],
+};
+
 /**
  * Robot Home + Loops toolbox, Sprout-tier with the 🔁 Loops category unlocked.
  * Used by the climb lesson (Counter Cliffs), where stacking many Move-up blocks
@@ -955,6 +982,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-combine": TOOLBOX_ROBOT_HOME_COMBINE,
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
+  "robo-lost-friends": TOOLBOX_ROBO_LOST_FRIENDS,
   "generic": TOOLBOX,
 };
 

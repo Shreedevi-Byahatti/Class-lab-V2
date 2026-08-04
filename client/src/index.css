@@ -569,6 +569,13 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
+/* Youngest mode (experience:"youngest"): the drag flyout + category rail are
+ * replaced by the big tap-to-connect tray (YoungestBlockTray), so hide both. */
+.applab-youngest .blocklyFlyout,
+.applab-youngest .blocklyFlyoutScrollbar,
+.applab-youngest .blocklyToolbox {
+  display: none !important;
+}
 /* v1.7+: continuous-toolbox layout, category rail + always-open palette
  * as the leftmost edge of BlockLab, workspace + stage to the right. */
 .applab-merged-toolbox .blocklyToolbox {

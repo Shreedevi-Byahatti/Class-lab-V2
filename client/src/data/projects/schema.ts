@@ -1038,6 +1038,11 @@ export const ProjectSchema = z.object({
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),
+  /** Youngest-learner experience (Kindergarten / early Grade 1). Opt-in per
+   *  project; ABSENT = today's behavior byte-for-byte (existing lessons are
+   *  untouched). "youngest" turns on tap-to-connect blocks (no drag) + minimal
+   *  single-screen chrome (no tab strip, no Learn detour, no step-jumping). */
+  experience: z.enum(["youngest"]).optional(),
   /** Immersive beats: the LabConcepts board fills the whole panel with the
    *  title + caption + navigation overlaid on top (more room for content).
    *  Opt-in per project; unset = the classic card layout. */

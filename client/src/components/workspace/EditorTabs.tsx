@@ -179,7 +179,9 @@ export function EditorTabs({
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       {/* Tab strip, flat, Gmail-style: icon + label, a colored underline marks
-       *  the active tab; no boxes. One brand accent for the active state. */}
+       *  the active tab. Hidden ENTIRELY when only ONE tab remains (youngest
+       *  single-BlockLab mode) so a 5-year-old sees no tab chrome to get lost in. */}
+      {allTabs.length > 1 && (
       <div
         className="flex items-stretch shrink-0 h-11 overflow-x-auto thin-scroll px-1"
         style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #ece9f4" }}
@@ -254,6 +256,7 @@ export function EditorTabs({
           }
         />
       </div>
+      )}
 
       {/* AI assist panel, matches LabChat pill pattern */}
       {!isOnPseudo && aiOpen && (

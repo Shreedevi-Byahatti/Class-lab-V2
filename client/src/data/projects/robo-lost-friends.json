@@ -1,0 +1,120 @@
+{
+  "id": "robo-lost-friends",
+  "title": "Robo & the Lost Friends",
+  "subtitle": "Tap to walk Robo and bring his lost friends home!",
+  "ageBand": "K-1",
+  "experience": "youngest",
+  "estimatedMinutes": 15,
+  "stage": "maze",
+  "sidebarMode": "stepFocus",
+  "thumbnail": "/tiny/assets/pib-target-mushroom.png",
+  "outcomes": {
+    "skills": [
+      "Tap Move blocks to walk Robo across the meadow",
+      "Put the blocks in the right order, one after another"
+    ],
+    "concepts": [
+      "Events, tap Play to start",
+      "Sequencing, order matters"
+    ],
+    "tools": [
+      "ClassLab BlockLab (tap-to-connect, no dragging)"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "wake-robo",
+      "title": "Wake up, Robo!",
+      "whatYoullLearn": "Tap your very first block",
+      "conceptIds": ["events"],
+      "introducesConcept": "events",
+      "instructions": "Tap the Up button ONE time. Then tap the big green Play button!",
+      "estimatedMinutes": 3,
+      "hints": [
+        "Tap the blue Up button at the bottom, just once.",
+        "Now tap the big green Play button to make Robo go."
+      ],
+      "toolbox": "robo-lost-friends",
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 3, "rows": 3 },
+        "startPos": { "x": 1, "y": 2 },
+        "targetPos": { "x": 1, "y": 1 },
+        "obstacles": [],
+        "crashOnWall": false,
+        "theme": "garden-night",
+        "targetEmoji": "🍄",
+        "robotEmoji": "🤖",
+        "assets": {
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-mushroom.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "stepType": "practice"
+    },
+    {
+      "id": "find-first-friend",
+      "title": "Walk to the friend",
+      "whatYoullLearn": "Blocks run in order",
+      "conceptIds": ["sequencing"],
+      "introducesConcept": "sequencing",
+      "instructions": "Tap Up THREE times to walk all the way up. Then tap Play!",
+      "estimatedMinutes": 3,
+      "hints": [
+        "Count the squares up to the friend: one, two, three.",
+        "Tap the Up button three times, then tap Play."
+      ],
+      "toolbox": "robo-lost-friends",
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 2, "y": 4 },
+        "targetPos": { "x": 2, "y": 1 },
+        "obstacles": [],
+        "crashOnWall": false,
+        "theme": "garden-night",
+        "targetEmoji": "🍪",
+        "robotEmoji": "🤖",
+        "assets": {
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-cookie.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "stepType": "practice"
+    },
+    {
+      "id": "around-the-rock",
+      "title": "Around the rock",
+      "whatYoullLearn": "Mix Up and Right",
+      "conceptIds": ["sequencing"],
+      "instructions": "A bush is in the way! Tap Up, then Right, to walk around it to the friend.",
+      "estimatedMinutes": 3,
+      "hints": [
+        "Trace the path with your finger first: up, then across.",
+        "Tap Up to climb, then tap Right to reach the friend. Then Play!"
+      ],
+      "toolbox": "robo-lost-friends",
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 0, "y": 4 },
+        "targetPos": { "x": 2, "y": 2 },
+        "obstacles": [{ "x": 0, "y": 2 }, { "x": 1, "y": 3 }],
+        "crashOnWall": false,
+        "theme": "garden-night",
+        "targetEmoji": "🧀",
+        "wallEmoji": "🌳",
+        "robotEmoji": "🤖",
+        "assets": {
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "stepType": "practice"
+    }
+  ]
+}

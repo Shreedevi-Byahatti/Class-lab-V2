@@ -1115,6 +1115,10 @@ export function ProjectWorkspacePage() {
   // "Let's try!" flips the centre to this board, while the RIGHT rail runs the
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
   const isMathStage = lesson.stage === "pizza";
+  // Youngest mode (Kindergarten / early G1): collapse the workspace to a single
+  // BlockLab screen — no LabChat / LabBoard / LabConcepts tabs for a 5-year-old
+  // to get lost in. Absent flag = every other lesson keeps all its tabs.
+  const isYoungest = (lesson as { experience?: string }).experience === "youngest";
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
   // a teach/story step shows a friendly empty kitchen (the story plays on the
@@ -1179,6 +1183,7 @@ export function ProjectWorkspacePage() {
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
+        experience={(lesson as { experience?: "youngest" }).experience}
       />
     ) : null;
 
@@ -1224,9 +1229,9 @@ export function ProjectWorkspacePage() {
              * familiar spot (it also keeps a collapsed cell in the rail). LabBoard
              * + BlockLab center tabs stay dropped: no drawing board or blocks in a
              * text-coding lesson. The LabConcepts reader stays for theory/quiz. */
-            chatbotPanel={chatbotNode}
-            whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
-            conceptsPanel={conceptsNode}
+            chatbotPanel={isYoungest ? undefined : chatbotNode}
+            whiteboardPanel={isCodeLab || isYoungest ? undefined : whiteboardNode}
+            conceptsPanel={isYoungest ? undefined : conceptsNode}
             appLabPanel={isCodeLab ? undefined : appLabNode}
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
