@@ -1217,6 +1217,31 @@ export function ProjectWorkspacePage() {
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
         <div className="flex-1 min-h-0 flex flex-col">
+          {isYoungest ? (
+            // Youngest 50/50: the REAL LabConcepts panel (unchanged, just resized)
+            // on the left so the teacher teaches while the child plays on the
+            // right — no tab hopping, and the old empty space is now the lesson.
+            <div className="flex-1 min-h-0 flex">
+              <div
+                className="shrink-0 h-full overflow-hidden"
+                style={{ width: "43%", borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-base)" }}
+              >
+                {conceptsNode}
+              </div>
+              <div className="flex-1 min-w-0 h-full">
+                <YoungestWorkspace
+                  mazeStageRef={mazeStageRef}
+                  task={youngestTask}
+                  isDone={youngestIsDone}
+                  stepIndex={youngestTaskIdx}
+                  stepCount={lesson.tasks.length}
+                  onPrev={youngestTaskIdx > 0 ? () => selectTask(lesson.tasks[youngestTaskIdx - 1].id) : undefined}
+                  onNext={youngestTaskIdx < lesson.tasks.length - 1 ? () => selectTask(lesson.tasks[youngestTaskIdx + 1].id) : undefined}
+                  appLab={appLabNode}
+                />
+              </div>
+            </div>
+          ) : (
           <EditorTabs
             projectId={projectId}
             tabs={tabs}
@@ -1237,25 +1262,10 @@ export function ProjectWorkspacePage() {
             chatbotPanel={isYoungest ? undefined : chatbotNode}
             whiteboardPanel={isCodeLab || isYoungest ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isCodeLab ? undefined : (
-              // Youngest: the BlockLab tab IS the stage-first Play view — the maze
-              // is the hero (fills the middle) with the tap dock below; the empty
-              // code canvas is gone. LabConcepts stays a sibling tab.
-              isYoungest ? (
-                <YoungestWorkspace
-                  mazeStageRef={mazeStageRef}
-                  task={youngestTask}
-                  isDone={youngestIsDone}
-                  stepIndex={youngestTaskIdx}
-                  stepCount={lesson.tasks.length}
-                  onPrev={youngestTaskIdx > 0 ? () => selectTask(lesson.tasks[youngestTaskIdx - 1].id) : undefined}
-                  onNext={youngestTaskIdx < lesson.tasks.length - 1 ? () => selectTask(lesson.tasks[youngestTaskIdx + 1].id) : undefined}
-                  appLab={appLabNode}
-                />
-              ) : appLabNode
-            )}
+            appLabPanel={isCodeLab ? undefined : appLabNode}
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
+          )}
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
          *  bottom is the familiar coding spot; it also keeps a collapsed cell in
