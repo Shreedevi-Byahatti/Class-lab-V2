@@ -576,6 +576,11 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .applab-youngest .blocklyToolbox {
   display: none !important;
 }
+/* The big green GO button breathes so a 5-year-old knows it's the thing to tap. */
+@keyframes rlf-gopulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
 /* v1.7+: continuous-toolbox layout, category rail + always-open palette
  * as the leftmost edge of BlockLab, workspace + stage to the right. */
 .applab-merged-toolbox .blocklyToolbox {

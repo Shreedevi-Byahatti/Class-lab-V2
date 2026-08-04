@@ -4,6 +4,7 @@
  * lesson's onboarding is now just a registry entry, no overlay code changes.
  */
 import { ROBO_SLIDES, ROBO_CONCEPT_CHIPS, type RoboSlide } from "./robo-big-day-out-slides";
+import { ROBO_LOST_FRIENDS_SLIDES, ROBO_LOST_FRIENDS_CONCEPT_CHIPS } from "./robo-lost-friends-slides";
 import { TINY_SLIDES, TINY_CONCEPT_CHIPS } from "./tiny-l1-signal-slides";
 import { TINY_L2_SLIDES, TINY_L2_CONCEPT_CHIPS } from "./tiny-l2-kitchen-slides";
 import { TINY_L3_SLIDES, TINY_L3_CONCEPT_CHIPS } from "./tiny-l3-loops-slides";
@@ -41,6 +42,15 @@ const ROBO: Onboarding = {
   ctaLabel: "Let's go save Robo! 🚀",
   // introVideo intentionally NOT set here yet: the robo intro video is a
   // separate change (own PR + review) — comic work must not alter live robo.
+};
+
+const ROBO_LOST_FRIENDS: Onboarding = {
+  slides: ROBO_LOST_FRIENDS_SLIDES,
+  chips: ROBO_LOST_FRIENDS_CONCEPT_CHIPS,
+  titleEmoji: "🤖",
+  kicker: "New Project",
+  storyLabel: "Robo & the Lost Friends",
+  ctaLabel: "Let's find Robo's friends! 🤖",
 };
 
 const TINY: Onboarding = {
@@ -162,6 +172,7 @@ const ARCHERY: Onboarding = {
 
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
+  if (projectId === "robo-lost-friends") return ROBO_LOST_FRIENDS;
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
   if (projectId === "tiny-l1-signal") return TINY;
   if (projectId === "tiny-l2-kitchen") return TINY_L2;
