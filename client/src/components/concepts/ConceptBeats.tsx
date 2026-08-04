@@ -315,7 +315,7 @@ export function ConceptBeatsPlayer({
             (() => {
               const Custom = LESSON_INTERACTIONS[beat.interaction as string];
               return Custom
-                ? <Custom onDone={() => setSolved(true)} />
+                ? <Custom onDone={() => setSolved(true)} projectId={projectId} />
                 : <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />;
             })()
           ) : isQuestion ? (

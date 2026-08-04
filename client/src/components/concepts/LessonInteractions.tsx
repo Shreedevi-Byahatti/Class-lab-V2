@@ -9,8 +9,9 @@
  *  fixed 500px design width, scaled by the deck's contentScale wrapper. */
 import { useState } from "react";
 import type { ComponentType } from "react";
-import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKER_POSE } from "@/lib/blockly/stages/footballScene";
 import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
+import { useStore } from "@/store";
 
 const LI_KEYFRAMES = `
 @keyframes li-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-5px) } 75% { transform:translateX(5px) } }
@@ -230,11 +231,55 @@ function ReadJumpPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
+/* ─── PICK YOUR PLAYER — the ownership moment, before any coding ──────────── */
+
+function PickPlayerPanel({ onDone, projectId }: { onDone: () => void; projectId?: string }) {
+  const setCharacterField = useStore((s) => s.setCharacterField);
+  const chosen = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.strikerSheet : undefined));
+  const pick = (sheet: string) => {
+    if (projectId) setCharacterField(projectId, "strikerSheet", sheet);
+    onDone(); // the chosen striker now shows in every match (ProjectWorkspacePage merges it)
+  };
+  // Only the 2 non-reward looks are pickable; the champion kit is earned at the final.
+  const OPTIONS = ["striker", "strikerGirl"] as const;
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      <div className="text-center font-extrabold" style={{ fontSize: 16, color: "#1e293b" }}>
+        Pick your player! ⚽
+      </div>
+      <div className="flex items-end justify-center gap-6">
+        {OPTIONS.map((sheet) => {
+          const on = chosen === sheet;
+          return (
+            <button
+              key={sheet}
+              type="button"
+              onClick={() => pick(sheet)}
+              className="rounded-2xl p-3 press-bounce transition-all"
+              style={{
+                border: `3px solid ${on ? OPEN_GREEN : "#e2e8f0"}`,
+                background: on ? "#f0fdf4" : "#ffffff",
+                boxShadow: on ? "0 8px 22px rgba(64,192,87,0.32)" : "0 2px 6px rgba(0,0,0,0.08)",
+              }}
+              aria-label={`Choose this player`}
+            >
+              <FootballSprite sheet={sheet} pose={STRIKER_POSE.idle} height={128} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="text-center" style={{ fontSize: 12.5, color: "#64748b" }}>Tap the striker YOU want to be.</div>
+    </div>
+  );
+}
+
 /** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
-export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void }>> = {
+export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> = {
   "shootout-pick-lane": PickLanePanel,
   "shootout-whistle": WhistlePanel,
   "shootout-read-jump": ReadJumpPanel,
+  "shootout-pick-player": PickPlayerPanel,
 };

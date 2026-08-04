@@ -50,6 +50,12 @@
           },
           {
             "type": "concept",
+            "interaction": "shootout-pick-player",
+            "say": "First, pick YOUR player! This is the striker you will code all the way to the final. Tap the one you want to be.",
+            "teacherNote": "The ownership moment BEFORE any coding: the child picks their striker (two looks). The choice persists and that striker appears in every match. An authored look (the champion kit at the final) still wins, so the reward arc survives."
+          },
+          {
+            "type": "concept",
             "explainer": {
               "term": "Your road to the cup 🗺️",
               "text": "You are building your own World Cup shootout game. Each stage brings a new problem. One **coding idea** beats each problem. Learn all four and the cup is yours.",
@@ -230,8 +236,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot.",
-        "strikerSheet": "strikerGirl"
+        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
       },
       "solutionBlocks": {
         "blocks": {
@@ -553,8 +558,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5.",
-        "strikerSheet": "strikerGirl"
+        "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5."
       },
       "solutionBlocks": {
         "blocks": {
@@ -1058,8 +1062,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot. Score all 5!",
-        "strikerSheet": "strikerGirl"
+        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot. Score all 5!"
       },
       "solutionBlocks": {
         "blocks": {
