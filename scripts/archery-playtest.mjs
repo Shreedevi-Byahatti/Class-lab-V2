@@ -103,9 +103,10 @@ function execBody(head, st) {
 // one playthrough: naive kid pressing SPACE at random drift phases
 function play(step) {
   const cfg = step.stageConfig ?? {};
-  const drift = cfg.reticle?.drift ?? 0;
-  // honor the configured reticle start (matches ArcheryStage: startX ?? -60)
-  const sx0 = cfg.reticle?.startX ?? -60, sy0 = cfg.reticle?.startY ?? -60;
+  const seq = cfg.reticle?.sequence ?? null; // deterministic aim tour (gold→red→blue)
+  const drift = seq ? 0 : (cfg.reticle?.drift ?? 0);
+  // honor the configured reticle start (matches ArcheryStage: sequence[0] ?? startX ?? -60)
+  const sx0 = seq ? seq[0].x : (cfg.reticle?.startX ?? -60), sy0 = seq ? seq[0].y : (cfg.reticle?.startY ?? -60);
   const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false,
     aimTargets: cfg.aimTargets, reachedTargets: (cfg.aimTargets ?? []).map(() => false) };
   const sb = step.solutionBlocks;
@@ -115,11 +116,12 @@ function play(step) {
   // set shown pos = aim (+ optional flag-side shoots already used st.x/y as sx? use aim)
   const presses = Math.max(N, hats.length ? 1 : 0);
   for (let i = 0; i < presses; i++) {
-    if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; [st.sx, st.sy] = clampBoard(st.x + Math.sin(a) * drift, st.y + Math.cos(b) * drift); }
+    if (seq) { const p = seq[Math.min(i, seq.length - 1)]; st.sx = p.x; st.sy = p.y; } // shot i lands on tour point i
+    else if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; [st.sx, st.sy] = clampBoard(st.x + Math.sin(a) * drift, st.y + Math.cos(b) * drift); }
     else { st.sx = st.x; st.sy = st.y; }
     for (const h of hats) execBody(h.inputs?.DO?.block, st);
   }
-  const winSt = { ...st, x: drift ? st.sx : st.x, y: drift ? st.sy : st.y };
+  const winSt = { ...st, x: (drift || seq) ? st.sx : st.x, y: (drift || seq) ? st.sy : st.y };
   return evaluateWin(cfg.winMode ?? "score", winSt, cfg.scoreTarget ?? 200) === "win";
 }
 

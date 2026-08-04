@@ -670,20 +670,32 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Different rings score differently — gold 200, red 150, blue 100. Add an if for each ring, then take 3 shots to reach 450 Volt.",
+      "instructions": "Your aim moves to gold, then red, then blue. Add an if for EACH ring so all three score — reach exactly 450 Volt in 3 shots.",
       "hints": [
-        "Each ring is worth different points: gold 200, red 150, blue 100. The higher rings power the grid faster.",
+        "The aim visits three rings in turn: gold (200), red (150), blue (100).",
         "Inside when space, add three if blocks — touching gold add 200, touching red add 150, touching blue add 100.",
-        "Take 3 shots. Different rings add up — reach 450 Volt to light the grid."
+        "Take 3 shots. 200 + 150 + 100 = 450 Volt lights the grid."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
         "scoreTarget": 450,
+        "shootScores": false,
         "reticle": {
-          "startX": 0,
-          "startY": 0,
-          "drift": 30
+          "sequence": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 35,
+              "y": 0
+            },
+            {
+              "x": 55,
+              "y": 0
+            }
+          ]
         },
         "requireBlockType": [
           "controls_if",
@@ -692,7 +704,7 @@
           "archery_take_shots",
           "archery_add_score"
         ],
-        "forcingHint": "Score different rings inside when space — gold 200, red 150, blue 100 — and keep the take shots block so you can fire.",
+        "forcingHint": "Score every ring the aim visits — gold 200, red 150, blue 100 — with an if for each, and keep the take shots block.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
@@ -705,8 +717,8 @@
             "type": "story",
             "image": "/demo/archery/p-read.png",
             "imageDescription": "Cole studies the target rings on a rooftop, the gold glowing brightest, reading where the arrow landed.",
-            "caption": "Each ring, a different power.\nGold 200, red 150, blue 100.",
-            "say": "The grid's control has four rings, and each one carries a different charge — gold is worth 200 Volt, red 150, blue 100. A marksman reads the ring and scores it right. Add up three good shots to reach 450 and light the grid."
+            "caption": "The aim tours the rings.\nGold 200, red 150, blue 100 = 450.",
+            "say": "Your aim steps from gold to red to blue, one shot each. Gold is worth 200, red 150, blue 100. Add an if for every ring so none is missed — three shots, exactly 450 Volt."
           },
           {
             "type": "concept",
@@ -737,32 +749,9 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "archery_glide",
-                  "inputs": {
-                    "X": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    },
-                    "Y": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    }
-                  },
-                  "next": {
-                    "block": {
-                      "type": "archery_take_shots",
-                      "fields": {
-                        "N": "3"
-                      }
-                    }
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
                   }
                 }
               }
@@ -880,32 +869,9 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "archery_glide",
-                  "inputs": {
-                    "X": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    },
-                    "Y": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    }
-                  },
-                  "next": {
-                    "block": {
-                      "type": "archery_take_shots",
-                      "fields": {
-                        "N": "3"
-                      }
-                    }
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
                   }
                 }
               }
@@ -963,20 +929,32 @@
         "debugging",
         "conditionals"
       ],
-      "instructions": "The turret scores every ring — but its gold rule points at the wrong colour, so gold shots score nothing. Run, watch gold fail, and fix it to reach 450.",
+      "instructions": "The turret scores the same three rings — but its gold rule points at the wrong colour, so the gold shot scores nothing. Run, find the miss, fix it to reach 450.",
       "hints": [
-        "Run it first — watch the gold shots. They light up but the score doesn't move.",
-        "The turret has three rules, but the 200-Volt rule is checking the wrong ring. Gold should add 200 — find where that rule points.",
-        "Change the wrong ring back to gold, then Run. Reach 450 Volt."
+        "Run it — watch the first shot (gold). It lands but the score doesn't move.",
+        "The turret has three rules. The 200-Volt rule should check gold, but it's checking the wrong ring.",
+        "Fix that ring back to gold, then Run. 200 + 150 + 100 = 450."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
         "scoreTarget": 450,
+        "shootScores": false,
         "reticle": {
-          "startX": 0,
-          "startY": 0,
-          "drift": 15
+          "sequence": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 35,
+              "y": 0
+            },
+            {
+              "x": 55,
+              "y": 0
+            }
+          ]
         },
         "requireBlockType": [
           "archery_when_space",
@@ -985,7 +963,7 @@
           "archery_add_score",
           "archery_take_shots"
         ],
-        "forcingHint": "The turret fires but its gold rule scores nothing — its if is checking a dead ring. Change that ring back to gold.",
+        "forcingHint": "The turret's gold rule scores nothing — its if is checking the wrong ring. Change it back to gold.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
@@ -998,8 +976,8 @@
             "type": "story",
             "image": "/demo/archery/p-turret.png",
             "imageDescription": "The Shadow slinks away after sabotaging Vega's turret, which misfires wide of the gold ring in sparks while Cole and Vega look on.",
-            "caption": "The turret's gold rule\nis pointing at the wrong ring.",
-            "say": "This turret already scores the rings like you just learned — but something's wrong. Its gold rule, the one worth 200 Volt, is checking a dead ring instead of gold, so every gold shot scores nothing. Run it, watch which colour fails, then fix the ring."
+            "caption": "The turret's gold rule\nchecks the wrong ring.",
+            "say": "This turret scores the three rings just like you learned — but its 200-Volt rule is checking the wrong ring, so the gold shot scores nothing. Run it, see which shot fails, and fix the ring."
           },
           {
             "type": "concept",
@@ -1298,7 +1276,8 @@
         "forcingHint": "Cover EVERY ring with an if inside when space, then glide to pick random -58 to 58 so the aim jumps each shot. Keep the take shots block.",
         "assets": {
           "bg": "/demo/archery/bg-blackout.webp"
-        }
+        },
+        "shootScores": false
       },
       "toolbox": "archery-random",
       "theory": {
@@ -1974,7 +1953,7 @@
     },
     {
       "id": "the-tallest-tower",
-      "title": "The Duel",
+      "title": "The Duel — Everything at Once",
       "stepType": "practice",
       "estimatedMinutes": 7,
       "conceptIds": [
@@ -1983,7 +1962,7 @@
         "conditionals",
         "variables"
       ],
-      "instructions": "Inside when SPACE, read the ring with if and add to score. Run, take your shots, and out-score the Shadow over 3 rounds.",
+      "instructions": "The finale: put it ALL together. Aim, read EVERY ring with an if, and bank each hit in your score — a program that scores no matter where the arrow lands. Beat the Shadow's random luck in 2 of 3 rounds.",
       "hints": [
         "This is the duel. You aim and read every ring. The Shadow only sprays random arrows.",
         "Inside when SPACE, chain your ring ifs and add each ring's points to score.",
@@ -2021,24 +2000,31 @@
       },
       "toolbox": "archery-5",
       "theory": {
-        "title": "The Duel",
+        "title": "Everything at Once",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-shadow.png",
             "imageDescription": "Dusk rooftops: the hooded Shadow crouches on one ledge, bow ready, facing Cole across the gap with a target between them, the neon city glowing behind and the hawk overhead.",
             "caption": "The Shadow steps out.\nBest of 3 wins the city.",
-            "say": "The last beacon is dark, and the Shadow finally steps into the light with its bow drawn. No more sabotage. Just two archers, one target, three rounds. You aim and read every ring. The Shadow only sprays wild, random arrows and trusts luck. Out-score it in two of the three rounds and dawn is yours."
+            "say": "The Shadow finally steps into the light, bow drawn. It only sprays wild, random arrows and trusts luck. You do something smarter — you write code that scores no matter where an arrow lands. Two rounds out of three and dawn is yours."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "**Read, score, repeat**",
-              "text": "Each round you take your shots, read every ring with **if**, and bank the points in your **score**. Beat the Shadow's random spray in two rounds out of three."
+              "term": "**Cover every case, beat the luck**",
+              "text": "You can't predict the Shadow, or exactly where your own arrow drifts. So a real coder covers **every** case: an **if** for gold, red, blue AND black. A program that handles everything wins against luck."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You just used it all",
+              "text": "Aim (**motion**), fire on **SPACE** (**events**), read the ring (**conditionals**), bank the points (**variables**). Four ideas, one program. That's how real games and apps are built."
             }
           }
         ],
-        "body": "This is it. The Shadow flails with luck. You win with skill. Inside when SPACE, read the ring and add its points to your score. Take your shots each round and out-score the Shadow to save the city."
+        "body": "This is the whole journey in one program, Vega says. You can't control the Shadow or the wind — so you write code that wins anyway, by handling every case. That is what a coder does."
       },
       "solutionBlocks": {
         "blocks": {
@@ -2263,7 +2249,8 @@
             }
           ]
         }
-      }
+      },
+      "whatYoullLearn": "Combine motion, events, conditionals and variables — and cover every case so unpredictable situations can't beat you."
     },
     {
       "id": "the-marksmans-test",

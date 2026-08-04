@@ -632,6 +632,11 @@ const ArcheryConfig = z
         startY: z.number().optional(),
         glideSecs: z.number().positive().optional(),
         drift: z.number().nonnegative().optional(),
+        /** Deterministic aim TOUR: the reticle sits on sequence[0] and steps to
+         *  the next point after each shot. Used to force a "hit gold, then red,
+         *  then blue" step to actually visit each ring (drift can't reach outer
+         *  rings). Overrides drift (a sequenced aim never drifts). */
+        sequence: z.array(z.object({ x: z.number(), y: z.number() }).strict()).min(1).optional(),
       })
       .strict()
       .optional(),
