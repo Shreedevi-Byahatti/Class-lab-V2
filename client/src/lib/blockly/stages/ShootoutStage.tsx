@@ -5,7 +5,7 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
 import { DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
-import { isMuted, playChampionsFanfare, playCrowdAww, playCrowdRoar, playKickThwack, playWhistleSfx, toggleMuted } from "@/lib/sfx";
+import { isMuted, playChampionsFanfare, playCrowdAww, playCrowdRoar, playKeeperSave, playKickThwack, playWhistleSfx, toggleMuted } from "@/lib/sfx";
 
 /**
  * ShootoutStage — the "World Cup: Penalty Shootout" stage (variables, G3-5).
@@ -34,6 +34,9 @@ type Props = {
 };
 
 const FLASH_MS = 700;
+// The read-streak ladder: consecutive goals escalate the celebration so SKILL
+// (reading the keeper) is FELT, not just scored. Resets on any save or miss.
+const SHOOTOUT_STREAK: Record<number, string> = { 2: "TWO IN A ROW!", 3: "HAT-TRICK!", 4: "ON FIRE! 🔥", 5: "UNSTOPPABLE!" };
 const STEP_MS = 150; // a short beat so set/change visibly moves the meter before a shot
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -122,6 +125,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // at the whistle she STANDS (set pose) in her committed lane — the telegraph
   // tell — and only the shot flips her into the dive cell for that lane.
   const [keeperDove, setKeeperDove] = useState(false);
+  // (W-wow) the keeper HOLDS the ball on a save (the caught pose), + a read-streak
+  const [keeperCaught, setKeeperCaught] = useState(false);
+  const streakRef = useRef(0);
+  const [streakLabel, setStreakLabel] = useState("");
   // (game) outfield defender lanes (the escalation) + which lane's defender is
   // mid-JUMP because it just blocked a shot. A moving defender slides lanes via
   // the CSS left transition; the sim decides the lanes, we only draw them.
@@ -211,9 +218,25 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     if (flashTimer.current) clearTimeout(flashTimer.current);
     setFlash(kind);
     flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
-    // (W1) the stadium answers the kick.
-    if (kind === "goal") playCrowdRoar();
-    else playCrowdAww();
+    // (W1/W-wow) the stadium answers the kick, and the read-streak escalates.
+    if (kind === "goal") {
+      streakRef.current += 1;
+      const n = streakRef.current;
+      setStreakLabel(SHOOTOUT_STREAK[n] ?? (n >= 6 ? "LEGENDARY! 🏆" : ""));
+      playCrowdRoar(n - 1); // the roar climbs with the run
+    } else {
+      streakRef.current = 0;
+      setStreakLabel("");
+      if (kind === "soft" || kind === "blocked") {
+        // A KEEPER SAVE, not a miss: the keeper wins the round. Its own cold sound
+        // (fixes the old bug where a save played the crowd's "aww") + the caught pose.
+        playKeeperSave();
+        setKeeperCaught(true);
+        setTimeout(() => setKeeperCaught(false), FLASH_MS + 300);
+      } else {
+        playCrowdAww(); // a wide miss — the keeper wasn't involved
+      }
+    }
     // (W1/W3) the FINAL's win (only the decider sets lives) gets the fanfare —
     // once, on the edge, so replays of the splash don't re-blast it.
     const nowWon = sim.forcingSatisfied();
@@ -370,6 +393,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setRivalFlash(null);
         setKeeperLane(config.keeper?.cover === "reader" ? "none" : simRef.current.nextKeeperLane);
         setKeeperDove(false);
+        setKeeperCaught(false);
+        streakRef.current = 0;
+        setStreakLabel("");
         setWhistle(false);
         setShot(null);
         setDefLanes(simRef.current.defenderLanes);
@@ -493,12 +519,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // and only an actual shot (keeperDove) flips her into that lane's dive cell.
   const isMira = keeperName.includes("Mira");
   const KP = isMira ? KEEPER_MIRA_POSE : KEEPER_POSE; // Mira has her own girl-keeper sheet
-  const keeperPoseCells = !config.keeperReacts || !keeperDove
-    ? KP.set
-    : keeperLane === "left" ? KP.diveLeft
-      : keeperLane === "right" ? KP.diveRight
-        : keeperLane === "centre" ? KP.centre
-          : KP.set;
+  const keeperPoseCells = keeperCaught
+    ? KP.caught // HOLDS the ball on a save — the keeper reacts (was a sliced-but-unused cell)
+    : !config.keeperReacts || !keeperDove
+      ? KP.set
+      : keeperLane === "left" ? KP.diveLeft
+        : keeperLane === "right" ? KP.diveRight
+          : keeperLane === "centre" ? KP.centre
+            : KP.set;
   // The striker's OWN foot-ball IS the penalty ball (his idle sprite carries it),
   // sitting on the penalty spot. On a shot he switches to the ball-less FOLLOW-
   // THROUGH and our ball flies from the foot to the goal — so exactly ONE ball is
@@ -900,11 +928,19 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {/* Outcome flash (four-way — says WHICH variable failed) */}
       {flash && (
         <div className="absolute inset-0 z-20 flex items-center justify-center animate-fade-in" style={{ background: flash === "goal" ? "rgba(255,224,102,0.18)" : "rgba(17,17,27,0.12)", pointerEvents: "none" }}>
-          <div
-            className="px-4 py-2 rounded-full font-extrabold animate-fab-pop whitespace-nowrap"
-            style={{ background: "rgba(17,17,27,0.9)", color: flash === "goal" ? "#ffe066" : "#ffa8a8", fontSize: Math.min(22, Math.max(15, Math.round(base * 0.07))) }}
-          >
-            {FLASH_LABEL[flash]}
+          <div className="flex flex-col items-center gap-1.5 animate-fab-pop">
+            <div
+              className="px-4 py-2 rounded-full font-extrabold whitespace-nowrap"
+              style={{ background: "rgba(17,17,27,0.9)", color: flash === "goal" ? "#ffe066" : "#ffa8a8", fontSize: Math.min(22, Math.max(15, Math.round(base * 0.07))) }}
+            >
+              {FLASH_LABEL[flash]}
+            </div>
+            {/* the read-streak escalation — only on a goal, only from 2+ */}
+            {flash === "goal" && streakLabel && (
+              <div className="px-3 py-1 rounded-full font-black whitespace-nowrap" style={{ background: "linear-gradient(90deg,#ff922b,#ffd43b)", color: "#5a2b00", fontSize: Math.min(15, Math.max(11, Math.round(base * 0.05))), letterSpacing: ".02em" }}>
+                {streakLabel}
+              </div>
+            )}
           </div>
         </div>
       )}
