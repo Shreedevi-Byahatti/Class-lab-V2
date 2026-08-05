@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import * as Blockly from "blockly/core";
+import { rjSound } from "@/lib/youngestSound";
 
 /**
  * Tap-to-connect controls for the YOUNGEST learners (`experience: "youngest"`).
@@ -197,130 +198,153 @@ export function YoungestBlockTray({
 
   const running = status === "running";
 
-  return (
-    <div className="absolute inset-0 z-20 flex flex-col items-stretch gap-2 px-4 pt-2.5 pb-3 pointer-events-none">
-      {/* ── PROGRAM TRACK: a recessed "story track" lane so the plan reads
-       *  left→right and an empty program still looks intentional, not broken. ── */}
-      <div
-        className="pointer-events-auto shrink-0 flex items-center gap-2 rounded-2xl px-3 overflow-x-auto thin-scroll"
-        style={{ height: 46, background: "#FBEEDD", border: "1.5px solid #F1DCC0", boxShadow: "inset 0 2px 6px rgba(120,80,30,0.15)" }}
-      >
-        {steps.length === 0 ? (
-          <span style={{ color: "#B08968", fontWeight: 800, fontSize: 14 }}>Tap an arrow to add a step →</span>
-        ) : (
-          steps.map((s) => {
-            const live = !!highlightId && (s.id === highlightId || s.childId === highlightId);
-            return (
-              <div
-                key={s.id}
-                className="shrink-0 flex items-center justify-center gap-0.5 rounded-xl px-1"
-                style={{
-                  minWidth: s.count != null ? 100 : 40, height: 38,
-                  background: live ? "linear-gradient(135deg, #ffd75e, #ffb020)" : (s.count != null ? "linear-gradient(135deg, #34d399, #10b981)" : "linear-gradient(135deg, #5CA9FF, #3E86F0)"),
-                  border: "2px solid #ffffff",
-                  transform: live ? "scale(1.18)" : "scale(1)",
-                  boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "0 2px 5px rgba(60,40,10,0.18)",
-                  transition: "transform .15s, box-shadow .15s, background .15s",
-                }}
-              >
-                {/* A repeat step shows a big +/- stepper so the child SETS N — the loop
-                 *  is "one block, N steps", decoupled from how many times they tapped. */}
-                {s.count != null ? (
-                  <>
-                    <StepperBtn label="−" onTap={() => !running && bumpRepeat(workspaceRef.current, s.id, -1)} />
-                    <Arrow rotate={DIR_ROTATE[s.dir]} size={20} w={3} stroke={live ? "#5a3a00" : "white"} />
-                    <span style={{ fontSize: 15, fontWeight: 900, color: live ? "#5a3a00" : "white", minWidth: 22, textAlign: "center" }}>✕{s.count}</span>
-                    <StepperBtn label="+" onTap={() => !running && bumpRepeat(workspaceRef.current, s.id, +1)} />
-                  </>
-                ) : (
-                  <Arrow rotate={DIR_ROTATE[s.dir]} size={22} w={3} stroke={live ? "#5a3a00" : "white"} />
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
+  // A soft footstep as each move executes (chip highlight advances) — the
+  // sound of Robo walking, synced to what the child sees light up.
+  useEffect(() => {
+    if (running && highlightId) rjSound.step();
+  }, [highlightId, running]);
 
-      {/* ── CONTROL ROW: Start-over · arrow-pad · (repeat) · Undo · GO hero.
-       *  Three legible zones on the warm console; GO is the biggest, warmest
-       *  thing so a nonreader's eye lands on it first. ── */}
-      <div className="pointer-events-auto flex-1 min-h-0 flex items-center justify-center gap-2.5">
-        {/* Start over — secondary, far LEFT so it's never fat-fingered mid-play. */}
+  // ── Container-query fluid sizing ──────────────────────────────────────────
+  // The dock is a `container-type:inline-size` context (YoungestWorkspace), so
+  // 1cqw = 1% of the play-panel width. Every control grows/shrinks WITH the
+  // panel between a KID-SAFE FLOOR (never below a 5-6yo fingertip) and a desktop
+  // CAP (so they fill a big screen instead of floating tiny). The floors are
+  // load-bearing — never ship the cqw term without them. Tuned so the whole
+  // console row fits from a 1024 landscape iPad (play≈580) to 1920 desktop.
+  const SZ_ARROW = "clamp(58px, 10cqw, 80px)";
+  const SZ_GO = "clamp(84px, 14cqw, 102px)";
+  const SZ_UNDO = "clamp(56px, 9cqw, 72px)";
+  const GAP = "clamp(8px, 1.6cqw, 16px)";
+  const PLATE_GAP = "clamp(6px, 1cqw, 12px)";
+  const PLATE_PAD = "clamp(6px, 1cqw, 10px)";
+
+  return (
+    <div className="absolute inset-0 z-20 flex flex-col items-stretch gap-1.5 px-3 pt-2 pb-2 pointer-events-none">
+      {/* ── LANE ROW: the program "story track" (scrolls) + Start-over pinned
+       *  right. Start-over lives UP here, OUT of the hot control row, so the row
+       *  can never grow wide enough to clip GO on a narrow landscape tablet. ── */}
+      <div className="pointer-events-auto shrink-0 flex items-center gap-2" style={{ height: 44 }}>
+        <div
+          className="flex-1 min-w-0 flex items-center gap-2 rounded-2xl px-3 h-full overflow-x-auto thin-scroll"
+          style={{ background: "#FBEEDD", border: "1.5px solid #F1DCC0", boxShadow: "inset 0 2px 6px rgba(120,80,30,0.15)" }}
+        >
+          {steps.length === 0 ? (
+            <span style={{ color: "#B08968", fontWeight: 800, fontSize: 14 }}>Tap an arrow to add a step →</span>
+          ) : (
+            steps.map((s) => {
+              const live = !!highlightId && (s.id === highlightId || s.childId === highlightId);
+              return (
+                <div
+                  key={s.id}
+                  className="shrink-0 flex items-center justify-center gap-0.5 rounded-xl px-1"
+                  style={{
+                    minWidth: s.count != null ? 100 : 40, height: 34,
+                    background: live ? "linear-gradient(135deg, #ffd75e, #ffb020)" : (s.count != null ? "linear-gradient(135deg, #34d399, #10b981)" : "linear-gradient(135deg, #5CA9FF, #3E86F0)"),
+                    border: "2px solid #ffffff",
+                    transform: live ? "scale(1.18)" : "scale(1)",
+                    boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "0 2px 5px rgba(60,40,10,0.18)",
+                    transition: "transform .15s, box-shadow .15s, background .15s",
+                  }}
+                >
+                  {/* A repeat step shows a big +/- stepper so the child SETS N — the loop
+                   *  is "one block, N steps", decoupled from how many times they tapped. */}
+                  {s.count != null ? (
+                    <>
+                      <StepperBtn label="−" onTap={() => !running && bumpRepeat(workspaceRef.current, s.id, -1)} />
+                      <Arrow rotate={DIR_ROTATE[s.dir]} size={20} w={3} stroke={live ? "#5a3a00" : "white"} />
+                      <span style={{ fontSize: 15, fontWeight: 900, color: live ? "#5a3a00" : "white", minWidth: 22, textAlign: "center" }}>✕{s.count}</span>
+                      <StepperBtn label="+" onTap={() => !running && bumpRepeat(workspaceRef.current, s.id, +1)} />
+                    </>
+                  ) : (
+                    <Arrow rotate={DIR_ROTATE[s.dir]} size={22} w={3} stroke={live ? "#5a3a00" : "white"} />
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
         {onReset && (
           <button
             onClick={() => !running && onReset()}
             aria-label="Start over"
-            className="press-bounce shrink-0 flex flex-col items-center justify-center rounded-2xl"
-            style={{ width: 58, height: 66, background: "#ffffff", color: "#7C8AA6", border: "2px solid #E4C9B4", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
+            title="Start over"
+            className="press-bounce shrink-0 flex items-center justify-center rounded-xl"
+            style={{ width: 44, height: 44, background: "#ffffff", color: "#7C8AA6", border: "2px solid #E4C9B4", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
           >
             <StartOverIcon />
-            <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: 1 }}>Start&nbsp;over</span>
           </button>
         )}
+      </div>
 
-        {/* Arrows grouped on a soft-blue plate — a control cluster, not loose keys. */}
-        <div
-          className="shrink-0 flex items-center gap-2 rounded-3xl px-2.5 py-2"
-          style={{ background: "#EAF2FF", border: "1.5px solid #D3E4FF", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
-        >
-          {BUTTONS.map((m) => (
-            <button
-              key={m.dir}
-              onClick={() => !running && appendUnderFlag(workspaceRef.current, m.type)}
-              aria-label={`Move ${m.label}`}
-              className="press-bounce flex flex-col items-center justify-center rounded-2xl"
-              style={{ width: 70, height: 70, background: "linear-gradient(135deg, #5CA9FF, #3E86F0)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(62,134,240,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
-            >
-              <Arrow rotate={DIR_ROTATE[m.dir]} size={32} />
-              <span style={{ fontSize: 11, fontWeight: 800, marginTop: -2 }}>{m.label}</span>
-            </button>
-          ))}
-          {allowRepeat && (
-            <button
-              onClick={() => !running && addRepeat(workspaceRef.current)}
-              aria-label="Repeat Up"
-              className="press-bounce flex flex-col items-center justify-center rounded-2xl"
-              style={{ width: 74, height: 70, background: "linear-gradient(135deg, #34d399, #10b981)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(16,185,129,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
-            >
-              <RepeatIcon />
-              <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: -2 }}>Repeat</span>
-            </button>
+      {/* ── CONTROL ROW: arrow-pad · (repeat) · Undo · GO hero — container-query
+       *  sized (clamp on cqw) so the row fits 1024 landscape-iPad → 1920 desktop
+       *  with margin to spare at every measured viewport (no clip, no page
+       *  scroll, verified). GO stays the biggest, warmest thing. ── */}
+      <div className="pointer-events-auto flex-1 min-h-0 min-w-0 flex items-center justify-center">
+        <div className="flex items-center" style={{ gap: GAP }}>
+          {/* Arrows grouped on a soft-blue plate — a control cluster, not loose keys. */}
+          <div
+            className="shrink-0 flex items-center rounded-3xl"
+            style={{ gap: PLATE_GAP, padding: PLATE_PAD, background: "#EAF2FF", border: "1.5px solid #D3E4FF", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
+          >
+            {BUTTONS.map((m) => (
+              <button
+                key={m.dir}
+                onClick={() => { if (running) return; rjSound.tap(steps.length); appendUnderFlag(workspaceRef.current, m.type); }}
+                aria-label={`Move ${m.label}`}
+                className="press-bounce flex flex-col items-center justify-center rounded-2xl"
+                style={{ width: SZ_ARROW, height: SZ_ARROW, background: "linear-gradient(135deg, #5CA9FF, #3E86F0)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(62,134,240,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
+              >
+                <Arrow rotate={DIR_ROTATE[m.dir]} size={30} />
+                <span style={{ fontSize: 11, fontWeight: 800, marginTop: -2 }}>{m.label}</span>
+              </button>
+            ))}
+            {allowRepeat && (
+              <button
+                onClick={() => { if (running) return; rjSound.loop(); addRepeat(workspaceRef.current); }}
+                aria-label="Repeat Up"
+                className="press-bounce flex flex-col items-center justify-center rounded-2xl"
+                style={{ width: SZ_ARROW, height: SZ_ARROW, background: "linear-gradient(135deg, #34d399, #10b981)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(16,185,129,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
+              >
+                <RepeatIcon />
+                <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: -2 }}>Repeat</span>
+              </button>
+            )}
+          </div>
+
+          {/* Undo — the child's safety net, a real amber control. */}
+          <button
+            onClick={() => { if (running) return; rjSound.undo(); removeLast(workspaceRef.current); }}
+            aria-label="Remove the last block"
+            className="press-bounce shrink-0 flex flex-col items-center justify-center rounded-2xl"
+            style={{ width: SZ_UNDO, height: SZ_UNDO, background: "linear-gradient(135deg, #FBA94C, #F59E0B)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(245,158,11,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+              <path d="M9 5 L4 10 L9 15 M4 10 H15 a5 5 0 0 1 0 10 H9" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span style={{ fontSize: 11, fontWeight: 800, marginTop: 0 }}>Undo</span>
+          </button>
+
+          {/* The GO / STOP hero — its own soft plate; breathes when idle. */}
+          {onRun && (
+            <div className="shrink-0 rounded-full" style={{ padding: 6, background: running ? "#FFF1F1" : "#ECFDF5" }}>
+              <button
+                onClick={() => { if (running) { onStop?.(); } else { rjSound.go(); onRun?.(); } }}
+                aria-label={running ? "Stop" : "Play"}
+                className="press-bounce flex items-center justify-center rounded-full"
+                style={{
+                  width: SZ_GO, height: SZ_GO, fontSize: "clamp(22px, 3.6cqw, 30px)", fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
+                  background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #22C55E, #16A34A)",
+                  border: "4px solid white",
+                  boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 10px 24px rgba(34,197,94,0.55), inset 0 -4px 0 rgba(0,0,0,0.18)",
+                  animation: !running ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
+                }}
+              >
+                {running ? "⏹" : "GO"}
+              </button>
+            </div>
           )}
         </div>
-
-        {/* Undo — the child's safety net, now a real amber control (not white-on-white). */}
-        <button
-          onClick={() => !running && removeLast(workspaceRef.current)}
-          aria-label="Remove the last block"
-          className="press-bounce shrink-0 flex flex-col items-center justify-center rounded-2xl"
-          style={{ width: 66, height: 70, background: "linear-gradient(135deg, #FBA94C, #F59E0B)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(245,158,11,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
-            <path d="M9 5 L4 10 L9 15 M4 10 H15 a5 5 0 0 1 0 10 H9" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span style={{ fontSize: 11, fontWeight: 800, marginTop: 0 }}>Undo</span>
-        </button>
-
-        {/* The GO / STOP hero — on its own soft plate in the right zone, breathing
-         *  when idle so it's obviously the thing to press. */}
-        {onRun && (
-          <div className="shrink-0 rounded-full p-1.5 ml-1" style={{ background: running ? "#FFF1F1" : "#ECFDF5" }}>
-            <button
-              onClick={() => (running ? onStop?.() : onRun?.())}
-              aria-label={running ? "Stop" : "Play"}
-              className="press-bounce flex items-center justify-center rounded-full"
-              style={{
-                width: 96, height: 96, fontSize: 27, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
-                background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #22C55E, #16A34A)",
-                border: "4px solid white",
-                boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 10px 24px rgba(34,197,94,0.55), inset 0 -4px 0 rgba(0,0,0,0.18)",
-                animation: !running ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
-              }}
-            >
-              {running ? "⏹" : "GO"}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

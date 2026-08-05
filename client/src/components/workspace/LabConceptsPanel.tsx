@@ -468,7 +468,7 @@ function TheoryBody({
          *  canvas width; title / nav / dots keep their classic positions. */}
         {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
             wide screens get a genuinely bigger board instead of dead margins. */}
-        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
+        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : youngest ? "max-w-[640px]" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
           {/* Header clamps to the FITTED board width (reported by the player)
               so the medallion/title and ‹ › nav sit on the board's edges. */}
           <div className="shrink-0 flex items-center justify-between gap-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
@@ -480,7 +480,7 @@ function TheoryBody({
                   onPick={() => setOpenConceptId(primaryConcept.id)}
                 />
               )}
-              <h2 className={`hero-text ${youngest ? "text-[30px]" : "text-2xl"} leading-tight truncate`}>{theory.title}</h2>
+              <h2 className={`hero-text leading-tight truncate ${youngest ? "" : "text-2xl"}`} style={youngest ? { fontSize: "clamp(24px, 2.2vw, 34px)" } : undefined}>{theory.title}</h2>
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>

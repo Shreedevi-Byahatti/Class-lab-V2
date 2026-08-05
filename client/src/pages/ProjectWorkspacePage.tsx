@@ -1222,14 +1222,14 @@ export function ProjectWorkspacePage() {
             // Youngest 50/50: the REAL LabConcepts panel (unchanged, just resized)
             // on the left so the teacher teaches while the child plays on the
             // right — no tab hopping, and the old empty space is now the lesson.
-            <div className="flex-1 min-h-0 flex">
+            <div className="flex-1 min-h-0 rj-split">
               <div
-                className="shrink-0 h-full overflow-hidden flex flex-col justify-center"
-                style={{ width: "50%", borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-base)" }}
+                className="min-w-0 h-full overflow-hidden flex flex-col justify-center"
+                style={{ borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-base)" }}
               >
                 {conceptsNode}
               </div>
-              <div className="flex-1 min-w-0 h-full">
+              <div className="min-w-0 h-full">
                 <YoungestWorkspace
                   mazeStageRef={mazeStageRef}
                   task={youngestTask}
