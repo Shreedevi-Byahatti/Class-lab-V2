@@ -39,7 +39,8 @@ export function YoungestWorkspace({
   const navBtn = "shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-[20px] font-black transition disabled:opacity-25 pointer-events-auto";
   const [muted, setMuted] = useState(rjSound.isMuted());
   // Per-page scene palette so the 5 story pages read as different places.
-  const sceneTheme: SceneTheme = (["morning", "meadow", "hill", "dusk", "party"] as const)[Math.min(Math.max(stepIndex, 0), 4)];
+  //  spring-beep = "climb to Zed" → the HILL scene (which has the lookout tower).
+  const sceneTheme: SceneTheme = (["morning", "meadow", "dusk", "hill", "party"] as const)[Math.min(Math.max(stepIndex, 0), 4)];
 
   // Triumphant sting the moment the step is solved (false→true only, so
   // revisiting an already-done step is silent).
@@ -53,7 +54,7 @@ export function YoungestWorkspace({
       {/* ── LAYERED STORY SCENE — the full-bleed, device-robust world. Replaces
        *  the old floating maze grid + sparse decoration. Every layer is anchored
        *  by % so it fills any aspect ratio without cropping. ── */}
-      <StoryScene theme={sceneTheme} bg={`/robo/junior/bg/${sceneTheme}.webp`} instruction={task?.instructions} />
+      <StoryScene theme={sceneTheme} bg={`/robo/junior/bg/${sceneTheme}.webp`} />
       {/* The real maze still RUNS the tap program (GO), kept MOUNTED but hidden
        *  so the run pipeline works while we move to a gridless story stage. */}
       <div aria-hidden style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none" }}>
@@ -86,6 +87,14 @@ export function YoungestWorkspace({
           {muted ? "🔇" : "🔊"}
         </button>
       </div>
+
+      {/* ONE simple instruction line — its OWN row below the nav (never overlaps
+       *  the page-dots). The only on-screen text; the teacher reads it aloud. */}
+      {!isDone && task?.instructions && (
+        <div className="shrink-0 relative z-10 flex justify-center px-3 pt-2">
+          <div style={{ background: "rgba(255,255,255,0.94)", color: "#22314f", fontWeight: 800, fontSize: "clamp(15px, 1.9vw, 22px)", padding: "8px 18px", borderRadius: 999, boxShadow: "0 6px 18px rgba(0,0,0,0.18)", maxWidth: "94%", textAlign: "center" }}>{task.instructions}</div>
+        </div>
+      )}
 
       {/* The scene IS the play area (it fills behind, inset-0); this flex-1
        *  spacer just holds the vertical space between the top nav and the dock. */}

@@ -46,7 +46,7 @@ function RoboSprite({ walking, hop }: { walking?: boolean; hop?: boolean }) {
   );
 }
 
-export function StoryScene({ theme = "morning", bg, instruction, walking, onTapHero }: { theme?: SceneTheme; bg?: string; instruction?: string; walking?: boolean; onTapHero?: () => void }) {
+export function StoryScene({ theme = "morning", bg, walking, onTapHero }: { theme?: SceneTheme; bg?: string; walking?: boolean; onTapHero?: () => void }) {
   const t = THEMES[theme] ?? THEMES.morning;
   const [broken, setBroken] = useState(false);
   useEffect(() => { setBroken(false); }, [bg]);
@@ -81,13 +81,6 @@ export function StoryScene({ theme = "morning", bg, instruction, walking, onTapH
           <span className="rj-amb" style={{ position: "absolute", left: "88%", bottom: "25%", fontSize: "12vmin", transformOrigin: "bottom center", animation: "rj-sway 6.2s ease-in-out infinite" }}>🌳</span>
           <span style={{ position: "absolute", left: "16%", bottom: "18%", fontSize: "5vmin" }}>🌷</span><span style={{ position: "absolute", left: "78%", bottom: "16%", fontSize: "5vmin" }}>🍄</span>
         </>
-      )}
-
-      {/* ONE simple instruction line — the only text. Short + high-contrast. */}
-      {instruction && (
-        <div className="absolute left-1/2 -translate-x-1/2" style={{ top: "3%", maxWidth: "94%", zIndex: 5 }}>
-          <div style={{ background: "rgba(255,255,255,0.94)", color: "#22314f", fontWeight: 800, fontSize: "clamp(15px, 1.9vw, 22px)", padding: "8px 18px", borderRadius: 999, boxShadow: "0 6px 18px rgba(0,0,0,0.18)", whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>{instruction}</div>
-        </div>
       )}
 
       {/* HERO: the animated Robo sprite in a central-low safe zone, tappable. */}
