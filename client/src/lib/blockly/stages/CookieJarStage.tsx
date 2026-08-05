@@ -3,26 +3,31 @@
  *
  * DESIGN RULE #1: THE CHILD CANNOT READ. Five and six year olds are pre-readers,
  * so nothing on this board may require reading a sentence. Every instruction is
- * carried by a picture, a number, or an arrow. The only words that appear are
- * ones a five-year-old can say and recognise: "cookie", "jar", "full", "ten".
- * (Compare the pizza board, which is Grade 3 and can safely use sentences.)
+ * carried by a picture. The only words allowed are ones a five-year-old can say:
+ * "cookie", "jar", "full", "ten". (Pizza is Grade 3 and can use sentences.)
  *
- * DESIGN RULE #2: QUANTITY BEFORE NUMERAL. A plate shows its cookies as
- * COUNTABLE DOTS in a ten-frame arrangement, with the numeral small beside it.
- * A child who cannot yet read "7" can still count seven cookies and act.
+ * DESIGN RULE #2: QUANTITY BEFORE NUMERAL. A plate shows COUNTABLE cookies laid
+ * out in the ten-frame shape (a row of five, then the rest), so a child who
+ * cannot yet read "7" still sees "five and two more".
  *
- * The game (from Suika, the merge game every child knows) with one rule changed:
- * two plates slide together ONLY IF THEY MAKE TEN. All logic lives in
- * `cookieSim.ts`, proven headless by `scripts/cookie-playtest.mjs`.
+ * DESIGN RULE #3: IT MUST BE A PLACE, NOT A DIAGRAM. The first build floated
+ * objects on a flat cream field and felt dead beside the pizzeria. Everything
+ * now sits IN a kitchen: filled jars land on a real wooden shelf, plates rest on
+ * a counter, and Munch waits at the counter's edge and reacts. Ambient motion
+ * (Munch breathing and blinking, cookies settling, jars flying to the shelf) is
+ * what makes it feel alive rather than printed.
+ *
+ * The game (Suika's merge, one rule changed): two plates combine ONLY IF THEY
+ * MAKE TEN. All logic lives in `cookieSim.ts`, proven headless by
+ * `scripts/cookie-playtest.mjs`; this file is presentation only.
  */
-import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createCookieSim, type CookieConfig as CookieSimConfig } from "./cookieSim";
 
 export type CookieConfig = CookieSimConfig & {
-  /** Optional one-line prompt for the TEACHER to read aloud. Never required
-   *  for the child to understand what to do. */
+  /** A line for the TEACHER to read aloud. Never needed by the child. */
   orderText?: string;
 };
 
@@ -40,92 +45,101 @@ const NOOP: StageHandlers = {
 const REDUCED_MOTION =
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-const COOKIE = "#b5793f";
-const COOKIE_DARK = "#7d5124";
+const DOUGH = "#c98a4b";
+const DOUGH_DARK = "#8a5a28";
+const CHIP = "#5a3312";
 
-/** One cookie. Round, chunky, with chips — recognisable at a glance and at
- *  small sizes, which matters when a child is counting seven of them. */
-function Cookie({ size = 26 }: { size?: number }) {
-  const chip = size * 0.13;
+/** One cookie. Chunky and high-contrast so it stays countable at small sizes. */
+function Cookie({ size = 26, idle = false, delay = 0 }: { size?: number; idle?: boolean; delay?: number }) {
+  const c = size * 0.15;
   return (
-    <span style={{ width: size, height: size, borderRadius: "50%", background: COOKIE,
-      border: `${Math.max(2, size * 0.08)}px solid ${COOKIE_DARK}`, display: "inline-block",
-      position: "relative", flex: "none" }}>
-      <i style={{ position: "absolute", left: "22%", top: "26%", width: chip, height: chip, borderRadius: "50%", background: COOKIE_DARK }} />
-      <i style={{ position: "absolute", left: "58%", top: "20%", width: chip, height: chip, borderRadius: "50%", background: COOKIE_DARK }} />
-      <i style={{ position: "absolute", left: "38%", top: "58%", width: chip, height: chip, borderRadius: "50%", background: COOKIE_DARK }} />
+    <span className={idle ? "cj-float" : ""} style={{
+      width: size, height: size, borderRadius: "50%", flex: "none", display: "inline-block",
+      background: `radial-gradient(circle at 34% 30%, #e0a869 0%, ${DOUGH} 55%, ${DOUGH_DARK} 100%)`,
+      border: `${Math.max(2, size * 0.075)}px solid ${DOUGH_DARK}`, position: "relative",
+      boxShadow: "0 2px 4px rgba(90,51,18,.28)", animationDelay: `${delay}ms`,
+    }}>
+      <i style={{ position: "absolute", left: "20%", top: "24%", width: c, height: c, borderRadius: "50%", background: CHIP }} />
+      <i style={{ position: "absolute", left: "56%", top: "18%", width: c, height: c, borderRadius: "50%", background: CHIP }} />
+      <i style={{ position: "absolute", left: "36%", top: "56%", width: c, height: c, borderRadius: "50%", background: CHIP }} />
+      <i style={{ position: "absolute", left: "66%", top: "58%", width: c * .8, height: c * .8, borderRadius: "50%", background: CHIP }} />
     </span>
   );
 }
 
-/** A plate of cookies, laid out in TWO ROWS OF FIVE — the ten-frame shape — so
- *  a child can SEE that 7 is "five and two more" without counting one by one.
- *  That five-structure is the whole point of the manipulative. */
-function Plate({ n, selected, wrong, onClick, disabled }: {
-  n: number; selected?: boolean; wrong?: boolean; onClick?: () => void; disabled?: boolean;
+/** A plate: the thing the child TOUCHES, so it is the biggest element on the
+ *  board. Cookies sit in the ten-frame shape (five on top, the rest below). */
+function Plate({ n, selected, wrong, onClick, disabled, big = true }: {
+  n: number; selected?: boolean; wrong?: boolean; onClick?: () => void; disabled?: boolean; big?: boolean;
 }) {
+  const s = big ? 30 : 24;
   const top = Math.min(5, n);
   const bottom = Math.max(0, n - 5);
   return (
     <button type="button" onClick={onClick} disabled={disabled}
       aria-label={`Plate of ${n} cookies`} aria-pressed={selected}
-      className={wrong ? "cj-shake" : ""}
+      className={`cj-plate ${wrong ? "cj-shake" : ""} ${selected ? "cj-lift" : ""}`}
       style={{
-        display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-        padding: "12px 14px 8px", borderRadius: 18, cursor: disabled ? "default" : "pointer",
-        background: "#fff8ec",
-        border: selected ? "5px solid #2f8f4e" : wrong ? "5px solid #c8492f" : "5px solid #e8d5b5",
-        boxShadow: selected ? "0 0 0 6px rgba(47,143,78,.22)" : "0 3px 10px rgba(0,0,0,.10)",
-        transition: REDUCED_MOTION ? "none" : "transform .12s ease",
-        transform: selected ? "translateY(-4px)" : "none",
+        display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+        padding: big ? "16px 18px 10px" : "12px 14px 8px", borderRadius: 22,
+        cursor: disabled ? "default" : "pointer",
+        background: "linear-gradient(180deg,#ffffff 0%,#fdf3e2 100%)",
+        border: selected ? "6px solid #2f8f4e" : wrong ? "6px solid #cf4a2c" : "6px solid #efdcc0",
+        boxShadow: selected ? "0 0 0 7px rgba(47,143,78,.25), 0 14px 26px rgba(90,51,18,.28)"
+                            : "0 8px 18px rgba(90,51,18,.22)",
       }}>
-      <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <span style={{ display: "flex", gap: 4 }}>
-          {Array.from({ length: top }).map((_, i) => <Cookie key={i} size={22} />)}
+      <span style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+        <span style={{ display: "flex", gap: 5 }}>
+          {Array.from({ length: top }).map((_, i) => <Cookie key={i} size={s} />)}
         </span>
         {bottom > 0 && (
-          <span style={{ display: "flex", gap: 4 }}>
-            {Array.from({ length: bottom }).map((_, i) => <Cookie key={i} size={22} />)}
+          <span style={{ display: "flex", gap: 5 }}>
+            {Array.from({ length: bottom }).map((_, i) => <Cookie key={i} size={s} />)}
           </span>
         )}
       </span>
-      <span style={{ fontSize: 26, fontWeight: 900, color: "#6b4a12", lineHeight: 1 }}>{n}</span>
+      <span style={{ fontSize: big ? 34 : 26, fontWeight: 900, color: "#6b4212", lineHeight: 1 }}>{n}</span>
     </button>
   );
 }
 
-/** The jar as a TEN FRAME: ten slots in two rows of five. The empty slots are
- *  the question — a child can literally see the gap they need to fill. */
-function Jar({ held, size, highlight, onClick }: {
-  held: number; size: number; highlight?: boolean; onClick?: () => void;
+/** A jar drawn as a TEN FRAME so the gaps are countable. */
+function Jar({ held, size, highlight, onClick, scale = 1 }: {
+  held: number; size: number; highlight?: boolean; onClick?: () => void; scale?: number;
 }) {
   const cols = size >= 10 ? 5 : size;
   const full = held >= size;
+  const slot = 32 * scale;
   return (
     <button type="button" onClick={onClick} disabled={!onClick || full}
       aria-label={full ? "Full jar" : `Jar with ${held} cookies, needs ${size - held} more`}
+      className={highlight ? "cj-lift" : ""}
       style={{ background: "transparent", border: "none", padding: 0, cursor: onClick && !full ? "pointer" : "default" }}>
       <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+        {/* jar lid */}
+        <span style={{ width: slot * cols * .62, height: 9 * scale, borderRadius: 5,
+          background: "linear-gradient(180deg,#c08a52,#966534)", boxShadow: "0 2px 3px rgba(0,0,0,.2)" }} />
         <span style={{
-          display: "grid", gridTemplateColumns: `repeat(${cols}, 30px)`, gap: 5, padding: 10,
-          borderRadius: 14, background: full ? "#d9f0dd" : "#eef4fb",
-          border: highlight ? "5px solid #2f8f4e" : full ? "5px solid #2f8f4e" : "5px solid #b9c9dc",
-          boxShadow: highlight ? "0 0 0 6px rgba(47,143,78,.2)" : "none",
+          display: "grid", gridTemplateColumns: `repeat(${cols}, ${slot}px)`, gap: 5 * scale,
+          padding: 11 * scale, borderRadius: 14,
+          background: full ? "linear-gradient(180deg,#dff3e2,#c7ead0)" : "linear-gradient(180deg,rgba(226,240,252,.95),rgba(206,226,245,.95))",
+          border: `${5 * scale}px solid ${highlight || full ? "#2f8f4e" : "#9fb8d2"}`,
+          boxShadow: highlight ? "0 0 0 7px rgba(47,143,78,.22), 0 10px 20px rgba(0,0,0,.18)" : "0 8px 18px rgba(0,0,0,.18)",
         }}>
           {Array.from({ length: size }).map((_, i) => (
-            <span key={i} style={{ width: 30, height: 30, borderRadius: "50%",
-              background: i < held ? "transparent" : "rgba(0,0,0,.06)",
-              border: i < held ? "none" : "2px dashed rgba(0,0,0,.18)",
+            <span key={i} style={{ width: slot, height: slot, borderRadius: "50%",
+              background: i < held ? "transparent" : "rgba(70,90,110,.10)",
+              border: i < held ? "none" : "2px dashed rgba(70,90,110,.32)",
               display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {i < held && <Cookie size={28} />}
+              {i < held && <Cookie size={slot * .92} />}
             </span>
           ))}
         </span>
-        {full
-          ? <span style={{ fontSize: 22 }}>😋</span>
-          : <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 24, fontWeight: 900, color: "#5b6b7f" }}>
-              {held}<span style={{ fontSize: 18, opacity: .55 }}>/{size}</span>
-            </span>}
+        {!full && (
+          <span style={{ fontSize: 22 * scale, fontWeight: 900, color: "#4b6076" }}>
+            {held}<span style={{ opacity: .5 }}>/{size}</span>
+          </span>
+        )}
       </span>
     </button>
   );
@@ -146,6 +160,19 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     const [picked, setPicked] = useState<number | null>(null);
     const [pickedJar, setPickedJar] = useState<number | null>(null);
     const [wrong, setWrong] = useState<number[]>([]);
+    const [cheer, setCheer] = useState(false);
+    const [blink, setBlink] = useState(false);
+
+    // Munch blinks now and then — the cheapest possible signal that the world
+    // is alive rather than a printed picture.
+    useEffect(() => {
+      if (REDUCED_MOTION) return;
+      const t = window.setInterval(() => {
+        setBlink(true);
+        window.setTimeout(() => setBlink(false), 160);
+      }, 4200 + Math.floor(Math.random() * 2600));
+      return () => window.clearInterval(t);
+    }, []);
 
     const solve = useCallback(() => {
       if (wonRef.current) return;
@@ -169,131 +196,174 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
 
     const done = sim.orderSatisfied();
 
-    /** Failure must be VISIBLE — a pre-reader will not read an error message,
-     *  so the plates shake and the jar stays stubbornly unfilled. */
     const flashWrong = (ids: number[]) => {
       setWrong(ids);
-      window.setTimeout(() => setWrong([]), REDUCED_MOTION ? 0 : 500);
+      window.setTimeout(() => setWrong([]), REDUCED_MOTION ? 0 : 520);
+    };
+    const flashCheer = () => {
+      setCheer(true);
+      window.setTimeout(() => setCheer(false), REDUCED_MOTION ? 0 : 900);
     };
 
     const tapPlate = (i: number) => {
       if (won || sim.mode !== "fill") return;
       if (picked === null) { setPicked(i); return; }
       if (picked === i) { setPicked(null); return; }
-      if (sim.slide(picked, i)) { setPicked(null); bump(); }
+      if (sim.slide(picked, i)) { setPicked(null); bump(); flashCheer(); }
       else { flashWrong([picked, i]); setPicked(null); }
     };
 
     const tapSpare = (p: number) => {
       if (won || sim.mode !== "finish") return;
       if (pickedJar === null) { flashWrong([1000 + p]); return; }
-      if (sim.drop(pickedJar, p)) { setPickedJar(null); bump(); }
+      if (sim.drop(pickedJar, p)) { setPickedJar(null); bump(); flashCheer(); }
       else { flashWrong([1000 + p]); }
     };
 
     return (
-      <div key={resetKey}
-        className="relative w-full h-full flex flex-col items-center justify-center gap-6 p-5 select-none"
-        style={{ background: "linear-gradient(180deg,#fff6e6 0%,#ffeccd 100%)" }}>
-
-        {/* The kitchen, softened right back so it sets the scene without ever
-            competing with the cookies the child has to count. */}
-        <img src="/cookie/kitchen.webp" alt="" aria-hidden draggable={false}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%",
-            objectFit: "cover", opacity: 0.16, pointerEvents: "none" }} />
-        <div style={{ position: "absolute", inset: 0, pointerEvents: "none",
-          background: "linear-gradient(180deg,rgba(255,246,230,.82) 0%,rgba(255,236,205,.9) 100%)" }} />
-
-        {/* Munch waits in the corner and reacts when the order is done —
-            the reason the child is doing any of this. */}
-        <img src="/cookie/munch.png" alt="" aria-hidden draggable={false}
-          className={done && !won ? "cj-wiggle" : ""}
-          style={{ position: "absolute", right: 14, bottom: 10, width: 128, height: 128,
-            objectFit: "contain", pointerEvents: "none", zIndex: 1,
-            filter: won ? "none" : "saturate(.92)",
-            transform: won ? "scale(1.12)" : "none",
-            transition: REDUCED_MOTION ? "none" : "transform .35s cubic-bezier(.34,1.56,.64,1)" }} />
+      <div key={resetKey} className="relative w-full h-full overflow-hidden select-none"
+        style={{ background: "#f3dcb6" }}>
 
         <style>{`
-          @keyframes cj-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 60%{transform:translateX(9px)} }
-          @keyframes cj-pop { 0%{transform:scale(.4);opacity:0} 65%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
-          .cj-shake { animation: cj-shake .5s ease-in-out; }
-          .cj-pop { animation: cj-pop .36s cubic-bezier(.34,1.56,.64,1) both; }
-          @keyframes cj-wiggle { 0%,100%{transform:rotate(0) translateY(0)} 30%{transform:rotate(-5deg) translateY(-6px)} 70%{transform:rotate(5deg) translateY(-6px)} }
-          .cj-wiggle { animation: cj-wiggle 1.1s ease-in-out infinite; }
-          @media (prefers-reduced-motion: reduce){ .cj-shake,.cj-pop,.cj-wiggle{ animation:none !important } }
+          @keyframes cj-shake { 0%,100%{transform:translateX(0) rotate(0)} 20%{transform:translateX(-11px) rotate(-3deg)} 60%{transform:translateX(11px) rotate(3deg)} }
+          @keyframes cj-pop  { 0%{transform:scale(.3) translateY(30px);opacity:0} 65%{transform:scale(1.16) translateY(-6px)} 100%{transform:scale(1) translateY(0);opacity:1} }
+          @keyframes cj-float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+          @keyframes cj-breathe { 0%,100%{transform:scale(1) translateY(0)} 50%{transform:scale(1.035) translateY(-5px)} }
+          @keyframes cj-hop  { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-16px) rotate(-6deg)} 60%{transform:translateY(-6px) rotate(5deg)} }
+          @keyframes cj-steam{ 0%{opacity:0;transform:translateY(6px) scale(.85)} 40%{opacity:.5} 100%{opacity:0;transform:translateY(-26px) scale(1.25)} }
+          .cj-shake  { animation: cj-shake .52s ease-in-out }
+          .cj-pop    { animation: cj-pop .42s cubic-bezier(.34,1.56,.64,1) both }
+          .cj-float  { animation: cj-float 3.4s ease-in-out infinite }
+          .cj-breathe{ animation: cj-breathe 3.2s ease-in-out infinite }
+          .cj-hop    { animation: cj-hop .85s ease-in-out infinite }
+          .cj-steam  { animation: cj-steam 3s ease-in-out infinite }
+          .cj-plate  { transition: transform .16s cubic-bezier(.34,1.56,.64,1) }
+          .cj-plate:hover:not(:disabled) { transform: translateY(-7px) }
+          .cj-lift   { transform: translateY(-8px) }
+          @media (prefers-reduced-motion: reduce){
+            .cj-shake,.cj-pop,.cj-float,.cj-breathe,.cj-hop,.cj-steam{ animation:none !important }
+            .cj-plate:hover:not(:disabled){ transform:none }
+          }
         `}</style>
 
-        {/* THE GOAL, as a picture: one full jar. No sentence to read. */}
-        <div className="flex items-center gap-3" style={{ position: "relative", zIndex: 2 }}>
-          <span style={{ fontSize: 34 }}>🍪</span>
-          <span style={{ fontSize: 30, fontWeight: 900, color: "#6b4a12" }}>= {sim.jar}</span>
-          <Jar held={sim.jar} size={sim.jar} />
+        {/* ── THE KITCHEN ───────────────────────────────────────────── */}
+        <img src="/cookie/kitchen.webp" alt="" aria-hidden draggable={false}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: .92 }} />
+        <div style={{ position: "absolute", inset: 0,
+          background: "linear-gradient(180deg,rgba(255,248,235,.30) 0%,rgba(255,238,208,.14) 40%,rgba(96,58,24,.22) 100%)" }} />
+
+        {/* THE SHELF — where finished jars live, so progress is a place, not a counter */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 132, zIndex: 2 }}>
+          <div style={{ position: "absolute", bottom: 0, left: "3%", right: "3%", height: 15, borderRadius: 4,
+            background: "linear-gradient(180deg,#b07e46,#8a5f31)", boxShadow: "0 7px 14px rgba(90,51,18,.32)" }} />
+          <div style={{ position: "absolute", bottom: 15, left: "5%", right: "5%", display: "flex",
+            alignItems: "flex-end", justifyContent: "center", gap: 22, height: 112 }}>
+            {sim.mode === "fill" && Array.from({ length: sim.jarsFull }).map((_, i) => (
+              <span key={i} className="cj-pop"><Jar held={sim.jar} size={sim.jar} scale={.52} /></span>
+            ))}
+            {sim.mode === "fill" && sim.jarsFull === 0 && (
+              <span style={{ fontSize: 15, fontWeight: 800, color: "#8a6a3a", opacity: .65, paddingBottom: 8 }}>
+                🫙 🫙 🫙
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* ── TAKE: count cookies onto the plate ── */}
-        {sim.mode === "take" && (
-          <div className="flex flex-col items-center gap-6" style={{ position: "relative", zIndex: 2 }}>
-            <Jar held={sim.plate} size={sim.target} />
-            <div className="flex flex-wrap gap-3 justify-center max-w-[460px]">
-              {Array.from({ length: sim.tray }).map((_, i) => (
-                <button key={i} type="button" aria-label="Take one cookie"
-                  className="cj-pop" onClick={() => { if (!won) { sim.take(); bump(); } }}
-                  style={{ background: "transparent", border: "none", cursor: won ? "default" : "pointer", padding: 4 }}>
-                  <Cookie size={44} />
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* ── THE GOAL, as a tiny corner reminder (never confusable with play) ── */}
+        <div style={{ position: "absolute", top: 146, left: 22, zIndex: 3, display: "flex", alignItems: "center", gap: 8,
+          background: "rgba(255,255,255,.9)", padding: "7px 14px", borderRadius: 999,
+          border: "3px solid #e3c99c", boxShadow: "0 4px 10px rgba(90,51,18,.16)" }}>
+          <Cookie size={22} />
+          <span style={{ fontSize: 19, fontWeight: 900, color: "#6b4212" }}>× {sim.jar}</span>
+          <span style={{ fontSize: 19, fontWeight: 900, color: "#6b4212" }}>=</span>
+          <span style={{ display: "grid", gridTemplateColumns: "repeat(5,7px)", gap: 2, padding: 4,
+            borderRadius: 4, background: "#dff3e2", border: "2px solid #2f8f4e" }}>
+            {Array.from({ length: sim.jar }).map((_, i) => (
+              <span key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: DOUGH }} />
+            ))}
+          </span>
+        </div>
 
-        {/* ── FILL: slide two plates that make ten ── */}
-        {sim.mode === "fill" && (
-          <div className="flex flex-col items-center gap-7" style={{ position: "relative", zIndex: 2 }}>
-            <div className="flex gap-3 items-center min-h-[92px]">
-              {Array.from({ length: sim.jarsFull }).map((_, i) => (
-                <span key={i} className="cj-pop"><Jar held={sim.jar} size={sim.jar} /></span>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-4 justify-center max-w-[620px]">
+        {/* ── THE COUNTER: where the child works ───────────────────── */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 132, bottom: 0, zIndex: 2,
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 24, padding: "8px 24px 150px" }}>
+
+          {sim.mode === "take" && (
+            <>
+              <Jar held={sim.plate} size={sim.target} scale={1.05} />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", maxWidth: 560 }}>
+                {Array.from({ length: sim.tray }).map((_, i) => (
+                  <button key={i} type="button" aria-label="Take one cookie" className="cj-plate cj-pop"
+                    onClick={() => { if (!won) { sim.take(); bump(); } }}
+                    style={{ background: "transparent", border: "none", padding: 3, cursor: won ? "default" : "pointer" }}>
+                    <Cookie size={52} idle delay={i * 180} />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {sim.mode === "fill" && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "center", maxWidth: 660 }}>
               {sim.plates.map((n, i) => (
                 <Plate key={`${i}-${n}`} n={n} selected={picked === i}
                   wrong={wrong.includes(i)} disabled={won} onClick={() => tapPlate(i)} />
               ))}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* ── FINISH: fill the gap in a jar ── */}
-        {sim.mode === "finish" && (
-          <div className="flex flex-col items-center gap-7" style={{ position: "relative", zIndex: 2 }}>
-            <div className="flex gap-5 flex-wrap justify-center">
-              {sim.started.map((held, j) => (
-                <Jar key={j} held={held} size={sim.jar} highlight={pickedJar === j}
-                  onClick={() => !won && held < sim.jar && setPickedJar(j)} />
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-4 justify-center max-w-[620px]">
-              {sim.spare.map((n, p) => (
-                <Plate key={`${p}-${n}`} n={n} wrong={wrong.includes(1000 + p)}
-                  disabled={won} onClick={() => tapSpare(p)} />
-              ))}
-            </div>
-          </div>
-        )}
+          {sim.mode === "finish" && (
+            <>
+              <div style={{ display: "flex", gap: 26, flexWrap: "wrap", justifyContent: "center" }}>
+                {sim.started.map((held, j) => (
+                  <Jar key={j} held={held} size={sim.jar} scale={.82} highlight={pickedJar === j}
+                    onClick={() => !won && held < sim.jar && setPickedJar(j)} />
+                ))}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center", maxWidth: 700 }}>
+                {sim.spare.map((n, p) => (
+                  <Plate key={`${p}-${n}`} n={n} big={false} wrong={wrong.includes(1000 + p)}
+                    disabled={won} onClick={() => tapSpare(p)} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
 
-        {/* Confirm — a picture button, not a sentence */}
+        {/* ── THE COUNTER EDGE + MUNCH ─────────────────────────────── */}
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 104, zIndex: 3,
+          background: "linear-gradient(180deg,#c08a52 0%,#a3703c 42%,#8a5a28 100%)",
+          boxShadow: "0 -8px 22px rgba(90,51,18,.28)" }} />
+
+        <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
+          className={won || cheer ? "cj-hop" : done ? "cj-hop" : "cj-breathe"}
+          style={{ position: "absolute", right: 26, bottom: 34, width: 176, height: 176,
+            objectFit: "contain", zIndex: 4, pointerEvents: "none",
+            filter: `drop-shadow(0 10px 18px rgba(90,51,18,.4)) ${blink ? "brightness(.97)" : "none"}`,
+            transform: won ? "scale(1.1)" : "none",
+            transition: REDUCED_MOTION ? "none" : "transform .4s cubic-bezier(.34,1.56,.64,1)" }} />
+
+        {/* crumbs of steam over the counter, so the kitchen breathes */}
+        {!REDUCED_MOTION && [0, 1, 2].map((i) => (
+          <span key={i} className="cj-steam" aria-hidden style={{ position: "absolute", left: `${16 + i * 7}%`,
+            bottom: 96, width: 16, height: 16, borderRadius: "50%", background: "rgba(255,255,255,.55)",
+            filter: "blur(5px)", animationDelay: `${i * 900}ms`, zIndex: 3 }} />
+        ))}
+
+        {/* ── FEED MUNCH ───────────────────────────────────────────── */}
         <button type="button" disabled={!done || won} onClick={() => done && solve()}
           aria-label={won ? "Munch is happy" : "Give the cookies to Munch"}
-          style={{ position: "relative", zIndex: 2,
-            fontSize: 22, fontWeight: 900, padding: "14px 34px", borderRadius: 999, border: "none",
-            display: "flex", alignItems: "center", gap: 10,
-            background: done && !won ? "linear-gradient(135deg,#6cc46f,#2f8f4e)" : "#e6dcc8",
-            color: done && !won ? "#fff" : "#a89a80",
+          className={done && !won ? "cj-hop" : ""}
+          style={{
+            position: "absolute", left: "50%", bottom: 20, transform: "translateX(-50%)", zIndex: 5,
+            fontSize: 24, fontWeight: 900, padding: "16px 40px", borderRadius: 999, border: "none",
+            display: "flex", alignItems: "center", gap: 12,
+            background: done && !won ? "linear-gradient(135deg,#7fd07f,#2f8f4e)" : "rgba(255,255,255,.42)",
+            color: done && !won ? "#fff" : "rgba(107,66,18,.45)",
             cursor: done && !won ? "pointer" : "default",
-            boxShadow: done && !won ? "0 5px 16px rgba(47,143,78,.35)" : "none",
+            boxShadow: done && !won ? "0 8px 24px rgba(47,143,78,.5)" : "none",
           }}>
-          <span style={{ fontSize: 26 }}>{won ? "😋" : "🙂"}</span>
+          <span style={{ fontSize: 30 }}>{won ? "😋" : done ? "🍽️" : "🙂"}</span>
           <span>{won ? "Yum!" : "Feed Munch"}</span>
         </button>
       </div>
