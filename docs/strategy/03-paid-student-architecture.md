@@ -264,7 +264,7 @@ Entitlement array + enforced 403 · lesson-unlock gate with free-tier carve-out 
 per-op price table · idempotency middleware built for credit deltas · durable
 spend stream · public share player + footer hooks · parent brief page ·
 celebration/finale cards · og-ready static hosting · Resend pipeline with 50k/mo
-headroom · 950 students already inside the product · a teacher fleet of 100+34+86
+headroom · ~707 children already inside the product · a teacher fleet of 100+34+86
 being activated this week.
 
 ## 7. First moves (my recommendation, in order)
