@@ -25,6 +25,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createCookieSim, type CookieConfig as CookieSimConfig } from "./cookieSim";
+import { playPlaceTopping, playDing, playSlice, playOrderComplete, preloadPuzzleSfx } from "@/lib/sfx";
 
 export type CookieConfig = CookieSimConfig & {
   /** A line for the TEACHER to read aloud. Never needed by the child. */
@@ -162,9 +163,16 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     const [wrong, setWrong] = useState<number[]>([]);
     const [cheer, setCheer] = useState(false);
     const [blink, setBlink] = useState(false);
+    /** The signature moment: the two plates that just made ten fly to the middle,
+     *  become a jar, and the jar sails up to the shelf. Pizza has no equivalent —
+     *  this is the beat the whole lesson is built around, so it gets real time. */
+    const [merging, setMerging] = useState<{ a: number; b: number } | null>(null);
+    const [munching, setMunching] = useState(false);
 
     // Munch blinks now and then — the cheapest possible signal that the world
     // is alive rather than a printed picture.
+    useEffect(() => { preloadPuzzleSfx(); }, []);
+
     useEffect(() => {
       if (REDUCED_MOTION) return;
       const t = window.setInterval(() => {
@@ -206,18 +214,31 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     };
 
     const tapPlate = (i: number) => {
-      if (won || sim.mode !== "fill") return;
-      if (picked === null) { setPicked(i); return; }
+      if (won || sim.mode !== "fill" || merging) return;
+      if (picked === null) { setPicked(i); playPlaceTopping(); return; }
       if (picked === i) { setPicked(null); return; }
-      if (sim.slide(picked, i)) { setPicked(null); bump(); flashCheer(); }
-      else { flashWrong([picked, i]); setPicked(null); }
+      const a = picked;
+      const makesTen = sim.plates[a] + sim.plates[i] === sim.jar;
+      if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); return; }
+      // Play the flight FIRST, commit to the sim when it lands.
+      setPicked(null);
+      if (REDUCED_MOTION) { sim.slide(a, i); bump(); flashCheer(); playOrderComplete(); return; }
+      setMerging({ a, b: i });
+      playDing();
+      window.setTimeout(() => {
+        sim.slide(a, i);
+        setMerging(null);
+        bump();
+        flashCheer();
+        playOrderComplete();
+      }, 620);
     };
 
     const tapSpare = (p: number) => {
       if (won || sim.mode !== "finish") return;
-      if (pickedJar === null) { flashWrong([1000 + p]); return; }
-      if (sim.drop(pickedJar, p)) { setPickedJar(null); bump(); flashCheer(); }
-      else { flashWrong([1000 + p]); }
+      if (pickedJar === null) { flashWrong([1000 + p]); playSlice(); return; }
+      if (sim.drop(pickedJar, p)) { setPickedJar(null); bump(); flashCheer(); playOrderComplete(); }
+      else { flashWrong([1000 + p]); playSlice(); }
     };
 
     return (
@@ -231,6 +252,16 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           @keyframes cj-breathe { 0%,100%{transform:scale(1) translateY(0)} 50%{transform:scale(1.035) translateY(-5px)} }
           @keyframes cj-hop  { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-16px) rotate(-6deg)} 60%{transform:translateY(-6px) rotate(5deg)} }
           @keyframes cj-steam{ 0%{opacity:0;transform:translateY(6px) scale(.85)} 40%{opacity:.5} 100%{opacity:0;transform:translateY(-26px) scale(1.25)} }
+          @keyframes cj-flyL { 0%{transform:translate(0,0) scale(1);opacity:1} 70%{transform:translate(var(--dx),var(--dy)) scale(.72);opacity:1} 100%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0} }
+          @keyframes cj-born { 0%{transform:scale(.2) rotate(-8deg);opacity:0} 45%{opacity:1} 62%{transform:scale(1.28) rotate(3deg)} 100%{transform:scale(1) rotate(0);opacity:1} }
+          @keyframes cj-toshelf { 0%{transform:translateY(0) scale(1);opacity:1} 100%{transform:translateY(-230px) scale(.5);opacity:0} }
+          @keyframes cj-munch { 0%,100%{transform:scale(1) rotate(0)} 15%{transform:scale(1.1,.9) rotate(-4deg)} 35%{transform:scale(.93,1.12) rotate(4deg)} 55%{transform:scale(1.12,.9) rotate(-3deg)} 78%{transform:scale(.96,1.08) rotate(2deg)} }
+          @keyframes cj-crumb { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(var(--cx),34px) scale(.4)} }
+          .cj-fly    { animation: cj-flyL .62s cubic-bezier(.55,-0.2,.6,1) both }
+          .cj-born   { animation: cj-born .5s cubic-bezier(.34,1.56,.64,1) both }
+          .cj-toshelf{ animation: cj-toshelf .55s cubic-bezier(.5,-0.1,.7,1) .34s both }
+          .cj-munch  { animation: cj-munch .45s ease-in-out 3 }
+          .cj-crumb  { animation: cj-crumb .9s ease-out both }
           .cj-shake  { animation: cj-shake .52s ease-in-out }
           .cj-pop    { animation: cj-pop .42s cubic-bezier(.34,1.56,.64,1) both }
           .cj-float  { animation: cj-float 3.4s ease-in-out infinite }
@@ -241,7 +272,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-plate:hover:not(:disabled) { transform: translateY(-7px) }
           .cj-lift   { transform: translateY(-8px) }
           @media (prefers-reduced-motion: reduce){
-            .cj-shake,.cj-pop,.cj-float,.cj-breathe,.cj-hop,.cj-steam{ animation:none !important }
+            .cj-shake,.cj-pop,.cj-float,.cj-breathe,.cj-hop,.cj-steam,
+            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb{ animation:none !important }
             .cj-plate:hover:not(:disabled){ transform:none }
           }
         `}</style>
@@ -294,7 +326,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", maxWidth: 560 }}>
                 {Array.from({ length: sim.tray }).map((_, i) => (
                   <button key={i} type="button" aria-label="Take one cookie" className="cj-plate cj-pop"
-                    onClick={() => { if (!won) { sim.take(); bump(); } }}
+                    onClick={() => { if (!won) { sim.take(); bump(); playPlaceTopping(); } }}
                     style={{ background: "transparent", border: "none", padding: 3, cursor: won ? "default" : "pointer" }}>
                     <Cookie size={52} idle delay={i * 180} />
                   </button>
@@ -304,11 +336,31 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           )}
 
           {sim.mode === "fill" && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "center", maxWidth: 660 }}>
-              {sim.plates.map((n, i) => (
-                <Plate key={`${i}-${n}`} n={n} selected={picked === i}
-                  wrong={wrong.includes(i)} disabled={won} onClick={() => tapPlate(i)} />
-              ))}
+            <div style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 20,
+              justifyContent: "center", maxWidth: 660 }}>
+              {sim.plates.map((n, i) => {
+                const flying = merging && (merging.a === i || merging.b === i);
+                // the two chosen plates converge on the middle of the row
+                const dir = merging && merging.a === i ? 1 : -1;
+                return (
+                  <span key={`${i}-${n}`} className={flying ? "cj-fly" : ""}
+                    style={flying ? ({ ["--dx" as string]: `${dir * 120}px`, ["--dy" as string]: "-70px", zIndex: 6 } as React.CSSProperties) : undefined}>
+                    <Plate n={n} selected={picked === i} wrong={wrong.includes(i)}
+                      disabled={won || !!merging} onClick={() => tapPlate(i)} />
+                  </span>
+                );
+              })}
+              {/* the jar being born out of the two plates, then sailing to the shelf */}
+              {merging && (
+                <span aria-hidden style={{ position: "absolute", left: "50%", top: "50%",
+                  transform: "translate(-50%,-50%)", zIndex: 7, pointerEvents: "none" }}>
+                  <span className="cj-born" style={{ display: "block" }}>
+                    <span className="cj-toshelf" style={{ display: "block" }}>
+                      <Jar held={sim.jar} size={sim.jar} scale={.8} />
+                    </span>
+                  </span>
+                </span>
+              )}
             </div>
           )}
 
@@ -317,7 +369,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
               <div style={{ display: "flex", gap: 26, flexWrap: "wrap", justifyContent: "center" }}>
                 {sim.started.map((held, j) => (
                   <Jar key={j} held={held} size={sim.jar} scale={.82} highlight={pickedJar === j}
-                    onClick={() => !won && held < sim.jar && setPickedJar(j)} />
+                    onClick={() => { if (!won && held < sim.jar) { setPickedJar(j); playPlaceTopping(); } }} />
                 ))}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center", maxWidth: 700 }}>
@@ -336,12 +388,19 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           boxShadow: "0 -8px 22px rgba(90,51,18,.28)" }} />
 
         <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
-          className={won || cheer ? "cj-hop" : done ? "cj-hop" : "cj-breathe"}
+          className={munching ? "cj-munch" : won || cheer || done ? "cj-hop" : "cj-breathe"}
           style={{ position: "absolute", right: 26, bottom: 34, width: 176, height: 176,
             objectFit: "contain", zIndex: 4, pointerEvents: "none",
             filter: `drop-shadow(0 10px 18px rgba(90,51,18,.4)) ${blink ? "brightness(.97)" : "none"}`,
             transform: won ? "scale(1.1)" : "none",
             transition: REDUCED_MOTION ? "none" : "transform .4s cubic-bezier(.34,1.56,.64,1)" }} />
+
+        {/* crumbs fly when Munch actually eats */}
+        {munching && !REDUCED_MOTION && [0, 1, 2, 3, 4].map((i) => (
+          <span key={i} className="cj-crumb" aria-hidden style={{ position: "absolute", right: 96 + i * 13,
+            bottom: 150, width: 9, height: 9, borderRadius: "50%", background: DOUGH_DARK, zIndex: 5,
+            ["--cx" as string]: `${(i - 2) * 22}px`, animationDelay: `${i * 90}ms` } as React.CSSProperties} />
+        ))}
 
         {/* crumbs of steam over the counter, so the kitchen breathes */}
         {!REDUCED_MOTION && [0, 1, 2].map((i) => (
@@ -351,7 +410,14 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
         ))}
 
         {/* ── FEED MUNCH ───────────────────────────────────────────── */}
-        <button type="button" disabled={!done || won} onClick={() => done && solve()}
+        <button type="button" disabled={!done || won}
+          onClick={() => {
+            if (!done) return;
+            setMunching(true);
+            playOrderComplete();
+            window.setTimeout(() => setMunching(false), REDUCED_MOTION ? 0 : 1400);
+            solve();
+          }}
           aria-label={won ? "Munch is happy" : "Give the cookies to Munch"}
           className={done && !won ? "cj-hop" : ""}
           style={{

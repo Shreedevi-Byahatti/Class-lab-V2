@@ -992,24 +992,51 @@ function Hints({ hints }: { hints: string[] }) {
   );
 }
 
-/** The living kitchen in the right rail for THE COOKIE JAR. Deliberately quiet:
- *  Munch waits, and one jar lands on the shelf for every order the child fills,
- *  so progress is visible as a picture rather than a number. */
+/** The living kitchen in the right rail for THE COOKIE JAR.
+ *
+ *  Pizza keeps its world alive with a still building plus CSS effects. This
+ *  goes one better: a real ambient VIDEO LOOP of Munch in his kitchen — he
+ *  breathes, the fire flickers, steam curls, sunlight drifts. A jar lands on
+ *  the shelf for every order the child fills, so progress is a place.
+ *  The poster frame doubles as the reduced-motion fallback. */
 function CookieKitchenRail({ solved }: { solved: number }) {
+  const reduce = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   return (
-    <div className="relative w-full h-full overflow-hidden" style={{ background: "#f7e6c8" }}>
-      <img src="/cookie/kitchen.webp" alt="" aria-hidden draggable={false}
-        className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(255,246,230,.18) 0%,rgba(255,236,205,.42) 100%)" }} />
-      <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
-        className="absolute" style={{ left: "6%", bottom: "6%", width: "42%", objectFit: "contain",
-          filter: "drop-shadow(0 8px 18px rgba(0,0,0,.28))" }} />
-      {/* One jar per finished order — the shelf fills as the lesson goes on. */}
-      <div className="absolute flex gap-2" style={{ right: "8%", bottom: "12%" }}>
-        {Array.from({ length: solved }).map((_, i) => (
-          <span key={i} aria-hidden style={{ fontSize: 30, filter: "drop-shadow(0 3px 6px rgba(0,0,0,.25))" }}>🍪</span>
-        ))}
-      </div>
+    <div className="relative w-full h-full overflow-hidden" style={{ background: "#f0dcbb" }}>
+      <video
+        autoPlay={!reduce}
+        muted
+        loop
+        playsInline
+        poster="/cookie/munch-alive.jpg"
+        preload="auto"
+        className="absolute inset-0 w-full h-full"
+        style={{ objectFit: "cover" }}
+        onCanPlay={(e) => { if (!reduce) e.currentTarget.play().catch(() => {}); }}
+      >
+        {!reduce && <source src="/cookie/munch-alive.mp4" type="video/mp4" />}
+      </video>
+      {/* warm vignette so the shelf reads on top of the loop */}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(90,51,18,.28) 100%)" }} />
+
+      {/* One jar per finished order, on a little shelf. */}
+      {solved > 0 && (
+        <div className="absolute" style={{ left: 0, right: 0, top: 16 }}>
+          <div className="flex justify-center gap-3">
+            {Array.from({ length: solved }).map((_, i) => (
+              <span key={i} style={{ display: "grid", gridTemplateColumns: "repeat(5,7px)", gap: 2, padding: 5,
+                borderRadius: 6, background: "rgba(223,243,226,.95)", border: "2px solid #2f8f4e",
+                boxShadow: "0 4px 10px rgba(0,0,0,.28)" }}>
+                {Array.from({ length: 10 }).map((_, k) => (
+                  <span key={k} style={{ width: 7, height: 7, borderRadius: "50%", background: "#c98a4b" }} />
+                ))}
+              </span>
+            ))}
+          </div>
+          <div className="mx-auto" style={{ width: "72%", height: 8, marginTop: 5, borderRadius: 3,
+            background: "linear-gradient(180deg,#b07e46,#8a5f31)", boxShadow: "0 4px 8px rgba(90,51,18,.4)" }} />
+        </div>
+      )}
     </div>
   );
 }
