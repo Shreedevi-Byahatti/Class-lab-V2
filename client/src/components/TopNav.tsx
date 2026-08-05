@@ -110,8 +110,8 @@ export function TopNav() {
           <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
             {lessonMeta?.title ?? "Loading…"}
           </span>
-          {projectId && lessonMeta && <ReplayStoryButton projectId={projectId} />}
-          {lessonMeta && totalInLesson > 0 && (
+          {projectId && lessonMeta && !isYoungest && <ReplayStoryButton projectId={projectId} />}
+          {!isYoungest && lessonMeta && totalInLesson > 0 && (
             <>
               <NavSep />
               <span

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { rjSound } from "@/lib/youngestSound";
+import { StoryScene, type SceneTheme } from "./StoryScene";
 
 /**
  * Stage-first "Play" view for the youngest tier (experience:"youngest").
@@ -37,6 +38,8 @@ export function YoungestWorkspace({
 }) {
   const navBtn = "shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-[20px] font-black transition disabled:opacity-25 pointer-events-auto";
   const [muted, setMuted] = useState(rjSound.isMuted());
+  // Per-page scene palette so the 5 story pages read as different places.
+  const sceneTheme: SceneTheme = (["morning", "meadow", "hill", "dusk", "party"] as const)[Math.min(Math.max(stepIndex, 0), 4)];
 
   // Triumphant sting the moment the step is solved (false→true only, so
   // revisiting an already-done step is silent).
@@ -47,22 +50,14 @@ export function YoungestWorkspace({
   }, [isDone]);
   return (
     <div className="h-full w-full flex flex-col relative overflow-hidden" style={{ background: "linear-gradient(180deg,#8fd0ff 0%,#c8ecff 46%,#8ccf4e 46%,#6fb63a 100%)" }}>
-      {/* ── scene decoration (behind everything) ── */}
-      <div aria-hidden className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-        {/* A LIVING world: the sun breathes, clouds drift at three speeds
-         *  (parallax depth), trees sway from the base. All `rj-amb` so a
-         *  reduced-motion viewer gets the calm still scene. */}
-        <div className="rj-amb" style={{ position: "absolute", top: 30, right: "6%", width: 84, height: 84, borderRadius: "50%", background: "radial-gradient(circle at 40% 40%, #FFEFA6, #FFC93C)", boxShadow: "0 0 46px 14px rgba(255,201,60,0.45)", animation: "rj-breathe 5s ease-in-out infinite" }} />
-        <div className="rj-amb" style={{ ...cloud(64, "auto", 120, 120), animation: "rj-cloud-drift 44s ease-in-out infinite alternate" }} />
-        <div className="rj-amb" style={{ ...cloud(120, 180, "auto", 90, 0.75), animation: "rj-cloud-drift 33s ease-in-out infinite alternate" }} />
-        <div className="rj-amb" style={{ ...cloud(150, "auto", 40, 84, 0.7), animation: "rj-cloud-drift 52s ease-in-out infinite alternate-reverse" }} />
-        <div style={hill(-60, "#9ad257", 0.6)} /><div style={hill(null, "#8ac84a", 0.6)} />
-        <span className="rj-amb" style={{ ...bush("5.5%", 44), transformOrigin: "bottom center", animation: "rj-sway 5.5s ease-in-out infinite" }}>🌳</span>
-        <span className="rj-amb" style={{ ...bush("93%", 44), transformOrigin: "bottom center", animation: "rj-sway 6.2s ease-in-out infinite" }}>🌳</span>
-        <span style={bush("12%", 26, true)}>🌷</span><span style={bush("86%", 26, true)}>🍄</span>
-        {/* Robo's house — the finale destination — anchors the left gutter so the
-         *  empty meadow reads as a place, not dead space. */}
-        <span style={bush("7%", 40, true)}>🏠</span><span style={bush("90%", 24, true)}>🌼</span>
+      {/* ── LAYERED STORY SCENE — the full-bleed, device-robust world. Replaces
+       *  the old floating maze grid + sparse decoration. Every layer is anchored
+       *  by % so it fills any aspect ratio without cropping. ── */}
+      <StoryScene theme={sceneTheme} />
+      {/* The real maze still RUNS the tap program (GO), kept MOUNTED but hidden
+       *  so the run pipeline works while we move to a gridless story stage. */}
+      <div aria-hidden style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none" }}>
+        <MazeStage ref={mazeStageRef} config={task?.stageConfig as unknown as MazeConfig} solved={isDone} />
       </div>
 
       {/* WIN CELEBRATION — the emotional payoff a watching parent converts on.
@@ -92,12 +87,9 @@ export function YoungestWorkspace({
         </button>
       </div>
 
-      {/* ── THE HERO: the framed maze board sits IN the world ── */}
-      <div className="flex-1 min-h-0 relative z-10 flex items-center justify-center p-2">
-        <div className="relative" style={{ height: "100%", aspectRatio: "1/1", maxWidth: "100%", borderRadius: 24, border: "6px solid #ffffff", boxShadow: "0 18px 44px -12px rgba(20,60,10,0.5)", overflow: "hidden" }}>
-          <MazeStage ref={mazeStageRef} config={task?.stageConfig as unknown as MazeConfig} solved={isDone} />
-        </div>
-      </div>
+      {/* The scene IS the play area (it fills behind, inset-0); this flex-1
+       *  spacer just holds the vertical space between the top nav and the dock. */}
+      <div className="flex-1 min-h-0 relative z-10 pointer-events-none" />
 
       {/* ── the control dock: a WARM CONSOLE that rises out of the meadow, not a
        *  flat white slab. A grass "ground-lip" flows the floor into the console;
