@@ -53,7 +53,7 @@ export function YoungestWorkspace({
       {/* ── LAYERED STORY SCENE — the full-bleed, device-robust world. Replaces
        *  the old floating maze grid + sparse decoration. Every layer is anchored
        *  by % so it fills any aspect ratio without cropping. ── */}
-      <StoryScene theme={sceneTheme} />
+      <StoryScene theme={sceneTheme} bg={`/robo/junior/bg/${sceneTheme}.webp`} instruction={task?.instructions} />
       {/* The real maze still RUNS the tap program (GO), kept MOUNTED but hidden
        *  so the run pipeline works while we move to a gridless story stage. */}
       <div aria-hidden style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none" }}>
