@@ -70,18 +70,16 @@ export function YoungestWorkspace({
        *  full-screen confetti) on the last one. */}
       {isDone && <WinCelebration stepIndex={stepIndex} isFinale={stepIndex >= stepCount - 1} />}
 
-      {/* ── instruction speech bubble + step nav ── */}
+      {/* ── page nav + progress dots (ScratchJr-style, NO text — the teacher
+       *  narrates; a non-reader gets no value from a title string). ── */}
       <div className="shrink-0 relative z-10 flex items-center gap-2 px-3 pt-3">
-        <button className={navBtn} onClick={onPrev} disabled={stepIndex <= 0} aria-label="Previous step" style={{ background: "rgba(255,255,255,0.85)", color: "#5a6a95" }}>←</button>
-        <div className="flex-1 flex justify-center">
-          {/* GOAL only — the title. The concrete "do this" cue lives in the plan
-           *  track (dock), where the child acts; teaching lives in the LEFT beats.
-           *  This kills the old redundancy of teaching the move in three places. */}
-          <div className="max-w-[94%] rounded-2xl px-5 py-2.5 text-center" style={{ background: "#fff", border: "2px solid #ffe1a6", boxShadow: "0 6px 18px rgba(0,0,0,0.12)" }}>
-            <span className="font-extrabold" style={{ color: "#22314f", fontSize: "clamp(18px, 1.8vw, 26px)" }}>{task?.title}</span>
-          </div>
+        <button className={navBtn} onClick={onPrev} disabled={stepIndex <= 0} aria-label="Previous page" style={{ background: "rgba(255,255,255,0.85)", color: "#5a6a95" }}>←</button>
+        <div className="flex-1 flex justify-center items-center gap-1.5" aria-hidden>
+          {Array.from({ length: stepCount }).map((_, i) => (
+            <span key={i} style={{ width: i === stepIndex ? 22 : 9, height: 9, borderRadius: 9, background: i === stepIndex ? "#ff924c" : "rgba(255,255,255,0.75)", boxShadow: "0 1px 2px rgba(0,0,0,0.12)", transition: "width .2s, background .2s" }} />
+          ))}
         </div>
-        <button className={navBtn} onClick={onNext} disabled={stepIndex >= stepCount - 1} aria-label="Next step" style={{ background: "rgba(255,255,255,0.85)", color: "#5a6a95" }}>→</button>
+        <button className={navBtn} onClick={onNext} disabled={stepIndex >= stepCount - 1} aria-label="Next page" style={{ background: "rgba(255,255,255,0.85)", color: "#5a6a95" }}>→</button>
         {/* Sound toggle (teacher/parent control). Small, out of the child's flow. */}
         <button
           className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-[16px] transition pointer-events-auto"

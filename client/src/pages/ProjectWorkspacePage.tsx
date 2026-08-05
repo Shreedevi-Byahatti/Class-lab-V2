@@ -1220,28 +1220,21 @@ export function ProjectWorkspacePage() {
       <div className="flex-1 min-w-0 flex flex-col relative">
         <div className="flex-1 min-h-0 flex flex-col">
           {isYoungest ? (
-            // Youngest 50/50: the REAL LabConcepts panel (unchanged, just resized)
-            // on the left so the teacher teaches while the child plays on the
-            // right — no tab hopping, and the old empty space is now the lesson.
-            <div className="flex-1 min-h-0 rj-split">
-              <div
-                className="min-w-0 h-full overflow-hidden flex flex-col justify-center"
-                style={{ borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-base)" }}
-              >
-                {conceptsNode}
-              </div>
-              <div className="min-w-0 h-full">
-                <YoungestWorkspace
-                  mazeStageRef={mazeStageRef}
-                  task={youngestTask}
-                  isDone={youngestIsDone}
-                  stepIndex={youngestTaskIdx}
-                  stepCount={lesson.tasks.length}
-                  onPrev={youngestTaskIdx > 0 ? () => selectTask(lesson.tasks[youngestTaskIdx - 1].id) : undefined}
-                  onNext={youngestTaskIdx < lesson.tasks.length - 1 ? () => selectTask(lesson.tasks[youngestTaskIdx + 1].id) : undefined}
-                  appLab={appLabNode}
-                />
-              </div>
+            // Youngest tier is now story-first (ScratchJr-style): NO LabConcepts
+            // teaching panel, NO tabs — the play world is FULL-BLEED and the
+            // teacher narrates. Learning is in the doing (sequencing/loops/events
+            // via the blocks), not slides.
+            <div className="flex-1 min-h-0">
+              <YoungestWorkspace
+                mazeStageRef={mazeStageRef}
+                task={youngestTask}
+                isDone={youngestIsDone}
+                stepIndex={youngestTaskIdx}
+                stepCount={lesson.tasks.length}
+                onPrev={youngestTaskIdx > 0 ? () => selectTask(lesson.tasks[youngestTaskIdx - 1].id) : undefined}
+                onNext={youngestTaskIdx < lesson.tasks.length - 1 ? () => selectTask(lesson.tasks[youngestTaskIdx + 1].id) : undefined}
+                appLab={appLabNode}
+              />
             </div>
           ) : (
           <EditorTabs

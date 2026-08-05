@@ -233,7 +233,7 @@ export function YoungestBlockTray({
           style={{ background: "#FBEEDD", border: "1.5px solid #F1DCC0", boxShadow: "inset 0 2px 6px rgba(120,80,30,0.15)" }}
         >
           {steps.length === 0 ? (
-            <span style={{ color: "#B08968", fontWeight: 800, fontSize: 14 }}>{cue ? `👉 ${cue}` : "Tap an arrow to add a step →"}</span>
+            <span aria-hidden style={{ fontSize: 20, opacity: 0.45 }}>👆</span>
           ) : (
             steps.map((s) => {
               const live = !!highlightId && (s.id === highlightId || s.childId === highlightId);
@@ -300,7 +300,6 @@ export function YoungestBlockTray({
                 style={{ width: SZ_ARROW, height: SZ_ARROW, background: "linear-gradient(135deg, #5CA9FF, #3E86F0)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(62,134,240,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
               >
                 <Arrow rotate={DIR_ROTATE[m.dir]} size={30} />
-                <span style={{ fontSize: 11, fontWeight: 800, marginTop: -2 }}>{m.label}</span>
               </button>
             ))}
             {allowRepeat && (
@@ -311,7 +310,6 @@ export function YoungestBlockTray({
                 style={{ width: SZ_ARROW, height: SZ_ARROW, background: "linear-gradient(135deg, #34d399, #10b981)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(16,185,129,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
               >
                 <RepeatIcon />
-                <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: -2 }}>Repeat</span>
               </button>
             )}
           </div>
@@ -326,7 +324,6 @@ export function YoungestBlockTray({
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
               <path d="M9 5 L4 10 L9 15 M4 10 H15 a5 5 0 0 1 0 10 H9" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span style={{ fontSize: 11, fontWeight: 800, marginTop: 0 }}>Undo</span>
           </button>
 
           {/* The GO / STOP hero — its own soft plate; breathes when idle. */}
