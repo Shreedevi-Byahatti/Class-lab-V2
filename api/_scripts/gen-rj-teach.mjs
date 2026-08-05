@@ -22,14 +22,15 @@ const lesson = JSON.parse(readFileSync(`${ROOT}/client/src/data/projects/robo-ju
 const teach = [];
 for (const t of lesson.tasks) for (const b of (t.theory?.beats ?? [])) {
   if (b.image?.startsWith("/robo/junior/teach/")) {
-    teach.push({ id: b.image.split("/").pop().replace(".png", ""), prompt: b.imageDescription, ar: "16:9", dir: TEACH_OUT, key: false });
+    // 1:1 to MATCH the square youngest card — 16:9 got side-cropped by object-cover.
+    teach.push({ id: b.image.split("/").pop().replace(/\.(png|webp)$/, ""), prompt: b.imageDescription, ar: "1:1", dir: TEACH_OUT, key: false });
   }
 }
 
 // 4 new maze-goal sprites (chunky green-screen, keyed to transparent later)
 const SPR = `chunky cute 16-bit pixel-art video-game sprite, thick dark outline, clean readable pixels, soft cheerful warm colors, kid-friendly. CENTERED and full on a FLAT UNIFORM PURE GREEN (#00FF00) background, nothing else. No text, no words, no letters, no grid, no drop shadow on the ground.`;
 const targets = [
-  { id: "slide", prompt: `A bright cheerful playground SLIDE, rainbow-colored with a little ladder and a curvy chute, fun and inviting. ${SPR}`, ar: "1:1", dir: TMP, key: true },
+  { id: "slide", prompt: `A classic kids' PLAYGROUND SLIDE seen from the side, instantly recognizable: a straight blue ladder on the left, a wide smooth curved red-and-yellow slide chute going down to the right, standing on little legs. Simple and clear. ${SPR}`, ar: "1:1", dir: TMP, key: true },
   { id: "pip", prompt: `A cute small bouncy round ROBOT buddy named Pip, teal and yellow, big happy eyes, tiny antenna, little wheels, waving hello, joyful. ${SPR}`, ar: "1:1", dir: TMP, key: true },
   { id: "zed", prompt: `A tall friendly LOOKOUT ROBOT named Zed, slim body, a telescope-eye on top, a small antenna, gentle smile, standing proud. ${SPR}`, ar: "1:1", dir: TMP, key: true },
   { id: "party", prompt: `A glowing colorful PARTY DOME tent with balloons, streamers, a little flag on top and confetti sparkles, festive and welcoming. ${SPR}`, ar: "1:1", dir: TMP, key: true },
