@@ -75,15 +75,19 @@ build problem.
 | Metric | Value |
 |---|---|
 | Rooms | 724 (154 archived) |
-| Rooms `type=classroom` (paid) | **3** |
-| Students | 950 |
-| Students `type=paid` | **5** |
+| Rooms `type=classroom` | **3 — all named "Test Classroom", created 2026-07-06** |
+| Student rows | 952 (≈707 distinct children — see `01` §0) |
+| Students `type=paid` | **5 — all named "Test Kid 1/2", 4 never opened a link** |
 | `student_progress` rows | 783 — *≤1 per student, consistent with the single-row PK* |
-| Progress rows with `completed_at` | 109 (~14% of starters) |
+| Progress rows with `completed_at` | 109 |
 | `student_events` rows | 4,639 (session-opens + quiz answers + ai calls; nothing else ever emitted) |
 
-Funnel as measurable today: **950 in → 109 completed something → 5 paid.**
-Nothing in between is recorded.
+**The paid track has never run in production.** Those 5 rows are development
+test data from the day the feature was built, so no conversion rate can be
+computed from this database at all. The real number — **61 of 550 unique
+students, ~11%** — comes from BrightChamps' sales systems, and the product
+holds no record of a single one of those conversions: no trial outcome, no
+link from a trial room to a paid one, no cross-teacher ops view.
 
 ---
 
