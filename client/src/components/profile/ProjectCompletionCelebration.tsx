@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { OptImage } from "@/components/shared/OptImage";
+import { useMatch } from "react-router-dom";
 import { useStore } from "@/store";
 import { avatarStyle } from "@/lib/profile";
 import { Confetti } from "./Confetti";
@@ -44,11 +45,18 @@ export function ProjectCompletionCelebration() {
   // Which project just completed (and hasn't had its finale shown yet).
   const [celebrating, setCelebrating] = useState<string | null>(null);
 
+  // SCOPE GUARD: this component is mounted app-wide, so without this it fires
+  // for ANY project holding a stale `completedAt` — e.g. Robo's finale erupting
+  // in the middle of an unrelated maths lesson. Only ever celebrate the project
+  // the child is actually looking at.
+  const openProjectId = useMatch("/projects/:projectId")?.params.projectId;
+
   // Detect a not-yet-celebrated completion and persist that we've shown it
   // immediately, so a reload mid-celebration won't replay it. Marking mutates
   // `projects`, re-running this effect, which then finds no match and stops.
   useEffect(() => {
     for (const [id, p] of Object.entries(projects)) {
+      if (openProjectId && id !== openProjectId) continue;
       // Guard: a genuine completion always has completed steps. Requiring
       // completedTaskIds.length > 0 means a stale completedAt that survives on
       // a reset project (0 steps) can never re-fire the finale.
@@ -62,7 +70,7 @@ export function ProjectCompletionCelebration() {
         return;
       }
     }
-  }, [projects, markCompletionCelebrated]);
+  }, [projects, markCompletionCelebrated, openProjectId]);
 
   // Auto-dismiss timer, kept SEPARATE from detection so persisting the
   // "celebrated" flag (which mutates projects) doesn't cancel the timer.

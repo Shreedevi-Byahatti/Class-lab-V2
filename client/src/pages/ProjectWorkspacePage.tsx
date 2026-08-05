@@ -4,6 +4,7 @@ import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSpl
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { isMathStage, mathStageMeta } from "@/lib/mathStages";
+import { CookieJarStage, type CookieConfig } from "@/lib/blockly/stages/CookieJarStage";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
@@ -1123,21 +1124,30 @@ export function ProjectWorkspacePage() {
   // left, and "Let's try!" on a puzzle step brings the child in here).
   const isMathPuzzle = isMathStage(mathBoardTask?.stageType) && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMath ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: mathStage?.boardBg ?? "#2a1a12" }}>
       {isMathPuzzle ? (
-        <PizzaStage
-          key={mathBoardTask?.id ?? "pizza-board"}
-          ref={mazeStageRef}
-          config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
-          onWin={handleMazeWin}
-        />
+        mathBoardTask?.stageType === "cookie" ? (
+          <CookieJarStage
+            key={mathBoardTask?.id ?? "cookie-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as CookieConfig}
+            onWin={handleMazeWin}
+          />
+        ) : (
+          <PizzaStage
+            key={mathBoardTask?.id ?? "pizza-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
+            onWin={handleMazeWin}
+          />
+        )
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
-          <div style={{ fontSize: 56 }}>🍕</div>
-          <div className="text-lg font-extrabold" style={{ color: "#ffe9c7" }}>The kitchen's quiet right now</div>
+          <div style={{ fontSize: 56 }}>{mathStage?.mascot ?? "🍕"}</div>
+          <div className="text-lg font-extrabold" style={{ color: "#ffe9c7" }}>{mathStage?.idleTitle ?? "The kitchen's quiet right now"}</div>
           <div className="text-sm max-w-xs" style={{ color: "#c9a888", lineHeight: 1.5 }}>
-            Read Nonna's story on the left. When an order comes in, tap{" "}
-            <b style={{ color: "#ffd98a" }}>Let's try! →</b> to jump in and make the pizza.
+            {mathStage?.idleBody ?? "Read the story on the left."}{" "}
+            <b style={{ color: "#ffd98a" }}>{mathStage?.cta ?? "Let's try! →"}</b>
           </div>
         </div>
       )}

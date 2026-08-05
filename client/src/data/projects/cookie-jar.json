@@ -1,0 +1,266 @@
+{
+  "id": "cookie-jar",
+  "title": "The Cookie Jar",
+  "subtitle": "Ten cookies fill the jar. Find two plates that make ten and feed Munch.",
+  "ageBand": "K-1",
+  "estimatedMinutes": 20,
+  "stage": "cookie",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Count out cookies one at a time and say how many",
+      "See a number as five and some more",
+      "Find two plates that make ten",
+      "Work out how many are missing from a full ten"
+    ],
+    "concepts": [
+      "Counting",
+      "Number bonds",
+      "Make ten",
+      "The missing part"
+    ],
+    "tools": [
+      "The Cookie Jar"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "meet-munch",
+      "title": "Meet Munch",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "how-many"
+      ],
+      "instructions": "TEACHER: read this aloud. Munch only eats a FULL jar. A full jar is ten cookies.",
+      "theory": {
+        "title": "Meet Munch",
+        "body": "Munch eats a full jar. A full jar is TEN cookies.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Munch is hungry! 🍪",
+            "say": "This is Munch. Munch loves cookies. But Munch has one funny rule: he only eats a FULL jar. Not nine cookies. Not eleven. TEN. Let's fill some jars!",
+            "teacherNote": "READ THIS ALOUD, do not expect the child to read it. Point at the screen as you say 'ten'. The whole lesson rests on ten meaning 'a full jar', not a rule. Ask the child to say 'ten' back to you.",
+            "image": "/cookie/s1-empty-jar.webp",
+            "imageDescription": "Munch sits at the kitchen table looking hopefully at a big empty glass cookie jar."
+          }
+        ]
+      }
+    },
+    {
+      "id": "count-five",
+      "title": "Take five",
+      "stepType": "practice",
+      "stageType": "cookie",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "one-to-one",
+        "how-many"
+      ],
+      "introducesConcept": "one-to-one",
+      "instructions": "TEACHER: say 'take five cookies'. Count out loud together as the child taps.",
+      "theory": {
+        "title": "Take five",
+        "body": "Tap a cookie. It goes on the plate. Count as you go.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Tap five cookies 🍪",
+            "say": "Tap a cookie and it hops onto the plate. Let's count together, out loud: one... two... three... four... five!",
+            "teacherNote": "PHASE 1. Count aloud WITH the child, one number per tap. The board stops at five so overshooting is impossible; the learning is the one-at-a-time count and the final 'how many'. Ask 'how many?' at the end and wait for FIVE.",
+            "image": "/cookie/s2-tray.webp",
+            "imageDescription": "A baking tray of fresh cookies beside one empty plate, waiting to be filled."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "take",
+        "jar": 10,
+        "target": 5,
+        "tray": 9,
+        "orderText": "Take 5 cookies"
+      }
+    },
+    {
+      "id": "five-and-more",
+      "title": "Five and some more",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "how-many",
+        "number-bond"
+      ],
+      "introducesConcept": "how-many",
+      "instructions": "TEACHER: show that a plate of 7 is a row of 5 and 2 more. Do not ask the child to read.",
+      "theory": {
+        "title": "Five and some more",
+        "body": "The top row holds five. The rest sit underneath.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Look: five on top 🍪🍪🍪🍪🍪",
+            "say": "Look at a plate. The top row always holds five. So seven is five... and two more. You do not have to count them all. Just look at the bottom row!",
+            "teacherNote": "This is the five-structure that makes ten-frames work. Point at the top row, say FIVE, then point at the bottom row and count only those. Do it twice with different plates. If the child still counts all seven, that is fine at this age, keep modelling it.",
+            "image": "/cookie/s3-five-and-two.webp",
+            "imageDescription": "A plate holding seven cookies in a ten-frame: a full top row of five, and two below."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill-first",
+      "title": "Fill the jar",
+      "stepType": "practice",
+      "stageType": "cookie",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "make-ten",
+        "number-bond"
+      ],
+      "introducesConcept": "make-ten",
+      "instructions": "TEACHER: 'Find two plates that fill the jar.' Two plates that make ten snap together.",
+      "theory": {
+        "title": "Fill the jar",
+        "body": "Tap one plate. Then tap another. Ten makes a full jar.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Two plates make a jar 🍪",
+            "say": "Tap one plate, then tap another one. If they make ten, WHOOSH, the jar fills up! If they do not, they wobble and nothing happens. Nothing can break, so try any two.",
+            "teacherNote": "PHASE 2, the core mechanic. A jar can ONLY be filled by a true ten, so the child cannot build a wrong answer. A wrong tap wobbles the plates, which is the feedback. Let them try freely before you hint.",
+            "image": "/cookie/s4-two-plates.webp",
+            "imageDescription": "Two plates of cookies sliding together to fill one glowing jar."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "fill",
+        "jar": 10,
+        "plates": [
+          5,
+          5,
+          9,
+          1
+        ],
+        "orderText": "Find two plates that make 10"
+      }
+    },
+    {
+      "id": "fill-more",
+      "title": "Three jars",
+      "stepType": "practice",
+      "stageType": "cookie",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "make-ten"
+      ],
+      "instructions": "TEACHER: six plates now, three jars to fill. Let the child hunt.",
+      "theory": {
+        "title": "Three jars",
+        "body": "Six plates. Three jars. Find every pair.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "More cookies! Three jars to fill 🍪🍪🍪",
+            "say": "Munch is still hungry. Six plates this time, and they make three full jars. Take your time and find each partner.",
+            "teacherNote": "The pairs are 7+3, 6+4, 8+2. If the child is stuck, cover the bottom row of a plate and ask 'how many more to fill the top row?' Do not give the answer.",
+            "image": "/cookie/kitchen.webp",
+            "imageDescription": "The cosy cookie kitchen with rows of jars on the shelves."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "fill",
+        "jar": 10,
+        "plates": [
+          7,
+          3,
+          6,
+          4,
+          8,
+          2
+        ],
+        "orderText": "Fill all 3 jars"
+      }
+    },
+    {
+      "id": "finish-jars",
+      "title": "How many missing?",
+      "stepType": "practice",
+      "stageType": "cookie",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "missing-part",
+        "number-bond"
+      ],
+      "introducesConcept": "missing-part",
+      "instructions": "TEACHER: the hardest step. Tap a jar with gaps, then tap the plate that fills it exactly.",
+      "theory": {
+        "title": "How many missing?",
+        "body": "Some jars have gaps. Find the plate that fits.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Look at the empty spaces 🍪",
+            "say": "These jars are not full yet. Look at the empty spaces and count them. Then find the plate with exactly that many cookies. Tap the jar first, then tap the plate!",
+            "teacherNote": "PHASE 3, the hardest idea: the child must count what is NOT there. The empty slots are drawn as dashed circles precisely so the missing part is countable rather than imagined. Point at the gaps and count them aloud together the first time.",
+            "image": "/cookie/s5-gappy-jars.webp",
+            "imageDescription": "Three jars only part full, with clear empty gaps at the top of each."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "finish",
+        "jar": 10,
+        "started": [
+          8,
+          5,
+          9
+        ],
+        "spare": [
+          2,
+          5,
+          1
+        ],
+        "orderText": "Fill every gap"
+      }
+    },
+    {
+      "id": "munch-is-full",
+      "title": "Munch is full",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "make-ten",
+        "missing-part"
+      ],
+      "instructions": "TEACHER: celebrate, then ask the one question below out loud.",
+      "theory": {
+        "title": "Munch is full",
+        "body": "Every jar full. Every ten made of two parts.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Munch is FULL! 😋",
+            "say": "Every jar is full and Munch is very, very happy. You found the pairs that make ten. That is a trick you will use forever!",
+            "teacherNote": "ASK ALOUD, do not show it as text: 'If a jar has 6 cookies, how many more to fill it?' Wait. If they say 4, celebrate loudly. If not, show them a jar with 6 and count the gaps together. Either way this is the right place to end.",
+            "image": "/cookie/s6-munch-full.webp",
+            "imageDescription": "Munch sitting back with a happy round tummy beside three completely full jars."
+          }
+        ]
+      }
+    }
+  ],
+  "thumbnail": "/cookie/munch.png"
+}

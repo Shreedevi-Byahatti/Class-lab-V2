@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
+import { isMathStage } from "@/lib/mathStages";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -502,6 +503,11 @@ export function SproutSidebar({
               // The rail gently zooms toward this step's focus + day→night + cast.
               return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won), railCustomer: railCustomerFor(currentTask) }} />;
             }
+            if (lesson.stage === "cookie") {
+              // Same idea for THE COOKIE JAR: Munch keeps waiting in the kitchen
+              // while the story beats play big in the centre.
+              return <CookieKitchenRail solved={lesson.tasks.filter((t) => t.stageType === "cookie" && won.has(t.id)).length} />;
+            }
             // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
             return (
@@ -511,6 +517,16 @@ export function SproutSidebar({
             );
           }
           if (!currentTask?.stageConfig) return renderFinaleCard();
+          if (activeStageType === "cookie") {
+            // THE COOKIE JAR (KG-G1). Like pizza, the interactive board lives on
+            // the CENTRE stage where the win-bearing ref is wired, so the rail
+            // runs the living kitchen alongside it: Munch waiting, and a shelf
+            // that fills up as the child finishes orders. Without this branch the
+            // rail fell through to the generic finished-project card, which is
+            // why an unrelated "Robo is HOME!" was appearing in a maths lesson.
+            const solved = lesson.tasks.filter((t) => t.stageType === "cookie" && won.has(t.id)).length;
+            return <CookieKitchenRail solved={solved} />;
+          }
           if (activeStageType === "sky") {
             return (
               <SkyStage
@@ -721,11 +737,11 @@ export function SproutSidebar({
                   type="button"
                   disabled
                   aria-disabled
-                  title="Run your program and reach the goal first."
+                  title={isMathStage(lesson.stage) ? "Finish the activity above first." : "Run your program and reach the goal first."}
                   className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
                 >
-                  <span aria-hidden>🔒</span><span>Run your program first</span>
+                  <span aria-hidden>🔒</span><span>{isMathStage(lesson.stage) ? "Finish the activity first" : "Run your program first"}</span>
                 </button>
               );
             }
@@ -972,6 +988,28 @@ function Hints({ hints }: { hints: string[] }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The living kitchen in the right rail for THE COOKIE JAR. Deliberately quiet:
+ *  Munch waits, and one jar lands on the shelf for every order the child fills,
+ *  so progress is visible as a picture rather than a number. */
+function CookieKitchenRail({ solved }: { solved: number }) {
+  return (
+    <div className="relative w-full h-full overflow-hidden" style={{ background: "#f7e6c8" }}>
+      <img src="/cookie/kitchen.webp" alt="" aria-hidden draggable={false}
+        className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(255,246,230,.18) 0%,rgba(255,236,205,.42) 100%)" }} />
+      <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
+        className="absolute" style={{ left: "6%", bottom: "6%", width: "42%", objectFit: "contain",
+          filter: "drop-shadow(0 8px 18px rgba(0,0,0,.28))" }} />
+      {/* One jar per finished order — the shelf fills as the lesson goes on. */}
+      <div className="absolute flex gap-2" style={{ right: "8%", bottom: "12%" }}>
+        {Array.from({ length: solved }).map((_, i) => (
+          <span key={i} aria-hidden style={{ fontSize: 30, filter: "drop-shadow(0 3px 6px rgba(0,0,0,.25))" }}>🍪</span>
+        ))}
+      </div>
     </div>
   );
 }

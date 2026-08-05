@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "cookie", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -456,6 +456,69 @@ const PizzaConfig = z
     { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
   );
 
+
+/** The "cookie" stage — THE COOKIE JAR (KG-G1). Plates of cookies slide
+ *  together ONLY when they make ten, so make-ten is enforced by the missing API
+ *  rather than by marking a child wrong. Logic lives in `stages/cookieSim.ts`,
+ *  proven by `scripts/cookie-playtest.mjs`. The audience cannot read, so nothing
+ *  here carries child-facing prose. */
+const CookieConfig = z
+  .object({
+    mode: z.enum(["take", "fill", "finish"]),
+    /** How many cookies fill the jar. 5 for Kindergarten, 10 for Grade 1. */
+    jar: z.number().int().min(2).max(10).optional(),
+    /** take: how many to count onto the plate, and how many wait on the tray. */
+    target: z.number().int().positive().max(12).optional(),
+    tray: z.number().int().positive().max(20).optional(),
+    /** fill: the plates. Must pair off EXACTLY, or the level soft-locks. */
+    plates: z.array(z.number().int().positive()).optional(),
+    /** finish: what each jar already holds, and the spare plates to finish them. */
+    started: z.array(z.number().int().nonnegative()).optional(),
+    spare: z.array(z.number().int().positive()).optional(),
+    /** A line for the TEACHER to read aloud. Never needed by the child. */
+    orderText: z.string().optional(),
+  })
+  .strict()
+  .refine((d) => d.mode !== "take" || ((d.tray ?? 0) >= (d.target ?? 0) && (d.target ?? 0) > 0), {
+    message: "cookie/take: needs a positive `target` and at least that many on the `tray`",
+    path: ["target"],
+  })
+  .refine(
+    (d) => {
+      if (d.mode !== "fill") return true;
+      const f = d.plates ?? [];
+      const jar = d.jar ?? 10;
+      if (f.length < 2 || f.length % 2 !== 0) return false;
+      if (f.some((n) => n >= jar)) return false;
+      const pool = f.slice().sort((a, b) => a - b);
+      while (pool.length) {
+        const a = pool.shift() as number;
+        const k = pool.indexOf(jar - a);
+        if (k === -1) return false;
+        pool.splice(k, 1);
+      }
+      return true;
+    },
+    { message: "cookie/fill: `plates` must be an even list pairing off exactly to `jar`, each plate < jar", path: ["plates"] },
+  )
+  .refine(
+    (d) => {
+      if (d.mode !== "finish") return true;
+      const jar = d.jar ?? 10;
+      const started = d.started ?? [];
+      const pool = (d.spare ?? []).slice();
+      if (started.length < 1 || pool.length < started.length) return false;
+      for (const p of started) {
+        if (p <= 0 || p >= jar) return false;
+        const k = pool.indexOf(jar - p);
+        if (k === -1) return false;
+        pool.splice(k, 1);
+      }
+      return true;
+    },
+    { message: "cookie/finish: every `started` jar must be 0 < n < jar and its exact rest must exist in `spare`", path: ["started"] },
+  );
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -671,6 +734,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   turtle: TurtleConfig,
   sink: SinkConfig,
   pizza: PizzaConfig,
+  cookie: CookieConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };

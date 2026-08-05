@@ -28,6 +28,11 @@ export type MathStageMeta = {
   cta: string;
   /** Celebration mascot on the win splash. */
   mascot: string;
+  /** Backdrop behind the activity board. */
+  boardBg: string;
+  /** Idle-state copy shown on a teach step, before the activity opens. */
+  idleTitle: string;
+  idleBody: string;
   /** Whether tapping "redo" should reset the board. Pizza resets so the rail
    *  customer returns to WAITING; coding mazes deliberately leave the solved
    *  board in place. New math worlds default to resetting. */
@@ -41,14 +46,20 @@ export const MATH_STAGES: Record<string, MathStageMeta> = {
     tint: "#e8853a",
     cta: "🍕 Make the pizza! →",
     mascot: "🍕",
+    boardBg: "#2a1a12",
+    idleTitle: "The kitchen's quiet right now",
+    idleBody: "Read Nonna's story on the left. When an order comes in, tap",
     resetOnRedo: true,
   },
-  merge: {
-    tabLabel: "🍑 Nonno's Orchard",
-    tabText: "Nonno's Orchard",
-    tint: "#d98324",
-    cta: "🍑 Fill the crate! →",
-    mascot: "🍑",
+  cookie: {
+    tabLabel: "🍪 The Cookie Jar",
+    tabText: "Cookie Jar",
+    tint: "#b5793f",
+    cta: "🍪 Fill the jar! →",
+    mascot: "🍪",
+    boardBg: "#3a2a18",
+    idleTitle: "The jar is empty",
+    idleBody: "Munch is waiting for cookies. Tap",
     resetOnRedo: true,
   },
   tower: {
@@ -57,6 +68,9 @@ export const MATH_STAGES: Record<string, MathStageMeta> = {
     tint: "#4a7fb5",
     cta: "🧱 Build it! →",
     mascot: "🧱",
+    boardBg: "#141d29",
+    idleTitle: "The site is quiet right now",
+    idleBody: "Read the story on the left. When the bricks arrive, tap",
     resetOnRedo: true,
   },
 };

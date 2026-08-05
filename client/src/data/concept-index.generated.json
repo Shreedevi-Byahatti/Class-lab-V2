@@ -143,6 +143,58 @@
     ]
   },
   {
+    "id": "cookie-jar",
+    "tasks": [
+      {
+        "id": "meet-munch",
+        "conceptIds": [
+          "how-many"
+        ]
+      },
+      {
+        "id": "count-five",
+        "conceptIds": [
+          "one-to-one",
+          "how-many"
+        ]
+      },
+      {
+        "id": "five-and-more",
+        "conceptIds": [
+          "how-many",
+          "number-bond"
+        ]
+      },
+      {
+        "id": "fill-first",
+        "conceptIds": [
+          "make-ten",
+          "number-bond"
+        ]
+      },
+      {
+        "id": "fill-more",
+        "conceptIds": [
+          "make-ten"
+        ]
+      },
+      {
+        "id": "finish-jars",
+        "conceptIds": [
+          "missing-part",
+          "number-bond"
+        ]
+      },
+      {
+        "id": "munch-is-full",
+        "conceptIds": [
+          "make-ten",
+          "missing-part"
+        ]
+      }
+    ]
+  },
+  {
     "id": "pizza-fractions",
     "tasks": [
       {
