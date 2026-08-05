@@ -349,7 +349,7 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={(showNarration || youngest) ? beat.say : undefined} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (

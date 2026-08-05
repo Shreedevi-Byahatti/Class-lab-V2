@@ -211,6 +211,7 @@ export function AppLabPanel({
   externalTapRef,
   toolboxName,
   hints,
+  instructions,
   perTaskRetain = false,
   teacherSolution,
   teacherSolutionBlocks,
@@ -238,6 +239,10 @@ export function AppLabPanel({
   /** The current step's hints, surfaced as a 💡 Hint button in the toolbar
    *  (progressive popover) so the lesson rail stays clean. */
   hints?: string[];
+  /** The current step's short action cue (e.g. "Tap ⬆️, then GO"). Youngest
+   *  tier: shown in the empty "Robo's plan" track so the concrete "do this"
+   *  lives where the child acts, after the teaching beats are paged away. */
+  instructions?: string;
   /** Facilitator-only teacher key for the current step. `teacherSolution` is the
    *  prose (intendedSolution); `teacherSolutionBlocks` is the Blockly serialization
    *  (solutionBlocks). Rendered behind the 🗝️ button, which is gated to VERIFIED
@@ -975,6 +980,7 @@ export function AppLabPanel({
               onRun={onRun}
               onStop={onStop}
               onReset={onReset}
+              cue={instructions}
             />
           )}
 

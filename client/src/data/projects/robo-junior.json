@@ -1,60 +1,60 @@
 {
   "id": "robo-junior",
-  "title": "Robo's Big Day Out — Junior",
-  "subtitle": "Robo's first steps — tap to help Robo find friends and get home!",
+  "title": "Robo's Play Day",
+  "subtitle": "Tap to power on Robo and play across his home planet!",
   "ageBand": "K-1",
   "experience": "youngest",
   "estimatedMinutes": 15,
   "stage": "maze",
   "sidebarMode": "stepFocus",
-  "thumbnail": "/pets/cat.png",
+  "thumbnail": "/robo/junior/teach/party-crew.webp",
   "outcomes": {
     "skills": [
-      "Press GO to run a plan",
-      "Tap steps in the right order to walk Robo",
-      "Use a Repeat block instead of tapping the same step over and over"
+      "Press GO to run Robo's plan",
+      "Tap arrows in the right order to move Robo",
+      "Use a Repeat block instead of tapping the same step again and again"
     ],
     "concepts": [
       "Events, code runs when you press GO",
       "Sequencing, the order of steps matters",
-      "Loops, one block that repeats"
+      "Loops, one Repeat block that does many steps"
     ],
     "tools": [
-      "ClassLab BlockLab (tap-to-connect)",
+      "ClassLab tap console",
       "MazeStage"
     ]
   },
   "crew": [
     {
-      "id": "whiskers",
-      "name": "Whiskers",
-      "emoji": "🐱",
-      "tagline": "sleepy cat",
-      "voiceLine": "Mrrow! Thanks Robo, I was stuck up in this tree forever! Take my scarf, it'll keep you warm out there."
+      "id": "pip",
+      "name": "Pip",
+      "emoji": "🤖",
+      "tagline": "bouncy little buddy",
+      "voiceLine": "Beep-boop! Hi Robo! Watch this — I can turn corners! Mix Up and Right and you can reach anywhere on the planet."
     },
     {
-      "id": "beep",
-      "name": "Beep",
-      "emoji": "🐶",
-      "tagline": "bouncy puppy",
-      "voiceLine": "Bark bark! You found me, Robo! Here, take my bouncy spring! Now you can do the same move again and again with just ONE block."
+      "id": "zed",
+      "name": "Zed",
+      "emoji": "🔭",
+      "tagline": "tall lookout pal",
+      "voiceLine": "Bzzt! Way up here, Robo! Too many hops? Use my Repeat trick — one block does the same move again and again."
     }
   ],
   "toolbox": "robo-junior",
   "tasks": [
     {
       "id": "wake-up",
-      "title": "Wake up, Robo!",
+      "title": "Power on Robo!",
       "stepType": "practice",
-      "whatYoullLearn": "Press GO to make your plan run.",
+      "whatYoullLearn": "Press GO to make Robo's plan run.",
       "conceptIds": [
         "events"
       ],
       "introducesConcept": "events",
-      "instructions": "Tap ⬆️ Up once to add a step. Then press the big green GO and watch Robo wake up!",
+      "instructions": "Tap ⬆️, then GO",
       "hints": [
-        "Tap the big ⬆️ Up button one time.",
-        "Now press the big green GO button and watch Robo move."
+        "Tap the big ⬆️ Up arrow one time.",
+        "Now press the big green GO button and watch Robo power on."
       ],
       "stageConfig": {
         "gridSize": {
@@ -79,29 +79,33 @@
         "theme": "meadow"
       },
       "theory": {
-        "title": "Wake up Robo!",
+        "title": "Power on Robo!",
         "graphic": "events",
-        "body": "Programs don't run on their own, they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶️ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y**, that's event-driven thinking, and it's everywhere.",
+        "body": "Robo doesn't move on his own — he waits for YOU to **start** him. Pressing the big green **GO** button is that start. A start like this has a name: an **event**.\n\nEvents are everywhere. Press a light switch and the light turns on. Press a doorbell and it rings. One press makes something happen.\n\nWhen you press GO, Robo powers on and runs **Robo's plan** — the arrows you tapped, in order.",
         "beats": [
           {
-            "scene": "events-wait",
-            "caption": "Code sleeps, until an **event** wakes it up.",
-            "say": "This block is asleep. It needs an **event**, something that happens, to wake it up and run."
+            "image": "/robo/junior/teach/power-hook.webp",
+            "caption": "Robo is still **asleep** 😴",
+            "say": "The two suns are up on Robo's planet, but Robo is powered down. He's waiting for YOU to start his day!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: Robo curled up powered-down/asleep on the green tile-grid meadow, a little 'Zzz' floating up, two small smiling suns peeking over a candy-colored hill at dawn. Cozy and still, no buttons yet."
           },
           {
-            "scene": "events-tap",
-            "caption": "Tap **▶️ Play**, that's the event!",
-            "say": "Watch, press the big GO button. THAT'S an event. The code wakes up and runs!"
+            "image": "/robo/junior/teach/power-go.webp",
+            "caption": "Press **GO** to power him on!",
+            "say": "See the big green GO button? Pressing GO powers Robo on and runs your plan. That start is called an event!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: Close-up of the big round green GO button (white 'GO' text, thick white ring, soft glow) with a child's finger pressing it; beside it Robo's eyes and antenna light up as he powers on, happy sparkles around him."
           },
           {
-            "scene": "events-life",
-            "caption": "The ring, the tap, the alarm, all **events**!",
-            "say": "The doorbell ring. The finger tap. The alarm clock. Each one starts something. Each one is an event!"
+            "image": "/robo/junior/teach/power-life.webp",
+            "caption": "A **press** makes things start! 💡",
+            "say": "It's like a light switch — press, and the light pops on. A doorbell — press, and it rings! One press starts something.",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A friendly 'press starts it' trio of cards: a hand flicking a wall light switch (light turning ON), a finger pressing a round doorbell, and a bright alarm clock ringing. Each shows PRESS then something happens. No robot UI."
           },
           {
-            "scene": "events-your-turn",
-            "caption": "**Your turn!** Tap ⬆️ into Robo's plan.",
-            "say": "Now your turn! Tap the Move up block into Robo's plan. Then press the big GO and watch Robo go!"
+            "image": "/robo/junior/teach/power-your-turn.webp",
+            "caption": "Tap **⬆️**, then press GO!",
+            "say": "Your turn! Tap the blue Up arrow one time to add a step to Robo's plan, then press GO and watch Robo power on and move!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The honest tap console: a child's finger tapping the blue Up arrow on the soft-blue arrow pad; ONE blue up-arrow chip has appeared in the cream 'Robo's plan' lane; the big green GO button glows ready at the right. Robo waits on the green tile-grid under the two suns."
           }
         ]
       },
@@ -109,18 +113,18 @@
     },
     {
       "id": "front-door",
-      "title": "Out the front door",
+      "title": "Roll to the slide!",
       "stepType": "practice",
-      "whatYoullLearn": "Steps run in the order you place them.",
+      "whatYoullLearn": "Steps run in the order you tap them.",
       "conceptIds": [
         "sequencing"
       ],
       "introducesConcept": "sequencing",
-      "instructions": "Tap ⬆️ Up three times to walk Robo to the 🚪 door. Then press GO.",
+      "instructions": "Tap ⬆️ ×3, then GO",
       "hints": [
-        "Three steps up means tapping ⬆️ Up three times.",
-        "Watch the chips fill up: Up, Up, Up.",
-        "Press GO and watch Robo walk to the door."
+        "Three rolls up means tapping ⬆️ Up three times.",
+        "Watch the chips fill Robo's plan: Up, Up, Up.",
+        "Press GO and roll to the slide."
       ],
       "stageConfig": {
         "gridSize": {
@@ -136,39 +140,43 @@
           "y": 0
         },
         "obstacles": [],
-        "targetEmoji": "🚪",
+        "targetEmoji": "🛝",
         "predictStop": true,
         "assets": {
           "robotSheet": "/robo/junior/robo-sheet.png",
-          "target": "/robo/junior/door.png",
+          "target": "/robo/junior/slide.png",
           "floorBg": "#8ec84a"
         },
         "theme": "meadow"
       },
       "theory": {
-        "title": "Walk Robo to the door",
+        "title": "Roll in order",
         "graphic": "sequencing",
-        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up, but only if they're stacked into Robo's plan, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game, all just steps, in the right order.",
+        "body": "Robo's plan runs in **order**, left to right, one arrow at a time. The first arrow runs first. The next runs next. Tap them in the wrong order and Robo rolls the wrong way.\n\nThree ⬆️ Up arrows means three rolls up — one step for each arrow in the plan.\n\nPutting steps in the right order is called **sequencing**. A recipe, a dance, a video game — all just steps, in the right order.",
         "beats": [
           {
-            "scene": "seq-one",
-            "caption": "One block moves Robo **one** step.",
-            "say": "You already did this! One Move up block moves Robo one step. Just one."
+            "image": "/robo/junior/teach/roll-hook.webp",
+            "caption": "The **slide** is three rolls away!",
+            "say": "Robo spots his favorite slide up ahead — three squares away. How many steps up will he need?",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A tall play-park grid on the planet: Robo on the bottom tile, a bright rainbow SLIDE on the top tile, a soft dashed line with three little footprints marking the straight path up."
           },
           {
-            "scene": "seq-three",
-            "caption": "Blocks run in **order**, top one first!",
-            "say": "Watch! Three blocks make three steps. The top block runs first. Then the next. Then the next!"
+            "image": "/robo/junior/teach/roll-order.webp",
+            "caption": "Steps run in **order**: up, up, up!",
+            "say": "Watch Robo's plan fill up: Up, then Up, then Up. Robo does them left to right, one roll per arrow, straight to the slide.",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The cream 'Robo's plan' lane holding three identical blue Up-arrow chips in a row with a little '1 2 3' above them; below, Robo rolling up the green grid tile by tile toward the rainbow slide with a small motion trail. Only arrow chips."
           },
           {
-            "scene": "seq-life",
-            "caption": "Socks **before** shoes, order matters!",
-            "say": "Order matters everywhere! Socks before shoes. Crack the egg before you cook it. That is called sequencing!"
+            "image": "/robo/junior/teach/roll-life.webp",
+            "caption": "**Order** matters — socks, then shoes!",
+            "say": "Order matters everywhere! Socks on first, then shoes. Do it backwards and it's silly! Putting steps in order is called sequencing.",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A funny two-panel card: LEFT a foot putting on a sock THEN a shoe with a green check; RIGHT a shoe first then a sock over it with a friendly red cross. Big, clear, playful. No robot UI."
           },
           {
-            "scene": "seq-your-turn",
-            "caption": "**Your turn!** Stack three ⬆️ blocks.",
-            "say": "Now your turn! Stack three Move up blocks into Robo's plan. Then press the big GO!"
+            "image": "/robo/junior/teach/roll-your-turn.webp",
+            "caption": "Tap **⬆️** three times, then GO!",
+            "say": "Your turn! Tap the Up arrow three times so three chips fill Robo's plan, then press GO and roll to the slide!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The tap console: a child's finger tapping the blue Up arrow; three blue Up-arrow chips now fill the cream 'Robo's plan' lane; the green GO button glows at right. Robo at the bottom of the green grid, rainbow slide at the top."
           }
         ]
       },
@@ -176,17 +184,17 @@
     },
     {
       "id": "save-whiskers",
-      "title": "Find Whiskers 🐱",
+      "title": "Roll to Pip!",
       "stepType": "practice",
       "whatYoullLearn": "Mix Up and Right to turn a corner.",
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Whiskers 🐱 is up and to the side! Mix ⬆️ Up and ➡️ Right to reach her, then press GO.",
+      "instructions": "Mix ⬆️ and ➡️, then GO",
       "hints": [
-        "Whiskers is up AND to the right. You'll need both buttons.",
+        "Pip is up AND to the right — you'll need both arrows.",
         "Try tapping Up, then Right — watch which way Robo turns.",
-        "Press GO. If Robo isn't there yet, tap Oops and fix a step."
+        "Press GO. Not there yet? Tap Undo and fix a step."
       ],
       "stageConfig": {
         "gridSize": {
@@ -204,56 +212,60 @@
         "obstacles": [],
         "crashOnWall": false,
         "theme": "meadow",
-        "targetEmoji": "🐱",
+        "targetEmoji": "🤖",
         "assets": {
           "robotSheet": "/robo/junior/robo-sheet.png",
-          "target": "/robo/junior/whiskers.png",
+          "target": "/robo/junior/pip.png",
           "floorBg": "#8ec84a"
         }
       },
       "theory": {
-        "title": "Turn to reach Whiskers",
-        "body": "Real paths aren't straight lines, they have **turns**. To reach Whiskers 🐱 you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app.",
+        "title": "Turn to reach Pip",
+        "body": "Robo's buddy Pip isn't straight ahead — Pip is up **AND** across. To get there, Robo has to **turn a corner**.\n\nA turn mixes two kinds of arrows: some ⬆️ Up, then some ➡️ Right. This is still **sequencing**, but now the order matters even more — swap two arrows and Robo ends up somewhere else.\n\nCoder trick: **trace the path with your finger first**, then tap. Plan the turn, then build it.",
         "beats": [
           {
-            "scene": "mix-path",
-            "caption": "Mix ⬆️ and ➡️ to make **turns**!",
-            "say": "Real paths have turns! Mix Move up and Move right blocks to walk around things."
+            "image": "/robo/junior/teach/turn-hook.webp",
+            "caption": "Pip is up **and** across! 🤖",
+            "say": "Robo's buddy Pip is over there — but not straight ahead. Pip is up AND to the side. Robo will have to turn a corner!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A wider planet grid: Robo at the lower-left, a cute small bouncy TEAL-and-yellow robo-buddy 'Pip' waving at the upper-right; a soft dashed L-shaped path (up, then right) hinting the corner between them."
           },
           {
-            "scene": "dodge-tree",
-            "caption": "A tree in the way? Go **around** it!",
-            "say": "A tree is blocking the path! No problem. Go up and around it, then back down to Whiskers. Up, over, and down!"
+            "image": "/robo/junior/teach/turn-mix.webp",
+            "caption": "Mix **⬆️** and **➡️** to turn!",
+            "say": "A turn needs two kinds of arrows! Robo goes up with the Up arrow, then turns and goes across with the Right arrow. Mixing them makes a corner.",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The cream 'Robo's plan' lane holding a MIX of chips: two blue Up chips then two blue Right chips; below, Robo on the green grid rounding a corner — up, then turning right toward Pip, an L-shaped motion trail. Only arrow chips."
           },
           {
-            "scene": "mix-trace",
-            "caption": "**Trace** the path with your finger first!",
-            "say": "Here is a coder trick! Trace the path with your finger first. Plan it, then build it!"
+            "image": "/robo/junior/teach/turn-map.webp",
+            "caption": "**Trace** the turning path first!",
+            "say": "Here's a coder trick: trace the path with your finger before you tap. Plan the corner, like following a treasure map, then build it!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A cute kid's treasure map on parchment: a dashed path that goes up, turns a corner, and ends at a big red X where little robo-buddy Pip waits; a child's finger traces the turning dashed line. No robot UI."
           },
           {
-            "scene": "mix-your-turn",
-            "caption": "**Your turn!** Tap ➡️ Move right to turn.",
-            "say": "Now your turn! You know Move up. Tap the Move right block too, and mix them to reach Whiskers!"
+            "image": "/robo/junior/teach/turn-your-turn.webp",
+            "caption": "Tap **➡️** Right to turn!",
+            "say": "Your turn! You already know Up. Now tap the Right arrow too, and mix them to turn the corner and reach Pip. Then press GO!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The tap console: a child's finger tapping the blue Right arrow on the arrow pad; the cream 'Robo's plan' lane already shows two blue Up chips with a Right chip being added; green GO glows at right. Behind, Robo mid-climb on the green grid with buddy Pip ahead to the side."
           }
         ]
       },
-      "rescuesFriend": "whiskers",
+      "rescuesFriend": "pip",
       "stageType": "maze"
     },
     {
       "id": "spring-beep",
-      "title": "Spring Beep 🐶 free!",
+      "title": "Climb to Zed!",
       "stepType": "practice",
       "whatYoullLearn": "One Repeat block does many steps.",
       "conceptIds": [
         "loops"
       ],
       "introducesConcept": "loops",
-      "instructions": "Beep 🐶 is WAY up — five squares! Tap Repeat and set it to 5, then press GO. One block, five steps!",
+      "instructions": "Tap Repeat, set 5, GO",
       "hints": [
         "Tapping ⬆️ Up five times works… but that's a lot of taps!",
-        "Tap the green 🔁 Repeat button, then use +/− to set the number to 5.",
-        "One Repeat block climbs all five squares. Press GO and watch!"
+        "Tap the green 🔁 Repeat button, then use +/− to set it to 5.",
+        "One Repeat block climbs all five. Press GO and watch!"
       ],
       "stageConfig": {
         "gridSize": {
@@ -271,58 +283,63 @@
         "obstacles": [],
         "crashOnWall": false,
         "theme": "meadow",
-        "targetEmoji": "🐶",
+        "targetEmoji": "🔭",
         "allowRepeat": true,
         "assets": {
           "robotSheet": "/robo/junior/robo-sheet.png",
-          "target": "/robo/junior/beep.png",
+          "target": "/robo/junior/zed.png",
           "floorBg": "#8ec84a"
         }
       },
       "theory": {
-        "title": "One block, many steps!",
+        "title": "One block, many hops!",
         "graphic": "loops",
-        "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked, but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Tapping 100 times? No thanks!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second, all loops underneath. One small block, repeated. That's power.",
+        "body": "A **loop** repeats a step for you. A Repeat block set to 5 does the exact same thing as tapping Up five times — but you only tap ONE thing.\n\nChange the 5 to 100 and Robo hops 100 tiles. Tapping 100 times? No thanks!\n\nLoops are everywhere in real code — a hundred stars twinkling in a game, a long list of names, an app checking for new messages. One small block, repeated. That's power.",
         "beats": [
           {
-            "scene": "loops-stack",
-            "caption": "Tapping the **same** step over and over is a lot of work!",
-            "say": "Beep is FIVE squares up. You could tap Up five times… but that's a lot of tapping. There's a better way!"
+            "image": "/robo/junior/teach/tower-hook.webp",
+            "caption": "Zed is **five** hops up! 😅",
+            "say": "Robo's pal Zed watches the planet from the tall lookout tower — five whole squares up! You could tap Up five times… but that's SO many taps. There's a better way!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A very tall lookout-tower grid: Robo at the very bottom, a tall friendly lookout robo-buddy 'Zed' with a telescope-eye at the top five tiles up; beside the board a cream 'Robo's plan' lane crammed with FIVE blue Up chips and a tired sweat-drop emoji — 'so much tapping!'."
           },
           {
-            "scene": "loops-squash",
-            "caption": "Watch: ONE **repeat** block does all five moves!",
-            "say": "Watch the magic! All five blocks squish into one repeat block. One block, five moves!"
+            "image": "/robo/junior/teach/tower-loop.webp",
+            "caption": "One **Repeat** does all five!",
+            "say": "Watch the magic! Instead of five chips, use ONE green Repeat block and set it to five. One block, five hops — Robo zips right up!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The cream 'Robo's plan' lane holding ONE green Repeat chip reading '🔁 ⬆️ x5' with small minus and plus stepper buttons; a glowy 'poof' cloud where five blue chips squished into the one green chip; below, Robo zooming up the tall tower grid toward Zed with a happy speed trail. Green = the loop, only the repeat chip."
           },
           {
-            "scene": "loops-life",
-            "caption": "Repeating has a name, it's a **loop**!",
-            "say": "You do this every day! Brush brush brush. Clap clap clap. Repeating has a name. It is called a loop!"
+            "image": "/robo/junior/teach/tower-life.webp",
+            "caption": "Again and again — a **loop**!",
+            "say": "You loop every day! Brush, brush, brush your teeth. Clap, clap, clap your hands. Doing the same thing again and again has a name — a loop!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A cheerful real-life 'loop' trio of cards: a toothbrush going brush-brush-brush, two hands clapping clap-clap-clap, a bouncy ball going boing-boing-boing — each with a circular repeat arrow around it. Warm and playful, no robot UI."
           },
           {
-            "scene": "loops-your-turn",
-            "caption": "**Your turn!** Tap the new 🔁 repeat block.",
-            "say": "Now your turn! Beep gave you a new shelf called Loops. Tap the repeat block, set it to 5, and press the big GO!"
+            "image": "/robo/junior/teach/tower-your-turn.webp",
+            "caption": "Tap **🔁 Repeat**, set it to 5!",
+            "say": "Your turn! Tap the new green Repeat button, then tap the plus until it says five. One block, five hops — press GO and climb up to Zed!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The tap console with loop tools: a child's finger tapping the green Repeat button (the blue arrow pad beside it); in the cream 'Robo's plan' lane a green '🔁 ⬆️ x5' chip with plus/minus steppers, a finger nudging plus toward 5; green GO glows at right. Robo at the bottom of the tall tower, Zed waiting at the top."
           }
         ]
       },
-      "rescuesFriend": "beep",
+      "rescuesFriend": "zed",
       "stageType": "maze"
     },
     {
       "id": "big-party",
-      "title": "🎉 The Big Party!",
+      "title": "🎉 Dance Party!",
       "stepType": "practice",
-      "whatYoullLearn": "Bring everyone home — you used every tool!",
+      "whatYoullLearn": "You used all three coder powers!",
       "conceptIds": [
+        "events",
         "sequencing",
         "loops"
       ],
-      "instructions": "Everyone's rescued! Walk Robo home 🏠 to start the party. Press GO!",
+      "instructions": "Tap ⬆️, then GO",
       "hints": [
-        "Home 🏠 is straight up. Tap ⬆️ Up to get there.",
-        "You can use Repeat again if you like!",
-        "Press GO and let the party begin!"
+        "The party is straight up. Tap ⬆️ Up to get there.",
+        "You can use your Repeat block again if you like!",
+        "Press GO and start the party!"
       ],
       "stageConfig": {
         "gridSize": {
@@ -340,29 +357,37 @@
           "x": 1,
           "y": 0
         },
-        "targetEmoji": "🏠",
+        "targetEmoji": "🎉",
         "allowRepeat": true,
         "assets": {
           "robotSheet": "/robo/junior/robo-sheet.png",
-          "target": "/robo/junior/home.png",
+          "target": "/robo/junior/party.png",
           "floorBg": "#8ec84a"
         }
       },
       "theory": {
-        "title": "You're a coder now!",
+        "title": "You're a coder!",
         "beats": [
           {
-            "scene": "party-trio",
-            "caption": "You used **all three** tools!",
-            "say": "Sequencing puts blocks in order. Loops repeat them. Decisions choose the way. You used all three!"
+            "image": "/robo/junior/teach/party-three.webp",
+            "caption": "You learned **three** big things!",
+            "say": "Look what you can do! You press GO to start — that's events. You put arrows in order — that's sequencing. And you use Repeat — that's loops. Three real coder powers!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A joyful 'three powers' card with three glowing badges in a row: (1) a green GO button labeled 'GO — Events'; (2) three blue arrow chips Up-Right-Up in order labeled 'Order — Sequencing'; (3) a green '🔁 x5' repeat chip labeled 'Repeat — Loops'. Robo in the middle giving a proud thumbs-up, confetti. Exactly these three."
           },
           {
-            "scene": "party-crew",
-            "caption": "That's what real **coders** do!",
-            "say": "Robo and all his friends are home because of YOUR code. That is what real coders do, every single day!"
+            "image": "/robo/junior/teach/party-go.webp",
+            "caption": "Tap **⬆️** to start the party!",
+            "say": "One last move! Tap Up to roll Robo into the party — or use your Repeat block again if you like! Then press GO.",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: The tap console: a child's finger tapping the blue Up arrow, an Up chip in the cream 'Robo's plan' lane (a green Repeat chip optionally beside it), green GO glowing. Behind, a small green grid with Robo at the bottom and a bright party dome at the top where buddies Pip and Zed wait with balloons."
+          },
+          {
+            "image": "/robo/junior/teach/party-crew.webp",
+            "caption": "Everyone's dancing — **you** coded it! 🎉",
+            "say": "Robo, Pip, and Zed are all dancing because of YOUR code. That's exactly what real coders do. You did it!",
+            "imageDescription": "Bright warm 16:9 storybook illustration for ages 5-6: thick rounded shapes, soft shadows, high contrast, one clear centered subject, bottom ~18% kept simple/uncluttered for a caption. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. Setting is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under TWO small smiling suns, candy-colored hills, a few floating stars. When the tap console is shown, draw it HONESTLY: a cream 'Robo's plan' lane holding rounded BLUE arrow chips, a soft-blue arrow pad, and a big round green GO button. NEVER draw a green flag, a 'Play' triangle, draggable puzzle/code blocks, a code editor, or the word 'Play'. Scene: A big joyful finale: Robo, little buddy Pip, and tall buddy Zed all dancing together in front of a glowing party dome on the green planet — balloons, confetti, a 'YOU DID IT!' banner, the two suns beaming. No UI."
           }
         ],
-        "body": "Look at the program you just wrote. Every block was YOUR choice. The whole adventure, every rescue, every loop, every smart decision, every turn, came from code you put together.\n\nYou mixed **sequencing** (order), **loops** (repeat), and **decisions** (choose) into one plan that actually works. That's not a toy. That's the exact same thinking that builds real apps, games, and robots.\n\nThe blocks get bigger later. The idea never changes. You already know it."
+        "body": "Look at everything you can do now! You press **GO** to start — that's **events**. You tap arrows in the right **order** — that's **sequencing**. And you use a **Repeat** block for many steps — that's **loops**.\n\nThree real coder powers, and every one came from a plan YOU built.\n\nThe blocks get bigger later. The ideas never change. You already know them."
       },
       "stageType": "maze"
     }

@@ -165,11 +165,15 @@ export function YoungestBlockTray({
   onRun,
   onStop,
   onReset,
+  cue,
 }: {
   workspaceRef: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
   status?: "idle" | "running" | "error" | "notyet";
   highlightId?: string | null;
   allowRepeat?: boolean;
+  /** The step's short action cue (e.g. "Tap ⬆️, then GO") — shown in the empty
+   *  "Robo's plan" track so the concrete "do this" sits where the child acts. */
+  cue?: string;
   /** The big GO / STOP lives in the tap dock (same row as the arrows) so a
    *  5-year-old's controls are all in one place. */
   onRun?: () => void;
@@ -229,7 +233,7 @@ export function YoungestBlockTray({
           style={{ background: "#FBEEDD", border: "1.5px solid #F1DCC0", boxShadow: "inset 0 2px 6px rgba(120,80,30,0.15)" }}
         >
           {steps.length === 0 ? (
-            <span style={{ color: "#B08968", fontWeight: 800, fontSize: 14 }}>Tap an arrow to add a step →</span>
+            <span style={{ color: "#B08968", fontWeight: 800, fontSize: 14 }}>{cue ? `👉 ${cue}` : "Tap an arrow to add a step →"}</span>
           ) : (
             steps.map((s) => {
               const live = !!highlightId && (s.id === highlightId || s.childId === highlightId);

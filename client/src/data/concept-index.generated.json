@@ -252,6 +252,7 @@
       {
         "id": "big-party",
         "conceptIds": [
+          "events",
           "sequencing",
           "loops"
         ]

@@ -4,6 +4,7 @@
  * lesson's onboarding is now just a registry entry, no overlay code changes.
  */
 import { ROBO_SLIDES, ROBO_CONCEPT_CHIPS, type RoboSlide } from "./robo-big-day-out-slides";
+import { ROBO_JUNIOR_SLIDES, ROBO_JUNIOR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { TINY_SLIDES, TINY_CONCEPT_CHIPS } from "./tiny-l1-signal-slides";
 import { TINY_L2_SLIDES, TINY_L2_CONCEPT_CHIPS } from "./tiny-l2-kitchen-slides";
 import { TINY_L3_SLIDES, TINY_L3_CONCEPT_CHIPS } from "./tiny-l3-loops-slides";
@@ -32,6 +33,14 @@ export type Onboarding = {
   introVideo?: string;
 };
 
+const ROBO_JUNIOR: Onboarding = {
+  slides: ROBO_JUNIOR_SLIDES,
+  chips: ROBO_JUNIOR_CONCEPT_CHIPS,
+  titleEmoji: "🤖",
+  kicker: "New Adventure",
+  storyLabel: "Robo's Play Day",
+  ctaLabel: "Let's play! 🎉",
+};
 const ROBO: Onboarding = {
   slides: ROBO_SLIDES,
   chips: ROBO_CONCEPT_CHIPS,
@@ -162,6 +171,7 @@ const ARCHERY: Onboarding = {
 
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
+  if (projectId === "robo-junior") return ROBO_JUNIOR; // youngest tier — its own 3-slide trailer
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
   if (projectId === "tiny-l1-signal") return TINY;
   if (projectId === "tiny-l2-kitchen") return TINY_L2;

@@ -1163,6 +1163,7 @@ export function ProjectWorkspacePage() {
             ?? lesson.toolbox
         }
         hints={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.hints}
+        instructions={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.instructions}
         // Facilitator-only teacher key for the current step (gated inside
         // AppLabPanel to verified teachers/admins). intendedSolution is prose;
         // solutionBlocks is the Blockly serialization rendered as a read-only key.
