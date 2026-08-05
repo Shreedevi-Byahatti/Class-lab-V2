@@ -12,8 +12,12 @@ document is the business layer beneath it).
 
 ## 0. TL;DR
 
-**Production today: 950 students have entered ClassLab. 5 are paid. That is a
-0.5% conversion, and the architecture — not the product — is the reason.**
+**Production today: the business converts ~11% of trial students (61 of 550, per
+BrightChamps' own systems) — and the product recorded none of it.** The 5 rows
+marked `type='paid'` are development test data ("Test Kid 1/2", all created
+2026-07-06); the paid track has never run in production. See
+`01-production-reality.md` §0 for the correction and §4 for what replaces the
+bogus conversion metric.
 
 The teardown found four structural truths:
 
@@ -240,7 +244,8 @@ is the Phase-2 D2 decision — same artifact, one build).
 **Phase 3 — see the funnel (parallel, cheap):**
 - Emit the 7 dead event types from the engine (enum + endpoint already exist).
 - Nightly rollup + a one-page admin funnel: link-open → first-run → first-win →
-  completion → paid. The demo→paid 0.5% becomes a number someone owns.
+  completion → paid. The 11% that currently lives only in sales systems becomes
+  a number the product can attribute to a lesson, a teacher, and a trial length.
 
 ### How this resolves the Phase-2 board decisions
 

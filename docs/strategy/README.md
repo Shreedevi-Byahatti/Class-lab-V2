@@ -11,13 +11,18 @@ can re-run.
 
 ---
 
-## The five numbers
+## The numbers
 
-1. **0.5%** — demo-to-paid conversion (950 students → 5 paid)
-2. **75%** — rooms with exactly one student, in a product built for classrooms
-3. **19%** — children provisioned who never opened their link
-4. **73%** — link-openers who never came back a second day
-5. **90%** — trials taught on a single lesson (Robo)
+1. **11%** — real trial-to-paid conversion (61 of 550 unique students), measured **outside** the product
+2. **0** — of those 61 conversions the product recorded. The paid track has never been switched on
+3. **75%** — rooms with exactly one student, in software built for classrooms
+4. **19%** — children provisioned who never opened their link (nothing detects it)
+5. **952 → 707** — enrollment rows to distinct children: the identity gap, in data
+6. **90%** — trials taught on a single lesson (Robo)
+
+> **Correction, 2026-08-05.** The first draft led with "0.5% conversion" and "73% one-and-done."
+> Both counted database rows as customers — the `paid` rows are development test data, and a
+> returning child appears as a brand-new row. See `01-production-reality.md` §0 and §7.
 
 ## The contents
 
@@ -34,8 +39,9 @@ can re-run.
 
 ## The one-paragraph version
 
-950 children have used ClassLab; 5 are paying. The architecture, not the
-product, is the reason. Three quarters of rooms are 1:1 while every room is
+The business converts about 11% of trial students to paid, and the product
+recorded none of it — the paid track has never been switched on, so every
+conversion happened in systems ClassLab cannot see. Three quarters of rooms are 1:1 while every room is
 stamped `group`; a child gets a brand-new identity every session, so progress and
 history are abandoned weekly; credits are a client-side prop the server has never
 heard of; and the growth machinery — a public share player, a parent lesson
