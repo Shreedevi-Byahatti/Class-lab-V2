@@ -1,9 +1,10 @@
 // Auth-adjacent endpoints: whoami (teacher gate check used by the client
-// after login) and teacher invites (admin-only).
+// after login) and teacher invites (admin-only), single + bulk.
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, isAdminEmail } from "../_utils/auth.js";
 import { supabaseAdmin } from "../_utils/supabase.js";
+import { inviteEmailConfigured, sendInviteEmails } from "../_utils/inviteEmail.js";
 
 const router = Router();
 
@@ -108,15 +109,20 @@ router.post("/invite", requireAuth, async (req, res) => {
 
 // ── GET /api/auth/invites — admin-only invite roster with activation
 // status. claimed_by is stamped on the teacher's first authenticated
-// request after sign-in, so "claimed" === the account is live. ───────
+// request after sign-in, so "claimed" === the account is live.
+// Capped at the latest 500 rows (the bulk tool makes 10k-row rosters
+// real; rendering them all in the dialog would hang it). totalCount
+// still reports the full size. emailConfigured tells the dialog
+// whether the "email them now" option can be offered. ────────────────
 router.get("/invites", requireAuth, async (req, res) => {
   if (!isAdminEmail(req.userEmail)) {
     return res.status(403).json({ error: "admin only" });
   }
-  const { data, error } = await supabaseAdmin
+  const { data, error, count } = await supabaseAdmin
     .from("teacher_invites")
-    .select("email, invited_at, claimed_by")
-    .order("invited_at", { ascending: false });
+    .select("email, invited_at, claimed_by", { count: "exact" })
+    .order("invited_at", { ascending: false })
+    .limit(500);
   if (error) return res.status(500).json({ error: error.message });
   res.json({
     invites: (data ?? []).map((r) => ({
@@ -124,6 +130,133 @@ router.get("/invites", requireAuth, async (req, res) => {
       invitedAt: r.invited_at,
       activated: r.claimed_by != null,
     })),
+    totalCount: count ?? (data ?? []).length,
+    emailConfigured: inviteEmailConfigured(),
+  });
+});
+
+// ── POST /api/auth/invite-batch — admin-only bulk minting ────────────
+// Accepts up to 50 emails per call (the client chunks bigger lists and
+// loops). Per email:
+//   • new auth user            → mint INVITE link          → "invited"
+//   • exists, never signed in  → mint RECOVERY link        → "reinvited"
+//   • exists, already active   → SKIPPED                   → "already_activated"
+//   • anything else            → "error"
+//
+// Security note on "reinvited": the single-invite flow gates EVERY
+// existing-user re-mint behind an explicit admin confirm, because a
+// recovery link in an admin's copy-paste buffer is an account-takeover
+// vector for a LIVE account. In batch, re-mints are allowed ONLY for
+// accounts that have never authenticated (teacher_invites.claimed_by is
+// null — stamped on first authenticated request, see _utils/auth.ts):
+// there is no account state to take over, and this is exactly the
+// second-wave resend case a 5-10k rollout needs. Activated accounts are
+// never re-minted here — that stays in the single flow with its confirm.
+//
+// With sendEmail=true (and RESEND configured), all minted links go out
+// in one provider batch call; delivery state lands on teacher_invites
+// (sent_at / send_error, migration 015) fire-and-forget so a missing
+// migration degrades to untracked sends, never a failed request.
+const InviteBatchBody = z.object({
+  emails: z.array(z.string().email()).min(1).max(50),
+  sendEmail: z.boolean().optional(),
+});
+
+type BatchResult = {
+  email: string;
+  status: "invited" | "reinvited" | "already_activated" | "error";
+  link?: string;
+  error?: string;
+};
+
+router.post("/invite-batch", requireAuth, async (req, res) => {
+  if (!isAdminEmail(req.userEmail)) {
+    return res.status(403).json({ error: "admin only" });
+  }
+  const { emails, sendEmail } = InviteBatchBody.parse(req.body);
+
+  const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
+  if (process.env.NODE_ENV === "production" && (!process.env.APP_ORIGIN || appOrigin.includes("localhost"))) {
+    return res.status(500).json({
+      error: "Server misconfigured: APP_ORIGIN must be set to the deployed site URL (not localhost) before invites can be minted.",
+    });
+  }
+  const redirectTo = `${appOrigin}/auth/welcome`;
+
+  // Normalize + dedupe within the request; preserve first-seen order so
+  // the UI's results line up with what the admin pasted.
+  const targets = [...new Set(emails.map((e) => e.trim().toLowerCase()))];
+
+  const results: BatchResult[] = [];
+  for (const email of targets) {
+    // Record (idempotent — on conflict the original invited_at survives).
+    const { error: upsertErr } = await supabaseAdmin
+      .from("teacher_invites")
+      .upsert({ email }, { onConflict: "email" });
+    if (upsertErr) {
+      results.push({ email, status: "error", error: `invite record failed: ${upsertErr.message}` });
+      continue;
+    }
+
+    let { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+      type: "invite",
+      email,
+      options: { redirectTo },
+    });
+    let status: BatchResult["status"] = "invited";
+
+    if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
+      // Existing auth user. Re-mint only if they have never signed in.
+      const { data: inviteRow } = await supabaseAdmin
+        .from("teacher_invites")
+        .select("claimed_by")
+        .eq("email", email)
+        .maybeSingle();
+      if (inviteRow?.claimed_by != null) {
+        results.push({ email, status: "already_activated" });
+        continue;
+      }
+      ({ data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+        type: "recovery",
+        email,
+        options: { redirectTo },
+      }));
+      status = "reinvited";
+    }
+
+    if (linkErr || !linkData?.properties?.action_link) {
+      results.push({ email, status: "error", error: linkErr?.message ?? "no link returned" });
+      continue;
+    }
+    results.push({ email, status, link: linkData.properties.action_link });
+  }
+
+  // Optional delivery: one provider batch call for every minted link.
+  let emailed = false;
+  let emailError: string | undefined;
+  const minted = results.filter((r) => r.link) as (BatchResult & { link: string })[];
+  if (sendEmail && minted.length > 0) {
+    const sendRes = await sendInviteEmails(minted.map((r) => ({ email: r.email, link: r.link })));
+    emailed = sendRes.ok;
+    emailError = sendRes.error;
+    // Delivery bookkeeping (015). Fire-and-forget: a missing column or a
+    // failed update must never fail the request — the admin still holds
+    // every link in the response.
+    const stamp = emailed ? { sent_at: new Date().toISOString(), send_error: null } : { send_error: sendRes.error ?? "send failed" };
+    void supabaseAdmin
+      .from("teacher_invites")
+      .update(stamp)
+      .in("email", minted.map((r) => r.email))
+      .then(({ error }) => {
+        if (error) console.warn("[invite-batch] delivery stamp failed (015 applied?):", error.message);
+      });
+  }
+
+  res.json({
+    results,
+    emailed,
+    emailConfigured: inviteEmailConfigured(),
+    ...(emailError ? { emailError } : {}),
   });
 });
 
