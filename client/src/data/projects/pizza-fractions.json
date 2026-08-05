@@ -68,8 +68,16 @@
             "say": "Here are two pizzas that are exactly the same size. The first is cut into 4 slices. The second is cut into 8 slices. Each pizza has one red slice. Which red slice do you think is bigger? Take your best guess, it is okay if you are not sure yet.",
             "figure": {
               "kind": "comparePizzas",
-              "a": { "n": 4, "shaded": 1, "label": "Cut into 4" },
-              "b": { "n": 8, "shaded": 1, "label": "Cut into 8" }
+              "a": {
+                "n": 4,
+                "shaded": 1,
+                "label": "Cut into 4"
+              },
+              "b": {
+                "n": 8,
+                "shaded": 1,
+                "label": "Cut into 8"
+              }
             },
             "options": [
               {
@@ -149,7 +157,13 @@
               },
               "numberLine": {
                 "ticks": 2,
-                "marks": [{ "n": 2, "m": 1, "label": "1/2" }]
+                "marks": [
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2"
+                  }
+                ]
               }
             },
             "teacherNote": "PHASE 2: Concept Mini-Demo. ONE visual model + the definition, no formula lecture. (Two old re-explanation beats merged into this one.)"
@@ -204,7 +218,11 @@
         "scene": "slicing",
         "slices": 2,
         "orderText": "Cut ONE pizza into 2 fair halves 🍕"
-      }
+      },
+      "conceptIds": [
+        "fair-share"
+      ],
+      "introducesConcept": "fair-share"
     },
     {
       "id": "order-the-family",
@@ -237,7 +255,13 @@
               },
               "numberLine": {
                 "ticks": 4,
-                "marks": [{ "n": 4, "m": 1, "label": "1/4" }]
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4"
+                  }
+                ]
               }
             },
             "teacherNote": "PHASE 3: SEE IT: number of fair sharers = the denominator. (Old separate worked-example beat trimmed as a re-explanation.)"
@@ -269,7 +293,10 @@
         "scene": "slicing",
         "slices": 4,
         "orderText": "4 in the family, cut it into 4 fair slices 🍕"
-      }
+      },
+      "conceptIds": [
+        "fair-share"
+      ]
     },
     {
       "id": "slicebot-bigger",
@@ -299,8 +326,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 4, "m": 1, "label": "1/4", "tone": "a" },
-                  { "n": 8, "m": 1, "label": "1/8", "tone": "b" }
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 1,
+                    "label": "1/8",
+                    "tone": "b"
+                  }
                 ]
               },
               "points": [
@@ -323,7 +360,10 @@
           "m": 1
         },
         "orderText": "Sam's is 1/4, Ava's is 1/8. Tap who ate more."
-      }
+      },
+      "conceptIds": [
+        "fair-share"
+      ]
     },
     {
       "id": "quarter-olives",
@@ -367,7 +407,12 @@
             "teacherNote": "PHASE 3: SEE IT: fourth-of-a-set with the coded model. (Old numerator-growth beat trimmed as a re-explanation.)"
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "equal-groups",
+        "fair-share"
+      ],
+      "introducesConcept": "equal-groups"
     },
     {
       "id": "how-much-left",
@@ -403,7 +448,13 @@
               },
               "numberLine": {
                 "ticks": 4,
-                "marks": [{ "n": 4, "m": 3, "label": "3/4" }]
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 3,
+                    "label": "3/4"
+                  }
+                ]
               }
             },
             "teacherNote": "NAMING THE NUMERATOR (previously only in teacher notes): name the TOP number in plain words, right where the child first counts more than one part (3 of 4). Pair the area model with the number line so 3/4 reads as one amount near the whole, not 'a 3 and a 4'."
@@ -529,7 +580,10 @@
             "teacherNote": "PHASE 5: the parts rebuild the whole (1/4 × 4 = 4/4 = 1). This part→whole 'aha' is what makes the birthday distinct from the plain cut task; fourths only (grade 3-4 scope)."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "fair-share"
+      ]
     },
     {
       "id": "your-signature-pizza",
@@ -601,7 +655,11 @@
           }
         ],
         "orderText": "Chef's Special: 1/2 pepperoni, 1/4 mushroom, 1/4 olive"
-      }
+      },
+      "conceptIds": [
+        "equal-groups",
+        "fair-share"
+      ]
     },
     {
       "id": "the-fraction-cup-test",
@@ -749,8 +807,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 4, "m": 1, "label": "1/4", "tone": "a" },
-                  { "n": 8, "m": 1, "label": "1/8", "tone": "b" }
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 1,
+                    "label": "1/8",
+                    "tone": "b"
+                  }
                 ]
               }
             },

@@ -16,23 +16,31 @@ sims first would defer every integration risk to the end.
 ## M0 · Foundations — unblock a second math world
 *Nothing else can render until this lands.*
 
-- [ ] **Math concept strand.** Add a `maths` category to
+- [x] **Math concept strand.** Add a `maths` category to
       `client/src/data/concepts/registry.json` with ~10 concepts: counting,
       cardinality, one-to-one, number bond, make-ten, missing addend, place value,
       unitising, regrouping, equal groups. Backfill `conceptIds` onto
       `pizza-fractions` while we're there — it currently teaches zero registered
       concepts and is dropped from the concept index.
-- [ ] **Lift the one-math-world gate.** Replace the three hardcoded
+- [x] **Lift the one-math-world gate.** *(7 sites, not 3.)* Replace the three hardcoded
       `lesson.stage === "pizza"` checks in `ProjectWorkspacePage.tsx` (`:1117`
       math-board switch, `:1043` CTA label, `:1231` tab label) with a small
       `MATH_STAGES` registry keyed by stage type.
-- [ ] **De-hardcode the scenery router.** `SproutSidebar.tsx:51-73` picks the
-      ambient scene by substring-matching task ids (`twins`, `family`…). Make it
-      read from `stageConfig`, leaving pizza's behaviour identical.
+- [x] ~~**De-hardcode the scenery router.**~~ **Not needed — checked and dropped.**
+      `SproutSidebar`'s `railCastFor`/`railCustomerFor`/`railChalkFor` feed *only*
+      `<PizzaStage>` props (`:503`, `:593-596`), so the substring matching is
+      pizza scenery, not a gate. A new math world simply adds its own dispatch
+      branch, like every other stage. The earlier note over-read this.
 
 **Done when:** `pnpm typecheck && pnpm build && pnpm validate:lessons` are green,
 pizza-fractions is byte-identical in behaviour, and a non-pizza math stage can
 mount.
+
+**✅ LANDED.** `lib/mathStages.ts` now owns the chrome for every math world (tab,
+CTA, mascot, redo-reset) and the workspace reads it — the 7 hardcoded `"pizza"`
+string checks are gone. 10 concepts added under a new `maths` category, and
+`pizza-fractions` now carries `conceptIds` for the first time, so it finally
+appears in the generated concept index (it had been silently dropped).
 
 ---
 

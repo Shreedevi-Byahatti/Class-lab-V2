@@ -3,6 +3,7 @@ import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash"
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
+import { isMathStage, mathStageMeta } from "@/lib/mathStages";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
@@ -888,7 +889,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza") markTaskComplete(projectId, tid);
+    if (isMathStage(lesson?.stage)) markTaskComplete(projectId, tid);
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 
@@ -1040,7 +1041,7 @@ export function ProjectWorkspacePage() {
           if (cur && cur.stageType && cur.stageType !== "teach") {
             // Math has no BlockLab, its activity IS the pizza kitchen, so name
             // it plainly ("Make the pizza") instead of the generic "Let's try".
-            return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
+            return mathStageMeta(cur.stageType)?.cta ?? "Let's try! →";
           }
           // codeLab: the last beat's button IS the step's action, so name it for
           // that action (open the editor / capture the sheet / generate / ship).
@@ -1114,13 +1115,14 @@ export function ProjectWorkspacePage() {
   // App-Lab pseudo-tab slot: on a teach step the centre shows the beats, then
   // "Let's try!" flips the centre to this board, while the RIGHT rail runs the
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
-  const isMathStage = lesson.stage === "pizza";
+  const mathStage = mathStageMeta(lesson.stage);
+  const isMath = !!mathStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
   // a teach/story step shows a friendly empty kitchen (the story plays on the
   // left, and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = mathBoardTask?.stageType === "pizza" && !!mathBoardTask?.stageConfig;
-  const mathBoardNode = isMathStage ? (
+  const isMathPuzzle = isMathStage(mathBoardTask?.stageType) && !!mathBoardTask?.stageConfig;
+  const mathBoardNode = isMath ? (
     <div className="flex-1 min-h-0 w-full" style={{ background: "#2a1a12" }}>
       {isMathPuzzle ? (
         <PizzaStage
@@ -1142,7 +1144,7 @@ export function ProjectWorkspacePage() {
     </div>
   ) : null;
 
-  const appLabNode = isMathStage
+  const appLabNode = isMath
     ? mathBoardNode
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <AppLabPanel
@@ -1228,7 +1230,7 @@ export function ProjectWorkspacePage() {
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={isCodeLab ? undefined : appLabNode}
-            appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
+            appLabTab={mathStage ? { label: mathStage.tabLabel, text: mathStage.tabText, tint: mathStage.tint } : undefined}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
@@ -1398,7 +1400,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza") mazeStageRef.current?.reset?.();
+            if (mathStageMeta(lesson?.stage)?.resetOnRedo) mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
@@ -1594,7 +1596,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : undefined}
+            mascot={mathStageMeta(lesson?.stage)?.mascot ?? (lesson?.stage === "archery" ? "🎯" : undefined)}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

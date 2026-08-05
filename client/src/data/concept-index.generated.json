@@ -143,6 +143,49 @@
     ]
   },
   {
+    "id": "pizza-fractions",
+    "tasks": [
+      {
+        "id": "order-the-twins",
+        "conceptIds": [
+          "fair-share"
+        ]
+      },
+      {
+        "id": "order-the-family",
+        "conceptIds": [
+          "fair-share"
+        ]
+      },
+      {
+        "id": "slicebot-bigger",
+        "conceptIds": [
+          "fair-share"
+        ]
+      },
+      {
+        "id": "quarter-olives",
+        "conceptIds": [
+          "equal-groups",
+          "fair-share"
+        ]
+      },
+      {
+        "id": "the-big-order",
+        "conceptIds": [
+          "fair-share"
+        ]
+      },
+      {
+        "id": "your-signature-pizza",
+        "conceptIds": [
+          "equal-groups",
+          "fair-share"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {

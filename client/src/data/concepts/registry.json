@@ -20,6 +20,11 @@
       "label": "Engineering",
       "icon": "🔧",
       "tint": "var(--snap-yellow)"
+    },
+    "maths": {
+      "label": "Math",
+      "icon": "🔢",
+      "tint": "var(--ctp-blue)"
     }
   },
   "concepts": [
@@ -1804,6 +1809,96 @@
       "icon": "📡",
       "summary": "One sprite sends a signal; every sprite listening for it runs.",
       "body": "Sprites need to talk to each other. They do it with a **broadcast**: a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The hawk has a **when I get hit** block, so it swoops in, your signal reached it."
+    },
+    {
+      "id": "one-to-one",
+      "title": "One for Each",
+      "level": "basic",
+      "icon": "🫱",
+      "summary": "Give exactly one to each thing, no skipping and no doubling back.",
+      "body": "**One for each.** One carrot for each rabbit. One slice for each friend. One olive on each spot.\n\nIt sounds easy, but it is the very first counting skill, and it is where most mistakes hide. If you hand one friend two slices and another friend none, you did not match one for each.\n\n## The trick\n**Touch as you go.** Touch the thing, give the thing, move on. Never touch the same one twice.\n\n## See it everywhere\n- 🪑 one chair for each person at the table\n- 🧦 one sock for each foot\n- 🎁 one party bag for each guest\n\n## Watch out\nGoing too fast is how you skip one. Slow hands count better than quick eyes.",
+      "category": "maths"
+    },
+    {
+      "id": "how-many",
+      "title": "How Many (the last number)",
+      "level": "basic",
+      "icon": "🔢",
+      "summary": "Count out loud, and the LAST number you say is how many there are.",
+      "body": "When someone asks **how many**, you count: one, two, three, four. The answer is **four**, the last number you said.\n\nThat is the whole rule, and it is bigger than it looks. Little kids often count perfectly and then, asked how many, start counting all over again. They have not yet noticed that the last word IS the answer.\n\n## The trick\nSay the last number **louder**. One, two, three, **FOUR!** Then say it again on its own: four.\n\n## See it everywhere\n- 🎂 counting candles to know someone's age\n- 🚗 counting cars in a line\n- 🍇 counting grapes on your plate\n\n## Watch out\nThe order you count in does not matter. Count the same things backwards and you still get four.",
+      "category": "maths"
+    },
+    {
+      "id": "number-bond",
+      "title": "Number Bonds",
+      "level": "basic",
+      "icon": "🧩",
+      "summary": "Two parts join to make a whole, and the whole splits back into those parts.",
+      "body": "A **number bond** is two parts that fit together to make a whole, like two puzzle pieces.\n\n6 and 4 make 10. So 10 splits into 6 and 4. It works both ways, and that is the point: if you know one, you get the other free.\n\n## The trick\nHold the whole in your head, then ask **what is missing**. If the whole is 10 and one part is 6, the missing part is 4.\n\n## See it everywhere\n- 🧦 a pair of socks: 1 and 1 make 2\n- 🍪 4 cookies split between 2 plates\n- 👐 fingers: 7 up and 3 down make 10\n\n## Watch out\nThe two parts do not have to be the same size. 9 and 1 is a bond just as much as 5 and 5.",
+      "category": "maths"
+    },
+    {
+      "id": "make-ten",
+      "title": "Make Ten",
+      "level": "basic",
+      "icon": "🔟",
+      "summary": "Ten is the friendliest number, so build to ten first and the rest gets easy.",
+      "body": "**Make ten first.** It is the strategy every fast mental-maths person uses without noticing.\n\nTo add 8 + 5, do not count on five times. Take 2 from the 5 to finish the ten (8 + 2 = 10), then add what is left (10 + 3 = 13). Ten is easy to add to, so get there first.\n\n## The trick\nAsk: **how far to ten?** 8 is 2 away. 7 is 3 away. 6 is 4 away. Learn those distances and adding gets quick.\n\n## See it everywhere\n- 🥚 an egg box fills in tens\n- 🖐️ two hands make ten\n- 📦 crates and cartons are packed in tens\n\n## Watch out\nCounting on your fingers works, but it is slow. Making ten is the shortcut that grows up with you.",
+      "category": "maths"
+    },
+    {
+      "id": "missing-part",
+      "title": "The Missing Part",
+      "level": "basic",
+      "icon": "❓",
+      "summary": "You know the whole and one part, so work out the part you cannot see.",
+      "body": "Sometimes the number you need is **hidden**. The crate holds 10 and you can see 7. How many are underneath?\n\nThis is the hardest kind of question at this age, because you cannot just count what is in front of you. You have to think backwards from the whole.\n\n## The trick\nStart at the part you can see and **count up to the whole**. Seven... eight, nine, ten. That is three jumps. Three is the missing part.\n\n## See it everywhere\n- 🧩 how many puzzle pieces are still in the box\n- 🍬 you had 10 sweets and 6 are left, how many were eaten\n- ⚽ you need 10 players and 8 turned up\n\n## Watch out\nIt is easy to answer with the part you can already see. Read again: the question asks for the part you **cannot** see.",
+      "category": "maths"
+    },
+    {
+      "id": "place-value",
+      "title": "Place Value",
+      "level": "basic",
+      "icon": "🏗️",
+      "summary": "Where a digit sits tells you what it is worth. The 4 in 47 means forty.",
+      "body": "In **47**, the 4 is not four. It is **forty**, because of where it sits.\n\nDigits change value depending on their place. Same digit, different job. That is the whole idea, and it is the biggest step in early maths.\n\n## The trick\nRead a number as **what it is made of**: 47 is 4 tens and 7 ones. Say it that way and the digits stop being a code.\n\n## See it everywhere\n- 🧱 4 rods of ten and 7 loose bricks\n- 💵 4 ten-dollar notes and 7 coins\n- 📦 4 full crates and 7 loose apples\n\n## Watch out\n**Zero is doing a job too.** In 60 the zero holds the ones place open, so the 6 stays in the tens. Without it you would have 6.",
+      "category": "maths"
+    },
+    {
+      "id": "unitising",
+      "title": "Ten Ones Become One Ten",
+      "level": "basic",
+      "icon": "📦",
+      "summary": "Bundle ten loose things and they turn into ONE thing you can count.",
+      "body": "Here is a strange and powerful idea: **ten ones can become one ten**.\n\nTen loose bricks are ten things. Snap them into a rod and it is now **one** thing, that you count as one. Ten crayons are ten. A box of ten crayons is one box.\n\nThis is called unitising, and it is the reason big numbers are not scary. You never count to a hundred by ones. You count ten tens.\n\n## The trick\nAsk yourself: **am I counting ones, or bundles?** A tower of 4 rods and 7 bricks is not 11 things. It is 47.\n\n## See it everywhere\n- 🥚 an egg box is one box, and twelve eggs\n- 💵 a ten-dollar note is one note, and ten dollars\n- ✏️ a pack of ten pencils\n\n## Watch out\nOnce it is bundled, count it as **one bundle**. Going back to counting the bricks inside is what makes long numbers take forever.",
+      "category": "maths"
+    },
+    {
+      "id": "regrouping",
+      "title": "Trading Ten (regrouping)",
+      "level": "basic",
+      "icon": "🔄",
+      "summary": "When ten ones pile up, trade them for one ten. That is what carrying really is.",
+      "body": "You can only hold **nine** ones. The moment a tenth arrives, you must **trade** it: ten ones go out, one ten comes in.\n\nThat trade is the thing grown-ups call carrying. It is not a rule about moving a little 1 above a line. It is a swap, and the amount never changes.\n\n## The trick\nWatch the ones. **At ten, trade.** Then carry on with what is left over.\n\n## See it everywhere\n- 🎟️ ten small tickets for one big prize ticket\n- 🪙 ten pennies for a dime\n- 📦 ten loose apples into one crate\n\n## Watch out\nTrading does not change how much you have, only how it is packed. 12 ones and 1 ten with 2 ones are the same amount.",
+      "category": "maths"
+    },
+    {
+      "id": "equal-groups",
+      "title": "Equal Groups",
+      "level": "basic",
+      "icon": "🍱",
+      "summary": "Same number in every group, that is what makes it fair and what makes it multiply.",
+      "body": "**Equal groups** means every group has the **same** number. Not roughly the same, exactly the same.\n\nFour boxes with 3 in each is 3 + 3 + 3 + 3. Because the groups are equal you can count fast: three, six, nine, twelve. If one box had 5 you would be back to counting one at a time.\n\n## The trick\nSay the group size over and over as you go: **three, six, nine, twelve**. That is skip counting, and it grows into multiplication.\n\n## See it everywhere\n- 🥚 eggs in a box, rows all the same\n- 🚌 seats in pairs down a bus\n- 🍕 slices shared so nobody complains\n\n## Watch out\nUnequal groups are not wrong, they are just not **groups** in this sense. Check every group before you skip count.",
+      "category": "maths"
+    },
+    {
+      "id": "fair-share",
+      "title": "Fair Share",
+      "level": "basic",
+      "icon": "⚖️",
+      "summary": "Split a pile so every plate ends up with exactly the same amount.",
+      "body": "**Fair** does not mean you decide who deserves more. Fair means every plate ends up with the **same** number.\n\nSix slices between two friends is three each. Not four and two, even if one is hungrier.\n\n## The trick\n**Deal them out**, like cards. One for you, one for you, one for you, round and round until the pile is empty. Then count one plate. Dealing beats guessing every time.\n\n## See it everywhere\n- 🃏 dealing cards at the start of a game\n- 🍬 splitting sweets between friends\n- 🍕 one pizza, four people\n\n## Watch out\nSometimes it does not split evenly and there is a bit left over. That leftover has a name you will meet later: the remainder.",
+      "category": "maths"
     }
   ]
 }
