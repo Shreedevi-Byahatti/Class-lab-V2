@@ -7,7 +7,7 @@
   "estimatedMinutes": 15,
   "stage": "maze",
   "sidebarMode": "stepFocus",
-  "thumbnail": "/robo/junior/teach/party-crew.webp",
+  "thumbnail": "/robo/junior/robo-sheet.png",
   "outcomes": {
     "skills": [
       "Press GO to run Robo's plan",
@@ -84,28 +84,24 @@
         "body": "Robo doesn't move on his own — he waits for YOU to **start** him. Pressing the big green **GO** button is that start. A start like this has a name: an **event**.\n\nEvents are everywhere. Press a light switch and the light turns on. Press a doorbell and it rings. One press makes something happen.\n\nWhen you press GO, Robo powers on and runs **Robo's plan** — the arrows you tapped, in order.",
         "beats": [
           {
-            "image": "/robo/junior/teach/power-hook.webp",
+            "scene": "rj-power-hook",
             "caption": "Robo is still **asleep** 😴",
-            "say": "The two suns are up on Robo's planet, but Robo is powered down. He's waiting for YOU to start his day!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: Robo curled up fast asleep on the green tile-grid meadow, a soft sleepy swirl above him, two small smiling suns rising over candy-colored hills at dawn. Calm and cozy."
+            "say": "The two suns are up on Robo's planet, but Robo is powered down. He's waiting for YOU to start his day!"
           },
           {
-            "image": "/robo/junior/teach/power-go.webp",
+            "scene": "rj-power-go",
             "caption": "Press **GO** to power him on!",
-            "say": "See the big green GO button? Pressing GO powers Robo on and runs your plan. That start is called an event!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A giant round glossy green button with a thick white ring and a soft glow being pressed by a child's finger; beside it Robo's eyes and antenna light up brightly as he wakes, cheerful sparkles around him."
+            "say": "See the big green GO button? Pressing GO powers Robo on and runs your plan. That start is called an event!"
           },
           {
-            "image": "/robo/junior/teach/power-life.webp",
+            "scene": "rj-power-life",
             "caption": "A **press** makes things start! 💡",
-            "say": "It's like a light switch — press, and the light pops on. A doorbell — press, and it rings! One press starts something.",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: Three cheerful cause-and-effect pictures in a row: a hand flicking a wall light-switch with the bulb glowing ON, a finger pressing a round doorbell with little sound rings, and a smiling alarm clock buzzing with motion lines."
+            "say": "It's like a light switch — press, and the light pops on. A doorbell — press, and it rings! One press starts something."
           },
           {
-            "image": "/robo/junior/teach/power-your-turn.webp",
+            "scene": "rj-power-your-turn",
             "caption": "Tap **⬆️**, then press GO!",
-            "say": "Your turn! Tap the blue Up arrow one time to add a step to Robo's plan, then press GO and watch Robo power on and move!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A friendly close view of a chunky tap console: a soft-blue pad with four rounded blue arrow buttons, above it a cream tray holding a single rounded blue up-arrow tile, and a big round glowing green button at the right; a child's finger tapping the up-arrow button. Robo waits on the green grid under two suns."
+            "say": "Your turn! Tap the blue Up arrow one time to add a step to Robo's plan, then press GO and watch Robo power on and move!"
           }
         ]
       },
@@ -155,28 +151,24 @@
         "body": "Robo's plan runs in **order**, left to right, one arrow at a time. The first arrow runs first. The next runs next. Tap them in the wrong order and Robo rolls the wrong way.\n\nThree ⬆️ Up arrows means three rolls up — one step for each arrow in the plan.\n\nPutting steps in the right order is called **sequencing**. A recipe, a dance, a video game — all just steps, in the right order.",
         "beats": [
           {
-            "image": "/robo/junior/teach/roll-hook.webp",
+            "scene": "rj-roll-hook",
             "caption": "The **slide** is three rolls away!",
-            "say": "Robo spots his favorite slide up ahead — three squares away. How many steps up will he need?",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A tall green tile-grid meadow; Robo at the bottom gazing up at a colorful playground slide three tiles above him; a soft dashed line with three little footprints marks the straight path up."
+            "say": "Robo spots his favorite slide up ahead — three squares away. How many steps up will he need?"
           },
           {
-            "image": "/robo/junior/teach/roll-order.webp",
+            "scene": "rj-roll-order",
             "caption": "Steps run in **order**: up, up, up!",
-            "say": "Watch Robo's plan fill up: Up, then Up, then Up. Robo does them left to right, one roll per arrow, straight to the slide.",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A cream tray holding three identical rounded blue up-arrow tiles in a neat row; below, Robo climbing a green tile-grid step by step toward a rainbow playground slide with a soft motion trail."
+            "say": "Watch Robo's plan fill up: Up, then Up, then Up. Robo does them left to right, one roll per arrow, straight to the slide."
           },
           {
-            "image": "/robo/junior/teach/roll-life.webp",
+            "scene": "rj-roll-life",
             "caption": "**Order** matters — socks, then shoes!",
-            "say": "Order matters everywhere! Socks on first, then shoes. Do it backwards and it's silly! Putting steps in order is called sequencing.",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: Two side-by-side cartoon pictures divided by a line: on the LEFT a bare foot pulling on a sock then a shoe over it with a big cheerful green checkmark symbol; on the RIGHT a foot with the shoe already on and a sock stretched sillily over the shoe, with a friendly red cross symbol. Clear and funny."
+            "say": "Order matters everywhere! Socks on first, then shoes. Do it backwards and it's silly! Putting steps in order is called sequencing."
           },
           {
-            "image": "/robo/junior/teach/roll-your-turn.webp",
+            "scene": "rj-roll-your-turn",
             "caption": "Tap **⬆️** three times, then GO!",
-            "say": "Your turn! Tap the Up arrow three times so three chips fill Robo's plan, then press GO and roll to the slide!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A chunky tap console: a soft-blue pad with four rounded blue arrow buttons, a cream tray filled with three rounded blue up-arrow tiles in a row, and a big glowing green button at the right; a child's finger tapping the up-arrow. A rainbow slide sits atop a green grid behind."
+            "say": "Your turn! Tap the Up arrow three times so three chips fill Robo's plan, then press GO and roll to the slide!"
           }
         ]
       },
@@ -224,28 +216,24 @@
         "body": "Robo's buddy Pip isn't straight ahead — Pip is up **AND** across. To get there, Robo has to **turn a corner**.\n\nA turn mixes two kinds of arrows: some ⬆️ Up, then some ➡️ Right. This is still **sequencing**, but now the order matters even more — swap two arrows and Robo ends up somewhere else.\n\nCoder trick: **trace the path with your finger first**, then tap. Plan the turn, then build it.",
         "beats": [
           {
-            "image": "/robo/junior/teach/turn-hook.webp",
+            "scene": "rj-turn-hook",
             "caption": "Pip is up **and** across! 🤖",
-            "say": "Robo's buddy Pip is over there — but not straight ahead. Pip is up AND to the side. Robo will have to turn a corner!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A wide green tile-grid; Robo at the lower-left, and at the upper-right a cute small round teal-and-yellow robot buddy waving; a soft dashed L-shaped path going up then across connects them."
+            "say": "Robo's buddy Pip is over there — but not straight ahead. Pip is up AND to the side. Robo will have to turn a corner!"
           },
           {
-            "image": "/robo/junior/teach/turn-mix.webp",
+            "scene": "rj-turn-mix",
             "caption": "Mix **⬆️** and **➡️** to turn!",
-            "say": "A turn needs two kinds of arrows! Robo goes up with the Up arrow, then turns and goes across with the Right arrow. Mixing them makes a corner.",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A cream tray holding two rounded blue up-arrow tiles then two rounded blue right-arrow tiles; below, Robo on the green grid rounding a corner — up then turning right toward a small round robot buddy, with an L-shaped motion trail."
+            "say": "A turn needs two kinds of arrows! Robo goes up with the Up arrow, then turns and goes across with the Right arrow. Mixing them makes a corner."
           },
           {
-            "image": "/robo/junior/teach/turn-map.webp",
+            "scene": "rj-turn-map",
             "caption": "**Trace** the turning path first!",
-            "say": "Here's a coder trick: trace the path with your finger before you tap. Plan the corner, like following a treasure map, then build it!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A cute kids' treasure map on soft parchment: a dashed path going up, turning a corner, ending at a big red X where a small round robot buddy waits; a child's finger tracing the turning dashed line."
+            "say": "Here's a coder trick: trace the path with your finger before you tap. Plan the corner, like following a treasure map, then build it!"
           },
           {
-            "image": "/robo/junior/teach/turn-your-turn.webp",
+            "scene": "rj-turn-your-turn",
             "caption": "Tap **➡️** Right to turn!",
-            "say": "Your turn! You already know Up. Now tap the Right arrow too, and mix them to turn the corner and reach Pip. Then press GO!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A chunky tap console: a soft-blue pad with four rounded blue arrow buttons, a cream tray showing two blue up-arrow tiles with a blue right-arrow tile being added, and a big glowing green button; a child's finger tapping the right-arrow button. Robo on a green grid with a small robot buddy to the side."
+            "say": "Your turn! You already know Up. Now tap the Right arrow too, and mix them to turn the corner and reach Pip. Then press GO!"
           }
         ]
       },
@@ -297,28 +285,24 @@
         "body": "A **loop** repeats a step for you. A Repeat block set to 5 does the exact same thing as tapping Up five times — but you only tap ONE thing.\n\nChange the 5 to 100 and Robo hops 100 tiles. Tapping 100 times? No thanks!\n\nLoops are everywhere in real code — a hundred stars twinkling in a game, a long list of names, an app checking for new messages. One small block, repeated. That's power.",
         "beats": [
           {
-            "image": "/robo/junior/teach/tower-hook.webp",
+            "scene": "rj-tower-hook",
             "caption": "Zed is **five** hops up! 😅",
-            "say": "Robo's pal Zed watches the planet from the tall lookout tower — five whole squares up! You could tap Up five times… but that's SO many taps. There's a better way!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A very tall green tile-grid tower; Robo at the very bottom looking way up at a tall friendly lookout robot with a telescope-eye at the top five tiles up; beside the board a cream tray crammed with five rounded blue up-arrow tiles and a tiny tired sweat-drop."
+            "say": "Robo's pal Zed watches the planet from the tall lookout tower — five whole squares up! You could tap Up five times… but that's SO many taps. There's a better way!"
           },
           {
-            "image": "/robo/junior/teach/tower-loop.webp",
+            "scene": "rj-tower-loop",
             "caption": "One **Repeat** does all five!",
-            "say": "Watch the magic! Instead of five chips, use ONE green Repeat block and set it to five. One block, five hops — Robo zips right up!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A cream tray holding one single glossy green tile marked with a circular loop arrow and small round minus and plus buttons; a soft poof cloud beside it where five little blue tiles squished into the one green tile; below, Robo zooming up a tall green grid with a happy speed trail toward a tall telescope-eyed lookout robot."
+            "say": "Watch the magic! Instead of five chips, use ONE green Repeat block and set it to five. One block, five hops — Robo zips right up!"
           },
           {
-            "image": "/robo/junior/teach/tower-life.webp",
+            "scene": "rj-tower-life",
             "caption": "Again and again — a **loop**!",
-            "say": "You loop every day! Brush, brush, brush your teeth. Clap, clap, clap your hands. Doing the same thing again and again has a name — a loop!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: Three cheerful repeat pictures in a row, each wrapped in a circular loop arrow: a toothbrush brushing back and forth, two hands clapping, and a bouncy ball boinging up and down."
+            "say": "You loop every day! Brush, brush, brush your teeth. Clap, clap, clap your hands. Doing the same thing again and again has a name — a loop!"
           },
           {
-            "image": "/robo/junior/teach/tower-your-turn.webp",
+            "scene": "rj-tower-your-turn",
             "caption": "Tap **🔁 Repeat**, set it to 5!",
-            "say": "Your turn! Tap the new green Repeat button, then tap the plus until it says five. One block, five hops — press GO and climb up to Zed!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A chunky tap console with loop tools: a soft-blue arrow pad plus a glossy green button marked with a circular loop arrow; a cream tray holding a green loop-arrow tile with small round minus and plus buttons; a child's finger nudging the plus button; a big glowing green button at the right. A tall telescope-eyed lookout robot atop a tall green grid."
+            "say": "Your turn! Tap the new green Repeat button, then tap the plus until it says five. One block, five hops — press GO and climb up to Zed!"
           }
         ]
       },
@@ -369,22 +353,19 @@
         "title": "You're a coder!",
         "beats": [
           {
-            "image": "/robo/junior/teach/party-three.webp",
+            "scene": "rj-party-three",
             "caption": "You learned **three** big things!",
-            "say": "Look what you can do! You press GO to start — that's events. You put arrows in order — that's sequencing. And you use Repeat — that's loops. Three real coder powers!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: Robo in the center giving a big proud thumbs-up, surrounded by three glowing rounded badges: one showing a round green button, one showing three little blue arrow tiles in a row, and one showing a green tile with a circular loop arrow. Confetti and sparkles, festive."
+            "say": "Look what you can do! You press GO to start — that's events. You put arrows in order — that's sequencing. And you use Repeat — that's loops. Three real coder powers!"
           },
           {
-            "image": "/robo/junior/teach/party-go.webp",
+            "scene": "rj-party-go",
             "caption": "Tap **⬆️** to start the party!",
-            "say": "One last move! Tap Up to roll Robo into the party — or use your Repeat block again if you like! Then press GO.",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A chunky tap console: a soft-blue arrow pad, a cream tray with a blue up-arrow tile, a big glowing green button; a child's finger tapping the up-arrow. Behind, a small green grid with Robo at the bottom and a glowing colorful party dome at the top where two little robot buddies wait with balloons."
+            "say": "One last move! Tap Up to roll Robo into the party — or use your Repeat block again if you like! Then press GO."
           },
           {
-            "image": "/robo/junior/teach/party-crew.webp",
+            "scene": "rj-party-crew",
             "caption": "Everyone's dancing — **you** coded it! 🎉",
-            "say": "Robo, Pip, and Zed are all dancing because of YOUR code. That's exactly what real coders do. You did it!",
-            "imageDescription": "Flat cute cartoon storybook illustration for ages 5-6, thick clean rounded outlines, bright warm flat colors, simple shapes, one clear centered subject. Robo is a friendly rounded TEAL kid-robot with a little antenna and big happy eyes. World is a cheerful alien PLAY PLANET: a bright green tile-grid meadow under two small round smiling suns. When a tap console is shown draw only simple SHAPES: a soft-blue pad with rounded blue ARROW buttons, a cream tray of rounded blue arrow tiles, and a big round green button. CRITICAL: absolutely NO text, NO words, NO letters, NO numbers, NO labels, NO captions, NO writing of any kind anywhere in the image — pictures and symbols only. No green flag, no play-triangle, no code blocks. Scene: A big joyful finale: Robo, a small round teal-and-yellow robot buddy, and a tall telescope-eyed lookout robot all dancing together in front of a glowing colorful party dome on the green meadow — balloons, confetti, streamers, two smiling suns beaming."
+            "say": "Robo, Pip, and Zed are all dancing because of YOUR code. That's exactly what real coders do. You did it!"
           }
         ],
         "body": "Look at everything you can do now! You press **GO** to start — that's **events**. You tap arrows in the right **order** — that's **sequencing**. And you use a **Repeat** block for many steps — that's **loops**.\n\nThree real coder powers, and every one came from a plan YOU built.\n\nThe blocks get bigger later. The ideas never change. You already know them."

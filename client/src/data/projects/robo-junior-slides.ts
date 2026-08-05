@@ -11,7 +11,6 @@ import type { RoboSlide } from "./robo-big-day-out-slides";
 
 export const ROBO_JUNIOR_SLIDES: RoboSlide[] = [
   {
-    image: "/robo/junior/teach/power-hook.webp",
     caption: "This is Robo.",
     sub: "A cheerful little robot on a sunny planet.",
     narration: "Meet Robo! A cheerful little robot who lives on a bright, sunny planet far across the stars.",
@@ -19,7 +18,6 @@ export const ROBO_JUNIOR_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg,#9fdcff 0%,#cdeeff 46%,#8fce4e 46%,#6fb63a 100%)",
   },
   {
-    image: "/robo/junior/teach/roll-hook.webp",
     caption: "It's Play Day!",
     sub: "Two suns are up — time to roll around and play.",
     narration: "The two suns are up, so it's PLAY DAY! Time to roll around the planet, meet friends, and have fun.",
@@ -27,7 +25,6 @@ export const ROBO_JUNIOR_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg,#ffe9a6 0%,#ffd36b 40%,#8fce4e 46%,#6fb63a 100%)",
   },
   {
-    image: "/robo/junior/teach/power-your-turn.webp",
     caption: "You write Robo's plan!",
     sub: "Tap the arrows, then press GO. Ready?",
     narration: "You're the coder! Tap the arrows to build Robo's plan, then press the big green GO. Let's play!",
