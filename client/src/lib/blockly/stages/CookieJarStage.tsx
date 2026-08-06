@@ -25,7 +25,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createCookieSim, type CookieConfig as CookieSimConfig } from "./cookieSim";
-import { playPlaceTopping, playDing, playSlice, playOrderComplete, preloadPuzzleSfx } from "@/lib/sfx";
+import { playPlaceTopping, playDing, playSlice, playOrderComplete, preloadPuzzleSfx, isMuted, toggleMuted } from "@/lib/sfx";
 
 export type CookieConfig = CookieSimConfig & {
   /** A line for the TEACHER to read aloud. Never needed by the child. */
@@ -170,6 +170,9 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     const [wrong, setWrong] = useState<number[]>([]);
     const [cheer, setCheer] = useState(false);
     const [nudgeJars, setNudgeJars] = useState(false);
+    // Pizza has a mute control; this board had none. A live 1:1 class often runs
+    // with the teacher already talking, so the sound must be switchable.
+    const [muted, setMuted] = useState(() => isMuted());
     const [blink, setBlink] = useState(false);
     /** The signature moment: the two plates that just made ten fly to the middle,
      *  become a jar, and the jar sails up to the shelf. Pizza has no equivalent —
@@ -328,9 +331,21 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: .92 }} />
         <div style={{ position: "absolute", inset: 0,
           background: "linear-gradient(180deg,rgba(255,248,235,.30) 0%,rgba(255,238,208,.14) 40%,rgba(96,58,24,.22) 100%)" }} />
+        {/* A soft scrim ONLY behind the working area — the numerals and cookies
+            were sitting at ~1.6:1 against the kitchen. The shelf and the counter
+            keep the full backdrop, so the room still reads. */}
+        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: "16%", bottom: "14%",
+          background: "radial-gradient(ellipse at 50% 50%, rgba(255,250,240,.72) 0%, rgba(255,250,240,.44) 58%, transparent 100%)",
+          pointerEvents: "none", zIndex: 1 }} />
+
+        {/* Everything below sits in a FLEX COLUMN, not fixed-pixel absolute
+            bands. The first build stacked three absolutely-positioned bands
+            inside overflow-hidden, so on a 1366x768 Chromebook the plate block
+            landed INSIDE the shelf band and the goal chip swallowed taps. */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 2, display: "flex", flexDirection: "column" }}>
 
         {/* THE SHELF — where finished jars live, so progress is a place, not a counter */}
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 132, zIndex: 2 }}>
+        <div style={{ position: "relative", flex: "0 0 auto", minHeight: 96, height: "17%", maxHeight: 132 }}>
           <div style={{ position: "absolute", bottom: 0, left: "3%", right: "3%", height: 15, borderRadius: 4,
             background: "linear-gradient(180deg,#b07e46,#8a5f31)", boxShadow: "0 7px 14px rgba(90,51,18,.32)" }} />
           <div style={{ position: "absolute", bottom: 15, left: "5%", right: "5%", display: "flex",
@@ -346,8 +361,19 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           </div>
         </div>
 
-        {/* ── THE GOAL, as a tiny corner reminder (never confusable with play) ── */}
-        <div style={{ position: "absolute", top: 146, left: 22, zIndex: 3, display: "flex", alignItems: "center", gap: 8,
+        {/* Mute — parity with the pizza board. */}
+        <button type="button" onClick={() => { toggleMuted(); setMuted(isMuted()); }}
+          aria-label={muted ? "Turn sound on" : "Turn sound off"}
+          style={{ position: "absolute", top: 12, right: 14, zIndex: 6, width: 40, height: 40,
+            borderRadius: "50%", border: "3px solid rgba(255,255,255,.85)", cursor: "pointer",
+            background: "rgba(255,255,255,.72)", fontSize: 18, lineHeight: 1,
+            boxShadow: "0 3px 8px rgba(90,51,18,.25)" }}>
+          {muted ? "🔇" : "🔊"}
+        </button>
+
+        {/* ── THE GOAL, a corner reminder. Now in normal flow inside the flex
+            column, so it can never overlap and swallow a plate tap. ── */}
+        <div style={{ alignSelf: "flex-start", margin: "8px 0 0 22px", flex: "0 0 auto", display: "flex", alignItems: "center", gap: 8,
           background: "rgba(255,255,255,.9)", padding: "7px 14px", borderRadius: 999,
           border: "3px solid #e3c99c", boxShadow: "0 4px 10px rgba(90,51,18,.16)" }}>
           <Cookie size={22} />
@@ -361,9 +387,11 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           </span>
         </div>
 
-        {/* ── THE COUNTER: where the child works ───────────────────── */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 132, bottom: 0, zIndex: 2,
-          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 24, padding: "8px 24px 150px" }}>
+        {/* ── THE COUNTER: where the child works. flex:1 + minHeight:0 so it
+            takes whatever is left and SCROLLS instead of clipping. ── */}
+        <div style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", zIndex: 2,
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          gap: "clamp(12px, 2.2vh, 24px)", padding: "6px 20px 12px" }}>
 
           {sim.mode === "take" && (
             <>
@@ -440,14 +468,19 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           )}
         </div>
 
+        {/* the counter edge is the column's last row, so it can never overlap */}
+        <div style={{ flex: "0 0 auto", height: "clamp(64px, 12vh, 104px)" }} />
+        </div>
+
         {/* ── THE COUNTER EDGE + MUNCH ─────────────────────────────── */}
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 104, zIndex: 3,
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "clamp(64px, 12vh, 104px)", zIndex: 3,
           background: "linear-gradient(180deg,#c08a52 0%,#a3703c 42%,#8a5a28 100%)",
           boxShadow: "0 -8px 22px rgba(90,51,18,.28)" }} />
 
         <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
           className={munching ? "cj-munch" : won || cheer || done ? "cj-hop" : "cj-breathe"}
-          style={{ position: "absolute", right: 26, bottom: 34, width: 176, height: 176,
+          style={{ position: "absolute", right: 26, bottom: "clamp(18px, 4vh, 34px)",
+            width: "clamp(104px, 13vw, 176px)", height: "clamp(104px, 13vw, 176px)",
             objectFit: "contain", zIndex: 4, pointerEvents: "none",
             filter: `drop-shadow(0 10px 18px rgba(90,51,18,.4)) ${blink ? "brightness(.97)" : "none"}`,
             transform: won ? "scale(1.1)" : "none",
@@ -479,8 +512,9 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           aria-label={won ? "Munch is happy" : "Give the cookies to Munch"}
           className={done && !won ? "cj-hop" : ""}
           style={{
-            position: "absolute", left: "50%", bottom: 20, transform: "translateX(-50%)", zIndex: 5,
-            fontSize: 24, fontWeight: 900, padding: "16px 40px", borderRadius: 999, border: "none",
+            position: "absolute", left: "50%", bottom: "clamp(10px,2vh,20px)", transform: "translateX(-50%)", zIndex: 5,
+            fontSize: "clamp(17px, 2vw, 24px)", fontWeight: 900,
+            padding: "clamp(10px,1.4vh,16px) clamp(22px,3vw,40px)", borderRadius: 999, border: "none",
             display: "flex", alignItems: "center", gap: 12,
             background: done && !won ? "linear-gradient(135deg,#7fd07f,#2f8f4e)" : "rgba(255,255,255,.42)",
             color: done && !won ? "#fff" : "rgba(107,66,18,.45)",
