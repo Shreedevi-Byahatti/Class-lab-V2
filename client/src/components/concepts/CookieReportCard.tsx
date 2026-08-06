@@ -58,12 +58,12 @@ function Row({ icon, label, value, tone }: {
   icon: React.ReactNode; label: string; value: React.ReactNode; tone?: "gold" | "plain";
 }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px",
-      borderRadius: 14, background: tone === "gold" ? "rgba(255,196,64,.16)" : "rgba(120,90,55,.07)",
+    <div style={{ display: "flex", alignItems: "center", gap: 11, padding: "7px 13px",
+      borderRadius: 12, background: tone === "gold" ? "rgba(255,196,64,.16)" : "rgba(120,90,55,.07)",
       border: `2px solid ${tone === "gold" ? "rgba(214,150,20,.45)" : "rgba(122,86,44,.18)"}` }}>
-      <span style={{ fontSize: 24, lineHeight: 1 }}>{icon}</span>
-      <span style={{ fontSize: 15, fontWeight: 800, color: INK, flex: 1 }}>{label}</span>
-      <span style={{ fontSize: 24, fontWeight: 900, color: tone === "gold" ? "#b07d10" : INK }}>{value}</span>
+      <span style={{ fontSize: 21, lineHeight: 1 }}>{icon}</span>
+      <span style={{ fontSize: 14, fontWeight: 800, color: INK, flex: 1 }}>{label}</span>
+      <span style={{ fontSize: 21, fontWeight: 900, color: tone === "gold" ? "#b07d10" : INK }}>{value}</span>
     </div>
   );
 }
@@ -72,15 +72,15 @@ function Row({ icon, label, value, tone }: {
 function Answered({ when, picked, right }: { when: string; picked: number | null; right: boolean }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-      padding: "10px 16px", borderRadius: 14, minWidth: 116,
+      padding: "7px 15px", borderRadius: 13, minWidth: 108,
       background: picked === null ? "rgba(120,90,55,.06)" : right ? "rgba(47,143,78,.12)" : "rgba(224,147,42,.12)",
       border: `2px solid ${picked === null ? "rgba(122,86,44,.2)" : right ? "rgba(47,143,78,.45)" : "rgba(224,147,42,.45)"}` }}>
       <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em",
         textTransform: "uppercase", color: INK, opacity: .65 }}>{when}</span>
-      <span style={{ fontSize: 34, fontWeight: 900, color: right ? "#2f8f4e" : INK }}>
+      <span style={{ fontSize: 30, fontWeight: 900, color: right ? "#2f8f4e" : INK }}>
         {picked === null ? "–" : OPTION_LABELS[picked] ?? "?"}
       </span>
-      <span style={{ fontSize: 18, lineHeight: 1 }}>
+      <span style={{ fontSize: 15, lineHeight: 1 }}>
         {picked === null ? "" : right ? "✅" : "🤔"}
       </span>
     </div>
@@ -119,11 +119,11 @@ export function CookieReportCard({ projectId, onDone }: { projectId?: string; on
   const grew = !before.right && after.right;
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center" style={{ gap: 12, padding: "4px 8px" }}>
+    <div className="w-full h-full flex flex-col items-center justify-center" style={{ gap: 8, padding: "2px 8px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <img src="/cookie/munch.png" alt="" aria-hidden draggable={false}
-          style={{ width: 54, objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(60,34,8,.35))" }} />
-        <span style={{ fontSize: 22, fontWeight: 900, color: INK }}>Munch&rsquo;s report card</span>
+          style={{ width: 40, objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(60,34,8,.35))" }} />
+        <span style={{ fontSize: 19, fontWeight: 900, color: INK }}>Munch&rsquo;s report card</span>
       </div>
 
       {/* the same question, before and after — the only real learning evidence */}
@@ -133,12 +133,12 @@ export function CookieReportCard({ projectId, onDone }: { projectId?: string; on
         <Answered when="At the end" picked={after.picked} right={after.right} />
       </div>
       {grew && (
-        <div style={{ fontSize: 15, fontWeight: 800, color: "#2f8f4e" }}>
+        <div style={{ fontSize: 14, fontWeight: 800, color: "#2f8f4e" }}>
           Didn&rsquo;t know it at the start. Knows it now. 🎉
         </div>
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 7, width: "100%", maxWidth: 380 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%", maxWidth: 372 }}>
         <Row icon="⭐" label="Perfect jars (no guessing)" value={`${golden}/8`} tone="gold" />
         <Row icon="🫙" label="Jars filled" value={jars} />
         <Row icon={<Cookie />} label="Cookies Munch ate" value={cookies} />
