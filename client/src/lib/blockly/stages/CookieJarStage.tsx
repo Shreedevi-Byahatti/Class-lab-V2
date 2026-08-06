@@ -69,89 +69,153 @@ function Cookie({ size = 26, idle = false, delay = 0 }: { size?: number; idle?: 
 }
 
 /** A plate: the thing the child TOUCHES, so it is the biggest element on the
- *  board. Cookies sit in the ten-frame shape (five on top, the rest below). */
+ *  board — and it is the SAME SIZE whatever it holds.
+ *
+ *  The first build sized the plate to its contents, so an 8-plate was three
+ *  times the width of a 2-plate. That looked ragged, but worse: it handed the
+ *  child a shortcut. "Pick the two widest" clears a make-ten board without
+ *  counting anything. A fixed footprint makes the COUNT the only signal.
+ *
+ *  Cookies sit in the ten-frame shape (five on top, the rest below) so a plate
+ *  can be read at a glance the same way the jar is.
+ */
 function Plate({ n, selected, wrong, onClick, disabled, big = true, innerRef }: {
   n: number; selected?: boolean; wrong?: boolean; onClick?: () => void; disabled?: boolean; big?: boolean;
   innerRef?: (el: HTMLButtonElement | null) => void;
 }) {
-  const s = big ? 30 : 24;
+  const s = big ? 24 : 20;
+  const gap = 5;
   const top = Math.min(5, n);
   const bottom = Math.max(0, n - 5);
+  // Width of a full row of five — every plate reserves it, full or not.
+  const rowW = 5 * s + 4 * gap;
+  const rowH = 2 * s + gap;
   return (
     <button type="button" onClick={onClick} disabled={disabled} ref={innerRef}
       aria-label={`Plate of ${n} cookies`} aria-pressed={selected}
       className={`cj-plate ${wrong ? "cj-shake" : ""} ${selected ? "cj-lift" : ""}`}
       style={{
-        display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-        padding: big ? "16px 18px 10px" : "12px 14px 8px", borderRadius: 22,
+        display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
+        padding: big ? "10px 14px 6px" : "8px 11px 5px", borderRadius: 18,
         cursor: disabled ? "default" : "pointer",
         background: "linear-gradient(180deg,#ffffff 0%,#fdf3e2 100%)",
-        border: selected ? "6px solid #2f8f4e" : wrong ? "6px solid #cf4a2c" : "6px solid #efdcc0",
+        border: selected ? "5px solid #2f8f4e" : wrong ? "5px solid #cf4a2c" : "5px solid #efdcc0",
         boxShadow: selected ? "0 0 0 7px rgba(47,143,78,.25), 0 14px 26px rgba(90,51,18,.28)"
                             : "0 8px 18px rgba(90,51,18,.22)",
       }}>
-      <span style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-        <span style={{ display: "flex", gap: 5 }}>
+      {/* fixed box: five across, two down, whatever n is */}
+      <span style={{ width: rowW, height: rowH, display: "flex", flexDirection: "column",
+        justifyContent: "flex-end", gap }}>
+        <span style={{ display: "flex", gap, justifyContent: "center", height: s }}>
           {Array.from({ length: top }).map((_, i) => <Cookie key={i} size={s} />)}
         </span>
-        {bottom > 0 && (
-          <span style={{ display: "flex", gap: 5 }}>
-            {Array.from({ length: bottom }).map((_, i) => <Cookie key={i} size={s} />)}
-          </span>
-        )}
+        <span style={{ display: "flex", gap, justifyContent: "center", height: s }}>
+          {Array.from({ length: bottom }).map((_, i) => <Cookie key={i} size={s} />)}
+        </span>
       </span>
-      <span style={{ fontSize: big ? 34 : 26, fontWeight: 900, color: "#6b4212", lineHeight: 1 }}>{n}</span>
+      <span style={{ fontSize: big ? 27 : 22, fontWeight: 900, color: "#6b4212", lineHeight: 1 }}>{n}</span>
     </button>
   );
 }
 
-/** A jar drawn as a TEN FRAME so the gaps are countable. */
-function Jar({ held, size, highlight, onClick, scale = 1, goal }: {
-  held: number; size: number; highlight?: boolean; onClick?: () => void; scale?: number;
-  /** `take` mode counts to a goal SHORT of a full jar (five of ten). The jar
-   *  must still be drawn at its real size — the first build passed the goal as
-   *  the size, so a jar of five went green and lidded ninety seconds after the
-   *  story said a full jar is ten and only ten. */
-  goal?: number;
+/** A REAL GLASS JAR — the drawn one, not a rectangle with a lid on it.
+ *
+ *  The first build rendered a pale rounded box of dots and called it a jar,
+ *  while the kitchen behind it was full of actual glass jars. A five-year-old
+ *  is told "fill the jar"; the thing on screen has to BE a jar, and it has to
+ *  match the jar in the story panels or it is a different object to them.
+ *
+ *  So the vessel is art (`jar-wide.png`, drawn wide precisely so a 5x2 ten
+ *  frame fits inside it) and the MATHS is CSS laid into the measured glass
+ *  interior — x 11%-89%, y 41%-86% of the image box. Empty slots stay drawn as
+ *  countable dashed circles: the gaps are the whole lesson, so they must be as
+ *  visible as the cookies. Filling runs bottom row first, the way a jar fills.
+ */
+const WIDE_IN = { left: "11%", width: "78%", top: "41%", height: "45%" };
+
+function GlassJar({ held, size, highlight, onClick, w = 300, goal }: {
+  held: number; size: number; highlight?: boolean; onClick?: () => void; w?: number; goal?: number;
 }) {
-  const cols = size >= 10 ? 5 : size;
   const target = goal ?? size;
+  /** Draw a frame of exactly what is being ASKED FOR, not the jar's capacity.
+   *  The counting step says "take 5" and this drew ten dashed slots beside a
+   *  "0/5" label — the picture and the number disagreed, on the one step whose
+   *  whole job is one-to-one counting. */
+  const slots = target;
+  const cols = slots >= 10 ? 5 : Math.min(slots, 5);
+  const rows = Math.ceil(slots / cols);
   const full = held >= target;
-  const slot = 32 * scale;
+  // bottom row fills first
+  const filledAt = (r: number, c: number) => (rows - 1 - r) * cols + c < held;
+
   return (
     <button type="button" onClick={onClick} disabled={!onClick || full}
-      aria-label={full ? (goal && goal < size ? `${held} cookies on the plate` : "Full jar") : `Jar with ${held} cookies, needs ${target - held} more`}
+      aria-label={full ? `Full jar, ${held} cookies`
+                       : `Jar with ${held} cookies, needs ${target - held} more`}
       className={highlight ? "cj-lift" : ""}
-      style={{ background: "transparent", border: "none", padding: 0, cursor: onClick && !full ? "pointer" : "default" }}>
-      <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-        {/* jar lid */}
-        <span style={{ width: slot * cols * .62, height: 9 * scale, borderRadius: 5,
-          background: "linear-gradient(180deg,#c08a52,#966534)", boxShadow: "0 2px 3px rgba(0,0,0,.2)" }} />
-        <span style={{
-          display: "grid", gridTemplateColumns: `repeat(${cols}, ${slot}px)`, gap: 5 * scale,
-          padding: 11 * scale, borderRadius: 14,
-          background: full ? "linear-gradient(180deg,#dff3e2,#c7ead0)" : "linear-gradient(180deg,rgba(226,240,252,.95),rgba(206,226,245,.95))",
-          border: `${5 * scale}px solid ${highlight || full ? "#2f8f4e" : "#9fb8d2"}`,
-          boxShadow: highlight ? "0 0 0 7px rgba(47,143,78,.22), 0 10px 20px rgba(0,0,0,.18)" : "0 8px 18px rgba(0,0,0,.18)",
-        }}>
-          {Array.from({ length: size }).map((_, i) => (
-            <span key={i} style={{ width: slot, height: slot, borderRadius: "50%",
-              background: i < held ? "transparent" : "rgba(70,90,110,.10)",
-              border: i < held ? "none" : "2px dashed rgba(70,90,110,.32)",
-              display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {i < held && <Cookie size={slot * .92} />}
-            </span>
-          ))}
+      style={{ background: "transparent", border: "none", padding: 0, display: "inline-block",
+        cursor: onClick && !full ? "pointer" : "default",
+        filter: highlight ? "drop-shadow(0 0 10px rgba(47,143,78,.85)) drop-shadow(0 8px 16px rgba(90,51,18,.4))"
+              : full      ? "drop-shadow(0 0 9px rgba(90,200,120,.7)) drop-shadow(0 8px 16px rgba(90,51,18,.4))"
+                          : "drop-shadow(0 8px 16px rgba(90,51,18,.35))",
+        transition: "filter .25s ease" }}>
+      <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: w * 0.03 }}>
+      <span style={{ position: "relative", display: "block", width: w, aspectRatio: "900 / 672" }}>
+        <img src="/cookie/jar-wide.png" alt="" aria-hidden draggable={false}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} />
+
+        {/* the ten frame, laid inside the glass */}
+        <span style={{ position: "absolute", ...WIDE_IN, display: "grid",
+          gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: `${w * 0.014}px`,
+          // alignContent centres a SHORT frame (the 5-slot counting jar) in the
+          // glass. Without it a single row stretched to the full interior
+          // height and the slots rendered as tall ovals, not countable circles.
+          alignContent: "center" }}>
+          {Array.from({ length: rows }).map((_, r) =>
+            Array.from({ length: cols }).map((_, c) => {
+              const idx = r * cols + c;
+              if (idx >= slots) return <span key={`${r}-${c}`} />;
+              const on = filledAt(r, c);
+              return (
+                <span key={`${r}-${c}`} className={on ? "cj-drop" : ""}
+                  style={{ borderRadius: "50%", aspectRatio: "1", display: "flex",
+                    alignItems: "center", justifyContent: "center",
+                    background: on ? "transparent" : "rgba(120,90,55,.10)",
+                    border: on ? "none" : `${Math.max(2, w * 0.007)}px dashed rgba(122,86,44,.42)` }}>
+                  {on && <Cookie size={w * 0.125} />}
+                </span>
+              );
+            }),
+          )}
         </span>
-        {!full && (
-          <span style={{ fontSize: 22 * scale, fontWeight: 900, color: "#4b6076" }}>
-            {held}<span style={{ opacity: .5 }}>/{target}</span>
-          </span>
-        )}
+
+        {/* faint wash so the cookies read as behind glass */}
+        <span aria-hidden style={{ position: "absolute", ...WIDE_IN, pointerEvents: "none",
+          background: "linear-gradient(104deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 76%,rgba(226,242,254,.18) 100%)" }} />
+
+      </span>
+
+      {/* The count on a dark pill UNDER the jar. It used to be printed across
+          the wooden lid — brown on brown, effectively unreadable. */}
+      {w >= 130 && (
+        <span style={{ padding: `${w * 0.012}px ${w * 0.06}px`, borderRadius: 999, whiteSpace: "nowrap",
+          background: full ? "#2f8f4e" : "rgba(70,44,16,.9)",
+          border: `${Math.max(2, w * 0.012)}px solid ${full ? "#a8e8ba" : "rgba(255,238,208,.55)"}`,
+          boxShadow: "0 3px 9px rgba(60,34,10,.4)", lineHeight: 1.1 }}>
+          {full
+            ? <span style={{ fontSize: w * 0.11, fontWeight: 900, color: "#fff" }}>full! 😋</span>
+            : <span style={{ fontSize: w * 0.115, fontWeight: 900, color: "#fff" }}>
+                {held}<span style={{ opacity: .6 }}>/{target}</span>
+              </span>}
+        </span>
+      )}
       </span>
     </button>
   );
 }
+
+/** Back-compat alias so existing call sites keep working. */
+const Jar = GlassJar;
 
 export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; onWin?: () => void }>(
   function CookieJarStage({ config, onWin }, ref) {
@@ -189,6 +253,11 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     const plateRefs = useRef<Record<number, HTMLButtonElement | null>>({});
     const flightTimer = useRef<number | null>(null);
     const [munching, setMunching] = useState(false);
+    /** The target jar holds its FULL state for a beat before the finished jar
+     *  appears on the shelf, so the child sees ten land rather than a counter
+     *  silently ticking somewhere else. */
+    const [justFilled, setJustFilled] = useState(false);
+    const fillTimer = useRef<number | null>(null);
 
     // Munch blinks now and then — the cheapest possible signal that the world
     // is alive rather than a printed picture.
@@ -210,11 +279,16 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       onWin?.();
     }, [onWin]);
 
-    useEffect(() => () => { if (flightTimer.current) window.clearTimeout(flightTimer.current); }, []);
+    useEffect(() => () => {
+      if (flightTimer.current) window.clearTimeout(flightTimer.current);
+      if (fillTimer.current) window.clearTimeout(fillTimer.current);
+    }, []);
 
     const reset = useCallback(() => {
       if (flightTimer.current) { window.clearTimeout(flightTimer.current); flightTimer.current = null; }
+      if (fillTimer.current) { window.clearTimeout(fillTimer.current); fillTimer.current = null; }
       setMerging(null);
+      setJustFilled(false);
       wonRef.current = false;
       setWon(false);
       simRef.current = createCookieSim(config);
@@ -228,6 +302,10 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     }), [reset]);
 
     const done = sim.orderSatisfied();
+    /** Total jars this level yields, so the shelf can show the empty places too. */
+    const shelfSlots = sim.mode === "fill" ? Math.floor((config.plates?.length ?? 0) / 2) : 0;
+    /** Hold the new jar back until the target jar has finished celebrating. */
+    const shelfDone = Math.max(0, sim.jarsFull - (justFilled ? 1 : 0));
 
     const flashWrong = (ids: number[]) => {
       setWrong(ids);
@@ -250,11 +328,16 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); return; }
       // Play the flight FIRST, commit to the sim when it lands.
       setPicked(null);
-      if (REDUCED_MOTION) { sim.slide(a, i); bump(); flashCheer(); playOrderComplete(); return; }
+      const landFill = () => {
+        setJustFilled(true);
+        fillTimer.current = window.setTimeout(() => { fillTimer.current = null; setJustFilled(false); },
+          REDUCED_MOTION ? 1200 : 950);
+      };
+      if (REDUCED_MOTION) { sim.slide(a, i); bump(); flashCheer(); landFill(); playOrderComplete(); return; }
       const row = rowRef.current;
       const ea = plateRefs.current[a];
       const eb = plateRefs.current[i];
-      if (!row || !ea || !eb) { sim.slide(a, i); bump(); flashCheer(); playOrderComplete(); return; }
+      if (!row || !ea || !eb) { sim.slide(a, i); bump(); flashCheer(); landFill(); playOrderComplete(); return; }
       const R = row.getBoundingClientRect();
       const A = ea.getBoundingClientRect();
       const B = eb.getBoundingClientRect();
@@ -268,6 +351,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
         setMerging(null);
         bump();
         flashCheer();
+        landFill();
         playOrderComplete();
       }, 620);
     };
@@ -289,7 +373,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
 
     return (
       <div key={resetKey} className="relative w-full h-full overflow-hidden select-none"
-        style={{ background: "#f3dcb6" }}>
+        style={{ background: "#e6cba2" }}>
 
         <style>{`
           @keyframes cj-shake { 0%,100%{transform:translateX(0) rotate(0)} 20%{transform:translateX(-11px) rotate(-3deg)} 60%{transform:translateX(11px) rotate(3deg)} }
@@ -310,6 +394,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-crumb  { animation: cj-crumb .9s ease-out both }
           @keyframes cj-pulse { 0%,100%{transform:scale(1)} 40%{transform:scale(1.09)} }
           .cj-pulse  { animation: cj-pulse .7s ease-in-out 1 }
+          @keyframes cj-drop { 0%{transform:translateY(-22px) scale(.6);opacity:0} 60%{transform:translateY(3px) scale(1.08)} 100%{transform:translateY(0) scale(1);opacity:1} }
+          .cj-drop   { animation: cj-drop .34s cubic-bezier(.34,1.56,.64,1) both }
           .cj-shake  { animation: cj-shake .52s ease-in-out }
           .cj-pop    { animation: cj-pop .42s cubic-bezier(.34,1.56,.64,1) both }
           .cj-float  { animation: cj-float 3.4s ease-in-out infinite }
@@ -321,7 +407,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-lift   { transform: translateY(-8px) }
           @media (prefers-reduced-motion: reduce){
             .cj-shake,.cj-pop,.cj-float,.cj-breathe,.cj-hop,.cj-steam,
-            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb,.cj-pulse{ animation:none !important }
+            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb,.cj-pulse,.cj-drop{ animation:none !important }
             .cj-plate:hover:not(:disabled){ transform:none }
           }
         `}</style>
@@ -330,13 +416,15 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
         <img src="/cookie/kitchen.webp" alt="" aria-hidden draggable={false}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: .92 }} />
         <div style={{ position: "absolute", inset: 0,
-          background: "linear-gradient(180deg,rgba(255,248,235,.30) 0%,rgba(255,238,208,.14) 40%,rgba(96,58,24,.22) 100%)" }} />
-        {/* A soft scrim ONLY behind the working area — the numerals and cookies
-            were sitting at ~1.6:1 against the kitchen. The shelf and the counter
-            keep the full backdrop, so the room still reads. */}
-        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: "16%", bottom: "14%",
-          background: "radial-gradient(ellipse at 50% 50%, rgba(255,250,240,.72) 0%, rgba(255,250,240,.44) 58%, transparent 100%)",
-          pointerEvents: "none", zIndex: 1 }} />
+          background: "linear-gradient(180deg,rgba(88,54,20,.30) 0%,rgba(96,58,24,.14) 34%,rgba(74,44,16,.40) 100%)" }} />
+        {/* A vignette that pushes the kitchen back so the white plates and the
+            glass jar read against it.
+            This was a WHITE wash, which put cream plates on a cream ground at
+            about 1.3:1 — and because it was clipped to top:16%/bottom:14% its
+            own edge drew a visible horizontal seam across the art. Full-bleed
+            and dark fixes both: no edge to see, and the props pop. */}
+        <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1,
+          background: "radial-gradient(ellipse at 50% 48%, rgba(48,27,8,.22) 0%, rgba(48,27,8,.34) 55%, rgba(38,20,5,.52) 100%)" }} />
 
         {/* Everything below sits in a FLEX COLUMN, not fixed-pixel absolute
             bands. The first build stacked three absolutely-positioned bands
@@ -344,22 +432,29 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
             landed INSIDE the shelf band and the goal chip swallowed taps. */}
         <div style={{ position: "absolute", inset: 0, zIndex: 2, display: "flex", flexDirection: "column" }}>
 
-        {/* THE SHELF — where finished jars live, so progress is a place, not a counter */}
-        <div style={{ position: "relative", flex: "0 0 auto", minHeight: 96, height: "17%", maxHeight: 132 }}>
-          <div style={{ position: "absolute", bottom: 0, left: "3%", right: "3%", height: 15, borderRadius: 4,
-            background: "linear-gradient(180deg,#b07e46,#8a5f31)", boxShadow: "0 7px 14px rgba(90,51,18,.32)" }} />
-          <div style={{ position: "absolute", bottom: 15, left: "5%", right: "5%", display: "flex",
-            alignItems: "flex-end", justifyContent: "center", gap: 22, height: 112 }}>
-            {sim.mode === "fill" && Array.from({ length: sim.jarsFull }).map((_, i) => (
-              <span key={i} className="cj-pop"><Jar held={sim.jar} size={sim.jar} scale={.52} /></span>
+        {/* JARS FILLED, as a compact solid pill.
+            This was a full shelf band across the top of the board, but the
+            backdrop art at that exact spot is ITSELF a shelf packed with
+            painted jars — the overlay was unreadable against it, and it ate
+            ~90px of the height the jar and plates needed. Lesson-wide progress
+            already lives in the right rail's filling jar; the board only needs
+            "how many jars have I filled HERE". */}
+        {sim.mode === "fill" && (
+          <div style={{ alignSelf: "flex-start", flex: "0 0 auto", margin: "12px 0 0 20px",
+            display: "flex", alignItems: "center", gap: 9, padding: "6px 14px 6px 11px", borderRadius: 999,
+            background: "rgba(58,34,12,.82)", border: "3px solid rgba(255,238,208,.45)",
+            boxShadow: "0 4px 12px rgba(40,22,6,.4)" }}>
+            {Array.from({ length: shelfSlots }).map((_, i) => (
+              <img key={i} src="/cookie/jar-wide.png" alt="" aria-hidden draggable={false}
+                className={i < shelfDone ? "cj-pop" : ""}
+                style={{ width: 30, opacity: i < shelfDone ? 1 : .3,
+                  filter: i < shelfDone ? "none" : "brightness(1.6) saturate(0)" }} />
             ))}
-            {sim.mode === "fill" && sim.jarsFull === 0 && (
-              <span style={{ fontSize: 15, fontWeight: 800, color: "#8a6a3a", opacity: .65, paddingBottom: 8 }}>
-                🫙 🫙 🫙
-              </span>
-            )}
+            <span style={{ fontSize: 17, fontWeight: 900, color: "#fff", marginLeft: 2 }}>
+              {shelfDone}<span style={{ opacity: .6 }}>/{shelfSlots}</span>
+            </span>
           </div>
-        </div>
+        )}
 
         {/* Mute — parity with the pizza board. */}
         <button type="button" onClick={() => { toggleMuted(); setMuted(isMuted()); }}
@@ -371,22 +466,6 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           {muted ? "🔇" : "🔊"}
         </button>
 
-        {/* ── THE GOAL, a corner reminder. Now in normal flow inside the flex
-            column, so it can never overlap and swallow a plate tap. ── */}
-        <div style={{ alignSelf: "flex-start", margin: "8px 0 0 22px", flex: "0 0 auto", display: "flex", alignItems: "center", gap: 8,
-          background: "rgba(255,255,255,.9)", padding: "7px 14px", borderRadius: 999,
-          border: "3px solid #e3c99c", boxShadow: "0 4px 10px rgba(90,51,18,.16)" }}>
-          <Cookie size={22} />
-          <span style={{ fontSize: 19, fontWeight: 900, color: "#6b4212" }}>× {sim.jar}</span>
-          <span style={{ fontSize: 19, fontWeight: 900, color: "#6b4212" }}>=</span>
-          <span style={{ display: "grid", gridTemplateColumns: "repeat(5,7px)", gap: 2, padding: 4,
-            borderRadius: 4, background: "#dff3e2", border: "2px solid #2f8f4e" }}>
-            {Array.from({ length: sim.jar }).map((_, i) => (
-              <span key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: DOUGH }} />
-            ))}
-          </span>
-        </div>
-
         {/* ── THE COUNTER: where the child works. flex:1 + minHeight:0 so it
             takes whatever is left and SCROLLS instead of clipping. ── */}
         <div style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", zIndex: 2,
@@ -395,8 +474,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
 
           {sim.mode === "take" && (
             <>
-              <Jar held={sim.plate} size={sim.jar} goal={sim.target} scale={1.05} />
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", maxWidth: 560 }}>
+              <GlassJar held={sim.plate} size={sim.jar} goal={sim.target} w={264} />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", maxWidth: 400 }}>
                 {Array.from({ length: sim.tray }).map((_, i) => (
                   // key by REMAINING-COUNT position from the end, so removing one
                   // unmounts the node that actually left. Index keys made tapping
@@ -416,8 +495,13 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           )}
 
           {sim.mode === "fill" && (
-            <div ref={rowRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 20,
-              justifyContent: "center", maxWidth: 660 }}>
+            <>
+            {/* THE JAR the child is filling. It was missing entirely: the board
+                said "find two plates that make ten" with no ten-shaped thing on
+                screen to put them in. */}
+            <GlassJar held={justFilled ? sim.jar : 0} size={sim.jar} w={252} highlight={justFilled} />
+            <div ref={rowRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 16,
+              justifyContent: "center", maxWidth: 640 }}>
               {sim.plates.map((n, i) => {
                 const isA = merging && merging.a === i;
                 const isB = merging && merging.b === i;
@@ -434,26 +518,16 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
                   </span>
                 );
               })}
-              {/* the jar is born AT the plates' midpoint, then sails to the shelf */}
-              {merging && (
-                <span aria-hidden style={{ position: "absolute", left: merging.mx, top: merging.my,
-                  transform: "translate(-50%,-50%)", zIndex: 7, pointerEvents: "none" }}>
-                  <span className="cj-born" style={{ display: "block" }}>
-                    <span className="cj-toshelf" style={{ display: "block" }}>
-                      <Jar held={sim.jar} size={sim.jar} scale={.8} />
-                    </span>
-                  </span>
-                </span>
-              )}
             </div>
+            </>
           )}
 
           {sim.mode === "finish" && (
             <>
-              <div style={{ display: "flex", gap: 26, flexWrap: "wrap", justifyContent: "center" }}>
+              <div style={{ display: "flex", gap: 18, flexWrap: "wrap", justifyContent: "center" }}>
                 {sim.started.map((held, j) => (
                   <span key={j} className={nudgeJars && held < sim.jar ? "cj-pulse" : ""}>
-                  <Jar held={held} size={sim.jar} scale={.82} highlight={pickedJar === j}
+                  <GlassJar held={held} size={sim.jar} w={252} highlight={pickedJar === j}
                     onClick={() => { if (!won && held < sim.jar) { setPickedJar(j); playPlaceTopping(); } }} />
                   </span>
                 ))}
