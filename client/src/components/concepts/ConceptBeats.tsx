@@ -345,6 +345,17 @@ export function ConceptBeatsPlayer({
             <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
+          ) : beat.figure ? (
+            /* A coded figure with no question attached: the I-DO beat, where the
+             * teacher SHOWS the maths before the child is asked anything.
+             * `figure` used to be honoured only inside QuestionPanel, so a beat
+             * that carried a figure but no options fell all the way through to
+             * the dragon placeholder below — which meant THE MAKE TEN SLIDE, the
+             * single most important picture in the Cookie Jar lesson, rendered
+             * as a bouncing dragon to a child who cannot read the caption. */
+            <div className="h-full w-full grid place-items-center">
+              <QuestionFigure figure={beat.figure} />
+            </div>
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />

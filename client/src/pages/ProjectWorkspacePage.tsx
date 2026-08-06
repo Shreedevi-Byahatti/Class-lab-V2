@@ -907,7 +907,11 @@ export function ProjectWorkspacePage() {
       winSplashTimer.current = window.setTimeout(() => {
         winSplashTimer.current = null;
         setMazeWinTaskId(tid);
-      }, 1400);
+        // 2600ms == the rail's FEED_MS. This was 1400, matched to the BOARD's
+        // munch animation rather than to the rail reaction the hold exists to
+        // protect — so the splash's full-screen 8px blur landed at 54% of the
+        // one shot in this lesson engineered for the watching parent.
+      }, 2600);
       return;
     }
     setMazeWinTaskId(tid);

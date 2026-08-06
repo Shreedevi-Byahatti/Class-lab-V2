@@ -16,6 +16,7 @@ const GRADES = GRADE_OPTIONS;
 type ProjectOption = { id: string; label: string; grades: string; course: string };
 const PROJECTS: readonly ProjectOption[] = [
   { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades K–2", course: "Coding" },
+  { id: "cookie-jar", label: "🍪 The Cookie Jar", grades: "Grades K–1", course: "Mathematics" },
   { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", course: "Mathematics" },
   { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5", course: "Coding" },
   { id: "archery-game", label: "🏹 Hawkeye: The Origin", grades: "Grades 5–6", course: "Coding" },
