@@ -109,6 +109,31 @@ function findTail(ws: Blockly.WorkspaceSvg): Blockly.Connection | null {
   return conn;
 }
 
+/**
+ * The LAST block in the tap program (the one Undo should remove), found LIVE by
+ * walking hat → tail. Descends into a loop body only when it holds a child, so
+ * a block tapped INSIDE a Repeat (added last) is removed before the Repeat.
+ * Returns null when the program is just the bare hat.
+ */
+function lastProgramBlock(ws: Blockly.WorkspaceSvg): Blockly.Block | null {
+  const hat = ws.getTopBlocks(false).find((b) => HAT_TYPES.has(b.type));
+  if (!hat || !hat.nextConnection) return null;
+  let conn: Blockly.Connection | null = hat.nextConnection;
+  let last: Blockly.Block | null = null;
+  while (conn && conn.targetBlock()) {
+    const b = conn.targetBlock() as Blockly.Block;
+    last = b;
+    const stmt = b.inputList.find(
+      (i) => i.connection && i.connection.type === Blockly.NEXT_STATEMENT,
+    );
+    conn =
+      stmt && stmt.connection && stmt.connection.targetBlock()
+        ? stmt.connection
+        : b.nextConnection;
+  }
+  return last;
+}
+
 export function AppLabTapTray({
   workspaceRef,
   projectId,
@@ -160,12 +185,15 @@ export function AppLabTapTray({
   function undo() {
     const ws = workspaceRef.current;
     if (!ws || running) return;
-    const id = addedIds.current.pop();
-    if (!id) return;
-    // dispose(true) = heal the stack (reconnect previous↔next) so removing a
-    // mid-stack block doesn't orphan the rest. Loop children were tapped AFTER
-    // the loop, so they're later in addedIds and undo before their parent.
-    ws.getBlockById(id)?.dispose(true);
+    // Find the LAST block in the program LIVE (walk hat → tail, descending into
+    // a loop body only when it holds a child). This is resilient to block-id
+    // changes from any workspace re-serialization — the old id-log approach
+    // silently no-op'd once AppLabPanel round-tripped the workspace (Undo
+    // "not working"). dispose(true) heals prev↔next so the stack stays intact.
+    const last = lastProgramBlock(ws);
+    if (!last) return;
+    addedIds.current.pop(); // keep the id log roughly in sync
+    last.dispose(true);
   }
 
   const btn = height - 44; // block-button size: tray height minus header/pad
@@ -180,12 +208,12 @@ export function AppLabTapTray({
       }}
     >
       <div
-        className="px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-wider select-none"
+        className="px-5 pt-1.5 text-[11px] font-extrabold uppercase tracking-wider select-none"
         style={{ color: "#8b7bbf" }}
       >
-        👆 Tap a block — it snaps on for you
+        👆 Tap a block, it snaps on for you
       </div>
-      <div className="flex items-stretch gap-2 px-3 pb-2 flex-1 min-h-0">
+      <div className="flex items-stretch gap-2 px-5 pb-2 flex-1 min-h-0">
         {/* Scrollable palette buttons */}
         <div className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0">
           {blocks.map((b) => {
