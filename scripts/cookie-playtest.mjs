@@ -139,24 +139,77 @@ for (const [name, config] of Object.entries(COOKIE_LEVELS)) {
   console.log("");
 }
 
-// One extra invariant that matters more than any single level: across EVERY
-// level, a crate is only ever created by a true bond.
-const crateProof = Object.entries(COOKIE_LEVELS)
-  .filter(([, c]) => c.mode === "pair")
-  .every(([, c]) => {
-    const s = createCookieSim(c);
-    const start = s.crates;
-    // hammer it with random bad slides
-    for (let n = 0; n < 500; n++) {
-      const i = Math.floor(Math.random() * 8);
-      const j = Math.floor(Math.random() * 8);
-      const f = s.fruits;
-      if (i < f.length && j < f.length && i !== j && f[i] + f[j] !== s.crate) s.tryFuse(i, j);
-    }
-    return s.crates === start;
-  });
-ok(crateProof, "500 random bad slides managed to fill a jar");
-console.log(`  \x1b[2m500 random bad slides per level: no jar ever filled\x1b[0m\n`);
+// ─────────────────────────────────────────────────────────────────────────────
+// THE CAPSTONE: can a child who understands NOTHING still win?
+//
+// This block replaces one that was VACUOUS: it filtered `c.mode === "pair"`, a
+// mode that has never existed (the modes are take|fill|finish), so `.every()`
+// ran over an empty array, returned true, and printed a success sentence having
+// executed nothing. It printed even when 64 real assertions were failing.
+//
+// The lesson it taught: proving that ILLEGAL moves are refused proves nothing
+// about learning, because that is already guaranteed by construction. The
+// question that matters is the opposite one — can a strategy with no arithmetic
+// in it reach the WIN state? Every naive strategy below must FAIL.
+// ─────────────────────────────────────────────────────────────────────────────
+console.log("\n  \x1b[1mCan a child who understands nothing still win?\x1b[0m");
+
+/** Strategy: always tap the two left-most plates. Requires zero arithmetic. */
+function naiveLeftmost(config) {
+  const s = createCookieSim(config);
+  for (let guard = 0; guard < 60 && !s.orderSatisfied(); guard++) {
+    if (s.plates.length < 2) break;
+    if (!s.slide(0, 1)) return { won: false, blockedAfter: guard };
+  }
+  return { won: s.orderSatisfied(), blockedAfter: null };
+}
+
+/** Strategy: jar k gets spare k. Requires zero arithmetic. */
+function naiveAligned(config) {
+  const s = createCookieSim(config);
+  let landed = 0;
+  for (let k = 0; k < s.started.length; k++) if (s.drop(k, 0)) landed++;
+  for (let k = 0; k < s.started.length; k++) {
+    for (let q = 0; q < s.spare.length; q++) { /* index-aligned only */ }
+  }
+  return { won: s.orderSatisfied(), landed };
+}
+
+let naiveWins = 0;
+const fillLevels = Object.entries(COOKIE_LEVELS).filter(([, c]) => c.mode === "fill");
+const finishLevels = Object.entries(COOKIE_LEVELS).filter(([, c]) => c.mode === "finish");
+
+// Guard against the exact bug this block replaces: if a rename makes a filter
+// match nothing, FAIL LOUDLY instead of printing a vacuous pass.
+ok(fillLevels.length > 0, "no `fill` levels matched — this check would be vacuous");
+ok(finishLevels.length > 0, "no `finish` levels matched — this check would be vacuous");
+
+for (const [name, config] of fillLevels) {
+  const r = naiveLeftmost(config);
+  if (r.won) { naiveWins++; ok(false, `${name}: LEFT-MOST strategy WON with no arithmetic`); }
+  else console.log(`      \x1b[32m✓\x1b[0m ${name}: left-most strategy blocked after ${r.blockedAfter} merge(s)`);
+}
+for (const [name, config] of finishLevels) {
+  const r = naiveAligned(config);
+  if (r.won) { naiveWins++; ok(false, `${name}: INDEX-ALIGNED strategy WON with no arithmetic`); }
+  else console.log(`      \x1b[32m✓\x1b[0m ${name}: aligned strategy landed only ${r.landed}/${(config.started||[]).length}`);
+}
+
+// And the forcing invariant itself, now actually executed against real modes.
+let illegalAttempts = 0;
+for (const [, config] of fillLevels) {
+  const s = createCookieSim(config);
+  const before = s.jarsFull;
+  const rand = (() => { let a = 12345; return () => (a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; })();
+  for (let n = 0; n < 500; n++) {
+    const f = s.plates;
+    const i = Math.floor(rand() * f.length), j = Math.floor(rand() * f.length);
+    if (i !== j && f[i] !== undefined && f[j] !== undefined && f[i] + f[j] !== s.jar) { illegalAttempts++; s.slide(i, j); }
+  }
+  ok(s.jarsFull === before, "a jar filled from a bad slide");
+}
+ok(illegalAttempts > 0, "the illegal-slide probe never actually attempted anything");
+console.log(`      \x1b[2m${illegalAttempts} illegal slides actually attempted: no jar ever filled\x1b[0m\n`);
 
 if (failures) {
   console.log(`\x1b[31m\x1b[1m✗ ${failures} check(s) failed\x1b[0m\n`);

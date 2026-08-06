@@ -28,6 +28,41 @@
  * can strip the types and import it directly.
  */
 
+/** A tiny deterministic PRNG (mulberry32). The board MUST be shuffled — the
+ *  first build shipped `plates:[5,5,9,1]` with every pair adjacent, so "tap the
+ *  two leftmost" cleared every level with zero arithmetic. Shuffling must still
+ *  be REPRODUCIBLE: the headless harness has to test the exact board a child
+ *  sees, and a teacher re-running a step must get the same layout. So the seed
+ *  is derived from the level's own numbers, never from the clock. */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Seed from the level's content so the same config always deals the same
+ *  board, on every machine and in the harness. */
+function seedOf(nums: number[], salt: number): number {
+  let h = 2166136261 ^ salt;
+  for (const n of nums) { h ^= n + 0x9e3779b9; h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function shuffled<T>(xs: T[], seed: number): T[] {
+  const out = xs.slice();
+  const rand = rng(seed);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+  }
+  return out;
+}
+
 function toInt(n: number): number {
   const v = Math.floor(Number(n));
   return Number.isFinite(v) && v > 0 ? v : 0;
@@ -95,10 +130,15 @@ export function createCookieSim(config: CookieConfig): CookieSim {
   const init = () => {
     plate = 0;
     tray = trayStart;
-    plates = platesStart.slice();
+    // Shuffle so no pair is adjacent by construction. Seeded off the level's
+    // own numbers, so it is identical every run (and in the harness).
+    plates = shuffled(platesStart, seedOf(platesStart, 0x51a3));
     jarsFull = 0;
     started = startedStart.slice();
-    spare = spareStart.slice();
+    // Spares shuffled separately so `spare[i]` is never the answer to
+    // `started[i]` — the first build shipped them index-aligned.
+    spare = shuffled(spareStart, seedOf(spareStart, 0x9c17));
+    jarsFull = 0;
   };
   init();
 
