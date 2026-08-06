@@ -126,6 +126,8 @@ export type LessonTheoryBeat = {
   figure?:
     | { kind: "pizza"; n: number; shaded?: number }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
+    | { kind: "tenFrame"; size?: number; filled: number; label?: string }
+    | { kind: "tenFramePair"; size?: number; a: number; b: number }
     | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */

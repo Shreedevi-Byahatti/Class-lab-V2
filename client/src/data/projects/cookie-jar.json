@@ -46,6 +46,36 @@
             "teacherNote": "SAY: TEACHER: read this aloud. Munch only eats a FULL jar. A full jar is ten cookies.  ||  READ THIS ALOUD, do not expect the child to read it. Point at the screen as you say 'ten'. The whole lesson rests on ten meaning 'a full jar', not a rule. Ask the child to say 'ten' back to you.",
             "image": "/cookie/s1-empty-jar.webp",
             "imageDescription": "Munch sits at the kitchen table looking hopefully at a big empty glass cookie jar."
+          },
+          {
+            "type": "question",
+            "caption": "How many more cookies to fill the jar?",
+            "figure": {
+              "kind": "tenFrame",
+              "size": 10,
+              "filled": 6
+            },
+            "options": [
+              {
+                "label": "4",
+                "correct": true,
+                "feedback": "Six are in. Count the empty holes: 7, 8, 9, 10. That is four more."
+              },
+              {
+                "label": "6",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              },
+              {
+                "label": "10",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              }
+            ],
+            "concept": "missing-part",
+            "level": "apply",
+            "objective": "Find how many more are needed to make ten.",
+            "teacherNote": "PROVE-IT BASELINE, cold. Most five-year-olds cannot do this yet, and that is the point — the same item returns at the end. Read the question aloud and point at the empty holes. Do NOT teach it here; let them guess and move on."
           }
         ]
       }
@@ -67,6 +97,21 @@
         "title": "Take five",
         "body": "Tap a cookie. It goes on the plate. Count as you go.",
         "beats": [
+          {
+            "type": "concept",
+            "caption": "One tap, one cookie",
+            "figure": {
+              "kind": "tenFrame",
+              "size": 5,
+              "filled": 3,
+              "label": "one for each hole"
+            },
+            "say": "Every time you tap, ONE cookie hops onto the plate. One tap, one cookie. Count out loud as they land.",
+            "concept": "one-to-one",
+            "level": "recognize",
+            "objective": "One tap puts exactly one cookie in one place.",
+            "teacherNote": "I-DO. Point at each filled hole and count 'one, two, three', then point at the two empty ones. This is one-to-one correspondence: one tap accounts for exactly one cookie in exactly one place."
+          },
           {
             "type": "story",
             "caption": "Tap five cookies 🍪",
@@ -103,6 +148,21 @@
         "body": "The top row holds five. The rest sit underneath.",
         "beats": [
           {
+            "type": "concept",
+            "caption": "The last number is how many",
+            "figure": {
+              "kind": "tenFrame",
+              "size": 10,
+              "filled": 7,
+              "label": "seven"
+            },
+            "say": "Count them: one, two, three, four, five... six, seven. The LAST number you say is how many. Seven!",
+            "concept": "how-many",
+            "level": "recognize",
+            "objective": "The last number said when counting is the total.",
+            "teacherNote": "I-DO. Count the top row of five, then the two below. Say SEVEN loudly and separately at the end, then ask 'how many?' and wait for them to say seven back without recounting."
+          },
+          {
             "type": "story",
             "caption": "Look: five on top 🍪🍪🍪🍪🍪",
             "say": "Look at a plate. The top row always holds five. So seven is five... and two more. You do not have to count them all. Just look at the bottom row!",
@@ -131,12 +191,53 @@
         "body": "Tap one plate. Then tap another. Ten makes a full jar.",
         "beats": [
           {
+            "type": "concept",
+            "caption": "Two plates make ten",
+            "figure": {
+              "kind": "tenFramePair",
+              "size": 10,
+              "a": 6,
+              "b": 4
+            },
+            "say": "Watch. Six cookies here. Four cookies here. Slide them together and the jar is FULL. Six and four make ten. That is a pair.",
+            "concept": "make-ten",
+            "level": "recognize",
+            "objective": "See that two parts join to make one full ten.",
+            "teacherNote": "I-DO. This is the modelling beat the lesson was missing — the child must SEE one bond made end to end before being asked to find one. Point at each frame, count both aloud, then say 'six and four make TEN' and slide your hands together. Do it twice."
+          },
+          {
             "type": "story",
             "caption": "Two plates make a jar 🍪",
             "say": "Tap one plate, then tap another one. If they make ten, WHOOSH, the jar fills up! If they do not, they wobble and nothing happens. Nothing can break, so try any two.",
             "teacherNote": "SAY: TEACHER: 'Find two plates that fill the jar.' Two plates that make ten snap together.  ||  PHASE 2, the core mechanic. A jar can ONLY be filled by a true ten, so the child cannot build a wrong answer. A wrong tap wobbles the plates, which is the feedback. Let them try freely before you hint.",
             "image": "/cookie/s4-two-plates.webp",
             "imageDescription": "Two plates of cookies sliding together to fill one glowing jar."
+          },
+          {
+            "type": "question",
+            "caption": "Do these two plates fill the jar?",
+            "figure": {
+              "kind": "tenFramePair",
+              "size": 10,
+              "a": 7,
+              "b": 3
+            },
+            "options": [
+              {
+                "label": "Yes",
+                "correct": true,
+                "feedback": "Seven and three. Count them all: that is ten. The jar is full!"
+              },
+              {
+                "label": "No",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              }
+            ],
+            "concept": "make-ten",
+            "level": "apply",
+            "objective": "Judge whether two parts make ten.",
+            "teacherNote": "WE-DO, immediately before the board. Count both frames aloud together. If they say no, count the two frames as one line of ten with your finger."
           }
         ]
       },
@@ -215,6 +316,66 @@
             "teacherNote": "SAY: TEACHER: the hardest step. Tap a jar with gaps, then tap the plate that fills it exactly.  ||  PHASE 3, the hardest idea: the child must count what is NOT there. The empty slots are drawn as dashed circles precisely so the missing part is countable rather than imagined. Point at the gaps and count them aloud together the first time.",
             "image": "/cookie/s5-gappy-jars.webp",
             "imageDescription": "Three jars only part full, with clear empty gaps at the top of each."
+          },
+          {
+            "type": "question",
+            "caption": "How many more to fill this jar?",
+            "figure": {
+              "kind": "tenFrame",
+              "size": 10,
+              "filled": 8
+            },
+            "options": [
+              {
+                "label": "2",
+                "correct": true,
+                "feedback": "Eight are in. Count the holes: 9, 10. Two more!"
+              },
+              {
+                "label": "8",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              },
+              {
+                "label": "5",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              }
+            ],
+            "concept": "missing-part",
+            "level": "apply",
+            "objective": "Find the missing part of ten.",
+            "teacherNote": "CHECK. If they count the FILLED cookies (answering 8) they have the classic confusion — point only at the holes and count those together."
+          },
+          {
+            "type": "question",
+            "caption": "Which plate finishes this jar?",
+            "figure": {
+              "kind": "tenFrame",
+              "size": 10,
+              "filled": 5
+            },
+            "options": [
+              {
+                "label": "5",
+                "correct": true,
+                "feedback": "Five in, five holes. Five and five make ten."
+              },
+              {
+                "label": "3",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              },
+              {
+                "label": "10",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              }
+            ],
+            "concept": "number-bond",
+            "level": "apply",
+            "objective": "Choose the part that completes ten.",
+            "teacherNote": "The double. Five and five is the bond children learn first because both hands show it — hold up both hands as you ask."
           }
         ]
       },
@@ -250,6 +411,36 @@
         "title": "Munch is full",
         "body": "Every jar full. Every ten made of two parts.",
         "beats": [
+          {
+            "type": "question",
+            "caption": "How many more cookies to fill the jar?",
+            "figure": {
+              "kind": "tenFrame",
+              "size": 10,
+              "filled": 6
+            },
+            "options": [
+              {
+                "label": "4",
+                "correct": true,
+                "feedback": "Six and four make ten. You knew it this time!"
+              },
+              {
+                "label": "6",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              },
+              {
+                "label": "10",
+                "correct": false,
+                "feedback": "Count the empty holes again."
+              }
+            ],
+            "concept": "missing-part",
+            "level": "apply",
+            "objective": "Find how many more are needed to make ten.",
+            "teacherNote": "PROVE-IT RETEST — the SAME item as the very first step. Say out loud: 'that is the one you saw at the start.' If they got it wrong then and right now, tell them so, and tell the parent."
+          },
           {
             "type": "story",
             "caption": "Munch is FULL! 😋",

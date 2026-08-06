@@ -779,6 +779,22 @@ const TheoryBeat = z.object({
         a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
         b: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
       }),
+      /** A TEN FRAME: `size` slots, `filled` of them full. The right
+       *  representation for early number (K-1) — a child SEES "five and two
+       *  more" and can COUNT the empty gaps, which is the whole missing-part
+       *  move. `pair` shows two frames side by side for "do these make ten?". */
+      z.object({
+        kind: z.literal("tenFrame"),
+        size: z.number().int().min(2).max(10).optional(),
+        filled: z.number().int().nonnegative(),
+        label: z.string().optional(),
+      }),
+      z.object({
+        kind: z.literal("tenFramePair"),
+        size: z.number().int().min(2).max(10).optional(),
+        a: z.number().int().nonnegative(),
+        b: z.number().int().nonnegative(),
+      }),
       z.object({
         kind: z.literal("numberLine"),
         ticks: z.number().int().positive(),

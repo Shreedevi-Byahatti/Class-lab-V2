@@ -236,7 +236,12 @@ function evalLesson(id) {
     // activity. A concept step must END on a guided demo the child then
     // attempts, so it needs a real stage. `stageType: "teach"` = no puzzle =
     // empty rail. (See CLAUDE.md content rules / L3 whats-a-loop.)
-    if (t.stepType && !EMPTY_RAIL_OK.has(t.stepType) && (!t.stageType || t.stageType === "teach"))
+    // MATH worlds (pizza, cookie) run a living ambient scene in the rail on
+    // EVERY step, including teach steps — the rail is never empty there, so
+    // this check does not apply. See SproutSidebar's math-stage branches.
+    const MATH_WORLD = new Set(["pizza", "cookie"]);
+    if (t.stepType && !EMPTY_RAIL_OK.has(t.stepType) && !MATH_WORLD.has(lesson.stage)
+        && (!t.stageType || t.stageType === "teach"))
       add("FAIL", `${where}: a "${t.stepType}" step has an EMPTY right rail (stageType "${t.stageType ?? "none"}") — only story/checkpoint/celebrate may. It must end on a guided demo the child then attempts.`);
 
     // INTERACTIVE DEMO — a step that INTRODUCES a concept must show the
@@ -253,7 +258,13 @@ function evalLesson(id) {
       // V2.1: an `explainer.diagram` is a coded, animated teaching visual —
       // the concept debuts through it, not through a placeholder slide.
       const diagrams = (t.theory.beats).map((b) => b.explainer?.diagram).filter(Boolean);
-      if (scenes.length === 0 && interactions.length === 0 && diagrams.length === 0)
+      // A coded `figure` on a concept/question beat (ten-frame, number line,
+      // equal-parts) is the same kind of artefact as an explainer diagram: the
+      // concept debuts through a drawn visual, not a floating placeholder. It
+      // is how a pre-reader lesson demonstrates at all, since it cannot use a
+      // talking slide.
+      const figures = (t.theory.beats).map((b) => b.figure).filter(Boolean);
+      if (scenes.length === 0 && interactions.length === 0 && diagrams.length === 0 && figures.length === 0)
         add("FAIL", `${where}: introduces "${t.introducesConcept}" but has NO visual demo beat (scene / interaction / diagram) — renders as a placeholder, not a "Let's try" demonstration.`);
       else if (interactions.length === 0 && scenes.length > 0 && !scenes.some((s) => /your-turn|-demo$|^tiny-your-turn$/.test(s)))
         add("WARN", `${where}: has scene demos but none is a "-your-turn" handover — add the bridge that mirrors the child's first block.`);

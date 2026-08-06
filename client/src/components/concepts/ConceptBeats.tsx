@@ -566,6 +566,18 @@ function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figu
       </div>
     );
   }
+  if (figure.kind === "tenFrame") {
+    return <div className="flex justify-center"><TenFrameFigure size={figure.size ?? 10} filled={figure.filled} label={figure.label} /></div>;
+  }
+  if (figure.kind === "tenFramePair") {
+    return (
+      <div className="flex items-center justify-center gap-4">
+        <TenFrameFigure size={figure.size ?? 10} filled={figure.a} />
+        <span className="font-extrabold text-[26px]" style={{ color: "var(--ctp-subtext1)" }}>+</span>
+        <TenFrameFigure size={figure.size ?? 10} filled={figure.b} />
+      </div>
+    );
+  }
   if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} size={132} />;
   if (figure.kind === "numberLine") return <NumberLine ticks={figure.ticks} marks={figure.marks} width={300} />;
   return null;
@@ -3397,5 +3409,36 @@ function JourneyMapScene() {
         }
       `}</style>
     </div>
+  );
+}
+
+/** A ten frame for early-number questions: `size` slots in rows of five, with
+ *  `filled` cookies and the rest drawn as countable dashed gaps. The audience
+ *  cannot read, so the gaps ARE the question. */
+function TenFrameFigure({ size, filled, label }: { size: number; filled: number; label?: string }) {
+  const cols = size >= 10 ? 5 : size;
+  return (
+    <span className="inline-flex flex-col items-center gap-1.5">
+      <span
+        style={{
+          display: "grid", gridTemplateColumns: `repeat(${cols}, 26px)`, gap: 4, padding: 8,
+          borderRadius: 10, background: "rgba(226,240,252,.9)", border: "3px solid #9fb8d2",
+        }}
+      >
+        {Array.from({ length: size }).map((_, i) => (
+          <span
+            key={i}
+            style={{
+              width: 26, height: 26, borderRadius: "50%",
+              background: i < filled
+                ? "radial-gradient(circle at 34% 30%, #e0a869 0%, #c98a4b 55%, #8a5a28 100%)"
+                : "rgba(70,90,110,.08)",
+              border: i < filled ? "2px solid #8a5a28" : "2px dashed rgba(70,90,110,.38)",
+            }}
+          />
+        ))}
+      </span>
+      {label ? <span className="font-extrabold text-[13px]" style={{ color: "var(--ctp-subtext1)" }}>{label}</span> : null}
+    </span>
   );
 }
