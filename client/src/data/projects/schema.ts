@@ -155,6 +155,14 @@ const MazeConfig = z
       /** Sprite for collectible parts — replaces each collectible's emoji on
        *  the board so crumbs share the goal's art style. */
       part: z.string().optional(),
+      /** A single painted SCENE image drawn as one cover background behind the
+       *  whole board (not a per-cell tile); cells go transparent so the robot
+       *  walks ON the scene. */
+      sceneBg: z.string().optional(),
+      /** Render the robot sprite crisply (`auto`) instead of the default
+       *  nearest-neighbour `pixelated`. Set true ONLY for smooth vector sheets
+       *  (robo-junior); leave unset for true pixel-art (Tiny's 32px mouse). */
+      smoothSprite: z.boolean().optional(),
     }).strict().optional(),
     /** Light the walkable route as a golden signal trail (replaces step-icons). */
     signalPath: z.boolean().optional(),
@@ -440,6 +448,12 @@ const Task = z
      *  center teaches. Keeps "doing" on the right where activities live. */
     interaction: z.string().optional(),
     rescuesFriend: z.string().optional(),
+    /** Celebrate/finale step only: override the finale card's headline + body
+     *  so it tells THIS lesson's story. Omit to keep the default copy. */
+    finaleTitle: z.string().optional(),
+    finaleBody: z.string().optional(),
+    finaleKicker: z.string().optional(),
+    finaleEmoji: z.string().optional(),
     estimatedMinutes: z.number().positive().optional(),
     hints: z.array(z.string()).optional(),
     /** Per-task palette override. Falls back to the project-level `toolbox`.
@@ -494,6 +508,11 @@ export const ProjectSchema = z.object({
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),
+  /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
+   *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
+   *  disabled, blocks are tapped in and auto-connected. Omit = native drag
+   *  Blockly (every existing project). Enum so a typo fails validation loudly. */
+  authoring: z.enum(["tap"]).optional(),
   /** Immersive beats: the LabConcepts board fills the whole panel with the
    *  title + caption + navigation overlaid on top (more room for content).
    *  Opt-in per project; unset = the classic card layout. */

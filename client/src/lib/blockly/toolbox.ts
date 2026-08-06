@@ -357,6 +357,31 @@ export const TOOLBOX_ROBOT_HOME_LOOPS = {
   ],
 };
 
+/** robo-junior's OWN loops tray — same as ROBOT_HOME_LOOPS but WITHOUT jump
+ *  (a distractor for the K/G1 tap lesson). Kept separate so the shared
+ *  TOOLBOX_ROBOT_HOME_LOOPS (used by tiny-l3) is untouched. */
+export const TOOLBOX_ROBOT_HOME_LOOPS_JR = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🏃 Move", colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+      ],
+    },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [
+        { kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } } } },
+      ],
+    },
+  ],
+};
+
 /**
  * Variables toolbox (L6 "Crumbs for the Road") — Start / Move / Loops PLUS a
  * Variables category with the `🍞 add 1 to Crumbs` counter block. The child
@@ -637,6 +662,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
   "robot-home-jump": TOOLBOX_ROBOT_HOME_JUMP,
   "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
+  "robot-home-loops-jr": TOOLBOX_ROBOT_HOME_LOOPS_JR,
   "robot-home-vars": TOOLBOX_ROBOT_HOME_VARS,
   "robot-home-stealth": TOOLBOX_ROBOT_HOME_STEALTH,
   "robot-home-events": TOOLBOX_ROBOT_HOME_EVENTS,

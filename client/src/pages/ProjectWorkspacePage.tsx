@@ -865,6 +865,7 @@ export function ProjectWorkspacePage() {
     (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <AppLabPanel
         projectId={projectId}
+        authoring={lesson.authoring}
         toolboxName={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.toolbox
             ?? lesson.toolbox

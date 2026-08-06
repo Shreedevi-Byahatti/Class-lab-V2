@@ -10,6 +10,7 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES } from "./scenes/tinyScenes";
+import { ROBO_JR_SCENES } from "./roboJrScenes";
 
 /**
  * ConceptBeats — the K-2 "picture story" player for LabConcepts slides.
@@ -704,6 +705,7 @@ const SCENES: Record<string, React.ComponentType> = {
   ...GAME_MAKER_SCENES,
   // Tiny & the Giant World · Module 1 — clean emoji/CSS beat scenes.
   ...TINY_SCENES,
+  ...ROBO_JR_SCENES,
 };
 
 /* Shared bits ─────────────────────────────────────────────────────────── */
