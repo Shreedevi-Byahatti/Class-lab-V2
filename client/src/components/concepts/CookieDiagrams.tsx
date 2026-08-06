@@ -98,12 +98,16 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .ck-glow { animation: none } }
 `;
 
-function Wrap({ children }: { children: React.ReactNode }) {
+/** A FIXED-SIZE frame, matching `LessonDiagrams.Frame` (shootout's diagrams run
+ *  500x154 to 500x202). The first cut used `w-full h-full`, so the SVG expanded
+ *  to fill the whole explainer card: it pushed the slide's title up until it
+ *  was CLIPPED off the top edge, and left the drawing bottom-heavy. A diagram
+ *  supports the card, it does not get to size it. */
+function Wrap({ h = 200, children }: { h?: number; children: React.ReactNode }) {
   return (
-    <div className="w-full h-full grid place-items-center">
+    <div aria-hidden className="relative shrink-0" style={{ width: 520, height: h, maxWidth: "100%" }}>
       <style>{CSS}</style>
-      <svg viewBox="0 0 620 300" className="w-full h-full" style={{ maxHeight: "100%" }}
-        role="img" aria-hidden>
+      <svg viewBox={`0 0 520 ${h}`} width="100%" height="100%" className="absolute inset-0" role="img">
         {children}
       </svg>
     </div>
@@ -117,8 +121,9 @@ function Wrap({ children }: { children: React.ReactNode }) {
  *     idea of cardinality, which is the actual target of step 2.
  * ────────────────────────────────────────────────────────────────────────── */
 function CountOneByOne() {
-  const N = 5, r = 30, y = 150;
-  const startX = 130, gap = 74;
+  const N = 5, r = 26, y = 62;
+  const startX = 112, gap = 72;
+  const lastX = startX + (N - 1) * gap;
   return (
     <Wrap>
       {Array.from({ length: N }).map((_, i) => {
@@ -126,9 +131,12 @@ function CountOneByOne() {
         return (
           <g key={i}>
             <Cookie cx={cx} cy={y} r={r} delay={i * 460} />
+            {/* the counting numeral sits BELOW the cookie and ABOVE the bracket.
+                It used to be placed at cookie+78 while the bracket sat at 214,
+                so the green line ran straight through the digits. */}
             <text className="ck-count"
-              x={cx} y={y + 78} textAnchor="middle"
-              fontSize={i === N - 1 ? 46 : 30} fontWeight={900}
+              x={cx} y={y + 56} textAnchor="middle"
+              fontSize={i === N - 1 ? 40 : 28} fontWeight={900}
               fill={i === N - 1 ? "#2f8f4e" : INK}
               style={{ animationDelay: `${i * 460 + 160}ms`, transformBox: "fill-box", transformOrigin: "center" }}>
               {i + 1}
@@ -136,12 +144,12 @@ function CountOneByOne() {
           </g>
         );
       })}
-      {/* the last number is how many — a bracket under the row, drawn last */}
+      {/* "the last number is how many" — restated under a bracket */}
       <g className="ck-in" style={{ animationDelay: `${N * 460 + 260}ms` }}>
-        <path d={`M ${startX - 34} 214 L ${startX - 34} 226 L ${startX + (N - 1) * gap + 34} 226 L ${startX + (N - 1) * gap + 34} 214`}
+        <path d={`M ${startX - 30} 132 L ${startX - 30} 144 L ${lastX + 30} 144 L ${lastX + 30} 132`}
           fill="none" stroke="#2f8f4e" strokeWidth={4} strokeLinecap="round" />
-        <text x={startX + ((N - 1) * gap) / 2} y={272} textAnchor="middle"
-          fontSize={44} fontWeight={900} fill="#2f8f4e">5</text>
+        <text x={(startX + lastX) / 2} y={188} textAnchor="middle"
+          fontSize={42} fontWeight={900} fill="#2f8f4e">{N}</text>
       </g>
     </Wrap>
   );
@@ -154,28 +162,27 @@ function CountOneByOne() {
  * ────────────────────────────────────────────────────────────────────────── */
 function FiveAndSomeMore() {
   const held = 7;
-  const X = 150, Y = 60, W = 320, H = 128, r = 25;
+  const X = 118, Y = 44, W = 270, H = 100, r = 21;
   return (
     <Wrap>
       <Frame x={X} y={Y} w={W} h={H} />
       {Array.from({ length: 10 }).map((_, i) => {
         const { cx, cy } = cell(i, X, Y, W, H);
         if (i >= held) return <Slot key={i} cx={cx} cy={cy} r={r} />;
-        // top row lands together (the "five" chunk), extras land one at a time
+        // the top row lands as ONE block — that is the five-structure — and the
+        // extras land one at a time after it
         const delay = i < 5 ? 120 : 900 + (i - 5) * 380;
         return <Cookie key={i} cx={cx} cy={cy} r={r} delay={delay} />;
       })}
-
-      {/* 5 ... and 2 */}
       <g className="ck-in" style={{ animationDelay: "620ms" }}>
-        <text x={X + W / 2} y={Y - 16} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>5</text>
+        <text x={X + W / 2} y={Y - 14} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>5</text>
       </g>
       <g className="ck-in" style={{ animationDelay: "1700ms" }}>
-        <text x={X + W * 0.2} y={Y + H + 42} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>2</text>
+        <text x={X + W * 0.2} y={Y + H + 36} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>2</text>
       </g>
       <g className="ck-ten" style={{ animationDelay: "2050ms", transformBox: "fill-box", transformOrigin: "center" }}>
-        <text x={X + W + 62} y={Y + H / 2 + 16} textAnchor="middle"
-          fontSize={54} fontWeight={900} fill="#2f8f4e">7</text>
+        <text x={X + W + 62} y={Y + H / 2 + 14} textAnchor="middle"
+          fontSize={48} fontWeight={900} fill="#2f8f4e">7</text>
       </g>
     </Wrap>
   );
@@ -189,54 +196,51 @@ function FiveAndSomeMore() {
  *     bond 6 + 4 = 10 is written down, not merely implied.
  * ────────────────────────────────────────────────────────────────────────── */
 function MakeTen() {
-  const A = 6, B = 4, r = 24;
-  // Three clean horizontal bands so nothing can collide: the two PARTS on top,
-  // the WHOLE in the middle, the number sentence underneath. The first cut put
-  // the plates at the same height as the frame and they overlapped it.
-  const PY = 52;                       // plate row centre
-  const FX = 150, FY = 108, FW = 320, FH = 112;   // the ten-frame
+  const A = 6, B = 4, r = 20;
+  const PY = 40;                                  // the two PARTS
+  const FX = 122, FY = 84, FW = 270, FH = 94;     // the WHOLE
+  const EY = FY + FH + 42;                        // the number sentence
   return (
-    <Wrap>
+    <Wrap h={236}>
       {/* PART ONE */}
       <g className="ck-in">
-        <ellipse cx={148} cy={PY} rx={104} ry={38} fill="#fffaf2" stroke={INK} strokeWidth={3} />
+        <ellipse cx={128} cy={PY} rx={88} ry={32} fill="#fffaf2" stroke={INK} strokeWidth={3} />
         {Array.from({ length: A }).map((_, i) => (
-          <Cookie key={i} cx={148 - 62 + (i % 3) * 62} cy={PY - 15 + Math.floor(i / 3) * 30} r={13} delay={90 + i * 70} />
+          <Cookie key={i} cx={128 - 52 + (i % 3) * 52} cy={PY - 13 + Math.floor(i / 3) * 26} r={11} delay={90 + i * 70} />
         ))}
-        <text x={40} y={PY + 13} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{A}</text>
+        <text x={34} y={PY + 12} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK}>{A}</text>
       </g>
 
       {/* PART TWO */}
       <g className="ck-in" style={{ animationDelay: "160ms" }}>
-        <ellipse cx={472} cy={PY} rx={82} ry={38} fill="#fffaf2" stroke={INK} strokeWidth={3} />
+        <ellipse cx={392} cy={PY} rx={70} ry={32} fill="#fffaf2" stroke={INK} strokeWidth={3} />
         {Array.from({ length: B }).map((_, i) => (
-          <Cookie key={i} cx={472 - 34 + (i % 2) * 68} cy={PY - 15 + Math.floor(i / 2) * 30} r={13} delay={250 + i * 70} />
+          <Cookie key={i} cx={392 - 28 + (i % 2) * 56} cy={PY - 13 + Math.floor(i / 2) * 26} r={11} delay={250 + i * 70} />
         ))}
-        <text x={580} y={PY + 13} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{B}</text>
+        <text x={486} y={PY + 12} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK}>{B}</text>
       </g>
 
-      {/* THE WHOLE — they pour into one ten-frame, six first, then four, so the
-          child sees two groups arriving rather than ten separate things. */}
+      {/* THE WHOLE — six arrive first, then four, so the child sees two GROUPS */}
       <g className="ck-in" style={{ animationDelay: "760ms" }}>
         <Frame x={FX} y={FY} w={FW} h={FH} />
       </g>
       {Array.from({ length: 10 }).map((_, i) => {
         const { cx, cy } = cell(i, FX, FY, FW, FH);
         const delay = i < A ? 1000 + i * 110 : 1900 + (i - A) * 150;
-        return <Cookie key={i} cx={cx} cy={cy} r={r} delay={delay} />;
+        return <Cookie key={i} cx={cx} cy={cy} r={19} delay={delay} />;
       })}
 
-      {/* THE NUMBER SENTENCE, written down — the bond is the point */}
+      {/* the bond, written down */}
       <g className="ck-in" style={{ animationDelay: "1000ms" }}>
-        <text x={FX + FW / 2 - 74} y={FY + FH + 56} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{A}</text>
-        <text x={FX + FW / 2 - 30} y={FY + FH + 56} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>+</text>
+        <text x={FX + FW / 2 - 66} y={EY} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK}>{A}</text>
+        <text x={FX + FW / 2 - 28} y={EY} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK}>+</text>
       </g>
       <g className="ck-in" style={{ animationDelay: "1900ms" }}>
-        <text x={FX + FW / 2 + 12} y={FY + FH + 56} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{B}</text>
-        <text x={FX + FW / 2 + 52} y={FY + FH + 56} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>=</text>
+        <text x={FX + FW / 2 + 8} y={EY} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK}>{B}</text>
+        <text x={FX + FW / 2 + 44} y={EY} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK}>=</text>
       </g>
       <g className="ck-ten" style={{ animationDelay: "2500ms", transformBox: "fill-box", transformOrigin: "center" }}>
-        <text x={FX + FW / 2 + 106} y={FY + FH + 56} textAnchor="middle" fontSize={46} fontWeight={900} fill="#2f8f4e">10</text>
+        <text x={FX + FW / 2 + 96} y={EY} textAnchor="middle" fontSize={42} fontWeight={900} fill="#2f8f4e">10</text>
       </g>
     </Wrap>
   );
@@ -249,8 +253,8 @@ function MakeTen() {
  *     previously introduced with no demonstration at all.
  * ────────────────────────────────────────────────────────────────────────── */
 function MissingPart() {
-  const held = 8, r = 25;
-  const X = 150, Y = 74, W = 320, H = 128;
+  const held = 8, r = 21;
+  const X = 118, Y = 34, W = 270, H = 100;
   return (
     <Wrap>
       <Frame x={X} y={Y} w={W} h={H} />
@@ -260,27 +264,25 @@ function MissingPart() {
         return (
           <g key={i}>
             <Slot cx={cx} cy={cy} r={r} />
-            {/* the gap announces itself before anything fills it */}
-            <circle className="ck-glow" cx={cx} cy={cy} r={r + 5} fill="none"
+            {/* the GAP announces itself before anything fills it — counting the
+                holes is the trick this whole step turns on */}
+            <circle className="ck-glow" cx={cx} cy={cy} r={r + 4} fill="none"
               stroke="#e0932a" strokeWidth={4} style={{ animationDelay: `${(i - held) * 240}ms` }} />
-            {/* then the missing cookie arrives */}
             <Cookie cx={cx} cy={cy} r={r} delay={1750 + (i - held) * 420} />
           </g>
         );
       })}
-
       <g className="ck-in" style={{ animationDelay: "700ms" }}>
-        <text x={X - 44} y={Y + H / 2 + 14} textAnchor="middle" fontSize={44} fontWeight={900} fill={INK}>8</text>
+        <text x={X - 40} y={Y + H / 2 + 12} textAnchor="middle" fontSize={38} fontWeight={900} fill={INK}>8</text>
       </g>
-      {/* how many more? -> 2, drawn as a question the picture answers */}
       <g className="ck-in" style={{ animationDelay: "1150ms" }}>
-        <text x={X + W + 48} y={Y + H / 2 + 14} textAnchor="middle" fontSize={44} fontWeight={900} fill="#e0932a">?</text>
+        <text x={X + W + 44} y={Y + H / 2 + 12} textAnchor="middle" fontSize={38} fontWeight={900} fill="#e0932a">?</text>
       </g>
       <g className="ck-ten" style={{ animationDelay: "2400ms", transformBox: "fill-box", transformOrigin: "center" }}>
-        <text x={X + W + 48} y={Y + H / 2 + 14} textAnchor="middle" fontSize={48} fontWeight={900} fill="#2f8f4e">2</text>
+        <text x={X + W + 44} y={Y + H / 2 + 12} textAnchor="middle" fontSize={42} fontWeight={900} fill="#2f8f4e">2</text>
       </g>
       <g className="ck-in" style={{ animationDelay: "2750ms" }}>
-        <text x={X + W / 2} y={Y + H + 62} textAnchor="middle" fontSize={38} fontWeight={900} fill={INK}>
+        <text x={X + W / 2} y={Y + H + 46} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>
           8 + 2 = <tspan fill="#2f8f4e">10</tspan>
         </text>
       </g>
