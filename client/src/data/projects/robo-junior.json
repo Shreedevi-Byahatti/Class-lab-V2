@@ -216,26 +216,9 @@
             "teacherNote": "Tap each step as you count 1, 2, 3."
           },
           {
-            "explainer": {
-              "term": "🧦 In real life",
-              "text": "You put on your SOCKS first, then your SHOES. Order matters! Shoes-then-socks would be silly.",
-              "points": [
-                "Socks first, then shoes, in order",
-                "Robo does steps in order too"
-              ]
-            },
-            "teacherNote": "Ask: what else do we do in a special order?"
-          },
-          {
-            "explainer": {
-              "term": "📋 SEQUENCING",
-              "text": "Robo does your steps in ORDER, one after another, from the top down.",
-              "points": [
-                "One step, then the next",
-                "The order of your steps matters"
-              ]
-            },
-            "teacherNote": "Ask: what if we only tapped Up twice?"
+            "scene": "rj-seq-life",
+            "say": "In real life, things happen in order! Socks THEN shoes. Wet THEN dry. Shoes before socks would be silly! Robo does your steps in order too, from the top one down. That's called sequencing.",
+            "teacherNote": "Ask the class for things they do in a special order (wake, brush, breakfast). Then say SEQUENCING together."
           },
           {
             "scene": "rj-demo-gate",
@@ -350,26 +333,9 @@
             "teacherNote": "Trace the corner in the air: up, then right."
           },
           {
-            "explainer": {
-              "term": "🚶 In real life",
-              "text": "To get to the kitchen you walk straight, then TURN at the corner. You mix two ways to go around a corner.",
-              "points": [
-                "Walk straight, then turn the corner",
-                "Robo turns by mixing up and right"
-              ]
-            },
-            "teacherNote": "Have the class walk on the spot, then turn."
-          },
-          {
-            "explainer": {
-              "term": "↰↱ TURN A CORNER",
-              "text": "To turn a corner, MIX two directions, go one way, then the other way.",
-              "points": [
-                "Up, then right makes a corner",
-                "Grab every part before the rocket"
-              ]
-            },
-            "teacherNote": "Point up, then right, together."
+            "scene": "rj-turn-life",
+            "say": "To reach the kitchen you walk straight, then TURN at the corner. You mix two ways to get around. Robo turns the same way: go up first, then right!",
+            "teacherNote": "Have the class walk on the spot, then turn their body. Then say TURN together."
           },
           {
             "scene": "rj-demo-corner",
@@ -749,15 +715,9 @@
             "teacherNote": "Let the five-block pile land, then the squash to one. This is the aha."
           },
           {
-            "explainer": {
-              "term": "👏 In real life",
-              "text": "Clap five times: clap, clap, clap, clap, clap! Saying 'clap FIVE times' is a loop, one instruction, done again and again.",
-              "points": [
-                "'Clap 5 times' = one instruction, many claps",
-                "Repeat 5 = one block, many moves"
-              ]
-            },
-            "teacherNote": "Do it live: say 'clap 5 times' and have the class loop the clap."
+            "scene": "rj-loop-life",
+            "say": "In real life, one instruction can happen again and again! Say 'clap 5 times' and you clap, clap, clap, clap, clap. One Repeat block is just like that, one block that does many moves. That's a loop!",
+            "teacherNote": "Do it live: say 'clap 5 times' and loop the clap with the class. Then say LOOP together."
           },
           {
             "type": "story",
@@ -765,17 +725,6 @@
             "caption": "One **REPEAT** boosts Robo all the way up! That's a **LOOP**! 🔁",
             "say": "A Repeat loop does the same move over and over. Put ONE Up inside Repeat and it boosts Robo up five times by itself.",
             "teacherNote": "This is the big idea. Say LOOP slowly and clearly."
-          },
-          {
-            "explainer": {
-              "term": "🔁 LOOP",
-              "text": "A LOOP does the same step over and over for you. One Repeat = many moves!",
-              "points": [
-                "No more tapping Up five times",
-                "Repeat does the work for you"
-              ]
-            },
-            "teacherNote": "Watch for kids stacking five Ups; nudge them to Repeat."
           },
           {
             "scene": "rj-demo-loop",
@@ -808,9 +757,9 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "rj-loop-squash",
+            "scene": "rj-recap",
             "caption": "You learned three **big ideas** ⭐",
-            "say": "You did it! You started code, put steps in order, and used a loop. Those are three big coding ideas.",
+            "say": "You did it! Look at everything you learned. You started your code with GO, that's an EVENT. You put your steps in ORDER, that's sequencing. And you used one Repeat to do many moves, that's a LOOP. You are a real coder!",
             "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
           },
           {

@@ -145,7 +145,125 @@ export const ROBO_JR_SCENES: Record<string, React.ComponentType> = {
   "rj-demo-loop": () => <TapDemoScene moves={["up"]} loop />,
   "rj-loop-squash": LoopSquashScene,
   "rj-events-life": RoboEventsLifeScene,
+  "rj-seq-life": RoboSeqLifeScene,
+  "rj-turn-life": RoboTurnLifeScene,
+  "rj-loop-life": RoboLoopLifeScene,
+  "rj-recap": RoboRecapScene,
 };
+
+/** REFLECT recap: the three big ideas the child now owns, each as a little
+ *  card with its icon + name, capped with a trophy. Replaces reusing the
+ *  loop-only squash scene as the "recap". */
+function RoboRecapScene() {
+  const cards = [
+    { color: ORANGE, chip: <span className="flex flex-col items-center justify-center rounded-lg text-white font-extrabold" style={{ width: 40, height: 34, background: GO, border: `2px solid ${GO_D}`, fontSize: 12 }}>▶️<span style={{ fontSize: 7 }}>GO</span></span>, name: "EVENT", sub: "GO starts your code" },
+    { color: BLUE, chip: <span className="flex flex-col gap-0.5">{["⬆️", "⬆️", "⬆️"].map((e, i) => <span key={i} className="rounded text-white font-extrabold text-center" style={{ width: 30, height: 9, background: BLUE, fontSize: 8, lineHeight: "9px" }}>{e}</span>)}</span>, name: "SEQUENCING", sub: "steps run in ORDER" },
+    { color: GREEN, chip: <span className="rounded-md text-white font-extrabold text-[11px] px-2 py-1.5" style={{ background: GREEN, borderBottom: `3px solid ${GREEN_D}` }}>🔁 5</span>, name: "LOOP", sub: "one Repeat = many" },
+  ];
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ minHeight: 260 }}>
+      <div className="text-[13px] font-extrabold uppercase tracking-wider" style={{ color: "#64748b" }}>You learned three big ideas ⭐</div>
+      <div className="flex items-stretch gap-3">
+        {cards.map((c, i) => (
+          <div key={i} className="flex flex-col items-center gap-2 rounded-2xl px-4 py-3 bg-white" style={{ border: `2px solid ${c.color}44`, boxShadow: "0 4px 12px rgba(15,23,42,0.08)", animation: "rjl-wiggle 2.8s ease-in-out infinite", animationDelay: `${i * 0.3}s` }} aria-hidden>
+            <div className="flex items-center justify-center" style={{ minHeight: 36 }}>{c.chip}</div>
+            <span className="text-[13px] font-extrabold tracking-wide" style={{ color: c.color }}>{c.name}</span>
+            <span className="text-[9px] font-bold text-center" style={{ color: "#64748b", maxWidth: 92 }}>{c.sub}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 rounded-full px-5 py-2" style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)", color: "white", boxShadow: "0 8px 22px rgba(245,158,11,0.4)" }} aria-hidden>
+        <span className="text-[20px]">🏆</span><span className="text-[15px] font-extrabold tracking-wide">You're a real coder!</span>
+      </div>
+    </div>
+  );
+}
+
+/** Small shared card for the real-life anchor scenes: a white rounded tile with
+ *  a big emoji row + a caption, gently wiggling so the board feels alive. */
+function LifeCard({ children, label, delay = 0 }: { children: React.ReactNode; label: string; delay?: number }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5 rounded-2xl px-4 py-3 bg-white" style={{ border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(15,23,42,0.08)" }} aria-hidden>
+      <div className="flex items-center gap-1.5" style={{ animation: "rjl-wiggle 2.6s ease-in-out infinite", animationDelay: `${delay}s` }}>{children}</div>
+      <span className="text-[10px] font-bold text-center" style={{ color: "#64748b", maxWidth: 118 }}>{label}</span>
+    </div>
+  );
+}
+function NameBadge({ color, emoji, text }: { color: string; emoji: string; text: string }) {
+  return (
+    <div className="flex items-center gap-2 rounded-full px-5 py-2" style={{ background: color, color: "white", boxShadow: `0 8px 22px ${color}66` }} aria-hidden>
+      <span className="text-[20px]">{emoji}</span>
+      <span className="text-[15px] font-extrabold tracking-wide">{text}</span>
+    </div>
+  );
+}
+const Arrow = () => <span className="text-[16px] font-extrabold" style={{ color: "#cbd5e1" }}>→</span>;
+const Emo = ({ e }: { e: string }) => <span className="text-[28px] leading-none">{e}</span>;
+
+/** SEQUENCING real-life anchor: everyday things happen in ORDER (socks then
+ *  shoes), doing them out of order is silly. Names the concept. */
+function RoboSeqLifeScene() {
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ minHeight: 260 }}>
+      <div className="text-[12px] font-extrabold uppercase tracking-wider" style={{ color: "#64748b" }}>Everyday things happen in ORDER</div>
+      <div className="flex items-stretch gap-3">
+        <LifeCard label="socks, THEN shoes ✓"><Emo e="🧦" /><Arrow /><Emo e="👟" /></LifeCard>
+        <LifeCard label="wet, THEN dry ✓" delay={0.4}><Emo e="🚿" /><Arrow /><Emo e="🧺" /></LifeCard>
+      </div>
+      <div className="flex items-center gap-2.5 rounded-2xl px-4 py-2" style={{ background: "#fef2f2", border: "2px solid #fecaca" }} aria-hidden>
+        <Emo e="👟" /><Arrow /><Emo e="🧦" /><span className="text-[12px] font-extrabold" style={{ color: "#dc2626" }}>shoes before socks? silly! ✗</span>
+      </div>
+      <NameBadge color={BLUE} emoji="📋" text="Steps in ORDER = SEQUENCING" />
+    </div>
+  );
+}
+
+/** TURN A CORNER real-life anchor: to get somewhere you walk straight, then
+ *  TURN, mixing two directions. Names the concept. */
+function RoboTurnLifeScene() {
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ minHeight: 260 }}>
+      <div className="text-[12px] font-extrabold uppercase tracking-wider" style={{ color: "#64748b" }}>Walk straight, then TURN the corner</div>
+      <div className="flex items-stretch gap-3">
+        <LifeCard label="to the kitchen: up, then turn"><Emo e="🚶" /><Emo e="⬆️" /><Arrow /><Emo e="➡️" /><Emo e="🍎" /></LifeCard>
+        <LifeCard label="round the corner to home" delay={0.4}><Emo e="🚗" /><Emo e="⬆️" /><Arrow /><Emo e="➡️" /><Emo e="🏠" /></LifeCard>
+      </div>
+      <div className="flex items-center gap-2.5 rounded-2xl px-4 py-2.5" style={{ background: "linear-gradient(135deg,#ecfeff,#f0fdfa)", border: "2px solid #99f6e4" }} aria-hidden>
+        <span className="flex flex-col items-center justify-center rounded-xl font-extrabold text-white text-[13px]" style={{ width: 42, height: 34, background: BLUE, borderBottom: `3px solid ${BLUE_D}` }}>⬆️</span>
+        <Arrow />
+        <span className="flex flex-col items-center justify-center rounded-xl font-extrabold text-white text-[13px]" style={{ width: 42, height: 34, background: BLUE, borderBottom: `3px solid ${BLUE_D}` }}>➡️</span>
+        <span className="text-[12px] font-extrabold" style={{ color: "#0f766e" }}>Robo mixes two ways to turn!</span>
+      </div>
+      <NameBadge color="#14b8a6" emoji="↰↱" text="Mix two ways = a TURN" />
+    </div>
+  );
+}
+
+/** LOOP real-life anchor: one instruction done again and again (clap 5 times).
+ *  Names the concept. */
+function RoboLoopLifeScene() {
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ minHeight: 260 }}>
+      <div className="text-[12px] font-extrabold uppercase tracking-wider" style={{ color: "#64748b" }}>One instruction, done again + again</div>
+      <div className="flex items-stretch gap-3">
+        <LifeCard label={'say "clap 5 times!"'}>
+          <span className="text-[13px] font-extrabold" style={{ color: "#334155" }}>clap ✕5</span>
+          <Arrow />
+          <span className="flex items-center" style={{ animation: "rjl-clap .7s ease-in-out infinite" }}><Emo e="👏" /></span>
+        </LifeCard>
+        <LifeCard label='"brush every tooth!"' delay={0.4}>
+          <span className="text-[13px] font-extrabold" style={{ color: "#334155" }}>brush ✕</span><Arrow /><Emo e="🪥" />
+        </LifeCard>
+      </div>
+      <div className="flex items-center gap-2.5 rounded-2xl px-4 py-2.5" style={{ background: "linear-gradient(135deg,#f0fdf4,#ecfdf5)", border: "2px solid #86efac" }} aria-hidden>
+        <span className="rounded-lg text-white font-extrabold text-[12px] px-2.5 py-1.5" style={{ background: GREEN, borderBottom: `3px solid ${GREEN_D}` }}>repeat 5</span>
+        <Arrow /><Emo e="🤖" /><span className="text-[12px] font-extrabold" style={{ color: "#15803d" }}>one block, five moves!</span>
+      </div>
+      <NameBadge color={GREEN} emoji="🔁" text="Repeat again + again = a LOOP" />
+      <style>{`@keyframes rjl-clap{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px) scale(1.12)}}`}</style>
+    </div>
+  );
+}
 
 /**
  * REAL-LIFE anchor beat for EVENTS, in the spirit of the flagship's
