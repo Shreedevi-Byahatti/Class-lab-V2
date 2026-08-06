@@ -51,7 +51,7 @@
         "events"
       ],
       "introducesConcept": "events",
-      "instructions": "Wake up Robo — tap ⬆️, then GO!",
+      "instructions": "Wake up Robo: tap ⬆️, then GO!",
       "hints": [
         "Tap the big ⬆️ Up arrow one time.",
         "Now press the big green GO button and watch Robo power on."
@@ -116,20 +116,20 @@
         "sequencing"
       ],
       "introducesConcept": "sequencing",
-      "instructions": "Roll to the slide — tap ⬆️ ⬆️ ⬆️, then GO!",
+      "instructions": "Count the stones! Tap ⬆️ ⬆️ ⬆️ ⬆️, then GO!",
       "hints": [
-        "Three rolls up means tapping ⬆️ Up three times.",
-        "Watch the chips fill Robo's plan: Up, Up, Up.",
-        "Press GO and roll to the slide."
+        "Count the glowing stones to the slide: 1, 2, 3, 4!",
+        "Four stones means tapping ⬆️ Up four times — watch your program fill up.",
+        "Press GO and watch Robo light up every stone."
       ],
       "stageConfig": {
         "gridSize": {
           "cols": 3,
-          "rows": 4
+          "rows": 5
         },
         "startPos": {
           "x": 1,
-          "y": 3
+          "y": 4
         },
         "targetPos": {
           "x": 1,
@@ -182,20 +182,20 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Go find Pip — tap ⬆️ and ➡️, then GO!",
+      "instructions": "Follow the stones to Pip: ⬆️ and ➡️, then GO!",
       "hints": [
-        "Pip is up AND to the right — you'll need both arrows.",
-        "Try tapping Up, then Right — watch which way Robo turns.",
+        "The stones turn a corner! Some go up, then some go right.",
+        "Count them: how many up? How many right? Tap that many.",
         "Press GO. Not there yet? Tap Undo and fix a step."
       ],
       "stageConfig": {
         "gridSize": {
           "cols": 4,
-          "rows": 4
+          "rows": 5
         },
         "startPos": {
           "x": 1,
-          "y": 3
+          "y": 4
         },
         "targetPos": {
           "x": 3,
@@ -249,11 +249,11 @@
         "loops"
       ],
       "introducesConcept": "loops",
-      "instructions": "Climb up to Zed — tap 🔁, then GO!",
+      "instructions": "5 stones! One 🔁 can hop them ALL — then GO!",
       "hints": [
-        "Tapping ⬆️ Up five times works… but that's a lot of taps!",
-        "Tap the green 🔁 Repeat button, then use +/− to set it to 5.",
-        "One Repeat block climbs all five. Press GO and watch!"
+        "Count the stones to Zed: five! Tapping ⬆️ five times is a LOT.",
+        "Tap the green 🔁 Repeat button, then use + until it says ✕5.",
+        "One Repeat block hops all five stones. Press GO and watch!"
       ],
       "stageConfig": {
         "gridSize": {
@@ -319,7 +319,7 @@
         "sequencing",
         "loops"
       ],
-      "instructions": "Start the party — tap ⬆️, then GO!",
+      "instructions": "Start the party: tap ⬆️, then GO!",
       "hints": [
         "The party is straight up. Tap ⬆️ Up to get there.",
         "You can use your Repeat block again if you like!",

@@ -15,6 +15,7 @@ import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { unreadWhatsNewCount, WHATS_NEW_ACKED_EVENT } from "@/lib/whatsNew";
 import { supabase } from "@/lib/supabase";
+import { RJ_POWERS } from "@/lib/youngestPowers";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
@@ -44,7 +45,7 @@ export function TopNav() {
   // Lazy-load the lesson JSON when we're in a workspace, so the workspace
   // nav can show the project title + live unlocked-concepts counter without
   // duplicating the load (Vite caches dynamic imports).
-  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[]; ageBand?: string; experience?: string } | null>(null);
+  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[]; taskIds: string[]; ageBand?: string; experience?: string } | null>(null);
   useEffect(() => {
     if (!projectId) { setLessonMeta(null); return; }
     let cancelled = false;
@@ -54,10 +55,16 @@ export function TopNav() {
       const conceptIds = Array.from(new Set(
         (lesson.tasks ?? []).flatMap((t: { conceptIds?: string[] }) => t.conceptIds ?? []),
       )) as string[];
-      setLessonMeta({ title: lesson.title, conceptIds, ageBand: lesson.ageBand, experience: lesson.experience });
+      const taskIds = (lesson.tasks ?? []).map((t: { id: string }) => t.id) as string[];
+      setLessonMeta({ title: lesson.title, conceptIds, taskIds, ageBand: lesson.ageBand, experience: lesson.experience });
     }).catch(() => { if (!cancelled) setLessonMeta(null); });
     return () => { cancelled = true; };
   }, [projectId]);
+
+  // Youngest progress lives in the top bar (a non-reader's clear, consistent
+  // place), so the play scene stays uncluttered. Each dot = a level; the done
+  // ones carry a check, so "you did it" reads off the tracker itself.
+  const projectProgress = useStore((s) => (projectId ? s.projects[projectId] : undefined));
 
   // Youngest tier (experience:"youngest", e.g. robo-junior): a 5-6yo demo with a
   // parent watching. The adult gamification chrome — coins wallet, XP/level, and
@@ -80,9 +87,23 @@ export function TopNav() {
 
   return (
     <header
-      className="h-14 flex items-center px-3 gap-2 shrink-0"
+      className="relative h-14 flex items-center px-3 gap-2 shrink-0"
       style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #ece9f4" }}
     >
+      {/* Youngest "MY CODING POWERS" shelf — centered in the bar (one clear,
+       *  consistent place). Each level EARNS a named coding-power badge, so the
+       *  child's learning stacks up visibly across the class: done = a lit
+       *  colored badge, current = the power being earned right now, future =
+       *  greyed. Replaces anonymous progress dots — this IS the progress. */}
+      {isYoungest && lessonMeta && lessonMeta.taskIds.length > 0 && (
+        <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none">
+          <YoungestPowerShelf
+            taskIds={lessonMeta.taskIds}
+            currentId={projectProgress?.currentTaskId}
+            doneIds={projectProgress?.completedTaskIds ?? []}
+          />
+        </div>
+      )}
       {/* Brand, AI-generated logo with subtle glow on hover */}
       <Link to="/" className="flex items-center gap-2 group shrink-0">
         <img
@@ -106,10 +127,14 @@ export function TopNav() {
        *  to nav away mid-lesson. */}
       {inWorkspace ? (
         <div className="flex-1 flex items-center gap-3 min-w-0 pl-2">
-          <NavSep />
+          {/* Youngest: the centered power shelf owns the bar — drop the lesson
+           *  title so nothing collides with it on a 768px portrait iPad. */}
+          {!isYoungest && <NavSep />}
+          {!isYoungest && (
           <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
             {lessonMeta?.title ?? "Loading…"}
           </span>
+          )}
           {projectId && lessonMeta && !isYoungest && <ReplayStoryButton projectId={projectId} />}
           {!isYoungest && lessonMeta && totalInLesson > 0 && (
             <>
@@ -176,6 +201,51 @@ export function TopNav() {
 
 function NavSep() {
   return <span className="h-5 w-px shrink-0" style={{ background: "var(--ctp-surface0)" }} />;
+}
+
+/** Youngest "My coding powers" shelf: one collectible power badge per level.
+ *  Done = lit in its color with the power's name (⚡ Start · 📋 Order · 🧭 Path
+ *  · 🔁 Loop · ⭐ Coder), current = outlined + gently pulsing ("earning this
+ *  now"), future = greyed. A non-reader reads the icons; the teacher/parent
+ *  read the concept names. Learning accumulates VISIBLY across the class. */
+function YoungestPowerShelf({ taskIds, currentId, doneIds }: { taskIds: string[]; currentId?: string; doneIds: string[] }) {
+  const done = new Set(doneIds);
+  return (
+    <div className="flex flex-col items-center shrink-0" style={{ gap: 2 }} aria-label="My coding powers">
+      <span style={{ fontSize: 8.5, fontWeight: 900, letterSpacing: 1.6, color: "#a9a4bd", textTransform: "uppercase", lineHeight: 1 }}>
+        My coding powers
+      </span>
+      <div className="flex items-center" style={{ gap: 5 }}>
+        {taskIds.map((id, i) => {
+          const p = RJ_POWERS[Math.min(i, RJ_POWERS.length - 1)];
+          const isDone = done.has(id);
+          const isCur = id === currentId && !isDone;
+          return (
+            <span
+              key={id}
+              title={`${p.label} — ${p.concept}`}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 4,
+                height: 26, padding: "0 9px 0 6px", borderRadius: 999,
+                fontSize: 11, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap",
+                background: isDone ? p.tint : "#f1eff7",
+                color: isDone ? "#fff" : isCur ? p.tint : "#b9b4ca",
+                border: isCur ? `2px solid ${p.tint}` : "2px solid transparent",
+                boxShadow: isDone ? `0 2px 7px ${p.tint}59` : "none",
+                opacity: !isDone && !isCur ? 0.6 : 1,
+                transition: "background .25s, color .25s, box-shadow .25s, opacity .25s",
+                animation: isCur ? "rj-breathe 1.6s ease-in-out infinite" : undefined,
+              }}
+            >
+              <span aria-hidden style={{ fontSize: 13, filter: isDone || isCur ? "none" : "grayscale(1) opacity(0.7)" }}>{p.icon}</span>
+              {p.label}
+              {isDone && <span aria-hidden style={{ fontSize: 9.5, marginLeft: 1 }}>✓</span>}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /** Escape hatch for a teacher who opened a student play link in her own

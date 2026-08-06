@@ -30,6 +30,9 @@ export function LevelCompleteSplash({
   rescuedFriend,
   stars = 3,
   mascot,
+  conceptLine,
+  power,
+  titleOverride,
 }: {
   taskTitle: string;
   isLastLevel: boolean;
@@ -41,6 +44,17 @@ export function LevelCompleteSplash({
   /** The celebration emoji (defaults to 🤖 for robot/maze lessons). Pass a
    *  theme-appropriate one for other stages, e.g. 🍕 for the pizzeria. */
   mascot?: string;
+  /** Optional concept reflect-back (youngest tier): names the CS idea the child
+   *  just practised, e.g. "3 steps, in order! 📋". Replaces the default
+   *  "{taskTitle}, complete!" subtitle. Additive — other lessons omit it. */
+  conceptLine?: string;
+  /** Optional collectible CODING-POWER badge this win earned (youngest tier):
+   *  renders a "NEW CODING POWER!" banner so learning is a visible prize, not
+   *  a flash of text. Additive — other lessons omit it. */
+  power?: { icon: string; label: string; tint: string };
+  /** Optional headline override (youngest tier: "Your program worked!" — the
+   *  authorship frame). Default stays "You did it!". Additive. */
+  titleOverride?: string;
 }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -147,7 +161,7 @@ export function LevelCompleteSplash({
             {rescuedFriend ? rescuedFriend.emoji : (mascot ?? "🤖")}
           </div>
           <h1 className="hero-text text-4xl mb-2 leading-tight">
-            {rescuedFriend ? `You saved ${rescuedFriend.name}!` : "You did it!"}
+            {rescuedFriend ? `You saved ${rescuedFriend.name}!` : (titleOverride ?? "You did it!")}
           </h1>
           {/* Mastery stars, 3 gold for the smart way, else 2 + a gentle nudge
            *  toward the concept (a loop / fewer blocks). Kids WANT all 3. */}
@@ -163,9 +177,38 @@ export function LevelCompleteSplash({
               You made it! Can you do it the <span style={{ color: "var(--ctp-mauve)" }}>smart way</span>, with a loop / fewer blocks, for ⭐⭐⭐?
             </div>
           )}
+          {/* NEW CODING POWER — the earned collectible badge (youngest tier).
+           *  The win isn't just "done": it's "you LEARNED a named power",
+           *  which lands on the top-bar shelf the moment this closes. */}
+          {power && (
+            <div
+              className="mb-3 mt-1 inline-flex items-center gap-3 rounded-2xl px-4 py-2"
+              style={{ background: `${power.tint}14`, border: `2px solid ${power.tint}55` }}
+            >
+              <span
+                aria-hidden
+                className="flex items-center justify-center rounded-full shrink-0"
+                style={{
+                  width: 48, height: 48, fontSize: 25, background: power.tint,
+                  border: "3px solid #fff", boxShadow: `0 5px 16px ${power.tint}66`,
+                  animation: "levelsplash-bounce 1.3s ease-out infinite",
+                }}
+              >
+                {power.icon}
+              </span>
+              <span className="text-left">
+                <span className="block" style={{ fontSize: 10, fontWeight: 900, letterSpacing: 1.3, color: "var(--ctp-subtext0)", textTransform: "uppercase" }}>
+                  New coding power!
+                </span>
+                <span className="block" style={{ fontSize: 20, fontWeight: 900, color: power.tint, lineHeight: 1.15 }}>
+                  {power.label}
+                </span>
+              </span>
+            </div>
+          )}
           {rescuedFriend?.voiceLine ? (
             <div
-              className="mb-6 rounded-2xl px-4 py-3 inline-block max-w-full"
+              className={conceptLine ? "mb-3 rounded-2xl px-4 py-3 inline-block max-w-full" : "mb-6 rounded-2xl px-4 py-3 inline-block max-w-full"}
               style={{
                 background: "rgba(203,166,247,0.10)",
                 border: "1px solid rgba(203,166,247,0.30)",
@@ -176,9 +219,13 @@ export function LevelCompleteSplash({
                 "{rescuedFriend.voiceLine}"
               </span>
             </div>
-          ) : (
-            <p className="text-[15px] mb-7" style={{ color: "var(--ctp-subtext1)" }}>
-              {taskTitle}, complete!
+          ) : null}
+          {/* The aha, named in the moment ("ONE Repeat did all 5 hops!") — shown
+           *  even alongside a rescued-friend quote so the learning line never
+           *  gets swallowed by the story beat. */}
+          {(conceptLine || !rescuedFriend?.voiceLine) && (
+            <p className={rescuedFriend?.voiceLine ? "text-[15px] mb-6 font-bold" : "text-[15px] mb-7 font-bold"} style={{ color: "var(--ctp-subtext1)" }}>
+              {conceptLine ?? `${taskTitle}, complete!`}
             </p>
           )}
           <button

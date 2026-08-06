@@ -15,7 +15,6 @@ import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/Fr
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
-import { ROBO_JUNIOR_SCENES } from "./scenes/roboJuniorScenes";
 
 /**
  * ConceptBeats, the K-2 "picture story" player for LabConcepts slides.
@@ -244,7 +243,12 @@ export function ConceptBeatsPlayer({
     _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.example || _ex?.counter || (_ex?.points?.length)
   );
   const maxScale = beatHasVisual ? 1.6 : 1.2;
-  const contentScale = classicFit && fitBox
+  // Youngest coded scenes size themselves to fill the card via their own
+  // fit-to-contain wrapper, so the generic design-height contentScale would
+  // just double-scale (and clip). Pin it to 1 for youngest; the scene owns fill.
+  const contentScale = youngest
+    ? 1
+    : classicFit && fitBox
     ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100
     : 1;
   useEffect(() => {
@@ -1202,9 +1206,6 @@ const SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
   ...GAME_MAKER_SCENES,
   // Tiny & the Giant World · Module 1, clean emoji/CSS beat scenes.
   ...TINY_SCENES,
-  // Robo's Play Day (youngest tier), coded console-true scenes. Additive: new
-  // `rj-*` ids only, referenced solely by robo-junior — no shared scene changes.
-  ...ROBO_JUNIOR_SCENES,
 };
 
 /* Shared bits ─────────────────────────────────────────────────────────── */

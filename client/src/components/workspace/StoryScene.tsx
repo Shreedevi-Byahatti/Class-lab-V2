@@ -1,16 +1,14 @@
-import { rjSound } from "@/lib/youngestSound";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * StoryScene — the youngest tier's full-bleed story world (ScratchJr-style).
+ * StoryScene — the youngest tier's full-bleed story BACKDROP (used by StoryStage,
+ * which draws the walking Robo + goal on top).
  *   • A GENERATED painterly background per page (`bg`), drawn object-cover with a
  *     matching sky/ground COLOR BLEED at the edges — so the rich art fills any
  *     aspect ratio and the crop only eats forgiving sky/grass: rich AND
- *     device-robust. Missing / load-failed art degrades to coded layers.
- *   • An ANIMATED Robo sprite (the 4×7 walk-cycle sheet), not a static emoji —
- *     it steps in place (alive) and can face/walk when the program runs.
- *   • ONE simple instruction line (the only text — short enough for a teacher to
- *     read aloud / an emerging reader to get).
+ *     device-robust.
+ *   • Missing / load-failed art degrades gracefully to coded sky/hill/tree layers,
+ *     so a dropped asset never reveals a blank or the play view behind it.
  */
 
 export type SceneTheme = "morning" | "meadow" | "hill" | "dusk" | "party";
@@ -25,8 +23,6 @@ const THEMES: Record<SceneTheme, { skyTop: string; skyMid: string; ground: strin
   party: { skyTop: "#8a5cff", skyMid: "#ffb3e6", ground: "#6cb437", hillFar: "#9ed665", hillNear: "#79c052", stars: true },
 };
 
-const ROBO_SHEET = "/robo/junior/robo-sheet.png";
-
 function Hill({ color, bottom, height, opacity = 1 }: { color: string; bottom: string; height: string; opacity?: number }) {
   return <div className="rj-amb" aria-hidden style={{ position: "absolute", left: "-8%", right: "-8%", bottom, height, background: color, opacity, borderRadius: "50% 50% 0 0 / 100% 100% 0 0" }} />;
 }
@@ -34,26 +30,10 @@ function Cloud({ top, left, w, dur, delay = 0, op = 0.95 }: { top: string; left:
   return <div className="rj-amb" aria-hidden style={{ position: "absolute", top, left, width: `${w}vmin`, height: `${w * 0.34}vmin`, background: "#fff", borderRadius: 999, opacity: op, boxShadow: `${w * 0.28}vmin ${w * 0.06}vmin 0 -${w * 0.04}vmin #fff, -${w * 0.26}vmin ${w * 0.05}vmin 0 -${w * 0.03}vmin #fff`, animation: `rj-cloud-drift ${dur}s ease-in-out ${delay}s infinite alternate` }} />;
 }
 
-/** The 4×7 walk-cycle sprite (mirrors MazeStage's technique). `walking` steps
- *  the walk row; otherwise a gentle idle step keeps Robo alive. */
-function RoboSprite({ walking, hop }: { walking?: boolean; hop?: boolean }) {
-  return (
-    <div
-      aria-hidden
-      className={`rj-robo ${walking ? "rj-robo--walk" : "rj-robo--idle"}`}
-      style={{ width: "20vmin", height: "20vmin", backgroundImage: `url(${ROBO_SHEET})`, backgroundSize: "400% 700%", backgroundRepeat: "no-repeat", imageRendering: "pixelated", filter: "drop-shadow(0 1.2vmin 1vmin rgba(0,0,0,0.3))", transform: hop ? "translateY(-6vmin)" : undefined, transition: "transform .25s" }}
-    />
-  );
-}
-
-export function StoryScene({ theme = "morning", bg, walking, onTapHero }: { theme?: SceneTheme; bg?: string; walking?: boolean; onTapHero?: () => void }) {
+export function StoryScene({ theme = "morning", bg }: { theme?: SceneTheme; bg?: string }) {
   const t = THEMES[theme] ?? THEMES.morning;
   const [broken, setBroken] = useState(false);
   useEffect(() => { setBroken(false); }, [bg]);
-  const [hop, setHop] = useState(false);
-  const hopT = useRef<number | undefined>(undefined);
-  useEffect(() => () => { if (hopT.current) window.clearTimeout(hopT.current); }, []);
-  const tapHero = () => { rjSound.tap(0); setHop(true); if (hopT.current) window.clearTimeout(hopT.current); hopT.current = window.setTimeout(() => setHop(false), 320); onTapHero?.(); };
   const showArt = !!bg && !broken;
 
   return (
@@ -82,20 +62,6 @@ export function StoryScene({ theme = "morning", bg, walking, onTapHero }: { them
           <span style={{ position: "absolute", left: "16%", bottom: "18%", fontSize: "5vmin" }}>🌷</span><span style={{ position: "absolute", left: "78%", bottom: "16%", fontSize: "5vmin" }}>🍄</span>
         </>
       )}
-
-      {/* HERO: the animated Robo sprite in a central-low safe zone, tappable. */}
-      <button onClick={tapHero} aria-label="Robo" className="press-bounce" style={{ position: "absolute", left: "50%", bottom: "22%", transform: "translateX(-50%)", background: "none", border: "none", cursor: "pointer", pointerEvents: "auto", zIndex: 4 }}>
-        <RoboSprite walking={walking} hop={hop} />
-        <span aria-hidden style={{ position: "absolute", left: "50%", bottom: "1vmin", transform: "translateX(-50%)", width: "11vmin", height: "2.4vmin", background: "rgba(0,0,0,0.18)", borderRadius: "50%", filter: "blur(0.5vmin)", zIndex: -1 }} />
-      </button>
-
-      <style>{`
-        .rj-robo { background-position: 0% 50%; }
-        .rj-robo--idle { animation: rj-robo-idle 0.9s steps(4) infinite; }
-        .rj-robo--walk { background-position-y: 16.6667%; animation: rj-robo-walk 0.56s steps(4) infinite; }
-        @keyframes rj-robo-walk { from { background-position-x: 0%; } to { background-position-x: 133.3333%; } }
-        @keyframes rj-robo-idle { from { background-position-x: 0%; } to { background-position-x: 133.3333%; } }
-      `}</style>
     </div>
   );
 }

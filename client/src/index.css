@@ -584,44 +584,11 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   50% { transform: scale(1.07); }
 }
 
-/* ── Youngest responsive system (experience:"youngest" only) ──────────────
- * The whole youngest layout is fluid: a grid split whose PLAY column never
- * drops below the width the tap-console physically needs (so the controls can
- * never be clipped on a landscape iPad), relaxing to a capped 50/50 on desktop.
- * Paired with container-query clamps on every control (in YoungestBlockTray)
- * and an overflow-x safety net so any overshoot degrades to a scroll, never to
- * an unreachable button. */
-.rj-split {
-  display: grid;
-  /* ≤1300px (tablets / small laptop): teaching capped at 44%, PLAY floored at
-   * 580px — clears the 669px loop-step console row at every landscape-iPad size
-   * (1024→play 580, 1194→play ~669). */
-  grid-template-columns: minmax(320px, 44%) minmax(580px, 1fr);
-  /* ONE full-height row — without this the implicit row is `auto` (content
-   * height), so the play column's flex-1 maze has no definite basis and the
-   * fixed dock overflows the viewport. minmax(0,1fr) = exactly the grid's height. */
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-}
-.rj-split > * { min-height: 0; }
-@media (min-width: 1300px) {
-  /* Desktop: balanced 50/50 so the play panel can't balloon and re-letterbox
-   * the maze; the beat card is separately capped so the teaching half stays composed. */
-  .rj-split { grid-template-columns: 1fr 1fr; }
-}
-
 /* Living-world motion (Phase B wow). Respect the repo rule: NO blanket
  * reduced-motion reset — these are ambient, so gate THESE specific ones only. */
 @keyframes rj-cloud-drift { from { transform: translateX(0); } to { transform: translateX(38px); } }
 @keyframes rj-sway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 @keyframes rj-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-@keyframes rj-sun-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
-@keyframes rj-confetti-fall { 0% { transform: translateY(-12px) rotate(0); opacity: 1; } 100% { transform: translateY(320px) rotate(540deg); opacity: 0; } }
-@keyframes rj-pop-in { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes rj-ribbon-in { 0% { transform: translateY(-24px) scale(0.8); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
-/* Win ribbon: pop in, hold ~2.5s, fade out — a moment, not a permanent overlay. */
-@keyframes rj-win-ribbon { 0% { transform: translateY(-26px) scale(0.7); opacity: 0; } 10% { transform: translateY(0) scale(1.08); opacity: 1; } 18% { transform: scale(1); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.95); } }
-@keyframes rj-sparkle { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .rj-amb { animation: none !important; }
 }

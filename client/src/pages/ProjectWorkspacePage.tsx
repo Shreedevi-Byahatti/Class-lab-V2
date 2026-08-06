@@ -8,7 +8,9 @@ import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/Editor
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
-import { YoungestWorkspace } from "@/components/workspace/YoungestWorkspace";
+import { YoungestWorkspace, rjReflect } from "@/components/workspace/YoungestWorkspace";
+import { YoungestFinale } from "@/components/workspace/YoungestFinale";
+import { RJ_POWERS } from "@/lib/youngestPowers";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
@@ -1617,6 +1619,12 @@ export function ProjectWorkspacePage() {
       })()}
 
       {winTask && (() => {
+        // Youngest tier, LAST level: the end-of-class "Look what YOU coded!"
+        // finale — full powers shelf + Robo's-day replay — instead of the
+        // generic splash. This is the class's closing accomplishment beat.
+        if (isYoungest && isLastMazeLevel) {
+          return <YoungestFinale onDone={handleMazeNext} />;
+        }
         // If this winning task rescued a friend, hand the splash the
         // friend's name/emoji/voiceLine so it can render the "You saved X!"
         // banner + speak the line.
@@ -1630,6 +1638,11 @@ export function ProjectWorkspacePage() {
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
             mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : undefined}
+            conceptLine={isYoungest ? rjReflect(winTaskIdx) : undefined}
+            // Youngest: every win EARNS a named coding-power badge + the
+            // authorship headline — "Your program worked!", not "you did it".
+            power={isYoungest && winTaskIdx >= 0 ? RJ_POWERS[Math.min(winTaskIdx, RJ_POWERS.length - 1)] : undefined}
+            titleOverride={isYoungest ? "Your program worked!" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

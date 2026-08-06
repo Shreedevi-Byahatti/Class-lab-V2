@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import * as Blockly from "blockly/core";
 import { rjSound } from "@/lib/youngestSound";
+import { youngestRunBus } from "@/lib/youngestRunBus";
 
 /**
  * Tap-to-connect controls for the YOUNGEST learners (`experience: "youngest"`).
@@ -208,6 +209,14 @@ export function YoungestBlockTray({
     if (running && highlightId) rjSound.step();
   }, [highlightId, running]);
 
+  // Publish run state to the scene (YoungestWorkspace) so it can announce
+  // "Robo is running YOUR program!" / "almost — fix your program" up in the
+  // world, where the child is looking. Cleared on unmount (level change).
+  useEffect(() => {
+    youngestRunBus.publish({ status: status ?? "idle", blocks: steps.length });
+  }, [status, steps.length]);
+  useEffect(() => () => { youngestRunBus.publish({ status: "idle", blocks: 0 }); }, []);
+
   // ── Container-query fluid sizing ──────────────────────────────────────────
   // The dock is a `container-type:inline-size` context (YoungestWorkspace), so
   // 1cqw = 1% of the play-panel width. Every control grows/shrinks WITH the
@@ -224,43 +233,74 @@ export function YoungestBlockTray({
 
   return (
     <div className="absolute inset-0 z-20 flex flex-col items-stretch gap-1.5 px-3 pt-2 pb-2 pointer-events-none">
-      {/* ── LANE ROW: the program "story track" (scrolls) + Start-over pinned
-       *  right. Start-over lives UP here, OUT of the hot control row, so the row
-       *  can never grow wide enough to clip GO on a narrow landscape tablet. ── */}
-      <div className="pointer-events-auto shrink-0 flex items-center gap-2" style={{ height: 44 }}>
+      {/* ── PROGRAM TRAY: "MY program" — THE artifact of the whole lesson: the
+       *  program the CHILD authored. Not "Robo's plan" (Robo doesn't write it —
+       *  the child does; Robo only runs it). Each tapped step lands as a big
+       *  NUMBERED chip — step 1, 2, 3… — so the program reads as an authored
+       *  sequence and the numbers match the stepping stones in the scene
+       *  ("4 stones → 4 chips"). While Robo runs it, the tray glows gold.
+       *  Start-over pinned right, OUT of the hot control row. ── */}
+      <div className="pointer-events-auto shrink-0 flex items-center gap-2" style={{ height: 78 }}>
+        <div className="shrink-0 flex flex-col items-center justify-center rounded-2xl h-full px-2" style={{ background: running ? "linear-gradient(180deg,#FFF6DC,#FFE9B8)" : "#fff", border: running ? "1.5px solid #F5C453" : "1.5px solid #F1DCC0", color: "#B4763A", fontWeight: 900, fontSize: 12, lineHeight: 1.05, textAlign: "center", minWidth: 60, transition: "background .2s, border .2s" }}>
+          <span aria-hidden style={{ fontSize: 22 }}>{running ? "🤖" : "📜"}</span>
+          <span style={{ textTransform: "uppercase", letterSpacing: 0.4 }}>My</span>program
+        </div>
         <div
           className="flex-1 min-w-0 flex items-center gap-2 rounded-2xl px-3 h-full overflow-x-auto thin-scroll"
-          style={{ background: "#FBEEDD", border: "1.5px solid #F1DCC0", boxShadow: "inset 0 2px 6px rgba(120,80,30,0.15)" }}
+          style={{
+            background: "#FBEEDD",
+            border: running ? "1.5px solid #F5C453" : "1.5px solid #F1DCC0",
+            boxShadow: running
+              ? "inset 0 2px 6px rgba(120,80,30,0.15), 0 0 0 3px rgba(255,209,94,0.45), 0 0 18px rgba(255,196,60,0.5)"
+              : "inset 0 2px 6px rgba(120,80,30,0.15)",
+            transition: "box-shadow .25s, border .25s",
+          }}
         >
           {steps.length === 0 ? (
-            <span aria-hidden style={{ fontSize: 20, opacity: 0.45 }}>👆</span>
+            <div className="flex items-center gap-2.5" style={{ opacity: 0.7 }}>
+              <span aria-hidden style={{ fontSize: 30, animation: "rj-breathe 1.6s ease-in-out infinite" }}>👆</span>
+              {cue && <span style={{ fontSize: 15, fontWeight: 800, color: "#9a7b52", whiteSpace: "nowrap" }}>{cue}</span>}
+            </div>
           ) : (
-            steps.map((s) => {
+            steps.map((s, si) => {
               const live = !!highlightId && (s.id === highlightId || s.childId === highlightId);
               return (
                 <div
                   key={s.id}
-                  className="shrink-0 flex items-center justify-center gap-0.5 rounded-xl px-1"
+                  className="shrink-0 flex items-center justify-center gap-0.5 rounded-2xl px-1.5"
                   style={{
-                    minWidth: s.count != null ? 100 : 40, height: 34,
+                    position: "relative", marginTop: 6,
+                    minWidth: s.count != null ? 128 : 54, height: 56,
                     background: live ? "linear-gradient(135deg, #ffd75e, #ffb020)" : (s.count != null ? "linear-gradient(135deg, #34d399, #10b981)" : "linear-gradient(135deg, #5CA9FF, #3E86F0)"),
-                    border: "2px solid #ffffff",
-                    transform: live ? "scale(1.18)" : "scale(1)",
-                    boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "0 2px 5px rgba(60,40,10,0.18)",
+                    border: "3px solid #ffffff",
+                    transform: live ? "scale(1.14)" : "scale(1)",
+                    boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "0 3px 7px rgba(60,40,10,0.2)",
                     transition: "transform .15s, box-shadow .15s, background .15s",
                   }}
                 >
+                  {/* step number — matches the numbered stone it will light up */}
+                  <span
+                    aria-hidden
+                    style={{
+                      position: "absolute", top: -9, left: -7, width: 20, height: 20, borderRadius: "50%",
+                      background: "#fff", color: live ? "#b45309" : (s.count != null ? "#0f9b6c" : "#2f6fd8"),
+                      fontSize: 11.5, fontWeight: 900, lineHeight: "20px", textAlign: "center",
+                      boxShadow: "0 2px 5px rgba(60,40,10,0.28)",
+                    }}
+                  >
+                    {si + 1}
+                  </span>
                   {/* A repeat step shows a big +/- stepper so the child SETS N — the loop
                    *  is "one block, N steps", decoupled from how many times they tapped. */}
                   {s.count != null ? (
                     <>
                       <StepperBtn label="−" onTap={() => !running && bumpRepeat(workspaceRef.current, s.id, -1)} />
-                      <Arrow rotate={DIR_ROTATE[s.dir]} size={20} w={3} stroke={live ? "#5a3a00" : "white"} />
-                      <span style={{ fontSize: 15, fontWeight: 900, color: live ? "#5a3a00" : "white", minWidth: 22, textAlign: "center" }}>✕{s.count}</span>
+                      <Arrow rotate={DIR_ROTATE[s.dir]} size={26} w={3} stroke={live ? "#5a3a00" : "white"} />
+                      <span style={{ fontSize: 18, fontWeight: 900, color: live ? "#5a3a00" : "white", minWidth: 26, textAlign: "center" }}>✕{s.count}</span>
                       <StepperBtn label="+" onTap={() => !running && bumpRepeat(workspaceRef.current, s.id, +1)} />
                     </>
                   ) : (
-                    <Arrow rotate={DIR_ROTATE[s.dir]} size={22} w={3} stroke={live ? "#5a3a00" : "white"} />
+                    <Arrow rotate={DIR_ROTATE[s.dir]} size={30} w={3.4} stroke={live ? "#5a3a00" : "white"} />
                   )}
                 </div>
               );
@@ -272,8 +312,8 @@ export function YoungestBlockTray({
             onClick={() => !running && onReset()}
             aria-label="Start over"
             title="Start over"
-            className="press-bounce shrink-0 flex items-center justify-center rounded-xl"
-            style={{ width: 44, height: 44, background: "#ffffff", color: "#7C8AA6", border: "2px solid #E4C9B4", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
+            className="press-bounce shrink-0 flex items-center justify-center rounded-2xl"
+            style={{ width: 58, height: 58, background: "#ffffff", color: "#7C8AA6", border: "2px solid #E4C9B4", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
           >
             <StartOverIcon />
           </button>
