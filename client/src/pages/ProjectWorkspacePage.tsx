@@ -854,6 +854,17 @@ export function ProjectWorkspacePage() {
   // Tracks the task the kid just won (snapshot at win time so the splash's
   // title stays correct even while currentTaskId is being advanced).
   const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
+  /** THE COOKIE JAR is built as action -> reaction: the child does the maths on
+   *  the centre board, taps FEED MUNCH, and the payoff plays in the right rail
+   *  (Munch actually eats, the jar gains cookies, the count ticks).
+   *  The "You did it!" splash is `fixed inset-0` and blankets the whole window,
+   *  rail included — fired on the same tick as the win it hid the entire
+   *  reaction behind a dim. Holding it back by the length of the board's own
+   *  munch animation lets the child SEE Munch eat, then lands the splash as the
+   *  second beat. Nothing waits on an empty screen: the board is animating
+   *  throughout. */
+  const winSplashTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (winSplashTimer.current) window.clearTimeout(winSplashTimer.current); }, []);
   // Mastery star for the current win (3 = within the forcing budget / used the
   // required construct; 2 = a brute-force win). Shown on the splash.
   const [wonStars, setWonStars] = useState<number>(3);
@@ -891,6 +902,14 @@ export function ProjectWorkspacePage() {
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
     if (isMathStage(lesson?.stage)) markTaskComplete(projectId, tid);
+    if (winTask?.stageType === "cookie") {
+      if (winSplashTimer.current) window.clearTimeout(winSplashTimer.current);
+      winSplashTimer.current = window.setTimeout(() => {
+        winSplashTimer.current = null;
+        setMazeWinTaskId(tid);
+      }, 1400);
+      return;
+    }
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import * as React from "react";
 import { useStore } from "@/store";
 import { isMathStage } from "@/lib/mathStages";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
@@ -506,7 +507,7 @@ export function SproutSidebar({
             if (lesson.stage === "cookie") {
               // Same idea for THE COOKIE JAR: Munch keeps waiting in the kitchen
               // while the story beats play big in the centre.
-              return <CookieKitchenRail solved={lesson.tasks.filter((t) => t.stageType === "cookie" && won.has(t.id)).length} total={lesson.tasks.filter((t) => t.stageType === "cookie").length} />;
+              return <CookieKitchenRail {...cookieTally(lesson.tasks, won)} />;
             }
             // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -524,9 +525,7 @@ export function SproutSidebar({
             // that fills up as the child finishes orders. Without this branch the
             // rail fell through to the generic finished-project card, which is
             // why an unrelated "Robo is HOME!" was appearing in a maths lesson.
-            const solved = lesson.tasks.filter((t) => t.stageType === "cookie" && won.has(t.id)).length;
-            const totalOrders = lesson.tasks.filter((t) => t.stageType === "cookie").length;
-            return <CookieKitchenRail solved={solved} total={totalOrders} />;
+            return <CookieKitchenRail {...cookieTally(lesson.tasks, won)} />;
           }
           if (activeStageType === "sky") {
             return (
@@ -993,118 +992,225 @@ function Hints({ hints }: { hints: string[] }) {
   );
 }
 
-/** THE RAIL IS THE JAR.
- *
- *  The rail is tall and narrow — exactly the shape of a cookie jar — and the
- *  first build ran a looping video of Munch in it. Now it holds ONE big glass
- *  jar that visibly FILLS as the child works: goal, progress and reward in a
- *  single object a five-year-old reads without a word of instruction.
- *
- *  The jar is real art (`jar-empty.png`, drawn to match the story panels), not
- *  a CSS box — a flat rectangle over painterly kitchen art always read as a
- *  panel, never as a jar. Cookies stack inside the measured glass interior:
- *  the PNG's inner wall runs x 14%–86%, y 28%–88% of the image box, so the
- *  fill sits exactly inside the glass and a sheen lays back over the top.
- *
- *  Each finished order tips TEN cookies in, so the count climbs
- *  0 -> 10 -> 20 -> 30 -> 40. That is counting by tens, a real Grade 1 skill,
- *  and the child picks it up just by watching the jar.
- */
-const JAR_IN = { left: "14%", width: "72%", bottom: "12%", height: "60%" };
 
-export function CookieKitchenRail({ solved, total }: { solved: number; total: number }) {
-  const orders = Math.max(total, 1);
-  const done = solved >= orders;
+/** How many cookies a finished COOKIE JAR board actually delivers to Munch.
+ *  Read from the board's own config so the rail can never drift from what the
+ *  child did — the first version used `solved * 10`, which claimed ten cookies
+ *  for the step where the child counts out exactly five. */
+function cookiesDelivered(cfg: unknown): number {
+  const c = (cfg ?? {}) as { mode?: string; jar?: number; target?: number;
+    plates?: number[]; started?: number[] };
+  const jar = typeof c.jar === "number" && c.jar > 0 ? c.jar : 10;
+  if (c.mode === "take") return Math.max(0, Math.floor(c.target ?? 0));
+  if (c.mode === "fill") return Math.floor((c.plates?.length ?? 0) / 2) * jar;
+  if (c.mode === "finish") return (c.started?.length ?? 0) * jar;
+  return 0;
+}
+
+/** Cookie totals for the rail: what Munch has eaten, and what he could eat. */
+function cookieTally(
+  tasks: Array<{ id: string; stageType?: string; stageConfig?: unknown }>,
+  won: Set<string>,
+) {
+  const boards = tasks.filter((t) => t.stageType === "cookie");
+  let eaten = 0, all = 0;
+  for (const t of boards) {
+    const n = cookiesDelivered(t.stageConfig);
+    all += n;
+    if (won.has(t.id)) eaten += n;
+  }
+  return { cookies: eaten, cookiesTotal: all,
+    orders: boards.filter((t) => won.has(t.id)).length, ordersTotal: boards.length };
+}
+
+/** THE RIGHT RAIL IS THE REACTION.
+ *
+ *  Board = action, rail = reaction. The child does the maths on the centre
+ *  board and taps FEED MUNCH; the payoff plays over here. It is not a progress
+ *  bar that quietly ticks — nothing about a counter tells a five-year-old they
+ *  just did something good.
+ *
+ *  So the rail has two states:
+ *    WAITING  — Munch sits by his jar wanting more. The jar shows what he has
+ *               eaten so far, so the goal is visible the whole time.
+ *    FEEDING  — the moment `cookies` goes up. Munch switches to the real video
+ *               of him EATING, the new cookies drop into the jar, crumbs fly,
+ *               and the count ticks. This is the celebration.
+ *
+ *  The count is the TRUE number of cookies delivered, computed from each
+ *  board's own config. It used to be `solved * 10`, which told a child who had
+ *  just carefully counted FIVE cookies onto a plate that Munch had eaten TEN.
+ *  The one step whose whole job is one-to-one correspondence was contradicted
+ *  by the panel next to it.
+ */
+const FEED_MS = 2600;
+
+export function CookieKitchenRail({ cookies, cookiesTotal, orders, ordersTotal }: {
+  cookies: number; cookiesTotal: number; orders: number; ordersTotal: number;
+}) {
+  const reduce = typeof window !== "undefined"
+    && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  const [feeding, setFeeding] = React.useState(false);
+  const [shown, setShown] = React.useState(cookies);
+  const prev = React.useRef(cookies);
+  const timer = React.useRef<number | null>(null);
+  const vid = React.useRef<HTMLVideoElement | null>(null);
+
+  React.useEffect(() => {
+    if (cookies <= prev.current) { prev.current = cookies; setShown(cookies); return; }
+    prev.current = cookies;
+    setFeeding(true);
+    if (timer.current) window.clearTimeout(timer.current);
+    // the count lands mid-chew, so the number and the eating read as one event
+    const bump = window.setTimeout(() => setShown(cookies), reduce ? 0 : 420);
+    timer.current = window.setTimeout(() => { timer.current = null; setFeeding(false); },
+      reduce ? 700 : FEED_MS);
+    return () => { window.clearTimeout(bump); };
+  }, [cookies, reduce]);
+
+  React.useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+
+  React.useEffect(() => {
+    const v = vid.current;
+    if (!v) return;
+    if (feeding) { v.currentTime = 0; void v.play().catch(() => {}); } else { v.pause(); }
+  }, [feeding]);
+
+  const done = orders >= ordersTotal && ordersTotal > 0;
+  const frac = cookiesTotal > 0 ? Math.min(1, shown / cookiesTotal) : 0;
+  // Any progress at all must show cookies — a child who finished a board and saw
+  // an empty jar would read it as "that did not count".
+  const layers = shown > 0 ? Math.max(1, Math.ceil(frac * 4)) : 0;
 
   return (
     <div className="relative w-full h-full overflow-hidden"
       style={{ background: "#e2c79f", containerType: "inline-size" }}>
-      {/* the kitchen, pushed back so the jar is unmistakably the hero */}
       <img src="/cookie/kitchen.webp" alt="" aria-hidden draggable={false}
         className="absolute inset-0 w-full h-full"
         style={{ objectFit: "cover", filter: "blur(3px) saturate(.9)", transform: "scale(1.06)" }} />
-      <div className="absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(255,240,214,.30) 0%, rgba(72,42,14,.42) 62%, rgba(48,27,8,.72) 100%)" }} />
+      <div className="absolute inset-0" style={{ transition: "background .4s ease",
+        background: feeding
+          ? "radial-gradient(ellipse at 50% 62%, rgba(255,226,150,.42) 0%, rgba(96,58,24,.30) 60%, rgba(48,27,8,.66) 100%)"
+          : "radial-gradient(ellipse at 50% 42%, rgba(255,240,214,.26) 0%, rgba(72,42,14,.44) 62%, rgba(48,27,8,.74) 100%)" }} />
 
       <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ padding: "3% 5%" }}>
 
-        {/* ── THE JAR ───────────────────────────────────────── */}
-        <div style={{ position: "relative", width: "100%", maxWidth: 236, aspectRatio: "597 / 800",
-          filter: done
-            ? "drop-shadow(0 10px 22px rgba(30,16,4,.55)) drop-shadow(0 0 16px rgba(126,222,146,.7))"
-            : "drop-shadow(0 10px 22px rgba(30,16,4,.55))",
-          transition: "filter .5s ease" }}>
+        <div style={{ fontSize: "clamp(11px,3.6cqw,15px)", fontWeight: 800, letterSpacing: ".04em",
+          textTransform: "uppercase", color: "rgba(255,240,214,.82)", marginBottom: "2%",
+          textShadow: "0 2px 6px rgba(40,22,6,.8)" }}>
+          {done ? "Munch is full" : feeding ? "Yum!" : "Munch has eaten"}
+        </div>
 
+        {/* THE JAR — what he has eaten so far */}
+        <div style={{ position: "relative", width: "100%", maxWidth: 214, aspectRatio: "597 / 800",
+          transition: "filter .4s ease",
+          filter: feeding || done
+            ? "drop-shadow(0 10px 22px rgba(30,16,4,.55)) drop-shadow(0 0 13px rgba(255,198,96,.45))"
+            : "drop-shadow(0 10px 22px rgba(30,16,4,.55))" }}>
           <img src="/cookie/jar-empty.png" alt="" aria-hidden draggable={false}
             className="absolute inset-0 w-full h-full" style={{ objectFit: "contain" }} />
 
-          {/* cookies pile up inside the measured glass interior */}
-          <div style={{ position: "absolute", ...JAR_IN, display: "flex", flexDirection: "column-reverse",
-            justifyContent: "flex-start", alignItems: "center", overflow: "hidden", paddingBottom: "3%" }}>
-            {Array.from({ length: solved }).map((_, layer) => (
-              <div key={layer} className="cjr-layer"
+          <div style={{ position: "absolute", left: "14%", width: "72%", bottom: "12%", height: "60%",
+            display: "flex", flexDirection: "column-reverse", justifyContent: "flex-start",
+            alignItems: "center", overflow: "hidden", paddingBottom: "3%" }}>
+            {Array.from({ length: layers }).map((_, i) => (
+              <div key={i} className={reduce ? "" : "cjr-layer"}
                 style={{ display: "flex", justifyContent: "center", width: "100%",
-                  marginTop: "-15%", marginLeft: layer % 2 ? "9%" : "-9%",
-                  animationDelay: `${layer * 60}ms` }}>
+                  marginTop: "-15%", marginLeft: i % 2 ? "9%" : "-9%",
+                  animationDelay: `${i * 60}ms` }}>
                 {Array.from({ length: 3 }).map((__, c) => (
                   <img key={c} src="/cookie/cookie.png" alt="" aria-hidden draggable={false}
                     style={{ width: "33%", marginLeft: c ? "-4%" : 0,
-                      transform: `rotate(${((layer * 3 + c) % 5) * 23 - 46}deg)`,
+                      transform: `rotate(${((i * 3 + c) % 5) * 23 - 46}deg)`,
                       filter: "drop-shadow(0 2px 3px rgba(80,46,12,.45))" }} />
                 ))}
               </div>
             ))}
+            {layers === 0 && (
+              <div style={{ height: "100%", display: "flex", flexDirection: "column",
+                alignItems: "center", justifyContent: "center", gap: "8%" }}>
+                <img src="/cookie/cookie.png" alt="" aria-hidden draggable={false}
+                  className={reduce ? "" : "cjr-ghost"} style={{ width: "40%", opacity: .3 }} />
+                <span style={{ fontSize: "clamp(11px,3.4cqw,14px)", fontWeight: 800, color: "#a2825c" }}>
+                  empty
+                </span>
+              </div>
+            )}
           </div>
-
-          {/* at zero the jar must still say what it wants */}
-          {solved === 0 && (
-            <div style={{ position: "absolute", ...JAR_IN, display: "flex", flexDirection: "column",
-              alignItems: "center", justifyContent: "center", gap: "7%" }}>
-              <img src="/cookie/cookie.png" alt="" aria-hidden draggable={false}
-                className="cjr-ghost" style={{ width: "40%", opacity: .3 }} />
-              <span style={{ fontSize: "clamp(11px,3.6cqw,15px)", fontWeight: 800, color: "#a2825c" }}>
-                empty
-              </span>
-            </div>
-          )}
-
-          {/* a faint wash laid back over the cookies so they read as behind glass.
-              The jar art already paints its own highlights — a second hard
-              white bar on top of them rendered as a rectangle artifact. */}
-          <span aria-hidden style={{ position: "absolute", ...JAR_IN, pointerEvents: "none",
+          <span aria-hidden style={{ position: "absolute", left: "14%", width: "72%", bottom: "12%", height: "60%",
+            pointerEvents: "none",
             background: "linear-gradient(103deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 78%,rgba(214,238,252,.16) 100%)" }} />
         </div>
 
-        {/* counting by tens, on a label under the jar */}
-        <div style={{ marginTop: "4%", padding: "3px 14px", borderRadius: 999,
-          background: done ? "rgba(46,124,66,.95)" : "rgba(58,34,12,.72)",
-          border: `2px solid ${done ? "rgba(168,240,186,.85)" : "rgba(238,214,178,.4)"}`,
-          boxShadow: "0 4px 12px rgba(28,15,4,.5)", whiteSpace: "nowrap" }}>
-          <span style={{ fontSize: "clamp(17px,6cqw,27px)", fontWeight: 900, color: "#fff", lineHeight: 1.15 }}>
-            {solved * 10}
+        {/* the true count */}
+        <div className={feeding && !reduce ? "cjr-tick" : ""}
+          style={{ marginTop: "3%", padding: "3px 14px", borderRadius: 999, whiteSpace: "nowrap",
+            background: done ? "rgba(46,124,66,.95)" : feeding ? "rgba(196,124,28,.95)" : "rgba(58,34,12,.78)",
+            border: `2px solid ${done ? "rgba(168,240,186,.85)" : "rgba(238,214,178,.45)"}`,
+            boxShadow: "0 4px 12px rgba(28,15,4,.5)", transition: "background .3s ease" }}>
+          <span style={{ fontSize: "clamp(17px,6cqw,26px)", fontWeight: 900, color: "#fff", lineHeight: 1.15 }}>
+            {shown}
           </span>
-          <span style={{ fontSize: "clamp(10px,3.2cqw,14px)", fontWeight: 800, color: "rgba(255,255,255,.82)", marginLeft: 5 }}>
+          <span style={{ fontSize: "clamp(10px,3.2cqw,13px)", fontWeight: 800,
+            color: "rgba(255,255,255,.82)", marginLeft: 5 }}>
             cookies
           </span>
         </div>
 
-        {/* Munch waits beside his jar */}
-        <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
-          className={done ? "cjr-hop" : "cjr-sway"}
-          style={{ width: "42%", maxWidth: 124, objectFit: "contain", marginTop: "2%",
-            filter: "drop-shadow(0 10px 18px rgba(40,22,6,.7))" }} />
+        {/* MUNCH — the still one waits, the video one EATS */}
+        <div style={{ position: "relative", width: "46%", maxWidth: 132, marginTop: "2%" }}>
+          <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
+            className={reduce ? "" : "cjr-sway"}
+            style={{ width: "100%", objectFit: "contain", opacity: feeding ? 0 : 1,
+              transition: "opacity .18s ease",
+              filter: "drop-shadow(0 10px 18px rgba(40,22,6,.7))" }} />
+          {/* Munch really eating. The clip was shot on a pale kitchen ground, so
+              a plain circular mask left a washed-out disc that read as a bug.
+              Scaled in past the background, and sat on a warm glow so the disc
+              reads as a deliberate spotlight on him while he chews. */}
+          <span aria-hidden style={{ position: "absolute", inset: "-16%", borderRadius: "50%",
+            opacity: feeding ? 1 : 0, transition: "opacity .25s ease", pointerEvents: "none",
+            background: "radial-gradient(circle at 50% 50%, rgba(255,214,138,.85) 0%, rgba(255,190,96,.42) 52%, rgba(255,180,80,0) 74%)" }} />
+          <span style={{ position: "absolute", inset: 0, borderRadius: "50%", overflow: "hidden",
+            opacity: feeding ? 1 : 0, transition: "opacity .18s ease", pointerEvents: "none",
+            maskImage: "radial-gradient(circle at 50% 52%, #000 52%, transparent 70%)",
+            WebkitMaskImage: "radial-gradient(circle at 50% 52%, #000 52%, transparent 70%)" }}>
+            <video ref={vid} src="/cookie/munch-alive.mp4" poster="/cookie/munch-alive.jpg"
+              muted playsInline loop preload="auto" aria-hidden tabIndex={-1}
+              style={{ width: "100%", height: "100%", objectFit: "cover",
+                transform: "scale(1.42) translateY(3%)", display: "block" }} />
+          </span>
+          {/* crumbs fly while he chews */}
+          {feeding && !reduce && [0, 1, 2, 3, 4].map((i) => (
+            <span key={i} aria-hidden className="cjr-crumb"
+              style={{ position: "absolute", left: "50%", top: "42%", width: 7, height: 7,
+                borderRadius: "50%", background: "#a06c30",
+                ["--cx" as string]: `${(i - 2) * 26}px`, ["--cy" as string]: `${-18 - (i % 3) * 12}px`,
+                animationDelay: `${i * 130}ms` } as React.CSSProperties} />
+          ))}
+        </div>
+
+        <div style={{ marginTop: "2%", fontSize: "clamp(11px,3.4cqw,14px)", fontWeight: 800,
+          color: "rgba(255,240,214,.9)", textShadow: "0 2px 6px rgba(40,22,6,.85)", minHeight: "1.2em" }}>
+          {done ? "Thank you!" : feeding ? "Munch munch munch" : "More, please!"}
+        </div>
       </div>
 
       <style>{`
         @keyframes cjr-layer { 0%{transform:translateY(-34px) scale(.6);opacity:0} 68%{transform:translateY(4px) scale(1.06)} 100%{transform:translateY(0) scale(1);opacity:1} }
-        @keyframes cjr-hop   { 0%,100%{transform:translateY(0) rotate(0deg)} 40%{transform:translateY(-12px) rotate(-4deg)} }
         @keyframes cjr-sway  { 0%,100%{transform:rotate(-2.5deg)} 50%{transform:rotate(2.5deg)} }
         @keyframes cjr-ghost { 0%,100%{opacity:.22} 50%{opacity:.42} }
+        @keyframes cjr-tick  { 0%{transform:scale(1)} 35%{transform:scale(1.28)} 100%{transform:scale(1)} }
+        @keyframes cjr-crumb { 0%{transform:translate(0,0) scale(.5);opacity:0} 25%{opacity:1} 100%{transform:translate(var(--cx),var(--cy)) scale(1);opacity:0} }
         .cjr-layer { animation: cjr-layer .55s cubic-bezier(.34,1.56,.64,1) both }
-        .cjr-hop   { animation: cjr-hop .85s ease-in-out infinite }
         .cjr-sway  { animation: cjr-sway 3.4s ease-in-out infinite }
         .cjr-ghost { animation: cjr-ghost 2.4s ease-in-out infinite }
-        @media (prefers-reduced-motion: reduce){ .cjr-layer,.cjr-hop,.cjr-sway,.cjr-ghost{ animation:none !important } }
+        .cjr-tick  { animation: cjr-tick .5s cubic-bezier(.34,1.56,.64,1) }
+        .cjr-crumb { animation: cjr-crumb .9s ease-out infinite }
+        @media (prefers-reduced-motion: reduce){
+          .cjr-layer,.cjr-sway,.cjr-ghost,.cjr-tick,.cjr-crumb{ animation:none !important }
+        }
       `}</style>
     </div>
   );

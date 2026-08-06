@@ -586,7 +586,12 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           aria-label={won ? "Munch is happy" : "Give the cookies to Munch"}
           className={done && !won ? "cj-hop" : ""}
           style={{
-            position: "absolute", left: "50%", bottom: "clamp(10px,2vh,20px)", transform: "translateX(-50%)", zIndex: 5,
+            // Centred by AUTO MARGINS, not by translateX(-50%). The active
+            // button also carries `cj-hop`, whose keyframes set `transform` and
+            // therefore wiped the centring transform out — so the CTA jumped
+            // half its own width to the right at the exact moment it lit up.
+            position: "absolute", left: 0, right: 0, bottom: "clamp(10px,2vh,20px)",
+            margin: "0 auto", width: "fit-content", zIndex: 5,
             fontSize: "clamp(17px, 2vw, 24px)", fontWeight: 900,
             padding: "clamp(10px,1.4vh,16px) clamp(22px,3vw,40px)", borderRadius: 999, border: "none",
             display: "flex", alignItems: "center", gap: 12,

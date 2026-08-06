@@ -3,6 +3,7 @@
  *  ?v=<lvl>  → one board level, at the real centre-board size
  *  Sectioned by query param so each view sits at the top of the page: the
  *  screenshot tool captures the viewport, so a tall scrolling page is useless. */
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CookieKitchenRail } from "./components/workspace/SproutSidebar";
 import { CookieJarStage } from "./lib/blockly/stages/CookieJarStage";
@@ -14,7 +15,7 @@ const v = new URLSearchParams(location.search).get("v") ?? "rail";
 function Nav() {
   return (
     <div style={{ display: "flex", gap: 8, padding: "8px 12px", font: "600 12px system-ui", flexWrap: "wrap" }}>
-      {["rail", ...Object.keys(COOKIE_LEVELS)].map((k) => (
+      {["rail", "feed", ...Object.keys(COOKIE_LEVELS)].map((k) => (
         <a key={k} href={`?v=${k}`}
           style={{ padding: "3px 10px", borderRadius: 6, textDecoration: "none",
             background: k === v ? "#7c5cff" : "#2a2530", color: "#fff" }}>{k}</a>
@@ -23,15 +24,38 @@ function Nav() {
   );
 }
 
+/** Drives a real feed: cookies jump 0 -> 5 -> 25 -> 55 -> 85 on a timer, so the
+ *  FEEDING reaction (Munch's video, the crumbs, the tick) can be watched. */
+function FeedDemo() {
+  const steps = [0, 5, 25, 55, 85];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % steps.length), 4200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div style={{ padding: "0 12px" }}>
+      <button onClick={() => setI((n) => (n + 1) % steps.length)}
+        style={{ font: "700 13px system-ui", padding: "6px 14px", marginBottom: 10,
+          borderRadius: 8, border: "none", background: "#7c5cff", color: "#fff", cursor: "pointer" }}>
+        feed now (auto every 4.2s) — cookies {steps[i]}
+      </button>
+      <div style={{ width: 345, height: 660, borderRadius: 10, overflow: "hidden" }}>
+        <CookieKitchenRail cookies={steps[i]} cookiesTotal={85} orders={i} ordersTotal={4} />
+      </div>
+    </div>
+  );
+}
+
 function App() {
   return (
     <div>
       <Nav />
-      {v === "rail" ? (
+      {v === "feed" ? <FeedDemo /> : v === "rail" ? (
         <div style={{ display: "flex", gap: 14, padding: "0 12px", flexWrap: "wrap" }}>
-          {[0, 1, 2, 3, 4].map((s) => (
-            <div key={s} style={{ width: 300, height: 620, borderRadius: 10, overflow: "hidden" }}>
-              <CookieKitchenRail solved={s} total={4} />
+          {[0, 5, 25, 55, 85].map((c, i) => (
+            <div key={c} style={{ width: 300, height: 620, borderRadius: 10, overflow: "hidden" }}>
+              <CookieKitchenRail cookies={c} cookiesTotal={85} orders={i} ordersTotal={4} />
             </div>
           ))}
         </div>
