@@ -202,6 +202,15 @@ export type LessonTask = {
   /** Teach steps only: a hands-on micro-activity in the RIGHT-rail stage
    *  (e.g. "tiny-step"), while the center teaches. */
   interaction?: string;
+  /** Celebrate/finale steps only: override the finale card's headline + body
+   *  so it reflects THIS lesson's story. When unset, the card keeps its
+   *  default copy — so existing lessons render unchanged. */
+  finaleTitle?: string;
+  finaleBody?: string;
+  /** Celebrate/finale card: override the eyebrow kicker + the big emoji
+   *  (defaults: "🚀 Mission Complete" + 🪐). */
+  finaleKicker?: string;
+  finaleEmoji?: string;
 };
 
 /** A collectible friend on a rescue-arc project, declared at the lesson
@@ -268,6 +277,9 @@ export type LessonProject = {
    *  layout: an editor-only center + a right-rail accordion (This Step / Steps
    *  / Console / Files / Concy). Mounts CodeLabSidebar. */
   sidebarMode?: "stepList" | "stepFocus" | "shell" | "codeLab";
+  /** Authoring surface (additive + gated). "tap" = Level-1 tap-to-connect
+   *  tray for pre-readers (no drag flyout, pan disabled). Omit = drag Blockly. */
+  authoring?: "tap";
   /** Immersive beats: LabConcepts board fills the panel with title + caption +
    *  navigation overlaid (opt-in; unset = classic card layout). */
   immersiveBeats?: boolean;

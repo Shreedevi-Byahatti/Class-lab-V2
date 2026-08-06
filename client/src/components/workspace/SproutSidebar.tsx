@@ -299,7 +299,7 @@ export function SproutSidebar({
           className="text-[10px] font-extrabold uppercase tracking-[0.2em] mb-1"
           style={{ color: "#fbbf24" }}
         >
-          🚀 Mission Complete
+          {currentTask?.finaleKicker ?? "🚀 Mission Complete"}
         </div>
         <div
           className="text-[78px] leading-none mb-2 select-none"
@@ -310,19 +310,20 @@ export function SproutSidebar({
             animation: "finale-planet-pulse 2.6s ease-in-out infinite",
           }}
         >
-          🪐
+          {currentTask?.finaleEmoji ?? "🪐"}
         </div>
         <div
           className="text-[20px] font-extrabold leading-tight mb-1"
           style={{ color: "white" }}
         >
-          Robo is HOME!
+          {currentTask?.finaleTitle ?? "Robo is HOME!"}
         </div>
         <div
           className="text-[13px] mb-3 max-w-[280px]"
           style={{ color: "rgba(255,255,255,0.75)" }}
         >
-          You built the rocket, dodged the asteroids, and got Robo all the way back to the home planet.
+          {currentTask?.finaleBody
+            ?? "You built the rocket, dodged the asteroids, and got Robo all the way back to the home planet."}
         </div>
         {rescued.size > 0 && (
           <div

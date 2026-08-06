@@ -223,6 +223,62 @@
     ]
   },
   {
+    "id": "robo-junior",
+    "tasks": [
+      {
+        "id": "wake-up",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "to-the-rocket",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "gather-parts",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "events",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "climb-tall",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "climb-loop",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "big-ideas",
+        "conceptIds": [
+          "events",
+          "sequencing",
+          "loops"
+        ]
+      },
+      {
+        "id": "blast-off",
+        "conceptIds": [
+          "shipping-mindset"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tiny-l1-signal",
     "tasks": [
       {

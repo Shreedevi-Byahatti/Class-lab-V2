@@ -37,6 +37,11 @@ import { generateRunCode } from "@/lib/blockly/runCode";
 import { isStudentSession } from "@/lib/studentSession";
 import { apiWhoami } from "@/lib/api";
 import { computeBypass } from "@/components/auth/AuthGate";
+import { AppLabTapTray } from "@/components/workspace/AppLabTapTray";
+
+/** Fixed height (px) the tap tray reserves at the bottom of the Blockly column
+ *  in `authoring==="tap"` mode. The canvas above shrinks by exactly this. */
+const TAP_TRAY_H = 112;
 
 /**
  * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
@@ -213,8 +218,15 @@ export function AppLabPanel({
   perTaskRetain = false,
   teacherSolution,
   teacherSolutionBlocks,
+  authoring,
 }: {
   projectId: string;
+  /** Authoring surface for this project (data-driven, additive + gated).
+   *  `"tap"` = the Level-1 tap-to-connect tray for pre-readers: no drag
+   *  flyout, canvas pan disabled, blocks are tapped in + auto-connected.
+   *  Any other value / undefined = native drag Blockly, byte-for-byte
+   *  unchanged (every existing project). */
+  authoring?: string;
   /** Per-task retention (teach lessons). When true, each step keeps its OWN
    *  workspace: entering a step loads that step's saved blocks → its debug
    *  starter (if any, until solved) → the seed green-flag hat, and never a
@@ -276,6 +288,11 @@ export function AppLabPanel({
   const taskAttemptCount = useStore((s) => s.taskAttemptCount);
   const bumpTaskAttempt = useStore((s) => s.bumpTaskAttempt);
   const handle = useStore((s) => s.profile.handle);
+
+  // Level-1 tap-to-connect surface. `authoring` is a stable project-level flag
+  // (the panel only mounts after the lesson JSON has loaded), so reading it in
+  // the mount effect's closure is safe without adding it to deps.
+  const tapMode = authoring === "tap";
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
@@ -374,8 +391,8 @@ export function AppLabPanel({
   /* ── Mount + tear down the Blockly workspace ─────────────────────────── */
   useEffect(() => {
     if (!containerRef.current) return;
-    const ws = Blockly.inject(containerRef.current, {
-      toolbox: toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+    // Base inject config shared by both authoring surfaces.
+    const injectConfig: Record<string, unknown> = {
       renderer: "zelos",
       theme: CLASSLAB_THEME,
       trashcan: true,
@@ -391,18 +408,31 @@ export function AppLabPanel({
       // scrollbar itself is hidden via CSS. With scrollbars: false the
       // workspace becomes panless (drag becomes a no-op past viewport
       // edges). We hide the visible bar via CSS instead, see index.css.
-      move: { scrollbars: true, drag: true, wheel: true },
+      //
+      // TAP mode (Level-1): drag + wheel OFF so a 5-year-old can't pan the
+      // program off-screen; there's no flyout to drag from anyway.
+      move: tapMode
+        ? { scrollbars: true, drag: false, wheel: false }
+        : { scrollbars: true, drag: true, wheel: true },
       sounds: false,
+    };
+    if (!tapMode) {
+      // Native drag surface (every existing project): continuous-toolbox
+      // category rail + always-open flyout as the drag source.
+      injectConfig.toolbox = toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
       // Swap in the continuous-toolbox components by their REGISTERED
       // STRING NAMES (registerContinuousToolbox at module load registered
       // these for us). The flyout becomes always-open with every category
       // stacked; the category rail just scrolls to the right section.
-      plugins: {
+      injectConfig.plugins = {
         toolbox: "ContinuousToolbox",
         flyoutsVerticalToolbox: "ContinuousFlyout",
         metricsManager: "ContinuousMetrics",
-      },
-    });
+      };
+    }
+    // TAP mode injects NO toolbox + NO toolbox plugins → a plain canvas with
+    // no flyout; blocks arrive only via AppLabTapTray's tap→append→connect.
+    const ws = Blockly.inject(containerRef.current, injectConfig);
     workspaceRef.current = ws;
     // DEV-only: expose the live workspace + a loader for headless browser
     // verification (load a solution, Run, read the stage). Guarded by
@@ -560,6 +590,10 @@ export function AppLabPanel({
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws) return;
+    // TAP mode has no Blockly toolbox to swap — the tap tray reads the palette
+    // directly per task. updateToolbox on a toolbox-less workspace would inject
+    // a flyout we deliberately removed.
+    if (tapMode) return;
     try {
       ws.updateToolbox(
         toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
@@ -924,7 +958,10 @@ export function AppLabPanel({
       // in the left sidebar (AppLabSidebarToolbox) instead. The flyout is
       // unaffected, Blockly renders it as a child of the workspace SVG,
       // not the toolbox HTML.
-      className="h-full w-full flex flex-col applab-merged-toolbox"
+      // applab-tap-mode: a gated CSS scope (index.css) that hides any Blockly
+      // toolbox/flyout for the Level-1 tap surface. Additive — only applied
+      // when authoring==="tap"; every other project keeps the drag flyout.
+      className={`h-full w-full flex flex-col applab-merged-toolbox${tapMode ? " applab-tap-mode" : ""}`}
       style={{ background: "var(--ctp-base)" }}
     >
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
@@ -949,9 +986,26 @@ export function AppLabPanel({
         >
           <div
             ref={containerRef}
-            className="absolute inset-0"
-            style={{ background: "var(--ctp-base)" }}
+            className="absolute"
+            // TAP mode reserves the bottom strip for AppLabTapTray so blocks
+            // never render underneath it; native mode fills the whole column.
+            style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : 0, background: "var(--ctp-base)" }}
           />
+
+          {/* Level-1 tap-to-connect tray (gated). Big tap buttons for the
+           *  current task's palette (auto-connect at the program tail) + Undo
+           *  + GO. Only rendered for authoring==="tap"; native drag Blockly is
+           *  untouched. */}
+          {tapMode && (
+            <AppLabTapTray
+              workspaceRef={workspaceRef}
+              projectId={projectId}
+              toolboxName={toolboxName}
+              onRun={onRun}
+              running={status === "running"}
+              height={TAP_TRAY_H}
+            />
+          )}
 
           {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag
@@ -961,7 +1015,10 @@ export function AppLabPanel({
            *  none so the kid can still drag blocks underneath; each button
            *  opts back in with pointer-events-auto. */}
           <div
-            className="absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none"
+            /* TAP lessons run from the tray's single green GO button, so the
+             *  floating Play/Reset/Share cluster is hidden to avoid a second,
+             *  differently-named run control (two run buttons confused kids). */
+            className={`absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
           >
             {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
             {/* TEACHER KEY (🗝️, facilitators only — never /play students):

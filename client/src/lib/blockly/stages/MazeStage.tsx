@@ -190,7 +190,16 @@ export type MazeConfig = {
   /** Optional real-art PNG sprites that REPLACE the emoji/colour for this
    *  level: `floor` tile, `wall` tile, `robot` (Tiny), `target` (goal). Each is
    *  graceful, a missing file falls back to the emoji/themed colour. */
-  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string; robotSheet?: string; part?: string };
+  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string; robotSheet?: string; part?: string;
+    /** A single painted SCENE image drawn as one cover background behind the
+     *  whole board (NOT a per-cell tile). Cells go transparent with a subtle
+     *  grid outline so the scene shows through and the robot walks ON it. */
+    sceneBg?: string;
+    /** Render robotSheet/robot with crisp auto scaling instead of the
+     *  default nearest-neighbour pixelated. Set true ONLY for smooth vector
+     *  sprite sheets (e.g. robo-junior); leave unset for true pixel-art sheets
+     *  (Tiny's 32px mouse) so their intended chunky look is preserved. */
+    smoothSprite?: boolean };
   /** Light up the walkable route as a glowing golden SIGNAL trail (the module's
    *  light motif) so the path is shown by light, not by step/obstacle icons.
    *  Pair with `wallEmoji:""` so the walls recede to plain blocks. */
@@ -534,7 +543,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // rounded corners, cell shadows and the robot's white box so the board
     // reads as one continuous ground with the mouse standing ON it, not a
     // gridded game board. Emoji mazes (no floor asset) keep the tiled look.
-    const seamless = !!assets?.floor;
+    // SCENE mode: a single painted background image behind the whole board.
+    const hasScene = !!assets?.sceneBg;
+    const seamless = !!assets?.floor || hasScene;
     // The ground colour shown BEHIND transparent grass/stone sprites (and as the
     // surround) so the see-through areas blend into one field.
     const floorBgColor = assets?.floorBg ?? "#88b840";
@@ -1151,8 +1162,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // field blends edge-to-edge instead of sitting in a dark frame.
           // Dressed scenes: SceneBackdrop owns the ground → transparent + no pad
           // so the scene bleeds to the panel edges.
-          background: dressed ? "transparent" : seamless ? floorBgColor : TH.wrapperBg,
-          padding: dressed ? 0 : undefined,
+          background: hasScene ? undefined : dressed ? "transparent" : seamless ? floorBgColor : TH.wrapperBg,
+          backgroundColor: hasScene ? "#0d0b14" : undefined,
+          backgroundImage: hasScene ? `url(${assets!.sceneBg})` : undefined,
+          backgroundSize: hasScene ? "cover" : undefined,
+          backgroundPosition: hasScene ? "center" : undefined,
+          padding: dressed ? 0 : hasScene ? "5%" : undefined,
           // (No container-type: the frame below is sized in px from a
           // ResizeObserver, see cellPx/squarePx, so it can't collapse.)
         }}
@@ -1448,14 +1463,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 // transparent → the dark wall shows through as the barrier.
                 const climbPathImg = isClimb && !wall && !dark ? assets?.floor : undefined;
                 const wallSprite = !dark && wall && wallAssetHere; // clutter sits ON the floor
-                const wallOnlyBg = !!(wallSprite && !assets?.floor); // no floor art → wall fills cell
+                // hasScene draws the wall as an INSET prop over the scene (like a
+                // dressed floor), NOT as a cell-filling bg, so obstacles read as
+                // props (boulders/craters) sitting on the meadow, not solid tiles.
+                const wallOnlyBg = !!(wallSprite && !assets?.floor && !hasScene); // no floor art → wall fills cell
                 const anyImg = !!(floorImg || wallOnlyBg || climbPathImg);
                 return (
                   <div
                     key={i}
-                    className={`${seamless ? "" : "rounded-2xl"} flex items-center justify-center relative`}
+                    className={`${seamless && !hasScene ? "" : "rounded-2xl"} flex items-center justify-center relative`}
                     style={{
-                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
+                      backgroundColor: hasScene ? (wall ? "transparent" : onTrail ? "rgba(136,57,239,0.40)" : (x + y) % 2 === 1 ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.28)") : dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
                       // (drawTarget dash lives in an overlay span below, the
                       // cell outline hides under floor art + the night tint)
                       // Real-art textures when the lesson ships PNGs (a missing
@@ -1465,11 +1483,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         climbPathImg ? `url(${climbPathImg})`
                         : floorImg ? `url(${assets!.floor})`
                         : wallOnlyBg ? `url(${wallAssetHere})`
-                        : (dressed && !drawing) || dark || wall ? "none" : TH.cellDots,
+                        : (dressed && !drawing) || dark || wall || hasScene ? "none" : TH.cellDots,
                       backgroundSize: anyImg ? "100% 100%" : "8px 8px",
                       backgroundRepeat: anyImg ? "no-repeat" : "repeat",
                       imageRendering: anyImg ? "pixelated" : undefined,
-                      boxShadow: seamless
+                      boxShadow: hasScene
+                        ? (wall ? "none" : "inset 0 0 0 2px rgba(255,255,255,0.75), inset 0 -3px 0 rgba(0,0,0,0.10), 0 3px 9px rgba(0,0,0,0.22)")
+                        : seamless
                         // dressed boards get the dashed SVG grid instead
                         ? "none"
                         : dark
@@ -1711,8 +1731,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         aria-hidden
                         className="absolute rounded-full pointer-events-none"
                         style={{
-                          inset: "-2%",
-                          background: "radial-gradient(circle, rgba(255,201,46,0.9) 0%, rgba(255,190,20,0.5) 32%, rgba(255,179,0,0.18) 52%, rgba(255,179,0,0) 66%)",
+                          // On a painted scene the pet already pops on its tile, so the
+                          // goal glow is a soft ground-halo (not a bright filling box).
+                          inset: hasScene ? "14%" : "-2%",
+                          background: hasScene
+                            ? "radial-gradient(circle, rgba(255,214,130,0.40) 0%, rgba(255,200,90,0.14) 48%, rgba(255,200,90,0) 70%)"
+                            : "radial-gradient(circle, rgba(255,201,46,0.9) 0%, rgba(255,190,20,0.5) 32%, rgba(255,179,0,0.18) 52%, rgba(255,179,0,0) 66%)",
                           filter: "blur(5px)",
                           animation: "maze-part-pulse 1.6s ease-in-out infinite",
                         }}
@@ -1725,16 +1749,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         // gentle float so the goal reads alive (the pulsing glow
                         // behind it washes out under the night tint), same
                         // motion language as the studio gallery's target
-                        style={{ inset: "9%", backgroundImage: `url(${assets.target})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.45))", animation: "mz-pibwait 2.4s ease-in-out infinite" }}
+                        style={{ inset: hasScene ? "15%" : "9%", backgroundImage: `url(${assets.target})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: hasScene ? "drop-shadow(0 2px 3px rgba(0,0,0,0.22))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.45))", animation: "mz-pibwait 2.4s ease-in-out infinite" }}
                       />
                     )}
-                    {/* Wall clutter (bread, etc.), sits ON the floor as an inset
-                     *  sprite with the floor showing around it, not a solid block. */}
-                    {wallSprite && assets?.floor && (
+                    {/* Wall clutter (bread, boulders, etc.), sits ON the floor /
+                     *  scene as an inset sprite with the ground showing around it,
+                     *  not a solid block. */}
+                    {wallSprite && (assets?.floor || hasScene) && (
                       <div
                         aria-hidden
                         className="absolute"
-                        style={{ inset: "6%", backgroundImage: `url(${wallAssetHere})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.35))" }}
+                        style={{ inset: hasScene ? "8%" : "6%", backgroundImage: `url(${wallAssetHere})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: assets?.smoothSprite ? "auto" : "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.35))" }}
                       />
                     )}
                     {isPib && (
@@ -1905,7 +1930,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                                       ? `pibm pibm--walk-${moveDir === "left" ? "right" : moveDir}`
                                       : "pibm pibm--idle"
                               }
-                              style={{ width: "100%", height: "100%", backgroundImage: `url(${assets.robotSheet})`, backgroundSize: "400% 700%", imageRendering: "pixelated" }}
+                              style={{ width: "100%", height: "100%", backgroundImage: `url(${assets.robotSheet})`, backgroundSize: "400% 700%", imageRendering: assets?.smoothSprite ? "auto" : "pixelated" }}
                             />
                           </div>
                         ) : assets?.robot ? (
@@ -1997,7 +2022,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                   }}
                 >
                   <div
-                    className="absolute inset-[8%]"
+                    className={`absolute ${assets?.smoothSprite ? "inset-[1%]" : "inset-[8%]"}`}
                     style={{
                       animation: flash === "win"
                         ? "robo-win 700ms cubic-bezier(.34,1.56,.64,1)"
@@ -2018,7 +2043,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                               ? `pibm pibm--walk-${moveDir === "left" ? "right" : moveDir}`
                               : "pibm pibm--idle"
                       }
-                      style={{ width: "100%", height: "100%", backgroundImage: `url(${assets.robotSheet})`, backgroundSize: "400% 700%", imageRendering: "pixelated" }}
+                      style={{ width: "100%", height: "100%", backgroundImage: `url(${assets.robotSheet})`, backgroundSize: "400% 700%", imageRendering: assets?.smoothSprite ? "auto" : "pixelated" }}
                     />
                   </div>
                 </div>

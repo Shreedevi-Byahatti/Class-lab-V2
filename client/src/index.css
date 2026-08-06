@@ -651,6 +651,18 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   opacity: 0 !important;
   pointer-events: none !important;
 }
+/* Level-1 TAP authoring surface (authoring==="tap"): no drag flyout, no
+ * category rail, a child builds by tapping AppLabTapTray buttons, never by
+ * dragging. The workspace is injected with no toolbox in this mode, so these
+ * rules are a belt-and-suspenders guard against any stray flyout paint. Gated
+ * to .applab-tap-mode so no other project is affected. */
+.applab-tap-mode .blocklyToolbox,
+.applab-tap-mode .blocklyToolboxDiv,
+.applab-tap-mode .blocklyFlyout {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 /* Hover/selected backgrounds only, DO NOT add padding/margin/transform to
  * .blocklyToolboxCategory. Blockly's color indicator stripes are rendered
  * as separate inline elements that don't inherit those rules; resizing the
