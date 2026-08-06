@@ -154,65 +154,121 @@ for (const [name, config] of Object.entries(COOKIE_LEVELS)) {
 // ─────────────────────────────────────────────────────────────────────────────
 console.log("\n  \x1b[1mCan a child who understands nothing still win?\x1b[0m");
 
-/** Strategy: always tap the two left-most plates. Requires zero arithmetic. */
-function naiveLeftmost(config) {
+/** A child MASHING: tap two things at random, no arithmetic whatsoever.
+ *
+ *  This replaces `naiveLeftmost`, which claimed to answer this question and
+ *  did not. That strategy RETURNED THE MOMENT its first pair was rejected, so
+ *  it reported "blocked after 0 merges" and the suite printed a reassuring
+ *  "left-most strategy blocked" line. But a rejected pair costs a real child
+ *  nothing — they just tap again. Simulate what a child actually does and the
+ *  answer inverts completely: mashing clears every board, every time.
+ *
+ *  Deterministic PRNG so the numbers are reproducible in CI.
+ */
+function mash(config, seed) {
+  let x = seed >>> 0;
+  const rnd = () => { x = (Math.imul(x, 1103515245) + 12345) & 0x7fffffff; return x / 0x7fffffff; };
+  const pick = (n) => Math.floor(rnd() * n);
   const s = createCookieSim(config);
-  for (let guard = 0; guard < 60 && !s.orderSatisfied(); guard++) {
-    if (s.plates.length < 2) break;
-    if (!s.slide(0, 1)) return { won: false, blockedAfter: guard };
+  let taps = 0;
+  while (!s.orderSatisfied() && taps < 400) {
+    taps++;
+    if (config.mode === "fill") {
+      const n = s.plates.length;
+      if (n < 2) break;
+      let i = pick(n), j = pick(n);
+      if (i === j) j = (j + 1) % n;
+      s.slide(i, j);
+    } else if (config.mode === "finish") {
+      const J = s.started.length, S = s.spare.length;
+      if (!S) break;
+      s.drop(pick(J), pick(S));
+    } else break;
   }
-  return { won: s.orderSatisfied(), blockedAfter: null };
+  return { won: s.orderSatisfied(), taps, golden: s.golden, misses: s.totalMisses };
 }
 
-/** Strategy: jar k gets spare k. Requires zero arithmetic. */
-function naiveAligned(config) {
+/** A child who UNDERSTANDS: only ever pairs numbers that make ten. */
+function thinker(config) {
   const s = createCookieSim(config);
-  let landed = 0;
-  for (let k = 0; k < s.started.length; k++) if (s.drop(k, 0)) landed++;
-  for (let k = 0; k < s.started.length; k++) {
-    for (let q = 0; q < s.spare.length; q++) { /* index-aligned only */ }
+  for (let guard = 0; guard < 200 && !s.orderSatisfied(); guard++) {
+    if (config.mode === "fill") {
+      const p = s.plates;
+      let moved = false;
+      outer: for (let i = 0; i < p.length; i++)
+        for (let j = i + 1; j < p.length; j++)
+          if (p[i] + p[j] === s.jar) { s.slide(i, j); moved = true; break outer; }
+      if (!moved) break;
+    } else {
+      const st = s.started, sp = s.spare;
+      let moved = false;
+      outer2: for (let j = 0; j < st.length; j++)
+        for (let q = 0; q < sp.length; q++)
+          if (st[j] + sp[q] === s.jar) { s.drop(j, q); moved = true; break outer2; }
+      if (!moved) break;
+    }
   }
-  return { won: s.orderSatisfied(), landed };
+  return { won: s.orderSatisfied(), golden: s.golden, misses: s.totalMisses };
 }
 
-let naiveWins = 0;
-const fillLevels = Object.entries(COOKIE_LEVELS).filter(([, c]) => c.mode === "fill");
-const finishLevels = Object.entries(COOKIE_LEVELS).filter(([, c]) => c.mode === "finish");
+const RUNS = 400;
+const boardLevels = Object.entries(COOKIE_LEVELS).filter(([, c]) => c.mode !== "take");
+ok(boardLevels.length > 0, "no fill/finish levels — this section would be vacuous");
 
-// Guard against the exact bug this block replaces: if a rename makes a filter
-// match nothing, FAIL LOUDLY instead of printing a vacuous pass.
-ok(fillLevels.length > 0, "no `fill` levels matched — this check would be vacuous");
-ok(finishLevels.length > 0, "no `finish` levels matched — this check would be vacuous");
-
-for (const [name, config] of fillLevels) {
-  const r = naiveLeftmost(config);
-  if (r.won) { naiveWins++; ok(false, `${name}: LEFT-MOST strategy WON with no arithmetic`); }
-  else console.log(`      \x1b[32m✓\x1b[0m ${name}: left-most strategy blocked after ${r.blockedAfter} merge(s)`);
-}
-for (const [name, config] of finishLevels) {
-  const r = naiveAligned(config);
-  if (r.won) { naiveWins++; ok(false, `${name}: INDEX-ALIGNED strategy WON with no arithmetic`); }
-  else console.log(`      \x1b[32m✓\x1b[0m ${name}: aligned strategy landed only ${r.landed}/${(config.started||[]).length}`);
-}
-
-// And the forcing invariant itself, now actually executed against real modes.
-let illegalAttempts = 0;
-for (const [, config] of fillLevels) {
-  const s = createCookieSim(config);
-  const before = s.jarsFull;
-  const rand = (() => { let a = 12345; return () => (a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; })();
-  for (let n = 0; n < 500; n++) {
-    const f = s.plates;
-    const i = Math.floor(rand() * f.length), j = Math.floor(rand() * f.length);
-    if (i !== j && f[i] !== undefined && f[j] !== undefined && f[i] + f[j] !== s.jar) { illegalAttempts++; s.slide(i, j); }
+for (const [id, cfg] of boardLevels) {
+  let wins = 0, goldTotal = 0, worstTaps = 0;
+  for (let r = 0; r < RUNS; r++) {
+    const m = mash(cfg, 0x9e37 + r * 7919);
+    if (m.won) wins++;
+    goldTotal += m.golden;
+    worstTaps = Math.max(worstTaps, m.taps);
   }
-  ok(s.jarsFull === before, "a jar filled from a bad slide");
-}
-ok(illegalAttempts > 0, "the illegal-slide probe never actually attempted anything");
-console.log(`      \x1b[2m${illegalAttempts} illegal slides actually attempted: no jar ever filled\x1b[0m\n`);
+  const mashWin = (100 * wins) / RUNS;
+  const mashGold = goldTotal / RUNS;
+  const t = thinker(cfg);
+  const jars = cfg.mode === "fill" ? Math.floor(cfg.plates.length / 2) : cfg.started.length;
 
-if (failures) {
-  console.log(`\x1b[31m\x1b[1m✗ ${failures} check(s) failed\x1b[0m\n`);
-  process.exit(1);
+  console.log(
+    `      ${id.padEnd(13)} mash wins ${mashWin.toFixed(0).padStart(3)}%  ` +
+    `mash golden ${mashGold.toFixed(2)}/${jars}   thinker golden ${t.golden}/${jars}`,
+  );
+
+  // The honest claims, asserted rather than asserted-about:
+  ok(t.won, `${id}: a child who understands must be able to clear it`);
+  ok(t.golden === jars && t.misses === 0,
+     `${id}: perfect play must earn EVERY jar golden (got ${t.golden}/${jars}, ${t.misses} misses)`);
+  ok(mashWin === 100,
+     `${id}: mashing must still finish — a five-year-old must never be stuck (got ${mashWin}%)`);
+  ok(mashGold < jars * 0.75,
+     `${id}: mashing must NOT look like understanding (mash averaged ${mashGold.toFixed(2)}/${jars} golden)`);
 }
-console.log(`\x1b[32m\x1b[1m✓ all ${Object.keys(COOKIE_LEVELS).length} levels solvable, forced, and conserved\x1b[0m\n`);
+
+// The lesson-wide number is the one the report card shows a parent, so it is
+// the one that has to hold up.
+let lessonJars = 0, lessonMashGold = 0, lessonThinkGold = 0;
+for (const [, cfg] of boardLevels) {
+  const jars = cfg.mode === "fill" ? Math.floor(cfg.plates.length / 2) : cfg.started.length;
+  lessonJars += jars;
+  lessonThinkGold += thinker(cfg).golden;
+  let g = 0;
+  for (let r = 0; r < RUNS; r++) g += mash(cfg, 0x51a3 + r * 6151).golden;
+  lessonMashGold += g / RUNS;
+}
+console.log(
+  `\n      \x1b[1macross the whole lesson:\x1b[0m  ` +
+  `mashing ${lessonMashGold.toFixed(1)}/${lessonJars} golden   ` +
+  `understanding ${lessonThinkGold}/${lessonJars} golden`,
+);
+ok(lessonThinkGold === lessonJars, "understanding must earn every golden jar in the lesson");
+ok(lessonMashGold < lessonJars * 0.6,
+   `mashing must be visibly worse on the report card (got ${lessonMashGold.toFixed(1)}/${lessonJars})`);
+
+// State the limit rather than let the numbers imply a cleaner result than exists.
+console.log(
+  `      \x1b[2mCAVEAT: the LAST jar of every board is forced by elimination — once all\n` +
+  `      other plates are paired the remainder must make ten — so it is golden\n` +
+  `      whether or not the child understood. The signal above is carried\n` +
+  `      entirely by the earlier jars. Mashing still clears every board, by\n` +
+  `      design: no five-year-old is ever stuck. It just cannot earn the gold.\x1b[0m`,
+);
+

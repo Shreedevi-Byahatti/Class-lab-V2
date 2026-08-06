@@ -133,8 +133,16 @@ function Plate({ n, selected, wrong, onClick, disabled, big = true, innerRef }: 
  */
 const WIDE_IN = { left: "11%", width: "78%", top: "41%", height: "45%" };
 
-function GlassJar({ held, size, highlight, onClick, w = 300, goal }: {
-  held: number; size: number; highlight?: boolean; onClick?: () => void; w?: number; goal?: number;
+function GlassJar({ held, size, highlight, onClick, w = 300, goal, golden }: {
+  held: number; size: number; highlight?: boolean; onClick?: () => void; w?: number;
+  goal?: number;
+  /** Filled without a single wrong guess. Deliberately drawn as a thing EARNED
+   *  (gold ribbon, sparkles) rather than a thing LOST. The audit proposed a
+   *  "chipped" jar for a guessed one; for a five-year-old in a demo class with
+   *  a parent watching, taking something away is the wrong trade — the signal
+   *  a parent needs is identical either way, and the child should never be
+   *  shown damage they caused. Nothing is removed; gold is added. */
+  golden?: boolean;
 }) {
   const target = goal ?? size;
   /** Draw a frame of exactly what is being ASKED FOR, not the jar's capacity.
@@ -156,6 +164,7 @@ function GlassJar({ held, size, highlight, onClick, w = 300, goal }: {
       style={{ background: "transparent", border: "none", padding: 0, display: "inline-block",
         cursor: onClick && !full ? "pointer" : "default",
         filter: highlight ? "drop-shadow(0 0 10px rgba(47,143,78,.85)) drop-shadow(0 8px 16px rgba(90,51,18,.4))"
+              : golden && full ? "drop-shadow(0 0 14px rgba(255,196,64,.95)) drop-shadow(0 8px 16px rgba(90,51,18,.4))"
               : full      ? "drop-shadow(0 0 9px rgba(90,200,120,.7)) drop-shadow(0 8px 16px rgba(90,51,18,.4))"
                           : "drop-shadow(0 8px 16px rgba(90,51,18,.35))",
         transition: "filter .25s ease" }}>
@@ -189,6 +198,19 @@ function GlassJar({ held, size, highlight, onClick, w = 300, goal }: {
           )}
         </span>
 
+        {golden && full && (
+          <>
+            <span aria-hidden style={{ position: "absolute", left: "50%", top: "2%",
+              transform: "translateX(-50%)", fontSize: w * 0.16, lineHeight: 1,
+              filter: "drop-shadow(0 2px 4px rgba(120,80,10,.5))" }}>🎀</span>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} aria-hidden className="cj-spark"
+                style={{ position: "absolute", left: `${14 + i * 24}%`, top: `${26 + (i % 2) * 34}%`,
+                  fontSize: w * 0.1, animationDelay: `${i * 210}ms`, pointerEvents: "none" }}>✨</span>
+            ))}
+          </>
+        )}
+
         {/* faint wash so the cookies read as behind glass */}
         <span aria-hidden style={{ position: "absolute", ...WIDE_IN, pointerEvents: "none",
           background: "linear-gradient(104deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 76%,rgba(226,242,254,.18) 100%)" }} />
@@ -199,11 +221,13 @@ function GlassJar({ held, size, highlight, onClick, w = 300, goal }: {
           the wooden lid — brown on brown, effectively unreadable. */}
       {w >= 130 && (
         <span style={{ padding: `${w * 0.012}px ${w * 0.06}px`, borderRadius: 999, whiteSpace: "nowrap",
-          background: full ? "#2f8f4e" : "rgba(70,44,16,.9)",
-          border: `${Math.max(2, w * 0.012)}px solid ${full ? "#a8e8ba" : "rgba(255,238,208,.55)"}`,
+          background: golden && full ? "#c78a16" : full ? "#2f8f4e" : "rgba(70,44,16,.9)",
+          border: `${Math.max(2, w * 0.012)}px solid ${golden && full ? "#ffe08a" : full ? "#a8e8ba" : "rgba(255,238,208,.55)"}`,
           boxShadow: "0 3px 9px rgba(60,34,10,.4)", lineHeight: 1.1 }}>
           {full
-            ? <span style={{ fontSize: w * 0.11, fontWeight: 900, color: "#fff" }}>full! 😋</span>
+            ? <span style={{ fontSize: w * 0.11, fontWeight: 900, color: "#fff" }}>
+                {golden ? "perfect! ⭐" : "full! 😋"}
+              </span>
             : <span style={{ fontSize: w * 0.115, fontWeight: 900, color: "#fff" }}>
                 {held}<span style={{ opacity: .6 }}>/{target}</span>
               </span>}
@@ -258,6 +282,11 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
      *  silently ticking somewhere else. */
     const [justFilled, setJustFilled] = useState(false);
     const fillTimer = useRef<number | null>(null);
+    /** Was the jar that just landed filled with NO wrong guess? Read straight
+     *  off the sim at the moment it completes, because `sim.misses` resets. */
+    const [lastGolden, setLastGolden] = useState(false);
+    /** Which finish-mode jars were completed clean, so they keep their ribbon. */
+    const [goldenJars, setGoldenJars] = useState<Set<number>>(() => new Set());
 
     // Munch blinks now and then — the cheapest possible signal that the world
     // is alive rather than a printed picture.
@@ -289,6 +318,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       if (fillTimer.current) { window.clearTimeout(fillTimer.current); fillTimer.current = null; }
       setMerging(null);
       setJustFilled(false);
+      setLastGolden(false);
+      setGoldenJars(new Set());
       wonRef.current = false;
       setWon(false);
       simRef.current = createCookieSim(config);
@@ -324,20 +355,24 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       if (picked === null) { setPicked(i); playPlaceTopping(); return; }
       if (picked === i) { setPicked(null); return; }
       const a = picked;
-      const makesTen = sim.plates[a] + sim.plates[i] === sim.jar;
-      if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); return; }
+      // Ask the MODEL, never re-derive the rule here. The view used to compute
+      // `plates[a] + plates[i] === jar` itself and return early on a wrong pair,
+      // so sim.slide() was never reached and the guess was never counted.
+      const makesTen = sim.propose(a, i);
+      if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); bump(); return; }
       // Play the flight FIRST, commit to the sim when it lands.
       setPicked(null);
-      const landFill = () => {
+      const landFill = (clean: boolean) => {
+        setLastGolden(clean);
         setJustFilled(true);
         fillTimer.current = window.setTimeout(() => { fillTimer.current = null; setJustFilled(false); },
           REDUCED_MOTION ? 1200 : 950);
       };
-      if (REDUCED_MOTION) { sim.slide(a, i); bump(); flashCheer(); landFill(); playOrderComplete(); return; }
+      if (REDUCED_MOTION) { const clean = sim.misses === 0; sim.slide(a, i); bump(); flashCheer(); landFill(clean); playOrderComplete(); return; }
       const row = rowRef.current;
       const ea = plateRefs.current[a];
       const eb = plateRefs.current[i];
-      if (!row || !ea || !eb) { sim.slide(a, i); bump(); flashCheer(); landFill(); playOrderComplete(); return; }
+      if (!row || !ea || !eb) { const clean = sim.misses === 0; sim.slide(a, i); bump(); flashCheer(); landFill(clean); playOrderComplete(); return; }
       const R = row.getBoundingClientRect();
       const A = ea.getBoundingClientRect();
       const B = eb.getBoundingClientRect();
@@ -347,11 +382,12 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       playDing();
       flightTimer.current = window.setTimeout(() => {
         flightTimer.current = null;
+        const clean = sim.misses === 0;
         sim.slide(a, i);
         setMerging(null);
         bump();
         flashCheer();
-        landFill();
+        landFill(clean);
         playOrderComplete();
       }, 620);
     };
@@ -367,7 +403,12 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
         playPlaceTopping();
         return;
       }
-      if (sim.drop(pickedJar, p)) { setPickedJar(null); bump(); flashCheer(); playOrderComplete(); }
+      const clean = sim.misses === 0;
+      const j = pickedJar;
+      if (sim.drop(j, p)) {
+        if (clean) setGoldenJars((g) => new Set(g).add(j));
+        setPickedJar(null); bump(); flashCheer(); playOrderComplete();
+      }
       else { flashWrong([1000 + p]); playSlice(); }
     };
 
@@ -394,6 +435,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-crumb  { animation: cj-crumb .9s ease-out both }
           @keyframes cj-pulse { 0%,100%{transform:scale(1)} 40%{transform:scale(1.09)} }
           .cj-pulse  { animation: cj-pulse .7s ease-in-out 1 }
+          @keyframes cj-spark { 0%,100%{transform:scale(.55) rotate(0deg);opacity:.35} 50%{transform:scale(1.15) rotate(18deg);opacity:1} }
+          .cj-spark  { animation: cj-spark 1.5s ease-in-out infinite }
           @keyframes cj-drop { 0%{transform:translateY(-22px) scale(.6);opacity:0} 60%{transform:translateY(3px) scale(1.08)} 100%{transform:translateY(0) scale(1);opacity:1} }
           .cj-drop   { animation: cj-drop .34s cubic-bezier(.34,1.56,.64,1) both }
           .cj-shake  { animation: cj-shake .52s ease-in-out }
@@ -407,7 +450,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-lift   { transform: translateY(-8px) }
           @media (prefers-reduced-motion: reduce){
             .cj-shake,.cj-pop,.cj-float,.cj-breathe,.cj-hop,.cj-steam,
-            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb,.cj-pulse,.cj-drop{ animation:none !important }
+            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb,.cj-pulse,.cj-drop,.cj-spark{ animation:none !important }
             .cj-plate:hover:not(:disabled){ transform:none }
           }
         `}</style>
@@ -445,10 +488,17 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
             background: "rgba(58,34,12,.82)", border: "3px solid rgba(255,238,208,.45)",
             boxShadow: "0 4px 12px rgba(40,22,6,.4)" }}>
             {Array.from({ length: shelfSlots }).map((_, i) => (
-              <img key={i} src="/cookie/jar-wide.png" alt="" aria-hidden draggable={false}
-                className={i < shelfDone ? "cj-pop" : ""}
-                style={{ width: 30, opacity: i < shelfDone ? 1 : .3,
-                  filter: i < shelfDone ? "none" : "brightness(1.6) saturate(0)" }} />
+              <span key={i} style={{ position: "relative", display: "inline-flex" }}>
+                <img src="/cookie/jar-wide.png" alt="" aria-hidden draggable={false}
+                  className={i < shelfDone ? "cj-pop" : ""}
+                  style={{ width: 30, opacity: i < shelfDone ? 1 : .3,
+                    filter: i < shelfDone
+                      ? (i < sim.golden ? "drop-shadow(0 0 5px rgba(255,196,64,.95))" : "none")
+                      : "brightness(1.6) saturate(0)" }} />
+                {i < sim.golden && (
+                  <span aria-hidden style={{ position: "absolute", top: -4, right: -3, fontSize: 12 }}>⭐</span>
+                )}
+              </span>
             ))}
             <span style={{ fontSize: 17, fontWeight: 900, color: "#fff", marginLeft: 2 }}>
               {shelfDone}<span style={{ opacity: .6 }}>/{shelfSlots}</span>
@@ -499,7 +549,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
             {/* THE JAR the child is filling. It was missing entirely: the board
                 said "find two plates that make ten" with no ten-shaped thing on
                 screen to put them in. */}
-            <GlassJar held={justFilled ? sim.jar : 0} size={sim.jar} w={252} highlight={justFilled} />
+            <GlassJar held={justFilled ? sim.jar : 0} size={sim.jar} w={252}
+              highlight={justFilled} golden={justFilled && lastGolden} />
             <div ref={rowRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 16,
               justifyContent: "center", maxWidth: 640 }}>
               {sim.plates.map((n, i) => {
@@ -528,6 +579,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
                 {sim.started.map((held, j) => (
                   <span key={j} className={nudgeJars && held < sim.jar ? "cj-pulse" : ""}>
                   <GlassJar held={held} size={sim.jar} w={252} highlight={pickedJar === j}
+                    golden={held >= sim.jar && goldenJars.has(j)}
                     onClick={() => { if (!won && held < sim.jar) { setPickedJar(j); playPlaceTopping(); } }} />
                   </span>
                 ))}

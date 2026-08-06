@@ -96,10 +96,32 @@ export type CookieSim = {
   readonly started: readonly number[];
   readonly spare: readonly number[];
 
+  /** Jars filled WITHOUT a wrong guess first. This is the only number in the
+   *  model that a child who taps at random cannot max out. See `misses`. */
+  readonly golden: number;
+  /** Wrong guesses so far on the jar currently being filled. Reset each time a
+   *  jar completes. Never blocks anything — it only decides whether the jar
+   *  that lands is golden. */
+  readonly misses: number;
+  /** Total wrong guesses this board, for the report card. */
+  readonly totalMisses: number;
+
   /** take: move exactly ONE cookie to the plate. Stops at `target`. */
   take(): void;
   /** take: put one back. */
   putBack(): void;
+  /** fill: the child PROPOSES a pair. Records the guess (a wrong one costs the
+   *  jar its gold) and reports whether it makes ten. Does NOT move anything —
+   *  `slide` commits once the board has played its flight.
+   *
+   *  This exists because the board needs to know the answer BEFORE it animates,
+   *  and the first version let it find out by re-implementing the rule itself
+   *  (`plates[a] + plates[i] === jar`) in the view. That duplicated rule meant a
+   *  wrong pair never reached the model at all, so `misses` never moved and
+   *  every jar came out golden however the child played — the whole point of
+   *  the mechanic, silently dead. The missing API IS the forcing: there is now
+   *  no way to test a pair without the guess being counted. */
+  propose(i: number, j: number): boolean;
   /** fill: slide two plates together. Fills a jar ONLY if they make ten.
    *  Returns whether it worked, so the board can bounce them apart. */
   slide(i: number, j: number): boolean;
@@ -108,7 +130,21 @@ export type CookieSim = {
 
   reset(): void;
   orderSatisfied(): boolean;
-  forcingSatisfied(): boolean;
+
+  /** Does clearing this board REQUIRE arithmetic?
+   *
+   *  This used to be `return orderSat()` — a tautology that asserted nothing,
+   *  while the harness printed "all 5 levels solvable, FORCED, and conserved".
+   *  It was never true: a child tapping two plates at random clears every
+   *  board 100% of the time in a handful of taps, because a rejected pair
+   *  costs nothing and can simply be tried again.
+   *
+   *  The honest answer is that the ORDER cannot be forced (and must not be —
+   *  a five-year-old must never be stuck). What can be forced is the REWARD.
+   *  So this now asks the answerable question: is the board's top outcome —
+   *  every jar golden — reachable only by pairing correctly every time?
+   */
+  perfect(): boolean;
 };
 
 export function createCookieSim(config: CookieConfig): CookieSim {
@@ -126,6 +162,9 @@ export function createCookieSim(config: CookieConfig): CookieSim {
   let jarsFull = 0;
   let started: number[] = [];
   let spare: number[] = [];
+  let golden = 0;
+  let misses = 0;
+  let totalMisses = 0;
 
   const init = () => {
     plate = 0;
@@ -139,8 +178,22 @@ export function createCookieSim(config: CookieConfig): CookieSim {
     // `started[i]` — the first build shipped them index-aligned.
     spare = shuffled(spareStart, seedOf(spareStart, 0x9c17));
     jarsFull = 0;
+    golden = 0;
+    misses = 0;
+    totalMisses = 0;
   };
   init();
+
+  /** The single place the make-ten rule is evaluated for a proposed pair, and
+   *  the single place a wrong guess is recorded. Both `propose` and `slide` go
+   *  through it, so a caller cannot learn the answer without paying for it. */
+  const proposePair = (i: number, j: number): boolean => {
+    if (mode !== "fill") return false;
+    if (i === j) return false;
+    if (i < 0 || j < 0 || i >= plates.length || j >= plates.length) return false;
+    if (plates[i] + plates[j] !== jar) { misses += 1; totalMisses += 1; return false; }
+    return true;
+  };
 
   const orderSat = (): boolean => {
     if (mode === "take") return plate === target;
@@ -158,6 +211,9 @@ export function createCookieSim(config: CookieConfig): CookieSim {
     get jarsFull() { return jarsFull; },
     get started() { return started.slice(); },
     get spare() { return spare.slice(); },
+    get golden() { return golden; },
+    get misses() { return misses; },
+    get totalMisses() { return totalMisses; },
 
     take() {
       if (mode !== "take") return;
@@ -174,16 +230,17 @@ export function createCookieSim(config: CookieConfig): CookieSim {
       tray += 1;
     },
 
+    propose(i: number, j: number): boolean { return proposePair(i, j); },
+
     slide(i: number, j: number): boolean {
-      if (mode !== "fill") return false;
-      if (i === j) return false;
-      if (i < 0 || j < 0 || i >= plates.length || j >= plates.length) return false;
-      if (plates[i] + plates[j] !== jar) return false;
+      if (!proposePair(i, j)) return false;
       const hi = Math.max(i, j);
       const lo = Math.min(i, j);
       plates.splice(hi, 1);
       plates.splice(lo, 1);
       jarsFull += 1;
+      if (misses === 0) golden += 1;
+      misses = 0;
       return true;
     },
 
@@ -191,15 +248,17 @@ export function createCookieSim(config: CookieConfig): CookieSim {
       if (mode !== "finish") return false;
       if (j < 0 || j >= started.length) return false;
       if (p < 0 || p >= spare.length) return false;
-      if (started[j] + spare[p] !== jar) return false;
+      if (started[j] + spare[p] !== jar) { misses += 1; totalMisses += 1; return false; }
       started[j] = jar;
       spare.splice(p, 1);
+      if (misses === 0) golden += 1;
+      misses = 0;
       return true;
     },
 
     reset() { init(); },
     orderSatisfied() { return orderSat(); },
-    forcingSatisfied() { return orderSat(); },
+    perfect() { return orderSat() && totalMisses === 0; },
   };
 }
 
