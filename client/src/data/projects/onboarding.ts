@@ -166,8 +166,8 @@ const ROBO_JR: Onboarding = {
   chips: ROBO_JR_CONCEPT_CHIPS,
   titleEmoji: "🚀",
   kicker: "New Lesson",
-  storyLabel: "Robo's Trip Home",
-  ctaLabel: "Let's get Robo home! 🚀",
+  storyLabel: "Fix Robo's Rocket",
+  ctaLabel: "Let's fix the rocket! 🚀",
 };
 
 /** Returns the onboarding for a project, or null if it has none. */

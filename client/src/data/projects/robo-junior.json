@@ -1,7 +1,7 @@
 {
   "id": "robo-junior",
-  "title": "Robo's Trip Home",
-  "subtitle": "Robo crash-landed! Tap to code Robo, fix the rocket, and fly home.",
+  "title": "Fix Robo's Rocket",
+  "subtitle": "Robo's rocket crashed and its parts flew everywhere! Tap to code Robo, find every part, and fix the rocket.",
   "ageBand": "K-2",
   "estimatedMinutes": 15,
   "stage": "maze",
@@ -13,7 +13,7 @@
     "skills": [
       "Start code with GO",
       "Put steps in order",
-      "Turn a corner to gather parts",
+      "Turn a corner to find parts",
       "Use one Repeat loop"
     ],
     "concepts": [
@@ -30,7 +30,7 @@
       "conceptIds": [
         "events"
       ],
-      "instructions": "Robo is asleep 😴 in the grass. Tap ⬆️ Up, then tap the big GO to wake Robo up to the warm sun ☀️!",
+      "instructions": "Robo got knocked out when the rocket crashed 😵 Tap ⬆️ Up, then tap the big GO to wake Robo up and start the rescue!",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -92,7 +92,7 @@
             "type": "story",
             "image": "/robo/jr2/beat-ev-asleep.webp",
             "caption": "Robo is asleep. Code **sleeps** until you start it. 😴",
-            "say": "Robo is fast asleep. Your code does nothing at all until something wakes it up.",
+            "say": "Robo is knocked out after the crash. The code does nothing at all until something wakes it up.",
             "teacherNote": "Ask the class: what could wake Robo up?"
           },
           {
@@ -119,12 +119,12 @@
     },
     {
       "id": "to-the-rocket",
-      "title": "March to the Rocket",
+      "title": "Get to the Rocket",
       "whatYoullLearn": "Steps run in order",
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "March up the trail to the rocket 🚀! Follow the ⭐ stars. Tap ⬆️ ⬆️ ⬆️ ⬆️, then GO.",
+      "instructions": "There's the crashed rocket 🚀💥! Steps run in ORDER. Tap ⬆️ ⬆️ ⬆️ ⬆️ to march up the trail and see the damage, then GO.",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -134,7 +134,7 @@
       "facets": [
         "order-matters"
       ],
-      "success": "Nice marching! Robo did your steps in order, top to bottom.",
+      "success": "Nice marching! Robo did your steps in order, top to bottom, right to the wreck.",
       "intendedSolution": "Tap Up four times to march straight up the trail, collecting every star, then GO.",
       "commonError": "Tapping too few Ups, so Robo stops before the rocket.",
       "hints": [
@@ -212,7 +212,7 @@
             "type": "story",
             "image": "/robo/jr2/beat-seq.webp",
             "caption": "Steps run in **ORDER**, one by one. That's **SEQUENCING**! 🚀",
-            "say": "Robo does your steps in order, from the top one down. Up, up, up, all the way to the rocket.",
+            "say": "Robo marches over to the broken rocket in order, from the top step down. Up, up, up, all the way there.",
             "teacherNote": "Tap each step as you count 1, 2, 3."
           },
           {
@@ -231,12 +231,12 @@
     },
     {
       "id": "gather-parts",
-      "title": "Gather the Rocket Parts",
-      "whatYoullLearn": "Turn a corner to reach the parts",
+      "title": "Find the Fallen Parts",
+      "whatYoullLearn": "Turn a corner to find the parts",
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Three parts flew off the rocket 🔩🔺🪟! Go **up**, then turn and go **right** to grab all three, then reach the rocket. Tap ⬆️ ⬆️ ⬆️ ➡️ ➡️, then GO.",
+      "instructions": "Two parts fell in the grass, a bolt 🔩 and a fin 🔺! Go up, then turn right to find them both, then reach the rocket. Tap ⬆️ ⬆️ ⬆️ ➡️ ➡️, then GO.",
       "estimatedMinutes": 3,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -247,8 +247,8 @@
         "order-matters",
         "plan-route"
       ],
-      "success": "You got all three parts and reached the rocket, the corner turn did it!",
-      "intendedSolution": "Up, up, up along the left, then right, right. Go up then right to round the crater and grab all three parts.",
+      "success": "You found both fallen parts and reached the rocket, the corner turn did it!",
+      "intendedSolution": "Up, up, up along the left to grab the bolt and fin, then right, right to the rocket. Go up then right to round the crater.",
       "commonError": "Turning right too early and missing the parts higher up.",
       "hints": [
         "Watch the Parts counter, you must grab ALL THREE before the rocket.",
@@ -277,11 +277,6 @@
             "x": 0,
             "y": 0,
             "emoji": "🔺"
-          },
-          {
-            "x": 1,
-            "y": 0,
-            "emoji": "🪟"
           }
         ],
         "counterLabel": "Parts",
@@ -329,7 +324,7 @@
             "type": "story",
             "image": "/robo/jr2/beat-turn.webp",
             "caption": "Go **up**, then turn and go **RIGHT** to grab every part 🔩🔺🪟",
-            "say": "The parts are up in the grass and around the corner. Robo goes up first, then turns and goes right to grab them all.",
+            "say": "The parts are scattered around the crash. Robo goes up first, then turns and goes right to find them both.",
             "teacherNote": "Trace the corner in the air: up, then right."
           },
           {
@@ -435,12 +430,12 @@
     },
     {
       "id": "climb-tall",
-      "title": "Such a Tall Climb!",
+      "title": "The Part Stuck Up High",
       "whatYoullLearn": "The same step, over and over, is a lot",
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "The rocket is fixed and TALL! Climb the canyon. Tap ⬆️ Up **five** times to reach the top, grabbing every ⭐, then GO. Phew, that's a lot of tapping!",
+      "instructions": "The last part, the window 🪟, is stuck way up on the cliff! Climb up. Tap ⬆️ Up FIVE times to reach it, then GO. Phew, so many climbs!",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -450,8 +445,8 @@
       "facets": [
         "order-matters"
       ],
-      "success": "You made it to the top! But wow, that was FIVE taps of the same step.",
-      "intendedSolution": "Tap Up five times, then GO. It works, but it's a lot of the same block!",
+      "success": "You reached the window at the top! But wow, that was FIVE taps of the same climb.",
+      "intendedSolution": "Tap Up five times to climb the cliff to the window, then GO. It works, but it's a lot of the same block!",
       "commonError": "Losing count and tapping Up too few times.",
       "hints": [
         "It's a tall climb, tap ⬆️ Up FIVE times to reach the very top.",
@@ -471,12 +466,12 @@
           "y": 0
         },
         "robotEmoji": "🤖",
-        "targetEmoji": "🚀",
+        "targetEmoji": "🪟",
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
           "sceneBg": "/robo/jr2/scene-launch.webp",
-          "target": "/robo/jr2/rocket.webp",
+          "target": "/robo/jr2/part-window.webp",
           "smoothSprite": true,
           "wall": "/robo/jr2/prop-boulder.webp"
         },
@@ -530,29 +525,6 @@
             "y": 5
           }
         ],
-        "collectibles": [
-          {
-            "x": 1,
-            "y": 4,
-            "emoji": "⭐"
-          },
-          {
-            "x": 1,
-            "y": 3,
-            "emoji": "⭐"
-          },
-          {
-            "x": 1,
-            "y": 2,
-            "emoji": "⭐"
-          },
-          {
-            "x": 1,
-            "y": 1,
-            "emoji": "⭐"
-          }
-        ],
-        "counterLabel": "Stars",
         "wallEmoji": "🪨",
         "crashOnWall": true
       },
@@ -565,7 +537,7 @@
             "type": "story",
             "image": "/robo/jr2/beat-loop-pain.webp",
             "caption": "So tall! That's **five** Up blocks in a row. 😅",
-            "say": "The fixed rocket is really tall. To climb it you tap Up, Up, Up, Up, Up, five of the SAME block. That's a lot of tapping!",
+            "say": "The window part is stuck way up on the tall cliff. To climb it you tap Up, Up, Up, Up, Up, five of the same block. That's a lot of climbing!",
             "teacherNote": "Let the tedium land. Count the five taps together and act tired."
           },
           {
@@ -583,7 +555,7 @@
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Don't tap Up five times again! Tap 🔁 Repeat, then ⬆️ Up so it hops INSIDE the loop, then tap GO to boost up the canyon, grabbing every ⭐! 🚀",
+      "instructions": "Don't tap Up five times again! Tap 🔁 Repeat, then ⬆️ Up so it hops INSIDE the loop, then tap GO to climb the cliff and grab the window 🪟!",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-loops-jr",
@@ -593,8 +565,8 @@
       "facets": [
         "repeat-single"
       ],
-      "success": "One Repeat did all five climbs by itself. THAT is a loop!",
-      "intendedSolution": "Tap Repeat, then tap Up so it drops inside the loop. One Repeat block does the Up five times.",
+      "success": "One Repeat climbed the whole cliff and grabbed the window. THAT is a loop!",
+      "intendedSolution": "Tap Repeat, then tap Up so it drops inside the loop. One Repeat block climbs up five times and reaches the window.",
       "commonError": "Stacking five separate Up blocks again instead of using Repeat.",
       "hints": [
         "Tap 🔁 Repeat FIRST, then tap ⬆️ Up so it hops inside the loop's mouth.",
@@ -614,12 +586,12 @@
           "y": 0
         },
         "robotEmoji": "🤖",
-        "targetEmoji": "🚀",
+        "targetEmoji": "🪟",
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
           "sceneBg": "/robo/jr2/scene-launch.webp",
-          "target": "/robo/jr2/rocket.webp",
+          "target": "/robo/jr2/part-window.webp",
           "smoothSprite": true,
           "wall": "/robo/jr2/prop-boulder.webp"
         },
@@ -678,29 +650,6 @@
             "y": 5
           }
         ],
-        "collectibles": [
-          {
-            "x": 1,
-            "y": 4,
-            "emoji": "⭐"
-          },
-          {
-            "x": 1,
-            "y": 3,
-            "emoji": "⭐"
-          },
-          {
-            "x": 1,
-            "y": 2,
-            "emoji": "⭐"
-          },
-          {
-            "x": 1,
-            "y": 1,
-            "emoji": "⭐"
-          }
-        ],
-        "counterLabel": "Stars",
         "wallEmoji": "🪨",
         "crashOnWall": true
       },
@@ -723,7 +672,7 @@
             "type": "story",
             "image": "/robo/jr2/beat-loop-boing.webp",
             "caption": "One **REPEAT** boosts Robo all the way up! That's a **LOOP**! 🔁",
-            "say": "A Repeat loop does the same move over and over. Put ONE Up inside Repeat and it boosts Robo up five times by itself.",
+            "say": "A Repeat loop does the same climb over and over. Put ONE Up inside Repeat and it climbs the cliff five times by itself and grabs the window.",
             "teacherNote": "This is the big idea. Say LOOP slowly and clearly."
           },
           {
@@ -759,7 +708,7 @@
             "type": "recap",
             "scene": "rj-recap",
             "caption": "You learned three **big ideas** ⭐",
-            "say": "You did it! Look at everything you learned. You started your code with GO, that's an EVENT. You put your steps in ORDER, that's sequencing. And you used one Repeat to do many moves, that's a LOOP. You are a real coder!",
+            "say": "You did it! You started your code with GO, that's an EVENT. You put your steps in ORDER. And you used one Repeat to climb the cliff, that's a LOOP. You fixed the whole rocket. You are a real coder!",
             "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
           },
           {
@@ -779,22 +728,22 @@
     },
     {
       "id": "blast-off",
-      "title": "Blast Off Home!",
+      "title": "Robo's Rocket Is Fixed!",
       "whatYoullLearn": "You wrote real code",
       "conceptIds": [
         "shipping-mindset"
       ],
       "stepType": "celebrate",
       "estimatedMinutes": 1,
-      "instructions": "You fixed the rocket and got Robo in! 🎉 Tap the button to save your game to your Portfolio.",
+      "instructions": "You found every part and fixed the whole rocket! 🎉 Tap the button to save your game to your Portfolio.",
       "cta": {
         "action": "visit-portfolio",
         "label": "Visit my Portfolio"
       },
-      "finaleTitle": "Robo is flying home! 🚀",
-      "finaleKicker": "🚀 Blast Off!",
-      "finaleEmoji": "🚀",
-      "finaleBody": "You started the code, put every step in order, gathered all three parts, and used ONE Repeat loop to climb aboard. Now Robo is zooming home, that's real code YOU wrote!",
+      "finaleTitle": "The rocket is FIXED! 🚀",
+      "finaleKicker": "🔧 All Fixed!",
+      "finaleEmoji": "🔧",
+      "finaleBody": "You found every part and fixed the whole rocket, the bolt, the fin, and the window stuck way up high. Now it powers up and roars to life. You fixed it with real code YOU wrote!",
       "theory": {
         "title": "Robo is flying home!",
         "graphic": "shipping-mindset",
@@ -803,8 +752,8 @@
           {
             "type": "story",
             "image": "/robo/jr2/slide-5.webp",
-            "caption": "**Blast off!** Robo is flying home. 🚀⭐",
-            "say": "Look what you did! You fixed the whole rocket and Robo is zooming home through the clouds. You are a real coder!",
+            "caption": "**All fixed!** The rocket roars to life. 🚀🔧",
+            "say": "Look what you did! You found every part and fixed the whole rocket. Now it powers up and roars to life. You are a real coder!",
             "teacherNote": "Recap: start, order, gather, and a loop. Celebrate every child by name."
           }
         ]
