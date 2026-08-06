@@ -851,6 +851,21 @@ const TheoryBeat = z.object({
         })
         .optional(),
       counter: z.object({ label: z.string(), n: z.number().int().positive().optional() }).optional(),
+      /** A coded, ANIMATED teaching visual, keyed into LESSON_DIAGRAMS.
+       *  Enumerated on purpose: the explainer object is non-strict, so an
+       *  unlisted key used to sail through validation and then render nothing
+       *  at all at class time — a silently blank teaching slide in front of a
+       *  child. A typo must fail `pnpm validate:lessons`, not the lesson. */
+      diagram: z
+        .enum([
+          // world-cup-penalties
+          "variable-boxes", "set-replace", "aim-choice", "repeat-kicks", "value-band",
+          "whistle-event", "if-else-fork", "else-covers", "five-lives", "kit-flow",
+          "qualifier-board",
+          // cookie-jar
+          "count-one-by-one", "five-and-some-more", "make-ten", "missing-part",
+        ])
+        .optional(),
     })
     .optional(),
   /** A themed "Nonna's Recipe Card" concept slide (the pizza content-design

@@ -19,6 +19,7 @@
  *  Shared palette mirrors the app: ink outlines, Blockly-family block colours
  *  (variables purple, loops orange, events yellow, sensor teal, shoot green).
  */
+import { COOKIE_DIAGRAMS } from "@/components/concepts/CookieDiagrams";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
 import { useStore } from "@/store";
@@ -788,6 +789,10 @@ export const JOURNEY_ICONS: Record<string, ComponentType<IconProps>> = {
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  // THE COOKIE JAR's I-DO diagrams. Kept in their own file because they share
+  // no primitives with the football set, but registered here so ExplainerSlide
+  // resolves every lesson's diagrams through one map.
+  ...COOKIE_DIAGRAMS,
   "variable-boxes": VariableBoxesDiagram,
   "set-replace": SetReplaceDiagram,
   "aim-choice": AimChoiceDiagram,

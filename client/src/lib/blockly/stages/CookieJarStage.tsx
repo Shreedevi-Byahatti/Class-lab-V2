@@ -118,6 +118,59 @@ function Plate({ n, selected, wrong, onClick, disabled, big = true, innerRef }: 
   );
 }
 
+/** The counting board's target: a big china PLATE with a five-frame on it.
+ *
+ *  This step used to render `GlassJar` with `goal=5`, so the first board a
+ *  child touches showed a JAR of five and called it "full! 😋" in green — two
+ *  steps after the lesson taught, and the whole spine depends on, "a full jar
+ *  is TEN cookies". The lesson's own copy calls this object a plate throughout
+ *  ("Tap 5 cookies onto the plate"). The jar now always means ten; counting
+ *  happens on a plate.
+ */
+function BigPlate({ held, target, w = 300 }: { held: number; target: number; w?: number }) {
+  const full = held >= target;
+  const cols = Math.min(target, 5);
+  const rows = Math.ceil(target / cols);
+  const slot = Math.floor((w * 0.74) / cols) - 8;
+  return (
+    <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: w * 0.035 }}>
+      <span style={{ position: "relative", width: w, aspectRatio: "1 / .66",
+        borderRadius: "50% / 60%",
+        background: "radial-gradient(ellipse at 50% 34%, #ffffff 0%, #fdf4e4 58%, #eddcc0 100%)",
+        border: `${Math.max(4, w * 0.017)}px solid ${full ? "#2f8f4e" : "#e3c99c"}`,
+        boxShadow: full
+          ? "0 0 0 6px rgba(47,143,78,.2), 0 14px 26px rgba(90,51,18,.3)"
+          : "0 14px 26px rgba(90,51,18,.3), inset 0 6px 14px rgba(255,255,255,.9)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        transition: "border-color .25s ease, box-shadow .25s ease" }}>
+        <span style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, ${slot}px)`, gap: w * 0.022 }}>
+          {Array.from({ length: rows * cols }).map((_, i) => {
+            if (i >= target) return <span key={i} />;
+            const on = i < held;   // fills LEFT to RIGHT, matching the deck
+            return (
+              <span key={i} className={on ? "cj-drop" : ""}
+                style={{ width: slot, height: slot, borderRadius: "50%",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  background: on ? "transparent" : "rgba(120,90,55,.09)",
+                  border: on ? "none" : `${Math.max(2, w * 0.007)}px dashed rgba(122,86,44,.4)` }}>
+                {on && <Cookie size={slot * 0.94} />}
+              </span>
+            );
+          })}
+        </span>
+      </span>
+      <span style={{ padding: `${w * 0.012}px ${w * 0.06}px`, borderRadius: 999, whiteSpace: "nowrap",
+        background: full ? "#2f8f4e" : "rgba(70,44,16,.9)",
+        border: `${Math.max(2, w * 0.012)}px solid ${full ? "#a8e8ba" : "rgba(255,238,208,.55)"}`,
+        boxShadow: "0 3px 9px rgba(60,34,10,.4)", lineHeight: 1.1 }}>
+        <span style={{ fontSize: w * 0.115, fontWeight: 900, color: "#fff" }}>
+          {full ? "that's five! 🎉" : <>{held}<span style={{ opacity: .6 }}>/{target}</span></>}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 /** A REAL GLASS JAR — the drawn one, not a rectangle with a lid on it.
  *
  *  The first build rendered a pale rounded box of dots and called it a jar,
@@ -153,8 +206,12 @@ function GlassJar({ held, size, highlight, onClick, w = 300, goal, golden }: {
   const cols = slots >= 10 ? 5 : Math.min(slots, 5);
   const rows = Math.ceil(slots / cols);
   const full = held >= target;
-  // bottom row fills first
-  const filledAt = (r: number, c: number) => (rows - 1 - r) * cols + c < held;
+  /** Fills TOP-LEFT first, the standard ten-frame reading order — the same
+   *  order the teaching deck uses (`i < filled`) and the same order this
+   *  board's own Plate uses. It used to fill bottom-row-first, so a 7 read as
+   *  a full BOTTOM row plus 2 above, contradicting step 3's "the top row
+   *  always holds five" and disagreeing with both other representations. */
+  const filledAt = (r: number, c: number) => r * cols + c < held;
 
   return (
     <button type="button" onClick={onClick} disabled={!onClick || full}
@@ -285,6 +342,13 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
     /** Was the jar that just landed filled with NO wrong guess? Read straight
      *  off the sim at the moment it completes, because `sim.misses` resets. */
     const [lastGolden, setLastGolden] = useState(false);
+    /** The number bond the child just made, e.g. {a:6, b:4}. Stamped ON the jar
+     *  at the moment of the merge and held through the celebration.
+     *  Without it the single instant this lesson exists for — two parts becoming
+     *  ten — put no 6, no 4 and no 10 anywhere on screen: both plate numerals
+     *  rode the flight animation out to opacity 0 and the jar said "full!".
+     *  Pizza stamps 1/4 into every wedge the moment the count is right. */
+    const [bond, setBond] = useState<{ a: number; b: number } | null>(null);
     /** Which finish-mode jars were completed clean, so they keep their ribbon. */
     const [goldenJars, setGoldenJars] = useState<Set<number>>(() => new Set());
 
@@ -319,6 +383,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       setMerging(null);
       setJustFilled(false);
       setLastGolden(false);
+      setBond(null);
       setGoldenJars(new Set());
       wonRef.current = false;
       setWon(false);
@@ -360,13 +425,24 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       // so sim.slide() was never reached and the guess was never counted.
       const makesTen = sim.propose(a, i);
       if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); bump(); return; }
+      // read the parts now — slide() removes the plates
+      const partA = sim.plates[a];
+      const partB = sim.plates[i];
       // Play the flight FIRST, commit to the sim when it lands.
       setPicked(null);
       const landFill = (clean: boolean) => {
         setLastGolden(clean);
+        setBond({ a: partA, b: partB });
         setJustFilled(true);
-        fillTimer.current = window.setTimeout(() => { fillTimer.current = null; setJustFilled(false); },
-          REDUCED_MOTION ? 1200 : 950);
+        // Long enough to read the bond and watch the jar sail to the shelf.
+        // This used to also empty the jar; it no longer does — the jar the
+        // child filled now leaves by FLYING TO THE SHELF, and a fresh empty one
+        // fades in behind it, so the work is never silently erased.
+        fillTimer.current = window.setTimeout(() => {
+          fillTimer.current = null;
+          setJustFilled(false);
+          setBond(null);
+        }, REDUCED_MOTION ? 1600 : 1450);
       };
       if (REDUCED_MOTION) { const clean = sim.misses === 0; sim.slide(a, i); bump(); flashCheer(); landFill(clean); playOrderComplete(); return; }
       const row = rowRef.current;
@@ -437,6 +513,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-pulse  { animation: cj-pulse .7s ease-in-out 1 }
           @keyframes cj-spark { 0%,100%{transform:scale(.55) rotate(0deg);opacity:.35} 50%{transform:scale(1.15) rotate(18deg);opacity:1} }
           .cj-spark  { animation: cj-spark 1.5s ease-in-out infinite }
+          @keyframes cj-stamp { 0%{transform:scale(2.1) rotate(-9deg);opacity:0} 55%{transform:scale(.94) rotate(2deg);opacity:1} 75%{transform:scale(1.06) rotate(0deg)} 100%{transform:scale(1) rotate(0deg);opacity:1} }
+          .cj-stamp  { animation: cj-stamp .42s cubic-bezier(.2,1.5,.5,1) both }
           @keyframes cj-drop { 0%{transform:translateY(-22px) scale(.6);opacity:0} 60%{transform:translateY(3px) scale(1.08)} 100%{transform:translateY(0) scale(1);opacity:1} }
           .cj-drop   { animation: cj-drop .34s cubic-bezier(.34,1.56,.64,1) both }
           .cj-shake  { animation: cj-shake .52s ease-in-out }
@@ -450,7 +528,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
           .cj-lift   { transform: translateY(-8px) }
           @media (prefers-reduced-motion: reduce){
             .cj-shake,.cj-pop,.cj-float,.cj-breathe,.cj-hop,.cj-steam,
-            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb,.cj-pulse,.cj-drop,.cj-spark{ animation:none !important }
+            .cj-fly,.cj-born,.cj-toshelf,.cj-munch,.cj-crumb,.cj-pulse,.cj-drop,.cj-spark,.cj-stamp{ animation:none !important }
             .cj-plate:hover:not(:disabled){ transform:none }
           }
         `}</style>
@@ -524,7 +602,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
 
           {sim.mode === "take" && (
             <>
-              <GlassJar held={sim.plate} size={sim.jar} goal={sim.target} w={264} />
+              <BigPlate held={sim.plate} target={sim.target} w={286} />
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", maxWidth: 400 }}>
                 {Array.from({ length: sim.tray }).map((_, i) => (
                   // key by REMAINING-COUNT position from the end, so removing one
@@ -549,8 +627,26 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
             {/* THE JAR the child is filling. It was missing entirely: the board
                 said "find two plates that make ten" with no ten-shaped thing on
                 screen to put them in. */}
-            <GlassJar held={justFilled ? sim.jar : 0} size={sim.jar} w={252}
-              highlight={justFilled} golden={justFilled && lastGolden} />
+            {/* The target jar, and — when one has just been filled — the jar
+                being BORN at the plates' meeting point and sailing to the shelf.
+                `cj-born` and `cj-toshelf` were declared at :427-433 and applied
+                to no element in the file, while the comment above them called
+                this "the beat the whole lesson is built around". It now runs. */}
+            <div style={{ position: "relative" }}>
+              <GlassJar held={justFilled ? sim.jar : 0} size={sim.jar} w={252}
+                highlight={justFilled} golden={justFilled && lastGolden} />
+
+              {/* the bond, stamped across the jar */}
+              {bond && (
+                <div className="cj-stamp" style={{ position: "absolute", left: 0, right: 0, top: "34%",
+                  textAlign: "center", pointerEvents: "none", zIndex: 4,
+                  fontSize: 44, fontWeight: 900, color: "#fff", letterSpacing: "-.02em",
+                  WebkitTextStroke: "3px #6b4212",
+                  textShadow: "0 3px 0 rgba(107,66,18,.55), 0 6px 14px rgba(60,34,8,.5)" }}>
+                  {bond.a} + {bond.b} = {sim.jar}
+                </div>
+              )}
+            </div>
             <div ref={rowRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 16,
               justifyContent: "center", maxWidth: 640 }}>
               {sim.plates.map((n, i) => {

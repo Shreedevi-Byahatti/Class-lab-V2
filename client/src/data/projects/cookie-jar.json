@@ -98,19 +98,17 @@
         "body": "Tap a cookie. It goes on the plate. Count as you go.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "One tap, one cookie",
-            "figure": {
-              "kind": "tenFrame",
-              "size": 5,
-              "filled": 3,
-              "label": "one for each hole"
+            "caption": "Watch: one tap, one cookie",
+            "explainer": {
+              "term": "Watch: one tap, one cookie",
+              "text": "Count them with me. One… two… three… four… five. The LAST number you say is how many there are.",
+              "diagram": "count-one-by-one"
             },
-            "say": "Every time you tap, ONE cookie hops onto the plate. One tap, one cookie. Count out loud as they land.",
+            "say": "Count them with me. One… two… three… four… five. The LAST number you say is how many there are.",
+            "teacherNote": "Point at each cookie as it lands and count out loud together. Then ask: how many? The answer is the last number said — that is the whole idea of this step.",
             "concept": "one-to-one",
-            "level": "recognize",
             "objective": "One tap puts exactly one cookie in one place.",
-            "teacherNote": "I-DO. Point at each filled hole and count 'one, two, three', then point at the two empty ones. This is one-to-one correspondence: one tap accounts for exactly one cookie in exactly one place."
+            "level": "recognize"
           },
           {
             "type": "story",
@@ -148,19 +146,17 @@
         "body": "The top row holds five. The rest sit underneath.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "The last number is how many",
-            "figure": {
-              "kind": "tenFrame",
-              "size": 10,
-              "filled": 7,
-              "label": "seven"
+            "caption": "Watch: five, and some more",
+            "explainer": {
+              "term": "Watch: five, and some more",
+              "text": "The top row always holds five. So this is five… and two more. Seven!",
+              "diagram": "five-and-some-more"
             },
-            "say": "Count them: one, two, three, four, five... six, seven. The LAST number you say is how many. Seven!",
+            "say": "The top row always holds five. So this is five… and two more. Seven!",
+            "teacherNote": "Cover the bottom row with your hand and ask how many are on top. Five, always. Then uncover: five and two more.",
             "concept": "how-many",
-            "level": "recognize",
             "objective": "The last number said when counting is the total.",
-            "teacherNote": "I-DO. Count the top row of five, then the two below. Say SEVEN loudly and separately at the end, then ask 'how many?' and wait for them to say seven back without recounting."
+            "level": "recognize"
           },
           {
             "type": "story",
@@ -191,19 +187,17 @@
         "body": "Tap one plate. Then tap another. Ten makes a full jar.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "Two plates make ten",
-            "figure": {
-              "kind": "tenFramePair",
-              "size": 10,
-              "a": 6,
-              "b": 4
+            "caption": "Watch: two plates make ten",
+            "explainer": {
+              "term": "Watch: two plates make ten",
+              "text": "Six cookies… and four more cookies… all together they fill the jar. Six and four make ten!",
+              "diagram": "make-ten"
             },
-            "say": "Watch. Six cookies here. Four cookies here. Slide them together and the jar is FULL. Six and four make ten. That is a pair.",
+            "say": "Six cookies… and four more cookies… all together they fill the jar. Six and four make ten!",
+            "teacherNote": "Say the two parts out loud as they pour in, then the whole. Six and four make ten. This is the sentence the child should be able to say by the end of the lesson.",
             "concept": "make-ten",
-            "level": "recognize",
             "objective": "See that two parts join to make one full ten.",
-            "teacherNote": "I-DO. This is the modelling beat the lesson was missing — the child must SEE one bond made end to end before being asked to find one. Point at each frame, count both aloud, then say 'six and four make TEN' and slide your hands together. Do it twice."
+            "level": "recognize"
           },
           {
             "type": "story",
@@ -309,6 +303,16 @@
         "title": "How many missing?",
         "body": "Some jars have gaps. Find the plate that fits.",
         "beats": [
+          {
+            "caption": "Watch: how many are missing?",
+            "explainer": {
+              "term": "Watch: how many are missing?",
+              "text": "This jar has eight. Look at the holes — one, two. It needs two more. Eight and two make ten!",
+              "diagram": "missing-part"
+            },
+            "say": "This jar has eight. Look at the holes — one, two. It needs two more. Eight and two make ten!",
+            "teacherNote": "Count the HOLES, not the cookies. That is the trick for this whole step, and it is why the empty slots are drawn as boldly as the cookies."
+          },
           {
             "type": "story",
             "caption": "Look at the empty spaces 🍪",

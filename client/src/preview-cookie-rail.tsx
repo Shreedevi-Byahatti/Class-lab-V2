@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { CookieKitchenRail } from "./components/workspace/SproutSidebar";
 import { CookieJarStage } from "./lib/blockly/stages/CookieJarStage";
 import { COOKIE_LEVELS } from "./lib/blockly/stages/cookieSim";
+import { COOKIE_DIAGRAMS } from "./components/concepts/CookieDiagrams";
 import "./index.css";
 
 const v = new URLSearchParams(location.search).get("v") ?? "rail";
@@ -15,7 +16,7 @@ const v = new URLSearchParams(location.search).get("v") ?? "rail";
 function Nav() {
   return (
     <div style={{ display: "flex", gap: 8, padding: "8px 12px", font: "600 12px system-ui", flexWrap: "wrap" }}>
-      {["rail", "feed", ...Object.keys(COOKIE_LEVELS)].map((k) => (
+      {["rail", "feed", "teach", ...Object.keys(COOKIE_LEVELS)].map((k) => (
         <a key={k} href={`?v=${k}`}
           style={{ padding: "3px 10px", borderRadius: 6, textDecoration: "none",
             background: k === v ? "#7c5cff" : "#2a2530", color: "#fff" }}>{k}</a>
@@ -51,7 +52,16 @@ function App() {
   return (
     <div>
       <Nav />
-      {v === "feed" ? <FeedDemo /> : v === "rail" ? (
+      {v === "teach" ? (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, padding: "0 12px" }}>
+          {Object.entries(COOKIE_DIAGRAMS).map(([k, D]) => (
+            <div key={k}>
+              <div style={{ font: "700 12px system-ui", marginBottom: 4, opacity: .75 }}>{k}</div>
+              <div style={{ height: 260, background: "#fff", borderRadius: 10, padding: 8 }}><D /></div>
+            </div>
+          ))}
+        </div>
+      ) : v === "feed" ? <FeedDemo /> : v === "rail" ? (
         <div style={{ display: "flex", gap: 14, padding: "0 12px", flexWrap: "wrap" }}>
           {[0, 5, 25, 55, 85].map((c, i) => (
             <div key={c} style={{ width: 300, height: 620, borderRadius: 10, overflow: "hidden" }}>
