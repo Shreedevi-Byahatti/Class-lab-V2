@@ -823,7 +823,7 @@ const TheoryBeat = z.object({
       "tiny-step", "shootout-pick-player", "shootout-pick-lane",
       "shootout-whistle", "shootout-read-jump",
       // cookie-jar — the child DOES the idea instead of watching it
-      "cookie-count-in", "cookie-which-plate", "cookie-count-holes",
+      "cookie-count-in", "cookie-which-plate", "cookie-count-holes", "cookie-report-card",
     ])
     .optional(),
   /** A text-forward DEFINITION / explainer slide (no visual scene) for ideas
@@ -1050,7 +1050,7 @@ const Task = z
         "tiny-step", "shootout-pick-player", "shootout-pick-lane",
         "shootout-whistle", "shootout-read-jump",
         // cookie-jar — the child DOES the idea instead of watching it
-        "cookie-count-in", "cookie-which-plate", "cookie-count-holes",
+        "cookie-count-in", "cookie-which-plate", "cookie-count-holes", "cookie-report-card",
       ])
       .optional(),
     rescuesFriend: z.string().optional(),

@@ -178,7 +178,11 @@ export function LevelCompleteSplash({
             </div>
           ) : (
             <p className="text-[15px] mb-7" style={{ color: "var(--ctp-subtext1)" }}>
-              {taskTitle}, complete!
+              {/* Step titles are often phrases or questions ("How many missing?"),
+                  so gluing ", complete!" onto them produced a question mark
+                  mid-sentence — on the last frame a parent sees. Quote the title
+                  instead, which reads correctly whatever its punctuation. */}
+              &ldquo;{taskTitle}&rdquo; &mdash; done!
             </p>
           )}
           <button

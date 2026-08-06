@@ -26,6 +26,16 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createCookieSim, type CookieConfig as CookieSimConfig } from "./cookieSim";
 import { playPlaceTopping, playDing, playSlice, playOrderComplete, preloadPuzzleSfx, isMuted, toggleMuted } from "@/lib/sfx";
+import { useStore } from "@/store";
+
+/** Speak to the right rail — the same channel PizzaStage uses (12 call sites)
+ *  so Nonna reacts while the child is mid-puzzle.
+ *  The Cookie Jar's teaching try-its already ping it, but the BOARD never did,
+ *  so Munch came alive during the slides and then went silent for the four
+ *  minutes the child actually spends playing. A fair tap earns a nod, a wrong
+ *  pair a head-tilt, a filled jar a cheer. */
+const pingRail = (kind: "place" | "mistake" | "orderDone") =>
+  useStore.getState().pulseRail(kind);
 
 export type CookieConfig = CookieSimConfig & {
   /** A line for the TEACHER to read aloud. Never needed by the child. */
@@ -298,7 +308,7 @@ function GlassJar({ held, size, highlight, onClick, w = 300, goal, golden }: {
 /** Back-compat alias so existing call sites keep working. */
 const Jar = GlassJar;
 
-export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; onWin?: () => void }>(
+export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; onWin?: (stars?: number) => void }>(
   function CookieJarStage({ config, onWin }, ref) {
     const [resetKey, setResetKey] = useState(0);
     const [won, setWon] = useState(false);
@@ -365,11 +375,16 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       return () => window.clearInterval(t);
     }, []);
 
-    const solve = useCallback(() => {
+    /** Stars = how many jars were filled with no wrong guess.
+     *  Every win used to hand back a flat three, so the five-minute
+     *  missing-part climax and a three-minute counting step produced an
+     *  identical screen — and the golden jars the child had actually earned
+     *  went unmentioned the moment the splash covered the board. */
+    const solve = useCallback((stars: number) => {
       if (wonRef.current) return;
       wonRef.current = true;
       setWon(true);
-      onWin?.();
+      onWin?.(stars);
     }, [onWin]);
 
     useEffect(() => () => {
@@ -417,20 +432,21 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
 
     const tapPlate = (i: number) => {
       if (won || sim.mode !== "fill" || merging) return;
-      if (picked === null) { setPicked(i); playPlaceTopping(); return; }
+      if (picked === null) { setPicked(i); playPlaceTopping(); pingRail("place"); return; }
       if (picked === i) { setPicked(null); return; }
       const a = picked;
       // Ask the MODEL, never re-derive the rule here. The view used to compute
       // `plates[a] + plates[i] === jar` itself and return early on a wrong pair,
       // so sim.slide() was never reached and the guess was never counted.
       const makesTen = sim.propose(a, i);
-      if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); bump(); return; }
+      if (!makesTen) { flashWrong([a, i]); setPicked(null); playSlice(); pingRail("mistake"); bump(); return; }
       // read the parts now — slide() removes the plates
       const partA = sim.plates[a];
       const partB = sim.plates[i];
       // Play the flight FIRST, commit to the sim when it lands.
       setPicked(null);
       const landFill = (clean: boolean) => {
+        pingRail("orderDone");
         setLastGolden(clean);
         setBond({ a: partA, b: partB });
         setJustFilled(true);
@@ -483,9 +499,9 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
       const j = pickedJar;
       if (sim.drop(j, p)) {
         if (clean) setGoldenJars((g) => new Set(g).add(j));
-        setPickedJar(null); bump(); flashCheer(); playOrderComplete();
+        setPickedJar(null); bump(); flashCheer(); playOrderComplete(); pingRail("orderDone");
       }
-      else { flashWrong([1000 + p]); playSlice(); }
+      else { flashWrong([1000 + p]); playSlice(); pingRail("mistake"); }
     };
 
     return (
@@ -611,7 +627,7 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
                   <button key={`tray-${sim.tray - i}`} type="button" aria-label="Take one cookie" className="cj-plate cj-pop"
                     onClick={() => {
                       if (won || sim.plate >= sim.target) return; // no false "yes" once the order is met
-                      sim.take(); bump(); playPlaceTopping();
+                      sim.take(); bump(); playPlaceTopping(); pingRail("place");
                     }}
                     disabled={won || sim.plate >= sim.target}
                     style={{ background: "transparent", border: "none", padding: 3, cursor: won ? "default" : "pointer" }}>
@@ -729,7 +745,8 @@ export const CookieJarStage = forwardRef<MazeStageRef, { config: CookieConfig; o
             setMunching(true);
             playOrderComplete();
             window.setTimeout(() => setMunching(false), REDUCED_MOTION ? 0 : 1400);
-            solve();
+            // take-mode boards have no jars to earn gold on, so they keep 3
+            solve(sim.mode === "take" ? 3 : Math.max(1, sim.golden));
           }}
           aria-label={won ? "Munch is happy" : "Give the cookies to Munch"}
           className={done && !won ? "cj-hop" : ""}

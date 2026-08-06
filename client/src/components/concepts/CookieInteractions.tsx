@@ -32,6 +32,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
+import { CookieReportCard } from "@/components/concepts/CookieReportCard";
 
 /** Speak to the right rail. Same channel PizzaStage uses so Nonna reacts
  *  mid-puzzle — the Cookie Jar simply never spoke on it, which is why the rail
@@ -264,7 +265,8 @@ function CountTheHoles({ onDone }: { onDone: () => void }) {
   );
 }
 
-export const COOKIE_INTERACTIONS: Record<string, React.ComponentType<{ onDone: () => void }>> = {
+export const COOKIE_INTERACTIONS: Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>> = {
+  "cookie-report-card": CookieReportCard,
   "cookie-count-in": CountThemIn,
   "cookie-which-plate": WhichPlateFills,
   "cookie-count-holes": CountTheHoles,

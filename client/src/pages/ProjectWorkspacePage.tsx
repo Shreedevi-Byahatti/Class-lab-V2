@@ -879,7 +879,7 @@ export function ProjectWorkspacePage() {
     // Stamp the task as 'genuinely solved', unlocks the 'I did it!' CTA
     // for this taskId so the kid can't fake completion without actually
     // running their code to a win state.
-    markTaskWon(projectId, tid);
+    markTaskWon(projectId, tid, stars);
     // Rescue-arc bookkeeping: if this task rescues a friend AND the friend
     // isn't already in the crew, add them. The CrewPanel will re-render
     // immediately; the splash reads task.rescuesFriend below to play the

@@ -281,6 +281,28 @@
         "body": "Six plates. Three jars. Find every pair.",
         "beats": [
           {
+            "caption": "Watch: find the pairs",
+            "explainer": {
+              "term": "Find the pairs",
+              "text": "Six plates. Look for two that make ten, then two more, then two more. Three jars!",
+              "diagram": "make-ten"
+            },
+            "say": "Six plates this time. Find two that make ten. Then two more. Then two more. Three jars!",
+            "teacherNote": "Say the pairs out loud as they find them. If they stall, cover all but two plates with your hands so they only have to judge one pair at a time.",
+            "concept": "make-ten",
+            "objective": "See that two parts join to make one full ten.",
+            "level": "recognize"
+          },
+          {
+            "caption": "Your turn: which plate fills it?",
+            "interaction": "cookie-which-plate",
+            "say": "Have a go before the big one.",
+            "teacherNote": "One rehearsal before a three-jar board. Wrong plates bounce; nothing is lost.",
+            "concept": "make-ten",
+            "objective": "See that two parts join to make one full ten.",
+            "level": "recognize"
+          },
+          {
             "type": "story",
             "caption": "More cookies! Three jars to fill 🍪🍪🍪",
             "say": "Munch is still hungry. Six plates this time, and they make three full jars. Take your time and find each partner.",
@@ -476,6 +498,24 @@
             "teacherNote": "SAY: TEACHER: celebrate, then ask the one question below out loud.  ||  ASK ALOUD, do not show it as text: 'If a jar has 6 cookies, how many more to fill it?' Wait. If they say 4, celebrate loudly. If not, show them a jar with 6 and count the gaps together. Either way this is the right place to end.",
             "image": "/cookie/s6-munch-full.webp",
             "imageDescription": "Munch sitting back with a happy round tummy beside three completely full jars."
+          },
+          {
+            "caption": "Look what you did",
+            "interaction": "cookie-report-card",
+            "say": "Look at that. At the start you weren't sure. Now you know it.",
+            "teacherNote": "Turn to the parent here. Point at the two answers side by side — that is the learning, not the cookie count."
+          },
+          {
+            "caption": "Munch found a BIGGER jar…",
+            "figure": {
+              "kind": "tenFramePair",
+              "size": 10,
+              "a": 10,
+              "b": 10
+            },
+            "say": "Uh oh. Munch found a bigger jar. This one holds twenty. Can you fill that one next time?",
+            "teacherNote": "The hook. Leave it on screen while you talk to the parent about the next class.",
+            "type": "cliffhanger"
           }
         ]
       }

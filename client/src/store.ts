@@ -129,6 +129,11 @@ export type ProjectStateLocal = {
    *  until the task's id lands here (for tasks that have a stage at all;
    *  theory-only tasks have no win condition and stay clickable). */
   wonTaskIds: string[];
+  /** Per-task quality of the win, not just that it happened. THE COOKIE JAR
+   *  writes the number of jars filled with no wrong guess, so the ending can
+   *  report something a child who tapped at random cannot have earned. Keyed by
+   *  taskId; absent for every other lesson. */
+  taskStars?: Record<string, number>;
   /** Per-task attempt counter (keyed by task id). Each real run/generate of a
    *  task increments it. Enforces the per-step try cap (AI tasks: 3, non-AI: 5)
    *  so a student can't endlessly regenerate AI images or brute-force a level.
@@ -324,7 +329,7 @@ export type StoreState = {
   /** Record that a task's stage just emitted a 'win' so the 'I did it!'
    *  CTA can unlock for that task. Called from the workspace's
    *  handleMazeWin path. Idempotent (de-duped). */
-  markTaskWon(projectId: string, taskId: string): void;
+  markTaskWon(projectId: string, taskId: string, stars?: number): void;
   /** Stamp the story onboarding as seen for this project + namespace so
    *  it doesn't auto-replay on every workspace mount. */
   markIntroSeen(projectId: string): void;
@@ -391,6 +396,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   xpAwardedTaskIds: [],
   checkpointsSeen: [],
   wonTaskIds: [],
+  taskStars: {},
   taskAttempts: {},
   introSeen: false,
   appLabProjects: {},
@@ -1087,15 +1093,25 @@ export const useStore = create<StoreState>()(
           };
         }),
 
-      markTaskWon: (projectId, taskId) =>
+      markTaskWon: (projectId, taskId, stars) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           const won = p.wonTaskIds ?? [];
-          if (won.includes(taskId)) return s;
+          // Record the BEST result if the child replays a board, so a retry can
+          // only ever help them — never quietly downgrade what they earned.
+          const prev = p.taskStars?.[taskId];
+          const stars2 = typeof stars === "number"
+            ? { ...(p.taskStars ?? {}), [taskId]: Math.max(prev ?? 0, stars) }
+            : p.taskStars;
+          if (won.includes(taskId) && stars2 === p.taskStars) return s;
           return {
             projects: {
               ...s.projects,
-              [projectId]: { ...p, wonTaskIds: [...won, taskId] },
+              [projectId]: {
+                ...p,
+                wonTaskIds: won.includes(taskId) ? won : [...won, taskId],
+                taskStars: stars2,
+              },
             },
           };
         }),
