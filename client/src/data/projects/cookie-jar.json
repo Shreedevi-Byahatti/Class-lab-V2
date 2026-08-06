@@ -111,6 +111,15 @@
             "level": "recognize"
           },
           {
+            "caption": "Your turn: count them in",
+            "interaction": "cookie-count-in",
+            "say": "Now you do it. Tap one cookie at a time, and say the number with me.",
+            "teacherNote": "Let the child tap and count aloud. Stop them at five and ask 'how many?' — the answer is the last number they said.",
+            "concept": "one-to-one",
+            "objective": "One tap puts exactly one cookie in one place.",
+            "level": "recognize"
+          },
+          {
             "type": "story",
             "caption": "Tap five cookies 🍪",
             "say": "Tap a cookie and it hops onto the plate. Let's count together, out loud: one... two... three... four... five!",
@@ -195,6 +204,15 @@
             },
             "say": "Six cookies… and four more cookies… all together they fill the jar. Six and four make ten!",
             "teacherNote": "Say the two parts out loud as they pour in, then the whole. Six and four make ten. This is the sentence the child should be able to say by the end of the lesson.",
+            "concept": "make-ten",
+            "objective": "See that two parts join to make one full ten.",
+            "level": "recognize"
+          },
+          {
+            "caption": "Your turn: which plate fills it?",
+            "interaction": "cookie-which-plate",
+            "say": "The jar has six. Which plate makes it ten? Have a go.",
+            "teacherNote": "If they pick wrong the plate just bounces back and Munch tilts his head. Ask them to count the empty holes first, then look at the plates again.",
             "concept": "make-ten",
             "objective": "See that two parts join to make one full ten.",
             "level": "recognize"
@@ -312,6 +330,12 @@
             },
             "say": "This jar has eight. Look at the holes — one, two. It needs two more. Eight and two make ten!",
             "teacherNote": "Count the HOLES, not the cookies. That is the trick for this whole step, and it is why the empty slots are drawn as boldly as the cookies."
+          },
+          {
+            "caption": "Your turn: count the holes",
+            "interaction": "cookie-count-holes",
+            "say": "Tap each empty space. How many are missing?",
+            "teacherNote": "This is the move for the whole step: count the HOLES, not the cookies."
           },
           {
             "type": "story",

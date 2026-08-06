@@ -814,7 +814,18 @@ const TheoryBeat = z.object({
   /** When set, this beat is a hands-on micro-interaction in the slide canvas
    *  (e.g. "tiny-step", tap a command, watch Tiny obey). Advancing is gated
    *  until the child completes it. */
-  interaction: z.string().optional(),
+  /** Enumerated because the value is a REGISTRY KEY: an unlisted one silently
+   *  falls back to the generic mouse-hop panel, handing the child a try-it with
+   *  nothing to do with the lesson, and `validate:lessons` would say nothing. */
+  interaction: z
+    .enum([
+      // world-cup-penalties
+      "tiny-step", "shootout-pick-player", "shootout-pick-lane",
+      "shootout-whistle", "shootout-read-jump",
+      // cookie-jar — the child DOES the idea instead of watching it
+      "cookie-count-in", "cookie-which-plate", "cookie-count-holes",
+    ])
+    .optional(),
   /** A text-forward DEFINITION / explainer slide (no visual scene) for ideas
    *  that need to be spelled out, not just illustrated. Renders a term heading
    *  + explanation + optional bullet points. */
@@ -1033,7 +1044,15 @@ const Task = z
     /** Teach steps only: a hands-on micro-activity rendered in the RIGHT-rail
      *  stage (e.g. "tiny-step", tap a command, watch Tiny obey), while the
      *  center teaches. Keeps "doing" on the right where activities live. */
-    interaction: z.string().optional(),
+    interaction: z
+      .enum([
+        // world-cup-penalties
+        "tiny-step", "shootout-pick-player", "shootout-pick-lane",
+        "shootout-whistle", "shootout-read-jump",
+        // cookie-jar — the child DOES the idea instead of watching it
+        "cookie-count-in", "cookie-which-plate", "cookie-count-holes",
+      ])
+      .optional(),
     rescuesFriend: z.string().optional(),
     estimatedMinutes: z.number().positive().optional(),
     hints: z.array(z.string()).optional(),

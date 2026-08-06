@@ -1051,6 +1051,30 @@ export function CookieKitchenRail({ cookies, cookiesTotal, orders, ordersTotal }
   const reduce = typeof window !== "undefined"
     && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+  /** LIVE acks while the child is LEARNING, not just after a board is won.
+   *  `railPulse` is the store channel PizzaStage already uses (12 call sites)
+   *  so Nonna reacts mid-puzzle; nothing in the Cookie Jar spoke on it and the
+   *  rail sat frozen through the entire teaching phase — a monster theme in
+   *  which the monster does nothing. The teaching try-its now ping it on every
+   *  tap, so Munch leans in, tilts his head at a wrong plate, and bounces when
+   *  the child gets it. Deliberately NOT the eating video and NOT a change to
+   *  the count: the video means "you fed me" and the number means real cookies
+   *  from a finished board. A teaching win is encouragement, not a meal. */
+  const pulse = useStore((st) => st.railPulse);
+  const [ack, setAck] = React.useState<"nod" | "hmm" | "cheer" | null>(null);
+  const ackSeq = React.useRef(pulse.seq);
+  const ackTimer = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (pulse.seq === ackSeq.current || !pulse.kind) return;
+    ackSeq.current = pulse.seq;
+    const k = pulse.kind === "mistake" ? "hmm" : pulse.kind === "orderDone" ? "cheer" : "nod";
+    setAck(k);
+    if (ackTimer.current) window.clearTimeout(ackTimer.current);
+    ackTimer.current = window.setTimeout(() => { ackTimer.current = null; setAck(null); },
+      k === "cheer" ? 1100 : 520);
+  }, [pulse]);
+  React.useEffect(() => () => { if (ackTimer.current) window.clearTimeout(ackTimer.current); }, []);
+
   const [feeding, setFeeding] = React.useState(false);
   const [shown, setShown] = React.useState(cookies);
   const prev = React.useRef(cookies);
@@ -1161,7 +1185,8 @@ export function CookieKitchenRail({ cookies, cookiesTotal, orders, ordersTotal }
         {/* MUNCH — the still one waits, the video one EATS */}
         <div style={{ position: "relative", width: "46%", maxWidth: 132, marginTop: "2%" }}>
           <img src="/cookie/munch.png" alt="Munch the cookie monster" draggable={false}
-            className={reduce ? "" : "cjr-sway"}
+            className={reduce ? "" : ack === "cheer" ? "cjr-cheer" : ack === "hmm" ? "cjr-tilt"
+              : ack === "nod" ? "cjr-nod" : "cjr-sway"}
             style={{ width: "100%", objectFit: "contain", opacity: feeding ? 0 : 1,
               transition: "opacity .18s ease",
               filter: "drop-shadow(0 10px 18px rgba(40,22,6,.7))" }} />
@@ -1193,7 +1218,11 @@ export function CookieKitchenRail({ cookies, cookiesTotal, orders, ordersTotal }
 
         <div style={{ marginTop: "2%", fontSize: "clamp(11px,3.4cqw,14px)", fontWeight: 800,
           color: "rgba(255,240,214,.9)", textShadow: "0 2px 6px rgba(40,22,6,.85)", minHeight: "1.2em" }}>
-          {done ? "Thank you!" : feeding ? "Munch munch munch" : "More, please!"}
+          {done ? "Thank you!"
+            : feeding ? "Munch munch munch"
+            : ack === "cheer" ? "Munch likes that!"
+            : ack === "hmm" ? "Hmm…"
+            : "More, please!"}
         </div>
       </div>
 
@@ -1201,15 +1230,21 @@ export function CookieKitchenRail({ cookies, cookiesTotal, orders, ordersTotal }
         @keyframes cjr-layer { 0%{transform:translateY(-34px) scale(.6);opacity:0} 68%{transform:translateY(4px) scale(1.06)} 100%{transform:translateY(0) scale(1);opacity:1} }
         @keyframes cjr-sway  { 0%,100%{transform:rotate(-2.5deg)} 50%{transform:rotate(2.5deg)} }
         @keyframes cjr-ghost { 0%,100%{opacity:.22} 50%{opacity:.42} }
+        @keyframes cjr-nod   { 0%,100%{transform:translateY(0) rotate(0)} 45%{transform:translateY(4px) rotate(2deg)} }
+        @keyframes cjr-tilt  { 0%,100%{transform:rotate(0)} 40%{transform:rotate(-11deg)} 75%{transform:rotate(5deg)} }
+        @keyframes cjr-cheer { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-16px) rotate(-7deg)} 65%{transform:translateY(-5px) rotate(5deg)} }
         @keyframes cjr-tick  { 0%{transform:scale(1)} 35%{transform:scale(1.28)} 100%{transform:scale(1)} }
         @keyframes cjr-crumb { 0%{transform:translate(0,0) scale(.5);opacity:0} 25%{opacity:1} 100%{transform:translate(var(--cx),var(--cy)) scale(1);opacity:0} }
         .cjr-layer { animation: cjr-layer .55s cubic-bezier(.34,1.56,.64,1) both }
         .cjr-sway  { animation: cjr-sway 3.4s ease-in-out infinite }
         .cjr-ghost { animation: cjr-ghost 2.4s ease-in-out infinite }
         .cjr-tick  { animation: cjr-tick .5s cubic-bezier(.34,1.56,.64,1) }
+        .cjr-nod   { animation: cjr-nod .5s ease-in-out }
+        .cjr-tilt  { animation: cjr-tilt .5s ease-in-out }
+        .cjr-cheer { animation: cjr-cheer .55s ease-in-out 2 }
         .cjr-crumb { animation: cjr-crumb .9s ease-out infinite }
         @media (prefers-reduced-motion: reduce){
-          .cjr-layer,.cjr-sway,.cjr-ghost,.cjr-tick,.cjr-crumb{ animation:none !important }
+          .cjr-layer,.cjr-sway,.cjr-ghost,.cjr-tick,.cjr-crumb,.cjr-nod,.cjr-tilt,.cjr-cheer{ animation:none !important }
         }
       `}</style>
     </div>

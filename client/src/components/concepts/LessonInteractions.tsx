@@ -1,3 +1,4 @@
+import { COOKIE_INTERACTIONS } from "@/components/concepts/CookieInteractions";
 /* ── LessonInteractions — tap-to-try micro-beats for the concept decks.
  *  A beat opts in via `interaction: "<key>"` (schema-enumed); ConceptBeats
  *  dispatches here and the deck's existing gate holds Next until the panel
@@ -278,6 +279,10 @@ function PickPlayerPanel({ onDone, projectId }: { onDone: () => void; projectId?
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
 export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> = {
+  // THE COOKIE JAR's hands-on teaching beats. Kept in their own file (no shared
+  // primitives with the football set) but registered here so ConceptBeats
+  // dispatches every lesson's try-its through one map.
+  ...COOKIE_INTERACTIONS,
   "shootout-pick-lane": PickLanePanel,
   "shootout-whistle": WhistlePanel,
   "shootout-read-jump": ReadJumpPanel,
