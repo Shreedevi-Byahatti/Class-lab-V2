@@ -234,24 +234,30 @@ const Arrow = () => <span className="text-[16px] font-extrabold" style={{ color:
 const Emo = ({ e }: { e: string }) => <span className="text-[28px] leading-none">{e}</span>;
 const BridgeNote = ({ color, children }: { color: string; children: React.ReactNode }) => <span className="text-[12px] font-extrabold" style={{ color }}>{children}</span>;
 
-/** A tiny L-shaped path diagram: Robo at the bottom-left goes UP, then TURNS
- *  right to reach a part. Mirrors the actual maze so "turn a corner to find the
- *  part" is shown, not described with random emoji. */
-function CornerPath() {
+/* A 3x3 MiniGrid + a discrete cardinal walk, ported from the flagship
+ * (robo-big-day-out) so robo-junior teaches "turn a corner" the SAME way it
+ * does: by making the robot WALK the corner on a live grid, not with a static
+ * diagram. GRID sizing matches ConceptBeats' MiniGrid. */
+const GRID_CELL = 52, GRID_GAP = 6;
+const cellMid = (i: number) => i * (GRID_CELL + GRID_GAP) + GRID_CELL / 2;
+function MiniGrid({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="relative" style={{ width: 150, height: 92 }} aria-hidden>
-      <svg width="150" height="92" viewBox="0 0 150 92" className="absolute inset-0">
-        <path d="M28 76 L28 30 L112 30" fill="none" stroke="#dbe6f5" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M28 76 L28 30 L112 30" fill="none" stroke={BLUE} strokeWidth="3" strokeDasharray="0.5 11" strokeLinecap="round" />
-        <path d="M108 21 L126 30 L108 39 Z" fill={BLUE} />
-        <circle cx="28" cy="76" r="7" fill={BLUE} />
-      </svg>
-      <span className="absolute text-[22px]" style={{ left: 12, bottom: -2 }}>🤖</span>
-      <span className="absolute text-[24px]" style={{ right: 0, top: 4 }}>🔧</span>
-      <span className="absolute text-[13px]" style={{ left: 30, top: 44 }}>⬆️</span>
-      <span className="absolute text-[13px]" style={{ left: 62, top: 6 }}>➡️</span>
+    <div className="relative" style={{ width: GRID_CELL * 3 + GRID_GAP * 2, height: GRID_CELL * 3 + GRID_GAP * 2 }} aria-hidden>
+      {Array.from({ length: 9 }).map((_, i) => (
+        <div key={i} className="absolute rounded-lg" style={{ width: GRID_CELL, height: GRID_CELL, left: (i % 3) * (GRID_CELL + GRID_GAP), top: Math.floor(i / 3) * (GRID_CELL + GRID_GAP), background: "rgba(255,255,255,0.9)", boxShadow: "inset 0 -2px 0 rgba(20,184,166,0.12), 0 1px 2px rgba(15,23,42,0.06)" }} />
+      ))}
+      {children}
     </div>
   );
+}
+/** Turn a path of [col,row] cells into a discrete cardinal-hop keyframe string. */
+function gridWalkKf(path: number[][], cycle: number, step: number, start: number): string {
+  const pos = (c: number[]) => `translate(${c[0] * (GRID_CELL + GRID_GAP) + GRID_CELL / 2}px, ${c[1] * (GRID_CELL + GRID_GAP) + GRID_CELL / 2}px) translate(-50%, -50%)`;
+  return path.map((c, k) => {
+    const at = ((start + k * step) / cycle) * 100;
+    const end = k === path.length - 1 ? 100 : ((start + (k + 1) * step) / cycle) * 100;
+    return `${at.toFixed(2)}%, ${Math.max(end - 0.01, at).toFixed(2)}% { transform: ${pos(c)}; }`;
+  }).join("\n");
 }
 
 /** SEQUENCING real-life anchor: everyday things happen in ORDER (socks then
@@ -278,20 +284,24 @@ function RoboSeqLifeScene() {
 /** TURN A CORNER real-life anchor: to get somewhere you walk straight, then
  *  TURN, mixing two directions. Names the concept. */
 function RoboTurnLifeScene() {
+  // Robo can't go straight to the part (a rock is in the way), so it hops UP,
+  // UP, then TURNS and goes RIGHT, RIGHT — a live corner walk, same design
+  // language as the flagship's DodgeTreeScene, and it mirrors this step's maze.
+  const CYCLE = 6400, STEP = 950, START = 700;
+  const walk = gridWalkKf([[0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], CYCLE, STEP, START);
   return (
-    <SceneShell header="Go straight, then TURN the corner to reach it">
-      <div className="flex items-center gap-4 rounded-2xl px-5 py-3 bg-white" style={{ border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(15,23,42,0.08)" }} aria-hidden>
-        <CornerPath />
-        <div className="flex flex-col gap-1" style={{ maxWidth: 148 }}>
-          <span className="text-[13px] font-extrabold leading-snug" style={{ color: "#334155" }}>The part isn't straight ahead, so go UP, then TURN right to reach it.</span>
-          <span className="text-[10px] font-bold" style={{ color: "#94a3b8" }}>like a ball that rolled around the corner</span>
-        </div>
-      </div>
+    <SceneShell header="A rock's in the way, so go up, then TURN to the part">
+      <MiniGrid>
+        <span className="absolute text-[26px]" style={{ left: cellMid(1), top: cellMid(2), transform: "translate(-50%,-50%)" }} aria-hidden>🪨</span>
+        <span className="absolute text-[24px]" style={{ left: cellMid(2), top: cellMid(0), transform: "translate(-50%,-50%)" }} aria-hidden>🔧</span>
+        <span className="absolute text-[22px]" style={{ left: 0, top: 0, animation: `rjt-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
+        <style>{`@keyframes rjt-walk { ${walk} }`}</style>
+      </MiniGrid>
       <BridgeCard>
         <CodeChip color={BLUE} colorD={BLUE_D}>⬆️</CodeChip>
         <Arrow />
         <CodeChip color={BLUE} colorD={BLUE_D}>➡️</CodeChip>
-        <BridgeNote color="#0f766e">Robo mixes two ways to turn a corner!</BridgeNote>
+        <BridgeNote color="#0f766e">up, then right = a corner turn!</BridgeNote>
       </BridgeCard>
       <NameBadge color="#14b8a6" emoji="↰↱" text="Mix two ways = a TURN" />
     </SceneShell>

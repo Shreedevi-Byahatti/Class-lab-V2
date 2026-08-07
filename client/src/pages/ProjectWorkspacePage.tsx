@@ -1075,7 +1075,11 @@ export function ProjectWorkspacePage() {
           // finish button so we don't render TWO identical CTAs (and here the
           // beat one wrongly flips to BlockLab).
           const lc = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
-          if ((lc as { stepType?: string } | undefined)?.stepType === "celebrate" && lesson.sidebarMode !== "codeLab") return undefined;
+          // ONLY for the tap authoring surface (robo-junior): its celebrate step
+          // shows the finale CTA in SproutSidebar, so the beat player's own finish
+          // button is a duplicate. Gated to authoring==="tap" so NO other lesson's
+          // celebrate finale is affected (some rely on the beat finish to advance).
+          if (lesson.authoring === "tap" && (lc as { stepType?: string } | undefined)?.stepType === "celebrate") return undefined;
           return () => {
           // On a teach step, "Let's try!" means "done reading" → mark it + go to
           // the next step (no Blockly puzzle to try). On a puzzle step, go build.
