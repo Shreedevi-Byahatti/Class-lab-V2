@@ -1,9 +1,9 @@
 {
   "id": "robo-junior",
   "title": "Fix Robo's Rocket",
-  "subtitle": "Robo's rocket crashed and its parts flew everywhere! Tap to code Robo, find every part, and fix the rocket.",
+  "subtitle": "Robo's rocket crashed, find the parts and fix it!",
   "ageBand": "K-2",
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 30,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "authoring": "tap",

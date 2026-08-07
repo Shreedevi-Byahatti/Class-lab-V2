@@ -1,9 +1,9 @@
 {
   "id": "archery-game",
   "title": "Hawkeye: One Night to Save the City",
-  "subtitle": "The city is going dark, tower by tower, and a masked rival called the Shadow is behind it. As Cole, the kid with the sharpest eyes in the city, fire the signal-arrows that relight the beacons and beat the Shadow to dawn, one coding power at a time: aim, timing, power, read the rings, and signal the city, with a sneaky bug to squash on the way.",
+  "subtitle": "Relight the city's beacons and beat the Shadow to dawn!",
   "ageBand": "5-6",
-  "estimatedMinutes": 62,
+  "estimatedMinutes": 45,
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",

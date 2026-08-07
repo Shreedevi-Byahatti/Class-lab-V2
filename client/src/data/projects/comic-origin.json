@@ -1,9 +1,9 @@
 {
   "id": "comic-origin",
   "title": "The Origin of YOU 🦸",
-  "subtitle": "Team up with NOVA to beat STATIC: design your own hero, then write real Python that cuts, frames, signs, and binds a comic book starring you.",
+  "subtitle": "Design your hero and code a comic book, in real Python!",
   "ageBand": "7-8",
-  "estimatedMinutes": 46,
+  "estimatedMinutes": 45,
   "thumbnail": "/fallbacks/cover.png",
   "seedAssets": [
     {
