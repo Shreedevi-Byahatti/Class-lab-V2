@@ -3,7 +3,7 @@
   "title": "World Cup Shootout",
   "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
   "ageBand": "3-5",
-  "estimatedMinutes": 65,
+  "estimatedMinutes": 45,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",

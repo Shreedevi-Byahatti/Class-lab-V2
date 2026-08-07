@@ -21,6 +21,10 @@ type ProjectListEntry = {
  *  authored concept labels; Robo (the multi-concept flagship) gets a general tag. */
 const CONCEPT_BY_PROJECT: Record<string, string> = {
   "robo-big-day-out": "Coding basics",
+  "robo-junior": "Coding basics",
+  "archery-game": "Coordinates & logic",
+  "world-cup-penalties": "Events & variables",
+  "comic-origin": "Python basics",
   ...Object.fromEntries(
     (codingFundamentals.lessons as { projectId?: string; concept?: string }[])
       .filter((l) => l.projectId && l.concept)
