@@ -143,6 +143,71 @@
     ]
   },
   {
+    "id": "planner-app",
+    "tasks": [
+      {
+        "id": "what-is-an-app",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "design-your-planner",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "meet-your-planner",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "build-your-list",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "make-it-yours",
+        "conceptIds": [
+          "css-styling"
+        ]
+      },
+      {
+        "id": "show-your-list",
+        "conceptIds": [
+          "dom-render"
+        ]
+      },
+      {
+        "id": "add-items",
+        "conceptIds": [
+          "dom-events"
+        ]
+      },
+      {
+        "id": "check-and-delete",
+        "conceptIds": [
+          "dom-events"
+        ]
+      },
+      {
+        "id": "remember-it",
+        "conceptIds": [
+          "web-storage"
+        ]
+      },
+      {
+        "id": "ship-your-planner",
+        "conceptIds": [
+          "shipping-an-app"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {

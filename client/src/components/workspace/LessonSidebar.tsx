@@ -14,8 +14,10 @@ export type LessonTaskCta = {
     | "upload"
     | "whiteboard"
     | "open-editor"   // focus an existing code tab (id = the tab id)
+    | "open-file"     // runtime:"web" — focus the file tab named by cta.openFile
     | "next"          // just advance to the next task
     | "visit-portfolio" // mark project complete + navigate to /portfolio
+    | "download-app"  // runtime:"web" — download the assembled app, then ship
     | "quiz"          // open the QuizModal with task.quiz
     | "watch-video"   // open a project-level video in the LabConcepts tab
     | "applab"        // open the App Lab pseudo-tab (Blockly-based projects)
@@ -43,6 +45,8 @@ export type LessonTaskCta = {
   /** For action="character-sheet", the fields to capture (persisted per-project
    *  and reused into AI prompts + starter code). */
   fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] }[];
+  /** For action="open-file" (runtime:"web"), the file tab to focus (e.g. "style.css"). */
+  openFile?: string;
 };
 
 export type LessonTaskQuiz = {
@@ -160,7 +164,7 @@ export type LessonTask = {
    *  rendered as real read-only blocks in the 🗝️ teacher-key popover. */
   solutionBlocks?: object;
   starterCode?: string;
-  language?: "python" | "javascript" | "html" | "p5js";
+  language?: "python" | "javascript" | "html" | "css" | "p5js";
   validator?: string;
   /** Primary call-to-action shown in the NOW panel */
   cta?: LessonTaskCta;
@@ -277,6 +281,14 @@ export type LessonProject = {
    *  layout: an editor-only center + a right-rail accordion (This Step / Steps
    *  / Console / Files / Concy). Mounts CodeLabSidebar. */
   sidebarMode?: "stepList" | "stepFocus" | "shell" | "codeLab";
+  /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
+   *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
+   *  preview). Omit = "python". */
+  runtime?: "python" | "web";
+  /** runtime:"web" only — the project-level files edited as tabs (index.html /
+   *  style.css / script.js). `starter` seeds the buffer with {placeholder}s
+   *  filled from the Character Sheet pick. */
+  files?: { name: string; language: "html" | "css" | "javascript"; starter?: string }[];
   /** Authoring surface (additive + gated). "tap" = Level-1 tap-to-connect
    *  tray for pre-readers (no drag flyout, pan disabled). Omit = drag Blockly. */
   authoring?: "tap";

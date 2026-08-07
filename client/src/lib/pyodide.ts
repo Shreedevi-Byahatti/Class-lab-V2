@@ -369,7 +369,15 @@ function isValidPdf(bytes: Uint8Array): boolean {
 
 export async function gradeSolution(
   rule: string,
-  ctx: { stdout: string; files: { name: string; bytes: Uint8Array }[]; code: string },
+  ctx: {
+    stdout: string;
+    files: { name: string; bytes: Uint8Array }[];
+    code: string;
+    // runtime:"web" lessons — the student's source buffers + whether the last
+    // Run threw. Optional so every existing Python caller compiles unchanged.
+    web?: { html: string; css: string; js: string };
+    previewOk?: boolean;
+  },
 ): Promise<GradeVerdict> {
   const clauses = parseValidatorRule(rule);
   if (clauses.length === 0) {
@@ -456,6 +464,25 @@ export async function gradeSolution(
         }
         break;
       }
+      // --- web runtime (source-based; read the buffers, not the sandbox DOM) ---
+      case "html_contains":
+        if (!(ctx.web?.html ?? "").includes(payload)) return { ok: false, message: `your index.html still needs: ${payload}` };
+        break;
+      case "css_contains":
+        if (!(ctx.web?.css ?? "").includes(payload)) return { ok: false, message: `add this to your style.css: ${payload}` };
+        break;
+      case "js_contains":
+        if (!(ctx.web?.js ?? "").includes(payload)) return { ok: false, message: `your script.js still needs: ${payload}` };
+        break;
+      case "js_defines": {
+        const fn = payload.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(function\\s+${fn}\\b|\\b${fn}\\s*=\\s*(async\\s*)?(function|\\())`);
+        if (!re.test(ctx.web?.js ?? "")) return { ok: false, message: `define a function called ${payload}() in script.js.` };
+        break;
+      }
+      case "preview_ok":
+        if (ctx.previewOk === false) return { ok: false, message: `your app hit a runtime error — check the Console, fix it, then Run again.` };
+        break;
       default:
         // UNKNOWN OP FAILS. The old grader returned true here, which is exactly
         // how a typo'd validator shipped a green-but-ungraded task.

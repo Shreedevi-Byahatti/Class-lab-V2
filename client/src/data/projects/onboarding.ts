@@ -18,6 +18,7 @@ import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-s
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
+import { PLANNER_SLIDES, PLANNER_CONCEPT_CHIPS } from "./planner-app-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -170,6 +171,15 @@ const ROBO_JR: Onboarding = {
   ctaLabel: "Let's fix the rocket! 🚀",
 };
 
+const PLANNER: Onboarding = {
+  slides: PLANNER_SLIDES,
+  chips: PLANNER_CONCEPT_CHIPS,
+  titleEmoji: "🗓️",
+  kicker: "New Project",
+  storyLabel: "Why build a planner?",
+  ctaLabel: "Build my planner →",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "robo-junior") return ROBO_JR;
@@ -187,5 +197,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
+  if (projectId === "planner-app") return PLANNER;
   return null;
 }
