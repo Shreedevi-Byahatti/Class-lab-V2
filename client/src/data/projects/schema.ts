@@ -85,6 +85,11 @@ const MazeConfig = z
     wallEmoji: z.string().optional(),
     counterLabel: z.string().optional(),
     crashOnWall: z.boolean().optional(),
+    /** EXACT-solution mode: run the WHOLE program (don't stop the instant the
+     *  robot first touches the goal) and win ONLY if it ENDS on the target. So
+     *  extra/needless blocks that overshoot the goal FAIL — the child must
+     *  write the precise program. Pair with crashOnWall (wrong turns crash). */
+    runToEnd: z.boolean().optional(),
     fogOfWar: z.boolean().optional(),
     visionRadius: z.number().int().positive().optional(),
     /** VARIABLE (L6), a child-authored counter that gates the win. The

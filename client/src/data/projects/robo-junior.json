@@ -81,7 +81,8 @@
           }
         ],
         "wallEmoji": "🪨",
-        "crashOnWall": true
+        "crashOnWall": true,
+        "runToEnd": true
       },
       "theory": {
         "title": "Wake Up, Robo!",
@@ -201,7 +202,8 @@
         ],
         "counterLabel": "Stars",
         "wallEmoji": "🪨",
-        "crashOnWall": true
+        "crashOnWall": true,
+        "runToEnd": true
       },
       "theory": {
         "title": "March to the Rocket",
@@ -313,7 +315,8 @@
           }
         ],
         "wallEmoji": "🪨",
-        "crashOnWall": true
+        "crashOnWall": true,
+        "runToEnd": true
       },
       "theory": {
         "title": "Gather the Rocket Parts",
@@ -526,7 +529,8 @@
           }
         ],
         "wallEmoji": "🪨",
-        "crashOnWall": true
+        "crashOnWall": true,
+        "runToEnd": true
       },
       "theory": {
         "title": "Such a Tall Climb!",
@@ -651,7 +655,8 @@
           }
         ],
         "wallEmoji": "🪨",
-        "crashOnWall": true
+        "crashOnWall": true,
+        "runToEnd": true
       },
       "theory": {
         "title": "One Repeat Climbs It All!",
@@ -685,53 +690,13 @@
       "introducesConcept": "loops"
     },
     {
-      "id": "big-ideas",
-      "title": "The Big Ideas",
-      "whatYoullLearn": "You learned three big ideas",
+      "id": "blast-off",
+      "title": "Robo's Rocket Is Fixed!",
+      "whatYoullLearn": "You fixed the rocket with real code",
       "conceptIds": [
         "events",
         "sequencing",
         "loops"
-      ],
-      "instructions": "Look how much you learned! Let's say the three big ideas together.",
-      "estimatedMinutes": 1,
-      "stageType": "teach",
-      "stepType": "reflect",
-      "track": "core",
-      "difficulty": "easy",
-      "theory": {
-        "title": "The Big Ideas",
-        "graphic": "loops",
-        "body": "You learned three big ideas",
-        "beats": [
-          {
-            "type": "recap",
-            "scene": "rj-recap",
-            "caption": "You learned three **big ideas** ⭐",
-            "say": "You did it! You started your code with GO, that's an EVENT. You put your steps in ORDER. And you used one Repeat to climb the cliff, that's a LOOP. You fixed the whole rocket. You are a real coder!",
-            "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
-          },
-          {
-            "explainer": {
-              "term": "⭐ The big ideas",
-              "text": "Three things every coder uses, and now YOU use them too:",
-              "points": [
-                "⚡ GO starts your code (EVENT)",
-                "📋 Steps run in ORDER (SEQUENCING)",
-                "🔁 One Repeat does many moves (LOOP)"
-              ]
-            },
-            "teacherNote": "Say each big idea together, with the hand sign you used earlier."
-          }
-        ]
-      }
-    },
-    {
-      "id": "blast-off",
-      "title": "Robo's Rocket Is Fixed!",
-      "whatYoullLearn": "You wrote real code",
-      "conceptIds": [
-        "shipping-mindset"
       ],
       "stepType": "celebrate",
       "estimatedMinutes": 1,
@@ -745,9 +710,9 @@
       "finaleEmoji": "🔧",
       "finaleBody": "You found every part and fixed the whole rocket, the bolt, the fin, and the window stuck way up high. Now it powers up and roars to life. You fixed it with real code YOU wrote!",
       "theory": {
-        "title": "Robo is flying home!",
+        "title": "Robo's rocket is fixed!",
         "graphic": "shipping-mindset",
-        "body": "You fixed the rocket and sent Robo home. That's real code you wrote!",
+        "body": "You found every part and fixed the whole rocket. That's real code you wrote!",
         "beats": [
           {
             "type": "story",
@@ -755,6 +720,13 @@
             "caption": "**All fixed!** The rocket roars to life. 🚀🔧",
             "say": "Look what you did! You found every part and fixed the whole rocket. Now it powers up and roars to life. You are a real coder!",
             "teacherNote": "Recap: start, order, gather, and a loop. Celebrate every child by name."
+          },
+          {
+            "type": "recap",
+            "scene": "rj-recap",
+            "caption": "You learned three **big ideas** ⭐",
+            "say": "You did it! You started your code with GO, that's an EVENT. You put your steps in ORDER. And you used one Repeat to climb the cliff, that's a LOOP. You fixed the whole rocket. You are a real coder!",
+            "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
           }
         ]
       }

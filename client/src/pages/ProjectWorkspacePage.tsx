@@ -1069,7 +1069,14 @@ export function ProjectWorkspacePage() {
           });
         }}
         onClose={() => setLabConcepts(null)}
-        onLetsTry={() => {
+        onLetsTry={(() => {
+          // A celebrate step's action IS the sidebar's finale CTA (SproutSidebar
+          // / LessonSidebar "Visit my Portfolio"). Suppress the beat player's own
+          // finish button so we don't render TWO identical CTAs (and here the
+          // beat one wrongly flips to BlockLab).
+          const lc = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
+          if ((lc as { stepType?: string } | undefined)?.stepType === "celebrate" && lesson.sidebarMode !== "codeLab") return undefined;
+          return () => {
           // On a teach step, "Let's try!" means "done reading" → mark it + go to
           // the next step (no Blockly puzzle to try). On a puzzle step, go build.
           const t = lesson.tasks.find((x) => x.id === project?.currentTaskId);
@@ -1105,7 +1112,8 @@ export function ProjectWorkspacePage() {
           } else {
             setActiveTabId(PSEUDO_TAB.applab);
           }
-        }}
+          };
+        })()}
       />
     );
   })();

@@ -95,6 +95,9 @@ export type MazeConfig = {
    *  you leap" / if-path-clear level, where a free crash defeats the
    *  lesson. */
   crashOnWall?: boolean;
+  /** EXACT-solution mode: run the WHOLE program and win only if the robot ENDS
+   *  on the target (don't stop at first touch), so extra/overshoot blocks fail. */
+  runToEnd?: boolean;
   /** FOG OF WAR, the "flashlight in the dark" mechanic. When true, the kid
    *  can only SEE tiles within `visionRadius` of Robo (plus a faint beacon on
    *  the goal). Walls ahead are hidden, so the maze can't be pre-read and
@@ -933,10 +936,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           setCollected(next);
           playPaintSfx();
         }
-        if (nx === targetRef.current.x && ny === targetRef.current.y) {
-          atTargetRef.current = true;
-          // Reached the goal AND already called → Pib answers now.
-          if (calledRef.current) setPibCall(true);
+        // runToEnd tracks the CURRENT cell so the win requires ENDING on the
+        // goal; every other level keeps the original one-way latch (byte-for-byte
+        // unchanged). Reached goal AND already called → Pib answers now.
+        {
+          const onTarget = nx === targetRef.current.x && ny === targetRef.current.y;
+          if (config.runToEnd) atTargetRef.current = onTarget;
+          else if (onTarget) atTargetRef.current = true;
+          if (onTarget && calledRef.current) setPibCall(true);
         }
         // STEALTH: a completed step consumes one gaze beat, EXCEPT in weave
         // mode, where the `cat looking` sensor advances the beat once per turn
@@ -962,9 +969,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         posRef.current = { x: nx, y: ny };
         visitedRef.current.add(`${nx},${ny}`);
         setPos({ x: nx, y: ny });
-        if (nx === targetRef.current.x && ny === targetRef.current.y) {
-          atTargetRef.current = true;
-          if (calledRef.current) setPibCall(true);
+        {
+          const onTarget = nx === targetRef.current.x && ny === targetRef.current.y;
+          if (config.runToEnd) atTargetRef.current = onTarget;
+          else if (onTarget) atTargetRef.current = true;
+          if (onTarget && calledRef.current) setPibCall(true);
         }
         await sleep(STEP_MS);
       },
@@ -1036,6 +1045,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       //    gate, when set).
       isSolved: () => {
         if (crashedRef.current) return false;
+        // runToEnd: never report solved MID-run, so the worker doesn't stop the
+        // instant the goal is first touched — the WHOLE program runs and only
+        // getResult() (at program end) decides the win (must END on target).
+        if (config.runToEnd) return false;
         if (drawTargetSet.size > 0) {
           for (const k of drawTargetSet) if (!visitedRef.current.has(k)) return false;
           return true;
@@ -1114,7 +1127,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       } else if (drawFree) {
         if (visitedRef.current.size < 5) return;   // getResult's signal rule
       } else {
-        if (pos.x !== targetPos.x || pos.y !== targetPos.y) return;
+        if (pos.x !== targetPos.x || pos.y !== targetPos.y) {
+          // runToEnd only: moved OFF the goal → un-latch the win flash so the
+          // "Solved" badge only shows when the program ENDS on the target.
+          if (config.runToEnd) setFlash((f) => (f === "win" ? "none" : f));
+          return;
+        }
         if (requireCall && !calledRef.current) return;
       }
       const gotAll = collected.size >= collectibles.length;

@@ -263,17 +263,11 @@
         ]
       },
       {
-        "id": "big-ideas",
+        "id": "blast-off",
         "conceptIds": [
           "events",
           "sequencing",
           "loops"
-        ]
-      },
-      {
-        "id": "blast-off",
-        "conceptIds": [
-          "shipping-mindset"
         ]
       }
     ]
