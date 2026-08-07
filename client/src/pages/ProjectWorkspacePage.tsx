@@ -1069,7 +1069,18 @@ export function ProjectWorkspacePage() {
           });
         }}
         onClose={() => setLabConcepts(null)}
-        onLetsTry={() => {
+        onLetsTry={(() => {
+          // A celebrate step's action IS the sidebar's finale CTA (SproutSidebar
+          // / LessonSidebar "Visit my Portfolio"). Suppress the beat player's own
+          // finish button so we don't render TWO identical CTAs (and here the
+          // beat one wrongly flips to BlockLab).
+          const lc = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
+          // ONLY for the tap authoring surface (robo-junior): its celebrate step
+          // shows the finale CTA in SproutSidebar, so the beat player's own finish
+          // button is a duplicate. Gated to authoring==="tap" so NO other lesson's
+          // celebrate finale is affected (some rely on the beat finish to advance).
+          if (lesson.authoring === "tap" && (lc as { stepType?: string } | undefined)?.stepType === "celebrate") return undefined;
+          return () => {
           // On a teach step, "Let's try!" means "done reading" → mark it + go to
           // the next step (no Blockly puzzle to try). On a puzzle step, go build.
           const t = lesson.tasks.find((x) => x.id === project?.currentTaskId);
@@ -1105,7 +1116,8 @@ export function ProjectWorkspacePage() {
           } else {
             setActiveTabId(PSEUDO_TAB.applab);
           }
-        }}
+          };
+        })()}
       />
     );
   })();
@@ -1147,6 +1159,7 @@ export function ProjectWorkspacePage() {
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <AppLabPanel
         projectId={projectId}
+        authoring={lesson.authoring}
         toolboxName={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.toolbox
             ?? lesson.toolbox

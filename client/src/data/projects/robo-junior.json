@@ -1,0 +1,804 @@
+{
+  "id": "robo-junior",
+  "title": "Fix Robo's Rocket",
+  "subtitle": "Robo's rocket crashed and its parts flew everywhere! Tap to code Robo, find every part, and fix the rocket.",
+  "ageBand": "K-2",
+  "estimatedMinutes": 15,
+  "stage": "maze",
+  "sidebarMode": "stepFocus",
+  "authoring": "tap",
+  "toolbox": "robot-home-moves",
+  "thumbnail": "/robo/jr2/rocket.webp",
+  "outcomes": {
+    "skills": [
+      "Start code with GO",
+      "Put steps in order",
+      "Turn a corner to find parts",
+      "Use one Repeat loop"
+    ],
+    "concepts": [
+      "events",
+      "sequencing",
+      "loops"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "wake-up",
+      "title": "Wake Up, Robo!",
+      "whatYoullLearn": "GO makes your code run",
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Robo's knocked out! 😵 Tap ⬆️ Up, then tap the big **GO** to wake him up.",
+      "estimatedMinutes": 2,
+      "stageType": "maze",
+      "toolbox": "robot-home-moves",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "facets": [
+        "start-event"
+      ],
+      "success": "You started your code! Tapping GO woke Robo up.",
+      "intendedSolution": "Tap Up once, then tap GO.",
+      "commonError": "Tapping Up but forgetting to tap GO, so nothing happens.",
+      "hints": [
+        "First tap ⬆️ Up one time so Robo has a step to do.",
+        "Now tap the big green GO, that's what starts the code!"
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 1,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 1
+        },
+        "robotEmoji": "🤖",
+        "targetEmoji": "🚀",
+        "theme": "garden",
+        "assets": {
+          "robotSheet": "/robo/jr2/robot-sheet.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/robo/jr2/rocket-broken.webp",
+          "smoothSprite": true,
+          "wall": "/tiny/assets/pib-prop-rock.png"
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "wallEmoji": "🪨",
+        "crashOnWall": true,
+        "runToEnd": true,
+        "maxCell": 76
+      },
+      "theory": {
+        "title": "Wake Up, Robo!",
+        "graphic": "events",
+        "body": "GO makes your code run",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/robo/jr2/beat-ev-asleep.webp",
+            "caption": "Robo is asleep. Code **sleeps** until you start it. 😴",
+            "say": "Robo is knocked out after the crash. The code does nothing at all until something wakes it up.",
+            "teacherNote": "Ask the class: what could wake Robo up?"
+          },
+          {
+            "type": "story",
+            "image": "/robo/jr2/beat-ev-wake.webp",
+            "caption": "Tap **GO** and the code wakes up, that's an **EVENT**! ▶️",
+            "say": "Tapping GO is the event. It wakes the code up and Robo starts to move.",
+            "teacherNote": "Count down and have the class shout GO together."
+          },
+          {
+            "scene": "rj-events-life",
+            "caption": "A doorbell, an alarm, a tap, each one is an **EVENT**! ⚡",
+            "say": "In real life, something starts and something happens! An alarm rings and you wake up. A doorbell rings and the dog runs. A tap opens your phone. Tapping GO is your event too, it wakes Robo up!",
+            "teacherNote": "Ask the class for their own events: what starts something at home? Then land on: tapping GO is Robo's event."
+          },
+          {
+            "scene": "rj-demo-up",
+            "say": "Watch: tap Up, it snaps onto your program, then tap the green GO. Now you try!",
+            "teacherNote": "This is the DEMO, it shows the exact taps in order, the block snapping on, and GO being pressed. Let a child do it after."
+          }
+        ]
+      },
+      "introducesConcept": "events"
+    },
+    {
+      "id": "to-the-rocket",
+      "title": "Get to the Rocket",
+      "whatYoullLearn": "Steps run in order",
+      "conceptIds": [
+        "sequencing"
+      ],
+      "instructions": "March up to the crashed rocket 🚀 Tap ⬆️ ⬆️ ⬆️ ⬆️, then tap **GO**.",
+      "estimatedMinutes": 2,
+      "stageType": "maze",
+      "toolbox": "robot-home-moves",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "facets": [
+        "order-matters"
+      ],
+      "success": "Nice marching! Robo did your steps in order, top to bottom, right to the wreck.",
+      "intendedSolution": "Tap Up four times to march straight up the trail, collecting every gear, then GO.",
+      "commonError": "Tapping too few Ups, so Robo stops before the rocket.",
+      "hints": [
+        "Follow the gears straight up. Tap ⬆️ Up four times.",
+        "Robo does your steps from the TOP one down, then tap GO."
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 1,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "robotEmoji": "🤖",
+        "targetEmoji": "🚀",
+        "theme": "garden",
+        "assets": {
+          "robotSheet": "/robo/jr2/robot-sheet.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/robo/jr2/rocket-broken.webp",
+          "smoothSprite": true,
+          "wall": "/tiny/assets/pib-prop-rock.png",
+          "part": "/robo/jr2/part-gear.webp"
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "counterLabel": "Gears",
+        "wallEmoji": "🪨",
+        "crashOnWall": true,
+        "runToEnd": true,
+        "maxCell": 76
+      },
+      "theory": {
+        "title": "March to the Rocket",
+        "graphic": "sequencing",
+        "body": "Steps run in order",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/robo/jr2/beat-seq.webp",
+            "caption": "Steps run in **ORDER**, one by one. That's **SEQUENCING**! 🚀",
+            "say": "Robo marches over to the broken rocket in order, from the top step down. Up, up, up, all the way there.",
+            "teacherNote": "Tap each step as you count 1, 2, 3."
+          },
+          {
+            "scene": "rj-seq-life",
+            "say": "In real life, things happen in order! Socks THEN shoes. Wet THEN dry. Shoes before socks would be silly! Robo does your steps in order too, from the top one down. That's called sequencing.",
+            "teacherNote": "Ask the class for things they do in a special order (wake, brush, breakfast). Then say SEQUENCING together."
+          },
+          {
+            "scene": "rj-demo-gate",
+            "say": "Watch: tap Up four times, they stack up in order, then tap GO. Your turn!",
+            "teacherNote": "This is the DEMO, it shows the taps in order, the blocks stacking, and GO. Let a child do it after."
+          }
+        ]
+      },
+      "introducesConcept": "sequencing"
+    },
+    {
+      "id": "gather-parts",
+      "title": "Find the Fallen Parts",
+      "whatYoullLearn": "Turn a corner to find the parts",
+      "conceptIds": [
+        "sequencing"
+      ],
+      "instructions": "Grab both bolts 🔩! Tap ⬆️ ⬆️ ⬆️ ➡️ ➡️, then tap **GO**.",
+      "estimatedMinutes": 3,
+      "stageType": "maze",
+      "toolbox": "robot-home-moves",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "facets": [
+        "order-matters",
+        "plan-route"
+      ],
+      "success": "You found both fallen parts and reached the rocket, the corner turn did it!",
+      "intendedSolution": "Up, up, up along the left to grab both bolts, then right, right to the rocket. Go up then right to round the rocks.",
+      "commonError": "Turning right too early and missing the parts higher up.",
+      "hints": [
+        "Watch the Parts counter, grab BOTH before the rocket.",
+        "Go straight UP first to grab the parts in the tall grass, THEN turn and go right."
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "collectibles": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "counterLabel": "Parts",
+        "robotEmoji": "🤖",
+        "targetEmoji": "🚀",
+        "theme": "garden",
+        "assets": {
+          "robotSheet": "/robo/jr2/robot-sheet.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/robo/jr2/rocket-broken.webp",
+          "smoothSprite": true,
+          "wall": "/tiny/assets/pib-prop-rock.png",
+          "part": "/robo/jr2/part-bolt.webp"
+        },
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "wallEmoji": "🪨",
+        "crashOnWall": true,
+        "runToEnd": true
+      },
+      "theory": {
+        "title": "Gather the Rocket Parts",
+        "graphic": "sequencing",
+        "body": "Turn a corner to reach the parts",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/robo/jr2/beat-turn.webp",
+            "caption": "Go **up**, then turn and go **RIGHT** to grab both bolts 🔩",
+            "say": "The parts are scattered around the crash. Robo goes up first, then turns and goes right to find them both.",
+            "teacherNote": "Trace the corner in the air: up, then right."
+          },
+          {
+            "scene": "rj-turn-life",
+            "say": "To reach the kitchen you walk straight, then TURN at the corner. You mix two ways to get around. Robo turns the same way: go up first, then right!",
+            "teacherNote": "Have the class walk on the spot, then turn their body. Then say TURN together."
+          },
+          {
+            "scene": "rj-demo-corner",
+            "say": "Watch: tap Up, then Right, so Robo turns the corner, then tap GO. Now you build the whole path!",
+            "teacherNote": "This is the DEMO, it shows the corner turn. Remind them to grab both bolts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check!",
+      "whatYoullLearn": "Show what you know",
+      "conceptIds": [
+        "events",
+        "sequencing"
+      ],
+      "instructions": "Let's check what you know! Tap the answer you think is right.",
+      "estimatedMinutes": 2,
+      "stageType": "teach",
+      "stepType": "checkpoint",
+      "track": "core",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Quick Check!",
+        "graphic": "events",
+        "body": "Show what you know",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand first, then tap. Land on: GO starts the code.",
+            "caption": "What makes your code **START**?",
+            "options": [
+              {
+                "label": "Tapping the big green GO",
+                "correct": true,
+                "feedback": "Yes! GO is the event that starts your code."
+              },
+              {
+                "label": "Nothing, it just goes",
+                "correct": false,
+                "feedback": "Not quite! The code sleeps until you tap GO."
+              },
+              {
+                "label": "Closing your eyes",
+                "correct": false,
+                "feedback": "Not quite! Tapping the big green GO is what starts it."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Run your finger top→bottom down a block stack as they answer.",
+            "caption": "Robo does your steps in what **order**?",
+            "options": [
+              {
+                "label": "From the top down, one by one",
+                "correct": true,
+                "feedback": "Right! Order matters, the top step first."
+              },
+              {
+                "label": "All at the same time",
+                "correct": false,
+                "feedback": "Not quite! Robo does them one at a time, top to bottom."
+              },
+              {
+                "label": "From the bottom up",
+                "correct": false,
+                "feedback": "Not quite! Robo starts at the TOP step and goes down."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Trace a corner in the air as they choose.",
+            "caption": "How does Robo turn a **corner**?",
+            "options": [
+              {
+                "label": "Mix two ways, up, then right",
+                "correct": true,
+                "feedback": "Yes! Mixing two directions makes a corner turn."
+              },
+              {
+                "label": "Robo can't turn at all",
+                "correct": false,
+                "feedback": "Not quite! Robo turns by mixing directions, like up then right."
+              },
+              {
+                "label": "Tap GO two times",
+                "correct": false,
+                "feedback": "Not quite! You turn by mixing directions, not by tapping GO twice."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "climb-tall",
+      "title": "The Part Stuck Up High",
+      "whatYoullLearn": "The same step, over and over, is a lot",
+      "conceptIds": [
+        "sequencing"
+      ],
+      "instructions": "The window 🪟 is stuck up high! Tap ⬆️ Up FIVE times, then tap **GO**.",
+      "estimatedMinutes": 2,
+      "stageType": "maze",
+      "toolbox": "robot-home-moves",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "facets": [
+        "order-matters"
+      ],
+      "success": "You reached the window at the top! But wow, that was FIVE taps of the same climb.",
+      "intendedSolution": "Tap Up five times to climb the cliff to the window, then GO. It works, but it's a lot of the same block!",
+      "commonError": "Losing count and tapping Up too few times.",
+      "hints": [
+        "It's a tall climb, tap ⬆️ Up FIVE times to reach the very top.",
+        "Notice how many Up blocks that is. Is there a quicker way? (Next step!)"
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 1,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "robotEmoji": "🤖",
+        "targetEmoji": "🪟",
+        "theme": "garden",
+        "assets": {
+          "robotSheet": "/robo/jr2/robot-sheet.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/robo/jr2/part-window.webp",
+          "smoothSprite": true,
+          "wall": "/tiny/assets/pib-prop-rock.png"
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "wallEmoji": "🪨",
+        "crashOnWall": true,
+        "runToEnd": true
+      },
+      "theory": {
+        "title": "Such a Tall Climb!",
+        "graphic": "sequencing",
+        "body": "The same step, over and over, is a lot",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/robo/jr2/beat-loop-pain.webp",
+            "caption": "So tall! That's **five** Up blocks in a row. 😅",
+            "say": "The window part is stuck way up on the tall cliff. To climb it you tap Up, Up, Up, Up, Up, five of the same block. That's a lot of climbing!",
+            "teacherNote": "Let the tedium land. Count the five taps together and act tired."
+          },
+          {
+            "scene": "rj-demo-climb",
+            "say": "Watch: five Move-up blocks, one for every step. So many the same! There must be a better way...",
+            "teacherNote": "This DEMO shows the five identical blocks. Set up the wish for a shortcut, the loop comes next."
+          }
+        ]
+      }
+    },
+    {
+      "id": "climb-loop",
+      "title": "One Repeat Climbs It All!",
+      "whatYoullLearn": "One Repeat does it many times",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "No more tapping Up 5 times! Tap 🔁 Repeat, put ⬆️ Up inside, then tap **GO**.",
+      "estimatedMinutes": 2,
+      "stageType": "maze",
+      "toolbox": "robot-home-loops-jr",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "hard",
+      "facets": [
+        "repeat-single"
+      ],
+      "success": "One Repeat climbed the whole cliff and grabbed the window. THAT is a loop!",
+      "intendedSolution": "Tap Repeat, then tap Up so it drops inside the loop. One Repeat block climbs up five times and reaches the window.",
+      "commonError": "Stacking five separate Up blocks again instead of using Repeat.",
+      "hints": [
+        "Tap 🔁 Repeat FIRST, then tap ⬆️ Up so it hops inside the loop's mouth.",
+        "One Repeat with one Up inside does the climb five times, no more counting!"
+      ],
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 1,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "robotEmoji": "🤖",
+        "targetEmoji": "🪟",
+        "theme": "garden",
+        "assets": {
+          "robotSheet": "/robo/jr2/robot-sheet.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/robo/jr2/part-window.webp",
+          "smoothSprite": true,
+          "wall": "/tiny/assets/pib-prop-rock.png"
+        },
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "maxBlocks": 2,
+        "forcingHint": "Don't tap Up five times! Use the 🔁 Repeat loop, it does the climb for you.",
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "wallEmoji": "🪨",
+        "crashOnWall": true,
+        "runToEnd": true
+      },
+      "theory": {
+        "title": "One Repeat Climbs It All!",
+        "graphic": "loops",
+        "body": "One Repeat does it many times",
+        "beats": [
+          {
+            "scene": "rj-loop-squash",
+            "say": "Watch: five Move-up blocks is a LOT of tapping. Then one Repeat squashes them into one, and does all five!",
+            "teacherNote": "Let the five-block pile land, then the squash to one. This is the aha."
+          },
+          {
+            "scene": "rj-loop-life",
+            "say": "In real life, one instruction can happen again and again! Say 'clap 5 times' and you clap, clap, clap, clap, clap. One Repeat block is just like that, one block that does many moves. That's a loop!",
+            "teacherNote": "Do it live: say 'clap 5 times' and loop the clap with the class. Then say LOOP together."
+          },
+          {
+            "type": "story",
+            "image": "/robo/jr2/beat-loop-boing.webp",
+            "caption": "One **REPEAT** boosts Robo all the way up! That's a **LOOP**! 🔁",
+            "say": "A Repeat loop does the same climb over and over. Put ONE Up inside Repeat and it climbs the cliff five times by itself and grabs the window.",
+            "teacherNote": "This is the big idea. Say LOOP slowly and clearly."
+          },
+          {
+            "scene": "rj-demo-loop",
+            "say": "Watch closely: tap Repeat FIRST, then tap Up so it drops INSIDE the loop, then tap GO. Your turn!",
+            "teacherNote": "This DEMO shows Repeat first, then Up dropping inside, then GO. Let a child do it after."
+          }
+        ]
+      },
+      "introducesConcept": "loops"
+    },
+    {
+      "id": "blast-off",
+      "title": "Robo's Rocket Is Fixed!",
+      "whatYoullLearn": "You fixed the rocket with real code",
+      "conceptIds": [
+        "events",
+        "sequencing",
+        "loops"
+      ],
+      "stepType": "celebrate",
+      "estimatedMinutes": 1,
+      "instructions": "You fixed the rocket! 🎉 Tap the button to save it to your Portfolio.",
+      "cta": {
+        "action": "visit-portfolio",
+        "label": "Visit my Portfolio"
+      },
+      "finaleTitle": "The rocket is FIXED! 🚀",
+      "finaleKicker": "🔧 All Fixed!",
+      "finaleEmoji": "🔧",
+      "finaleBody": "You found every part and fixed the whole rocket, the gears, the bolts, and the window stuck way up high. Now it powers up and roars to life. You fixed it with real code YOU wrote!",
+      "theory": {
+        "title": "Robo's rocket is fixed!",
+        "graphic": "shipping-mindset",
+        "body": "You found every part and fixed the whole rocket. That's real code you wrote!",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/robo/jr2/slide-5.webp",
+            "caption": "**All fixed!** The rocket roars to life. 🚀🔧",
+            "say": "Look what you did! You found every part and fixed the whole rocket. Now it powers up and roars to life. You are a real coder!",
+            "teacherNote": "Recap: start, order, gather, and a loop. Celebrate every child by name."
+          },
+          {
+            "type": "recap",
+            "scene": "rj-recap",
+            "caption": "You learned three **big ideas** ⭐",
+            "say": "You did it! You started your code with GO, that's an EVENT. You put your steps in ORDER. And you used one Repeat to climb the cliff, that's a LOOP. You fixed the whole rocket. You are a real coder!",
+            "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
+          }
+        ]
+      }
+    }
+  ]
+}
