@@ -234,6 +234,26 @@ const Arrow = () => <span className="text-[16px] font-extrabold" style={{ color:
 const Emo = ({ e }: { e: string }) => <span className="text-[28px] leading-none">{e}</span>;
 const BridgeNote = ({ color, children }: { color: string; children: React.ReactNode }) => <span className="text-[12px] font-extrabold" style={{ color }}>{children}</span>;
 
+/** A tiny L-shaped path diagram: Robo at the bottom-left goes UP, then TURNS
+ *  right to reach a part. Mirrors the actual maze so "turn a corner to find the
+ *  part" is shown, not described with random emoji. */
+function CornerPath() {
+  return (
+    <div className="relative" style={{ width: 150, height: 92 }} aria-hidden>
+      <svg width="150" height="92" viewBox="0 0 150 92" className="absolute inset-0">
+        <path d="M28 76 L28 30 L112 30" fill="none" stroke="#dbe6f5" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M28 76 L28 30 L112 30" fill="none" stroke={BLUE} strokeWidth="3" strokeDasharray="0.5 11" strokeLinecap="round" />
+        <path d="M108 21 L126 30 L108 39 Z" fill={BLUE} />
+        <circle cx="28" cy="76" r="7" fill={BLUE} />
+      </svg>
+      <span className="absolute text-[22px]" style={{ left: 12, bottom: -2 }}>🤖</span>
+      <span className="absolute text-[24px]" style={{ right: 0, top: 4 }}>🔧</span>
+      <span className="absolute text-[13px]" style={{ left: 30, top: 44 }}>⬆️</span>
+      <span className="absolute text-[13px]" style={{ left: 62, top: 6 }}>➡️</span>
+    </div>
+  );
+}
+
 /** SEQUENCING real-life anchor: everyday things happen in ORDER (socks then
  *  shoes), doing them out of order is silly. Names the concept. */
 function RoboSeqLifeScene() {
@@ -259,16 +279,19 @@ function RoboSeqLifeScene() {
  *  TURN, mixing two directions. Names the concept. */
 function RoboTurnLifeScene() {
   return (
-    <SceneShell header="Walk straight, then TURN the corner">
-      <Row>
-        <LifeCard label="to the kitchen: up, then turn"><Emo e="🚶" /><Emo e="⬆️" /><Arrow /><Emo e="➡️" /><Emo e="🍎" /></LifeCard>
-        <LifeCard label="round the corner home" delay={0.4}><Emo e="🚗" /><Emo e="⬆️" /><Arrow /><Emo e="➡️" /><Emo e="🏠" /></LifeCard>
-      </Row>
+    <SceneShell header="Go straight, then TURN the corner to reach it">
+      <div className="flex items-center gap-4 rounded-2xl px-5 py-3 bg-white" style={{ border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(15,23,42,0.08)" }} aria-hidden>
+        <CornerPath />
+        <div className="flex flex-col gap-1" style={{ maxWidth: 148 }}>
+          <span className="text-[13px] font-extrabold leading-snug" style={{ color: "#334155" }}>The part isn't straight ahead, so go UP, then TURN right to reach it.</span>
+          <span className="text-[10px] font-bold" style={{ color: "#94a3b8" }}>like a ball that rolled around the corner</span>
+        </div>
+      </div>
       <BridgeCard>
         <CodeChip color={BLUE} colorD={BLUE_D}>⬆️</CodeChip>
         <Arrow />
         <CodeChip color={BLUE} colorD={BLUE_D}>➡️</CodeChip>
-        <BridgeNote color="#0f766e">Robo mixes two ways to turn!</BridgeNote>
+        <BridgeNote color="#0f766e">Robo mixes two ways to turn a corner!</BridgeNote>
       </BridgeCard>
       <NameBadge color="#14b8a6" emoji="↰↱" text="Mix two ways = a TURN" />
     </SceneShell>
