@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@blockly/continuous-toolbox": "^7.0.9",
+    "@codemirror/lang-css": "^6",
     "@codemirror/lang-html": "^6.4.9",
     "@codemirror/lang-javascript": "^6.2.2",
     "@codemirror/lang-python": "^6.1.6",

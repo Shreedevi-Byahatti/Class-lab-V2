@@ -29,6 +29,14 @@ export const VALIDATOR_OPS = [
   "require_def", //         payload: function name that must be `def`-ined
   "require_call", //        payload: function/method name that must be called
   "require_construct", //   payload: for | while | if | comprehension
+  // --- web runtime (runtime:"web" lessons) ---
+  // Source-based: they read the student's file buffers, NOT the rendered DOM (a
+  // sandbox="allow-scripts" iframe is an opaque origin the parent can't query).
+  "html_contains", //       payload: substring that must appear in index.html
+  "css_contains", //        payload: substring that must appear in style.css
+  "js_contains", //         payload: substring that must appear in script.js
+  "js_defines", //          payload: fn name; matches `function foo`/`foo = (…) =>`
+  "preview_ok", //          no payload: the last Run reported no uncaught JS error
 ] as const;
 
 export type ValidatorOp = (typeof VALIDATOR_OPS)[number];

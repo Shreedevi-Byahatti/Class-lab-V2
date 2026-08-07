@@ -195,7 +195,7 @@ export function apiAiPrompt(args: {
 }
 
 export function apiAiCode(args: {
-  language: "python" | "javascript" | "html" | "p5js";
+  language: "python" | "javascript" | "html" | "css" | "p5js";
   description: string;
   existingCode?: string;
   contextFiles?: { name: string; mime: string; widthPx?: number; heightPx?: number }[];

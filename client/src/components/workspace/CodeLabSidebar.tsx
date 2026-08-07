@@ -36,6 +36,7 @@ export function CodeLabSidebar({
   codeFiles,
   openTabIds,
   activeTabId,
+  previewSlot,
 }: {
   lesson: LessonProject;
   projectId: string;
@@ -50,6 +51,9 @@ export function CodeLabSidebar({
   codeFiles: EditorTab[];
   openTabIds: string[];
   activeTabId: string;
+  /** runtime:"web" — the live phone-frame preview, pinned above the step cells.
+   *  Python codeLab passes undefined and the rail is unchanged. */
+  previewSlot?: React.ReactNode;
 }) {
   const ps = useStore((s) => s.projects[projectId]);
   const currentTaskId = ps?.currentTaskId;
@@ -110,6 +114,17 @@ export function CodeLabSidebar({
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto thin-scroll py-2 px-1 space-y-1.5">
+        {/* 0 - LIVE PREVIEW (runtime:"web" only). The student's app in a phone
+            frame, sitting above the step so an edit + Run is seen immediately. */}
+        {previewSlot && (
+          <div
+            className="rounded-lg mb-1"
+            style={{ background: "var(--ctp-crust)", border: "1px solid var(--ctp-surface0)" }}
+          >
+            {previewSlot}
+          </div>
+        )}
+
         {/* 1 - THIS STEP */}
         <Cell
           id="step"
@@ -272,10 +287,19 @@ function StepBody({
   onOpenFile: (id: string) => void;
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
 }) {
-  const isCodeStep = task.starterCode !== undefined;
-  const fileName = `${task.id}.${(task.language ?? "python") === "python" ? "py" : "js"}`;
-  const isFileActive = activeTabId === task.id;
-  const isFileOpen = openTabIds.includes(task.id);
+  // A "code step" is either a Python task (owns its own starterCode file, id =
+  // tab id) OR a runtime:"web" build step (files are project-level; the step
+  // names the file to focus via cta.action "open-file" + cta.openFile).
+  const isPyCodeStep = task.starterCode !== undefined;
+  const webOpenFile = task.cta?.action === "open-file" ? task.cta.openFile : undefined;
+  const isCodeStep = isPyCodeStep || !!webOpenFile;
+  // The tab id to open + its label. Web file tabs use the file name AS the id.
+  const openTargetId = isPyCodeStep ? task.id : (webOpenFile ?? "");
+  const fileName = isPyCodeStep
+    ? `${task.id}.${(task.language ?? "python") === "python" ? "py" : "js"}`
+    : (webOpenFile ?? "");
+  const isFileActive = activeTabId === openTargetId;
+  const isFileOpen = openTabIds.includes(openTargetId);
 
   function fireCta() {
     if (!task.cta) return;
@@ -305,7 +329,7 @@ function StepBody({
       <div className="space-y-2 pt-0.5">
         {isCodeStep && (
           <button
-            onClick={() => onOpenFile(task.id)}
+            onClick={() => onOpenFile(openTargetId)}
             className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md text-[13px] font-extrabold transition-colors"
             style={{ color: "var(--ctp-crust)", background: "var(--ctp-mauve)" }}
             title={isFileOpen ? "Focus this file in the editor" : "Open this file in the editor"}
@@ -372,8 +396,8 @@ function StatusLine({
     ? hasValidator
       ? "Run your code - it's checked automatically when it meets the goal."
       : "Run your code to complete this step."
-    : ctaAction === "visit-portfolio"
-      ? `Tap "${ctaLabel ?? "the button"}" to finish. It saves your comic to your Portfolio. 🎉`
+    : ctaAction === "visit-portfolio" || ctaAction === "download-app"
+      ? `Tap "${ctaLabel ?? "the button"}" to finish. Your app saves to your Portfolio. 🎉`
       : "Tap the button under the story to continue.";
   return (
     <p className="text-[11px] leading-snug px-0.5" style={{ color: "var(--ctp-subtext0)" }}>
