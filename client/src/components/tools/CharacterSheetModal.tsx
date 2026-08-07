@@ -79,18 +79,28 @@ export function CharacterSheetModal({
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {f.choices.map((c) => {
                     const picked = (vals[f.key] ?? "") === c;
+                    // A hex value (e.g. "#E8590C") renders as a colour swatch chip
+                    // so a colour pick is visual, not a cryptic code.
+                    const isHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
                     return (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setVals((v) => ({ ...v, [f.key]: c }))}
-                        className="px-3 py-1.5 rounded-full text-[13px] font-bold transition-transform active:scale-95"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold transition-transform active:scale-95"
                         style={{
                           background: picked ? "linear-gradient(135deg,#7c3aed,#ec2d6b)" : "#f4f1ea",
                           color: picked ? "#fff" : "#191320",
                           border: picked ? "2px solid #7c3aed" : "2px solid #e5ddce",
                         }}
                       >
+                        {isHex && (
+                          <span
+                            aria-hidden
+                            className="w-3.5 h-3.5 rounded-full"
+                            style={{ background: c, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.15)" }}
+                          />
+                        )}
                         {c}
                       </button>
                     );

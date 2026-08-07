@@ -3,6 +3,7 @@ import CodeMirror from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
 import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { useStore } from "@/store";
 import { apiAiCode } from "@/lib/api";
@@ -13,7 +14,7 @@ import { BugReportButton } from "./BugReportButton";
 export type EditorTab = {
   id: string;
   filename: string;
-  language: "python" | "javascript" | "html" | "p5js";
+  language: "python" | "javascript" | "html" | "css" | "p5js";
 };
 
 /** Reserved pseudo-tab ids, peer-level with file tabs in the top strip but
@@ -37,6 +38,7 @@ function langExt(lang: EditorTab["language"]) {
   if (lang === "python") return [python()];
   if (lang === "javascript" || lang === "p5js") return [javascript()];
   if (lang === "html") return [html()];
+  if (lang === "css") return [css()];
   return [];
 }
 

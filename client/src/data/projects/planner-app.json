@@ -1,0 +1,755 @@
+{
+  "id": "planner-app",
+  "title": "Build Your Planner 🗓️",
+  "subtitle": "Pick a planner and build a real web app: HTML, CSS & JavaScript.",
+  "ageBand": "7-8",
+  "estimatedMinutes": 50,
+  "sidebarMode": "codeLab",
+  "runtime": "web",
+  "files": [
+    {
+      "name": "index.html",
+      "language": "html",
+      "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{planner_title}</title>\n  <link rel=\"stylesheet\" href=\"style.css\" />\n</head>\n<body>\n  <div class=\"app\">\n    <header class=\"topbar\">\n      <h1 id=\"title\">{planner_title}</h1>\n      <p id=\"motto\">My plan, my way.</p>\n    </header>\n\n    <!-- STEP 4 · Build your list: add your add-form and your list here -->\n\n    <footer class=\"foot\">\n      <span id=\"count\">0 items</span>\n    </footer>\n  </div>\n  <script src=\"script.js\"></script>\n</body>\n</html>\n"
+    },
+    {
+      "name": "style.css",
+      "language": "css",
+      "starter": ":root {\n  --theme: {theme_color};\n}\n\n* { box-sizing: border-box; }\n\nbody {\n  margin: 0;\n  font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  background: #f2f3f7;\n  color: #1e2233;\n}\n\n.app {\n  max-width: 420px;\n  margin: 0 auto;\n  min-height: 100vh;\n  display: flex;\n  flex-direction: column;\n  background: #ffffff;\n}\n\n.topbar {\n  padding: 20px 16px;\n  background: #e9ebf2;\n  color: #1e2233;\n}\n.topbar h1 { margin: 0; font-size: 22px; }\n.topbar #motto { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }\n\n.add-row {\n  display: flex;\n  gap: 8px;\n  padding: 14px 16px;\n}\n.add-row input {\n  flex: 1;\n  min-width: 0;\n  padding: 10px 12px;\n  border: 2px solid #dfe2ec;\n  border-radius: 10px;\n  font-size: 15px;\n  outline: none;\n}\n.add-row button {\n  padding: 10px 16px;\n  border: 0;\n  border-radius: 10px;\n  background: #c8ccd8;\n  color: #1e2233;\n  font-weight: 700;\n  cursor: pointer;\n}\n\n#list { list-style: none; margin: 0; padding: 0 16px; flex: 1; }\n.item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 4px;\n  border-bottom: 1px solid #eef0f5;\n}\n.item span { flex: 1; font-size: 15px; cursor: pointer; }\n.item .del {\n  border: 0;\n  background: transparent;\n  font-size: 15px;\n  cursor: pointer;\n  color: #b7011f;\n}\n\n.foot { padding: 14px 16px; color: #8a90a6; font-size: 13px; }\n\n/* STEP 6 · Make it yours: add your theme + cross-off styles below this line */\n"
+    },
+    {
+      "name": "script.js",
+      "language": "javascript",
+      "starter": "const STORAGE_KEY = \"planner:{planner_title}\";\n\n// STEP 11 · Remember it: you'll make these two use localStorage.\nfunction load() {\n  return [{ text: \"{first_item}\", done: false }];\n}\nfunction save() {\n  // your code here (step 11)\n}\n\nlet items = load();\n\nconst list = document.getElementById(\"list\");\nconst countEl = document.getElementById(\"count\");\n\n// STEP 8 · Show your list: fill this in to show every item as a row.\nfunction render() {\n  // your code here\n}\n\n// STEP 10 · Check off + delete: fill these two in.\nfunction toggle(i) {\n  // your code here\n}\nfunction remove(i) {\n  // your code here\n}\n\n// STEP 9 · Add items: fill this in, then wire up the Add form.\nfunction addItem(text) {\n  // your code here\n}\n\nrender();\n"
+    }
+  ],
+  "outcomes": {
+    "skills": [
+      "Reading and writing HTML, CSS and JavaScript",
+      "Building a page from data (the DOM)",
+      "Handling clicks and form events",
+      "Saving data with localStorage"
+    ],
+    "concepts": [
+      "web-app-anatomy",
+      "html-structure",
+      "css-styling",
+      "dom-render",
+      "dom-events",
+      "web-storage",
+      "shipping-an-app"
+    ],
+    "tools": [
+      "Web editor",
+      "Live phone preview"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "what-is-an-app",
+      "title": "What even IS an app?",
+      "stepType": "story",
+      "whatYoullLearn": "Every app is three files: HTML bones, CSS skin, JavaScript brain.",
+      "introducesConcept": "web-app-anatomy",
+      "conceptIds": [
+        "web-app-anatomy"
+      ],
+      "instructions": "Watch the quick story, then tap **Start building**.",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "next",
+        "label": "Start building",
+        "hint": "You'll pick your planner next"
+      },
+      "theory": {
+        "title": "What even IS an app?",
+        "body": "Every app on your phone was built by a person. Today that person is you. You are going to build a real planner app, made of three files, and actually use it.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "WARM-UP (2 min): ask how many apps are on their phone. Hook: someone BUILT each one. Today they become that someone.",
+            "explainer": {
+              "term": "Someone built every app 📱",
+              "text": "The apps on your phone did not appear by magic. A person **built each one**. Today, that person is **you**, and you'll build a real **planner app** you can actually use."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Too much to remember 😵",
+            "say": "Homework here, practice there, chores everywhere. Your brain is juggling ten things. What if ONE app held them all?",
+            "imageDescription": "A stressed student surrounded by floating sticky-notes and reminders, phone in hand."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Three files, one app 🧱",
+              "text": "Every web app is a team of **three files**: **HTML** is the bones (structure), **CSS** is the skin (style), and **JavaScript** is the brain (actions). Today you write all three."
+            }
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Set expectations: they PICK first, then build step by step, watching the phone preview update on every Run.",
+            "explainer": {
+              "term": "You pick, you build 🚀",
+              "text": "First you **choose** your planner and colour. Then you build it step by step and watch it come alive in the phone on the right. Let's go."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "design-your-planner",
+      "title": "Design your planner",
+      "stepType": "create",
+      "whatYoullLearn": "Real apps start with data the user gives. Yours starts with your choices.",
+      "conceptIds": [
+        "web-app-anatomy"
+      ],
+      "instructions": "Tap **Pick my planner** and fill the 3 boxes: type, colour, and your first task.",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "character-sheet",
+        "label": "Pick my planner",
+        "fields": [
+          {
+            "key": "planner_title",
+            "label": "Which planner?",
+            "choices": [
+              "My Weekly Timetable",
+              "My Homework Tracker",
+              "My Habit Tracker",
+              "My Daily Routine"
+            ]
+          },
+          {
+            "key": "theme_color",
+            "label": "Your theme colour",
+            "choices": [
+              "#4C6EF5",
+              "#E8590C",
+              "#2F9E44",
+              "#9C36B5"
+            ]
+          },
+          {
+            "key": "first_item",
+            "label": "Your first task",
+            "placeholder": "e.g. Maths worksheet",
+            "maxLength": 40
+          }
+        ]
+      },
+      "theory": {
+        "title": "Design your planner",
+        "body": "Pick the planner you actually need, choose a colour, and name your very first task. Your choices get baked right into the code.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "DONE WHEN: every student has picked a planner + colour + typed a real first task. Nudge a REAL task from their own week.",
+            "explainer": {
+              "term": "Make it YOURS 🎨",
+              "text": "Pick the planner you actually need, choose a colour, and name your very first real task. The app becomes truly yours."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "How the pick works ⚙️",
+              "text": "Your name, colour, and first task fill in **blanks** in the code (things like `{planner_title}`). Real apps start with **data the user gives**, exactly like this."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "meet-your-planner",
+      "title": "Meet your planner",
+      "stepType": "guided",
+      "whatYoullLearn": "HTML wraps content in tags, and the edit → Run → see loop.",
+      "conceptIds": [
+        "web-app-anatomy"
+      ],
+      "instructions": "Open **index.html** and press **▶ Run**. Say hi to your planner!",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "open-file",
+        "label": "Open index.html",
+        "openFile": "index.html",
+        "hint": "Then press ▶ Run in the editor"
+      },
+      "validator": "preview_ok",
+      "hints": [
+        "Tap Open index.html, then press the green ▶ Run button at the top of the editor.",
+        "Nothing to type yet. Just Run and watch the phone on the right.",
+        "Your planner appears in the phone with YOUR title and colour. That's your app!"
+      ],
+      "theory": {
+        "title": "Meet your planner",
+        "body": "Time to see it for real. Open index.html, press Run, and your planner appears in the phone with your title and colour.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Say hi to your app 👋",
+            "say": "Open index.html and press Run. Your planner appears in the phone on the right, with the title and colour you picked."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "HTML wraps words in tags 🏷️",
+              "text": "Look at `<h1>...</h1>` in index.html. The `<h1>` tag makes a **big heading**. The words between the tags are what you see on screen."
+            }
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Name the core loop out loud: change a little, Run, see it. They'll do it dozens of times today.",
+            "explainer": {
+              "term": "The edit → Run → see loop 🔁",
+              "text": "This is how all coding feels: change a little, press **Run**, see what happened. Try changing the motto words, then Run again."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-your-list",
+      "title": "Build your list",
+      "stepType": "practice",
+      "whatYoullLearn": "A list is a <ul> with <li> rows; a form has an input and a button.",
+      "introducesConcept": "html-structure",
+      "conceptIds": [
+        "html-structure"
+      ],
+      "instructions": "In **index.html**, add the `<form id=\"add-form\">` and the `<ul id=\"list\">`, then Run.",
+      "estimatedMinutes": 8,
+      "cta": {
+        "action": "open-file",
+        "label": "Open index.html",
+        "openFile": "index.html"
+      },
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok",
+      "hints": [
+        "Find the comment that says STEP 4 in index.html. Add your code right there.",
+        "You need a <form id=\"add-form\"> with an <input id=\"new-item\"> and a <button>, then an empty <ul id=\"list\"></ul> under it.",
+        "Type exactly:\n<form id=\"add-form\" class=\"add-row\">\n  <input id=\"new-item\" placeholder=\"Add something to do…\" autocomplete=\"off\" />\n  <button id=\"add-btn\" type=\"submit\">Add</button>\n</form>\n\n<ul id=\"list\"></ul>"
+      ],
+      "theory": {
+        "title": "Build your list",
+        "body": "Your planner looks nice but can't hold anything yet. Give it a box to type tasks and a list to show them.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "An empty planner is just a poster 🖼️",
+            "say": "Your planner looks good, but it can't hold anything yet. Let's give it a place to type tasks and a list to show them."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A list = <ul> + <li> 📋",
+              "text": "In HTML a **list** is a `<ul>`. Each row is an `<li>`. You'll add an empty `<ul id=\"list\">` now, and your code fills it with rows later."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A form to type in ⌨️",
+              "text": "A `<form>` holds an `<input>` (a box to type) and a `<button>` to send it. Each gets an **id** so your code can find it: `id=\"new-item\"`, `id=\"add-form\"`."
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Which line makes one to-do ROW?",
+            "concept": "html-structure",
+            "level": "apply",
+            "objective": "Identify <li> as a list row",
+            "teacherNote": "The <h1> pick confuses a heading with a list item; the bare-text pick thinks text alone is HTML.",
+            "options": [
+              {
+                "label": "<li>Maths</li>",
+                "correct": true,
+                "feedback": "Yes! <li> is one list item, one row."
+              },
+              {
+                "label": "<h1>Maths</h1>",
+                "correct": false,
+                "feedback": "That's a big heading, not a list row.",
+                "misconception": "confuses a heading with a list item"
+              },
+              {
+                "label": "Maths (no tags)",
+                "correct": false,
+                "feedback": "Plain text has no structure. HTML needs tags.",
+                "misconception": "thinks bare text is structured HTML"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "teacherNote": "DONE WHEN: the add box + Add button + empty list show in the phone. WATCH: the ids must match exactly.",
+            "explainer": {
+              "term": "Your turn ✍️",
+              "text": "In index.html, at the STEP 4 comment, add the **form** (`id=\"add-form\"`, an `<input id=\"new-item\">`, an Add button) and an empty **`<ul id=\"list\">`**. Then Run."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-it-yours",
+      "title": "Make it yours",
+      "stepType": "practice",
+      "whatYoullLearn": "CSS is a selector plus a rule; variables reuse your theme colour.",
+      "introducesConcept": "css-styling",
+      "conceptIds": [
+        "css-styling"
+      ],
+      "instructions": "In **style.css**, add your `.topbar` theme colour and the `.item.done` cross-off, then Run.",
+      "estimatedMinutes": 8,
+      "cta": {
+        "action": "open-file",
+        "label": "Open style.css",
+        "openFile": "style.css"
+      },
+      "validator": "css_contains:var(--theme) && css_contains:line-through && preview_ok",
+      "hints": [
+        "Open style.css and scroll to the STEP 6 comment at the bottom. Add your rules below it.",
+        "You need two rules: one that sets .topbar background to var(--theme), and one that gives .item.done span a line-through.",
+        "Type exactly:\n.topbar { background: var(--theme); color: #fff; }\n.add-row button { background: var(--theme); }\n.item.done span { text-decoration: line-through; opacity: 0.5; }"
+      ],
+      "theory": {
+        "title": "Make it yours",
+        "body": "Your list works, but the top bar is a boring grey. Paint it with the colour you picked and make finished tasks look done.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "It works… but it's grey 😐",
+            "say": "Your list works, but the top bar is a boring grey. Time to paint it your colour and make finished tasks LOOK done."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "CSS = selector + rule 🎨",
+              "text": "A CSS rule has two parts: a **selector** (what to style, like `.topbar`) and a **rule** inside `{ }` (how, like `background: var(--theme)`). `var(--theme)` is the colour you picked."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Cross it off ✏️",
+              "text": "`.item.done span { text-decoration: line-through; }` draws a line through a task once it's checked off, so 'done' actually looks done."
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Which one paints the top bar?",
+            "concept": "css-styling",
+            "level": "apply",
+            "objective": "Recognise valid CSS selector + rule shape",
+            "options": [
+              {
+                "label": ".topbar { background: var(--theme); }",
+                "correct": true,
+                "feedback": "Yes! Selector .topbar, rule background."
+              },
+              {
+                "label": "topbar = var(--theme)",
+                "correct": false,
+                "feedback": "That's not CSS. CSS needs a selector and { rules }.",
+                "misconception": "writes CSS like a variable assignment"
+              },
+              {
+                "label": "<topbar color>",
+                "correct": false,
+                "feedback": "That looks like an HTML tag. CSS uses selector { property: value; }.",
+                "misconception": "confuses CSS with an HTML tag"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "teacherNote": "DONE WHEN: the top bar turns their theme colour. FAST FINISHERS: try border-radius on .item or a hover colour.",
+            "explainer": {
+              "term": "Your turn 🎨",
+              "text": "In style.css, under the STEP 6 line, add a `.topbar` rule using `background: var(--theme)` and an `.item.done span` rule with `line-through`. Run and watch it light up."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "show-your-list",
+      "title": "Show your list in code",
+      "stepType": "practice",
+      "whatYoullLearn": "JavaScript builds the page from data with createElement + appendChild.",
+      "introducesConcept": "dom-render",
+      "conceptIds": [
+        "dom-render"
+      ],
+      "instructions": "In **script.js**, fill in `render()` with `createElement` + `appendChild`, then Run.",
+      "estimatedMinutes": 9,
+      "cta": {
+        "action": "open-file",
+        "label": "Open script.js",
+        "openFile": "script.js"
+      },
+      "validator": "js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok",
+      "hints": [
+        "Find function render() in script.js. Fill in the body where it says 'your code here'.",
+        "Clear the list (list.innerHTML = \"\"), then for each item make an <li>, a <span> with the text, a delete <button>, and appendChild them.",
+        "Type this inside render():\n  if (!list) return;\n  list.innerHTML = \"\";\n  items.forEach(function (item, i) {\n    const li = document.createElement(\"li\");\n    li.className = \"item\" + (item.done ? \" done\" : \"\");\n    const span = document.createElement(\"span\");\n    span.textContent = item.text;\n    span.onclick = function () { toggle(i); };\n    const del = document.createElement(\"button\");\n    del.className = \"del\";\n    del.textContent = \"✕\";\n    del.onclick = function () { remove(i); };\n    li.appendChild(span);\n    li.appendChild(del);\n    list.appendChild(li);\n  });\n  countEl.textContent = items.length + (items.length === 1 ? \" item\" : \" items\");"
+      ],
+      "theory": {
+        "title": "Show your list in code",
+        "body": "Your tasks live in JavaScript as data. The render() function is the bridge that turns data into rows you can see.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Where did my list go? 🔍",
+            "say": "Your HTML has an empty list. Your tasks live in JavaScript as data. render() is the bridge that turns that data into rows on the screen."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Build the page from data 🧩",
+              "text": "`document.createElement(\"li\")` makes a new row. `span.textContent = item.text` puts the words in. `list.appendChild(li)` drops it on the page. Do that for every task."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One loop, many rows 🔁",
+              "text": "`items.forEach(...)` runs your row-building code once **per task**. Three tasks, three rows, all from a few lines. That's the power of code."
+            }
+          },
+          {
+            "type": "question",
+            "caption": "What does createElement do?",
+            "concept": "dom-render",
+            "level": "apply",
+            "objective": "State what createElement does",
+            "options": [
+              {
+                "label": "Makes a new HTML element in code",
+                "correct": true,
+                "feedback": "Right! Then you appendChild it onto the page."
+              },
+              {
+                "label": "Deletes an element",
+                "correct": false,
+                "feedback": "No, createElement CREATES. Removing uses different code.",
+                "misconception": "reverses create and delete"
+              },
+              {
+                "label": "Changes the colour",
+                "correct": false,
+                "feedback": "Colour is CSS's job. createElement builds structure.",
+                "misconception": "confuses JS structure with CSS style"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "teacherNote": "DONE WHEN: their first task appears as a row in the phone. This is the big reveal, celebrate it.",
+            "explainer": {
+              "term": "Your turn 🧩",
+              "text": "Fill in `render()`: loop the items, build an `<li>` with a `<span>` (the text) and a delete button, and `appendChild` each. Run, and your first task appears!"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "add-items",
+      "title": "Add new tasks",
+      "stepType": "practice",
+      "whatYoullLearn": "JavaScript listens for events; preventDefault stops the page reloading.",
+      "introducesConcept": "dom-events",
+      "conceptIds": [
+        "dom-events"
+      ],
+      "instructions": "In **script.js**, fill in `addItem` and the form's `addEventListener` with `preventDefault`, then Run.",
+      "estimatedMinutes": 9,
+      "cta": {
+        "action": "open-file",
+        "label": "Open script.js",
+        "openFile": "script.js"
+      },
+      "validator": "js_contains:addEventListener && js_contains:preventDefault && js_contains:push && preview_ok",
+      "hints": [
+        "Two parts: fill in addItem(text), and add the form's submit listener at the bottom (just above the final render()).",
+        "addItem pushes { text: text, done: false } then calls save() and render(). The listener reads #new-item's value and calls addItem.",
+        "Fill addItem:\n  items.push({ text: text, done: false });\n  save();\n  render();\n\nThen add above the final render():\nconst form = document.getElementById(\"add-form\");\nform.addEventListener(\"submit\", function (e) {\n  e.preventDefault();\n  const input = document.getElementById(\"new-item\");\n  const text = input.value.trim();\n  if (text) addItem(text);\n  input.value = \"\";\n});"
+      ],
+      "theory": {
+        "title": "Add new tasks",
+        "body": "Right now the Add button does nothing. Make it LISTEN for a click and add whatever you typed.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Make the Add button work 🔘",
+            "say": "Right now the Add button does nothing. Let's make it listen for a click and add whatever you typed into your list."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Listen for events 👂",
+              "text": "`form.addEventListener(\"submit\", ...)` runs your code when the form is sent. `event.preventDefault()` stops the page reloading, so **your** code runs instead."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Add to the array ➕",
+              "text": "`items.push({ text: text, done: false })` adds a new task to your data. Then `render()` redraws the list, so you SEE it appear instantly."
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Why call preventDefault()?",
+            "concept": "dom-events",
+            "level": "reason",
+            "objective": "Explain preventDefault in a submit handler",
+            "options": [
+              {
+                "label": "So the page doesn't reload when you submit",
+                "correct": true,
+                "feedback": "Exactly! It lets your code run instead of a reload."
+              },
+              {
+                "label": "To make the text bigger",
+                "correct": false,
+                "feedback": "That's CSS. preventDefault controls the event.",
+                "misconception": "confuses event handling with styling"
+              },
+              {
+                "label": "To delete the item",
+                "correct": false,
+                "feedback": "No, it stops the browser's default reload.",
+                "misconception": "misreads the default action"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "teacherNote": "DONE WHEN: typing a task + Add makes it appear. WATCH: the input clears after adding.",
+            "explainer": {
+              "term": "Your turn 🔘",
+              "text": "Fill in `addItem` to push the task and re-render, then add the form's `addEventListener` that reads the box, calls addItem, and clears it. Run, type a task, hit Add!"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "check-and-delete",
+      "title": "Check off and delete",
+      "stepType": "practice",
+      "whatYoullLearn": "Flip a true/false to check off; splice removes an item from a list.",
+      "conceptIds": [
+        "dom-events"
+      ],
+      "instructions": "In **script.js**, fill in `toggle` and `remove` (use `splice`), then Run.",
+      "estimatedMinutes": 8,
+      "cta": {
+        "action": "open-file",
+        "label": "Open script.js",
+        "openFile": "script.js"
+      },
+      "validator": "js_contains:!items[i].done && js_contains:splice && preview_ok",
+      "hints": [
+        "Find toggle(i) and remove(i) in script.js. Fill in both bodies.",
+        "toggle flips items[i].done with a ! and re-renders. remove uses items.splice(i, 1) then re-renders.",
+        "Fill toggle:\n  items[i].done = !items[i].done;\n  save();\n  render();\n\nFill remove:\n  items.splice(i, 1);\n  save();\n  render();"
+      ],
+      "theory": {
+        "title": "Check off and delete",
+        "body": "A planner you can't tick off is just a poster. Make tapping a task cross it out, and the ✕ button remove it.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Tick it off. Bin it. ✅",
+            "say": "A planner you can't tick off is just a poster. Let's make tapping a task cross it out, and the ✕ button delete it."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Flip a true/false 🔀",
+              "text": "`items[i].done = !items[i].done` flips done between true and false. The `!` means 'not'. Then render() adds or removes the line-through."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Remove from a list ✂️",
+              "text": "`items.splice(i, 1)` cuts **1** item out of the array at position `i`. render() redraws, and the row is gone."
+            }
+          },
+          {
+            "type": "demo",
+            "teacherNote": "DONE WHEN: tapping a task crosses it out and ✕ deletes it. Both call save() so it survives a reload later.",
+            "explainer": {
+              "term": "Your turn ✅",
+              "text": "Fill in `toggle(i)` to flip done, and `remove(i)` to splice the item out. Both call save() and render(). Run, then tap a task and the ✕."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "remember-it",
+      "title": "Make it remember",
+      "stepType": "practice",
+      "whatYoullLearn": "localStorage saves data as text; JSON converts lists to text and back.",
+      "introducesConcept": "web-storage",
+      "conceptIds": [
+        "web-storage"
+      ],
+      "instructions": "In **script.js**, use `localStorage.setItem` and `getItem` in `save()` and `load()`, then Run.",
+      "estimatedMinutes": 9,
+      "cta": {
+        "action": "open-file",
+        "label": "Open script.js",
+        "openFile": "script.js"
+      },
+      "validator": "js_contains:localStorage.setItem && js_contains:localStorage.getItem && preview_ok",
+      "hints": [
+        "Find load() and save() near the top of script.js. Fill them in.",
+        "save() wraps localStorage.setItem(STORAGE_KEY, JSON.stringify(items)) in try/catch. load() reads getItem, and if there's a saved value returns JSON.parse of it.",
+        "Fill save():\n  try {\n    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));\n  } catch (e) {}\n\nInside load(), ABOVE its return line, add:\n  try {\n    const saved = localStorage.getItem(STORAGE_KEY);\n    if (saved) return JSON.parse(saved);\n  } catch (e) {}"
+      ],
+      "theory": {
+        "title": "Make it remember",
+        "body": "Close the app and everything vanishes. Give your planner a memory with localStorage so your tasks are still there next time.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Don't forget my tasks! 🧠",
+            "say": "Close the app and everything vanishes. Let's give your planner a memory with localStorage, so your tasks are still there next time you open it."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A tiny notebook 📓",
+              "text": "`localStorage.setItem(key, text)` writes a note the browser keeps. `localStorage.getItem(key)` reads it back, even after you close the app."
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Lists must become text 🔤",
+              "text": "Storage only holds **text**, not arrays. `JSON.stringify(items)` turns your list into text to save; `JSON.parse(saved)` turns it back into a list to load."
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Why JSON.stringify before saving?",
+            "concept": "web-storage",
+            "level": "reason",
+            "objective": "Explain why data is stringified for storage",
+            "options": [
+              {
+                "label": "Storage only holds text, so we convert the list to text",
+                "correct": true,
+                "feedback": "Right! JSON.parse turns it back into a list on load."
+              },
+              {
+                "label": "To make the list shorter",
+                "correct": false,
+                "feedback": "It's about type (text vs array), not length.",
+                "misconception": "thinks stringify compresses data"
+              },
+              {
+                "label": "To delete old tasks",
+                "correct": false,
+                "feedback": "No, it just converts the list to text for storage.",
+                "misconception": "confuses saving with deleting"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "teacherNote": "DONE WHEN: save()/load() use localStorage. NOTE: the live preview sandbox blocks storage, so it won't remember HERE, but the downloaded app will. Say this out loud so 'it didn't remember' isn't read as a bug.",
+            "explainer": {
+              "term": "Your turn 🧠",
+              "text": "Fill in `save()` with `localStorage.setItem` + `JSON.stringify`, and `load()` with `getItem` + `JSON.parse`. In this preview storage is off, but your **downloaded** app WILL remember."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ship-your-planner",
+      "title": "Ship your planner 🚀",
+      "stepType": "celebrate",
+      "whatYoullLearn": "You built all three layers, HTML, CSS and JavaScript, into one real app.",
+      "introducesConcept": "shipping-an-app",
+      "conceptIds": [
+        "shipping-an-app"
+      ],
+      "instructions": "Read the recap, answer the question, then tap **Ship my planner**.",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "download-app",
+        "label": "Ship my planner",
+        "hint": "Downloads your app + saves it to your Portfolio"
+      },
+      "theory": {
+        "title": "Ship your planner 🚀",
+        "body": "Bones, skin, and brain, you wrote all three. HTML structure, CSS style, JavaScript actions, plus memory. This is a real app.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "You built a real app! 🎉",
+            "say": "Bones, skin, and brain, you wrote all three. HTML structure, CSS style, JavaScript actions, plus memory. This is a REAL app, and you built it."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Look what you learned 🧠",
+              "text": "You used the same core skills that build **every** website on the internet.",
+              "points": [
+                "HTML: tags, lists, and forms",
+                "CSS: selectors, your theme colour, cross-off",
+                "JavaScript: render, click events, add / check / delete",
+                "localStorage: remembering your tasks"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Which file holds the ACTIONS?",
+            "concept": "web-app-anatomy",
+            "level": "reason",
+            "objective": "Attribute behaviour to the JavaScript layer",
+            "options": [
+              {
+                "label": "JavaScript (script.js)",
+                "correct": true,
+                "feedback": "Yes! JS is the brain, it makes things happen."
+              },
+              {
+                "label": "CSS (style.css)",
+                "correct": false,
+                "feedback": "CSS is the skin (looks). Actions are JavaScript.",
+                "misconception": "assigns behaviour to CSS"
+              },
+              {
+                "label": "HTML (index.html)",
+                "correct": false,
+                "feedback": "HTML is the bones (structure). Actions are JavaScript.",
+                "misconception": "assigns behaviour to HTML"
+              }
+            ]
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Tapping Ship downloads their self-contained .html AND saves the project to their Portfolio. Encourage them to open the downloaded file, it's a real working app.",
+            "explainer": {
+              "term": "What's next? 🚀",
+              "text": "Your planner could grow: due dates, reminders, sharing with a friend. Every big app started right where you are. Ship it, then keep building."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,8 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
+import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
+import { assembleDoc, type WebFile } from "@/lib/webPreview";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
@@ -138,6 +140,12 @@ export function ProjectWorkspacePage() {
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
+  // runtime:"web" — imperative handle to the phone-frame preview (set a fresh
+  // srcDoc + resolve on load/error). Logs/errors from the sandbox flow here.
+  const phonePreviewRef = useRef<PhonePreviewHandle | null>(null);
+  const appendPreviewMsg = useCallback((m: PreviewMsg) => {
+    setOutput((c) => [...c, { kind: m.kind === "error" ? "stderr" : "stdout", text: m.text, ts: Date.now() }]);
+  }, []);
   // LabConcepts tab content: theory or quiz to render inline. Cleared via the
   // panel's "Close" button.
   const [labConcepts, setLabConcepts] = useState<LabConceptsContent>(null);
@@ -270,6 +278,16 @@ export function ProjectWorkspacePage() {
   // files created via the 💻 Code modal.
   const allFiles: EditorTab[] = useMemo(() => {
     if (!lesson) return [];
+    // runtime:"web": files are PROJECT-level (index.html/style.css/script.js),
+    // not per-task. The file NAME is the tab id (so cta.openFile / the grader
+    // both address a file by name). Steps are graded on currentTaskId.
+    if (lesson.runtime === "web") {
+      return (lesson.files ?? []).map((f) => ({
+        id: f.name,
+        filename: f.name,
+        language: f.language,
+      }));
+    }
     const taskTabs: EditorTab[] = lesson.tasks
       .filter((t) => t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined)
       .map((t) => ({
@@ -341,6 +359,27 @@ export function ProjectWorkspacePage() {
     }
   }, [lesson, projectId, project, setCode]);
 
+  // runtime:"web": seed the PROJECT-level files (index.html/style.css/script.js)
+  // into codeBuffers keyed by file NAME, filling {planner_title}/{theme_color}/
+  // {first_item}/… from the Character Sheet pick. Same re-fill-on-sheet-change
+  // pattern as the task-seed effect above: the pick (step 2) captures the sheet,
+  // this re-runs and fills the placeholders; student edits are preserved because
+  // fillTemplate only swaps still-literal {placeholders}. Converges (a filled
+  // buffer re-fills to itself → no setCode).
+  useEffect(() => {
+    if (!lesson || lesson.runtime !== "web" || !project) return;
+    const sheet = project.characterSheet ?? {};
+    for (const f of lesson.files ?? []) {
+      const buf = project.codeBuffers[f.name];
+      if (buf === undefined) {
+        setCode(projectId, f.name, fillTemplate(f.starter ?? "", sheet));
+      } else {
+        const filled = fillTemplate(buf, sheet);
+        if (filled !== buf) setCode(projectId, f.name, filled);
+      }
+    }
+  }, [lesson, projectId, project, setCode]);
+
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel starts OPEN — a first-timer must see where hero.png lands and where
   // comic.pdf appears, not hunt for a 9px chevron. Direct setState (not the
@@ -360,7 +399,86 @@ export function ProjectWorkspacePage() {
     startTimer(projectId, taskId);
   }
 
+  // runtime:"web" Run: assemble the 3 project files → render in the phone-frame
+  // preview → grade the CURRENT step (web files are project-level, so we grade
+  // currentTaskId, NOT the focused file tab). Source-based validators read the
+  // buffers; `preview_ok` reflects whether the sandbox reported an uncaught JS
+  // error. Kept entirely separate so the Python path (below) is byte-for-byte
+  // unchanged for the comic + all 15 existing lessons.
+  async function runWeb() {
+    if (!lesson || !project) return;
+    const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({
+      name: f.name,
+      language: f.language,
+      text: project.codeBuffers[f.name] ?? "",
+    }));
+    const doc = assembleDoc(webFiles);
+    const byLang = (lang: string) =>
+      webFiles.filter((f) => f.language === lang).map((f) => f.text).join("\n");
+    const web = { html: byLang("html"), css: byLang("css"), js: byLang("javascript") };
+
+    setRunning(true);
+    setBottomTab("console");
+    setOutput((c) => [...c, { kind: "info", text: "▶️ Running your app…", ts: Date.now() }]);
+    let previewOk = true;
+    try {
+      const res = await phonePreviewRef.current?.run(doc);
+      previewOk = res?.ok ?? true;
+    } catch {
+      previewOk = false;
+    }
+
+    const curId = project.currentTaskId;
+    const taskDef = lesson.tasks.find((t) => t.id === curId);
+    try {
+      if (curId && taskDef?.validator) {
+        const verdict = await gradeSolution(taskDef.validator, {
+          stdout: "",
+          files: [],
+          code: "",
+          web,
+          previewOk,
+        });
+        if (verdict.ok) {
+          stopTimer(projectId, curId);
+          markTaskComplete(projectId, curId);
+          unlockConcepts(taskDef.conceptIds ?? [], projectId, curId);
+          setOutput((c) => [
+            ...c,
+            { kind: "info", text: `✓ Step complete: ${taskDef.title}`, ts: Date.now() },
+          ]);
+          const idx = lesson.tasks.findIndex((t) => t.id === curId);
+          const nextT = lesson.tasks[idx + 1];
+          if (nextT) selectTask(nextT.id);
+        } else {
+          setOutput((c) => [
+            ...c,
+            {
+              kind: "info",
+              text: `Not done yet — ${verdict.message ?? "your app ran, but it doesn't meet this step's goal yet."} Tap ✨ AI next to Run if you want help, then Run again.`,
+              ts: Date.now(),
+            },
+          ]);
+        }
+      } else if (!previewOk) {
+        setOutput((c) => [
+          ...c,
+          { kind: "info", text: "Your app hit a runtime error — check the Console, fix it, then Run again.", ts: Date.now() },
+        ]);
+      }
+    } finally {
+      setRunning(false);
+    }
+  }
+
   async function run() {
+    // runtime:"web": entirely separate assemble→preview→grade path. Early return
+    // so the Python runner below is never touched for web lessons (and vice-versa
+    // for the comic + all existing lessons, which have no `runtime`).
+    if (lesson?.runtime === "web") {
+      await runWeb();
+      return;
+    }
     // Prefer the tab the student is looking at; if they Run from a non-file
     // pseudo-tab (Concepts / LabChat), fall back to THIS step's code file.
     // NO tabs[0] fallback beyond that: silently running some OTHER step's file
@@ -648,11 +766,45 @@ export function ProjectWorkspacePage() {
         // Open + focus the code tab whose id matches the task id (if any).
         if (allFiles.some((t) => t.id === task.id)) openTab(task.id);
         return;
+      case "open-file": {
+        // runtime:"web" — open + focus the project-level file named by
+        // cta.openFile (tab id === file name).
+        const name = task.cta?.openFile;
+        if (name && allFiles.some((t) => t.id === name)) openTab(name);
+        return;
+      }
       case "next": {
         // Advance to the next task in the lesson
         const idx = lesson?.tasks.findIndex((t) => t.id === task.id) ?? -1;
         const nextTask = lesson?.tasks[idx + 1];
         if (nextTask) selectTask(nextTask.id);
+        return;
+      }
+      case "download-app": {
+        // runtime:"web" ship: assemble the student's files into ONE
+        // self-contained .html and download it (a real app they can keep +
+        // open anywhere), THEN ship to Portfolio like visit-portfolio does.
+        const webFiles: WebFile[] = (lesson?.files ?? []).map((f) => ({
+          name: f.name,
+          language: f.language,
+          text: project?.codeBuffers[f.name] ?? "",
+        }));
+        const doc = assembleDoc(webFiles);
+        const blob = new Blob([doc], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download =
+          ((project?.characterSheet?.planner_title || "my-planner").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "my-planner") + ".html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        stopTimer(projectId, task.id);
+        markTaskComplete(projectId, task.id);
+        unlockConcepts(task.conceptIds ?? [], projectId, task.id);
+        markProjectComplete(projectId);
+        void saveProject(projectId).finally(() => navigate("/portfolio"));
         return;
       }
       case "visit-portfolio": {
@@ -1365,6 +1517,11 @@ export function ProjectWorkspacePage() {
           codeFiles={allFiles}
           openTabIds={openTabIds}
           activeTabId={activeTabId}
+          previewSlot={
+            lesson.runtime === "web" ? (
+              <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} />
+            ) : undefined
+          }
         />
       ) : lesson.sidebarMode === "shell" ? (
         // Next-gen: horizontal tabs (EditorTabs, left) + this resizable, cohesive

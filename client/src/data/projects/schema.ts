@@ -841,7 +841,7 @@ const Theory = z.object({
 // fails at authoring time instead of at a live student's Run.
 // ---------------------------------------------------------------------------
 
-const CodeLanguage = z.enum(["python", "javascript", "html", "p5js"]);
+const CodeLanguage = z.enum(["python", "javascript", "html", "css", "p5js"]);
 
 /** A validator rule must be well-formed: every " && "-joined clause names a
  *  known grader op. A typo like `files_exists:` (note the s) is now an error. */
@@ -988,6 +988,9 @@ const Task = z
         videoUrl: z.string().optional(),
         hint: z.string().optional(),
         saveAs: z.string().optional(),
+        /** runtime:"web" steps — the file tab to focus when this step opens
+         *  (e.g. "style.css"), so "Open style.css" lands the student on it. */
+        openFile: z.string().optional(),
         /** Image CTAs: a prompt template whose {placeholders} are filled from the
          *  project's Character Sheet, then seeded into the generate wizard. */
         promptTemplate: z.string().optional(),
@@ -1091,6 +1094,27 @@ export const ProjectSchema = z.object({
   /** Bundled fallback input files fed to the code runtime when a matching real
    *  asset isn't present (offline / no-AI play + classroom insurance). */
   seedAssets: z.array(z.object({ filename: z.string().min(1), url: z.string().min(1) }).strict()).optional(),
+  /** Code runtime for text-coding (sidebarMode "codeLab") projects. "python" =
+   *  Pyodide (the comic/default path); "web" = the student's HTML/CSS/JS files
+   *  assembled into the sandboxed phone-frame live preview. Omitted = "python",
+   *  so every existing lesson keeps its exact run() path. */
+  runtime: z.enum(["python", "web"]).optional(),
+  /** runtime:"web" only — the PROJECT-LEVEL files the student edits as tabs
+   *  (e.g. index.html / style.css / script.js). `starter` seeds the buffer on
+   *  entry with {placeholder}s filled from the Character Sheet pick. Web files
+   *  are project-level (not per-task); each step grades the CURRENT task's
+   *  validator against these buffers (source-based, see validatorOps.ts). */
+  files: z
+    .array(
+      z
+        .object({
+          name: z.string().min(1),
+          language: z.enum(["html", "css", "javascript"]),
+          starter: z.string().default(""),
+        })
+        .strict(),
+    )
+    .optional(),
   outputs: z
     .object({
       primary: z.string().optional(),
