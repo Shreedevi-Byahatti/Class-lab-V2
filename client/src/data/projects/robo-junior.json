@@ -30,7 +30,7 @@
       "conceptIds": [
         "events"
       ],
-      "instructions": "Robo got knocked out when the rocket crashed 😵 Tap ⬆️ Up, then tap the big GO to wake Robo up and start the rescue!",
+      "instructions": "Robo's knocked out! 😵 Tap ⬆️ Up, then tap the big **GO** to wake him up.",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -61,28 +61,33 @@
           "y": 1
         },
         "robotEmoji": "🤖",
-        "targetEmoji": "☀️",
+        "targetEmoji": "🚀",
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
-          "sceneBg": "/robo/jr2/scene-meadow.webp",
-          "target": "/robo/jr2/target-sun.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/robo/jr2/rocket-broken.webp",
           "smoothSprite": true,
-          "wall": "/robo/jr2/prop-boulder.webp"
+          "wall": "/tiny/assets/pib-prop-rock.png"
         },
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 0
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           }
         ],
         "wallEmoji": "🪨",
         "crashOnWall": true,
-        "runToEnd": true
+        "runToEnd": true,
+        "maxCell": 76
       },
       "theory": {
         "title": "Wake Up, Robo!",
@@ -125,7 +130,7 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "There's the crashed rocket 🚀💥! Steps run in ORDER. Tap ⬆️ ⬆️ ⬆️ ⬆️ to march up the trail and see the damage, then GO.",
+      "instructions": "March up to the crashed rocket 🚀 Tap ⬆️ ⬆️ ⬆️ ⬆️, then tap **GO**.",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -136,10 +141,10 @@
         "order-matters"
       ],
       "success": "Nice marching! Robo did your steps in order, top to bottom, right to the wreck.",
-      "intendedSolution": "Tap Up four times to march straight up the trail, collecting every star, then GO.",
+      "intendedSolution": "Tap Up four times to march straight up the trail, collecting every gear, then GO.",
       "commonError": "Tapping too few Ups, so Robo stops before the rocket.",
       "hints": [
-        "Follow the ⭐ stars straight up. Tap ⬆️ Up four times.",
+        "Follow the gears straight up. Tap ⬆️ Up four times.",
         "Robo does your steps from the TOP one down, then tap GO."
       ],
       "stageConfig": {
@@ -160,50 +165,57 @@
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
-          "sceneBg": "/robo/jr2/scene-meadow.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/robo/jr2/rocket-broken.webp",
           "smoothSprite": true,
-          "wall": "/robo/jr2/prop-boulder.webp"
+          "wall": "/tiny/assets/pib-prop-rock.png",
+          "part": "/robo/jr2/part-gear.webp"
         },
         "obstacles": [
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           }
         ],
         "collectibles": [
           {
             "x": 1,
-            "y": 3,
-            "emoji": "⭐"
+            "y": 3
           },
           {
             "x": 1,
-            "y": 2,
-            "emoji": "⭐"
+            "y": 2
           },
           {
             "x": 1,
-            "y": 1,
-            "emoji": "⭐"
+            "y": 1
           }
         ],
-        "counterLabel": "Stars",
+        "counterLabel": "Gears",
         "wallEmoji": "🪨",
         "crashOnWall": true,
-        "runToEnd": true
+        "runToEnd": true,
+        "maxCell": 76
       },
       "theory": {
         "title": "March to the Rocket",
@@ -224,7 +236,7 @@
           },
           {
             "scene": "rj-demo-gate",
-            "say": "Watch: tap Up three times, they stack up in order, then tap GO. Your turn!",
+            "say": "Watch: tap Up four times, they stack up in order, then tap GO. Your turn!",
             "teacherNote": "This is the DEMO, it shows the taps in order, the blocks stacking, and GO. Let a child do it after."
           }
         ]
@@ -238,7 +250,7 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Two parts fell in the grass, a bolt 🔩 and a fin 🔺! Go up, then turn right to find them both, then reach the rocket. Tap ⬆️ ⬆️ ⬆️ ➡️ ➡️, then GO.",
+      "instructions": "Grab both bolts 🔩! Tap ⬆️ ⬆️ ⬆️ ➡️ ➡️, then tap **GO**.",
       "estimatedMinutes": 3,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -250,10 +262,10 @@
         "plan-route"
       ],
       "success": "You found both fallen parts and reached the rocket, the corner turn did it!",
-      "intendedSolution": "Up, up, up along the left to grab the bolt and fin, then right, right to the rocket. Go up then right to round the crater.",
+      "intendedSolution": "Up, up, up along the left to grab both bolts, then right, right to the rocket. Go up then right to round the rocks.",
       "commonError": "Turning right too early and missing the parts higher up.",
       "hints": [
-        "Watch the Parts counter, you must grab ALL THREE before the rocket.",
+        "Watch the Parts counter, grab BOTH before the rocket.",
         "Go straight UP first to grab the parts in the tall grass, THEN turn and go right."
       ],
       "stageConfig": {
@@ -272,13 +284,11 @@
         "collectibles": [
           {
             "x": 0,
-            "y": 1,
-            "emoji": "🔩"
+            "y": 1
           },
           {
             "x": 0,
-            "y": 0,
-            "emoji": "🔺"
+            "y": 0
           }
         ],
         "counterLabel": "Parts",
@@ -287,31 +297,42 @@
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
-          "sceneBg": "/robo/jr2/scene-meadow.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/robo/jr2/rocket-broken.webp",
           "smoothSprite": true,
-          "wall": "/robo/jr2/prop-crater.webp"
+          "wall": "/tiny/assets/pib-prop-rock.png",
+          "part": "/robo/jr2/part-bolt.webp"
         },
         "obstacles": [
           {
             "x": 1,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 1,
-            "y": 2
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 3,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 3,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 4,
-            "y": 2
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           }
         ],
         "wallEmoji": "🪨",
@@ -326,7 +347,7 @@
           {
             "type": "story",
             "image": "/robo/jr2/beat-turn.webp",
-            "caption": "Go **up**, then turn and go **RIGHT** to grab every part 🔩🔺🪟",
+            "caption": "Go **up**, then turn and go **RIGHT** to grab both bolts 🔩",
             "say": "The parts are scattered around the crash. Robo goes up first, then turns and goes right to find them both.",
             "teacherNote": "Trace the corner in the air: up, then right."
           },
@@ -338,7 +359,7 @@
           {
             "scene": "rj-demo-corner",
             "say": "Watch: tap Up, then Right, so Robo turns the corner, then tap GO. Now you build the whole path!",
-            "teacherNote": "This is the DEMO, it shows the corner turn. Remind them to grab all three parts."
+            "teacherNote": "This is the DEMO, it shows the corner turn. Remind them to grab both bolts."
           }
         ]
       }
@@ -438,7 +459,7 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "The last part, the window 🪟, is stuck way up on the cliff! Climb up. Tap ⬆️ Up FIVE times to reach it, then GO. Phew, so many climbs!",
+      "instructions": "The window 🪟 is stuck up high! Tap ⬆️ Up FIVE times, then tap **GO**.",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -473,59 +494,83 @@
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
-          "sceneBg": "/robo/jr2/scene-launch.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/robo/jr2/part-window.webp",
           "smoothSprite": true,
-          "wall": "/robo/jr2/prop-boulder.webp"
+          "wall": "/tiny/assets/pib-prop-rock.png"
         },
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 2
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 4
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 5
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 0
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 2
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 4
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 5
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           }
         ],
         "wallEmoji": "🪨",
@@ -559,7 +604,7 @@
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Don't tap Up five times again! Tap 🔁 Repeat, then ⬆️ Up so it hops INSIDE the loop, then tap GO to climb the cliff and grab the window 🪟!",
+      "instructions": "No more tapping Up 5 times! Tap 🔁 Repeat, put ⬆️ Up inside, then tap **GO**.",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-loops-jr",
@@ -594,10 +639,10 @@
         "theme": "garden",
         "assets": {
           "robotSheet": "/robo/jr2/robot-sheet.webp",
-          "sceneBg": "/robo/jr2/scene-launch.webp",
+          "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/robo/jr2/part-window.webp",
           "smoothSprite": true,
-          "wall": "/robo/jr2/prop-boulder.webp"
+          "wall": "/tiny/assets/pib-prop-rock.png"
         },
         "requireBlockType": [
           "controls_repeat_ext"
@@ -607,51 +652,75 @@
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 2
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 4
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 0,
-            "y": 5
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 0
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 1
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 2
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 3
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 4
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           },
           {
             "x": 2,
-            "y": 5
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
           }
         ],
         "wallEmoji": "🪨",
@@ -700,7 +769,7 @@
       ],
       "stepType": "celebrate",
       "estimatedMinutes": 1,
-      "instructions": "You found every part and fixed the whole rocket! 🎉 Tap the button to save your game to your Portfolio.",
+      "instructions": "You fixed the rocket! 🎉 Tap the button to save it to your Portfolio.",
       "cta": {
         "action": "visit-portfolio",
         "label": "Visit my Portfolio"
@@ -708,7 +777,7 @@
       "finaleTitle": "The rocket is FIXED! 🚀",
       "finaleKicker": "🔧 All Fixed!",
       "finaleEmoji": "🔧",
-      "finaleBody": "You found every part and fixed the whole rocket, the bolt, the fin, and the window stuck way up high. Now it powers up and roars to life. You fixed it with real code YOU wrote!",
+      "finaleBody": "You found every part and fixed the whole rocket, the gears, the bolts, and the window stuck way up high. Now it powers up and roars to life. You fixed it with real code YOU wrote!",
       "theory": {
         "title": "Robo's rocket is fixed!",
         "graphic": "shipping-mindset",

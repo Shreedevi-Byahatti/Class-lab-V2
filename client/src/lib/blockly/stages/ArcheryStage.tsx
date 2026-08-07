@@ -68,6 +68,12 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 // sim (-BOARD_R..BOARD_R) → percentage within the target box (0..100, centre 50)
 const toPct = (v: number) => 50 + (v / BOARD_R) * 45;
+// Vertical axis: the lesson teaches STANDARD math coords (y UP = positive), and
+// the dg-coords diagram draws the y-arrow up. CSS `top` grows DOWNWARD, so negate
+// y when mapping to screen, positive y renders higher (up), matching the diagram
+// and the beacon labels. Used for EVERY vertical (top) placement; `toPct` stays
+// for the horizontal (left) axis. Scoring is distance-based, so unaffected.
+const toPctY = (v: number) => 50 - (v / BOARD_R) * 45;
 
 // clamp a point into the SCORING CIRCLE (radius BOARD_R), not the square — so a
 // glide/drift to a corner lands on the board (scoring) instead of an off-board
@@ -395,7 +401,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       st.current.moved = true;
       const step = 20;
       const nx = st.current.x + (dir === "left" ? -step : dir === "right" ? step : 0);
-      const ny = st.current.y + (dir === "up" ? -step : dir === "down" ? step : 0);
+      // y-up: "up" increases y (matches standard coords + the flipped render).
+      const ny = st.current.y + (dir === "up" ? step : dir === "down" ? -step : 0);
       const c = clampToBoard(nx, ny);
       setReticle(c.x, c.y);
       markAimTargets();
@@ -773,7 +780,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           {/* multi-coord aim beacons: a glow + (x, y) label the kid must glide onto;
               lights up gold the moment the reticle lands on it (coordinate literacy) */}
           {aimTargets.map((t, i) => (
-            <div key={`beacon-${i}`} style={{ position: "absolute", left: `${toPct(t.x)}%`, top: `${toPct(t.y)}%`, transform: "translate(-50%,-50%)", pointerEvents: "none", textAlign: "center", zIndex: 3 }}>
+            <div key={`beacon-${i}`} style={{ position: "absolute", left: `${toPct(t.x)}%`, top: `${toPctY(t.y)}%`, transform: "translate(-50%,-50%)", pointerEvents: "none", textAlign: "center", zIndex: 3 }}>
               <div style={{
                 width: 16, height: 16, borderRadius: "50%", margin: "0 auto",
                 background: reached[i] ? "#ffe066" : "rgba(255,255,255,.35)",
@@ -813,7 +820,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
 
           {/* landed arrows (emoji-free SVG marker) */}
           {arrows.map((a, i) => (
-            <div key={i} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
+            <div key={i} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPctY(a.y)}%`, transform: "translate(-50%,-50%)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
               <ArrowMark />
             </div>
           ))}
@@ -822,14 +829,14 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
               (genuinely random spray; the contrast with the kid's tight group is the
               felt lesson: skill beats luck). Each pops with a quick land animation. */}
           {shadowArrows.map((a, i) => (
-            <div key={`sh-${i}`} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", animation: "ar-shadow-land .32s cubic-bezier(.2,1.4,.4,1) both", filter: "drop-shadow(0 0 5px rgba(124,58,237,.75))" }}>
+            <div key={`sh-${i}`} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPctY(a.y)}%`, transform: "translate(-50%,-50%)", animation: "ar-shadow-land .32s cubic-bezier(.2,1.4,.4,1) both", filter: "drop-shadow(0 0 5px rgba(124,58,237,.75))" }}>
               <ShadowArrowMark />
             </div>
           ))}
 
           {/* the reticle — recolored crosshair; ✛ if it 404s (React-safe fallback) */}
           {reticleBroken ? (
-            <span style={{ position: "absolute", left: `${toPct(shownX)}%`, top: `${toPct(shownY)}%`, transform: "translate(-50%,-50%)", fontSize: "22px", color: "#fff", textShadow: "0 2px 3px rgba(0,0,0,.6)" }}>✛</span>
+            <span style={{ position: "absolute", left: `${toPct(shownX)}%`, top: `${toPctY(shownY)}%`, transform: "translate(-50%,-50%)", fontSize: "22px", color: "#fff", textShadow: "0 2px 3px rgba(0,0,0,.6)" }}>✛</span>
           ) : (
             <img
               src={reticleSrc}
@@ -838,7 +845,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
               style={{
                 position: "absolute",
                 left: `${toPct(shownX)}%`,
-                top: `${toPct(shownY)}%`,
+                top: `${toPctY(shownY)}%`,
                 width: "16%",
                 transform: "translate(-50%,-50%)",
                 filter: "drop-shadow(0 2px 3px rgba(0,0,0,.5))",

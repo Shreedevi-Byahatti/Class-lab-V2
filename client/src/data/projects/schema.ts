@@ -90,6 +90,9 @@ const MazeConfig = z
      *  extra/needless blocks that overshoot the goal FAIL — the child must
      *  write the precise program. Pair with crashOnWall (wrong turns crash). */
     runToEnd: z.boolean().optional(),
+    /** Dressed-scene max cell size (px): bumps a small-grid board so it doesn't
+     *  render tiny. Optional; default keeps SceneBackdrop's own cap. */
+    maxCell: z.number().optional(),
     fogOfWar: z.boolean().optional(),
     visionRadius: z.number().int().positive().optional(),
     /** VARIABLE (L6), a child-authored counter that gates the win. The

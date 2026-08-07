@@ -100,7 +100,7 @@ export function TapDemoScene({ moves, loop = false }: { moves: Dir[]; loop?: boo
 
       {/* TRAY — matches AppLabTapTray */}
       <div className="flex flex-col items-center gap-2">
-        <div className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>👆 Tap — it snaps on!</div>
+        <div className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>👆 Tap, it snaps on!</div>
         <div className="flex items-end gap-1.5 rounded-2xl px-2.5 py-2" style={{ background: "#f1f5fb", border: "1px solid #dbe6f5" }}>
           {trayBtns.map((b) => (
             <TrayBtn key={b.key} e={b.e} l={b.l} active={activeKey === b.key} />
@@ -136,7 +136,7 @@ function TrayBtn({ e, l, active, big }: { e: string; l: string; active: boolean;
 
 export const ROBO_JR_SCENES: Record<string, React.ComponentType> = {
   "rj-demo-up": () => <TapDemoScene moves={["up"]} />,
-  "rj-demo-gate": () => <TapDemoScene moves={["up", "up", "up"]} />,
+  "rj-demo-gate": () => <TapDemoScene moves={["up", "up", "up", "up"]} />,
   "rj-demo-bolt": () => <TapDemoScene moves={["up", "up", "right", "right"]} />,
   "rj-demo-fin": () => <TapDemoScene moves={["right", "right", "right", "up", "up"]} />,
   "rj-demo-window": () => <TapDemoScene moves={["up", "up", "left", "left"]} />,
@@ -232,6 +232,15 @@ function NameBadge({ color, emoji, text }: { color: string; emoji: string; text:
 const Row = ({ children }: { children: React.ReactNode }) => <div className="flex items-stretch gap-3">{children}</div>;
 const Arrow = () => <span className="text-[16px] font-extrabold" style={{ color: "#cbd5e1" }}>→</span>;
 const Emo = ({ e }: { e: string }) => <span className="text-[28px] leading-none">{e}</span>;
+/* Real robo/jr2 + Tiny art so the BEATS match the MAZE (no emoji for the game
+ * assets). Robo = a single front frame of the real sprite sheet (4 cols x 7 rows);
+ * rocks = the same pixel prop as the maze walls; parts = the same pixel icons. */
+function RoboImg({ size = 30 }: { size?: number }) {
+  return <span style={{ display: "inline-block", width: size, height: size, backgroundImage: "url(/robo/jr2/robot-sheet.webp)", backgroundSize: "400% 700%", backgroundPosition: "0% 0%", backgroundRepeat: "no-repeat" }} aria-hidden />;
+}
+function PropImg({ src, size = 26 }: { src: string; size?: number }) {
+  return <span style={{ display: "inline-block", width: size, height: size, backgroundImage: `url(${src})`, backgroundSize: "contain", backgroundPosition: "center", backgroundRepeat: "no-repeat" }} aria-hidden />;
+}
 const BridgeNote = ({ color, children }: { color: string; children: React.ReactNode }) => <span className="text-[12px] font-extrabold" style={{ color }}>{children}</span>;
 
 /* A 3x3 MiniGrid + a discrete cardinal walk, ported from the flagship
@@ -292,9 +301,9 @@ function RoboTurnLifeScene() {
   return (
     <SceneShell header="A rock's in the way, so go up, then TURN to the part">
       <MiniGrid>
-        <span className="absolute text-[26px]" style={{ left: cellMid(1), top: cellMid(2), transform: "translate(-50%,-50%)" }} aria-hidden>🪨</span>
-        <span className="absolute text-[24px]" style={{ left: cellMid(2), top: cellMid(0), transform: "translate(-50%,-50%)" }} aria-hidden>🔧</span>
-        <span className="absolute text-[22px]" style={{ left: 0, top: 0, animation: `rjt-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
+        <span className="absolute text-[26px]" style={{ left: cellMid(1), top: cellMid(2), transform: "translate(-50%,-50%)" }} aria-hidden><PropImg src="/tiny/assets/pib-prop-rock.png" size={36} /></span>
+        <span className="absolute text-[24px]" style={{ left: cellMid(2), top: cellMid(0), transform: "translate(-50%,-50%)" }} aria-hidden><PropImg src="/robo/jr2/part-gear.webp" size={30} /></span>
+        <span className="absolute text-[22px]" style={{ left: 0, top: 0, animation: `rjt-walk ${CYCLE}ms linear infinite` }} aria-hidden><RoboImg size={32} /></span>
         <style>{`@keyframes rjt-walk { ${walk} }`}</style>
       </MiniGrid>
       <BridgeCard>
@@ -325,7 +334,7 @@ function RoboLoopLifeScene() {
       </Row>
       <BridgeCard>
         <CodeChip color={GREEN} colorD={GREEN_D}>🔁 5</CodeChip>
-        <Arrow /><Emo e="🤖" />
+        <Arrow /><RoboImg size={30} />
         <BridgeNote color="#15803d">one block, five moves!</BridgeNote>
       </BridgeCard>
       <NameBadge color={GREEN} emoji="🔁" text="Repeat again + again = a LOOP" />
@@ -359,7 +368,7 @@ function RoboEventsLifeScene() {
       </Row>
       <BridgeCard>
         <CodeChip color={GO} colorD={GO_D}>▶️</CodeChip>
-        <Arrow /><Emo e="🤖" />
+        <Arrow /><RoboImg size={30} />
         <BridgeNote color="#15803d">tap GO → Robo wakes!</BridgeNote>
       </BridgeCard>
       <NameBadge color={ORANGE} emoji="⚡" text="Each one is an EVENT!" />

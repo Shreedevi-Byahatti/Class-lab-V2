@@ -41,12 +41,12 @@ import { playPaintSfx } from "@/lib/sfx";
  *  props + framed playfield) ONLY for tasks that ship the PiB art set; every
  *  other lesson/theme passes straight through unchanged. Module-scope so its
  *  identity is stable (no remount). */
-function MaybeScene({ dressed, cols, rows, theme, children }: {
-  dressed: boolean; cols: number; rows: number; theme: string; children: ReactNode;
+function MaybeScene({ dressed, cols, rows, theme, maxCell, children }: {
+  dressed: boolean; cols: number; rows: number; theme: string; maxCell?: number; children: ReactNode;
 }) {
   if (!dressed) return <>{children}</>;
   return (
-    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets" minCell={theme === "leaf-wall" || theme === "stone-stairs" ? 30 : undefined}>
+    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets" minCell={theme === "leaf-wall" || theme === "stone-stairs" ? 30 : undefined} maxCell={maxCell}>
       {children}
     </SceneBackdrop>
   );
@@ -98,6 +98,11 @@ export type MazeConfig = {
   /** EXACT-solution mode: run the WHOLE program and win only if the robot ENDS
    *  on the target (don't stop at first touch), so extra/overshoot blocks fail. */
   runToEnd?: boolean;
+  /** Dressed-scene max cell size (px). Lets a SMALL-grid board (e.g. a 3x3
+   *  intro) render BIGGER cells so it doesn't look tiny next to a denser board.
+   *  Only affects dressed boards that set it; default (undefined) = SceneBackdrop's
+   *  own default, so every other lesson is byte-for-byte unchanged. */
+  maxCell?: number;
   /** FOG OF WAR, the "flashlight in the dark" mechanic. When true, the kid
    *  can only SEE tiles within `visionRadius` of Robo (plus a faint beacon on
    *  the goal). Walls ahead are hidden, so the maze can't be pre-read and
@@ -1275,7 +1280,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
          *  panel, from the ResizeObserver above). Dressed boards: fill the
          *  SceneBackdrop playfield (100%×100%) so cells align to the gold
          *  frame + surround. The `cellPx` measure drives the grid below. */}
-        <MaybeScene dressed={dressed} cols={gridSize.cols} rows={gridSize.rows} theme={baseTheme}>
+        <MaybeScene dressed={dressed} cols={gridSize.cols} rows={gridSize.rows} theme={baseTheme} maxCell={config.maxCell}>
         <div
           ref={frameRef}
           className="relative flex items-center justify-center"
