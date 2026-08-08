@@ -12,7 +12,7 @@ nothing deployed (deploy = merge; only Suneet merges). Two SQLs applied to prod 
 
 ## Overall
 - **Phases:** 10 (P0–P9). **Done:** 0 · **In progress:** 2 (P0, P5) · **Pending:** 8.
-- **P0 build steps:** 4 of 6 done.
+- **P0 build steps:** 6 of 6 built. Remaining for P0 = 2 Suneet actions (canary SQL + push/merge).
 - **Cycle groundwork:** ground truth, audit, architect critique, 6-expert ruling, 3 ADRs,
   north-star, envelope measurement — all done. One security leak found + fixed live.
 
@@ -25,14 +25,14 @@ nothing deployed (deploy = merge; only Suneet merges). Two SQLs applied to prod 
 
 ## Phases
 
-### P0 · Release rails — IN PROGRESS (4/6)
+### P0 · Release rails — CODE-COMPLETE (6/6 built)
 Make everything after this observable, testable, reversible.
 - [x] 0.1 Measure (read-only) — v2-slug risk measured to zero; canary ids designated · `3e2b4b8`
 - [x] 0.2 CI — first-ever CI: typecheck+build+validate+playtests on every PR · `3e2b4b8`
 - [x] 0.3 platform_flags — rollback lever: migration 016 + TTL reader (tests) + flip.mjs · `9f1d25b` `e47433e`
 - [x] 0.4 Policy sink — logPolicy + policy-log.mjs + heartbeat; proven on staging · `3b1c249`
-- [ ] 0.5 smoke.mjs + canary tagging SQL — **next; pauses for the canary SQL**
-- [ ] 0.6 Authorization matrix (fail-closed) + assemble P0 PR
+- [x] 0.5 smoke.mjs — read-only prod-safe + canary --write (proven); `018` canary SQL awaits you · `212feb0`
+- [x] 0.6 Authorization matrix (fail-closed) — ownership already sound everywhere · `212feb0`
 
 ### P5 · Staging + rehearsal rig — IN PROGRESS (parallel with P0)
 - [x] P5.0 staging live — `class-lab-staging`, Tokyo (=prod), 4/4 creds verified

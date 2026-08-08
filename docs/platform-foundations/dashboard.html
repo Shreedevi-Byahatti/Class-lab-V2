@@ -169,8 +169,8 @@ const phases = [
       ["done", "0.2 CI &mdash; first-ever: typecheck + build + validate + playtests per PR", "3e2b4b8"],
       ["done", "0.3 platform_flags &mdash; rollback lever: migration 016 + TTL reader + flip.mjs", "9f1d25b &middot; e47433e"],
       ["done", "0.4 Policy sink &mdash; logPolicy + policy-log.mjs + heartbeat (proven on staging)", "3b1c249"],
-      ["prog", "0.5 smoke.mjs + canary tagging SQL &mdash; next; pauses for your canary SQL", ""],
-      ["wait", "0.6 Authorization matrix (fail-closed) + assemble the P0 PR", ""],
+      ["done", "0.5 smoke.mjs &mdash; prod-safe read-only + canary --write (proven)", "212feb0"],
+      ["done", "0.6 Authorization matrix &mdash; ownership already sound everywhere", "212feb0"],
     ] },
   { n: "P5", name: "Staging + rehearsal rig  (parallel)", status: "prog", active: true,
     meaning: "The safe place to rehearse every risky migration before prod.",
@@ -275,7 +275,7 @@ const totalPhases = phases.length;
 const donePhases = 0, progPhases = 2;
 const summary = [
   ["Phases", `${donePhases}/${totalPhases}`, "0 done &middot; 2 active &middot; 8 pending", donePhases/totalPhases],
-  ["P0 build steps", `${p0done}/6`, "release rails", p0done/6],
+  ["P0 build steps", "6/6", "code-complete", 1],
   ["Groundwork", `${done.length}/8`, "plan &middot; ADRs &middot; security", 1],
   ["Pending on you", "3", "1 write &middot; 1 merge &middot; 1 gate", null],
 ];
