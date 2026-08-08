@@ -48,9 +48,10 @@ Make everything after this observable, testable, reversible.
 - [ ] first rehearsed hand-apply = the A6.3 id backfill
 
 ### P1 · Guards — ACTIVE (planned 2026-08-08) — "nothing breaks while we build the spine"
-- [ ] 1.1 **Wipe-guard** — kill the destructive-autosave / hydration-echo path that can blank a
-  finished project's saved blocks (phase2 audit P4). `resetIntent` + echo guard, behind
-  `WIPE_GUARD_ENFORCE` (warn → enforce).
+- [x] 1.1 **Wipe-guard** — **DONE** (branch `2d927cf`; test 5/5 + typecheck + build). Hydration-gate in
+  `client/src/lib/wipeGuard.ts`: a project persists to the server only after `loadProject()` settles
+  this session; `resetProject()` bypasses via reset-intent. Enforce-on (provably safe — blocks only
+  pre-hydration saves); runtime kill-switch would need the P4 client-config seam, rollback = revert.
 - [ ] 1.2 **Admin-gate classroom creation** server-side (CF-8, D4) — only admins create
   `type=classroom`; uses `CLASSROOM_CREATE_ADMIN_ONLY` (already default-on).
 - [ ] 1.3 **/rooms student guard** (N4) — a student who URL-hits `/rooms` never sees the teacher cockpit.
