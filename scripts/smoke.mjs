@@ -4,7 +4,7 @@
  *
  *   node scripts/smoke.mjs                 # read-only checks against prod (safe anytime)
  *   node scripts/smoke.mjs --staging       # against staging
- *   node scripts/smoke.mjs --write         # + canary round-trip (writes ONLY to type='test' rows)
+ *   node scripts/smoke.mjs --write         # + canary round-trip (writes ONLY to the documented canary ids)
  *
  * WHY IT EXISTS: deploy = merge with no staging gate, and local UI-clicking hits prod
  * (CLAUDE.md §4) so it is forbidden. Without this, every merge flies blind. smoke.mjs is
@@ -12,8 +12,8 @@
  * deployment, plus an optional write round-trip scoped EXCLUSIVELY to the canary fixtures.
  *
  * SAFETY: the default run performs ZERO writes — safe to run during a live class. The
- * --write path touches only rows tagged type='test' (the canary cohort); it refuses to
- * run if it cannot confirm a target row is a canary. It never reads or writes real child
+ * --write path touches ONLY the documented canary student ids (allowlist below); it
+ * refuses if the target isn't one. It never reads or writes real child
  * data. A failing check exits non-zero (so flip.mjs / CI can gate on it).
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -90,12 +90,16 @@ check("platform_flags readable", flags.status === 200 && Array.isArray(flagRows)
 // 4 · canary write round-trip (opt-in; only touches a type='test' row)
 if (doWrite) {
   const sid = CANARY_STUDENTS[0];
-  const who = await get(svcH, `students?id=eq.${sid}&select=id,type,name`);
+  // The guard is the ID ALLOWLIST itself: we only ever write to a documented
+  // canary id, and we confirm the row exists first. No students.type change is
+  // needed (that column has a demo|paid CHECK constraint) — exclusion from
+  // metrics is by this documented id set, in code, not a DB flag.
+  const who = await get(svcH, `students?id=eq.${sid}&select=id,name`);
   let row = []; try { row = JSON.parse(who.body); } catch {}
-  const isCanary = row[0]?.type === "test";
+  const isCanary = CANARY_STUDENTS.includes(sid) && row[0]?.id === sid;
   if (!isCanary) {
-    check("canary target confirmed type='test'", false,
-      `student ${sid} is type='${row[0]?.type ?? "??"}' — refusing to write (tag it first)`);
+    check("canary target is a documented canary id that exists", false,
+      `student ${sid} not confirmed — refusing to write`);
   } else {
     // harmless idempotent touch: bump last_seen_at on the canary student, read it back
     const stamp = await fetch(`${c.url}/rest/v1/students?id=eq.${sid}`, {

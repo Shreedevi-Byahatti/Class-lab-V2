@@ -93,7 +93,9 @@ Classrooms (stay `type='classroom'` — the only paid-shaped rows in prod; P6 sm
 - `28c6ce5f-468f-42a2-89a1-57008edf780e` "Test Classroom (Vineet)" (tiny-l1-signal)
 - `1efa49ff-9e4f-4dbe-a12f-ddd0db8a57d6` "Test Classroom (Preeti)" (tiny-l1-signal)
 
-Students (to be tagged `type='test'` — these are what polluted the paid metrics in July):
+Students — EXCLUDED FROM METRICS BY THIS DOCUMENTED ID SET (not a DB flag: `students.type`
+has a `demo|paid` CHECK constraint, so no prod write is needed; these are the July rows that
+polluted paid metrics):
 - `233d9e5e-e934-4ea3-9295-3a9fcae2734a` Test Kid (g1) · `b4e71a01-0cb2-477f-b238-380bbd822363`
   Test Kid 1 (g1) · `28c5f14c-dc80-4c9b-83e7-4f6c432c045e` Test Kid 2 (g2) ·
   `414a664e-69f9-40f2-9c02-bfe17d61077b` Test Kid 1 (g1) · `ab13638d-40c4-416c-8102-0b1b400ea169` Test Kid 2 (g2)

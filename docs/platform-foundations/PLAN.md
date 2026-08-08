@@ -36,6 +36,7 @@ sequence blind ([03](03-expert-review.md) §1).
 ## 1 · Rules of engagement
 
 - **Deploy = merge to prod; staging is built in parallel with P0 (B1); SQL applied by hand.**
+- **NO prod SQL without a staging rehearsal first — every time, even a 5-row update.** (Learned the hard way 2026-08-07: a hand-written canary UPDATE hit a CHECK constraint in the prod SQL editor; it rolled back harmlessly, but rehearsing on staging would have caught it before it reached Suneet.)
 - **012 pattern is house law:** code first, tolerant of both shapes; SQL after; contract a
   phase later (survived Phase C in this exact database).
 - **Warn before enforce, into a durable sink** (`audit_events`, indexed + retention per A5) —

@@ -17,7 +17,7 @@ nothing deployed (deploy = merge; only Suneet merges). Two SQLs applied to prod 
   north-star, envelope measurement — all done. One security leak found + fixed live.
 
 ## PENDING ON SUNEET (nothing blocks my building)
-1. **Canary-tagging SQL** (with 0.5) — a 5-row `UPDATE`; recommend **after class hours**.
+1. ~~Canary-tagging SQL~~ — DROPPED: canary exclusion is ID-based (no prod write; `students.type` has a demo|paid CHECK).
 2. **Push + merge the P0 PR** (0.6) — I ask before the first push; P0 deploys zero behavior change.
 3. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
 
@@ -31,7 +31,7 @@ Make everything after this observable, testable, reversible.
 - [x] 0.2 CI — first-ever CI: typecheck+build+validate+playtests on every PR · `3e2b4b8`
 - [x] 0.3 platform_flags — rollback lever: migration 016 + TTL reader (tests) + flip.mjs · `9f1d25b` `e47433e`
 - [x] 0.4 Policy sink — logPolicy + policy-log.mjs + heartbeat; proven on staging · `3b1c249`
-- [x] 0.5 smoke.mjs — read-only prod-safe + canary --write (proven); `018` canary SQL awaits you · `212feb0`
+- [x] 0.5 smoke.mjs — read-only prod-safe + canary --write, ID-based guard (proven on staging)
 - [x] 0.6 Authorization matrix (fail-closed) — ownership already sound everywhere · `212feb0`
 
 ### P5 · Staging + rehearsal rig — IN PROGRESS (parallel with P0)
