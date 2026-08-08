@@ -133,7 +133,7 @@ Absorbs CF-1 (completion), CF-3, CF-4 (roster/archive), CF-5 (warn half), CF-2 (
 function unchanged; each swap PR individually revertible.
 
 ### Phase 4 — Entitlements *(the mission's operational core)*
-Absorbs CF-2 (enforcement), CF-5 (enforce flip), CF-8 (relaxation path).
+Absorbs CF-2 (enforcement), CF-5 (enforce flip), CF-8 (made permanent policy per D4).
 - **SQL (additive):** `teacher_invites.courses text[]` + `teacher_course_entitlements`
   (teacher_id, course_id, source, granted_by, granted_at, revoked_at). **Backfill grant-all to
   the 120 existing teachers** before any enforcement.
@@ -141,7 +141,10 @@ Absorbs CF-2 (enforcement), CF-5 (enforce flip), CF-8 (relaxation path).
   have no `teachers` row yet) and materialize at claim; `whoami` surfaces `courses[]`.
 - Checks **LOG-ONLY** on POST /rooms + /lesson + /unlock; flip projectId warn→enforce (it
   soaked all of Phase 3); after the entitlement log soaks: flip to 403 `course_not_entitled`.
-- Admin provisioning flow for paid classrooms per D4's answer.
+- **Classroom creation stays admin-only permanently (D4).** Entitlements therefore gate what
+  teachers *operate*: demo-room creation per course, /lesson and /unlock on rooms they own,
+  and which courses their pickers show. A small admin provisioning flow (create classroom,
+  assign teacher + module) replaces today's hand-made SQL rows.
 
 **Gate:** SQL applied before code merges; backfill verified (120 × live courses); log-only shows
 zero false denials on real traffic. **Rollback:** enforcement is a one-line revert; tables are
@@ -180,14 +183,18 @@ only three one-way doors, each individually gated.
 
 ## 5 · Decisions awaiting Suneet
 
-| ID | Question | Recommendation |
+All six are now **decided** (Suneet, 2026-08-07):
+
+| ID | Decision | Record |
 |---|---|---|
-| D1 | Teacher entitlement shape | **`teacher_course_entitlements` table + `courses[]` on invites** — survives the lazy-claim funnel (100 profiles have no teachers row); org layer unions in later additively |
-| D2 | Catalog seam | **Lesson JSON + generated artifact; API imports it at build.** Deploy=merge ships content atomically; DB catalog was stillborn and would add a hand-SQL step per lesson |
-| D4 | Board mount + who provisions classrooms | **Teacher-only mount first; admin-only provisioning now**, relax to entitled teachers once enforcement is live |
-| D5 | Learner identity | **Student-scoped `profile jsonb` now; learner table later** — fixes CF-6 additively; defers the table, not the decision |
-| D-hyg | audit log + backups | Stop writing audit_events on autosave paths + retention; snapshot then drop both backup tables in Phase 6 |
-| D-org | Org layer | **Ignore this cycle.** Revive only when a real multi-teacher school signs — then `org_course_entitlements` unions in with no rewrite |
+| D1 | ✅ **Entitlement table** — `teacher_course_entitlements` + `courses[]` on invites | chosen as recommended |
+| D2 | ✅ **Accessor-seam architecture** — authored JSON → generated artifact → one frozen accessor interface; DB overlay pattern reserved for future runtime needs. Suneet's bar was "solved at scale, never set up again"; the seam is what makes storage evolution invisible to consumers | [ADR-002](adr/ADR-002-catalog-architecture.md) |
+| D4 | ✅ **Admin-only classroom creation, permanently** (revisit only on explicit product change). Teacher entitlements still gate demo-room creation per course, /lesson + /unlock operations, and picker visibility. Board mounts teacher-only first | chosen; Phase 4 adjusted below |
+| D5 | ✅ **Durable profile envelope now; `learners` table on a defined trigger** (first demo→paid continuity need). Monotonic merge, dual-write, verbatim-portable | [ADR-003](adr/ADR-003-learner-identity.md) |
+| D-hyg | ✅ Stop audit_events autosave writes + retention; snapshot-then-drop backups in Phase 6 | as recommended |
+| D-org | ✅ Org layer ignored this cycle; unions in additively when a school signs | as recommended |
+
+Id grammar (door #1) is likewise frozen: [ADR-001](adr/ADR-001-id-grammar.md).
 
 ## 6 · Risk register — the five most likely breakages, each with its guard
 
