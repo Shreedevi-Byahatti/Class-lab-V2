@@ -1,64 +1,62 @@
 # P0 · Release rails — phase checklist
 
-**Meaning:** make everything after this observable, testable, and reversible. Zero
-user-visible change; one additive SQL. Runs in parallel with P5.0 (staging creation).
+**Meaning:** make everything after this observable, testable, and reversible.
 **Source:** [PLAN.md](../PLAN.md) §4-P0 · ruling amendments A2, A5, A6.1, A7, B2 + CI.
+**Status:** 4 of 6 build steps done + staging live + one security hotfix found & fixed.
+Last synced: 2026-08-07.
 
-## Baby steps (one commit each; ☑ updated as they land)
+## Build steps (one commit each)
 
-- [x] **0.1 Measure (read-only, zero risk)** — slug distribution across classes /
-      student_progress / unlocked_projects (turns risk #1 into a number) · canary fixture
-      ids identified · row-count refresh · the paste-ready SQL + dashboard checks handed
-      to Suneet for the numbers only he can see (tier, table sizes, Realtime peak).
-- [x] **0.2 CI** — GitHub Actions: typecheck, build, validate:lessons, harnesses on every
-      PR. (None exists today.)
-- [x] **0.3 platform_flags** — the real rollback lever: additive migration file + reader
-      with ~30s TTL cache that tolerates the table not existing yet (012 pattern) +
-      `scripts/flip.mjs` (records the flip, runs smoke).
-- [ ] **0.4 Policy sink** — awaited `policy.*` writer targeting audit_events +
-      `scripts/policy-log.mjs` reader + the heartbeat protocol (a soak day counts only if
-      the heartbeat row is present).
-- [ ] **0.5 smoke.mjs + canary tagging SQL** — post-release verification: read-only
-      asserts + writes scoped to canary ids only.
-- [ ] **0.6 Authorization matrix** — every route × principal, fail-closed on TBD; then
-      the P0 PR assembled.
+- [x] **0.1 Measure** (read-only) — slug distribution (v2-slug risk measured to ZERO),
+      canary ids designated, row counts. Commit `3e2b4b8`.
+- [x] **0.2 CI** — `.github/workflows/ci.yml`: typecheck + build + validate:lessons +
+      3 headless playtests on every PR (repo's first CI). Commit `3e2b4b8`.
+- [x] **0.3 platform_flags** — the real rollback lever: `016` migration + TTL-cached
+      reader (4 unit tests) + `scripts/flip.mjs`. Commits `9f1d25b`, `e47433e`
+      (hardened via first staging rehearsal). RLS added to the table.
+- [ ] **0.4 Policy sink** — `policy.*` writer targeting audit_events + `policy-log.mjs`
+      reader + heartbeat protocol. **← IN PROGRESS, next up.**
+- [ ] **0.5 smoke.mjs + canary tagging SQL** — post-release verification; writes scoped
+      to canary ids only.
+- [ ] **0.6 Authorization matrix** (fail-closed) — then assemble the P0 PR.
 
-## Exit gate
+## Landed during P0 but not in the original list (both good)
+
+- [x] **P5.0 Staging live** — `class-lab-staging` (Tokyo, same region as prod). All 4
+      credentials verified; DB reachable via the session pooler. The rehearsal rig is up
+      a full phase early and is already earning its keep (caught the flip.mjs rough edge).
+- [x] **A7 envelope measured** — prod is **Pro**, Tokyo, healthy; Realtime cap 500
+      (~20 concurrent classes) → no tier decision needed. Finding: **audit_events is 89%
+      of the DB** (146 MB, reader-less) → makes P1's audit cleanup the top hygiene item.
+      Live data ex-log ≈ 15 MB = 0.19% of allowance. In [00-db-ground-truth.md](../00-db-ground-truth.md).
+- [x] **SECURITY hotfix (017)** — the public anon key could read 3 tables
+      (2 dead backups + bug_reports; all LIVE tables were already protected). Fix written,
+      rehearsed on staging, reversible. See [SECURITY-2026-08-07-anon-leak.md](../SECURITY-2026-08-07-anon-leak.md).
+      **Awaiting Suneet's prod apply.**
+
+## Exit gate (before the P0 PR merges)
 typecheck + build + validate:lessons green · CI green on the PR · smoke dry-run green ·
-flag-reader unit tests green (incl. cache expiry + table-absent) · envelope numbers
-appended to [00-db-ground-truth.md](../00-db-ground-truth.md).
+flag-reader unit tests green (✓ already 8/8) · envelope numbers recorded (✓).
 
 ## Rollback
 Revert the merge. The flags table is inert without readers; nothing else touches runtime.
 
 ---
 
-## What SUNEET does in P0 (everything on one list)
+## What SUNEET does — current open actions only
 
-1. **Create the staging project** (P5.0, parallel, ~15 min):
-   supabase.com → New project → name `class-lab-staging`, same region as prod, free tier.
-   Put its URL + anon key + service-role key in a **new** file `.env.staging` (do NOT touch
-   the existing `.env` files).
-2. **Two dashboard reads** (~1 min, prod project): Settings → Subscription → note the
-   **plan** (Free or Pro) · Reports → Realtime → note the **peak concurrent connections**.
-   Tell me both numbers.
-3. **Run one read-only SQL** in the prod SQL editor (it only SELECTs; changes nothing):
-   ```sql
-   select relname as table_name,
-          pg_size_pretty(pg_total_relation_size(c.oid)) as total_size,
-          pg_size_pretty(pg_relation_size(c.oid)) as table_only
-   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-   where n.nspname = 'public' and c.relkind = 'r'
-   order by pg_total_relation_size(c.oid) desc;
-   ```
-   Paste me the output.
-4. **Hand-apply two small SQLs** when I hand them over with the PR: `platform_flags`
-   (additive create-table) and the canary tagging (`type='test'` on the named July test
-   rows). Applying the canary SQL is your sign-off on the narrow canary-write policy.
-5. **Decide on push timing:** the P0 PR needs this branch pushed to origin. I will ask
-   before the first push.
-6. **Merge the PR** when CI is green and you're satisfied.
+1. **Hand-apply `api/migrations/017_rls_close_public_leaks.sql`** to prod (SQL editor).
+   3 lines, non-destructive, reversible, rehearsed. Closes the anon-key leak. *Recommended soon.*
+2. **Hand-apply `api/migrations/016_platform_flags.sql`** to prod when the P0 PR is ready
+   (or now — it's inert until the code reads it).
+3. **Canary tagging SQL** — I'll hand this with 0.5; applying it is your sign-off on the
+   narrow canary-write policy.
+4. **Push + merge:** I'll ask before the first push of `agent/platform-foundations`; you merge.
 
-## Doubts I will ask about as they arise
-- Anything that would write to prod outside the canary rig → always asked first.
-- If the dashboard says prod is on **Free** → the ~$25/mo Pro decision (Realtime cap).
+### Done by Suneet already ✓
+Created staging · pasted the 4 staging credentials · confirmed Pro tier · ran the
+table-size SQL.
+
+## Standing doubts I always surface
+- Any prod write outside the canary rig → asked first, every time.
+- Any one-way door (drops, PK swaps) → rehearsed on staging + your explicit OK.
