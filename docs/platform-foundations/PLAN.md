@@ -1,10 +1,15 @@
-# Platform Foundations — the plan
+# Platform Foundations — the plan (v2)
 
-**Date:** 2026-08-07 · **Branch:** `agent/platform-foundations` (cut from prod HEAD `7417044`)
-**Inputs:** live-DB ground truth ([00-db-ground-truth.md](00-db-ground-truth.md), pulled read-only
-2026-08-07) · a 14-agent audit over five layers (40 findings, 8 confirmed after an adversarial
-verify pass, 0 refuted) · the July gap audit (`agent/projects-phase2:docs/projects-page-phase2-gap-audit.md`,
-46 gaps) · the strategy dossier (PR #69).
+**Date:** 2026-08-07 (v2 same day, after the architect critique) · **Branch:** `agent/platform-foundations` (cut from prod HEAD `7417044`)
+**Inputs:** live-DB ground truth ([00-db-ground-truth.md](00-db-ground-truth.md)) · 14-agent audit
+([01-audit-synthesis.md](01-audit-synthesis.md): 40 findings, 8 confirmed, 0 refuted) · the July
+gap audit (46 gaps, on `agent/projects-phase2`) · strategy dossier (PR #69) ·
+**[02-architect-critique.md](02-architect-critique.md)** — the hostile re-read that produced v2.
+
+**v1 → v2 in one line:** same dependency spine and same decisions; re-bucketed 6 → **10 phases**
+in a develop→QA→release→post-release lifecycle, and fixed four verified holes — unobservable
+soak gates (B1), a wipe-guard that would break `resetProject()` (B2), no post-release
+verification at all (B3), and the heaviest SQL rehearsing nowhere (B4).
 
 ---
 
@@ -17,203 +22,257 @@ course names as display strings inside one dropdown.
 
 This cycle builds the **platform spine** that turns those fragments into a real product:
 
-1. **The catalog becomes data.** One source of truth for what a lesson *is* — its course, module,
-   order, grade band, audience (demo/paid), status — instead of nine hardcoded lists.
-2. **Demo vs paid becomes enforced**, not implied. Server-side checks, not JSX `if`s.
-3. **Teachers get course entitlements** at onboarding — "may teach Coding G1-2" is granted on
-   invite, checked at room creation.
-4. **Progress capture gets scale-ready** — real completion (not "unlocked" mislabeled as
-   completed), a server-side learner profile, and the reliability plumbing that is currently
+1. **The catalog becomes data** — one source of truth for what a lesson *is* (course, module,
+   order, grade band, audience, status) behind one frozen accessor ([ADR-002](adr/ADR-002-catalog-architecture.md)).
+2. **Demo vs paid becomes enforced**, server-side, not implied by JSX.
+3. **Teachers get course entitlements** at onboarding — granted on invite, checked at every
+   operation they perform ([D1]; classroom *creation* stays admin-only permanently [D4]).
+4. **Progress capture gets scale-ready** — real completion, a durable monotonic learner
+   profile ([ADR-003](adr/ADR-003-learner-identity.md)), reliability plumbing that today is
    wired but dead.
-5. **The July board work is revived** on top of that spine, instead of on the stub catalog that
-   killed its first attempt.
+5. **The July board work is revived** on the spine, not on the stub catalog that killed it.
 
-Why this order and not "build the board first": the audit's dependency graph is unambiguous —
-**every** feature above needs the project→course mapping to exist somewhere machine-readable,
-and today it exists nowhere. Catalog first is not preference; it is the topological order.
+Catalog first is not preference; it is the topological order — nothing downstream can check
+what it cannot look up.
 
 ## 1 · Rules of engagement (how nothing breaks)
 
-- **Deploy = merge to prod, no staging, SQL applied by hand.** Every phase must be shippable
-  under exactly that constraint.
-- **The 012 pattern is house law:** code ships first and tolerates *both* schema shapes; SQL is
-  hand-applied after; contract steps (dropping the old shape) come a full phase later. This
-  playbook already survived the student-progress composite-PK migration in production.
-- **Warn before enforce.** Every new check (projectId validity, course entitlement) runs in
-  log-only mode against real traffic before its 403 flip. Both flips are one-line reverts.
-- **One-way doors get their own gates** (§3). Everything not listed there is freely reversible.
-- **Verification for Phases 1-3 is static** — typecheck, build, `validate:lessons`, code review.
-  Local `.env` points at production Supabase, so nothing in this plan requires clicking through
-  a locally-run app. Any phase that seems to require it is the signal to stand up staging first.
-- **`agent/*` branches, small PRs, only Suneet merges.** No pushes until he says so.
+- **Deploy = merge to prod; no staging exists until P5 builds it; SQL applied by hand.**
+- **The 012 pattern is house law:** code first, tolerant of both schema shapes; SQL after;
+  contract a phase later. This playbook already survived Phase C in production.
+- **Warn before enforce — into a durable sink.** Every new check soaks in log-only mode
+  writing `policy.*` rows to `audit_events` (its first-ever reader is us; its 3 noisy
+  autosave writers are silenced in P1). A gate you cannot read is not a gate.
+- **Every behavioral flip ships behind an env flag, default off.** Rollback = Vercel env
+  flip (~seconds), not a git revert. Flags: `CLASSROOM_CREATE_ADMIN_ONLY`,
+  `PROJECTID_ENFORCE`, `ENTITLEMENT_ENFORCE`, `WIPE_GUARD_ENFORCE`.
+- **One-way doors get their own gates** (§3); everything else is freely reversible.
+- **Post-release is real:** every phase ends with `scripts/smoke.mjs` against the live API —
+  read-only asserts plus writes scoped exclusively to the **canary fixtures** (designated
+  test teacher/classroom/student, `type='test'`, excluded from metrics structurally).
+- **`agent/*` branches, one PR per phase (P0-P4) or per sub-step (P5+), only Suneet merges.**
 
-## 2 · What is true today (the 30-second version)
+## 2 · What is true today
 
-Full detail in [00-db-ground-truth.md](00-db-ground-truth.md). The facts that shape the plan:
+Full detail: [00-db-ground-truth.md](00-db-ground-truth.md). Headlines: 012 Phase C **already
+applied** (composite PK live, 875 rows); paid types half-exist (`classes.type` 794/3,
+`students.type` 995/5, 43 nulls); three abandoned beginnings (stillborn DB catalog ·
+`module_id` with no table · dormant org layer); hygiene debt (`kind` single-valued ·
+audit_events 261k write-only · idempotency wired-but-dead · 2 backup tables · `user_profiles`
+only in legacy migrations).
 
-- **The big migration is already done.** `student_progress` has the composite
-  `(student_id, project_id)` PK — 012 Phase C was applied. Per-lesson progress infra exists
-  and holds 875 rows.
-- **The paid type system half-exists:** `classes.type` demo|classroom (794/3),
-  `students.type` demo|paid (995/5). The missing half is UI + enforcement.
-- **Three abandoned beginnings:** a stillborn DB `projects` catalog (1 row, 0 readers),
-  `classes.module_id` seeded with `coding-fundamentals` (no table behind it), and a dormant
-  organizations/org_memberships skeleton (5 rows, zero code references).
-- **Hygiene debt:** `classes.kind` single-valued; `audit_events` 261k rows write-only, +1 per
-  autosave; `idempotency_keys` wired in 3 paths, 0 rows ever; two out-of-migration backup
-  tables; `user_profiles` defined only in the legacy migrations dir.
-
-**The 8 confirmed findings** (each survived an adversarial refute pass; citations in the audit):
+**The 8 confirmed findings:**
 
 | # | Finding |
 |---|---|
-| CF-1 | Adding one lesson requires touching ~9 files — the catalog is smeared across hardcoded lists |
-| CF-2 | The server is catalog-blind: it cannot map project→course, so it cannot check anything |
-| CF-3 | The `tiny-` id *prefix* carries demo/paid semantics (`p.id.startsWith("tiny-")` filters the landing page) |
-| CF-4 | Classroom privileges exist only as JSX conditionals — zero server-side enforcement |
-| CF-5 | projectId is free text end-to-end: `z.string().max(120)` in, stored verbatim, polluting rows one-way |
-| CF-6 | The learner profile (XP, badges, concepts) is localStorage-only — unrecoverable on device change |
-| CF-7 | A failed first load can **wipe server progress**: empty local state + 500ms dirty autosave + destructive clear |
-| CF-8 | Any invited teacher can self-provision a paid classroom by POSTing `type:"classroom"` |
+| CF-1 | Adding one lesson touches ~9 files — the catalog is smeared across hardcoded lists |
+| CF-2 | The server is catalog-blind: cannot map project→course, so cannot check anything |
+| CF-3 | The `tiny-` id *prefix* carries demo/paid semantics on the landing page |
+| CF-4 | Classroom privileges are JSX conditionals — zero server-side enforcement |
+| CF-5 | projectId is free text end-to-end, stored verbatim — one-way row pollution |
+| CF-6 | Learner profile (XP/badges/concepts) is localStorage-only — lost on device change |
+| CF-7 | A failed first load can **wipe server progress** (empty state + autosave + destructive clear) |
+| CF-8 | Any invited teacher can self-provision a paid classroom via POST `type:"classroom"` |
 
 ## 3 · One-way doors
 
 | # | Door | When | Guard |
 |---|---|---|---|
-| 1 | **Id grammar** — course/module/lesson id strings freeze forever into DB rows | ADR before Phase 2 writes any tag | Adopt prod's *live* id space (`coding-fundamentals`, `coding-g1-2` already sit in `classes.module_id`); explicitly reject the phase2 branch's parallel `module-1` space |
-| 2 | **`room_teacher_progress` PK swap** → +project_id | Phase 5 | Code-first (scope the unscoped read at rooms.routes.ts:431-436), fresh backup, standalone statement — never the quarantined 006c |
-| 3 | **Drops**: DB `projects`, both backup tables, `classes.kind`, plaintext `students.token` | Phase 6, last | CLAUDE.md Class-C gate: snapshot + schema-diff + written rollback, per drop |
-| 4 | *(semi)* **`/projects` route swap** to the board — instantly user-facing to 995 demo students | Phase 6, gated | Teacher-only mount first; swap only after StudentBoard reads real session context (fixes B1) |
+| 1 | **Id grammar** — ids freeze into DB rows forever | done — [ADR-001](adr/ADR-001-id-grammar.md) | Live prod id space adopted; phase2's `module-1` space rejected |
+| 2 | **`room_teacher_progress` PK swap** (+project_id) | P8 | Code-first scoped read → staging rehearsal (P5 rig) → backup → standalone hand-apply; never 006c |
+| 3 | **Drops** — DB `projects`, 2 backup tables, `classes.kind`, plaintext token | P9, last | Staging rehearsal + snapshot + schema-diff + written rollback, per drop (Class C) |
+| 4 | *(semi)* **`/projects` route swap** — instant for 995 demo students | P9, gated | Teacher-only mount first; swap only after StudentBoard reads real session context |
 
-Already behind us: the `student_progress` composite PK. Phase 1 codifies that in the migration
-record so nobody re-runs it.
+Already behind us: the `student_progress` composite PK (P1 codifies it in the migration record).
 
-## 4 · The six phases
+## 4 · The ten phases
 
-### Phase 1 — Guards & ground truth *(code + docs only; zero schema; zero visible change)*
-Absorbs CF-7, CF-8, CF-4 (create-gate).
-- **Wipe-guard:** client hydration flag gates the dirty-autosave; server refuses zeroing a
-  non-empty progress row from a client that never hydrated it. Ships **before** any new surface
-  (board, profile sync) can multiply the hole.
-- **Admin gate** on `type:"classroom"` at POST /api/rooms (`isAdminEmail` exists, unused there).
-- `/rooms` student route-guard one-liner.
-- **Silence `audit_events`** on the 3 progress-autosave paths + write the retention decision.
-- Hygiene: quarantine the 006c foot-gun, codify applied-Phase-C, fix PARKED.md, extract the
-  phase2 salvage bucket (audit doc, `.lab-mocha` theme, backdrop, art — clean adds only).
-- **Write the ADRs**: id-grammar freeze, entitlement shape (D1), catalog seam (D2) — these are
-  Phase 2's entry gate.
+Format per phase: **Meaning · Entry gate · Develop · QA (pre-merge) · Release · Post-release ·
+Rollback.** Phases are strictly ordered unless marked parallel-safe.
 
-**Gate:** typecheck+build; throttled-first-load test proves no wipe; the 3 live July classrooms
-unaffected. **Rollback:** revert the merge — everything is code.
+---
 
-### Phase 2 — The catalog becomes data *(static only; zero runtime change)*
-Absorbs CF-1 (root), CF-3 (groundwork).
-- Additive `ProjectSchema` fields: `course`, `module`, `order`, `gradeBand` (normalized enum;
-  `ageBand` stays as display), `audience: demo|paid`, `status`, `cover`.
-- Tag all 15 shipped lessons; generalize the module registry **keeping prod's id space**.
-- Extend the proven `gen-concept-index --check` pattern into **`catalog.generated.json`** with
-  bidirectional integrity checks (every module pointer resolves; every published lesson is in a
-  module or explicitly demo; id == filename). Kills the dangling `tiny-l10-capstone` pointer.
+### P0 · Release rails — *make every later phase observable and testable*
+- **Entry:** plan approved.
+- **Develop:** canary fixtures formalized (adopt the 3 July test classrooms + 5 test kids:
+  set `type='test'`, document ids; metrics exclude by type, not name) · `scripts/smoke.mjs`
+  (live-API asserts; writes only to canary ids) · env-flag convention helper ·
+  `policy.*` event writer util targeting `audit_events` + `scripts/policy-log.mjs` reader.
+- **QA:** typecheck/build; smoke dry-run in read-only mode; flag helper unit-tested.
+- **Release:** one PR. Zero user-visible change.
+- **Post-release:** first real `smoke.mjs` run green; policy-log reader returns rows.
+- **Rollback:** revert merge; nothing depends on it yet.
+- *Needs from Suneet:* sign-off on the canary write policy (§6 Q3) + one SQL to tag the test rows.
 
-**Gate:** `validate:lessons` + build; **zero consumer diffs** — nothing reads the artifact yet.
-**Rollback:** revert; there are no consumers, so no risk.
+### P1 · Guards — *stop the two live risks before anything new touches them*
+- **Entry:** P0 merged (guards want the flag helper + policy sink).
+- **Develop:** **wipe-guard v2** — client sends `resetIntent` on `resetProject()`, other
+  clearing writes must echo the loaded `updated_at`/`version` or get 409 (CF-7, critique B2)
+  · **admin gate** on `type:"classroom"` behind `CLASSROOM_CREATE_ADMIN_ONLY` (CF-8) ·
+  `/rooms` student route-guard · silence the 3 audit_events autosave writers · quarantine
+  006c · codify applied-Phase-C · PARKED.md fix · extract phase2 salvage bucket (audit doc,
+  `.lab-mocha`, backdrop, art — clean adds).
+- **QA:** typecheck/build; unit test the guard's three cases (reset-intent / stale-echo /
+  no-echo); adversarial review of the guard semantics vs `resetProject` flow.
+- **Release:** one PR; flags default **on** for admin gate (policy, per D4), guard in
+  **warn mode** (`WIPE_GUARD_ENFORCE=0` → logs `policy.wipe.warn`).
+- **Post-release:** smoke: canary student saves, resets via the real flow, and a simulated
+  never-hydrated clear is *logged not blocked*; policy-log shows zero false wipe-warns from
+  real traffic over the soak window → then flip `WIPE_GUARD_ENFORCE=1`.
+- **Rollback:** env flags off (seconds) or revert merge.
 
-### Phase 3 — Consumers + the server seam, in WARN mode
-Absorbs CF-1 (completion), CF-3, CF-4 (roster/archive), CF-5 (warn half), CF-2 (seam half).
-- One PR per consumer swap onto the generated catalog: NewRoomDialog (today lists 5 of 15
-  lessons), LandingPage audience filter (replaces the `tiny-` prefix hack), ModulePage,
-  LessonSelector, RoomsListPage.
-- **The API imports `catalog.generated.json`** — the new deliberate seam (Vercel bundles
-  `api/index.ts` standalone, so the import is clean).
-- projectId existence validation **WARN-only** + canonicalize-on-write at POST /rooms,
-  /lesson, /unlock (all writes go through `canonicalProjectId` — 797 rooms carry legacy slugs).
-- Server-side 403s for non-admin roster-add/archive on classroom-type rooms.
+### P2 · Catalog data + accessor — *the spine exists* (parallel-safe with P1 after P0)
+- **Entry:** ADR-001/002 (done).
+- **Develop:** additive `ProjectSchema` fields (`course`, `module`, `order`, `gradeBand`,
+  `audience`, `status`, `cover`) · tag all 15 lessons · module registry on the live id space ·
+  `catalog.generated.json` with bidirectional integrity in `validate:lessons` (module
+  pointers resolve · published lessons have a home · id==filename · **no raw imports of the
+  artifact outside the accessor** — enforced here because no linter exists, critique C3) ·
+  `lib/catalog.ts` accessor (client) + `api/_utils/catalog.ts` (same artifact).
+- **QA:** validate:lessons green with the new checks; **zero consumer diffs** (nothing reads
+  it yet); the four orphan JSONs registered or explicitly parked.
+- **Release:** one PR. Zero runtime change.
+- **Post-release:** smoke unchanged-green (proves zero behavior change); artifact diff review.
+- **Rollback:** revert; no consumers, no risk.
 
-**Gate:** warn-log soak shows zero legitimate rejections; the 3 classrooms + 794 demo rooms
-function unchanged; each swap PR individually revertible.
+### P3 · Client consumers — *first visible win: the full catalog, grouped by course*
+- **Entry:** P2 merged.
+- **Develop:** one PR per swap, in order: **NewRoomDialog** (15 lessons grouped by course —
+  today shows 5) → LandingPage audience filter (kills the `tiny-` prefix hack, CF-3) →
+  ProjectWorkspacePage gates → ModulePage / LessonSelector / RoomsListPage via `room.modules`.
+- **QA:** per swap: typecheck/build + snapshot of the rendered list vs catalog content;
+  no store or route changes ride along.
+- **Release:** small PRs, individually revertible.
+- **Post-release:** smoke asserts the picker payload lists all `status=published` demo
+  lessons; teacher-visible change announced in What's New.
+- **Rollback:** per-PR revert.
 
-### Phase 4 — Entitlements *(the mission's operational core)*
-Absorbs CF-2 (enforcement), CF-5 (enforce flip), CF-8 (made permanent policy per D4).
-- **SQL (additive):** `teacher_invites.courses text[]` + `teacher_course_entitlements`
-  (teacher_id, course_id, source, granted_by, granted_at, revoked_at). **Backfill grant-all to
-  the 120 existing teachers** before any enforcement.
-- Invites (single + bulk) accept `courses[]`; grants ride the invite (≈100 invited teachers
-  have no `teachers` row yet) and materialize at claim; `whoami` surfaces `courses[]`.
-- Checks **LOG-ONLY** on POST /rooms + /lesson + /unlock; flip projectId warn→enforce (it
-  soaked all of Phase 3); after the entitlement log soaks: flip to 403 `course_not_entitled`.
-- **Classroom creation stays admin-only permanently (D4).** Entitlements therefore gate what
-  teachers *operate*: demo-room creation per course, /lesson and /unlock on rooms they own,
-  and which courses their pickers show. A small admin provisioning flow (create classroom,
-  assign teacher + module) replaces today's hand-made SQL rows.
+### P4 · Server seam + WARN mode — *the API learns what exists, without enforcing yet*
+- **Entry:** P2 merged (P3 can trail in parallel).
+- **Develop:** API imports the generated catalog · projectId existence checks +
+  `canonicalProjectId` on POST /rooms, /:id/lesson, /:id/unlock — **warn-only**, writing
+  `policy.projectid.warn` · roster-add/archive server 403s for non-admins on classroom rooms
+  (CF-4) behind a flag · `module_id` surfaced in the rooms list API with legacy fallback.
+- **QA:** unit tests over the canonicalizer (legacy slug table); typecheck/build.
+- **Release:** one PR; enforcement flag off.
+- **Post-release:** **the soak that is now readable** (critique B1): `policy-log.mjs` daily;
+  gate = zero legitimate warns over the window; the 3 July classrooms + 794 demo rooms
+  behave unchanged in smoke.
+- **Rollback:** flag off / revert.
 
-**Gate:** SQL applied before code merges; backfill verified (120 × live courses); log-only shows
-zero false denials on real traffic. **Rollback:** enforcement is a one-line revert; tables are
-additive — no contract step ever required.
+### P5 · Staging + rehearsal rig — *the remaining SQL stops being a first take* (critique B4)
+- **Entry:** none technically; scheduled before all remaining SQL on purpose.
+- **Develop:** staging Supabase project (free tier) · corrected bootstrap migration chain
+  applied from zero (this retires the "fresh apply fails / user_profiles only in legacy dir"
+  debt as a side effect) · `scripts/seed-staging.mjs` (catalog-driven + synthetic rows at
+  prod-like scale: ~800 rooms, ~1000 students) · rehearsal playbook: every later hand-apply
+  runs here first, with timing + rollback drill.
+- **QA:** fresh-apply from empty succeeds; seeded staging passes the full smoke suite.
+- **Release:** docs + scripts PR (no prod change). *Needs from Suneet: create the Supabase
+  project (his account); ~15 min.*
+- **Post-release:** staging endures a full smoke + one rehearsed dummy migration.
+- **Rollback:** n/a (prod untouched).
 
-### Phase 5 — Progress infra that scales
-Absorbs CF-6 + the completedLessons mislabel + dormant reliability plumbing.
-- **Real completion:** expand (new API field derived from per-lesson `completed_at` — written
-  by all three writers, read by none today) → client migrates → contract (retire the mislabel
-  where `completedLessons` actually reports *unlocked*).
-- Bulk reads/rollups for cohort views (unblocks module progress UI).
-- **Server-side learner profile** per D5: additive `profile jsonb`, dual-write a release before
-  flipping reads; merge rules monotonic (xp = max, concepts = union).
-- Reliability trickle, in order: idempotency header (middleware exists, client never sends it)
-  → keepalive flush → retry → If-Match/version last.
-- **One-way door:** `room_teacher_progress` PK swap — code-first scoped read, backup, standalone
-  hand-applied statement. Then multi-lesson teacher rehearsal unlocks.
+### P6 · Entitlements — *the mission's operational core*
+- **Entry:** P4 soak clean · P5 rig live · D1 locked (done).
+- **Develop:** SQL (rehearsed on staging first): `teacher_invites.courses text[]` +
+  `teacher_course_entitlements(teacher_id, course_id, source, granted_by, granted_at,
+  revoked_at)` + **backfill grant-all ×120** · invites (single+bulk) accept `courses[]`;
+  claim materializes grants (pending old invites: `courses[]` if set else grant-all,
+  critique C5); `whoami` returns `courses[]` · checks log-only on /rooms + /lesson +
+  /unlock (`policy.entitlement.deny_log`) · admin provisioning flow for classrooms
+  (replaces hand-SQL; sets `students.type='paid'` on every insert path, critique C4) ·
+  flip `PROJECTID_ENFORCE=1` (soaked since P4).
+- **QA:** staging rehearsal end-to-end (invite → claim → grants → create → 403 paths);
+  unit tests on the check; typecheck/build.
+- **Release:** SQL hand-applied (after staging rehearsal) → then the code PR → flags off.
+- **Post-release:** backfill verified (120 × live courses); deny-log soaks clean over real
+  teacher traffic → flip `ENTITLEMENT_ENFORCE=1`; smoke: canary teacher entitled path +
+  a deliberately unentitled 403.
+- **Rollback:** flags off (seconds); tables are additive — no contract ever needed.
 
-**Gate:** every code PR ships before its SQL and tolerates both shapes; backup verified before
-the PK swap. **Rollback:** code reverts; the PK swap carries a written restore-from-backup.
+### P7 · Progress truth — *"completed" finally means completed*
+- **Entry:** P4 seam (needs catalog for per-module rollups).
+- **Develop:** expand: API field derived from per-lesson `completed_at` (written by all
+  three writers, read by none today) · client migrates · contract: retire the
+  unlocked-as-completed mislabel (R10) · bulk rollup endpoint for cohort/module views ·
+  `scripts/report-cohort.mjs` (the first honest paid-cohort readout).
+- **QA:** derivation unit-tested against fixture rows incl. the 43-null and legacy-slug cases.
+- **Release:** expand PR → client PR → contract PR (three small merges).
+- **Post-release:** smoke asserts canary completion counts; report script output eyeballed
+  against known canary state.
+- **Rollback:** per-PR revert (expand/contract keeps both fields live through the window).
 
-### Phase 6 — Board revival + irreversible cleanups
-- Rebuild `boardCatalog.ts` as a **reader of `catalog.generated.json`** (the branch's stub is
-  stale in 6 verified ways); rebuild StudentBoard/ModuleDetailPage against real session context
-  (fixes B1 — the branch's board dead-ends 995 demo students on first click).
-- Mount **teacher-only first**; swap `/projects` only after the student board demonstrably
-  reads student/room context against a live demo token.
-- Then the drops, each under the Class-C gate: DB `projects` table, both backup tables,
-  `classes.kind` (code-first removal, then drop), plaintext token column.
+### P8 · Learner profile + reliability — *durability, then the last PK door*
+- **Entry:** P1 wipe-guard **enforced** (profile sync is a new write path); P5 rig.
+- **Develop:** per [ADR-003](adr/ADR-003-learner-identity.md): `students.profile jsonb`
+  (additive SQL) · dual-write with monotonic merge (xp=max, sets=union) one release · flip
+  reads · reliability trickle in order: idempotency header (client finally sends it) →
+  keepalive flush → retry → version/If-Match last · then **door #2**: RTP scoped read →
+  staging rehearsal → backup → standalone PK swap → multi-lesson rehearsal unlocked.
+- **QA:** merge-rule property tests (monotonicity); staging rehearsal of the PK swap with
+  timing; typecheck/build.
+- **Release:** SQL → dual-write PR → read-flip PR → reliability PRs → PK swap (hand,
+  rehearsed) → rehearsal-feature PR.
+- **Post-release:** smoke: canary profile survives a simulated device swap (fresh
+  localStorage) with xp non-decreasing; RTP rows verified per-lesson.
+- **Rollback:** read-flip revert keeps dual-write; PK swap has the written restore drill
+  from staging rehearsal.
 
-**Gate:** teacher-only route with the demo-student path untouched; per-drop snapshot +
-schema-diff + written rollback. **Rollback:** board = route revert; drops = snapshot restore.
+### P9 · Board revival + irreversible cleanups — *the payoff, then the broom*
+- **Entry:** P3 consumers done · P7 rollups live (board shows real progress) · P5 rig.
+- **Develop:** `boardCatalog.ts` rebuilt as an accessor reader · StudentBoard/
+  ModuleDetailPage rebuilt on real session/room context (fixes B1) · teacher-only mount ·
+  `/projects` swap **only** after a live demo-token walk on staging + canary · then the
+  drops, each rehearsed on staging: DB `projects`, both backup tables, `classes.kind`
+  (code-first), plaintext token via a 006c-replacement.
+- **QA:** board clicked through **on staging** (finally legal); visual pass at 1366×768.
+- **Release:** board PRs → route swap behind its gate → drops last, one hand-apply each.
+- **Post-release:** smoke + canary walk of the student path; per-drop schema-diff-vs-
+  expected; 995-demo-student path verified unchanged until the swap, then verified swapped.
+- **Rollback:** route revert (seconds); drops restore from the pre-drop snapshot (drilled
+  on staging first).
 
-**Cross-phase invariant:** Phases 1-4 never require a contract step. Phases 5-6 contain the
-only three one-way doors, each individually gated.
+---
 
-## 5 · Decisions awaiting Suneet
+**Cross-phase invariants:** P0-P7 never require a contract step beyond P7's own mislabel
+retirement · the only one-way doors live in P8 (PK) and P9 (drops, swap) · every
+enforcement anywhere is an env flag that was preceded by a readable soak.
 
-All six are now **decided** (Suneet, 2026-08-07):
+## 5 · Decisions — all locked (Suneet, 2026-08-07)
 
 | ID | Decision | Record |
 |---|---|---|
-| D1 | ✅ **Entitlement table** — `teacher_course_entitlements` + `courses[]` on invites | chosen as recommended |
-| D2 | ✅ **Accessor-seam architecture** — authored JSON → generated artifact → one frozen accessor interface; DB overlay pattern reserved for future runtime needs. Suneet's bar was "solved at scale, never set up again"; the seam is what makes storage evolution invisible to consumers | [ADR-002](adr/ADR-002-catalog-architecture.md) |
-| D4 | ✅ **Admin-only classroom creation, permanently** (revisit only on explicit product change). Teacher entitlements still gate demo-room creation per course, /lesson + /unlock operations, and picker visibility. Board mounts teacher-only first | chosen; Phase 4 adjusted below |
-| D5 | ✅ **Durable profile envelope now; `learners` table on a defined trigger** (first demo→paid continuity need). Monotonic merge, dual-write, verbatim-portable | [ADR-003](adr/ADR-003-learner-identity.md) |
-| D-hyg | ✅ Stop audit_events autosave writes + retention; snapshot-then-drop backups in Phase 6 | as recommended |
-| D-org | ✅ Org layer ignored this cycle; unions in additively when a school signs | as recommended |
+| D1 | ✅ Entitlement table + `courses[]` on invites | as recommended |
+| D2 | ✅ Accessor-seam catalog ("solved at scale, never set up again") | [ADR-002](adr/ADR-002-catalog-architecture.md) |
+| D4 | ✅ Classroom creation **admin-only, permanently**; entitlements gate what teachers operate | plan reflects throughout |
+| D5 | ✅ Durable monotonic profile now; learners table on a defined trigger | [ADR-003](adr/ADR-003-learner-identity.md) |
+| D-hyg | ✅ audit_events: silence autosave writers, become its first reader (policy sink), retention in P1 | critique B1 upgraded this from "silence" to "repurpose" |
+| D-org | ✅ Org layer ignored this cycle | unions in additively later |
 
-Id grammar (door #1) is likewise frozen: [ADR-001](adr/ADR-001-id-grammar.md).
+## 6 · Open confirmations for v2 (asked 2026-08-07)
 
-## 6 · Risk register — the five most likely breakages, each with its guard
+1. **Approve the 10-phase v2** as the working plan (replaces v1's six).
+2. **Staging at P5** — requires Suneet to create the Supabase project (free tier, ~15 min).
+3. **Canary policy** — allow post-release smoke writes scoped to the designated `type='test'`
+   fixtures in prod (a narrow, named amendment to the blanket "never write prod" norm).
 
-1. **Enforcement flip locks teachers out mid-class** → every check runs through
-   `canonicalProjectId`; warn-mode soak; backfill-grant-all before the 403 flip; both flips are
-   one-line reverts with ~60s deploys.
-2. **A new surface amplifies the first-load wipe** → wipe-guard ships in Phase 1, before any
-   new read surface exists; server refuses zeroing non-empty rows.
-3. **Code/SQL order inversion** (no staging) → house rule per phase: SQL before code-merge,
-   code tolerates both shapes first; 006c quarantined; schema-diff after every hand apply.
-4. **RTP PK swap breaks teacher rehearsal** → project-scoped read deployed before SQL; fresh
-   backup; the exact playbook that survived student Phase C.
-5. **`/projects` swap dead-ends 995 demo students** → teacher-only mount first; swap gated on
-   a live demo-token walk; documented instant route-revert.
+## 7 · Risk register (v2)
 
-## 7 · Deliberately out of scope this cycle
+1. **Enforcement locks teachers out** → canonicalize everywhere · readable soak (B1 fixed) ·
+   backfill-first · env-flag revert in seconds.
+2. **New surface amplifies the wipe** → P1 guard (intent + hydration-echo, B2 fixed) enforced
+   before P8's new write path; P9 board can't start before it.
+3. **Code/SQL order inversion** → per-phase house rule + staging rehearsal first (B4 fixed) +
+   schema-diff after every hand-apply; 006c quarantined.
+4. **RTP PK swap breaks rehearsal** → scoped read first, rehearsed swap, drilled restore.
+5. **`/projects` swap dead-ends 995 students** → teacher-only mount, staged walk, canary walk,
+   instant route revert.
+6. *(new)* **Canary pollution of real metrics** → `type='test'` structural exclusion, not
+   name-matching — the July "Test Kid" metrics incident is the cautionary tale.
 
-- Reviving the org layer (D-org) — additive later, dead weight now.
-- Student×course enrollments (strategy 03 §5) — the learner-profile column is shaped so this
-  bolts on without rewrite.
-- Any lesson-content work (math demos parked on `agent/math-worlds`).
-- Payments/billing — entitlements are the substrate; commerce is a separate cycle.
+## 8 · Deliberately out of scope this cycle
+
+Org revival · student×course enrollments (profile is shaped for it) · lesson content (math
+demos stay parked on `agent/math-worlds`) · payments/billing · admin UI for revocation
+(script-only this cycle).
