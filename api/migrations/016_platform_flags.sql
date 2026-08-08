@@ -42,6 +42,11 @@ insert into public.platform_flags (key, enabled, note) values
   ('ENTITLEMENT_ENFORCE',         false, 'P6: course entitlement checks return 403 instead of logging')
 on conflict (key) do nothing;
 
+-- RLS: the flags are not secret, but there is no reason to expose them to the
+-- public anon key (same class of leak 017 closes). Service-role bypasses RLS,
+-- so the API reader is unaffected; anon simply gets []. Rehearsed on staging.
+alter table public.platform_flags enable row level security;
+
 -- Verify (paste after running):
 --   select key, enabled, updated_at from public.platform_flags order by key;
 --   → 4 rows, all enabled=false.
