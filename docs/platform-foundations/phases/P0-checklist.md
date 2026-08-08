@@ -14,9 +14,10 @@ Last synced: 2026-08-07.
 - [x] **0.3 platform_flags** — the real rollback lever: `016` migration + TTL-cached
       reader (4 unit tests) + `scripts/flip.mjs`. Commits `9f1d25b`, `e47433e`
       (hardened via first staging rehearsal). RLS added to the table.
-- [ ] **0.4 Policy sink** — `policy.*` writer targeting audit_events + `policy-log.mjs`
-      reader + heartbeat protocol. **← IN PROGRESS, next up.**
-- [ ] **0.5 smoke.mjs + canary tagging SQL** — post-release verification; writes scoped
+- [x] **0.4 Policy sink** — `policySink.ts` (awaited `logPolicy`, never throws; 3 tests) +
+      `scripts/policy-log.mjs` (soak reader + heartbeat) + `flip.mjs` audit-shape fix.
+      Proven live on staging: util wrote a real row, reader read it back, rig left clean.
+- [ ] **0.5 smoke.mjs + canary tagging SQL** ← next; PAUSES for your canary SQL — post-release verification; writes scoped
       to canary ids only.
 - [ ] **0.6 Authorization matrix** (fail-closed) — then assemble the P0 PR.
 

@@ -95,8 +95,8 @@ try {
     method: "POST",
     headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`,
                "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ action: "policy.flag.flip",
-                           detail: { key, enabled: on, by, note, target: cfg.label } }),
+    body: JSON.stringify({ action: "policy.flag.flip", resource_type: "policy",
+                           resource_id: key, after: { enabled: on, by, note, target: cfg.label } }),
   });
   if (res.ok) console.log("  ↳ recorded in audit sink");
   else console.warn(`  ↳ audit sink unavailable (HTTP ${res.status}) — flip succeeded, trail not written`);
