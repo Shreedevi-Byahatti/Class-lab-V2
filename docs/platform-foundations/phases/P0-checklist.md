@@ -12,7 +12,7 @@ user-visible change; one additive SQL. Runs in parallel with P5.0 (staging creat
       to Suneet for the numbers only he can see (tier, table sizes, Realtime peak).
 - [x] **0.2 CI** — GitHub Actions: typecheck, build, validate:lessons, harnesses on every
       PR. (None exists today.)
-- [ ] **0.3 platform_flags** — the real rollback lever: additive migration file + reader
+- [x] **0.3 platform_flags** — the real rollback lever: additive migration file + reader
       with ~30s TTL cache that tolerates the table not existing yet (012 pattern) +
       `scripts/flip.mjs` (records the flip, runs smoke).
 - [ ] **0.4 Policy sink** — awaited `policy.*` writer targeting audit_events +
