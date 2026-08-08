@@ -105,3 +105,35 @@ accounts involved, for zero exclusion benefit the constants file doesn't already
 
 ### Pending numbers only the dashboard can give (Suneet)
 Plan tier · Realtime peak concurrent connections · table sizes (paste-ready SQL below).
+
+---
+
+## Addendum — A7 platform envelope, MEASURED (2026-08-07)
+
+**Tier:** Pro (confirmed — org badge + Pro-only reports visible). **Region:** prod is
+`ap-northeast-1` (Tokyo) — SAME as staging, so rehearsal timings transfer. **Compute:**
+NANO (t4g.nano); at rest CPU 5%, RAM 60%, disk 25%, 18/60 DB connections, 99.9% success
+over 82k req/24h. **Realtime cap on Pro = 500 concurrent** (vs 200 Free) ≈ ~20 concurrent
+25-kid classes before the wall — relaxed from the audit's Free-tier worry, still the first
+ceiling to watch.
+
+### Table sizes — the audit log IS the database
+| table | total | note |
+|---|---|---|
+| **audit_events** | **146 MB** | **89% of the entire DB** — reader-less write-only log; 72MB of that is indexes on a table nobody reads |
+| student_progress | 8.2 MB | the real workhorse |
+| room_teacher_progress | 2.3 MB | |
+| student_events | 1.5 MB | |
+| student_progress_bak_013 / _backup_20260706 | 1.4 + 1.3 MB | dead backups (drop P9) |
+| everything else | <1 MB each | |
+
+**Live data excluding the dead audit log + backups ≈ 15 MB = 0.19% of Pro's 8 GB.**
+Storage is a non-issue for years; the proof dossier's "scale is not the architecture"
+holds with numbers. The ONE oversized thing is self-inflicted: the reader-less audit log.
+
+### What this sharpens
+- **P1's audit_events work (A5) is now clearly the highest-value hygiene item** — silencing
+  the 3 autosave writers + retention-deleting non-policy rows + the `(action, at desc)`
+  index reclaims ~146 MB AND makes the table usable as the P0.4 policy sink (we're about to
+  become its first reader, so an index it never had matters).
+- Backups reclaim only ~2.7 MB — so the P9 drop is about hygiene/exposure, not space.
