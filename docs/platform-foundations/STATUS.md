@@ -10,6 +10,12 @@ current and redeploy the dashboard. Last updated: 2026-08-07.
 nothing deployed (deploy = merge; only Suneet merges). Two SQLs applied to prod so far
 (016 flags, 017 security) are both service-role-transparent — no effect on a live class.
 
+**Direction (2026-08-08):** build the spine **in order** — P1 guards → P2 catalog-as-data →
+P3 Projects page (real data, on staging) → P6 entitlements → P7 progress+evidence → P8 identity.
+Identity model locked **learner-centric** ([ADR-004](adr/ADR-004-learner-centric-model.md)).
+Projects-page design build rendered on real data (artifact). **P1 is now ACTIVE.** The one item
+pending on Suneet: **land P0** (push + merge the rails) — rails-before-features.
+
 ## Overall
 - **Phases:** 10 (P0–P9). **Done:** 0 · **In progress:** 2 (P0, P5) · **Pending:** 8.
 - **P0 build steps:** 6 of 6 built. Remaining for P0 = 2 Suneet actions (canary SQL + push/merge).
@@ -41,10 +47,22 @@ Make everything after this observable, testable, reversible.
 - [ ] seed-staging.mjs (prod-like scale) · rehearsal playbook
 - [ ] first rehearsed hand-apply = the A6.3 id backfill
 
-### P1 · Guards — PENDING
-Wipe-guard (resetIntent + hydration-echo) · admin-gate classroom create · /rooms guard ·
-silence audit autosave writers + retention + `(action,at desc)` index · projectId rider on
-server events · 006c quarantine · Phase-C codification · phase2 salvage extraction.
+### P1 · Guards — ACTIVE (planned 2026-08-08) — "nothing breaks while we build the spine"
+- [ ] 1.1 **Wipe-guard** — kill the destructive-autosave / hydration-echo path that can blank a
+  finished project's saved blocks (phase2 audit P4). `resetIntent` + echo guard, behind
+  `WIPE_GUARD_ENFORCE` (warn → enforce).
+- [ ] 1.2 **Admin-gate classroom creation** server-side (CF-8, D4) — only admins create
+  `type=classroom`; uses `CLASSROOM_CREATE_ADMIN_ONLY` (already default-on).
+- [ ] 1.3 **/rooms student guard** (N4) — a student who URL-hits `/rooms` never sees the teacher cockpit.
+- [ ] 1.4 **audit_events cleanup** — silence the autosave writers flooding it (146 MB = 89% of DB) +
+  retention + `(action, at desc)` index. Reclaims storage, keeps the policy sink fast. [C-class:
+  staging rehearsal + backup first]
+- [ ] 1.5 **projectId rider** on server play/state events — feeds P4's projectId checks + P7 progress.
+- [ ] 1.6 **Migration-drift cleanup** — codify prod reality (012 Phase C re-verify read-only, 006c
+  quarantine) so the migration set matches the live DB.
+
+Risk to live app: **LOW** — additive guards behind warn-first flags, storage-only cleanup, an
+already-on admin flag; every prod SQL staging-rehearsed first (new rule); nothing merges without review.
 
 ### P2 · Catalog becomes data (+ concept graph) — PENDING
 Schema fields (course/module/order/gradeBand/audience/status/cover) · tag 15 lessons ·
@@ -80,6 +98,8 @@ boardCatalog as accessor reader · StudentBoard on real session · teacher-only 
 D1 entitlement table · D2 accessor-seam catalog · D4 admin-only classrooms (permanent) ·
 D5 profile-now/learners-on-trigger · D-hyg audit sink+retention · D-org ignore.
 ADR-003 amended: XP ledger-derived (conservation), atomic server merge.
+**D6 learner-centric identity (2026-08-08, ADR-004)** — identity/type/entitlements/progress live on
+the learner, not the classroom; supersedes ADR-001's classroom-fixed rule (keeps its lock enforcement).
 
 ## One-way doors
 1. Id grammar — FROZEN (ADR-001) · 2. RTP PK swap — P8 · 3. Drops — P9 · 4. /projects swap — P9.

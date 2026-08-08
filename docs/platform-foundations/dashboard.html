@@ -181,12 +181,15 @@ const phases = [
       ["wait", "seed-staging.mjs (prod-like scale) &middot; rehearsal playbook", ""],
       ["wait", "first rehearsed hand-apply = the A6.3 id backfill", ""],
     ] },
-  { n: "P1", name: "Guards", status: "wait",
-    meaning: "Stop the two live risks before anything new touches them.",
+  { n: "P1", name: "Guards", status: "prog", active: true,
+    meaning: "Nothing breaks while we build the spine. (ACTIVE &mdash; planned 2026-08-08)",
     tasks: [
-      ["wait", "wipe-guard (resetIntent + hydration-echo) &middot; admin-gate classroom create &middot; /rooms guard", ""],
-      ["wait", "silence audit autosave writers + retention + (action, at) index &mdash; reclaims 146 MB", ""],
-      ["wait", "projectId rider on server events &middot; 006c quarantine &middot; phase2 salvage extraction", ""],
+      ["wait", "1.1 wipe-guard &mdash; kill the destructive-autosave/echo path that can blank saved blocks (warn&rarr;enforce)", ""],
+      ["wait", "1.2 admin-gate classroom creation server-side (CF-8, D4) &mdash; flag already default-on", ""],
+      ["wait", "1.3 /rooms student guard &mdash; students never see the teacher cockpit (N4)", ""],
+      ["wait", "1.4 audit_events cleanup &mdash; silence writers + retention + index &mdash; reclaims 146 MB [staging first]", ""],
+      ["wait", "1.5 projectId rider on server play/state events &mdash; feeds P4 checks + P7 progress", ""],
+      ["wait", "1.6 migration-drift cleanup &mdash; codify prod reality (012 Phase C re-verify, 006c)", ""],
     ] },
   { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "wait",
     meaning: "One source of truth behind the frozen accessor seam.",
@@ -259,6 +262,7 @@ const changelog = [
   ["v3", "6-expert ruling (41 attacks, 8 confirmed, 0 refuted; clean-room reproduced the spine): real rollback lever, sequenced token drop, P3 audience fix, XP conservation, heartbeat soaks, north-star wired."],
   ["exec", "Staging live &middot; security leak found+fixed &middot; audit_events = 89% of DB &middot; P0 0.1&ndash;0.4 built."],
   ["fix 08-08", "Canary UPDATE hit the demo|paid CHECK &rarr; rolled back, zero damage (verified: 0 test rows, 5 canary intact, 1063/5/0). Canary is now ID-based in code; 018 deleted; new rule: <b>no prod SQL without a staging rehearsal first</b>."],
+  ["dir 08-08", "Direction confirmed: <b>build the spine in order</b> (P1&rarr;P2&rarr;P3&rarr;P6&rarr;P7&rarr;P8). Identity locked <b>learner-centric</b> (ADR-004, supersedes ADR-001). Projects-page design build rendered on real data. <b>P1 now ACTIVE.</b>"],
 ];
 const findings = [
   "Phase C composite PK already applied &mdash; scariest migration behind us.",
