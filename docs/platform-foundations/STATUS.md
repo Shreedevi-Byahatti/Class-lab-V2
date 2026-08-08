@@ -1,0 +1,103 @@
+# Platform Foundations — live status
+
+**Live dashboard:** https://claude.ai/code/artifact/49cb84b2-72df-415a-bc27-060111409521
+(redeployed from `dashboard.html` each time this file changes.)
+
+Canonical status source. The visual dashboard is generated from this file; keep this
+current and redeploy the dashboard. Last updated: 2026-08-07.
+
+**Branch:** `agent/platform-foundations` (off prod `7417044`) · **Prod safety:** GREEN —
+nothing deployed (deploy = merge; only Suneet merges). Two SQLs applied to prod so far
+(016 flags, 017 security) are both service-role-transparent — no effect on a live class.
+
+## Overall
+- **Phases:** 10 (P0–P9). **Done:** 0 · **In progress:** 2 (P0, P5) · **Pending:** 8.
+- **P0 build steps:** 4 of 6 done.
+- **Cycle groundwork:** ground truth, audit, architect critique, 6-expert ruling, 3 ADRs,
+  north-star, envelope measurement — all done. One security leak found + fixed live.
+
+## PENDING ON SUNEET (nothing blocks my building)
+1. **Canary-tagging SQL** (with 0.5) — a 5-row `UPDATE`; recommend **after class hours**.
+2. **Push + merge the P0 PR** (0.6) — I ask before the first push; P0 deploys zero behavior change.
+3. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
+
+---
+
+## Phases
+
+### P0 · Release rails — IN PROGRESS (4/6)
+Make everything after this observable, testable, reversible.
+- [x] 0.1 Measure (read-only) — v2-slug risk measured to zero; canary ids designated · `3e2b4b8`
+- [x] 0.2 CI — first-ever CI: typecheck+build+validate+playtests on every PR · `3e2b4b8`
+- [x] 0.3 platform_flags — rollback lever: migration 016 + TTL reader (tests) + flip.mjs · `9f1d25b` `e47433e`
+- [x] 0.4 Policy sink — logPolicy + policy-log.mjs + heartbeat; proven on staging · `3b1c249`
+- [ ] 0.5 smoke.mjs + canary tagging SQL — **next; pauses for the canary SQL**
+- [ ] 0.6 Authorization matrix (fail-closed) + assemble P0 PR
+
+### P5 · Staging + rehearsal rig — IN PROGRESS (parallel with P0)
+- [x] P5.0 staging live — `class-lab-staging`, Tokyo (=prod), 4/4 creds verified
+- [x] partial bootstrap — platform_flags + audit_events created on staging (used to prove 0.3/0.4)
+- [ ] full bootstrap chain from zero (retires the fresh-apply-fails debt)
+- [ ] seed-staging.mjs (prod-like scale) · rehearsal playbook
+- [ ] first rehearsed hand-apply = the A6.3 id backfill
+
+### P1 · Guards — PENDING
+Wipe-guard (resetIntent + hydration-echo) · admin-gate classroom create · /rooms guard ·
+silence audit autosave writers + retention + `(action,at desc)` index · projectId rider on
+server events · 006c quarantine · Phase-C codification · phase2 salvage extraction.
+
+### P2 · Catalog becomes data (+ concept graph) — PENDING
+Schema fields (course/module/order/gradeBand/audience/status/cover) · tag 15 lessons ·
+`catalog.generated.json` + accessor seam · **concept graph** (ids, prereq edges, item→concept).
+
+### P3 · Client consumers (no foot-gun) — PENDING
+Audience policy (a) decided · swap LandingPage/workspace/ModulePage/LessonSelector/NewRoomDialog
+onto the accessor · first visible win: full catalog grouped by course.
+
+### P4 · Server seam + WARN mode — PENDING
+API imports catalog · projectId existence + canonicalize (warn-only) · roster/archive 403s ·
+heartbeat-authenticated soak.
+
+### P6 · Entitlements — PENDING
+teacher_course_entitlements + courses[] on invites · backfill grant-all 120 · log-only →
+enforce · admin provisioning flow.
+
+### P7 · Progress truth + evidence — PENDING
+Real completion (retire unlocked-as-completed) · rollups · typed student_events +
+**evidence events** (concept/item/result/independence).
+
+### P8 · Learner profile + reliability — PENDING
+profile jsonb (conservation-correct, atomic server merge) · per-concept strength ·
+reliability trickle · RTP PK swap (one-way door #2).
+
+### P9 · Board revival + cleanups — PENDING
+boardCatalog as accessor reader · StudentBoard on real session · teacher-only mount →
+/projects swap · token-drop sequence + backup/table drops (one-way door #3).
+
+---
+
+## Decisions locked
+D1 entitlement table · D2 accessor-seam catalog · D4 admin-only classrooms (permanent) ·
+D5 profile-now/learners-on-trigger · D-hyg audit sink+retention · D-org ignore.
+ADR-003 amended: XP ledger-derived (conservation), atomic server merge.
+
+## One-way doors
+1. Id grammar — FROZEN (ADR-001) · 2. RTP PK swap — P8 · 3. Drops — P9 · 4. /projects swap — P9.
+Already behind us: student_progress composite PK.
+
+## Change log
+- **v1** — 6 phases (first plan).
+- **v2** — architect critique: unobservable soaks, wipe-guard would break resetProject, no
+  post-release testing, no staging rehearsal → 10-phase lifecycle + staging + flags + canary.
+- **v3** — 6-expert ruling (41 attacks, 8 confirmed, 0 refuted; clean-room reproduced the
+  spine): false env-flip rollback → platform_flags lever; token drop sequenced; P3 audience
+  foot-gun; XP conservation; heartbeat soaks; A6/A7/A8; north-star wired (concept graph P2,
+  evidence P7, per-concept strength P8).
+- **Execution** — staging live; **security: anon-key leak on 3 tables found + fixed (017,
+  applied+verified)**; finding: audit_events is 89% of the DB; P0 0.1–0.4 built.
+
+## Key findings
+- Phase C composite PK already applied — the scariest migration is behind us.
+- audit_events = 146 MB = 89% of the DB, reader-less → P1 cleanup reclaims it.
+- Paid types half-exist (classes.type 794/3, students.type 995/5).
+- Prod: Pro, Tokyo, healthy; Realtime cap 500 (~20 concurrent classes).

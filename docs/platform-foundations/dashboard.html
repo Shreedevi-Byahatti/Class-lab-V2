@@ -1,0 +1,314 @@
+<title>Platform Foundations &mdash; live status</title>
+<style>
+  :root {
+    --bg: #f4f5f8; --panel: #ffffff; --panel-2: #f8f9fb; --ink: #1a1d29;
+    --ink-2: #4a5064; --ink-3: #8890a4; --line: #e4e7ee; --line-2: #eef0f5;
+    --accent: #6a4bd6; --accent-soft: #efeafc;
+    --done: #1f9d6b; --done-soft: #e3f5ec;
+    --prog: #d68a1e; --prog-soft: #fbf0dc;
+    --wait: #8890a4; --wait-soft: #eef0f5;
+    --you: #d64a63; --you-soft: #fbe6ea;
+    --door: #b7791f; --door-soft: #f7eeda;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1017; --panel: #171a24; --panel-2: #1c2030; --ink: #eceef4;
+      --ink-2: #a8b0c4; --ink-3: #6b7288; --line: #262b3a;
+      --line-2: #202534; --accent: #9d86f0; --accent-soft: #241f3a;
+      --done: #3fce93; --done-soft: #14281f; --prog: #e5a53f; --prog-soft: #2a2113;
+      --wait: #6b7288; --wait-soft: #1d2130; --you: #f0778d; --you-soft: #2c1820;
+      --door: #d7a24a; --door-soft: #281f10;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f5f8; --panel: #ffffff; --panel-2: #f8f9fb; --ink: #1a1d29;
+    --ink-2: #4a5064; --ink-3: #8890a4; --line: #e4e7ee; --line-2: #eef0f5;
+    --accent: #6a4bd6; --accent-soft: #efeafc; --done: #1f9d6b; --done-soft: #e3f5ec;
+    --prog: #d68a1e; --prog-soft: #fbf0dc; --wait: #8890a4; --wait-soft: #eef0f5;
+    --you: #d64a63; --you-soft: #fbe6ea; --door: #b7791f; --door-soft: #f7eeda;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1017; --panel: #171a24; --panel-2: #1c2030; --ink: #eceef4;
+    --ink-2: #a8b0c4; --ink-3: #6b7288; --line: #262b3a; --line-2: #202534;
+    --accent: #9d86f0; --accent-soft: #241f3a; --done: #3fce93; --done-soft: #14281f;
+    --prog: #e5a53f; --prog-soft: #2a2113; --wait: #6b7288; --wait-soft: #1d2130;
+    --you: #f0778d; --you-soft: #2c1820; --door: #d7a24a; --door-soft: #281f10;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 4px; }
+  h1 { font-size: clamp(22px, 3.4vw, 30px); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .sub { color: var(--ink-3); font-size: 13.5px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; align-items: center; }
+  .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--ink-2); background: var(--panel); white-space: nowrap; }
+  .chip.mono { font-family: var(--mono); font-weight: 500; }
+  .chip.green { color: var(--done); background: var(--done-soft); border-color: transparent; }
+
+  .grid-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .stat .n { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .stat .l { font-size: 12px; color: var(--ink-3); font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; margin-top: 2px; }
+  .bar { height: 7px; border-radius: 999px; background: var(--line-2); overflow: hidden; margin-top: 10px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+  .callout { background: var(--you-soft); border: 1px solid color-mix(in srgb, var(--you) 35%, transparent);
+    border-radius: 14px; padding: 16px 18px; margin-bottom: 26px; }
+  .callout h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--you); font-weight: 800; }
+  .callout ol { margin: 0; padding-left: 20px; }
+  .callout li { margin: 5px 0; font-size: 14px; color: var(--ink); }
+  .callout b { font-weight: 700; }
+
+  .sec-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3);
+    font-weight: 700; margin: 30px 0 12px; }
+
+  .phase { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 15px 18px; margin-bottom: 10px; }
+  .phase.active { border-color: color-mix(in srgb, var(--prog) 45%, var(--line)); }
+  .phase-head { display: flex; align-items: center; gap: 12px; }
+  .pnum { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--ink-3);
+    width: 26px; flex: none; }
+  .pname { font-weight: 700; font-size: 15.5px; flex: 1; min-width: 0; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    text-transform: uppercase; letter-spacing: 0.03em; }
+  .pill.done { color: var(--done); background: var(--done-soft); }
+  .pill.prog { color: var(--prog); background: var(--prog-soft); }
+  .pill.wait { color: var(--wait); background: var(--wait-soft); }
+  .pmeaning { color: var(--ink-2); font-size: 13.5px; margin: 8px 0 0 38px; }
+  .tasks { margin: 12px 0 2px 38px; display: flex; flex-direction: column; gap: 7px; }
+  .task { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; }
+  .dot { width: 15px; height: 15px; border-radius: 50%; flex: none; margin-top: 2px; position: relative;
+    border: 1.5px solid var(--line); background: var(--panel-2); }
+  .dot.done { background: var(--done); border-color: var(--done); }
+  .dot.done::after { content: "\2713"; color: #fff; font-size: 10px; font-weight: 800; position: absolute;
+    inset: 0; display: grid; place-items: center; }
+  .dot.prog { background: var(--prog); border-color: var(--prog); }
+  .dot.you { background: var(--you); border-color: var(--you); }
+  .task .tx { flex: 1; min-width: 0; color: var(--ink); }
+  .task .tx.muted { color: var(--ink-3); }
+  .commits { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--ink-3); font-weight: 700; }
+  .card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .card li { font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; align-items: flex-start; }
+  .tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; flex: none;
+    text-transform: uppercase; letter-spacing: 0.03em; }
+  .tag.door { color: var(--door); background: var(--door-soft); }
+  .tag.v { color: var(--accent); background: var(--accent-soft); font-family: var(--mono); }
+  .card li b { color: var(--ink); font-weight: 700; }
+  footer { margin-top: 30px; color: var(--ink-3); font-size: 12px; text-align: center; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Platform Foundations</h1>
+    <span class="sub">live status &middot; the road from 10% to the platform spine</span>
+  </header>
+  <div class="meta">
+    <span class="chip mono">branch: agent/platform-foundations</span>
+    <span class="chip green">&bull; prod safe &mdash; nothing deployed</span>
+    <span class="chip" id="updated">updated &mdash;</span>
+  </div>
+
+  <div class="grid-summary" id="summary"></div>
+
+  <div class="callout">
+    <h2>&#8987; Pending on you</h2>
+    <ol>
+      <li><b>Canary-tagging SQL</b> (with step 0.5) &mdash; a 5-row UPDATE. Recommend <b>after class hours</b>.</li>
+      <li><b>Push + merge the P0 PR</b> (step 0.6) &mdash; I ask before the first push; P0 deploys <b>zero behavior change</b>.</li>
+      <li><b>Confirm the gate:</b> treat "after class hours" as the default for every prod write? <i>(proposed)</i></li>
+    </ol>
+  </div>
+
+  <div class="sec-h">The ten phases</div>
+  <div id="phases"></div>
+
+  <div class="sec-h">Context</div>
+  <div class="cols">
+    <div class="card">
+      <h3>Decisions locked</h3>
+      <ul id="decisions"></ul>
+    </div>
+    <div class="card">
+      <h3>One-way doors</h3>
+      <ul id="doors"></ul>
+    </div>
+    <div class="card">
+      <h3>Change log</h3>
+      <ul id="changelog"></ul>
+    </div>
+    <div class="card">
+      <h3>Key findings</h3>
+      <ul id="findings"></ul>
+    </div>
+  </div>
+
+  <footer>Generated from <span style="font-family:var(--mono)">docs/platform-foundations/STATUS.md</span> &middot; redeployed as phases land</footer>
+</div>
+
+<script>
+const UPDATED = "2026-08-07";
+const phases = [
+  { n: "P0", name: "Release rails", status: "prog", active: true,
+    meaning: "Make everything after this observable, testable, reversible.",
+    tasks: [
+      ["done", "0.1 Measure (read-only) &mdash; v2-slug risk &rarr; zero; canary ids designated", "3e2b4b8"],
+      ["done", "0.2 CI &mdash; first-ever: typecheck + build + validate + playtests per PR", "3e2b4b8"],
+      ["done", "0.3 platform_flags &mdash; rollback lever: migration 016 + TTL reader + flip.mjs", "9f1d25b &middot; e47433e"],
+      ["done", "0.4 Policy sink &mdash; logPolicy + policy-log.mjs + heartbeat (proven on staging)", "3b1c249"],
+      ["prog", "0.5 smoke.mjs + canary tagging SQL &mdash; next; pauses for your canary SQL", ""],
+      ["wait", "0.6 Authorization matrix (fail-closed) + assemble the P0 PR", ""],
+    ] },
+  { n: "P5", name: "Staging + rehearsal rig  (parallel)", status: "prog", active: true,
+    meaning: "The safe place to rehearse every risky migration before prod.",
+    tasks: [
+      ["done", "P5.0 staging live &mdash; class-lab-staging, Tokyo (=prod), 4/4 creds verified", ""],
+      ["done", "partial bootstrap &mdash; flags + audit_events on staging (proved 0.3 / 0.4)", ""],
+      ["wait", "full bootstrap chain from zero (retires the fresh-apply-fails debt)", ""],
+      ["wait", "seed-staging.mjs (prod-like scale) &middot; rehearsal playbook", ""],
+      ["wait", "first rehearsed hand-apply = the A6.3 id backfill", ""],
+    ] },
+  { n: "P1", name: "Guards", status: "wait",
+    meaning: "Stop the two live risks before anything new touches them.",
+    tasks: [
+      ["wait", "wipe-guard (resetIntent + hydration-echo) &middot; admin-gate classroom create &middot; /rooms guard", ""],
+      ["wait", "silence audit autosave writers + retention + (action, at) index &mdash; reclaims 146 MB", ""],
+      ["wait", "projectId rider on server events &middot; 006c quarantine &middot; phase2 salvage extraction", ""],
+    ] },
+  { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "wait",
+    meaning: "One source of truth behind the frozen accessor seam.",
+    tasks: [
+      ["wait", "schema fields (course/module/order/gradeBand/audience/status/cover) &middot; tag 15 lessons", ""],
+      ["wait", "catalog.generated.json + accessor &middot; concept graph (ids, prereq edges, item&rarr;concept)", ""],
+    ] },
+  { n: "P3", name: "Client consumers  (no foot-gun)", status: "wait",
+    meaning: "First visible win: the full catalog, grouped by course.",
+    tasks: [
+      ["wait", "audience policy (a) &middot; swap LandingPage / workspace / ModulePage / LessonSelector / NewRoomDialog", ""],
+    ] },
+  { n: "P4", name: "Server seam + WARN mode", status: "wait",
+    meaning: "The API learns what exists &mdash; logging, not enforcing yet.",
+    tasks: [
+      ["wait", "API imports catalog &middot; projectId existence + canonicalize (warn-only) &middot; roster/archive 403s", ""],
+      ["wait", "heartbeat-authenticated soak before any enforce flip", ""],
+    ] },
+  { n: "P6", name: "Entitlements", status: "wait",
+    meaning: "Teachers granted courses on invite; checked at every operation.",
+    tasks: [
+      ["wait", "teacher_course_entitlements + courses[] on invites &middot; backfill grant-all 120", ""],
+      ["wait", "log-only &rarr; enforce (flag) &middot; admin provisioning flow (classrooms stay admin-only)", ""],
+    ] },
+  { n: "P7", name: "Progress truth + evidence", status: "wait",
+    meaning: "\"Completed\" finally means completed; evidence starts accruing.",
+    tasks: [
+      ["wait", "real completion (retire unlocked-as-completed) &middot; cohort rollups", ""],
+      ["wait", "typed student_events + evidence events (concept / item / result / independence)", ""],
+    ] },
+  { n: "P8", name: "Learner profile + reliability", status: "wait",
+    meaning: "Durable, conservation-correct profile; then the last PK door.",
+    tasks: [
+      ["wait", "profile jsonb (atomic server merge, XP ledger-derived) &middot; per-concept strength", ""],
+      ["wait", "reliability trickle &middot; RTP PK swap (one-way door #2)", ""],
+    ] },
+  { n: "P9", name: "Board revival + cleanups", status: "wait",
+    meaning: "The payoff, then the broom.",
+    tasks: [
+      ["wait", "boardCatalog as accessor reader &middot; StudentBoard on real session &middot; /projects swap", ""],
+      ["wait", "token-drop sequence + backup/table drops (one-way door #3)", ""],
+    ] },
+];
+
+const done = [
+  { name: "Ground truth (00)", }, { name: "Audit synthesis (01)" },
+  { name: "Architect critique (02)" }, { name: "6-expert ruling (03)" },
+  { name: "ADR-001/002/003" }, { name: "NORTH-STAR" }, { name: "A7 envelope" },
+  { name: "Security 017 &mdash; applied + verified" },
+];
+
+const decisions = [
+  ["D1", "Entitlement table + courses[] on invites"],
+  ["D2", "Accessor-seam catalog (frozen interface)"],
+  ["D4", "Admin-only classrooms &mdash; permanent"],
+  ["D5", "Profile now; learners table on trigger"],
+  ["ADR-003&#9651;", "XP ledger-derived (conservation), atomic merge"],
+  ["D-org", "Org layer ignored this cycle"],
+];
+const doors = [
+  ["FROZEN", "Id grammar &mdash; live id space adopted (ADR-001)"],
+  ["P8", "room_teacher_progress PK swap"],
+  ["P9", "Drops: DB projects, 2 backups, kind, plaintext token"],
+  ["P9", "/projects route swap (teacher-only first)"],
+  ["DONE", "student_progress composite PK &mdash; already applied"],
+];
+const changelog = [
+  ["v1", "6 phases &mdash; first plan."],
+  ["v2", "Architect critique &rarr; 10-phase lifecycle, staging, flags, wipe-guard redesign, post-release."],
+  ["v3", "6-expert ruling (41 attacks, 8 confirmed, 0 refuted; clean-room reproduced the spine): real rollback lever, sequenced token drop, P3 audience fix, XP conservation, heartbeat soaks, north-star wired."],
+  ["exec", "Staging live &middot; security leak found+fixed &middot; audit_events = 89% of DB &middot; P0 0.1&ndash;0.4 built."],
+];
+const findings = [
+  "Phase C composite PK already applied &mdash; scariest migration behind us.",
+  "audit_events = 146 MB = 89% of the DB, reader-less &rarr; P1 reclaims it.",
+  "Paid types half-exist (classes 794/3 &middot; students 995/5).",
+  "Prod: Pro, Tokyo, healthy; Realtime cap 500 (~20 classes).",
+];
+
+// ---- render ----
+document.getElementById("updated").textContent = "updated " + UPDATED;
+
+const p0 = phases[0].tasks;
+const p0done = p0.filter(t => t[0] === "done").length;
+const totalPhases = phases.length;
+const donePhases = 0, progPhases = 2;
+const summary = [
+  ["Phases", `${donePhases}/${totalPhases}`, "0 done &middot; 2 active &middot; 8 pending", donePhases/totalPhases],
+  ["P0 build steps", `${p0done}/6`, "release rails", p0done/6],
+  ["Groundwork", `${done.length}/8`, "plan &middot; ADRs &middot; security", 1],
+  ["Pending on you", "3", "1 write &middot; 1 merge &middot; 1 gate", null],
+];
+document.getElementById("summary").innerHTML = summary.map(([l,n,d,frac]) => `
+  <div class="stat">
+    <div class="n">${n}</div>
+    <div class="l">${l}</div>
+    <div style="color:var(--ink-3);font-size:12px;margin-top:4px">${d}</div>
+    ${frac===null ? "" : `<div class="bar"><i style="width:${Math.round(frac*100)}%"></i></div>`}
+  </div>`).join("");
+
+document.getElementById("phases").innerHTML = phases.map(p => `
+  <div class="phase ${p.active ? "active" : ""}">
+    <div class="phase-head">
+      <span class="pnum">${p.n}</span>
+      <span class="pname">${p.name}</span>
+      <span class="pill ${p.status}">${p.status === "done" ? "done" : p.status === "prog" ? "in progress" : "pending"}</span>
+    </div>
+    <div class="pmeaning">${p.meaning}</div>
+    <div class="tasks">
+      ${p.tasks.map(([st, tx, c]) => `
+        <div class="task">
+          <span class="dot ${st}"></span>
+          <span class="tx ${st === "wait" ? "muted" : ""}">${tx}${c ? ` <span class="commits">${c}</span>` : ""}</span>
+        </div>`).join("")}
+    </div>
+  </div>`).join("");
+
+document.getElementById("decisions").innerHTML = decisions.map(([t,x]) =>
+  `<li><span class="tag v">${t}</span><span>${x}</span></li>`).join("");
+document.getElementById("doors").innerHTML = doors.map(([t,x]) =>
+  `<li><span class="tag door">${t}</span><span>${x}</span></li>`).join("");
+document.getElementById("changelog").innerHTML = changelog.map(([t,x]) =>
+  `<li><span class="tag v">${t}</span><span>${x}</span></li>`).join("");
+document.getElementById("findings").innerHTML = findings.map(x => `<li><span>&bull;</span><span>${x}</span></li>`).join("");
+</script>
