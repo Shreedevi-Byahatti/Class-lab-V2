@@ -32,10 +32,23 @@ mission (teacher entitlements, paid types, catalog) consumes.
 ```
 
 - Dual-write (localStorage + server) for one full release before reads flip — the 012 pattern.
-- **Merge rules are monotonic, always:** `xp = max(local, server)`, sets = union, never
-  last-write-wins. A child's record can only grow; a stale device can never shrink it. (This
-  also fixes the audit's XP trap where a synced `xpAwardedTaskIds` blocks re-award after a
-  local wipe.)
+- **Merge rules — AMENDED 2026-08-07 per the expert review (03-expert-review.md, A4).**
+  The original spec said `xp = max(local, server)`. The review proved max is the wrong
+  operator for a COUNTER: two devices diverging (130 and 145 from a shared 100) merge to
+  145 under max when the child truly earned 175 — silent destruction of earned XP even with
+  perfectly atomic writes. The corrected spec:
+  - **Sets merge by union** (concepts, badges, awarded-ids) — unchanged.
+  - **XP is ledger-derived, never stored-and-merged:** every award source carries an event
+    id (quiz keys already exist in quizProgress; the two unguarded bonus sites get keys
+    minted); the merged `xpAwardedTaskIds`-style unions ARE the ledger, and
+    `xp = Σ(award value of each unioned id)` — conservation-correct by construction.
+  - **The merge executes server-side in one atomic SQL statement**
+    (`merge_profile(student_id, incoming jsonb)`) — under READ COMMITTED a blocked
+    concurrent UPDATE re-evaluates against the updated row, so the row lock serializes
+    devices; the client never computes the merged result.
+  - Property tests assert **convergence + conservation over two-site interleavings**, not
+    merely monotonicity. (State-based CRDT semantics; the union-of-ledger design is the
+    standard grow-only-set construction.)
 - The wipe-guard (Phase 1, CF-7) is a hard prerequisite — profile sync is exactly the kind of
   new write path that would amplify the first-load wipe.
 

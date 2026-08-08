@@ -40,6 +40,10 @@ Storage stays free to evolve behind it, and no consumer ever changes again.
                                                   and never the raw JSON or the artifact.
 ```
 
+*Refinement 2026-08-07 (expert review B3): accessor v1 signatures are enumerated from the
+five real consumers before freezing, and every getter reads through a swappable snapshot —
+so the seam can go async (overlay/DB-backed) later without a signature change.*
+
 Rules that make it permanent:
 - **No consumer reads storage directly.** Client pages, the API's entitlement checks, the
   board, future admin tools — all call the accessor. Enforced by review + a lint grep in the
