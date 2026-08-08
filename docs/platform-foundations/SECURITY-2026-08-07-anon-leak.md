@@ -40,3 +40,8 @@ it isn't a fresh instance of the same leak.
 - [ ] **Suneet: hand-apply `017` to prod** (3 lines; non-destructive; reversible). Recommended today.
 - [ ] Re-run the anon sweep after applying → all three flip to `[]`.
 - The two backup tables remain slated for DROP in P9; 017 secures them until then.
+
+## RESOLVED 2026-08-07
+017 hand-applied to prod by Suneet. Independently verified from the client side:
+all three tables now return `[]` to the public anon key; the `students` control
+table stays protected. Leak closed. (Backup tables still slated for DROP in P9.)
