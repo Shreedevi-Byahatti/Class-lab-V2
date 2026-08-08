@@ -89,12 +89,20 @@ if (!Array.isArray(updated) || updated.length !== 1)
   fail(`expected exactly 1 row updated, got ${JSON.stringify(updated).slice(0, 120)} — was 016 applied?`);
 console.log(`✓ ${cfg.label}: ${key} → ${on ? "ON" : "off"} (by ${by})`);
 
-// 2. the trail
-await rest(cfg, "POST", "audit_events",
-  { action: "policy.flag.flip", detail: { key, enabled: on, by, note, target: cfg.label } },
-  { Prefer: "return=minimal" }).catch(() => {
-    console.warn("⚠ audit_events row failed to write (sink missing?) — the flip itself succeeded");
+// 2. the trail — best-effort; the flip must succeed even if the sink is absent
+try {
+  const res = await fetch(`${cfg.url}/rest/v1/audit_events`, {
+    method: "POST",
+    headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`,
+               "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ action: "policy.flag.flip",
+                           detail: { key, enabled: on, by, note, target: cfg.label } }),
   });
+  if (res.ok) console.log("  ↳ recorded in audit sink");
+  else console.warn(`  ↳ audit sink unavailable (HTTP ${res.status}) — flip succeeded, trail not written`);
+} catch {
+  console.warn("  ↳ audit sink unreachable — flip succeeded, trail not written");
+}
 
 // 3. immediate verification
 const smoke = path.join(ROOT, "scripts/smoke.mjs");
