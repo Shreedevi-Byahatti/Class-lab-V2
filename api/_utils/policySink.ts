@@ -32,6 +32,7 @@ export type PolicyKind =
   | "projectid.warn"      // P4: an unknown/legacy project id seen at a write route
   | "entitlement.deny_log" // P6: a teacher acted on a course they are not entitled to
   | "wipe.warn"           // P1: an un-hydrated clearing write that WOULD be refused
+  | "classroom.admin_gate" // P1: a non-admin attempted to create a type=classroom room (CF-8, D4)
   | "flag.flip"           // P0: a platform_flags change (from flip.mjs)
   | "heartbeat";          // P0: soak liveness proof (see scripts/policy-log.mjs)
 

@@ -6,12 +6,15 @@
 // class and vice versa.
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../_utils/auth.js";
+import { requireAuth, isAdminEmail } from "../_utils/auth.js";
 import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { mintTokenFields } from "../_utils/tokens.js";
 import { audit } from "../_utils/audit.js";
 import { idempotency } from "../_utils/idempotency.js";
+import { flag } from "../_utils/platformFlags.js";
+import { logPolicy } from "../_utils/policySink.js";
+import { classroomCreateGate } from "./rooms.logic.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -129,6 +132,21 @@ const CreateRoomBody = z.object({
 router.post("/", async (req, res) => {
   const body = CreateRoomBody.parse(req.body);
   const roomType = body.type ?? "demo";
+  // P1.2 (CF-8, D4): classroom creation is admin-only. The teacher UI only ever
+  // creates demos (type omitted → 'demo'); a non-admin requesting a classroom is
+  // a crafted or backend request. Warn→enforce via CLASSROOM_CREATE_ADMIN_ONLY
+  // (seeded off → log-only today; a 403 the moment it's flipped on). Demo
+  // creation and admin callers are never affected.
+  const gate = classroomCreateGate(roomType, isAdminEmail(req.userEmail), await flag("CLASSROOM_CREATE_ADMIN_ONLY"));
+  if (gate.warn) {
+    await logPolicy({
+      kind: "classroom.admin_gate",
+      subject: req.userId!,
+      context: { email: req.userEmail, projectId: body.projectId, enforced: gate.block },
+      actorUserId: req.userId,
+    });
+  }
+  if (gate.block) return res.status(403).json({ error: "classroom_admin_only" });
   // Invariant: a classroom's ACTIVE lesson is always unlocked, so a paid student
   // is never served a locked lesson (BUG 1). Lesson 1 (= the initial project_id)
   // is unlocked on creation; later lessons stay locked until the teacher picks
