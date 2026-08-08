@@ -70,3 +70,38 @@ reads. NO writes performed. Full machine dump: `schema.json` beside this file.
 - No curriculum/catalog table in real use (DB `projects` is 1 stillborn row;
   the real catalog is `client/src/data/projects/index.json` + hardcoded
   `PROJECT_OPTIONS` in NewRoomDialog.tsx with display-string course labels).
+
+---
+
+## Addendum — P0.1 measurements (2026-08-07, read-only)
+
+### A6.1 · project_id distribution — the v2-slug risk is MEASURED AWAY
+Zero `robo-big-day-out-v2` rows in `classes` (809 rows — **+12 since introspection hours
+earlier; the product is live and creating rooms**), `student_progress` (875), or
+`room_teacher_progress` (681→670 at introspection). The 005 backfill evidently ran.
+Remaining landmine: the `classes.project_id` column DEFAULT is still the v2 slug — any
+future insert omitting project_id would resurrect it. A6.3 shrinks to: **drop the DEFAULT**
+(plus guard in code); no data migration needed.
+
+Distributions (top): classes = robo-big-day-out 687 · world-cup-penalties 100 ·
+robo-junior 10 · archery-game 9 · tiny-l1 2 · tiny-l4 1. student_progress adds
+pizza-fractions 39. `unlocked_projects` arrays reference tiny-l1/l2/l3/l4 only.
+
+### Canary fixtures (the July 6 test cohort) — designated
+Classrooms (stay `type='classroom'` — the only paid-shaped rows in prod; P6 smoke needs them):
+- `117827b1-fea8-4b4d-a2e2-7285af169251` "Test Classroom" (tiny-l4-events)
+- `28c6ce5f-468f-42a2-89a1-57008edf780e` "Test Classroom (Vineet)" (tiny-l1-signal)
+- `1efa49ff-9e4f-4dbe-a12f-ddd0db8a57d6` "Test Classroom (Preeti)" (tiny-l1-signal)
+
+Students (to be tagged `type='test'` — these are what polluted the paid metrics in July):
+- `233d9e5e-e934-4ea3-9295-3a9fcae2734a` Test Kid (g1) · `b4e71a01-0cb2-477f-b238-380bbd822363`
+  Test Kid 1 (g1) · `28c5f14c-dc80-4c9b-83e7-4f6c432c045e` Test Kid 2 (g2) ·
+  `414a664e-69f9-40f2-9c02-bfe17d61077b` Test Kid 1 (g1) · `ab13638d-40c4-416c-8102-0b1b400ea169` Test Kid 2 (g2)
+
+Design note (refines the plan text): students get `type='test'`; classrooms keep
+`type='classroom'` with their ids as repo constants — inventing a third value in the
+demo/paid axis for classes would change how those rooms render for the two real teacher
+accounts involved, for zero exclusion benefit the constants file doesn't already give.
+
+### Pending numbers only the dashboard can give (Suneet)
+Plan tier · Realtime peak concurrent connections · table sizes (paste-ready SQL below).
