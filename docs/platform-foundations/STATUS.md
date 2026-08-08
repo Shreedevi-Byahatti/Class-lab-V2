@@ -52,8 +52,10 @@ Make everything after this observable, testable, reversible.
   `client/src/lib/wipeGuard.ts`: a project persists to the server only after `loadProject()` settles
   this session; `resetProject()` bypasses via reset-intent. Enforce-on (provably safe — blocks only
   pre-hydration saves); runtime kill-switch would need the P4 client-config seam, rollback = revert.
-- [ ] 1.2 **Admin-gate classroom creation** server-side (CF-8, D4) — only admins create
-  `type=classroom`; uses `CLASSROOM_CREATE_ADMIN_ONLY` (already default-on).
+- [x] 1.2 **Admin-gate classroom creation** server-side (CF-8, D4) — **DONE** (branch `77d2f9d`; api
+  tests 15/15). `classroomCreateGate` in POST /rooms: non-admin + `type=classroom` → `logPolicy`
+  always + 403 when `CLASSROOM_CREATE_ADMIN_ONLY` is on. Seeded **OFF** (016) → **log-only today**,
+  flip to enforce (D4 permanent). Demo flow + admin callers untouched.
 - [ ] 1.3 **/rooms student guard** (N4) — a student who URL-hits `/rooms` never sees the teacher cockpit.
 - [ ] 1.4 **audit_events cleanup** — silence the autosave writers flooding it (146 MB = 89% of DB) +
   retention + `(action, at desc)` index. Reclaims storage, keeps the policy sink fast. [C-class:
