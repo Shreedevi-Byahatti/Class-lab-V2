@@ -25,10 +25,13 @@ pending on Suneet: **land P0** (push + merge the rails) — rails-before-feature
 ## PENDING ON SUNEET (nothing blocks my building)
 1. ~~Canary-tagging SQL~~ — DROPPED: canary exclusion is ID-based (no prod write; `students.type` has a demo|paid CHECK).
 2. **Review + merge [PR #73](https://github.com/loadingpeacefully/class-lab/pull/73)** — pushed + open;
-   P0 rails + 4 P1 guards; **both adversarial reviews SAFE TO MERGE**; **CI gates ✅ green**; **no SQL
-   to run**; merge = deploy → **after class**. Only you merge.
-3. **Run the read-only 1.6 Phase-C verify SELECT** (safe anytime — the SQL is in chat / STATUS 1.6).
-4. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
+   P0 rails + **all 6 P1 guards**; **both adversarial reviews SAFE TO MERGE**; **CI gates ✅ green**;
+   merge = deploy → **after class**. Only you merge. (The merge itself needs no SQL.)
+3. **After merging, hand-apply `api/migrations/019_audit_events_hygiene.sql`** (index + retention
+   delete — staging-rehearsed), then `vacuum (full, analyze) public.audit_events;` — reclaims ~146 MB.
+   The only prod SQL.
+4. **Run the read-only Phase-C verify SELECT** (safe anytime — SQL in chat / STATUS 1.6).
+5. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
 
 ---
 
@@ -64,14 +67,19 @@ Make everything after this observable, testable, reversible.
 - [x] 1.3 **/rooms student guard** (N4) — **DONE** (branch `a270458`; typecheck+build). `/rooms` and
   `/rooms/:roomId` bounce play-token sessions to `/` (matches the `/whats-new` guard); the API was
   already teacher-gated (`requireAuth`), so this is client defense-in-depth.
-- [ ] 1.4 **audit_events cleanup** — silence the autosave writers flooding it (146 MB = 89% of DB) +
-  retention + `(action, at desc)` index. Reclaims storage, keeps the policy sink fast. [C-class:
-  staging rehearsal + backup first]
+- [x] 1.4 **audit_events cleanup** — **DONE (branch)** `20918d9`. Silenced the 3 autosave writers
+  (state/play/rooms upserts); migration `019` = `(action, at)` index + retention-delete of the 3
+  reader-less actions. **Rehearsed on staging: PASS** (noise=0, forensics + policy kept, index made).
+  Prod: hand-apply `019` + `vacuum (full, analyze)` **after class** — reclaims ~146 MB.
 - [x] 1.5 **projectId rider** — **DONE** (branch `e4eff77`). The one live event (`quiz_answer`) already
   carries `payload.projectId`; state is per-project by key. Codified the event contract in `EventBody`
   so P7's future events MUST include it. No premature column migration (that's a P7 decision).
-- [ ] 1.6 **Migration-drift cleanup** — codify prod reality (012 Phase C re-verify read-only, 006c
-  quarantine) so the migration set matches the live DB.
+- [x] 1.6 **Migration-drift cleanup** — **DONE (branch)** `8d67add`. `006c` quarantined (DO-NOT-APPLY
+  banner — it's a bulk-apply foot-gun); Phase-C codified in the 012 drift note. Phase-C re-verify is
+  the read-only SELECT for you (safe anytime).
+
+**P1 status: 6 of 6 built on the branch.** The two that touch prod (1.4 SQL, 1.6 verify) batch with
+the merge — see PENDING ON SUNEET.
 
 Risk to live app: **LOW** — additive guards behind warn-first flags, storage-only cleanup, an
 already-on admin flag; every prod SQL staging-rehearsed first (new rule); nothing merges without review.
