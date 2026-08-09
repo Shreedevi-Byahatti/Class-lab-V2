@@ -249,6 +249,15 @@ router.put("/progress", requireStudent, async (req, res) => {
 });
 
 // ── POST /api/play/event { type, payload } ────────────────────────────
+// EVENT CONTRACT (P1.5 — projectId rider): every event SHOULD carry
+// `payload.projectId` so P4 can run projectId existence/canonicalization checks
+// and P7 can roll up progress per lesson. The one live event today —
+// `quiz_answer` (fired from ConceptBeats.tsx) — already does. When P7 starts
+// firing `task_start`/`task_complete`/`run`/`win`/… each MUST include
+// `payload.projectId`. The rider rides in the `payload` jsonb by design:
+// student_events has no `project_id` column, and adding one is a P7
+// progress-truth decision (indexed column + backfill), NOT a premature prod
+// migration here for data nothing reads yet.
 const EventBody = z.object({
   type: z.enum([
     "session_open",
