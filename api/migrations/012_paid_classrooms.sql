@@ -21,6 +21,19 @@
 --   only then create/advance paid classrooms.
 --
 -- Idempotent: safe to re-run (guards on `if not exists` / catalog checks).
+--
+-- ────────────────────────────────────────────────────────────────────────
+-- ⚑ DRIFT NOTE (2026-08-08): FILE vs PROD.
+--   Live introspection (docs/platform-foundations/00-db-ground-truth.md, from PF1)
+--   recorded the (student_id, project_id) COMPOSITE PK present on prod, and the API
+--   writes per-lesson rows (api/_routes/play.routes.ts). So Phase C's EFFECT is
+--   ALREADY LIVE on prod, applied out-of-band (migrations here are hand-applied,
+--   CLAUDE.md §3). The Phase C block below is kept commented as the historical
+--   guard — DO NOT re-run it.
+--   ⚠️ Confidence: this rests on the earlier introspection, not a re-check this
+--   session. RE-VERIFY the student_progress PK with a scoped DB introspection
+--   before P7 builds progress-truth on it.
+-- ────────────────────────────────────────────────────────────────────────
 
 -- ════════════════════════════════════════════════════════════════════════
 -- PHASE A — room type + paid-classroom fields on classes

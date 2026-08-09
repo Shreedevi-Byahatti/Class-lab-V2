@@ -6,6 +6,7 @@
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
+import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
 import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
@@ -882,7 +883,10 @@ export const useStore = create<StoreState>()(
         // server CLEARS completed_at right away. Otherwise a load fired before
         // the debounce lands re-hydrates the stale timestamp and the project
         // snaps back from "in progress" to "completed".
-        void get().saveProject(projectId);
+        // WIPE-GUARD (P1.1): a reset is a deliberate clear — allow the empty
+        // write through even if this project was never loaded this session.
+        beginResetIntent(projectId);
+        void get().saveProject(projectId).finally(() => endResetIntent(projectId));
       },
 
       setCurrentTask: (projectId, taskId) =>
@@ -1357,6 +1361,7 @@ export const useStore = create<StoreState>()(
           } catch (e) {
             console.warn("[store] teacher room loadProject failed, using local:", e);
           }
+          markHydrated(projectId); // wipe-guard: safe to persist after load settles
           return;
         }
         if (isStudentSession()) {
@@ -1386,11 +1391,12 @@ export const useStore = create<StoreState>()(
           } catch (e) {
             console.warn("[store] student loadProject failed, using local:", e);
           }
+          markHydrated(projectId); // wipe-guard: safe to persist after load settles
           return;
         }
         try {
           const { projectState } = await apiGetState(projectId);
-          if (!projectState?.state) return;
+          if (!projectState?.state) { markHydrated(projectId); return; }
           // Merge server state in. Per-field rules:
           //   assetIds + outputIds + completedTaskIds → UNION (preserve everything)
           //   codeBuffers + taskTimings              → key-merge, local wins
@@ -1456,11 +1462,17 @@ export const useStore = create<StoreState>()(
           // Network/auth failure, local persisted state is already in place.
           console.warn("[store] loadProject network failed, using local:", e);
         }
+        markHydrated(projectId); // wipe-guard: safe to persist after load settles
       },
 
       saveProject: async (projectId) => {
         const p = get().projects[projectId];
         if (!p) return;
+        // WIPE-GUARD (P1.1): never overwrite the server row before this session
+        // has hydrated it from the server (unless resetProject is deliberately
+        // clearing it). Blocks the fresh-device / app-boot-echo clobber; see
+        // lib/wipeGuard.ts. loadProject() marks a project hydrated when it settles.
+        if (!mayPersist(projectId)) { noteBlocked(projectId); return; }
         // Keep the server payload small, caps + defensive strips to stay
         // well under Vercel's ~4.5 MB function body limit even after 100s
         // of projects accumulate. Snapshots are now URLs (tiny). Chat is

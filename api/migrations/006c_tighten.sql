@@ -1,3 +1,15 @@
+-- ⛔️⛔️  QUARANTINED — DO NOT APPLY. DO NOT BULK-RUN THE MIGRATION SET.  ⛔️⛔️
+-- (P1.6, 2026-08-08) This file is a FOOT-GUN and must NEVER be run as-is:
+--   • Its project_id FK constraints reference a `projects` table that live
+--     classroom-create + progress rows do NOT satisfy → running it BREAKS
+--     classroom creation and progress writes (see 012_paid_classrooms.sql:77-84).
+--   • Its student_progress composite-PK swap (Phase C) is ALREADY LIVE on prod,
+--     applied out-of-band (see the 012 drift note + 00-db-ground-truth.md).
+-- The pieces still wanted are re-planned as small, independently-rehearsed
+--   migrations: the room_teacher_progress PK swap (P8, one-way door #2) and the
+--   plaintext-token drop (P9, the A1 four-step sequence). Neither runs from here.
+-- Retained only as a historical record. If you ever need one of its effects,
+--   write a NEW scoped, staging-rehearsed migration — never run this file.
 -- ════════════════════════════════════════════════════════════════════
 -- ClassLab migration 006c — constraint tighten (run LAST, paired with
 -- the server-side code that no longer reads the legacy user_profiles

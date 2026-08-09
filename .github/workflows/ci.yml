@@ -1,0 +1,31 @@
+# CI — every gate on every PR. Until now this repo had NO CI: deploy=merge with
+# nothing checking the tree. These are the same gates CLAUDE.md §1.5 already
+# requires by hand; CI makes them unskippable. (P0.2 of the platform plan.)
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [claude/relaxed-galileo-vspgn]
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        # version is read from package.json "packageManager" (pnpm@9.0.0).
+        # Specifying it here too makes action-setup@v4 error on the duplicate.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: typecheck
+        run: pnpm typecheck
+      - name: build
+        run: pnpm build
+      - name: validate lessons (schema + concept index)
+        run: pnpm validate:lessons
+      - name: headless playtests (maze · shootout · archery)
+        run: |
+          node scripts/maze-playtest.mjs
+          node scripts/shootout-playtest.mjs
+          node scripts/archery-playtest.mjs
