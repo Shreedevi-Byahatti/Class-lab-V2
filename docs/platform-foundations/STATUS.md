@@ -4,34 +4,32 @@
 (redeployed from `dashboard.html` each time this file changes.)
 
 Canonical status source. The visual dashboard is generated from this file; keep this
-current and redeploy the dashboard. Last updated: 2026-08-07.
+current and redeploy the dashboard. Last updated: 2026-08-08.
 
-**Branch:** `agent/platform-foundations` (off prod `7417044`) · **Prod safety:** GREEN —
-nothing deployed (deploy = merge; only Suneet merges). Two SQLs applied to prod so far
-(016 flags, 017 security) are both service-role-transparent — no effect on a live class.
+**Branch:** `agent/platform-foundations` · **Prod:** ✅ **P0 + P1 DEPLOYED** — PR #73 merged
+2026-08-08; post-release smoke **6/6 green**. Prod SQL applied: 016 flags · 017 security ·
+019 audit-hygiene (index + retention, **261k → ~1k rows**). Optional remaining: `VACUUM FULL`
+to return the dead ~146 MB to disk (not urgent — the table won't grow now).
 
-**Direction (2026-08-08):** build the spine **in order** — P1 guards → P2 catalog-as-data →
+**Direction (2026-08-08):** build the spine **in order** — ✅P1 guards → **P2 catalog-as-data (next)** →
 P3 Projects page (real data, on staging) → P6 entitlements → P7 progress+evidence → P8 identity.
 Identity model locked **learner-centric** ([ADR-004](adr/ADR-004-learner-centric-model.md)).
-Projects-page design build rendered on real data (artifact). **P1 is now ACTIVE.** The one item
-pending on Suneet: **land P0** (push + merge the rails) — rails-before-features.
+Projects-page design build rendered on real data (artifact). **P0 + P1 are DONE + deployed.**
 
 ## Overall
-- **Phases:** 10 (P0–P9). **Done:** 0 · **In progress:** 2 (P0, P5) · **Pending:** 8.
-- **P0 build steps:** 6 of 6 built. Remaining for P0 = 2 Suneet actions (canary SQL + push/merge).
+- **Phases:** 10 (P0–P9). **Done:** 2 (P0 rails, P1 guards — deployed) · **In progress:** 1 (P5) · **Pending:** 7 (P2–P4, P6–P9).
+- **P0 + P1:** built, adversarially reviewed, CI-green, **merged + deployed**, smoke 6/6.
 - **Cycle groundwork:** ground truth, audit, architect critique, 6-expert ruling, 3 ADRs,
   north-star, envelope measurement — all done. One security leak found + fixed live.
 
 ## PENDING ON SUNEET (nothing blocks my building)
 1. ~~Canary-tagging SQL~~ — DROPPED: canary exclusion is ID-based (no prod write; `students.type` has a demo|paid CHECK).
-2. **Review + merge [PR #73](https://github.com/loadingpeacefully/class-lab/pull/73)** — pushed + open;
-   P0 rails + **all 6 P1 guards**; **both adversarial reviews SAFE TO MERGE**; **CI gates ✅ green**;
-   merge = deploy → **after class**. Only you merge. (The merge itself needs no SQL.)
-3. **After merging, hand-apply `api/migrations/019_audit_events_hygiene.sql`** (index + retention
-   delete — staging-rehearsed), then `vacuum (full, analyze) public.audit_events;` — reclaims ~146 MB.
-   The only prod SQL.
-4. **Run the read-only Phase-C verify SELECT** (safe anytime — SQL in chat / STATUS 1.6).
-5. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
+2. ✅ ~~Merge PR #73~~ — **DONE** (merged + deployed 2026-08-08; smoke 6/6 green).
+3. ✅ ~~019 index + retention delete~~ — **DONE** (261k → ~1k rows; noise gone, `rooms.*` forensics kept).
+4. *(optional, not urgent)* Reclaim disk: `vacuum (full, analyze) public.audit_events;` via a **direct**
+   psql connection (the SQL editor wraps in a transaction and rejects VACUUM). Table won't grow — defer freely.
+5. *(optional, anytime)* the read-only Phase-C verify SELECT (STATUS 1.6).
+6. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
 
 ---
 
