@@ -31,7 +31,10 @@
 const BASE = (process.argv[2] || process.env.VERIFY_BASE_URL || "https://classlab-brightchamps.vercel.app").replace(/\/+$/, "");
 const BYPASS = process.env.VERCEL_AUTOMATION_BYPASS_SECRET || process.env.VERCEL_PROTECTION_BYPASS || "";
 const TIMEOUT_MS = 20_000;
-const BYPASS_HEADERS = BYPASS ? { "x-vercel-protection-bypass": BYPASS, "x-vercel-set-bypass-cookie": "true" } : {};
+// Header-only bypass (stateless). We deliberately do NOT send
+// x-vercel-set-bypass-cookie: a valid header returns content directly, and the
+// cookie flow adds an SSO redirect that a stateless checker shouldn't chase.
+const BYPASS_HEADERS = BYPASS ? { "x-vercel-protection-bypass": BYPASS } : {};
 
 async function http(method, pathname, opts = {}) {
   const ctrl = new AbortController();
@@ -42,6 +45,10 @@ async function http(method, pathname, opts = {}) {
       headers: { ...BYPASS_HEADERS, ...(opts.headers || {}) },
       body: opts.body,
       signal: ctrl.signal,
+      // Don't chase redirects: a valid bypass returns the API/app directly; a
+      // 3xx to vercel.com/sso means Deployment Protection wasn't bypassed —
+      // we want to SEE that (and report it), not follow it into "fetch failed".
+      redirect: "manual",
     });
     return { status: r.status, text: await r.text() };
   } catch (e) {
@@ -60,18 +67,20 @@ console.log(`\nrelease-verify — ${BASE}${BYPASS ? "  (protection-bypass on)" :
 //    with plaintext "FUNCTION_INVOCATION_FAILED", not HTML — that correctly
 //    flows through to the health check below and fails there.)
 const pre = await http("GET", "/api/health");
-if (/^\s*<(?:!doctype|html)/i.test(pre.text)) {
+const preRedirected = pre.status >= 300 && pre.status < 400;      // 302 → vercel.com/sso
+const preIsHtml = /^\s*<(?:!doctype|html)/i.test(pre.text);       // inline SSO page
+if (preRedirected || preIsHtml) {
   console.error(
-    `✗ /api/health returned HTML, not JSON (HTTP ${pre.status}) — this deployment is\n` +
-    `  behind Vercel Deployment Protection (SSO); the eval is hitting the auth gate,\n` +
-    `  not the app. The black-box checks can't run.\n\n` +
+    `✗ /api/health did not return the API (HTTP ${pre.status}${preRedirected ? " → SSO redirect" : ", HTML"}).\n` +
+    `  This deployment is behind Vercel Deployment Protection and the bypass isn't taking.\n\n` +
     (BYPASS
-      ? `  A bypass secret WAS provided but did not work — confirm it is this\n` +
-        `  project's current "Protection Bypass for Automation" secret.\n`
-      : `  Fix (one-time): Vercel → Project → Settings → Deployment Protection →\n` +
-        `  enable "Protection Bypass for Automation", then add the secret as the\n` +
-        `  GitHub Actions secret VERCEL_AUTOMATION_BYPASS_SECRET. Prod is public, so\n` +
-        `  \`verify-release\` against prod needs no secret.\n`),
+      ? `  A bypass secret WAS sent but Vercel rejected it. The value in the GitHub secret\n` +
+        `  VERCEL_AUTOMATION_BYPASS_SECRET must EXACTLY match a current secret under Vercel →\n` +
+        `  Settings → Deployment Protection → "Protection Bypass for Automation". Re-copy it\n` +
+        `  (no stray spaces/newline) and update the GitHub secret.\n`
+      : `  Fix (one-time): Vercel → Project → Settings → Deployment Protection → enable\n` +
+        `  "Protection Bypass for Automation", then add the secret as the GitHub Actions\n` +
+        `  secret VERCEL_AUTOMATION_BYPASS_SECRET. Prod is public, so prod needs no secret.\n`),
   );
   process.exit(2);
 }
