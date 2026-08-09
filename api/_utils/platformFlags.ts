@@ -26,7 +26,7 @@
  *
  * Flips: scripts/flip.mjs ONLY (records policy.flag.flip + runs smoke).
  */
-import supabaseAdmin from "./supabase";
+import supabaseAdmin from "./supabase.js";
 
 /** The flags this cycle defines. Adding one = add here + insert row in a
  *  migration. Reading an unlisted key is a type error, not a silent false. */
