@@ -130,11 +130,10 @@
 
   <div class="callout">
     <h2>&#8987; Pending on you</h2>
-    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>Two PRs to review</b> &mdash; both reversible, no DB:</p>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>One thing:</b> stand up the staging <b>app</b> so the active slice is built + verified off-prod:</p>
     <ol>
-      <li><b>PR #77 &mdash; P2 catalog-as-data.</b> The course &rsaquo; curriculum &rsaquo; module &rsaquo; lesson spine behind the accessor. <b>Zero runtime change</b>; accessor test 8/8 &middot; validate + gen-catalog --check &middot; typecheck &middot; build all green.</li>
-      <li><b>PR #76 &mdash; this checklist refresh</b> (docs only).</li>
-      <li><i>Later (at P3):</i> <b>audience policy</b> &mdash; default <b>(a)</b> demo rooms show only demo lessons, or <b>(b)</b> teachers may trial paid. <span style="color:var(--ink-3)">B3 already signed off: teacher = whole-subject course.</span></li>
+      <li><b>Create the Vercel staging project</b> bound to <span style="font-family:var(--mono)">class-lab-staging</span>, env <b>scoped to staging</b> (client VITE_* are baked into the bundle &mdash; if unscoped, staging silently reads/writes <b>prod</b>). I hand you the env manifest + seed; you create the project + set env.</li>
+      <li style="color:var(--ink-3)">Pricing / entitlements / school moved to a separate BrightCHAMPS platform &mdash; out of scope here.</li>
     </ol>
   </div>
 
@@ -205,18 +204,20 @@ const phases = [
       ["wait", "seed-staging.mjs (prod-like scale) &middot; rehearsal playbook", ""],
       ["wait", "first rehearsed hand-apply = the A6.3 id backfill", ""],
     ] },
-  { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "prog", active: true,
-    meaning: "In review (PR #77) &mdash; one source of truth behind the frozen accessor seam. Zero runtime change.",
+  { n: "P2", name: "Catalog becomes data", status: "done", shipped: true,
+    meaning: "Merged (PR #77). Course &rsaquo; curriculum &rsaquo; module &rsaquo; lesson behind the accessor seam. §corrections land in P2.1.",
     tasks: [
-      ["done", "B3 signed off: course (subject &rarr; teacher) &rsaquo; curriculum (grade-band, demo|paid &rarr; student) &rsaquo; module &rsaquo; lesson", ""],
       ["done", "registries (2 courses &middot; 7 curricula &middot; 7 modules) + catalog.generated.json + gen-catalog guards (tombstone, import-rule) proven", ""],
       ["done", "accessor lib/catalog.ts (frozen seam) &middot; validate:lessons runs gen-catalog --check &middot; test 8/8", ""],
-      ["wait", "concept prereq-graph + item&rarr;concept edges &mdash; deferred to P2.2", ""],
+      ["defer", "correction &rarr; P2.1: accessor needs a status/visibility axis (comic deep-link hole) + drop inert conceptsUsed", ""],
     ] },
-  { n: "P3", name: "Client consumers  (no foot-gun)  — goal #1: Projects page", status: "wait",
-    meaning: "First visible win: the full catalog, grouped by course.",
+  { n: "&#9654;", name: "ACTIVE SLICE — staging-first", status: "next", active: true,
+    meaning: "Replaces the old P3 grade-filter / P6-pricing framing. Build + verify on staging; nothing to prod until staging-green + verify-release.",
     tasks: [
-      ["wait", "audience policy (a) &middot; swap LandingPage / workspace / ModulePage / LessonSelector / NewRoomDialog", ""],
+      ["wait", "P5-app: staging Vercel app bound to class-lab-staging, env scoped so it can't touch prod (Suneet)", ""],
+      ["wait", "P2.1: content-safety visibility &mdash; status axis + server backstop so a demo child can't open comic-origin (AI-spend) by grid or deep-link", ""],
+      ["wait", "P3.1: LandingPage &rarr; accessor (visibility-gated, golden-snapshot byte-identical to today)", ""],
+      ["wait", "P3.2: grade-in-session + grade-ORDER (not gate) &mdash; recommended-for-grade, all browsable", ""],
     ] },
   { n: "P4", name: "Server seam + WARN mode", status: "wait",
     meaning: "The API learns what exists &mdash; logging, not enforcing yet.",
@@ -224,11 +225,10 @@ const phases = [
       ["wait", "API imports catalog &middot; projectId existence + canonicalize (warn-only) &middot; roster/archive 403s", ""],
       ["wait", "heartbeat-authenticated soak before any enforce flip", ""],
     ] },
-  { n: "P6", name: "Entitlements", status: "wait",
-    meaning: "Teachers granted courses on invite; checked at every operation. Needs staging green.",
+  { n: "P6", name: "Learner-access  (no pricing — BrightCHAMPS owns commerce)", status: "wait",
+    meaning: "Deferred, design-only. Move access (demo/paid) from room-bound to the learner (ADR-004); demo&rarr;paid same id.",
     tasks: [
-      ["wait", "teacher_course_entitlements + courses[] on invites &middot; backfill grant-all 120", ""],
-      ["wait", "log-only &rarr; enforce (flag) &middot; admin provisioning flow (classrooms stay admin-only)", ""],
+      ["wait", "trigger: a real conversion or school deal. Pricing / SKU / checkout / school &mdash; out of scope here", ""],
     ] },
   { n: "P7", name: "Progress truth + evidence", status: "wait",
     meaning: "\"Completed\" finally means completed; evidence starts accruing.",
@@ -284,12 +284,12 @@ const findings = [
 document.getElementById("updated").textContent = "updated " + UPDATED;
 
 const totalPhases = 10;          // P0..P9 (R is an extra, incident-driven track)
-const donePhases = 2;            // P0, P1
+const donePhases = 3;            // P0, P1, P2
 const summary = [
   ["Phases shipped", `${donePhases}/${totalPhases}`, "P0 rails &middot; P1 guards &mdash; merged", donePhases/totalPhases],
   ["Reliability rails", "live", "eval &middot; CI gate &middot; verify-preview (#75)", 1],
-  ["In review", "P2", "catalog-as-data (PR #77)", null],
-  ["Pending on you", "2 PRs", "review #77 (P2) &middot; #76 (docs)", null],
+  ["Now active", "slice", "P5-app &rarr; P2.1 &rarr; P3.1 &rarr; P3.2 (staging-first)", null],
+  ["Pending on you", "1", "stand up the scoped staging app env", null],
 ];
 document.getElementById("summary").innerHTML = summary.map(([l,n,d,frac]) => `
   <div class="stat">

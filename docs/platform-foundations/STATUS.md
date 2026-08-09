@@ -11,33 +11,32 @@ P1 guards, and the release-verification rails are MERGED and live** (PRs #73 · 
 Migration `019` (audit_events hygiene) hand-applied + vacuumed (~146 MB reclaimed). The one SEV-1
 this cycle (ESM import crash, 2026-08-08) is resolved and its whole class is now gated.
 
-**Direction — build the spine in order:**
-✅ P0 rails → ✅ P1 guards → **🟠 P2 catalog-as-data (in review — [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77))**
-→ P3 Projects page (real data, on staging) → P4 server seam → P6 entitlements → P7 progress+evidence
-→ P8 identity → P9 board. Identity locked **learner-centric** ([ADR-004](adr/ADR-004-learner-centric-model.md)).
+**Direction (v5 — approved plan, post expert-review + fail-proof):**
+✅ P0 rails → ✅ P1 guards → ✅ P2 catalog-as-data (merged) → **🟠 ACTIVE: P5-app · P2.1 · P3.1 · P3.2**
+→ P6 learner-**access** (no pricing) → P7 progress → P8/P9.
+**Pricing / SKU / checkout / school are OUT of scope** — that's a separate BrightCHAMPS platform;
+ClassLab only *consumes* an entitlement signal. Identity learner-centric ([ADR-004](adr/ADR-004-learner-centric-model.md)).
+Core model: a **concept is the invariant objective**; grade / modality / difficulty are **delivery
+tags**. (Full architecture: the approved v5 plan.)
 
 ## Overall
-- **Phases:** 10 (P0–P9). **Done:** 2 (P0, P1) · **In progress:** 2 (P5 staging, partial · **P2
-  catalog — in review, [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77)**) ·
-  **Pending:** 6 (P3, P4, P6, P7, P8, P9).
-- **Plus (unplanned, incident-driven):** release-verification rails — **DONE + MERGED** (#75).
-- **Groundwork:** ground truth, audit, architect critique, 6-expert ruling, 4 ADRs, north-star,
-  envelope — all done. Anon-key leak found + fixed (017).
+- **Done:** P0 ✅ · P1 ✅ · P2 ✅ (merged; §P2 corrections land in P2.1) · release-verification rails ✅.
+- **🟠 ACTIVE slice (staging-first):** **P5-app** (staging app) → **P2.1** (content-safety visibility)
+  → **P3.1** (LandingPage → accessor) → **P3.2** (grade-in-session + grade-order).
+- **Deferred — design-only, on a named trigger:** P6 learner-access (room→learner) · P7 progress/
+  mastery · P8/P9 · concept prereq-graph. *(Pricing/SKU/school — out forever.)*
+- **Rule:** build + verify on **staging**; nothing hits prod until staging-green + `verify-release` passes.
 
 ## PENDING ON SUNEET
-1. **Review + merge [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77)** — P2
-   catalog-as-data (**zero runtime**, blast radius B; accessor test 8/8 · validate:lessons +
-   gen-catalog --check · typecheck · build all green).
-2. **Review + merge [PR #76](https://github.com/loadingpeacefully/class-lab/pull/76)** — this
-   checklist refresh (docs only).
-3. _(Later, at P3)_ **audience policy:** default **(a)** demo rooms show only demo lessons — confirm,
-   or choose **(b)** teachers may trial paid lessons in demo rooms.
+1. **Stand up the staging APP env — the one blocker for the active slice.** Create the Vercel staging
+   project bound to `class-lab-staging`, env **scoped to staging** (client `VITE_*` are baked into the
+   bundle — if unscoped, the staging app silently reads/writes **prod**). I'll hand you the exact env
+   manifest + a seed script; you create the project + set the scoped env.
 
-_B3 taxonomy is signed off (teacher = whole-subject `course` scope). Optional, safe anytime: the
-read-only Phase-C verify SELECT._
-
-**Already cleared:** ✅ merged PR #73 (P0+P1) · ✅ ESM hotfix #74 · ✅ merged PR #75 (rails) ·
-✅ applied migration 019 + vacuum.
+_B3 signed off (teacher = whole-subject `course`). Concept-model call taken: **keep separate concept
+ids** — a live mastery calc (`concepts.ts`) keys on them; "one concept, spiral delivery" is the
+authoring principle for new content. Cleared: ✅ #73 (P0+P1) · #74 hotfix · #75 rails · #76 checklist ·
+#77 P2 · migration 019._
 
 ---
 
@@ -88,7 +87,7 @@ Stop the live risks before anything new touches them.
 - [x] 1.5 projectId rider — event contract codified in `EventBody` for P7 · `e4eff77`
 - [x] 1.6 migration-drift — 006c quarantined (DO-NOT-APPLY banner); Phase-C codified · `8d67add`
 
-### P2 · Catalog becomes data (+ concept graph) — 🟠 IN REVIEW (core built · [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77))
+### P2 · Catalog becomes data — ✅ DONE · MERGED (PR #77)
 **B3 signed off** ([B3-taxonomy.md](B3-taxonomy.md)): `course` (subject → teacher) › `curriculum`
 (grade-band, demo|paid → student) › `module` › `lesson`. Teacher entitlement = whole subject.
 - [x] Authoring registries `client/src/data/catalog/{courses,curricula,modules}.json` — 2 courses ·
@@ -98,20 +97,27 @@ Stop the live risks before anything new touches them.
   **import-rule**; guards adversarially proven to fire
 - [x] Accessor `client/src/lib/catalog.ts` (frozen seam, swappable snapshot) · `validate:lessons`
   runs `gen-catalog --check` · accessor test **8/8**
-- [ ] concept **prereq-graph** + item→concept edges — **deferred to P2.2**
-- Zero runtime change; no consumer rewired (that's P3); rollback = revert.
+- [~] **§P2 corrections (land in P2.1):** accessor needs a `status`/visibility axis (the `comic-origin`
+  deep-link hole); drop the inert duplicate `conceptsUsed`; concept prereq-graph deferred.
+- Zero runtime change; no consumer rewired (that's P3.1); rollback = revert.
 
-### P3 · Client consumers (no foot-gun) — PENDING · **goal #1 = the Projects page**
-Audience policy (a) · swap LandingPage/workspace/ModulePage/LessonSelector/NewRoomDialog onto the
-accessor · first visible win: the full catalog grouped by course.
+### 🟠 ACTIVE SLICE — staging-first *(replaces the old P3 grade-filter / P4 / P6-pricing framing)*
+- **P5-app · staging app** *(finishes P5)* — Vercel deploy bound to `class-lab-staging`, env **scoped
+  so it can't touch prod** (VITE_* are baked into the bundle); seed a teacher; hard-capped AI keys.
+  *(Pending on Suneet — see above. I prepare the env manifest + seed.)*
+- **P2.1 · content-safety visibility (full pipeline)** — add `status` to `schema.ts` + `gen-catalog.mjs`
+  emit + `catalog.ts` `Lesson`/`lessonsFor` + regenerate; **server backstop** (`play.routes.ts`) +
+  workspace gate (`ProjectWorkspacePage.tsx:84`) so a demo child can't open a teacher-preview / AI-spend
+  lesson (e.g. `comic-origin`) by grid **or** deep-link. Closes a live hole.
+- **P3.1 · LandingPage → accessor** (demo + teacher paths) — visibility-gated; **golden-snapshot
+  byte-identical** to today's per-student list; paid path stays on the `tiny-` prefix until P3.2.
+- **P3.2 · grade-in-session + grade-ORDER** — surface `students.grade` into `/hello` + session + a
+  grade→gradeBand helper; recommended-for-grade **order, not gate** (all browsable; handle null grade).
 
-### P4 · Server seam + WARN mode — PENDING
-API imports catalog · projectId existence + canonicalize (warn-only) · roster/archive 403s ·
-heartbeat-authenticated soak.
-
-### P6 · Entitlements — PENDING *(needs staging green)*
-teacher_course_entitlements + courses[] on invites · backfill grant-all 120 · log-only → enforce ·
-admin provisioning flow (classrooms stay admin-only).
+### P6 · Learner-access — DEFERRED (design-only) · **no pricing — BrightCHAMPS owns commerce**
+Move access (demo/paid) from room-bound (`playAuth.ts:84-86`) to the **learner** (ADR-004); demo→paid
+keeps the same id. Trigger: a real conversion or school deal. *(Old "entitlements + pricing" scope
+removed — pricing/SKU/checkout/school live in BrightCHAMPS.)*
 
 ### P7 · Progress truth + evidence — PENDING
 Real completion (retire unlocked-as-completed) · cohort rollups · typed student_events + **evidence

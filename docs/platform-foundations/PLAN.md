@@ -1,5 +1,12 @@
 # Platform Foundations — the plan (v3, consolidated)
 
+> **⚠️ SUPERSEDED IN PART (2026-08-09).** P0–P2, the invariants, one-way doors, and ADRs below all
+> **stand**. But the **forward phases (P3 grade-filter, P4, P6 entitlements+pricing) are replaced by
+> the approved v5 plan** — the single live checklist is **[STATUS.md](STATUS.md)**. Key changes:
+> pricing / SKU / checkout / school are **out of scope** (a separate BrightCHAMPS platform); the model
+> is *concept = invariant objective, grade/modality/difficulty = delivery tags* (concept ids kept
+> separate); the active slice is **P5-app → P2.1 → P3.1 → P3.2, staging-first**.
+
 **Date:** 2026-08-07 (v3 after the six-expert adversarial review) · **Branch:** `agent/platform-foundations` (prod HEAD `7417044`)
 **Inputs:** live-DB ground truth ([00](00-db-ground-truth.md)) · 14-agent code audit ([01](01-audit-synthesis.md)) ·
 architect critique ([02](02-architect-critique.md)) · **six-expert review + judge's ruling ([03](03-expert-review.md):
