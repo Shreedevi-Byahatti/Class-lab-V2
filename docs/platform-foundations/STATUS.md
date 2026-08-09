@@ -56,7 +56,9 @@ Make everything after this observable, testable, reversible.
   tests 15/15). `classroomCreateGate` in POST /rooms: non-admin + `type=classroom` → `logPolicy`
   always + 403 when `CLASSROOM_CREATE_ADMIN_ONLY` is on. Seeded **OFF** (016) → **log-only today**,
   flip to enforce (D4 permanent). Demo flow + admin callers untouched.
-- [ ] 1.3 **/rooms student guard** (N4) — a student who URL-hits `/rooms` never sees the teacher cockpit.
+- [x] 1.3 **/rooms student guard** (N4) — **DONE** (branch `a270458`; typecheck+build). `/rooms` and
+  `/rooms/:roomId` bounce play-token sessions to `/` (matches the `/whats-new` guard); the API was
+  already teacher-gated (`requireAuth`), so this is client defense-in-depth.
 - [ ] 1.4 **audit_events cleanup** — silence the autosave writers flooding it (146 MB = 89% of DB) +
   retention + `(action, at desc)` index. Reclaims storage, keeps the policy sink fast. [C-class:
   staging rehearsal + backup first]
