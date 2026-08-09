@@ -45,6 +45,7 @@ import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
+import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
 
 /** Only catalog-listed projects are loadable, parked projects keep their
@@ -81,6 +82,10 @@ export function ProjectWorkspacePage() {
   const routeIsPaid = routeStudent?.type === "paid";
   const projectVisible =
     VISIBLE_PROJECT_IDS.has(projectId) &&
+    // Content-safety (P2.1): a student never opens a teacher-preview / draft
+    // lesson (e.g. comic-origin — Grade 7-8 Python + real AI spend), by grid OR
+    // deep-link. Teachers / sandbox are unaffected (published = student-visible).
+    !(isStudentSession() && !isStudentVisible(projectId)) &&
     !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
     !(
       routeIsPaid &&

@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   getCourses, getCurricula, getCurriculum, getModules, getLesson,
-  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId,
+  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible,
 } from "./catalog.ts";
 
 test("courses = the 2 subjects (coding, math)", () => {
@@ -53,4 +53,11 @@ test("canonicalId resolves the legacy robo alias for lookups", () => {
 
 test("conceptsOf returns the concepts a lesson teaches", () => {
   assert.ok(conceptsOf("tiny-l3-loops").length > 0);
+});
+
+test("content-safety: comic-origin is teacher-preview → NOT student-visible; published lessons are", () => {
+  assert.equal(getLesson("comic-origin")?.status, "teacher-preview");
+  assert.equal(isStudentVisible("comic-origin"), false);
+  assert.equal(getLesson("world-cup-penalties")?.status, "published");
+  assert.equal(isStudentVisible("world-cup-penalties"), true);
 });

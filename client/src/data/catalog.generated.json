@@ -191,6 +191,7 @@
       "thumbnail": "/pets/cat.png",
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "ai-as-tool",
@@ -220,6 +221,7 @@
       "thumbnail": "/robo/jr2/rocket.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 7,
       "concepts": [
         "events",
@@ -246,6 +248,7 @@
       "thumbnail": "/tiny/slide-1.jpg",
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 14,
       "concepts": [
         "block-programming",
@@ -281,6 +284,7 @@
       "thumbnail": "/tiny/l2/slide-1.jpg",
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "commands",
@@ -307,6 +311,7 @@
       "thumbnail": null,
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "counting",
@@ -334,6 +339,7 @@
       "thumbnail": null,
       "stage": "sink",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "debugging",
@@ -360,6 +366,7 @@
       "thumbnail": null,
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "conditionals",
@@ -387,6 +394,7 @@
       "thumbnail": null,
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "counting",
@@ -414,6 +422,7 @@
       "thumbnail": null,
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "debugging",
@@ -440,6 +449,7 @@
       "thumbnail": null,
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "conditionals",
@@ -468,6 +478,7 @@
       "thumbnail": null,
       "stage": "maze",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "conditionals",
@@ -497,6 +508,7 @@
       "thumbnail": null,
       "stage": "pizza",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 11,
       "concepts": [],
       "memberships": [
@@ -519,6 +531,7 @@
       "thumbnail": null,
       "stage": "shootout",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 13,
       "concepts": [
         "ai-as-tool",
@@ -548,6 +561,7 @@
       "thumbnail": "/fallbacks/cover.png",
       "stage": null,
       "sidebarMode": "codeLab",
+      "status": "teacher-preview",
       "taskCount": 9,
       "concepts": [
         "batch-vs-single-call",
@@ -579,6 +593,7 @@
       "thumbnail": null,
       "stage": "archery",
       "sidebarMode": "stepFocus",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "broadcasting",
