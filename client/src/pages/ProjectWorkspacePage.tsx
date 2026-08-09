@@ -3,6 +3,7 @@ import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash"
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
+import { takePendingFlush } from "@/lib/wipeGuard";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
@@ -187,7 +188,12 @@ export function ProjectWorkspacePage() {
     // student-view flash. settle on both success and failure (the store
     // falls back to local state on network error, so it's still "ready").
     setStateReady(false);
-    loadProject(projectId).finally(() => setStateReady(true));
+    loadProject(projectId).finally(() => {
+      // wipe-guard W1: if a save was blocked while this project was still
+      // hydrating, flush it once now that it's hydrated (see lib/wipeGuard.ts).
+      if (takePendingFlush(projectId)) void saveProject(projectId);
+      setStateReady(true);
+    });
 
     // Pull this user's library assets so the project's asset IDs resolve to
     // real LibraryAsset rows (needed for FilesPanel + image-source picker).

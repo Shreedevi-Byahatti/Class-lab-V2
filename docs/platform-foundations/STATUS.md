@@ -55,7 +55,9 @@ Make everything after this observable, testable, reversible.
 - [x] 1.2 **Admin-gate classroom creation** server-side (CF-8, D4) — **DONE** (branch `77d2f9d`; api
   tests 15/15). `classroomCreateGate` in POST /rooms: non-admin + `type=classroom` → `logPolicy`
   always + 403 when `CLASSROOM_CREATE_ADMIN_ONLY` is on. Seeded **OFF** (016) → **log-only today**,
-  flip to enforce (D4 permanent). Demo flow + admin callers untouched.
+  flip to enforce (D4 permanent). Demo flow + admin callers untouched. **Flip prereq (adversarial
+  review #7):** set `ADMIN_EMAILS` in the API prod env *before* enabling the flag — enforce is
+  fail-closed, so an empty admin list would 403 all classroom creation.
 - [x] 1.3 **/rooms student guard** (N4) — **DONE** (branch `a270458`; typecheck+build). `/rooms` and
   `/rooms/:roomId` bounce play-token sessions to `/` (matches the `/whats-new` guard); the API was
   already teacher-gated (`requireAuth`), so this is client defense-in-depth.

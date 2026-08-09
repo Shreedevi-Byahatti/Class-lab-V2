@@ -33,6 +33,11 @@
 
 const hydrated = new Set<string>();
 const resetIntent = new Set<string>();
+// Projects whose save was blocked while un-hydrated. Drained once by
+// takePendingFlush() after hydration, so a pre-hydration edit still reaches the
+// server this session instead of waiting for the child's next mutation
+// (adversarial review W1).
+const blockedPending = new Set<string>();
 let blockedCount = 0;
 
 /**
@@ -71,11 +76,25 @@ export function mayPersist(projectId: string): boolean {
  */
 export function noteBlocked(projectId: string): void {
   blockedCount += 1;
+  blockedPending.add(projectId);
   if (typeof console !== "undefined") {
     console.warn(
       `[wipe-guard] skipped a pre-hydration save for ${projectId} (would clobber server state)`,
     );
   }
+}
+
+/**
+ * If a save for this project was blocked before it hydrated, return true ONCE
+ * (and clear the flag) so the caller can flush that pending local edit now that
+ * the project is hydrated. Closes the "brand-new project, edit made in the
+ * sub-second pre-hydration window" deferred-sync gap (W1) — without adding a
+ * write on the common path (returns false when nothing was ever blocked).
+ */
+export function takePendingFlush(projectId: string): boolean {
+  if (!blockedPending.has(projectId)) return false;
+  blockedPending.delete(projectId);
+  return true;
 }
 
 export function wipeGuardBlockedCount(): number {
@@ -86,5 +105,6 @@ export function wipeGuardBlockedCount(): number {
 export function __resetWipeGuardForTests(): void {
   hydrated.clear();
   resetIntent.clear();
+  blockedPending.clear();
   blockedCount = 0;
 }

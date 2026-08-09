@@ -137,7 +137,14 @@ router.post("/", async (req, res) => {
   // a crafted or backend request. Warn→enforce via CLASSROOM_CREATE_ADMIN_ONLY
   // (seeded off → log-only today; a 403 the moment it's flipped on). Demo
   // creation and admin callers are never affected.
-  const gate = classroomCreateGate(roomType, isAdminEmail(req.userEmail), await flag("CLASSROOM_CREATE_ADMIN_ONLY"));
+  const isAdmin = isAdminEmail(req.userEmail);
+  // Only consult the flag store when it could matter (a non-admin classroom
+  // attempt); the common demo path makes zero extra queries. Enforce also
+  // requires ADMIN_EMAILS to be set in the API env — it's fail-closed.
+  const enforce = roomType === "classroom" && !isAdmin
+    ? await flag("CLASSROOM_CREATE_ADMIN_ONLY")
+    : false;
+  const gate = classroomCreateGate(roomType, isAdmin, enforce);
   if (gate.warn) {
     await logPolicy({
       kind: "classroom.admin_gate",

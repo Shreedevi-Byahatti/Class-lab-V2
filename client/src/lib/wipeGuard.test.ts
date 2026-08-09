@@ -11,6 +11,7 @@ import {
   beginResetIntent,
   endResetIntent,
   noteBlocked,
+  takePendingFlush,
   wipeGuardBlockedCount,
   __resetWipeGuardForTests,
 } from "./wipeGuard";
@@ -47,4 +48,16 @@ test("noteBlocked increments the observability counter", () => {
   noteBlocked("p1");
   noteBlocked("p1");
   assert.equal(wipeGuardBlockedCount(), 2);
+});
+
+test("takePendingFlush replays a blocked save exactly once after hydration (W1)", () => {
+  noteBlocked("p1");       // a save was blocked while un-hydrated
+  markHydrated("p1");      // loadProject then settles
+  assert.equal(takePendingFlush("p1"), true);  // flush it once
+  assert.equal(takePendingFlush("p1"), false); // ...and only once
+});
+
+test("takePendingFlush is false when nothing was blocked (no extra write on the common path)", () => {
+  markHydrated("p1");
+  assert.equal(takePendingFlush("p1"), false);
 });
