@@ -130,10 +130,11 @@
 
   <div class="callout">
     <h2>&#8987; Pending on you</h2>
-    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>Nothing is blocking.</b> P0, P1, migration 019, and the reliability rails are all merged/applied. When you're ready to start <b>P2</b>, two quick decisions:</p>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>Two PRs to review</b> &mdash; both reversible, no DB:</p>
     <ol>
-      <li><b>P2 taxonomy (B3):</b> confirm <span style="font-family:var(--mono)">curriculum &gt; course &gt; module &gt; lesson</span> naming + which live string is the <b>entitlement unit</b> ("course" means 3 things today). I draft, you approve.</li>
-      <li><b>P3 audience policy:</b> default <b>(a)</b> demo rooms show only demo lessons &mdash; confirm, or choose <b>(b)</b> teachers may trial paid lessons in demo rooms.</li>
+      <li><b>PR #77 &mdash; P2 catalog-as-data.</b> The course &rsaquo; curriculum &rsaquo; module &rsaquo; lesson spine behind the accessor. <b>Zero runtime change</b>; accessor test 8/8 &middot; validate + gen-catalog --check &middot; typecheck &middot; build all green.</li>
+      <li><b>PR #76 &mdash; this checklist refresh</b> (docs only).</li>
+      <li><i>Later (at P3):</i> <b>audience policy</b> &mdash; default <b>(a)</b> demo rooms show only demo lessons, or <b>(b)</b> teachers may trial paid. <span style="color:var(--ink-3)">B3 already signed off: teacher = whole-subject course.</span></li>
     </ol>
   </div>
 
@@ -204,12 +205,13 @@ const phases = [
       ["wait", "seed-staging.mjs (prod-like scale) &middot; rehearsal playbook", ""],
       ["wait", "first rehearsed hand-apply = the A6.3 id backfill", ""],
     ] },
-  { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "next", active: true,
-    meaning: "&#9654; NEXT &mdash; one source of truth behind the frozen accessor seam. Zero runtime change.",
+  { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "prog", active: true,
+    meaning: "In review (PR #77) &mdash; one source of truth behind the frozen accessor seam. Zero runtime change.",
     tasks: [
-      ["wait", "Entry gate (B3): lock taxonomy + name the entitlement unit + accessor v1 signatures", ""],
-      ["wait", "additive schema fields (course/module/order/gradeBand/audience/status/cover) &middot; tag 15 lessons", ""],
-      ["wait", "catalog.generated.json + accessor &middot; concept graph (ids, prereq edges, item&rarr;concept)", ""],
+      ["done", "B3 signed off: course (subject &rarr; teacher) &rsaquo; curriculum (grade-band, demo|paid &rarr; student) &rsaquo; module &rsaquo; lesson", ""],
+      ["done", "registries (2 courses &middot; 7 curricula &middot; 7 modules) + catalog.generated.json + gen-catalog guards (tombstone, import-rule) proven", ""],
+      ["done", "accessor lib/catalog.ts (frozen seam) &middot; validate:lessons runs gen-catalog --check &middot; test 8/8", ""],
+      ["wait", "concept prereq-graph + item&rarr;concept edges &mdash; deferred to P2.2", ""],
     ] },
   { n: "P3", name: "Client consumers  (no foot-gun)  — goal #1: Projects page", status: "wait",
     meaning: "First visible win: the full catalog, grouped by course.",
@@ -286,8 +288,8 @@ const donePhases = 2;            // P0, P1
 const summary = [
   ["Phases shipped", `${donePhases}/${totalPhases}`, "P0 rails &middot; P1 guards &mdash; merged", donePhases/totalPhases],
   ["Reliability rails", "live", "eval &middot; CI gate &middot; verify-preview (#75)", 1],
-  ["Next up", "P2", "catalog becomes data", null],
-  ["Pending on you", "0", "nothing blocks the next build", null],
+  ["In review", "P2", "catalog-as-data (PR #77)", null],
+  ["Pending on you", "2 PRs", "review #77 (P2) &middot; #76 (docs)", null],
 ];
 document.getElementById("summary").innerHTML = summary.map(([l,n,d,frac]) => `
   <div class="stat">

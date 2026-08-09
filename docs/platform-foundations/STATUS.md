@@ -12,26 +12,29 @@ Migration `019` (audit_events hygiene) hand-applied + vacuumed (~146 MB reclaime
 this cycle (ESM import crash, 2026-08-08) is resolved and its whole class is now gated.
 
 **Direction — build the spine in order:**
-✅ P0 rails → ✅ P1 guards → **▶ P2 catalog-as-data (NEXT)** → P3 Projects page (real data, on
-staging) → P4 server seam → P6 entitlements → P7 progress+evidence → P8 identity → P9 board.
-Identity locked **learner-centric** ([ADR-004](adr/ADR-004-learner-centric-model.md)).
+✅ P0 rails → ✅ P1 guards → **🟠 P2 catalog-as-data (in review — [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77))**
+→ P3 Projects page (real data, on staging) → P4 server seam → P6 entitlements → P7 progress+evidence
+→ P8 identity → P9 board. Identity locked **learner-centric** ([ADR-004](adr/ADR-004-learner-centric-model.md)).
 
 ## Overall
-- **Phases:** 10 (P0–P9). **Done:** 2 (P0, P1) · **In progress:** 1 (P5 staging, partial) ·
-  **Next:** P2 · **Pending:** 6 (P3, P4, P6, P7, P8, P9).
+- **Phases:** 10 (P0–P9). **Done:** 2 (P0, P1) · **In progress:** 2 (P5 staging, partial · **P2
+  catalog — in review, [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77)**) ·
+  **Pending:** 6 (P3, P4, P6, P7, P8, P9).
 - **Plus (unplanned, incident-driven):** release-verification rails — **DONE + MERGED** (#75).
 - **Groundwork:** ground truth, audit, architect critique, 6-expert ruling, 4 ADRs, north-star,
   envelope — all done. Anon-key leak found + fixed (017).
 
 ## PENDING ON SUNEET
-**Nothing is blocking the next build.** When you're ready to start **P2**, two decisions:
-1. **P2 taxonomy (B3 gate):** confirm the `curriculum > course > module > lesson` naming, and
-   **which live string is the entitlement unit** ("course" means three different things today).
-   I'll draft it; you approve.
-2. **P3 audience policy:** default **(a)** demo rooms show only demo lessons — confirm, or choose
-   **(b)** teachers may trial paid lessons in demo rooms.
+1. **Review + merge [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77)** — P2
+   catalog-as-data (**zero runtime**, blast radius B; accessor test 8/8 · validate:lessons +
+   gen-catalog --check · typecheck · build all green).
+2. **Review + merge [PR #76](https://github.com/loadingpeacefully/class-lab/pull/76)** — this
+   checklist refresh (docs only).
+3. _(Later, at P3)_ **audience policy:** default **(a)** demo rooms show only demo lessons — confirm,
+   or choose **(b)** teachers may trial paid lessons in demo rooms.
 
-_Optional, safe anytime: the read-only Phase-C verify SELECT._
+_B3 taxonomy is signed off (teacher = whole-subject `course` scope). Optional, safe anytime: the
+read-only Phase-C verify SELECT._
 
 **Already cleared:** ✅ merged PR #73 (P0+P1) · ✅ ESM hotfix #74 · ✅ merged PR #75 (rails) ·
 ✅ applied migration 019 + vacuum.
@@ -85,13 +88,18 @@ Stop the live risks before anything new touches them.
 - [x] 1.5 projectId rider — event contract codified in `EventBody` for P7 · `e4eff77`
 - [x] 1.6 migration-drift — 006c quarantined (DO-NOT-APPLY banner); Phase-C codified · `8d67add`
 
-### P2 · Catalog becomes data (+ concept graph) — ▶ NEXT
-**Entry gate (B3):** lock the `curriculum>course>module>lesson` taxonomy; name the entitlement
-unit; tombstone rule → validator; accessor v1 signatures enumerated from the five consumers.
-- [ ] additive ProjectSchema fields (course/module/order/gradeBand/audience/status/cover) · tag all 15 lessons
-- [ ] `catalog.generated.json` + accessor modules · import-rule enforcement in the validator
-- [ ] concept graph in the artifact (ids under ADR-001, prereq edges, lesson→concepts, item→concept)
-- Zero runtime change; rollback = revert (no consumers yet).
+### P2 · Catalog becomes data (+ concept graph) — 🟠 IN REVIEW (core built · [PR #77](https://github.com/loadingpeacefully/class-lab/pull/77))
+**B3 signed off** ([B3-taxonomy.md](B3-taxonomy.md)): `course` (subject → teacher) › `curriculum`
+(grade-band, demo|paid → student) › `module` › `lesson`. Teacher entitlement = whole subject.
+- [x] Authoring registries `client/src/data/catalog/{courses,curricula,modules}.json` — 2 courses ·
+  7 curricula · 7 modules; lessons referenced by id (the 15 project JSONs untouched)
+- [x] Generator `scripts/gen-catalog.mjs` → `catalog.generated.json` + `catalog-ids.lock.json` —
+  id grammar · no dangling refs · every lesson placed · no dangling concept · **tombstone** ·
+  **import-rule**; guards adversarially proven to fire
+- [x] Accessor `client/src/lib/catalog.ts` (frozen seam, swappable snapshot) · `validate:lessons`
+  runs `gen-catalog --check` · accessor test **8/8**
+- [ ] concept **prereq-graph** + item→concept edges — **deferred to P2.2**
+- Zero runtime change; no consumer rewired (that's P3); rollback = revert.
 
 ### P3 · Client consumers (no foot-gun) — PENDING · **goal #1 = the Projects page**
 Audience policy (a) · swap LandingPage/workspace/ModulePage/LessonSelector/NewRoomDialog onto the
@@ -132,6 +140,9 @@ Behind us: student_progress composite PK.
 
 ## Change log
 - **v1 / v2 / v3** — see [PLAN.md](PLAN.md) (6→10 phases; six-expert ruling amendments; north-star wired).
+- **2026-08-09 — P2 catalog-as-data built (in review, PR #77):** B3 signed off (teacher = whole-subject
+  `course`); catalog spine (2 courses · 7 curricula · 7 modules) behind the `lib/catalog.ts` accessor;
+  `gen-catalog.mjs` guards (tombstone + import-rule + no-dangling) adversarially proven; zero runtime.
 - **2026-08-09 — P0 + P1 SHIPPED:** PR #73 merged to prod (`1259856`) — all P0 rails + all 6 P1
   guards. Migration 019 hand-applied + vacuumed (~146 MB reclaimed).
 - **2026-08-08→09 — SEV-1 + reliability rails:** an ESM import missing `.js` passed every static
