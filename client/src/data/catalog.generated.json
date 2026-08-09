@@ -1,0 +1,736 @@
+{
+  "version": 1,
+  "courses": [
+    {
+      "id": "coding",
+      "title": "Coding",
+      "curriculumIds": [
+        "coding-gk-2-demo",
+        "coding-g1-2-demo",
+        "coding-g1-2-paid",
+        "coding-g3-5-demo",
+        "coding-g5-6-demo",
+        "coding-g7-8-demo"
+      ]
+    },
+    {
+      "id": "math",
+      "title": "Mathematics",
+      "curriculumIds": [
+        "math-g3-demo"
+      ]
+    }
+  ],
+  "curricula": [
+    {
+      "id": "coding-gk-2-demo",
+      "course": "coding",
+      "gradeBand": "K-2",
+      "audience": "demo",
+      "title": "Coding · Grades K-2 (Demo)",
+      "moduleIds": [
+        "robo-adventures"
+      ]
+    },
+    {
+      "id": "coding-g1-2-demo",
+      "course": "coding",
+      "gradeBand": "1-2",
+      "audience": "demo",
+      "title": "Coding · Grades 1-2 (Demo)",
+      "moduleIds": [
+        "coding-taster"
+      ]
+    },
+    {
+      "id": "coding-g1-2-paid",
+      "course": "coding",
+      "gradeBand": "1-2",
+      "audience": "paid",
+      "title": "Coding Fundamentals · Grades 1-2",
+      "moduleIds": [
+        "coding-fundamentals"
+      ]
+    },
+    {
+      "id": "coding-g3-5-demo",
+      "course": "coding",
+      "gradeBand": "3-5",
+      "audience": "demo",
+      "title": "Coding · Grades 3-5 (Demo)",
+      "moduleIds": [
+        "game-makers"
+      ]
+    },
+    {
+      "id": "coding-g5-6-demo",
+      "course": "coding",
+      "gradeBand": "5-6",
+      "audience": "demo",
+      "title": "Coding · Grades 5-6 (Demo)",
+      "moduleIds": [
+        "hero-arcade"
+      ]
+    },
+    {
+      "id": "coding-g7-8-demo",
+      "course": "coding",
+      "gradeBand": "7-8",
+      "audience": "demo",
+      "title": "Coding · Grades 7-8 (Demo)",
+      "moduleIds": [
+        "python-studio"
+      ]
+    },
+    {
+      "id": "math-g3-demo",
+      "course": "math",
+      "gradeBand": "3",
+      "audience": "demo",
+      "title": "Math · Grade 3 (Demo)",
+      "moduleIds": [
+        "fractions"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "robo-adventures",
+      "curriculum": "coding-gk-2-demo",
+      "course": "coding",
+      "gradeBand": "K-2",
+      "audience": "demo",
+      "title": "Robo Adventures",
+      "lessonIds": [
+        "robo-junior",
+        "robo-big-day-out"
+      ]
+    },
+    {
+      "id": "coding-taster",
+      "curriculum": "coding-g1-2-demo",
+      "course": "coding",
+      "gradeBand": "1-2",
+      "audience": "demo",
+      "title": "Coding Taster",
+      "lessonIds": [
+        "tiny-l1-signal"
+      ]
+    },
+    {
+      "id": "coding-fundamentals",
+      "curriculum": "coding-g1-2-paid",
+      "course": "coding",
+      "gradeBand": "1-2",
+      "audience": "paid",
+      "title": "Coding Fundamentals",
+      "lessonIds": [
+        "tiny-l1-signal",
+        "tiny-l2-kitchen",
+        "tiny-l3-loops",
+        "tiny-l4-events",
+        "tiny-l5-conditionals",
+        "tiny-l6-variables",
+        "tiny-l7-nested",
+        "tiny-l8-combine",
+        "tiny-l9-synthesis"
+      ]
+    },
+    {
+      "id": "game-makers",
+      "curriculum": "coding-g3-5-demo",
+      "course": "coding",
+      "gradeBand": "3-5",
+      "audience": "demo",
+      "title": "Game Makers",
+      "lessonIds": [
+        "world-cup-penalties"
+      ]
+    },
+    {
+      "id": "hero-arcade",
+      "curriculum": "coding-g5-6-demo",
+      "course": "coding",
+      "gradeBand": "5-6",
+      "audience": "demo",
+      "title": "Hero Arcade",
+      "lessonIds": [
+        "archery-game"
+      ]
+    },
+    {
+      "id": "python-studio",
+      "curriculum": "coding-g7-8-demo",
+      "course": "coding",
+      "gradeBand": "7-8",
+      "audience": "demo",
+      "title": "Python Studio",
+      "lessonIds": [
+        "comic-origin"
+      ]
+    },
+    {
+      "id": "fractions",
+      "curriculum": "math-g3-demo",
+      "course": "math",
+      "gradeBand": "3",
+      "audience": "demo",
+      "title": "Fractions",
+      "lessonIds": [
+        "pizza-fractions"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "robo-big-day-out",
+      "title": "Robo's Big Day Out",
+      "subtitle": "Robo crashed on Earth, code the rocket and blast off home!",
+      "ageBand": "K-2",
+      "estimatedMinutes": 45,
+      "thumbnail": "/pets/cat.png",
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "ai-as-tool",
+        "decisions",
+        "events",
+        "loops",
+        "sequencing",
+        "shipping-mindset"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-gk-2-demo",
+          "module": "robo-adventures",
+          "audience": "demo",
+          "gradeBand": "K-2",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "robo-junior",
+      "title": "Fix Robo's Rocket",
+      "subtitle": "Robo's rocket crashed, find the parts and fix it!",
+      "ageBand": "K-2",
+      "estimatedMinutes": 30,
+      "thumbnail": "/robo/jr2/rocket.webp",
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 7,
+      "concepts": [
+        "events",
+        "loops",
+        "sequencing"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-gk-2-demo",
+          "module": "robo-adventures",
+          "audience": "demo",
+          "gradeBand": "K-2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "tiny-l1-signal",
+      "title": "Lesson 1 · Tiny's Signal",
+      "subtitle": "Guide Tiny through the dark garden and draw a signal for Pib.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/slide-1.jpg",
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 14,
+      "concepts": [
+        "block-programming",
+        "commands",
+        "drawing",
+        "sequencing"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-demo",
+          "module": "coding-taster",
+          "audience": "demo",
+          "gradeBand": "1-2",
+          "order": 1
+        },
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "tiny-l2-kitchen",
+      "title": "Lesson 2 · The Cluttered Kitchen",
+      "subtitle": "Put your steps in order to cross the giant kitchen floor.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/l2/slide-1.jpg",
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "commands",
+        "debugging",
+        "sequencing"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "tiny-l3-loops",
+      "title": "Lesson 3 · Across the Living Room",
+      "subtitle": "Use a loop to cross the living room, past the sleeping cat.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "counting",
+        "debugging",
+        "loops",
+        "sequencing"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "tiny-l4-events",
+      "title": "Lesson 4 · Dodge the Drips",
+      "subtitle": "Make rules to dodge the drips and clutter across the giant sink.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "sink",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "debugging",
+        "events",
+        "sequencing"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "tiny-l5-conditionals",
+      "title": "Lesson 5 · Past the Cat",
+      "subtitle": "Use if and else to sneak past the sleepy cat and free Pib.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "conditionals",
+        "debugging",
+        "loops",
+        "sequencing"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "tiny-l6-variables",
+      "title": "Lesson 6 · Crumbs for the Road",
+      "subtitle": "Fill a Crumbs box with a variable to feed the hungry gate-keeper and open the garden gate.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "counting",
+        "debugging",
+        "loops",
+        "variables-count"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "tiny-l7-nested",
+      "title": "Lesson 7 · Through the Leaves",
+      "subtitle": "Use a loop inside a loop to follow the leafy trail to the gate, row by row.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "debugging",
+        "loops",
+        "nested-loops"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "tiny-l8-combine",
+      "title": "Lesson 8 · The Great Stairs",
+      "subtitle": "Combine two powers on every stretch to climb the long stone trail.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "conditionals",
+        "debugging",
+        "loops",
+        "nested-loops",
+        "variables-count"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "tiny-l9-synthesis",
+      "title": "Lesson 9 · The Last Stretch",
+      "subtitle": "Mix all your powers to cross the last stretch of rooftops home.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "maze",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "conditionals",
+        "counting",
+        "debugging",
+        "loops",
+        "nested-loops",
+        "variables-count"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "coding-fundamentals",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 9
+        }
+      ]
+    },
+    {
+      "id": "pizza-fractions",
+      "title": "Fraction Pizzeria",
+      "subtitle": "Slice, top and serve, win the town back for Nonna, one fair slice at a time.",
+      "ageBand": "3",
+      "estimatedMinutes": 40,
+      "thumbnail": null,
+      "stage": "pizza",
+      "sidebarMode": "stepFocus",
+      "taskCount": 11,
+      "concepts": [],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g3-demo",
+          "module": "fractions",
+          "audience": "demo",
+          "gradeBand": "3",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "world-cup-penalties",
+      "title": "World Cup Shootout",
+      "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "shootout",
+      "sidebarMode": "stepFocus",
+      "taskCount": 13,
+      "concepts": [
+        "ai-as-tool",
+        "conditionals",
+        "debugging",
+        "events",
+        "loops",
+        "variables"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-demo",
+          "module": "game-makers",
+          "audience": "demo",
+          "gradeBand": "3-5",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "comic-origin",
+      "title": "The Origin of YOU 🦸",
+      "subtitle": "Design your hero and code a comic book, in real Python!",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": "/fallbacks/cover.png",
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "taskCount": 9,
+      "concepts": [
+        "batch-vs-single-call",
+        "export-formats",
+        "file-io",
+        "input-vs-output",
+        "loops-for",
+        "pixel-coords",
+        "prompt-anatomy",
+        "typography"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g7-8-demo",
+          "module": "python-studio",
+          "audience": "demo",
+          "gradeBand": "7-8",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "archery-game",
+      "title": "Hawkeye: One Night to Save the City",
+      "subtitle": "Relight the city's beacons and beat the Shadow to dawn!",
+      "ageBand": "5-6",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "archery",
+      "sidebarMode": "stepFocus",
+      "taskCount": 12,
+      "concepts": [
+        "broadcasting",
+        "conditionals",
+        "debugging",
+        "events",
+        "motion",
+        "randomness",
+        "variables"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g5-6-demo",
+          "module": "hero-arcade",
+          "audience": "demo",
+          "gradeBand": "5-6",
+          "order": 1
+        }
+      ]
+    }
+  ],
+  "conceptsUsed": {
+    "ai-as-tool": {
+      "title": "AI is a Tool",
+      "category": "gen-ai",
+      "level": "basic"
+    },
+    "batch-vs-single-call": {
+      "title": "Batch vs. Single Call",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
+    "block-programming": {
+      "title": "Block Programming",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "broadcasting": {
+      "title": "Broadcasting",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "commands": {
+      "title": "Commands",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "conditionals": {
+      "title": "Conditionals",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "counting": {
+      "title": "Counting",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "debugging": {
+      "title": "Debugging",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "decisions": {
+      "title": "Decisions (if / then)",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "drawing": {
+      "title": "Drawing with Code",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "events": {
+      "title": "Events",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "export-formats": {
+      "title": "Export Formats",
+      "category": "design",
+      "level": "intermediate"
+    },
+    "file-io": {
+      "title": "File I/O",
+      "category": "python",
+      "level": "intermediate"
+    },
+    "input-vs-output": {
+      "title": "Input vs. Output",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "loops": {
+      "title": "Loops",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "loops-for": {
+      "title": "For Loops",
+      "category": "python",
+      "level": "basic"
+    },
+    "motion": {
+      "title": "Motion & Coordinates",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "nested-loops": {
+      "title": "Nested Loops",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "pixel-coords": {
+      "title": "Pixel Coordinates",
+      "category": "design",
+      "level": "basic"
+    },
+    "prompt-anatomy": {
+      "title": "Anatomy of a Prompt",
+      "category": "gen-ai",
+      "level": "basic"
+    },
+    "randomness": {
+      "title": "Randomness",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "sequencing": {
+      "title": "Sequencing",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "shipping-mindset": {
+      "title": "Shipping Mindset",
+      "category": "engineering",
+      "level": "intermediate"
+    },
+    "typography": {
+      "title": "Typography",
+      "category": "design",
+      "level": "basic"
+    },
+    "variables": {
+      "title": "Variables",
+      "category": "python",
+      "level": "basic"
+    },
+    "variables-count": {
+      "title": "Variables",
+      "category": "engineering",
+      "level": "basic"
+    }
+  }
+}

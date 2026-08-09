@@ -1,0 +1,58 @@
+[
+  {
+    "id": "coding-gk-2-demo",
+    "course": "coding",
+    "gradeBand": "K-2",
+    "audience": "demo",
+    "title": "Coding · Grades K-2 (Demo)",
+    "moduleIds": ["robo-adventures"]
+  },
+  {
+    "id": "coding-g1-2-demo",
+    "course": "coding",
+    "gradeBand": "1-2",
+    "audience": "demo",
+    "title": "Coding · Grades 1-2 (Demo)",
+    "moduleIds": ["coding-taster"]
+  },
+  {
+    "id": "coding-g1-2-paid",
+    "course": "coding",
+    "gradeBand": "1-2",
+    "audience": "paid",
+    "title": "Coding Fundamentals · Grades 1-2",
+    "moduleIds": ["coding-fundamentals"]
+  },
+  {
+    "id": "coding-g3-5-demo",
+    "course": "coding",
+    "gradeBand": "3-5",
+    "audience": "demo",
+    "title": "Coding · Grades 3-5 (Demo)",
+    "moduleIds": ["game-makers"]
+  },
+  {
+    "id": "coding-g5-6-demo",
+    "course": "coding",
+    "gradeBand": "5-6",
+    "audience": "demo",
+    "title": "Coding · Grades 5-6 (Demo)",
+    "moduleIds": ["hero-arcade"]
+  },
+  {
+    "id": "coding-g7-8-demo",
+    "course": "coding",
+    "gradeBand": "7-8",
+    "audience": "demo",
+    "title": "Coding · Grades 7-8 (Demo)",
+    "moduleIds": ["python-studio"]
+  },
+  {
+    "id": "math-g3-demo",
+    "course": "math",
+    "gradeBand": "3",
+    "audience": "demo",
+    "title": "Math · Grade 3 (Demo)",
+    "moduleIds": ["fractions"]
+  }
+]

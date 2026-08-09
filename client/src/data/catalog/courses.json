@@ -1,0 +1,19 @@
+[
+  {
+    "id": "coding",
+    "title": "Coding",
+    "curriculumIds": [
+      "coding-gk-2-demo",
+      "coding-g1-2-demo",
+      "coding-g1-2-paid",
+      "coding-g3-5-demo",
+      "coding-g5-6-demo",
+      "coding-g7-8-demo"
+    ]
+  },
+  {
+    "id": "math",
+    "title": "Mathematics",
+    "curriculumIds": ["math-g3-demo"]
+  }
+]
