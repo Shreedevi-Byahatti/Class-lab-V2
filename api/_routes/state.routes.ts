@@ -24,7 +24,6 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../_utils/auth.js";
 import supabase from "../_utils/supabase.js";
-import { audit } from "../_utils/audit.js";
 import { idempotency } from "../_utils/idempotency.js";
 
 const router = Router();
@@ -151,16 +150,9 @@ router.put("/:projectId", requireAuth, idempotency(), async (req, res) => {
       .single();
     if (error) throw new Error(error.message);
 
-    audit({
-      actorUserId: req.userId!,
-      action: "state.upsert",
-      resourceType: "project_states",
-      resourceId: `${req.userId!}:${projectId}`,
-      after: {
-        completed: !!stampCompletedAt,
-        totalCostCents: body.totalCostCents,
-      },
-    });
+    // P1.4: no audit_events row per autosave. This fired on every debounced
+    // save, was reader-less, and made audit_events 89% of the DB. Current state
+    // lives in project_states; the kept forensics are the rare rooms.* actions.
 
     res.json({ projectState: data as ProjectStateRow });
   } catch (e: any) {

@@ -518,17 +518,8 @@ router.put("/:id/me/progress", idempotency(), async (req, res) => {
     ...(clearCompletedAt ? { completed_at: null } : {}),
   });
   if (error) return res.status(500).json({ error: `save failed: ${error.message}` });
-  audit({
-    actorUserId: req.userId!,
-    action: "rooms.teacher_progress.upsert",
-    resourceType: "room_teacher_progress",
-    resourceId: `${room.id}:${req.userId!}:${projectId}`,
-    after: {
-      currentTaskId: s.currentTaskId ?? null,
-      completedCount: Array.isArray(s.completedTaskIds) ? s.completedTaskIds.length : 0,
-      completed: !!stampCompletedAt,
-    },
-  });
+  // P1.4: no audit_events row per teacher-rehearsal autosave (reader-less flood;
+  // see migration 019). The rehearsal state lives in room_teacher_progress.
   res.json({ ok: true });
 });
 

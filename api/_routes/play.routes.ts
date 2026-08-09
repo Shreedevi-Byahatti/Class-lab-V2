@@ -17,7 +17,6 @@ import {
   noteSpend,
   reserveSpend,
 } from "../_utils/limits.js";
-import { audit } from "../_utils/audit.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -233,18 +232,8 @@ router.put("/progress", requireStudent, async (req, res) => {
   if (error) {
     return res.status(500).json({ error: `progress save failed: ${error.message}` });
   }
-  audit({
-    actorUserId: null,
-    action: "play.progress.upsert",
-    resourceType: "student_progress",
-    resourceId: `${req.student!.id}:${canonicalProjectId(projectId)}`,
-    after: {
-      currentTaskId,
-      completedCount: Array.isArray(s.completedTaskIds) ? s.completedTaskIds.length : 0,
-      completed: !!stampCompletedAt,
-      teacherId: req.student!.teacherId,
-    },
-  });
+  // P1.4: no audit_events row per autosave (reader-less flood; see migration 019).
+  // The student's progress lives in student_progress; typed telemetry is student_events.
   res.json({ ok: true });
 });
 
