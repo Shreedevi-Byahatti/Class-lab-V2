@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   verify:
+    name: verify-preview   # the check name you require in branch protection (R7)
     # Only once Vercel says the deployment is live and gives us a URL.
     if: >
       github.event.deployment_status.state == 'success' &&
