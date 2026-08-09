@@ -62,7 +62,9 @@ Make everything after this observable, testable, reversible.
 - [ ] 1.4 **audit_events cleanup** — silence the autosave writers flooding it (146 MB = 89% of DB) +
   retention + `(action, at desc)` index. Reclaims storage, keeps the policy sink fast. [C-class:
   staging rehearsal + backup first]
-- [ ] 1.5 **projectId rider** on server play/state events — feeds P4's projectId checks + P7 progress.
+- [x] 1.5 **projectId rider** — **DONE** (branch `e4eff77`). The one live event (`quiz_answer`) already
+  carries `payload.projectId`; state is per-project by key. Codified the event contract in `EventBody`
+  so P7's future events MUST include it. No premature column migration (that's a P7 decision).
 - [ ] 1.6 **Migration-drift cleanup** — codify prod reality (012 Phase C re-verify read-only, 006c
   quarantine) so the migration set matches the live DB.
 

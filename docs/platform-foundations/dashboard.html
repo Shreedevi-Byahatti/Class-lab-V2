@@ -188,7 +188,7 @@ const phases = [
       ["done", "1.2 admin-gate classroom creation server-side (CF-8, D4) &mdash; logPolicy + 403 when flag on; seeded off = log-only today", "77d2f9d"],
       ["done", "1.3 /rooms student guard &mdash; /rooms + /rooms/:roomId bounce students to / (matches /whats-new); API already teacher-gated", "a270458"],
       ["wait", "1.4 audit_events cleanup &mdash; silence writers + retention + index &mdash; reclaims 146 MB [staging first]", ""],
-      ["wait", "1.5 projectId rider on server play/state events &mdash; feeds P4 checks + P7 progress", ""],
+      ["done", "1.5 projectId rider &mdash; live event already carries payload.projectId; contract codified for P7; column deferred (not a premature migration)", "e4eff77"],
       ["wait", "1.6 migration-drift cleanup &mdash; codify prod reality (012 Phase C re-verify, 006c)", ""],
     ] },
   { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "wait",
