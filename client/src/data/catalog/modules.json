@@ -1,0 +1,54 @@
+[
+  {
+    "id": "robo-adventures",
+    "curriculum": "coding-gk-2-demo",
+    "title": "Robo Adventures",
+    "lessonIds": ["robo-junior", "robo-big-day-out"]
+  },
+  {
+    "id": "coding-taster",
+    "curriculum": "coding-g1-2-demo",
+    "title": "Coding Taster",
+    "lessonIds": ["tiny-l1-signal"]
+  },
+  {
+    "id": "coding-fundamentals",
+    "curriculum": "coding-g1-2-paid",
+    "title": "Coding Fundamentals",
+    "lessonIds": [
+      "tiny-l1-signal",
+      "tiny-l2-kitchen",
+      "tiny-l3-loops",
+      "tiny-l4-events",
+      "tiny-l5-conditionals",
+      "tiny-l6-variables",
+      "tiny-l7-nested",
+      "tiny-l8-combine",
+      "tiny-l9-synthesis"
+    ]
+  },
+  {
+    "id": "game-makers",
+    "curriculum": "coding-g3-5-demo",
+    "title": "Game Makers",
+    "lessonIds": ["world-cup-penalties"]
+  },
+  {
+    "id": "hero-arcade",
+    "curriculum": "coding-g5-6-demo",
+    "title": "Hero Arcade",
+    "lessonIds": ["archery-game"]
+  },
+  {
+    "id": "python-studio",
+    "curriculum": "coding-g7-8-demo",
+    "title": "Python Studio",
+    "lessonIds": ["comic-origin"]
+  },
+  {
+    "id": "fractions",
+    "curriculum": "math-g3-demo",
+    "title": "Fractions",
+    "lessonIds": ["pizza-fractions"]
+  }
+]

@@ -1,0 +1,56 @@
+/**
+ * Catalog accessor (P2). Pure functions over the generated artifact, so it runs
+ * headless under `node --import tsx --test` (no DOM/Vite). Excluded from the
+ * client build via client/tsconfig.json ("src/**\/*.test.ts").
+ *
+ *   pnpm -F @class-lab/api exec node --import tsx --test ../client/src/lib/catalog.test.ts
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  getCourses, getCurricula, getCurriculum, getModules, getLesson,
+  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId,
+} from "./catalog.ts";
+
+test("courses = the 2 subjects (coding, math)", () => {
+  assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
+});
+
+test("curricula: 7 total; paid G1-2 holds coding-fundamentals; math has 1", () => {
+  assert.equal(getCurricula().length, 7);
+  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals"]);
+  assert.equal(getCurricula({ course: "math" }).length, 1);
+  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals"]);
+});
+
+test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {
+  const l = getLesson("tiny-l1-signal");
+  assert.ok(l, "tiny-l1-signal resolves");
+  assert.deepEqual(l!.memberships.map((m) => m.audience).sort(), ["demo", "paid"]);
+});
+
+test("lessonsFor({audience:'demo'}) includes the taster + showcases, excludes paid-only", () => {
+  const demo = new Set(lessonsFor({ audience: "demo" }).map((l) => l.id));
+  assert.ok(demo.has("robo-big-day-out"));
+  assert.ok(demo.has("tiny-l1-signal"));
+  assert.ok(!demo.has("tiny-l2-kitchen")); // paid-only never leaks into demo
+});
+
+test("lessonsFor the paid curriculum = the 9 tiny lessons", () => {
+  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 9);
+});
+
+test("reverse lookups: courseOf / curriculumOf", () => {
+  assert.equal(courseOf("pizza-fractions")?.id, "math");
+  assert.equal(courseOf("world-cup-penalties")?.id, "coding");
+  assert.equal(curriculumOf("archery-game")?.id, "coding-g5-6-demo");
+});
+
+test("canonicalId resolves the legacy robo alias for lookups", () => {
+  assert.equal(canonicalId("robo-big-day-out-v2"), "robo-big-day-out");
+  assert.equal(getLesson("robo-big-day-out-v2")?.id, "robo-big-day-out");
+});
+
+test("conceptsOf returns the concepts a lesson teaches", () => {
+  assert.ok(conceptsOf("tiny-l3-loops").length > 0);
+});

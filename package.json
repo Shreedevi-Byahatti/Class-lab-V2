@@ -8,7 +8,8 @@
     "build": "pnpm -F @class-lab/client build",
     "typecheck": "pnpm -r typecheck",
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
-    "validate:lessons": "node scripts/gen-concept-index.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts"
+    "gen:catalog": "node scripts/gen-catalog.mjs",
+    "validate:lessons": "node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"

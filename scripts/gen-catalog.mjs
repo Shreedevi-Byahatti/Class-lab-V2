@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+// Generates client/src/data/catalog.generated.json — the frozen catalog ARTIFACT
+// (courses › curricula › modules › lessons) that client/src/lib/catalog.ts reads.
+// Mirrors gen-concept-index.mjs: run to regenerate, --check to fail CI on drift.
+//
+//   node scripts/gen-catalog.mjs          # regenerate the artifact + id-lock
+//   node scripts/gen-catalog.mjs --check  # CI: fail if committed artifact/lock is stale or a rule is broken
+//
+// Enforces (ADR-001 / ADR-002):
+//   • id grammar (kebab), no dangling course→curriculum→module→lesson refs
+//   • every live lesson (projects/index.json) is placed in ≥1 module
+//   • no dangling concept id (vs concepts/registry.json)
+//   • the tombstone rule — no published id may disappear (one-way door #1)
+//   • the import-rule — only client/src/lib/catalog.ts may import catalog.generated
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { join, dirname, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "..");
+const DATA = join(ROOT, "client/src/data");
+const CAT = join(DATA, "catalog");
+const PROJ = join(DATA, "projects");
+const OUT = join(DATA, "catalog.generated.json");
+const LOCK = join(DATA, "catalog-ids.lock.json");
+const CHECK = process.argv.includes("--check");
+const ID_RE = /^[a-z0-9-]+$/;
+
+const rd = (p) => JSON.parse(readFileSync(p, "utf8"));
+const fail = (m) => { console.error("✗ " + m); process.exit(1); };
+
+// ---- sources
+const courses = rd(join(CAT, "courses.json"));
+const curricula = rd(join(CAT, "curricula.json"));
+const modules = rd(join(CAT, "modules.json"));
+const shipped = rd(join(PROJ, "index.json"));           // ordered live lesson ids
+const shippedSet = new Set(shipped);
+const registry = rd(join(DATA, "concepts/registry.json"));
+const conceptById = new Map(registry.concepts.map((c) => [c.id, c]));
+
+const projects = {};
+for (const f of readdirSync(PROJ)) {
+  if (!f.endsWith(".json") || f === "index.json") continue;
+  const p = rd(join(PROJ, f));
+  projects[p.id ?? f.replace(/\.json$/, "")] = p;
+}
+
+// ---- integrity
+const courseIds = new Set(courses.map((c) => c.id));
+const currById = new Map(curricula.map((c) => [c.id, c]));
+const modById = new Map(modules.map((m) => [m.id, m]));
+
+for (const c of courses) {
+  if (!ID_RE.test(c.id)) fail(`course id not kebab: ${c.id}`);
+  for (const cur of c.curriculumIds) if (!currById.has(cur)) fail(`course ${c.id} → unknown curriculum ${cur}`);
+}
+for (const cur of curricula) {
+  if (!ID_RE.test(cur.id)) fail(`curriculum id not kebab: ${cur.id}`);
+  if (!courseIds.has(cur.course)) fail(`curriculum ${cur.id} → unknown course ${cur.course}`);
+  if (!["demo", "paid"].includes(cur.audience)) fail(`curriculum ${cur.id} audience must be demo|paid`);
+  for (const m of cur.moduleIds) if (!modById.has(m)) fail(`curriculum ${cur.id} → unknown module ${m}`);
+}
+for (const m of modules) {
+  if (!ID_RE.test(m.id)) fail(`module id not kebab: ${m.id}`);
+  if (!currById.has(m.curriculum)) fail(`module ${m.id} → unknown curriculum ${m.curriculum}`);
+  for (const l of m.lessonIds) if (!shippedSet.has(l)) fail(`module ${m.id} → lesson ${l} not in projects/index.json`);
+}
+const placed = new Set(modules.flatMap((m) => m.lessonIds));
+for (const l of shipped) if (!placed.has(l)) fail(`live lesson ${l} is not placed in any module`);
+for (const id of shipped) {
+  for (const t of projects[id]?.tasks ?? []) {
+    for (const cid of t.conceptIds ?? []) if (!conceptById.has(cid)) fail(`lesson ${id} · task ${t.id} → unknown concept ${cid}`);
+    if (t.introducesConcept && !conceptById.has(t.introducesConcept)) fail(`lesson ${id} · task ${t.id} → unknown introducesConcept ${t.introducesConcept}`);
+  }
+}
+
+// ---- import-rule lint (ADR-002:50): only lib/catalog.ts may import catalog.generated
+{
+  const offenders = [];
+  const walk = (dir) => {
+    for (const f of readdirSync(dir, { withFileTypes: true })) {
+      if (f.name === "node_modules") continue;
+      const full = join(dir, f.name);
+      if (f.isDirectory()) { walk(full); continue; }
+      if (!/\.(ts|tsx|js|jsx|mjs)$/.test(f.name)) continue;
+      const rel = relative(ROOT, full).replaceAll("\\", "/");
+      if (rel === "client/src/lib/catalog.ts") continue;
+      if (/catalog\.generated/.test(readFileSync(full, "utf8"))) offenders.push(rel);
+    }
+  };
+  walk(join(ROOT, "client/src"));
+  if (offenders.length) fail(`catalog.generated may only be imported by client/src/lib/catalog.ts — offenders:\n   ${offenders.join("\n   ")}`);
+}
+
+// ---- denormalized artifact
+const modOut = modules.map((m) => {
+  const c = currById.get(m.curriculum);
+  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds };
+});
+const membershipsByLesson = {};
+for (const m of modules) {
+  const c = currById.get(m.curriculum);
+  m.lessonIds.forEach((lid, i) => {
+    (membershipsByLesson[lid] ??= []).push({ course: c.course, curriculum: c.id, module: m.id, audience: c.audience, gradeBand: c.gradeBand, order: i + 1 });
+  });
+}
+const usedConcepts = new Set();
+const lessons = shipped.map((id) => {
+  const p = projects[id] ?? {};
+  const cs = new Set();
+  for (const t of p.tasks ?? []) {
+    for (const cid of t.conceptIds ?? []) cs.add(cid);
+    if (t.introducesConcept) cs.add(t.introducesConcept);
+  }
+  cs.forEach((c) => usedConcepts.add(c));
+  return {
+    id,
+    title: p.title ?? id,
+    subtitle: p.subtitle ?? null,
+    ageBand: p.ageBand ?? null,
+    estimatedMinutes: p.estimatedMinutes ?? null,
+    thumbnail: p.thumbnail ?? null,
+    stage: p.stage ?? null,
+    sidebarMode: p.sidebarMode ?? null,
+    taskCount: (p.tasks ?? []).length,
+    concepts: [...cs].sort(),
+    memberships: membershipsByLesson[id] ?? [],
+  };
+});
+const conceptsUsed = Object.fromEntries(
+  [...usedConcepts].sort().map((cid) => {
+    const c = conceptById.get(cid);
+    return [cid, { title: c.title, category: c.category, level: c.level }];
+  }),
+);
+
+const artifact = { version: 1, courses, curricula, modules: modOut, lessons, conceptsUsed };
+const serialized = JSON.stringify(artifact, null, 2) + "\n";
+
+// ---- tombstone rule (ADR-001 one-way door #1): no published id may disappear
+const currentIds = [
+  ...courses.map((c) => c.id),
+  ...curricula.map((c) => c.id),
+  ...modules.map((m) => m.id),
+  ...shipped,
+].sort();
+const lockIds = existsSync(LOCK) ? (rd(LOCK).ids ?? []) : [];
+const missing = lockIds.filter((id) => !currentIds.includes(id));
+if (missing.length) fail(`TOMBSTONE VIOLATION — published ids may never disappear (flip status + alias instead):\n   ${missing.join("\n   ")}`);
+const lockSerialized = JSON.stringify({
+  note: "Published catalog ids — an id may never disappear (ADR-001 one-way door #1). Additions OK; retirement = status flip + alias, never delete. Regenerate via scripts/gen-catalog.mjs.",
+  ids: currentIds,
+}, null, 2) + "\n";
+
+// ---- emit or check
+const counts = `${courses.length} courses · ${curricula.length} curricula · ${modules.length} modules · ${shipped.length} lessons · ${usedConcepts.size} concepts`;
+if (CHECK) {
+  if ((existsSync(OUT) ? readFileSync(OUT, "utf8") : "") !== serialized) fail("catalog.generated.json is STALE — run: node scripts/gen-catalog.mjs");
+  if ((existsSync(LOCK) ? readFileSync(LOCK, "utf8") : "") !== lockSerialized) fail("catalog-ids.lock.json is STALE — run: node scripts/gen-catalog.mjs");
+  console.log(`✓ catalog artifact + id-lock up to date  (${counts})`);
+} else {
+  writeFileSync(OUT, serialized);
+  writeFileSync(LOCK, lockSerialized);
+  console.log(`✓ wrote catalog.generated.json + catalog-ids.lock.json  (${counts})`);
+}
