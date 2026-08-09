@@ -41,4 +41,10 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "Verifying deployment: $URL"
       - name: Black-box release verify (health · auth · student · client shell)
+        # Preview URLs sit behind Vercel Deployment Protection (SSO). The bypass
+        # secret lets this CI job reach the real app; enable "Protection Bypass
+        # for Automation" in Vercel and add the secret in repo settings. Prod is
+        # public, so this is empty/ignored there.
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: node scripts/verify-release.mjs "${{ steps.url.outputs.url }}"

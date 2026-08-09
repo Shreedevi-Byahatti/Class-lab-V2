@@ -80,6 +80,7 @@ merged + deployed. Verified on live prod: `/api/health` 200, `/api/rooms` unauth
 | R6 | **Make the compiler match the runtime** — adopt `moduleResolution: "NodeNext"` for the api so plain `pnpm typecheck` errors (`TS2835`) on a missing extension. Verified clean except the two test imports (R5); adopt deliberately, gated by R3. | prevent (deepest) | ☐ follow-up |
 | R7 | **Require `verify-preview` in branch protection** so a red preview eval blocks merge. | prevent (enforce) | ☐ Suneet (GitHub settings) |
 | R8 | **Stand up a staging *app* deploy** so the application runs on a prod-like runtime before prod (currently staging is DB-only). | prevent (defense-in-depth) | ☐ planned (P5) |
+| R9 | **Enable Vercel "Protection Bypass for Automation"** + add the secret as GitHub `VERCEL_AUTOMATION_BYPASS_SECRET`, so `verify-preview` can reach protected (SSO-gated) preview URLs. Surfaced by dogfooding R3 on the reliability PR itself — the eval hit Vercel's auth page instead of the app. `verify-release.mjs` now sends the bypass header and fails loudly + actionably without it. | prevent (enable) | ☐ Suneet |
 
 ## Owner action needed
 - **R7:** add the `verify-preview` check to branch protection on `claude/relaxed-galileo-vspgn`
