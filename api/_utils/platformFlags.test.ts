@@ -7,8 +7,8 @@
  */
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import supabaseAdmin from "./supabase";
-import { flag, allFlags, __resetFlagCacheForTests, FLAG_DEFAULTS } from "./platformFlags";
+import supabaseAdmin from "./supabase.js";
+import { flag, allFlags, __resetFlagCacheForTests, FLAG_DEFAULTS } from "./platformFlags.js";
 
 let calls = 0;
 let response: { data: unknown; error: unknown } = { data: [], error: null };

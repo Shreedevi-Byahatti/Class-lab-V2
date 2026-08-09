@@ -1,0 +1,44 @@
+# verify-preview — LAYER 3 of the release-verification protocol, in CI.
+#
+# Runs the black-box release-readiness eval (scripts/verify-release.mjs) against
+# the URL Vercel actually deployed — every preview (before merge) AND production
+# (after merge). It fires on `deployment_status` (no Vercel token, no polling):
+# when Vercel reports a deployment "success" with a URL, we hit the real
+# /api/health, an unauthenticated protected route, the student route, and the
+# client shell, and FAIL if the deployed artifact doesn't serve correct
+# responses on its real ESM runtime.
+#
+# WHY: the 2026-08-08 outage shipped a function that passed typecheck/tests/build
+# but crashed at load on Node ESM — every /api/* returned 500 and teachers were
+# locked out. Nothing exercised the deployed artifact before it served traffic.
+# This is that missing gate. The commit-status it produces should be added as a
+# REQUIRED check in branch protection so a boot-broken preview is un-mergeable.
+name: verify-preview
+on:
+  deployment_status: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Only once Vercel says the deployment is live and gives us a URL.
+    if: >
+      github.event.deployment_status.state == 'success' &&
+      (github.event.deployment_status.environment_url != '' ||
+       github.event.deployment_status.target_url != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Resolve the deployed URL
+        id: url
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          [ -z "$URL" ] && URL="${{ github.event.deployment_status.target_url }}"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Verifying deployment: $URL"
+      - name: Black-box release verify (health · auth · student · client shell)
+        run: node scripts/verify-release.mjs "${{ steps.url.outputs.url }}"
