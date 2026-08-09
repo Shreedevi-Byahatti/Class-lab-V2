@@ -128,7 +128,7 @@
     <h2>&#8987; Pending on you</h2>
     <ol>
       <li style="opacity:.55"><s><b>Canary-tagging SQL</b></s> &mdash; <b>DROPPED 2026-08-08.</b> The 5-row UPDATE hit the <span style="font-family:var(--mono)">demo|paid</span> CHECK and rolled back (no damage). Canary exclusion is now <b>ID-based in code</b> &mdash; no prod write, ever.</li>
-      <li><b>Push + merge the P0 PR</b> (step 0.6) &mdash; I ask before the first push; P0 deploys <b>zero behavior change</b>.</li>
+      <li><b>Review + merge <a href="https://github.com/loadingpeacefully/class-lab/pull/73" style="color:var(--ctp-blue)">PR #73</a></b> &mdash; pushed + open; P0 rails + 4 P1 guards; both adversarial reviews <b>SAFE TO MERGE</b>; <b>no SQL</b>; merge = deploy &rarr; <b>after class</b>.</li>
       <li><b>Confirm the gate:</b> treat "after class hours" as the default for every prod write? <i>(proposed)</i></li>
     </ol>
   </div>
