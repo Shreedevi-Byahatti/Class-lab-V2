@@ -116,14 +116,17 @@ export default function App() {
                   />
                   <Route path="/projects" element={<LandingPage />} />
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
-                  <Route path="/rooms" element={<RoomsListPage />} />
+                  {/* P1.3 (N4): teacher cockpit — bounce students who URL-hit it.
+                   *  Defense-in-depth: /api/rooms is already requireAuth (teacher JWT),
+                   *  so a student's calls 401 anyway; this stops the chrome from showing. */}
+                  <Route path="/rooms" element={isStudentSession() ? <Navigate to="/" replace /> : <RoomsListPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />
                   {/* Teacher/admin-only bulletin: bounce students who reach it by URL. */}
                   <Route path="/whats-new" element={isStudentSession() ? <Navigate to="/" replace /> : <WhatsNewPage />} />
                   <Route path="/portfolio" element={<PortfolioPage />} />
-                  <Route path="/rooms/:roomId" element={<RoomDetailPage />} />
+                  <Route path="/rooms/:roomId" element={isStudentSession() ? <Navigate to="/" replace /> : <RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
                 </Suspense>
