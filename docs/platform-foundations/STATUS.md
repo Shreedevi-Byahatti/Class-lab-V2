@@ -25,8 +25,8 @@ pending on Suneet: **land P0** (push + merge the rails) — rails-before-feature
 ## PENDING ON SUNEET (nothing blocks my building)
 1. ~~Canary-tagging SQL~~ — DROPPED: canary exclusion is ID-based (no prod write; `students.type` has a demo|paid CHECK).
 2. **Review + merge [PR #73](https://github.com/loadingpeacefully/class-lab/pull/73)** — pushed + open;
-   P0 rails + 4 P1 guards; **both adversarial reviews SAFE TO MERGE**; **no SQL to run**; merge = deploy
-   → **after class**. Only you merge.
+   P0 rails + 4 P1 guards; **both adversarial reviews SAFE TO MERGE**; **CI gates ✅ green**; **no SQL
+   to run**; merge = deploy → **after class**. Only you merge.
 3. **Run the read-only 1.6 Phase-C verify SELECT** (safe anytime — the SQL is in chat / STATUS 1.6).
 4. **Confirm the gate:** treat "after class hours" as the default for any prod write? (proposed)
 

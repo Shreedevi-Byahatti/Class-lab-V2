@@ -128,7 +128,7 @@
     <h2>&#8987; Pending on you</h2>
     <ol>
       <li style="opacity:.55"><s><b>Canary-tagging SQL</b></s> &mdash; <b>DROPPED 2026-08-08.</b> The 5-row UPDATE hit the <span style="font-family:var(--mono)">demo|paid</span> CHECK and rolled back (no damage). Canary exclusion is now <b>ID-based in code</b> &mdash; no prod write, ever.</li>
-      <li><b>Review + merge <a href="https://github.com/loadingpeacefully/class-lab/pull/73" style="color:var(--ctp-blue)">PR #73</a></b> &mdash; pushed + open; P0 rails + 4 P1 guards; both adversarial reviews <b>SAFE TO MERGE</b>; <b>no SQL</b>; merge = deploy &rarr; <b>after class</b>.</li>
+      <li><b>Review + merge <a href="https://github.com/loadingpeacefully/class-lab/pull/73" style="color:var(--ctp-blue)">PR #73</a></b> &mdash; pushed + open; P0 rails + 4 P1 guards; both adversarial reviews <b>SAFE TO MERGE</b>; <b>CI gates green &#10003;</b>; <b>no SQL</b>; merge = deploy &rarr; <b>after class</b>.</li>
       <li><b>Confirm the gate:</b> treat "after class hours" as the default for every prod write? <i>(proposed)</i></li>
     </ol>
   </div>
@@ -263,6 +263,7 @@ const changelog = [
   ["exec", "Staging live &middot; security leak found+fixed &middot; audit_events = 89% of DB &middot; P0 0.1&ndash;0.4 built."],
   ["fix 08-08", "Canary UPDATE hit the demo|paid CHECK &rarr; rolled back, zero damage (verified: 0 test rows, 5 canary intact, 1063/5/0). Canary is now ID-based in code; 018 deleted; new rule: <b>no prod SQL without a staging rehearsal first</b>."],
   ["dir 08-08", "Direction confirmed: <b>build the spine in order</b> (P1&rarr;P2&rarr;P3&rarr;P6&rarr;P7&rarr;P8). Identity locked <b>learner-centric</b> (ADR-004, supersedes ADR-001). Projects-page design build rendered on real data. <b>P1 now ACTIVE.</b>"],
+  ["land 08-08", "4 of 6 P1 guards built (wipe-guard, admin-gate, /rooms guard, projectId rider), <b>adversarially reviewed</b> (both SAFE TO MERGE), fixes folded in. <b>PR #73</b> open, <b>CI gates green</b>. Awaiting after-class merge. A latent CI pnpm-version bug was found + fixed on the PR's first real run."],
 ];
 const findings = [
   "Phase C composite PK already applied &mdash; scariest migration behind us.",
