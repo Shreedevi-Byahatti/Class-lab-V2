@@ -73,6 +73,8 @@
   .phase { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 15px 18px; margin-bottom: 10px; }
   .phase.active { border-color: color-mix(in srgb, var(--prog) 45%, var(--line)); }
+  .phase.next { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .phase.shipped { border-color: color-mix(in srgb, var(--done) 40%, var(--line)); }
   .phase-head { display: flex; align-items: center; gap: 12px; }
   .pnum { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--ink-3);
     width: 26px; flex: none; }
@@ -82,6 +84,7 @@
   .pill.done { color: var(--done); background: var(--done-soft); }
   .pill.prog { color: var(--prog); background: var(--prog-soft); }
   .pill.wait { color: var(--wait); background: var(--wait-soft); }
+  .pill.next { color: var(--accent); background: var(--accent-soft); }
   .pmeaning { color: var(--ink-2); font-size: 13.5px; margin: 8px 0 0 38px; }
   .tasks { margin: 12px 0 2px 38px; display: flex; flex-direction: column; gap: 7px; }
   .task { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; }
@@ -92,6 +95,7 @@
     inset: 0; display: grid; place-items: center; }
   .dot.prog { background: var(--prog); border-color: var(--prog); }
   .dot.you { background: var(--you); border-color: var(--you); }
+  .dot.defer { border-style: dashed; border-color: var(--door); }
   .task .tx { flex: 1; min-width: 0; color: var(--ink); }
   .task .tx.muted { color: var(--ink-3); }
   .commits { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
@@ -114,11 +118,11 @@
 <div class="wrap">
   <header class="top">
     <h1>Platform Foundations</h1>
-    <span class="sub">live status &middot; the road from 10% to the platform spine</span>
+    <span class="sub">live status &middot; the road from one lesson to the platform spine</span>
   </header>
   <div class="meta">
-    <span class="chip mono">branch: agent/platform-foundations</span>
-    <span class="chip green">&bull; prod safe &mdash; nothing deployed</span>
+    <span class="chip mono">prod: claude/relaxed-galileo-vspgn</span>
+    <span class="chip green">&bull; prod healthy &mdash; P0 &middot; P1 &middot; rails shipped</span>
     <span class="chip" id="updated">updated &mdash;</span>
   </div>
 
@@ -126,15 +130,15 @@
 
   <div class="callout">
     <h2>&#8987; Pending on you</h2>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>Two PRs to review</b> &mdash; both reversible, no DB:</p>
     <ol>
-      <li style="opacity:.55"><s><b>Canary-tagging SQL</b></s> &mdash; <b>DROPPED 2026-08-08.</b> The 5-row UPDATE hit the <span style="font-family:var(--mono)">demo|paid</span> CHECK and rolled back (no damage). Canary exclusion is now <b>ID-based in code</b> &mdash; no prod write, ever.</li>
-      <li><b>Review + merge <a href="https://github.com/loadingpeacefully/class-lab/pull/73" style="color:var(--ctp-blue)">PR #73</a></b> &mdash; pushed + open; P0 rails + <b>all 6 P1 guards</b>; both adversarial reviews <b>SAFE TO MERGE</b>; <b>CI gates green &#10003;</b>; merge = deploy &rarr; <b>after class</b> (merge needs no SQL).</li>
-      <li><b>After merge: hand-apply <span style="font-family:var(--mono)">019_audit_events_hygiene.sql</span></b> + <span style="font-family:var(--mono)">vacuum full</span> &mdash; reclaims ~146 MB; staging-rehearsed. The only prod SQL.</li>
-      <li><b>Confirm the gate:</b> treat "after class hours" as the default for every prod write? <i>(proposed)</i></li>
+      <li><b>PR #77 &mdash; P2 catalog-as-data.</b> The course &rsaquo; curriculum &rsaquo; module &rsaquo; lesson spine behind the accessor. <b>Zero runtime change</b>; accessor test 8/8 &middot; validate + gen-catalog --check &middot; typecheck &middot; build all green.</li>
+      <li><b>PR #76 &mdash; this checklist refresh</b> (docs only).</li>
+      <li><i>Later (at P3):</i> <b>audience policy</b> &mdash; default <b>(a)</b> demo rooms show only demo lessons, or <b>(b)</b> teachers may trial paid. <span style="color:var(--ink-3)">B3 already signed off: teacher = whole-subject course.</span></li>
     </ol>
   </div>
 
-  <div class="sec-h">The ten phases</div>
+  <div class="sec-h">The roadmap</div>
   <div id="phases"></div>
 
   <div class="sec-h">Context</div>
@@ -161,20 +165,39 @@
 </div>
 
 <script>
-const UPDATED = "2026-08-08";
+const UPDATED = "2026-08-09";
 const phases = [
-  { n: "P0", name: "Release rails", status: "prog", active: true,
-    meaning: "Make everything after this observable, testable, reversible.",
+  { n: "P0", name: "Release rails", status: "done", shipped: true,
+    meaning: "Make everything after this observable, testable, reversible. SHIPPED &mdash; PR #73.",
     tasks: [
       ["done", "0.1 Measure (read-only) &mdash; v2-slug risk &rarr; zero; canary ids designated", "3e2b4b8"],
       ["done", "0.2 CI &mdash; first-ever: typecheck + build + validate + playtests per PR", "3e2b4b8"],
       ["done", "0.3 platform_flags &mdash; rollback lever: migration 016 + TTL reader + flip.mjs", "9f1d25b &middot; e47433e"],
       ["done", "0.4 Policy sink &mdash; logPolicy + policy-log.mjs + heartbeat (proven on staging)", "3b1c249"],
-      ["done", "0.5 smoke.mjs &mdash; prod-safe read-only + canary --write, ID-based guard (proven)", "ad66c08"],
+      ["done", "0.5 smoke.mjs &mdash; prod-safe read-only + canary --write, ID-based guard (proven)", ""],
       ["done", "0.6 Authorization matrix &mdash; ownership already sound everywhere", "212feb0"],
     ] },
+  { n: "P1", name: "Guards", status: "done", shipped: true,
+    meaning: "Stop the live risks before anything new touches them. SHIPPED &mdash; PR #73.",
+    tasks: [
+      ["done", "1.1 wipe-guard &mdash; hydration-gate: no server write before loadProject() settles; reset-intent bypass; enforce-on provably safe", "2d927cf"],
+      ["done", "1.2 admin-gate classroom creation (CF-8, D4) &mdash; logPolicy + 403 when flag on; seeded off = log-only. Flip prereq: set ADMIN_EMAILS in API prod env first", "77d2f9d"],
+      ["done", "1.3 /rooms student guard &mdash; bounce play-token sessions to / (API already teacher-gated)", "a270458"],
+      ["done", "1.4 audit_events cleanup &mdash; 3 autosave writers silenced; migration 019 applied to prod + vacuumed &#10003; (~146 MB reclaimed)", "20918d9"],
+      ["done", "1.5 projectId rider &mdash; event contract codified in EventBody for P7; column deferred (P7 decision)", "e4eff77"],
+      ["done", "1.6 migration-drift &mdash; 006c quarantined (DO-NOT-APPLY banner); Phase-C codified", "8d67add"],
+    ] },
+  { n: "R", name: "Release-verification rails  (post-incident)", status: "done", shipped: true,
+    meaning: "The 2026-08-08 SEV-1 remediation &mdash; the ESM-crash class gated end-to-end. SHIPPED &mdash; PR #75.",
+    tasks: [
+      ["done", "verify-release.mjs &mdash; black-box asserts the DEPLOYED artifact: health boots, auth 401-not-500, student 4xx, client shell. 5/5 vs prod; fails on a crash", ""],
+      ["done", "check-api-esm-imports.mjs &mdash; rejects extensionless ESM imports; wired into CI gates; catches the exact incident line", ""],
+      ["done", "verify-preview CI &mdash; runs the eval on every Vercel deploy (preview + prod); green on protected previews via the bypass secret (R9)", ""],
+      ["done", "release-verification skill + blameless postmortem", ""],
+      ["defer", "R7 branch-protection required check &mdash; DEFERRED: blocked by the private-fork network (GitHub gates protected-branches on the upstream, not the fork owner's Pro). Controls: verify-preview + skill + solo-merger", ""],
+    ] },
   { n: "P5", name: "Staging + rehearsal rig  (parallel)", status: "prog", active: true,
-    meaning: "The safe place to rehearse every risky migration before prod.",
+    meaning: "The safe place to rehearse every risky migration before prod. Partial &mdash; gate for all P6+ SQL.",
     tasks: [
       ["done", "P5.0 staging live &mdash; class-lab-staging, Tokyo (=prod), 4/4 creds verified", ""],
       ["done", "partial bootstrap &mdash; flags + audit_events on staging (proved 0.3 / 0.4)", ""],
@@ -182,23 +205,15 @@ const phases = [
       ["wait", "seed-staging.mjs (prod-like scale) &middot; rehearsal playbook", ""],
       ["wait", "first rehearsed hand-apply = the A6.3 id backfill", ""],
     ] },
-  { n: "P1", name: "Guards", status: "prog", active: true,
-    meaning: "Nothing breaks while we build the spine. (ACTIVE &mdash; planned 2026-08-08)",
+  { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "prog", active: true,
+    meaning: "In review (PR #77) &mdash; one source of truth behind the frozen accessor seam. Zero runtime change.",
     tasks: [
-      ["done", "1.1 wipe-guard &mdash; hydration-gate: no server write before loadProject() settles; reset-intent bypass; enforce-on, provably safe", "2d927cf"],
-      ["done", "1.2 admin-gate classroom creation server-side (CF-8, D4) &mdash; logPolicy + 403 when flag on; seeded off = log-only today", "77d2f9d"],
-      ["done", "1.3 /rooms student guard &mdash; /rooms + /rooms/:roomId bounce students to / (matches /whats-new); API already teacher-gated", "a270458"],
-      ["done", "1.4 audit_events cleanup &mdash; 3 autosave writers silenced; migration 019 (index + retention) rehearsed on staging &#10003;; prod SQL after class", "20918d9"],
-      ["done", "1.5 projectId rider &mdash; live event already carries payload.projectId; contract codified for P7; column deferred (not a premature migration)", "e4eff77"],
-      ["done", "1.6 migration-drift &mdash; 006c quarantined (DO-NOT-APPLY banner); Phase-C codified; re-verify SELECT is yours", "8d67add"],
+      ["done", "B3 signed off: course (subject &rarr; teacher) &rsaquo; curriculum (grade-band, demo|paid &rarr; student) &rsaquo; module &rsaquo; lesson", ""],
+      ["done", "registries (2 courses &middot; 7 curricula &middot; 7 modules) + catalog.generated.json + gen-catalog guards (tombstone, import-rule) proven", ""],
+      ["done", "accessor lib/catalog.ts (frozen seam) &middot; validate:lessons runs gen-catalog --check &middot; test 8/8", ""],
+      ["wait", "concept prereq-graph + item&rarr;concept edges &mdash; deferred to P2.2", ""],
     ] },
-  { n: "P2", name: "Catalog becomes data  (+ concept graph)", status: "wait",
-    meaning: "One source of truth behind the frozen accessor seam.",
-    tasks: [
-      ["wait", "schema fields (course/module/order/gradeBand/audience/status/cover) &middot; tag 15 lessons", ""],
-      ["wait", "catalog.generated.json + accessor &middot; concept graph (ids, prereq edges, item&rarr;concept)", ""],
-    ] },
-  { n: "P3", name: "Client consumers  (no foot-gun)", status: "wait",
+  { n: "P3", name: "Client consumers  (no foot-gun)  — goal #1: Projects page", status: "wait",
     meaning: "First visible win: the full catalog, grouped by course.",
     tasks: [
       ["wait", "audience policy (a) &middot; swap LandingPage / workspace / ModulePage / LessonSelector / NewRoomDialog", ""],
@@ -210,7 +225,7 @@ const phases = [
       ["wait", "heartbeat-authenticated soak before any enforce flip", ""],
     ] },
   { n: "P6", name: "Entitlements", status: "wait",
-    meaning: "Teachers granted courses on invite; checked at every operation.",
+    meaning: "Teachers granted courses on invite; checked at every operation. Needs staging green.",
     tasks: [
       ["wait", "teacher_course_entitlements + courses[] on invites &middot; backfill grant-all 120", ""],
       ["wait", "log-only &rarr; enforce (flag) &middot; admin provisioning flow (classrooms stay admin-only)", ""],
@@ -235,20 +250,13 @@ const phases = [
     ] },
 ];
 
-const done = [
-  { name: "Ground truth (00)", }, { name: "Audit synthesis (01)" },
-  { name: "Architect critique (02)" }, { name: "6-expert ruling (03)" },
-  { name: "ADR-001/002/003" }, { name: "NORTH-STAR" }, { name: "A7 envelope" },
-  { name: "Security 017 &mdash; applied + verified" },
-];
-
 const decisions = [
   ["D1", "Entitlement table + courses[] on invites"],
   ["D2", "Accessor-seam catalog (frozen interface)"],
   ["D4", "Admin-only classrooms &mdash; permanent"],
   ["D5", "Profile now; learners table on trigger"],
   ["ADR-003&#9651;", "XP ledger-derived (conservation), atomic merge"],
-  ["D-org", "Org layer ignored this cycle"],
+  ["D6", "Learner-centric identity (ADR-004, supersedes ADR-001)"],
 ];
 const doors = [
   ["FROZEN", "Id grammar &mdash; live id space adopted (ADR-001)"],
@@ -258,18 +266,16 @@ const doors = [
   ["DONE", "student_progress composite PK &mdash; already applied"],
 ];
 const changelog = [
-  ["v1", "6 phases &mdash; first plan."],
-  ["v2", "Architect critique &rarr; 10-phase lifecycle, staging, flags, wipe-guard redesign, post-release."],
-  ["v3", "6-expert ruling (41 attacks, 8 confirmed, 0 refuted; clean-room reproduced the spine): real rollback lever, sequenced token drop, P3 audience fix, XP conservation, heartbeat soaks, north-star wired."],
-  ["exec", "Staging live &middot; security leak found+fixed &middot; audit_events = 89% of DB &middot; P0 0.1&ndash;0.4 built."],
-  ["fix 08-08", "Canary UPDATE hit the demo|paid CHECK &rarr; rolled back, zero damage (verified: 0 test rows, 5 canary intact, 1063/5/0). Canary is now ID-based in code; 018 deleted; new rule: <b>no prod SQL without a staging rehearsal first</b>."],
-  ["dir 08-08", "Direction confirmed: <b>build the spine in order</b> (P1&rarr;P2&rarr;P3&rarr;P6&rarr;P7&rarr;P8). Identity locked <b>learner-centric</b> (ADR-004, supersedes ADR-001). Projects-page design build rendered on real data. <b>P1 now ACTIVE.</b>"],
-  ["land 08-08", "4 of 6 P1 guards built (wipe-guard, admin-gate, /rooms guard, projectId rider), <b>adversarially reviewed</b> (both SAFE TO MERGE), fixes folded in. <b>PR #73</b> open, <b>CI gates green</b>. Awaiting after-class merge. A latent CI pnpm-version bug was found + fixed on the PR's first real run."],
-  ["P1 done 08-08", "<b>All 6 P1 guards built</b> on the branch: added 1.4 (3 audit autosave writers silenced + migration 019 <b>rehearsed on staging</b>) and 1.6 (006c quarantined). PR #73 updated; prod actions (merge + 019 SQL + Phase-C SELECT) batched for after class."],
+  ["v1&ndash;v3", "6 &rarr; 10 phases; six-expert ruling amendments; north-star wired (see PLAN.md)."],
+  ["08-09 shipped", "<b>P0 + P1 merged to prod</b> (PR #73, 1259856) &mdash; all rails + all 6 guards. Migration 019 hand-applied + vacuumed (~146 MB reclaimed)."],
+  ["08-08 SEV-1", "An ESM import missing <span style='font-family:var(--mono)'>.js</span> passed every static gate and crashed the function <b>at load</b> &mdash; every /api/* 500, all teachers locked out. Hotfixed (#74)."],
+  ["08-09 rails", "Root fix = a full reliability system (eval + CI guard + verify-preview + skill + postmortem), merged as <b>#75</b>. R7 branch-protection deferred &mdash; blocked by the private-fork network."],
+  ["earlier", "Staging live &middot; anon-key leak found + fixed (017) &middot; audit_events = 89% of DB."],
 ];
 const findings = [
+  "<b>Static-green &ne; shipped-working</b> &mdash; deploy changes now need a black-box eval vs the deployed URL.",
   "Phase C composite PK already applied &mdash; scariest migration behind us.",
-  "audit_events = 146 MB = 89% of the DB, reader-less &rarr; P1 reclaims it.",
+  "audit_events was 146 MB = 89% of the DB, reader-less &rarr; reclaimed by 019.",
   "Paid types half-exist (classes 794/3 &middot; students 995/5).",
   "Prod: Pro, Tokyo, healthy; Realtime cap 500 (~20 classes).",
 ];
@@ -277,15 +283,13 @@ const findings = [
 // ---- render ----
 document.getElementById("updated").textContent = "updated " + UPDATED;
 
-const p0 = phases[0].tasks;
-const p0done = p0.filter(t => t[0] === "done").length;
-const totalPhases = phases.length;
-const donePhases = 0, progPhases = 2;
+const totalPhases = 10;          // P0..P9 (R is an extra, incident-driven track)
+const donePhases = 2;            // P0, P1
 const summary = [
-  ["Phases", `${donePhases}/${totalPhases}`, "0 done &middot; 2 active &middot; 8 pending", donePhases/totalPhases],
-  ["P0 build steps", "6/6", "code-complete", 1],
-  ["Groundwork", `${done.length}/8`, "plan &middot; ADRs &middot; security", 1],
-  ["Pending on you", "3", "1 write &middot; 1 merge &middot; 1 gate", null],
+  ["Phases shipped", `${donePhases}/${totalPhases}`, "P0 rails &middot; P1 guards &mdash; merged", donePhases/totalPhases],
+  ["Reliability rails", "live", "eval &middot; CI gate &middot; verify-preview (#75)", 1],
+  ["In review", "P2", "catalog-as-data (PR #77)", null],
+  ["Pending on you", "2 PRs", "review #77 (P2) &middot; #76 (docs)", null],
 ];
 document.getElementById("summary").innerHTML = summary.map(([l,n,d,frac]) => `
   <div class="stat">
@@ -295,19 +299,20 @@ document.getElementById("summary").innerHTML = summary.map(([l,n,d,frac]) => `
     ${frac===null ? "" : `<div class="bar"><i style="width:${Math.round(frac*100)}%"></i></div>`}
   </div>`).join("");
 
+const pillText = s => s === "done" ? "done" : s === "prog" ? "in progress" : s === "next" ? "next up" : "pending";
 document.getElementById("phases").innerHTML = phases.map(p => `
-  <div class="phase ${p.active ? "active" : ""}">
+  <div class="phase ${p.active ? "active" : ""} ${p.status === "next" ? "next" : ""} ${p.shipped ? "shipped" : ""}">
     <div class="phase-head">
       <span class="pnum">${p.n}</span>
       <span class="pname">${p.name}</span>
-      <span class="pill ${p.status}">${p.status === "done" ? "done" : p.status === "prog" ? "in progress" : "pending"}</span>
+      <span class="pill ${p.status}">${pillText(p.status)}</span>
     </div>
     <div class="pmeaning">${p.meaning}</div>
     <div class="tasks">
       ${p.tasks.map(([st, tx, c]) => `
         <div class="task">
           <span class="dot ${st}"></span>
-          <span class="tx ${st === "wait" ? "muted" : ""}">${tx}${c ? ` <span class="commits">${c}</span>` : ""}</span>
+          <span class="tx ${st === "wait" || st === "defer" ? "muted" : ""}">${tx}${c ? ` <span class="commits">${c}</span>` : ""}</span>
         </div>`).join("")}
     </div>
   </div>`).join("");
