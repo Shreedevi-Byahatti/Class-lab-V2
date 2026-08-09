@@ -102,13 +102,15 @@ Stop the live risks before anything new touches them.
 - Zero runtime change; no consumer rewired (that's P3.1); rollback = revert.
 
 ### 🟠 ACTIVE SLICE — staging-first *(replaces the old P3 grade-filter / P4 / P6-pricing framing)*
-- **P5-app · staging app** *(finishes P5)* — Vercel deploy bound to `class-lab-staging`, env **scoped
-  so it can't touch prod** (VITE_* are baked into the bundle); seed a teacher; hard-capped AI keys.
-  *(Pending on Suneet — see above. I prepare the env manifest + seed.)*
-- **P2.1 · content-safety visibility (full pipeline)** — add `status` to `schema.ts` + `gen-catalog.mjs`
-  emit + `catalog.ts` `Lesson`/`lessonsFor` + regenerate; **server backstop** (`play.routes.ts`) +
-  workspace gate (`ProjectWorkspacePage.tsx:84`) so a demo child can't open a teacher-preview / AI-spend
-  lesson (e.g. `comic-origin`) by grid **or** deep-link. Closes a live hole.
+- **P5-app · staging app — 🟠 STARTING** *(finishes P5)*. Env manifest + Vercel setup guide + seed being
+  written (`STAGING-APP.md`). Env **scoped so it can't touch prod** (VITE_* are baked into the bundle);
+  seed a login-able teacher; hard-capped AI keys. *(Then Suneet: create the Vercel project + set scoped
+  env — the one hand-off.)*
+- **P2.1 · content-safety visibility — 🟠 IN REVIEW ([PR #79](https://github.com/loadingpeacefully/class-lab/pull/79))**.
+  Shipped (client): `status` tag on schema → `comic-origin`=teacher-preview → generator emit → accessor
+  `isStudentVisible` → `ProjectWorkspacePage` blocks a student from any non-published lesson (grid **and**
+  deep-link). Gated green (accessor test 9/9). **Deferred:** server backstop (P4 seam; interim bound = AI
+  spend caps). Merges after staging click.
 - **P3.1 · LandingPage → accessor** (demo + teacher paths) — visibility-gated; **golden-snapshot
   byte-identical** to today's per-student list; paid path stays on the `tiny-` prefix until P3.2.
 - **P3.2 · grade-in-session + grade-ORDER** — surface `students.grade` into `/hello` + session + a

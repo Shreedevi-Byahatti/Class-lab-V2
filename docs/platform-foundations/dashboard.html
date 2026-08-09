@@ -214,8 +214,8 @@ const phases = [
   { n: "&#9654;", name: "ACTIVE SLICE — staging-first", status: "next", active: true,
     meaning: "Replaces the old P3 grade-filter / P6-pricing framing. Build + verify on staging; nothing to prod until staging-green + verify-release.",
     tasks: [
-      ["wait", "P5-app: staging Vercel app bound to class-lab-staging, env scoped so it can't touch prod (Suneet)", ""],
-      ["wait", "P2.1: content-safety visibility &mdash; status axis + server backstop so a demo child can't open comic-origin (AI-spend) by grid or deep-link", ""],
+      ["prog", "P5-app STARTING: env manifest + Vercel guide + seed being written (STAGING-APP.md); then Suneet creates the Vercel project", ""],
+      ["prog", "P2.1 IN REVIEW (PR #79): content-safety shipped client-side &mdash; comic-origin gated by grid + deep-link (9/9); server backstop deferred", ""],
       ["wait", "P3.1: LandingPage &rarr; accessor (visibility-gated, golden-snapshot byte-identical to today)", ""],
       ["wait", "P3.2: grade-in-session + grade-ORDER (not gate) &mdash; recommended-for-grade, all browsable", ""],
     ] },
