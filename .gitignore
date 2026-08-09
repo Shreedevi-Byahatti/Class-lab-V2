@@ -16,3 +16,6 @@ build
 storyboard-l4-l5.html
 math_games/
 .env.staging
+
+# graphify knowledge-graph output (local only)
+graphify-out/
