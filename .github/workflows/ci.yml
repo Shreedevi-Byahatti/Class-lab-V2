@@ -18,6 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - name: api ESM import guard — reject extensionless relative imports
+        # Node ESM (the api runtime) requires explicit .js/.json on relative
+        # imports; tsc(Bundler) + tsx tolerate their absence, so a missing
+        # extension crashes the deployed function at load. This catches that
+        # class in <1s. (Incident 2026-08-08 — teachers locked out.)
+        run: node scripts/check-api-esm-imports.mjs
       - name: typecheck
         run: pnpm typecheck
       - name: build

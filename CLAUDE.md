@@ -64,6 +64,16 @@ Classify by blast radius, run the matching checks. **When in doubt, classify up.
   the AI-assist prompts currently target an older "grades 9–12" audience — re-tune for
   6–8-year-olds when touched.
 
+**Deploy-affecting changes** (anything under `api/`, the serverless function, `vercel.json`,
+`.github/workflows`, env/secret wiring, or server runtime behavior) are **also** subject to
+the **[release-verification protocol](.claude/skills/release-verification/SKILL.md)** — load
+that skill first. Its law: **static-green is NOT shipped-working.** `typecheck`/`build`/unit
+tests pass on the *source under `tsx`*; they do not prove the *deployed artifact* runs on
+*Node ESM* behind *real HTTP*. A green `node scripts/verify-release.mjs <preview-url>` against
+the Vercel **preview** is required *before* merge, and against **prod** after. *(Incident
+2026-08-08: an ESM import missing `.js` passed every static gate, crashed the function at
+load, and locked every teacher out — `docs/incidents/2026-08-08-api-esm-import-crash.md`.)*
+
 Every PR answers: blast radius · reversibility (**a code rollback does NOT undo a
 migration**) · how verified · blind spots.
 
