@@ -1692,6 +1692,12 @@ export function ProjectWorkspacePage() {
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} />
+            ) : lesson.outputInRail ? (
+              // comic-code: the run output console sits in the pinned band where a
+              // web lesson shows its phone preview, so the code rail matches planner.
+              <div className="mt-1" style={{ height: 224, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
+                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+              </div>
             ) : undefined
           }
         />
