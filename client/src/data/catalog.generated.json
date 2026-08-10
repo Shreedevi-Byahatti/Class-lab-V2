@@ -178,7 +178,7 @@
       "title": "Python Studio",
       "lessonIds": [
         "comic-origin",
-        "comic-code"
+        "hero-comic-studio"
       ]
     },
     {
@@ -608,8 +608,8 @@
       ]
     },
     {
-      "id": "comic-code",
-      "title": "The Origin of YOU 🦸",
+      "id": "hero-comic-studio",
+      "title": "Code Your Hero Comic 🦸",
       "subtitle": "Design your hero and code a comic book, in real Python!",
       "ageBand": "7-8",
       "estimatedMinutes": 45,

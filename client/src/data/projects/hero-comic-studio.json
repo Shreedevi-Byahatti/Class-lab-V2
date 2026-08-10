@@ -1,7 +1,7 @@
 {
-  "id": "comic-code",
+  "id": "hero-comic-studio",
   "status": "teacher-preview",
-  "title": "The Origin of YOU 🦸",
+  "title": "Code Your Hero Comic 🦸",
   "subtitle": "Design your hero and code a comic book, in real Python!",
   "ageBand": "7-8",
   "estimatedMinutes": 45,
@@ -174,7 +174,8 @@
       "theory": {
         "title": "Run it, then change it",
         "body": "Code is a list of instructions that run **top to bottom**, and it is just text you can edit. You will run a short program, read what it prints, then change one word and run it again. That edit, run, read loop is most of a programmer's day.\n\n## A picture is a grid of pixels\n\nZoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is just how many across and how many down, like `(1024, 1024)`.\n\n![A picture is a grid of pixels](/demo/comic/slice-grid-w.png){full}\n\n## Code is exact words, like a prompt\n\n```python\nimg = Image.open('strip.png')\n```\n\n`Image.open('strip.png')` opens the file with **exactly** that name. Change the name inside the quotes and you open a different file.\n\n![Change the words, change the file](/demo/comic/fix-words.png){full}\n\nTap **Run**, read the two sizes it prints, then change one filename and Run again. You cannot break anything."
-      }
+      },
+      "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)"
     },
     {
       "id": "cut-panels",
@@ -218,7 +219,8 @@
             }
           ]
         }
-      }
+      },
+      "intendedSolution": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\npanel1 = strip.crop((0, 0, pw, ph)); panel1.save('panel1.png')\npanel2 = strip.crop((pw, 0, w, ph)); panel2.save('panel2.png')\npanel3 = strip.crop((0, ph, pw, h)); panel3.save('panel3.png')\npanel4 = strip.crop((pw, ph, w, h)); panel4.save('panel4.png')"
     },
     {
       "id": "loop-seal",
@@ -238,7 +240,7 @@
       },
       "theory": {
         "title": "The one spell STATIC cannot eat",
-        "body": "Sealing one panel by hand is easy. Sealing four, then forty, is where hands lose. A **for-loop** runs one block over and over while a counter changes.\n\n## Meet the for-loop\n\n```python\nfor i in range(1, 5):\n    ...\n```\n\n`for i in range(1, 5):` runs its block **four times**, with `i` taking the values **1, 2, 3, 4**. It stops **before** 5. That off-by-one rule is the one to remember.\n\n[[scene]]\n\n`f'panel{i}.png'` plugs the current `i` into the filename, so one loop touches `panel1.png`, `panel2.png`, `panel3.png`, `panel4.png` in turn. Inside, `ImageOps.expand(img, border=24, fill=HERO_COLOR)` wraps each panel in a frame in **your** colour.",
+        "body": "Sealing one panel by hand is easy. Sealing four, then forty, is too slow to do by hand. A **for-loop** runs one block over and over while a counter changes.\n\n## Meet the for-loop\n\n```python\nfor i in range(1, 5):\n    ...\n```\n\n`for i in range(1, 5):` runs its block **four times**, with `i` taking the values **1, 2, 3, 4**. It stops **before** 5. That off-by-one rule is the one to remember.\n\n[[scene]]\n\n`f'panel{i}.png'` plugs the current `i` into the filename, so one loop touches `panel1.png`, `panel2.png`, `panel3.png`, `panel4.png` in turn. Inside, `ImageOps.expand(img, border=24, fill=HERO_COLOR)` wraps each panel in a frame in **your** colour.",
         "scene": "comic-loop",
         "check": {
           "question": "How many turns does `range(1, 5)` run?",
@@ -262,7 +264,8 @@
             }
           ]
         }
-      }
+      },
+      "intendedSolution": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
     },
     {
       "id": "sign-cover",
@@ -282,8 +285,9 @@
       },
       "theory": {
         "title": "Same map, new power",
-        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. Small `y` means **high up**.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\n`(40, 40)` lands near the top, in the sky. `(40, 400)` would land on your hero's face. You will write two lines: the **title** at `(40, 40)`, then the **byline** at `(40, 110)` in a smaller font."
-      }
+        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x` (how far from the **left**); the second is `y` (how far **down**, so small `y` means **high up**). Keeping `x` the **same** on both lines is what lines the title and byline up.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\n`(40, 40)` lands near the top, in the sky. `(40, 400)` would land on your hero's face. You will write two lines: the **title** at `(40, 40)`, then the **byline** at `(40, 110)` in a smaller font."
+      },
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)"
     },
     {
       "id": "bind-book",
@@ -326,7 +330,8 @@
             }
           ]
         }
-      }
+      },
+      "intendedSolution": "from PIL import Image\n\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('pages caught, ready to bind')"
     },
     {
       "id": "ship-it",

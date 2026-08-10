@@ -90,7 +90,7 @@
     ]
   },
   {
-    "id": "comic-code",
+    "id": "comic-origin",
     "tasks": [
       {
         "id": "origin-sheet",
@@ -143,7 +143,7 @@
     ]
   },
   {
-    "id": "comic-origin",
+    "id": "hero-comic-studio",
     "tasks": [
       {
         "id": "origin-sheet",
