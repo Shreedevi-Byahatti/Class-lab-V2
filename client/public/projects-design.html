@@ -214,6 +214,7 @@
 
   /* ============ grids + filters ============ */
   .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .filters{display:flex;gap:8px;flex-wrap:wrap}
   .fchip{border:1px solid var(--edge);background:rgba(24,21,44,.55);color:var(--sub0);
     font-weight:800;font-size:12.5px;padding:8px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.15s;
@@ -247,6 +248,8 @@
   .pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.03em;
     padding:9px 15px;border-radius:999px;font-variant-numeric:tabular-nums;align-self:center}
   .pill.amber{background:rgba(250,179,135,.15);color:var(--peach);border:1px solid rgba(250,179,135,.32)}
+  .pill.green{background:rgba(166,227,161,.15);color:var(--green);border:1px solid rgba(166,227,161,.32)}
+  .pill.grey{background:rgba(180,190,254,.1);color:var(--sub0);border:1px solid rgba(180,190,254,.18)}
   .pill .d{width:7px;height:7px;border-radius:50%;background:var(--peach);box-shadow:0 0 10px var(--peach)}
 
   .ccstrip{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:0 0 26px;padding:14px 17px;
@@ -262,9 +265,11 @@
   .journey{position:relative;padding-left:var(--pl);display:flex;flex-direction:column;gap:14px}
   .journey::before{content:"";position:absolute;left:var(--sx);top:30px;bottom:30px;width:2px;border-radius:2px;z-index:0;
     background:linear-gradient(180deg,
-      rgba(166,227,161,.5) 0%, rgba(166,227,161,.5) 24%,
-      rgba(250,179,135,.55) 34%, rgba(245,194,231,.78) 45%,
-      rgba(180,190,254,.2) 57%, rgba(180,190,254,.1) 100%)}
+      rgba(166,227,161,.55) 0%,
+      rgba(166,227,161,.5) calc(var(--p,45%) - 5%),
+      rgba(245,194,231,.6) var(--p,45%),
+      rgba(180,190,254,.16) calc(var(--p,45%) + 6%),
+      rgba(180,190,254,.1) 100%)}
 
   .jnode{position:absolute;left:calc(var(--sx) - var(--pl) - 12px);top:50%;transform:translateY(-50%);
     width:24px;height:24px;display:grid;place-items:center;z-index:2}
@@ -356,8 +361,10 @@
 
   /* ============ responsive ============ */
   @media (max-width:1000px){.navlinks{display:none}}
+  @media (max-width:980px){.grid3{grid-template-columns:repeat(2,1fr)}}
   @media (max-width:860px){.grid2{grid-template-columns:1fr}}
   @media (max-width:820px){.xp{display:none}.avatar .who{display:none}}
+  @media (max-width:680px){.grid3{grid-template-columns:1fr}}
   @media (max-width:720px){
     :root{--pl:38px;--sx:16px}
     .jrow{grid-template-columns:1fr;grid-template-areas:"thumb" "body" "cta";gap:13px;padding:13px 14px 14px}
@@ -424,18 +431,30 @@
 <script>
 /* ------------------------------------------------------------------ *
  *  ClassLab — Projects (static design build, night theme)
- *  Real lesson art served from same-origin /tiny/...  No external deps.
+ *  Full student dashboard: 7 modules, each a 10-lesson journey.
+ *  Real lesson art served from same-origin /tiny/... and /robo/...;
+ *  modules without art fall back to concept gradients. No external deps.
  * ------------------------------------------------------------------ */
 
 function pad(n){return (n<10?"0":"")+n;}
 
-/* concept -> fallback gradient (shows if an image 404s) */
+/* concept -> fallback gradient (shows if an image is missing/404s) */
 function lgrad(l){
   var m={Commands:"linear-gradient(135deg,#89b4fa,#b4befe)",
     Sequencing:"linear-gradient(135deg,#74c7ec,#89b4fa)",
     Loops:"linear-gradient(135deg,#cba6f7,#f5c2e7)",
     Decisions:"linear-gradient(135deg,#a6e3a1,#94e2d5)",
+    Conditionals:"linear-gradient(135deg,#a6e3a1,#94e2d5)",
+    Events:"linear-gradient(135deg,#94e2d5,#89b4fa)",
     Variables:"linear-gradient(135deg,#f9e2af,#fab387)",
+    Nesting:"linear-gradient(135deg,#b4befe,#cba6f7)",
+    Debugging:"linear-gradient(135deg,#f38ba8,#cba6f7)",
+    Data:"linear-gradient(135deg,#89b4fa,#94e2d5)",
+    Charts:"linear-gradient(135deg,#74c7ec,#b4befe)",
+    Fractions:"linear-gradient(135deg,#fab387,#f38ba8)",
+    Halves:"linear-gradient(135deg,#fab387,#f9e2af)",
+    Quarters:"linear-gradient(135deg,#f9e2af,#fab387)",
+    Prompts:"linear-gradient(135deg,#cba6f7,#89b4fa)",
     Synthesis:"linear-gradient(135deg,#f38ba8,#fab387)"};
   return m[l.concepts[0]]||"linear-gradient(135deg,#4c4770,#2a2742)";
 }
@@ -459,44 +478,138 @@ function stars(n){
 }
 
 function img(src,alt,grad){
-  return '<div class="art" style="background:'+grad+'"><img src="'+src+'" loading="lazy" alt="'+alt+'" onerror="this.style.display=\'none\'"></div>';
+  var im=src?'<img src="'+src+'" loading="lazy" alt="'+(alt||"")+'" onerror="this.style.display=\'none\'">':"";
+  return '<div class="art" style="background:'+grad+'">'+im+'</div>';
 }
 
 /* ------------------------------- DATA ------------------------------- */
-var WORLDS=[
-  {id:"tiny",title:"Tiny & the Giant World",state:"inprogress",lessons:10,grade:"Grade 1-2",
+/* module-level state mix (student mid-journey):
+   inprogress: tiny, worldcup   completed: robo
+   notstarted: pizza, game(new) locked: data   soon: ai            */
+var MODULES=[
+  {id:"tiny",title:"Tiny & the Giant World",subject:"Coding",grade:"G1-2",state:"inprogress",done:3,total:10,
    hook:"Guide Tiny through the giant house and moonlit garden to find Pib.",
-   concepts:["Commands","Loops","Variables"],done:3,total:10,cta:"Continue →",
-   art:"/tiny/l1/hook-follow-light.webp",grad:"linear-gradient(135deg,#89b4fa,#cba6f7)",glow:true},
-  {id:"robo",title:"Robo's Big Day Out",state:"completed",lessons:12,grade:"Grade 1-2",
-   hook:"Find the rocket parts, paint it with AI, and blast Robo home.",
-   concepts:["Sequencing","Loops"],done:12,total:12,cta:"Replay →",glyph:"rocket",gradient:"dark"},
-  {id:"game",title:"Game Maker",state:"notstarted",isNew:true,lessons:8,grade:"Grade 2-3",
+   concepts:["Commands","Loops","Variables"],cta:"Continue →",glow:true,
+   art:"/tiny/l1/hook-follow-light.webp",grad:"linear-gradient(135deg,#89b4fa,#cba6f7)",
+   startCap:"The giant house at dusk",finishCap:"Reunite with Pib"},
+  {id:"robo",title:"Robo's Big Day Out",subject:"Coding",grade:"G1-2",state:"completed",done:10,total:10,
+   hook:"Find the rocket parts, paint it, and blast Robo home through the stars.",
+   concepts:["Sequencing","Loops","Events"],cta:"Replay →",
+   art:"/robo/slide-1.webp",grad:"linear-gradient(135deg,#8f74dd,#5a45a4)",
+   startCap:"Crash landing",finishCap:"Robo flies home"},
+  {id:"worldcup",title:"World Cup Coders",subject:"Coding",grade:"G3-5",state:"inprogress",done:6,total:10,
+   hook:"Code the crowd, the keeper, and the kit on the road to the final.",
+   concepts:["Events","Conditionals","Variables"],cta:"Continue →",glow:true,
+   art:"/tiny/football/first-goal.webp",grad:"linear-gradient(135deg,#94e2d5,#89b4fa)",
+   startCap:"Kickoff",finishCap:"Lift the trophy"},
+  {id:"pizza",title:"Fraction Pizzeria",subject:"Math",grade:"G3",state:"notstarted",done:0,total:10,
+   hook:"Slice, share and serve pizzas to master fractions with Nonna.",
+   concepts:["Fractions","Equal Parts"],cta:"Start →",
+   art:"/tiny/pizza/nonna-apron.webp",grad:"linear-gradient(135deg,#fab387,#f38ba8)",
+   startCap:"Opening day",finishCap:"Town pizza champion"},
+  {id:"game",title:"Game Maker",subject:"Coding",grade:"G2-3",state:"notstarted",isNew:true,done:0,total:10,
    hook:"Build your own tap-and-dodge games and share them with the class.",
-   concepts:["Events","Conditionals"],done:0,total:8,cta:"Start →",glyph:"gamepad",gradient:"purple"},
-  {id:"pet",title:"Magic Pet",state:"notstarted",lessons:6,grade:"Grade 1-2",
-   hook:"Adopt an AI pet, teach it tricks, and code how it answers you.",
-   concepts:["Events","AI as a tool"],done:0,total:6,cta:"Start →",glyph:"heart",gradient:"purple"},
-  {id:"data",title:"Data Detectives",state:"locked",lessons:7,grade:"Grade 2-3",
+   concepts:["Events","Variables","Conditionals"],cta:"Start →",glyph:"gamepad",gradient:"purple",
+   startCap:"New project",finishCap:"Publish your game"},
+  {id:"data",title:"Data Detectives",subject:"Coding",grade:"G2-3",state:"locked",done:0,total:10,
    hook:"Crack mysteries by collecting and charting real classroom data.",
-   concepts:[],glyph:"magnifier",gradient:"dark",footer:"🔒 Finish Game Maker to unlock"},
-  {id:"ai",title:"AI Studio",state:"soon",lessons:9,grade:"Grade 3",
-   hook:"Direct AI to paint, animate and voice your own storybook.",
-   concepts:[],glyph:"sparkle",gradient:"dark",footer:"🕒 Arriving this fall — sneak peek in the Library"}
+   concepts:["Variables","Data","Charts"],glyph:"magnifier",gradient:"dark",
+   footer:"🔒 Finish Game Maker to unlock",startCap:"The first clue",finishCap:"Crack the case"},
+  {id:"ai",title:"AI Studio",subject:"Coding",grade:"G3",state:"soon",done:0,total:10,
+   hook:"Direct AI to paint, animate and voice your very own storybook.",
+   concepts:["AI as a tool","Prompts"],glyph:"sparkle",gradient:"dark",
+   footer:"🕒 Arriving this fall — sneak peek in the Library",startCap:"Meet your AI",finishCap:"Publish your book"}
 ];
+var MODMAP={};MODULES.forEach(function(m){MODMAP[m.id]=m;});
 
-var TINY_LESSONS=[
-  {n:1,title:"Tiny's Signal",concepts:["Commands"],hook:"Wake Tiny and follow the glowing trail with your very first commands.",art:"/tiny/l1/hook-follow-light.webp",state:"completed",stars:5},
-  {n:2,title:"The Giant Kitchen",concepts:["Sequencing"],hook:"Tiptoe into the giant kitchen, one careful step at a time.",art:"/tiny/l2/hook-sneak-in.webp",state:"completed",stars:3},
-  {n:3,title:"Across the Living Room",concepts:["Sequencing"],hook:"Cross the vast living-room floor without ever being seen.",art:"/tiny/l3/hook-livingroom.webp",state:"inprogress",bar:40},
-  {n:4,title:"Dodge the Drips",concepts:["Loops"],hook:"Time your dash between the dripping taps at the giant sink.",art:"/tiny/l4/sink-splash.webp",state:"here",step:[9,14]},
-  {n:5,title:"Sneak Past the Cat",concepts:["Decisions","Loops"],hook:"Read the sleeping cat and slip by while it snores.",art:"/tiny/l5/cat-guard.webp",state:"upnext"},
-  {n:6,title:"Crumbs for the Road",concepts:["Variables"],hook:"Gather crumbs and remember where every treasure is hidden.",art:"/tiny/l6/hook.webp",state:"notstarted",isNew:true},
-  {n:7,title:"Through the Leaves",concepts:["Loops"],hook:"Loop through the towering garden leaves toward the moonlight.",art:"/tiny/l7/hook.webp",state:"notstarted"},
-  {n:8,title:"The Great Stairs",concepts:["Loops","Decisions"],hook:"Climb the enormous stairs, deciding each step as you go.",art:"/tiny/l8/hook.webp",state:"locked",lockNote:"Finish Lesson 7 to unlock"},
-  {n:9,title:"The Last Stretch",concepts:["Synthesis"],hook:"Put every skill together for the final dash home to Pib.",art:"/tiny/l9/hook.webp",state:"locked",lockNote:"Finish Lesson 8 to unlock"}
-];
-var LTITLE={};TINY_LESSONS.forEach(function(l){LTITLE[l.n]=l.title;});
+var RS=["/robo/slide-1.webp","/robo/slide-2.webp","/robo/slide-3.webp","/robo/slide-4.webp","/robo/slide-5.webp","/robo/slide-6.webp"];
+
+var MODLESSONS={
+  tiny:[
+    {n:1,title:"Tiny's Signal",concepts:["Commands"],hook:"Wake Tiny and follow the glowing trail with your very first commands.",art:"/tiny/l1/hook-follow-light.webp",state:"completed",stars:5},
+    {n:2,title:"The Giant Kitchen",concepts:["Sequencing"],hook:"Tiptoe into the giant kitchen, one careful step at a time.",art:"/tiny/l2/hook-sneak-in.webp",state:"completed",stars:3},
+    {n:3,title:"Across the Living Room",concepts:["Sequencing"],hook:"Cross the vast living-room floor without ever being seen.",art:"/tiny/l3/hook-livingroom.webp",state:"inprogress",bar:40},
+    {n:4,title:"Dodge the Drips",concepts:["Loops"],hook:"Time your dash between the dripping taps at the giant sink.",art:"/tiny/l4/sink-splash.webp",state:"here",step:[9,14]},
+    {n:5,title:"Sneak Past the Cat",concepts:["Decisions","Loops"],hook:"Read the sleeping cat and slip by while it snores.",art:"/tiny/l5/cat-guard.webp",state:"upnext"},
+    {n:6,title:"Crumbs for the Road",concepts:["Variables"],hook:"Gather crumbs and remember where every treasure is hidden.",art:"/tiny/l6/hook.webp",state:"notstarted",isNew:true},
+    {n:7,title:"Through the Leaves",concepts:["Loops"],hook:"Loop through the towering garden leaves toward the moonlight.",art:"/tiny/l7/hook.webp",state:"notstarted"},
+    {n:8,title:"The Great Stairs",concepts:["Loops","Decisions"],hook:"Climb the enormous stairs, deciding each step as you go.",art:"/tiny/l8/hook.webp",state:"notstarted"},
+    {n:9,title:"The Last Stretch",concepts:["Synthesis"],hook:"Put every skill together for the final dash toward Pib.",art:"/tiny/l9/hook.webp",state:"locked",lockNote:"🔒 Finish Lesson 8 to unlock"},
+    {n:10,title:"Home to Pib",concepts:["Synthesis"],hook:"The last few steps — bring Tiny safely home to Pib at last.",art:"/tiny/l9/almost.webp",state:"locked",lockNote:"🔒 Finish Lesson 9 to unlock"}
+  ],
+  robo:[
+    {n:1,title:"Crash Landing",concepts:["Sequencing"],hook:"Help a dazed Robo take its first steps after the crash.",art:RS[0],state:"completed",stars:4},
+    {n:2,title:"A Long Way Home",concepts:["Sequencing"],hook:"Chart a path across the meadow toward the night sky.",art:RS[1],state:"completed",stars:5},
+    {n:3,title:"Pieces in the Meadow",concepts:["Loops"],hook:"Loop through the grass to gather every scattered rocket part.",art:RS[2],state:"completed",stars:3},
+    {n:4,title:"The Repair Workshop",concepts:["Loops","Variables"],hook:"Sort the parts into bins and count what's still missing.",art:RS[3],state:"completed",stars:4},
+    {n:5,title:"Find the Bolts",concepts:["Variables"],hook:"Keep a running tally of bolts as you search the workshop.",art:RS[4],state:"completed",stars:5},
+    {n:6,title:"Paint the Rocket",concepts:["Events"],hook:"Trigger a splash of color each time you tap a panel.",art:RS[5],state:"completed",stars:4},
+    {n:7,title:"Fix the Wobble",concepts:["Debugging"],hook:"Find the one crossed wire that makes the rocket wobble.",art:RS[0],state:"completed",stars:3},
+    {n:8,title:"Countdown Sequence",concepts:["Sequencing","Events"],hook:"Line up the countdown so every light blinks in order.",art:RS[1],state:"completed",stars:5},
+    {n:9,title:"Blast Off!",concepts:["Loops","Events"],hook:"Fire the boosters in a loop until Robo clears the clouds.",art:RS[2],state:"completed",stars:4},
+    {n:10,title:"Robo Goes Home",concepts:["Synthesis"],hook:"Bring every skill together for the journey back to the stars.",art:RS[3],state:"completed",stars:5}
+  ],
+  worldcup:[
+    {n:1,title:"First Goal",concepts:["Events"],hook:"Wire up the crowd to roar the instant the ball hits the net.",art:"/tiny/football/first-goal.webp",state:"completed",stars:5},
+    {n:2,title:"Keeper's Leap",concepts:["Conditionals"],hook:"Teach the goalie when to dive left, right, or hold the middle.",art:"/tiny/football/keeper-leap.webp",state:"completed",stars:4},
+    {n:3,title:"The Ref's Whistle",concepts:["Events"],hook:"Broadcast the kickoff whistle so every player reacts at once.",art:"/tiny/football/ref-whistle.webp",state:"completed",stars:5},
+    {n:4,title:"Read the Play",concepts:["Variables"],hook:"Track the score and possession in variables as the match unfolds.",art:"/tiny/football/mind-reader.webp",state:"completed",stars:3},
+    {n:5,title:"Semifinal Pressure",concepts:["Loops"],hook:"Loop the passing drill until your team strings ten passes.",art:"/tiny/football/semifinal.webp",state:"completed",stars:4},
+    {n:6,title:"The Gaffer's Call",concepts:["Conditionals","Nesting"],hook:"Nest the tactics: if losing and if late, push everyone forward.",art:"/tiny/football/gaffer-call.webp",state:"completed",stars:4},
+    {n:7,title:"Design Your Kit",concepts:["Variables","Events"],hook:"Code a kit designer that recolors the jersey as fans vote.",art:"/tiny/football/kit-studio.webp",state:"here",step:[5,12]},
+    {n:8,title:"Qualified! Night Match",concepts:["Loops","Conditionals"],hook:"Run the floodlit night-match loop and clinch your spot.",art:"/tiny/football/qualified-night.webp",state:"upnext"},
+    {n:9,title:"The Decider",concepts:["Debugging"],hook:"Squash the bugs in the penalty shootout before the decider.",art:"/tiny/football/the-decider.webp",state:"notstarted"},
+    {n:10,title:"The Final",concepts:["Synthesis"],hook:"Bring every skill together to code the World Cup Final.",art:"/tiny/football/the-final.webp",state:"locked",lockNote:"🔒 Finish Lesson 9 to unlock"}
+  ],
+  pizza:[
+    {n:1,title:"Nonna's Apron",concepts:["Fractions"],hook:"Meet Nonna and split your very first pizza into equal slices.",art:"/tiny/pizza/nonna-apron.webp",state:"upnext"},
+    {n:2,title:"Half Pepperoni",concepts:["Halves"],hook:"Share a pizza so exactly half is covered in pepperoni.",art:"/tiny/pizza/half-pepperoni.webp",state:"notstarted"},
+    {n:3,title:"A Quarter of Olives",concepts:["Quarters"],hook:"Top just one quarter of the pie for a picky customer.",art:"/tiny/pizza/quarter-olives.webp",state:"notstarted"},
+    {n:4,title:"Family of Four",concepts:["Equal Parts"],hook:"Cut one pizza into four fair, equal shares.",art:"/tiny/pizza/family-four.webp",state:"locked",lockNote:"🔒 Finish Lesson 3 to unlock"},
+    {n:5,title:"The Twins' Order",concepts:["Equivalent Fractions"],hook:"Show why 2/4 and 1/2 feed the twins the same amount.",art:"/tiny/pizza/twins-serve.webp",state:"locked",lockNote:"🔒 Finish Lesson 4 to unlock"},
+    {n:6,title:"Lunch Rush",concepts:["Comparing Fractions"],hook:"Fill orders fast by comparing which slice is bigger.",art:"/tiny/pizza/lunch-rush.webp",state:"locked",lockNote:"🔒 Finish Lesson 5 to unlock"},
+    {n:7,title:"Birthday Order",concepts:["Adding Fractions"],hook:"Add slices together to complete one big birthday order.",art:"/tiny/pizza/birthday-order.webp",state:"locked",lockNote:"🔒 Finish Lesson 6 to unlock"},
+    {n:8,title:"Signature Pizza",concepts:["Fractions","Variables"],hook:"Invent a signature pie and track each topping's fraction.",art:"/tiny/pizza/signature-pizza.webp",state:"locked",lockNote:"🔒 Finish Lesson 7 to unlock"},
+    {n:9,title:"Town Saved",concepts:["Multiplying Fractions"],hook:"Scale the recipe up to feed the whole hungry town.",art:"/tiny/pizza/town-saved.webp",state:"locked",lockNote:"🔒 Finish Lesson 8 to unlock"},
+    {n:10,title:"SliceBot: 4 vs 8",concepts:["Fractions","Synthesis"],hook:"Program SliceBot to prove 4/8 is really one half.",art:"/tiny/pizza/slicebot-4-vs-8.webp",state:"locked",lockNote:"🔒 Finish Lesson 9 to unlock"}
+  ],
+  game:[
+    {n:1,title:"Press Start",concepts:["Events"],hook:"Make a sprite jump the moment a key is pressed.",state:"upnext",isNew:true},
+    {n:2,title:"Tap to Dodge",concepts:["Events","Loops"],hook:"Build a tap-to-dodge loop that never stops.",state:"notstarted"},
+    {n:3,title:"Keep Score",concepts:["Variables"],hook:"Add a score that ticks up every time you dodge.",state:"notstarted"},
+    {n:4,title:"Falling Objects",concepts:["Loops","Variables"],hook:"Spawn falling blocks faster and faster.",state:"locked",lockNote:"🔒 Finish Lesson 3 to unlock"},
+    {n:5,title:"Game Over",concepts:["Conditionals"],hook:"End the game when a player runs out of lives.",state:"locked",lockNote:"🔒 Finish Lesson 4 to unlock"},
+    {n:6,title:"Power-Ups",concepts:["Conditionals","Events"],hook:"Grant a speed boost when you grab a star.",state:"locked",lockNote:"🔒 Finish Lesson 5 to unlock"},
+    {n:7,title:"Two-Button Hero",concepts:["Events","Nesting"],hook:"Handle left and right controls at the same time.",state:"locked",lockNote:"🔒 Finish Lesson 6 to unlock"},
+    {n:8,title:"Boss Level",concepts:["Loops","Conditionals"],hook:"Code a boss that switches up its pattern.",state:"locked",lockNote:"🔒 Finish Lesson 7 to unlock"},
+    {n:9,title:"Squash the Bugs",concepts:["Debugging"],hook:"Hunt down and fix three sneaky game bugs.",state:"locked",lockNote:"🔒 Finish Lesson 8 to unlock"},
+    {n:10,title:"Share Your Game",concepts:["Synthesis"],hook:"Polish and publish your game for the class to play.",state:"locked",lockNote:"🔒 Finish Lesson 9 to unlock"}
+  ],
+  data:[
+    {n:1,title:"The Missing Lunchbox",concepts:["Variables"],hook:"Gather your first clues into clearly labeled variables.",state:"locked",lockNote:"🔒 Finish Game Maker to unlock"},
+    {n:2,title:"Tally the Clues",concepts:["Data","Loops"],hook:"Loop through the suspects and tally the evidence.",state:"locked",lockNote:"🔒 Finish Lesson 1 to unlock"},
+    {n:3,title:"Sort the Suspects",concepts:["Conditionals"],hook:"Sort clues into 'maybe' and 'no-way' piles.",state:"locked",lockNote:"🔒 Finish Lesson 2 to unlock"},
+    {n:4,title:"The Clue Chart",concepts:["Charts"],hook:"Turn your tallies into a simple bar chart.",state:"locked",lockNote:"🔒 Finish Lesson 3 to unlock"},
+    {n:5,title:"A Pattern Appears",concepts:["Loops","Conditionals"],hook:"Spot the pattern hiding in the numbers.",state:"locked",lockNote:"🔒 Finish Lesson 4 to unlock"},
+    {n:6,title:"Two Clues Agree",concepts:["Conditionals","Nesting"],hook:"Cross-check when two clues point the same way.",state:"locked",lockNote:"🔒 Finish Lesson 5 to unlock"},
+    {n:7,title:"The Secret Code",concepts:["Variables","Loops"],hook:"Decode a hidden message using a data key.",state:"locked",lockNote:"🔒 Finish Lesson 6 to unlock"},
+    {n:8,title:"Weigh the Evidence",concepts:["Data","Variables"],hook:"Score each suspect and rank them from the data.",state:"locked",lockNote:"🔒 Finish Lesson 7 to unlock"},
+    {n:9,title:"Case Review",concepts:["Debugging"],hook:"Fix the faulty logic hiding in your case file.",state:"locked",lockNote:"🔒 Finish Lesson 8 to unlock"},
+    {n:10,title:"Crack the Case",concepts:["Synthesis"],hook:"Put every clue together and name the culprit.",state:"locked",lockNote:"🔒 Finish Lesson 9 to unlock"}
+  ],
+  ai:[
+    {n:1,title:"Meet Your AI",concepts:["AI as a tool"],hook:"Say hello and learn to give the AI clear directions.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:2,title:"Paint with Words",concepts:["Prompts"],hook:"Describe a scene and watch the AI paint it.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:3,title:"Character Creator",concepts:["Prompts","Variables"],hook:"Design a hero the AI draws from your words.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:4,title:"Give It a Voice",concepts:["AI as a tool"],hook:"Pick a voice and let your character speak.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:5,title:"Animate a Scene",concepts:["Events"],hook:"Trigger a little animation with a single tap.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:6,title:"The Story Machine",concepts:["Prompts","Variables"],hook:"Fill in the blanks to generate a whole story.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:7,title:"Remix the Ending",concepts:["Conditionals"],hook:"Let readers choose how the story ends.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:8,title:"Draw, Then Redraw",concepts:["Prompts","Debugging"],hook:"Refine your prompt to fix what the AI got wrong.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:9,title:"Read It Aloud",concepts:["AI as a tool"],hook:"Have the AI narrate your finished storybook.",state:"locked",lockNote:"🕒 Arriving this fall"},
+    {n:10,title:"Publish Your Book",concepts:["Synthesis"],hook:"Assemble pages, art, and voice into one book.",state:"locked",lockNote:"🕒 Arriving this fall"}
+  ]
+};
 
 var LMETA={
   completed:{txt:"Completed",cls:"m-grey"},
@@ -529,15 +642,16 @@ function worldCard(w,i){
     var barcls=w.state==="completed"?"tbar g":"tbar";
     bottom='<div class="wprog"><div class="'+barcls+'"><i style="width:'+pct+'%"></i></div>'+
       '<span class="pnum">'+w.done+'/'+w.total+'</span>'+
-      '<button class="jbtn" onclick="event.stopPropagation();onWorld(\''+w.id+'\')">'+w.cta+'</button></div>';
+      '<button class="jbtn" onclick="event.stopPropagation();openModule(\''+w.id+'\')">'+w.cta+'</button></div>';
   }
-  var clickable=(w.id==="tiny");
   var cls="wcard anim"+(w.glow?" glow":"")+(dim?" dim":"");
-  var attrs=' style="animation-delay:'+Math.min(i*0.05,0.4).toFixed(2)+'s"';
-  if(clickable) attrs=' role="button" tabindex="0" style="cursor:pointer;animation-delay:'+Math.min(i*0.05,0.4).toFixed(2)+'s" onclick="onWorld(\'tiny\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();onWorld(\'tiny\')}"';
+  var dl=Math.min(i*0.05,0.4).toFixed(2);
+  var attrs=' role="button" tabindex="0" style="cursor:pointer;animation-delay:'+dl+'s"'+
+    ' onclick="openModule(\''+w.id+'\')"'+
+    ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openModule(\''+w.id+'\')}"';
   return '<article class="'+cls+'"'+attrs+'>'+bg+'<div class="wscrim"></div>'+
     '<div class="tl"><span class="badge '+st.cls+'">'+st.label+'</span>'+newpill+'</div>'+
-    '<div class="tr"><span class="meta">'+w.lessons+' lessons · '+w.grade+'</span></div>'+
+    '<div class="tr"><span class="meta">'+w.subject+' · '+w.grade+' · '+w.total+' lessons</span></div>'+
     '<div class="wcontent"><div class="wtitle">'+w.title+'</div><p class="whook">'+w.hook+'</p>'+pills+bottom+'</div></article>';
 }
 
@@ -570,7 +684,7 @@ function journeyRow(l,i){
   var prog=(l.state==="inprogress")?'<div class="jbar"><i style="width:'+l.bar+'%"></i></div><span class="jpct">'+l.bar+'%</span>':"";
   var chips='<div class="jchips">'+l.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>';
   var meta='<div class="jmeta">'+chips+prog+'</div>';
-  var foot=(l.state==="locked")?'<div class="jfoot">🔒 '+l.lockNote+'</div>':"";
+  var foot=(l.state==="locked")?'<div class="jfoot">'+l.lockNote+'</div>':"";
 
   var thumb='<div class="jthumb">'+img(l.art,l.title,lgrad(l))+'<div class="sc"></div>'+
     (l.state==="here"?'<span class="playbadge">▶</span>':"")+'</div>';
@@ -579,23 +693,24 @@ function journeyRow(l,i){
 
   var clk=(l.state!=="locked");
   var cls="jrow anim s-"+l.state+(clk?" clk":"");
-  var attrs=' style="animation-delay:'+Math.min(i*0.05,0.45).toFixed(2)+'s"';
-  if(clk) attrs=' role="button" tabindex="0" style="animation-delay:'+Math.min(i*0.05,0.45).toFixed(2)+'s" onclick="playLesson('+l.n+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+')}"';
+  var dl=Math.min(i*0.05,0.45).toFixed(2);
+  var attrs=' style="animation-delay:'+dl+'s"';
+  if(clk) attrs=' role="button" tabindex="0" style="animation-delay:'+dl+'s" onclick="playLesson('+l.n+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+')}"';
   return '<article class="'+cls+'"'+attrs+'>'+jnode(l)+thumb+body+jctaEl(l)+'</article>';
 }
 
-function railCard(l){
+function railCard(l,mod){
   var m=LMETA[l.state];
-  return '<article class="rcard" onclick="playLesson('+l.n+')">'+
+  return '<article class="rcard" onclick="playLesson('+l.n+',\''+mod+'\')">'+
     '<div class="rthumb">'+img(l.art,l.title,lgrad(l))+'<div class="sc"></div>'+
       '<span class="rtag '+m.cls+'">'+m.txt+'</span></div>'+
     '<div class="rbody"><div class="rnum">LESSON '+pad(l.n)+'</div>'+
       '<div class="rtitle">'+l.title+'</div></div></article>';
 }
 
-function conceptsCovered(){
+function conceptsCovered(lessons){
   var order=[],seen={},done={};
-  TINY_LESSONS.forEach(function(l){
+  lessons.forEach(function(l){
     l.concepts.forEach(function(c){
       if(!seen[c]){seen[c]=1;order.push(c);}
       if(l.state==="completed")done[c]=1;
@@ -606,10 +721,39 @@ function conceptsCovered(){
   }).join("");
 }
 
+function modPill(m){
+  if(m.state==="inprogress") return '<span class="pill amber"><span class="d"></span>IN PROGRESS · '+m.done+'/'+m.total+'</span>';
+  if(m.state==="completed")  return '<span class="pill green">✓ COMPLETED · '+m.done+'/'+m.total+'</span>';
+  if(m.state==="notstarted") return '<span class="pill grey">○ NOT STARTED · '+m.done+'/'+m.total+'</span>';
+  if(m.state==="locked")     return '<span class="pill grey">🔒 LOCKED</span>';
+  if(m.state==="soon")       return '<span class="pill grey">🕒 COMING SOON</span>';
+  return "";
+}
+function modSubtitle(m,lessons){
+  var here=lessons.filter(function(l){return l.state==="here";})[0];
+  switch(m.state){
+    case "inprogress": return here?("The whole path, in story order — you’re on Lesson "+here.n+"."):"The whole path, in story order — pick up where you left off.";
+    case "completed":  return "Every lesson complete — replay any beat you loved.";
+    case "notstarted": return "Ten lessons, in story order. Start whenever you’re ready.";
+    case "locked":     return "Locked for now — finish Game Maker to open this path.";
+    case "soon":       return "Coming this fall — here’s a sneak peek at the whole path.";
+  }
+  return "";
+}
+function spineP(lessons){
+  var frontier=0;
+  lessons.forEach(function(l,i){
+    if(l.state==="completed"||l.state==="inprogress"||l.state==="here") frontier=i+1;
+  });
+  if(frontier===0) return 0.03;
+  var total=lessons.length+2;
+  return Math.max(0.06,Math.min(0.98,(1+frontier)/(total-1)));
+}
+
 /* ------------------------------- VIEWS ------------------------------- */
 function homeView(){
-  var tiny=WORLDS.filter(function(w){return w.id==="tiny";})[0];
-  var game=WORLDS.filter(function(w){return w.id==="game";})[0];
+  var featured=["tiny","worldcup","game"].map(function(id){return MODMAP[id];});
+  var tinyLessons=MODLESSONS.tiny;
 
   var hero='<section class="hero anim">'+
     '<div class="art"><img src="/tiny/l4/sink-splash.webp" alt="Dodge the Drips" onerror="this.style.display=\'none\'"></div>'+
@@ -619,17 +763,17 @@ function homeView(){
       '<h1 class="htitle">Lesson 4 · Dodge the Drips <span class="cpill">Loops</span></h1>'+
       '<div class="hprog"><div class="lab tnum">Step 9 of 14</div><div class="hbar"><i style="width:64%"></i></div></div>'+
       '<p class="upnext">Up next: <b>Sneak Past the Cat</b> — Tiny is halfway through the giant house.</p>'+
-      '<button class="ctaBtn" onclick="playLesson(4)">▶ Keep going</button>'+
+      '<button class="ctaBtn" onclick="playLesson(4,\'tiny\')">▶ Keep going</button>'+
     '</div></section>';
 
-  var mods='<div class="sect"><div><h2>Your modules</h2><span class="desc">Jump back into a world — finish one to unlock the next</span></div>'+
+  var mods='<div class="sect"><div><h2>Your modules</h2><span class="desc">Jump back in — 2 worlds in progress, 1 brand new</span></div>'+
     '<a class="seelink" onclick="setView(\'modules\')">View all modules →</a></div>'+
-    '<div class="grid2">'+worldCard(tiny,0)+worldCard(game,1)+'</div>';
+    '<div class="grid3">'+featured.map(function(w,i){return worldCard(w,i);}).join("")+'</div>';
 
   var rail='<div class="sect"><div><h2>All lessons</h2><span class="desc">Tiny &amp; the Giant World · the whole path, in story order</span></div>'+
-    '<a class="seelink" onclick="setView(\'lessons\')">See the full path →</a></div>'+
-    '<div class="rail">'+TINY_LESSONS.map(railCard).join("")+
-      '<article class="rcard rmore" onclick="setView(\'lessons\')"><div class="rmoreinner">See the full path<span>→</span></div></article>'+
+    '<a class="seelink" onclick="openModule(\'tiny\')">See the full path →</a></div>'+
+    '<div class="rail">'+tinyLessons.map(function(l){return railCard(l,"tiny");}).join("")+
+      '<article class="rcard rmore" onclick="openModule(\'tiny\')"><div class="rmoreinner">See the full path<span>→</span></div></article>'+
     '</div>';
 
   return hero+mods+rail;
@@ -643,41 +787,43 @@ function matchFilter(w,f){
   return true;
 }
 function modulesView(){
-  var c={all:WORLDS.length,
-    inprogress:WORLDS.filter(function(w){return w.state==="inprogress";}).length,
-    done:WORLDS.filter(function(w){return w.state==="completed";}).length,
-    locked:WORLDS.filter(function(w){return w.state==="locked"||w.state==="soon";}).length};
+  var c={all:MODULES.length,
+    inprogress:MODULES.filter(function(w){return w.state==="inprogress";}).length,
+    done:MODULES.filter(function(w){return w.state==="completed";}).length,
+    locked:MODULES.filter(function(w){return w.state==="locked"||w.state==="soon";}).length};
   var chips=[["all","All"],["inprogress","In progress"],["done","Done"],["locked","Locked"]].map(function(p){
     return '<button class="fchip" aria-pressed="'+(state.filter===p[0])+'" onclick="setFilter(\''+p[0]+'\')">'+p[1]+' · '+c[p[0]]+'</button>';
   }).join("");
-  var list=WORLDS.filter(function(w){return matchFilter(w,state.filter);});
+  var list=MODULES.filter(function(w){return matchFilter(w,state.filter);});
   var cards=list.map(function(w,i){return worldCard(w,i);}).join("");
   return '<div class="crumb"><span class="back" onclick="setView(\'home\')">← Back</span><span class="path">Projects / <b>All modules</b></span></div>'+
-    '<div class="lhead anim"><div><h1>All modules</h1><p class="subtitle">Six worlds in your lab — a whole year of story-first coding.</p></div>'+
+    '<div class="lhead anim"><div><h1>All modules</h1><p class="subtitle">Seven worlds in your lab — a whole year of story-first coding and math.</p></div>'+
     '<div class="filters">'+chips+'</div></div>'+
     '<div class="ambiance"></div>'+
     '<div class="grid2" style="position:relative;z-index:1;margin-top:22px">'+cards+'</div>';
 }
 
 function lessonsView(){
-  var head='<div class="crumb"><span class="back" onclick="setView(\'home\')">← Back</span>'+
-    '<span class="path">Projects / <b>Tiny &amp; the Giant World</b></span></div>'+
-    '<div class="lhead anim"><div><h1>Tiny &amp; the Giant World</h1>'+
-    '<p class="subtitle">The whole path, in story order — you’re on Lesson 4.</p></div>'+
-    '<span class="pill amber"><span class="d"></span>IN PROGRESS · 3/10</span></div>'+
-    '<div class="ccstrip anim"><span class="cclabel">Concepts covered</span><div class="ccchips">'+conceptsCovered()+'</div></div>';
+  var m=MODMAP[state.moduleId]||MODULES[0];
+  var lessons=MODLESSONS[m.id]||[];
+  var head='<div class="crumb"><span class="back" onclick="setView(\'modules\')">← Back</span>'+
+    '<span class="path">Projects / <b>'+m.title+'</b></span></div>'+
+    '<div class="lhead anim"><div><h1>'+m.title+'</h1>'+
+    '<p class="subtitle">'+modSubtitle(m,lessons)+'</p></div>'+modPill(m)+'</div>'+
+    '<div class="ccstrip anim"><span class="cclabel">Concepts covered</span><div class="ccchips">'+conceptsCovered(lessons)+'</div></div>';
 
+  var p=Math.round(spineP(lessons)*100)+"%";
   var startCap='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div>'+
-    '<div class="caplab"><b>Start</b> · The giant house at dusk</div></div>';
+    '<div class="caplab"><b>Start</b> · '+m.startCap+'</div></div>';
   var finishCap='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div>'+
-    '<div class="caplab"><b>Finish</b> · Reunite with Pib</div></div>';
-  var rows=TINY_LESSONS.map(function(l,i){return journeyRow(l,i+1);}).join("");
+    '<div class="caplab"><b>Finish</b> · '+m.finishCap+'</div></div>';
+  var rows=lessons.map(function(l,i){return journeyRow(l,i+1);}).join("");
 
-  return head+'<div class="journey">'+startCap+rows+finishCap+'</div>';
+  return head+'<div class="journey" style="--p:'+p+'">'+startCap+rows+finishCap+'</div>';
 }
 
 /* ------------------------------- ROUTER ------------------------------- */
-var state={view:"home",filter:"all"};
+var state={view:"home",filter:"all",moduleId:"tiny"};
 function setView(v){
   state.view=v;
   ["home","modules","lessons"].forEach(function(x){
@@ -688,16 +834,22 @@ function setView(v){
   render();
 }
 function setFilter(f){state.filter=f;render();}
-function onWorld(id){
-  if(id==="tiny"){setView("lessons");return;}
-  var w=WORLDS.filter(function(x){return x.id===id;})[0];
-  toast((w?w.title:"World")+" — opens in the live app");
+function openModule(id){
+  if(!MODMAP[id])return;
+  state.moduleId=id;
+  setView("lessons");
 }
-function playLesson(n){toast("▶ Lesson "+n+" · "+(LTITLE[n]||"")+" — opens in the live app");}
+function playLesson(n,mod){
+  mod=mod||state.moduleId;
+  var arr=MODLESSONS[mod]||[];
+  var l=arr.filter(function(x){return x.n===n;})[0];
+  var mt=(MODMAP[mod]||{}).title||"";
+  toast("▶ "+mt+" · Lesson "+n+(l?" · "+l.title:"")+" — opens in the live app");
+}
 function navHint(){toast("This is the Projects design review — use the view tabs below");}
-function toast(m){
+function toast(msg){
   var t=document.getElementById("toast");
-  t.textContent=m;t.classList.add("show");
+  t.textContent=msg;t.classList.add("show");
   clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2400);
 }
 function render(){
