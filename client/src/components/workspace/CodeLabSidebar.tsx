@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore } from "@/store";
-import { ConsoleEntry, ConsolePanel } from "./ConsolePanel";
+import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
 import { StepTracker } from "./StepTracker";
@@ -119,11 +119,12 @@ export function CodeLabSidebar({
           )}
         </div>
 
-        {/* 3 — LIVE PREVIEW (fixed, bottom) — previewSlot renders the phone chrome */}
+        {/* 3 — PINNED BAND (fixed, bottom) — previewSlot renders the phone chrome
+            (runtime:"web") OR the run output console (outputInRail / comic-code). */}
         <div className="shrink-0 pt-2 pb-2 px-2" style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd" }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#9aa0ae" }}>Live preview</span>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#9aa0ae" }}>{lesson.outputInRail ? "Output" : "Live preview"}</span>
           </div>
           {previewSlot}
         </div>
@@ -241,31 +242,6 @@ export function CodeLabSidebar({
             already own them. A rail copy double-showed each. The rail now stays
             focused on the active STEP + the step list. */}
       </div>
-
-      {/* OUTPUT band — opt-in via lesson.outputInRail (comic-code). The run()
-          output that normally lives in the bottom drawer is pinned here instead,
-          so a scrollable learning-page lesson keeps its output beside the step.
-          The bottom drawer is suppressed for this mode in ProjectWorkspacePage. */}
-      {lesson.outputInRail && (
-        <div
-          className="shrink-0 flex flex-col"
-          style={{ height: 260, borderTop: "1px solid var(--ctp-crust)", background: "var(--ctp-mantle)" }}
-        >
-          <div className="px-4 pt-2 pb-1 flex items-center gap-1.5 shrink-0">
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ background: "var(--ctp-green)", boxShadow: "0 0 6px rgba(166,227,161,0.6)" }}
-              aria-hidden
-            />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>
-              Output
-            </span>
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto thin-scroll">
-            <ConsolePanel entries={consoleEntries} onClear={onClearConsole} />
-          </div>
-        </div>
-      )}
     </aside>
   );
 }
@@ -576,11 +552,19 @@ function WebStepBody({
 }) {
   const [hintLevel, setHintLevel] = useState(0);
   const webOpenFile = task.cta?.action === "open-file" ? task.cta.openFile : undefined;
-  const isFileActive = activeTabId === webOpenFile;
+  // Python code step (comic-code): owns a starterCode file (tab id = task id,
+  // opened via cta.action "open-editor"). Shown as a file-open button, like a web
+  // build step, not a ✨ CTA — so the code-lesson rail matches the planner rail.
+  const isPyCodeStep = task.starterCode !== undefined;
+  const openTargetId = isPyCodeStep ? task.id : webOpenFile;
+  const openLabel = isPyCodeStep
+    ? `${task.id}.${(task.language ?? "python") === "python" ? "py" : "js"}`
+    : webOpenFile;
+  const isFileActive = activeTabId === openTargetId;
   // The rail CTA only shows when it OPENS something / has a real action behind it
-  // (pick a planner, ship, etc.). A pure "next" story step advances via the beats'
-  // own button in the center, so the rail shows no button for it.
-  const isCtaStep = !webOpenFile && !!task.cta && task.cta.action !== "next";
+  // (make a hero, ship, etc.). A pure "next" story step advances via the center,
+  // so the rail shows no button for it.
+  const isCtaStep = !openTargetId && !!task.cta && task.cta.action !== "next";
   // Block-canvas steps surface hints as a 💡 Hint button IN the canvas toolbar
   // (WebBlockLab), so the rail must NOT also show a hint ladder — one place only.
   const isBlockStep = !!task.blockCanvas;
@@ -613,9 +597,9 @@ function WebStepBody({
         </div>
       )}
 
-      {webOpenFile && (
+      {openTargetId && (
         <button
-          onClick={() => onOpenFile(webOpenFile)}
+          onClick={() => onOpenFile(openTargetId)}
           className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce"
           style={{ color: "#fff", background: "#8839ef", boxShadow: "0 6px 16px rgba(136,57,239,0.28)" }}
           title={isFileActive ? "Focus this file in the editor" : "Open this file in the editor"}
@@ -623,7 +607,7 @@ function WebStepBody({
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
             <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
           </svg>
-          <span className="font-mono truncate">{isFileActive ? webOpenFile : `Open ${webOpenFile}`}</span>
+          <span className="font-mono truncate">{isFileActive ? openLabel : `Open ${openLabel}`}</span>
           {!isFileActive && <span aria-hidden>→</span>}
         </button>
       )}
