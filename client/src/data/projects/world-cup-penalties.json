@@ -64,7 +64,7 @@
               "points": [
                 "🏟️ Training camp: set power and aim (📦 variables)",
                 "🎫 The qualifier: five kicks, one rule (🔁 loops)",
-                "🔔 The knockouts: the whistle starts your kick (⚡ events)",
+                "🔔 The knockouts: the whistle starts your kick (🔔 events)",
                 "🏆 The final: read the keeper (🧩 if/else)"
               ],
               "pointsLayout": "journey"
@@ -1367,9 +1367,9 @@
       "toolbox": "shootout-10",
       "instructions": "THE FINAL! 🏆 Read Mira: 🧤 left → 🎯 aim right, else → aim left. 💪 3, ⚽ shoot. Score all 5!",
       "success": "You read Mira all 5 rounds and scored every kick. Champions, 5-4! 🏆",
-      "intendedSolution": "Inside 🔔 when the whistle: ❓ if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS; only reading Mira all five rounds wins it 5–4.",
+      "intendedSolution": "Inside 🔔 when the whistle: ❓ if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS; only reading Mira all five rounds wins it 5-4.",
       "commonError": "Leaves a branch empty or aims one way every round. Mira saves it, the rival ties you, and a tie is a loss.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF; the best blind line (constant centre) ties 4–4 and a tie is a LOSS; only five perfect reads win 5–4. Lives add stakes, not slack: the intended run loses none.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF; the best blind line (constant centre) ties 4-4 and a tie is a LOSS; only five perfect reads win 5-4. Lives add stakes, not slack: the intended run loses none.",
       "hints": [
         "Mira jumps at the whistle. Read 🧤 before you aim, every round.",
         "Fill BOTH branches: left? → 🎯 aim right; else → 🎯 aim left.",
@@ -1404,7 +1404,7 @@
               "points": [
                 "then → aim right",
                 "else → aim left",
-                "then set power 3 + shoot, ×5"
+                "after the if: set power 3 + shoot (×5)"
               ]
             },
             "teacherNote": "The culmination: read + a full if/else under a best-of-five with a live rival."
