@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore } from "@/store";
-import { ConsoleEntry } from "./ConsolePanel";
+import { ConsoleEntry, ConsolePanel } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
 import { StepTracker } from "./StepTracker";
@@ -241,6 +241,31 @@ export function CodeLabSidebar({
             already own them. A rail copy double-showed each. The rail now stays
             focused on the active STEP + the step list. */}
       </div>
+
+      {/* OUTPUT band — opt-in via lesson.outputInRail (comic-code). The run()
+          output that normally lives in the bottom drawer is pinned here instead,
+          so a scrollable learning-page lesson keeps its output beside the step.
+          The bottom drawer is suppressed for this mode in ProjectWorkspacePage. */}
+      {lesson.outputInRail && (
+        <div
+          className="shrink-0 flex flex-col"
+          style={{ height: 260, borderTop: "1px solid var(--ctp-crust)", background: "var(--ctp-mantle)" }}
+        >
+          <div className="px-4 pt-2 pb-1 flex items-center gap-1.5 shrink-0">
+            <span
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ background: "var(--ctp-green)", boxShadow: "0 0 6px rgba(166,227,161,0.6)" }}
+              aria-hidden
+            />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>
+              Output
+            </span>
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto thin-scroll">
+            <ConsolePanel entries={consoleEntries} onClear={onClearConsole} />
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

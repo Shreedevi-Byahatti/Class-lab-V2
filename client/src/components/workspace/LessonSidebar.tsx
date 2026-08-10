@@ -318,6 +318,10 @@ export type LessonProject = {
   /** Immersive beats: LabConcepts board fills the panel with title + caption +
    *  navigation overlaid (opt-in; unset = classic card layout). */
   immersiveBeats?: boolean;
+  /** codeLab (Python) layout opt-in: pin the run OUTPUT (ConsolePanel) in the
+   *  CodeLabSidebar rail instead of the bottom drawer, for scrollable
+   *  learning-page code lessons (comic-code). Unset = classic bottom drawer. */
+  outputInRail?: boolean;
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via

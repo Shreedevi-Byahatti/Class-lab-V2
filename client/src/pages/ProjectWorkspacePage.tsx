@@ -1582,8 +1582,10 @@ export function ProjectWorkspacePage() {
          *  the rail). Hidden only on the BlockLab tab (kids dropping blocks don't
          *  need a stdout log, and the reclaimed height lets Blockly breathe). It's
          *  an OVERLAY drawer: the tab strip stays pinned at the bottom (~28px) and
-         *  the expanded body FLOATS above it, collapsed until you click a tab. */}
-        {activeTabId !== PSEUDO_TAB.applab && (
+         *  the expanded body FLOATS above it, collapsed until you click a tab.
+         *  Suppressed entirely for `outputInRail` lessons (comic-code) — their
+         *  run output is pinned in the CodeLabSidebar rail instead. */}
+        {activeTabId !== PSEUDO_TAB.applab && !lesson.outputInRail && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather

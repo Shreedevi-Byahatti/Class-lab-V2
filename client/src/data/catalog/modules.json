@@ -43,7 +43,7 @@
     "id": "python-studio",
     "curriculum": "coding-g7-8-demo",
     "title": "Python Studio",
-    "lessonIds": ["comic-origin"]
+    "lessonIds": ["comic-origin", "comic-code"]
   },
   {
     "id": "web-builders",
