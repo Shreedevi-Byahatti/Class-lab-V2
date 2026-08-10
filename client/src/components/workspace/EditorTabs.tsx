@@ -55,6 +55,7 @@ export function EditorTabs({
   conceptsPanel,
   appLabPanel,
   appLabTab,
+  hideAi = false,
 }: {
   projectId: string;
   tabs: EditorTab[];
@@ -77,6 +78,9 @@ export function EditorTabs({
   /** Relabel the App-Lab pseudo-tab (e.g. a math stage that hosts a game board
    *  in the centre, not Blockly). Defaults to "BlockLab". */
   appLabTab?: { label: string; text: string; tint: string };
+  /** Hide the ✨ AI (generate-with-AI) helper — block/no-typing lessons don't
+   *  generate code, so the AI button is noise there. */
+  hideAi?: boolean;
 }) {
   const setCode = useStore((s) => s.setCode);
   const project = useStore((s) => s.projects[projectId]);
@@ -258,7 +262,7 @@ export function EditorTabs({
       </div>
 
       {/* AI assist panel, matches LabChat pill pattern */}
-      {!isOnPseudo && aiOpen && (
+      {!hideAi && !isOnPseudo && aiOpen && (
         <div
           className="px-3 py-3 space-y-2 shrink-0"
           style={{
@@ -322,7 +326,14 @@ export function EditorTabs({
       {/* Content area swaps based on active tab */}
       {activeTabId === PSEUDO_TAB.chatbot && chatbotPanel}
       {activeTabId === PSEUDO_TAB.whiteboard && whiteboardPanel}
-      {activeTabId === PSEUDO_TAB.concepts && conceptsPanel}
+      {/* LabConcepts stays MOUNTED (hidden when inactive) so the current beat
+          survives a switch to a code file and back — it only resets when the
+          STEP changes (ConceptBeatsPlayer's [beats] effect). */}
+      {conceptsPanel && (
+        <div className={activeTabId === PSEUDO_TAB.concepts ? "flex-1 min-h-0 flex flex-col" : "hidden"}>
+          {conceptsPanel}
+        </div>
+      )}
       {activeTabId === PSEUDO_TAB.applab && appLabPanel}
       {!isOnPseudo && activeFile && (
         <div className="flex-1 min-h-0 relative overflow-hidden">
@@ -356,6 +367,7 @@ export function EditorTabs({
             className="absolute top-2 right-3 z-10 flex items-center gap-1.5"
             style={{ pointerEvents: "none" }}
           >
+            {!hideAi && (
             <button
               onClick={() => setAiOpen((v) => !v)}
               type="button"
@@ -375,6 +387,7 @@ export function EditorTabs({
               </svg>
               ✨ AI
             </button>
+            )}
             <button
               onClick={onRun}
               disabled={running}

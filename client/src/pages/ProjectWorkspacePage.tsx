@@ -12,6 +12,7 @@ import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
 import { assembleDoc, type WebFile } from "@/lib/webPreview";
+import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
@@ -109,6 +110,7 @@ export function ProjectWorkspacePage() {
   const startTimer = useStore((s) => s.startTimer);
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
+  const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
   const putAsset = useStore((s) => s.putAsset);
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
@@ -134,6 +136,9 @@ export function ProjectWorkspacePage() {
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
+  // Block steps hide the Console, so their Check result shows in the WebBlockLab
+  // header instead (green on pass, amber "not done yet" on a miss).
+  const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
   // runtime:"web" — imperative handle to the phone-frame preview (set a fresh
   // srcDoc + resolve on load/error). Logs/errors from the sandbox flow here.
   const phonePreviewRef = useRef<PhonePreviewHandle | null>(null);
@@ -235,7 +240,11 @@ export function ProjectWorkspacePage() {
         // current step's content rather than a blank editor. The rail's THIS
         // STEP cell carries the same instructions.
         if (l.sidebarMode === "codeLab") {
-          setActiveTabId(PSEUDO_TAB.concepts);
+          // A block step lands on the canvas (BlockLab); every other codeLab step
+          // lands on its LabConcepts reader.
+          const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
+          const onBlockStep = l.runtime === "web" && !!cur?.blockCanvas;
+          setActiveTabId(onBlockStep ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
           return;
         }
         const k2 = isK2AgeBand(l.ageBand);
@@ -396,10 +405,13 @@ export function ProjectWorkspacePage() {
   // unchanged for the comic + all 15 existing lessons.
   async function runWeb() {
     if (!lesson || !project) return;
+    // Read the LATEST buffers from the store (not the render-closure `project`),
+    // so a block step's Check grades the source WebBlockLab just flushed.
+    const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? project.codeBuffers;
     const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({
       name: f.name,
       language: f.language,
-      text: project.codeBuffers[f.name] ?? "",
+      text: bufs[f.name] ?? "",
     }));
     const doc = assembleDoc(webFiles);
     const byLang = (lang: string) =>
@@ -407,6 +419,7 @@ export function ProjectWorkspacePage() {
     const web = { html: byLang("html"), css: byLang("css"), js: byLang("javascript") };
 
     setRunning(true);
+    setWebCheckMsg(null); // clear any prior "not done yet" before re-grading
     setBottomTab("console");
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running your app…", ts: Date.now() }]);
     let previewOk = true;
@@ -440,11 +453,17 @@ export function ProjectWorkspacePage() {
           const nextT = lesson.tasks[idx + 1];
           if (nextT) selectTask(nextT.id);
         } else {
+          const blockStep = lesson.runtime === "web" && !!taskDef?.blockCanvas;
+          const why = verdict.message ?? "your app ran, but it doesn't meet this step's goal yet.";
+          // Block steps hide the Console, so surface the miss in the canvas header.
+          if (blockStep) setWebCheckMsg({ ok: false, text: "Not done yet — peek at the 💡 hints, add the missing block, then tap ✓ Check again." });
           setOutput((c) => [
             ...c,
             {
               kind: "info",
-              text: `Not done yet — ${verdict.message ?? "your app ran, but it doesn't meet this step's goal yet."} Tap ✨ AI next to Run if you want help, then Run again.`,
+              text: blockStep
+                ? `Not done yet — ${why} Peek at the 💡 hints, add the missing block, then tap ✓ Check again.`
+                : `Not done yet — ${why} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -458,6 +477,31 @@ export function ProjectWorkspacePage() {
     } finally {
       setRunning(false);
     }
+  }
+
+  // Block steps: write generated source into the SAME buffers the grader reads,
+  // then refresh the live phone preview WITHOUT grading (grading is on Check →
+  // run()). Files without a block-hat (e.g. style.css) keep their seeded starter.
+  function handleBlockSource(g: { html?: string; css?: string; js?: string }) {
+    // Fill the pick ({planner_title}/{theme_color}) into the block-generated
+    // source, so the base CSS's `--theme` + the title reflect the student's pick.
+    const sheet = project?.characterSheet ?? {};
+    const filled = {
+      html: g.html === undefined ? undefined : fillTemplate(g.html, sheet),
+      css: g.css === undefined ? undefined : fillTemplate(g.css, sheet),
+      js: g.js === undefined ? undefined : fillTemplate(g.js, sheet),
+    };
+    const pick = (lang: string) => (lang === "html" ? filled.html : lang === "css" ? filled.css : lang === "javascript" ? filled.js : undefined);
+    for (const f of lesson?.files ?? []) {
+      const genText = pick(f.language);
+      if (genText !== undefined) setCode(projectId, f.name, genText);
+    }
+    const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? {};
+    const webFiles: WebFile[] = (lesson?.files ?? []).map((f) => {
+      const genText = pick(f.language);
+      return { name: f.name, language: f.language, text: genText ?? bufs[f.name] ?? "" };
+    });
+    void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
   }
 
   async function run() {
@@ -763,7 +807,15 @@ export function ProjectWorkspacePage() {
         return;
       }
       case "next": {
-        // Advance to the next task in the lesson
+        // Advance to the next task. A "next" step is a teach/read page (no
+        // block canvas), so mark it done + unlock its concepts here too — the
+        // rail Continue button then records real progress (completion + concept
+        // unlocks move the header counters), not just navigation.
+        if (!task.blockCanvas) {
+          stopTimer(projectId, task.id);
+          markTaskComplete(projectId, task.id);
+          unlockConcepts(task.conceptIds ?? [], projectId, task.id);
+        }
         const idx = lesson?.tasks.findIndex((t) => t.id === task.id) ?? -1;
         const nextTask = lesson?.tasks[idx + 1];
         if (nextTask) selectTask(nextTask.id);
@@ -923,6 +975,7 @@ export function ProjectWorkspacePage() {
       if (isActivityStep(t)) {
         return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
+      const isBuild = lesson.runtime === "web" && !!t.blockCanvas;
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
@@ -930,6 +983,9 @@ export function ProjectWorkspacePage() {
         introducesConcept: t.introducesConcept,
         projectId,
         taskId: t.id,
+        // Block-canvas step viewed in the reader → a compact "build step" card
+        // (goal + go-to-canvas), not the bare title fallback.
+        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab) } : {}),
       };
     });
     // Every Tiny step plays its LabConcepts beats first in the center; the
@@ -937,17 +993,40 @@ export function ProjectWorkspacePage() {
     // activity live in ONE step (the Robo model).
     // Gated to lessons that use teach steps so Robo (no teach steps) is
     // untouched and keeps its own no-auto-sync flow.
-    if (lesson.tasks.some((x) => x.stageType === "teach")) {
-      // Entering a new step → land on its LabConcepts slide first (story/
-      // concept), so the child reads the beat before coding; the beat's
-      // "Let's try!" then hands off to BlockLab. Teachers reported that on step
-      // complete the page opened BlockLab (empty canvas) instead of the next
-      // step's concept, this makes every step concept-first. This effect fires
-      // only on step change (deps below), NOT on tab clicks, so it never yanks
-      // the kid off BlockLab mid-step.
+    // Land each step on the right center tab, on step change only (deps below),
+    // never on tab clicks — so it can't yank the kid off their canvas mid-step.
+    // A block step → the canvas (BlockLab); a teach/story/concept step → its
+    // LabConcepts reader. Applies to lessons that use teach steps (Tiny) OR block
+    // steps (planner-blocks); Robo (neither) keeps its own no-auto-sync flow.
+    const onBlockStep = lesson.runtime === "web" && !!t.blockCanvas;
+    const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
+    // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
+    // child chose to PAGE within the reader, so honor the concepts tab instead
+    // of yanking them onto the canvas. Consume-once — a later real step change
+    // (rail selection / primary button) has the flag false and lands normally.
+    // (Previously the flag was written but never read — arrowing onto any block
+    // step force-flipped to the canvas, the erratic-arrow bug.)
+    if (browsingConceptsRef.current) {
       browsingConceptsRef.current = false;
+    } else if (onBlockStep) {
+      setWebCheckMsg(null);
+      setActiveTabId(PSEUDO_TAB.applab);
+    } else if (usesTeachOrBlocks) {
       setActiveTabId(PSEUDO_TAB.concepts);
     }
+  }, [lesson, currentTaskIdForSync, projectId]);
+
+  // Keep the live phone preview showing the LATEST built app on every step —
+  // including teach steps ("watch it come alive") and the ship-it "look what you
+  // built" payoff. WebBlockLab only re-renders the preview on BLOCK steps (on
+  // block change), so on a teach step the phone would otherwise sit on stale/
+  // blank glass. Re-assemble the saved code buffers and re-run on step change.
+  useEffect(() => {
+    if (lesson?.runtime !== "web") return;
+    const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? {};
+    const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: bufs[f.name] ?? "" }));
+    if (webFiles.every((f) => !f.text)) return; // nothing built yet
+    void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
   }, [lesson, currentTaskIdForSync, projectId]);
 
 
@@ -1108,6 +1187,23 @@ export function ProjectWorkspacePage() {
   // dropped (no drawing board / blocks in text-coding). Stays DARK (never the
   // tinyDesign light chrome).
   const isCodeLab = lesson.sidebarMode === "codeLab";
+  // runtime:"web" block-authoring: this step swaps the code editor for the
+  // Blockly canvas (WebBlockLab). Gated on the per-task `blockCanvas` flag, so
+  // every other step / lesson / runtime is untouched.
+  const currentTaskDef = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const isBlocksStep = lesson.runtime === "web" && !!currentTaskDef?.blockCanvas;
+  // The 3-hat canvas seed (first block step's starterBlocks), with the pick's
+  // {planner_title} filled so the block face + phone show the chosen title. Only
+  // used on the FIRST canvas mount; the saved project-level `blocks` wins after.
+  const blockSeedRaw = lesson.tasks.find((t) => t.blockCanvas && t.starterBlocks)?.starterBlocks;
+  const blockSeed = (() => {
+    if (!blockSeedRaw) return undefined;
+    try {
+      return JSON.parse(fillTemplate(JSON.stringify(blockSeedRaw), project?.characterSheet ?? {}));
+    } catch {
+      return blockSeedRaw;
+    }
+  })();
 
   // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
   //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
@@ -1147,14 +1243,41 @@ export function ProjectWorkspacePage() {
     const loadAt = (idx: number) => {
       const n = navigable[idx];
       if (!n) return;
-      // Slide-level browsing: stay on the LabConcepts tab even if this step
-      // has no beats (the auto-switch reads this flag and won't go to BlockLab).
+      // Arrows are REAL forward navigation, not peek-only: when advancing PAST a
+      // pure READING page, mark it done + unlock its concepts (mirrors the rail
+      // Continue button) so paging forward records progress instead of leaving
+      // the header at "0/5". STRICTLY scoped so it can NEVER auto-complete a step
+      // that carries a gated activity: codeLab lessons ONLY (excludes every
+      // beats/stepFocus lesson — Tiny/pizza/robo/etc., where a maze/activity
+      // step must be SOLVED, not paged past), and only a step with no
+      // stageType, no blockCanvas, and a plain "next"/no cta (excludes
+      // character-sheet/image/open-editor/download work steps).
+      const leaving = currentConceptIdx >= 0 ? navigable[currentConceptIdx] : undefined;
+      const leavingIsReadPage =
+        !!leaving &&
+        leaving.kind === "theory" &&
+        lesson.sidebarMode === "codeLab" &&
+        !leaving.task.blockCanvas &&
+        !leaving.task.stageType &&
+        (!leaving.task.cta || leaving.task.cta.action === "next");
+      if (idx > currentConceptIdx && leavingIsReadPage && leaving) {
+        const lt = leaving.task;
+        if (!(project?.completedTaskIds ?? []).includes(lt.id)) {
+          stopTimer(projectId, lt.id);
+          markTaskComplete(projectId, lt.id);
+          unlockConcepts(lt.conceptIds ?? [], projectId, lt.id);
+        }
+      }
+      // Slide-level browsing: stay on the LabConcepts tab even if this step is a
+      // block step (the sync effect reads browsingConceptsRef and won't yank to
+      // the canvas). onBuild lets the build-step card jump to the canvas.
       browsingConceptsRef.current = true;
       selectTask(n.task.id);
       setActiveTabId(PSEUDO_TAB.concepts);
       if (n.kind === "activity") {
         setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });
       } else if (n.kind === "theory") {
+        const isBuild = lesson.runtime === "web" && !!n.task.blockCanvas;
         setLabConcepts({
           kind: "theory",
           theory: n.task.theory ?? titleTheory(n.task),
@@ -1162,6 +1285,7 @@ export function ProjectWorkspacePage() {
           introducesConcept: n.task.introducesConcept,
           projectId,
           taskId: n.task.id,
+          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab) } : {}),
         });
       } else if (n.kind === "quiz" && n.task.quiz) {
         setLabConcepts({
@@ -1194,15 +1318,24 @@ export function ProjectWorkspacePage() {
             // it plainly ("Make the pizza") instead of the generic "Let's try".
             return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
           }
+          // Block step: the finish button sends the kid to the canvas — it never
+          // advances (completion is via ✓ Check), so name it "Build it".
+          if (cur && lesson.runtime === "web" && cur.blockCanvas) return "🧩 Build it →";
           // codeLab: the last beat's button IS the step's action, so name it for
           // that action (open the editor / capture the sheet / generate / ship).
           const act = cur?.cta?.action;
           const lbl = cur?.cta?.label;
           if (act === "open-editor") return "Let's try! →";
+          if (act === "open-file") return `Open ${cur?.cta?.openFile ?? "the file"} →`;
           if (act === "character-sheet") return `${lbl ?? "Create my hero"} →`;
           if (act === "image") return `${lbl ?? "Make it"} ✨`;
           if (act === "upload") return `${lbl ?? "Add it"} →`;
           if (act === "visit-portfolio") return `${lbl ?? "Finish"} →`;
+          if (act === "download-app") return `${lbl ?? "Ship it"} →`;
+          // A pure "next" story step advances from the beats' own button; if it
+          // carries a label (e.g. "Start building"), use it so the rail needs no
+          // duplicate CTA (the rail suppresses the button for "next").
+          if (act === "next" && lbl) return `${lbl} →`;
           const i = cur ? lesson.tasks.findIndex((x) => x.id === cur.id) : -1;
           const next = i >= 0 ? lesson.tasks[i + 1] : undefined;
           return next ? "Next →" : "Finish →";
@@ -1247,6 +1380,11 @@ export function ProjectWorkspacePage() {
             // codeLab: the beats deliver the student into the code — open + focus
             // the task's .py file. Completion still comes from running the code.
             handleTaskCta("open-editor", t);
+          } else if (lesson.sidebarMode === "codeLab" && t && lesson.runtime === "web" && t.blockCanvas) {
+            // Block step: the finish button sends the kid to the canvas to BUILD.
+            // It must NEVER mark-complete/advance — that would skip the coding. The
+            // step completes ONLY via ✓ Check (runWeb grading).
+            setActiveTabId(PSEUDO_TAB.applab);
           } else if (lesson.sidebarMode === "codeLab" && t) {
             // codeLab steps carry no stageType. If the step has a TOOL action
             // (capture the Character Sheet, generate an image, upload, ship), the
@@ -1254,7 +1392,10 @@ export function ProjectWorkspacePage() {
             // when it finishes. A pure read step (intro / watch-video) marks done
             // + advances (or ships if it's the last step).
             const act = t.cta?.action;
-            if (act === "character-sheet" || act === "image" || act === "upload" || act === "quiz" || act === "visit-portfolio") {
+            if (act === "character-sheet" || act === "image" || act === "upload" || act === "quiz" || act === "visit-portfolio" || act === "open-file" || act === "download-app") {
+              // open-file: the beats hand the student into the code — OPEN + focus
+              // the file (like the rail's "Open <file>" button). Completion still
+              // comes from Running the code, so do NOT mark done here.
               handleTaskCta(act, t);
             } else {
               stopTimer(projectId, t.id);
@@ -1347,6 +1488,26 @@ export function ProjectWorkspacePage() {
       />
     ) : null;
 
+  // runtime:"web" block steps host the block canvas as the BlockLab center TAB
+  // (inside EditorTabs), so the tab strip, LabConcepts, LabChat, BugReport and
+  // step navigation all stay — the canvas replaces only the editor, not the shell.
+  const webBlockLabNode =
+    isBlocksStep && currentTaskDef ? (
+      <WebBlockLab
+        key={projectId}
+        projectId={projectId}
+        toolbox={currentTaskDef.blockCanvas?.toolbox}
+        initialBlocks={project?.appLabProjects?.[projectId]?.blocks}
+        starterBlocks={blockSeed}
+        onSource={handleBlockSource}
+        onSaveBlocks={(b) => setAppLabBlocks(projectId, b)}
+        onCheck={run}
+        running={running}
+        checkMsg={webCheckMsg}
+        hints={currentTaskDef.hints}
+      />
+    ) : null;
+
   return (
     <div className="h-full flex">
       {/* Files sidebar hides ENTIRELY on the BlockLab tab, the kid said
@@ -1374,7 +1535,9 @@ export function ProjectWorkspacePage() {
         <div className="flex-1 min-h-0 flex flex-col">
           <EditorTabs
             projectId={projectId}
-            tabs={tabs}
+            /* Block steps: the blocks own the code, so hide the editable file tabs
+             * (the read-only "See the code" panel lives inside the canvas). */
+            tabs={isBlocksStep ? [] : tabs}
             activeTabId={activeTabId}
             onActivate={(id) => {
               setActiveTabId(id);
@@ -1385,15 +1548,22 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
-            /* Concy (LabChat) is restored as a center tab in codeLab too, its
-             * familiar spot (it also keeps a collapsed cell in the rail). LabBoard
-             * + BlockLab center tabs stay dropped: no drawing board or blocks in a
-             * text-coding lesson. The LabConcepts reader stays for theory/quiz. */
+            /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
+             * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
+             * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */
             chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isCodeLab ? undefined : appLabNode}
-            appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
+            appLabPanel={isBlocksStep ? webBlockLabNode : isCodeLab ? undefined : appLabNode}
+            appLabTab={
+              isBlocksStep
+                ? { label: "🧩 Build with blocks", text: "Blocks", tint: "#7C4DFF" }
+                : isMathStage
+                  ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                  : undefined
+            }
+            /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
+            hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
@@ -1621,6 +1791,8 @@ export function ProjectWorkspacePage() {
         <CharacterSheetModal
           projectId={projectId}
           fields={characterTask.cta?.fields ?? []}
+          title={characterTask.cta?.title}
+          kicker={characterTask.cta?.kicker}
           saveLabel={characterTask.cta?.label ? `${characterTask.cta.label} →` : undefined}
           onClose={() => { setFabOpen(null); setCharacterTask(null); }}
           onSaved={() => {
@@ -1675,10 +1847,10 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
-      {introOpen && !getOnboarding(projectId) && (
+      {(introOpen || storyReplay) && !getOnboarding(projectId) && (
         <ProjectIntroOverlay
           project={lesson}
-          onClose={() => { setIntroOpen(false); markIntroSeen(projectId); }}
+          onClose={() => { setIntroOpen(false); setStoryReplay(false); markIntroSeen(projectId); }}
           onLetsStart={() => {
             // K-2 path: the splash already carried task 1's video, so clicking
             // "Let's start" credits task 1, advances to the next task and

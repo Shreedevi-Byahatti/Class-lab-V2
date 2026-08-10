@@ -378,6 +378,19 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
   background: var(--ctp-surface1);
 }
 
+/* ALWAYS-visible slim scrollbar — the codeLab web rail's step region uses this so
+ * it's obvious the area scrolls (the hover-only scrollbars above hide the track).
+ * Light, hardcoded so it reads on the white rail regardless of app theme. */
+.rail-scroll { scrollbar-width: thin; scrollbar-color: #c3c8d6 transparent; }
+.rail-scroll::-webkit-scrollbar { width: 10px; }
+.rail-scroll::-webkit-scrollbar-track { background: transparent; }
+.rail-scroll::-webkit-scrollbar-thumb {
+  background: #c3c8d6;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+}
+.rail-scroll::-webkit-scrollbar-thumb:hover { background: #a9b0c2; }
+
 /* LabChat composer pill: subtle pink glow when the textarea inside is focused. */
 .chat-pill:focus-within {
   border-color: var(--snap-pink) !important;
@@ -781,4 +794,64 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 }
 @media (max-height: 640px) {
   .sprout-rail__chrome { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+}
+
+/* WebBlockLab (EduBlocks web-block canvas) — make the category flyout read as a
+   proper opaque drawer with a soft shadow + rounded right edge. Scoped to
+   .web-block-lab so it never touches the maze/Robo Blockly flyouts. */
+.web-block-lab .blocklyFlyout {
+  filter: drop-shadow(4px 0 12px rgba(80, 60, 140, 0.20));
+}
+.web-block-lab .blocklyFlyoutBackground {
+  /* !important: Blockly sets the flyout fill via an inline style, which a plain
+     stylesheet rule can't override. This makes the drawer a solid light-lavender
+     panel (distinct from the white canvas) instead of the near-invisible default.
+     NO stroke: a stroked background draws a 1px vertical line when the flyout
+     collapses to zero width on close (a zero-width fill is invisible, a stroke
+     is not). The fill + parent drop-shadow give the drawer its edge instead. */
+  fill: #f4f1fb !important;
+  fill-opacity: 1 !important;
+  stroke: none !important;
+}
+/* Suppress the visible Blockly scrollbars (same approach as .applab-merged-toolbox):
+   keep scroll/pan BEHAVIOR, hide the bars. Without this, the flyout's own vertical
+   scrollbar is a sibling of the flyout SVG, so it stays on screen as a stray
+   vertical band after the drawer closes. Pan still works via drag + wheel. */
+.web-block-lab .blocklyScrollbarVertical,
+.web-block-lab .blocklyScrollbarHorizontal,
+.web-block-lab .blocklyScrollbarHandle,
+.web-block-lab .blocklyScrollbarBackground,
+.web-block-lab .blocklyFlyoutScrollbar {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Drawer TABS (the palette categories on the left) read as obvious, tappable
+   button-cards — kids didn't realise the tiny far-edge labels were clickable
+   drawers. Give each a white rounded card + shadow + hover, a bit wider so the
+   "JavaScript" label doesn't crowd. */
+.web-block-lab .blocklyToolboxDiv {
+  min-width: 118px !important;
+  padding: 4px 2px !important;
+}
+.web-block-lab .blocklyToolboxCategory {
+  margin: 5px 6px !important;
+  padding: 8px 8px !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  border: 1.5px solid #ece7fb !important;
+  box-shadow: 0 1px 3px rgba(80, 60, 140, 0.12) !important;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.web-block-lab .blocklyToolboxCategory:hover {
+  background: #f6f2ff !important;
+  box-shadow: 0 4px 10px rgba(80, 60, 140, 0.18) !important;
+  transform: translateY(-1px);
+}
+.web-block-lab .blocklyToolboxCategoryLabel {
+  font-size: 14px !important;
+  font-weight: 800 !important;
 }
