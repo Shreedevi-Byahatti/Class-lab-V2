@@ -1720,7 +1720,7 @@ export function ProjectWorkspacePage() {
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
-              <div className="mt-1" style={{ height: 224, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
+              <div className="mt-1" style={{ height: 426, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
                 <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." />
               </div>
             ) : undefined
