@@ -915,6 +915,31 @@ export function ProjectWorkspacePage() {
   // opened on optimistic local state and then closed when server progress
   // arrived.
   const [stateReady, setStateReady] = useState(false);
+
+  // comic-code (outputInRail): mirror a freshly GENERATED image (hero.png /
+  // strip.png) into the Output rail, so an AI-image step SHOWS its result there,
+  // like a code step shows its run output. Baseline the existing assets once
+  // state is loaded (so a reload doesn't re-dump old art); only assets added
+  // AFTER that push a preview entry into the console.
+  const surfacedAssetsRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!lesson?.outputInRail || !stateReady) return;
+    const ids = project?.assetIds ?? [];
+    if (surfacedAssetsRef.current === null) { surfacedAssetsRef.current = new Set(ids); return; }
+    const seen = surfacedAssetsRef.current;
+    const freshImgs = ids
+      .filter((id) => !seen.has(id))
+      .map((id) => assets[id])
+      .filter((a): a is NonNullable<typeof a> => !!a && /\.(png|webp|jpe?g|gif)$/i.test(a.filename));
+    ids.forEach((id) => seen.add(id));
+    if (freshImgs.length > 0) {
+      setOutput((c) => [
+        ...c,
+        ...freshImgs.map((a) => ({ kind: "image" as const, name: a.filename, dataUrl: a.public_url, ts: Date.now() })),
+      ]);
+    }
+  }, [project?.assetIds, assets, lesson?.outputInRail, stateReady]);
+
   useEffect(() => {
     // Wait until the real project state is loaded before deciding, otherwise
     // we'd open on optimistic "fresh" state and flash closed when the server
@@ -1696,7 +1721,7 @@ export function ProjectWorkspacePage() {
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
               <div className="mt-1" style={{ height: 224, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
-                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." />
               </div>
             ) : undefined
           }
