@@ -6,7 +6,7 @@
   "estimatedMinutes": 45,
   "stage": "maze",
   "sidebarMode": "stepFocus",
-  "thumbnail": "/pets/cat.png",
+  "thumbnail": "/robo/slide-1.webp",
   "outputs": {
     "primary": "robo-big-day-out.app",
     "portfolioThumbnail": "/pets/cat.png"

@@ -68,8 +68,16 @@
             "say": "Here are two pizzas that are exactly the same size. The first is cut into 4 slices. The second is cut into 8 slices. Each pizza has one red slice. Which red slice do you think is bigger? Take your best guess, it is okay if you are not sure yet.",
             "figure": {
               "kind": "comparePizzas",
-              "a": { "n": 4, "shaded": 1, "label": "Cut into 4" },
-              "b": { "n": 8, "shaded": 1, "label": "Cut into 8" }
+              "a": {
+                "n": 4,
+                "shaded": 1,
+                "label": "Cut into 4"
+              },
+              "b": {
+                "n": 8,
+                "shaded": 1,
+                "label": "Cut into 8"
+              }
             },
             "options": [
               {
@@ -149,7 +157,13 @@
               },
               "numberLine": {
                 "ticks": 2,
-                "marks": [{ "n": 2, "m": 1, "label": "1/2" }]
+                "marks": [
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2"
+                  }
+                ]
               }
             },
             "teacherNote": "PHASE 2: Concept Mini-Demo. ONE visual model + the definition, no formula lecture. (Two old re-explanation beats merged into this one.)"
@@ -237,7 +251,13 @@
               },
               "numberLine": {
                 "ticks": 4,
-                "marks": [{ "n": 4, "m": 1, "label": "1/4" }]
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4"
+                  }
+                ]
               }
             },
             "teacherNote": "PHASE 3: SEE IT: number of fair sharers = the denominator. (Old separate worked-example beat trimmed as a re-explanation.)"
@@ -299,8 +319,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 4, "m": 1, "label": "1/4", "tone": "a" },
-                  { "n": 8, "m": 1, "label": "1/8", "tone": "b" }
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 1,
+                    "label": "1/8",
+                    "tone": "b"
+                  }
                 ]
               },
               "points": [
@@ -403,7 +433,13 @@
               },
               "numberLine": {
                 "ticks": 4,
-                "marks": [{ "n": 4, "m": 3, "label": "3/4" }]
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 3,
+                    "label": "3/4"
+                  }
+                ]
               }
             },
             "teacherNote": "NAMING THE NUMERATOR (previously only in teacher notes): name the TOP number in plain words, right where the child first counts more than one part (3 of 4). Pair the area model with the number line so 3/4 reads as one amount near the whole, not 'a 3 and a 4'."
@@ -749,8 +785,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 4, "m": 1, "label": "1/4", "tone": "a" },
-                  { "n": 8, "m": 1, "label": "1/8", "tone": "b" }
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 1,
+                    "label": "1/8",
+                    "tone": "b"
+                  }
                 ]
               }
             },
@@ -797,5 +843,6 @@
         ]
       }
     }
-  ]
+  ],
+  "thumbnail": "/tiny/pizza/nonna-apron.webp"
 }
