@@ -646,6 +646,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "css-styling",
