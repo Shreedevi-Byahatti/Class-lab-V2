@@ -1,12 +1,31 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import projectIndex from "@/data/projects/index.json";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
-import { isStudentVisible } from "@/lib/catalog";
+import {
+  getCurricula,
+  getModules,
+  getLesson,
+  conceptsOf,
+  getConcept,
+  isStudentVisible,
+  type Lesson,
+  type ConceptRef,
+} from "@/lib/catalog";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
+import {
+  isStudentSession,
+  getStudentInfo,
+  getStudentToken,
+  setStudentSession,
+  type StudentInfo,
+} from "@/lib/studentSession";
+import { getRoomContext, leaveRoom } from "@/lib/roomContext";
+import { apiPlayHello } from "@/lib/api";
 
+/** Card / hero view-model. Everything here now comes from the frozen catalog
+ *  accessor (titles/subtitles/minutes/concepts) — no more @/data/projects
+ *  imports or the hardcoded CONCEPT_BY_PROJECT map. */
 type ProjectListEntry = {
   id: string;
   title: string;
@@ -17,45 +36,35 @@ type ProjectListEntry = {
   concept?: string;
 };
 
-/** Kid/teacher-friendly core concept per project, surfaced as a badge so it's
- *  clear what each lesson TEACHES, not just its story. Sourced from the module's
- *  authored concept labels; Robo (the multi-concept flagship) gets a general tag. */
-const CONCEPT_BY_PROJECT: Record<string, string> = {
-  "robo-big-day-out": "Coding basics",
-  "robo-junior": "Coding basics",
-  "archery-game": "Coordinates & logic",
-  "world-cup-penalties": "Events & variables",
-  "comic-origin": "Python basics",
-  "hero-comic-studio": "Python basics",
-  "planner-blocks": "Web dev basics",
-  ...Object.fromEntries(
-    (codingFundamentals.lessons as { projectId?: string; concept?: string }[])
-      .filter((l) => l.projectId && l.concept)
-      .map((l) => [l.projectId as string, l.concept as string]),
-  ),
+/** Map a catalog Lesson → the card/hero view-model. The single `concept` badge
+ *  shows the lesson's PRIMARY concept (its first), resolved through the accessor
+ *  (`getConcept`); the focused demo view renders the full concept chip set. */
+function lessonToEntry(l: Lesson): ProjectListEntry {
+  const primaryId = l.concepts[0];
+  const primary = primaryId ? getConcept(primaryId) : undefined;
+  return {
+    id: l.id,
+    title: l.title,
+    subtitle: l.subtitle ?? "",
+    ageBand: l.ageBand ?? "",
+    estimatedMinutes: l.estimatedMinutes ?? 0,
+    thumbnail: l.thumbnail ?? undefined,
+    concept: primary?.title,
+  };
+}
+
+/** A module + its student-visible lessons, in authored (lessonIds) order. */
+type ModuleGroup = {
+  id: string;
+  title: string;
+  lessons: Lesson[];
 };
 
 export function LandingPage() {
   const studentName = useStore((s) => s.studentName);
   const profileHandle = useStore((s) => s.profile.handle);
   const projects = useStore((s) => s.projects);
-  const [items, setItems] = useState<ProjectListEntry[]>([]);
 
-  useEffect(() => {
-    Promise.all(
-      (projectIndex as string[]).map(async (id) => {
-        const m = await import(`@/data/projects/${id}.json`);
-        const j = m.default as ProjectListEntry;
-        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail, concept: CONCEPT_BY_PROJECT[id] };
-      }),
-    ).then(setItems);
-  }, []);
-
-  // Students see only THEIR OWN type's projects; teachers/admins see all.
-  //   • demo student  → demo project(s) only (non-tiny, e.g. robo), always open
-  //   • paid student  → their paid curriculum (tiny-*), with lock state
-  //   • teacher/admin → everything
-  // (coding-fundamentals* are stray ids, never listed.)
   // Reactive student session: a mid-class unlock (teacher unlocks a lesson while
   // the kid's tab is open) only reaches the client via /hello, which is
   // otherwise called once at link-open. Re-hello on landing so a reload / re-nav
@@ -87,48 +96,74 @@ export function LandingPage() {
         /* offline / transient, keep the last-known session */
       });
   }, []);
-  const isPaidStudent = student?.type === "paid";
-  const unlockedSet = new Set(student?.unlocked ?? []);
-  const flat = items.filter((p) => {
-    if (p.id.startsWith("coding-fundamentals")) return false;
-    if (!student) return true; // teacher / admin
-    // Teacher-preview / draft lessons (e.g. the Grade 7-8 Python comics, with AI
-    // spend) must never show to a demo student mid-class. Gate on the catalog
-    // STATUS (source of truth) — rename-proof, unlike the old `comic-` prefix
-    // check which a renamed id (hero-comic-studio) silently evaded.
-    if (student && !isStudentVisible(p.id)) return false;
-    return isPaidStudent ? p.id.startsWith("tiny-") : !p.id.startsWith("tiny-");
-  });
-  // Only a PAID student has locks (demo rooms have no module mapping, so the
-  // demo project is always unlocked). A not-yet-unlocked lesson is locked.
-  const isLocked = (id: string) => isPaidStudent && !unlockedSet.has(id);
 
-  // Split by ACTUAL progress (not merely "has an entry"): a freshly Refreshed
-  // project keeps a clean entry, zero completed/won tasks, and should read as
-  // New again, exactly like a never-opened one. So "new" = no progress, not
-  // "no entry".
+  // Three viewer modes, driven off the session:
+  //   demo    — a demo student (type !== "paid"): ONE linked project, always open
+  //   paid    — a paid classroom student: their curriculum's modules, with locks
+  //   teacher — no student session (teacher/admin): the catalog, published, no locks
+  const mode: "demo" | "paid" | "teacher" =
+    student == null ? "teacher" : student.type === "paid" ? "paid" : "demo";
+
+  // Local per-lesson progress → status badge. Kept EXACTLY as before (no new
+  // progress endpoint): "new" = no progress (not merely "no entry"), so a
+  // Refreshed lesson reads as New again like a never-opened one.
   const hasProgress = (id: string) => {
     const st = projects[id];
     return !!st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0);
   };
-  const done = flat.filter((p) => projects[p.id]?.completedAt);
-  const inProgress = flat.filter((p) => !projects[p.id]?.completedAt && hasProgress(p.id));
-  const todo = flat.filter((p) => !projects[p.id]?.completedAt && !hasProgress(p.id));
-  const inProgressSorted = inProgress.slice().sort((a, b) => {
-    const ta = projects[a.id]?.startedAt ?? 0;
-    const tb = projects[b.id]?.startedAt ?? 0;
-    return tb - ta;
-  });
-  // One unified tray, ordered: in-progress (most recent first) → fresh → done.
-  const allProjects = [...inProgressSorted, ...todo, ...done];
   const statusOf = (id: string): "new" | "in-progress" | "done" =>
     projects[id]?.completedAt ? "done" : hasProgress(id) ? "in-progress" : "new";
-  // The most-recent in-progress project is featured in "Pick up where you left
-  // off"; the tray below lists everything else (no duplicate of the featured).
-  const mostRecent = inProgressSorted[0];
-  const gridItems = allProjects.filter((p) => p.id !== mostRecent?.id);
+
+  // Demo mode: the single project the room's play-link points to.
+  const demoLesson = mode === "demo" && student ? getLesson(student.projectId) : undefined;
+
+  // Paid / teacher modes: the paid curriculum's modules → visible lessons.
+  // Resolve the paid curriculum WITHOUT the student's grade (P3.2 adds grade to
+  // the session); today there is exactly one paid coding curriculum.
+  const paidCurriculum = getCurricula({ course: "coding" }).find((c) => c.audience === "paid");
+  const moduleGroups: ModuleGroup[] =
+    mode === "demo" || !paidCurriculum
+      ? []
+      : getModules(paidCurriculum.id)
+          .map((module) => ({
+            id: module.id,
+            title: module.title,
+            // Preserve authored lessonIds order; keep only student-visible
+            // (published) lessons — teacher-preview/draft lessons never list.
+            lessons: module.lessonIds
+              .map((id) => getLesson(id))
+              .filter((l): l is Lesson => Boolean(l))
+              .filter((l) => isStudentVisible(l.id)),
+          }))
+          .filter((g) => g.lessons.length > 0);
+
+  // Locks: only a PAID student has them; a lesson not in `unlocked` is locked.
+  // (Teacher/admin sees everything unlocked; demo has no module mapping.)
+  const unlockedSet = new Set(student?.unlocked ?? []);
+  const isLocked = (id: string) => mode === "paid" && !unlockedSet.has(id);
+
+  // Banner stat counts + "continue" hero come from the lessons actually on
+  // screen for this viewer.
+  const statLessons: Lesson[] =
+    mode === "demo" ? (demoLesson ? [demoLesson] : []) : moduleGroups.flatMap((g) => g.lessons);
+  const doneCount = statLessons.filter((l) => projects[l.id]?.completedAt).length;
+  const inProgressLessons = statLessons.filter(
+    (l) => !projects[l.id]?.completedAt && hasProgress(l.id),
+  );
+  const inProgressCount = inProgressLessons.length;
+
+  // "Pick up where you left off": the most-recent in-progress, non-locked lesson
+  // (paid + teacher journeys). Demo has its own focused Play CTA instead.
+  const mostRecentLesson = inProgressLessons
+    .filter((l) => !isLocked(l.id))
+    .slice()
+    .sort((a, b) => (projects[b.id]?.startedAt ?? 0) - (projects[a.id]?.startedAt ?? 0))[0];
+  const mostRecent =
+    mode !== "demo" && mostRecentLesson ? lessonToEntry(mostRecentLesson) : undefined;
 
   const greetName = profileHandle || studentName || "friend";
+  const journeySubtitle =
+    mode === "paid" ? "Your lessons, in story order" : "Every published lesson, in order";
 
   return (
     <div
@@ -182,33 +217,156 @@ export function LandingPage() {
             </p>
           </div>
           <div className="hidden md:flex items-center gap-3 text-[13px]">
-            <StatPill label="In progress" value={inProgress.length} color="var(--ctp-yellow)" />
-            <StatPill label="Completed"   value={done.length}       color="var(--ctp-green)" />
+            <StatPill label="In progress" value={inProgressCount} color="var(--ctp-yellow)" />
+            <StatPill label="Completed"   value={doneCount}       color="var(--ctp-green)" />
           </div>
         </div>
 
-        {/* Pick up where you left off */}
-        {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}
+        {/* ── DEMO: only the room's single linked project ──────────────── */}
+        {mode === "demo" ? (
+          demoLesson ? (
+            <DemoProjectView lesson={demoLesson} />
+          ) : (
+            <EmptyState
+              title="No project to play yet"
+              body="This room doesn't have a project set up. Ask your teacher for a fresh play link."
+            />
+          )
+        ) : (
+          // ── PAID / TEACHER: the paid curriculum's modules → lesson journey ──
+          <>
+            {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}
 
-        {/* ── SINGLE TRAY, every other project. Each card carries its own
-            status (✨ New / In Progress / Completed), so one tray replaces the
-            old three sections and grows downward as lessons are added. ── */}
-        {allProjects.length === 0 ? (
-          <Section title="All projects" subtitle="Jump back in, or start something new">
-            <div className="text-center py-12" style={{ color: "var(--ctp-overlay0)" }}>
-              Loading projects…
-            </div>
-          </Section>
-        ) : gridItems.length > 0 ? (
-          // Only render the tray when there's something OTHER than the featured
-          // "continue" project, otherwise it's a bare heading over an empty grid.
-          <Section title="All projects" subtitle="Jump back in, or start something new">
-            <Grid items={gridItems} statusOf={statusOf} isLocked={isLocked} />
-          </Section>
-        ) : null}
+            {moduleGroups.length === 0 ? (
+              <EmptyState
+                title={mode === "paid" ? "Your class content is coming soon" : "No published lessons yet"}
+                body={
+                  mode === "paid"
+                    ? "Your teacher hasn't set up your lessons here yet — check back soon."
+                    : "There are no published lessons in the catalog to show right now."
+                }
+              />
+            ) : (
+              moduleGroups.map((group) => (
+                <Section key={group.id} title={group.title} subtitle={journeySubtitle}>
+                  <Journey
+                    lessons={group.lessons.map(lessonToEntry)}
+                    statusOf={statusOf}
+                    isLocked={isLocked}
+                  />
+                </Section>
+              ))
+            )}
+          </>
+        )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Focused single-project view for a DEMO student: the one linked lesson, its
+ *  concept chips (full set, via the accessor) and a prominent Play CTA. No
+ *  other project is listed. */
+function DemoProjectView({ lesson }: { lesson: Lesson }) {
+  const concepts: ConceptRef[] = conceptsOf(lesson.id)
+    .map((cid) => getConcept(cid))
+    .filter((c): c is ConceptRef => Boolean(c));
+  const path = `/projects/${lesson.id}`;
+  const minutes = lesson.estimatedMinutes ?? 0;
+
+  return (
+    <section className="mb-8">
+      <div
+        className="rounded-2xl overflow-hidden"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), rgba(17,17,27,0.85)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+        }}
+      >
+        <div className="p-8">
+          <div className="text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--snap-pink)" }}>
+            🔗 Your demo project
+          </div>
+          <h2 className="text-3xl font-extrabold" style={{ color: "var(--ctp-text)" }}>
+            {lesson.title}
+          </h2>
+          {lesson.subtitle && (
+            <p className="text-[15px] mt-2 max-w-2xl" style={{ color: "var(--ctp-subtext0)" }}>
+              {lesson.subtitle}
+            </p>
+          )}
+
+          {concepts.length > 0 && (
+            <div className="mt-4">
+              <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--ctp-overlay1)" }}>
+                What you'll learn
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {concepts.map((c) => (
+                  <span
+                    key={c.title}
+                    className="px-3 py-1 rounded-full text-[11px] font-bold"
+                    style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
+                  >
+                    🎯 {c.title}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 flex items-center gap-4 flex-wrap">
+            <Link
+              to={path}
+              onClick={(e) => projectClickClearsRoom(e, path)}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-full font-extrabold text-[15px] press-bounce"
+              style={{
+                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+                color: "#11111b",
+                boxShadow: "0 8px 24px rgba(255,45,135,0.4)",
+              }}
+            >
+              ▶ Play
+            </Link>
+            {minutes > 0 && (
+              <span className="text-[13px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
+                ⏱ ~{minutes} min
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Graceful fallback (missing demo project, empty curriculum, empty catalog). */
+function EmptyState({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="mb-8">
+      <div
+        className="rounded-2xl p-10 text-center"
+        style={{
+          backgroundColor: "rgba(17,17,27,0.85)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid var(--ctp-surface0)",
+        }}
+      >
+        <div className="text-4xl mb-3" aria-hidden>🚀</div>
+        <h2 className="text-xl font-extrabold mb-1" style={{ color: "var(--ctp-text)" }}>
+          {title}
+        </h2>
+        <p className="text-[14px]" style={{ color: "var(--ctp-subtext0)" }}>
+          {body}
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -307,18 +465,21 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
   );
 }
 
-function Grid({
-  items,
+/** The lesson "journey": a module's lessons in a single vertical column (story
+ *  order), NOT a plain grid. Reuses ProjectCard chrome (status / lock / concept
+ *  / tags) for each step. */
+function Journey({
+  lessons,
   statusOf,
   isLocked,
 }: {
-  items: ProjectListEntry[];
+  lessons: ProjectListEntry[];
   statusOf: (id: string) => "new" | "in-progress" | "done";
   isLocked?: (id: string) => boolean;
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-      {items.map((p) => (
+    <div className="flex flex-col gap-3">
+      {lessons.map((p) => (
         <ProjectCard key={p.id} project={p} status={statusOf(p.id)} locked={isLocked?.(p.id)} />
       ))}
     </div>
@@ -412,8 +573,8 @@ function ProjectCard({
             {`🎯 ${project.concept}`}
           </span>
         )}
-        <Tag>Grade {project.ageBand}</Tag>
-        <Tag>⏱ {project.estimatedMinutes} min</Tag>
+        {project.ageBand && <Tag>Grade {project.ageBand}</Tag>}
+        {project.estimatedMinutes > 0 && <Tag>⏱ {project.estimatedMinutes} min</Tag>}
       </div>
     </>
   );
@@ -472,15 +633,6 @@ function Tag({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ── My Rooms ─────────────────────────────────────────────────────────
- * Teacher's classroom container. Each room has a name, picks a project,
- * holds a roster, and tracks per-student progress. Students never see
- * this section, they're not authenticated and the API call 401s. */
-
-import { isStudentSession, getStudentInfo, getStudentToken, setStudentSession, type StudentInfo } from "@/lib/studentSession";
-import { getRoomContext, leaveRoom } from "@/lib/roomContext";
-import { apiPlayHello } from "@/lib/api";
-
 /** Clicking a project from the home page means "open my sandbox version"
  *  even if I was previously inside a room. If room context is still set
  *  (we never explicitly left), clear it and reload, the persist key
@@ -491,4 +643,3 @@ function projectClickClearsRoom(e: React.MouseEvent, path: string) {
   e.preventDefault();
   leaveRoom(path);
 }
-
