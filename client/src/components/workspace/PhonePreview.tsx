@@ -117,11 +117,6 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
             />
           </div>
         </div>
-        {!doc && (
-          <p style={{ marginTop: 10, fontSize: 12, color: "#8a8f98", textAlign: "center", maxWidth: 220 }}>
-            Press <b>▶ Run</b> to see your app come alive in the phone.
-          </p>
-        )}
       </div>
     );
   },

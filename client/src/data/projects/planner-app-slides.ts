@@ -11,6 +11,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 
 export const PLANNER_SLIDES: RoboSlide[] = [
   {
+    image: "/demo/planner/ob-apps.png",
     caption: "Someone built every app 📱",
     sub: "Look at your phone. Dozens of apps. A person coded each one.",
     narration:
@@ -19,6 +20,7 @@ export const PLANNER_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0b1020 0%, #1e293b 55%, #334155 100%)",
   },
   {
+    image: "/demo/planner/ob-three-files.png",
     caption: "Every app is three files 🧱",
     sub: "HTML, CSS, JavaScript. A team of three that runs the whole web.",
     narration:
@@ -27,6 +29,7 @@ export const PLANNER_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #111827 0%, #3730a3 55%, #6366f1 100%)",
   },
   {
+    image: "/demo/planner/ob-bones-skin-brain.png",
     caption: "Bones. Skin. Brain. 🦴",
     sub: "HTML is the bones. CSS is the skin. JavaScript is the brain.",
     narration:
@@ -35,6 +38,7 @@ export const PLANNER_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0f172a 0%, #7c3aed 55%, #ec4899 100%)",
   },
   {
+    image: "/demo/planner/ob-overwhelmed.png",
     caption: "Too much to remember 😵",
     sub: "Homework, practice, chores. Your brain is juggling ten things.",
     narration:
@@ -43,6 +47,7 @@ export const PLANNER_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #1f2937 0%, #b91c1c 60%, #f59e0b 100%)",
   },
   {
+    image: "/demo/planner/ob-one-planner.png",
     caption: "One planner fixes it 🗓️",
     sub: "You pick it, build it, and use it. A real app, made by you.",
     narration:
@@ -51,6 +56,7 @@ export const PLANNER_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #052e2b 0%, #0f766e 55%, #2dd4bf 100%)",
   },
   {
+    image: "/demo/planner/ob-your-turn.png",
     caption: "Your turn to build 🚀",
     sub: "Change a little, press Run, watch it come alive in the phone.",
     narration:
