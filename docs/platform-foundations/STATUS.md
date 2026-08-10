@@ -114,8 +114,12 @@ Stop the live risks before anything new touches them.
   "This project isn't available") + prod-preview `verify-preview` green + prod `verify-release` 5/5.
   **Deferred:** server backstop (P4 seam; interim bound = AI spend caps + play API scoped to the
   student's own room project).
-- **P3.1 · LandingPage → accessor — 🟠 NEXT** (demo + teacher paths) — visibility-gated; **golden-snapshot
-  byte-identical** to today's per-student list; paid path stays on the `tiny-` prefix until P3.2.
+- **P3.1 · LandingPage → accessor — 🟠 NEXT.** Swap the **demo + teacher** grids to the accessor
+  (`listLessons` / `lessonsFor(demo)`), **visibility-gated** (P2.1 hides `comic-origin`). Teacher is
+  byte-identical to today; **the demo grid gains `tiny-l1-signal` — a deliberate, documented +1** (the
+  catalog's demo taster, per v5 plan §7). **Paid stays on the `tiny-` prefix until P3.2** (no hardcoded
+  curriculum id yet). Also removes the per-project dynamic `import()` + `CONCEPT_BY_PROJECT` hardcode
+  (accessor supplies title/thumbnail/concepts). Golden-snapshot test pins today's per-viewer lists.
 - **P3.2 · grade-in-session + grade-ORDER** — surface `students.grade` into `/hello` + session + a
   grade→gradeBand helper; recommended-for-grade **order, not gate** (all browsable; handle null grade).
 
