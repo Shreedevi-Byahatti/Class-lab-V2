@@ -186,6 +186,10 @@ export function LandingPage() {
 
   // Demo mode: the single project the room's play-link points to.
   const demoLesson = mode === "demo" && student ? getLesson(student.projectId) : undefined;
+  // A FINISHED demo (local completedAt) flips the demo surface from the
+  // single-project screen to the enroll showcase (DemoDoneView).
+  const demoState = demoLesson ? projects[demoLesson.id] : undefined;
+  const demoCompleted = Boolean(demoState?.completedAt);
 
   // Paid / teacher modes: resolve the paid curriculum for the RELEVANT grade,
   // then list its modules → visible lessons.
@@ -204,20 +208,7 @@ export function LandingPage() {
     paidCurriculum = paidCurricula[0];
   }
   const moduleGroups: ModuleGroup[] =
-    mode === "demo" || !paidCurriculum
-      ? []
-      : getModules(paidCurriculum.id)
-          .map((module) => ({
-            id: module.id,
-            title: module.title,
-            // Preserve authored lessonIds order; keep only student-visible
-            // (published) lessons — teacher-preview/draft lessons never list.
-            lessons: module.lessonIds
-              .map((id) => getLesson(id))
-              .filter((l): l is Lesson => Boolean(l))
-              .filter((l) => isStudentVisible(l.id)),
-          }))
-          .filter((g) => g.lessons.length > 0);
+    mode === "demo" || !paidCurriculum ? [] : moduleGroupsFor(paidCurriculum.id);
 
   // Locks: only a PAID student has them; a lesson not in `unlocked` is locked.
   const unlockedSet = new Set(student?.unlocked ?? []);
@@ -259,7 +250,15 @@ export function LandingPage() {
             <TeacherGradeGate onPick={setPreviewGrade} />
           ) : mode === "demo" ? (
             demoLesson ? (
-              <DemoProjectView lesson={demoLesson} />
+              demoCompleted ? (
+                <DemoDoneView
+                  lesson={demoLesson}
+                  state={demoState}
+                  grade={student?.grade ?? null}
+                />
+              ) : (
+                <DemoProjectView lesson={demoLesson} />
+              )
             ) : (
               <EmptyState
                 title="No project to play yet"
@@ -322,6 +321,24 @@ function findNext(groups: ModuleGroup[], lesson: Lesson): Lesson | undefined {
     if (idx >= 0) return g.lessons[idx + 1];
   }
   return undefined;
+}
+
+/** A curriculum's modules → their student-visible lessons in authored order,
+ *  dropping empty modules. Shared by the paid/teacher catalog and the demo-done
+ *  enroll showcase. */
+function moduleGroupsFor(curriculumId: string): ModuleGroup[] {
+  return getModules(curriculumId)
+    .map((module) => ({
+      id: module.id,
+      title: module.title,
+      // Preserve authored lessonIds order; keep only student-visible (published)
+      // lessons — teacher-preview/draft lessons never list.
+      lessons: module.lessonIds
+        .map((id) => getLesson(id))
+        .filter((l): l is Lesson => Boolean(l))
+        .filter((l) => isStudentVisible(l.id)),
+    }))
+    .filter((g) => g.lessons.length > 0);
 }
 
 /* ============================ DEMO ============================ *
@@ -398,6 +415,126 @@ function DemoProjectView({ lesson }: { lesson: Lesson }) {
         ))}
       </div>
     </>
+  );
+}
+
+/* ==================== DEMO: finished → enroll showcase ==================== *
+ *  The mock's demoDoneView: a celebration hero + an "Unlock the full year" CTA,
+ *  then the paid grade catalog shown as LOCKED preview cards. Reached only when
+ *  the demo project is finished (completedAt). This is a SHOWCASE — the cards
+ *  never navigate, and enrolling points OUT to BrightCHAMPS (design-only: no
+ *  checkout, price, or SKU — BrightCHAMPS owns commerce).
+ */
+function DemoDoneView({
+  lesson,
+  state,
+  grade,
+}: {
+  lesson: Lesson;
+  state: ProjectState;
+  grade: number | null;
+}) {
+  // Resolve the paid curriculum for the demo student's grade band; when the grade
+  // maps to no band (today only Grades 1–2 have paid content), fall back to the
+  // single paid coding curriculum so the showcase still has a catalog to tease.
+  const paidCurricula = getCurricula({ course: "coding" }).filter((c) => c.audience === "paid");
+  const band = gradeToBand(grade);
+  const curriculum =
+    (band == null ? undefined : paidCurricula.find((c) => c.gradeBand === band)) ??
+    paidCurricula[0];
+  const groups = curriculum ? moduleGroupsFor(curriculum.id) : [];
+  const totalLessons = groups.reduce((n, g) => n + g.lessons.length, 0);
+
+  // "Nice work" line derived from REAL progress only — never a fabricated star
+  // count (no star rating exists in project state). A finished demo means every
+  // task is done, so the step total is the honest thing to celebrate.
+  const totalTasks = lesson.taskCount || 0;
+  const progressLine =
+    totalTasks > 0 ? `✓ All ${totalTasks} steps complete` : "✓ Demo project finished";
+  const modWord = groups.length === 1 ? "module" : "modules";
+  const lesWord = totalLessons === 1 ? "lesson" : "lessons";
+
+  return (
+    <>
+      <section className="hero win anim" style={{ minHeight: 308 }}>
+        <Art src={lesson.thumbnail} alt={lesson.title} />
+        <div className="heroscrim" />
+        <div className="herobody">
+          <div className="eyebrow grn">🎉 Demo complete</div>
+          <h1 className="htitle">You did it — {lesson.title} complete!</h1>
+          <p className="upnext">{progressLine}. Ready for the whole adventure?</p>
+        </div>
+        <div className="heroaction">
+          <a
+            href="https://brightchamps.com"
+            target="_blank"
+            rel="noreferrer"
+            className="ctaBtn"
+          >
+            Unlock the full year →
+          </a>
+        </div>
+      </section>
+
+      {curriculum && groups.length > 0 && (
+        <>
+          <div className="sect">
+            <div>
+              <h2>What enrolling unlocks</h2>
+              <span className="desc">
+                {curriculum.title} · {groups.length} {modWord} · {totalLessons} {lesWord}
+              </span>
+            </div>
+          </div>
+          <div className="grid2">
+            {groups.map((group, i) => (
+              <PreviewModuleCard key={group.id} group={group} index={i} />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** A single LOCKED module preview (the mock's `.wcard.preview` + `.lockover`).
+ *  Derives its art/subject/concepts from the module's real lessons exactly like
+ *  ModuleCard, but renders a non-interactive <article> — no play link, no
+ *  navigation. Enrolling happens only via the DemoDoneView hero CTA. */
+function PreviewModuleCard({ group, index }: { group: ModuleGroup; index: number }) {
+  const lessons = group.lessons;
+  const subject = courseOf(lessons[0]?.id)?.title ?? "Coding";
+  const concepts = distinctConcepts(lessons).slice(0, 3);
+  const artLesson = lessons.find((l) => l.thumbnail) ?? lessons[0];
+  return (
+    <article className="wcard preview anim" style={rowDelay(index)} aria-disabled="true">
+      <Art
+        src={artLesson?.thumbnail}
+        alt={group.title}
+        grad={conceptGradient(conceptTitles(artLesson))}
+      />
+      <div className="wscrim" />
+      <div className="lockover">
+        <span className="lk">🔒 Enroll to unlock</span>
+      </div>
+      <div className="tr">
+        <span className="meta">
+          {subject} · {lessons.length} lessons
+        </span>
+      </div>
+      <div className="wcontent">
+        <div className="wtitle">{group.title}</div>
+        {concepts.length > 0 && (
+          <div className="tpills">
+            {concepts.map((c) => (
+              <span className="cpill" key={c}>
+                {c}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 

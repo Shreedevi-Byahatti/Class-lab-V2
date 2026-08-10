@@ -90,6 +90,10 @@ export function ProjectWorkspacePage() {
     // lesson (e.g. comic-origin — Grade 7-8 Python + real AI spend), by grid OR
     // deep-link. Teachers / sandbox are unaffected (published = student-visible).
     !(isStudentSession() && !isStudentVisible(projectId)) &&
+    // Demo deep-link (mirrors the server PUT /progress + AI demo_locked gate):
+    // a demo room has exactly ONE project (the student's own), so any OTHER
+    // projectId — reached by deep-link — is treated as not-visible.
+    !(isStudentSession() && !routeIsPaid && projectId !== routeStudent?.projectId) &&
     !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
     !(
       routeIsPaid &&
