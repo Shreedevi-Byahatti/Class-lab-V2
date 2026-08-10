@@ -32,6 +32,11 @@ export function RoomDetailPage() {
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
   const [projectTitle, setProjectTitle] = useState<string | null>(null);
+  // codeLab lessons (the Python comics) have no Blockly workspace, so the
+  // read-only block mirror is always empty ("No blocks placed yet"). Skip it
+  // for those and show a short note instead. Blockly/stage (stepFocus) lessons
+  // are unchanged.
+  const [isCodeLesson, setIsCodeLesson] = useState(false);
   // AI images the selected student generated. Fetched lazily (one student
   // at a time) via the per-student detail endpoint, which returns the full
   // `extra` blob; the bulk room list deliberately omits it to stay light.
@@ -82,11 +87,12 @@ export function RoomDetailPage() {
   useEffect(() => {
     if (!data?.room.projectId) return;
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
-      const lesson = m.default as { title?: string; tasks: { id: string; title: string }[] };
+      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string }[] };
       const tasks = lesson.tasks ?? [];
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
       setProjectTitle(lesson.title ?? null);
+      setIsCodeLesson(lesson.sidebarMode === "codeLab");
     }).catch(() => {});
   }, [data?.room.projectId]);
 
@@ -266,7 +272,16 @@ export function RoomDetailPage() {
                       </div>
                     )}
                   </div>
-                  <ReadOnlyBlocklyMirror blocksJson={selectedProgress?.blocks_json ?? null} />
+                  {isCodeLesson ? (
+                    <div
+                      className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
+                      style={{ height: 380, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
+                    >
+                      Live workspace preview isn't available for this lesson. Track progress above.
+                    </div>
+                  ) : (
+                    <ReadOnlyBlocklyMirror blocksJson={selectedProgress?.blocks_json ?? null} />
+                  )}
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
                   )}

@@ -584,7 +584,7 @@
       "thumbnail": "/fallbacks/cover.png",
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "draft",
       "taskCount": 9,
       "concepts": [
         "batch-vs-single-call",
@@ -616,7 +616,7 @@
       "thumbnail": "/fallbacks/cover.png",
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 10,
       "concepts": [
         "batch-vs-single-call",
