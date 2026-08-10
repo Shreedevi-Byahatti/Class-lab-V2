@@ -103,6 +103,7 @@ export function ProjectWorkspacePage() {
   const userId = useStore((s) => s.userId);
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
+  const pendingGenerations = useStore((s) => s.pendingGenerations);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
   const leftOpen = useStore((s) => s.leftSidebarOpen);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
@@ -940,6 +941,23 @@ export function ProjectWorkspacePage() {
     }
   }, [project?.assetIds, assets, lesson?.outputInRail, stateReady]);
 
+  // comic-code (outputInRail): while an AI image is generating (the modal closes
+  // immediately, so the ~5-10s network wait has no feedback in the rail the child
+  // is watching), show a transient "drawing…" line in the Output rail; clear it
+  // when the generation finishes (store.finishGeneration removes the pending row).
+  const genMsgShownRef = useRef(false);
+  useEffect(() => {
+    if (!lesson?.outputInRail) return;
+    const pendingHere = (pendingGenerations ?? []).some((g) => g.projectId === projectId);
+    if (pendingHere && !genMsgShownRef.current) {
+      genMsgShownRef.current = true;
+      setOutput((c) => [...c, { kind: "info", text: "✨ Drawing your picture… this takes a few seconds.", ts: Date.now() }]);
+    } else if (!pendingHere && genMsgShownRef.current) {
+      genMsgShownRef.current = false;
+      setOutput((c) => c.filter((e) => !(e.kind === "info" && typeof e.text === "string" && e.text.startsWith("✨ Drawing your picture"))));
+    }
+  }, [pendingGenerations, lesson?.outputInRail, projectId]);
+
   useEffect(() => {
     // Wait until the real project state is loaded before deciding, otherwise
     // we'd open on optimistic "fresh" state and flash closed when the server
@@ -1600,6 +1618,7 @@ export function ProjectWorkspacePage() {
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
             hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
+            editorFontSize={lesson.outputInRail ? 15 : undefined}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the

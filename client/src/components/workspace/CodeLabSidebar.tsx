@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
+import { apiWhoami } from "@/lib/api";
+import { computeBypass } from "@/components/auth/AuthGate";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
@@ -551,6 +554,19 @@ function WebStepBody({
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
 }) {
   const [hintLevel, setHintLevel] = useState(0);
+  // Teacher key (🗝️) — verified teachers/admins only, and only when THIS step
+  // authored an intendedSolution (hero-comic-studio's code steps). Never a /play
+  // student. Same gate as the Blockly key (AppLabPanel): whoami + bypass.
+  const [showKey, setShowKey] = useState(false);
+  const [keyAllowed, setKeyAllowed] = useState(false);
+  useEffect(() => {
+    if (isStudentSession()) return;
+    if (computeBypass()) { setKeyAllowed(true); return; }
+    let alive = true;
+    apiWhoami().then((w) => { if (alive) setKeyAllowed(w.allowed); }).catch(() => { if (alive) setKeyAllowed(false); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => { setShowKey(false); }, [task.id]); // a new step never leaks the last step's answer
   const webOpenFile = task.cta?.action === "open-file" ? task.cta.openFile : undefined;
   // Python code step (comic-code): owns a starterCode file (tab id = task id,
   // opened via cta.action "open-editor"). Shown as a file-open button, like a web
@@ -638,6 +654,31 @@ function WebStepBody({
       )}
       {(webOpenFile || isCtaStep) && task.cta?.hint && !isDone && (
         <p className="text-[11px] text-center" style={{ color: "#8a8f9e" }}>{task.cta.hint}</p>
+      )}
+
+      {/* TEACHER KEY (🗝️) — facilitators only, only when this step has an
+          intendedSolution. Double-gated (presence + role), so students and other
+          lessons never see it. Reveals the completed solution code. */}
+      {task.intendedSolution && keyAllowed && (
+        <div>
+          <button
+            onClick={() => setShowKey((v) => !v)}
+            aria-label="Teacher key — the intended solution"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-[12px] font-extrabold press-bounce"
+            style={{ color: "#7c3aed", background: "#f4f1fb", border: "1px solid #e2d9f7" }}
+          >
+            <span aria-hidden>🗝️</span>
+            {showKey ? "Hide teacher key" : "Teacher key"}
+          </button>
+          {showKey && (
+            <pre
+              className="mt-2 rounded-xl p-3 text-left whitespace-pre-wrap font-mono"
+              style={{ fontSize: 11, lineHeight: 1.55, color: "#cdd6f4", background: "#1e1e2e", border: "1px solid #ddd0f7", margin: "8px 0 0", overflowX: "auto" }}
+            >
+              {task.intendedSolution}
+            </pre>
+          )}
+        </div>
       )}
 
       {/* Progressive hints — reveal one at a time; the last is the literal code. */}

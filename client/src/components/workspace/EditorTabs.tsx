@@ -56,6 +56,7 @@ export function EditorTabs({
   appLabPanel,
   appLabTab,
   hideAi = false,
+  editorFontSize,
 }: {
   projectId: string;
   tabs: EditorTab[];
@@ -81,6 +82,10 @@ export function EditorTabs({
   /** Hide the ✨ AI (generate-with-AI) helper — block/no-typing lessons don't
    *  generate code, so the AI button is noise there. */
   hideAi?: boolean;
+  /** Code-editor font size in px. Omit = 13 (default, every existing lesson). A
+   *  lesson can opt into a larger, kid-friendlier size (e.g. hero-comic-studio
+   *  passes 15); doing so also switches on an always-visible editor scrollbar. */
+  editorFontSize?: number;
 }) {
   const setCode = useStore((s) => s.setCode);
   const project = useStore((s) => s.projects[projectId]);
@@ -339,7 +344,7 @@ export function EditorTabs({
         <div className="flex-1 min-h-0 relative overflow-hidden">
           <div
             ref={editorWrapperRef}
-            className="absolute inset-0 overflow-auto thin-scroll"
+            className={`absolute inset-0 overflow-auto thin-scroll${editorFontSize ? " cm-rail-scroll" : ""}`}
             onContextMenu={handleEditorContextMenu}
           >
             <CodeMirror
@@ -349,7 +354,7 @@ export function EditorTabs({
               theme={oneDark}
               basicSetup={{ lineNumbers: true, foldGutter: true, autocompletion: true }}
               height="100%"
-              style={{ height: "100%", fontSize: 13 }}
+              style={{ height: "100%", fontSize: editorFontSize ?? 13 }}
             />
           </div>
           {ctxMenu && (
