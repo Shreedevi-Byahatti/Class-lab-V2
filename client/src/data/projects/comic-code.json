@@ -85,11 +85,6 @@
         "saveAs": "hero.png",
         "promptTemplate": "Superhero portrait of a teenager named {hero_name} whose power is {power}, with {detail}, in signature colour {color}, comic book style, dramatic lighting, full body, dynamic heroic pose, vibrant colours. No text, no words, no letters anywhere in the image"
       },
-      "hints": [
-        "The prompt is pre-filled from your Character Sheet. Check it names WHO you are: your name, power, and detail.",
-        "Add one word for mood or style: fearless, electric, mysterious, cinematic. One word changes the whole picture.",
-        "Wrong-looking hero? Do not blame the AI. Make your detail more specific, like \"round purple glasses\", and Generate again."
-      ],
       "theory": {
         "title": "How to talk to an image AI",
         "body": "An image AI takes your words **literally**. Vague words give you a random hero. Exact words give you YOUR hero. Every strong prompt sets four dials.\n\n## The four dials of a prompt\n\n- **Subject**: who is it? your name, your power\n- **Style**: comic book, dramatic lighting\n- **Shot**: full body, close up\n- **Mood**: fearless, electric, mysterious\n\n![The four dials of a prompt](/demo/comic/prompt-dials.png){full}\n\nYour prompt is already filled in from your hero answers. Read it, then add **one word** of your own for mood or style. One word changes the whole picture. That is directing.",
@@ -133,11 +128,6 @@
         "sourceAsset": "hero.png",
         "promptTemplate": "ONE comic page divided into a clean even 2x2 grid of four panels with bold black borders, showing the EXACT SAME hero as the source image (same face, same hair, same costume, same colours) across four moments: confident pose, spotting danger, leaping into action, victory. The identical hero named {hero_name} in all four panels. Strictly no text, no words, no letters, no captions, no labels in any panel"
       },
-      "hints": [
-        "Your hero.png is pre-attached as the source image. That is the Signal Lock: the AI redraws YOUR hero, four times.",
-        "Check the prompt still says a 2x2 grid on ONE image. That phrase is what packs four scenes into one picture.",
-        "Do not paste a fresh prompt, you would break the lock. Tweak a moment or two if you like, then Generate."
-      ],
       "theory": {
         "title": "One image, one hero, four panels",
         "body": "Ask an AI for four pictures separately and you get **four strangers**. Attach ONE source picture of your hero and ask for a single image, and the same face survives every panel.\n\n## One source keeps your hero consistent\n\nYour `hero.png` rides along as the **source image**, so the AI redraws YOUR hero four times instead of inventing a new one each time. That trick is called a **Signal Lock**.\n\n![Four strangers vs one locked hero](/demo/comic/consistency.png){full}\n\nBonus: one image in a 2x2 grid costs about a **quarter** of four separate calls.",
@@ -176,11 +166,6 @@
       "estimatedMinutes": 4,
       "starterCode": "from PIL import Image\n\n# Run me first: this part is complete.\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\n# YOUR TURN: this line opens hero.png AGAIN by mistake.\n# Change the name to strip.png, then Run again.\nfname = 'hero.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
       "language": "python",
-      "hints": [
-        "First just tap ▶️ Run and read the two printed lines.",
-        "Then find fname = 'hero.png' and change the name to strip.png (keep the quotes).",
-        "The finished line is: fname = 'strip.png'"
-      ],
       "validator": "stdout_contains_all:hero cage,opened strip.png && require_call:open",
       "cta": {
         "action": "open-editor",
@@ -202,11 +187,6 @@
       "estimatedMinutes": 8,
       "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n\n# YOUR TURN 2: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
       "language": "python",
-      "hints": [
-        "Panel 3 starts at the LEFT edge but halfway DOWN: (0, ph, pw, h).",
-        "Panel 4 copies the same pattern with the last corners: panel4 = strip.crop((pw, ph, w, h))",
-        "The two new panel 4 lines:\npanel4 = strip.crop((pw, ph, w, h))\npanel4.save('panel4.png')"
-      ],
       "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
       "cta": {
         "action": "open-editor",
@@ -251,11 +231,6 @@
       "estimatedMinutes": 9,
       "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# By hand, ONE panel gets sealed (this works, but the Eater eats\n# borders faster than hands can paste):\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 by hand... too slow!')\n\n# YOUR TURN: write the loop that seals ALL FOUR in one stroke.\n# Start with  for i in range(1, 5):  then put the three lines above\n# INSIDE it (indented), swapping the filenames to f'panel{i}.png'\n# and f'panel{i}_b.png' so i picks each file in turn.\n",
       "language": "python",
-      "hints": [
-        "Start the loop: for i in range(1, 5):  (the colon matters, the next lines are indented four spaces)",
-        "Inside: img = Image.open(f'panel{i}.png') then framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)",
-        "The whole spell:\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
-      ],
       "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
       "cta": {
         "action": "open-editor",
@@ -300,11 +275,6 @@
       "estimatedMinutes": 6,
       "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Pattern:  draw.text((x, y), words, fill='white', font=font)\n# Small y = high up. The title goes at (40, 40).\n#\n# YOUR TURN, two lines:\n#   1) the title:   draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n#   2) the byline:  draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
       "language": "python",
-      "hints": [
-        "Line 1 is the title: draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)",
-        "Line 2 is the byline, same shape lower down: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)",
-        "Both lines:\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)"
-      ],
       "validator": "png_valid:cover_signed.png && require_call:text",
       "cta": {
         "action": "open-editor",
@@ -326,11 +296,6 @@
       "estimatedMinutes": 4,
       "starterCode": "from PIL import Image\n\n# Every page, caught and loaded.\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\n# YOUR TURN, two lines:\n#   1) build the ordered list, cover first:   pages = [cover] + panels\n#   2) bind it:  pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('pages caught, ready to bind')\n",
       "language": "python",
-      "hints": [
-        "Line one: pages = [cover] + panels   (the cover MUST be first: list order is page order)",
-        "Line two: pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])",
-        "Both lines:\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])"
-      ],
       "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf && require_call:save",
       "cta": {
         "action": "open-editor",
