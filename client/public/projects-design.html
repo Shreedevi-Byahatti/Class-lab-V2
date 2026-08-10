@@ -257,6 +257,9 @@
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .empty{grid-column:1/-1;padding:44px 20px;text-align:center;color:var(--sub0);font-weight:700;
     border:1px dashed var(--edge);border-radius:16px;background:rgba(20,17,40,.35)}
+  .shot{position:relative;aspect-ratio:16/10;border-radius:var(--r3);overflow:hidden;border:1px solid var(--edge);
+    box-shadow:var(--hi),0 10px 24px rgba(0,0,0,.34)}
+  .shot .art::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,5,16,.4),transparent 60%)}
 
   /* ============ teacher grade gate ============ */
   .tsel{display:inline-flex;align-items:center;gap:9px;background:rgba(24,21,44,.55);border:1px solid var(--edge);
@@ -553,24 +556,6 @@ var DEMO={id:"robo",title:"Robo's Big Day Out",subject:"Coding",grade:"g12",
   hook:"Robo's rocket crash-landed in a meadow. Help it gather the parts, fix up, and blast home through the stars.",
   art:"/robo/slide-1.webp",winArt:"/robo/slide-6.webp",
   startCap:"Crash landing",finishCap:"Robo flies home"};
-function demoLessons(done){
-  var base=[
-    {n:1,title:"Crash Landing",concepts:["Sequencing"],hook:"Help a dazed Robo take its first wobbly steps after the crash.",art:RS[0],mins:15},
-    {n:2,title:"Across the Meadow",concepts:["Loops"],hook:"Loop through the tall grass to gather every scattered rocket part.",art:RS[2],mins:15},
-    {n:3,title:"Blast Off!",concepts:["Events"],hook:"Fire the boosters and send Robo home through the stars.",art:RS[4],mins:15}
-  ];
-  if(done){
-    base[0].state="completed";base[0].stars=5;
-    base[1].state="completed";base[1].stars=4;
-    base[2].state="completed";base[2].stars=5;
-  }else{
-    base[0].state="upnext";
-    base[1].state="notstarted";
-    base[2].state="notstarted";
-  }
-  return base;
-}
-
 /* --- PAID modules, grouped by grade (a grade's catalog) --- */
 var MODULES=[
   {id:"tiny",title:"Tiny & the Giant World",subject:"Coding",grade:"g12",state:"inprogress",done:1,total:10,
@@ -859,9 +844,8 @@ function spineP(lessons){
 
 /* STUDENT · demo-new — only the linked project */
 function demoProjectView(){
-  var lessons=demoLessons(false);
-  var tot=lessons.reduce(function(a,l){return a+(l.mins||12);},0);
-  var hero='<section class="hero anim">'+
+  /* Demo = ONE project (the teacher's linked project). Not a lesson list. */
+  var hero='<section class="hero anim" style="min-height:432px">'+
     '<div class="art"><img src="'+DEMO.art+'" alt="'+DEMO.title+'" onerror="this.style.display=\'none\'"></div>'+
     '<div class="heroscrim"></div>'+
     '<div class="herobody">'+
@@ -869,16 +853,16 @@ function demoProjectView(){
       '<h1 class="htitle">'+DEMO.title+'</h1>'+
       '<p class="upnext">'+DEMO.hook+'</p>'+
       '<div class="tpills"><span class="cpill">Sequencing</span><span class="cpill">Loops</span><span class="cpill">Events</span></div>'+
-      '<div class="hmeta">'+lessons.length+' lessons <i>·</i> ⏱ ~'+tot+' min <i>·</i> Coding</div>'+
+      '<div class="hmeta">⏱ ~30 min <i>·</i> Coding</div>'+
     '</div>'+
-    '<div class="heroaction"><button class="ctaBtn" onclick="playLesson(1,\'robo\')">▶ Start Lesson 1</button></div>'+
+    '<div class="heroaction"><button class="ctaBtn" onclick="playProject(\'robo\')">▶ Play</button></div>'+
   '</section>';
-  var p=Math.round(spineP(lessons)*100)+"%";
-  var sect='<div class="sect"><div><h2>The project</h2><span class="desc">Three lessons, in story order · ~'+tot+' min</span></div></div>';
-  var sCap='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div><div class="caplab"><b>Start</b> · '+DEMO.startCap+'</div></div>';
-  var fCap='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div><div class="caplab"><b>Finish</b> · '+DEMO.finishCap+'</div></div>';
-  var rows=lessons.map(function(l,i){return studentRow(l,i+1,'robo');}).join("");
-  return hero+sect+'<div class="journey" style="--p:'+p+'">'+sCap+rows+fCap+'</div>';
+  var learn='<div class="ccstrip anim" style="margin-top:22px"><span class="cclabel">What you’ll learn</span>'+
+    '<div class="ccchips"><span class="ccard">Sequencing</span><span class="ccard">Loops</span><span class="ccard">Events</span></div></div>';
+  var shots=[RS[0],RS[2],RS[4]];
+  var gallery='<div class="sect"><div><h2>Peek inside</h2><span class="desc">A look at the project you’ll play</span></div></div>'+
+    '<div class="grid3">'+shots.map(function(src,i){return '<div class="shot anim" style="animation-delay:'+(i*0.05).toFixed(2)+'s">'+img(src,DEMO.title,"linear-gradient(135deg,#4c4770,#2a2742)")+'</div>';}).join("")+'</div>';
+  return hero+learn+gallery;
 }
 
 /* STUDENT · demo-done — celebration → enroll → locked grade catalog */
@@ -889,7 +873,7 @@ function demoDoneView(){
     '<div class="herobody">'+
       '<div class="eyebrow grn">🎉 Demo complete</div>'+
       '<h1 class="htitle">You brought Robo home!</h1>'+
-      '<p class="upnext">All 3 demo lessons done · <b>★ 14 stars</b> earned. Ready for the whole adventure?</p>'+
+      '<p class="upnext">Demo project finished · <b>★★★ earned</b>. Ready for the whole adventure?</p>'+
     '</div>'+
     '<div class="heroaction"><button class="ctaBtn" onclick="toast(\'Enrolling opens in the live app\')">Unlock the full year →</button></div>'+
   '</section>';
@@ -1055,6 +1039,11 @@ function playLesson(n,mod){
   var title=(mod==="robo")?DEMO.title:((MODMAP[mod]||{}).title||"");
   var verb=(state.persona==="teacher")?"👁 Preview":"▶ Play";
   toast(verb+" · "+title+" · Lesson "+n+" — opens in the live app");
+}
+function playProject(id){
+  var title=(id==="robo")?DEMO.title:((MODMAP[id]||{}).title||"");
+  var verb=(state.persona==="teacher")?"👁 Preview":"▶ Play";
+  toast(verb+" · "+title+" — opens in the live app");
 }
 function navHint(){toast("This is the Projects design review — use the persona + stage controls up top");}
 function toast(msg){
