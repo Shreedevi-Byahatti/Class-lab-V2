@@ -1112,6 +1112,11 @@ export const ProjectSchema = z.object({
    *  deep-linking a teacher-preview lesson (e.g. comic-origin: Grade 7-8 Python
    *  with real AI spend) into the sales funnel mid-class. */
   status: z.enum(["published", "teacher-preview", "draft"]).optional(),
+  /** Layout opt-in for Python (`sidebarMode:"codeLab"`, no `runtime:"web"`) lessons
+   *  that teach via scrollable learning pages: render the run OUTPUT (ConsolePanel)
+   *  in the right rail's pinned band instead of the bottom drawer. Omit = the classic
+   *  bottom console drawer (every existing code lesson, incl. comic-origin, unchanged). */
+  outputInRail: z.boolean().optional(),
   /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
    *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag

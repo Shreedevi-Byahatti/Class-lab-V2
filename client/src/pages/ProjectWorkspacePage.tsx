@@ -103,6 +103,7 @@ export function ProjectWorkspacePage() {
   const userId = useStore((s) => s.userId);
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
+  const pendingGenerations = useStore((s) => s.pendingGenerations);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
   const leftOpen = useStore((s) => s.leftSidebarOpen);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
@@ -915,6 +916,62 @@ export function ProjectWorkspacePage() {
   // opened on optimistic local state and then closed when server progress
   // arrived.
   const [stateReady, setStateReady] = useState(false);
+
+  // comic-code (outputInRail): mirror a freshly GENERATED image (hero.png /
+  // strip.png) into the Output rail, so an AI-image step SHOWS its result there,
+  // like a code step shows its run output. Baseline the existing assets once
+  // state is loaded (so a reload doesn't re-dump old art); only assets added
+  // AFTER that push a preview entry into the console.
+  const surfacedAssetsRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!lesson?.outputInRail || !stateReady) return;
+    const ids = project?.assetIds ?? [];
+    if (surfacedAssetsRef.current === null) { surfacedAssetsRef.current = new Set(ids); return; }
+    const seen = surfacedAssetsRef.current;
+    const freshImgs = ids
+      .filter((id) => !seen.has(id))
+      .map((id) => assets[id])
+      .filter((a): a is NonNullable<typeof a> => !!a && /\.(png|webp|jpe?g|gif)$/i.test(a.filename));
+    ids.forEach((id) => seen.add(id));
+    if (freshImgs.length > 0) {
+      setOutput((c) => [
+        ...c,
+        ...freshImgs.map((a) => ({ kind: "image" as const, name: a.filename, dataUrl: a.public_url, ts: Date.now() })),
+      ]);
+    }
+  }, [project?.assetIds, assets, lesson?.outputInRail, stateReady]);
+
+  // comic-code (outputInRail): while an AI image is generating (the modal closes
+  // immediately, so the ~5-10s network wait has no feedback in the rail the child
+  // is watching), show a transient "drawing…" line in the Output rail; clear it
+  // when the generation finishes (store.finishGeneration removes the pending row).
+  const genMsgShownRef = useRef(false);
+  const genFailShownRef = useRef(false);
+  useEffect(() => {
+    if (!lesson?.outputInRail) return;
+    const rows = (pendingGenerations ?? []).filter((g) => g.projectId === projectId);
+    const active = rows.some((g) => !g.error); // still drawing (no error yet)
+    const failed = rows.some((g) => g.error);  // failed but not yet reaped
+    // "Drawing…" shows only while ACTIVELY generating; clears the instant a gen
+    // finishes OR fails (a failed row keeps .error set, so active flips false).
+    if (active && !genMsgShownRef.current) {
+      genMsgShownRef.current = true;
+      setOutput((c) => [...c, { kind: "info", text: "✨ Drawing your picture… this takes a few seconds.", ts: Date.now() }]);
+    } else if (!active && genMsgShownRef.current) {
+      genMsgShownRef.current = false;
+      setOutput((c) => c.filter((e) => !(e.kind === "info" && typeof e.text === "string" && e.text.startsWith("✨ Drawing your picture"))));
+    }
+    // On failure, surface a child-legible retry line in the rail (cleared when the
+    // failed row is reaped) — otherwise the gen just vanishes with no trace.
+    if (failed && !genFailShownRef.current) {
+      genFailShownRef.current = true;
+      setOutput((c) => [...c, { kind: "stderr", text: "😕 That picture didn't work — tap Generate to try again.", ts: Date.now() }]);
+    } else if (!failed && genFailShownRef.current) {
+      genFailShownRef.current = false;
+      setOutput((c) => c.filter((e) => !(e.kind === "stderr" && typeof e.text === "string" && e.text.startsWith("😕 That picture didn't work"))));
+    }
+  }, [pendingGenerations, lesson?.outputInRail, projectId]);
+
   useEffect(() => {
     // Wait until the real project state is loaded before deciding, otherwise
     // we'd open on optimistic "fresh" state and flash closed when the server
@@ -1575,6 +1632,7 @@ export function ProjectWorkspacePage() {
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
             hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
+            editorFontSize={lesson.outputInRail ? 15 : undefined}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
@@ -1582,8 +1640,10 @@ export function ProjectWorkspacePage() {
          *  the rail). Hidden only on the BlockLab tab (kids dropping blocks don't
          *  need a stdout log, and the reclaimed height lets Blockly breathe). It's
          *  an OVERLAY drawer: the tab strip stays pinned at the bottom (~28px) and
-         *  the expanded body FLOATS above it, collapsed until you click a tab. */}
-        {activeTabId !== PSEUDO_TAB.applab && (
+         *  the expanded body FLOATS above it, collapsed until you click a tab.
+         *  Suppressed entirely for `outputInRail` lessons (comic-code) — their
+         *  run output is pinned in the CodeLabSidebar rail instead. */}
+        {activeTabId !== PSEUDO_TAB.applab && !lesson.outputInRail && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
@@ -1690,6 +1750,12 @@ export function ProjectWorkspacePage() {
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} />
+            ) : lesson.outputInRail ? (
+              // comic-code: the run output console sits in the pinned band where a
+              // web lesson shows its phone preview, so the code rail matches planner.
+              <div className="mt-1" style={{ height: 426, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
+                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." />
+              </div>
             ) : undefined
           }
         />

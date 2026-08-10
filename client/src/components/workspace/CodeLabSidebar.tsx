@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
+import { apiWhoami } from "@/lib/api";
+import { computeBypass } from "@/components/auth/AuthGate";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
@@ -119,11 +122,12 @@ export function CodeLabSidebar({
           )}
         </div>
 
-        {/* 3 — LIVE PREVIEW (fixed, bottom) — previewSlot renders the phone chrome */}
+        {/* 3 — PINNED BAND (fixed, bottom) — previewSlot renders the phone chrome
+            (runtime:"web") OR the run output console (outputInRail / comic-code). */}
         <div className="shrink-0 pt-2 pb-2 px-2" style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd" }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#9aa0ae" }}>Live preview</span>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#9aa0ae" }}>{lesson.outputInRail ? "Output" : "Live preview"}</span>
           </div>
           {previewSlot}
         </div>
@@ -550,12 +554,33 @@ function WebStepBody({
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
 }) {
   const [hintLevel, setHintLevel] = useState(0);
+  // Teacher key (🗝️) — verified teachers/admins only, and only when THIS step
+  // authored an intendedSolution (hero-comic-studio's code steps). Never a /play
+  // student. Same gate as the Blockly key (AppLabPanel): whoami + bypass.
+  const [showKey, setShowKey] = useState(false);
+  const [keyAllowed, setKeyAllowed] = useState(false);
+  useEffect(() => {
+    if (isStudentSession()) return;
+    if (computeBypass()) { setKeyAllowed(true); return; }
+    let alive = true;
+    apiWhoami().then((w) => { if (alive) setKeyAllowed(w.allowed); }).catch(() => { if (alive) setKeyAllowed(false); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => { setShowKey(false); }, [task.id]); // a new step never leaks the last step's answer
   const webOpenFile = task.cta?.action === "open-file" ? task.cta.openFile : undefined;
-  const isFileActive = activeTabId === webOpenFile;
+  // Python code step (comic-code): owns a starterCode file (tab id = task id,
+  // opened via cta.action "open-editor"). Shown as a file-open button, like a web
+  // build step, not a ✨ CTA — so the code-lesson rail matches the planner rail.
+  const isPyCodeStep = task.starterCode !== undefined;
+  const openTargetId = isPyCodeStep ? task.id : webOpenFile;
+  const openLabel = isPyCodeStep
+    ? `${task.id}.${(task.language ?? "python") === "python" ? "py" : "js"}`
+    : webOpenFile;
+  const isFileActive = activeTabId === openTargetId;
   // The rail CTA only shows when it OPENS something / has a real action behind it
-  // (pick a planner, ship, etc.). A pure "next" story step advances via the beats'
-  // own button in the center, so the rail shows no button for it.
-  const isCtaStep = !webOpenFile && !!task.cta && task.cta.action !== "next";
+  // (make a hero, ship, etc.). A pure "next" story step advances via the center,
+  // so the rail shows no button for it.
+  const isCtaStep = !openTargetId && !!task.cta && task.cta.action !== "next";
   // Block-canvas steps surface hints as a 💡 Hint button IN the canvas toolbar
   // (WebBlockLab), so the rail must NOT also show a hint ladder — one place only.
   const isBlockStep = !!task.blockCanvas;
@@ -588,9 +613,9 @@ function WebStepBody({
         </div>
       )}
 
-      {webOpenFile && (
+      {openTargetId && (
         <button
-          onClick={() => onOpenFile(webOpenFile)}
+          onClick={() => onOpenFile(openTargetId)}
           className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce"
           style={{ color: "#fff", background: "#8839ef", boxShadow: "0 6px 16px rgba(136,57,239,0.28)" }}
           title={isFileActive ? "Focus this file in the editor" : "Open this file in the editor"}
@@ -598,7 +623,7 @@ function WebStepBody({
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
             <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
           </svg>
-          <span className="font-mono truncate">{isFileActive ? webOpenFile : `Open ${webOpenFile}`}</span>
+          <span className="font-mono truncate">{isFileActive ? openLabel : `Open ${openLabel}`}</span>
           {!isFileActive && <span aria-hidden>→</span>}
         </button>
       )}
@@ -629,6 +654,31 @@ function WebStepBody({
       )}
       {(webOpenFile || isCtaStep) && task.cta?.hint && !isDone && (
         <p className="text-[11px] text-center" style={{ color: "#8a8f9e" }}>{task.cta.hint}</p>
+      )}
+
+      {/* TEACHER KEY (🗝️) — facilitators only, only when this step has an
+          intendedSolution. Double-gated (presence + role), so students and other
+          lessons never see it. Reveals the completed solution code. */}
+      {task.intendedSolution && keyAllowed && (
+        <div>
+          <button
+            onClick={() => setShowKey((v) => !v)}
+            aria-label="Teacher key — the intended solution"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-[12px] font-extrabold press-bounce"
+            style={{ color: "#7c3aed", background: "#f4f1fb", border: "1px solid #e2d9f7" }}
+          >
+            <span aria-hidden>🗝️</span>
+            {showKey ? "Hide teacher key" : "Teacher key"}
+          </button>
+          {showKey && (
+            <pre
+              className="mt-2 rounded-xl p-3 text-left whitespace-pre-wrap font-mono"
+              style={{ fontSize: 11, lineHeight: 1.55, color: "#cdd6f4", background: "#1e1e2e", border: "1px solid #ddd0f7", margin: "8px 0 0", overflowX: "auto" }}
+            >
+              {task.intendedSolution}
+            </pre>
+          )}
+        </div>
       )}
 
       {/* Progressive hints — reveal one at a time; the last is the literal code. */}

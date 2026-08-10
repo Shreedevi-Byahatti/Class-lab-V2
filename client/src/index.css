@@ -391,6 +391,21 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
 }
 .rail-scroll::-webkit-scrollbar-thumb:hover { background: #a9b0c2; }
 
+/* ALWAYS-visible scrollbar for the CODE EDITOR's CodeMirror scroller — opt-in via
+ * EditorTabs editorFontSize (only hero-comic-studio today), so students can SEE
+ * that code below the fold (e.g. panel-4) is reachable. CodeMirror owns .cm-scroller
+ * and is excluded from the hover-only .thin-scroll set, so scope it explicitly.
+ * Gated by the .cm-rail-scroll wrapper class → other code lessons are untouched. */
+.cm-rail-scroll .cm-scroller { scrollbar-width: thin; scrollbar-color: var(--ctp-surface2) transparent; }
+.cm-rail-scroll .cm-scroller::-webkit-scrollbar { width: 11px; height: 11px; }
+.cm-rail-scroll .cm-scroller::-webkit-scrollbar-track { background: transparent; }
+.cm-rail-scroll .cm-scroller::-webkit-scrollbar-thumb {
+  background: var(--ctp-surface2);
+  border-radius: 6px;
+  border: 2px solid var(--ctp-mantle);
+}
+.cm-rail-scroll .cm-scroller::-webkit-scrollbar-thumb:hover { background: var(--ctp-overlay0); }
+
 /* LabChat composer pill: subtle pink glow when the textarea inside is focused. */
 .chat-pill:focus-within {
   border-color: var(--snap-pink) !important;

@@ -177,7 +177,8 @@
       "audience": "demo",
       "title": "Python Studio",
       "lessonIds": [
-        "comic-origin"
+        "comic-origin",
+        "hero-comic-studio"
       ]
     },
     {
@@ -603,6 +604,38 @@
           "audience": "demo",
           "gradeBand": "7-8",
           "order": 1
+        }
+      ]
+    },
+    {
+      "id": "hero-comic-studio",
+      "title": "Code Your Hero Comic 🦸",
+      "subtitle": "Design your hero and code a comic book, in real Python!",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": "/fallbacks/cover.png",
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 9,
+      "concepts": [
+        "batch-vs-single-call",
+        "export-formats",
+        "file-io",
+        "input-vs-output",
+        "loops-for",
+        "pixel-coords",
+        "prompt-anatomy",
+        "typography"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g7-8-demo",
+          "module": "python-studio",
+          "audience": "demo",
+          "gradeBand": "7-8",
+          "order": 2
         }
       ]
     },

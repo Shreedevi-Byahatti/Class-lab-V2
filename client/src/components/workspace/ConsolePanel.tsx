@@ -18,7 +18,7 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
   traceback: { color: "var(--ctp-red)",      label: "traceback", bar: "var(--ctp-red)" },
 };
 
-export function ConsolePanel({ entries, onClear, light = false }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean }) {
+export function ConsolePanel({ entries, onClear, light = false, emptyHint }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean; emptyHint?: string }) {
   // `light` = L1 design preview: transparent so the parent's light rounded box
   // shows through (instead of the gray --panel-bg).
   return (
@@ -43,7 +43,7 @@ export function ConsolePanel({ entries, onClear, light = false }: { entries: Con
       <div className="h-full overflow-y-auto py-2 px-3 space-y-1">
         {entries.length === 0 ? (
           <div className="text-[12px] italic py-2" style={{ color: "var(--ctp-overlay0)" }}>
-            No output yet, click ▶️ Run on the editor to execute Python.
+            {emptyHint ?? "No output yet, click ▶️ Run on the editor to execute Python."}
           </div>
         ) : (
           entries.map((e, i) => <MessageBubble key={i} entry={e} />)

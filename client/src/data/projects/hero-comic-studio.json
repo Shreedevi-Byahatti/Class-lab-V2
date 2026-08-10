@@ -1,0 +1,401 @@
+{
+  "id": "hero-comic-studio",
+  "status": "teacher-preview",
+  "title": "Code Your Hero Comic 🦸",
+  "subtitle": "Design your hero and code a comic book, in real Python!",
+  "ageBand": "7-8",
+  "estimatedMinutes": 45,
+  "thumbnail": "/fallbacks/cover.png",
+  "seedAssets": [
+    {
+      "filename": "hero.png",
+      "url": "/demo/comic/hero.png"
+    },
+    {
+      "filename": "strip.png",
+      "url": "/demo/comic/strip.png"
+    }
+  ],
+  "sidebarMode": "codeLab",
+  "tasks": [
+    {
+      "id": "origin-sheet",
+      "title": "Create your hero 🦸",
+      "whatYoullLearn": "Your four answers get reused everywhere: in the art AND in your code",
+      "conceptIds": [
+        "input-vs-output"
+      ],
+      "instructions": "Tap Create my hero and fill in the 4 boxes: name, one real thing about you, power, colour.",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "character-sheet",
+        "label": "Create my hero",
+        "fields": [
+          {
+            "key": "hero_name",
+            "label": "Your hero's name",
+            "placeholder": "e.g. Captain Maya",
+            "maxLength": 24
+          },
+          {
+            "key": "detail",
+            "label": "One REAL thing about you",
+            "placeholder": "round glasses, curly hair, red hoodie",
+            "maxLength": 36
+          },
+          {
+            "key": "power",
+            "label": "Your superpower",
+            "placeholder": "e.g. gravity control, ice, super speed",
+            "maxLength": 30
+          },
+          {
+            "key": "color",
+            "label": "Your signature colour",
+            "choices": [
+              "crimson",
+              "royalblue",
+              "gold",
+              "limegreen",
+              "purple",
+              "hotpink",
+              "orangered",
+              "teal"
+            ]
+          }
+        ]
+      },
+      "theory": {
+        "title": "Every hero has an origin",
+        "body": "Modern apps are built as a **pipeline**: pictures and words go **in**, code runs in the middle, and a finished product comes **out**. Today you do both jobs, the artist who directs the art AND the developer who writes the code.\n\n![How a comic pipeline works](/demo/comic/welcome-pipeline.png){full}\n\n## Four answers you will reuse everywhere\n\nBefore any art or code, lock in who your hero is: a **name**, one **real detail** about you, a **power**, and a signature **colour**. These four answers are your inputs, and they come back again and again, first in the AI art, then in the Python you write. Your colour even becomes a line of code you type by hand.\n\n![Your four hero answers](/demo/comic/welcome-steps.png){full}\n\nPick a detail that is really you, your actual glasses or hoodie. It makes the hero feel like you."
+      }
+    },
+    {
+      "id": "summon-hero",
+      "title": "Make your hero picture with AI ✨",
+      "whatYoullLearn": "An AI draws exactly what your words say: change the words, change the picture",
+      "conceptIds": [
+        "prompt-anatomy"
+      ],
+      "instructions": "Tap Make my hero, add ONE word of your own to the prompt, then Generate.",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "image",
+        "label": "Make my hero",
+        "saveAs": "hero.png",
+        "promptTemplate": "Superhero portrait of a teenager named {hero_name} whose power is {power}, with {detail}, in signature colour {color}, comic book style, dramatic lighting, full body, dynamic heroic pose, vibrant colours. No text, no words, no letters anywhere in the image"
+      },
+      "theory": {
+        "title": "How to talk to an image AI",
+        "body": "An image AI takes your words **literally**. Vague words give you a random hero. Exact words give you YOUR hero. Every strong prompt sets four dials.\n\n## The four dials of a prompt\n\n- **Subject**: who is it? your name, your power\n- **Style**: comic book, dramatic lighting\n- **Shot**: full body, close up\n- **Mood**: fearless, electric, mysterious\n\n![The four dials of a prompt](/demo/comic/prompt-dials.png){full}\n\nYour prompt is already filled in from your hero answers. Read it, then add **one word** of your own for mood or style. One word changes the whole picture. That is directing.",
+        "check": {
+          "question": "Your hero came out **without** your glasses. What is the fix?",
+          "options": [
+            {
+              "label": "Add \"round glasses\" to the prompt, then Generate again",
+              "correct": true,
+              "feedback": "Exactly. Change the words, change the picture. That is the whole trick."
+            },
+            {
+              "label": "Generate again with the same words and hope",
+              "correct": false,
+              "feedback": "Same words, same odds. The AI draws your words, so change the words.",
+              "misconception": "thinks image results are random luck"
+            },
+            {
+              "label": "Give up on the glasses",
+              "correct": false,
+              "feedback": "Never. One precise word in the prompt brings them back.",
+              "misconception": "doesn't yet feel in control of the tool"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal-lock",
+      "title": "Make your 4-panel strip (same hero!) 🎨",
+      "whatYoullLearn": "Reuse ONE source image and the AI keeps your hero identical in every panel",
+      "conceptIds": [
+        "batch-vs-single-call"
+      ],
+      "instructions": "Tap Make my 4-panel strip, then Generate. Your hero picture is attached, so all four panels stay you.",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "image",
+        "label": "Make my 4-panel strip",
+        "saveAs": "strip.png",
+        "sourceAsset": "hero.png",
+        "promptTemplate": "ONE comic page divided into a clean even 2x2 grid of four panels with bold black borders, showing the EXACT SAME hero as the source image (same face, same hair, same costume, same colours) across four moments: confident pose, spotting danger, leaping into action, victory. The identical hero named {hero_name} in all four panels. Strictly no text, no words, no letters, no captions, no labels in any panel"
+      },
+      "theory": {
+        "title": "One image, one hero, four panels",
+        "body": "Ask an AI for four pictures separately and you get **four strangers**. Attach ONE source picture of your hero and ask for a single image, and the same face survives every panel.\n\n## One source keeps your hero consistent\n\nYour `hero.png` rides along as the **source image**, so the AI redraws YOUR hero four times instead of inventing a new one each time. That trick is called a **Signal Lock**.\n\n![Four strangers vs one locked hero](/demo/comic/consistency.png){full}\n\nBonus: one image in a 2x2 grid costs about a **quarter** of four separate calls.",
+        "check": {
+          "question": "Why does your `hero.png` ride along as the **source** image?",
+          "options": [
+            {
+              "label": "So the SAME face survives all four panels",
+              "correct": true,
+              "feedback": "Locked. The AI redraws your hero instead of inventing a new one, and one image costs a quarter of four."
+            },
+            {
+              "label": "Because it makes generating faster",
+              "correct": false,
+              "feedback": "Not speed. It is about identity: without the source, each panel invents a new hero.",
+              "misconception": "thinks the source is a performance trick"
+            },
+            {
+              "label": "The AI cannot draw without an example",
+              "correct": false,
+              "feedback": "It can, and that is the problem: it draws someone new each time. The source pins it to YOUR hero.",
+              "misconception": "thinks the tool is limited rather than stateless"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "first-code",
+      "title": "Run your first code, then edit it ▶️✏️",
+      "whatYoullLearn": "Code runs top to bottom; you can change it and run again",
+      "conceptIds": [
+        "file-io"
+      ],
+      "instructions": "Open first-code.py and tap ▶️ Run. Then change 'hero.png' to 'strip.png' in the marked line and Run again.",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image\n\n# Run me first: this part is complete.\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\n# YOUR TURN: this line opens hero.png AGAIN by mistake.\n# Change the name to strip.png, then Run again.\nfname = 'hero.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
+      "language": "python",
+      "validator": "stdout_contains_all:hero size,opened strip.png && require_call:open",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open first-code.py"
+      },
+      "theory": {
+        "title": "Run it, then change it",
+        "body": "Code is a list of instructions that run **top to bottom**, and it is just text you can edit. You will run a short program, read what it prints, then change one word and run it again. That edit, run, read loop is most of a programmer's day.\n\n## A picture is a grid of pixels\n\nZoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is just how many across and how many down, like `(1024, 1024)`.\n\n![A picture is a grid of pixels](/demo/comic/slice-grid-w.png){full}\n\n## Code is exact words, like a prompt\n\n```python\nimg = Image.open('strip.png')\n```\n\n`Image.open('strip.png')` opens the file with **exactly** that name. Change the name inside the quotes and you open a different file.\n\n![Change the words, change the file](/demo/comic/fix-words.png){full}\n\nTap **Run**, read the two sizes it prints, then change one filename and Run again. You cannot break anything."
+      },
+      "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)"
+    },
+    {
+      "id": "cut-panels",
+      "title": "Cut the strip into 4 panels ✂️",
+      "whatYoullLearn": "crop((left, top, right, bottom)) cuts a box out of an image",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "In cut-panels.py: fix panel 3's corners to (0, ph, pw, h), then write panel 4 from the pattern. Tap ▶️ Run.",
+      "estimatedMinutes": 8,
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n\n# YOUR TURN 2: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
+      "language": "python",
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop && png_differs:panel3.png,panel1.png && png_differs:panel4.png,panel1.png && png_differs:panel4.png,panel3.png",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open cut-panels.py"
+      },
+      "theory": {
+        "title": "The coordinate map, then the cut",
+        "body": "To cut a piece out of an image you hand Python a **box**: `crop((left, top, right, bottom))`, two corners, where the box **starts** and where it **ends**.\n\n## The twist: (0, 0) is the top-left\n\nOn a screen, `(0, 0)` is the **top-left** corner, and **y grows downward**. That is backwards from maths class, and it trips up every coder once.\n\n[[scene]]\n\nThe strip splits into four quarters. `pw` is half the width, `ph` is half the height. Panel 1 is the top-left box `(0, 0, pw, ph)`. Your turn: fix panel 3, the bottom-left, then write panel 4, the bottom-right, from the same pattern.",
+        "scene": "comic-crop",
+        "check": {
+          "question": "Where is `(0, 0)` on a screen?",
+          "options": [
+            {
+              "label": "The top-left corner",
+              "correct": true,
+              "feedback": "Right, and y gets BIGGER going down. Backwards from maths class."
+            },
+            {
+              "label": "The bottom-left, like a maths graph",
+              "correct": false,
+              "feedback": "That is maths class. Screens flip it: (0, 0) is the TOP-left.",
+              "misconception": "applies the maths-graph origin to screens"
+            },
+            {
+              "label": "Dead centre",
+              "correct": false,
+              "feedback": "Nope. Screens count from the top-left corner, across then down.",
+              "misconception": "assumes coordinates radiate from the centre"
+            }
+          ]
+        }
+      },
+      "intendedSolution": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\npanel1 = strip.crop((0, 0, pw, ph)); panel1.save('panel1.png')\npanel2 = strip.crop((pw, 0, w, ph)); panel2.save('panel2.png')\npanel3 = strip.crop((0, ph, pw, h)); panel3.save('panel3.png')\npanel4 = strip.crop((pw, ph, w, h)); panel4.save('panel4.png')"
+    },
+    {
+      "id": "loop-seal",
+      "title": "Write a loop: seal all 4 panels 🔁⚡",
+      "whatYoullLearn": "A for-loop repeats one block with i changing; f'panel{i}.png' picks each file",
+      "conceptIds": [
+        "loops-for"
+      ],
+      "instructions": "In loop-seal.py, write the loop: for i in range(1, 5): with the three sealing lines inside, using panel{i} in the filenames. Then ▶️ Run.",
+      "estimatedMinutes": 9,
+      "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# By hand, ONE panel gets sealed (this works, but the Eater eats\n# borders faster than hands can paste):\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 by hand... too slow!')\n\n# YOUR TURN: write the loop that seals ALL FOUR in one stroke.\n# Start with  for i in range(1, 5):  then put the three lines above\n# INSIDE it (indented), swapping the filenames to f'panel{i}.png'\n# and f'panel{i}_b.png' so i picks each file in turn.\n",
+      "language": "python",
+      "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open loop-seal.py"
+      },
+      "theory": {
+        "title": "The one spell STATIC cannot eat",
+        "body": "Sealing one panel by hand is easy. Sealing four, then forty, is too slow to do by hand. A **for-loop** runs one block over and over while a counter changes.\n\n## Meet the for-loop\n\n```python\nfor i in range(1, 5):\n    ...\n```\n\n`for i in range(1, 5):` runs its block **four times**, with `i` taking the values **1, 2, 3, 4**. It stops **before** 5. That off-by-one rule is the one to remember.\n\n[[scene]]\n\n`f'panel{i}.png'` plugs the current `i` into the filename, so one loop touches `panel1.png`, `panel2.png`, `panel3.png`, `panel4.png` in turn. Inside, `ImageOps.expand(img, border=24, fill=HERO_COLOR)` wraps each panel in a frame in **your** colour.",
+        "scene": "comic-loop",
+        "check": {
+          "question": "How many turns does `range(1, 5)` run?",
+          "options": [
+            {
+              "label": "4 turns: i = 1, 2, 3, 4",
+              "correct": true,
+              "feedback": "Yes. range(1, 5) stops BEFORE 5. That rule bites every coder once. Not you."
+            },
+            {
+              "label": "5 turns: i = 1, 2, 3, 4, 5",
+              "correct": false,
+              "feedback": "Close. range stops BEFORE the second number, so four turns.",
+              "misconception": "expects range to include the stop value"
+            },
+            {
+              "label": "Once, with i = 5",
+              "correct": false,
+              "feedback": "The loop repeats its block once per count: four times here, with i changing.",
+              "misconception": "reads the loop as a single call"
+            }
+          ]
+        }
+      },
+      "intendedSolution": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
+    },
+    {
+      "id": "sign-cover",
+      "title": "Sign your cover ✍️",
+      "whatYoullLearn": "draw.text writes words at (x, y), the same map as cropping",
+      "conceptIds": [
+        "typography"
+      ],
+      "instructions": "In sign-cover.py, write two draw.text lines from the pattern: the title at (40, 40), then the byline at (40, 110). Tap ▶️ Run.",
+      "estimatedMinutes": 6,
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Pattern:  draw.text((x, y), words, fill='white', font=font)\n# Small y = high up. The title goes at (40, 40).\n#\n# YOUR TURN, two lines:\n#   1) the title:   draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n#   2) the byline:  draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
+      "language": "python",
+      "validator": "png_valid:cover_signed.png && require_call:text",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open sign-cover.py"
+      },
+      "theory": {
+        "title": "Same map, new power",
+        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x` (how far from the **left**); the second is `y` (how far **down**, so small `y` means **high up**). Keeping `x` the **same** on both lines is what lines the title and byline up.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\n`(40, 40)` lands near the top, in the sky. `(40, 400)` would land on your hero's face. You will write two lines: the **title** at `(40, 40)`, then the **byline** at `(40, 110)` in a smaller font."
+      },
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)"
+    },
+    {
+      "id": "bind-book",
+      "title": "Bind the pages into a PDF 📕",
+      "whatYoullLearn": "List order IS page order: the computer does exactly what you wrote",
+      "conceptIds": [
+        "export-formats"
+      ],
+      "instructions": "In bind-book.py, write the two lines from the pattern: the pages list (cover first), then the save. Tap ▶️ Run and your ⬇ Download appears.",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image\n\n# Every page, caught and loaded.\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\n# YOUR TURN, two lines:\n#   1) build the ordered list, cover first:   pages = [cover] + panels\n#   2) bind it:  pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('pages caught, ready to bind')\n",
+      "language": "python",
+      "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf && require_call:save",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open bind-book.py"
+      },
+      "theory": {
+        "title": "Order is the last weapon",
+        "body": "A book is an **ordered stack** of pages. You give Python the list, and it binds a real PDF in exactly that order.\n\n## The computer does what you wrote, not what you meant\n\n```python\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n```\n\nThe **cover must be first** in the list, because **list order is page order**. Put a panel before the cover and your book opens on the wrong page, with no error at all.\n\n![Ordered pages become a PDF](/demo/comic/bind-stack.png){full}\n\nRun it, and a down-arrow **Download** button appears in the output.",
+        "check": {
+          "question": "`pages = [panel1, cover, ...]`, what opens **first**?",
+          "options": [
+            {
+              "label": "panel1. The list order IS the page order",
+              "correct": true,
+              "feedback": "Exactly. Python binds what the list says, in the order you wrote it. Cover first means cover at the front of the list."
+            },
+            {
+              "label": "The cover. Python knows covers go first",
+              "correct": false,
+              "feedback": "Python does not guess. It binds exactly what the list says, in that order.",
+              "misconception": "believes the computer infers intent"
+            },
+            {
+              "label": "It refuses to run",
+              "correct": false,
+              "feedback": "No error at all. It happily builds a book that opens on the wrong page, which is sneakier than a crash.",
+              "misconception": "expects errors instead of silent wrong results"
+            }
+          ]
+        }
+      },
+      "intendedSolution": "from PIL import Image\n\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('pages caught, ready to bind')"
+    },
+    {
+      "id": "ship-it",
+      "title": "Ship your comic 🚀",
+      "whatYoullLearn": "Shipping: a finished real thing beats a perfect imaginary one",
+      "conceptIds": [],
+      "instructions": "Tap ⬇ Download next to comic.pdf in the Console, then tap Ship it to my Portfolio.",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "visit-portfolio",
+        "label": "Ship it to my Portfolio"
+      },
+      "theory": {
+        "title": "Shipped beats perfect",
+        "body": "Look at what left your hands today. You directed the AI art, cut it apart with coordinates, sealed it in your colour with a loop, signed it with `draw.text`, and bound it into a real PDF.\n\n## That is real Python\n\n![Everything you built](/demo/comic/welcome-python.png){full}\n\n- **Cut** with `crop` and coordinates\n- **Sealed** with a `for`-loop\n- **Signed** with `draw.text`\n- **Bound** into a PDF, in order\n\nFinishing a real thing and releasing it is called **shipping**, and most people never get there. Tap the Download button, then ship it to your Portfolio.",
+        "check": {
+          "question": "A friend's hero looks different in every panel. Your advice?",
+          "options": [
+            {
+              "label": "Remix from ONE source image of your hero",
+              "correct": true,
+              "feedback": "That is the Signal Lock. One source, reused: same hero, every panel. You taught it."
+            },
+            {
+              "label": "Keep generating until the panels happen to match",
+              "correct": false,
+              "feedback": "That could take all day. Remixing from one source makes them match on purpose.",
+              "misconception": "treats generation as a slot machine"
+            },
+            {
+              "label": "Pick a simpler hero design",
+              "correct": false,
+              "feedback": "No need. Any hero works when every generation starts from the same source image.",
+              "misconception": "blames the subject instead of the method"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "outcomes": {
+    "skills": [
+      "Direct an image AI with a precise prompt, then remix from a source image to keep a character consistent",
+      "Read and edit real Python: variables, function calls, and arguments",
+      "Crop images with pixel coordinates and crop((left, top, right, bottom))",
+      "Write a for-loop that processes four files in one stroke",
+      "Draw text onto an image at (x, y) and bind ordered pages into a PDF"
+    ],
+    "concepts": [
+      "A program is a pipeline you direct: inputs in, code in the middle, a real artifact out",
+      "An image is a pixel grid indexed from the top-left",
+      "A loop repeats one block with a changing variable, so you never paste the same line four times",
+      "List order is page order: the computer does exactly what you wrote"
+    ],
+    "tools": [
+      "Python (Pyodide in-browser)",
+      "Pillow (PIL): crop, ImageOps.expand, ImageDraw.text, save",
+      "fal.ai Nano Banana 2 + Edit (text-to-image, image-to-image)",
+      "ClassLab workspace"
+    ]
+  },
+  "outputs": {
+    "primary": "comic.pdf",
+    "portfolioThumbnail": "panel1_b.png"
+  },
+  "outputInRail": true
+}
