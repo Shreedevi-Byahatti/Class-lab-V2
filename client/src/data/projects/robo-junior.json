@@ -130,7 +130,7 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "March up to the crashed rocket 🚀 Tap ⬆️ ⬆️ ⬆️ ⬆️, then tap **GO**.",
+      "instructions": "March up and grab the gears on the way to the rocket 🚀 Tap ⬆️ ⬆️ ⬆️ ⬆️, then tap **GO**.",
       "estimatedMinutes": 2,
       "stageType": "maze",
       "toolbox": "robot-home-moves",
@@ -408,22 +408,22 @@
           {
             "type": "question",
             "teacherNote": "Run your finger top→bottom down a block stack as they answer.",
-            "caption": "Robo does your steps in what **order**?",
+            "caption": "Which step does Robo do **first**?",
             "options": [
               {
-                "label": "From the top down, one by one",
+                "label": "The top block",
                 "correct": true,
-                "feedback": "Right! Order matters, the top step first."
+                "feedback": "Right! Robo starts at the top block."
               },
               {
                 "label": "All at the same time",
                 "correct": false,
-                "feedback": "Not quite! Robo does them one at a time, top to bottom."
+                "feedback": "Not quite! Robo does one block at a time."
               },
               {
-                "label": "From the bottom up",
+                "label": "The bottom block",
                 "correct": false,
-                "feedback": "Not quite! Robo starts at the TOP step and goes down."
+                "feedback": "Not quite! Robo starts at the TOP block."
               }
             ]
           },
@@ -433,7 +433,7 @@
             "caption": "How does Robo turn a **corner**?",
             "options": [
               {
-                "label": "Mix two ways, up, then right",
+                "label": "Mix two ways, like up then right",
                 "correct": true,
                 "feedback": "Yes! Mixing two directions makes a corner turn."
               },
