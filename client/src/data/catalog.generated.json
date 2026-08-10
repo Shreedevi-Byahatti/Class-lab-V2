@@ -237,7 +237,7 @@
       "id": "robo-junior",
       "title": "Fix Robo's Rocket",
       "subtitle": "Robo's rocket crashed, find the parts and fix it!",
-      "ageBand": "K-2",
+      "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/robo/jr2/rocket.webp",
       "stage": "maze",
@@ -624,7 +624,7 @@
     },
     {
       "id": "planner-blocks",
-      "title": "Build Your Planner (Blocks) 🧩",
+      "title": "Build Your Planner 🧩",
       "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No typing.",
       "ageBand": "5-7",
       "estimatedMinutes": 50,

@@ -25,7 +25,7 @@ const CONCEPT_BY_PROJECT: Record<string, string> = {
   "archery-game": "Coordinates & logic",
   "world-cup-penalties": "Events & variables",
   "comic-origin": "Python basics",
-  "planner-app": "Web dev basics",
+  "planner-blocks": "Web dev basics",
   ...Object.fromEntries(
     (codingFundamentals.lessons as { projectId?: string; concept?: string }[])
       .filter((l) => l.projectId && l.concept)
