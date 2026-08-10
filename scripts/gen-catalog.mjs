@@ -122,6 +122,7 @@ const lessons = shipped.map((id) => {
     thumbnail: p.thumbnail ?? null,
     stage: p.stage ?? null,
     sidebarMode: p.sidebarMode ?? null,
+    status: p.status ?? "published",
     taskCount: (p.tasks ?? []).length,
     concepts: [...cs].sort(),
     memberships: membershipsByLesson[id] ?? [],

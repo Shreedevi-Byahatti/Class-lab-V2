@@ -1069,6 +1069,12 @@ export const ProjectSchema = z.object({
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),
+  /** Content-safety visibility (P2.1). "published" = students may open it;
+   *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
+   *  workspace gate + server backstop). Omit = "published". Stops a demo child
+   *  deep-linking a teacher-preview lesson (e.g. comic-origin: Grade 7-8 Python
+   *  with real AI spend) into the sales funnel mid-class. */
+  status: z.enum(["published", "teacher-preview", "draft"]).optional(),
   /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
    *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag

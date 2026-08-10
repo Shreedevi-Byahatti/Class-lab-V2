@@ -22,7 +22,7 @@ export interface Membership { course: string; curriculum: string; module: string
 export interface Lesson {
   id: string; title: string; subtitle: string | null; ageBand: string | null;
   estimatedMinutes: number | null; thumbnail: string | null; stage: string | null;
-  sidebarMode: string | null; taskCount: number; concepts: string[]; memberships: Membership[];
+  sidebarMode: string | null; status: string; taskCount: number; concepts: string[]; memberships: Membership[];
 }
 export interface ConceptRef { title: string; category: string; level: string; }
 export interface Catalog {
@@ -95,3 +95,10 @@ export const curriculumOf = (projectId: string): Curriculum | undefined => {
 // ── Concepts (lesson → concept ids; kills LandingPage's hardcoded CONCEPT_BY_PROJECT in P3)
 export const conceptsOf = (projectId: string): string[] => getLesson(projectId)?.concepts ?? [];
 export const getConcept = (conceptId: string): ConceptRef | undefined => snapshot.conceptsUsed[conceptId];
+
+// ── Content-safety (P2.1): a lesson is student-visible ONLY when published.
+//    teacher-preview / draft lessons (e.g. comic-origin — Grade 7-8 Python with
+//    real AI spend) must never open for a student, by grid OR deep-link. Enforced
+//    client-side (ProjectWorkspacePage gate) and server-side (play.routes backstop).
+export const isStudentVisible = (projectId: string): boolean =>
+  getLesson(projectId)?.status === "published";
