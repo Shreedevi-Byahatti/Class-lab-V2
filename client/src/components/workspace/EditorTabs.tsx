@@ -57,6 +57,8 @@ export function EditorTabs({
   appLabTab,
   hideAi = false,
   editorFontSize,
+  teacherSolution,
+  teacherKeyAllowed = false,
 }: {
   projectId: string;
   tabs: EditorTab[];
@@ -86,6 +88,11 @@ export function EditorTabs({
    *  lesson can opt into a larger, kid-friendlier size (e.g. hero-comic-studio
    *  passes 15); doing so also switches on an always-visible editor scrollbar. */
   editorFontSize?: number;
+  /** The active step's intended solution (teacher key). Rendered as a 🗝️ button
+   *  in the IDE toolbar (before ✨ AI) ONLY when `teacherKeyAllowed` — students
+   *  never see it, so a student has 2 toolbar buttons (AI + Run), a teacher 3. */
+  teacherSolution?: string;
+  teacherKeyAllowed?: boolean;
 }) {
   const setCode = useStore((s) => s.setCode);
   const project = useStore((s) => s.projects[projectId]);
@@ -115,6 +122,7 @@ export function EditorTabs({
 
   // AI code assist panel
   const [aiOpen, setAiOpen] = useState(false);
+  const [showKey, setShowKey] = useState(false); // teacher-key popover (facilitators only)
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState<string | null>(null);
@@ -372,6 +380,44 @@ export function EditorTabs({
             className="absolute top-2 right-3 z-10 flex items-center gap-1.5"
             style={{ pointerEvents: "none" }}
           >
+            {/* TEACHER KEY (🗝️) — FIRST in the bar, facilitators only. Gated by
+             *  teacherKeyAllowed (verified teacher/admin, resolved in
+             *  ProjectWorkspacePage) AND the step having an intendedSolution.
+             *  A /play student never sees it → student has 2 buttons (AI + Run),
+             *  a teacher has 3 (Key + AI + Run). */}
+            {teacherKeyAllowed && teacherSolution && (
+              <div style={{ position: "relative", pointerEvents: "auto" }}>
+                <button
+                  onClick={() => setShowKey((v) => !v)}
+                  type="button"
+                  aria-label="Teacher key — the intended solution"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold transition-colors"
+                  style={{
+                    color: showKey ? "var(--ctp-crust)" : "var(--ctp-peach)",
+                    backgroundColor: showKey ? "var(--ctp-peach)" : "var(--ctp-mantle)",
+                    border: "1px solid var(--ctp-surface0)",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
+                  }}
+                  onMouseEnter={(e) => { if (!showKey) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+                  onMouseLeave={(e) => { if (!showKey) e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 1 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+                    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+                  </svg>
+                  Key
+                </button>
+                {showKey && (
+                  <div
+                    className="absolute right-0 top-full mt-2 rounded-lg p-3 text-left"
+                    style={{ width: 360, maxWidth: "70vw", background: "var(--ctp-base)", border: "1px solid var(--ctp-surface1)", boxShadow: "0 16px 36px rgba(0,0,0,0.5)", zIndex: 30 }}
+                  >
+                    <div className="text-[11px] font-extrabold mb-1.5" style={{ color: "var(--ctp-peach)" }}>Teacher key — the solution</div>
+                    <pre className="whitespace-pre-wrap font-mono" style={{ fontSize: 11, lineHeight: 1.5, color: "var(--ctp-text)", margin: 0, maxHeight: 320, overflow: "auto" }}>{teacherSolution}</pre>
+                  </div>
+                )}
+              </div>
+            )}
             {!hideAi && (
             <button
               onClick={() => setAiOpen((v) => !v)}

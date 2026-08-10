@@ -182,6 +182,12 @@
         ]
       },
       {
+        "id": "assemble-page",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
         "id": "sign-cover",
         "conceptIds": [
           "typography"

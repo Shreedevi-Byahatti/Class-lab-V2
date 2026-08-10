@@ -69,6 +69,9 @@ export function PeekPanel({
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
   const [quizTaskIds, setQuizTaskIds] = useState<Set<string>>(new Set());
+  // codeLab lessons have no Blockly workspace → the mirror is always empty.
+  // Match RoomDetailPage: skip it and show a neutral note instead.
+  const [isCodeLesson, setIsCodeLesson] = useState(false);
   // null = follow the student's live step; a taskId = teacher pinned a step.
   const [pinnedTaskId, setPinnedTaskId] = useState<string | null>(null);
 
@@ -109,7 +112,9 @@ export function PeekPanel({
     const projectId = data?.progress?.project_id;
     if (!projectId) return;
     void import(`@/data/projects/${projectId}.json`).then((m) => {
-      const tasks = (m.default as { tasks: { id: string; title: string; stepType?: string; stageConfig?: { kind?: string } }[] }).tasks ?? [];
+      const lesson = m.default as { sidebarMode?: string; tasks: { id: string; title: string; stepType?: string; stageConfig?: { kind?: string } }[] };
+      const tasks = lesson.tasks ?? [];
+      setIsCodeLesson(lesson.sidebarMode === "codeLab");
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
       setQuizTaskIds(new Set(
@@ -313,6 +318,13 @@ export function PeekPanel({
             </div>
             {isQuizStep ? (
               <QuizReview answers={quizForStep} />
+            ) : isCodeLesson ? (
+              <div
+                className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
+                style={{ height: 520, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
+              >
+                Live workspace preview isn't available for this lesson. Track progress above.
+              </div>
             ) : (
               <>
                 <ReadOnlyBlocklyMirror

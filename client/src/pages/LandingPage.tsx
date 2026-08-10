@@ -15,6 +15,7 @@ type ProjectListEntry = {
   estimatedMinutes: number;
   thumbnail?: string;
   concept?: string;
+  status?: string;
 };
 
 /** Kid/teacher-friendly core concept per project, surfaced as a badge so it's
@@ -46,7 +47,7 @@ export function LandingPage() {
       (projectIndex as string[]).map(async (id) => {
         const m = await import(`@/data/projects/${id}.json`);
         const j = m.default as ProjectListEntry;
-        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail, concept: CONCEPT_BY_PROJECT[id] };
+        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail, concept: CONCEPT_BY_PROJECT[id], status: j.status };
       }),
     ).then(setItems);
   }, []);
@@ -91,6 +92,10 @@ export function LandingPage() {
   const unlockedSet = new Set(student?.unlocked ?? []);
   const flat = items.filter((p) => {
     if (p.id.startsWith("coding-fundamentals")) return false;
+    // Retired lessons (status: draft, e.g. comic-origin after hero-comic-studio
+    // replaced it) disappear from EVERYONE's grid — teacher and student — while
+    // the id stays tombstoned in the catalog. Nothing is "draft" in prod today.
+    if (p.status === "draft") return false;
     if (!student) return true; // teacher / admin
     // Teacher-preview / draft lessons (e.g. the Grade 7-8 Python comics, with AI
     // spend) must never show to a demo student mid-class. Gate on the catalog
