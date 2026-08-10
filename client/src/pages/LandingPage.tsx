@@ -4,6 +4,7 @@ import projectIndex from "@/data/projects/index.json";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
+import { isStudentVisible } from "@/lib/catalog";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
 
 type ProjectListEntry = {
@@ -91,10 +92,11 @@ export function LandingPage() {
   const flat = items.filter((p) => {
     if (p.id.startsWith("coding-fundamentals")) return false;
     if (!student) return true; // teacher / admin
-    // Comic lessons are teacher-preview only for now: a demo student in a live
-    // robo/pizza/world-cup room must not wander into a Grade 7-8 Python lesson
-    // (with AI spend) mid-class. Teachers/admins still see them.
-    if (student && p.id.startsWith("comic-")) return false;
+    // Teacher-preview / draft lessons (e.g. the Grade 7-8 Python comics, with AI
+    // spend) must never show to a demo student mid-class. Gate on the catalog
+    // STATUS (source of truth) — rename-proof, unlike the old `comic-` prefix
+    // check which a renamed id (hero-comic-studio) silently evaded.
+    if (student && !isStudentVisible(p.id)) return false;
     return isPaidStudent ? p.id.startsWith("tiny-") : !p.id.startsWith("tiny-");
   });
   // Only a PAID student has locks (demo rooms have no module mapping, so the

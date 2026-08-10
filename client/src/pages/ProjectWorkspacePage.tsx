@@ -946,15 +946,29 @@ export function ProjectWorkspacePage() {
   // is watching), show a transient "drawing…" line in the Output rail; clear it
   // when the generation finishes (store.finishGeneration removes the pending row).
   const genMsgShownRef = useRef(false);
+  const genFailShownRef = useRef(false);
   useEffect(() => {
     if (!lesson?.outputInRail) return;
-    const pendingHere = (pendingGenerations ?? []).some((g) => g.projectId === projectId);
-    if (pendingHere && !genMsgShownRef.current) {
+    const rows = (pendingGenerations ?? []).filter((g) => g.projectId === projectId);
+    const active = rows.some((g) => !g.error); // still drawing (no error yet)
+    const failed = rows.some((g) => g.error);  // failed but not yet reaped
+    // "Drawing…" shows only while ACTIVELY generating; clears the instant a gen
+    // finishes OR fails (a failed row keeps .error set, so active flips false).
+    if (active && !genMsgShownRef.current) {
       genMsgShownRef.current = true;
       setOutput((c) => [...c, { kind: "info", text: "✨ Drawing your picture… this takes a few seconds.", ts: Date.now() }]);
-    } else if (!pendingHere && genMsgShownRef.current) {
+    } else if (!active && genMsgShownRef.current) {
       genMsgShownRef.current = false;
       setOutput((c) => c.filter((e) => !(e.kind === "info" && typeof e.text === "string" && e.text.startsWith("✨ Drawing your picture"))));
+    }
+    // On failure, surface a child-legible retry line in the rail (cleared when the
+    // failed row is reaped) — otherwise the gen just vanishes with no trace.
+    if (failed && !genFailShownRef.current) {
+      genFailShownRef.current = true;
+      setOutput((c) => [...c, { kind: "stderr", text: "😕 That picture didn't work — tap Generate to try again.", ts: Date.now() }]);
+    } else if (!failed && genFailShownRef.current) {
+      genFailShownRef.current = false;
+      setOutput((c) => c.filter((e) => !(e.kind === "stderr" && typeof e.text === "string" && e.text.startsWith("😕 That picture didn't work"))));
     }
   }, [pendingGenerations, lesson?.outputInRail, projectId]);
 

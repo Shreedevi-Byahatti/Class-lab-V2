@@ -164,9 +164,9 @@
       ],
       "instructions": "Open first-code.py and tap ▶️ Run. Then change 'hero.png' to 'strip.png' in the marked line and Run again.",
       "estimatedMinutes": 4,
-      "starterCode": "from PIL import Image\n\n# Run me first: this part is complete.\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\n# YOUR TURN: this line opens hero.png AGAIN by mistake.\n# Change the name to strip.png, then Run again.\nfname = 'hero.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
+      "starterCode": "from PIL import Image\n\n# Run me first: this part is complete.\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\n# YOUR TURN: this line opens hero.png AGAIN by mistake.\n# Change the name to strip.png, then Run again.\nfname = 'hero.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
       "language": "python",
-      "validator": "stdout_contains_all:hero cage,opened strip.png && require_call:open",
+      "validator": "stdout_contains_all:hero size,opened strip.png && require_call:open",
       "cta": {
         "action": "open-editor",
         "label": "Open first-code.py"
@@ -175,7 +175,7 @@
         "title": "Run it, then change it",
         "body": "Code is a list of instructions that run **top to bottom**, and it is just text you can edit. You will run a short program, read what it prints, then change one word and run it again. That edit, run, read loop is most of a programmer's day.\n\n## A picture is a grid of pixels\n\nZoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is just how many across and how many down, like `(1024, 1024)`.\n\n![A picture is a grid of pixels](/demo/comic/slice-grid-w.png){full}\n\n## Code is exact words, like a prompt\n\n```python\nimg = Image.open('strip.png')\n```\n\n`Image.open('strip.png')` opens the file with **exactly** that name. Change the name inside the quotes and you open a different file.\n\n![Change the words, change the file](/demo/comic/fix-words.png){full}\n\nTap **Run**, read the two sizes it prints, then change one filename and Run again. You cannot break anything."
       },
-      "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)"
+      "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)"
     },
     {
       "id": "cut-panels",
@@ -188,7 +188,7 @@
       "estimatedMinutes": 8,
       "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n\n# YOUR TURN 2: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
       "language": "python",
-      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop && png_differs:panel3.png,panel1.png && png_differs:panel4.png,panel1.png && png_differs:panel4.png,panel3.png",
       "cta": {
         "action": "open-editor",
         "label": "Open cut-panels.py"
