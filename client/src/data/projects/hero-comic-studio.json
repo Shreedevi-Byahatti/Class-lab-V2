@@ -4,7 +4,7 @@
   "title": "Code Your Hero Comic 🦸",
   "subtitle": "Design your hero and code a comic book, in real Python!",
   "ageBand": "7-8",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 50,
   "thumbnail": "/fallbacks/cover.png",
   "seedAssets": [
     {
@@ -268,15 +268,60 @@
       "intendedSolution": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
     },
     {
+      "id": "assemble-page",
+      "title": "Assemble the comic page 🧩",
+      "whatYoullLearn": "paste((x, y)) drops a panel back onto a page: the same coordinate map as crop, in reverse",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "In assemble-page.py, write the last two paste lines from the pattern: panel 3 at (0, ph), then panel 4 at (pw, ph). Tap ▶️ Run.",
+      "estimatedMinutes": 5,
+      "starterCode": "from PIL import Image\n\n# Your four sealed panels, loaded back in.\np1 = Image.open('panel1_b.png')\np2 = Image.open('panel2_b.png')\np3 = Image.open('panel3_b.png')\np4 = Image.open('panel4_b.png')\n\npw, ph = p1.size            # one sealed panel: its width, its height\npage = Image.new('RGB', (pw * 2, ph * 2), \"{color}\")   # a blank 2x2 page in YOUR colour\n\n# Pasting is the OPPOSITE of cropping: the SAME (x, y) map, panels going back on.\n# Pattern:  page.paste(panel, (x, y))   <- (x, y) is the panel's TOP-LEFT corner.\npage.paste(p1, (0, 0))     # top-left  (exactly where panel 1 was cut from)\npage.paste(p2, (pw, 0))    # top-right\n\n# YOUR TURN, two lines, same pattern:\n#   3) bottom-left  goes at (0, ph):    page.paste(p3, (0, ph))\n#   4) bottom-right goes at (pw, ph):   page.paste(p4, (pw, ph))\n\npage.save('comic_page.png')\nprint('assembled the comic page')\n",
+      "language": "python",
+      "validator": "png_valid:comic_page.png && require_call:paste",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open assemble-page.py"
+      },
+      "theory": {
+        "title": "Put the panels back, same map",
+        "body": "Cutting took the page **apart**. Now you put it back **together**. `paste` drops a panel onto a page at `(x, y)`, the **exact same map** you used to crop: `x` across from the left, `y` down from the top.\n\n## Paste is the opposite of crop\n\n```python\npage.paste(panel, (x, y))\n```\n\nEach panel goes back to the corner it was cut from. Panel 1 to `(0, 0)`, panel 2 to `(pw, 0)`, panel 3 to `(0, ph)`, panel 4 to `(pw, ph)`. `pw` and `ph` are one panel's width and height, so a page twice as wide and twice as tall holds all four in a 2x2 grid.\n\n[[scene]]\n\nTwo panels are pasted for you. Write the last two, bottom-left then bottom-right, and your four panels become one comic page.",
+        "scene": "comic-crop",
+        "check": {
+          "question": "Where does panel 4, the bottom-right, get pasted?",
+          "options": [
+            {
+              "label": "(pw, ph), the bottom-right corner",
+              "correct": true,
+              "feedback": "Yes. Same map as cropping: pw across, ph down. Paste is crop in reverse."
+            },
+            {
+              "label": "(0, 0), the top-left",
+              "correct": false,
+              "feedback": "That is panel 1's spot. Bottom-right is (pw, ph).",
+              "misconception": "loses track of which corner maps to which panel"
+            },
+            {
+              "label": "Anywhere, paste sorts it out",
+              "correct": false,
+              "feedback": "Paste drops it exactly where you point. You point, it lands.",
+              "misconception": "thinks paste auto-arranges"
+            }
+          ]
+        }
+      },
+      "intendedSolution": "from PIL import Image\n\np1 = Image.open('panel1_b.png')\np2 = Image.open('panel2_b.png')\np3 = Image.open('panel3_b.png')\np4 = Image.open('panel4_b.png')\n\npw, ph = p1.size\npage = Image.new('RGB', (pw * 2, ph * 2), \"{color}\")\n\npage.paste(p1, (0, 0))\npage.paste(p2, (pw, 0))\npage.paste(p3, (0, ph))\npage.paste(p4, (pw, ph))\n\npage.save('comic_page.png')\nprint('assembled the comic page')"
+    },
+    {
       "id": "sign-cover",
       "title": "Sign your cover ✍️",
       "whatYoullLearn": "draw.text writes words at (x, y), the same map as cropping",
       "conceptIds": [
         "typography"
       ],
-      "instructions": "In sign-cover.py, write two draw.text lines from the pattern: the title at (40, 40), then the byline at (40, 110). Tap ▶️ Run.",
+      "instructions": "In sign-cover.py, write the two lines from the pattern: your hero's NAME at (40, 84), then the byline at (40, 156). Tap ▶️ Run.",
       "estimatedMinutes": 6,
-      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Pattern:  draw.text((x, y), words, fill='white', font=font)\n# Small y = high up. The title goes at (40, 40).\n#\n# YOUR TURN, two lines:\n#   1) the title:   draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n#   2) the byline:  draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=30)\nname = ImageFont.load_default(size=46)\nsmall = ImageFont.load_default(size=28)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Small y = high up. Three lines stack DOWN the cover, so even a long name fits.\n# The label line is done for you:\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\n\n# YOUR TURN, two lines from the pattern  draw.text((x, y), words, fill='white', font=font):\n#   1) the hero NAME (big font), on its own line:  draw.text((40, 84), hero_name, fill='white', font=name)\n#   2) the byline (small font), lower down:         draw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
       "language": "python",
       "validator": "png_valid:cover_signed.png && require_call:text",
       "cta": {
@@ -285,9 +330,9 @@
       },
       "theory": {
         "title": "Same map, new power",
-        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x` (how far from the **left**); the second is `y` (how far **down**, so small `y` means **high up**). Keeping `x` the **same** on both lines is what lines the title and byline up.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\n`(40, 40)` lands near the top, in the sky. `(40, 400)` would land on your hero's face. You will write two lines: the **title** at `(40, 40)`, then the **byline** at `(40, 110)` in a smaller font."
+        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x` (how far from the **left**); the second is `y` (how far **down**, so small `y` means **high up**). Keeping `x` the **same** on each line stacks the title neatly down the corner.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\nThe title stacks in **three lines** so even a long name fits: the label at `(40, 40)`, your **name** at `(40, 84)` in a big font, and the byline at `(40, 156)`. Bigger `y` = lower down the cover."
       },
-      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)"
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=30)\nname = ImageFont.load_default(size=46)\nsmall = ImageFont.load_default(size=28)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 84), hero_name, fill='white', font=name)\ndraw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)"
     },
     {
       "id": "bind-book",
@@ -298,7 +343,7 @@
       ],
       "instructions": "In bind-book.py, write the two lines from the pattern: the pages list (cover first), then the save. Tap ▶️ Run and your ⬇ Download appears.",
       "estimatedMinutes": 4,
-      "starterCode": "from PIL import Image\n\n# Every page, caught and loaded.\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\n# YOUR TURN, two lines:\n#   1) build the ordered list, cover first:   pages = [cover] + panels\n#   2) bind it:  pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('pages caught, ready to bind')\n",
+      "starterCode": "from PIL import Image\n\n# Your two finished pages, caught and loaded.\ncover = Image.open('cover_signed.png').convert('RGB')\npage = Image.open('comic_page.png').convert('RGB')\n\n# YOUR TURN, two lines:\n#   1) build the ordered list, cover FIRST:   pages = [cover, page]\n#   2) bind it:  pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('pages caught, ready to bind')\n",
       "language": "python",
       "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf && require_call:save",
       "cta": {
@@ -307,12 +352,12 @@
       },
       "theory": {
         "title": "Order is the last weapon",
-        "body": "A book is an **ordered stack** of pages. You give Python the list, and it binds a real PDF in exactly that order.\n\n## The computer does what you wrote, not what you meant\n\n```python\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n```\n\nThe **cover must be first** in the list, because **list order is page order**. Put a panel before the cover and your book opens on the wrong page, with no error at all.\n\n![Ordered pages become a PDF](/demo/comic/bind-stack.png){full}\n\nRun it, and a down-arrow **Download** button appears in the output.",
+        "body": "A book is an **ordered stack** of pages. You give Python the list, cover and comic page, and it binds a real PDF in exactly that order.\n\n## The computer does what you wrote, not what you meant\n\n```python\npages = [cover, page]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n```\n\nThe **cover must be first** in the list, because **list order is page order**. Put the page before the cover and your book opens on the wrong page, with no error at all.\n\n![Ordered pages become a PDF](/demo/comic/bind-stack.png){full}\n\nRun it, and a down-arrow **Download** button appears in the output.",
         "check": {
-          "question": "`pages = [panel1, cover, ...]`, what opens **first**?",
+          "question": "You wrote `pages = [page, cover]`. What opens **first**?",
           "options": [
             {
-              "label": "panel1. The list order IS the page order",
+              "label": "The comic page. List order IS page order",
               "correct": true,
               "feedback": "Exactly. Python binds what the list says, in the order you wrote it. Cover first means cover at the front of the list."
             },
@@ -331,7 +376,7 @@
           ]
         }
       },
-      "intendedSolution": "from PIL import Image\n\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('pages caught, ready to bind')"
+      "intendedSolution": "from PIL import Image\n\ncover = Image.open('cover_signed.png').convert('RGB')\npage = Image.open('comic_page.png').convert('RGB')\n\npages = [cover, page]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('pages caught, ready to bind')"
     },
     {
       "id": "ship-it",
@@ -346,7 +391,7 @@
       },
       "theory": {
         "title": "Shipped beats perfect",
-        "body": "Look at what left your hands today. You directed the AI art, cut it apart with coordinates, sealed it in your colour with a loop, signed it with `draw.text`, and bound it into a real PDF.\n\n## That is real Python\n\n![Everything you built](/demo/comic/welcome-python.png){full}\n\n- **Cut** with `crop` and coordinates\n- **Sealed** with a `for`-loop\n- **Signed** with `draw.text`\n- **Bound** into a PDF, in order\n\nFinishing a real thing and releasing it is called **shipping**, and most people never get there. Tap the Download button, then ship it to your Portfolio.",
+        "body": "Look at what left your hands today. You directed the AI art, cut it apart with coordinates, sealed it in your colour with a loop, signed it with `draw.text`, and bound it into a real PDF.\n\n## That is real Python\n\n![Everything you built](/demo/comic/welcome-python.png){full}\n\n- **Cut** with `crop` and coordinates\n- **Sealed** with a `for`-loop\n- **Signed** with `draw.text`\n- **Assembled** the panels into one comic page\n- **Bound** the cover + page into a PDF, in order\n\nFinishing a real thing and releasing it is called **shipping**, and most people never get there. Tap the Download button, then ship it to your Portfolio.",
         "check": {
           "question": "A friend's hero looks different in every panel. Your advice?",
           "options": [
@@ -378,13 +423,15 @@
       "Read and edit real Python: variables, function calls, and arguments",
       "Crop images with pixel coordinates and crop((left, top, right, bottom))",
       "Write a for-loop that processes four files in one stroke",
-      "Draw text onto an image at (x, y) and bind ordered pages into a PDF"
+      "Draw text onto an image at (x, y), assemble panels into a comic page, and bind it into a PDF"
     ],
     "concepts": [
-      "A program is a pipeline you direct: inputs in, code in the middle, a real artifact out",
-      "An image is a pixel grid indexed from the top-left",
-      "A loop repeats one block with a changing variable, so you never paste the same line four times",
-      "List order is page order: the computer does exactly what you wrote"
+      "Prompting an image AI",
+      "Keeping a character consistent",
+      "Pixel coordinates (0,0 = top-left)",
+      "For-loops",
+      "Assembling a page with paste",
+      "Binding pages into a PDF"
     ],
     "tools": [
       "Python (Pyodide in-browser)",
@@ -395,7 +442,7 @@
   },
   "outputs": {
     "primary": "comic.pdf",
-    "portfolioThumbnail": "panel1_b.png"
+    "portfolioThumbnail": "comic_page.png"
   },
   "outputInRail": true
 }

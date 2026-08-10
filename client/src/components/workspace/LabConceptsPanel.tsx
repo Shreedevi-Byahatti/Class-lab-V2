@@ -505,6 +505,12 @@ function TheoryBody({
   // board's left and right edges at every panel size.
   const [boardW, setBoardW] = useState<number | null>(null);
 
+  // The reader is REUSED across steps (not remounted per step), so its scroll
+  // position sticks — advancing left you mid-page with the step title off-screen.
+  // Reset the scroll container to the top whenever the step (taskId) changes.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [taskId]);
+
   // ── Learning-page end-check gate ─────────────────────────────────────
   // A learning-page step (theory.scene/theory.check, no beats) locks its
   // forward / "Build it" button until the end-of-page check is answered.
@@ -708,7 +714,7 @@ function TheoryBody({
     // above the title is IDENTICAL on every step (a short page keeps a little
     // trailing space rather than centering, which used to push the title down
     // inconsistently step to step). Title + ‹ › nav placement unchanged.
-    <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
+    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
       {/* Top stripe to keep the celebratory feel */}
       <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
 

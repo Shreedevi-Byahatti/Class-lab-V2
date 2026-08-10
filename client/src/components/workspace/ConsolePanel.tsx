@@ -18,7 +18,7 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
   traceback: { color: "var(--ctp-red)",      label: "traceback", bar: "var(--ctp-red)" },
 };
 
-export function ConsolePanel({ entries, onClear, light = false, emptyHint }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean; emptyHint?: string }) {
+export function ConsolePanel({ entries, onClear, light = false, emptyHint, fillWidth = false }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean; emptyHint?: string; fillWidth?: boolean }) {
   // `light` = L1 design preview: transparent so the parent's light rounded box
   // shows through (instead of the gray --panel-bg).
   return (
@@ -46,14 +46,14 @@ export function ConsolePanel({ entries, onClear, light = false, emptyHint }: { e
             {emptyHint ?? "No output yet, click ▶️ Run on the editor to execute Python."}
           </div>
         ) : (
-          entries.map((e, i) => <MessageBubble key={i} entry={e} />)
+          entries.map((e, i) => <MessageBubble key={i} entry={e} fillWidth={fillWidth} />)
         )}
       </div>
     </div>
   );
 }
 
-function MessageBubble({ entry }: { entry: ConsoleEntry }) {
+function MessageBubble({ entry, fillWidth }: { entry: ConsoleEntry; fillWidth?: boolean }) {
   const meta = KIND_META[entry.kind];
   const time = new Date(entry.ts).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   return (
@@ -72,13 +72,13 @@ function MessageBubble({ entry }: { entry: ConsoleEntry }) {
             {time}
           </span>
         </div>
-        <Body entry={entry} color={meta.color} />
+        <Body entry={entry} color={meta.color} fillWidth={fillWidth} />
       </div>
     </div>
   );
 }
 
-function Body({ entry, color }: { entry: ConsoleEntry; color: string }) {
+function Body({ entry, color, fillWidth }: { entry: ConsoleEntry; color: string; fillWidth?: boolean }) {
   if (entry.kind === "stdout" || entry.kind === "stderr" || entry.kind === "info") {
     return (
       <pre className="whitespace-pre-wrap font-mono text-[12px] mt-0.5 leading-relaxed" style={{ color }}>
@@ -93,8 +93,12 @@ function Body({ entry, color }: { entry: ConsoleEntry; color: string }) {
         <img
           src={entry.dataUrl}
           alt={entry.name}
-          className="max-h-40 rounded"
-          style={{ border: "1px solid var(--ctp-surface0)" }}
+          className="rounded"
+          style={
+            fillWidth
+              ? { width: "100%", maxWidth: "100%", height: "auto", maxHeight: 340, objectFit: "contain", border: "1px solid var(--ctp-surface0)" }
+              : { maxHeight: "10rem", border: "1px solid var(--ctp-surface0)" }
+          }
         />
       </div>
     );
