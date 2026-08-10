@@ -46,6 +46,12 @@
     "lessonIds": ["comic-origin"]
   },
   {
+    "id": "web-builders",
+    "curriculum": "coding-g5-7-demo",
+    "title": "Web Builders",
+    "lessonIds": ["planner-blocks"]
+  },
+  {
     "id": "fractions",
     "curriculum": "math-g3-demo",
     "title": "Fractions",

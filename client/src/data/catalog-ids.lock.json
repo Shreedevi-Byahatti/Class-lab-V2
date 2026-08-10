@@ -8,6 +8,7 @@
     "coding-g1-2-paid",
     "coding-g3-5-demo",
     "coding-g5-6-demo",
+    "coding-g5-7-demo",
     "coding-g7-8-demo",
     "coding-gk-2-demo",
     "coding-taster",
@@ -18,6 +19,7 @@
     "math",
     "math-g3-demo",
     "pizza-fractions",
+    "planner-blocks",
     "python-studio",
     "robo-adventures",
     "robo-big-day-out",
@@ -31,6 +33,7 @@
     "tiny-l7-nested",
     "tiny-l8-combine",
     "tiny-l9-synthesis",
+    "web-builders",
     "world-cup-penalties"
   ]
 }
