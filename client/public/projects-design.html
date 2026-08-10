@@ -76,7 +76,8 @@
   .cbadge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;margin-left:6px;
     border-radius:999px;background:#f38ba8;color:#fff;font-size:10px;font-weight:800;vertical-align:middle;
     font-variant-numeric:tabular-nums}
-  .navright{justify-self:end;display:flex;align-items:center;gap:14px}
+  .navright{justify-self:end;display:flex;align-items:center}
+  .nr{display:flex;align-items:center;gap:14px}
   .gem{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:#7c4bd6;
     background:#f5effe;border:1px solid #e7ddfb;padding:6px 12px;border-radius:999px;white-space:nowrap;
     font-variant-numeric:tabular-nums}
@@ -90,14 +91,35 @@
   .avatar{display:flex;align-items:center;gap:9px}
   .avatar .pic{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;font-size:17px;
     background:linear-gradient(135deg,#89b4fa,#cba6f7);box-shadow:0 3px 10px rgba(137,180,250,.4);border:2px solid #fff}
+  .avatar .pic.tpic{background:linear-gradient(135deg,#94e2d5,#89b4fa);box-shadow:0 3px 10px rgba(148,226,213,.45)}
   .avatar .who{font-size:12px;font-weight:800;color:#3a3d4c;line-height:1.15;white-space:nowrap}
   .avatar .who small{display:block;font-size:10px;font-weight:600;color:#969aad;font-variant-numeric:tabular-nums}
 
+  /* persona visibility (nav + greeting) */
+  body[data-persona="student"] .nr.teacher,
+  body[data-persona="student"] .greet.teacher{display:none}
+  body[data-persona="teacher"] .nr.student,
+  body[data-persona="teacher"] .greet.student{display:none}
+
   .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 26px 96px}
+
+  /* ============ persona bar (very top) ============ */
+  .personabar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0 4px}
+  .greet{font-size:16px;font-weight:800;color:var(--sub1);letter-spacing:-.015em}
+  .greet span{display:inline-block;margin-left:3px}
+  .pbwrap{display:inline-flex;align-items:center;gap:11px}
+  .pblab{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ov0)}
+  .pbtabs{display:inline-flex;background:rgba(20,17,40,.55);border:1px solid var(--edge);border-radius:999px;
+    padding:5px;gap:4px;box-shadow:var(--hi)}
+  .pbtabs button{border:0;background:transparent;color:var(--sub0);font-weight:800;font-size:13px;padding:8px 15px;
+    border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+  .pbtabs button:hover{color:var(--text)}
+  .pbtabs button[aria-pressed=true]{background:rgba(180,190,254,.18);color:#fff;
+    box-shadow:inset 0 0 0 1px rgba(180,190,254,.42),0 4px 12px rgba(0,0,0,.25)}
 
   /* ============ view switcher ============ */
   .viewtabs{display:inline-flex;background:rgba(24,21,44,.6);border:1px solid var(--edge);
-    border-radius:999px;padding:5px;gap:3px;margin:26px 0 26px;box-shadow:var(--hi),0 8px 24px rgba(0,0,0,.3);
+    border-radius:999px;padding:5px;gap:3px;margin:14px 0 26px;box-shadow:var(--hi),0 8px 24px rgba(0,0,0,.3);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .viewtabs button{border:0;background:transparent;color:var(--sub0);font-weight:800;font-size:13px;
     padding:9px 19px;border-radius:999px;cursor:pointer;transition:.18s;letter-spacing:.01em}
@@ -139,6 +161,8 @@
     border:1px solid rgba(245,194,231,.34);
     box-shadow:inset 0 0 0 1px rgba(245,194,231,.1),0 30px 66px rgba(0,0,0,.5),0 0 64px rgba(245,194,231,.1);
     margin-bottom:8px}
+  .hero.mod{border-color:rgba(180,190,254,.32);
+    box-shadow:inset 0 0 0 1px rgba(180,190,254,.12),0 30px 66px rgba(0,0,0,.5),0 0 64px rgba(137,180,250,.12)}
   .hero .art{background:linear-gradient(135deg,#3a2a6a,#171330)}
   .heroscrim{position:absolute;inset:0;pointer-events:none;background:
     linear-gradient(103deg,rgba(8,7,20,.95) 0%,rgba(8,7,20,.74) 32%,rgba(8,7,20,.16) 66%,transparent 100%),
@@ -146,6 +170,7 @@
   .herobody{position:relative;z-index:2;padding:36px 40px;max-width:580px}
   .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--peach);
     display:inline-flex;align-items:center;gap:7px}
+  .eyebrow.lav{color:var(--lav)}
   .htitle{font-size:27px;font-weight:800;letter-spacing:-.03em;margin:11px 0 0;line-height:1.06;
     display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-shadow:0 2px 18px rgba(0,0,0,.55)}
   .hprog{margin-top:19px;max-width:360px}
@@ -157,6 +182,7 @@
     box-shadow:0 0 14px rgba(243,139,168,.5);animation:grow 1.25s cubic-bezier(.22,.7,.2,1) both}
   .upnext{margin:16px 0 0;font-size:13.5px;color:var(--sub1)} .upnext b{color:#fff;font-weight:800}
   .hero .ctaBtn{margin-top:22px}
+  .hero .tpills{margin-top:14px}
 
   /* ============ world / module card ============ */
   .wcard{position:relative;border-radius:var(--r2);overflow:hidden;min-height:268px;display:flex;
@@ -223,6 +249,18 @@
   .fchip[aria-pressed=true]{background:linear-gradient(135deg,rgba(245,194,231,.95),rgba(250,179,135,.9));
     color:#3d0f2c;border-color:transparent;box-shadow:0 6px 16px rgba(245,194,231,.22)}
 
+  /* teacher course/grade dropdowns */
+  .tfilters{display:flex;gap:10px;flex-wrap:wrap}
+  .tsel{display:inline-flex;align-items:center;gap:9px;background:rgba(24,21,44,.55);border:1px solid var(--edge);
+    border-radius:12px;padding:7px 12px 7px 14px;box-shadow:var(--hi)}
+  .tsel>span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ov0);font-weight:800}
+  .tsel select{background:transparent;border:0;color:var(--text);font-weight:800;font-size:13px;font-family:inherit;
+    cursor:pointer;padding:2px 2px;outline:none}
+  .tsel select option{background:#16142a;color:var(--text)}
+  .tcount{margin:16px 0 -4px;font-size:12px;font-weight:800;color:var(--ov0);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .empty{grid-column:1/-1;padding:44px 20px;text-align:center;color:var(--sub0);font-weight:700;
+    border:1px dashed var(--edge);border-radius:16px;background:rgba(20,17,40,.35)}
+
   /* ============ HOME rail (all-lessons filmstrip) ============ */
   .rail{display:flex;gap:15px;overflow-x:auto;padding:4px 4px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
   .rail::-webkit-scrollbar{height:8px}
@@ -270,6 +308,7 @@
       rgba(245,194,231,.6) var(--p,45%),
       rgba(180,190,254,.16) calc(var(--p,45%) + 6%),
       rgba(180,190,254,.1) 100%)}
+  .journey.teach::before{background:linear-gradient(180deg,rgba(180,190,254,.32),rgba(180,190,254,.14))}
 
   .jnode{position:absolute;left:calc(var(--sx) - var(--pl) - 12px);top:50%;transform:translateY(-50%);
     width:24px;height:24px;display:grid;place-items:center;z-index:2}
@@ -279,6 +318,7 @@
   .dot.prog{background:var(--peach);border-color:var(--peach)}
   .dot.next{border-color:var(--pink);background:var(--crust)}
   .dot.idle{border-color:var(--s2)}
+  .dot.open{background:var(--lav);border-color:var(--lav)}
   .dot.lock{border-color:var(--s1);background:var(--mantle);color:var(--sub0);width:16px;height:16px}
   .dot.lock svg{width:9px;height:9px}
   .dot.cap{width:9px;height:9px;background:var(--green);border-color:var(--green)}
@@ -376,11 +416,11 @@
     .navinner{padding:10px 16px}
     h1{font-size:26px}
   }
-  @media (max-width:520px){.gem{display:none}}
+  @media (max-width:520px){.gem{display:none}.pblab{display:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-persona="student">
 <div class="grain" aria-hidden="true"></div>
 
 <header class="nav">
@@ -404,20 +444,36 @@
       <a onclick="navHint()">Portfolio</a>
     </nav>
     <div class="navright">
-      <span class="gem">💎 <span class="tnum">600 / 600</span></span>
-      <div class="lvl">
-        <span class="lvlchip">11</span>
-        <div class="xp"><div class="xpbar"><i style="width:76.5%"></i></div><span class="xplab">440 / 575 XP</span></div>
+      <div class="nr student">
+        <span class="gem">💎 <span class="tnum">600 / 600</span></span>
+        <div class="lvl">
+          <span class="lvlchip">11</span>
+          <div class="xp"><div class="xpbar"><i style="width:76.5%"></i></div><span class="xplab">440 / 575 XP</span></div>
+        </div>
+        <div class="avatar"><span class="pic">🤖</span><span class="who">coder<small>#2135</small></span></div>
       </div>
-      <div class="avatar">
-        <span class="pic">🤖</span>
-        <span class="who">coder<small>#2135</small></span>
+      <div class="nr teacher">
+        <div class="avatar"><span class="pic tpic">👩‍🏫</span><span class="who">Ms. Rao<small>Class 2B</small></span></div>
       </div>
     </div>
   </div>
 </header>
 
 <div class="wrap">
+  <div class="personabar">
+    <div>
+      <div class="greet student">Hi coder <span aria-hidden="true">👋</span></div>
+      <div class="greet teacher">Hey Ms. Rao <span aria-hidden="true">👋</span></div>
+    </div>
+    <div class="pbwrap">
+      <span class="pblab">Preview as</span>
+      <div class="pbtabs" role="group" aria-label="Preview persona">
+        <button id="pb-teacher" aria-pressed="false" onclick="setPersona('teacher')">👩‍🏫 Teacher</button>
+        <button id="pb-student" aria-pressed="true" onclick="setPersona('student')">🧑 Student</button>
+      </div>
+    </div>
+  </div>
+
   <div class="viewtabs" role="group" aria-label="Preview view">
     <button id="tab-home" aria-pressed="true" onclick="setView('home')">Home</button>
     <button id="tab-modules" aria-pressed="false" onclick="setView('modules')">All modules</button>
@@ -431,12 +487,14 @@
 <script>
 /* ------------------------------------------------------------------ *
  *  ClassLab — Projects (static design build, night theme)
- *  Full student dashboard: 7 modules, each a 10-lesson journey.
- *  Real lesson art served from same-origin /tiny/... and /robo/...;
- *  modules without art fall back to concept gradients. No external deps.
+ *  Two personas (Student / Teacher) over a 7-module dashboard;
+ *  each module is a 10-lesson journey listing.
+ *  Real art from same-origin /tiny/... and /robo/...; missing art
+ *  falls back to concept gradients. No external dependencies.
  * ------------------------------------------------------------------ */
 
 function pad(n){return (n<10?"0":"")+n;}
+function opts(arr,cur){return arr.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?" selected":"")+'>'+o[1]+'</option>';}).join("");}
 
 /* concept -> fallback gradient (shows if an image is missing/404s) */
 function lgrad(l){
@@ -483,9 +541,6 @@ function img(src,alt,grad){
 }
 
 /* ------------------------------- DATA ------------------------------- */
-/* module-level state mix (student mid-journey):
-   inprogress: tiny, worldcup   completed: robo
-   notstarted: pizza, game(new) locked: data   soon: ai            */
 var MODULES=[
   {id:"tiny",title:"Tiny & the Giant World",subject:"Coding",grade:"G1-2",state:"inprogress",done:3,total:10,
    hook:"Guide Tiny through the giant house and moonlit garden to find Pib.",
@@ -635,14 +690,17 @@ function worldCard(w,i){
   var bg=w.art?img(w.art,w.title,w.grad||"linear-gradient(135deg,#4c4770,#2a2742)")
     :'<div class="glyphbg '+w.gradient+'">'+glyph(w.glyph,w.gradient==="dark")+'</div>';
   var pills=(w.concepts&&w.concepts.length)?'<div class="tpills">'+w.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>':"";
+  /* meta: teacher keeps grade; student drops it */
+  var metaTxt=(state.persona==="teacher")?(w.subject+' · '+w.grade+' · '+w.total+' lessons'):(w.subject+' · '+w.total+' lessons');
   var bottom;
   if(dim){bottom='<div class="wfoot">'+w.footer+'</div>';}
   else{
     var pct=Math.round(w.done/w.total*100);
     var barcls=w.state==="completed"?"tbar g":"tbar";
+    var ctaTxt=(state.persona==="teacher")?"Open →":w.cta;
     bottom='<div class="wprog"><div class="'+barcls+'"><i style="width:'+pct+'%"></i></div>'+
       '<span class="pnum">'+w.done+'/'+w.total+'</span>'+
-      '<button class="jbtn" onclick="event.stopPropagation();openModule(\''+w.id+'\')">'+w.cta+'</button></div>';
+      '<button class="jbtn" onclick="event.stopPropagation();openModule(\''+w.id+'\')">'+ctaTxt+'</button></div>';
   }
   var cls="wcard anim"+(w.glow?" glow":"")+(dim?" dim":"");
   var dl=Math.min(i*0.05,0.4).toFixed(2);
@@ -651,11 +709,11 @@ function worldCard(w,i){
     ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openModule(\''+w.id+'\')}"';
   return '<article class="'+cls+'"'+attrs+'>'+bg+'<div class="wscrim"></div>'+
     '<div class="tl"><span class="badge '+st.cls+'">'+st.label+'</span>'+newpill+'</div>'+
-    '<div class="tr"><span class="meta">'+w.subject+' · '+w.grade+' · '+w.total+' lessons</span></div>'+
+    '<div class="tr"><span class="meta">'+metaTxt+'</span></div>'+
     '<div class="wcontent"><div class="wtitle">'+w.title+'</div><p class="whook">'+w.hook+'</p>'+pills+bottom+'</div></article>';
 }
 
-/* --- journey listing pieces --- */
+/* --- journey listing pieces (student) --- */
 function jnode(l){
   var inner={
     completed:'<span class="dot done">✓</span>',
@@ -673,7 +731,7 @@ function jctaEl(l){
   var it=map[l.state];
   return '<div class="jcta"><button class="jbtn '+it[1]+'" onclick="event.stopPropagation();playLesson('+l.n+')">'+it[0]+'</button></div>';
 }
-function journeyRow(l,i){
+function studentRow(l,i){
   var m=LMETA[l.state];
   var tags='<span class="jnum">LESSON '+pad(l.n)+'</span>';
   if(l.state==="here"){tags+='<span class="mtag m-pink">YOU ARE HERE</span><span class="step">STEP '+l.step[0]+'/'+l.step[1]+'</span>';}
@@ -699,6 +757,20 @@ function journeyRow(l,i){
   return '<article class="'+cls+'"'+attrs+'>'+jnode(l)+thumb+body+jctaEl(l)+'</article>';
 }
 
+/* --- journey listing (teacher: every lesson open/available) --- */
+function teacherRow(l,i){
+  var chips='<div class="jchips">'+l.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>';
+  var thumb='<div class="jthumb">'+img(l.art,l.title,lgrad(l))+'<div class="sc"></div></div>';
+  var body='<div class="jbody"><div class="jeye"><span class="jnum">LESSON '+pad(l.n)+'</span>'+
+    '<span class="mtag m-lav">Open</span></div>'+
+    '<h3 class="jtitle">'+l.title+'</h3><p class="jhook">'+l.hook+'</p><div class="jmeta">'+chips+'</div></div>';
+  var cta='<div class="jcta"><button class="jbtn" onclick="event.stopPropagation();playLesson('+l.n+')">Open →</button></div>';
+  var node='<div class="jnode"><span class="dot open"></span></div>';
+  var dl=Math.min(i*0.05,0.45).toFixed(2);
+  return '<article class="jrow anim clk" role="button" tabindex="0" style="animation-delay:'+dl+'s" onclick="playLesson('+l.n+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+')}">'+node+thumb+body+cta+'</article>';
+}
+function journeyRow(l,i){ return state.persona==="teacher"?teacherRow(l,i):studentRow(l,i); }
+
 function railCard(l,mod){
   var m=LMETA[l.state];
   return '<article class="rcard" onclick="playLesson('+l.n+',\''+mod+'\')">'+
@@ -708,7 +780,8 @@ function railCard(l,mod){
       '<div class="rtitle">'+l.title+'</div></div></article>';
 }
 
-function conceptsCovered(lessons){
+function conceptsCovered(lessons,hl){
+  if(hl===undefined)hl=true;
   var order=[],seen={},done={};
   lessons.forEach(function(l){
     l.concepts.forEach(function(c){
@@ -717,7 +790,8 @@ function conceptsCovered(lessons){
     });
   });
   return order.map(function(c){
-    return '<span class="ccard'+(done[c]?" on":"")+'">'+(done[c]?"✓ ":"")+c+'</span>';
+    var on=hl&&done[c];
+    return '<span class="ccard'+(on?" on":"")+'">'+(on?"✓ ":"")+c+'</span>';
   }).join("");
 }
 
@@ -751,11 +825,21 @@ function spineP(lessons){
 }
 
 /* ------------------------------- VIEWS ------------------------------- */
-function homeView(){
-  var featured=["tiny","worldcup","game"].map(function(id){return MODMAP[id];});
-  var tinyLessons=MODLESSONS.tiny;
-
-  var hero='<section class="hero anim">'+
+function heroBlock(){
+  if(state.persona==="teacher"){
+    var m=MODMAP.tiny;
+    return '<section class="hero mod anim">'+
+      '<div class="art"><img src="/tiny/l1/hook-follow-light.webp" alt="Tiny & the Giant World" onerror="this.style.display=\'none\'"></div>'+
+      '<div class="heroscrim"></div>'+
+      '<div class="herobody">'+
+        '<div class="eyebrow lav">📚 Featured module</div>'+
+        '<h1 class="htitle">Tiny &amp; the Giant World</h1>'+
+        '<p class="upnext">Coding · Grades 1-2 · 10 lessons · Commands → Synthesis</p>'+
+        '<div class="tpills">'+m.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>'+
+        '<button class="ctaBtn" onclick="openModule(\'tiny\')">Preview module →</button>'+
+      '</div></section>';
+  }
+  return '<section class="hero anim">'+
     '<div class="art"><img src="/tiny/l4/sink-splash.webp" alt="Dodge the Drips" onerror="this.style.display=\'none\'"></div>'+
     '<div class="heroscrim"></div>'+
     '<div class="herobody">'+
@@ -765,18 +849,28 @@ function homeView(){
       '<p class="upnext">Up next: <b>Sneak Past the Cat</b> — Tiny is halfway through the giant house.</p>'+
       '<button class="ctaBtn" onclick="playLesson(4,\'tiny\')">▶ Keep going</button>'+
     '</div></section>';
+}
 
-  var mods='<div class="sect"><div><h2>Your modules</h2><span class="desc">Jump back in — 2 worlds in progress, 1 brand new</span></div>'+
-    '<a class="seelink" onclick="setView(\'modules\')">View all modules →</a></div>'+
-    '<div class="grid3">'+featured.map(function(w,i){return worldCard(w,i);}).join("")+'</div>';
+function homeView(){
+  var hero=heroBlock();
+  var featured=["tiny","worldcup","game"].map(function(id){return MODMAP[id];});
+  var cards='<div class="grid3">'+featured.map(function(w,i){return worldCard(w,i);}).join("")+'</div>';
 
+  if(state.persona==="teacher"){
+    var mods='<div class="sect"><div><h2>Your modules</h2><span class="desc">Organised by grade — open the board to filter by course and grade</span></div>'+
+      '<a class="seelink" onclick="setView(\'modules\')">View all modules →</a></div>'+cards;
+    return hero+mods;
+  }
+
+  var mods2='<div class="sect"><div><h2>Your worlds</h2><span class="desc">A whole year of adventures — 2 in progress, 1 brand new</span></div>'+
+    '<a class="seelink" onclick="setView(\'modules\')">View all modules →</a></div>'+cards;
+  var tinyLessons=MODLESSONS.tiny;
   var rail='<div class="sect"><div><h2>All lessons</h2><span class="desc">Tiny &amp; the Giant World · the whole path, in story order</span></div>'+
     '<a class="seelink" onclick="openModule(\'tiny\')">See the full path →</a></div>'+
     '<div class="rail">'+tinyLessons.map(function(l){return railCard(l,"tiny");}).join("")+
       '<article class="rcard rmore" onclick="openModule(\'tiny\')"><div class="rmoreinner">See the full path<span>→</span></div></article>'+
     '</div>';
-
-  return hero+mods+rail;
+  return hero+mods2+rail;
 }
 
 function matchFilter(w,f){
@@ -786,7 +880,11 @@ function matchFilter(w,f){
   if(f==="locked")return w.state==="locked"||w.state==="soon";
   return true;
 }
+function matchTeacher(w){
+  return (state.course==="all"||w.subject===state.course)&&(state.grade==="all"||w.grade===state.grade);
+}
 function modulesView(){
+  if(state.persona==="teacher") return modulesTeacher();
   var c={all:MODULES.length,
     inprogress:MODULES.filter(function(w){return w.state==="inprogress";}).length,
     done:MODULES.filter(function(w){return w.state==="completed";}).length,
@@ -802,28 +900,59 @@ function modulesView(){
     '<div class="ambiance"></div>'+
     '<div class="grid2" style="position:relative;z-index:1;margin-top:22px">'+cards+'</div>';
 }
+function modulesTeacher(){
+  var courses=[["all","All courses"],["Coding","Coding"],["Math","Math"]];
+  var grades=[["all","All grades"],["G1-2","Grades 1-2"],["G2-3","Grades 2-3"],["G3","Grade 3"],["G3-5","Grades 3-5"]];
+  var csel='<label class="tsel"><span>Course</span><select onchange="setCourse(this.value)">'+opts(courses,state.course)+'</select></label>';
+  var gsel='<label class="tsel"><span>Grade</span><select onchange="setGrade(this.value)">'+opts(grades,state.grade)+'</select></label>';
+  var list=MODULES.filter(matchTeacher);
+  var cards=list.length?list.map(function(w,i){return worldCard(w,i);}).join("")
+    :'<div class="empty">No modules match this course &amp; grade. Try “All grades”.</div>';
+  return '<div class="crumb"><span class="back" onclick="setView(\'home\')">← Back</span><span class="path">Projects / <b>All modules</b></span></div>'+
+    '<div class="lhead anim"><div><h1>All modules</h1><p class="subtitle">Your modules, organised by grade.</p></div>'+
+    '<div class="tfilters">'+csel+gsel+'</div></div>'+
+    '<div class="tcount">Showing '+list.length+' of '+MODULES.length+' modules</div>'+
+    '<div class="ambiance"></div>'+
+    '<div class="grid2" style="position:relative;z-index:1;margin-top:22px">'+cards+'</div>';
+}
 
 function lessonsView(){
   var m=MODMAP[state.moduleId]||MODULES[0];
   var lessons=MODLESSONS[m.id]||[];
-  var head='<div class="crumb"><span class="back" onclick="setView(\'modules\')">← Back</span>'+
-    '<span class="path">Projects / <b>'+m.title+'</b></span></div>'+
-    '<div class="lhead anim"><div><h1>'+m.title+'</h1>'+
+  var crumb='<div class="crumb"><span class="back" onclick="setView(\'modules\')">← Back</span>'+
+    '<span class="path">Projects / <b>'+m.title+'</b></span></div>';
+
+  if(state.persona==="teacher"){
+    var headT=crumb+'<div class="lhead anim"><div><h1>'+m.title+'</h1>'+
+      '<p class="subtitle">Preview any of the ten lessons — open one to see how it plays for students.</p></div>'+
+      '<span class="pill grey">'+m.subject+' · '+m.grade+' · '+m.total+' lessons</span></div>'+
+      '<div class="ccstrip anim"><span class="cclabel">Concepts covered</span><div class="ccchips">'+conceptsCovered(lessons,false)+'</div></div>';
+    var sCapT='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div><div class="caplab"><b>Start</b> · '+m.startCap+'</div></div>';
+    var fCapT='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div><div class="caplab"><b>Finish</b> · '+m.finishCap+'</div></div>';
+    var rowsT=lessons.map(function(l,i){return teacherRow(l,i+1);}).join("");
+    return headT+'<div class="journey teach">'+sCapT+rowsT+fCapT+'</div>';
+  }
+
+  var head=crumb+'<div class="lhead anim"><div><h1>'+m.title+'</h1>'+
     '<p class="subtitle">'+modSubtitle(m,lessons)+'</p></div>'+modPill(m)+'</div>'+
-    '<div class="ccstrip anim"><span class="cclabel">Concepts covered</span><div class="ccchips">'+conceptsCovered(lessons)+'</div></div>';
-
+    '<div class="ccstrip anim"><span class="cclabel">Concepts covered</span><div class="ccchips">'+conceptsCovered(lessons,true)+'</div></div>';
   var p=Math.round(spineP(lessons)*100)+"%";
-  var startCap='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div>'+
-    '<div class="caplab"><b>Start</b> · '+m.startCap+'</div></div>';
-  var finishCap='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div>'+
-    '<div class="caplab"><b>Finish</b> · '+m.finishCap+'</div></div>';
-  var rows=lessons.map(function(l,i){return journeyRow(l,i+1);}).join("");
-
+  var startCap='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div><div class="caplab"><b>Start</b> · '+m.startCap+'</div></div>';
+  var finishCap='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div><div class="caplab"><b>Finish</b> · '+m.finishCap+'</div></div>';
+  var rows=lessons.map(function(l,i){return studentRow(l,i+1);}).join("");
   return head+'<div class="journey" style="--p:'+p+'">'+startCap+rows+finishCap+'</div>';
 }
 
 /* ------------------------------- ROUTER ------------------------------- */
-var state={view:"home",filter:"all",moduleId:"tiny"};
+var state={view:"home",filter:"all",moduleId:"tiny",persona:"student",course:"all",grade:"all"};
+function setPersona(p){
+  state.persona=p;
+  document.body.setAttribute("data-persona",p);
+  var t=document.getElementById("pb-teacher"),s=document.getElementById("pb-student");
+  if(t)t.setAttribute("aria-pressed",String(p==="teacher"));
+  if(s)s.setAttribute("aria-pressed",String(p==="student"));
+  render();
+}
 function setView(v){
   state.view=v;
   ["home","modules","lessons"].forEach(function(x){
@@ -834,6 +963,8 @@ function setView(v){
   render();
 }
 function setFilter(f){state.filter=f;render();}
+function setCourse(v){state.course=v;render();}
+function setGrade(v){state.grade=v;render();}
 function openModule(id){
   if(!MODMAP[id])return;
   state.moduleId=id;
@@ -844,7 +975,8 @@ function playLesson(n,mod){
   var arr=MODLESSONS[mod]||[];
   var l=arr.filter(function(x){return x.n===n;})[0];
   var mt=(MODMAP[mod]||{}).title||"";
-  toast("▶ "+mt+" · Lesson "+n+(l?" · "+l.title:"")+" — opens in the live app");
+  var verb=(state.persona==="teacher")?"👁 Preview":"▶";
+  toast(verb+" · "+mt+" · Lesson "+n+(l?" · "+l.title:"")+" — opens in the live app");
 }
 function navHint(){toast("This is the Projects design review — use the view tabs below");}
 function toast(msg){
