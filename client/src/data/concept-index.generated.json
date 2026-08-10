@@ -143,64 +143,78 @@
     ]
   },
   {
-    "id": "planner-app",
+    "id": "planner-blocks",
     "tasks": [
       {
-        "id": "what-is-an-app",
+        "id": "the-chaos",
         "conceptIds": [
           "web-app-anatomy"
         ]
       },
       {
-        "id": "design-your-planner",
+        "id": "design",
         "conceptIds": [
           "web-app-anatomy"
         ]
       },
       {
-        "id": "meet-your-planner",
-        "conceptIds": [
-          "web-app-anatomy"
-        ]
-      },
-      {
-        "id": "build-your-list",
+        "id": "meet-the-files",
         "conceptIds": [
           "html-structure"
         ]
       },
       {
-        "id": "make-it-yours",
+        "id": "build-form",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "build-list",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "make-it-yours-teach",
         "conceptIds": [
           "css-styling"
         ]
       },
       {
-        "id": "show-your-list",
+        "id": "paint-it",
         "conceptIds": [
-          "dom-render"
+          "css-styling"
         ]
       },
       {
-        "id": "add-items",
-        "conceptIds": [
-          "dom-events"
-        ]
-      },
-      {
-        "id": "check-and-delete",
+        "id": "events-teach",
         "conceptIds": [
           "dom-events"
         ]
       },
       {
-        "id": "remember-it",
+        "id": "make-add-work",
         "conceptIds": [
-          "web-storage"
+          "dom-events"
         ]
       },
       {
-        "id": "ship-your-planner",
+        "id": "crossoff-teach",
+        "conceptIds": [
+          "dom-events",
+          "css-styling"
+        ]
+      },
+      {
+        "id": "cross-off",
+        "conceptIds": [
+          "dom-events",
+          "css-styling"
+        ]
+      },
+      {
+        "id": "ship-it",
         "conceptIds": [
           "shipping-an-app"
         ]

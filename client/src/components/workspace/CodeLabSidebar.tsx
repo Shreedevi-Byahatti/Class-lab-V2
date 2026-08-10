@@ -3,6 +3,7 @@ import { useStore } from "@/store";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
+import { StepTracker } from "./StepTracker";
 
 /**
  * CodeLabSidebar - the right rail for grade 7-8 TEXT-CODING lessons
@@ -81,6 +82,55 @@ export function CodeLabSidebar({
   const total = lesson.tasks.length;
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
+  // ── runtime:"web" rail (previewSlot present) ──────────────────────────────
+  // A focused 3-band layout the user asked for: a compact STEPPER on top
+  // (replaces the title + progress bar), the CURRENT step in the scrollable
+  // middle, and the phone preview PINNED at the bottom (always visible). The
+  // Python codeLab accordion below is untouched (previewSlot is undefined there).
+  if (previewSlot) {
+    // Styled to MATCH the Robo / Tiny rail (SproutSidebar): a white surface with
+    // hardcoded light colours (not the theme-flipping --ctp-* tokens), so it
+    // never renders on a grey ground.
+    return (
+      <aside
+        className="w-80 shrink-0 flex flex-col"
+        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative" }}
+      >
+        {/* 1 — STEP TRACKER (fixed, top) — the shared "Step N of M · dots ·
+            expand" tracker used across lessons (Robo / Tiny rail). Its expanded
+            step list fills the whole rail (absolute overlay, see StepTracker). */}
+        <div className="shrink-0">
+          <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} />
+        </div>
+
+        {/* 2 — THIS STEP (scrolls if long; always-visible scrollbar) */}
+        <div className="rail-scroll flex-1 min-h-0 px-4 pt-3 pb-3" style={{ overflowY: "auto" }}>
+          {currentTask ? (
+            <WebStepBody
+              key={currentTask.id}
+              task={currentTask}
+              isDone={completed.has(currentTask.id)}
+              activeTabId={activeTabId}
+              onOpenFile={onOpenFile}
+              onCtaAction={onCtaAction}
+            />
+          ) : (
+            <p className="text-[12px] italic" style={{ color: "#9aa0ae" }}>No step selected.</p>
+          )}
+        </div>
+
+        {/* 3 — LIVE PREVIEW (fixed, bottom) — previewSlot renders the phone chrome */}
+        <div className="shrink-0 pt-2 pb-2 px-2" style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd" }}>
+          <div className="flex items-center justify-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#9aa0ae" }}>Live preview</span>
+          </div>
+          {previewSlot}
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <aside
       className="w-80 shrink-0 flex flex-col"
@@ -114,16 +164,8 @@ export function CodeLabSidebar({
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto thin-scroll py-2 px-1 space-y-1.5">
-        {/* 0 - LIVE PREVIEW (runtime:"web" only). The student's app in a phone
-            frame, sitting above the step so an edit + Run is seen immediately. */}
-        {previewSlot && (
-          <div
-            className="rounded-lg mb-1"
-            style={{ background: "var(--ctp-crust)", border: "1px solid var(--ctp-surface0)" }}
-          >
-            {previewSlot}
-          </div>
-        )}
+        {/* NOTE: runtime:"web" takes the early-return layout above (stepper +
+            This Step + pinned phone). This accordion is the Python codeLab path. */}
 
         {/* 1 - THIS STEP */}
         <Cell
@@ -479,12 +521,152 @@ function StepRow({
 }
 
 
-function renderInstr(text: string): React.ReactNode[] {
+function renderInstr(text: string, boldColor = "var(--ctp-blue)"): React.ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
     p.startsWith("**") && p.endsWith("**") ? (
-      <span key={i} className="font-bold" style={{ color: "var(--ctp-blue)" }}>{p.slice(2, -2)}</span>
+      <span key={i} className="font-bold" style={{ color: boldColor }}>{p.slice(2, -2)}</span>
     ) : (
       <span key={i}>{p}</span>
     ),
+  );
+}
+
+/** runtime:"web" — the CURRENT step body for the middle band, styled to MATCH the
+ *  Robo / Tiny rail (SproutSidebar): title + one-line instruction, the Open-file
+ *  / CTA button, progressive hints (last hint = the literal answer), and a light
+ *  status line. All hardcoded light colours so it reads on the white rail. Reset
+ *  per step via a `key` in the parent, so the hint reveal starts fresh each step. */
+function WebStepBody({
+  task,
+  isDone,
+  activeTabId,
+  onOpenFile,
+  onCtaAction,
+}: {
+  task: LessonTask;
+  isDone: boolean;
+  activeTabId: string;
+  onOpenFile: (id: string) => void;
+  onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
+}) {
+  const [hintLevel, setHintLevel] = useState(0);
+  const webOpenFile = task.cta?.action === "open-file" ? task.cta.openFile : undefined;
+  const isFileActive = activeTabId === webOpenFile;
+  // The rail CTA only shows when it OPENS something / has a real action behind it
+  // (pick a planner, ship, etc.). A pure "next" story step advances via the beats'
+  // own button in the center, so the rail shows no button for it.
+  const isCtaStep = !webOpenFile && !!task.cta && task.cta.action !== "next";
+  // Block-canvas steps surface hints as a 💡 Hint button IN the canvas toolbar
+  // (WebBlockLab), so the rail must NOT also show a hint ladder — one place only.
+  const isBlockStep = !!task.blockCanvas;
+  const hints = isBlockStep ? [] : (task.hints ?? []);
+
+  function fireCta() {
+    if (!task.cta) return;
+    if (task.cta.action === "external" && task.cta.url) {
+      window.open(task.cta.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    onCtaAction(task.cta.action, task);
+  }
+
+  // Status line: only a one-liner for the ship step. Completion is already
+  // obvious from the tracker dots, so no "step complete" line here; and the
+  // instruction already says what to do, so no "run your code" line either.
+  const status = !isDone && (task.cta?.action === "visit-portfolio" || task.cta?.action === "download-app")
+    ? { text: `Tap "${task.cta?.label ?? "the button"}" to finish. Your app saves to your Portfolio. 🎉`, bg: "#f4f6fb", fg: "#6b7180", border: "#e6e9f2" }
+    : null;
+
+  return (
+    <div className="space-y-3">
+      <h3 className="text-[14px] font-extrabold leading-tight" style={{ color: "#3a3f55" }}>
+        {task.title}
+      </h3>
+      {task.instructions && (
+        <div className="text-[13px] leading-relaxed" style={{ color: "#3a3f55" }}>
+          {renderInstr(task.instructions, "#2563eb")}
+        </div>
+      )}
+
+      {webOpenFile && (
+        <button
+          onClick={() => onOpenFile(webOpenFile)}
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce"
+          style={{ color: "#fff", background: "#8839ef", boxShadow: "0 6px 16px rgba(136,57,239,0.28)" }}
+          title={isFileActive ? "Focus this file in the editor" : "Open this file in the editor"}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span className="font-mono truncate">{isFileActive ? webOpenFile : `Open ${webOpenFile}`}</span>
+          {!isFileActive && <span aria-hidden>→</span>}
+        </button>
+      )}
+      {isCtaStep && (
+        <button
+          onClick={fireCta}
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce"
+          style={{ color: "#fff", background: "#8839ef", boxShadow: "0 6px 16px rgba(136,57,239,0.28)" }}
+        >
+          <span aria-hidden>✨</span>
+          <span>{task.cta!.label}</span>
+          <span aria-hidden>→</span>
+        </button>
+      )}
+      {/* A "next" teach/read step used to show NO rail button (advance was a tiny
+          center pager arrow + a below-the-fold button) — kids couldn't find how
+          to continue. Give it a real primary Continue button in the rail, like
+          the pick/ship steps have. */}
+      {!webOpenFile && !isBlockStep && task.cta?.action === "next" && !isDone && (
+        <button
+          onClick={fireCta}
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce"
+          style={{ color: "#fff", background: "#8839ef", boxShadow: "0 6px 16px rgba(136,57,239,0.28)" }}
+        >
+          <span>{task.cta.label ?? "Continue"}</span>
+          <span aria-hidden>→</span>
+        </button>
+      )}
+      {(webOpenFile || isCtaStep) && task.cta?.hint && !isDone && (
+        <p className="text-[11px] text-center" style={{ color: "#8a8f9e" }}>{task.cta.hint}</p>
+      )}
+
+      {/* Progressive hints — reveal one at a time; the last is the literal code. */}
+      {hints.length > 0 && !isDone && (
+        <div className="space-y-1.5">
+          {hints.slice(0, hintLevel).map((h, i) => {
+            const looksCode = /[\n<{};]/.test(h);
+            return (
+              <div
+                key={i}
+                className={`text-[11.5px] leading-relaxed rounded-lg px-3 py-2 whitespace-pre-wrap ${looksCode ? "font-mono" : ""}`}
+                style={{ background: looksCode ? "#1e1e2e" : "#f6f4fc", color: looksCode ? "#e6e9f2" : "#4a4f63", border: `1px solid ${looksCode ? "#1e1e2e" : "#e7e2f6"}` }}
+              >
+                {h}
+              </div>
+            );
+          })}
+          {hintLevel < hints.length && (
+            <button
+              onClick={() => setHintLevel((n) => n + 1)}
+              className="w-full text-left rounded-lg px-3 py-2 text-[12px] font-bold inline-flex items-center gap-2 press-bounce"
+              style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
+            >
+              <span aria-hidden>💡</span>
+              {hintLevel === 0 ? `Need a hint? (${hints.length} available)` : `Show hint ${hintLevel + 1} of ${hints.length}`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {status && (
+        <div
+          className="text-[11.5px] leading-snug rounded-lg px-2.5 py-2 font-semibold"
+          style={{ background: status.bg, color: status.fg, border: `1px solid ${status.border}` }}
+        >
+          {status.text}
+        </div>
+      )}
+    </div>
   );
 }

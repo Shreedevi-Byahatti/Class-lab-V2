@@ -10,17 +10,17 @@
     {
       "name": "index.html",
       "language": "html",
-      "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{planner_title}</title>\n  <link rel=\"stylesheet\" href=\"style.css\" />\n</head>\n<body>\n  <div class=\"app\">\n    <header class=\"topbar\">\n      <h1 id=\"title\">{planner_title}</h1>\n      <p id=\"motto\">My plan, my way.</p>\n    </header>\n\n    <!-- STEP 4 · Build your list: add your add-form and your list here -->\n\n    <footer class=\"foot\">\n      <span id=\"count\">0 items</span>\n    </footer>\n  </div>\n  <script src=\"script.js\"></script>\n</body>\n</html>\n"
+      "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{planner_title}</title>\n  <link rel=\"stylesheet\" href=\"style.css\" />\n</head>\n<body>\n  <div class=\"app\">\n    <header class=\"topbar\">\n      <h1 id=\"title\">{planner_title}</h1>\n      <p id=\"motto\">My plan, my way.</p>\n    </header>\n\n    <!-- ✍️ STEP 4 — Type your code right here, between the header and footer:\n         1. A FORM to type in: a <form> holding an <input> box and a <button> that says Add.\n         2. An empty LIST for your tasks: a <ul> (your code fills it with rows later).\n         Give the form, the input and the list each an id, so your code can find them.\n         Not sure of the exact code? Open the hints on the right. -->\n\n    <footer class=\"foot\">\n      <span id=\"count\">0 items</span>\n    </footer>\n  </div>\n  <script src=\"script.js\"></script>\n</body>\n</html>\n"
     },
     {
       "name": "style.css",
       "language": "css",
-      "starter": ":root {\n  --theme: {theme_color};\n}\n\n* { box-sizing: border-box; }\n\nbody {\n  margin: 0;\n  font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  background: #f2f3f7;\n  color: #1e2233;\n}\n\n.app {\n  max-width: 420px;\n  margin: 0 auto;\n  min-height: 100vh;\n  display: flex;\n  flex-direction: column;\n  background: #ffffff;\n}\n\n.topbar {\n  padding: 20px 16px;\n  background: #e9ebf2;\n  color: #1e2233;\n}\n.topbar h1 { margin: 0; font-size: 22px; }\n.topbar #motto { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }\n\n.add-row {\n  display: flex;\n  gap: 8px;\n  padding: 14px 16px;\n}\n.add-row input {\n  flex: 1;\n  min-width: 0;\n  padding: 10px 12px;\n  border: 2px solid #dfe2ec;\n  border-radius: 10px;\n  font-size: 15px;\n  outline: none;\n}\n.add-row button {\n  padding: 10px 16px;\n  border: 0;\n  border-radius: 10px;\n  background: #c8ccd8;\n  color: #1e2233;\n  font-weight: 700;\n  cursor: pointer;\n}\n\n#list { list-style: none; margin: 0; padding: 0 16px; flex: 1; }\n.item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 4px;\n  border-bottom: 1px solid #eef0f5;\n}\n.item span { flex: 1; font-size: 15px; cursor: pointer; }\n.item .del {\n  border: 0;\n  background: transparent;\n  font-size: 15px;\n  cursor: pointer;\n  color: #b7011f;\n}\n\n.foot { padding: 14px 16px; color: #8a90a6; font-size: 13px; }\n\n/* STEP 6 · Make it yours: add your theme + cross-off styles below this line */\n"
+      "starter": ":root {\n  --theme: {theme_color};\n}\n\n* { box-sizing: border-box; }\n\nbody {\n  margin: 0;\n  font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  background: #f2f3f7;\n  color: #1e2233;\n}\n\n.app {\n  max-width: 420px;\n  margin: 0 auto;\n  min-height: 100vh;\n  display: flex;\n  flex-direction: column;\n  background: #ffffff;\n}\n\n.topbar {\n  padding: 20px 16px;\n  background: #e9ebf2;\n  color: #1e2233;\n}\n.topbar h1 { margin: 0; font-size: 22px; }\n.topbar #motto { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }\n\n.add-row {\n  display: flex;\n  gap: 8px;\n  padding: 14px 16px;\n}\n.add-row input {\n  flex: 1;\n  min-width: 0;\n  padding: 10px 12px;\n  border: 2px solid #dfe2ec;\n  border-radius: 10px;\n  font-size: 15px;\n  outline: none;\n}\n.add-row button {\n  padding: 10px 16px;\n  border: 0;\n  border-radius: 10px;\n  background: #c8ccd8;\n  color: #1e2233;\n  font-weight: 700;\n  cursor: pointer;\n}\n\n#list { list-style: none; margin: 0; padding: 0 16px; flex: 1; }\n.item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 4px;\n  border-bottom: 1px solid #eef0f5;\n}\n.item span { flex: 1; font-size: 15px; cursor: pointer; }\n.item .del {\n  border: 0;\n  background: transparent;\n  font-size: 15px;\n  cursor: pointer;\n  color: #b7011f;\n}\n\n.foot { padding: 14px 16px; color: #8a90a6; font-size: 13px; }\n\n/* ✍️ STEP 6 — Add your styles below this line:\n   1. Colour the top bar: give .topbar a background using your theme colour (the --theme colour you picked).\n   2. Cross off done tasks: make a finished task's text look struck out.\n   Not sure of the exact rules? Open the hints on the right. */\n"
     },
     {
       "name": "script.js",
       "language": "javascript",
-      "starter": "const STORAGE_KEY = \"planner:{planner_title}\";\n\n// STEP 11 · Remember it: you'll make these two use localStorage.\nfunction load() {\n  return [{ text: \"{first_item}\", done: false }];\n}\nfunction save() {\n  // your code here (step 11)\n}\n\nlet items = load();\n\nconst list = document.getElementById(\"list\");\nconst countEl = document.getElementById(\"count\");\n\n// STEP 8 · Show your list: fill this in to show every item as a row.\nfunction render() {\n  // your code here\n}\n\n// STEP 10 · Check off + delete: fill these two in.\nfunction toggle(i) {\n  // your code here\n}\nfunction remove(i) {\n  // your code here\n}\n\n// STEP 9 · Add items: fill this in, then wire up the Add form.\nfunction addItem(text) {\n  // your code here\n}\n\nrender();\n"
+      "starter": "const STORAGE_KEY = \"planner:{planner_title}\";\n\n// ✍️ STEP 11 — Make your planner REMEMBER. Fill in load() and save() below.\nfunction load() {\n  // Read the saved list back from the browser's storage (if there is one).\n  return [{ text: \"{first_item}\", done: false }];\n}\nfunction save() {\n  // Save the current list into the browser's storage.\n}\n\nlet items = load();\n\nconst list = document.getElementById(\"list\");\nconst countEl = document.getElementById(\"count\");\n\n// ✍️ STEP 8 — Show your list. Fill in render() to turn each task into a row:\nfunction render() {\n  //   - First empty the list.\n  //   - For each task: make a new <li>, put the task's words inside it, add a delete button, and drop it into the list.\n  //   - Then update the count at the bottom.\n  //   Not sure? Open the hints on the right.\n}\n\n// ✍️ STEP 10 — Check off + delete. Fill in these two:\nfunction toggle(i) {\n  // Flip this task between done and not-done, then re-draw the list.\n}\nfunction remove(i) {\n  // Take this task out of the list, then re-draw the list.\n}\n\n// ✍️ STEP 9 — Add new tasks. Fill in addItem(), then wire up the Add form (below):\nfunction addItem(text) {\n  // Add the new task to your list, then re-draw the list.\n}\n\n// ✍️ STEP 9 (part 2) — Below, find the Add form and listen for when it is sent:\n//   stop the page from reloading, read what was typed, add it with addItem, then clear the box.\n\nrender();\n"
     }
   ],
   "outcomes": {
@@ -77,22 +77,19 @@
             "type": "story",
             "caption": "Too much to remember 😵",
             "say": "Homework here, practice there, chores everywhere. Your brain is juggling ten things. What if ONE app held them all?",
-            "imageDescription": "A stressed student surrounded by floating sticky-notes and reminders, phone in hand."
+            "imageDescription": "A stressed student surrounded by floating sticky-notes and reminders, phone in hand.",
+            "image": "/demo/planner/overwhelmed.png"
           },
           {
             "type": "concept",
-            "explainer": {
-              "term": "Three files, one app 🧱",
-              "text": "Every web app is a team of **three files**: **HTML** is the bones (structure), **CSS** is the skin (style), and **JavaScript** is the brain (actions). Today you write all three."
-            }
+            "scene": "planner-three-files",
+            "caption": "Bones, skin, and brain 🧱"
           },
           {
             "type": "concept",
-            "teacherNote": "Set expectations: they PICK first, then build step by step, watching the phone preview update on every Run.",
-            "explainer": {
-              "term": "You pick, you build 🚀",
-              "text": "First you **choose** your planner and colour. Then you build it step by step and watch it come alive in the phone on the right. Let's go."
-            }
+            "scene": "planner-pick-build",
+            "caption": "You pick, then you build 🚀",
+            "teacherNote": "Set expectations: they PICK first, then build step by step, watching the phone preview update on every Run."
           }
         ]
       }
@@ -110,6 +107,8 @@
       "cta": {
         "action": "character-sheet",
         "label": "Pick my planner",
+        "kicker": "Make it yours",
+        "title": "Design your planner 🗓️",
         "fields": [
           {
             "key": "planner_title",
@@ -148,7 +147,12 @@
             "teacherNote": "DONE WHEN: every student has picked a planner + colour + typed a real first task. Nudge a REAL task from their own week.",
             "explainer": {
               "term": "Make it YOURS 🎨",
-              "text": "Pick the planner you actually need, choose a colour, and name your very first real task. The app becomes truly yours."
+              "text": "Tap the button and make three quick choices:",
+              "points": [
+                "**Which planner** you need (timetable, homework, habits, routine)",
+                "**A colour** for your app",
+                "**Your first task** to start with"
+              ]
             }
           },
           {
@@ -190,7 +194,8 @@
           {
             "type": "story",
             "caption": "Say hi to your app 👋",
-            "say": "Open index.html and press Run. Your planner appears in the phone on the right, with the title and colour you picked."
+            "say": "Open index.html and press Run. Your planner appears in the phone on the right, with the title and colour you picked.",
+            "image": "/demo/planner/meet-app.png"
           },
           {
             "type": "concept",
@@ -214,12 +219,12 @@
       "id": "build-your-list",
       "title": "Build your list",
       "stepType": "practice",
-      "whatYoullLearn": "A list is a <ul> with <li> rows; a form has an input and a button.",
+      "whatYoullLearn": "How to add a form (to type in) and a list (to show tasks) using HTML tags.",
       "introducesConcept": "html-structure",
       "conceptIds": [
         "html-structure"
       ],
-      "instructions": "In **index.html**, add the `<form id=\"add-form\">` and the `<ul id=\"list\">`, then Run.",
+      "instructions": "Add a **form** + an empty **list** in **index.html** at the STEP 4 line (the code is in the hints), then press **▶ Run**.",
       "estimatedMinutes": 8,
       "cta": {
         "action": "open-file",
@@ -228,9 +233,9 @@
       },
       "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok",
       "hints": [
-        "Find the comment that says STEP 4 in index.html. Add your code right there.",
-        "You need a <form id=\"add-form\"> with an <input id=\"new-item\"> and a <button>, then an empty <ul id=\"list\"></ul> under it.",
-        "Type exactly:\n<form id=\"add-form\" class=\"add-row\">\n  <input id=\"new-item\" placeholder=\"Add something to do…\" autocomplete=\"off\" />\n  <button id=\"add-btn\" type=\"submit\">Add</button>\n</form>\n\n<ul id=\"list\"></ul>"
+        "In index.html, find the line that says STEP 4. Type your code right BELOW that line.",
+        "Two things: (1) a <form> with an <input> box and a <button>Add</button> INSIDE it, then (2) an empty <ul id=\"list\"></ul>. Leave the list empty — don't type any tasks, your code adds them later.",
+        "Type exactly this (you can copy it):\n<form id=\"add-form\" class=\"add-row\">\n  <input id=\"new-item\" placeholder=\"Add something to do…\" autocomplete=\"off\" />\n  <button id=\"add-btn\" type=\"submit\">Add</button>\n</form>\n\n<ul id=\"list\"></ul>"
       ],
       "theory": {
         "title": "Build your list",
@@ -239,55 +244,58 @@
           {
             "type": "story",
             "caption": "An empty planner is just a poster 🖼️",
-            "say": "Your planner looks good, but it can't hold anything yet. Let's give it a place to type tasks and a list to show them."
+            "say": "Your planner looks good, but it can't hold anything yet. Let's give it a place to type tasks and a list to show them.",
+            "image": "/demo/planner/empty-list.png"
           },
           {
             "type": "concept",
-            "explainer": {
-              "term": "A list = <ul> + <li> 📋",
-              "text": "In HTML a **list** is a `<ul>`. Each row is an `<li>`. You'll add an empty `<ul id=\"list\">` now, and your code fills it with rows later."
-            }
+            "scene": "planner-html-tag",
+            "caption": "HTML wraps your words in **tags** 🏷️"
           },
           {
             "type": "concept",
-            "explainer": {
-              "term": "A form to type in ⌨️",
-              "text": "A `<form>` holds an `<input>` (a box to type) and a `<button>` to send it. Each gets an **id** so your code can find it: `id=\"new-item\"`, `id=\"add-form\"`."
-            }
+            "scene": "planner-form-list",
+            "caption": "Add a place to **type** + a place to **show** 📋"
           },
           {
             "type": "question",
-            "caption": "Which line makes one to-do ROW?",
+            "caption": "Which one wraps a heading correctly?",
             "concept": "html-structure",
             "level": "apply",
-            "objective": "Identify <li> as a list row",
-            "teacherNote": "The <h1> pick confuses a heading with a list item; the bare-text pick thinks text alone is HTML.",
+            "objective": "Recognise a tag that opens AND closes",
+            "teacherNote": "Checks the just-taught tag syntax: open <h1>, close </h1> (with the slash), angle brackets not square.",
             "options": [
               {
-                "label": "<li>Maths</li>",
+                "label": "<h1>My Planner</h1>",
                 "correct": true,
-                "feedback": "Yes! <li> is one list item, one row."
+                "feedback": "Yes! It opens with <h1> and closes with </h1>."
               },
               {
-                "label": "<h1>Maths</h1>",
+                "label": "<h1>My Planner",
                 "correct": false,
-                "feedback": "That's a big heading, not a list row.",
-                "misconception": "confuses a heading with a list item"
+                "feedback": "It's missing the closing </h1> tag at the end.",
+                "misconception": "forgets the closing tag"
               },
               {
-                "label": "Maths (no tags)",
+                "label": "[h1]My Planner[/h1]",
                 "correct": false,
-                "feedback": "Plain text has no structure. HTML needs tags.",
-                "misconception": "thinks bare text is structured HTML"
+                "feedback": "Tags use angle brackets < >, not square [ ].",
+                "misconception": "uses the wrong brackets"
               }
             ]
           },
           {
             "type": "demo",
-            "teacherNote": "DONE WHEN: the add box + Add button + empty list show in the phone. WATCH: the ids must match exactly.",
+            "teacherNote": "DONE WHEN: the add box + Add button + empty list show in the phone. WATCH: the ids must match exactly. The full code is in the step's hints; students should copy it, not improvise.",
             "explainer": {
-              "term": "Your turn ✍️",
-              "text": "In index.html, at the STEP 4 comment, add the **form** (`id=\"add-form\"`, an `<input id=\"new-item\">`, an Add button) and an empty **`<ul id=\"list\">`**. Then Run."
+              "term": "Your turn — follow these 👇",
+              "text": "The exact code is in the **hints**. Copy it in — don't type any tasks yourself, your code adds those later.",
+              "points": [
+                "Tap **Open index.html** on the right",
+                "Find the **STEP 4** line in the code",
+                "Open the **💡 hints** and type that code right below it",
+                "Press the green **▶ Run** button (top-right of the code)"
+              ]
             }
           }
         ]
@@ -322,7 +330,8 @@
           {
             "type": "story",
             "caption": "It works… but it's grey 😐",
-            "say": "Your list works, but the top bar is a boring grey. Time to paint it your colour and make finished tasks LOOK done."
+            "say": "Your list works, but the top bar is a boring grey. Time to paint it your colour and make finished tasks LOOK done.",
+            "image": "/demo/planner/colorize.png"
           },
           {
             "type": "concept",
@@ -404,7 +413,8 @@
           {
             "type": "story",
             "caption": "Where did my list go? 🔍",
-            "say": "Your HTML has an empty list. Your tasks live in JavaScript as data. render() is the bridge that turns that data into rows on the screen."
+            "say": "Your HTML has an empty list. Your tasks live in JavaScript as data. render() is the bridge that turns that data into rows on the screen.",
+            "image": "/demo/planner/data-to-list.png"
           },
           {
             "type": "concept",
@@ -486,7 +496,8 @@
           {
             "type": "story",
             "caption": "Make the Add button work 🔘",
-            "say": "Right now the Add button does nothing. Let's make it listen for a click and add whatever you typed into your list."
+            "say": "Right now the Add button does nothing. Let's make it listen for a click and add whatever you typed into your list.",
+            "image": "/demo/planner/add-button.png"
           },
           {
             "type": "concept",
@@ -567,7 +578,8 @@
           {
             "type": "story",
             "caption": "Tick it off. Bin it. ✅",
-            "say": "A planner you can't tick off is just a poster. Let's make tapping a task cross it out, and the ✕ button delete it."
+            "say": "A planner you can't tick off is just a poster. Let's make tapping a task cross it out, and the ✕ button delete it.",
+            "image": "/demo/planner/check-delete.png"
           },
           {
             "type": "concept",
@@ -623,7 +635,8 @@
           {
             "type": "story",
             "caption": "Don't forget my tasks! 🧠",
-            "say": "Close the app and everything vanishes. Let's give your planner a memory with localStorage, so your tasks are still there next time you open it."
+            "say": "Close the app and everything vanishes. Let's give your planner a memory with localStorage, so your tasks are still there next time you open it.",
+            "image": "/demo/planner/remember.png"
           },
           {
             "type": "concept",
@@ -699,7 +712,8 @@
           {
             "type": "celebrate",
             "caption": "You built a real app! 🎉",
-            "say": "Bones, skin, and brain, you wrote all three. HTML structure, CSS style, JavaScript actions, plus memory. This is a REAL app, and you built it."
+            "say": "Bones, skin, and brain, you wrote all three. HTML structure, CSS style, JavaScript actions, plus memory. This is a REAL app, and you built it.",
+            "image": "/demo/planner/celebrate.png"
           },
           {
             "type": "recap",

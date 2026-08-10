@@ -18,6 +18,7 @@ export function CharacterSheetModal({
   projectId,
   fields,
   title,
+  kicker,
   saveLabel,
   onSaved,
   onClose,
@@ -25,6 +26,9 @@ export function CharacterSheetModal({
   projectId: string;
   fields: CharacterField[];
   title?: string;
+  /** Small uppercase eyebrow above the title. Defaults to "Character Sheet"
+   *  (the comic hero flow); non-hero lessons pass their own (e.g. "Make it yours"). */
+  kicker?: string;
   saveLabel?: string;
   onSaved: () => void;
   onClose: () => void;
@@ -63,7 +67,7 @@ export function CharacterSheetModal({
       >
         <div className="px-6 pt-5 pb-4 text-center" style={{ background: "linear-gradient(135deg,#7c3aed,#ec2d6b)" }}>
           <div className="text-[11px] font-mono font-bold tracking-[0.16em] uppercase" style={{ color: "rgba(255,255,255,0.85)" }}>
-            Character Sheet
+            {kicker ?? "Character Sheet"}
           </div>
           <div className="text-[22px] font-black leading-tight mt-0.5" style={{ color: "#fff" }}>
             {title ?? "Who is your hero? 🦸"}

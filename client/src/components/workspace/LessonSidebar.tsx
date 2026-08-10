@@ -45,6 +45,10 @@ export type LessonTaskCta = {
   /** For action="character-sheet", the fields to capture (persisted per-project
    *  and reused into AI prompts + starter code). */
   fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] }[];
+  /** For action="character-sheet", override the capture modal's header copy
+   *  (else it defaults to the comic hero flow's "Character Sheet / Who is your hero?"). */
+  title?: string;
+  kicker?: string;
   /** For action="open-file" (runtime:"web"), the file tab to focus (e.g. "style.css"). */
   openFile?: string;
 };
@@ -85,6 +89,20 @@ export type LessonTaskTheory = {
    *  Beats follow Concrete → Representational → Abstract: replay what the
    *  kid just did, show the trick, anchor it in real life + name it last. */
   beats?: LessonTheoryBeat[];
+  /** LEARNING-PAGE format (elder-kid scrollable coding doc). When set (with
+   *  `body`, no `beats`), LabConcepts renders ONE scrollable page: prose +
+   *  fenced code blocks + an inline animated `scene` + a gated end-of-page
+   *  `check`. The forward / "Build it" button stays locked until `check` is
+   *  answered. Mutually exclusive with `beats` (enforced by the Zod schema). */
+  scene?: string;
+  check?: {
+    question: string;
+    options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
+    figure?:
+      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
+      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+  };
 };
 
 export type LessonTheoryBeat = {
@@ -184,6 +202,11 @@ export type LessonTask = {
    *  loads when the child ARRIVES at this task and hasn't solved it yet, e.g.
    *  a BROKEN plan for a debugging step to fix. No-op for tasks without it. */
   starterBlocks?: object;
+  /** runtime:"web" only — present ⇒ this step edits with the Blockly block
+   *  canvas (WebBlockLab) instead of the code editor. `toolbox` names the web
+   *  palette. Generated HTML/CSS/JS is written into the same codeBuffers, so
+   *  grading/preview/download are unchanged. */
+  blockCanvas?: { toolbox: string };
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
