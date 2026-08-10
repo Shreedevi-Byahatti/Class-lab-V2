@@ -36,7 +36,9 @@ type Block =
   | { kind: "heading"; text: string }
   | { kind: "project-chip"; project: ProjectChip }
   | { kind: "bullets"; items: string[] }
-  | { kind: "image"; alt: string; url: string }
+  | { kind: "image"; alt: string; url: string; full: boolean }
+  | { kind: "code"; lang: string; text: string }
+  | { kind: "scene" }
   | { kind: "para"; lines: string[] };
 
 function tokenize(body: string): Block[] {
@@ -62,16 +64,38 @@ function tokenize(body: string): Block[] {
   };
   const flushAll = () => { flushBullets(); flushPara(); };
 
-  for (const raw of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
     const line = raw.trim();
+
+    // Fenced code block: ```lang … ``` — capture RAW lines verbatim (indentation
+    // matters in code). The for-loop's i++ then skips the closing fence.
+    const fence = line.match(/^```([a-z0-9]*)\s*$/i);
+    if (fence) {
+      flushAll();
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      blocks.push({ kind: "code", lang: (fence[1] || "").toLowerCase(), text: codeLines.join("\n") });
+      continue;
+    }
+
     // Blank line → close any open block.
     if (line === "") { flushAll(); continue; }
 
-    // Standalone image: ![alt](url) on its own line.
-    const img = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    // Inline SCENE placeholder: a lone `[[scene]]` line marks where the page's
+    // animated figure renders, in the reading flow (next to the idea it teaches).
+    if (line === "[[scene]]") { flushAll(); blocks.push({ kind: "scene" }); continue; }
+
+    // Standalone image: ![alt](url) on its own line. Optional {full} suffix →
+    // render as a full-width hero (e.g. the ship-it celebrate image).
+    const img = line.match(/^!\[([^\]]*)\]\(([^)]+)\)(\{full\})?$/);
     if (img) {
       flushAll();
-      blocks.push({ kind: "image", alt: img[1], url: img[2] });
+      blocks.push({ kind: "image", alt: img[1], url: img[2], full: !!img[3] });
       continue;
     }
 
@@ -108,23 +132,51 @@ function tokenize(body: string): Block[] {
 export function Markdown({
   body,
   className = "text-[14px] leading-relaxed mb-3 last:mb-0",
+  variant,
+  scene,
 }: {
   body: string;
   className?: string;
+  /** "doc" = scrollable elder-kid learning page: real section headings (bigger
+   *  than body, not tiny eyebrows) + larger images. Default keeps the compact
+   *  eyebrow style used by concept bodies / theory popups. */
+  variant?: "doc";
+  /** Node rendered in place of a `[[scene]]` line — the page's animated figure,
+   *  dropped into the reading flow next to the idea it illustrates. */
+  scene?: ReactNode;
 }) {
+  const doc = variant === "doc";
   const blocks = tokenize(body);
   return (
     <>
       {blocks.map((blk, i) => {
         switch (blk.kind) {
+          case "scene":
+            return scene ? <div key={i}>{scene}</div> : null;
           case "image":
             return (
-              <figure key={i} className="my-4 flex justify-center">
-                <img src={blk.url} alt={blk.alt} className="max-w-[260px] w-full h-auto" />
+              <figure key={i} className={blk.full ? "my-8 flex justify-center" : "my-5 flex justify-center"}>
+                <img
+                  src={blk.url}
+                  alt={blk.alt}
+                  className={`${blk.full ? "max-w-[720px]" : doc ? "max-w-[440px]" : "max-w-[260px]"} w-full h-auto ${blk.full ? "" : "rounded-xl"}`}
+                />
               </figure>
             );
           case "heading":
-            return (
+            // Doc section heading: a clear step-DOWN from the H1 — ink text with
+            // a short mauve accent bar, not a loud pink eyebrow. Ranks below the
+            // page title and stops competing on colour.
+            return doc ? (
+              <h3
+                key={i}
+                className="flex items-center gap-2.5 text-[18px] font-extrabold leading-snug mt-8 mb-2.5 first:mt-0"
+                style={{ color: "var(--ctp-text)" }}
+              >
+                <span className="inline-block w-[3px] h-[18px] rounded-full shrink-0" style={{ background: "var(--ctp-mauve)" }} aria-hidden />
+                {renderInline(blk.text)}
+              </h3>
+            ) : (
               <h3
                 key={i}
                 className="text-[11px] uppercase tracking-[0.18em] font-extrabold mt-5 mb-2 first:mt-0"
@@ -172,6 +224,19 @@ export function Markdown({
                 ))}
               </ul>
             );
+          case "code":
+            return (
+              <div key={i} className={`my-6 rounded-lg overflow-hidden border ${doc ? "clear-both w-fit max-w-full min-w-[280px]" : ""}`} style={{ borderColor: "#313244" }}>
+                {blk.lang && (
+                  <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider" style={{ background: "#181825", color: "#89b4fa" }}>
+                    {blk.lang}
+                  </div>
+                )}
+                <pre className="overflow-x-auto px-3 py-2.5 text-[12.5px] leading-relaxed font-mono" style={{ background: "#1e1e2e", color: "#cdd6f4" }}>
+                  <code className="whitespace-pre">{highlightCode(blk.text)}</code>
+                </pre>
+              </div>
+            );
           case "para":
             return (
               <p key={i} className={className}>
@@ -182,6 +247,34 @@ export function Markdown({
       })}
     </>
   );
+}
+
+/** Minimal, dependency-free code tinting for read-only example blocks. Tints
+ *  the tokens a kid is actually being taught — HTML TAGS (blue), keywords /
+ *  DOM+CSS words (mauve), strings (green), comments (grey) — leaving the rest
+ *  plain. One ordered, non-overlapping alternation; group index → colour. Lang-
+ *  agnostic (covers html/css/js) so a single pass works for every code block. */
+function highlightCode(text: string): ReactNode[] {
+  //            1=comment                              2=string                              3=tag/bracket        4=keyword
+  const RE = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(<\/?[A-Za-z][\w-]*|\/?>)|\b(function|return|const|let|var|new|if|else|for|addEventListener|preventDefault|createElement|appendChild|textContent|classList|toggle|querySelector|background|color)\b/g;
+  const COLORS = ["#6c7086", "#a6e3a1", "#89b4fa", "#cba6f1"]; // comment · string · tag · keyword
+  const out: ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let key = 0;
+  RE.lastIndex = 0;
+  while ((m = RE.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const gi = m[1] ? 0 : m[2] ? 1 : m[3] ? 2 : 3;
+    out.push(
+      <span key={++key} style={{ color: COLORS[gi] }}>
+        {m[0]}
+      </span>,
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
 }
 
 /** Inline pass: **bold**, *italic*, and `code`. Plain text otherwise.

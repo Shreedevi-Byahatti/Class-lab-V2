@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
@@ -10,7 +10,72 @@ import {
   LoopsGraphic,
   DecisionsGraphic,
 } from "@/components/concepts/ConceptGraphic";
-import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
+import { ConceptBeatsPlayer, QuestionPanel } from "@/components/concepts/ConceptBeats";
+// Learning-page (scrollable elder-kid doc) pieces: the fence-capable doc
+// renderer, the inline animated scene registry, the shared caption context,
+// and the reused MCQ end-check persistence/telemetry.
+import { Markdown as DocMarkdown } from "@/lib/markdown";
+import { PLANNER_SCENES } from "@/components/concepts/scenes/plannerScenes";
+import { COMIC_SCENES } from "@/components/concepts/scenes/comicScenes";
+import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
+import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
+import { apiPlayEvent } from "@/lib/api";
+import { isStudentSession } from "@/lib/studentSession";
+import { XP_AWARDS } from "@/lib/profile";
+
+/** Scenes available to a learning-page `theory.scene`. Merged directly from the
+ *  exported per-project registries (the merged `SCENES` in ConceptBeats is not
+ *  exported). Add a registry here when a new project authors learning pages. */
+const LEARNING_SCENES: Record<string, React.ComponentType> = { ...PLANNER_SCENES, ...COMIC_SCENES };
+
+// Scenes are authored to a fixed pixel size (they fill h-full/w-full of a
+// design-sized parent). Rendering them at native size in a smaller box CLIPS
+// them (the bug that made scenes look "broken across widths"). SceneFit gives
+// the scene a fixed DESIGN box and SCALES that box to the available width via a
+// ResizeObserver — so the whole diagram shrinks to fit and never clips, at any
+// panel width. Mirrors the beats path's useFitBox/contentScale approach.
+// Landscape design box: scenes are redrawn wide (a hero figure band, not a
+// portrait thumbnail). At a ~720px figure the scale is ~1.06 → scenes render at
+// authored size or slightly UP, never shrunk into illegibility.
+const SCENE_DESIGN_W = 680;
+const SCENE_DESIGN_H = 320;
+function SceneFit({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 4) setW(Math.round(r.width));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = w ? w / SCENE_DESIGN_W : 1;
+  return (
+    <div
+      ref={ref}
+      style={{ width: "100%", aspectRatio: `${SCENE_DESIGN_W} / ${SCENE_DESIGN_H}`, position: "relative", overflow: "hidden" }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: SCENE_DESIGN_W,
+          height: SCENE_DESIGN_H,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** Graphic ids that use the wide/below-the-text layout (vs. the compact
  *  right-floated one). Diagrams that need the full row to read. */
@@ -23,7 +88,7 @@ const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
  * files visible underneath via the tab strip.
  */
 export type LabConceptsContent =
-  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string }
+  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string; buildStep?: boolean; goal?: string; onBuild?: () => void }
   | { kind: "quiz";   quiz: LessonTaskQuiz; conceptIds?: string[]; projectId: string; taskId: string; onCompleted?: () => void }
   | { kind: "video";  title: string; videoUrl: string; projectId: string; taskId: string; poster?: string }
   | { kind: "activity"; activityType: "puzzle" | "draw" | "create"; title: string; instructions?: string; projectId: string; taskId: string }
@@ -397,11 +462,21 @@ function TheoryBody({
   showFinish = false,
   showNarration = false,
   immersive,
+  buildStep = false,
+  goal,
+  onBuild,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
   /** Immersive layout: full-bleed board with overlaid title/caption/nav. */
   immersive?: boolean;
+  /** This step is a BLOCK-canvas build step: the reader shows a compact
+   *  "build step" card (goal + go-to-canvas), not the prose theory fallback. */
+  buildStep?: boolean;
+  /** One-line goal for the build-step card (from the task's whatYoullLearn). */
+  goal?: string;
+  /** Build-step card CTA → switch to the block canvas. */
+  onBuild?: () => void;
   /** Concept id this slide INTRODUCES (vs. merely references). Drives the
    *  NEW pip on the beats-mode medallion. */
   introducesConcept?: string;
@@ -430,6 +505,70 @@ function TheoryBody({
   // board's left and right edges at every panel size.
   const [boardW, setBoardW] = useState<number | null>(null);
 
+  // ── Learning-page end-check gate ─────────────────────────────────────
+  // A learning-page step (theory.scene/theory.check, no beats) locks its
+  // forward / "Build it" button until the end-of-page check is answered.
+  // `passed` is SEEDED from durable state so a returning student who already
+  // cleared it isn't re-locked; a taskId change re-seeds it (this component is
+  // reused across steps, not remounted per step).
+  const awardXp = useStore((s) => s.awardXp);
+  const [passed, setPassed] = useState<boolean>(() => {
+    if (!theory.check) return false;
+    const saved = getQuizAnswer(quizKey(projectId, taskId, 0));
+    return !!saved && (saved.correct || saved.revealed);
+  });
+  useEffect(() => {
+    if (!theory.check) { setPassed(false); return; }
+    const saved = getQuizAnswer(quizKey(projectId, taskId, 0));
+    setPassed(!!saved && (saved.correct || saved.revealed));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskId, projectId]);
+
+  // Persist + telemetry + idempotent XP for the end-check, mirroring the beats
+  // player's handleAnswer (ConceptBeats.tsx) but for the single synthetic beat
+  // at index 0. Every pick (right or wrong) is recorded for the teacher review.
+  const handleCheckAnswer = (
+    _beatIndex: number,
+    optionIndex: number,
+    correct: boolean,
+    attempt: number,
+    revealed: boolean,
+  ) => {
+    const opts = theory.check?.options ?? [];
+    const opt = opts[optionIndex];
+    const correctIndex = opts.findIndex((o) => o?.correct);
+    if (isStudentSession()) {
+      void apiPlayEvent("quiz_answer", {
+        projectId,
+        taskId,
+        beatIndex: 0,
+        question: theory.check?.question ?? "",
+        optionIndex,
+        optionLabel: opt?.label ?? "",
+        correct,
+        correctIndex,
+        correctLabel: correctIndex >= 0 ? (opts[correctIndex]?.label ?? "") : "",
+        attempt,
+        revealed,
+      }).catch(() => {});
+    }
+    const key = quizKey(projectId, taskId, 0);
+    const prev = getQuizAnswer(key);
+    const alreadyAwarded = !!prev?.awarded;
+    const payNow = correct && !alreadyAwarded;
+    if (payNow) awardXp(XP_AWARDS.quizCorrect, "Quick check ⭐");
+    saveQuizAnswer(key, {
+      picked: optionIndex,
+      correct,
+      attempts: attempt,
+      revealed,
+      awarded: alreadyAwarded || payNow,
+    });
+  };
+
+  // The animated scene component for a learning page (undefined on prose steps).
+  const LearningScene = theory.scene ? LEARNING_SCENES[theory.scene] : undefined;
+
   // NOTE: unlocking does NOT happen here anymore. Viewing theory can be
   // passive (the panel auto-syncs to the current step), and unlocking on
   // every passive view inflated the "concepts unlocked" count to full
@@ -449,6 +588,73 @@ function TheoryBody({
   // replaces the old eyebrow + "Unlocked" chip rows (3 rows → 1), giving
   // the reclaimed height to the canvas, which flex-grows to a frozen,
   // beat-independent size. Caption + dots + Next pin to the bottom band.
+
+  // ── BUILD-STEP card ──────────────────────────────────────────────────
+  // A block-canvas step, when viewed in the reader (arrow-browsed, or the
+  // LabConcepts tab opened), gets a compact, HONEST "build step" card — a goal
+  // + a go-to-canvas button — NOT the old bare title-fallback (a lone button in
+  // a void, "QUICK THEORY" lying on a practice step, instructions duplicated
+  // from the rail). Normal forward flow still lands straight on the canvas.
+  if (buildStep) {
+    // SAME open page layout as a reading step (top stripe · eyebrow + title +
+    // nav · concept cards · a short goal line · a forward button) — NOT a
+    // bordered card. A build step is just the next page of the one lesson: you
+    // read the goal and tap Build it to drop onto the canvas, exactly like a
+    // teach page flows into the next. No separate boxed surface.
+    // The build-step page IS the brief: what to build (goal) + how (the step's
+    // instructions, rendered as clear doc bullets) + Build it. Top-aligned and
+    // content-filled — the student reads this, then drops onto the canvas.
+    return (
+      <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
+        <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+        <div className="max-w-[760px] mx-auto px-6 py-8">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--ctp-mauve)" }}>
+                <span aria-hidden>🧩</span><span>Build step</span>
+              </div>
+              <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
+            </div>
+            <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+          </div>
+
+          {conceptIds && conceptIds.length > 0 && (
+            <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
+          )}
+
+          {goal && (
+            <p className="text-[16px] font-bold leading-relaxed mt-2 mb-1" style={{ color: "var(--ctp-text)" }}>
+              {goal}
+            </p>
+          )}
+
+          {/* The how-to brief (the step's instructions, as doc bullets). */}
+          {theory.body && (
+            <div style={{ color: "var(--ctp-subtext1)" }}>
+              <DocMarkdown body={theory.body} variant="doc" />
+            </div>
+          )}
+
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={onBuild ?? onLetsTry}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce"
+              style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))", color: "#11111b", boxShadow: "0 8px 22px rgba(203,166,247,0.4)" }}
+            >
+              🧩 Build it →
+            </button>
+          </div>
+        </div>
+        {openConceptId && (() => {
+          const c = getConcept(openConceptId);
+          if (!c) return null;
+          return <ConceptDetail concept={c} progress={conceptProgress(completedTaskIds, c.id)} meta={categoryMeta(c.category)} onClose={() => setOpenConceptId(null)} alwaysOpen />;
+        })()}
+      </div>
+    );
+  }
+
   if (theory.beats && theory.beats.length > 0) {
     const primaryConceptId =
       introducesConcept ?? (conceptIds && conceptIds.length > 0 ? conceptIds[0] : undefined);
@@ -498,14 +704,18 @@ function TheoryBody({
   }
 
   return (
+    // TOP-ALIGNED, same px-6 py-8 as the build-step branch — so the padding
+    // above the title is IDENTICAL on every step (a short page keeps a little
+    // trailing space rather than centering, which used to push the title down
+    // inconsistently step to step). Title + ‹ › nav placement unchanged.
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
       {/* Top stripe to keep the celebratory feel */}
       <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
 
-      <div className="max-w-[820px] mx-auto px-6 py-6">
+      <div className="max-w-[760px] mx-auto px-6 py-8">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
+            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--ctp-mauve)" }}>
               <span>📚</span><span>Quick theory</span>
             </div>
             <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
@@ -547,7 +757,44 @@ function TheoryBody({
           />
         )}
 
-        <Markdown body={theory.body} />
+        {/* Learning pages use the fence-capable doc renderer (code blocks,
+         *  headings, bullets) in "doc" variant. The animated SCENE is a
+         *  FULL-WIDTH figure band rendered IN THE READING FLOW where the body's
+         *  `[[scene]]` marker sits (next to the idea it teaches) — not a shrunken
+         *  float-right thumbnail. SceneFit scales the landscape scene to the band
+         *  width (≈1:1), so it reads at full size. A step is a learning page if
+         *  it has a scene/check OR its body uses markdown blocks; classic codeLab
+         *  prose (plain paragraphs) keeps the local renderer byte-identical. */}
+        {theory.scene || theory.check || /(^|\n)\s*(#{1,3}\s|```|[-*•]\s)/.test(theory.body || "") ? (
+          <div style={{ color: "var(--ctp-subtext1)" }}>
+            <DocMarkdown
+              body={theory.body}
+              variant="doc"
+              scene={LearningScene ? (
+                <figure className="my-10 mx-auto max-w-[720px] rounded-2xl overflow-hidden" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
+                  <SceneFit>
+                    <BeatCaptionContext.Provider value={undefined}>
+                      <LearningScene />
+                    </BeatCaptionContext.Provider>
+                  </SceneFit>
+                </figure>
+              ) : undefined}
+            />
+            {/* Fallback: a scene with no `[[scene]]` marker in the body still
+                shows, as a band after the prose. */}
+            {LearningScene && !/\[\[scene\]\]/.test(theory.body || "") && (
+              <figure className="my-10 mx-auto max-w-[720px] rounded-2xl overflow-hidden" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
+                <SceneFit>
+                  <BeatCaptionContext.Provider value={undefined}>
+                    <LearningScene />
+                  </BeatCaptionContext.Provider>
+                </SceneFit>
+              </figure>
+            )}
+          </div>
+        ) : (
+          <Markdown body={theory.body} />
+        )}
         <div className="clear-both" />
 
         {theory.graphic === "sequencing" && (
@@ -582,10 +829,50 @@ function TheoryBody({
           </div>
         )}
 
+        {/* LEARNING PAGE quick check: an ADVISORY self-test (not a gate). The
+         *  child gets instant feedback + XP and can see if they got it, but the
+         *  forward button never locks — one consistent forward affordance, no
+         *  fake gate (the arrows/dots/rail could bypass a lock anyway). Reuses
+         *  the beats player's QuestionPanel + persistence. */}
+        {theory.check && (
+          <div className="clear-both mt-10 max-w-[640px]">
+            <div
+              className="rounded-2xl border p-4"
+              style={{
+                borderColor: passed ? "var(--ctp-green)" : "var(--ctp-surface1)",
+                background: "var(--ctp-mantle)",
+                boxShadow: passed ? "0 0 0 1px var(--ctp-green) inset" : undefined,
+              }}
+            >
+              <div
+                className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1"
+                style={{ color: passed ? "var(--ctp-green)" : "var(--ctp-mauve)" }}
+              >
+                <span aria-hidden>{passed ? "✅" : "❓"}</span>
+                <span>{passed ? "Nice, you've got it" : "Quick check — test yourself"}</span>
+              </div>
+              <div style={{ height: 360 }}>
+                <QuestionPanel
+                  beat={{
+                    caption: theory.check.question,
+                    options: theory.check.options,
+                    figure: theory.check.figure,
+                  }}
+                  beatIndex={0}
+                  saved={getQuizAnswer(quizKey(projectId, taskId, 0))}
+                  onAnswer={handleCheckAnswer}
+                  onResolved={() => setPassed(true)}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* codeLab read steps had no forward affordance (only the tiny ‹ ›
          *  arrows) — the "how do I move on" blocker. A primary button under the
          *  prose marks the step done + advances (or opens the editor / ships,
-         *  per the parent's onLetsTry). */}
+         *  per the parent's onLetsTry). Never disabled — the quick check above is
+         *  advisory, so this is the one clear way forward. */}
         {showFinish && onLetsTry && (
           <div className="mt-8 flex justify-center">
             <button

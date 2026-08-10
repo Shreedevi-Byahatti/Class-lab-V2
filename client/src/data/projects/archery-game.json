@@ -593,7 +593,7 @@
             "teacherNote": "Motion recall.",
             "options": [
               {
-                "label": "glide to x, y",
+                "label": "glide the arrow to x y",
                 "correct": true,
                 "feedback": "Yes, glide steers your aim to any spot you name."
               },
@@ -620,7 +620,7 @@
                 "feedback": "Yes, the shot flies when YOU press SPACE."
               },
               {
-                "label": "glide to x, y",
+                "label": "glide the arrow to x y",
                 "correct": false,
                 "feedback": "That moves your aim, it does not fire."
               },
@@ -2278,7 +2278,7 @@
                 "feedback": "That adds volts, it does not check."
               },
               {
-                "label": "glide to x, y",
+                "label": "glide the arrow to x y",
                 "correct": false,
                 "feedback": "That moves the aim, it does not choose."
               }
@@ -2317,7 +2317,7 @@
                 "feedback": "Yes, pick random gives a different number, so the aim jumps."
               },
               {
-                "label": "glide to x, y",
+                "label": "glide the arrow to x y",
                 "correct": false,
                 "feedback": "That sends the aim to ONE spot you choose, not a random one."
               },

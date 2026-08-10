@@ -43,7 +43,13 @@
     "id": "python-studio",
     "curriculum": "coding-g7-8-demo",
     "title": "Python Studio",
-    "lessonIds": ["comic-origin"]
+    "lessonIds": ["comic-origin", "comic-code"]
+  },
+  {
+    "id": "web-builders",
+    "curriculum": "coding-g5-7-demo",
+    "title": "Web Builders",
+    "lessonIds": ["planner-blocks"]
   },
   {
     "id": "fractions",

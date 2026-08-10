@@ -16,8 +16,8 @@ test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 7 total; paid G1-2 holds coding-fundamentals; math has 1", () => {
-  assert.equal(getCurricula().length, 7);
+test("curricula: 8 total; paid G1-2 holds coding-fundamentals; math has 1", () => {
+  assert.equal(getCurricula().length, 8);
   assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals"]);
   assert.equal(getCurricula({ course: "math" }).length, 1);
   assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals"]);
@@ -53,6 +53,15 @@ test("canonicalId resolves the legacy robo alias for lookups", () => {
 
 test("conceptsOf returns the concepts a lesson teaches", () => {
   assert.ok(conceptsOf("tiny-l3-loops").length > 0);
+});
+
+test("web-builders: planner-blocks is a published G5-7 demo lesson under coding-g5-7-demo", () => {
+  assert.deepEqual(getCurriculum("coding-g5-7-demo")?.moduleIds, ["web-builders"]);
+  assert.deepEqual(getModules("coding-g5-7-demo").map((m) => m.id), ["web-builders"]);
+  assert.equal(curriculumOf("planner-blocks")?.id, "coding-g5-7-demo");
+  assert.equal(getLesson("planner-blocks")?.status, "published");
+  assert.equal(isStudentVisible("planner-blocks"), true);
+  assert.equal(getLesson("robo-junior")?.ageBand, "K-1"); // Fix Robo's Rocket regraded K-1
 });
 
 test("content-safety: comic-origin is teacher-preview → NOT student-visible; published lessons are", () => {

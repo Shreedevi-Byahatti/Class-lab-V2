@@ -90,6 +90,59 @@
     ]
   },
   {
+    "id": "comic-code",
+    "tasks": [
+      {
+        "id": "origin-sheet",
+        "conceptIds": [
+          "input-vs-output"
+        ]
+      },
+      {
+        "id": "summon-hero",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "signal-lock",
+        "conceptIds": [
+          "batch-vs-single-call"
+        ]
+      },
+      {
+        "id": "first-code",
+        "conceptIds": [
+          "file-io"
+        ]
+      },
+      {
+        "id": "cut-panels",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "loop-seal",
+        "conceptIds": [
+          "loops-for"
+        ]
+      },
+      {
+        "id": "sign-cover",
+        "conceptIds": [
+          "typography"
+        ]
+      },
+      {
+        "id": "bind-book",
+        "conceptIds": [
+          "export-formats"
+        ]
+      }
+    ]
+  },
+  {
     "id": "comic-origin",
     "tasks": [
       {
@@ -138,6 +191,85 @@
         "id": "bind-book",
         "conceptIds": [
           "export-formats"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "planner-blocks",
+    "tasks": [
+      {
+        "id": "the-chaos",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "design",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "meet-the-files",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "build-form",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "build-list",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "make-it-yours-teach",
+        "conceptIds": [
+          "css-styling"
+        ]
+      },
+      {
+        "id": "paint-it",
+        "conceptIds": [
+          "css-styling"
+        ]
+      },
+      {
+        "id": "events-teach",
+        "conceptIds": [
+          "dom-events"
+        ]
+      },
+      {
+        "id": "make-add-work",
+        "conceptIds": [
+          "dom-events"
+        ]
+      },
+      {
+        "id": "crossoff-teach",
+        "conceptIds": [
+          "dom-events",
+          "css-styling"
+        ]
+      },
+      {
+        "id": "cross-off",
+        "conceptIds": [
+          "dom-events",
+          "css-styling"
+        ]
+      },
+      {
+        "id": "ship-it",
+        "conceptIds": [
+          "shipping-an-app"
         ]
       }
     ]

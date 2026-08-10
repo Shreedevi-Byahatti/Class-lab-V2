@@ -1804,6 +1804,69 @@
       "icon": "📡",
       "summary": "One sprite sends a signal; every sprite listening for it runs.",
       "body": "Sprites need to talk to each other. They do it with a **broadcast**: a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The hawk has a **when I get hit** block, so it swoops in, your signal reached it."
+    },
+    {
+      "id": "web-app-anatomy",
+      "title": "What an App Is Made Of",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧱",
+      "summary": "Every web app is three files working together: HTML, CSS, and JavaScript.",
+      "body": "Open any app and you are looking at **three files** working as a team.\n\n- **HTML** is the **bones** — the structure and the words.\n- **CSS** is the **skin** — the colours, spacing, and style.\n- **JavaScript** is the **brain** — it makes things happen when you tap.\n\n## Why split them up\nKeeping them separate means you can repaint the skin (CSS) without touching the bones (HTML), or add a new power (JavaScript) without redoing the layout. Every big app is built this way.\n\n## See it everywhere\n- A to-do app, a game menu, a shopping page — all three files\n- Change one file, the others keep working\n\n## Watch out\nThe files talk to each other by **name**. If your CSS styles `#title` but your HTML has no `id=\"title\"`, nothing happens."
+    },
+    {
+      "id": "html-structure",
+      "title": "HTML Tags",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "HTML uses tags to wrap content and give a page its structure.",
+      "body": "**HTML** builds a page out of **tags**. A tag wraps content like a label wraps a jar.\n\nMost tags come in pairs — an **opening** tag and a **closing** tag:\n\n`<h1>My Planner</h1>`\n\nThe `<h1>` says \"a big heading starts here\" and `</h1>` says \"it ends here.\" The words in between are what you see.\n\n## Handy tags\n- `<h1>` a big heading\n- `<ul>` a list, with an `<li>` for each row\n- `<button>` a thing you can click\n- `<input>` a box to type in\n\n## Give things a name\nAdd an **id** so your CSS and JavaScript can find it: `<ul id=\"list\">`.\n\n## Watch out\nForget the closing `</h1>` and the rest of your page can end up inside the heading."
+    },
+    {
+      "id": "css-styling",
+      "title": "CSS Style",
+      "category": "design",
+      "level": "basic",
+      "icon": "🎨",
+      "summary": "CSS controls how a page LOOKS — colours, spacing, and fonts.",
+      "body": "**CSS** is where a page gets its **look**. HTML puts the words on the page; CSS decides the colours, spacing, and shapes.\n\nEvery CSS rule has two parts:\n\n`.topbar { background: teal; }`\n\n- The **selector** (`.topbar`) picks WHAT to style.\n- The **rule** inside `{ }` says HOW: `background: teal;`.\n\n## Reuse a colour\nSave a colour once as a **variable** and use it everywhere:\n`:root { --theme: #E8590C; }` then `background: var(--theme);`. Change it in one place, the whole app updates.\n\n## See it everywhere\n- The header colour of every app\n- The line through a finished to-do\n\n## Watch out\nSelectors are picky: `.item` (a class) and `#item` (an id) are not the same target."
+    },
+    {
+      "id": "dom-render",
+      "title": "Building the Page in Code",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧩",
+      "summary": "JavaScript can build the page from your data, one element at a time.",
+      "body": "Your list of tasks lives in JavaScript as **data** — an array. But data is invisible until you turn it into HTML the page can show. That is what **rendering** means.\n\nJavaScript builds elements one at a time:\n\n- `document.createElement(\"li\")` makes a new row\n- `element.textContent = item.text` puts the words in\n- `list.appendChild(li)` drops it onto the page\n\n## The pattern\nLoop over every item in your array and build a row for each. Ten tasks → ten rows, all from one small piece of code.\n\n## See it everywhere\n- A feed that grows as you scroll\n- A leaderboard drawn from a list of scores\n\n## Watch out\nRe-drawing? Clear the old rows first (`list.innerHTML = \"\"`) or they pile up twice."
+    },
+    {
+      "id": "dom-events",
+      "title": "Clicks & Events",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔘",
+      "summary": "JavaScript listens for actions like clicks and reacts to them.",
+      "body": "An app feels alive because it **reacts** to you. In JavaScript, an action like a click is an **event**, and you write code that runs when it happens.\n\n`button.addEventListener(\"click\", function () { ... })`\n\nThat says: \"when this button is clicked, run this code.\"\n\n## Forms have events too\nWhen a form is sent it tries to reload the page. `event.preventDefault()` stops that, so YOUR code runs instead — like adding the typed task to the list.\n\n## See it everywhere\n- Tapping ❤️ on a photo\n- Pressing a key in a game\n\n## Watch out\nThe listener runs LATER, when the click happens — not the moment you write it."
+    },
+    {
+      "id": "web-storage",
+      "title": "Remembering with Storage",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧠",
+      "summary": "localStorage lets an app remember things after you close it.",
+      "body": "Normally, when you close an app everything it was holding disappears. **localStorage** is a tiny notebook the browser keeps, so your app can **remember** between visits.\n\n- `localStorage.setItem(key, value)` writes a note\n- `localStorage.getItem(key)` reads it back\n\n## One catch: only text\nStorage holds **text**, not lists. So you turn your array into text with `JSON.stringify(items)` to save, and back into an array with `JSON.parse(saved)` to load.\n\n## See it everywhere\n- A game that remembers your high score\n- A site that keeps you logged in\n\n## Watch out\nSave every time the list changes — add, check off, delete — or the notebook falls out of date."
+    },
+    {
+      "id": "shipping-an-app",
+      "title": "Shipping Your App",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚀",
+      "summary": "Shipping means finishing your app so other people can actually use it.",
+      "body": "Code sitting in an editor helps no one. **Shipping** is the moment you finish it, save it, and let real people use it. That is what makes you a builder, not just a coder.\n\n## What you shipped\nThree files that work together into one real, usable app — bones, skin, and brain — personalised by you.\n\n## See it everywhere\n- Every app on your phone was shipped by someone\n- The first version is never the last — you keep improving it\n\n## Watch out\nShipping is a start, not an end. Real apps grow: you add features, fix bugs, and ship again."
     }
   ]
 }

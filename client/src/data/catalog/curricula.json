@@ -48,6 +48,14 @@
     "moduleIds": ["python-studio"]
   },
   {
+    "id": "coding-g5-7-demo",
+    "course": "coding",
+    "gradeBand": "5-7",
+    "audience": "demo",
+    "title": "Coding · Grades 5-7 (Demo)",
+    "moduleIds": ["web-builders"]
+  },
+  {
     "id": "math-g3-demo",
     "course": "math",
     "gradeBand": "3",

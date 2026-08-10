@@ -18,6 +18,7 @@ export function CharacterSheetModal({
   projectId,
   fields,
   title,
+  kicker,
   saveLabel,
   onSaved,
   onClose,
@@ -25,6 +26,9 @@ export function CharacterSheetModal({
   projectId: string;
   fields: CharacterField[];
   title?: string;
+  /** Small uppercase eyebrow above the title. Defaults to "Character Sheet"
+   *  (the comic hero flow); non-hero lessons pass their own (e.g. "Make it yours"). */
+  kicker?: string;
   saveLabel?: string;
   onSaved: () => void;
   onClose: () => void;
@@ -63,7 +67,7 @@ export function CharacterSheetModal({
       >
         <div className="px-6 pt-5 pb-4 text-center" style={{ background: "linear-gradient(135deg,#7c3aed,#ec2d6b)" }}>
           <div className="text-[11px] font-mono font-bold tracking-[0.16em] uppercase" style={{ color: "rgba(255,255,255,0.85)" }}>
-            Character Sheet
+            {kicker ?? "Character Sheet"}
           </div>
           <div className="text-[22px] font-black leading-tight mt-0.5" style={{ color: "#fff" }}>
             {title ?? "Who is your hero? 🦸"}
@@ -79,18 +83,28 @@ export function CharacterSheetModal({
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {f.choices.map((c) => {
                     const picked = (vals[f.key] ?? "") === c;
+                    // A hex value (e.g. "#E8590C") renders as a colour swatch chip
+                    // so a colour pick is visual, not a cryptic code.
+                    const isHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
                     return (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setVals((v) => ({ ...v, [f.key]: c }))}
-                        className="px-3 py-1.5 rounded-full text-[13px] font-bold transition-transform active:scale-95"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold transition-transform active:scale-95"
                         style={{
                           background: picked ? "linear-gradient(135deg,#7c3aed,#ec2d6b)" : "#f4f1ea",
                           color: picked ? "#fff" : "#191320",
                           border: picked ? "2px solid #7c3aed" : "2px solid #e5ddce",
                         }}
                       >
+                        {isHex && (
+                          <span
+                            aria-hidden
+                            className="w-3.5 h-3.5 rounded-full"
+                            style={{ background: c, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.15)" }}
+                          />
+                        )}
                         {c}
                       </button>
                     );

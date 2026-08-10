@@ -1,0 +1,312 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as Blockly from "blockly/core";
+import { resolveWebToolbox, generateWebFiles, webGenerator } from "@/lib/blockly/blocks-web"; // registers web blocks + generator
+
+/**
+ * WebBlockLab — the EduBlocks-style block host for `runtime:"web"` steps that
+ * declare `blockCanvas`. The student drags line-level blocks; on every change we
+ * generate real HTML/CSS/JS and hand it up via `onSource` (which writes the
+ * project's codeBuffers and refreshes the phone preview in the rail). The
+ * generated source is the SAME thing the existing validators grade — so "Check"
+ * just calls the unchanged run()/grade path. Blocks persist per step via
+ * `onSaveBlocks`. Kept deliberately separate from the stage-coupled AppLabPanel.
+ *
+ * Extras: the category flyout is themed as an opaque drawer; selecting a block
+ * highlights the line(s) it generated in the "See the code" panel.
+ */
+export interface WebBlockLabProps {
+  projectId: string; // stable mount + persistence key — the canvas grows across steps, never resets
+  toolbox?: string; // per-step palette name (grows: web-html → web-html-css → web-all)
+  initialBlocks?: unknown; // the saved project-level canvas, if any
+  starterBlocks?: unknown; // first-time seed (the 3 file hats)
+  onSource: (gen: { html?: string; css?: string; js?: string }) => void;
+  onSaveBlocks: (blocks: unknown) => void;
+  onCheck: () => void;
+  running?: boolean;
+  checkMsg?: { ok: boolean; text: string } | null; // Check result (Console is hidden on block steps)
+  hints?: string[]; // step hints → a 💡 Hint button IN the canvas toolbar (not the rail), like every other lesson
+}
+
+// Light theme so the flyout reads as a solid drawer, not a see-through overlay.
+const WEB_THEME = Blockly.Theme.defineTheme("classlab-web", {
+  name: "classlab-web",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#faf9ff",
+    toolboxBackgroundColour: "#ffffff",
+    toolboxForegroundColour: "#1e2233",
+    flyoutBackgroundColour: "#f4f1fb",
+    flyoutForegroundColour: "#1e2233",
+    flyoutOpacity: 1,
+    scrollbarColour: "#cbd5e1",
+    insertionMarkerColour: "#7C4DFF",
+  },
+});
+
+type Range = [number, number]; // [startLine, endLine] 0-indexed, inclusive
+type FileMaps = { html: Record<string, Range>; css: Record<string, Range>; js: Record<string, Range> };
+
+/** Map each block in `hat`'s subtree to the line range it produced in `text`,
+ *  by matching each block's own generated code (`blockToCode(b, true)`) against
+ *  the file's non-blank lines (trimmed, so indentation doesn't matter). */
+function buildLineMap(text: string, hat: Blockly.Block): Record<string, Range> {
+  const trimmed = text.replace(/\n+$/, "").split("\n").map((l) => l.trim());
+  const nb: { idx: number; t: string }[] = [];
+  trimmed.forEach((t, idx) => { if (t.length) nb.push({ idx, t }); });
+  const map: Record<string, Range> = {};
+  for (const b of hat.getDescendants(false)) {
+    const raw = webGenerator.blockToCode(b, true);
+    const code = Array.isArray(raw) ? String(raw[0]) : String(raw);
+    const snip = code.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!snip.length) continue;
+    for (let i = 0; i + snip.length <= nb.length; i++) {
+      let ok = true;
+      for (let j = 0; j < snip.length; j++) if (nb[i + j].t !== snip[j]) { ok = false; break; }
+      if (ok) { map[b.id] = [nb[i].idx, nb[i + snip.length - 1].idx]; break; }
+    }
+  }
+  return map;
+}
+
+export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints }: WebBlockLabProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const codeScrollRef = useRef<HTMLDivElement | null>(null);
+  // 💡 Hint: a progressive popover in the toolbar (same shape as AppLabPanel), so
+  // hints live IN the canvas where the kid is building — not off in the rail.
+  const [hintOpen, setHintOpen] = useState(false);
+  const [hintRevealed, setHintRevealed] = useState(0);
+  useEffect(() => { setHintRevealed(0); setHintOpen(false); }, [hints]);
+  const wsRef = useRef<Blockly.WorkspaceSvg | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const mapsRef = useRef<FileMaps>({ html: {}, css: {}, js: {} });
+  const [showCode, setShowCode] = useState(false);
+  const [gen, setGen] = useState<{ html?: string; css?: string; js?: string }>({});
+  const [hl, setHl] = useState<{ file: "html" | "css" | "js"; start: number; end: number } | null>(null);
+  // First-canvas onboarding: kids don't know the drawer→drag mechanic. Show a
+  // one-time nudge until they've placed their first block (childBlocks > 0) or
+  // dismiss it. childBlocks = everything beyond the 3 seed file hats.
+  const [childBlocks, setChildBlocks] = useState(0);
+  const [tipDismissed, setTipDismissed] = useState(false);
+
+  const cb = useRef({ onSource, onSaveBlocks });
+  cb.current = { onSource, onSaveBlocks };
+
+  const emit = useCallback(() => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    const files = generateWebFiles(ws);
+    setGen(files);
+    const hatOf = (t: string) => ws.getTopBlocks(false).find((b) => b.type === t);
+    const pageHat = hatOf("web_page"), styleHat = hatOf("web_style"), scriptHat = hatOf("web_script");
+    mapsRef.current = {
+      html: files.html && pageHat ? buildLineMap(files.html, pageHat) : {},
+      css: files.css && styleHat ? buildLineMap(files.css, styleHat) : {},
+      js: files.js && scriptHat ? buildLineMap(files.js, scriptHat) : {},
+    };
+    cb.current.onSource(files);
+    cb.current.onSaveBlocks(Blockly.serialization.workspaces.save(ws));
+    const hats = ws.getTopBlocks(false).filter((b) => ["web_page", "web_style", "web_script"].includes(b.type)).length;
+    setChildBlocks(ws.getAllBlocks(false).length - hats);
+  }, []);
+
+  // Selecting a block → highlight the line(s) it generated.
+  const onSelect = useCallback((id: string | null) => {
+    const ws = wsRef.current;
+    if (!id || !ws) { setHl(null); return; }
+    const blk = ws.getBlockById(id);
+    if (!blk) { setHl(null); return; }
+    const rootType = blk.getRootBlock().type;
+    const file = rootType === "web_page" ? "html" : rootType === "web_style" ? "css" : rootType === "web_script" ? "js" : null;
+    if (!file) { setHl(null); return; }
+    const range = mapsRef.current[file][id];
+    setHl(range ? { file, start: range[0], end: range[1] } : null);
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const ws = Blockly.inject(containerRef.current, {
+      renderer: "zelos",
+      theme: WEB_THEME,
+      toolbox: resolveWebToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      trashcan: true,
+      grid: { spacing: 26, length: 2, colour: "rgba(124,77,255,0.14)", snap: true },
+      zoom: { controls: false, wheel: false, pinch: false, startScale: 1, minScale: 1, maxScale: 1 },
+      move: { scrollbars: true, drag: true, wheel: true },
+      sounds: false,
+    });
+    wsRef.current = ws;
+    // Start with the flyout drawer CLOSED — it opens only when a category is clicked.
+    ws.getToolbox()?.clearSelection();
+
+    const seed = (initialBlocks ?? starterBlocks) as object | undefined;
+    if (seed) {
+      try {
+        Blockly.serialization.workspaces.load(seed, ws);
+      } catch (e) {
+        console.warn("[WebBlockLab] failed to load blocks:", e);
+      }
+    }
+    emit();
+    ws.getToolbox()?.clearSelection();
+
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { __webWs?: Blockly.WorkspaceSvg; __webLoad?: (s: object) => number };
+      w.__webWs = ws;
+      w.__webLoad = (s: object) => { ws.clear(); Blockly.serialization.workspaces.load(s, ws); emit(); return ws.getAllBlocks(false).length; };
+    }
+
+    const handler = (event?: Blockly.Events.Abstract) => {
+      if (event?.type === Blockly.Events.SELECTED) {
+        onSelect((event as Blockly.Events.Selected).newElementId ?? null);
+        return;
+      }
+      if (event?.isUiEvent) return;
+      clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(emit, 250);
+    };
+    ws.addChangeListener(handler);
+
+    const ro = new ResizeObserver(() => Blockly.svgResize(ws));
+    ro.observe(containerRef.current);
+    setTimeout(() => Blockly.svgResize(ws), 0);
+
+    return () => {
+      clearTimeout(debounceRef.current);
+      // Flush any pending (debounced) edit before teardown, so switching tabs or
+      // navigating never loses the last block the kid dropped.
+      try {
+        cb.current.onSaveBlocks(Blockly.serialization.workspaces.save(ws));
+      } catch {
+        /* ignore on teardown */
+      }
+      ro.disconnect();
+      ws.removeChangeListener(handler);
+      ws.dispose();
+      wsRef.current = null;
+    };
+    // Mount ONCE per project so a step change does NOT dispose/reinject (which
+    // would dump the kid's blocks). Mirrors AppLabPanel's [projectId] mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
+
+  // Grow the palette WITHOUT remounting (mirrors AppLabPanel's in-place swap):
+  // the canvas + the student's blocks survive; only the flyout drawer changes.
+  // Dep is the toolbox NAME (a string) so it fires only on a real step change.
+  useEffect(() => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    try {
+      ws.updateToolbox(resolveWebToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition);
+      ws.getToolbox()?.clearSelection();
+    } catch (e) {
+      console.warn("[WebBlockLab] updateToolbox failed:", e);
+    }
+  }, [toolbox]);
+
+  // Scroll the first highlighted line into view when the selection changes.
+  useEffect(() => {
+    if (!hl || !showCode) return;
+    codeScrollRef.current?.querySelector(".wbl-line.hl")?.scrollIntoView({ block: "nearest" });
+  }, [hl, showCode]);
+
+  const handleCheck = () => {
+    clearTimeout(debounceRef.current);
+    emit();
+    onCheck();
+  };
+
+  const codeFiles = useMemo(
+    () => [
+      { key: "html" as const, name: "index.html", tint: "#cba6f7", text: gen.html },
+      { key: "css" as const, name: "style.css", tint: "#89dceb", text: gen.css },
+      { key: "js" as const, name: "script.js", tint: "#f9e2af", text: gen.js },
+    ],
+    [gen],
+  );
+
+  return (
+    <div className="web-block-lab flex-1 min-h-0 flex flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 shrink-0">
+        <span className="text-sm font-bold text-slate-700">🧩 Build with blocks</span>
+        {checkMsg ? (
+          <span className={"text-xs font-semibold " + (checkMsg.ok ? "text-emerald-600" : "text-amber-600")}>{checkMsg.text}</span>
+        ) : (
+          <span className="text-xs text-slate-400">drag blocks — the real code writes itself</span>
+        )}
+        <div className="ml-auto flex items-center gap-2">
+          {hints && hints.length > 0 && (
+            <div className="relative">
+              <button
+                onClick={() => { setHintOpen((o) => !o); if (hintRevealed === 0) setHintRevealed(1); }}
+                className="relative text-xs font-semibold px-2.5 py-1.5 rounded-md border border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100"
+              >
+                <span aria-hidden>💡</span> Hint
+                {hintRevealed < hints.length && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold inline-flex items-center justify-center" style={{ background: "#d97706", color: "#fff", border: "1.5px solid #fff" }}>{hints.length - hintRevealed}</span>
+                )}
+              </button>
+              {hintOpen && (
+                <div className="absolute right-0 top-full mt-2 w-72 z-30 rounded-xl p-3 shadow-xl" style={{ background: "#fffbeb", border: "1px solid #fcd34d" }}>
+                  <div className="text-[13px] font-extrabold mb-1.5" style={{ color: "#b45309" }}>💡 Hint {Math.max(1, hintRevealed)} of {hints.length}</div>
+                  <p className="text-[13px] leading-snug" style={{ color: "#5a4a2a" }}>{hints[Math.max(0, hintRevealed - 1)]}</p>
+                  <div className="flex items-center justify-between mt-2.5">
+                    <button onClick={() => setHintOpen(false)} className="text-[12px] font-extrabold" style={{ color: "#a4856a" }}>Got it</button>
+                    {hintRevealed < hints.length && (
+                      <button onClick={() => setHintRevealed((r) => r + 1)} className="px-3.5 py-1.5 rounded-[10px] text-[12px] font-extrabold press-bounce" style={{ background: "#f59e0b", color: "#fff", boxShadow: "0 3px 0 #d97706" }}>Next hint →</button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <button
+            onClick={() => setShowCode((s) => !s)}
+            className="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50"
+          >
+            {showCode ? "Hide code" : "</> See the code"}
+          </button>
+          <button
+            onClick={handleCheck}
+            disabled={running}
+            className="text-sm font-bold px-3.5 py-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {running ? "Checking…" : "✓ Check"}
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 min-h-0 flex relative">
+        <div ref={containerRef} className="flex-1 min-w-0" />
+        {/* One-time canvas onboarding: teach the drawer→drag mechanic that the
+            lessons never show. Auto-hides once the first block is placed. */}
+        {childBlocks === 0 && !tipDismissed && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-lg" style={{ background: "#faf5ff", border: "1.5px solid #d8b4fe" }}>
+            <span className="text-lg" aria-hidden>👈</span>
+            <span className="text-[13px] font-semibold" style={{ color: "#6b21a8" }}>Tap a coloured <b>drawer</b> on the left, then <b>drag a block</b> onto the workspace.</span>
+            <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2 py-0.5 rounded-md" style={{ color: "#7e22ce", background: "#f3e8ff" }}>Got it</button>
+          </div>
+        )}
+        {showCode && (
+          <div ref={codeScrollRef} className="w-80 shrink-0 border-l border-slate-200 overflow-auto bg-[#1e1e2e] text-[11px] leading-[1.55] font-mono py-2">
+            {codeFiles.map((f) => (
+              <div key={f.key} className="mb-2">
+                <div className="px-3 py-1 font-bold sticky top-0 bg-[#181825]" style={{ color: f.tint }}>{f.name}</div>
+                {(f.text ?? "—").replace(/\n+$/, "").split("\n").map((ln, i) => {
+                  const on = hl?.file === f.key && i >= hl.start && i <= hl.end;
+                  return (
+                    <div
+                      key={i}
+                      className={"wbl-line px-3 whitespace-pre" + (on ? " hl" : "")}
+                      style={on ? { background: "rgba(137,57,239,0.30)", boxShadow: "inset 2px 0 0 #cba6f7", color: "#f5f3ff" } : { color: "#cdd6f4" }}
+                    >
+                      {ln.length ? ln : " "}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

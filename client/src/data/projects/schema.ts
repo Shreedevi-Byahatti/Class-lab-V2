@@ -695,6 +695,33 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
 // Theory (the story/teaching panel)
 // ---------------------------------------------------------------------------
 
+/** A single MCQ option, shared by paged `beats` and the learning-page end check. */
+const TheoryOption = z.object({
+  label: z.string(),
+  correct: z.boolean().optional(),
+  feedback: z.string().optional(),
+  /** For a WRONG option, the misconception the pick reveals (e.g.
+   *  "confuses counting with repeating"). Powers per-distractor teacher
+   *  insight in the quiz report. */
+  misconception: z.string().optional(),
+});
+
+/** A CODED diagram shown above a question's options, shared by `beats` and the
+ *  learning-page end check. Reuses the shared fraction diagram kit. */
+const TheoryFigure = z.union([
+  z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional() }),
+  z.object({
+    kind: z.literal("comparePizzas"),
+    a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
+    b: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
+  }),
+  z.object({
+    kind: z.literal("numberLine"),
+    ticks: z.number().int().positive(),
+    marks: z.array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" })).min(1).max(2),
+  }),
+]);
+
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
@@ -707,37 +734,11 @@ const TheoryBeat = z.object({
   /** When present, this beat is an inline MCQ (a knowledge-check STEP that
    *  renders in the LabConcepts slide, not a popup). The kid taps an answer,
    *  sees feedback, and can only advance once the correct option is chosen. */
-  options: z
-    .array(
-      z.object({
-        label: z.string(),
-        correct: z.boolean().optional(),
-        feedback: z.string().optional(),
-        /** For a WRONG option, the misconception the pick reveals (e.g.
-         *  "confuses counting with repeating"). Powers per-distractor teacher
-         *  insight in the quiz report. */
-        misconception: z.string().optional(),
-      }),
-    )
-    .optional(),
+  options: z.array(TheoryOption).optional(),
   /** An optional CODED diagram shown ABOVE a question's options, so a word
    *  problem is CONCRETE (the child SEES the pizzas / number line being asked
    *  about) instead of floating text. Reuses the shared fraction diagram kit. */
-  figure: z
-    .union([
-      z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional() }),
-      z.object({
-        kind: z.literal("comparePizzas"),
-        a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
-        b: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
-      }),
-      z.object({
-        kind: z.literal("numberLine"),
-        ticks: z.number().int().positive(),
-        marks: z.array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" })).min(1).max(2),
-      }),
-    ])
-    .optional(),
+  figure: TheoryFigure.optional(),
   /** ASSESSMENT METADATA (question beats). `concept`: the ONE registry concept
    *  this item checks (mastery attribution). `level`: cognitive demand,
    *  recognize (recall) < apply (use it) < reason (debug/predict/choose).
@@ -824,12 +825,36 @@ const TheoryBeat = z.object({
     .optional(),
 });
 
-const Theory = z.object({
-  title: z.string(),
-  graphic: z.string().optional(),
-  body: z.string(),
-  beats: z.array(TheoryBeat).optional(),
-});
+const Theory = z
+  .object({
+    title: z.string(),
+    graphic: z.string().optional(),
+    body: z.string(),
+    beats: z.array(TheoryBeat).optional(),
+    /** LEARNING-PAGE format (elder-kid scrollable doc). Presence of `scene`/
+     *  `check` (with `body`, no `beats`) renders a single scrollable teaching
+     *  page instead of paged beats. `scene` is an inline animated diagram (a
+     *  per-project SCENES id); `check` is the end-of-page gated comprehension
+     *  MCQ (the forward/Build-it button stays locked until it's answered). */
+    scene: z.string().optional(),
+    check: z
+      .object({
+        question: z.string(),
+        options: z.array(TheoryOption),
+        figure: TheoryFigure.optional(),
+      })
+      .optional(),
+  })
+  .superRefine((t, ctx) => {
+    // A teach step is EITHER paged beats OR a scrollable learning page — never
+    // both. Straddling is an author bug (which renderer wins is ambiguous).
+    if (t.beats && (t.scene || t.check)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "theory: use EITHER paged `beats` OR a learning page (`scene`/`check`), not both",
+      });
+    }
+  });
 
 // ---------------------------------------------------------------------------
 // Text-coding arm (the Python IDE projects, e.g. superhero-comic).
@@ -841,7 +866,7 @@ const Theory = z.object({
 // fails at authoring time instead of at a live student's Run.
 // ---------------------------------------------------------------------------
 
-const CodeLanguage = z.enum(["python", "javascript", "html", "p5js"]);
+const CodeLanguage = z.enum(["python", "javascript", "html", "css", "p5js"]);
 
 /** A validator rule must be well-formed: every " && "-joined clause names a
  *  known grader op. A typo like `files_exists:` (note the s) is now an error. */
@@ -904,7 +929,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
   "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz",
+  "starterCode", "language", "validator", "quiz", "blockCanvas",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -981,6 +1006,11 @@ const Task = z
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),
     quiz: Quiz.optional(),
+    /** runtime:"web" only — switches THIS step's editing surface from the code
+     *  editor to the Blockly block-canvas (WebBlockLab). Presence = blocks mode.
+     *  Generated HTML/CSS/JS is written into the SAME codeBuffers as the typed
+     *  path, so grading/preview/download are unchanged. */
+    blockCanvas: z.object({ toolbox: z.string().default("web-core") }).strict().optional(),
     cta: z
       .object({
         action: z.string(),
@@ -988,6 +1018,13 @@ const Task = z
         videoUrl: z.string().optional(),
         hint: z.string().optional(),
         saveAs: z.string().optional(),
+        /** action:"character-sheet" — override the capture modal's header
+         *  (else it shows the comic hero copy "Character Sheet / Who is your hero?"). */
+        title: z.string().optional(),
+        kicker: z.string().optional(),
+        /** runtime:"web" steps — the file tab to focus when this step opens
+         *  (e.g. "style.css"), so "Open style.css" lands the student on it. */
+        openFile: z.string().optional(),
         /** Image CTAs: a prompt template whose {placeholders} are filled from the
          *  project's Character Sheet, then seeded into the generate wizard. */
         promptTemplate: z.string().optional(),
@@ -1075,6 +1112,11 @@ export const ProjectSchema = z.object({
    *  deep-linking a teacher-preview lesson (e.g. comic-origin: Grade 7-8 Python
    *  with real AI spend) into the sales funnel mid-class. */
   status: z.enum(["published", "teacher-preview", "draft"]).optional(),
+  /** Layout opt-in for Python (`sidebarMode:"codeLab"`, no `runtime:"web"`) lessons
+   *  that teach via scrollable learning pages: render the run OUTPUT (ConsolePanel)
+   *  in the right rail's pinned band instead of the bottom drawer. Omit = the classic
+   *  bottom console drawer (every existing code lesson, incl. comic-origin, unchanged). */
+  outputInRail: z.boolean().optional(),
   /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
    *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag
@@ -1091,6 +1133,27 @@ export const ProjectSchema = z.object({
   /** Bundled fallback input files fed to the code runtime when a matching real
    *  asset isn't present (offline / no-AI play + classroom insurance). */
   seedAssets: z.array(z.object({ filename: z.string().min(1), url: z.string().min(1) }).strict()).optional(),
+  /** Code runtime for text-coding (sidebarMode "codeLab") projects. "python" =
+   *  Pyodide (the comic/default path); "web" = the student's HTML/CSS/JS files
+   *  assembled into the sandboxed phone-frame live preview. Omitted = "python",
+   *  so every existing lesson keeps its exact run() path. */
+  runtime: z.enum(["python", "web"]).optional(),
+  /** runtime:"web" only — the PROJECT-LEVEL files the student edits as tabs
+   *  (e.g. index.html / style.css / script.js). `starter` seeds the buffer on
+   *  entry with {placeholder}s filled from the Character Sheet pick. Web files
+   *  are project-level (not per-task); each step grades the CURRENT task's
+   *  validator against these buffers (source-based, see validatorOps.ts). */
+  files: z
+    .array(
+      z
+        .object({
+          name: z.string().min(1),
+          language: z.enum(["html", "css", "javascript"]),
+          starter: z.string().default(""),
+        })
+        .strict(),
+    )
+    .optional(),
   outputs: z
     .object({
       primary: z.string().optional(),
