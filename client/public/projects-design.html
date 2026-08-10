@@ -81,6 +81,8 @@
   .gem{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:#7c4bd6;
     background:#f5effe;border:1px solid #e7ddfb;padding:6px 12px;border-radius:999px;white-space:nowrap;
     font-variant-numeric:tabular-nums}
+  .guestchip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12px;color:#8a6d1f;
+    background:#fdf5e3;border:1px solid #f3e6c4;padding:6px 12px;border-radius:999px;white-space:nowrap}
   .lvl{display:flex;align-items:center;gap:10px}
   .lvlchip{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;
     color:#3a0f1a;background:var(--cta);box-shadow:0 3px 10px rgba(243,139,168,.4);font-variant-numeric:tabular-nums}
@@ -92,21 +94,15 @@
   .avatar .pic{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;font-size:17px;
     background:linear-gradient(135deg,#89b4fa,#cba6f7);box-shadow:0 3px 10px rgba(137,180,250,.4);border:2px solid #fff}
   .avatar .pic.tpic{background:linear-gradient(135deg,#94e2d5,#89b4fa);box-shadow:0 3px 10px rgba(148,226,213,.45)}
+  .avatar .pic.gpic{background:linear-gradient(135deg,#f9e2af,#fab387);box-shadow:0 3px 10px rgba(250,179,135,.45)}
   .avatar .who{font-size:12px;font-weight:800;color:#3a3d4c;line-height:1.15;white-space:nowrap}
   .avatar .who small{display:block;font-size:10px;font-weight:600;color:#969aad;font-variant-numeric:tabular-nums}
-
-  /* persona visibility (nav + greeting) */
-  body[data-persona="student"] .nr.teacher,
-  body[data-persona="student"] .greet.teacher{display:none}
-  body[data-persona="teacher"] .nr.student,
-  body[data-persona="teacher"] .greet.student{display:none}
 
   .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 26px 96px}
 
   /* ============ persona bar (very top) ============ */
   .personabar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0 4px}
   .greet{font-size:16px;font-weight:800;color:var(--sub1);letter-spacing:-.015em}
-  .greet span{display:inline-block;margin-left:3px}
   .pbwrap{display:inline-flex;align-items:center;gap:11px}
   .pblab{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ov0)}
   .pbtabs{display:inline-flex;background:rgba(20,17,40,.55);border:1px solid var(--edge);border-radius:999px;
@@ -117,14 +113,17 @@
   .pbtabs button[aria-pressed=true]{background:rgba(180,190,254,.18);color:#fff;
     box-shadow:inset 0 0 0 1px rgba(180,190,254,.42),0 4px 12px rgba(0,0,0,.25)}
 
-  /* ============ view switcher ============ */
-  .viewtabs{display:inline-flex;background:rgba(24,21,44,.6);border:1px solid var(--edge);
-    border-radius:999px;padding:5px;gap:3px;margin:14px 0 26px;box-shadow:var(--hi),0 8px 24px rgba(0,0,0,.3);
+  /* ============ context bar (stage switcher / grade picker) ============ */
+  .ctxbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 26px}
+  .ctxnote{font-size:12.5px;color:var(--ov0);font-weight:600;max-width:56ch;line-height:1.5}
+  .ctxnote b{color:var(--sub1)}
+  .stageswitch{display:inline-flex;background:rgba(24,21,44,.6);border:1px solid var(--edge);
+    border-radius:999px;padding:5px;gap:3px;box-shadow:var(--hi),0 8px 24px rgba(0,0,0,.3);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-  .viewtabs button{border:0;background:transparent;color:var(--sub0);font-weight:800;font-size:13px;
-    padding:9px 19px;border-radius:999px;cursor:pointer;transition:.18s;letter-spacing:.01em}
-  .viewtabs button:hover{color:var(--text)}
-  .viewtabs button[aria-pressed=true]{background:var(--cta);color:#2a0f16;
+  .stageswitch button{border:0;background:transparent;color:var(--sub0);font-weight:800;font-size:12.5px;
+    padding:9px 16px;border-radius:999px;cursor:pointer;transition:.18s;letter-spacing:.01em;white-space:nowrap}
+  .stageswitch button:hover{color:var(--text)}
+  .stageswitch button[aria-pressed=true]{background:var(--cta);color:#2a0f16;
     box-shadow:0 6px 18px rgba(243,139,168,.32)}
 
   /* ============ shared type + bits ============ */
@@ -163,6 +162,8 @@
     margin-bottom:8px}
   .hero.mod{border-color:rgba(180,190,254,.32);
     box-shadow:inset 0 0 0 1px rgba(180,190,254,.12),0 30px 66px rgba(0,0,0,.5),0 0 64px rgba(137,180,250,.12)}
+  .hero.win{border-color:rgba(166,227,161,.4);
+    box-shadow:inset 0 0 0 1px rgba(166,227,161,.14),0 30px 66px rgba(0,0,0,.5),0 0 64px rgba(166,227,161,.14)}
   .hero .art{background:linear-gradient(135deg,#3a2a6a,#171330)}
   .heroscrim{position:absolute;inset:0;pointer-events:none;background:
     linear-gradient(103deg,rgba(8,7,20,.95) 0%,rgba(8,7,20,.74) 32%,rgba(8,7,20,.16) 66%,transparent 100%),
@@ -170,7 +171,7 @@
   .herobody{position:relative;z-index:2;padding:36px 40px;max-width:580px}
   .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--peach);
     display:inline-flex;align-items:center;gap:7px}
-  .eyebrow.lav{color:var(--lav)}
+  .eyebrow.lav{color:var(--lav)} .eyebrow.grn{color:var(--green)}
   .htitle{font-size:27px;font-weight:800;letter-spacing:-.03em;margin:11px 0 0;line-height:1.06;
     display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-shadow:0 2px 18px rgba(0,0,0,.55)}
   .hprog{margin-top:19px;max-width:360px}
@@ -229,6 +230,14 @@
   .wfoot{font-size:11.5px;font-weight:700;color:var(--sub0);background:rgba(8,7,18,.5);
     border:1px solid rgba(180,190,254,.12);padding:9px 12px;border-radius:12px;width:100%;text-align:left}
 
+  /* locked preview (enroll showcase) overlay */
+  .wcard.preview{cursor:pointer}
+  .lockover{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(8,7,18,.32),rgba(8,7,18,.62))}
+  .lockover .lk{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;color:#fff;
+    background:rgba(20,17,40,.82);border:1px solid rgba(180,190,254,.32);padding:9px 15px;border-radius:999px;
+    box-shadow:0 8px 22px rgba(0,0,0,.4)}
+
   /* ghost button (all non-signature CTAs) */
   .jbtn{border:1px solid var(--edge);background:rgba(180,190,254,.06);color:var(--sub1);font-weight:800;font-size:12.5px;
     padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;
@@ -238,28 +247,26 @@
   .jbtn.grad{border:0;color:#2a0f16;background:var(--cta);box-shadow:0 10px 24px rgba(243,139,168,.34)}
   .jbtn.grad:hover{filter:brightness(1.05);transform:translateY(-1px)}
 
-  /* ============ grids + filters ============ */
+  /* ============ grids ============ */
   .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .filters{display:flex;gap:8px;flex-wrap:wrap}
-  .fchip{border:1px solid var(--edge);background:rgba(24,21,44,.55);color:var(--sub0);
-    font-weight:800;font-size:12.5px;padding:8px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.15s;
-    font-variant-numeric:tabular-nums}
-  .fchip:hover{color:var(--text);border-color:var(--s2)}
-  .fchip[aria-pressed=true]{background:linear-gradient(135deg,rgba(245,194,231,.95),rgba(250,179,135,.9));
-    color:#3d0f2c;border-color:transparent;box-shadow:0 6px 16px rgba(245,194,231,.22)}
+  .empty{grid-column:1/-1;padding:44px 20px;text-align:center;color:var(--sub0);font-weight:700;
+    border:1px dashed var(--edge);border-radius:16px;background:rgba(20,17,40,.35)}
 
-  /* teacher course/grade dropdowns */
-  .tfilters{display:flex;gap:10px;flex-wrap:wrap}
+  /* ============ teacher grade gate ============ */
   .tsel{display:inline-flex;align-items:center;gap:9px;background:rgba(24,21,44,.55);border:1px solid var(--edge);
     border-radius:12px;padding:7px 12px 7px 14px;box-shadow:var(--hi)}
   .tsel>span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ov0);font-weight:800}
   .tsel select{background:transparent;border:0;color:var(--text);font-weight:800;font-size:13px;font-family:inherit;
     cursor:pointer;padding:2px 2px;outline:none}
+  .tsel select.big{font-size:15px;padding:4px 4px}
   .tsel select option{background:#16142a;color:var(--text)}
-  .tcount{margin:16px 0 -4px;font-size:12px;font-weight:800;color:var(--ov0);letter-spacing:.02em;font-variant-numeric:tabular-nums}
-  .empty{grid-column:1/-1;padding:44px 20px;text-align:center;color:var(--sub0);font-weight:700;
-    border:1px dashed var(--edge);border-radius:16px;background:rgba(20,17,40,.35)}
+  .gradegate{margin:38px auto;max-width:560px;text-align:center;padding:46px 34px;border-radius:var(--r1);
+    background:var(--card);border:1px solid var(--edge);box-shadow:var(--hi),var(--shadow)}
+  .gradegate .em{font-size:30px}
+  .gradegate h1{font-size:25px;margin:12px 0 8px}
+  .gradegate p{color:var(--sub0);font-size:13.5px;margin:0 auto 26px;max-width:44ch;line-height:1.5}
+  .gradegate .tsel{transform:scale(1.12)}
 
   /* ============ HOME rail (all-lessons filmstrip) ============ */
   .rail{display:flex;gap:15px;overflow-x:auto;padding:4px 4px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
@@ -416,7 +423,7 @@
     .navinner{padding:10px 16px}
     h1{font-size:26px}
   }
-  @media (max-width:520px){.gem{display:none}.pblab{display:none}}
+  @media (max-width:520px){.gem,.guestchip{display:none}.pblab{display:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -438,33 +445,18 @@
     </div>
     <nav class="navlinks">
       <a onclick="navHint()">Rooms</a>
-      <a class="active" onclick="setView('home')">Projects</a>
+      <a class="active" onclick="goHome()">Projects</a>
       <a onclick="navHint()">Library</a>
       <a onclick="navHint()">Concepts<span class="cbadge">3</span></a>
       <a onclick="navHint()">Portfolio</a>
     </nav>
-    <div class="navright">
-      <div class="nr student">
-        <span class="gem">💎 <span class="tnum">600 / 600</span></span>
-        <div class="lvl">
-          <span class="lvlchip">11</span>
-          <div class="xp"><div class="xpbar"><i style="width:76.5%"></i></div><span class="xplab">440 / 575 XP</span></div>
-        </div>
-        <div class="avatar"><span class="pic">🤖</span><span class="who">coder<small>#2135</small></span></div>
-      </div>
-      <div class="nr teacher">
-        <div class="avatar"><span class="pic tpic">👩‍🏫</span><span class="who">Ms. Rao<small>Class 2B</small></span></div>
-      </div>
-    </div>
+    <div class="navright"><div class="nr" id="navright"></div></div>
   </div>
 </header>
 
 <div class="wrap">
   <div class="personabar">
-    <div>
-      <div class="greet student">Hi coder <span aria-hidden="true">👋</span></div>
-      <div class="greet teacher">Hey Ms. Rao <span aria-hidden="true">👋</span></div>
-    </div>
+    <div class="greet" id="greet">Hi there 👋</div>
     <div class="pbwrap">
       <span class="pblab">Preview as</span>
       <div class="pbtabs" role="group" aria-label="Preview persona">
@@ -472,12 +464,6 @@
         <button id="pb-student" aria-pressed="true" onclick="setPersona('student')">🧑 Student</button>
       </div>
     </div>
-  </div>
-
-  <div class="viewtabs" role="group" aria-label="Preview view">
-    <button id="tab-home" aria-pressed="true" onclick="setView('home')">Home</button>
-    <button id="tab-modules" aria-pressed="false" onclick="setView('modules')">All modules</button>
-    <button id="tab-lessons" aria-pressed="false" onclick="setView('lessons')">Lessons</button>
   </div>
   <div id="app"></div>
 </div>
@@ -487,10 +473,17 @@
 <script>
 /* ------------------------------------------------------------------ *
  *  ClassLab — Projects (static design build, night theme)
- *  Two personas (Student / Teacher) over a 7-module dashboard;
- *  each module is a 10-lesson journey listing.
- *  Real art from same-origin /tiny/... and /robo/...; missing art
- *  falls back to concept gradients. No external dependencies.
+ *  MODEL:
+ *   • Demo = the ONE project a teacher's link points to. A demo kid
+ *     sees only that project (2-3 lessons) — no other demo, no catalog.
+ *   • Paid = a MODULE (~10 lessons). A grade's modules = its catalog.
+ *   • Student journey has 3 stages:
+ *       demo-new  → the linked demo project only
+ *       demo-done → finished demo → enroll + locked grade catalog
+ *       enrolled  → full grade catalog, mid-module
+ *   • Teacher = pick a grade → the SAME student view for that grade.
+ *  Real art from same-origin /tiny/... /robo/...; missing art falls
+ *  back to concept gradients. No external dependencies.
  * ------------------------------------------------------------------ */
 
 function pad(n){return (n<10?"0":"")+n;}
@@ -517,7 +510,7 @@ function lgrad(l){
   return m[l.concepts[0]]||"linear-gradient(135deg,#4c4770,#2a2742)";
 }
 
-/* line glyphs for glyph-backed world cards */
+/* line glyphs for glyph-backed module cards */
 function glyph(name,dark){
   var c=dark?"rgba(205,214,244,.85)":"rgba(255,255,255,.95)";
   var p={
@@ -541,68 +534,82 @@ function img(src,alt,grad){
 }
 
 /* ------------------------------- DATA ------------------------------- */
+var GRADES=[
+  {id:"g12",label:"Grades 1–2",short:"G1-2"},
+  {id:"g23",label:"Grades 2–3",short:"G2-3"}
+];
+function gradeLabelOf(id){var g=GRADES.filter(function(x){return x.id===id;})[0];return g?g.label:"";}
+
+var RS=["/robo/slide-1.webp","/robo/slide-2.webp","/robo/slide-3.webp","/robo/slide-4.webp","/robo/slide-5.webp","/robo/slide-6.webp"];
+
+/* --- the DEMO project (what a teacher's link points to) --- */
+var DEMO={id:"robo",title:"Robo's Big Day Out",subject:"Coding",grade:"g12",
+  hook:"Robo's rocket crash-landed in a meadow. Help it gather the parts, fix up, and blast home through the stars.",
+  art:"/robo/slide-1.webp",winArt:"/robo/slide-6.webp",
+  startCap:"Crash landing",finishCap:"Robo flies home"};
+function demoLessons(done){
+  var base=[
+    {n:1,title:"Crash Landing",concepts:["Sequencing"],hook:"Help a dazed Robo take its first wobbly steps after the crash.",art:RS[0]},
+    {n:2,title:"Across the Meadow",concepts:["Loops"],hook:"Loop through the tall grass to gather every scattered rocket part.",art:RS[2]},
+    {n:3,title:"Blast Off!",concepts:["Events"],hook:"Fire the boosters and send Robo home through the stars.",art:RS[4]}
+  ];
+  if(done){
+    base[0].state="completed";base[0].stars=5;
+    base[1].state="completed";base[1].stars=4;
+    base[2].state="completed";base[2].stars=5;
+  }else{
+    base[0].state="upnext";
+    base[1].state="notstarted";
+    base[2].state="notstarted";
+  }
+  return base;
+}
+
+/* --- PAID modules, grouped by grade (a grade's catalog) --- */
 var MODULES=[
-  {id:"tiny",title:"Tiny & the Giant World",subject:"Coding",grade:"G1-2",state:"inprogress",done:3,total:10,
+  {id:"tiny",title:"Tiny & the Giant World",subject:"Coding",grade:"g12",state:"inprogress",done:1,total:10,
    hook:"Guide Tiny through the giant house and moonlit garden to find Pib.",
    concepts:["Commands","Loops","Variables"],cta:"Continue →",glow:true,
    art:"/tiny/l1/hook-follow-light.webp",grad:"linear-gradient(135deg,#89b4fa,#cba6f7)",
    startCap:"The giant house at dusk",finishCap:"Reunite with Pib"},
-  {id:"robo",title:"Robo's Big Day Out",subject:"Coding",grade:"G1-2",state:"completed",done:10,total:10,
-   hook:"Find the rocket parts, paint it, and blast Robo home through the stars.",
-   concepts:["Sequencing","Loops","Events"],cta:"Replay →",
-   art:"/robo/slide-1.webp",grad:"linear-gradient(135deg,#8f74dd,#5a45a4)",
-   startCap:"Crash landing",finishCap:"Robo flies home"},
-  {id:"worldcup",title:"World Cup Coders",subject:"Coding",grade:"G3-5",state:"inprogress",done:6,total:10,
+  {id:"worldcup",title:"World Cup Coders",subject:"Coding",grade:"g12",state:"inprogress",done:6,total:10,
    hook:"Code the crowd, the keeper, and the kit on the road to the final.",
    concepts:["Events","Conditionals","Variables"],cta:"Continue →",glow:true,
    art:"/tiny/football/first-goal.webp",grad:"linear-gradient(135deg,#94e2d5,#89b4fa)",
    startCap:"Kickoff",finishCap:"Lift the trophy"},
-  {id:"pizza",title:"Fraction Pizzeria",subject:"Math",grade:"G3",state:"notstarted",done:0,total:10,
+  {id:"pizza",title:"Fraction Pizzeria",subject:"Math",grade:"g12",state:"notstarted",done:0,total:10,
    hook:"Slice, share and serve pizzas to master fractions with Nonna.",
    concepts:["Fractions","Equal Parts"],cta:"Start →",
    art:"/tiny/pizza/nonna-apron.webp",grad:"linear-gradient(135deg,#fab387,#f38ba8)",
    startCap:"Opening day",finishCap:"Town pizza champion"},
-  {id:"game",title:"Game Maker",subject:"Coding",grade:"G2-3",state:"notstarted",isNew:true,done:0,total:10,
+  {id:"game",title:"Game Maker",subject:"Coding",grade:"g12",state:"notstarted",isNew:true,done:0,total:10,
    hook:"Build your own tap-and-dodge games and share them with the class.",
    concepts:["Events","Variables","Conditionals"],cta:"Start →",glyph:"gamepad",gradient:"purple",
    startCap:"New project",finishCap:"Publish your game"},
-  {id:"data",title:"Data Detectives",subject:"Coding",grade:"G2-3",state:"locked",done:0,total:10,
+  {id:"data",title:"Data Detectives",subject:"Coding",grade:"g23",state:"locked",done:0,total:10,
    hook:"Crack mysteries by collecting and charting real classroom data.",
    concepts:["Variables","Data","Charts"],glyph:"magnifier",gradient:"dark",
    footer:"🔒 Finish Game Maker to unlock",startCap:"The first clue",finishCap:"Crack the case"},
-  {id:"ai",title:"AI Studio",subject:"Coding",grade:"G3",state:"soon",done:0,total:10,
+  {id:"ai",title:"AI Studio",subject:"Coding",grade:"g23",state:"soon",done:0,total:10,
    hook:"Direct AI to paint, animate and voice your very own storybook.",
    concepts:["AI as a tool","Prompts"],glyph:"sparkle",gradient:"dark",
    footer:"🕒 Arriving this fall — sneak peek in the Library",startCap:"Meet your AI",finishCap:"Publish your book"}
 ];
 var MODMAP={};MODULES.forEach(function(m){MODMAP[m.id]=m;});
-
-var RS=["/robo/slide-1.webp","/robo/slide-2.webp","/robo/slide-3.webp","/robo/slide-4.webp","/robo/slide-5.webp","/robo/slide-6.webp"];
+function visibleModules(gradeId){return MODULES.filter(function(m){return m.grade===gradeId;});}
 
 var MODLESSONS={
   tiny:[
     {n:1,title:"Tiny's Signal",concepts:["Commands"],hook:"Wake Tiny and follow the glowing trail with your very first commands.",art:"/tiny/l1/hook-follow-light.webp",state:"completed",stars:5},
-    {n:2,title:"The Giant Kitchen",concepts:["Sequencing"],hook:"Tiptoe into the giant kitchen, one careful step at a time.",art:"/tiny/l2/hook-sneak-in.webp",state:"completed",stars:3},
-    {n:3,title:"Across the Living Room",concepts:["Sequencing"],hook:"Cross the vast living-room floor without ever being seen.",art:"/tiny/l3/hook-livingroom.webp",state:"inprogress",bar:40},
-    {n:4,title:"Dodge the Drips",concepts:["Loops"],hook:"Time your dash between the dripping taps at the giant sink.",art:"/tiny/l4/sink-splash.webp",state:"here",step:[9,14]},
-    {n:5,title:"Sneak Past the Cat",concepts:["Decisions","Loops"],hook:"Read the sleeping cat and slip by while it snores.",art:"/tiny/l5/cat-guard.webp",state:"upnext"},
+    {n:2,title:"The Giant Kitchen",concepts:["Sequencing"],hook:"Tiptoe into the giant kitchen, one careful step at a time.",art:"/tiny/l2/hook-sneak-in.webp",state:"here",step:[3,12]},
+    {n:3,title:"Across the Living Room",concepts:["Sequencing"],hook:"Cross the vast living-room floor without ever being seen.",art:"/tiny/l3/hook-livingroom.webp",state:"upnext"},
+    {n:4,title:"Dodge the Drips",concepts:["Loops"],hook:"Time your dash between the dripping taps at the giant sink.",art:"/tiny/l4/sink-splash.webp",state:"notstarted"},
+    {n:5,title:"Sneak Past the Cat",concepts:["Decisions","Loops"],hook:"Read the sleeping cat and slip by while it snores.",art:"/tiny/l5/cat-guard.webp",state:"notstarted"},
     {n:6,title:"Crumbs for the Road",concepts:["Variables"],hook:"Gather crumbs and remember where every treasure is hidden.",art:"/tiny/l6/hook.webp",state:"notstarted",isNew:true},
     {n:7,title:"Through the Leaves",concepts:["Loops"],hook:"Loop through the towering garden leaves toward the moonlight.",art:"/tiny/l7/hook.webp",state:"notstarted"},
     {n:8,title:"The Great Stairs",concepts:["Loops","Decisions"],hook:"Climb the enormous stairs, deciding each step as you go.",art:"/tiny/l8/hook.webp",state:"notstarted"},
     {n:9,title:"The Last Stretch",concepts:["Synthesis"],hook:"Put every skill together for the final dash toward Pib.",art:"/tiny/l9/hook.webp",state:"locked",lockNote:"🔒 Finish Lesson 8 to unlock"},
     {n:10,title:"Home to Pib",concepts:["Synthesis"],hook:"The last few steps — bring Tiny safely home to Pib at last.",art:"/tiny/l9/almost.webp",state:"locked",lockNote:"🔒 Finish Lesson 9 to unlock"}
-  ],
-  robo:[
-    {n:1,title:"Crash Landing",concepts:["Sequencing"],hook:"Help a dazed Robo take its first steps after the crash.",art:RS[0],state:"completed",stars:4},
-    {n:2,title:"A Long Way Home",concepts:["Sequencing"],hook:"Chart a path across the meadow toward the night sky.",art:RS[1],state:"completed",stars:5},
-    {n:3,title:"Pieces in the Meadow",concepts:["Loops"],hook:"Loop through the grass to gather every scattered rocket part.",art:RS[2],state:"completed",stars:3},
-    {n:4,title:"The Repair Workshop",concepts:["Loops","Variables"],hook:"Sort the parts into bins and count what's still missing.",art:RS[3],state:"completed",stars:4},
-    {n:5,title:"Find the Bolts",concepts:["Variables"],hook:"Keep a running tally of bolts as you search the workshop.",art:RS[4],state:"completed",stars:5},
-    {n:6,title:"Paint the Rocket",concepts:["Events"],hook:"Trigger a splash of color each time you tap a panel.",art:RS[5],state:"completed",stars:4},
-    {n:7,title:"Fix the Wobble",concepts:["Debugging"],hook:"Find the one crossed wire that makes the rocket wobble.",art:RS[0],state:"completed",stars:3},
-    {n:8,title:"Countdown Sequence",concepts:["Sequencing","Events"],hook:"Line up the countdown so every light blinks in order.",art:RS[1],state:"completed",stars:5},
-    {n:9,title:"Blast Off!",concepts:["Loops","Events"],hook:"Fire the boosters in a loop until Robo clears the clouds.",art:RS[2],state:"completed",stars:4},
-    {n:10,title:"Robo Goes Home",concepts:["Synthesis"],hook:"Bring every skill together for the journey back to the stars.",art:RS[3],state:"completed",stars:5}
   ],
   worldcup:[
     {n:1,title:"First Goal",concepts:["Events"],hook:"Wire up the crowd to roar the instant the ball hits the net.",art:"/tiny/football/first-goal.webp",state:"completed",stars:5},
@@ -685,19 +692,22 @@ var WSTATE={
 };
 function worldCard(w,i){
   var st=WSTATE[w.state];
+  var teacher=(state.persona==="teacher");
   var dim=(w.state==="locked"||w.state==="soon");
   var newpill=w.isNew?'<span class="newpill">+ NEW</span>':"";
   var bg=w.art?img(w.art,w.title,w.grad||"linear-gradient(135deg,#4c4770,#2a2742)")
     :'<div class="glyphbg '+w.gradient+'">'+glyph(w.glyph,w.gradient==="dark")+'</div>';
   var pills=(w.concepts&&w.concepts.length)?'<div class="tpills">'+w.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>':"";
-  /* meta: teacher keeps grade; student drops it */
-  var metaTxt=(state.persona==="teacher")?(w.subject+' · '+w.grade+' · '+w.total+' lessons'):(w.subject+' · '+w.total+' lessons');
+  /* student interface everywhere: grade is implied by context, so the card drops it */
+  var metaTxt=w.subject+' · '+w.total+' lessons';
   var bottom;
-  if(dim){bottom='<div class="wfoot">'+w.footer+'</div>';}
-  else{
+  if(dim){
+    bottom='<div class="wfoot">'+w.footer+'</div>';
+    if(teacher){bottom+='<div class="wprog" style="margin-top:9px"><button class="jbtn" onclick="event.stopPropagation();openModule(\''+w.id+'\')">Preview →</button></div>';}
+  }else{
     var pct=Math.round(w.done/w.total*100);
     var barcls=w.state==="completed"?"tbar g":"tbar";
-    var ctaTxt=(state.persona==="teacher")?"Open →":w.cta;
+    var ctaTxt=teacher?"Open →":w.cta;
     bottom='<div class="wprog"><div class="'+barcls+'"><i style="width:'+pct+'%"></i></div>'+
       '<span class="pnum">'+w.done+'/'+w.total+'</span>'+
       '<button class="jbtn" onclick="event.stopPropagation();openModule(\''+w.id+'\')">'+ctaTxt+'</button></div>';
@@ -713,6 +723,21 @@ function worldCard(w,i){
     '<div class="wcontent"><div class="wtitle">'+w.title+'</div><p class="whook">'+w.hook+'</p>'+pills+bottom+'</div></article>';
 }
 
+/* locked preview card — the enroll showcase (demo-done) */
+function previewCard(w,i){
+  var newpill=w.isNew?'<span class="newpill">+ NEW</span>':"";
+  var bg=w.art?img(w.art,w.title,w.grad||"linear-gradient(135deg,#4c4770,#2a2742)")
+    :'<div class="glyphbg '+w.gradient+'">'+glyph(w.glyph,w.gradient==="dark")+'</div>';
+  var pills=(w.concepts&&w.concepts.length)?'<div class="tpills">'+w.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>':"";
+  var dl=Math.min(i*0.05,0.4).toFixed(2);
+  return '<article class="wcard preview anim" style="animation-delay:'+dl+'s" onclick="toast(\'Enroll to unlock the full journey — opens in the live app\')">'+
+    bg+'<div class="wscrim"></div>'+
+    '<div class="lockover"><span class="lk">🔒 Enroll to unlock</span></div>'+
+    '<div class="tl">'+newpill+'</div>'+
+    '<div class="tr"><span class="meta">'+w.subject+' · '+w.total+' lessons</span></div>'+
+    '<div class="wcontent"><div class="wtitle">'+w.title+'</div><p class="whook">'+w.hook+'</p>'+pills+'</div></article>';
+}
+
 /* --- journey listing pieces (student) --- */
 function jnode(l){
   var inner={
@@ -725,13 +750,13 @@ function jnode(l){
   }[l.state];
   return '<div class="jnode">'+inner+'</div>';
 }
-function jctaEl(l){
+function jctaEl(l,mod){
   if(l.state==="locked")return '<div class="jcta"></div>';
-  var map={completed:["↺ Replay",""],inprogress:["Resume →",""],here:["▶ Resume","grad"],upnext:["Start →",""],notstarted:["Start →",""]};
+  var map={completed:["↺ Replay",""],inprogress:["Resume →",""],here:["▶ Resume","grad"],upnext:["Start →","grad"],notstarted:["Start →",""]};
   var it=map[l.state];
-  return '<div class="jcta"><button class="jbtn '+it[1]+'" onclick="event.stopPropagation();playLesson('+l.n+')">'+it[0]+'</button></div>';
+  return '<div class="jcta"><button class="jbtn '+it[1]+'" onclick="event.stopPropagation();playLesson('+l.n+',\''+mod+'\')">'+it[0]+'</button></div>';
 }
-function studentRow(l,i){
+function studentRow(l,i,mod){
   var m=LMETA[l.state];
   var tags='<span class="jnum">LESSON '+pad(l.n)+'</span>';
   if(l.state==="here"){tags+='<span class="mtag m-pink">YOU ARE HERE</span><span class="step">STEP '+l.step[0]+'/'+l.step[1]+'</span>';}
@@ -753,23 +778,22 @@ function studentRow(l,i){
   var cls="jrow anim s-"+l.state+(clk?" clk":"");
   var dl=Math.min(i*0.05,0.45).toFixed(2);
   var attrs=' style="animation-delay:'+dl+'s"';
-  if(clk) attrs=' role="button" tabindex="0" style="animation-delay:'+dl+'s" onclick="playLesson('+l.n+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+')}"';
-  return '<article class="'+cls+'"'+attrs+'>'+jnode(l)+thumb+body+jctaEl(l)+'</article>';
+  if(clk) attrs=' role="button" tabindex="0" style="animation-delay:'+dl+'s" onclick="playLesson('+l.n+',\''+mod+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+',\''+mod+'\')}"';
+  return '<article class="'+cls+'"'+attrs+'>'+jnode(l)+thumb+body+jctaEl(l,mod)+'</article>';
 }
 
 /* --- journey listing (teacher: every lesson open/available) --- */
-function teacherRow(l,i){
+function teacherRow(l,i,mod){
   var chips='<div class="jchips">'+l.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>';
   var thumb='<div class="jthumb">'+img(l.art,l.title,lgrad(l))+'<div class="sc"></div></div>';
   var body='<div class="jbody"><div class="jeye"><span class="jnum">LESSON '+pad(l.n)+'</span>'+
     '<span class="mtag m-lav">Open</span></div>'+
     '<h3 class="jtitle">'+l.title+'</h3><p class="jhook">'+l.hook+'</p><div class="jmeta">'+chips+'</div></div>';
-  var cta='<div class="jcta"><button class="jbtn" onclick="event.stopPropagation();playLesson('+l.n+')">Open →</button></div>';
+  var cta='<div class="jcta"><button class="jbtn" onclick="event.stopPropagation();playLesson('+l.n+',\''+mod+'\')">Open →</button></div>';
   var node='<div class="jnode"><span class="dot open"></span></div>';
   var dl=Math.min(i*0.05,0.45).toFixed(2);
-  return '<article class="jrow anim clk" role="button" tabindex="0" style="animation-delay:'+dl+'s" onclick="playLesson('+l.n+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+')}">'+node+thumb+body+cta+'</article>';
+  return '<article class="jrow anim clk" role="button" tabindex="0" style="animation-delay:'+dl+'s" onclick="playLesson('+l.n+',\''+mod+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();playLesson('+l.n+',\''+mod+'\')}">'+node+thumb+body+cta+'</article>';
 }
-function journeyRow(l,i){ return state.persona==="teacher"?teacherRow(l,i):studentRow(l,i); }
 
 function railCard(l,mod){
   var m=LMETA[l.state];
@@ -825,111 +849,106 @@ function spineP(lessons){
 }
 
 /* ------------------------------- VIEWS ------------------------------- */
-function heroBlock(){
-  if(state.persona==="teacher"){
-    var m=MODMAP.tiny;
-    return '<section class="hero mod anim">'+
-      '<div class="art"><img src="/tiny/l1/hook-follow-light.webp" alt="Tiny & the Giant World" onerror="this.style.display=\'none\'"></div>'+
-      '<div class="heroscrim"></div>'+
-      '<div class="herobody">'+
-        '<div class="eyebrow lav">📚 Featured module</div>'+
-        '<h1 class="htitle">Tiny &amp; the Giant World</h1>'+
-        '<p class="upnext">Coding · Grades 1-2 · 10 lessons · Commands → Synthesis</p>'+
-        '<div class="tpills">'+m.concepts.map(function(c){return '<span class="cpill">'+c+'</span>';}).join("")+'</div>'+
-        '<button class="ctaBtn" onclick="openModule(\'tiny\')">Preview module →</button>'+
-      '</div></section>';
-  }
+
+/* STUDENT · demo-new — only the linked project */
+function demoProjectView(){
+  var lessons=demoLessons(false);
+  var hero='<section class="hero anim">'+
+    '<div class="art"><img src="'+DEMO.art+'" alt="'+DEMO.title+'" onerror="this.style.display=\'none\'"></div>'+
+    '<div class="heroscrim"></div>'+
+    '<div class="herobody">'+
+      '<div class="eyebrow">✨ Your free project</div>'+
+      '<h1 class="htitle">'+DEMO.title+'</h1>'+
+      '<p class="upnext">'+DEMO.hook+'</p>'+
+      '<div class="tpills"><span class="cpill">Sequencing</span><span class="cpill">Loops</span><span class="cpill">Events</span></div>'+
+      '<button class="ctaBtn" onclick="playLesson(1,\'robo\')">▶ Start Lesson 1</button>'+
+    '</div></section>';
+  var note='<div class="ctxnote" style="margin:16px 2px 0">🔗 Your teacher shared <b>this one project</b> with you — play all three lessons, free. There is nothing else to unlock here yet.</div>';
+  var p=Math.round(spineP(lessons)*100)+"%";
+  var sect='<div class="sect"><div><h2>The project</h2><span class="desc">Three lessons · Coding · ages 6–8</span></div></div>';
+  var sCap='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div><div class="caplab"><b>Start</b> · '+DEMO.startCap+'</div></div>';
+  var fCap='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div><div class="caplab"><b>Finish</b> · '+DEMO.finishCap+'</div></div>';
+  var rows=lessons.map(function(l,i){return studentRow(l,i+1,'robo');}).join("");
+  return hero+note+sect+'<div class="journey" style="--p:'+p+'">'+sCap+rows+fCap+'</div>';
+}
+
+/* STUDENT · demo-done — celebration → enroll → locked grade catalog */
+function demoDoneView(){
+  var hero='<section class="hero win anim" style="min-height:308px">'+
+    '<div class="art"><img src="'+DEMO.winArt+'" alt="Robo flies home" onerror="this.style.display=\'none\'"></div>'+
+    '<div class="heroscrim"></div>'+
+    '<div class="herobody">'+
+      '<div class="eyebrow grn">🎉 Demo complete</div>'+
+      '<h1 class="htitle">You brought Robo home!</h1>'+
+      '<p class="upnext">All 3 demo lessons done · <b>★ 14 stars</b> earned. Ready for the whole adventure?</p>'+
+      '<button class="ctaBtn" onclick="toast(\'Enrolling opens in the live app\')">Unlock the full year →</button>'+
+    '</div></section>';
+  var mods=visibleModules("g12");
+  var parent='<div class="ccstrip anim" style="margin-top:20px"><span class="cclabel">For grown-ups</span>'+
+    '<div class="ctxnote" style="margin:0">This is the full <b>Grade 1–2</b> journey your child unlocks by enrolling — a whole year of story-first coding &amp; math, taught in order.</div></div>';
+  var sect='<div class="sect"><div><h2>What enrolling unlocks</h2><span class="desc">The complete Grade 1–2 catalog · '+mods.length+' modules · '+(mods.length*10)+' lessons</span></div></div>';
+  var cards='<div class="grid2">'+mods.map(function(w,i){return previewCard(w,i);}).join("")+'</div>';
+  return hero+parent+sect+cards;
+}
+
+/* STUDENT enrolled + TEACHER (grade chosen) — the catalog for a grade */
+function heroContinue(){
   return '<section class="hero anim">'+
-    '<div class="art"><img src="/tiny/l4/sink-splash.webp" alt="Dodge the Drips" onerror="this.style.display=\'none\'"></div>'+
+    '<div class="art"><img src="/tiny/l2/hook-sneak-in.webp" alt="The Giant Kitchen" onerror="this.style.display=\'none\'"></div>'+
     '<div class="heroscrim"></div>'+
     '<div class="herobody">'+
       '<div class="eyebrow">🔥 Continue your adventure</div>'+
-      '<h1 class="htitle">Lesson 4 · Dodge the Drips <span class="cpill">Loops</span></h1>'+
-      '<div class="hprog"><div class="lab tnum">Step 9 of 14</div><div class="hbar"><i style="width:64%"></i></div></div>'+
-      '<p class="upnext">Up next: <b>Sneak Past the Cat</b> — Tiny is halfway through the giant house.</p>'+
-      '<button class="ctaBtn" onclick="playLesson(4,\'tiny\')">▶ Keep going</button>'+
+      '<h1 class="htitle">Lesson 2 · The Giant Kitchen <span class="cpill">Sequencing</span></h1>'+
+      '<div class="hprog"><div class="lab tnum">Step 3 of 12</div><div class="hbar"><i style="width:25%"></i></div></div>'+
+      '<p class="upnext">Up next: <b>Across the Living Room</b> — Tiny has just slipped into the giant kitchen.</p>'+
+      '<button class="ctaBtn" onclick="playLesson(2,\'tiny\')">▶ Keep going</button>'+
     '</div></section>';
 }
+function catalogView(){
+  var teacher=(state.persona==="teacher");
+  var gradeId=teacher?state.grade:"g12";
+  var gLabel=gradeLabelOf(gradeId);
+  var mods=visibleModules(gradeId);
 
-function homeView(){
-  var hero=heroBlock();
-  var featured=["tiny","worldcup","game"].map(function(id){return MODMAP[id];});
-  var cards='<div class="grid3">'+featured.map(function(w,i){return worldCard(w,i);}).join("")+'</div>';
-
-  if(state.persona==="teacher"){
-    var mods='<div class="sect"><div><h2>Your modules</h2><span class="desc">Organised by grade — open the board to filter by course and grade</span></div>'+
-      '<a class="seelink" onclick="setView(\'modules\')">View all modules →</a></div>'+cards;
-    return hero+mods;
+  if(teacher){
+    var headT='<div class="lhead anim"><div><h1>'+gLabel+' · student view</h1>'+
+      '<p class="subtitle">This is exactly what a '+gLabel+' student sees. Open any module to preview its lessons.</p></div>'+
+      '<span class="pill grey">'+mods.length+' modules</span></div>';
+    var cardsT=mods.length?mods.map(function(w,i){return worldCard(w,i);}).join("")
+      :'<div class="empty">No modules mapped to this grade yet.</div>';
+    return headT+'<div class="ambiance"></div><div class="grid2" style="position:relative;z-index:1;margin-top:6px">'+cardsT+'</div>';
   }
 
-  var mods2='<div class="sect"><div><h2>Your worlds</h2><span class="desc">A whole year of adventures — 2 in progress, 1 brand new</span></div>'+
-    '<a class="seelink" onclick="setView(\'modules\')">View all modules →</a></div>'+cards;
-  var tinyLessons=MODLESSONS.tiny;
-  var rail='<div class="sect"><div><h2>All lessons</h2><span class="desc">Tiny &amp; the Giant World · the whole path, in story order</span></div>'+
+  /* enrolled student */
+  var hero=heroContinue();
+  var sect='<div class="sect"><div><h2>Your '+gLabel+' journey</h2><span class="desc">Your modules for the year, in story order — '+mods.length+' in your catalog</span></div>'+
+    '<a class="seelink" onclick="openModule(\'tiny\')">Jump into Tiny →</a></div>';
+  var cards='<div class="grid2">'+mods.map(function(w,i){return worldCard(w,i);}).join("")+'</div>';
+  var cur=MODLESSONS.tiny;
+  var rail='<div class="sect"><div><h2>Jump back in</h2><span class="desc">Tiny &amp; the Giant World · the whole path, in story order</span></div>'+
     '<a class="seelink" onclick="openModule(\'tiny\')">See the full path →</a></div>'+
-    '<div class="rail">'+tinyLessons.map(function(l){return railCard(l,"tiny");}).join("")+
+    '<div class="rail">'+cur.map(function(l){return railCard(l,"tiny");}).join("")+
       '<article class="rcard rmore" onclick="openModule(\'tiny\')"><div class="rmoreinner">See the full path<span>→</span></div></article>'+
     '</div>';
-  return hero+mods2+rail;
+  return hero+sect+cards+rail;
 }
 
-function matchFilter(w,f){
-  if(f==="all")return true;
-  if(f==="inprogress")return w.state==="inprogress";
-  if(f==="done")return w.state==="completed";
-  if(f==="locked")return w.state==="locked"||w.state==="soon";
-  return true;
-}
-function matchTeacher(w){
-  return (state.course==="all"||w.subject===state.course)&&(state.grade==="all"||w.grade===state.grade);
-}
-function modulesView(){
-  if(state.persona==="teacher") return modulesTeacher();
-  var c={all:MODULES.length,
-    inprogress:MODULES.filter(function(w){return w.state==="inprogress";}).length,
-    done:MODULES.filter(function(w){return w.state==="completed";}).length,
-    locked:MODULES.filter(function(w){return w.state==="locked"||w.state==="soon";}).length};
-  var chips=[["all","All"],["inprogress","In progress"],["done","Done"],["locked","Locked"]].map(function(p){
-    return '<button class="fchip" aria-pressed="'+(state.filter===p[0])+'" onclick="setFilter(\''+p[0]+'\')">'+p[1]+' · '+c[p[0]]+'</button>';
-  }).join("");
-  var list=MODULES.filter(function(w){return matchFilter(w,state.filter);});
-  var cards=list.map(function(w,i){return worldCard(w,i);}).join("");
-  return '<div class="crumb"><span class="back" onclick="setView(\'home\')">← Back</span><span class="path">Projects / <b>All modules</b></span></div>'+
-    '<div class="lhead anim"><div><h1>All modules</h1><p class="subtitle">Seven worlds in your lab — a whole year of story-first coding and math.</p></div>'+
-    '<div class="filters">'+chips+'</div></div>'+
-    '<div class="ambiance"></div>'+
-    '<div class="grid2" style="position:relative;z-index:1;margin-top:22px">'+cards+'</div>';
-}
-function modulesTeacher(){
-  var courses=[["all","All courses"],["Coding","Coding"],["Math","Math"]];
-  var grades=[["all","All grades"],["G1-2","Grades 1-2"],["G2-3","Grades 2-3"],["G3","Grade 3"],["G3-5","Grades 3-5"]];
-  var csel='<label class="tsel"><span>Course</span><select onchange="setCourse(this.value)">'+opts(courses,state.course)+'</select></label>';
-  var gsel='<label class="tsel"><span>Grade</span><select onchange="setGrade(this.value)">'+opts(grades,state.grade)+'</select></label>';
-  var list=MODULES.filter(matchTeacher);
-  var cards=list.length?list.map(function(w,i){return worldCard(w,i);}).join("")
-    :'<div class="empty">No modules match this course &amp; grade. Try “All grades”.</div>';
-  return '<div class="crumb"><span class="back" onclick="setView(\'home\')">← Back</span><span class="path">Projects / <b>All modules</b></span></div>'+
-    '<div class="lhead anim"><div><h1>All modules</h1><p class="subtitle">Your modules, organised by grade.</p></div>'+
-    '<div class="tfilters">'+csel+gsel+'</div></div>'+
-    '<div class="tcount">Showing '+list.length+' of '+MODULES.length+' modules</div>'+
-    '<div class="ambiance"></div>'+
-    '<div class="grid2" style="position:relative;z-index:1;margin-top:22px">'+cards+'</div>';
-}
-
+/* LESSONS — a module's 10-lesson journey (enrolled student or teacher) */
 function lessonsView(){
   var m=MODMAP[state.moduleId]||MODULES[0];
   var lessons=MODLESSONS[m.id]||[];
-  var crumb='<div class="crumb"><span class="back" onclick="setView(\'modules\')">← Back</span>'+
+  var teacher=(state.persona==="teacher");
+  var crumb='<div class="crumb"><span class="back" onclick="goHome()">← Back</span>'+
     '<span class="path">Projects / <b>'+m.title+'</b></span></div>';
 
-  if(state.persona==="teacher"){
+  if(teacher){
     var headT=crumb+'<div class="lhead anim"><div><h1>'+m.title+'</h1>'+
-      '<p class="subtitle">Preview any of the ten lessons — open one to see how it plays for students.</p></div>'+
-      '<span class="pill grey">'+m.subject+' · '+m.grade+' · '+m.total+' lessons</span></div>'+
+      '<p class="subtitle">Preview any of the ten lessons — open one to see how it plays for a '+gradeLabelOf(state.grade)+' student.</p></div>'+
+      '<span class="pill grey">'+m.subject+' · '+m.total+' lessons</span></div>'+
       '<div class="ccstrip anim"><span class="cclabel">Concepts covered</span><div class="ccchips">'+conceptsCovered(lessons,false)+'</div></div>';
     var sCapT='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div><div class="caplab"><b>Start</b> · '+m.startCap+'</div></div>';
     var fCapT='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div><div class="caplab"><b>Finish</b> · '+m.finishCap+'</div></div>';
-    var rowsT=lessons.map(function(l,i){return teacherRow(l,i+1);}).join("");
+    var rowsT=lessons.map(function(l,i){return teacherRow(l,i+1,m.id);}).join("");
     return headT+'<div class="journey teach">'+sCapT+rowsT+fCapT+'</div>';
   }
 
@@ -939,56 +958,116 @@ function lessonsView(){
   var p=Math.round(spineP(lessons)*100)+"%";
   var startCap='<div class="jcap anim"><div class="jnode"><span class="dot cap"></span></div><div class="caplab"><b>Start</b> · '+m.startCap+'</div></div>';
   var finishCap='<div class="jcap anim"><div class="jnode"><span class="dot flag">🏁</span></div><div class="caplab"><b>Finish</b> · '+m.finishCap+'</div></div>';
-  var rows=lessons.map(function(l,i){return studentRow(l,i+1);}).join("");
+  var rows=lessons.map(function(l,i){return studentRow(l,i+1,m.id);}).join("");
   return head+'<div class="journey" style="--p:'+p+'">'+startCap+rows+finishCap+'</div>';
 }
 
+/* TEACHER · first screen — pick a grade */
+function teacherGate(){
+  var grades=GRADES.map(function(g){return [g.id,g.label];});
+  return '<div class="gradegate anim"><div class="em">👩‍🏫</div><h1>Preview a grade</h1>'+
+    '<p>Pick a grade level to see exactly what one of your students sees. Then open any lesson to preview how it plays.</p>'+
+    '<label class="tsel"><span>Grade</span><select class="big" onchange="setTeacherGrade(this.value)">'+
+    '<option value="" selected>Choose a grade…</option>'+opts(grades,"")+'</select></label></div>';
+}
+
+/* ------------------------------- CONTROL BAR + NAV ------------------------------- */
+function controlBar(){
+  if(state.persona==="teacher"){
+    if(!state.grade) return "";
+    var grades=GRADES.map(function(g){return [g.id,g.label];});
+    var sel='<label class="tsel"><span>Previewing</span><select onchange="setTeacherGrade(this.value)">'+opts(grades,state.grade)+'</select></label>';
+    var note='<div class="ctxnote">You’re seeing the <b>student view</b> for '+gradeLabelOf(state.grade)+'. Switch grades any time.</div>';
+    return '<div class="ctxbar">'+sel+note+'</div>';
+  }
+  var stagesArr=[["demo-new","🔗 New · demo link"],["demo-done","🎉 Finished demo"],["enrolled","⭐ Enrolled"]];
+  var btns=stagesArr.map(function(s){return '<button aria-pressed="'+(state.stage===s[0])+'" onclick="setStage(\''+s[0]+'\')">'+s[1]+'</button>';}).join("");
+  var noteMap={
+    "demo-new":"A child opening the teacher’s link for the first time — sees only that one project.",
+    "demo-done":"Finished the demo, not enrolled — the moment a parent sees what’s next.",
+    "enrolled":"Enrolled — the full grade catalogue, mid-module."
+  };
+  return '<div class="ctxbar"><div class="stageswitch" role="group" aria-label="Student stage">'+btns+'</div>'+
+    '<div class="ctxnote">'+noteMap[state.stage]+'</div></div>';
+}
+function renderNav(){
+  var el=document.getElementById("navright");
+  if(state.persona==="teacher"){
+    el.innerHTML='<div class="avatar"><span class="pic tpic">👩‍🏫</span><span class="who">Ms. Rao<small>Class 2B</small></span></div>';
+  }else if(state.stage==="enrolled"){
+    el.innerHTML='<span class="gem">💎 <span class="tnum">120</span></span>'+
+      '<div class="lvl"><span class="lvlchip">3</span>'+
+      '<div class="xp"><div class="xpbar"><i style="width:40%"></i></div><span class="xplab">80 / 200 XP</span></div></div>'+
+      '<div class="avatar"><span class="pic">🤖</span><span class="who">coder<small>#2135</small></span></div>';
+  }else{
+    el.innerHTML='<span class="guestchip">✨ Free preview</span>'+
+      '<div class="avatar"><span class="pic gpic">🧒</span><span class="who">guest<small>demo link</small></span></div>';
+  }
+}
+function greetText(){
+  if(state.persona==="teacher") return "Hey Ms. Rao 👋";
+  if(state.stage==="enrolled")  return "Hi coder 👋";
+  if(state.stage==="demo-done") return "Nice work! 👏";
+  return "Welcome 👋";
+}
+
 /* ------------------------------- ROUTER ------------------------------- */
-var state={view:"home",filter:"all",moduleId:"tiny",persona:"student",course:"all",grade:"all"};
+var state={persona:"student",stage:"demo-new",grade:null,view:"home",moduleId:"robo"};
+
 function setPersona(p){
   state.persona=p;
   document.body.setAttribute("data-persona",p);
-  var t=document.getElementById("pb-teacher"),s=document.getElementById("pb-student");
-  if(t)t.setAttribute("aria-pressed",String(p==="teacher"));
-  if(s)s.setAttribute("aria-pressed",String(p==="student"));
-  render();
-}
-function setView(v){
-  state.view=v;
-  ["home","modules","lessons"].forEach(function(x){
-    var b=document.getElementById("tab-"+x);
-    if(b)b.setAttribute("aria-pressed",String(x===v));
-  });
+  document.getElementById("pb-teacher").setAttribute("aria-pressed",String(p==="teacher"));
+  document.getElementById("pb-student").setAttribute("aria-pressed",String(p==="student"));
+  state.view="home";
   window.scrollTo({top:0,behavior:"smooth"});
   render();
 }
-function setFilter(f){state.filter=f;render();}
-function setCourse(v){state.course=v;render();}
-function setGrade(v){state.grade=v;render();}
+function setStage(s){
+  state.stage=s;state.view="home";
+  state.moduleId=(s==="enrolled")?"tiny":"robo";
+  window.scrollTo({top:0,behavior:"smooth"});
+  render();
+}
+function setTeacherGrade(v){
+  state.grade=v||null;state.view="home";
+  window.scrollTo({top:0,behavior:"smooth"});
+  render();
+}
 function openModule(id){
   if(!MODMAP[id])return;
-  state.moduleId=id;
-  setView("lessons");
+  state.moduleId=id;state.view="lessons";
+  window.scrollTo({top:0,behavior:"smooth"});
+  render();
 }
+function goHome(){state.view="home";window.scrollTo({top:0,behavior:"smooth"});render();}
 function playLesson(n,mod){
   mod=mod||state.moduleId;
-  var arr=MODLESSONS[mod]||[];
-  var l=arr.filter(function(x){return x.n===n;})[0];
-  var mt=(MODMAP[mod]||{}).title||"";
-  var verb=(state.persona==="teacher")?"👁 Preview":"▶";
-  toast(verb+" · "+mt+" · Lesson "+n+(l?" · "+l.title:"")+" — opens in the live app");
+  var title=(mod==="robo")?DEMO.title:((MODMAP[mod]||{}).title||"");
+  var verb=(state.persona==="teacher")?"👁 Preview":"▶ Play";
+  toast(verb+" · "+title+" · Lesson "+n+" — opens in the live app");
 }
-function navHint(){toast("This is the Projects design review — use the view tabs below");}
+function navHint(){toast("This is the Projects design review — use the persona + stage controls up top");}
 function toast(msg){
   var t=document.getElementById("toast");
   t.textContent=msg;t.classList.add("show");
-  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2400);
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2600);
 }
 function render(){
+  renderNav();
+  document.getElementById("greet").textContent=greetText();
+  var body;
+  if(state.persona==="teacher"){
+    if(!state.grade) body=teacherGate();
+    else body=(state.view==="lessons")?lessonsView():catalogView();
+  }else{
+    if(state.stage==="demo-new") body=demoProjectView();
+    else if(state.stage==="demo-done") body=demoDoneView();
+    else body=(state.view==="lessons")?lessonsView():catalogView();
+  }
   var app=document.getElementById("app");
-  var html=state.view==="modules"?modulesView():state.view==="lessons"?lessonsView():homeView();
   app.style.opacity=0;
-  app.innerHTML=html;
+  app.innerHTML=controlBar()+body;
   requestAnimationFrame(function(){app.style.opacity=1;});
 }
 render();
