@@ -1,18 +1,15 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
-import { stickerStyle } from "@/lib/profile";
 import {
   getCurricula,
   getModules,
   getLesson,
-  conceptsOf,
   getConcept,
   isStudentVisible,
+  courseOf,
   type Lesson,
-  type ConceptRef,
 } from "@/lib/catalog";
-import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
 import {
   isStudentSession,
   getStudentInfo,
@@ -22,47 +19,113 @@ import {
 } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { apiPlayHello } from "@/lib/api";
+// The approved Projects mock (client/public/projects-design.html) transplanted
+// verbatim + scoped under `.pd-root`. All markup below reuses the mock's exact
+// class names so the design renders byte-for-byte, driven by REAL catalog data.
+import "./projectsDesign.css";
 
-/** Card / hero view-model. Everything here now comes from the frozen catalog
- *  accessor (titles/subtitles/minutes/concepts) — no more @/data/projects
- *  imports or the hardcoded CONCEPT_BY_PROJECT map. */
-type ProjectListEntry = {
-  id: string;
-  title: string;
-  subtitle: string;
-  ageBand: string;
-  estimatedMinutes: number;
-  thumbnail?: string;
-  concept?: string;
+type Status = "new" | "in-progress" | "done";
+/** A module + its student-visible lessons, in authored (lessonIds) order. */
+type ModuleGroup = { id: string; title: string; lessons: Lesson[] };
+type ProjectState = ReturnType<typeof useStore.getState>["projects"][string] | undefined;
+
+/* ------------------------------------------------------------------ *
+ *  Design helpers — ported from the mock's <script> render functions
+ *  (lgrad / img / pad / stars) but fed by the real catalog.
+ * ------------------------------------------------------------------ */
+const DEFAULT_GRAD = "linear-gradient(135deg,#4c4770,#2a2742)";
+/** concept TITLE → fallback gradient (shown when a lesson has no thumbnail).
+ *  Copied verbatim from the mock's `lgrad`; unknown concepts fall to DEFAULT. */
+const LGRAD: Record<string, string> = {
+  Commands: "linear-gradient(135deg,#89b4fa,#b4befe)",
+  Sequencing: "linear-gradient(135deg,#74c7ec,#89b4fa)",
+  Loops: "linear-gradient(135deg,#cba6f7,#f5c2e7)",
+  Decisions: "linear-gradient(135deg,#a6e3a1,#94e2d5)",
+  Conditionals: "linear-gradient(135deg,#a6e3a1,#94e2d5)",
+  Events: "linear-gradient(135deg,#94e2d5,#89b4fa)",
+  Variables: "linear-gradient(135deg,#f9e2af,#fab387)",
+  Nesting: "linear-gradient(135deg,#b4befe,#cba6f7)",
+  Debugging: "linear-gradient(135deg,#f38ba8,#cba6f7)",
+  Data: "linear-gradient(135deg,#89b4fa,#94e2d5)",
+  Charts: "linear-gradient(135deg,#74c7ec,#b4befe)",
+  Fractions: "linear-gradient(135deg,#fab387,#f38ba8)",
+  Halves: "linear-gradient(135deg,#fab387,#f9e2af)",
+  Quarters: "linear-gradient(135deg,#f9e2af,#fab387)",
+  Prompts: "linear-gradient(135deg,#cba6f7,#89b4fa)",
+  Synthesis: "linear-gradient(135deg,#f38ba8,#fab387)",
 };
 
-/** Map a catalog Lesson → the card/hero view-model. The single `concept` badge
- *  shows the lesson's PRIMARY concept (its first), resolved through the accessor
- *  (`getConcept`); the focused demo view renders the full concept chip set. */
-function lessonToEntry(l: Lesson): ProjectListEntry {
-  const primaryId = l.concepts[0];
-  const primary = primaryId ? getConcept(primaryId) : undefined;
-  return {
-    id: l.id,
-    title: l.title,
-    subtitle: l.subtitle ?? "",
-    ageBand: l.ageBand ?? "",
-    estimatedMinutes: l.estimatedMinutes ?? 0,
-    thumbnail: l.thumbnail ?? undefined,
-    concept: primary?.title,
-  };
+function pad(n: number): string {
+  return (n < 10 ? "0" : "") + n;
+}
+function conceptTitles(lesson?: Lesson): string[] {
+  if (!lesson) return [];
+  return lesson.concepts
+    .map((id) => getConcept(id)?.title)
+    .filter((t): t is string => Boolean(t));
+}
+function distinctConcepts(lessons: Lesson[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const l of lessons) {
+    for (const t of conceptTitles(l)) {
+      if (!seen.has(t)) {
+        seen.add(t);
+        out.push(t);
+      }
+    }
+  }
+  return out;
+}
+function conceptGradient(titles: string[]): string {
+  return LGRAD[titles[0]] ?? DEFAULT_GRAD;
+}
+function rowDelay(i: number): React.CSSProperties {
+  return { animationDelay: `${Math.min(i * 0.05, 0.45).toFixed(2)}s` };
 }
 
-/** A module + its student-visible lessons, in authored (lessonIds) order. */
-type ModuleGroup = {
-  id: string;
-  title: string;
-  lessons: Lesson[];
+/** The mock's `img()` helper: an art tile with an optional lazy image over a
+ *  gradient. When `grad` is omitted the CSS default (`.hero .art`) shows. */
+function Art({ src, alt, grad }: { src?: string | null; alt?: string; grad?: string }) {
+  return (
+    <div className="art" style={grad ? { background: grad } : undefined}>
+      {src ? (
+        <img
+          src={src}
+          loading="lazy"
+          alt={alt ?? ""}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).style.display = "none";
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+function LockSvg() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+/** Module-card status vocabulary (mock WSTATE). */
+const WSTATE: Record<"inprogress" | "completed" | "notstarted", { cls: string; label: string }> = {
+  inprogress: { cls: "amber", label: "● IN PROGRESS" },
+  completed: { cls: "green", label: "✓ COMPLETED" },
+  notstarted: { cls: "grey", label: "○ NOT STARTED" },
 };
 
 export function LandingPage() {
-  const studentName = useStore((s) => s.studentName);
-  const profileHandle = useStore((s) => s.profile.handle);
   const projects = useStore((s) => s.projects);
 
   // Reactive student session: a mid-class unlock (teacher unlocks a lesson while
@@ -104,14 +167,13 @@ export function LandingPage() {
   const mode: "demo" | "paid" | "teacher" =
     student == null ? "teacher" : student.type === "paid" ? "paid" : "demo";
 
-  // Local per-lesson progress → status badge. Kept EXACTLY as before (no new
-  // progress endpoint): "new" = no progress (not merely "no entry"), so a
-  // Refreshed lesson reads as New again like a never-opened one.
+  // Local per-lesson progress → status. Kept EXACTLY as before (no new progress
+  // endpoint): "new" = no progress (not merely "no entry").
   const hasProgress = (id: string) => {
     const st = projects[id];
     return !!st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0);
   };
-  const statusOf = (id: string): "new" | "in-progress" | "done" =>
+  const statusOf = (id: string): Status =>
     projects[id]?.completedAt ? "done" : hasProgress(id) ? "in-progress" : "new";
 
   // Demo mode: the single project the room's play-link points to.
@@ -138,506 +200,614 @@ export function LandingPage() {
           .filter((g) => g.lessons.length > 0);
 
   // Locks: only a PAID student has them; a lesson not in `unlocked` is locked.
-  // (Teacher/admin sees everything unlocked; demo has no module mapping.)
   const unlockedSet = new Set(student?.unlocked ?? []);
   const isLocked = (id: string) => mode === "paid" && !unlockedSet.has(id);
 
-  // Banner stat counts + "continue" hero come from the lessons actually on
-  // screen for this viewer.
-  const statLessons: Lesson[] =
-    mode === "demo" ? (demoLesson ? [demoLesson] : []) : moduleGroups.flatMap((g) => g.lessons);
-  const doneCount = statLessons.filter((l) => projects[l.id]?.completedAt).length;
-  const inProgressLessons = statLessons.filter(
-    (l) => !projects[l.id]?.completedAt && hasProgress(l.id),
-  );
-  const inProgressCount = inProgressLessons.length;
-
   // "Pick up where you left off": the most-recent in-progress, non-locked lesson
-  // (paid + teacher journeys). Demo has its own focused Play CTA instead.
-  const mostRecentLesson = inProgressLessons
-    .filter((l) => !isLocked(l.id))
-    .slice()
-    .sort((a, b) => (projects[b.id]?.startedAt ?? 0) - (projects[a.id]?.startedAt ?? 0))[0];
-  const mostRecent =
-    mode !== "demo" && mostRecentLesson ? lessonToEntry(mostRecentLesson) : undefined;
-
-  const greetName = profileHandle || studentName || "friend";
-  const journeySubtitle =
-    mode === "paid" ? "Your lessons, in story order" : "Every published lesson, in order";
+  // (paid journey only). Demo has its own focused Play CTA; teacher has no
+  // enrolment progress, so no continue hero.
+  const allLessons = moduleGroups.flatMap((g) => g.lessons);
+  const inProgressLessons = allLessons.filter(
+    (l) => !projects[l.id]?.completedAt && hasProgress(l.id) && !isLocked(l.id),
+  );
+  const mostRecentLesson =
+    mode === "paid"
+      ? inProgressLessons
+          .slice()
+          .sort((a, b) => (projects[b.id]?.startedAt ?? 0) - (projects[a.id]?.startedAt ?? 0))[0]
+      : undefined;
+  const nextLesson = mostRecentLesson ? findNext(moduleGroups, mostRecentLesson) : undefined;
 
   return (
-    <div
-      className="h-full overflow-hidden relative"
-      style={{ backgroundColor: "var(--ctp-base)" }}
-    >
-      {/* Lab-scene backdrop, a FIXED layer that never scrolls. Full WIDTH at
-          natural height (w-full h-auto), pinned to the BOTTOM so the scene's
-          foot/shelf stays aligned to the bottom edge; if the art is taller than
-          the view it crops from the TOP. No fade. Only the inner content layer
-          scrolls, over the fixed scene. */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster="/home-backdrop.png"
-        preload="auto"
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none"
-      >
-        <source src="/home-backdrop.mp4" type="video/mp4" />
-      </video>
-
-      {/* SVG lab ornaments, motion accents up top. */}
-      <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
-        <OrbitSparkles size={70} />
-      </div>
-      <div aria-hidden className="absolute pointer-events-none" style={{ top: "8vh", right: "6vw", opacity: 0.75 }}>
-        <Flame size={32} />
-      </div>
-
-      {/* Scrolling content layer, the backdrop above stays fixed full-height;
-          only this layer scrolls, so the scene never moves. */}
-      <div className="absolute inset-0 overflow-y-auto">
-        <div className="relative max-w-6xl mx-auto px-10 py-10">
-        {/* Welcome banner */}
-        <div
-          className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"
-          style={{
-            backgroundColor: "rgba(17,17,27,0.85)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            border: "1px solid var(--ctp-surface0)",
-          }}
-        >
-          <div>
-            <h1 className="text-3xl font-extrabold mb-1 hero-text">Hey, {greetName} 👋</h1>
-            <p className="text-[14px]" style={{ color: "var(--ctp-subtext0)" }}>
-              Pick a project and ship something. Everything you make goes into your portfolio.
-            </p>
-          </div>
-          <div className="hidden md:flex items-center gap-3 text-[13px]">
-            <StatPill label="In progress" value={inProgressCount} color="var(--ctp-yellow)" />
-            <StatPill label="Completed"   value={doneCount}       color="var(--ctp-green)" />
-          </div>
-        </div>
-
-        {/* ── DEMO: only the room's single linked project ──────────────── */}
-        {mode === "demo" ? (
-          demoLesson ? (
-            <DemoProjectView lesson={demoLesson} />
-          ) : (
-            <EmptyState
-              title="No project to play yet"
-              body="This room doesn't have a project set up. Ask your teacher for a fresh play link."
-            />
-          )
-        ) : (
-          // ── PAID / TEACHER: the paid curriculum's modules → lesson journey ──
-          <>
-            {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}
-
-            {moduleGroups.length === 0 ? (
-              <EmptyState
-                title={mode === "paid" ? "Your class content is coming soon" : "No published lessons yet"}
-                body={
-                  mode === "paid"
-                    ? "Your teacher hasn't set up your lessons here yet — check back soon."
-                    : "There are no published lessons in the catalog to show right now."
-                }
-              />
+    <div className="pd-root">
+      <div className="grain" aria-hidden="true" />
+      <div className="pd-scroll">
+        <div className="wrap">
+          {mode === "demo" ? (
+            demoLesson ? (
+              <DemoProjectView lesson={demoLesson} />
             ) : (
-              moduleGroups.map((group) => (
-                <Section key={group.id} title={group.title} subtitle={journeySubtitle}>
-                  <Journey
-                    lessons={group.lessons.map(lessonToEntry)}
-                    statusOf={statusOf}
-                    isLocked={isLocked}
-                  />
-                </Section>
-              ))
-            )}
-          </>
-        )}
+              <EmptyState
+                title="No project to play yet"
+                body="This room doesn't have a project set up. Ask your teacher for a fresh play link."
+              />
+            )
+          ) : moduleGroups.length === 0 ? (
+            <EmptyState
+              title={mode === "paid" ? "Your class content is coming soon" : "No published lessons yet"}
+              body={
+                mode === "paid"
+                  ? "Your teacher hasn't set up your lessons here yet — check back soon."
+                  : "There are no published lessons in the catalog to show right now."
+              }
+            />
+          ) : (
+            <>
+              {mostRecentLesson && (
+                <ContinueHero
+                  lesson={mostRecentLesson}
+                  state={projects[mostRecentLesson.id]}
+                  nextLesson={nextLesson}
+                />
+              )}
+              {moduleGroups.map((group) => (
+                <ModuleSection
+                  key={group.id}
+                  group={group}
+                  mode={mode}
+                  statusOf={statusOf}
+                  isLocked={isLocked}
+                  projects={projects}
+                />
+              ))}
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-/** Focused single-project view for a DEMO student: the one linked lesson, its
- *  concept chips (full set, via the accessor) and a prominent Play CTA. No
- *  other project is listed. */
+/** The lesson immediately after `lesson` in its module (for the hero's "Up next"). */
+function findNext(groups: ModuleGroup[], lesson: Lesson): Lesson | undefined {
+  for (const g of groups) {
+    const idx = g.lessons.findIndex((l) => l.id === lesson.id);
+    if (idx >= 0) return g.lessons[idx + 1];
+  }
+  return undefined;
+}
+
+/* ============================ DEMO ============================ *
+ *  The mock's demoProjectView: cinematic hero + "What you'll learn"
+ *  concept strip + a "Peek inside" tile gallery. One project, no list.
+ */
 function DemoProjectView({ lesson }: { lesson: Lesson }) {
-  const concepts: ConceptRef[] = conceptsOf(lesson.id)
-    .map((cid) => getConcept(cid))
-    .filter((c): c is ConceptRef => Boolean(c));
-  const path = `/projects/${lesson.id}`;
+  const conceptT = conceptTitles(lesson);
   const minutes = lesson.estimatedMinutes ?? 0;
+  const subject = courseOf(lesson.id)?.title ?? "Coding";
+  const path = `/projects/${lesson.id}`;
+  // Real lessons carry a single thumbnail, not a 3-shot gallery — so the "Peek
+  // inside" strip shows the thumbnail (if any) on the first tile and concept
+  // gradient swatches on the rest, matching the mock's tile layout.
+  const gradFor = (i: number) => LGRAD[conceptT[i]] ?? DEFAULT_GRAD;
 
   return (
-    <section className="mb-8">
-      <div
-        className="rounded-2xl overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), rgba(17,17,27,0.85)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          border: "1px solid var(--ctp-surface0)",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
-        }}
-      >
-        <div className="p-8">
-          <div className="text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--snap-pink)" }}>
-            🔗 Your demo project
-          </div>
-          <h2 className="text-3xl font-extrabold" style={{ color: "var(--ctp-text)" }}>
-            {lesson.title}
-          </h2>
-          {lesson.subtitle && (
-            <p className="text-[15px] mt-2 max-w-2xl" style={{ color: "var(--ctp-subtext0)" }}>
-              {lesson.subtitle}
-            </p>
-          )}
-
-          {concepts.length > 0 && (
-            <div className="mt-4">
-              <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--ctp-overlay1)" }}>
-                What you'll learn
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {concepts.map((c) => (
-                  <span
-                    key={c.title}
-                    className="px-3 py-1 rounded-full text-[11px] font-bold"
-                    style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
-                  >
-                    🎯 {c.title}
-                  </span>
-                ))}
-              </div>
+    <>
+      <section className="hero anim" style={{ minHeight: 432 }}>
+        <Art src={lesson.thumbnail} alt={lesson.title} />
+        <div className="heroscrim" />
+        <div className="herobody">
+          <div className="eyebrow">Demo project</div>
+          <h1 className="htitle">{lesson.title}</h1>
+          {lesson.subtitle && <p className="upnext">{lesson.subtitle}</p>}
+          {conceptT.length > 0 && (
+            <div className="tpills">
+              {conceptT.map((c) => (
+                <span className="cpill" key={c}>
+                  {c}
+                </span>
+              ))}
             </div>
           )}
-
-          <div className="mt-6 flex items-center gap-4 flex-wrap">
-            <Link
-              to={path}
-              onClick={(e) => projectClickClearsRoom(e, path)}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-full font-extrabold text-[15px] press-bounce"
-              style={{
-                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-                color: "#11111b",
-                boxShadow: "0 8px 24px rgba(255,45,135,0.4)",
-              }}
-            >
-              ▶ Play
-            </Link>
-            {minutes > 0 && (
-              <span className="text-[13px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
-                ⏱ ~{minutes} min
-              </span>
-            )}
+          <div className="hmeta">
+            ⏱ ~{minutes} min <i>·</i> {subject}
           </div>
         </div>
+        <div className="heroaction">
+          <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="ctaBtn">
+            ▶ Play
+          </Link>
+        </div>
+      </section>
+
+      {conceptT.length > 0 && (
+        <div className="ccstrip anim" style={{ marginTop: 22 }}>
+          <span className="cclabel">What you'll learn</span>
+          <div className="ccchips">
+            {conceptT.map((c) => (
+              <span className="ccard" key={c}>
+                {c}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="sect">
+        <div>
+          <h2>Peek inside</h2>
+          <span className="desc">A look at the project you'll play</span>
+        </div>
+      </div>
+      <div className="grid3">
+        {[0, 1, 2].map((i) => (
+          <div className="shot anim" key={i} style={rowDelay(i)}>
+            <Art
+              src={i === 0 ? lesson.thumbnail : undefined}
+              alt={lesson.title}
+              grad={gradFor(i)}
+            />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ==================== PAID: continue hero ==================== */
+function ContinueHero({
+  lesson,
+  state,
+  nextLesson,
+}: {
+  lesson: Lesson;
+  state: ProjectState;
+  nextLesson?: Lesson;
+}) {
+  const primary = conceptTitles(lesson)[0];
+  const done = state?.completedTaskIds.length ?? 0;
+  const total = lesson.taskCount || 0;
+  const minutes = lesson.estimatedMinutes ?? 0;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const path = `/projects/${lesson.id}`;
+  return (
+    <section className="hero anim">
+      <Art src={lesson.thumbnail} alt={lesson.title} />
+      <div className="heroscrim" />
+      <div className="herobody">
+        <div className="eyebrow">🔥 Continue your adventure</div>
+        <h1 className="htitle">
+          {lesson.title}
+          {primary && <span className="cpill">{primary}</span>}
+        </h1>
+        <div className="hprog">
+          <div className="lab tnum">
+            Step {done} of {total} · ⏱ ~{minutes} min
+          </div>
+          <div className="hbar">
+            <i style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+        {nextLesson && (
+          <p className="upnext">
+            Up next: <b>{nextLesson.title}</b>
+          </p>
+        )}
+      </div>
+      <div className="heroaction">
+        <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="ctaBtn">
+          ▶ Keep going
+        </Link>
       </div>
     </section>
+  );
+}
+
+/* ==================== PAID / TEACHER: a module ==================== *
+ *  The mock's module card (catalogView.worldCard) followed by the
+ *  vertical .journey listing (lessonsView) of that module's lessons.
+ */
+function ModuleSection({
+  group,
+  mode,
+  statusOf,
+  isLocked,
+  projects,
+}: {
+  group: ModuleGroup;
+  mode: "paid" | "teacher";
+  statusOf: (id: string) => Status;
+  isLocked: (id: string) => boolean;
+  projects: ReturnType<typeof useStore.getState>["projects"];
+}) {
+  return (
+    <section style={{ marginBottom: 34 }}>
+      <div style={{ marginBottom: 16 }}>
+        <ModuleCard
+          group={group}
+          mode={mode}
+          statusOf={statusOf}
+          isLocked={isLocked}
+          projects={projects}
+        />
+      </div>
+      {mode === "teacher" ? (
+        <TeacherJourney group={group} />
+      ) : (
+        <StudentJourney
+          group={group}
+          statusOf={statusOf}
+          isLocked={isLocked}
+          projects={projects}
+        />
+      )}
+    </section>
+  );
+}
+
+/** The first playable lesson the module CTA should jump to. */
+function pickTarget(
+  lessons: Lesson[],
+  statusOf: (id: string) => Status,
+  isLocked: (id: string) => boolean,
+): Lesson {
+  const playable = lessons.filter((l) => !isLocked(l.id));
+  return (
+    playable.find((l) => statusOf(l.id) === "in-progress") ??
+    playable.find((l) => statusOf(l.id) === "new") ??
+    playable[0] ??
+    lessons[0]
+  );
+}
+
+function ModuleCard({
+  group,
+  mode,
+  statusOf,
+  isLocked,
+  projects,
+}: {
+  group: ModuleGroup;
+  mode: "paid" | "teacher";
+  statusOf: (id: string) => Status;
+  isLocked: (id: string) => boolean;
+  projects: ReturnType<typeof useStore.getState>["projects"];
+}) {
+  const lessons = group.lessons;
+  const total = lessons.length;
+  const done = lessons.filter((l) => projects[l.id]?.completedAt).length;
+  const anyProgress = lessons.some((l) => statusOf(l.id) !== "new");
+  const stateKey: "inprogress" | "completed" | "notstarted" =
+    total > 0 && done === total ? "completed" : anyProgress ? "inprogress" : "notstarted";
+  const st = WSTATE[stateKey];
+  const subject = courseOf(lessons[0]?.id)?.title ?? "Coding";
+  const concepts = distinctConcepts(lessons).slice(0, 3);
+  const artLesson = lessons.find((l) => l.thumbnail) ?? lessons[0];
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const teacher = mode === "teacher";
+  const ctaTxt = teacher
+    ? "Open →"
+    : stateKey === "inprogress"
+      ? "Continue →"
+      : stateKey === "completed"
+        ? "Replay →"
+        : "Start →";
+  const target = pickTarget(lessons, statusOf, isLocked);
+  const targetPath = `/projects/${target.id}`;
+
+  return (
+    <Link
+      to={targetPath}
+      onClick={(e) => projectClickClearsRoom(e, targetPath)}
+      className={`wcard anim${stateKey === "inprogress" ? " glow" : ""}`}
+      style={{ cursor: "pointer" }}
+    >
+      <Art
+        src={artLesson?.thumbnail}
+        alt={group.title}
+        grad={conceptGradient(conceptTitles(artLesson))}
+      />
+      <div className="wscrim" />
+      <div className="tl">
+        <span className={`badge ${st.cls}`}>{st.label}</span>
+      </div>
+      <div className="tr">
+        <span className="meta">
+          {subject} · {total} lessons
+        </span>
+      </div>
+      <div className="wcontent">
+        <div className="wtitle">{group.title}</div>
+        {concepts.length > 0 && (
+          <div className="tpills">
+            {concepts.map((c) => (
+              <span className="cpill" key={c}>
+                {c}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="wprog">
+          <div className={stateKey === "completed" ? "tbar g" : "tbar"}>
+            <i style={{ width: `${pct}%` }} />
+          </div>
+          <span className="pnum">
+            {done}/{total}
+          </span>
+          <span className="jbtn">{ctaTxt}</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/* ==================== student journey ==================== */
+function spineP(lessons: Lesson[], statusOf: (id: string) => Status): number {
+  let frontier = 0;
+  lessons.forEach((l, i) => {
+    const s = statusOf(l.id);
+    if (s === "done" || s === "in-progress") frontier = i + 1;
+  });
+  if (frontier === 0) return 0.03;
+  const total = lessons.length + 2;
+  return Math.max(0.06, Math.min(0.98, (1 + frontier) / (total - 1)));
+}
+
+function StudentJourney({
+  group,
+  statusOf,
+  isLocked,
+  projects,
+}: {
+  group: ModuleGroup;
+  statusOf: (id: string) => Status;
+  isLocked: (id: string) => boolean;
+  projects: ReturnType<typeof useStore.getState>["projects"];
+}) {
+  const lessons = group.lessons;
+  const p = `${Math.round(spineP(lessons, statusOf) * 100)}%`;
+  const journeyStyle = { "--p": p } as unknown as React.CSSProperties;
+  return (
+    <div className="journey" style={journeyStyle}>
+      <div className="jcap anim">
+        <div className="jnode">
+          <span className="dot cap" />
+        </div>
+        <div className="caplab">
+          <b>Start</b>
+        </div>
+      </div>
+      {lessons.map((l, i) => (
+        <StudentRow
+          key={l.id}
+          lesson={l}
+          index={i}
+          status={statusOf(l.id)}
+          locked={isLocked(l.id)}
+          state={projects[l.id]}
+        />
+      ))}
+      <div className="jcap anim">
+        <div className="jnode">
+          <span className="dot flag">🏁</span>
+        </div>
+        <div className="caplab">
+          <b>Finish</b>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StudentRow({
+  lesson,
+  index,
+  status,
+  locked,
+  state,
+}: {
+  lesson: Lesson;
+  index: number;
+  status: Status;
+  locked: boolean;
+  state: ProjectState;
+}) {
+  const n = index + 1;
+  const conceptT = conceptTitles(lesson);
+  const grad = conceptGradient(conceptT);
+  const minutes = lesson.estimatedMinutes ?? 0;
+  const inProgress = status === "in-progress" && !locked;
+  const pct = lesson.taskCount
+    ? Math.round(((state?.completedTaskIds.length ?? 0) / lesson.taskCount) * 100)
+    : 0;
+
+  const node = (
+    <div className="jnode">
+      {locked ? (
+        <span className="dot lock">
+          <LockSvg />
+        </span>
+      ) : status === "done" ? (
+        <span className="dot done">✓</span>
+      ) : status === "in-progress" ? (
+        <span className="dot prog" />
+      ) : (
+        <span className="dot idle" />
+      )}
+    </div>
+  );
+
+  const tag = locked ? (
+    <span className="mtag m-grey">Locked</span>
+  ) : status === "done" ? (
+    <span className="mtag m-grey">Completed</span>
+  ) : status === "in-progress" ? (
+    <span className="mtag m-amber">In progress</span>
+  ) : (
+    <span className="mtag m-grey">Not started</span>
+  );
+
+  const inner = (
+    <>
+      {node}
+      <div className="jthumb">
+        <Art src={lesson.thumbnail} alt={lesson.title} grad={grad} />
+        <div className="sc" />
+        {inProgress && <span className="playbadge">▶</span>}
+      </div>
+      <div className="jbody">
+        <div className="jeye">
+          <span className="jnum">LESSON {pad(n)}</span>
+          {tag}
+        </div>
+        <h3 className="jtitle">{lesson.title}</h3>
+        {lesson.subtitle && <p className="jhook">{lesson.subtitle}</p>}
+        <div className="jmeta">
+          <div className="jchips">
+            {conceptT.map((c) => (
+              <span className="cpill" key={c}>
+                {c}
+              </span>
+            ))}
+          </div>
+          <span className="dur">⏱ {minutes} min</span>
+          {inProgress && (
+            <>
+              <div className="jbar">
+                <i style={{ width: `${pct}%` }} />
+              </div>
+              <span className="jpct">{pct}%</span>
+            </>
+          )}
+        </div>
+        {locked && <div className="jfoot">🔒 Your teacher will unlock this in class</div>}
+      </div>
+      {locked ? (
+        <div className="jcta" />
+      ) : (
+        <div className="jcta">
+          <span className="jbtn">
+            {status === "done" ? "↺ Replay" : status === "in-progress" ? "Resume →" : "Start →"}
+          </span>
+        </div>
+      )}
+    </>
+  );
+
+  if (locked) {
+    return (
+      <article
+        className="jrow anim s-locked"
+        style={rowDelay(index)}
+        aria-disabled="true"
+        title="Your teacher hasn't unlocked this lesson yet"
+      >
+        {inner}
+      </article>
+    );
+  }
+  const path = `/projects/${lesson.id}`;
+  return (
+    <Link
+      to={path}
+      onClick={(e) => projectClickClearsRoom(e, path)}
+      className="jrow anim clk"
+      style={rowDelay(index)}
+    >
+      {inner}
+    </Link>
+  );
+}
+
+/* ==================== teacher journey (every lesson open) ==================== */
+function TeacherJourney({ group }: { group: ModuleGroup }) {
+  const lessons = group.lessons;
+  return (
+    <div className="journey teach">
+      <div className="jcap anim">
+        <div className="jnode">
+          <span className="dot cap" />
+        </div>
+        <div className="caplab">
+          <b>Start</b>
+        </div>
+      </div>
+      {lessons.map((l, i) => (
+        <TeacherRow key={l.id} lesson={l} index={i} />
+      ))}
+      <div className="jcap anim">
+        <div className="jnode">
+          <span className="dot flag">🏁</span>
+        </div>
+        <div className="caplab">
+          <b>Finish</b>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TeacherRow({ lesson, index }: { lesson: Lesson; index: number }) {
+  const n = index + 1;
+  const conceptT = conceptTitles(lesson);
+  const grad = conceptGradient(conceptT);
+  const path = `/projects/${lesson.id}`;
+  return (
+    <Link
+      to={path}
+      onClick={(e) => projectClickClearsRoom(e, path)}
+      className="jrow anim clk"
+      style={rowDelay(index)}
+    >
+      <div className="jnode">
+        <span className="dot open" />
+      </div>
+      <div className="jthumb">
+        <Art src={lesson.thumbnail} alt={lesson.title} grad={grad} />
+        <div className="sc" />
+      </div>
+      <div className="jbody">
+        <div className="jeye">
+          <span className="jnum">LESSON {pad(n)}</span>
+          <span className="mtag m-lav">Open</span>
+        </div>
+        <h3 className="jtitle">{lesson.title}</h3>
+        {lesson.subtitle && <p className="jhook">{lesson.subtitle}</p>}
+        <div className="jmeta">
+          <div className="jchips">
+            {conceptT.map((c) => (
+              <span className="cpill" key={c}>
+                {c}
+              </span>
+            ))}
+          </div>
+          <span className="dur">⏱ {lesson.estimatedMinutes ?? 0} min</span>
+        </div>
+      </div>
+      <div className="jcta">
+        <span className="jbtn">Open →</span>
+      </div>
+    </Link>
   );
 }
 
 /** Graceful fallback (missing demo project, empty curriculum, empty catalog). */
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <section className="mb-8">
-      <div
-        className="rounded-2xl p-10 text-center"
-        style={{
-          backgroundColor: "rgba(17,17,27,0.85)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          border: "1px solid var(--ctp-surface0)",
-        }}
-      >
-        <div className="text-4xl mb-3" aria-hidden>🚀</div>
-        <h2 className="text-xl font-extrabold mb-1" style={{ color: "var(--ctp-text)" }}>
-          {title}
-        </h2>
-        <p className="text-[14px]" style={{ color: "var(--ctp-subtext0)" }}>
-          {body}
-        </p>
+    <div className="empty">
+      <div style={{ fontSize: 30, marginBottom: 8 }} aria-hidden>
+        🚀
       </div>
-    </section>
-  );
-}
-
-function ContinueHero({
-  project,
-  state,
-}: {
-  project: ProjectListEntry;
-  state: ReturnType<typeof useStore.getState>["projects"][string];
-}) {
-  const completed = state?.completedTaskIds.length ?? 0;
-  const totalElapsedMin = Math.floor((state?.totalElapsedMs ?? 0) / 60000);
-  return (
-    <section className="mb-8">
-      <h2 className="text-[12px] font-bold uppercase tracking-wider mb-3" style={{ color: "var(--snap-pink)" }}>
-        🔥 Continue where you left off
-      </h2>
-      <Link
-        to={`/projects/${project.id}`}
-        onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
-        className="block rounded-2xl overflow-hidden press-bounce transition-all"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), rgba(17,17,27,0.85)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          border: "1px solid var(--ctp-surface0)",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
-        }}
-      >
-        <div className="p-6 flex items-center gap-6">
-          <div
-            className="w-16 h-16 rounded-2xl shrink-0"
-            style={{
-              ...stickerStyle("ship"),
-              backgroundColor: "var(--ctp-base)",
-              boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
-            }}
-          />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5 mb-1">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--ctp-yellow)" }} />
-              <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-yellow)" }}>
-                In progress
-              </span>
-            </div>
-            <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>
-              {project.title}
-            </div>
-            <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {completed} task{completed === 1 ? "" : "s"} done · {totalElapsedMin} min spent
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
-              style={{
-                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-                color: "#11111b",
-                boxShadow: "0 8px 24px rgba(255,45,135,0.4)",
-              }}
-            >
-              Pick up →
-            </button>
-          </div>
-        </div>
-      </Link>
-    </section>
-  );
-}
-
-function StatPill({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div
-      className="px-3 py-2 rounded flex items-center gap-2"
-      style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-    >
-      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-      <span className="font-semibold" style={{ color: "var(--ctp-text)" }}>{value}</span>
-      <span style={{ color: "var(--ctp-subtext0)" }}>{label}</span>
+      <div style={{ fontSize: 16, color: "var(--text)", marginBottom: 6 }}>{title}</div>
+      <div style={{ fontWeight: 600 }}>{body}</div>
     </div>
   );
 }
 
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-8">
-      <div className="mb-3">
-        <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-subtext0)" }}>
-          {title}
-        </h2>
-        {subtitle && <p className="text-[12px] mt-0.5" style={{ color: "var(--ctp-overlay0)" }}>{subtitle}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/** The lesson "journey": a module's lessons in a single vertical column (story
- *  order), NOT a plain grid. Reuses ProjectCard chrome (status / lock / concept
- *  / tags) for each step. */
-function Journey({
-  lessons,
-  statusOf,
-  isLocked,
-}: {
-  lessons: ProjectListEntry[];
-  statusOf: (id: string) => "new" | "in-progress" | "done";
-  isLocked?: (id: string) => boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-3">
-      {lessons.map((p) => (
-        <ProjectCard key={p.id} project={p} status={statusOf(p.id)} locked={isLocked?.(p.id)} />
-      ))}
-    </div>
-  );
-}
-
-function ProjectCard({
-  project,
-  status,
-  locked,
-}: {
-  project: ProjectListEntry;
-  status: "new" | "in-progress" | "done";
-  locked?: boolean;
-}) {
-  const statusMeta = {
-    new:           { label: "Not started", color: "var(--ctp-overlay1)" },
-    "in-progress": { label: "In Progress", color: "var(--ctp-yellow)" },
-    done:          { label: "Completed",   color: "var(--ctp-green)" },
-  }[status];
-
-  const body = (
-    <>
-      {/* First-time projects wear a bright NEW sticker; locked ones a 🔒 badge.
-       *  (A locked lesson can't also be "new" to the same student.) */}
-      {status === "new" && !locked && (
-        <span
-          className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
-          style={{
-            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-            color: "#11111b",
-            boxShadow: "0 4px 12px rgba(255,45,135,0.4)",
-          }}
-        >
-          ✨ New
-        </span>
-      )}
-      {locked && (
-        <span
-          className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide z-10"
-          style={{ backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-subtext0)", border: "1px solid var(--ctp-surface0)" }}
-        >
-          🔒 Locked
-        </span>
-      )}
-
-      <div className="flex items-start gap-3 mb-3">
-        <div
-          className="w-12 h-12 rounded-2xl shrink-0 transition-all group-hover:rounded-lg"
-          style={{
-            ...stickerStyle(status === "done" ? "ship" : status === "in-progress" ? "code" : "image"),
-            backgroundColor: "var(--ctp-base)",
-          }}
-        />
-        <div className="flex-1 min-w-0">
-          {/* Always show the status line so the title sits at the same height on
-           *  every card. "New" is signalled by the corner ✨ sticker, so the
-           *  inline label for an unstarted project reads "Not started" (no
-           *  duplicate of the word "New"). */}
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusMeta.color }} />
-            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: statusMeta.color }}>
-              {statusMeta.label}
-            </span>
-          </div>
-          <div className="text-[15px] font-semibold leading-snug mt-0.5" style={{ color: "var(--ctp-text)" }}>
-            {project.title}
-          </div>
-        </div>
-      </div>
-
-      <p className="text-[13px] leading-relaxed line-clamp-2 mb-3" style={{ color: "var(--ctp-subtext0)" }}>
-        {project.subtitle}
-      </p>
-
-      {locked && (
-        <div
-          className="text-[12px] font-semibold mb-3 flex items-center gap-1.5"
-          style={{ color: "var(--ctp-mauve)" }}
-        >
-          <span aria-hidden>🔒</span> Your teacher will unlock this in class
-        </div>
-      )}
-
-      <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
-        {project.concept && (
-          <span
-            className="px-2 py-0.5 rounded font-bold"
-            style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
-          >
-            {`🎯 ${project.concept}`}
-          </span>
-        )}
-        {project.ageBand && <Tag>Grade {project.ageBand}</Tag>}
-        {project.estimatedMinutes > 0 && <Tag>⏱ {project.estimatedMinutes} min</Tag>}
-      </div>
-    </>
-  );
-
-  // Locked (a paid student's not-yet-unlocked lesson): shown, dimmed, not
-  // clickable. The play-access rule enforces it server-side too.
-  if (locked) {
-    return (
-      <div
-        className="relative block rounded-lg p-4"
-        style={{
-          backgroundColor: "var(--ctp-mantle)",
-          border: "1px solid var(--ctp-surface0)",
-          opacity: 0.6,
-          cursor: "not-allowed",
-        }}
-        title="Your teacher hasn't unlocked this lesson yet"
-        aria-disabled="true"
-      >
-        {body}
-      </div>
-    );
-  }
-
-  return (
-    <Link
-      to={`/projects/${project.id}`}
-      onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
-      className="group relative block rounded-lg p-4 transition-all"
-      style={{
-        backgroundColor: "var(--ctp-mantle)",
-        border: "1px solid var(--ctp-surface0)",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
-        e.currentTarget.style.borderColor = "var(--ctp-surface1)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--ctp-mantle)";
-        e.currentTarget.style.borderColor = "var(--ctp-surface0)";
-      }}
-    >
-      {body}
-    </Link>
-  );
-}
-
-function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      className="px-2 py-0.5 rounded font-medium"
-      style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** Clicking a project from the home page means "open my sandbox version"
- *  even if I was previously inside a room. If room context is still set
- *  (we never explicitly left), clear it and reload, the persist key
- *  flips back to the sandbox namespace so the workspace renders the
- *  teacher's own state, not the room's. */
+/** Clicking a project from the home page means "open my sandbox version" even if
+ *  I was previously inside a room. If room context is still set (we never
+ *  explicitly left), clear it and reload so the persist key flips back to the
+ *  sandbox namespace. */
 function projectClickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return; // sandbox already, let Link handle it
   e.preventDefault();
