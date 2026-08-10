@@ -186,7 +186,7 @@
       ],
       "instructions": "In cut-panels.py: fix panel 3's corners to (0, ph, pw, h), then write panel 4 from the pattern. Tap ▶️ Run.",
       "estimatedMinutes": 8,
-      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n\n# YOUR TURN 2: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# The first two panels are cut for you. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n\n# YOUR TURN 2: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
       "language": "python",
       "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop && png_differs:panel3.png,panel1.png && png_differs:panel4.png,panel1.png && png_differs:panel4.png,panel3.png",
       "cta": {
@@ -231,7 +231,7 @@
       ],
       "instructions": "In loop-seal.py, write the loop: for i in range(1, 5): with the three sealing lines inside, using panel{i} in the filenames. Then ▶️ Run.",
       "estimatedMinutes": 9,
-      "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# By hand, ONE panel gets sealed (this works, but the Eater eats\n# borders faster than hands can paste):\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 by hand... too slow!')\n\n# YOUR TURN: write the loop that seals ALL FOUR in one stroke.\n# Start with  for i in range(1, 5):  then put the three lines above\n# INSIDE it (indented), swapping the filenames to f'panel{i}.png'\n# and f'panel{i}_b.png' so i picks each file in turn.\n",
+      "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# By hand, ONE panel gets sealed (this works, but four by hand,\n# then forty, gets slow fast):\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 by hand... too slow!')\n\n# YOUR TURN: write the loop that seals ALL FOUR in one stroke.\n# Start with  for i in range(1, 5):  then put the three lines above\n# INSIDE it (indented), swapping the filenames to f'panel{i}.png'\n# and f'panel{i}_b.png' so i picks each file in turn.\n",
       "language": "python",
       "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
       "cta": {
@@ -239,7 +239,7 @@
         "label": "Open loop-seal.py"
       },
       "theory": {
-        "title": "The one spell STATIC cannot eat",
+        "title": "The one line that seals all four",
         "body": "Sealing one panel by hand is easy. Sealing four, then forty, is too slow to do by hand. A **for-loop** runs one block over and over while a counter changes.\n\n## Meet the for-loop\n\n```python\nfor i in range(1, 5):\n    ...\n```\n\n`for i in range(1, 5):` runs its block **four times**, with `i` taking the values **1, 2, 3, 4**. It stops **before** 5. That off-by-one rule is the one to remember.\n\n[[scene]]\n\n`f'panel{i}.png'` plugs the current `i` into the filename, so one loop touches `panel1.png`, `panel2.png`, `panel3.png`, `panel4.png` in turn. Inside, `ImageOps.expand(img, border=24, fill=HERO_COLOR)` wraps each panel in a frame in **your** colour.",
         "scene": "comic-loop",
         "check": {
@@ -419,24 +419,22 @@
   ],
   "outcomes": {
     "skills": [
-      "Direct an image AI with a precise prompt, then remix from a source image to keep a character consistent",
-      "Read and edit real Python: variables, function calls, and arguments",
-      "Crop images with pixel coordinates and crop((left, top, right, bottom))",
-      "Write a for-loop that processes four files in one stroke",
-      "Draw text onto an image at (x, y), assemble panels into a comic page, and bind it into a PDF"
+      "Direct an image AI with a precise prompt",
+      "Keep one hero identical across 4 panels",
+      "Read and edit real Python",
+      "Crop, loop, paste, sign, and bind a PDF"
     ],
     "concepts": [
       "Prompting an image AI",
       "Keeping a character consistent",
       "Pixel coordinates (0,0 = top-left)",
       "For-loops",
-      "Assembling a page with paste",
-      "Binding pages into a PDF"
+      "Assembling and binding a PDF"
     ],
     "tools": [
-      "Python (Pyodide in-browser)",
-      "Pillow (PIL): crop, ImageOps.expand, ImageDraw.text, save",
-      "fal.ai Nano Banana 2 + Edit (text-to-image, image-to-image)",
+      "Python",
+      "Pillow",
+      "fal.ai Nano Banana 2",
       "ClassLab workspace"
     ]
   },
