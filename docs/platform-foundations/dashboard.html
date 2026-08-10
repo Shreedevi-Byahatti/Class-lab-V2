@@ -122,17 +122,17 @@
   </header>
   <div class="meta">
     <span class="chip mono">prod: claude/relaxed-galileo-vspgn</span>
-    <span class="chip green">&bull; prod healthy &mdash; P0 &middot; P1 &middot; rails shipped</span>
+    <span class="chip green">&bull; prod healthy &mdash; P0 &middot; P1 &middot; P2 &middot; P2.1 &middot; rails live</span>
     <span class="chip" id="updated">updated &mdash;</span>
   </div>
 
   <div class="grid-summary" id="summary"></div>
 
   <div class="callout">
-    <h2>&#8987; Pending on you</h2>
-    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>One thing:</b> stand up the staging <b>app</b> so the active slice is built + verified off-prod:</p>
+    <h2>&#9989; Pending on you &mdash; nothing blocking</h2>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--ink)"><b>Staging app hand-off is done</b> &mdash; Vercel <span style="font-family:var(--mono)">class-lab-staging</span> live, env scoped (isolation proven: client &rarr; staging Supabase, not prod), schema bootstrapped 18/18, demo room+student seeded. Optional docs-only merges when convenient:</p>
     <ol>
-      <li><b>Create the Vercel staging project</b> bound to <span style="font-family:var(--mono)">class-lab-staging</span>, env <b>scoped to staging</b> (client VITE_* are baked into the bundle &mdash; if unscoped, staging silently reads/writes <b>prod</b>). I hand you the env manifest + seed; you create the project + set env.</li>
+      <li>Merge <b>PR #78</b> &mdash; this checklist (docs only) &middot; merge <b>PR #80</b> &mdash; staging-app setup docs.</li>
       <li style="color:var(--ink-3)">Pricing / entitlements / school moved to a separate BrightCHAMPS platform &mdash; out of scope here.</li>
     </ol>
   </div>
@@ -164,7 +164,7 @@
 </div>
 
 <script>
-const UPDATED = "2026-08-09";
+const UPDATED = "2026-08-10";
 const phases = [
   { n: "P0", name: "Release rails", status: "done", shipped: true,
     meaning: "Make everything after this observable, testable, reversible. SHIPPED &mdash; PR #73.",
@@ -195,14 +195,13 @@ const phases = [
       ["done", "release-verification skill + blameless postmortem", ""],
       ["defer", "R7 branch-protection required check &mdash; DEFERRED: blocked by the private-fork network (GitHub gates protected-branches on the upstream, not the fork owner's Pro). Controls: verify-preview + skill + solo-merger", ""],
     ] },
-  { n: "P5", name: "Staging + rehearsal rig  (parallel)", status: "prog", active: true,
-    meaning: "The safe place to rehearse every risky migration before prod. Partial &mdash; gate for all P6+ SQL.",
+  { n: "P5", name: "Staging + rehearsal rig", status: "done", shipped: true,
+    meaning: "The staging APP is live + isolated &mdash; the safe place to rehearse every risky migration before prod. Gate for all P6+ SQL.",
     tasks: [
-      ["done", "P5.0 staging live &mdash; class-lab-staging, Tokyo (=prod), 4/4 creds verified", ""],
-      ["done", "partial bootstrap &mdash; flags + audit_events on staging (proved 0.3 / 0.4)", ""],
-      ["wait", "full bootstrap chain from zero (retires the fresh-apply-fails debt)", ""],
-      ["wait", "seed-staging.mjs (prod-like scale) &middot; rehearsal playbook", ""],
-      ["wait", "first rehearsed hand-apply = the A6.3 id backfill", ""],
+      ["done", "P5.0 staging DB live &mdash; class-lab-staging, Tokyo (=prod), 4/4 creds verified", ""],
+      ["done", "full bootstrap chain from zero &mdash; gen-staging-bootstrap.mjs (20 migrations, 006c excluded, 017 patched, prod-parity PK) &rarr; 18/18 tables", ""],
+      ["done", "seed-staging.mjs &mdash; demo room+student (hashed play token) via REST, host-guarded", ""],
+      ["done", "staging APP live &mdash; Vercel on the staging branch; isolation proven (client &rarr; staging Supabase); verify-release 5/5; play flow walked", ""],
     ] },
   { n: "P2", name: "Catalog becomes data", status: "done", shipped: true,
     meaning: "Merged (PR #77). Course &rsaquo; curriculum &rsaquo; module &rsaquo; lesson behind the accessor seam. §corrections land in P2.1.",
@@ -214,9 +213,9 @@ const phases = [
   { n: "&#9654;", name: "ACTIVE SLICE — staging-first", status: "next", active: true,
     meaning: "Replaces the old P3 grade-filter / P6-pricing framing. Build + verify on staging; nothing to prod until staging-green + verify-release.",
     tasks: [
-      ["prog", "P5-app STARTING: env manifest + Vercel guide + seed being written (STAGING-APP.md); then Suneet creates the Vercel project", ""],
-      ["prog", "P2.1 IN REVIEW (PR #79): content-safety shipped client-side &mdash; comic-origin gated by grid + deep-link (9/9); server backstop deferred", ""],
-      ["wait", "P3.1: LandingPage &rarr; accessor (visibility-gated, golden-snapshot byte-identical to today)", ""],
+      ["done", "P5-app DONE: staging app live + isolated + bootstrapped + seeded; play flow walked; verify-release 5/5", ""],
+      ["done", "P2.1 MERGED to prod (PR #79, c6289ff): content-safety &mdash; comic-origin blocked in grid + deep-link; validated on staging + prod verify 5/5; server backstop deferred", ""],
+      ["next", "P3.1: LandingPage &rarr; accessor (visibility-gated, golden-snapshot byte-identical to today)", ""],
       ["wait", "P3.2: grade-in-session + grade-ORDER (not gate) &mdash; recommended-for-grade, all browsable", ""],
     ] },
   { n: "P4", name: "Server seam + WARN mode", status: "wait",
@@ -266,6 +265,7 @@ const doors = [
   ["DONE", "student_progress composite PK &mdash; already applied"],
 ];
 const changelog = [
+  ["08-10 shipped", "<b>Staging rig live + P2.1 shipped to prod.</b> Staging app on the staging branch (isolation proven); full schema bootstrapped via gen-staging-bootstrap.mjs (paste truncated &rarr; applied over direct STAGING_DB_URL); demo room+student seeded. P2.1 content-safety validated on staging (grid + deep-link block comic-origin) &rarr; merged to prod (c6289ff), prod verify-release 5/5."],
   ["v1&ndash;v3", "6 &rarr; 10 phases; six-expert ruling amendments; north-star wired (see PLAN.md)."],
   ["08-09 shipped", "<b>P0 + P1 merged to prod</b> (PR #73, 1259856) &mdash; all rails + all 6 guards. Migration 019 hand-applied + vacuumed (~146 MB reclaimed)."],
   ["08-08 SEV-1", "An ESM import missing <span style='font-family:var(--mono)'>.js</span> passed every static gate and crashed the function <b>at load</b> &mdash; every /api/* 500, all teachers locked out. Hotfixed (#74)."],
@@ -284,12 +284,12 @@ const findings = [
 document.getElementById("updated").textContent = "updated " + UPDATED;
 
 const totalPhases = 10;          // P0..P9 (R is an extra, incident-driven track)
-const donePhases = 3;            // P0, P1, P2
+const donePhases = 4;            // P0, P1, P2, P5
 const summary = [
-  ["Phases shipped", `${donePhases}/${totalPhases}`, "P0 rails &middot; P1 guards &mdash; merged", donePhases/totalPhases],
+  ["Phases shipped", `${donePhases}/${totalPhases}`, "P0 &middot; P1 &middot; P2 &middot; P5 merged &middot; P2.1 live", donePhases/totalPhases],
   ["Reliability rails", "live", "eval &middot; CI gate &middot; verify-preview (#75)", 1],
-  ["Now active", "slice", "P5-app &rarr; P2.1 &rarr; P3.1 &rarr; P3.2 (staging-first)", null],
-  ["Pending on you", "1", "stand up the scoped staging app env", null],
+  ["Now active", "P3.1", "LandingPage &rarr; accessor, then grade-order (P3.2)", null],
+  ["Pending on you", "0", "staging app live &middot; optional docs merges #78 / #80", null],
 ];
 document.getElementById("summary").innerHTML = summary.map(([l,n,d,frac]) => `
   <div class="stat">

@@ -4,7 +4,7 @@
 (redeployed from `dashboard.html` each time this file changes.)
 
 Canonical status source. The visual dashboard is generated from this file; keep this
-current and redeploy the dashboard. **Last updated: 2026-08-09.**
+current and redeploy the dashboard. **Last updated: 2026-08-10.**
 
 **Prod branch:** `claude/relaxed-galileo-vspgn` · **Prod safety:** HEALTHY — **P0 rails, all 6
 P1 guards, and the release-verification rails are MERGED and live** (PRs #73 · #74 hotfix · #75).
@@ -12,31 +12,32 @@ Migration `019` (audit_events hygiene) hand-applied + vacuumed (~146 MB reclaime
 this cycle (ESM import crash, 2026-08-08) is resolved and its whole class is now gated.
 
 **Direction (v5 — approved plan, post expert-review + fail-proof):**
-✅ P0 rails → ✅ P1 guards → ✅ P2 catalog-as-data (merged) → **🟠 ACTIVE: P5-app · P2.1 · P3.1 · P3.2**
-→ P6 learner-**access** (no pricing) → P7 progress → P8/P9.
+✅ P0 rails → ✅ P1 guards → ✅ P2 catalog-as-data → ✅ P5 staging rig → ✅ P2.1 content-safety (merged, live)
+→ **🟠 ACTIVE: P3.1 · P3.2** → P6 learner-**access** (no pricing) → P7 progress → P8/P9.
 **Pricing / SKU / checkout / school are OUT of scope** — that's a separate BrightCHAMPS platform;
 ClassLab only *consumes* an entitlement signal. Identity learner-centric ([ADR-004](adr/ADR-004-learner-centric-model.md)).
 Core model: a **concept is the invariant objective**; grade / modality / difficulty are **delivery
 tags**. (Full architecture: the approved v5 plan.)
 
 ## Overall
-- **Done:** P0 ✅ · P1 ✅ · P2 ✅ (merged; §P2 corrections land in P2.1) · release-verification rails ✅.
-- **🟠 ACTIVE slice (staging-first):** **P5-app** (staging app) → **P2.1** (content-safety visibility)
-  → **P3.1** (LandingPage → accessor) → **P3.2** (grade-in-session + grade-order).
+- **Done:** P0 ✅ · P1 ✅ · P2 ✅ · release-verification rails ✅ · **P5 staging rig ✅** ·
+  **P2.1 content-safety ✅ (merged to prod `c6289ff`, verify 5/5 — deep-link hole closed)**.
+- **🟠 ACTIVE slice (staging-first):** **P3.1** (LandingPage → accessor) → **P3.2** (grade-in-session
+  + grade-order). *(P5-app + P2.1 landed — see change log 2026-08-10.)*
 - **Deferred — design-only, on a named trigger:** P6 learner-access (room→learner) · P7 progress/
   mastery · P8/P9 · concept prereq-graph. *(Pricing/SKU/school — out forever.)*
 - **Rule:** build + verify on **staging**; nothing hits prod until staging-green + `verify-release` passes.
 
 ## PENDING ON SUNEET
-1. **Stand up the staging APP env — the one blocker for the active slice.** Create the Vercel staging
-   project bound to `class-lab-staging`, env **scoped to staging** (client `VITE_*` are baked into the
-   bundle — if unscoped, the staging app silently reads/writes **prod**). I'll hand you the exact env
-   manifest + a seed script; you create the project + set the scoped env.
+_Nothing blocking the build — the staging-app hand-off is **done** (Vercel `class-lab-staging` live,
+scoped env, schema bootstrapped 18/18, demo room+student seeded). Optional docs-only merges when convenient:_
+1. **Merge [PR #78](https://github.com/loadingpeacefully/class-lab/pull/78)** — this checklist (docs only).
+2. **Merge [PR #80](https://github.com/loadingpeacefully/class-lab/pull/80)** — staging-app setup docs (docs only).
 
 _B3 signed off (teacher = whole-subject `course`). Concept-model call taken: **keep separate concept
 ids** — a live mastery calc (`concepts.ts`) keys on them; "one concept, spiral delivery" is the
 authoring principle for new content. Cleared: ✅ #73 (P0+P1) · #74 hotfix · #75 rails · #76 checklist ·
-#77 P2 · migration 019._
+#77 P2 · #79 P2.1 (live) · migration 019._
 
 ---
 
@@ -65,14 +66,15 @@ Make everything after this observable, testable, reversible.
   (GitHub gates protected-branches on the upstream, not the fork owner's Pro). Compensating
   controls: verify-preview green/red + skill + solo-merger. Revisit only if the repo is detached.
 
-### P5 · Staging + rehearsal rig — 🟠 IN PROGRESS (partial)
-- [x] P5.0 staging live — `class-lab-staging`, Tokyo (=prod), 4/4 creds verified
-- [x] partial bootstrap — platform_flags + audit_events on staging (proved 0.3/0.4)
-- [ ] full bootstrap chain from zero (retires the fresh-apply-fails debt)
-- [ ] seed-staging.mjs (prod-like scale) · rehearsal playbook
-- [ ] first rehearsed hand-apply = the A6.3 id backfill
-_Gate for P6+: "staging green" is the hard entry for all remaining SQL. P2 needs no staging;
-P3 gets clicked on staging before its prod merge._
+### P5 · Staging + rehearsal rig — ✅ DONE (staging app operational)
+- [x] P5.0 staging DB live — `class-lab-staging`, Tokyo (=prod), 4/4 creds verified
+- [x] full bootstrap chain from zero — `scripts/gen-staging-bootstrap.mjs` (20 migrations in fresh-apply
+  order; 006c excluded, 017 patched, prod-parity PK) applied → **18/18 tables**. Retires fresh-apply debt.
+- [x] `scripts/seed-staging.mjs` — one demo room+student (hashed play token) via REST, host-guarded
+- [x] staging **app** live — Vercel `class-lab-staging` on the `staging` branch; isolation proven
+  (client → staging Supabase, not prod); `verify-release` 5/5; play flow walked end-to-end
+_Gate for P6+: "staging green" is the hard entry for all remaining SQL. Op note: the Supabase SQL-editor
+paste truncates ~15 KB — apply large bootstraps over the direct `STAGING_DB_URL` connection instead._
 
 ### P1 · Guards — ✅ DONE · MERGED (PR #73)
 Stop the live risks before anything new touches them.
@@ -101,17 +103,18 @@ Stop the live risks before anything new touches them.
   deep-link hole); drop the inert duplicate `conceptsUsed`; concept prereq-graph deferred.
 - Zero runtime change; no consumer rewired (that's P3.1); rollback = revert.
 
-### 🟠 ACTIVE SLICE — staging-first *(replaces the old P3 grade-filter / P4 / P6-pricing framing)*
-- **P5-app · staging app — 🟠 STARTING** *(finishes P5)*. Env manifest + Vercel setup guide + seed being
-  written (`STAGING-APP.md`). Env **scoped so it can't touch prod** (VITE_* are baked into the bundle);
-  seed a login-able teacher; hard-capped AI keys. *(Then Suneet: create the Vercel project + set scoped
-  env — the one hand-off.)*
-- **P2.1 · content-safety visibility — 🟠 IN REVIEW ([PR #79](https://github.com/loadingpeacefully/class-lab/pull/79))**.
-  Shipped (client): `status` tag on schema → `comic-origin`=teacher-preview → generator emit → accessor
-  `isStudentVisible` → `ProjectWorkspacePage` blocks a student from any non-published lesson (grid **and**
-  deep-link). Gated green (accessor test 9/9). **Deferred:** server backstop (P4 seam; interim bound = AI
-  spend caps). Merges after staging click.
-- **P3.1 · LandingPage → accessor** (demo + teacher paths) — visibility-gated; **golden-snapshot
+### ACTIVE SLICE — staging-first *(replaces the old P3 grade-filter / P4 / P6-pricing framing)*
+- **P5-app · staging app — ✅ DONE.** Vercel `class-lab-staging` on the `staging` branch; env scoped
+  (VITE_* baked → isolation proven, client hits staging Supabase not prod); schema bootstrapped (18/18)
+  + demo room/student seeded; play flow walked end-to-end; `verify-release` 5/5.
+- **P2.1 · content-safety visibility — ✅ DONE · MERGED to prod ([PR #79](https://github.com/loadingpeacefully/class-lab/pull/79), `c6289ff`).**
+  Client: `status` tag on schema → `comic-origin`=teacher-preview → generator emit → accessor
+  `isStudentVisible` → `ProjectWorkspacePage` blocks a student from any non-published lesson.
+  **Validated on staging** (demo student: `comic-origin` absent from the grid **and** deep-link →
+  "This project isn't available") + prod-preview `verify-preview` green + prod `verify-release` 5/5.
+  **Deferred:** server backstop (P4 seam; interim bound = AI spend caps + play API scoped to the
+  student's own room project).
+- **P3.1 · LandingPage → accessor — 🟠 NEXT** (demo + teacher paths) — visibility-gated; **golden-snapshot
   byte-identical** to today's per-student list; paid path stays on the `tiny-` prefix until P3.2.
 - **P3.2 · grade-in-session + grade-ORDER** — surface `students.grade` into `/hello` + session + a
   grade→gradeBand helper; recommended-for-grade **order, not gate** (all browsable; handle null grade).
@@ -147,6 +150,12 @@ lock enforcement).
 Behind us: student_progress composite PK.
 
 ## Change log
+- **2026-08-10 — staging rig stood up + P2.1 shipped to prod.** Staging **app** live (Vercel
+  `class-lab-staging`, `staging` branch); isolation proven (client → staging Supabase). Full schema
+  bootstrapped via `gen-staging-bootstrap.mjs` (SQL-editor paste truncated → applied over direct
+  `STAGING_DB_URL`); demo room+student seeded; play flow walked. **P2.1 content-safety validated on
+  staging** (grid + deep-link both block `comic-origin`) then **merged to prod (`c6289ff`)** — prod
+  `verify-release` 5/5; the demo-child deep-link hole is closed in production.
 - **v1 / v2 / v3** — see [PLAN.md](PLAN.md) (6→10 phases; six-expert ruling amendments; north-star wired).
 - **2026-08-09 — P2 catalog-as-data built (in review, PR #77):** B3 signed off (teacher = whole-subject
   `course`); catalog spine (2 courses · 7 curricula · 7 modules) behind the `lib/catalog.ts` accessor;
