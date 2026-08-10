@@ -2,7 +2,7 @@
   "id": "robo-junior",
   "title": "Fix Robo's Rocket",
   "subtitle": "Robo's rocket crashed, find the parts and fix it!",
-  "ageBand": "K-2",
+  "ageBand": "K-1",
   "estimatedMinutes": 30,
   "stage": "maze",
   "sidebarMode": "stepFocus",

@@ -1,0 +1,283 @@
+{
+  "id": "planner-blocks",
+  "title": "Build Your Planner 🧩",
+  "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No typing.",
+  "ageBand": "5-7",
+  "estimatedMinutes": 50,
+  "sidebarMode": "codeLab",
+  "runtime": "web",
+  "files": [
+    {
+      "name": "index.html",
+      "language": "html",
+      "starter": "<!doctype html>\n<html>\n<head>\n  <meta charset=\"utf-8\" />\n  <title>{planner_title}</title>\n  <link rel=\"stylesheet\" href=\"style.css\" />\n</head>\n<body>\n  <header class=\"topbar\"><h1 id=\"title\">{planner_title}</h1></header>\n  <script src=\"script.js\"></script>\n</body>\n</html>\n"
+    },
+    {
+      "name": "style.css",
+      "language": "css",
+      "starter": ":root { --theme: {theme_color}; }\n.topbar { background: #c8ccd8; color: #fff; padding: 16px 18px; }\n.topbar h1 { margin: 0; font-size: 20px; }\n"
+    },
+    {
+      "name": "script.js",
+      "language": "javascript",
+      "starter": "// Your blocks build this file.\n"
+    }
+  ],
+  "outcomes": {
+    "skills": [
+      "Reading HTML, CSS and JavaScript as real code",
+      "Building a page structure with tags",
+      "Styling with CSS selectors and a theme colour",
+      "Handling clicks and form events"
+    ],
+    "concepts": ["web-app-anatomy", "html-structure", "css-styling", "dom-events", "shipping-an-app"],
+    "tools": ["Block canvas", "Live phone preview", "See-the-code panel"]
+  },
+  "tasks": [
+    {
+      "id": "the-chaos",
+      "title": "What even IS an app?",
+      "stepType": "story",
+      "whatYoullLearn": "Every app is three files: HTML bones, CSS skin, JavaScript brain.",
+      "introducesConcept": "web-app-anatomy",
+      "conceptIds": ["web-app-anatomy"],
+      "instructions": "Watch the quick story, then tap **Start building**.",
+      "estimatedMinutes": 3,
+      "cta": { "action": "next", "label": "Start building", "hint": "You'll pick your planner next" },
+      "theory": {
+        "title": "What even IS an app?",
+        "scene": "planner-three-files",
+        "body": "Every app on your phone was built by a person. Today, that person is **you**.\n\nYour homework is in one place. Your practice is somewhere else. Your chores are on a sticky note. Your brain is juggling ten things at once. What if **one app** held them all?\n\nThat is what you will build today: a real **planner**, made by snapping blocks together. You will not type any code, but every block you drag is a real line of real code.\n\n## Every app is three files\n\nBig or small, almost every app is built from the same three files:\n\n- **index.html** is the bones: the structure and the words\n- **style.css** is the skin: the colours and the look\n- **script.js** is the brain: the actions, like adding a task\n\n[[scene]]\n\nYou will build all three, one block at a time, and watch your app come alive on the phone.",
+        "check": {
+          "question": "An app is built from three files. Which one is the **structure**, the bones?",
+          "options": [
+            { "label": "index.html", "correct": true, "feedback": "Yes! HTML is the bones: the structure and the words." },
+            { "label": "style.css", "correct": false, "feedback": "That is the skin (colours). The bones are index.html.", "misconception": "confuses structure with styling" },
+            { "label": "script.js", "correct": false, "feedback": "That is the brain (actions). The bones are index.html.", "misconception": "confuses structure with behaviour" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "design",
+      "title": "Design your planner",
+      "stepType": "create",
+      "whatYoullLearn": "Real apps start with data the user gives. Yours starts with your choices.",
+      "conceptIds": ["web-app-anatomy"],
+      "instructions": "Tap **Pick my planner** and fill the 3 boxes: type, colour, and your first task.",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "character-sheet",
+        "label": "Pick my planner",
+        "kicker": "Make it yours",
+        "title": "Design your planner 🗓️",
+        "fields": [
+          { "key": "planner_title", "label": "Which planner?", "choices": ["My Weekly Timetable", "My Homework Tracker", "My Habit Tracker", "My Daily Routine"] },
+          { "key": "theme_color", "label": "Your theme colour", "choices": ["#4C6EF5", "#E8590C", "#2F9E44", "#9C36B5"] },
+          { "key": "first_item", "label": "Your first task", "placeholder": "e.g. Maths worksheet", "maxLength": 40 }
+        ]
+      },
+      "theory": {
+        "title": "Design your planner",
+        "body": "Before you build, make it **yours**. Tap **Pick my planner** and make three quick choices:\n\n- **Which planner** you need (a timetable, a homework tracker, a habit tracker)\n- **A colour** for your app\n- **Your first task** to start with\n\n## Your choices become the app\n\nYour title and colour fill in **blanks** in the code, and your first task is the one you will add once the app is working. Real apps start with **data the user gives**, and yours is no different."
+      }
+    },
+    {
+      "id": "meet-the-files",
+      "title": "Your app is 3 files",
+      "stepType": "guided",
+      "whatYoullLearn": "HTML wraps content in tags, and each block you drag IS one tag.",
+      "introducesConcept": "html-structure",
+      "conceptIds": ["html-structure"],
+      "instructions": "Watch how the 3 files work, then tap **Start building** to open the block canvas.",
+      "estimatedMinutes": 4,
+      "cta": { "action": "next", "label": "Start building", "hint": "The block canvas opens next" },
+      "theory": {
+        "title": "Your app is 3 files",
+        "scene": "planner-html-tag",
+        "body": "Your app opens on a **block canvas** with three file blocks: `index.html`, `style.css`, and `script.js`. The top of `index.html` already shows **your** title. Your job is to fill in the rest by dragging blocks.\n\n## HTML wraps content in tags\n\nHTML uses **tags** to wrap content and give it meaning. A tag has an opening part and a closing part, with the content in between. One tag can also go **inside** another.\n\n[[scene]]\n\nHere is a tiny slice of your planner:\n\n```html\n<form id=\"add-form\">\n  <input id=\"new-item\" placeholder=\"New task\" />\n  <button id=\"add-btn\" type=\"submit\">Add</button>\n</form>\n<ul id=\"list\"></ul>\n```\n\nRead it top to bottom: the **text box** and the **Add button** sit **inside** the `<form>` (they are indented, between `<form>` and `</form>`). Below the form, an empty **list** waits for your tasks. Each block you drag is exactly one of these tags.\n\n## Drag, watch, keep going\n\nThat is the whole rhythm of coding: add a little, look at the phone on the right, then add a little more. Tap the See-the-code panel any time to watch the real code write itself.",
+        "check": {
+          "question": "Look at the code above. Where do the **text box** and the **Add button** live?",
+          "options": [
+            { "label": "Inside the form", "correct": true, "feedback": "Right, the form wraps the text box and the button." },
+            { "label": "Inside the list", "correct": false, "feedback": "The list is for finished tasks. Typing goes in the form.", "misconception": "confuses form and list" },
+            { "label": "On their own, outside every tag", "correct": false, "feedback": "They belong together, inside the form.", "misconception": "misses nesting" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-form",
+      "title": "A place to type",
+      "stepType": "practice",
+      "whatYoullLearn": "A form holds an input box and a button, so you can type a task and add it.",
+      "conceptIds": ["html-structure"],
+      "instructions": "Open the **HTML** drawer. Drag in the **add-a-task form**, then drop the **text box** and the **Add button** inside it. Press **✓ Check**.",
+      "estimatedMinutes": 6,
+      "blockCanvas": { "toolbox": "web-html" },
+      "starterBlocks": {"blocks":{"languageVersion":0,"blocks":[{"type":"web_page","id":"page","x":24,"y":24,"fields":{"TITLE":"{planner_title}"}},{"type":"web_style","id":"style","x":360,"y":24},{"type":"web_script","id":"script","x":700,"y":24}]}},
+      "hints": [
+        "Open the 🧱 HTML drawer on the left. Drag the 📝 add-a-task form into the index.html block's mouth.",
+        "Now drop the ⌨️ text box, then the 🔘 button, INSIDE the form (they click into the form's opening).",
+        "Your phone should show a box and an Add button. Press ✓ Check."
+      ],
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"add-btn\" && preview_ok"
+    },
+    {
+      "id": "build-list",
+      "title": "A place for tasks",
+      "stepType": "practice",
+      "whatYoullLearn": "A list is where your tasks will show up.",
+      "conceptIds": ["html-structure"],
+      "instructions": "Drag the **empty task list** in, just **below** the form. Press **✓ Check**.",
+      "estimatedMinutes": 4,
+      "blockCanvas": { "toolbox": "web-html" },
+      "hints": [
+        "In the 🧱 HTML drawer, grab the 📋 empty task list block.",
+        "Snap it UNDER the form (not inside it). It is a sibling of the form.",
+        "The phone now has an empty space where tasks will appear. Press ✓ Check."
+      ],
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok"
+    },
+    {
+      "id": "make-it-yours-teach",
+      "title": "Make it yours",
+      "stepType": "guided",
+      "whatYoullLearn": "CSS styles the page: a selector picks what to style, a rule says how.",
+      "introducesConcept": "css-styling",
+      "conceptIds": ["css-styling"],
+      "instructions": "See how CSS works, then tap **Paint it**.",
+      "estimatedMinutes": 3,
+      "cta": { "action": "next", "label": "Paint it" },
+      "theory": {
+        "title": "Make it yours",
+        "body": "Your app works, but it is grey. Time to give it **your** colour. That is the job of CSS, the **skin** of your app.\n\n## A CSS rule = selector + declaration\n\nEvery CSS rule has two parts:\n\n- a **selector** that picks *what* to style\n- a **declaration** that says *how* to style it\n\nHere is a rule that paints the top bar:\n\n```css\n.topbar {\n  background: var(--theme);\n}\n```\n\n`.topbar` is the selector: it points at the bar across the top of your app. `background: var(--theme)` is the declaration: it fills that bar with the theme colour you picked. You will snap these two parts together as blocks.",
+        "check": {
+          "question": "In `.topbar { background: var(--theme); }`, which part is the **selector**?",
+          "options": [
+            { "label": ".topbar", "correct": true, "feedback": "Yes! `.topbar` picks WHAT to paint (the top bar)." },
+            { "label": "background: var(--theme)", "correct": false, "feedback": "That is the declaration, the HOW. The selector is `.topbar`.", "misconception": "swaps selector and declaration" },
+            { "label": "the { } brackets", "correct": false, "feedback": "The brackets just hold the rule. The selector is `.topbar`.", "misconception": "misreads syntax" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "paint-it",
+      "title": "Paint your planner",
+      "stepType": "practice",
+      "whatYoullLearn": "Paint the top bar with your theme colour using a CSS rule.",
+      "conceptIds": ["css-styling"],
+      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**.",
+      "estimatedMinutes": 6,
+      "blockCanvas": { "toolbox": "web-html-css" },
+      "hints": [
+        "Open the 🎨 CSS drawer. Drag a **style { }** block into the style.css block. Keep the selector as `.topbar`.",
+        "Inside that rule, drop a declaration and set it to **background : your colour**.",
+        "The top bar turns your colour in the phone! Press ✓ Check."
+      ],
+      "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok"
+    },
+    {
+      "id": "events-teach",
+      "title": "Make it DO things",
+      "stepType": "guided",
+      "whatYoullLearn": "JavaScript listens for events (like a click) and then changes the page.",
+      "introducesConcept": "dom-events",
+      "conceptIds": ["dom-events"],
+      "instructions": "Learn how buttons come alive, then tap **Wire it up**.",
+      "estimatedMinutes": 4,
+      "cta": { "action": "next", "label": "Wire it up" },
+      "theory": {
+        "title": "Make it DO things",
+        "scene": "planner-events",
+        "body": "A planner you cannot add to is just a poster. To make it **do** things, you need the **brain**: JavaScript. JavaScript **listens** for an event, like a tap, and then runs your steps.\n\n## Listen, then run the steps\n\nYou tell the browser: *when the Add form is sent, run these steps in order.*\n\n[[scene]]\n\nHere are the **six steps** you will stack with blocks, in this order:\n\n```javascript\nform.addEventListener(\"submit\", function (e) {\n  e.preventDefault();                       // 1. stop the page reloading\n  const text = box.value;                   // 2. get what they typed\n  const li = document.createElement(\"li\");  // 3. make a new row\n  li.textContent = text;                    // 4. put the words in the row\n  list.appendChild(li);                     // 5. add the row to the list\n  box.value = \"\";                           // 6. clear the box\n});\n```\n\nRead them in order. **Order matters**: you have to **make** the row (step 3) before you can **fill** it (step 4) or **add** it (step 5). These are the exact six blocks you will stack in the next step.",
+        "check": {
+          "question": "You want a new task to appear in the list. Which step has to happen **first**?",
+          "options": [
+            { "label": "Make a new row", "correct": true, "feedback": "Right, you have to make the row before you can fill it or add it." },
+            { "label": "Add the row to the list", "correct": false, "feedback": "You can only add a row after you have made it.", "misconception": "adds before creating" },
+            { "label": "Clear the text box", "correct": false, "feedback": "That comes last, after the task is safely in the list.", "misconception": "reverses the order" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "make-add-work",
+      "title": "Make Add work",
+      "stepType": "practice",
+      "whatYoullLearn": "When Add is pressed, build a task row and drop it into the list.",
+      "conceptIds": ["dom-events"],
+      "instructions": "Open the **JavaScript** drawer. Drop in **▶ when the Add form is sent**, then stack the steps inside it in order. Press **✓ Check**, then type a task! (Stuck on the order? Tap **💡 Hint**.)",
+      "estimatedMinutes": 8,
+      "blockCanvas": { "toolbox": "web-all" },
+      "hints": [
+        "Start with ▶ when the Add form is sent (in the 🧠 JavaScript drawer). Drop it into the script.js block.",
+        "Inside it, stack top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
+        "Order matters: you must 🆕 MAKE the row before you can ✍️ fill it or ➕ add it. Then in the phone, type your first task and press Add!"
+      ],
+      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok"
+    },
+    {
+      "id": "crossoff-teach",
+      "title": "Cross it off",
+      "stepType": "guided",
+      "whatYoullLearn": "A class is a label; JavaScript adds it on a tap and CSS styles anything wearing it.",
+      "conceptIds": ["dom-events", "css-styling"],
+      "instructions": "See how a tap crosses a task off, then tap **Wire it up**.",
+      "estimatedMinutes": 3,
+      "cta": { "action": "next", "label": "Wire it up" },
+      "theory": {
+        "title": "Cross it off",
+        "body": "One more touch: tapping a done task should **cross it off**. This is JavaScript and CSS working **together**.\n\n## A class is a label\n\nA **class** is a label you can add to or remove from anything on the page. When a task is tapped, JavaScript adds a `done` label to it:\n\n```javascript\nlist.addEventListener(\"click\", function (e) {\n  if (e.target.tagName === \"LI\") {\n    e.target.classList.toggle(\"done\"); // add the label, or take it off\n  }\n});\n```\n\n`toggle` means: if the label is not there, add it; if it is, take it off, so a second tap **un**-crosses the task.\n\n## CSS styles the label\n\nJavaScript only adds the label. To actually draw the line, CSS styles anything wearing the `done` label:\n\n```css\n.done {\n  text-decoration: line-through;\n}\n```\n\nSo a tap adds the label, and this rule draws the line. Two files, one effect.",
+        "check": {
+          "question": "Tapping a task adds a **done** label to it. What actually draws the line through it?",
+          "options": [
+            { "label": "A CSS rule that styles anything with the done label", "correct": true, "feedback": "Right, JavaScript adds the label and CSS draws the line." },
+            { "label": "The tap itself draws the line", "correct": false, "feedback": "The tap only adds the label, CSS draws the line.", "misconception": "thinks the event draws the style" },
+            { "label": "JavaScript draws the line dot by dot", "correct": false, "feedback": "JavaScript just adds the label, styling is CSS's job.", "misconception": "assigns styling to JS" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cross-off",
+      "title": "Cross it off",
+      "stepType": "practice",
+      "whatYoullLearn": "Tapping a task marks it done, and CSS shows it struck through.",
+      "conceptIds": ["dom-events", "css-styling"],
+      "instructions": "Two parts: drop **let a tap cross off a task** from **JavaScript**, then add a **CSS** rule for `.done` with **text-decoration: line-through**. Press **✓ Check**, then tap a task!",
+      "estimatedMinutes": 7,
+      "blockCanvas": { "toolbox": "web-all" },
+      "hints": [
+        "In the 🧠 JavaScript drawer, drop ☑️ let a tap cross off a task into the script.js block (a sibling of your Add handler).",
+        "In the 🎨 CSS drawer, add another style { } rule. Set the selector to `.done` and give it text-decoration : cross out (line-through).",
+        "Press ✓ Check, then tap a task in the phone, and it strikes through! Tap again to undo."
+      ],
+      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_contains:line-through && preview_ok"
+    },
+    {
+      "id": "ship-it",
+      "title": "Ship your planner 🚀",
+      "stepType": "celebrate",
+      "whatYoullLearn": "You built all three layers (HTML, CSS and JavaScript) into one real app.",
+      "introducesConcept": "shipping-an-app",
+      "conceptIds": ["shipping-an-app"],
+      "instructions": "Add a few real tasks and cross some off in the phone. Then read the recap, answer the question, and tap **Ship my planner**.",
+      "estimatedMinutes": 4,
+      "cta": { "action": "download-app", "label": "Ship my planner", "hint": "Downloads your app + saves it to your Portfolio" },
+      "theory": {
+        "title": "Ship your planner 🚀",
+        "body": "Bones, skin, and brain: you built all three. This is a real app, and you made it by hand.\n\n![You built a real app](/demo/planner/celebrate.png){full}\n\n## Look what you built\n\nYou used the same skills that build **every** website:\n\n- **HTML** gave it structure: a form, a text box, and a list\n- **CSS** gave it your colour and the cross-off style\n- **JavaScript** gave it actions: listen for a tap, make a row, cross it off\n\nAdd a few real tasks for tomorrow and cross some off in the phone. Then answer one last question and ship it.\n\n## What is next\n\nYour planner could keep growing: due dates, reminders, sharing with a friend. Every big app started right where you are now.",
+        "check": {
+          "question": "What does it mean to **ship** your app?",
+          "options": [
+            { "label": "Finish it and share it so other people can use it", "correct": true, "feedback": "Yes! Shipping means it is done enough for real people to use." },
+            { "label": "Post it to a friend in a box", "correct": false, "feedback": "Not that kind of shipping, it means putting your app out for people to use.", "misconception": "takes 'ship' literally" },
+            { "label": "Delete it and start again", "correct": false, "feedback": "The opposite, shipping is sharing your finished app.", "misconception": "confuses ship with discard" }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -143,6 +143,85 @@
     ]
   },
   {
+    "id": "planner-blocks",
+    "tasks": [
+      {
+        "id": "the-chaos",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "design",
+        "conceptIds": [
+          "web-app-anatomy"
+        ]
+      },
+      {
+        "id": "meet-the-files",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "build-form",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "build-list",
+        "conceptIds": [
+          "html-structure"
+        ]
+      },
+      {
+        "id": "make-it-yours-teach",
+        "conceptIds": [
+          "css-styling"
+        ]
+      },
+      {
+        "id": "paint-it",
+        "conceptIds": [
+          "css-styling"
+        ]
+      },
+      {
+        "id": "events-teach",
+        "conceptIds": [
+          "dom-events"
+        ]
+      },
+      {
+        "id": "make-add-work",
+        "conceptIds": [
+          "dom-events"
+        ]
+      },
+      {
+        "id": "crossoff-teach",
+        "conceptIds": [
+          "dom-events",
+          "css-styling"
+        ]
+      },
+      {
+        "id": "cross-off",
+        "conceptIds": [
+          "dom-events",
+          "css-styling"
+        ]
+      },
+      {
+        "id": "ship-it",
+        "conceptIds": [
+          "shipping-an-app"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {

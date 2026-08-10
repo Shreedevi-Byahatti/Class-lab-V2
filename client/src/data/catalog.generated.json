@@ -10,6 +10,7 @@
         "coding-g1-2-paid",
         "coding-g3-5-demo",
         "coding-g5-6-demo",
+        "coding-g5-7-demo",
         "coding-g7-8-demo"
       ]
     },
@@ -80,6 +81,16 @@
       "title": "Coding · Grades 7-8 (Demo)",
       "moduleIds": [
         "python-studio"
+      ]
+    },
+    {
+      "id": "coding-g5-7-demo",
+      "course": "coding",
+      "gradeBand": "5-7",
+      "audience": "demo",
+      "title": "Coding · Grades 5-7 (Demo)",
+      "moduleIds": [
+        "web-builders"
       ]
     },
     {
@@ -170,6 +181,17 @@
       ]
     },
     {
+      "id": "web-builders",
+      "curriculum": "coding-g5-7-demo",
+      "course": "coding",
+      "gradeBand": "5-7",
+      "audience": "demo",
+      "title": "Web Builders",
+      "lessonIds": [
+        "planner-blocks"
+      ]
+    },
+    {
       "id": "fractions",
       "curriculum": "math-g3-demo",
       "course": "math",
@@ -216,7 +238,7 @@
       "id": "robo-junior",
       "title": "Fix Robo's Rocket",
       "subtitle": "Robo's rocket crashed, find the parts and fix it!",
-      "ageBand": "K-2",
+      "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/robo/jr2/rocket.webp",
       "stage": "maze",
@@ -614,6 +636,35 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "planner-blocks",
+      "title": "Build Your Planner 🧩",
+      "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No typing.",
+      "ageBand": "5-7",
+      "estimatedMinutes": 50,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "css-styling",
+        "dom-events",
+        "html-structure",
+        "shipping-an-app",
+        "web-app-anatomy"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g5-7-demo",
+          "module": "web-builders",
+          "audience": "demo",
+          "gradeBand": "5-7",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -652,6 +703,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "css-styling": {
+      "title": "CSS Style",
+      "category": "design",
+      "level": "basic"
+    },
     "debugging": {
       "title": "Debugging",
       "category": "engineering",
@@ -659,6 +715,11 @@
     },
     "decisions": {
       "title": "Decisions (if / then)",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "dom-events": {
+      "title": "Clicks & Events",
       "category": "engineering",
       "level": "basic"
     },
@@ -681,6 +742,11 @@
       "title": "File I/O",
       "category": "python",
       "level": "intermediate"
+    },
+    "html-structure": {
+      "title": "HTML Tags",
+      "category": "engineering",
+      "level": "basic"
     },
     "input-vs-output": {
       "title": "Input vs. Output",
@@ -727,6 +793,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "shipping-an-app": {
+      "title": "Shipping Your App",
+      "category": "engineering",
+      "level": "basic"
+    },
     "shipping-mindset": {
       "title": "Shipping Mindset",
       "category": "engineering",
@@ -744,6 +815,11 @@
     },
     "variables-count": {
       "title": "Variables",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "web-app-anatomy": {
+      "title": "What an App Is Made Of",
       "category": "engineering",
       "level": "basic"
     }

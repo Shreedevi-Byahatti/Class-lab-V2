@@ -176,7 +176,7 @@ export function ProjectIntroOverlay({
               New Project
             </span>
             <span className="text-[12px] font-medium" style={{ color: "var(--ctp-subtext0)" }}>
-              ⏱ {totalMin} min · grade-friendly
+              ⏱ {totalMin} min{project.ageBand ? ` · Grades ${project.ageBand}` : ""}
             </span>
           </div>
 
