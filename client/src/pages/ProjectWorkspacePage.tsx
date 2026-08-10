@@ -44,8 +44,9 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
-import { apiListLibrary, apiSaveOutput } from "@/lib/api";
+import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
+import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
@@ -687,7 +688,15 @@ export function ProjectWorkspacePage() {
           if (lesson?.sidebarMode === "codeLab" && activeTab.id === project?.currentTaskId) {
             const idx = lesson.tasks.findIndex((t) => t.id === activeTab.id);
             const nextT = lesson.tasks[idx + 1];
-            if (nextT) selectTask(nextT.id);
+            if (nextT) {
+              selectTask(nextT.id);
+              // hero-comic-studio (outputInRail): the step is DONE (code ran +
+              // validator passed), so carry the student to the next step's
+              // LabConcepts reader instead of stranding them on the finished file.
+              // Gated to outputInRail so other codeLab lessons keep the tab put.
+              // Inside `if (nextT)` → the last step (ship) never auto-advances.
+              if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts);
+            }
           }
         } else if (lesson?.sidebarMode === "codeLab") {
           // Visible failure nudge, the old path silently showed nothing when a
@@ -971,6 +980,20 @@ export function ProjectWorkspacePage() {
       setOutput((c) => c.filter((e) => !(e.kind === "stderr" && typeof e.text === "string" && e.text.startsWith("😕 That picture didn't work"))));
     }
   }, [pendingGenerations, lesson?.outputInRail, projectId]);
+
+  // Teacher key (🗝️) role gate — VERIFIED teacher/admin only, resolved once. Only
+  // bother when the lesson actually authored an intendedSolution (the key's
+  // content); every other lesson skips the whoami and never shows a key. A /play
+  // student early-returns → stays false, so a student never sees the key button.
+  const [teacherKeyAllowed, setTeacherKeyAllowed] = useState(false);
+  useEffect(() => {
+    if (!lesson?.tasks?.some((t) => t.intendedSolution)) return;
+    if (isStudentSession()) return;
+    if (computeBypass()) { setTeacherKeyAllowed(true); return; }
+    let alive = true;
+    apiWhoami().then((w) => { if (alive) setTeacherKeyAllowed(w.allowed); }).catch(() => { if (alive) setTeacherKeyAllowed(false); });
+    return () => { alive = false; };
+  }, [lesson]);
 
   useEffect(() => {
     // Wait until the real project state is loaded before deciding, otherwise
@@ -1633,6 +1656,8 @@ export function ProjectWorkspacePage() {
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
             hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
             editorFontSize={lesson.outputInRail ? 15 : undefined}
+            teacherKeyAllowed={teacherKeyAllowed}
+            teacherSolution={lesson.tasks.find((t) => t.id === activeTabId)?.intendedSolution}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
@@ -1754,7 +1779,7 @@ export function ProjectWorkspacePage() {
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
               <div className="mt-1" style={{ height: 426, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
-                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." />
+                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
               </div>
             ) : undefined
           }
