@@ -440,6 +440,9 @@ export function apiPlayHello(token: string) {
   return playRequest<{
     student: { id: string; name: string };
     classId: string;
+    /** The caller's own grade (null when unset). Scopes the enrolled catalog to
+     *  the paid curriculum for this grade's band (see gradeToBand). */
+    grade: number | null;
     roomName: string;
     teacher: { id: string; name: string } | null;
     members: { id: string; name: string; grade: number | null }[];

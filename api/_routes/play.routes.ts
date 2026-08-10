@@ -86,6 +86,9 @@ router.post("/hello", async (req, res) => {
   res.json({
     student: { id: student.id, name: student.name },
     classId: student.classId,
+    // The caller's own grade (null when unset) — the projects page scopes the
+    // enrolled catalog to the curriculum for this grade's band.
+    grade: student.grade,
     roomName: roomTeacher?.name ?? "",
     teacher: teacherJoined
       ? { id: teacherJoined.id, name: teacherJoined.display_name || "Teacher" }

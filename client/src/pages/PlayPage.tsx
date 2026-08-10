@@ -22,6 +22,7 @@ export function PlayPage() {
           id: r.student.id,
           name: r.student.name,
           classId: r.classId,
+          grade: r.grade,
           projectId: r.projectId,
           roomName: r.roomName,
           teacher: r.teacher,

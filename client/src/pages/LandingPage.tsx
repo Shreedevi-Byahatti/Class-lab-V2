@@ -19,6 +19,7 @@ import {
 } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { apiPlayHello } from "@/lib/api";
+import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
 // The approved Projects mock (client/public/projects-design.html) transplanted
 // verbatim + scoped under `.pd-root`. All markup below reuses the mock's exact
 // class names so the design renders byte-for-byte, driven by REAL catalog data.
@@ -145,6 +146,7 @@ export function LandingPage() {
           id: r.student.id,
           name: r.student.name,
           classId: r.classId,
+          grade: r.grade,
           projectId: r.projectId,
           roomName: r.roomName,
           teacher: r.teacher,
@@ -159,6 +161,12 @@ export function LandingPage() {
         /* offline / transient, keep the last-known session */
       });
   }, []);
+
+  // Teacher grade-preview: with no student session, the teacher first picks a
+  // grade, then sees the EXACT enrolled-student view for it. null = nothing
+  // picked yet → show the grade gate. Component state only, no server round-trip
+  // (the catalog is entirely client-side).
+  const [previewGrade, setPreviewGrade] = useState<number | null>(null);
 
   // Three viewer modes, driven off the session:
   //   demo    — a demo student (type !== "paid"): ONE linked project, always open
@@ -179,10 +187,22 @@ export function LandingPage() {
   // Demo mode: the single project the room's play-link points to.
   const demoLesson = mode === "demo" && student ? getLesson(student.projectId) : undefined;
 
-  // Paid / teacher modes: the paid curriculum's modules → visible lessons.
-  // Resolve the paid curriculum WITHOUT the student's grade (P3.2 adds grade to
-  // the session); today there is exactly one paid coding curriculum.
-  const paidCurriculum = getCurricula({ course: "coding" }).find((c) => c.audience === "paid");
+  // Paid / teacher modes: resolve the paid curriculum for the RELEVANT grade,
+  // then list its modules → visible lessons.
+  //   • paid    → the student's own grade (student.grade)
+  //   • teacher → the grade the teacher picked to preview (previewGrade)
+  // A grade maps to a curriculum band via gradeToBand(); today only "1-2" has a
+  // paid curriculum, so any other grade resolves to none → a grade-specific
+  // "coming soon" state. Back-compat: a paid student whose grade isn't in the
+  // session yet (null) still sees the sole paid curriculum, exactly as before.
+  const catalogGrade: number | null =
+    mode === "paid" ? (student?.grade ?? null) : previewGrade;
+  const paidCurricula = getCurricula({ course: "coding" }).filter((c) => c.audience === "paid");
+  const band = gradeToBand(catalogGrade);
+  let paidCurriculum = band == null ? undefined : paidCurricula.find((c) => c.gradeBand === band);
+  if (!paidCurriculum && mode === "paid" && catalogGrade == null) {
+    paidCurriculum = paidCurricula[0];
+  }
   const moduleGroups: ModuleGroup[] =
     mode === "demo" || !paidCurriculum
       ? []
@@ -218,12 +238,26 @@ export function LandingPage() {
       : undefined;
   const nextLesson = mostRecentLesson ? findNext(moduleGroups, mostRecentLesson) : undefined;
 
+  // Grade-specific "coming soon" copy — shown when a grade maps to no paid
+  // curriculum (e.g. a Grade-5 paid student, or the teacher previewing Grade 3).
+  // gradeLabel("") guards the degenerate null case so we never print "Your  …".
+  const gradeName = gradeLabel(catalogGrade);
+  const comingSoonTitle = gradeName
+    ? `Your ${gradeName} content is coming soon`
+    : "Your content is coming soon";
+  const comingSoonBody = gradeName
+    ? `We're still building the ${gradeName} journey — check back soon.`
+    : "We're still building this content — check back soon.";
+
   return (
     <div className="pd-root">
       <div className="grain" aria-hidden="true" />
       <div className="pd-scroll">
         <div className="wrap">
-          {mode === "demo" ? (
+          {mode === "teacher" && previewGrade == null ? (
+            // Teacher, no grade chosen yet: the mock's grade gate (teacherGate()).
+            <TeacherGradeGate onPick={setPreviewGrade} />
+          ) : mode === "demo" ? (
             demoLesson ? (
               <DemoProjectView lesson={demoLesson} />
             ) : (
@@ -232,34 +266,47 @@ export function LandingPage() {
                 body="This room doesn't have a project set up. Ask your teacher for a fresh play link."
               />
             )
-          ) : moduleGroups.length === 0 ? (
-            <EmptyState
-              title={mode === "paid" ? "Your class content is coming soon" : "No published lessons yet"}
-              body={
-                mode === "paid"
-                  ? "Your teacher hasn't set up your lessons here yet — check back soon."
-                  : "There are no published lessons in the catalog to show right now."
-              }
-            />
           ) : (
             <>
-              {mostRecentLesson && (
-                <ContinueHero
-                  lesson={mostRecentLesson}
-                  state={projects[mostRecentLesson.id]}
-                  nextLesson={nextLesson}
-                />
+              {/* Teacher preview: a persistent grade switcher (the mock's
+                  controlBar()), then the SAME enrolled-student view below. */}
+              {mode === "teacher" && (
+                <TeacherPreviewBar grade={previewGrade!} onPick={setPreviewGrade} />
               )}
-              {moduleGroups.map((group) => (
-                <ModuleSection
-                  key={group.id}
-                  group={group}
-                  mode={mode}
-                  statusOf={statusOf}
-                  isLocked={isLocked}
-                  projects={projects}
+              {!paidCurriculum ? (
+                // The chosen/enrolled grade maps to no paid curriculum yet.
+                <EmptyState title={comingSoonTitle} body={comingSoonBody} />
+              ) : moduleGroups.length === 0 ? (
+                // Curriculum exists but has no student-visible lessons.
+                <EmptyState
+                  title={mode === "paid" ? "Your class content is coming soon" : "No published lessons yet"}
+                  body={
+                    mode === "paid"
+                      ? "Your teacher hasn't set up your lessons here yet — check back soon."
+                      : "There are no published lessons in the catalog to show right now."
+                  }
                 />
-              ))}
+              ) : (
+                <>
+                  {mostRecentLesson && (
+                    <ContinueHero
+                      lesson={mostRecentLesson}
+                      state={projects[mostRecentLesson.id]}
+                      nextLesson={nextLesson}
+                    />
+                  )}
+                  {moduleGroups.map((group) => (
+                    <ModuleSection
+                      key={group.id}
+                      group={group}
+                      mode={mode}
+                      statusOf={statusOf}
+                      isLocked={isLocked}
+                      projects={projects}
+                    />
+                  ))}
+                </>
+              )}
             </>
           )}
         </div>
@@ -788,6 +835,74 @@ function TeacherRow({ lesson, index }: { lesson: Lesson; index: number }) {
         <span className="jbtn">Open →</span>
       </div>
     </Link>
+  );
+}
+
+/* ==================== teacher grade preview ==================== *
+ *  No student session → the teacher picks a grade to preview the EXACT enrolled
+ *  view for it. Ported from the mock's teacherGate() + controlBar()
+ *  (client/public/projects-design.html), reusing its `.gradegate` / `.tsel` /
+ *  `.ctxbar` classes verbatim. The picked grade → curriculum resolves through
+ *  gradeToBand(); a grade with no paid curriculum shows the "coming soon" state.
+ *  Grades 1–2 have content; other grades preview the empty state.
+ */
+function TeacherGradeGate({ onPick }: { onPick: (g: number | null) => void }) {
+  return (
+    <div className="gradegate anim">
+      <div className="em" aria-hidden>
+        👩‍🏫
+      </div>
+      <h1>Preview a grade</h1>
+      <p>
+        Pick a grade level to see exactly what one of your students sees. Then open any lesson to
+        preview how it plays.
+      </p>
+      <label className="tsel">
+        <span>Grade</span>
+        <select
+          className="big"
+          defaultValue=""
+          onChange={(e) => onPick(e.target.value === "" ? null : Number(e.target.value))}
+        >
+          <option value="">Choose a grade…</option>
+          {GRADE_OPTIONS.map((g) => (
+            <option key={g} value={g}>
+              {gradeLabel(g)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+/** The persistent grade switcher shown above the preview once a grade is picked. */
+function TeacherPreviewBar({
+  grade,
+  onPick,
+}: {
+  grade: number;
+  onPick: (g: number | null) => void;
+}) {
+  return (
+    <div className="ctxbar">
+      <label className="tsel">
+        <span>Previewing</span>
+        <select
+          value={String(grade)}
+          onChange={(e) => onPick(e.target.value === "" ? null : Number(e.target.value))}
+        >
+          {GRADE_OPTIONS.map((g) => (
+            <option key={g} value={g}>
+              {gradeLabel(g)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="ctxnote">
+        You're seeing the <b>student view</b> for {gradeLabel(grade)}. Switch grades any time.
+      </div>
+    </div>
   );
 }
 
