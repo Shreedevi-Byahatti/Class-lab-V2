@@ -23,6 +23,8 @@ export const VALIDATOR_OPS = [
   "file_min_bytes", //      payload: "name,N", file `name` produced and >= N bytes
   "png_valid", //           payload: filename, real PNG (8-byte signature) so an
   //                        empty/renamed/garbage file can't pass a name-only check
+  "png_differs", //         payload: "a,b", both real PNGs AND their bytes differ —
+  //                        catches a wrong crop that duplicates another panel
   "pdf_valid", //           payload: filename, real PDF (starts %PDF, ends %%EOF)
   "gif_min_frames", //      payload: "name,N", animated GIF with >= N frames
   // --- AST structural forcing (the text analog of requireBlockType) ---

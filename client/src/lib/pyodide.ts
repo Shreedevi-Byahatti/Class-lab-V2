@@ -357,6 +357,14 @@ function isValidPng(bytes: Uint8Array): boolean {
   return true;
 }
 
+/** Byte-for-byte equality — used by png_differs to catch a wrong crop whose
+ *  bytes duplicate another panel (the exact misconception a crop step targets). */
+function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 function isValidPdf(bytes: Uint8Array): boolean {
   if (bytes.length < 5) return false;
   const head = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
@@ -424,6 +432,16 @@ export async function gradeSolution(
         const f = ctx.files.find((x) => x.name === payload);
         if (!f) return { ok: false, message: `${payload} wasn't created.` };
         if (!isValidPng(f.bytes)) return { ok: false, message: `${payload} isn't a real image, did your save line actually write it? An empty or renamed file won't count.` };
+        break;
+      }
+      case "png_differs": {
+        const [aName, bName] = payload.split(",").map((s) => s.trim());
+        const a = ctx.files.find((x) => x.name === aName);
+        const b = ctx.files.find((x) => x.name === bName);
+        if (!a) return { ok: false, message: `${aName} wasn't created.` };
+        if (!b) return { ok: false, message: `${bName} wasn't created.` };
+        if (!isValidPng(a.bytes)) return { ok: false, message: `${aName} isn't a real image yet.` };
+        if (bytesEqual(a.bytes, b.bytes)) return { ok: false, message: `${aName} came out identical to ${bName}, check its crop corners so it's a different quarter of the strip.` };
         break;
       }
       case "pdf_valid": {

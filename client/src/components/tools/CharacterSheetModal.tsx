@@ -41,16 +41,19 @@ export function CharacterSheetModal({
     return init;
   });
 
-  const allFilled = fields.every((f) => (vals[f.key] ?? "").trim().length > 0);
+  // Values are injected into AI prompts AND Python string literals
+  // (hero_name = "{hero_name}") — strip quotes/backslashes/braces so a playful
+  // entry can't break the code or the template. A free-text field must be
+  // non-empty AFTER sanitising: otherwise an all-quotes/braces entry passes as
+  // "filled" but saves "", leaving a literal {placeholder} in the code that
+  // dead-ends Run. Choice/chip fields have a fixed value → check raw.
+  const clean = (s: string) => s.replace(/["'\\{}]/g, "").trim();
+  const finalValue = (f: { key: string; choices?: unknown[] }) =>
+    f.choices?.length ? (vals[f.key] ?? "").trim() : clean(vals[f.key] ?? "");
+  const allFilled = fields.every((f) => finalValue(f).length > 0);
   const save = () => {
     if (!allFilled) return;
-    for (const f of fields) {
-      // Values are injected into AI prompts AND Python string literals
-      // (hero_name = "{hero_name}") — strip quotes/backslashes/braces so a
-      // playful entry can't break the code or the template.
-      const clean = (vals[f.key] ?? "").replace(/["'\\{}]/g, "").trim();
-      setCharacterField(projectId, f.key, clean);
-    }
+    for (const f of fields) setCharacterField(projectId, f.key, finalValue(f));
     onSaved();
   };
 
