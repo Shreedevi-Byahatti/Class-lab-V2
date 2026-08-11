@@ -1,800 +1,702 @@
-<!doctype html>
-<html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClassLab — Projects (reconciled build)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassLab · Projects</title>
 <style>
-/* ============================================================
-   ClassLab · Projects page — reconciled build mock
-   Self-contained. System fonts. Dark Mocha body + Latte top bar.
-   ============================================================ */
-:root{
-  /* dark Mocha ground */
-  --ink:#08070f; --night0:#0a0917; --night1:#0d0b1f; --night2:#11111b;
-  --crust:#0c0b18; --mantle:#151327; --base:#1b1830;
-  --s0:#2a2742; --s1:#3a3658; --s2:#45475a; --ov0:#7f849c;
-  --sub0:#a6adc8; --sub1:#c4cbe6; --text:#cdd6f4;
+  /* ==========================================================================
+     ClassLab — Projects (light design system, rebuilt from the real fragments)
+     Palette: white #ffffff · lilac #f3f0fb/#ece9f4 · pink #FF2D87 · mauve #cba6f7
+              purple #8839ef · yellow #f9e2af · text #11111b/#4c4f69/#5f6470
+     ========================================================================== */
+  :root{
+    --white:#ffffff; --lilac:#f3f0fb; --lilac2:#ece9f4;
+    --ink:#11111b; --ink2:#3a3c52; --muted:#4c4f69; --muted2:#5f6470; --muted3:#8c8fa1;
+    --line:#e6e1f4; --line2:#dfd8ee;
+    --pink:#FF2D87; --mauve:#cba6f7; --purple:#8839ef; --yellow:#f9e2af; --gold:#f5c518;
+    --green:#40a02b; --blue:#1e66f5;
+    --grad:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);
+    --grad-purple:linear-gradient(135deg,#8839ef,#FF2D87);
+    --cta:linear-gradient(135deg,#FF2D87,#f9e2af);
+    --track:#e9e4f4; --fill:linear-gradient(90deg,#FF2D87,#f9e2af);
+    --shadow:0 10px 30px rgba(70,55,110,.10);
+    --shadow-sm:0 4px 14px rgba(70,55,110,.08);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{
+    margin:0; font-family:var(--font); color:var(--ink);
+    background:
+      radial-gradient(1100px 460px at 82% -8%, rgba(203,166,247,.20), transparent 60%),
+      radial-gradient(900px 420px at 8% 4%, rgba(255,45,135,.08), transparent 55%),
+      linear-gradient(180deg,#f6f4fc 0%,#efeaf7 100%);
+    background-attachment:fixed;
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .hero{font-family:var(--font); font-weight:800; letter-spacing:-.01em; color:var(--ink2)}
+  img{max-width:100%; display:block}
+  button{font-family:inherit}
 
-  /* accents */
-  --mauve:#cba6f7; --mauve2:#8839ef; --blue:#89b4fa; --lav:#b4befe;
-  --green:#a6e3a1; --yellow:#f9e2af; --gold:#FFFC00; --peach:#fab387;
-  --pink:#FF2D87; --red:#f38ba8;
+  /* ---- reviewer switcher (meta chrome, not part of the product) ---- */
+  .rev{position:sticky; top:0; z-index:60; background:#1c1e2e; color:#e7e6f0;
+       border-bottom:1px solid #2c2f45; box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .rev-in{max-width:1180px; margin:0 auto; padding:8px 16px; display:flex; align-items:center;
+          gap:14px; flex-wrap:wrap}
+  .rev-tag{display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:800;
+           letter-spacing:.14em; text-transform:uppercase; color:#b9b6d6;
+           background:#282b40; border:1px solid #3a3d57; border-radius:999px; padding:4px 10px; white-space:nowrap}
+  .rev-tag b{color:#ffd166}
+  .rev-grp{display:flex; align-items:center; gap:8px}
+  .rev-grp>span{font-size:11px; font-weight:700; color:#9a97ba; letter-spacing:.02em}
+  .seg{display:inline-flex; background:#282b40; border:1px solid #3a3d57; border-radius:999px; padding:3px}
+  .seg button{border:0; background:transparent; color:#c7c5e0; font-size:12px; font-weight:700;
+              padding:6px 13px; border-radius:999px; cursor:pointer; transition:.15s; white-space:nowrap}
+  .seg button:hover{color:#fff}
+  .seg button[aria-pressed="true"]{background:var(--grad); color:#fff; box-shadow:0 2px 8px rgba(255,45,135,.4)}
+  .seg.is-disabled{opacity:.4; pointer-events:none}
 
-  /* signature CTA */
-  --cta:linear-gradient(135deg,#FF2D87 0%,#FFFC00 100%);
-  --brand:linear-gradient(135deg,#cba6f7,#FF2D87);
+  /* ---- top nav (real light nav — frag-nav) ---- */
+  .nav{height:56px; background:#fff; border-bottom:1px solid var(--lilac2); display:flex;
+       align-items:center; gap:10px; padding:0 18px; position:sticky; top:0; z-index:20}
+  .nav-logo{display:flex; align-items:center; gap:9px; cursor:pointer}
+  .nav-center{flex:1; display:flex; align-items:center; justify-content:center; gap:6px}
+  .np{padding:7px 15px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--muted2); white-space:nowrap; cursor:pointer}
+  .np.active{cursor:default; padding:7px 17px; font-weight:700; color:#11111b;
+    background:var(--grad); box-shadow:0 0 0 1px rgba(255,45,135,.3), 0 4px 14px rgba(255,45,135,.25)}
+  .np .c{min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--pink);
+         color:#11111b; font-size:9px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-left:6px}
+  .nav-gem{display:inline-flex; align-items:center; gap:7px; background:rgba(136,57,239,.09);
+    border:1px solid rgba(136,57,239,.22); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:800; color:var(--purple); white-space:nowrap}
+  .nav-xp{display:flex; align-items:center; gap:9px; background:var(--lilac); border:1px solid var(--line);
+          border-radius:999px; padding:5px 12px 5px 6px}
+  .nav-xp .lvl{width:30px; height:30px; border-radius:50%; background:var(--grad); color:#11111b;
+               font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center}
+  .nav-xp .bar{width:132px; height:8px; border-radius:999px; background:#e4def2; overflow:hidden}
+  .nav-xp .bar>i{display:block; width:76%; height:100%; background:linear-gradient(90deg,#FF2D87,#f9e2af)}
+  .nav-xp small{font-size:9.5px; font-weight:700; color:#8c8fa1; letter-spacing:.02em}
+  .nav-user{display:flex; align-items:center; gap:8px}
+  .nav-ava{position:relative; width:34px; height:34px; border-radius:50%;
+    background:linear-gradient(135deg,#c4b5fd,#8839ef); display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:900; color:#fff; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .nav-ava i{position:absolute; right:-1px; bottom:-1px; width:10px; height:10px; border-radius:50%; background:#40a02b; border:2px solid #fff}
 
-  /* Latte (top bar + panels) */
-  --latte-bg:#eff1f5; --latte-card:#ffffff; --latte-b:#ccd0da; --latte-b2:#dce0e8;
-  --latte-t:#4c4f69; --latte-t2:#6c6f85; --latte-t3:#9ca0b0;
-  --latte-green:#40a02b; --latte-blue:#1e66f5; --latte-mauve:#8839ef; --latte-gold:#f5c518;
+  /* ---- layout ---- */
+  .wrap{max-width:1180px; margin:0 auto; padding:26px 20px 80px}
+  .greet{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+  .greet h2{margin:0; font-size:26px}
+  .greet .sub{font-size:13px; color:var(--muted2); margin-top:3px}
 
-  --card:linear-gradient(180deg,rgba(46,42,78,.55),rgba(22,20,40,.66));
-  --edge:rgba(180,190,254,.13);
-  --shadow:0 14px 34px rgba(0,0,0,.42);
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;max-width:100%;overflow-x:hidden}
-body{
-  font-family:var(--sans); color:var(--text);
-  background:
-    radial-gradient(1200px 560px at 50% -12%, rgba(137,180,250,.13), transparent 60%),
-    radial-gradient(1000px 480px at 90% 2%, rgba(203,166,247,.12), transparent 62%),
-    linear-gradient(180deg,var(--night0) 0%,var(--night1) 46%,var(--night2) 100%);
-  background-attachment:fixed;
-  min-height:100vh; -webkit-font-smoothing:antialiased; line-height:1.5; letter-spacing:-.002em;
-}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-img{max-width:100%;display:block}
-.tnum{font-variant-numeric:tabular-nums}
-:is(a,button,[role=button]):focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:10px}
+  .seclabel{display:flex; align-items:center; gap:10px; margin:26px 0 12px}
+  .seclabel .t{font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted2)}
+  .seclabel .h{font-size:12.5px; color:var(--muted3)}
+  .seclabel .sp{flex:1}
 
-/* ---------- review-aid switcher ---------- */
-.reviewbar{position:sticky;top:0;z-index:60;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
-  padding:8px 18px;background:rgba(8,7,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(180,190,254,.14);
-  font-size:12px;color:var(--sub0)}
-.reviewbar b{color:var(--text);font-weight:700;letter-spacing:.02em}
-.rgroup{display:flex;gap:4px;background:rgba(20,18,40,.8);border:1px solid var(--edge);border-radius:999px;padding:3px}
-.rgroup button{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--sub0)}
-.rgroup button.on{background:var(--brand);color:#11111b;font-weight:700}
-.rhint{margin-left:auto;font-size:11px;color:var(--ov0)}
-#stageSwitch[hidden]{display:none}
+  /* filter + teacher pills */
+  .pills{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .pill{display:inline-flex; align-items:center; gap:7px; padding:7px 14px; border-radius:999px;
+        font-size:12.5px; font-weight:700; background:#fff; border:1px solid var(--line); color:var(--muted)}
+  .pill.on{background:var(--grad); border-color:transparent; color:#11111b}
+  .pill .dot{width:7px; height:7px; border-radius:50%}
+  .select{position:relative; display:inline-flex; align-items:center}
+  .select select{appearance:none; -webkit-appearance:none; font-family:inherit; font-size:12.5px; font-weight:700;
+    color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:8px 30px 8px 14px; cursor:pointer; outline:none}
+  .select select:focus{border-color:var(--mauve); box-shadow:0 0 0 3px rgba(203,166,247,.25)}
+  .select::after{content:"▾"; position:absolute; right:12px; color:var(--muted3); font-size:11px; pointer-events:none}
+  .tchbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fff; border:1px solid var(--line);
+          border-radius:14px; padding:12px 14px; box-shadow:var(--shadow-sm); margin-bottom:6px}
+  .tchbar .lead{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; color:var(--purple)}
+  .tchbar .hint{font-size:12px; color:var(--muted3)}
 
-/* ---------- top bar (Latte) ---------- */
-.topbar{height:56px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;
-  gap:16px;padding:0 18px;position:sticky;top:0;z-index:20}
-.tb-left{display:flex;align-items:center;gap:10px;min-width:150px}
-.logo{width:36px;height:36px;border-radius:10px;background:var(--brand);display:grid;place-items:center;
-  box-shadow:0 4px 12px rgba(255,45,135,.28)}
-.wordmark{font-size:16px;font-weight:800;letter-spacing:-.02em;
-  background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tb-center{flex:1;display:flex;justify-content:center;gap:6px}
-.navpill{padding:7px 15px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--latte-t2);
-  position:relative;transition:background .15s}
-.navpill:hover{background:#f2eefb}
-.navpill.active{background:var(--brand);color:#11111b;font-weight:700;
-  box-shadow:0 0 0 1px rgba(255,45,135,.3),0 4px 14px rgba(255,45,135,.25)}
-.navpill .badge{position:absolute;top:-4px;right:-2px;background:var(--pink);color:#fff;font-size:9px;
-  font-weight:800;min-width:15px;height:15px;border-radius:999px;display:grid;place-items:center;padding:0 3px}
-.tb-right{display:flex;align-items:center;gap:12px;min-width:150px;justify-content:flex-end}
-.gem{display:flex;align-items:center;gap:5px;background:#f2eefb;border:1px solid #e6def7;border-radius:999px;
-  padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--latte-mauve)}
-.xpwrap{display:flex;align-items:center;gap:8px}
-.lvl{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#FF2D87,#f9e2af);
-  display:grid;place-items:center;font-size:11px;font-weight:800;color:#11111b}
-.xpbar{width:132px;height:8px;border-radius:999px;background:#e4def2;overflow:hidden}
-.xpbar>i{display:block;height:100%;width:76%;background:linear-gradient(90deg,#FF2D87,#f9e2af)}
-.xptxt{font-size:10.5px;color:var(--latte-t2);font-weight:600}
-.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#89b4fa,#cba6f7);
-  display:grid;place-items:center;font-size:14px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-@media(max-width:1020px){.tb-center{display:none}}
+  /* ---- continue hero (light momentum banner) ---- */
+  .cont{display:flex; gap:0; border-radius:20px; overflow:hidden; background:#fff;
+        border:1px solid var(--line); box-shadow:var(--shadow); margin-bottom:8px}
+  .cont-cover{position:relative; flex:0 0 300px; min-height:186px; overflow:hidden}
+  .cont-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .cont-cover .ov{position:absolute; inset:0; background:linear-gradient(90deg,transparent 40%,#fff 100%)}
+  .cont-cover .flag{position:absolute; left:14px; top:14px; padding:4px 10px; border-radius:999px; font-size:9.5px;
+    font-weight:800; text-transform:uppercase; letter-spacing:.08em; background:rgba(255,255,255,.92);
+    color:#c87a16; border:1px solid rgba(249,226,175,.9)}
+  .cont-body{flex:1; padding:22px 26px; display:flex; flex-direction:column; justify-content:center; gap:11px; min-width:0}
+  .eyebrow{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; color:var(--pink)}
+  .cont-title{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .cont-title b{font-size:23px; font-weight:800; color:var(--ink2); letter-spacing:-.01em}
+  .cont-sub{font-size:13.5px; color:var(--muted2)}
+  .cont-cta{flex:0 0 auto; display:flex; align-items:center; padding:0 26px 0 6px}
+  @media(max-width:820px){
+    .cont{flex-direction:column}
+    .cont-cover{flex-basis:170px; width:100%}
+    .cont-cover .ov{background:linear-gradient(0deg,#fff,transparent 60%)}
+    .cont-cta{padding:0 22px 22px}
+    .cont-cta .btn{width:100%; justify-content:center}
+  }
 
-/* ---------- content column ---------- */
-.col{max-width:1200px;margin:0 auto;padding:22px 40px 60px}
-@media(max-width:1180px){.col{padding:20px 22px 60px}}
+  /* progress bar */
+  .bar{height:9px; border-radius:999px; background:var(--track); overflow:hidden; flex:1; min-width:80px}
+  .bar>i{display:block; height:100%; background:var(--fill); border-radius:999px}
+  .bar.thin{height:7px}
+  .barrow{display:flex; align-items:center; gap:12px}
+  .barrow .cnt{font-size:12.5px; font-weight:800; color:var(--ink2); white-space:nowrap}
+  .barrow .cnt s{color:var(--muted3); font-weight:600; text-decoration:none}
 
-/* ---------- generic ---------- */
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:rgba(203,166,247,.14);
-  border:1px solid rgba(203,166,247,.28);color:var(--mauve)}
-.cpill{display:inline-flex;align-items:center;font-size:9.5px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:rgba(137,180,250,.12);
-  border:1px solid rgba(137,180,250,.26);color:var(--blue)}
-.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
-.btn-cta{display:inline-flex;align-items:center;gap:8px;background:var(--cta);color:#11111b;font-weight:800;
-  font-size:14px;padding:12px 22px;border-radius:999px;box-shadow:0 8px 22px rgba(255,45,135,.32);transition:transform .12s}
-.btn-cta:hover{transform:translateY(-1px)}
-.btn-ghost{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);border-radius:999px;
-  padding:9px 16px;font-size:12.5px;font-weight:700;color:var(--sub1);background:rgba(255,255,255,.03)}
-.btn-ghost:hover{background:rgba(255,255,255,.06)}
-@keyframes cl-pulse{0%,100%{box-shadow:0 8px 22px rgba(255,45,135,.32)}50%{box-shadow:0 8px 30px rgba(255,45,135,.55)}}
-.pulse{animation:cl-pulse 2s infinite}
+  /* buttons */
+  .btn{display:inline-flex; align-items:center; gap:9px; border:0; cursor:pointer; white-space:nowrap;
+    padding:12px 24px; border-radius:999px; font-size:14px; font-weight:800; color:#11111b;
+    background:var(--cta); box-shadow:0 8px 20px rgba(255,45,135,.30); transition:transform .12s, box-shadow .12s}
+  .btn:hover{transform:translateY(-1px); box-shadow:0 12px 26px rgba(255,45,135,.38)}
+  .btn:active{transform:translateY(0)}
+  .btn.sm{padding:8px 16px; font-size:12.5px; box-shadow:0 5px 14px rgba(255,45,135,.28)}
+  .btn.lg{padding:15px 30px; font-size:16px}
+  .btn.ghost{background:#fff; color:var(--purple); border:1.5px solid var(--purple); box-shadow:none}
+  .btn.ghost:hover{background:rgba(136,57,239,.06); box-shadow:none}
+  .btn.soft{background:rgba(203,166,247,.16); color:var(--purple); border:1px solid rgba(203,166,247,.5); box-shadow:none}
+  .btn.soft:hover{background:rgba(203,166,247,.26); box-shadow:none}
+  .btn.green{background:rgba(64,160,43,.12); color:var(--green); border:1px solid rgba(64,160,43,.4); box-shadow:none}
+  .btn.mute{background:#fff; color:var(--muted3); border:1px solid var(--line); box-shadow:none; cursor:pointer}
 
-/* progress bars */
-.pbar{height:8px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
-.pbar>i{display:block;height:100%;background:linear-gradient(90deg,#FF2D87,#f9e2af)}
+  /* ---- card grids ---- */
+  .grid{display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(266px,1fr))}
+  .grid.two{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .grid.lessons{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 
-/* ---------- catalog header row + filters ---------- */
-.cat-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
-.cat-head h1{font-size:27px;margin:0;font-weight:800;letter-spacing:-.02em;color:var(--text)}
-.filters{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.searchpill{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--latte-b);border-radius:999px;
-  padding:7px 13px;font-size:12.5px;color:var(--latte-t2)}
-.searchpill input{border:none;outline:none;background:none;font-size:12.5px;width:96px;color:var(--latte-t)}
-/* native selects styled as Latte caret pills */
-.fpill{appearance:none;-webkit-appearance:none;background:#fff;border:1px solid var(--latte-b);border-radius:999px;
-  padding:7px 30px 7px 14px;font-size:12.5px;font-weight:600;color:var(--latte-t);cursor:pointer;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%235c5f77' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 11px center;transition:border-color .15s,color .15s}
-.fpill:hover,.fpill:focus{border-color:rgba(136,57,239,.4);color:var(--latte-mauve);outline:none}
-.fpill:focus{box-shadow:0 8px 20px rgba(30,26,60,.14)}
-@media(max-width:1140px){.filters{margin-left:0;width:100%}}
+  .card{position:relative; background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden;
+        box-shadow:var(--shadow-sm); display:flex; flex-direction:column; transition:transform .14s, box-shadow .14s}
+  .card.link{cursor:pointer}
+  .card.link:hover{transform:translateY(-3px); box-shadow:0 16px 34px rgba(70,55,110,.16)}
+  .card.hi{border:1.6px solid rgba(255,45,135,.55); box-shadow:0 14px 30px rgba(255,45,135,.14)}
+  .card.soon{opacity:.82}
+  .cover{position:relative; aspect-ratio:16/10; overflow:hidden; background:var(--lilac)}
+  .cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .cover.dim img{filter:grayscale(.55) brightness(.96)}
+  .cbody{padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .ctitle{font-size:17px; font-weight:800; color:var(--ink2); letter-spacing:-.01em; line-height:1.2}
+  .cmeta{font-size:12px; color:var(--muted3); font-weight:600}
+  .cdesc{font-size:12.5px; color:var(--muted2); line-height:1.45}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{padding:2px 9px; border-radius:999px; font-size:10.5px; font-weight:700;
+       background:rgba(203,166,247,.16); border:1px solid rgba(203,166,247,.4); color:#7a4fc0}
+  .cfoot{margin-top:auto; display:flex; align-items:center; gap:10px}
 
-/* teacher preview context bar */
-.ctxbar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub0);
-  background:rgba(137,180,250,.08);border:1px solid rgba(137,180,250,.22);border-radius:12px;
-  padding:9px 14px;margin:12px 0 20px}
-.ctxbar b{color:var(--blue);font-weight:700}
+  /* badges on covers */
+  .badge{position:absolute; top:10px; left:10px; display:inline-flex; align-items:center; gap:6px;
+    padding:4px 10px; border-radius:999px; font-size:9.5px; font-weight:800; text-transform:uppercase;
+    letter-spacing:.06em; background:rgba(255,255,255,.94); box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .badge .d{width:6px; height:6px; border-radius:50%}
+  .badge.prog{color:#b26a00} .badge.prog .d{background:#f2a30a}
+  .badge.done{color:var(--green)} .badge.done .d{background:var(--green)}
+  .badge.soon{color:var(--muted3)}
+  .chip{position:absolute; top:10px; right:10px; padding:4px 10px; border-radius:999px; font-size:9.5px;
+        font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#11111b; background:var(--cta);
+        box-shadow:0 4px 12px rgba(255,45,135,.4)}
+  .chip.demo{background:rgba(203,166,247,.95); color:#3a1d6e; box-shadow:0 4px 12px rgba(136,57,239,.3)}
+  .chip.mins{background:rgba(17,17,27,.7); color:#fff; text-transform:none; letter-spacing:0; font-weight:700}
 
-/* greeting header (student) */
-.greet-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-.greet-head h1{font-size:27px;margin:0;font-weight:800;letter-spacing:-.02em}
-.statepills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.spill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;
-  background:rgba(30,26,50,.7);border:1px solid var(--edge);color:var(--sub0)}
-.spill.grad{background:var(--brand);color:#11111b;border:none}
+  /* ---- module detail ---- */
+  .crumb{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+  .back{display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; font-size:13px;
+        font-weight:800; background:#fff; border:1px solid var(--line); color:var(--muted); cursor:pointer}
+  .back:hover{background:var(--lilac)}
+  .crumb .path{font-size:12.5px; font-weight:600; color:var(--muted3)}
+  .crumb .path b{color:var(--muted)}
+  .mhero{position:relative; display:flex; gap:0; border-radius:20px; overflow:hidden; background:#fff;
+         border:1px solid var(--line); box-shadow:var(--shadow); margin-bottom:20px}
+  .mhero-cover{position:relative; flex:0 0 320px; min-height:210px; overflow:hidden}
+  .mhero-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .mhero-cover .ov{position:absolute; inset:0; background:linear-gradient(90deg,transparent 45%,#fff 100%)}
+  .mhero-body{flex:1; padding:24px 28px; display:flex; flex-direction:column; justify-content:center; gap:12px; min-width:0}
+  .mhero-body h3{margin:0; font-size:27px; color:var(--ink2); letter-spacing:-.01em}
+  .mhero-body p{margin:0; font-size:13.5px; color:var(--muted2); line-height:1.55; max-width:560px}
+  @media(max-width:820px){
+    .mhero{flex-direction:column}
+    .mhero-cover{flex-basis:180px; width:100%}
+    .mhero-cover .ov{background:linear-gradient(0deg,#fff,transparent 60%)}
+  }
 
-/* ---------- HERO card ---------- */
-.hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(255,45,135,.32);
-  background:rgba(17,17,27,.88);backdrop-filter:blur(12px);box-shadow:var(--shadow);display:flex;min-height:300px}
-.hero-art{width:340px;flex:none;position:relative;overflow:hidden;background:#0d0b1f}
-.hero-art img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.hero-art .scrim{position:absolute;inset:0;background:linear-gradient(90deg,transparent 40%,rgba(17,17,27,.9) 100%)}
-.hero-art .badge{position:absolute;top:14px;left:14px;z-index:2}
-.hero-body{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0}
-.hero-body h2{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-.hero-body p{margin:0;color:var(--sub0);font-size:13.5px;max-width:52ch}
-.hero-cta-col{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 30px 26px 0}
-@media(max-width:900px){.hero{flex-direction:column}.hero-art{width:100%;height:180px}
-  .hero-cta-col{padding:0 26px 24px;align-items:flex-start}}
+  .lcard{position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line);
+         box-shadow:var(--shadow-sm); background:#fff; display:flex; flex-direction:column}
+  .lcard.hi{border:1.6px solid rgba(255,45,135,.55); box-shadow:0 12px 26px rgba(255,45,135,.14)}
+  .lcard .cover{aspect-ratio:16/11}
+  .lprog{position:absolute; left:0; right:0; bottom:0; height:5px; background:rgba(17,17,27,.12); z-index:2}
+  .lprog>i{display:block; height:100%; background:var(--fill)}
+  .lbody{padding:12px 14px 14px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .lname{font-size:14.5px; font-weight:800; color:var(--ink2)}
+  .lname.mut{color:var(--muted3)}
+  .stars{display:flex; gap:2px; align-items:center}
+  .unlock{font-size:11.5px; font-weight:700; color:#b26a00; display:flex; align-items:center; gap:6px}
+  .lfoot{margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px}
 
-.statebadge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;
-  letter-spacing:.06em;padding:5px 11px;border-radius:999px}
-.sb-prog{background:rgba(249,226,175,.15);border:1px solid rgba(249,226,175,.4);color:var(--yellow)}
-.sb-here{background:rgba(255,45,135,.16);border:1px solid rgba(255,45,135,.45);color:var(--pink)}
-.sb-new{background:var(--brand);color:#11111b}
-.sb-done{background:rgba(166,227,161,.15);border:1px solid rgba(166,227,161,.4);color:var(--green)}
-.sb-soon{background:rgba(127,132,156,.15);border:1px solid rgba(127,132,156,.4);color:var(--ov0)}
-.sb-tprev{background:rgba(137,180,250,.14);border:1px solid rgba(137,180,250,.4);color:var(--blue)}
+  /* ---- what-you'll-learn / demo landing ---- */
+  .land{display:grid; grid-template-columns:1.15fr .85fr; gap:22px; align-items:stretch}
+  @media(max-width:860px){.land{grid-template-columns:1fr}}
+  .stage{position:relative; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); min-height:340px; background:#fff}
+  .stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .stage .scrim{position:absolute; inset:0; background:linear-gradient(180deg,rgba(17,17,27,.05) 0%,rgba(17,17,27,.08) 40%,rgba(17,17,27,.72) 100%)}
+  .stage .in{position:absolute; left:0; right:0; bottom:0; padding:26px 28px; color:#fff}
+  .stage .in .k{font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#ffd7ea}
+  .stage .in h3{margin:6px 0 8px; font-size:34px; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 14px rgba(0,0,0,.35)}
+  .stage .in p{margin:0 0 16px; font-size:14px; line-height:1.5; max-width:440px; color:rgba(255,255,255,.94)}
+  .learn{background:#fff; border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-sm); padding:22px 24px; display:flex; flex-direction:column}
+  .learn h4{margin:0 0 4px; font-size:15px; color:var(--ink2)}
+  .learn .lead{font-size:12.5px; color:var(--muted3); margin-bottom:14px}
+  .lrow{display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:1px solid var(--lilac2)}
+  .lrow-ic{flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+           font-size:18px; background:rgba(203,166,247,.16); border:1px solid rgba(203,166,247,.4)}
+  .lrow b{font-size:13.5px; color:var(--ink2)} .lrow p{margin:2px 0 0; font-size:12px; color:var(--muted2); line-height:1.4}
 
-/* what-you'll-learn strip */
-.ccstrip{margin:22px 0}
-.ccstrip .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ov0);font-weight:700;margin-bottom:10px}
-.ccstrip .chips{display:flex;gap:8px;flex-wrap:wrap}
+  /* completion */
+  .done-banner{position:relative; border-radius:22px; overflow:hidden; border:1px solid var(--line); box-shadow:var(--shadow); margin-bottom:20px}
+  .done-banner .bg{position:absolute; inset:0} .done-banner .bg img{width:100%; height:100%; object-fit:cover}
+  .done-banner .sc{position:absolute; inset:0; background:linear-gradient(90deg,rgba(64,160,43,.85),rgba(64,160,43,.35) 55%,transparent)}
+  .done-banner .in{position:relative; padding:30px 32px; color:#fff; max-width:620px}
+  .done-banner .in .k{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase}
+  .done-banner .in h3{margin:8px 0 8px; font-size:30px; font-weight:900; letter-spacing:-.01em; text-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .done-banner .in p{margin:0 0 16px; font-size:14px; line-height:1.5; color:rgba(255,255,255,.95)}
+  .done-banner .row{display:flex; gap:10px; flex-wrap:wrap}
+  .enroll{display:flex; align-items:center; gap:18px; flex-wrap:wrap; border:1px solid var(--line);
+    border-radius:20px; padding:20px 24px; box-shadow:var(--shadow-sm); margin-bottom:8px;
+    background-image:linear-gradient(135deg, rgba(136,57,239,.10), rgba(255,45,135,.08) 70%, rgba(249,226,175,.10)); background-color:#fff}
+  .enroll .em{width:56px; height:56px; border-radius:16px; background:#fff; box-shadow:var(--shadow-sm);
+              display:flex; align-items:center; justify-content:center; font-size:30px; flex:0 0 auto}
+  .enroll .tx{flex:1; min-width:220px}
+  .enroll .tx b{font-size:17px; color:var(--ink2)}
+  .enroll .tx p{margin:4px 0 0; font-size:13px; color:var(--muted2); line-height:1.45}
 
-/* peek inside grid3 */
-.section-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ov0);font-weight:700;margin:26px 0 12px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.peek{border-radius:14px;overflow:hidden;border:1px solid var(--edge);aspect-ratio:4/3;position:relative;background:#12101f}
-.peek img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.peek .ov{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;
-  background:linear-gradient(180deg,transparent 40%,rgba(8,7,15,.85))}
-.peek .ov span{font-size:12px;font-weight:700;color:#fff}
-.peek.concept{display:grid;place-items:center;text-align:center;padding:16px}
-.peek.concept .ct{font-size:16px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}
-.peek.concept .cs{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.8);margin-top:4px}
+  /* toast */
+  #toasts{position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:90;
+          display:flex; flex-direction:column; gap:10px; align-items:center; width:max-content; max-width:92vw}
+  .toast{display:flex; align-items:center; gap:10px; background:#fff; color:var(--ink2);
+    border:1px solid var(--line); border-left:4px solid var(--pink); border-radius:12px; padding:12px 16px;
+    font-size:13.5px; font-weight:700; box-shadow:0 12px 30px rgba(70,55,110,.20);
+    animation:toastin .28s cubic-bezier(.2,.8,.2,1)}
+  .toast .i{width:24px; height:24px; border-radius:7px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff}
+  @keyframes toastin{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
+  .toast.out{animation:toastout .3s forwards}
+  @keyframes toastout{to{opacity:0; transform:translateY(8px)}}
 
-/* ---------- module banners ---------- */
-.banners{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:8px}
-.banner{position:relative;min-height:168px;border-radius:18px;overflow:hidden;border:1px solid var(--edge);
-  cursor:pointer;transition:transform .14s,box-shadow .14s;background:#0d0b1f}
-.banner:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.5)}
-.banner .bg{position:absolute;inset:0}
-.banner .bg img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.banner .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,11,25,.95) 0%,rgba(13,11,25,.72) 45%,transparent 100%)}
-.banner .in{position:relative;padding:18px 20px;display:flex;flex-direction:column;gap:9px;height:100%;justify-content:center;max-width:64%}
-.banner .meta{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--sub0);font-weight:700}
-.banner h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}
-.banner .desc{font-size:12px;color:var(--sub0);margin:0}
-.banner .chips{display:flex;gap:6px;flex-wrap:wrap}
-.banner .foot{display:flex;align-items:center;gap:10px;margin-top:4px}
-.banner .foot .pbar{flex:1;max-width:180px;height:6px}
-.banner .foot .frac{font-size:11px;font-weight:700;color:var(--sub1)}
-.banner .foot .go{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--pink)}
-.banner.featured{grid-column:1 / -1;min-height:220px}
-.banner.featured .in{max-width:56%}
-.banner.featured h3{font-size:24px}
-
-/* ghost / coming-soon banners */
-.banner.ghost{cursor:default;border:1px dashed var(--s2);background:rgba(17,17,27,.5)}
-.banner.ghost:hover{transform:none;box-shadow:none}
-.banner.ghost .bg img{opacity:.32;filter:grayscale(1) brightness(.7)}
-.banner.ghost .scrim{background:linear-gradient(90deg,rgba(13,11,25,.9),rgba(13,11,25,.55))}
-.banner.ghost h3{color:var(--sub0)}
-
-/* locked preview banner (demo done) */
-.banner.locked{cursor:default}
-.banner.locked .bg img{filter:grayscale(1) brightness(.55)}
-.banner.locked .scrim{background:linear-gradient(90deg,rgba(13,11,25,.92),rgba(13,11,25,.7))}
-.banner.locked .lock{position:absolute;top:50%;right:22px;transform:translateY(-50%);font-size:26px;opacity:.8}
-
-/* ---------- coming-soon block (S6) ---------- */
-.soon-block{margin-top:14px;border:1px dashed var(--s2);border-radius:18px;background:rgba(17,17,27,.55);
-  padding:44px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
-.soon-mascot{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;font-size:38px;
-  background:linear-gradient(135deg,rgba(203,166,247,.2),rgba(137,180,250,.15));border:1px solid var(--edge)}
-.soon-block h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
-.soon-block p{margin:0;color:var(--sub0);font-size:13px;max-width:42ch}
-
-/* ---------- breadcrumb ---------- */
-.crumb{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ov0);margin-bottom:16px;flex-wrap:wrap}
-.crumb .back{color:var(--mauve);font-weight:700}
-.crumb .back:hover{text-decoration:underline}
-.crumb .path b{color:var(--sub1);font-weight:700}
-
-/* ---------- vertical journey ---------- */
-.journey{margin-top:16px}
-.jrow{display:grid;grid-template-columns:34px 92px 1fr auto;gap:16px;align-items:center;
-  padding:14px 16px;border-radius:16px;border:1px solid var(--edge);background:var(--card);margin-bottom:12px;
-  position:relative;transition:transform .12s,border-color .12s;cursor:pointer}
-.jrow:hover{transform:translateX(2px);border-color:rgba(203,166,247,.32)}
-.jrow.here{border-color:rgba(255,45,135,.5);box-shadow:0 0 0 1px rgba(255,45,135,.25),0 10px 26px rgba(255,45,135,.12)}
-.jrow.locked{opacity:.62}
-.spine{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.node{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;
-  border:2px solid var(--s1);background:var(--mantle);color:var(--sub0)}
-.node.done{background:var(--green);border-color:var(--green);color:#0d0b1f}
-.node.here{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 0 0 4px rgba(255,45,135,.22)}
-.node.finale{background:linear-gradient(135deg,#cba6f7,#FF2D87);border-color:transparent;color:#fff}
-.jthumb{width:92px;height:60px;border-radius:10px;overflow:hidden;border:1px solid var(--edge);background:#12101f}
-.jthumb img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.jthumb.locked img{filter:grayscale(1) brightness(.6)}
-.jbody{min-width:0}
-.jbody .lt{font-size:14.5px;font-weight:700;margin:0 0 5px;letter-spacing:-.01em}
-.jbody .lc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.jbody .ls{font-size:11.5px;color:var(--ov0)}
-.jcta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.jcta .go{font-size:12.5px;font-weight:800;color:var(--pink);white-space:nowrap}
-.jcta .go.muted{color:var(--ov0)}
-.jminp{width:110px;height:6px}
-@media(max-width:720px){.jrow{grid-template-columns:34px 1fr;gap:12px}.jthumb,.jcta{display:none}}
-
-/* ---------- lesson detail step list ---------- */
-.steps{margin-top:12px;display:flex;flex-direction:column;gap:10px}
-.step{display:grid;grid-template-columns:30px 1fr auto;gap:14px;align-items:center;padding:13px 16px;
-  border-radius:14px;border:1px solid var(--edge);background:var(--card)}
-.step .num{width:26px;height:26px;border-radius:8px;background:rgba(203,166,247,.14);color:var(--mauve);
-  display:grid;place-items:center;font-size:12px;font-weight:800}
-.step .st{font-size:13.5px;font-weight:600}
-.step .sgo{font-size:12px;font-weight:700;color:var(--blue)}
-
-/* light-theme timeline variant (teacher option) */
-.lt-panel{background:var(--latte-bg);border:1px solid var(--latte-b);border-radius:18px;padding:22px 24px;margin-top:14px;
-  display:grid;grid-template-columns:1fr 260px;gap:26px;color:var(--latte-t)}
-.lt-panel .lt-h{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--latte-t3);margin:0 0 14px}
-.lt-timeline{display:flex;flex-direction:column;gap:2px}
-.lt-item{display:flex;align-items:center;gap:12px;padding:9px 4px}
-.lt-node{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
-.lt-node.done{background:var(--latte-green);color:#fff}
-.lt-node.cur{background:#fff;color:var(--latte-mauve);border:2px solid var(--latte-mauve)}
-.lt-node.lock{background:#e6e9ef;color:var(--latte-t3)}
-.lt-node.fin{background:var(--latte-mauve);color:#fff}
-.lt-item .name{font-size:13px;font-weight:600;color:var(--latte-t)}
-.lt-rail .ring{width:88px;height:88px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
-  background:conic-gradient(var(--latte-mauve) 0% 33%, #e6e9ef 33% 100%)}
-.lt-rail .ring i{width:64px;height:64px;border-radius:50%;background:var(--latte-bg);display:grid;place-items:center;
-  font-size:14px;font-weight:800;color:var(--latte-t);font-style:normal}
-.lt-check{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;color:var(--latte-t2)}
-.lt-check .cx{color:var(--latte-green);font-weight:800}
-@media(max-width:820px){.lt-panel{grid-template-columns:1fr}}
-
-/* win hero (demo done) */
-.hero.win{border-color:rgba(166,227,161,.4);
-  background:linear-gradient(135deg,rgba(166,227,161,.08),rgba(17,17,27,.9))}
-.confetti{font-size:40px}
-
-/* responsive banner grid */
-@media(max-width:820px){.banners{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}
-  .banner.featured .in,.banner .in{max-width:80%}}
+  @media(max-width:560px){
+    .nav-center,.nav-gem,.nav-xp{display:none}
+    .greet h2{font-size:22px}
+    .stage .in h3{font-size:26px}
+  }
 </style>
-</head>
-<body>
 
-<!-- ============ REVIEW-AID SWITCHER ============ -->
-<div class="reviewbar">
-  <b>Review</b>
-  <span>Persona</span>
-  <div class="rgroup" id="personaSwitch">
-    <button data-persona="teacher">👩‍🏫 Teacher</button>
-    <button data-persona="student" class="on">🧑 Student</button>
-  </div>
-  <span id="stageLbl">Student stage</span>
-  <div class="rgroup" id="stageSwitch">
-    <button data-stage="demo" class="on">New (demo)</button>
-    <button data-stage="demoDone">Finished demo</button>
-    <button data-stage="enrolled">Enrolled</button>
-  </div>
-  <span class="rhint">Reviewer toggles only — in production this comes from the session.</span>
-</div>
-
-<!-- ============ TOP BAR (S0) ============ -->
-<div class="topbar">
-  <div class="tb-left">
-    <div class="logo" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" stroke="#11111b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="10.5" cy="15.5" r="1" fill="#11111b"/><circle cx="13.5" cy="17.5" r="1" fill="#11111b"/>
-      </svg>
-    </div>
-    <span class="wordmark">ClassLab</span>
-  </div>
-  <nav class="tb-center">
-    <a class="navpill">Rooms</a>
-    <a class="navpill active">Projects</a>
-    <a class="navpill">Library</a>
-    <a class="navpill">Concepts<span class="badge">3</span></a>
-    <a class="navpill">Portfolio</a>
-  </nav>
-  <div class="tb-right">
-    <span class="gem">💎 600 <span style="color:var(--latte-t3);font-weight:600">/600</span></span>
-    <div class="xpwrap">
-      <span class="lvl">L7</span>
-      <div>
-        <div class="xpbar"><i></i></div>
-        <div class="xptxt tnum">440/575 XP</div>
+<!-- ============================ REVIEWER SWITCHER ============================ -->
+<div class="rev">
+  <div class="rev-in">
+    <span class="rev-tag">👁 Reviewer&nbsp;only <b>·</b> not shown to users</span>
+    <div class="rev-grp">
+      <span>Persona</span>
+      <div class="seg" id="segPersona">
+        <button data-persona="student" aria-pressed="true">Student</button>
+        <button data-persona="teacher" aria-pressed="false">Teacher</button>
       </div>
     </div>
-    <div class="avatar">🦊</div>
+    <div class="rev-grp" id="stageGrp">
+      <span>Student stage</span>
+      <div class="seg" id="segStage">
+        <button data-stage="new" aria-pressed="true">New (demo)</button>
+        <button data-stage="finished" aria-pressed="false">Finished demo</button>
+        <button data-stage="enrolled" aria-pressed="false">Enrolled</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- ============ CONTENT COLUMN ============ -->
-<main class="col">
-  <div id="stage"><!-- rendered by JS --></div>
-</main>
+<!-- ================================ TOP NAV ================================= -->
+<!-- Real light nav (frag-nav), verbatim structure -->
+<header class="nav">
+  <div class="nav-logo">
+    <span style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#cba6f7,#FF2D87); display:flex; align-items:center; justify-content:center;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z"></path><path d="M10 6h4"></path></svg>
+    </span>
+    <span class="hero" style="font-size:16px;">ClassLab</span>
+  </div>
+  <nav class="nav-center">
+    <span class="np">Rooms</span>
+    <span class="np active">Projects</span>
+    <span class="np">Library</span>
+    <span class="np">Concepts<span class="c">3</span></span>
+    <span class="np">Portfolio</span>
+  </nav>
+  <span class="nav-gem">
+    <svg style="vertical-align:-1.5px" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"></path><path d="M11 3 8 9l4 13 4-13-3-6"></path><path d="M2 9h20"></path></svg>
+    600 <span style="color:#9498ab; font-weight:600;">/600</span>
+  </span>
+  <div class="nav-xp">
+    <span class="lvl">11</span>
+    <div style="display:flex; flex-direction:column; gap:3px;">
+      <div class="bar"><i></i></div>
+      <small>440/575 XP</small>
+    </div>
+  </div>
+  <div class="nav-user">
+    <span class="nav-ava">C<i></i></span>
+    <div style="display:flex; flex-direction:column; line-height:1.1;">
+      <span style="font-size:12.5px; font-weight:800; color:#4c4f69;">coder</span>
+      <span style="font-size:10px; color:#9498ab;">#2135</span>
+    </div>
+  </div>
+</header>
+
+<main id="stage" class="wrap"></main>
+<div id="toasts"></div>
 
 <script>
-/* ============================================================
-   DATA (grounded in client/src/data/catalog)
-   ============================================================ */
-var CONCEPT_GRAD = {
-  Commands:"linear-gradient(135deg,#FF2D87,#fab387)",
-  Sequences:"linear-gradient(135deg,#89b4fa,#cba6f7)",
-  Loops:"linear-gradient(135deg,#a6e3a1,#94e2d5)",
-  Variables:"linear-gradient(135deg,#f9e2af,#fab387)",
-  Conditions:"linear-gradient(135deg,#cba6f7,#89b4fa)",
-  Order:"linear-gradient(135deg,#74c7ec,#89b4fa)",
-  Debugging:"linear-gradient(135deg,#f38ba8,#cba6f7)"
-};
+(function(){
+  "use strict";
 
-// The ONE real paid module: coding-fundamentals (9 lessons), grade band 1-2, coding
-var LESSONS = [
-  {id:"tiny-l1-signal",   n:1, title:"First Signal",     art:"/tiny/l1/hook-follow-light.webp", concepts:["Commands"],              status:"done"},
-  {id:"tiny-l2-sneak",    n:2, title:"Sneak In",         art:"/tiny/l2/hook-sneak-in.webp",     concepts:["Commands","Sequences"], status:"done"},
-  {id:"tiny-l3-cat",      n:3, title:"Cat & Mouse",      art:"/tiny/l3/hook-cat.webp",          concepts:["Sequences","Order"],    status:"done"},
-  {id:"tiny-l4-splash",   n:4, title:"Splash Zone",      art:"/tiny/l4/sink-splash.webp",       concepts:["Loops"],                status:"here", step:9, total:14},
-  {id:"tiny-l5-guard",    n:5, title:"Guard the Cat",    art:"/tiny/l5/cat-guard.webp",         concepts:["Loops","Conditions"],   status:"next"},
-  {id:"tiny-l6-count",    n:6, title:"Count the Coins",  art:"/tiny/l6/hook.webp",              concepts:["Variables"],            status:"locked"},
-  {id:"tiny-l7-wall",     n:7, title:"The Big Wall",     art:"/tiny/l7/hook.webp",              concepts:["Loops","Variables"],    status:"locked"},
-  {id:"tiny-l8-path",     n:8, title:"Choose Your Path", art:"/tiny/l8/hook.webp",              concepts:["Conditions"],           status:"locked"},
-  {id:"tiny-l9-synthesis",n:9, title:"Grand Synthesis",  art:"/tiny/l9/hook.webp",              concepts:["Loops","Conditions","Variables"], status:"finale"}
-];
-var MODULE = {
-  id:"coding-fundamentals", title:"Coding Fundamentals", grade:"1-2", course:"coding",
-  desc:"Learn to think in code — commands, loops, and variables — through a year-long pixel adventure.",
-  art:"/tiny/l1/hook-follow-light.webp",
-  concepts:["Commands","Loops","Variables"],
-  done:3, total:9
-};
-// coming-soon ghost modules (so grade 1-2 reads as a complete curriculum)
-var GHOSTS = [
-  {title:"Pizza Fractions", art:"/tiny/pizza/nonna-apron.webp", meta:"Grade 1-2 · Math crossover"},
-  {title:"World Cup Data",  art:"/tiny/football/the-final.webp", meta:"Grade 1-2 · Data"}
-];
-// The single demo project (one linked project)
-var DEMO = {
-  id:"demo-first-goal", title:"First Goal", art:"/tiny/football/first-goal.webp",
-  concept:"Commands", concepts:["Commands","Sequences"],
-  desc:"Score your first goal by giving the striker the right commands in the right order.",
-  step:3, total:8
-};
+  /* ------------------------------ DATA ------------------------------ */
+  var MODULES = [
+    { id:"coding-fundamentals", title:"Coding Fundamentals", sub:"Tiny & the Giant World",
+      desc:"Guide Tiny through the giant house and garden to find Pib — one room, one skill at a time.",
+      grades:[1,2], gradeLabel:"Grade 1-2", lessons:9, done:2, status:"prog",
+      cover:"/tiny/l1/hook-follow-light.webp", tags:["Commands","Loops","Variables"], hasDetail:true },
+    { id:"create-with-ai", title:"Create with AI", sub:"Prompt, paint & design",
+      desc:"You direct, the AI draws — invent characters, scenes and art with your own words.",
+      grades:[2,3], gradeLabel:"Grade 2-3", lessons:5, done:0, status:"new",
+      cover:"/robo/slide-4.webp", tags:["Events","AI as a tool"] },
+    { id:"make-a-game", title:"Make a Game", sub:"Sprites, scores & rules",
+      desc:"Build your own tap-and-dodge game and share it with the whole class.",
+      grades:[2,3], gradeLabel:"Grade 2-3", lessons:6, done:0, status:"soon",
+      cover:"/demo/archery/bg-night.webp", tags:["Events","Conditionals"] },
+    { id:"story-studio", title:"Story Studio", sub:"Direct your own storybook",
+      desc:"Direct AI to paint, animate and voice a storybook that's all yours.",
+      grades:[2], gradeLabel:"Grade 2", lessons:5, done:0, status:"soon",
+      cover:"/robo/slide-2.webp", tags:["Synthesis"] }
+  ];
 
-var GRADES = [
-  {v:"K-2", label:"K–2",  live:false},
-  {v:"1-2", label:"1–2",  live:true, note:"1 module"},
-  {v:"3-5", label:"3–5",  live:false},
-  {v:"5-6", label:"5–6",  live:false},
-  {v:"7-8", label:"7–8",  live:false}
-];
-var COURSES = [
-  {v:"coding", label:"Coding", live:true},
-  {v:"math",   label:"Math",   live:false}
-];
+  var DEMOS = [
+    { id:"world-cup", title:"World Cup Coder", desc:"Code your striker all the way to the World Cup final.",
+      grades:[2,3], gradeLabel:"Grade 2-3", mins:"~30 min", cover:"/tiny/football/first-goal.webp",
+      doneCover:"/tiny/football/the-final.webp", tags:["Events","Variables","Loops"] },
+    { id:"robo", title:"Robo's Big Day Out", desc:"Find the rocket parts, paint it with AI, and blast Robo home.",
+      grades:[1,2], gradeLabel:"Grade 1-2", mins:"~35 min", cover:"/robo/slide-1.webp",
+      tags:["Sequencing","Loops","AI"] },
+    { id:"pizza", title:"Pizza Fractions", desc:"Slice pizzas for Nonna and master halves, quarters and eighths.",
+      grades:[2,3], gradeLabel:"Grade 2-3", mins:"~25 min", cover:"/tiny/pizza/nonna-apron.webp",
+      tags:["Fractions","Sequencing"] },
+    { id:"archery", title:"Archery Arcade", desc:"Aim, time your release, and code the scoreboard to keep score.",
+      grades:[3], gradeLabel:"Grade 3", mins:"~20 min", cover:"/demo/archery/bg-day.webp",
+      tags:["Events","Coordinates"] }
+  ];
 
-/* ============================================================
-   STATE
-   ============================================================ */
-var S = {
-  persona:"student",   // teacher | student
-  stage:"demo",        // demo | demoDone | enrolled  (student only)
-  grade:"1-2",         // teacher/enrolled filter  (default = only live band)
-  course:"coding",     // default = only live course
-  view:"catalog",      // catalog | module | lesson
-  lessonN:4            // selected lesson for lesson detail
-};
+  var CF_LESSONS = [
+    { n:1, title:"Follow the Light",      tag:"Commands",          status:"done",  stars:5, cover:"/tiny/l1/hook-follow-light.webp" },
+    { n:2, title:"Sneak Inside",          tag:"Sequencing",        status:"done",  stars:4, cover:"/tiny/l2/hook-sneak-in.webp" },
+    { n:3, title:"Meet the Cat",          tag:"Sequencing",        status:"prog",  step:"Step 4", of:12, pct:33, cover:"/tiny/l3/hook-cat.webp" },
+    { n:4, title:"Dodge the Drips",       tag:"Loops",             status:"next",  cover:"/tiny/l4/sink-splash.webp" },
+    { n:5, title:"Guard the Cat",         tag:"Decisions",         status:"todo",  cover:"/tiny/l5/cat-guard.webp" },
+    { n:6, title:"Crumbs for the Road",   tag:"Variables",         status:"todo",  cover:"/tiny/l6/hook.webp" },
+    { n:7, title:"Through the Leaves",    tag:"Loops",             status:"locked", unlock:"Finish Lesson 6", cover:"/tiny/l7/hook.webp" },
+    { n:8, title:"The Great Stairs",      tag:"Loops - Decisions", status:"locked", unlock:"Finish Lesson 7", cover:"/tiny/l8/hook.webp" },
+    { n:9, title:"The Last Stretch",      tag:"Synthesis",         status:"locked", unlock:"Finish Lesson 8", cover:"/tiny/l9/hook.webp" }
+  ];
 
-/* ============================================================
-   HELPERS
-   ============================================================ */
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function conceptChips(list){return list.map(function(c){return '<span class="cpill">'+esc(c)+'</span>';}).join("");}
-function pct(done,total){return Math.round(done/total*100);}
-function paidModuleFor(grade,course){return (grade==="1-2" && course==="coding") ? MODULE : null;}
-function gradeLabel(v){var g=GRADES.filter(function(x){return x.v===v;})[0];return g?g.label:v;}
-function courseLabel(v){var c=COURSES.filter(function(x){return x.v===v;})[0];return c?c.label:v;}
+  var LINKED_DEMO = "world-cup"; // the single demo a child is linked to
 
-/* ============================================================
-   RENDER: catalog header filters (native selects styled as pills)
-   ============================================================ */
-function filtersHTML(){
-  var g = GRADES.map(function(x){
-    var tag = x.live ? " · Live" : " · Coming soon";
-    return '<option value="'+x.v+'"'+(x.v===S.grade?" selected":"")+'>Grade: '+x.label+tag+'</option>';
-  }).join("");
-  var c = COURSES.map(function(x){
-    var tag = x.live ? " · Live" : " · Coming soon";
-    return '<option value="'+x.v+'"'+(x.v===S.course?" selected":"")+'>Course: '+x.label+tag+'</option>';
-  }).join("");
-  return ''+
-   '<div class="filters">'+
-     '<label class="searchpill">🔍 <input type="text" placeholder="Search" aria-label="Search projects"></label>'+
-     '<select class="fpill" id="gradeSel" aria-label="Filter by grade">'+g+'</select>'+
-     '<select class="fpill" id="courseSel" aria-label="Filter by course">'+c+'</select>'+
-   '</div>';
-}
+  /* ------------------------------ STATE ------------------------------ */
+  var state = { persona:"student", stage:"new", view:"catalog", moduleId:null, grade:"all", course:"all" };
 
-/* ============================================================
-   RENDER: module banners grid (featured real + ghosts, or S6)
-   ============================================================ */
-function bannerHTML(m, teacher){
-  var p = pct(m.done,m.total);
-  var state = m.done>0
-     ? '<span class="statebadge sb-prog">● In progress</span>'
-     : '<span class="statebadge sb-new">✦ New</span>';
-  var tprev = teacher ? '<span class="statebadge sb-tprev" style="margin-left:6px">◆ Teacher preview</span>' : '';
-  var cta = m.done>0 ? "Continue →" : "Start →";
-  return '<div class="banner featured" data-open-module="'+esc(m.id)+'" role="button" tabindex="0">'+
-    '<div class="bg"><img src="'+esc(m.art)+'" alt=""></div>'+
-    '<div class="scrim"></div>'+
-    '<div class="in">'+
-      '<div>'+state+tprev+'</div>'+
-      '<div class="meta">'+m.total+' lessons · Grade '+esc(m.grade)+'</div>'+
-      '<h3>'+esc(m.title)+'</h3>'+
-      '<p class="desc">'+esc(m.desc)+'</p>'+
-      '<div class="chips">'+conceptChips(m.concepts)+'</div>'+
-      '<div class="foot">'+
-        '<div class="pbar"><i style="width:'+p+'%"></i></div>'+
-        '<span class="frac tnum">'+m.done+'/'+m.total+'</span>'+
-        '<span class="go">'+cta+'</span>'+
-      '</div>'+
-    '</div></div>';
-}
-function ghostHTML(g){
-  return '<div class="banner ghost">'+
-    '<div class="bg"><img src="'+esc(g.art)+'" alt=""></div>'+
-    '<div class="scrim"></div>'+
-    '<div class="in">'+
-      '<div><span class="statebadge sb-soon">⏱ Coming soon</span></div>'+
-      '<div class="meta">'+esc(g.meta)+'</div>'+
-      '<h3>'+esc(g.title)+'</h3>'+
-      '<p class="desc">Part of next year\'s adventure.</p>'+
-    '</div></div>';
-}
-function bannersGridHTML(teacher){
-  var m = paidModuleFor(S.grade,S.course);
-  if(!m) return comingSoonBlockHTML();
-  return '<div class="banners">'+ bannerHTML(m, teacher)+ GHOSTS.map(ghostHTML).join("")+ '</div>';
-}
-
-/* ============================================================
-   RENDER: coming-soon block (S6) — in-place, never a dead end
-   ============================================================ */
-function comingSoonBlockHTML(){
-  var subject = S.course==="math" ? "Math" : "Coding";
-  return '<div class="soon-block">'+
-    '<div class="soon-mascot">🚧</div>'+
-    '<h3>'+esc(subject)+' for Grade '+esc(gradeLabel(S.grade))+' is coming soon</h3>'+
-    '<p>We\'re building this year\'s adventure. Grades 1–2 Coding are live now.</p>'+
-    '<button class="btn-cta" id="resetTo12">Preview Grade 1–2 →</button>'+
-   '</div>';
-}
-
-/* ============================================================
-   RENDER: vertical lesson journey (module detail body)
-   ============================================================ */
-function journeyRow(l, teacher){
-  var nodeCls="node", nodeIcon=l.n, rowCls="jrow", cta='<span class="go">Start →</span>', sub="";
-  if(l.status==="done"){nodeCls+=" done";nodeIcon="✓";cta='<span class="go muted">Replay ↺</span>';sub='<div class="ls">✓ Completed · ★★★</div>';}
-  else if(l.status==="here"){nodeCls+=" here";rowCls+=" here";nodeIcon="▶";cta='<span class="go">Resume</span>';
-     sub='<div class="ls tnum">● You are here · Step '+l.step+' of '+l.total+'</div>'+
-         '<div class="pbar jminp" style="margin-top:6px"><i style="width:'+pct(l.step,l.total)+'%"></i></div>';}
-  else if(l.status==="next"){cta='<span class="go">Start →</span>';sub='<div class="ls">Up next</div>';}
-  else if(l.status==="finale"){nodeCls+=" finale";nodeIcon="🏆";sub='<div class="ls">🏆 Finale</div>';cta='<span class="go muted">Locked</span>';}
-  else if(l.status==="locked"){rowCls+=" locked";nodeIcon="🔒";sub='<div class="ls">🔒 Finish Lesson '+(l.n-1)+' to unlock</div>';cta='<span class="go muted">Locked</span>';}
-  // teacher preview: everything openable, no locks
-  if(teacher){
-    rowCls="jrow"+(l.status==="here"?" here":"");
-    cta='<span class="go">Open →</span>';
-    if(l.status==="locked"||l.status==="finale"){sub='<div class="ls"><span class="statebadge sb-tprev">◆ Teacher preview</span></div>';}
+  /* ------------------------------ HELPERS ------------------------------ */
+  var stageEl = document.getElementById("stage");
+  var FALLBACK = "/home-backdrop.webp";
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function img(src){ return '<img src="'+src+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\''+FALLBACK+'\'">'; }
+  function findModule(id){ for(var i=0;i<MODULES.length;i++){ if(MODULES[i].id===id) return MODULES[i]; } return null; }
+  function byGrade(item){ return state.grade==="all" || item.grades.indexOf(Number(state.grade))>=0; }
+  function star(fill){
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="'+(fill?"#f2a30a":"none")+'" stroke="'+(fill?"#f2a30a":"#d7cfe8")+'" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
   }
-  var thumbCls = "jthumb"+((l.status==="locked"||l.status==="finale")&&!teacher?" locked":"");
-  return '<div class="'+rowCls+'" data-open-lesson="'+l.n+'" role="button" tabindex="0">'+
-     '<div class="spine"><div class="'+nodeCls+'">'+nodeIcon+'</div></div>'+
-     '<div class="'+thumbCls+'"><img src="'+esc(l.art)+'" alt=""></div>'+
-     '<div class="jbody"><p class="lt">Lesson '+l.n+' · '+esc(l.title)+'</p>'+
-        '<div class="lc">'+conceptChips(l.concepts)+'</div>'+sub+'</div>'+
-     '<div class="jcta">'+cta+'</div>'+
-   '</div>';
-}
-function journeyHTML(teacher){
-  return '<div class="journey">'+LESSONS.map(function(l){return journeyRow(l,teacher);}).join("")+'</div>';
-}
+  function stars(n){ var o=""; for(var i=0;i<5;i++){o+=star(i<n);} return '<span class="stars">'+o+'</span>'; }
 
-/* light-theme timeline (teacher-facing option) */
-function ltTimelineHTML(){
-  var items = LESSONS.map(function(l){
-    var cls="lt-node", ic=l.n;
-    if(l.status==="done"){cls+=" done";ic="✓";}
-    else if(l.status==="here"){cls+=" cur";ic="▶";}
-    else if(l.status==="finale"){cls+=" fin";ic="🏆";}
-    else if(l.status==="locked"){cls+=" lock";ic="🔒";}
-    return '<div class="lt-item"><div class="'+cls+'">'+ic+'</div><span class="name">Lesson '+l.n+' · '+esc(l.title)+'</span></div>';
-  }).join("");
-  var checks = MODULE.concepts.concat(["Sequences","Conditions"]).map(function(c){return '<div class="lt-check"><span class="cx">✓</span> '+esc(c)+'</div>';}).join("");
-  return '<div class="lt-panel">'+
-    '<div><div class="lt-h">Lesson timeline</div><div class="lt-timeline">'+items+'</div></div>'+
-    '<div class="lt-rail">'+
-      '<div class="lt-h">Progress</div>'+
-      '<div class="ring"><i>'+MODULE.done+'/'+MODULE.total+'</i></div>'+
-      '<div class="lt-h" style="margin-top:14px">Concepts you\'ll learn</div>'+checks+
-      '<div class="lt-h" style="margin-top:14px">Skills</div>'+
-      '<div class="lt-check"><span class="cx">◆</span> Problem solving</div>'+
-      '<div class="lt-check"><span class="cx">◆</span> Sequencing</div>'+
-    '</div></div>';
-}
+  /* ------------------------------ TOASTS ------------------------------ */
+  function toast(msg, icon){
+    var host=document.getElementById("toasts");
+    var el=document.createElement("div"); el.className="toast";
+    el.innerHTML='<span class="i">'+(icon||"✨")+'</span><span>'+esc(msg)+'</span>';
+    host.appendChild(el);
+    setTimeout(function(){ el.classList.add("out"); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },320); }, 2600);
+  }
 
-/* ============================================================
-   SCREEN S5: Teacher catalog (lands here, NO gate)
-   ============================================================ */
-function renderTeacherCatalog(){
-  return ''+
-   '<div class="cat-head"><h1>Projects</h1>'+filtersHTML()+'</div>'+
-   '<div class="ctxbar">👩‍🏫 Previewing <b>Grade '+esc(gradeLabel(S.grade))+' · '+esc(courseLabel(S.course))+'</b> — this is what your students see. Locked items are marked ◆ Teacher preview.</div>'+
-   bannersGridHTML(true);
-}
-
-/* ============================================================
-   SCREEN S2: Enrolled catalog
-   ============================================================ */
-function renderEnrolled(){
-  var here = LESSONS.filter(function(l){return l.status==="here";})[0];
-  var continueHero = here ? (''+
-    '<div class="chip" style="margin:22px 0 12px">🔥 Continue your adventure</div>'+
-    '<div class="hero">'+
-      '<div class="hero-art"><img src="'+esc(here.art)+'" alt=""><div class="scrim"></div>'+
-        '<div class="badge"><span class="statebadge sb-here">● You are here</span></div></div>'+
-      '<div class="hero-body">'+
-        '<div class="chip">'+esc(here.concepts[0])+'</div>'+
-        '<h2>Lesson '+here.n+' · '+esc(here.title)+'</h2>'+
-        '<p>Keep the loop running — you\'re over halfway through this lesson.</p>'+
-        '<div style="max-width:320px"><div class="pbar"><i style="width:'+pct(here.step,here.total)+'%"></i></div>'+
-          '<div style="font-size:12px;color:var(--sub0);margin-top:6px" class="tnum">Step '+here.step+' of '+here.total+' · Up next: Nested loops</div></div>'+
+  /* ------------------------------ CARD PARTS ------------------------------ */
+  function badgeFor(status){
+    if(status==="prog")   return '<span class="badge prog"><span class="d"></span>In progress</span>';
+    if(status==="done")   return '<span class="badge done"><span class="d"></span>Done</span>';
+    if(status==="soon")   return '<span class="badge soon">🔒 Soon</span>';
+    return "";
+  }
+  function ctaForModule(m){
+    if(m.status==="prog")  return '<button class="btn sm" data-action="open" data-module="'+m.id+'">Continue →</button>';
+    if(m.status==="new")   return '<button class="btn sm" data-action="open" data-module="'+m.id+'">Start →</button>';
+    if(m.status==="soon")  return '<button class="btn mute" data-action="notify" data-title="'+esc(m.title)+'">Notify me</button>';
+    return '<button class="btn sm" data-action="open" data-module="'+m.id+'">Open →</button>';
+  }
+  function moduleCard(m){
+    var prog = (m.status==="prog") ?
+      '<div class="barrow" style="flex:1"><div class="bar thin"><i style="width:'+Math.round(m.done/m.lessons*100)+'%"></i></div><span class="cnt">'+m.done+'<s>/'+m.lessons+'</s></span></div>' :
+      '<span class="cmeta" style="flex:1">'+m.lessons+' lessons</span>';
+    var openable = (m.status!=="soon");
+    return ''+
+    '<article class="card '+(m.status==="prog"?"hi":"")+' '+(m.status==="soon"?"soon":"")+' '+(openable?"link":"")+'"'+(openable?' data-action="open" data-module="'+m.id+'"':'')+'>'+
+      '<div class="cover '+(m.status==="soon"?"dim":"")+'">'+img(m.cover)+badgeFor(m.status)+
+        (m.status==="new"?'<span class="chip">✦ New</span>':"")+
       '</div>'+
-      '<div class="hero-cta-col"><button class="btn-cta pulse" data-open-lesson="'+here.n+'">▶ Keep going</button></div>'+
-    '</div>') : '';
-  return ''+
-   '<div class="greet-head"><h1>Hey, coder 👋</h1>'+
-     '<div class="statepills">'+
-       '<span class="spill grad">All · 9</span>'+
-       '<span class="spill"><span class="dot" style="background:var(--yellow)"></span> In progress · 1</span>'+
-       '<span class="spill"><span class="dot" style="background:var(--green)"></span> Done · 3</span>'+
-     '</div></div>'+
-   continueHero+
-   '<div class="section-lbl">Your modules</div>'+
-   bannersGridHTML(false);
-}
+      '<div class="cbody">'+
+        '<div class="ctitle">'+esc(m.title)+'</div>'+
+        '<div class="cmeta">'+m.gradeLabel+' · '+m.lessons+' lessons</div>'+
+        '<div class="cdesc">'+esc(m.desc)+'</div>'+
+        '<div class="tags">'+m.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>'+
+        '<div class="cfoot">'+prog+ctaForModule(m)+'</div>'+
+      '</div>'+
+    '</article>';
+  }
+  function demoCard(d){
+    return ''+
+    '<article class="card link" data-action="play" data-title="'+esc(d.title)+'">'+
+      '<div class="cover">'+img(d.cover)+
+        '<span class="chip demo">Demo</span>'+
+        (d.mins?'<span class="chip mins" style="top:auto;bottom:10px;right:10px">▶ '+esc(d.mins)+'</span>':"")+
+      '</div>'+
+      '<div class="cbody">'+
+        '<div class="ctitle">'+esc(d.title)+'</div>'+
+        '<div class="cmeta">'+d.gradeLabel+' · free to try</div>'+
+        '<div class="cdesc">'+esc(d.desc)+'</div>'+
+        '<div class="tags">'+d.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>'+
+        '<div class="cfoot"><span class="cmeta" style="flex:1">One-off project</span>'+
+          '<button class="btn sm" data-action="play" data-title="'+esc(d.title)+'">▶ Play</button></div>'+
+      '</div>'+
+    '</article>';
+  }
 
-/* ============================================================
-   SCREEN S3: Module detail
-   ============================================================ */
-function renderModuleDetail(teacher){
-  var m = MODULE, p = pct(m.done,m.total);
-  return ''+
-   '<div class="crumb">'+
-     '<a class="back" data-goto="catalog">← All modules</a>'+
-     '<span class="path">Projects / Modules / <b>'+esc(m.title)+'</b></span>'+
-   '</div>'+
-   '<div class="hero">'+
-     '<div class="hero-art"><img src="'+esc(m.art)+'" alt=""><div class="scrim"></div>'+
-       '<div class="badge"><span class="statebadge sb-prog">● In progress</span></div></div>'+
-     '<div class="hero-body">'+
-       '<div class="meta" style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ov0);font-weight:700">'+m.total+' lessons · Grade '+esc(m.grade)+'</div>'+
-       '<h2>'+esc(m.title)+'</h2>'+
-       '<p>'+esc(m.desc)+'</p>'+
-       '<div class="chips" style="display:flex;gap:6px;flex-wrap:wrap">'+conceptChips(m.concepts)+'</div>'+
-       '<div style="max-width:340px"><div class="pbar"><i style="width:'+p+'%"></i></div>'+
-         '<div style="font-size:12px;color:var(--sub0);margin-top:6px" class="tnum">'+m.done+'/'+m.total+' done</div></div>'+
-     '</div>'+
-     '<div class="hero-cta-col"><button class="btn-cta pulse" data-open-lesson="4">'+(teacher?'Open Lesson 4':'Continue Lesson 4')+'</button></div>'+
-   '</div>'+
-   '<div class="section-lbl">'+(teacher?'Lesson journey (student view)':'Your journey')+'</div>'+
-   journeyHTML(teacher)+
-   (teacher ? ltTimelineHTML() : '');
-}
-
-/* ============================================================
-   SCREEN S4: Lesson detail
-   ============================================================ */
-function renderLessonDetail(teacher){
-  var l = LESSONS.filter(function(x){return x.n===S.lessonN;})[0] || LESSONS[3];
-  var stepsData = ["Watch the story hook","Meet today's concept","Try a guided puzzle","Build it yourself","Debug a tricky case","Finish & earn stars"];
-  var steps = stepsData.map(function(s,i){
-    return '<div class="step"><div class="num">'+(i+1)+'</div><div class="st">'+esc(s)+'</div>'+
-      '<div class="sgo">'+(teacher?'Open →':(i<2?'Done ✓':'▶'))+'</div></div>';
-  }).join("");
-  var stepline = l.status==="here" ? ('Step '+l.step+' of '+l.total) : (l.status==="done"?"Completed ✓":"Not started");
-  var cta = teacher ? 'Open →' : (l.status==="here"?"Resume":(l.status==="done"?"Replay ↺":"▶ Play"));
-  return ''+
-   '<div class="crumb">'+
-     '<a class="back" data-goto="module">← '+esc(MODULE.title)+'</a>'+
-     '<span class="path">Projects / '+esc(MODULE.title)+' / <b>Lesson '+l.n+'</b></span>'+
-   '</div>'+
-   '<div class="hero">'+
-     '<div class="hero-art"><img src="'+esc(l.art)+'" alt=""><div class="scrim"></div></div>'+
-     '<div class="hero-body">'+
-       '<div class="chips" style="display:flex;gap:6px;flex-wrap:wrap">'+conceptChips(l.concepts)+'</div>'+
-       '<h2>Lesson '+l.n+' · '+esc(l.title)+'</h2>'+
-       '<p>Follow the story, meet the concept, then build and debug your own solution.</p>'+
-       '<div class="tnum" style="font-size:12.5px;color:var(--sub0)">'+stepline+'</div>'+
-     '</div>'+
-     '<div class="hero-cta-col"><button class="btn-cta pulse">'+cta+'</button></div>'+
-   '</div>'+
-   '<div class="section-lbl">What you\'ll do</div>'+
-   '<div class="steps">'+steps+'</div>';
-}
-
-/* ============================================================
-   SCREEN S1: Demo project
-   ============================================================ */
-function renderDemo(){
-  var d = DEMO;
-  var peekTiles = ''+
-    '<div class="peek"><img src="'+esc(d.art)+'" alt=""><div class="ov"><span>The story hook</span></div></div>'+
-    '<div class="peek concept" style="background:'+CONCEPT_GRAD.Commands+'"><div><div class="ct">Commands</div><div class="cs">Concept card</div></div></div>'+
-    '<div class="peek concept" style="background:'+CONCEPT_GRAD.Sequences+'"><div><div class="ct">Sequences</div><div class="cs">Concept card</div></div></div>';
-  return ''+
-   '<div class="cat-head"><h1>Your demo project</h1></div>'+
-   '<div class="hero" style="margin-top:8px">'+
-     '<div class="hero-art"><img src="'+esc(d.art)+'" alt=""><div class="scrim"></div>'+
-       '<div class="badge"><span class="statebadge sb-new">✦ New</span></div></div>'+
-     '<div class="hero-body">'+
-       '<div class="chip">'+esc(d.concept)+'</div>'+
-       '<h2>'+esc(d.title)+'</h2>'+
-       '<p>'+esc(d.desc)+'</p>'+
-     '</div>'+
-     '<div class="hero-cta-col"><button class="btn-cta pulse">▶ Play</button>'+
-       '<span style="font-size:11px;color:var(--ov0);text-align:center">~10 min</span></div>'+
-   '</div>'+
-   '<div class="ccstrip"><div class="lbl">What you\'ll learn</div>'+
-     '<div class="chips">'+conceptChips(d.concepts.concat(["Order","Debugging"]))+'</div></div>'+
-   '<div class="section-lbl">Peek inside</div>'+
-   '<div class="grid3">'+peekTiles+'</div>';
-}
-
-/* ============================================================
-   SCREEN S1b: Demo done
-   ============================================================ */
-function renderDemoDone(){
-  var lockedBanners = '<div class="banners" style="margin-top:14px">'+
-    '<div class="banner featured locked">'+
-      '<div class="bg"><img src="'+esc(MODULE.art)+'" alt=""></div><div class="scrim"></div>'+
-      '<div class="lock">🔒</div>'+
-      '<div class="in"><div><span class="statebadge sb-soon">🔒 Locked</span></div>'+
-        '<div class="meta">'+MODULE.total+' lessons · Grade '+esc(MODULE.grade)+'</div>'+
-        '<h3>'+esc(MODULE.title)+'</h3>'+
-        '<p class="desc">'+esc(MODULE.desc)+'</p>'+
-        '<div class="chips">'+conceptChips(MODULE.concepts)+'</div></div></div>'+
-    GHOSTS.map(function(g){return '<div class="banner ghost locked">'+
-      '<div class="bg"><img src="'+esc(g.art)+'" alt=""></div><div class="scrim"></div>'+
-      '<div class="in"><div><span class="statebadge sb-soon">🔒 Locked</span></div>'+
-      '<div class="meta">'+esc(g.meta)+'</div><h3>'+esc(g.title)+'</h3></div></div>';}).join("")+
+  /* ------------------------------ VIEWS ------------------------------ */
+  function teacherBar(){
+    if(state.persona!=="teacher") return "";
+    function gradeOpt(v,l){ return '<option value="'+v+'"'+(state.grade===v?" selected":"")+'>'+l+'</option>'; }
+    function courseOpt(v,l){ return '<option value="'+v+'"'+(state.course===v?" selected":"")+'>'+l+'</option>'; }
+    var courses = MODULES.map(function(m){ return courseOpt(m.id, m.title); }).join("");
+    return ''+
+    '<div class="tchbar">'+
+      '<span class="lead">🎓 Teacher</span>'+
+      '<span class="select"><select id="selCourse" aria-label="Course">'+courseOpt("all","Course: All")+courses+'</select></span>'+
+      '<span class="select"><select id="selGrade" aria-label="Grade">'+
+        gradeOpt("all","Grade: All")+gradeOpt("1","Grade 1")+gradeOpt("2","Grade 2")+gradeOpt("3","Grade 3")+
+      '</select></span>'+
+      '<span class="hint">Browse any grade — a student sees only their own.</span>'+
     '</div>';
-  return ''+
-   '<div class="hero win" style="margin-top:8px">'+
-     '<div class="hero-art"><img src="/tiny/football/the-final.webp" alt=""><div class="scrim"></div>'+
-       '<div class="badge"><span class="statebadge sb-done">✓ Completed</span></div></div>'+
-     '<div class="hero-body">'+
-       '<div class="confetti">🎉</div>'+
-       '<h2>Nice work — demo complete!</h2>'+
-       '<p>You gave the striker the perfect sequence of commands. There\'s a whole year of adventures waiting.</p>'+
-     '</div>'+
-     '<div class="hero-cta-col"><a class="btn-cta pulse" href="https://brightchamps.com" target="_blank" rel="noopener">Unlock the full year →</a></div>'+
-   '</div>'+
-   '<div class="section-lbl">What\'s behind the wall</div>'+
-   lockedBanners;
-}
-
-/* ============================================================
-   ROUTER
-   ============================================================ */
-function render(){
-  var stage = document.getElementById("stage");
-  var isStudent = S.persona==="student";
-  document.getElementById("stageSwitch").hidden = !isStudent;
-  document.getElementById("stageLbl").style.display = isStudent ? "" : "none";
-
-  var html="";
-  if(S.persona==="teacher"){
-    if(S.view==="module") html=renderModuleDetail(true);
-    else if(S.view==="lesson") html=renderLessonDetail(true);
-    else html=renderTeacherCatalog();            // S5 — lands here, NO gate
-  } else {
-    if(S.stage==="demo") html=renderDemo();
-    else if(S.stage==="demoDone") html=renderDemoDone();
-    else {
-      if(S.view==="module") html=renderModuleDetail(false);
-      else if(S.view==="lesson") html=renderLessonDetail(false);
-      else html=renderEnrolled();
-    }
   }
-  stage.innerHTML=html;
-  wire();
-}
 
-/* ============================================================
-   EVENT WIRING (delegated per-render)
-   ============================================================ */
-function wire(){
-  var stage=document.getElementById("stage");
-  var g=stage.querySelector("#gradeSel");
-  if(g) g.addEventListener("change",function(){S.grade=this.value;S.view="catalog";render();});
-  var c=stage.querySelector("#courseSel");
-  if(c) c.addEventListener("change",function(){S.course=this.value;S.view="catalog";render();});
-  var reset=stage.querySelector("#resetTo12");
-  if(reset) reset.addEventListener("click",function(){S.grade="1-2";S.course="coding";S.view="catalog";render();});
-  stage.querySelectorAll("[data-open-module]").forEach(function(node){
-    var go=function(){S.view="module";render();window.scrollTo(0,0);};
-    node.addEventListener("click",go);
-    node.addEventListener("keydown",function(e){if(e.key==="Enter")go();});
-  });
-  stage.querySelectorAll("[data-open-lesson]").forEach(function(node){
-    var go=function(){S.lessonN=parseInt(node.getAttribute("data-open-lesson"),10);S.view="lesson";render();window.scrollTo(0,0);};
-    node.addEventListener("click",go);
-    node.addEventListener("keydown",function(e){if(e.key==="Enter")go();});
-  });
-  stage.querySelectorAll("[data-goto]").forEach(function(node){
-    node.addEventListener("click",function(){S.view=node.getAttribute("data-goto");render();window.scrollTo(0,0);});
-  });
-}
+  function catalog(){
+    var mods  = MODULES.filter(byGrade).filter(function(m){ return state.course==="all" || m.id===state.course; });
+    var demos = DEMOS.filter(byGrade).filter(function(){ return state.course==="all"; });
+    var greetName = state.persona==="teacher" ? "Ms. Rivera" : "coder";
 
-/* review switcher */
-document.getElementById("personaSwitch").addEventListener("click",function(e){
-  var b=e.target.closest("button");if(!b)return;
-  S.persona=b.getAttribute("data-persona");S.view="catalog";
-  this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});
-  render();window.scrollTo(0,0);
-});
-document.getElementById("stageSwitch").addEventListener("click",function(e){
-  var b=e.target.closest("button");if(!b)return;
-  S.stage=b.getAttribute("data-stage");S.view="catalog";
-  this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});
-  render();window.scrollTo(0,0);
-});
+    var inprog=0, done=0;
+    MODULES.forEach(function(m){ if(m.status==="prog") inprog++; if(m.status==="done") done++; });
 
-render();
+    var current = findModule("coding-fundamentals");
+    var curLesson = CF_LESSONS[2]; // Meet the Cat
+
+    var contHero = (state.course==="all" && byGrade(current)) ? (
+      '<section class="cont">'+
+        '<div class="cont-cover">'+img(curLesson.cover)+'<div class="ov"></div>'+
+          '<span class="flag">● In progress</span></div>'+
+        '<div class="cont-body">'+
+          '<div class="eyebrow">🔥 Continue your adventure</div>'+
+          '<div class="cont-title"><b>Lesson 3 · Meet the Cat</b><span class="tag">Sequencing</span></div>'+
+          '<div class="barrow"><div class="bar" style="max-width:320px"><i style="width:33%"></i></div>'+
+            '<span class="cnt">Step 4 <s>of 12</s></span></div>'+
+          '<div class="cont-sub">Up next: sneak across the living room without waking the cat.</div>'+
+        '</div>'+
+        '<div class="cont-cta"><button class="btn lg" data-action="continue" data-title="Coding Fundamentals — Lesson 3">▶ Keep going</button></div>'+
+      '</section>'
+    ) : "";
+
+    var filterPills =
+      '<div class="pills">'+
+        '<span class="pill on">All · '+(mods.length+demos.length)+'</span>'+
+        '<span class="pill"><span class="dot" style="background:#f2a30a"></span>In progress · '+inprog+'</span>'+
+        '<span class="pill"><span class="dot" style="background:#40a02b"></span>Done · '+done+'</span>'+
+      '</div>';
+
+    var modsHtml = mods.length ? mods.map(moduleCard).join("") :
+      '<div class="cdesc" style="grid-column:1/-1; padding:24px; text-align:center; color:var(--muted3)">No modules for this grade yet.</div>';
+    var demosHtml = demos.map(demoCard).join("");
+
+    return ''+
+    '<div class="greet">'+
+      '<div><h2 class="hero">Hey, '+esc(greetName)+' 👋</h2>'+
+        '<div class="sub">'+(state.persona==="teacher"
+            ? "Everything your class can build — pick a module or a quick project."
+            : "Pick up where you left off, or start something new.")+'</div></div>'+
+      filterPills+
+    '</div>'+
+    teacherBar()+
+    contHero+
+    '<div class="seclabel"><span class="t">Modules</span><span class="h">multi-lesson worlds — progress is saved as you go</span><span class="sp"></span></div>'+
+    '<div class="grid">'+modsHtml+'</div>'+
+    '<div class="seclabel"><span class="t">Demo projects</span><span class="h">free one-off builds — great for a first taste</span><span class="sp"></span></div>'+
+    '<div class="grid">'+demosHtml+'</div>';
+  }
+
+  function newDemo(){
+    var d = DEMOS.filter(function(x){return x.id===LINKED_DEMO;})[0] || DEMOS[0];
+    var learn = [
+      { ic:"🎯", b:"Events", p:"Make the ball move the instant you tap — code that reacts to the player." },
+      { ic:"🧮", b:"Variables", p:"Keep the score and update it every time your striker finds the net." },
+      { ic:"🔁", b:"Loops", p:"Run the crowd cheer and the clock again and again without repeating yourself." }
+    ];
+    var teaser = DEMOS.filter(function(x){return x.id!==d.id;}).slice(0,3).map(demoCard).join("");
+    return ''+
+    '<div class="greet"><div>'+
+      '<h2 class="hero">Ready to code, coder? ⚽</h2>'+
+      '<div class="sub">Your coach sent you one project to try — jump in, no sign-up needed.</div>'+
+    '</div></div>'+
+    '<section class="land">'+
+      '<div class="stage">'+img(d.cover)+'<div class="scrim"></div>'+
+        '<div class="in">'+
+          '<div class="k">Your project · '+d.gradeLabel+' · '+esc(d.mins)+'</div>'+
+          '<h3>'+esc(d.title)+'</h3>'+
+          '<p>'+esc(d.desc)+' Score goals, code the celebration, and lift the trophy.</p>'+
+          '<button class="btn lg" data-action="play" data-title="'+esc(d.title)+'">▶ Play now</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="learn">'+
+        '<h4>What you’ll learn</h4>'+
+        '<div class="lead">Three real coding ideas, hidden inside the game.</div>'+
+        learn.map(function(l){ return '<div class="lrow"><span class="lrow-ic">'+l.ic+'</span><div><b>'+esc(l.b)+'</b><p>'+esc(l.p)+'</p></div></div>'; }).join("")+
+        '<div style="flex:1"></div>'+
+        '<div class="lrow" style="border:0; padding-top:14px"><button class="btn" style="width:100%; justify-content:center" data-action="play" data-title="'+esc(d.title)+'">▶ Start '+esc(d.title)+'</button></div>'+
+      '</div>'+
+    '</section>'+
+    '<div class="seclabel"><span class="t">More to explore</span><span class="h">try these too — all free</span><span class="sp"></span></div>'+
+    '<div class="grid">'+teaser+'</div>';
+  }
+
+  function finishedDemo(){
+    var d = DEMOS.filter(function(x){return x.id===LINKED_DEMO;})[0] || DEMOS[0];
+    var whatsNext = MODULES.slice(0,2).map(moduleCard).join("") + DEMOS.filter(function(x){return x.id!==d.id;}).slice(0,2).map(demoCard).join("");
+    return ''+
+    '<section class="done-banner">'+
+      '<div class="bg">'+img(d.doneCover||d.cover)+'</div><div class="sc"></div>'+
+      '<div class="in">'+
+        '<div class="k">✓ Project complete</div>'+
+        '<h3>You lifted the trophy! 🏆</h3>'+
+        '<p>You coded '+esc(d.title)+' from kickoff to the final whistle — events, variables and loops, all working together. Nice one.</p>'+
+        '<div class="row">'+
+          '<button class="btn" data-action="replay" data-title="'+esc(d.title)+'">↺ Play again</button>'+
+          '<button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.8);background:rgba(17,17,27,.26)" data-action="share" data-title="'+esc(d.title)+'">Share my win</button>'+
+        '</div>'+
+      '</div>'+
+    '</section>'+
+    '<section class="enroll">'+
+      '<span class="em">🚀</span>'+
+      '<div class="tx"><b>Loved it? There’s a whole lab to unlock.</b>'+
+        '<p>Full modules, saved progress, badges and new projects every week. Ask a grown-up to set you up.</p></div>'+
+      '<button class="btn" data-action="enroll">See plans →</button>'+
+    '</section>'+
+    '<div class="seclabel"><span class="t">What’s next</span><span class="h">a peek at what opens up when you join</span><span class="sp"></span></div>'+
+    '<div class="grid">'+whatsNext+'</div>';
+  }
+
+  function moduleDetail(id){
+    var m = findModule(id); if(!m){ state.view="catalog"; return catalog(); }
+    var doneCount=0;
+    CF_LESSONS.forEach(function(l){ if(l.status==="done") doneCount++; });
+    var pct = Math.round(doneCount/CF_LESSONS.length*100);
+
+    function lessonCard(l){
+      var badge="", cta="", prog="", hi=false, nameCls="";
+      if(l.status==="done"){ badge='<span class="badge done"><span class="d"></span>Completed</span>'; cta='<button class="btn green" style="padding:7px 15px;font-size:12px" data-action="replay" data-title="Lesson '+l.n+' · '+esc(l.title)+'">Replay ↺</button>'; }
+      else if(l.status==="prog"){ badge='<span class="badge prog"><span class="d"></span>In progress</span>'; prog='<div class="lprog"><i style="width:'+l.pct+'%"></i></div>'; cta='<button class="btn sm" data-action="resume" data-title="Lesson '+l.n+' · '+esc(l.title)+'">▶ Resume</button>'; hi=true; }
+      else if(l.status==="next"){ badge='<span class="badge prog"><span class="d"></span>You are here</span>'; cta='<button class="btn sm" data-action="resume" data-title="Lesson '+l.n+' · '+esc(l.title)+'">▶ Start</button>'; hi=true; }
+      else if(l.status==="todo"){ cta='<button class="btn soft" style="padding:7px 15px;font-size:12px" data-action="start" data-title="Lesson '+l.n+' · '+esc(l.title)+'">Start →</button>'; }
+      else { badge='<span class="badge soon">🔒 Locked</span>'; nameCls=" mut"; cta='<span class="unlock">🔒 '+esc(l.unlock)+'</span>'; }
+      var right = (l.status==="done") ? stars(l.stars)
+               : (l.status==="prog" ? '<span class="cmeta">'+l.step+' / '+l.of+'</span>' : '<span></span>');
+      return ''+
+      '<article class="lcard '+(hi?"hi":"")+'">'+
+        '<div class="cover '+(l.status==="locked"?"dim":"")+'">'+img(l.cover)+badge+prog+'</div>'+
+        '<div class="lbody">'+
+          '<div class="lname'+nameCls+'">Lesson '+l.n+' · '+esc(l.title)+'</div>'+
+          '<div class="tags"><span class="tag">'+esc(l.tag)+'</span></div>'+
+          '<div class="lfoot">'+right+cta+'</div>'+
+        '</div>'+
+      '</article>';
+    }
+
+    return ''+
+    '<div class="crumb">'+
+      '<button class="back" data-action="back">← All projects</button>'+
+      '<span class="path">Projects <b>/</b> Modules <b>/</b> <b>'+esc(m.title)+'</b></span>'+
+    '</div>'+
+    '<section class="mhero">'+
+      '<div class="mhero-cover">'+img(m.cover)+'<div class="ov"></div>'+
+        '<span class="badge prog" style="top:14px;left:14px"><span class="d"></span>In progress</span></div>'+
+      '<div class="mhero-body">'+
+        '<div class="eyebrow" style="color:var(--purple)">'+m.gradeLabel+' · '+m.lessons+' lessons</div>'+
+        '<h3 class="hero">'+esc(m.title)+'</h3>'+
+        '<p>'+esc(m.desc)+' Command Tiny room by room — kitchen, living room, stairs, garden — and light the signal home.</p>'+
+        '<div class="tags">'+m.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>'+
+        '<div class="barrow" style="margin-top:2px"><div class="bar" style="max-width:300px"><i style="width:'+pct+'%"></i></div>'+
+          '<span class="cnt">'+doneCount+'<s>/'+m.lessons+' done</s></span>'+
+          '<button class="btn sm" data-action="resume" data-title="Coding Fundamentals — Lesson 3">▶ Continue Lesson 3</button></div>'+
+      '</div>'+
+    '</section>'+
+    '<div class="seclabel"><span class="t">All lessons</span><span class="h">'+esc(m.sub)+', in story order</span><span class="sp"></span></div>'+
+    '<div class="grid lessons">'+CF_LESSONS.map(lessonCard).join("")+'</div>';
+  }
+
+  /* ------------------------------ RENDER ------------------------------ */
+  function render(){
+    var html;
+    if(state.view==="detail"){ html = moduleDetail(state.moduleId); }
+    else if(state.persona==="teacher"){ html = catalog(); }
+    else if(state.stage==="new"){ html = newDemo(); }
+    else if(state.stage==="finished"){ html = finishedDemo(); }
+    else { html = catalog(); }
+    stageEl.innerHTML = html;
+    window.scrollTo(0,0);
+
+    var sg=document.getElementById("selGrade");
+    if(sg) sg.addEventListener("change", function(){ state.grade=this.value; render(); });
+    var sc=document.getElementById("selCourse");
+    if(sc) sc.addEventListener("change", function(){ state.course=this.value; render(); });
+  }
+
+  /* ------------------------------ EVENTS ------------------------------ */
+  stageEl.addEventListener("click", function(e){
+    var el = e.target.closest("[data-action]"); if(!el) return;
+    var a = el.getAttribute("data-action");
+    var title = el.getAttribute("data-title") || "";
+    if(a==="open"){ state.view="detail"; state.moduleId=el.getAttribute("data-module"); render(); return; }
+    if(a==="back"){ state.view="catalog"; state.moduleId=null; render(); return; }
+    if(a==="continue"||a==="resume"||a==="play"){ toast("Launching " + title + "…", "▶"); return; }
+    if(a==="start"){ toast("Opening " + title + "…", "▶"); return; }
+    if(a==="replay"){ toast("Replaying " + title + "…", "↺"); return; }
+    if(a==="notify"){ toast("We’ll ping you when " + title + " opens.", "🔔"); return; }
+    if(a==="share"){ toast("Share link copied to your clipboard.", "🔗"); return; }
+    if(a==="enroll"){ toast("Opening plans in a new tab…", "🚀"); return; }
+  });
+
+  /* persona / stage switcher */
+  document.getElementById("segPersona").addEventListener("click", function(e){
+    var b=e.target.closest("button[data-persona]"); if(!b) return;
+    state.persona=b.getAttribute("data-persona");
+    state.view="catalog"; state.moduleId=null; state.grade="all"; state.course="all";
+    var btns=this.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute("aria-pressed", btns[i]===b?"true":"false"); }
+    document.getElementById("segStage").classList.toggle("is-disabled", state.persona==="teacher");
+    document.getElementById("stageGrp").style.opacity = state.persona==="teacher" ? ".45" : "1";
+    render();
+  });
+  document.getElementById("segStage").addEventListener("click", function(e){
+    var b=e.target.closest("button[data-stage]"); if(!b) return;
+    state.stage=b.getAttribute("data-stage");
+    state.view="catalog"; state.moduleId=null;
+    var btns=this.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute("aria-pressed", btns[i]===b?"true":"false"); }
+    render();
+  });
+
+  render();
+})();
 </script>
-</body>
-</html>
