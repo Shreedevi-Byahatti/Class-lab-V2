@@ -534,15 +534,14 @@ function HawkeyeArticle() {
         <h3>The 60-second version</h3>
         <ul>
           <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
-          <li><span className="e">🧠</span><div><b>Five coding powers:</b> Aim, Timing, Power, Read, and Signal, which are motion, events, variables, conditionals, and broadcasting.</div></li>
-          <li><span className="e">🐍</span><div><b>Every block shows its real Python,</b> like <i>aim.move_to(x, y)</i> and <i>score = score + 200</i>, so kids see the actual language.</div></li>
+          <li><span className="e">🧠</span><div><b>Five coding ideas, one per district:</b> aiming with coordinates, firing on a key press, keeping score, if/then choices, and one signal that lights the whole city.</div></li>
+          <li><span className="e">🐍</span><div><b>Real Python, not a toy version.</b> Beside each block, kids see the exact line of code it stands for, like <i>score = score + 200</i>.</div></li>
           <li><span className="e">🏹</span><div><b>The story:</b> a villain called the Shadow blacks out the city, and an archer named Vega recruits a kid, Cole, to relight it before dawn.</div></li>
-          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches every idea on screen; you circulate and help them read.</div></li>
         </ul>
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>The whole lesson is one night's mission. The Shadow is snuffing out the city's beacons to work unseen before sunrise, and veteran archer Vega, pinned down, picks Cole, a street kid with the sharpest eyes in the city, to relight them district by district. Each district teaches one coding power on the archery range, first shown, then built. By dawn, kids have written real motion, events, variables, and conditionals, and even fixed a broken one, without ever being sat down for a lecture on any of them.</p>
+      <p>It all happens in one night. A villain called the Shadow has switched off the city's lights to work in the dark, and one archer, Vega, cannot stop him alone. So she hands her bow to Cole, a street kid with the sharpest eyes in the city. Your class relights the city one district at a time, and each district quietly teaches a coding idea: aim with coordinates, fire on a key press, keep score, make if/then choices, and even fix a piece of broken code. There is no lecture. They just play, and by dawn they have written real code.</p>
 
       <div className="wn-whatsnew">
         <div className="wn-nw"><span className="e">🎯</span><div><b>Aim &amp; Timing</b><p>Move to a target with coordinates; fire on an event (the SPACE key).</p></div></div>
@@ -578,20 +577,20 @@ function HawkeyeArticle() {
         ]}
       />
 
-      <div className="wn-callout"><span className="e">💡</span><p><b>Why the Python matters:</b> every block sits next to its real Python line, so kids are not learning a toy dialect. When they write <i>score = score + 200</i> as a block, they are reading the exact code a professional would. It is a gentle on-ramp from blocks to text, built into the play.</p></div>
+      <div className="wn-callout"><span className="e">💡</span><p><b>What "real Python" means here:</b> next to every block, the lesson shows the actual line of code it becomes. Drag the <i>add 200 to score</i> block and you also see <i>score = score + 200</i>, the exact line a professional writes. So blocks quietly become a first look at real code, no typing required yet.</p></div>
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "The Shadow has blacked out the city. You have one night to relight it." Open the room, share the play link.</div></div>
-        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one power right before it is needed. Let students read the Python next to each block.</div></div>
+        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one idea right before it is needed. Let students take their time and read what each block does.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"The Turret Misfires"</b> is a real debug: an if that checks the wrong ring. And the <b>duel</b> is the payoff. Both reward students talking through what they changed.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Light the city.</b> Run the broadcast finale and let a couple of students explain how covering every ring beat the Shadow's luck.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
-        <details open><summary>Do I need to know how to code?</summary><p>No. Every power is taught on screen before it is used, and the real Python is shown right beside each block. You encourage and help students read.</p></details>
-        <details><summary>Is this the right grade level?</summary><p>Built for Grades 5-6 (ages 10-12). It is the most code-forward of the demo lessons, with a genuine debugging mission and real Python on every block.</p></details>
+        <details open><summary>Do I need to know how to code?</summary><p>No. Every idea is taught on screen before it is used. You just encourage students and help them read.</p></details>
+        <details><summary>Is this the right grade level?</summary><p>Built for Grades 5-6 (ages 10-12). It is the most code-forward of the demo lessons, with a genuine debugging mission where students fix a broken if.</p></details>
         <details><summary>What if a student finishes early?</summary><p>The duel replays, and beating the Shadow in two straight rounds is a real challenge. Fast finishers also head back to "The Turret Misfires" debug to fix it a second way, or race their own best score.</p></details>
         <details><summary>What makes the ending land?</summary><p>The duel is unfair on purpose: the Shadow fires random arrows. Students learn that the way to beat randomness is to handle every case with an if, which is a real, lasting idea.</p></details>
       </div>
@@ -606,7 +605,7 @@ const POSTS: Post[] = [
     cover: "/demo/archery/p-hawkeye.png",
     grade: "Grade 5-6 coding",
     projectId: "archery-game",
-    summary: "Your Grade 5-6 coders relight a blacked-out city before dawn, picking up motion, events, variables, conditionals, and broadcasting, with the real Python shown on every block.",
+    summary: "Your Grade 5-6 coders relight a blacked-out city before dawn, learning to aim, keep score, and make if/then choices, with the real Python shown beside every block.",
     Body: HawkeyeArticle,
     questions: [
       { prompt: "Who is the villain in Hawkeye?", options: ["The Shadow", "SliceBot", "The Keeper"], correctIndex: 0 },
