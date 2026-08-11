@@ -29,7 +29,6 @@ type Post = {
   grade?: string;
   /** Lesson-template id, so the article's CTA can open the actual project. */
   projectId?: string;
-  featured?: boolean;
   Body?: () => JSX.Element;
   /** 3 quick comprehension questions asked (non-blocking) after "I've read this". */
   questions?: ReadCheckQ[];
@@ -71,11 +70,12 @@ export function WhatsNewPage() {
 
   const post = useMemo(() => POSTS.find((p) => p.slug === openSlug) ?? null, [openSlug]);
   const checkPost = checkSlug ? POSTS.find((p) => p.slug === checkSlug) ?? null : null;
-  // ?? POSTS[0] so a content edit that forgets to flag `featured` can never
-  // white-screen the whole board on a null deref; rest excludes exactly the hero
-  // by identity, so a stray second `featured` post still shows in the feed.
-  const featured = POSTS.find((p) => p.featured) ?? POSTS[0];
-  const rest = POSTS.filter((p) => p !== featured);
+  // The big hero card is simply the LATEST post = the first in POSTS (the list
+  // is ordered newest-first). There is no special "featured" tier; every post is
+  // the same kind of thing, the newest one just gets the top slot. To promote a
+  // new release, add it to the top of POSTS. `rest` is everything below it.
+  const featured = POSTS[0];
+  const rest = POSTS.slice(1);
 
   function open(slug: string) {
     setOpenSlug(slug);
@@ -159,7 +159,7 @@ export function WhatsNewPage() {
             </div>
             <div className="wn-featbody">
               <div className="wn-feattop">
-                <h2>{featured.title}{acked[featured.slug] ? <AckTick when={acked[featured.slug]} /> : null}</h2>
+                <h2>{featured.title}{acked[featured.slug] ? <AckTick when={acked[featured.slug]} /> : <span className="wn-new">NEW</span>}</h2>
                 <span className={`wn-tag ${featured.category}`}>{CAT_LABEL[featured.category]}</span>
               </div>
               <p className="wn-deck">{featured.summary}</p>
@@ -583,7 +583,7 @@ function HawkeyeArticle() {
 
 const POSTS: Post[] = [
   {
-    slug: "hawkeye-save-the-city", category: "lesson", featured: true,
+    slug: "hawkeye-save-the-city", category: "lesson",
     title: "Hawkeye: One Night to Save the City", date: "Aug 11, 2026", readTime: "4 min read", thumb: "🏹",
     cover: "/demo/archery/p-hawkeye.png",
     grade: "Grade 5-6 coding",
