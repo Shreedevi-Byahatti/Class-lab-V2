@@ -35,11 +35,19 @@ type Post = {
 };
 
 const CAT_LABEL: Record<Category, string> = {
-  lesson: "New Demo Class",
+  lesson: "Demo Class",
   feature: "✨ Feature",
   improve: "⚡ Improvement",
   fix: "🩹 Fix",
 };
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Format an ISO date (yyyy-mm-dd, the sortable stored form) as "Mon D, YYYY"
+ *  for display. Parsed by hand so there's no Date/timezone surprise. */
+function fmtDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return y && m && d ? `${MONTHS[m - 1]} ${d}, ${y}` : iso;
+}
 
 // ── localStorage read/ack. Device-local (the server beacon is the team-wide
 //    record); ACK_KEY + readAcked live in lib/whatsNew so the TopNav unread
@@ -70,12 +78,15 @@ export function WhatsNewPage() {
 
   const post = useMemo(() => POSTS.find((p) => p.slug === openSlug) ?? null, [openSlug]);
   const checkPost = checkSlug ? POSTS.find((p) => p.slug === checkSlug) ?? null : null;
-  // The big hero card is simply the LATEST post = the first in POSTS (the list
-  // is ordered newest-first). There is no special "featured" tier; every post is
-  // the same kind of thing, the newest one just gets the top slot. To promote a
-  // new release, add it to the top of POSTS. `rest` is everything below it.
-  const featured = POSTS[0];
-  const rest = POSTS.slice(1);
+  // The big hero card is simply the LATEST post. The board is ordered by `date`
+  // (ISO yyyy-mm-dd, so a plain string compare is chronological), so what you see
+  // is DERIVED from the dates and can never drift from array order. There is no
+  // "featured" tier; every post is the same kind of thing, the newest just gets
+  // the top slot. To promote a release, give it the newest date. Same-date posts
+  // keep their POSTS order (Array.sort is stable). `rest` is everything below.
+  const ordered = useMemo(() => [...POSTS].sort((a, b) => b.date.localeCompare(a.date)), []);
+  const featured = ordered[0];
+  const rest = ordered.slice(1);
 
   function open(slug: string) {
     setOpenSlug(slug);
@@ -122,7 +133,7 @@ export function WhatsNewPage() {
           </div>
           <div className="wn-artmeta">
             <div className="wn-avatar">CL</div>
-            <div><b>The ClassLab Team</b><small>Published {post.date} · {post.readTime}</small></div>
+            <div><b>The ClassLab Team</b><small>Published {fmtDate(post.date)} · {post.readTime}</small></div>
           </div>
 
           {post.Body ? <post.Body /> : (
@@ -154,8 +165,7 @@ export function WhatsNewPage() {
 
           <article className="wn-feature" onClick={() => open(featured.slug)}>
             <div className="wn-cover">
-              <OptImage src={featured.cover ?? "/tiny/football/the-final.png"} alt="World Cup Shootout, the final" className="wn-coverimg" />
-              <div className="wn-cbadge">Latest release</div>
+              <OptImage src={featured.cover ?? "/tiny/football/the-final.png"} alt="" className="wn-coverimg" />
             </div>
             <div className="wn-featbody">
               <div className="wn-feattop">
@@ -163,7 +173,7 @@ export function WhatsNewPage() {
                 <span className={`wn-tag ${featured.category}`}>{CAT_LABEL[featured.category]}</span>
               </div>
               <p className="wn-deck">{featured.summary}</p>
-              <div className="wn-meta"><span>{featured.grade}</span><i /><span>{featured.date}</span><i /><span>{featured.readTime}</span></div>
+              <div className="wn-meta"><span>{featured.grade}</span><i /><span>{fmtDate(featured.date)}</span><i /><span>{featured.readTime}</span></div>
               <div className="wn-ctarow">
                 <button className="wn-btn wn-primary" onClick={(e) => { e.stopPropagation(); open(featured.slug); }}>See what's inside</button>
               </div>
@@ -185,7 +195,7 @@ export function WhatsNewPage() {
                 </div>
                 <div className="wn-side">
                   <span className={`wn-tag ${p.category}`}>{CAT_LABEL[p.category]}</span>
-                  <small>{p.date} · {p.readTime}</small>
+                  <small>{fmtDate(p.date)} · {p.readTime}</small>
                 </div>
               </article>
             ))}
@@ -584,7 +594,7 @@ function HawkeyeArticle() {
 const POSTS: Post[] = [
   {
     slug: "hawkeye-save-the-city", category: "lesson",
-    title: "Hawkeye: One Night to Save the City", date: "Aug 11, 2026", readTime: "4 min read", thumb: "🏹",
+    title: "Hawkeye: One Night to Save the City", date: "2026-08-11", readTime: "4 min read", thumb: "🏹",
     cover: "/demo/archery/p-hawkeye.png",
     grade: "Grade 5-6 coding",
     projectId: "archery-game",
@@ -598,7 +608,7 @@ const POSTS: Post[] = [
   },
   {
     slug: "fix-robos-rocket", category: "lesson",
-    title: "Fix Robo's Rocket", date: "Aug 11, 2026", readTime: "3 min read", thumb: "🚀",
+    title: "Fix Robo's Rocket", date: "2026-08-11", readTime: "3 min read", thumb: "🚀",
     cover: "/robo/jr2/beat-ev-wake.webp",
     grade: "Grade K-1 coding",
     projectId: "robo-junior",
@@ -612,7 +622,7 @@ const POSTS: Post[] = [
   },
   {
     slug: "robos-big-day-out", category: "lesson",
-    title: "Robo's Big Day Out", date: "Aug 11, 2026", readTime: "4 min read", thumb: "🤖",
+    title: "Robo's Big Day Out", date: "2026-08-11", readTime: "4 min read", thumb: "🤖",
     cover: "/robo/slide-1.webp",
     grade: "Grade K-2 coding",
     projectId: "robo-big-day-out",
@@ -626,7 +636,7 @@ const POSTS: Post[] = [
   },
   {
     slug: "world-cup-shootout", category: "lesson",
-    title: "World Cup Shootout", date: "Jul 24, 2026", readTime: "4 min read", thumb: "🏆",
+    title: "World Cup Shootout", date: "2026-07-24", readTime: "4 min read", thumb: "🏆",
     cover: "/tiny/football/the-final.png",
     grade: "Grade 3-5 coding",
     projectId: "world-cup-penalties",
@@ -640,7 +650,7 @@ const POSTS: Post[] = [
   },
   {
     slug: "fraction-pizzeria", category: "lesson",
-    title: "Fraction Pizzeria", date: "Jul 23, 2026", readTime: "4 min read", thumb: "🍕",
+    title: "Fraction Pizzeria", date: "2026-07-23", readTime: "4 min read", thumb: "🍕",
     cover: "/tiny/pizza/signature-pizza.jpg",
     grade: "Grade 3 maths",
     projectId: "pizza-fractions",
