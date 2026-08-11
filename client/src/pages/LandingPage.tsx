@@ -31,6 +31,11 @@ import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
 import "./projectsDesign.css";
 
 type Status = "new" | "in-progress" | "done";
+
+/** Catalog lesson titles may already carry a "Lesson N ·" prefix (e.g.
+ *  "Lesson 1 · Tiny's Signal") — strip it before composing our own numbered
+ *  label, so nothing ever reads "Lesson 1 · Lesson 1 · …". */
+const bareTitle = (title: string): string => title.replace(/^lesson\s*\d+\s*[·:.\-–—]\s*/i, "");
 type ProjectsMap = ReturnType<typeof useStore.getState>["projects"];
 type ProjectState = ProjectsMap[string] | undefined;
 /** Module-card / detail-list state vocabulary (the mock's status strings). */
@@ -729,7 +734,7 @@ function ContinueHero({
   const total = lesson.taskCount || 0;
   const pct = total ? Math.round((done / total) * 100) : 0;
   const path = `/projects/${lesson.id}`;
-  const title = lessonNo != null ? `Lesson ${lessonNo} · ${lesson.title}` : lesson.title;
+  const title = lessonNo != null ? `Lesson ${lessonNo} · ${bareTitle(lesson.title)}` : lesson.title;
   return (
     <>
       <SecLabel t="Jump back in" h="you stopped mid-lesson — pick up right where you left off" />
@@ -801,7 +806,7 @@ function StartHero({
           <div className="eyebrow">🌟 Your first adventure</div>
           <div className="cont-title">
             <b>
-              Lesson {lessonNo} · {lesson.title}
+              Lesson {lessonNo} · {bareTitle(lesson.title)}
             </b>
             {concept && <span className="chip-c">{concept}</span>}
           </div>
@@ -1180,7 +1185,7 @@ function LessonRow({
         </div>
         <div className="lesson-body">
           <div className="lesson-title">
-            Lesson {n} · {lesson.title}
+            Lesson {n} · {bareTitle(lesson.title)}
           </div>
           <div className="lesson-tags">
             {concept && <span className="chip-c">{concept}</span>}
