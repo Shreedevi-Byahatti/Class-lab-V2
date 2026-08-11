@@ -522,6 +522,7 @@ export function LandingPage() {
               statusOf={statusOf}
               isLocked={isLocked}
               projects={projects}
+              mode={mode}
               onBack={() => setOpenModuleId(null)}
             />
           ) : (
@@ -1004,12 +1005,14 @@ function ModuleDetail({
   statusOf,
   isLocked,
   projects,
+  mode,
   onBack,
 }: {
   group: ModuleGroup;
   statusOf: (id: string) => Status;
   isLocked: (id: string) => boolean;
   projects: ProjectsMap;
+  mode: "demo" | "paid" | "teacher";
   onBack: () => void;
 }) {
   const lessons = group.lessons;
@@ -1017,9 +1020,22 @@ function ModuleDetail({
   const doneCount = lessons.filter((l) => statusOf(l.id) === "done").length;
   const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
-  // Row states: the first non-locked "new" lesson is the frontier ("next" —
-  // you are here); later new lessons are "todo"; done/in-progress/locked map 1:1.
-  const firstNewId = lessons.find((l) => !isLocked(l.id) && statusOf(l.id) === "new")?.id;
+  // A7 — "real" progress: the kid actually opened the lesson (a store entry
+  // exists, so startedAt is set) or completed at least one step. `statusOf`
+  // alone can't tell "opened, no steps yet" (still "new") from "never touched".
+  const hasRealProgress = (id: string): boolean => {
+    const st = projects[id];
+    return !!st && ((st.completedTaskIds?.length ?? 0) > 0 || st.startedAt != null);
+  };
+
+  // A1 — the module FRONTIER: first lesson (authored lessonIds order) that is
+  // unlocked and not completed. It owns the ONE gradient CTA (hero + its own
+  // row); every other row CTA renders quiet.
+  const frontier = lessons.find((l) => !isLocked(l.id) && statusOf(l.id) !== "done");
+  const anyProgress = lessons.some((l) => statusOf(l.id) === "done" || hasRealProgress(l.id));
+
+  // Row states: the frontier (while still "new") renders as "next"; other new
+  // lessons are "todo"; done/in-progress/locked map 1:1.
   const kindOf = (l: Lesson): RowKind =>
     isLocked(l.id)
       ? "locked"
@@ -1027,7 +1043,7 @@ function ModuleDetail({
         ? "done"
         : statusOf(l.id) === "in-progress"
           ? "prog"
-          : l.id === firstNewId
+          : l.id === frontier?.id
             ? "next"
             : "todo";
 
@@ -1046,19 +1062,36 @@ function ModuleDetail({
   const hook = lessons[0]?.subtitle;
   const tags = distinctConcepts(lessons).slice(0, 3);
 
-  // Hero CTA: resume the in-progress lesson, else start the frontier, else
-  // (everything done) replay from the top. All-locked → no CTA.
-  const resume = lessons.find((l) => kindOf(l) === "prog") ?? lessons.find((l) => kindOf(l) === "next");
-  const replay = !resume ? lessons.find((l) => !isLocked(l.id)) : undefined;
-  const target = resume ?? replay;
+  // A1 — state-aware, singular hero CTA aimed at the frontier:
+  //   frontier with its own progress   → "▶ Continue Lesson N · Step x of y"
+  //   fresh module (no progress at all) → "▶ Start Lesson 1"
+  //   mid-module, frontier untouched    → "▶ Continue Lesson N"
+  //   everything reachable completed    → "↺ Replay" (from lesson 1)
+  //   everything locked                 → no CTA
+  let target: Lesson | undefined;
+  let ctaLabel: string | null = null;
+  if (frontier) {
+    target = frontier;
+    const n = lessons.indexOf(frontier) + 1;
+    if (hasRealProgress(frontier.id)) {
+      const stepsDone = projects[frontier.id]?.completedTaskIds?.length ?? 0;
+      const stepTotal = frontier.taskCount || 0;
+      ctaLabel =
+        stepTotal > 0
+          ? `▶ Continue Lesson ${n} · Step ${stepsDone + 1} of ${stepTotal}`
+          : `▶ Continue Lesson ${n}`;
+    } else {
+      ctaLabel = anyProgress ? `▶ Continue Lesson ${n}` : `▶ Start Lesson ${n}`;
+    }
+  } else {
+    // No frontier: every unlocked lesson is done — replay from the top.
+    const first = lessons.find((l) => !isLocked(l.id));
+    if (first) {
+      target = first;
+      ctaLabel = "↺ Replay";
+    }
+  }
   const targetPath = target ? `/projects/${target.id}` : null;
-  const ctaLabel = resume
-    ? statusOf(resume.id) === "in-progress"
-      ? `▶ Continue Lesson ${lessons.indexOf(resume) + 1}`
-      : `▶ Start Lesson ${lessons.indexOf(resume) + 1}`
-    : replay
-      ? "↺ Replay"
-      : null;
 
   return (
     <>
@@ -1066,9 +1099,13 @@ function ModuleDetail({
         <button className="back" onClick={onBack}>
           ← All projects
         </button>
-        <span className="path-c">
-          Projects <b>/</b> Modules <b>/</b> <b>{group.title}</b>
-        </span>
+        {/* A9 — "Modules" is not a place a student ever navigated to: the
+            full path is teacher-only; students keep just the back button. */}
+        {mode === "teacher" && (
+          <span className="path-c">
+            Projects <b>/</b> Modules <b>/</b> <b>{group.title}</b>
+          </span>
+        )}
       </div>
       <section className="mhero">
         <div className="mhero-art">
@@ -1077,7 +1114,10 @@ function ModuleDetail({
         <div className="mhero-scrim" />
         <div className="mhero-in">
           <div className="mod-kick">
-            Module · {total} lessons · {bandLabel(group.gradeBand)}
+            {/* A4 — grade is adult-metadata: students are already scoped to
+                their grade, so the band renders in teacher mode only. */}
+            Module · {total} lessons
+            {mode === "teacher" ? ` · ${bandLabel(group.gradeBand)}` : ""}
           </div>
           <div className="mtitle-row">
             <h3 className="hero">{group.title}</h3>
@@ -1097,9 +1137,10 @@ function ModuleDetail({
             <div className="bar" style={{ maxWidth: 300 }}>
               <i style={{ width: `${pct}%` }} />
             </div>
+            {/* A2 — the bar is the kid-signal; one small "x of y" label beside
+                it, no second "0/9 done" counter repeating the same fact. */}
             <span className="cnt">
-              {doneCount}
-              <s>/{total} done</s>
+              {doneCount} <s>of {total}</s>
             </span>
             {targetPath && ctaLabel && (
               <Link
@@ -1125,6 +1166,8 @@ function ModuleDetail({
             n={i + 1}
             kind={kindOf(l)}
             state={projects[l.id]}
+            frontier={l.id === frontier?.id}
+            teacher={mode === "teacher"}
             open={!!openRows[l.id]}
             onToggle={() => toggle(l.id)}
           />
@@ -1139,6 +1182,8 @@ function LessonRow({
   n,
   kind,
   state,
+  frontier,
+  teacher,
   open,
   onToggle,
 }: {
@@ -1146,6 +1191,9 @@ function LessonRow({
   n: number;
   kind: RowKind;
   state: ProjectState;
+  /** Is this the module's frontier row? Only it keeps the gradient CTA (A1). */
+  frontier: boolean;
+  teacher: boolean;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -1154,6 +1202,9 @@ function LessonRow({
   const path = `/projects/${lesson.id}`;
   const doneSteps = state?.completedTaskIds?.length ?? 0;
   const totalSteps = lesson.taskCount || 0;
+  // A7 — real progress = the kid opened this lesson (startedAt) or finished a
+  // step. Only then may the row claim "You are here".
+  const started = doneSteps > 0 || state?.startedAt != null;
 
   const node =
     kind === "done" ? (
@@ -1174,7 +1225,13 @@ function LessonRow({
         ● In progress{totalSteps > 0 ? ` · Step ${doneSteps} of ${totalSteps}` : ""}
       </span>
     ) : kind === "next" ? (
-      <span className="lstatus here">● You are here</span>
+      // A7 — honest frontier: "You are here" only with real progress; a
+      // fresh lesson says "Start here" (quiet, same family as "Up next").
+      started ? (
+        <span className="lstatus here">● You are here</span>
+      ) : (
+        <span className="lstatus start">○ Start here</span>
+      )
     ) : kind === "locked" ? (
       <span className="lstatus locked">🔒 Your teacher will unlock this in class</span>
     ) : (
@@ -1185,21 +1242,24 @@ function LessonRow({
     e.stopPropagation();
     projectClickClearsRoom(e, path);
   };
+  // A1 — one obvious tap: only the frontier row keeps the gradient button;
+  // every other playable row gets the quiet ghost. Locked rows stay CTA-less.
+  const rowBtn = frontier ? "btn sm" : "btn ghost sm";
   const cta =
     kind === "done" ? (
-      <Link to={path} onClick={ctaClick} className="btn green sm">
+      <Link to={path} onClick={ctaClick} className={rowBtn}>
         Replay ↺
       </Link>
     ) : kind === "prog" ? (
-      <Link to={path} onClick={ctaClick} className="btn sm">
+      <Link to={path} onClick={ctaClick} className={rowBtn}>
         ▶ Resume
       </Link>
     ) : kind === "next" ? (
-      <Link to={path} onClick={ctaClick} className="btn sm">
+      <Link to={path} onClick={ctaClick} className={rowBtn}>
         ▶ Start
       </Link>
     ) : kind === "todo" ? (
-      <Link to={path} onClick={ctaClick} className="btn soft sm">
+      <Link to={path} onClick={ctaClick} className={rowBtn}>
         Start →
       </Link>
     ) : null;
@@ -1235,7 +1295,10 @@ function LessonRow({
           <div className="lesson-tags">
             {concept && <span className="chip-c">{concept}</span>}
             {status}
-            {mins ? <span className="ldur">⏱ {mins} min</span> : null}
+            {/* A6 — per-row minutes are teacher-only pacing metadata (the
+                value inherits the project estimate; per-lesson estimates
+                aren't honest yet, and kids don't read minutes anyway). */}
+            {teacher && mins ? <span className="ldur">⏱ {mins} min</span> : null}
           </div>
         </div>
         <div className="lesson-actions">
