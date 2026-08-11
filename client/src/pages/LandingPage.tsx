@@ -22,7 +22,7 @@ import {
   type StudentInfo,
 } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
-import { apiPlayHello, apiWhoami } from "@/lib/api";
+import { apiPlayHello, apiWhoami, type PlayProgress } from "@/lib/api";
 import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
 // The approved Projects mock (client/public/projects-design.html, dark v4)
 // transplanted + scoped under `.pd-root`. All markup below reuses the mock's
@@ -265,11 +265,16 @@ export function LandingPage() {
   const [student, setStudent] = useState<StudentInfo | null>(() =>
     isStudentSession() ? getStudentInfo() : null,
   );
+  // The server's progress row for the active project (returned by /hello and
+  // previously discarded). Powers the U2 resume state on a fresh device, where
+  // the local zustand store knows nothing yet.
+  const [helloProgress, setHelloProgress] = useState<PlayProgress>(null);
   useEffect(() => {
     const token = getStudentToken();
     if (!token) return;
     apiPlayHello(token)
       .then((r) => {
+        setHelloProgress(r.progress ?? null);
         const info: StudentInfo = {
           id: r.student.id,
           name: r.student.name,
@@ -339,9 +344,28 @@ export function LandingPage() {
 
   // Demo mode: the single project the room's play-link points to.
   const demoLesson = mode === "demo" && student ? getLesson(student.projectId) : undefined;
+
+  // U2 resume state: a returning demo kid must be greeted mid-adventure even on
+  // a DIFFERENT device — so merge LOCAL progress (zustand) with the SERVER row
+  // /hello already returns (helloProgress). Server signals: any completed task,
+  // a current task, or elapsed time; done-ness rides the state blob's
+  // completedAt (the column isn't in the payload).
+  const serverP = helloProgress && demoLesson && helloProgress.project_id === demoLesson.id ? helloProgress : null;
+  const serverDoneCount = serverP?.completed_task_ids?.length ?? 0;
+  const serverStarted = Boolean(
+    serverP && (serverDoneCount > 0 || serverP.current_task_id != null || serverP.total_elapsed_ms > 0),
+  );
+  const serverCompleted = Boolean((serverP?.extra as { completedAt?: unknown } | undefined)?.completedAt);
+  const localDemoState = demoLesson ? projects[demoLesson.id] : undefined;
+  const localStarted = Boolean(
+    localDemoState &&
+      ((localDemoState.completedTaskIds?.length ?? 0) > 0 || localDemoState.startedAt != null),
+  );
+  const demoDoneCount = Math.max(localDemoState?.completedTaskIds?.length ?? 0, serverDoneCount);
   // A FINISHED demo (local completedAt) flips the demo surface from the
   // single-project screen to the enroll showcase (DemoDoneView).
-  const demoCompleted = Boolean(demoLesson && projects[demoLesson.id]?.completedAt);
+  const demoCompleted = Boolean(demoLesson && (localDemoState?.completedAt || serverCompleted));
+  const demoStarted = !demoCompleted && (localStarted || serverStarted);
 
   // "Your worlds": the paid curriculum's modules.
   //   • paid    → the student's own grade via gradeToBand(); today only "1-2"
@@ -506,7 +530,12 @@ export function LandingPage() {
               demoCompleted ? (
                 <DemoDoneView lesson={demoLesson} grade={student?.grade ?? null} />
               ) : (
-                <DemoProjectView lesson={demoLesson} studentName={student?.name ?? "coder"} />
+                <DemoProjectView
+                  lesson={demoLesson}
+                  studentName={student?.name ?? "coder"}
+                  started={demoStarted}
+                  doneCount={demoDoneCount}
+                />
               )
             ) : (
               // Missing OR unpublished linked lesson — same friendly card.
@@ -1375,7 +1404,18 @@ function SubRail({ kind }: { kind: RowKind }) {
 }
 
 /* ==================== DEMO — single linked project ==================== */
-function DemoProjectView({ lesson, studentName }: { lesson: Lesson; studentName: string }) {
+function DemoProjectView({
+  lesson,
+  studentName,
+  started,
+  doneCount,
+}: {
+  lesson: Lesson;
+  studentName: string;
+  /** U2: any real progress (local OR the server row /hello returns). */
+  started?: boolean;
+  doneCount?: number;
+}) {
   const mins = lesson.estimatedMinutes;
   const band = lesson.memberships.find((m) => m.audience === "demo")?.gradeBand;
   const path = `/projects/${lesson.id}`;
@@ -1386,12 +1426,22 @@ function DemoProjectView({ lesson, studentName }: { lesson: Lesson; studentName:
   const kicker = ["Your project", band ? bandLabel(band) : "", mins ? `~${mins} min` : ""]
     .filter(Boolean)
     .join(" · ");
+  const total = lesson.taskCount || 0;
+  const done = doneCount ?? 0;
+  const pct = total ? Math.min(97, Math.round((done / total) * 100)) : 0;
+  const cta = started ? "▶ Keep going" : "▶ Play now";
   return (
     <>
       <div className="greet">
         <div>
-          <h2 className="hero">Ready to code, {studentName}? 🚀</h2>
-          <div className="sub">Your teacher picked this project for you — jump straight in.</div>
+          <h2 className="hero">
+            {started ? `Welcome back, ${studentName}! 👋` : `Ready to code, ${studentName}? 🚀`}
+          </h2>
+          <div className="sub">
+            {started
+              ? "You're mid-adventure — pick up right where you left off."
+              : "Your teacher picked this project for you — jump straight in."}
+          </div>
         </div>
       </div>
       <section className="land" style={learn.length ? undefined : { gridTemplateColumns: "1fr" }}>
@@ -1402,8 +1452,18 @@ function DemoProjectView({ lesson, studentName }: { lesson: Lesson; studentName:
             <div className="k">{kicker}</div>
             <h3>{lesson.title}</h3>
             {lesson.subtitle && <p>{lesson.subtitle}</p>}
+            {started && total > 0 && (
+              <div className="barrow">
+                <div className="bar" style={{ maxWidth: 300 }}>
+                  <i style={{ width: `${pct}%` }} />
+                </div>
+                <span className="cnt">
+                  Step {Math.min(done + 1, total)} <s>of {total}</s>
+                </span>
+              </div>
+            )}
             <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="btn lg">
-              ▶ Play now
+              {cta}
             </Link>
           </div>
         </div>
@@ -1428,7 +1488,7 @@ function DemoProjectView({ lesson, studentName }: { lesson: Lesson; studentName:
                 className="btn"
                 style={{ width: "100%", justifyContent: "center" }}
               >
-                ▶ Start {lesson.title}
+                {started ? "▶ Keep going" : `▶ Start ${lesson.title}`}
               </Link>
             </div>
           </div>
