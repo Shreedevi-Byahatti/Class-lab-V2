@@ -429,3 +429,29 @@
  * still reads on the highlighted row. "● You are here" stays .lstatus.here and
  * renders only when the lesson has real progress. */
 .pd-root .lstatus.start{color:var(--muted)}
+
+/* ── Teacher-loop additions — appended after the transplant block. ──
+ * .qp-wrap/.qp-run — the demo card's second, teacher-only action: the card
+ *   itself still plays the project; the quiet ghost link underneath starts
+ *   the classroom loop (a new demo room pre-aimed at this project).
+ * .rehearse/.rh-* — the teacher rehearsal outline inside an expanded lesson
+ *   row: the lesson's real steps as a compact read-only ordered list. */
+.pd-root .qp-wrap{display:flex; flex-direction:column; gap:6px; min-width:0}
+.pd-root .qp-wrap .qp{flex:1}
+.pd-root .qp-run{display:inline-flex; align-items:center; align-self:flex-start; gap:6px;
+  padding:5px 10px; margin-left:3px; border-radius:9px; font-size:11.5px; font-weight:700;
+  color:var(--muted2); border:1px solid transparent;
+  transition:color .15s, background .15s, border-color .15s}
+.pd-root .qp-run:hover{color:var(--text2); background:rgba(255,255,255,.06); border-color:var(--line)}
+.pd-root ol.rehearse{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.pd-root .rehearse li{display:flex; align-items:center; gap:9px; min-width:0}
+.pd-root .rehearse .rh-n{flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800; color:var(--muted);
+  background:rgba(255,255,255,.05); border:1px solid var(--line2)}
+.pd-root .rehearse .rh-t{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:12.5px; font-weight:600; color:var(--text2)}
+.pd-root .rehearse .rh-tag{flex:0 0 auto; padding:2px 7px; border-radius:999px;
+  font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--muted2); border:1px solid var(--line2); background:rgba(255,255,255,.04)}
+.pd-root .rh-note{font-size:12px; font-weight:600; color:var(--muted2)}

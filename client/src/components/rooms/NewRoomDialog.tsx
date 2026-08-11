@@ -28,27 +28,49 @@ type Draft = { id: number; name: string; grade: number | null };
 export function NewRoomDialog({
   onClose,
   onCreated,
+  initialProjectId,
 }: {
   onClose: () => void;
   onCreated: (roomId: string) => void;
+  /** Optional preselect for the project picker, used by the Projects
+   *  deep-link (/rooms?project=<id>&new=1). Ids not in PROJECTS fall back to
+   *  the default first project, a stale link must never crash the dialog. */
+  initialProjectId?: string;
 }) {
   const [roomName, setRoomName] = useState("");
-  const [projectId, setProjectId] = useState<string>(PROJECTS[0].id);
+  const [projectId, setProjectId] = useState<string>(() =>
+    initialProjectId && PROJECTS.some((p) => p.id === initialProjectId)
+      ? initialProjectId
+      : PROJECTS[0].id,
+  );
   const [drafts, setDrafts] = useState<Draft[]>([{ id: 1, name: "", grade: null }]);
+  // Last grade the teacher picked in this dialog session. New rows default to
+  // it (a class is usually one grade), so grade capture survives fast row
+  // adding; the first row starts unset, as before.
+  const [lastGrade, setLastGrade] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Grade nudge: creating with unset grades is never blocked, but the first
+  // attempt shows one dismissible line above the buttons with a one-click
+  // "Continue anyway". `gradeNudge` = the line is up (a Create/Continue click
+  // now proceeds); `nudgeDismissed` = teacher ✕'d it, don't nag again.
+  const [gradeNudge, setGradeNudge] = useState(false);
+  const [nudgeDismissed, setNudgeDismissed] = useState(false);
   const [created, setCreated] = useState<{
     roomId: string;
     students: RoomDetailStudent[];
   } | null>(null);
 
   function addRow() {
-    setDrafts((d) => [...d, { id: Date.now(), name: "", grade: null }]);
+    setDrafts((d) => [...d, { id: Date.now(), name: "", grade: lastGrade }]);
   }
   function removeRow(id: number) {
     setDrafts((d) => (d.length === 1 ? d : d.filter((r) => r.id !== id)));
   }
   function setRow(id: number, patch: Partial<Draft>) {
+    // Remember every explicit grade pick (0 = Kindergarten counts, hence the
+    // typeof check) so the next added row inherits it.
+    if (typeof patch.grade === "number") setLastGrade(patch.grade);
     setDrafts((d) => d.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
 
@@ -58,12 +80,28 @@ export function NewRoomDialog({
     return validKids.length > 0;
   }, [roomName, drafts]);
 
+  // Students that will actually be created (named) but carry no grade, the
+  // count the nudge line reports. Grade drives each student's catalog, so we
+  // chase it, without ever hard-blocking room creation.
+  const missingGrades = useMemo(
+    () => drafts.filter((d) => d.name.trim().length > 0 && d.grade === null).length,
+    [drafts],
+  );
+
   // All projects are always available in the picker — no grade-gating. The
   // `grades` + `course` labels tell the teacher the target band and subject.
   const visibleProjects = PROJECTS;
 
   async function submit() {
     if (!canCreate || saving) return;
+    // First attempt with gradeless students: raise the nudge line and stop,
+    // once. While the line is up (or after an explicit dismiss) the next
+    // Create / "Continue anyway" click goes straight through, one extra
+    // click max, never a hard block.
+    if (missingGrades > 0 && !gradeNudge && !nudgeDismissed) {
+      setGradeNudge(true);
+      return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -180,6 +218,43 @@ export function NewRoomDialog({
               <div className="text-[13px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
             )}
 
+            {/* Grade nudge, one dismissible line, shown after a Create attempt
+                with gradeless students. Live count: fixing the grades hides it
+                on its own. Never blocks, "Continue anyway" creates as-is. */}
+            {gradeNudge && missingGrades > 0 && (
+              <div
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-[12px]"
+                style={{
+                  background: "rgba(249,226,175,0.10)",
+                  border: "1px solid rgba(249,226,175,0.3)",
+                  color: "var(--ctp-yellow)",
+                }}
+              >
+                <span className="flex-1">
+                  {missingGrades === 1 ? "1 student has" : `${missingGrades} students have`} no
+                  grade — grade powers each student's catalog. Set now or continue.
+                </span>
+                <button
+                  type="button"
+                  onClick={submit}
+                  className="font-bold underline shrink-0"
+                  style={{ color: "var(--ctp-yellow)" }}
+                >
+                  Continue anyway
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setGradeNudge(false); setNudgeDismissed(true); }}
+                  className="shrink-0"
+                  style={{ color: "var(--ctp-yellow)", opacity: 0.7 }}
+                  aria-label="Dismiss"
+                  title="Dismiss"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 onClick={onClose}
@@ -241,6 +316,9 @@ function StudentRow({
         className="input"
         value={draft.grade ?? ""}
         onChange={(e) => onChange({ grade: e.target.value ? Number(e.target.value) : null })}
+        // Unset grade = subtle warning tint (same yellow family as the nudge
+        // line), cleared the instant a grade is picked.
+        style={draft.grade === null ? { borderColor: "rgba(249,226,175,0.45)" } : undefined}
       >
         <option value="">Grade…</option>
         {GRADES.map((g) => (

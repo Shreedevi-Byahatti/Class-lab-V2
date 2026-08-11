@@ -11,7 +11,7 @@
 //     CTA, clicking the whole card IS the action (Portfolio pattern).
 //   • pink/yellow gradient reserved for ONE page-level primary (Create room).
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
@@ -41,7 +41,12 @@ export function RoomsListPage() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
   const [tab, setTab] = useState<"rooms" | "classrooms">("rooms");
   const [creating, setCreating] = useState(false);
+  // Project id carried in from the Projects deep-link (?project=<id>&new=1),
+  // handed to the New Room dialog as its preselect. Cleared when the dialog
+  // closes so a later manual "+ Create room" starts from the default pick.
+  const [deepLinkProject, setDeepLinkProject] = useState<string | null>(null);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   async function refresh() {
     try {
@@ -52,6 +57,22 @@ export function RoomsListPage() {
     }
   }
   useEffect(() => { void refresh(); }, []);
+
+  // Deep-link from Projects ("Run with a class →"): /rooms?project=<id>&new=1
+  // auto-opens the New Room dialog once, preselecting ?project when the dialog
+  // knows it (unknown ids fall back to the default selection inside the
+  // dialog). Both params are then cleared with a replace so refresh/back
+  // doesn't re-open the dialog. Same consume-and-clear idiom as ConceptsPage's
+  // ?focus= handling; re-runs are no-ops once `new` is gone.
+  useEffect(() => {
+    if (searchParams.get("new") !== "1") return;
+    setDeepLinkProject(searchParams.get("project"));
+    setCreating(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("new");
+    next.delete("project");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // Split by platform type: "paid" rooms are recurring Classrooms; everything
   // else (demo / walk-in) stays under Rooms. The toggle picks which list shows.
@@ -142,7 +163,8 @@ export function RoomsListPage() {
 
         {creating && (
           <NewRoomDialog
-            onClose={() => setCreating(false)}
+            initialProjectId={deepLinkProject ?? undefined}
+            onClose={() => { setCreating(false); setDeepLinkProject(null); }}
             onCreated={(roomId) => { setCreating(false); navigate(`/rooms/${roomId}`); }}
           />
         )}

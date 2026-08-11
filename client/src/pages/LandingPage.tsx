@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
 import {
+  canonicalId,
   getCourse,
   getCourses,
   getCurricula,
@@ -22,7 +23,13 @@ import {
   type StudentInfo,
 } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
-import { apiPlayHello, apiWhoami, type PlayProgress } from "@/lib/api";
+import {
+  apiPlayHello,
+  apiPlayProgressAll,
+  apiWhoami,
+  type PlayProgress,
+  type PlayProgressSummary,
+} from "@/lib/api";
 import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
 // The approved Projects mock (client/public/projects-design.html, dark v4)
 // transplanted + scoped under `.pd-root`. All markup below reuses the mock's
@@ -333,14 +340,45 @@ export function LandingPage() {
     scrollRef.current?.scrollTo(0, 0);
   }, [openModuleId]);
 
-  // Local per-lesson progress → status. Kept EXACTLY as before (no new progress
-  // endpoint): "new" = no progress (not merely "no entry").
+  // P7-lite: every server progress row for this student (summaries, no blobs)
+  // — a classroom is shared iPads, so local-only state reads "new" on the next
+  // device. Fetched once for signed-in students; merged below with the local
+  // zustand store (local wins ties — it's fresher mid-session).
+  const [serverAll, setServerAll] = useState<Map<string, PlayProgressSummary> | null>(null);
+  useEffect(() => {
+    if (mode === "teacher") return;
+    let alive = true;
+    apiPlayProgressAll()
+      .then((r) => {
+        if (!alive) return;
+        const m = new Map<string, PlayProgressSummary>();
+        for (const row of r.progress) m.set(canonicalId(row.project_id), row);
+        setServerAll(m);
+      })
+      .catch(() => {
+        /* offline/older server — local-only behavior, exactly as before */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
+  const serverRow = (id: string) => serverAll?.get(canonicalId(id));
+
+  // Per-lesson progress → status: LOCAL store ∪ SERVER summaries.
   const hasProgress = (id: string) => {
     const st = projects[id];
-    return !!st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0);
+    if (st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0)) return true;
+    const sv = serverRow(id);
+    return Boolean(
+      sv && ((sv.completed_task_ids?.length ?? 0) > 0 || sv.current_task_id != null || sv.total_elapsed_ms > 0),
+    );
   };
   const statusOf = (id: string): Status =>
-    projects[id]?.completedAt ? "done" : hasProgress(id) ? "in-progress" : "new";
+    projects[id]?.completedAt || serverRow(id)?.completed_at
+      ? "done"
+      : hasProgress(id)
+        ? "in-progress"
+        : "new";
 
   // Demo mode: the single project the room's play-link points to.
   const demoLesson = mode === "demo" && student ? getLesson(student.projectId) : undefined;
@@ -737,7 +775,7 @@ export function LandingPage() {
                     {quick.length > 0 ? (
                       <div className="grid-qp">
                         {quick.map((q) => (
-                          <QuickCard key={q.lesson.id} entry={q} />
+                          <QuickCard key={q.lesson.id} entry={q} teacher={mode === "teacher"} />
                         ))}
                       </div>
                     ) : (
@@ -1003,11 +1041,11 @@ function TeaserCard({ t, onNotify }: { t: ComingSoonWorld; onNotify: () => void 
 }
 
 /* ==================== CARD TYPE 3 — QUICK PROJECT (demo) ==================== */
-function QuickCard({ entry }: { entry: QuickEntry }) {
+function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean }) {
   const { lesson, gradeBand } = entry;
   const mins = lesson.estimatedMinutes;
   const path = `/projects/${lesson.id}`;
-  return (
+  const card = (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="qp">
       <div className="qp-cover">
         <CoverArt lesson={lesson} course={entry.course} />
@@ -1025,6 +1063,22 @@ function QuickCard({ entry }: { entry: QuickEntry }) {
         </div>
       </div>
     </Link>
+  );
+  if (!teacher) return card;
+  // Teacher-only second action, kept OUTSIDE the card's <Link> (valid markup,
+  // and the card's own play tap stays exactly as it was): a quiet ghost link
+  // into the teacher's real classroom loop — a new demo room pre-aimed at this
+  // project. /rooms reads the project + new params.
+  return (
+    <div className="qp-wrap">
+      {card}
+      <Link
+        to={`/rooms?project=${encodeURIComponent(lesson.id)}&new=1`}
+        className="qp-run"
+      >
+        Run with a class →
+      </Link>
+    </div>
   );
 }
 
@@ -1338,10 +1392,19 @@ function LessonRow({
         </div>
       </div>
       <div className="lesson-sub">
-        <div className="sub-title">What's inside this lesson</div>
-        <div className="sub-rail">
-          <SubRail kind={kind} />
-        </div>
+        {teacher ? (
+          // Teachers rehearse the REAL lesson: the actual step list out of the
+          // project JSON, loaded lazily on first expand. Students keep the
+          // hint chips below — kid-fuel, not planning material.
+          <RehearsalOutline lessonId={lesson.id} open={open} />
+        ) : (
+          <>
+            <div className="sub-title">What's inside this lesson</div>
+            <div className="sub-rail">
+              <SubRail kind={kind} />
+            </div>
+          </>
+        )}
       </div>
     </li>
   );
@@ -1399,6 +1462,67 @@ function SubRail({ kind }: { kind: RowKind }) {
       {chip("soon", "Checkpoint quiz", true)}
       {chip("soon", "Mini-project", true)}
       {chip("soon", "Reflection", true)}
+    </>
+  );
+}
+
+/* ==================== teacher rehearsal outline (v1) ==================== *
+ *  What's ACTUALLY inside a lesson, for the adult who has to run it: the
+ *  real task list from the project JSON — the same file the player runs —
+ *  loaded lazily the first time the row expands and cached in component
+ *  state so re-expanding never refetches (the panel stays mounted; CSS
+ *  only hides it). Read-only by design.                                   */
+
+/** The slice of a project-JSON task the outline renders. Per the schema
+ *  (client/src/data/projects/schema.ts): `id` + `title` are required;
+ *  `stepType` (the step's role in the 45-min arc — story/practice/
+ *  checkpoint/…) and `stageType` (the engine renderer) are both optional,
+ *  and older lessons (e.g. magic-pet) carry neither. */
+type RehearsalTask = {
+  id?: string;
+  title?: string;
+  stepType?: string;
+  stageType?: string;
+};
+
+function RehearsalOutline({ lessonId, open }: { lessonId: string; open: boolean }) {
+  const [tasks, setTasks] = useState<RehearsalTask[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const requested = useRef(false);
+  useEffect(() => {
+    if (!open || requested.current) return;
+    requested.current = true;
+    // The same lazy per-project import the app has always used (Vite globs
+    // the projects dir, so this stays code-split per lesson).
+    import(`@/data/projects/${lessonId}.json`).then(
+      (m: { default?: { tasks?: RehearsalTask[] } }) => setTasks(m.default?.tasks ?? []),
+      () => setFailed(true),
+    );
+  }, [open, lessonId]);
+
+  if (failed || (tasks && tasks.length === 0)) {
+    return <div className="rh-note">Couldn't load the outline</div>;
+  }
+  if (!tasks) {
+    return <div className="rh-note">Loading the outline…</div>;
+  }
+  return (
+    <>
+      <div className="sub-title">
+        {tasks.length} step{tasks.length === 1 ? "" : "s"} · rehearse before class
+      </div>
+      <ol className="rehearse">
+        {tasks.map((t, i) => {
+          const tag = t.stepType ?? t.stageType;
+          return (
+            <li key={t.id ?? i}>
+              <span className="rh-n">{i + 1}</span>
+              <span className="rh-t">{t.title ?? t.id ?? `Step ${i + 1}`}</span>
+              {tag && <span className="rh-tag">{tag}</span>}
+            </li>
+          );
+        })}
+      </ol>
     </>
   );
 }
