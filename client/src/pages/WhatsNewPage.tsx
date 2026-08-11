@@ -390,8 +390,32 @@ function RoboJuniorArticle() {
         <div className="wn-nw"><span className="e">🔩</span><div><b>The payoff</b><p>The rocket is fixed and saved to the child's Portfolio.</p></div></div>
       </div>
 
+      <Shot
+        src="/robo/jr2/beat-loop-pain.webp"
+        alt="Robo at the foot of a tall cliff with the last part stuck at the very top"
+        caption="The last part is stuck up high"
+        pins={[{ n: 1, x: "38%", y: "12%" }, { n: 2, x: "46%", y: "46%" }, { n: 3, x: "48%", y: "82%" }]}
+        notes={[
+          [1, "<b>The last part is stuck at the very top</b> of a tall cliff."],
+          [2, "<b>Climbing it is the SAME Up step, over and over.</b>"],
+          [3, "<b>Doing that by hand is slow.</b> There has to be a faster way, and there is."],
+        ]}
+      />
+
       <h2><span className="k">02</span>The moment it clicks: one Repeat climbs it all</h2>
       <p>To reach the part stuck up high, a child could tap five Up blocks in a row. It works, but it is slow and clumsy. Then the lesson shows five identical Up blocks <i>squashing</i> into a single <b>Repeat</b>, and the child rebuilds the climb with one loop instead of five steps. This step is designed so the loop is the only way through, the puzzle caps how many blocks fit, so kids cannot fall back on five taps. Their first loop is something they feel, not a word they are told.</p>
+
+      <Shot
+        src="/robo/jr2/beat-loop-boing.webp"
+        alt="Robo springing high into the air holding the rescued part, a looping sparkle trail beneath him"
+        caption="One Repeat climbs it all"
+        pins={[{ n: 1, x: "50%", y: "28%" }, { n: 2, x: "44%", y: "74%" }, { n: 3, x: "64%", y: "18%" }]}
+        notes={[
+          [1, "<b>One Repeat block springs Robo all the way up.</b>"],
+          [2, "<b>The loop did every climb for him,</b> with no repeated taps."],
+          [3, "<b>Last part collected.</b> The rocket can be fixed."],
+        ]}
+      />
 
       <div className="wn-callout"><span className="e">💡</span><p><b>Why tap-only matters:</b> dragging is hard for five and six year olds, and a missed drag becomes a "coding is frustrating" moment. Here every block is a tap, so the friction is gone and the thinking stays. Each idea is shown as an animation first, then the child builds it.</p></div>
 
@@ -438,8 +462,32 @@ function RoboBigDayArticle() {
         <div className="wn-nw"><span className="e">☄️</span><div><b>The launch</b><p>Dodge a moving asteroid, then the big party.</p></div></div>
       </div>
 
+      <Shot
+        src="/robo/slide-3.webp"
+        alt="A sunny meadow: Robo, a cat asleep up a tree, a sleeping puppy, and a dragon and unicorn resting by a cave"
+        caption="Rescue four friends, each gives a new power"
+        pins={[{ n: 1, x: "72%", y: "25%" }, { n: 2, x: "76%", y: "68%" }, { n: 3, x: "90%", y: "52%" }]}
+        notes={[
+          [1, "<b>Whiskers the cat,</b> asleep up a tree. Each friend gifts a coding power."],
+          [2, "<b>Beep the puppy</b> brings the loop's spring."],
+          [3, "<b>Sparky the dragon and Glimmer the unicorn</b> wait by the cave."],
+        ]}
+      />
+
       <h2><span className="k">02</span>The moment it clicks: kids tell an AI what to make</h2>
       <p>Before the launch, kids <b>paint the rocket</b>. They do not pick from a menu. They type an idea in plain words, "a tiger", "rainbow stripes", "fire", and watch the AI paint the nose, body, and fins to match. It is a young child's first real taste of steering an AI, and it lands because the rocket is clearly <i>theirs</i>. Nearby, a flashlight level makes decisions concrete: the forest is dark, and Robo only moves when the path ahead is clear, so an <b>if/then</b> is something kids see before it has a name.</p>
+
+      <Shot
+        src="/robo/slide-4.webp"
+        alt="Robo beside his rocket with rainbow paint cans and a dripping paintbrush"
+        caption="Paint the rocket: type an idea, the AI paints it"
+        pins={[{ n: 1, x: "38%", y: "40%" }, { n: 2, x: "14%", y: "60%" }, { n: 3, x: "88%", y: "62%" }]}
+        notes={[
+          [1, "<b>Robo's rocket,</b> ready for a new look."],
+          [2, "<b>Kids type a colour or idea in plain words</b> (a tiger, rainbow stripes, fire)."],
+          [3, "<b>The AI paints the nose, body, and fins</b> to match."],
+        ]}
+      />
 
       <div className="wn-callout"><span className="e">💡</span><p><b>Why this is the right next step:</b> a child who finished Fix Robo's Rocket already knows events, order, and loops by feel. Big Day Out keeps that world and adds decisions and AI, while swapping taps for real drag-and-drop, so the jump feels like a new adventure, not a new subject.</p></div>
 
@@ -486,8 +534,32 @@ function HawkeyeArticle() {
         <div className="wn-nw"><span className="e">🐞</span><div><b>A real debug</b><p>A turret checks the wrong ring and never fires. Run, watch, find, fix.</p></div></div>
       </div>
 
+      <Shot
+        src="/demo/archery/p-blackout.png"
+        alt="A dark, blacked-out city skyline at night with a hawk gliding under the moon"
+        caption="One night to relight a blacked-out city"
+        pins={[{ n: 1, x: "36%", y: "11%" }, { n: 2, x: "50%", y: "32%" }, { n: 3, x: "60%", y: "62%" }]}
+        notes={[
+          [1, "<b>Cole has the sharpest eyes in the city.</b>"],
+          [2, "<b>The Shadow has blacked out every beacon</b> to work unseen before dawn."],
+          [3, "<b>Relight them district by district,</b> each one teaching a coding power."],
+        ]}
+      />
+
       <h2><span className="k">02</span>The moment it clicks: beat luck with an if for every case</h2>
       <p>The climax is a best-of-three <b>duel</b> against the Shadow. The Shadow only sprays wild, random arrows and trusts luck, and the target reticle even drifts as you aim. You cannot out-aim pure chance, so the lesson makes the point that code does: you win by <b>covering every case</b>. Kids write an <b>if</b> for gold, red, blue, and black, so their code scores no matter where an arrow lands. Then a single <b>broadcast</b> relights every rooftop at once, and the crowd chants HAWK-EYE. Conditionals stop being a worksheet and become the thing that beats the villain.</p>
+
+      <Shot
+        src="/demo/archery/p-bigshow.png"
+        alt="Cole, hooded, draws his bow on a rooftop and aims at a ringed archery target across the neon city"
+        caption="The duel: cover every ring with an if"
+        pins={[{ n: 1, x: "83%", y: "22%" }, { n: 2, x: "30%", y: "44%" }, { n: 3, x: "58%", y: "34%" }]}
+        notes={[
+          [1, "<b>The target's rings:</b> gold, red, blue, black."],
+          [2, "<b>Your aim drifts,</b> so no single shot is a sure thing, and in the duel the Shadow fires at random."],
+          [3, "<b>You win by writing an if for EVERY ring,</b> so you score wherever the arrow lands."],
+        ]}
+      />
 
       <div className="wn-callout"><span className="e">💡</span><p><b>Why the Python matters:</b> every block sits next to its real Python line, so kids are not learning a toy dialect. When they write <i>score = score + 200</i> as a block, they are reading the exact code a professional would. It is a gentle on-ramp from blocks to text, built into the play.</p></div>
 
@@ -527,7 +599,7 @@ const POSTS: Post[] = [
   {
     slug: "fix-robos-rocket", category: "lesson",
     title: "Fix Robo's Rocket", date: "Aug 11, 2026", readTime: "3 min read", thumb: "🚀",
-    cover: "/robo/jr2/rocket.webp",
+    cover: "/robo/jr2/beat-ev-wake.webp",
     grade: "Grade K-1 coding",
     projectId: "robo-junior",
     summary: "Your youngest coders (K-1) fix Robo's crashed rocket by tapping, no dragging. Three ideas in order: an event (press GO), sequencing, and their first Repeat loop.",
