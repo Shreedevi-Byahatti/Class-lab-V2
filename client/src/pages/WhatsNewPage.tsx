@@ -535,7 +535,7 @@ function HawkeyeArticle() {
         <ul>
           <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
           <li><span className="e">🧠</span><div><b>Teaches 5 coding concepts:</b> coordinates (x, y positions), events (act on a key press), variables (a score), if/then choices, and broadcasts (one signal to all).</div></li>
-          <li><span className="e">🐍</span><div><b>Real Python, not a toy version.</b> Beside each block, kids see the exact line of code it stands for, like <i>score = score + 200</i>.</div></li>
+          <li><span className="e">🐍</span><div><b>Real Python, not a toy version.</b> As it teaches each new block, the lesson shows the exact Python it stands for, like <i>score = score + 200</i>.</div></li>
           <li><span className="e">🏹</span><div><b>The story:</b> a villain called the Shadow blacks out the city, and an archer named Vega recruits a kid, Cole, to relight it before dawn.</div></li>
         </ul>
       </div>
@@ -577,7 +577,7 @@ function HawkeyeArticle() {
         ]}
       />
 
-      <div className="wn-callout"><span className="e">💡</span><p><b>What "real Python" means here:</b> next to every block, the lesson shows the actual line of code it becomes. Drag the <i>add 200 to score</i> block and you also see <i>score = score + 200</i>, the exact line a professional writes. So blocks quietly become a first look at real code, no typing required yet.</p></div>
+      <div className="wn-callout"><span className="e">💡</span><p><b>What "real Python" means here:</b> when the lesson teaches a new block, it also shows the real Python that block stands for. It introduces <i>add 200 to score</i> and tells kids, in Python that is <i>score = score + 200</i>, the exact line a professional writes. So the blocks are a first look at real code, no typing required yet.</p></div>
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
@@ -605,7 +605,7 @@ const POSTS: Post[] = [
     cover: "/demo/archery/p-hawkeye.png",
     grade: "Grade 5-6 coding",
     projectId: "archery-game",
-    summary: "Your Grade 5-6 coders relight a blacked-out city before dawn, learning to aim, keep score, and make if/then choices, with the real Python shown beside every block.",
+    summary: "Your Grade 5-6 coders relight a blacked-out city before dawn, learning to aim, keep score, and make if/then choices, with each block taught alongside its real Python.",
     Body: HawkeyeArticle,
     questions: [
       { prompt: "Who is the villain in Hawkeye?", options: ["The Shadow", "SliceBot", "The Keeper"], correctIndex: 0 },
