@@ -269,7 +269,7 @@ function WorldCupArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>The whole lesson is one story: a football team's run to the World Cup. Each round is a match, and the matches introduce four coding ideas one at a time, first with a friendly animated diagram, then the students build it themselves. By the final whistle they've written a real if/then/else, and even debugged a coach's broken plan, without ever being told "now we'll learn conditionals."</p>
+      <p>The whole lesson is one story: a football team's run to the World Cup. Each round is a new challenge, and the challenges introduce four coding ideas one at a time, first with a friendly animated diagram, then the students build it themselves. By the final whistle they've written a real if/then/else, and even debugged a coach's broken plan, without ever being told "now we'll learn conditionals."</p>
 
       <Shot
         src="/tiny/football/keeper-leap.png"
@@ -294,7 +294,7 @@ function WorldCupArticle() {
         notes={[
           [1, "<b>Students describe the kit in plain words:</b> “blue with lightning stripes and a star.” No menus, no presets."],
           [2, "<b>The AI paints exactly that.</b> Their sentence becomes a real kit, their first taste of directing an AI."],
-          [3, "<b>They wear it to the final,</b> star badge and stripes on the front."],
+          [3, "<b>It's theirs, and no one else has it,</b> star badge and stripes on the front."],
         ]}
       />
 
@@ -326,7 +326,7 @@ function PizzaArticle() {
         <ul>
           <li><span className="e">⏱️</span><div><b>11 steps, about 40 minutes, zero setup.</b> Open it in a room and go.</div></li>
           <li><span className="e">🍕</span><div><b>Fractions the concrete way:</b> halves, quarters, eighths, comparing them, and a fraction of a set.</div></li>
-          <li><span className="e">🧮</span><div><b>Every order is a fraction problem</b> the student solves by cutting and topping a real pizza.</div></li>
+          <li><span className="e">🧮</span><div><b>Every order is a fraction problem</b> the student solves by cutting, comparing, and topping a real pizza.</div></li>
           <li><span className="e">🙌</span><div><b>No maths prep.</b> The story carries it; you circulate and check.</div></li>
         </ul>
       </div>
@@ -361,7 +361,7 @@ function PizzaArticle() {
         ]}
       />
 
-      <div className="wn-callout"><span className="e">🍕</span><p><b>Why pizzas beat worksheets:</b> a fraction stops being a symbol and becomes something you can cut, compare, and count. Students who freeze at "1/4" happily serve "a quarter of the pizza." The lesson bookends it, too: they guess which slice is bigger on the very first screen, then prove it by the last.</p></div>
+      <div className="wn-callout"><span className="e">🍕</span><p><b>Why pizzas beat worksheets:</b> a fraction stops being a symbol and becomes something you can cut, compare, and count. Students who freeze at "1/4" happily serve "a quarter of the pizza." The lesson bookends it, too: they guess which slice is bigger at the very start, then prove it by the last.</p></div>
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~40 min)</span></h2>
       <div className="wn-steps">
@@ -397,7 +397,7 @@ function RoboJuniorArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>The whole lesson is one little story. Robo's rocket crashed and he is knocked out, so the first thing kids do is tap a big <b>GO</b> button to wake him up. That is their first <b>event</b>, code that runs when something happens. Then they march Robo up the hill, putting the steps in the right order to pick up the fallen gears and bolts, which is <b>sequencing</b>. Near the top, one part is stuck up high, and climbing it by hand takes the same Up step over and over, which is exactly where the loop arrives.</p>
+      <p>The whole lesson is one little story. Robo's rocket crashed and he is knocked out, so to wake him up, kids tap a big <b>GO</b> button. That is their first <b>event</b>, code that runs when something happens. Then they march Robo up the hill, putting the steps in the right order to pick up the fallen gears and bolts, which is <b>sequencing</b>. Near the top, one part is stuck up high, and climbing it by hand takes the same Up step over and over, which is exactly where the loop arrives.</p>
 
       <div className="wn-whatsnew">
         <div className="wn-nw"><span className="e">▶️</span><div><b>Events</b><p>Press GO to wake Robo. Code that runs when something happens.</p></div></div>
@@ -481,7 +481,7 @@ function RoboBigDayArticle() {
       <Shot
         src="/robo/slide-3.webp"
         alt="A sunny meadow: Robo, a cat asleep up a tree, a sleeping puppy, and a dragon and unicorn resting by a cave"
-        caption="Rescue four friends, each gives a new power"
+        caption="Rescue four friends, three of them give a new power"
         pins={[{ n: 1, x: "72%", y: "25%" }, { n: 2, x: "76%", y: "68%" }, { n: 3, x: "90%", y: "52%" }]}
         notes={[
           [1, "<b>Whiskers the cat,</b> asleep up a tree. She wraps Robo in a warm scarf for the road."],
@@ -491,7 +491,7 @@ function RoboBigDayArticle() {
       />
 
       <h2><span className="k">02</span>The moment it clicks: kids tell an AI what to make</h2>
-      <p>Before the launch, kids <b>paint the rocket</b>. They do not pick from a menu. They type an idea in plain words, "a tiger", "rainbow stripes", "fire", and watch the AI paint the nose, body, and fins to match. It is a young child's first real taste of steering an AI, and it lands because the rocket is clearly <i>theirs</i>. (Decisions get their own moment earlier: Sparky's flashlight forest is dark, and Robo only moves when the path ahead is clear, so an <b>if/then</b> is something kids see before it has a name.)</p>
+      <p>Before the launch, kids <b>paint the rocket</b>. They do not pick from a menu. They type an idea in plain words, "a tiger", "rainbow stripes", "fire", and watch the AI paint the nose, body, and fins to match. It is a young child's first real taste of steering an AI, and it lands because the rocket is clearly <i>theirs</i>. (Decisions get their own moment earlier: Sparky's flashlight forest is dark, and Robo only moves when the path ahead is clear, so kids meet an <b>if/then</b> by using it, one careful step at a time.)</p>
 
       <Shot
         src="/robo/slide-4.webp"
@@ -510,9 +510,9 @@ function RoboBigDayArticle() {
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "Robo crashed on Earth. Let's rescue his friends and code the rocket home." Open the room, share the play link.</div></div>
-        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each rescued friend introduces one idea on screen right before it is used. Let kids read, try, and retry.</div></div>
+        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each new idea is taught on screen right before it is used. Let kids read, try, and retry.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>The flashlight forest</b> is the first real if/then, and <b>Paint the Rocket</b> is the AI moment. Both are worth a pause to let kids show what they made.</div></div>
-        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Throw the party.</b> Launch through the asteroids and land home. Have a few kids show the rocket they painted.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Throw the party.</b> Launch past the moving asteroid and land home. Have a few kids show the rocket they painted.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
@@ -661,7 +661,7 @@ const POSTS: Post[] = [
     cover: "/tiny/pizza/signature-pizza.jpg",
     grade: "Grade 3 maths",
     projectId: "pizza-fractions",
-    summary: "Grade 3 fractions, made concrete: students run Nonna's pizzeria and solve every order by cutting and topping real pizzas. Halves, quarters, eighths, comparing them, and a fraction of a set.",
+    summary: "Grade 3 fractions, made concrete: students run Nonna's pizzeria and solve every order by cutting, comparing, and topping real pizzas. Halves, quarters, eighths, comparing them, and a fraction of a set.",
     Body: PizzaArticle,
     questions: [
       { prompt: "Which slice is bigger, a quarter or an eighth?", options: ["A quarter (1/4)", "An eighth (1/8)", "They are the same size"], correctIndex: 0 },
