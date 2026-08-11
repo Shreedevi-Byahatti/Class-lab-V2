@@ -534,7 +534,7 @@ function HawkeyeArticle() {
         <h3>The 60-second version</h3>
         <ul>
           <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
-          <li><span className="e">🧠</span><div><b>Five coding ideas, one per district:</b> aiming with coordinates, firing on a key press, keeping score, if/then choices, and one signal that lights the whole city.</div></li>
+          <li><span className="e">🧠</span><div><b>Teaches 5 coding concepts:</b> coordinates (x, y positions), events (act on a key press), variables (a score), if/then choices, and broadcasts (one signal to all).</div></li>
           <li><span className="e">🐍</span><div><b>Real Python, not a toy version.</b> Beside each block, kids see the exact line of code it stands for, like <i>score = score + 200</i>.</div></li>
           <li><span className="e">🏹</span><div><b>The story:</b> a villain called the Shadow blacks out the city, and an archer named Vega recruits a kid, Cole, to relight it before dawn.</div></li>
         </ul>
@@ -544,10 +544,10 @@ function HawkeyeArticle() {
       <p>It all happens in one night. A villain called the Shadow has switched off the city's lights to work in the dark, and one archer, Vega, cannot stop him alone. So she hands her bow to Cole, a street kid with the sharpest eyes in the city. Your class relights the city one district at a time, and each district quietly teaches a coding idea: aim with coordinates, fire on a key press, keep score, make if/then choices, and even fix a piece of broken code. There is no lecture. They just play, and by dawn they have written real code.</p>
 
       <div className="wn-whatsnew">
-        <div className="wn-nw"><span className="e">🎯</span><div><b>Aim &amp; Timing</b><p>Move to a target with coordinates; fire on an event (the SPACE key).</p></div></div>
-        <div className="wn-nw"><span className="e">🔢</span><div><b>Power (variables)</b><p>Keep a score and add to it: <i>score = score + 200</i>.</p></div></div>
-        <div className="wn-nw"><span className="e">🔀</span><div><b>Read (conditionals)</b><p>If the arrow hits gold, score gold; else score the ring it landed in.</p></div></div>
-        <div className="wn-nw"><span className="e">🐞</span><div><b>A real debug</b><p>A turret checks the wrong ring and never fires. Run, watch, find, fix.</p></div></div>
+        <div className="wn-nw"><span className="e">🎯</span><div><b>Coordinates &amp; events</b><p>Move to a target using x, y positions, and fire when the SPACE key is pressed.</p></div></div>
+        <div className="wn-nw"><span className="e">🔢</span><div><b>Variables (a score)</b><p>Keep a score and add to it: <i>score = score + 200</i>.</p></div></div>
+        <div className="wn-nw"><span className="e">🔀</span><div><b>If/then choices</b><p>If the arrow hits gold, score gold; if not, score the ring it hit.</p></div></div>
+        <div className="wn-nw"><span className="e">🐞</span><div><b>Debugging</b><p>A turret checks the wrong ring, so it never fires. Run it, watch, find the bug, fix it.</p></div></div>
       </div>
 
       <Shot
