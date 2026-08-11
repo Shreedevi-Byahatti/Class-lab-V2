@@ -169,8 +169,11 @@ export function WhatsNewPage() {
             </div>
             <div className="wn-featbody">
               <div className="wn-feattop">
-                <h2>{featured.title}{acked[featured.slug] ? <AckTick when={acked[featured.slug]} /> : <span className="wn-new">NEW</span>}</h2>
-                <span className={`wn-tag ${featured.category}`}>{CAT_LABEL[featured.category]}</span>
+                <h2>{featured.title}</h2>
+                <div className="wn-feattags">
+                  {acked[featured.slug] ? <AckTick when={acked[featured.slug]} /> : <span className="wn-new">NEW</span>}
+                  <span className={`wn-tag ${featured.category}`}>{CAT_LABEL[featured.category]}</span>
+                </div>
               </div>
               <p className="wn-deck">{featured.summary}</p>
               <div className="wn-meta"><span>{featured.grade}</span><i /><span>{fmtDate(featured.date)}</span><i /><span>{featured.readTime}</span></div>
@@ -700,8 +703,9 @@ html[data-theme="light"] .wn{ --s:#ffffff; --s2:#f5f6fa; --pg:#eff1f5; --bd:#e6e
 .wn-cbadge{ position:absolute; top:14px; left:14px; background:rgba(17,17,27,.7); color:#fff; padding:5px 11px; border-radius:999px; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
 .wn-featbody{ padding:26px; display:flex; flex-direction:column; gap:0; }
 .wn-feattop{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; }
-.wn-feattop h2{ flex:1; display:flex; align-items:center; gap:8px; }
-.wn-acktick{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:var(--gr-s); color:var(--gr); font-size:12px; font-weight:800; flex-shrink:0; cursor:default; } .wn-feattop .wn-tag{ flex-shrink:0; margin-top:3px; }
+.wn-feattop h2{ flex:1; }
+.wn-feattags{ display:flex; align-items:center; gap:8px; flex-shrink:0; margin-top:4px; }
+.wn-acktick{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:var(--gr-s); color:var(--gr); font-size:12px; font-weight:800; flex-shrink:0; cursor:default; } .wn-feattop .wn-tag{ flex-shrink:0; }
 .wn-featbody h2{ font-size:23px; font-weight:800; margin:0; line-height:1.2; }
 .wn-deck{ color:var(--tx); font-size:14.5px; margin:0; }
 .wn-meta{ display:flex; align-items:center; gap:9px; color:var(--ft); font-size:12.5px; margin-top:16px; }
