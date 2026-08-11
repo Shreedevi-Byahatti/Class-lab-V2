@@ -115,6 +115,20 @@ router.post("/ping", requireStudent, (_req, res) => {
 });
 
 // ── GET /api/play/progress ────────────────────────────────────────────
+// ── GET /api/play/progress/all ────────────────────────────────────────
+// P7-lite: EVERY progress row for the calling student, summaries only (no
+// state blobs). Powers cross-device journey states on the Projects page —
+// a classroom is shared iPads, so local-only state reads "new" on the next
+// device. Registered before "/progress" for clarity; paths are distinct.
+router.get("/progress/all", requireStudent, async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from("student_progress")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, completed_at, updated_at")
+    .eq("student_id", req.student!.id);
+  if (error) return res.status(500).json({ error: "db_error" });
+  res.json({ progress: data ?? [] });
+});
+
 router.get("/progress", requireStudent, async (req, res) => {
   // Per-lesson rows (012 Phase C): return the row for the lesson the client is
   // loading (?projectId=), falling back to the student's active lesson.

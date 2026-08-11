@@ -466,6 +466,20 @@ export function apiPlayProgressPut(projectId: string, state: Record<string, unkn
   return playRequest<{ ok: boolean }>("PUT", "/api/play/progress", { projectId, state });
 }
 
+/** P7-lite: summary of EVERY progress row for the calling student (no state
+ *  blobs). Powers cross-device lesson states on the Projects page. */
+export type PlayProgressSummary = {
+  project_id: string;
+  current_task_id: string | null;
+  completed_task_ids: string[];
+  total_elapsed_ms: number;
+  completed_at: string | null;
+  updated_at: string;
+};
+export function apiPlayProgressAll() {
+  return playRequest<{ progress: PlayProgressSummary[] }>("GET", "/api/play/progress/all");
+}
+
 /** Liveness heartbeat, stamps students.last_seen_at (via requireStudent) so the
  *  teacher's live view shows a working student as active even if the realtime
  *  socket drops. Returns 204 (no body). */
