@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { OptImage } from "@/components/shared/OptImage";
 import { isStudentSession } from "@/lib/studentSession";
 import { apiWhatsNewTrack, apiWhatsNewAnswers } from "@/lib/api";
-import { WHATS_NEW_ACK_KEY as ACK_KEY, readWhatsNewAcked as readAcked, notifyWhatsNewAcked, readWhatsNewAnswered, markWhatsNewAnswered } from "@/lib/whatsNew";
+import { WHATS_NEW_ACK_KEY as ACK_KEY, WHATS_NEW_SLUGS, readWhatsNewAcked as readAcked, notifyWhatsNewAcked, readWhatsNewAnswered, markWhatsNewAnswered } from "@/lib/whatsNew";
 import { ReadCheckModal, type ReadCheckAnswer } from "@/components/whatsNew/ReadCheckModal";
 
 type Category = "lesson" | "feature" | "improve" | "fix";
@@ -149,7 +149,10 @@ export function WhatsNewPage() {
                 {post.category === "lesson" && post.projectId && <button className="wn-btn wn-ghost" onClick={() => openLesson(post)}>Open lesson →</button>}
               </div>
             </div>
-            <div className="wn-done">🎉 You're all set. Go wow your class!</div>
+            <div className="wn-done">
+              <span>🎉 You're all set. Go wow your class!</span>
+              {post.category === "lesson" && post.projectId && <button className="wn-btn wn-primary" onClick={() => openLesson(post)}>Open lesson →</button>}
+            </div>
           </div>
         </article>
       ) : (
@@ -291,7 +294,7 @@ function WorldCupArticle() {
         notes={[
           [1, "<b>Students describe the kit in plain words:</b> “blue with lightning stripes and a star.” No menus, no presets."],
           [2, "<b>The AI paints exactly that.</b> Their sentence becomes a real kit, their first taste of directing an AI."],
-          [3, "<b>They wear it to the final</b>, name and number on the back."],
+          [3, "<b>They wear it to the final,</b> star badge and stripes on the front."],
         ]}
       />
 
@@ -389,7 +392,7 @@ function RoboJuniorArticle() {
           <li><span className="e">👆</span><div><b>Tap-only, no dragging.</b> Built for the youngest hands, kids tap blocks into place instead of dragging them.</div></li>
           <li><span className="e">🧠</span><div><b>Three ideas in order:</b> an event (press GO), putting steps in order, then a Repeat loop.</div></li>
           <li><span className="e">🚀</span><div><b>The story:</b> Robo's rocket crashed, kids find the fallen parts and fix it, then save it to their Portfolio.</div></li>
-          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
+          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you kneel beside the youngest and cheer each tap.</div></li>
         </ul>
       </div>
 
@@ -416,7 +419,7 @@ function RoboJuniorArticle() {
       />
 
       <h2><span className="k">02</span>The moment it clicks: one Repeat climbs it all</h2>
-      <p>To reach the part stuck up high, a child could tap five Up blocks in a row. It works, but it is slow and clumsy. Then the lesson shows five identical Up blocks <i>squashing</i> into a single <b>Repeat</b>, and the child rebuilds the climb with one loop instead of five steps. This step is designed so the loop is the only way through, the puzzle caps how many blocks fit, so kids cannot fall back on five taps. Their first loop is something they feel, not a word they are told.</p>
+      <p>To reach the part stuck up high, a child could tap five Up blocks in a row. It works, but it is slow and clumsy. Then the lesson shows five identical Up blocks <i>squashing</i> into a single <b>Repeat</b>, and the child rebuilds the climb with one loop instead of five steps. This step is designed so the loop is the only way through: the puzzle caps how many blocks fit, so kids cannot fall back on five taps. Their first loop is something they feel, not a word they are told.</p>
 
       <Shot
         src="/robo/jr2/beat-loop-boing.webp"
@@ -460,13 +463,13 @@ function RoboBigDayArticle() {
           <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
           <li><span className="e">🧩</span><div><b>Real drag-and-drop blocks,</b> the natural step up from the tap-only Fix Robo's Rocket.</div></li>
           <li><span className="e">🧠</span><div><b>Five ideas:</b> events, sequencing, loops, decisions (if/then), and that AI is a tool you steer with clear words.</div></li>
-          <li><span className="e">🐱</span><div><b>Rescue four animal friends,</b> each one gifts a new coding power, then fly Robo home.</div></li>
+          <li><span className="e">🐱</span><div><b>Rescue four animal friends,</b> three of them gifting a new coding power, then fly Robo home.</div></li>
           <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just circulate and cheer.</div></li>
         </ul>
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>Robo has crashed on Earth and wants to get home. Along the way kids rescue four friends, and each one hands over a coding power. Whiskers the sleepy cat gets them moving, Beep the bouncy puppy brings the loop's spring, Sparky the little dragon lights a flashlight so Robo can see and decide, and Glimmer the rhyming unicorn brings the paintbrush. With all four powers, kids code the rocket and blast home to a party. It is the same friendly Robo world, now with real drag-and-drop blocks and two big new ideas: decisions and steering an AI.</p>
+      <p>Robo has crashed on Earth and wants to get home. Along the way kids rescue four friends. Whiskers the sleepy cat wraps Robo in a warm scarf for the road, then three friends each hand over a coding power: Beep the bouncy puppy brings the loop's spring, Sparky the little dragon lights a flashlight so Robo can see and decide, and Glimmer the rhyming unicorn brings the paintbrush. With those powers, kids code the rocket and blast home to a party. It is the same friendly Robo world, now with real drag-and-drop blocks and two big new ideas: decisions and steering an AI.</p>
 
       <div className="wn-whatsnew">
         <div className="wn-nw"><span className="e">🐶</span><div><b>Loops with a friend</b><p>Beep the puppy brings the Repeat loop's bounce.</p></div></div>
@@ -481,14 +484,14 @@ function RoboBigDayArticle() {
         caption="Rescue four friends, each gives a new power"
         pins={[{ n: 1, x: "72%", y: "25%" }, { n: 2, x: "76%", y: "68%" }, { n: 3, x: "90%", y: "52%" }]}
         notes={[
-          [1, "<b>Whiskers the cat,</b> asleep up a tree. Each friend gifts a coding power."],
+          [1, "<b>Whiskers the cat,</b> asleep up a tree. She wraps Robo in a warm scarf for the road."],
           [2, "<b>Beep the puppy</b> brings the loop's spring."],
           [3, "<b>Sparky the dragon and Glimmer the unicorn</b> wait by the cave."],
         ]}
       />
 
       <h2><span className="k">02</span>The moment it clicks: kids tell an AI what to make</h2>
-      <p>Before the launch, kids <b>paint the rocket</b>. They do not pick from a menu. They type an idea in plain words, "a tiger", "rainbow stripes", "fire", and watch the AI paint the nose, body, and fins to match. It is a young child's first real taste of steering an AI, and it lands because the rocket is clearly <i>theirs</i>. Nearby, a flashlight level makes decisions concrete: the forest is dark, and Robo only moves when the path ahead is clear, so an <b>if/then</b> is something kids see before it has a name.</p>
+      <p>Before the launch, kids <b>paint the rocket</b>. They do not pick from a menu. They type an idea in plain words, "a tiger", "rainbow stripes", "fire", and watch the AI paint the nose, body, and fins to match. It is a young child's first real taste of steering an AI, and it lands because the rocket is clearly <i>theirs</i>. (Decisions get their own moment earlier: Sparky's flashlight forest is dark, and Robo only moves when the path ahead is clear, so an <b>if/then</b> is something kids see before it has a name.)</p>
 
       <Shot
         src="/robo/slide-4.webp"
@@ -517,6 +520,7 @@ function RoboBigDayArticle() {
         <details open><summary>Do I need to know how to code?</summary><p>No. Every idea is taught on screen with a friendly animation before kids build it. You circulate, encourage, and cheer.</p></details>
         <details><summary>Is this the right grade level?</summary><p>Built for Grades K-2 (ages 5-8). It uses real drag-and-drop, so it suits classes ready to move on from the tap-only Fix Robo's Rocket.</p></details>
         <details><summary>Does it really use AI?</summary><p>Yes, in one step: kids type words to paint the rocket and the AI draws it. It is bounded and safe, and it is a first, joyful lesson that clear words get clear results.</p></details>
+        <details><summary>What if a child finishes early?</summary><p>They repaint the rocket with a brand-new prompt, or replay Sparky's flashlight forest to beat it faster. Both are the real steps again, so it is more practice, not filler.</p></details>
       </div>
     </>
   );
@@ -553,14 +557,14 @@ function HawkeyeArticle() {
         caption="One night to relight a blacked-out city"
         pins={[{ n: 1, x: "36%", y: "11%" }, { n: 2, x: "50%", y: "32%" }, { n: 3, x: "60%", y: "62%" }]}
         notes={[
-          [1, "<b>Cole has the sharpest eyes in the city.</b>"],
+          [1, "<b>A hawk rides the dark.</b> Cole watches the rooftops with eyes just as sharp."],
           [2, "<b>The Shadow has blacked out every beacon</b> to work unseen before dawn."],
           [3, "<b>Relight them district by district,</b> each one teaching a coding power."],
         ]}
       />
 
       <h2><span className="k">02</span>The moment it clicks: beat luck with an if for every case</h2>
-      <p>The climax is a best-of-three <b>duel</b> against the Shadow. The Shadow only sprays wild, random arrows and trusts luck, and the target reticle even drifts as you aim. You cannot out-aim pure chance, so the lesson makes the point that code does: you win by <b>covering every case</b>. Kids write an <b>if</b> for gold, red, blue, and black, so their code scores no matter where an arrow lands. Then a single <b>broadcast</b> relights every rooftop at once, and the crowd chants HAWK-EYE. Conditionals stop being a worksheet and become the thing that beats the villain.</p>
+      <p>The climax is a best-of-three <b>duel</b> against the Shadow, who only sprays wild, random arrows and trusts luck while your own reticle drifts as you aim. You cannot out-aim pure luck. So kids do what code does best: <b>cover every case</b>. They write an <b>if</b> for gold, red, blue, and black, so no arrow is ever wasted, it scores wherever it lands. Win the duel and the whole city, relit at last, chants HAWK-EYE. Conditionals stop being a worksheet and become the thing that beats the villain.</p>
 
       <Shot
         src="/demo/archery/p-bigshow.png"
@@ -588,6 +592,7 @@ function HawkeyeArticle() {
       <div className="wn-faq">
         <details open><summary>Do I need to know how to code?</summary><p>No. Every power is taught on screen before it is used, and the real Python is shown right beside each block. You encourage and help students read.</p></details>
         <details><summary>Is this the right grade level?</summary><p>Built for Grades 5-6 (ages 10-12). It is the most code-forward of the demo lessons, with a genuine debugging mission and real Python on every block.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The duel replays, and beating the Shadow in two straight rounds is a real challenge. Fast finishers also head back to "The Turret Misfires" debug to fix it a second way, or race their own best score.</p></details>
         <details><summary>What makes the ending land?</summary><p>The duel is unfair on purpose: the Shadow fires random arrows. Students learn that the way to beat randomness is to handle every case with an if, which is a real, lasting idea.</p></details>
       </div>
     </>
@@ -629,7 +634,7 @@ const POSTS: Post[] = [
     cover: "/robo/slide-1.webp",
     grade: "Grade K-2 coding",
     projectId: "robo-big-day-out",
-    summary: "The K-2 step up to real drag-and-drop: rescue four animal friends, each gifting a coding power, then code Robo's rocket home. Adds decisions (if/then) and steering an AI.",
+    summary: "The K-2 step up to real drag-and-drop: rescue four animal friends, three of them gifting a coding power, then code Robo's rocket home. Adds decisions (if/then) and steering an AI.",
     Body: RoboBigDayArticle,
     questions: [
       { prompt: "How many animal friends do children rescue?", options: ["Two", "Four", "Six"], correctIndex: 1 },
@@ -666,6 +671,17 @@ const POSTS: Post[] = [
     ],
   },
 ];
+
+// Dev guard against drift: the nav badge counts over WHATS_NEW_SLUGS (in
+// lib/whatsNew, so TopNav can import it without this heavy page module), while
+// the board counts over POSTS. Adding/removing a post in only one place would
+// silently miscount the badge; fail loudly in dev so it's caught immediately.
+if (import.meta.env.DEV) {
+  const inPosts = new Set(POSTS.map((p) => p.slug));
+  const inSlugs = new Set<string>(WHATS_NEW_SLUGS);
+  const drift = [...inPosts].filter((s) => !inSlugs.has(s)).concat([...inSlugs].filter((s) => !inPosts.has(s)));
+  if (drift.length) console.error("[whats-new] POSTS and WHATS_NEW_SLUGS are out of sync:", drift);
+}
 
 const WN_CSS = `
 .wn{
@@ -765,7 +781,7 @@ html[data-theme="light"] .wn{ --s:#ffffff; --s2:#f5f6fa; --pg:#eff1f5; --bd:#e6e
 .wn-ack h3{ font-size:21px; font-weight:800; margin:0 0 6px; } .wn-ack p{ margin:0 auto 18px; color:var(--mt); max-width:46ch; font-size:14.5px; }
 .wn-primary.big{ padding:13px 24px; font-size:15px; }
 .wn-ackrow{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; } .wn-done{ display:none; align-items:center; justify-content:center; gap:10px; color:var(--gr); font-weight:700; font-size:16px; }
-.wn-ack.is-done .wn-ackrow-wrap{ display:none; } .wn-ack.is-done .wn-done{ display:inline-flex; } .wn-ack.is-done{ background:radial-gradient(120% 130% at 50% -10%, var(--gr-s), var(--s) 78%); }
+.wn-ack.is-done .wn-ackrow-wrap{ display:none; } .wn-ack.is-done .wn-done{ display:flex; flex-direction:column; gap:14px; } .wn-ack.is-done{ background:radial-gradient(120% 130% at 50% -10%, var(--gr-s), var(--s) 78%); }
 
 @media (max-width:720px){ .wn-feature{ grid-template-columns:1fr; } .wn-post{ grid-template-columns:auto 1fr; } .wn-side{ grid-column:2; flex-direction:row; align-items:center; } .wn-whatsnew{ grid-template-columns:1fr; } .wn-step{ grid-template-columns:1fr; gap:4px; } .wn-arthero h1{ font-size:30px; } }
 `;

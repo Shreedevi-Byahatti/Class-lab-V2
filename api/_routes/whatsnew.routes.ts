@@ -55,21 +55,17 @@ router.post("/answers", requireAuth, async (req, res) => {
     const { slug, answers } = AnswersBody.parse(req.body);
     const teacherId = req.userId!;
 
-    // Ensure the (teacher, post) row exists without clobbering first_opened_at.
-    const { error: ensureErr } = await supabase
+    // Single atomic upsert. On INSERT, first_opened_at gets its column default;
+    // on CONFLICT only the columns in the payload (answers) are updated, so
+    // first_opened_at / acked_at are preserved. Overwrite semantics: last submit
+    // wins, which is what we want. No ensure+update race window.
+    const { error } = await supabase
       .from("post_reads")
       .upsert(
-        { teacher_id: teacherId, post_slug: slug },
-        { onConflict: "teacher_id,post_slug", ignoreDuplicates: true }
+        { teacher_id: teacherId, post_slug: slug, answers: buildAnswersBlob(answers, new Date().toISOString()) },
+        { onConflict: "teacher_id,post_slug" }
       );
-    if (ensureErr) throw new Error(ensureErr.message);
-
-    const { error: updErr } = await supabase
-      .from("post_reads")
-      .update({ answers: buildAnswersBlob(answers, new Date().toISOString()) })
-      .eq("teacher_id", teacherId)
-      .eq("post_slug", slug);
-    if (updErr) throw new Error(updErr.message);
+    if (error) throw new Error(error.message);
 
     res.json({ ok: true });
   } catch (e: any) {

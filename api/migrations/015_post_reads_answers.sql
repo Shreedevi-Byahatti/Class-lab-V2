@@ -23,7 +23,7 @@
 -- SAFE TO RE-RUN (idempotent). Run: Supabase → SQL Editor → paste → Run.
 -- ════════════════════════════════════════════════════════════════════
 
--- answers: { at, total, score, items: [{ i, picked, correct }] } — the
+-- answers: { at, total, score, items: [{ i, picked, correctIndex, correct }] } — the
 -- teacher's read-check submission for this (teacher, post). NULL until she
 -- answers (she can skip; the read status does not depend on this).
 alter table public.post_reads

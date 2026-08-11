@@ -38,9 +38,9 @@ test("AnswersBody accepts a valid read-check submission", () => {
   const r = AnswersBody.parse({
     slug: "hawkeye-save-the-city",
     answers: [
-      { i: 0, picked: 0, correct: true },
-      { i: 1, picked: 2, correct: false },
-      { i: 2, picked: 0, correct: true },
+      { i: 0, picked: 0, correctIndex: 0 },
+      { i: 1, picked: 2, correctIndex: 1 },
+      { i: 2, picked: 0, correctIndex: 0 },
     ],
   });
   assert.equal(r.answers.length, 3);
@@ -48,16 +48,16 @@ test("AnswersBody accepts a valid read-check submission", () => {
 
 test("AnswersBody rejects an empty answers array or a bad slug", () => {
   assert.throws(() => AnswersBody.parse({ slug: "hawkeye-save-the-city", answers: [] }));
-  assert.throws(() => AnswersBody.parse({ slug: "Bad Slug!", answers: [{ i: 0, picked: 0, correct: true }] }));
-  assert.throws(() => AnswersBody.parse({ slug: "x", answers: [{ i: 0, picked: 0 }] })); // missing `correct`
+  assert.throws(() => AnswersBody.parse({ slug: "Bad Slug!", answers: [{ i: 0, picked: 0, correctIndex: 0 }] }));
+  assert.throws(() => AnswersBody.parse({ slug: "x", answers: [{ i: 0, picked: 0 }] })); // missing `correctIndex`
 });
 
-test("buildAnswersBlob scores correctly (2 of 3 right)", () => {
+test("buildAnswersBlob re-derives correct server-side and scores (2 of 3 right)", () => {
   const blob = buildAnswersBlob(
     [
-      { i: 0, picked: 0, correct: true },
-      { i: 1, picked: 1, correct: false },
-      { i: 2, picked: 0, correct: true },
+      { i: 0, picked: 0, correctIndex: 0 }, // correct
+      { i: 1, picked: 1, correctIndex: 2 }, // wrong
+      { i: 2, picked: 3, correctIndex: 3 }, // correct
     ],
     "2026-08-11T00:00:00.000Z",
   );
@@ -65,4 +65,7 @@ test("buildAnswersBlob scores correctly (2 of 3 right)", () => {
   assert.equal(blob.score, 2);
   assert.equal(blob.at, "2026-08-11T00:00:00.000Z");
   assert.equal(blob.items.length, 3);
+  assert.equal(blob.items[0].correct, true);
+  assert.equal(blob.items[1].correct, false);
+  // A lying client can't inflate the score: correctness is computed from indices.
 });

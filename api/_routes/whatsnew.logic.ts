@@ -31,19 +31,22 @@ export const AnswersBody = z.object({
       z.object({
         i: z.number().int().min(0).max(50), // question index
         picked: z.number().int().min(0).max(50), // chosen option index
-        correct: z.boolean(),
+        correctIndex: z.number().int().min(0).max(50), // the correct option index
       })
     )
     .min(1)
     .max(20),
 });
 
-/** Fold a validated answers array into the jsonb blob stored on post_reads. */
+/** Fold a validated answers array into the jsonb blob stored on post_reads.
+ *  `correct` is RE-DERIVED here (picked === correctIndex), never trusted from a
+ *  client-sent flag, so the stored score is computed server-side. */
 export function buildAnswersBlob(answers: z.infer<typeof AnswersBody>["answers"], nowIso: string) {
+  const items = answers.map((a) => ({ ...a, correct: a.picked === a.correctIndex }));
   return {
     at: nowIso,
-    total: answers.length,
-    score: answers.filter((a) => a.correct).length,
-    items: answers,
+    total: items.length,
+    score: items.filter((a) => a.correct).length,
+    items,
   };
 }

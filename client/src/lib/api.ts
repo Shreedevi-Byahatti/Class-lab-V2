@@ -99,7 +99,7 @@ export async function apiWhatsNewTrack(
 /** Fire-and-forget: store a teacher's answers to a post's 3-question read-check.
  *  Teacher-only; a SEPARATE write from the "ack" beacon, so marking-as-read
  *  always succeeds regardless of this. Never throws. */
-export type WhatsNewAnswer = { i: number; picked: number; correct: boolean };
+export type WhatsNewAnswer = { i: number; picked: number; correctIndex: number };
 export async function apiWhatsNewAnswers(slug: string, answers: WhatsNewAnswer[]): Promise<void> {
   try {
     await fetch("/api/whats-new/answers", {
