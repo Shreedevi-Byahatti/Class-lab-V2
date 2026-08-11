@@ -4,6 +4,7 @@
   "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No typing.",
   "ageBand": "5-7",
   "estimatedMinutes": 50,
+  "thumbnail": "/demo/planner/ob-one-planner.webp",
   "sidebarMode": "codeLab",
   "runtime": "web",
   "files": [

@@ -4,6 +4,7 @@
   "subtitle": "Relight the city's beacons and beat the Shadow to dawn!",
   "ageBand": "5-6",
   "estimatedMinutes": 45,
+  "thumbnail": "/demo/archery/onb-5-become.webp",
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",

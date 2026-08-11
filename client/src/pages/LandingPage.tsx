@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
 import {
+  getCourse,
   getCourses,
   getCurricula,
   getModules,
@@ -44,30 +45,61 @@ type ModuleGroup = { id: string; title: string; course: string; gradeBand: strin
 type QuickEntry = { lesson: Lesson; gradeBand: string; course: string };
 
 /* ------------------------------------------------------------------ *
- *  Art helpers. Lessons carry at most one thumbnail; when it's missing
- *  (or 404s) the tile shows a concept-tinted CSS gradient — never a
- *  broken <img>.
+ *  COMING SOON teasers — editable config. Months are honest per the
+ *  roadmap (coding paid batches land ~October, math ~December). They
+ *  share the "Your worlds" shelf, render AFTER real modules, respect
+ *  the Course/Grade filters, and are never playable.
  * ------------------------------------------------------------------ */
-const DEFAULT_GRAD = "linear-gradient(135deg,#4c4770,#2a2742)";
-/** concept TITLE → fallback gradient; unknown concepts fall to DEFAULT. */
-const LGRAD: Record<string, string> = {
-  Commands: "linear-gradient(135deg,#89b4fa,#b4befe)",
-  Sequencing: "linear-gradient(135deg,#74c7ec,#89b4fa)",
-  Loops: "linear-gradient(135deg,#cba6f7,#f5c2e7)",
-  Decisions: "linear-gradient(135deg,#a6e3a1,#94e2d5)",
-  Conditionals: "linear-gradient(135deg,#a6e3a1,#94e2d5)",
-  Events: "linear-gradient(135deg,#94e2d5,#89b4fa)",
-  Variables: "linear-gradient(135deg,#f9e2af,#fab387)",
-  Nesting: "linear-gradient(135deg,#b4befe,#cba6f7)",
-  Debugging: "linear-gradient(135deg,#f38ba8,#cba6f7)",
-  Data: "linear-gradient(135deg,#89b4fa,#94e2d5)",
-  Charts: "linear-gradient(135deg,#74c7ec,#b4befe)",
-  Fractions: "linear-gradient(135deg,#fab387,#f38ba8)",
-  Halves: "linear-gradient(135deg,#fab387,#f9e2af)",
-  Quarters: "linear-gradient(135deg,#f9e2af,#fab387)",
-  Prompts: "linear-gradient(135deg,#cba6f7,#89b4fa)",
-  Synthesis: "linear-gradient(135deg,#f38ba8,#fab387)",
+type ComingSoonWorld = {
+  id: string;
+  title: string;
+  gradeBand: string;
+  eta: string;
+  course: string;
+  glyph: string;
+  hook: string;
 };
+const COMING_SOON: ComingSoonWorld[] = [
+  {
+    id: "make-a-game",
+    title: "Make a Game",
+    gradeBand: "2-3",
+    eta: "October",
+    course: "coding",
+    glyph: "🕹️",
+    hook: "Build your own tap-and-dodge game and share it with your class.",
+  },
+  {
+    id: "create-with-ai",
+    title: "Create with AI",
+    gradeBand: "2-3",
+    eta: "October",
+    course: "coding",
+    glyph: "🎨",
+    hook: "Say it and watch the AI draw it — characters, scenes and art of your own.",
+  },
+  {
+    id: "story-studio",
+    title: "Story Studio",
+    gradeBand: "1-6",
+    eta: "December",
+    course: "math",
+    glyph: "📖",
+    hook: "Direct the AI to paint, animate and voice a storybook that's all yours.",
+  },
+];
+
+/* ------------------------------------------------------------------ *
+ *  Cover art. Lessons carry at most one thumbnail; whenever art is
+ *  missing (or 404s mid-load) a DESIGNED cover shows instead — a
+ *  course-tinted gradient + a soft concept glyph + a subtle title
+ *  lockup. Never a bare gradient, never a broken/blank image.
+ * ------------------------------------------------------------------ */
+/** Course glyph used when a lesson has no concept icon to borrow
+ *  (teasers override per-entry via their config `glyph`). */
+const COURSE_GLYPH: Record<string, string> = { coding: "🤖", math: "🧮" };
+
+const courseOfLesson = (lesson?: Lesson): string | undefined => lesson?.memberships[0]?.course;
 
 function conceptTitles(lesson?: Lesson): string[] {
   if (!lesson) return [];
@@ -88,15 +120,19 @@ function distinctConcepts(lessons: Lesson[]): string[] {
   }
   return out;
 }
-function conceptGradient(titles: string[]): string {
-  return LGRAD[titles[0]] ?? DEFAULT_GRAD;
-}
-function lessonGradient(lesson?: Lesson): string {
-  return conceptGradient(conceptTitles(lesson));
+/** First concept icon the registry provides for this lesson (`conceptsOf`
+ *  is sorted by the catalog generator, so the pick is stable). */
+function conceptGlyph(lesson?: Lesson): string | undefined {
+  if (!lesson) return undefined;
+  for (const cid of conceptsOf(lesson.id)) {
+    const icon = getConceptDetail(cid)?.icon;
+    if (icon) return icon;
+  }
+  return undefined;
 }
 
 /** The mock's img() helper: covers hide themselves on load error so the
- *  container's gradient shows instead of a broken image. */
+ *  designed fallback layer underneath shows instead of a broken image. */
 function ArtImg({ src, alt }: { src?: string | null; alt?: string }) {
   if (!src) return null;
   return (
@@ -108,6 +144,37 @@ function ArtImg({ src, alt }: { src?: string | null; alt?: string }) {
         (e.currentTarget as HTMLImageElement).style.display = "none";
       }}
     />
+  );
+}
+
+/** Designed cover: the fallback layer always paints UNDER the (optional)
+ *  real thumbnail, so a missing file or a mid-load 404 degrades to design.
+ *  Used by module banners, quick-project cards, detail thumbs, the demo
+ *  stage/banner, the continue/start heroes and the teaser cards. */
+function CoverArt({
+  lesson,
+  course,
+  title,
+  size,
+  glyph,
+}: {
+  lesson?: Lesson;
+  course?: string; // tints the fallback; defaults to the lesson's own course
+  title?: string; // lockup override (module/teaser name); defaults to lesson title
+  size?: "sm" | "lg"; // sm = tiny path thumbs (glyph only) · lg = stage/hero
+  glyph?: string; // override (teasers); defaults to concept icon → course glyph
+}) {
+  const fam = (course ?? courseOfLesson(lesson)) === "math" ? "math" : "coding";
+  const g = glyph ?? conceptGlyph(lesson) ?? COURSE_GLYPH[fam];
+  const lockup = title ?? lesson?.title;
+  return (
+    <>
+      <div className={`pdcover ${fam}${size ? ` ${size}` : ""}`} aria-hidden>
+        <span className="g">{g}</span>
+        {size !== "sm" && lockup ? <span className="t">{lockup}</span> : null}
+      </div>
+      <ArtImg src={lesson?.thumbnail} alt={lockup} />
+    </>
   );
 }
 
@@ -167,6 +234,19 @@ function groupState(group: ModuleGroup, statusOf: (id: string) => Status): Group
   if (total > 0 && done === total) return "done";
   if (group.lessons.some((l) => statusOf(l.id) !== "new")) return "prog";
   return "new";
+}
+
+/** First (course, grade) combo whose paid curriculum really has modules — the
+ *  escape hatch offered when a teacher's filter combo has nothing at all. */
+function suggestCombo(): { course: string; courseTitle: string; grade: number } | undefined {
+  for (const cur of getCurricula().filter((c) => c.audience === "paid")) {
+    if (moduleGroupsFor(cur).length === 0) continue;
+    const lo = cur.gradeBand.split("-")[0].trim().toUpperCase();
+    const grade = lo === "K" ? 0 : Number(lo);
+    if (Number.isNaN(grade)) continue;
+    return { course: cur.course, courseTitle: getCourse(cur.course)?.title ?? cur.course, grade };
+  }
+  return undefined;
 }
 
 export function LandingPage() {
@@ -279,6 +359,40 @@ export function LandingPage() {
     );
   }
 
+  // COMING SOON teasers share the "Your worlds" shelf: teachers get them under
+  // the same Course/Grade dropdowns; a paid student sees the ones for their own
+  // grade. Demo mode has no worlds shelf, so none render there.
+  let teasers: ComingSoonWorld[] = [];
+  if (mode === "teacher") {
+    teasers = COMING_SOON.filter(
+      (t) =>
+        (courseFilter === "all" || t.course === courseFilter) &&
+        (filterGrade == null || bandIncludesGrade(t.gradeBand, filterGrade)),
+    );
+  } else if (mode === "paid") {
+    const g = student?.grade ?? null;
+    teasers = COMING_SOON.filter((t) => g == null || bandIncludesGrade(t.gradeBand, g));
+  }
+
+  // "Notify me" toasts (the mock's toast(), in React state): slide in, hold
+  // 2.6s, play the .out animation, then unmount — timings match the mock.
+  const [toasts, setToasts] = useState<{ id: number; msg: string; out: boolean }[]>([]);
+  const toastSeq = useRef(0);
+  const pushToast = (msg: string) => {
+    const id = ++toastSeq.current;
+    setToasts((t) => [...t, { id, msg, out: false }]);
+    window.setTimeout(
+      () => setToasts((t) => t.map((x) => (x.id === id ? { ...x, out: true } : x))),
+      2600,
+    );
+    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2920);
+  };
+
+  // The worlds-empty panel's "Try a quick project" chip scrolls here.
+  const quickRef = useRef<HTMLDivElement>(null);
+  const scrollToQuick = () =>
+    quickRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   // Locks: only a PAID student has them, and only on their curriculum's
   // lessons — a lesson not in `unlocked[]` is locked. Quick (demo) projects
   // stay playable for everyone.
@@ -306,16 +420,45 @@ export function LandingPage() {
     )[0];
   }
 
-  // Grade-specific "coming soon" copy — shown when a paid student's grade maps
-  // to no paid curriculum (e.g. a Grade-5 paid student). gradeLabel("") guards
-  // the degenerate null case so we never print "Your  …".
+  // First-visit enrolled student — zero progress anywhere on the page → a
+  // "Start your first world" hero pointing at the first unlocked lesson of the
+  // first module (instead of rendering no hero at all).
+  let firstStart: { lesson: Lesson; lessonNo: number; group: ModuleGroup } | undefined;
+  if (mode === "paid" && !heroPick && groups.length > 0) {
+    const anyProgress =
+      groups.some((g) => g.lessons.some((l) => statusOf(l.id) !== "new")) ||
+      quick.some((q) => statusOf(q.lesson.id) !== "new");
+    if (!anyProgress) {
+      const g = groups[0];
+      const idx = g.lessons.findIndex((l) => !isLocked(l.id));
+      if (idx >= 0) firstStart = { lesson: g.lessons[idx], lessonNo: idx + 1, group: g };
+    }
+  }
+
+  // Empty-shelf naming: a teacher's active filter (grade beats course), a paid
+  // student's own grade. Drives "New worlds for {…} are on the way".
+  // gradeLabel(null) === "" guards the degenerate case so we never print "for  ".
   const gradeName = gradeLabel(mode === "paid" ? (student?.grade ?? null) : null);
-  const comingSoonTitle = gradeName
-    ? `Your ${gradeName} content is coming soon`
-    : "Your content is coming soon";
-  const comingSoonBody = gradeName
-    ? `We're still building the ${gradeName} journey — check back soon.`
-    : "We're still building this content — check back soon.";
+  const filterLabel =
+    mode === "teacher"
+      ? filterGrade != null
+        ? gradeLabel(filterGrade)
+        : courseFilter !== "all"
+          ? (getCourse(courseFilter)?.title ?? courseFilter)
+          : null
+      : gradeName || null;
+  const worldsSoonTitle = filterLabel
+    ? `New worlds for ${filterLabel} are on the way`
+    : "New worlds are on the way";
+  const worldsSoonBody = filterLabel
+    ? `We're building the ${filterLabel} journey right now — check back soon.`
+    : "We're building new journeys right now — check back soon.";
+
+  // Whole-catalog empty (a teacher combo with no worlds AND no demos, e.g.
+  // Math + Kindergarten): one full-width panel + a chip that jumps the
+  // dropdowns to a combo that really has worlds.
+  const wholeEmpty = mode === "teacher" && groups.length === 0 && quick.length === 0;
+  const suggestion = wholeEmpty ? suggestCombo() : undefined;
 
   // Greet-row filter pills (informational, like the mock's).
   const cardStates: GroupState[] = [
@@ -336,16 +479,18 @@ export function LandingPage() {
       <div className="pd-scroll" ref={scrollRef}>
         <div className="wrap">
           {mode === "demo" ? (
-            demoLesson ? (
+            demoLesson && isStudentVisible(demoLesson.id) ? (
               demoCompleted ? (
                 <DemoDoneView lesson={demoLesson} grade={student?.grade ?? null} />
               ) : (
                 <DemoProjectView lesson={demoLesson} studentName={student?.name ?? "coder"} />
               )
             ) : (
+              // Missing OR unpublished linked lesson — same friendly card.
               <EmptyState
-                title="No project to play yet"
-                body="This room doesn't have a project set up. Ask your teacher for a fresh play link."
+                em="🔗"
+                title="No project to play here yet"
+                body="This link isn't pointing at a live project right now. Ask your teacher for a new link — you'll be back to coding in no time."
               />
             )
           ) : detailGroup ? (
@@ -417,52 +562,133 @@ export function LandingPage() {
                 </div>
               )}
 
-              {heroPick && (
+              {heroPick ? (
                 <ContinueHero
                   lesson={heroPick.lesson}
                   lessonNo={heroPick.lessonNo}
                   next={heroPick.next}
                   state={projects[heroPick.lesson.id]}
                 />
-              )}
-
-              <SecLabel t="Your worlds" h="multi-lesson adventures — your progress saves as you go" />
-              {groups.length > 0 ? (
-                <div className="grid-mods">
-                  {groups.map((g) => (
-                    <ModuleCard
-                      key={g.id}
-                      group={g}
-                      statusOf={statusOf}
-                      onOpen={() => setOpenModuleId(g.id)}
-                    />
-                  ))}
-                </div>
-              ) : mode === "teacher" ? (
-                <div className="empty">No worlds for this grade yet.</div>
-              ) : !paidCurriculum ? (
-                <EmptyState title={comingSoonTitle} body={comingSoonBody} />
-              ) : (
-                <EmptyState
-                  title="Your class content is coming soon"
-                  body="Your teacher hasn't set up your lessons here yet — check back soon."
+              ) : firstStart ? (
+                <StartHero
+                  lesson={firstStart.lesson}
+                  lessonNo={firstStart.lessonNo}
+                  moduleTitle={firstStart.group.title}
+                  course={firstStart.group.course}
                 />
-              )}
+              ) : null}
 
-              <SecLabel t="Quick projects to try" h="free one-off builds — perfect for a first taste" />
-              {quick.length > 0 ? (
-                <div className="grid-qp">
-                  {quick.map((q) => (
-                    <QuickCard key={q.lesson.id} entry={q} />
-                  ))}
+              {wholeEmpty ? (
+                // ONE full-width panel instead of two empty sections — plus the
+                // matching teasers, so an empty combo still shows what's coming.
+                <div style={{ marginTop: 18 }}>
+                  <EmptyState
+                    em="🔭"
+                    title={
+                      filterLabel ? `Nothing here for ${filterLabel} yet` : "Nothing on this shelf yet"
+                    }
+                    body="No worlds and no demos match this Course + Grade combo — try one that's ready to play today."
+                  >
+                    {suggestion && (
+                      <button
+                        className="btn sm"
+                        onClick={() => {
+                          setCourseFilter(suggestion.course);
+                          setGradeFilter(String(suggestion.grade));
+                        }}
+                      >
+                        Show {suggestion.courseTitle} · {gradeLabel(suggestion.grade)} →
+                      </button>
+                    )}
+                  </EmptyState>
+                  {teasers.length > 0 && (
+                    <div className="grid-mods">
+                      {teasers.map((t) => (
+                        <TeaserCard
+                          key={t.id}
+                          t={t}
+                          onNotify={() => pushToast(`We'll tell your teacher when ${t.title} opens!`)}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="empty">No quick projects for this grade yet.</div>
+                <>
+                  <SecLabel t="Your worlds" h="multi-lesson adventures — your progress saves as you go" />
+                  {groups.length === 0 &&
+                    (mode === "paid" && paidCurriculum ? (
+                      <EmptyState
+                        em="🧑‍🏫"
+                        title="Your class content is coming soon"
+                        body="Your teacher hasn't set up your lessons here yet — check back soon."
+                      />
+                    ) : (
+                      <EmptyState em="🪐" title={worldsSoonTitle} body={worldsSoonBody}>
+                        {quick.length > 0 && (
+                          <button className="btn soft sm" onClick={scrollToQuick}>
+                            Try a quick project ↓
+                          </button>
+                        )}
+                      </EmptyState>
+                    ))}
+                  {(groups.length > 0 || teasers.length > 0) && (
+                    <div className="grid-mods">
+                      {groups.map((g) => (
+                        <ModuleCard
+                          key={g.id}
+                          group={g}
+                          statusOf={statusOf}
+                          onOpen={() => setOpenModuleId(g.id)}
+                        />
+                      ))}
+                      {teasers.map((t) => (
+                        <TeaserCard
+                          key={t.id}
+                          t={t}
+                          onNotify={() => pushToast(`We'll tell your teacher when ${t.title} opens!`)}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  <div ref={quickRef}>
+                    <SecLabel t="Quick projects to try" h="free one-off builds — perfect for a first taste" />
+                    {quick.length > 0 ? (
+                      <div className="grid-qp">
+                        {quick.map((q) => (
+                          <QuickCard key={q.lesson.id} entry={q} />
+                        ))}
+                      </div>
+                    ) : (
+                      <EmptyState
+                        em="🧪"
+                        title={
+                          filterGrade != null
+                            ? `${gradeLabel(filterGrade)} demos arrive soon.`
+                            : "New demos arrive soon."
+                        }
+                      />
+                    )}
+                  </div>
+                </>
               )}
             </>
           )}
         </div>
       </div>
+      {toasts.length > 0 && (
+        <div id="toasts" aria-live="polite">
+          {toasts.map((t) => (
+            <div className={`toast${t.out ? " out" : ""}`} key={t.id}>
+              <span className="i" aria-hidden>
+                🔔
+              </span>
+              <span>{t.msg}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -508,8 +734,8 @@ function ContinueHero({
     <>
       <SecLabel t="Jump back in" h="you stopped mid-lesson — pick up right where you left off" />
       <section className="cont">
-        <div className="cont-cover" style={{ background: lessonGradient(lesson) }}>
-          <ArtImg src={lesson.thumbnail} alt={lesson.title} />
+        <div className="cont-cover">
+          <CoverArt lesson={lesson} />
           <div className="ov" />
           <span className="flag">● In progress</span>
         </div>
@@ -538,6 +764,56 @@ function ContinueHero({
         <div className="cont-cta">
           <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="btn lg">
             ▶ Keep going
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* ==================== CARD TYPE 1b — first-visit start hero ==================== *
+ *  An enrolled student with zero progress anywhere gets this instead of no
+ *  hero: same cinematic frame, pointed at the first unlocked lesson of the
+ *  first module. */
+function StartHero({
+  lesson,
+  lessonNo,
+  moduleTitle,
+  course,
+}: {
+  lesson: Lesson;
+  lessonNo: number;
+  moduleTitle: string;
+  course?: string;
+}) {
+  const concept = conceptTitles(lesson)[0];
+  const path = `/projects/${lesson.id}`;
+  return (
+    <>
+      <SecLabel t="Start your first world" h="your adventure begins here — lesson one is ready for you" />
+      <section className="cont">
+        <div className="cont-cover">
+          <CoverArt lesson={lesson} course={course} />
+          <div className="ov" />
+          <span className="flag">✦ New</span>
+        </div>
+        <div className="cont-body">
+          <div className="eyebrow">🌟 Your first adventure</div>
+          <div className="cont-title">
+            <b>
+              Lesson {lessonNo} · {lesson.title}
+            </b>
+            {concept && <span className="chip-c">{concept}</span>}
+          </div>
+          <div className="cont-sub">
+            First stop in <b>{moduleTitle}</b>
+            {lesson.estimatedMinutes ? ` · ~${lesson.estimatedMinutes} min` : ""}
+          </div>
+          {lesson.subtitle && <div className="cont-sub">{lesson.subtitle}</div>}
+        </div>
+        <div className="cont-cta">
+          <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="btn lg">
+            ▶ Start Lesson {lessonNo}
           </Link>
         </div>
       </section>
@@ -577,8 +853,8 @@ function ModuleCard({
         }
       }}
     >
-      <div className="mod-art" style={{ background: lessonGradient(artLesson) }}>
-        <ArtImg src={artLesson?.thumbnail} alt={group.title} />
+      <div className="mod-art">
+        <CoverArt lesson={artLesson} course={group.course} title={group.title} />
       </div>
       <div className="mod-scrim" />
       <div className="mod-in">
@@ -615,6 +891,37 @@ function ModuleCard({
   );
 }
 
+/* ==================== CARD TYPE 2b — COMING SOON teaser ==================== *
+ *  A .mod-style card that must never look playable: muted designed cover (no
+ *  real art), a COMING SOON badge, no progress bar, no lesson-count claim —
+ *  just the hook and a "Notify me" button that toasts. */
+function TeaserCard({ t, onNotify }: { t: ComingSoonWorld; onNotify: () => void }) {
+  return (
+    <article className="mod tease" aria-disabled="true">
+      <div className="mod-art">
+        <CoverArt course={t.course} glyph={t.glyph} title={t.title} />
+      </div>
+      <div className="mod-scrim" />
+      <div className="mod-in">
+        <div className="mod-top">
+          <span className="tease-badge">COMING SOON · {t.eta}</span>
+          <span className="mod-grade">{bandLabel(t.gradeBand)}</span>
+        </div>
+        <div className="mod-kick">New world</div>
+        <div className="mod-title">{t.title}</div>
+        <div className="mod-hook clamp2">{t.hook}</div>
+        <div className="mod-foot">
+          <span className="tease-note">Opens in {t.eta}</span>
+          <span style={{ flex: 1 }} />
+          <button className="btn soft sm" onClick={onNotify}>
+            🔔 Notify me
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 /* ==================== CARD TYPE 3 — QUICK PROJECT (demo) ==================== */
 function QuickCard({ entry }: { entry: QuickEntry }) {
   const { lesson, gradeBand } = entry;
@@ -622,8 +929,8 @@ function QuickCard({ entry }: { entry: QuickEntry }) {
   const path = `/projects/${lesson.id}`;
   return (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="qp">
-      <div className="qp-cover" style={{ background: lessonGradient(lesson) }}>
-        <ArtImg src={lesson.thumbnail} alt={lesson.title} />
+      <div className="qp-cover">
+        <CoverArt lesson={lesson} course={entry.course} />
         <div className="grad" />
         <span className="qp-demo">Demo</span>
         {mins ? <span className="qp-time">▶ ~{mins} min</span> : null}
@@ -714,8 +1021,8 @@ function ModuleDetail({
         </span>
       </div>
       <section className="mhero">
-        <div className="mhero-art" style={{ background: lessonGradient(artLesson) }}>
-          <ArtImg src={artLesson?.thumbnail} alt={group.title} />
+        <div className="mhero-art">
+          <CoverArt lesson={artLesson} course={group.course} title={group.title} size="lg" />
         </div>
         <div className="mhero-scrim" />
         <div className="mhero-in">
@@ -868,8 +1175,8 @@ function LessonRow({
         }}
       >
         {node}
-        <div className="thumb" style={{ background: lessonGradient(lesson) }}>
-          <ArtImg src={lesson.thumbnail} alt={lesson.title} />
+        <div className="thumb">
+          <CoverArt lesson={lesson} size="sm" />
         </div>
         <div className="lesson-body">
           <div className="lesson-title">
@@ -975,8 +1282,8 @@ function DemoProjectView({ lesson, studentName }: { lesson: Lesson; studentName:
         </div>
       </div>
       <section className="land" style={learn.length ? undefined : { gridTemplateColumns: "1fr" }}>
-        <div className="stage" style={{ background: lessonGradient(lesson) }}>
-          <ArtImg src={lesson.thumbnail} alt={lesson.title} />
+        <div className="stage">
+          <CoverArt lesson={lesson} size="lg" />
           <div className="scrim" />
           <div className="in">
             <div className="k">{kicker}</div>
@@ -1025,14 +1332,13 @@ function DemoProjectView({ lesson, studentName }: { lesson: Lesson; studentName:
  *  only via the outbound link (BrightCHAMPS owns commerce; no checkout here).
  */
 function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null }) {
-  // Resolve the paid curriculum for the demo student's grade band; when the
-  // grade maps to no band (today only Grades 1-2 have paid content), fall back
-  // to the sole paid curriculum so the showcase still has a catalog to tease.
+  // Resolve the paid curriculum for the demo student's grade band. When the
+  // grade maps to no band (today only Grades 1-2 have paid content), there is
+  // nothing honest to tease — the locked grid is replaced by a "your grade's
+  // worlds are coming soon" filler instead of another grade's catalog.
   const paidCurricula = getCurricula().filter((c) => c.audience === "paid");
   const band = gradeToBand(grade);
-  const curriculum =
-    (band == null ? undefined : paidCurricula.find((c) => c.gradeBand === band)) ??
-    paidCurricula[0];
+  const curriculum = band == null ? undefined : paidCurricula.find((c) => c.gradeBand === band);
   const groups = curriculum ? moduleGroupsFor(curriculum) : [];
 
   const totalTasks = lesson.taskCount || 0;
@@ -1045,8 +1351,8 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
   return (
     <>
       <section className="done-banner">
-        <div className="bg" style={{ background: lessonGradient(lesson) }}>
-          <ArtImg src={lesson.thumbnail} alt={lesson.title} />
+        <div className="bg">
+          <CoverArt lesson={lesson} size="lg" />
         </div>
         <div className="sc" />
         <div className="in">
@@ -1076,7 +1382,7 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
           See plans →
         </a>
       </section>
-      {groups.length > 0 && (
+      {groups.length > 0 ? (
         <>
           <SecLabel t="What enrolling unlocks" h="a peek at the worlds waiting for you" />
           <div className="grid-mods">
@@ -1084,6 +1390,19 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
               <LockedModuleCard key={g.id} group={g} />
             ))}
           </div>
+        </>
+      ) : (
+        <>
+          <SecLabel t="What's next" h="new adventures are being built for you right now" />
+          <EmptyState
+            em="🎓"
+            title={
+              grade != null
+                ? `${gradeLabel(grade)} worlds are coming soon`
+                : "Your worlds are coming soon"
+            }
+            body="Fresh worlds for your grade are in the workshop — ask your teacher what your class unlocks next."
+          />
         </>
       )}
     </>
@@ -1098,8 +1417,8 @@ function LockedModuleCard({ group }: { group: ModuleGroup }) {
   const tags = distinctConcepts(lessons).slice(0, 3);
   return (
     <article className="mod soon" aria-disabled="true">
-      <div className="mod-art" style={{ background: lessonGradient(artLesson) }}>
-        <ArtImg src={artLesson?.thumbnail} alt={group.title} />
+      <div className="mod-art">
+        <CoverArt lesson={artLesson} course={group.course} title={group.title} />
       </div>
       <div className="mod-scrim" />
       <div className="mod-in">
@@ -1124,17 +1443,27 @@ function LockedModuleCard({ group }: { group: ModuleGroup }) {
   );
 }
 
-/** Graceful fallback (missing demo project, empty curriculum, empty catalog). */
-function EmptyState({ title, body }: { title: string; body: string }) {
+/** Designed v4 empty-state panel (missing demo project, empty shelf, empty
+ *  catalog, finished-demo filler). Optional children render as a chip row. */
+function EmptyState({
+  em = "🚀",
+  title,
+  body,
+  children,
+}: {
+  em?: string;
+  title: string;
+  body?: string;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className="empty">
-      <div style={{ fontSize: 30, marginBottom: 8 }} aria-hidden>
-        🚀
+    <div className="epanel">
+      <div className="em" aria-hidden>
+        {em}
       </div>
-      <div style={{ fontSize: 16, color: "var(--text)", fontWeight: 800, marginBottom: 6 }}>
-        {title}
-      </div>
-      <div style={{ fontWeight: 600 }}>{body}</div>
+      <div className="tt">{title}</div>
+      {body && <div className="bd">{body}</div>}
+      {children ? <div className="row">{children}</div> : null}
     </div>
   );
 }
