@@ -471,8 +471,8 @@ export function LandingPage() {
           : null
       : gradeName || null;
   const worldsSoonTitle = filterLabel
-    ? `New worlds for ${filterLabel} are on the way`
-    : "New worlds are on the way";
+    ? `New modules for ${filterLabel} are on the way`
+    : "New modules are on the way";
   const worldsSoonBody = filterLabel
     ? `We're building the ${filterLabel} journey right now — check back soon.`
     : "We're building new journeys right now — check back soon.";
@@ -536,18 +536,18 @@ export function LandingPage() {
                   </h2>
                   <div className="sub">
                     {mode === "teacher"
-                      ? "Your class catalog — every world and quick project your students can build."
-                      : "Pick up where you left off, or start a new world."}
+                      ? "Your class catalog — every module and demo project your students can build."
+                      : "Pick up where you left off, or start a new module."}
                   </div>
                 </div>
                 {mode === "teacher" ? (
                   <div className="pills">
                     <span className="pill on">
-                      🌍 {groups.length + teasers.length} world
+                      📚 {groups.length + teasers.length} module
                       {groups.length + teasers.length === 1 ? "" : "s"}
                     </span>
                     <span className="pill">
-                      ⚡ {quick.length} quick project{quick.length === 1 ? "" : "s"}
+                      ⚡ {quick.length} demo project{quick.length === 1 ? "" : "s"}
                     </span>
                   </div>
                 ) : (
@@ -638,7 +638,7 @@ export function LandingPage() {
                     title={
                       filterLabel ? `Nothing here for ${filterLabel} yet` : "Nothing on this shelf yet"
                     }
-                    body="No worlds and no demos match this Course + Grade combo — try one that's ready to play today."
+                    body="No modules or demo projects match this Course + Grade combo — try one that is ready to play today."
                   >
                     {suggestion && (
                       <button
@@ -666,7 +666,7 @@ export function LandingPage() {
                 </div>
               ) : (
                 <>
-                  <SecLabel t="Your worlds" h="multi-lesson adventures — your progress saves as you go" />
+                  <SecLabel t="Your modules" h="each module is a set of lessons — your progress saves as you go" />
                   {groups.length === 0 &&
                     (mode === "paid" && paidCurriculum ? (
                       <EmptyState
@@ -678,7 +678,7 @@ export function LandingPage() {
                       <EmptyState em="🪐" title={worldsSoonTitle} body={worldsSoonBody}>
                         {quick.length > 0 && (
                           <button className="btn soft sm" onClick={scrollToQuick}>
-                            Try a quick project ↓
+                            Try a demo project ↓
                           </button>
                         )}
                       </EmptyState>
@@ -704,7 +704,7 @@ export function LandingPage() {
                   )}
 
                   <div ref={quickRef}>
-                    <SecLabel t="Quick projects to try" h="free one-off builds — perfect for a first taste" />
+                    <SecLabel t="Demo projects" h="free one-off projects — perfect for a first taste" />
                     {quick.length > 0 ? (
                       <div className="grid-qp">
                         {quick.map((q) => (
@@ -841,7 +841,7 @@ function StartHero({
   const path = `/projects/${lesson.id}`;
   return (
     <>
-      <SecLabel t="Start your first world" h="your adventure begins here — lesson one is ready for you" />
+      <SecLabel t="Start your first module" h="your adventure begins here — lesson one is ready for you" />
       <section className="cont">
         <div className="cont-cover">
           <CoverArt lesson={lesson} course={course} />
@@ -958,7 +958,7 @@ function TeaserCard({ t, onNotify }: { t: ComingSoonWorld; onNotify: () => void 
           <span className="tease-badge">COMING SOON · {t.eta}</span>
           <span className="mod-grade">{bandLabel(t.gradeBand)}</span>
         </div>
-        <div className="mod-kick">New world</div>
+        <div className="mod-kick">New module</div>
         <div className="mod-title">{t.title}</div>
         <div className="mod-hook clamp2">{t.hook}</div>
         <div className="mod-foot">
@@ -991,7 +991,7 @@ function QuickCard({ entry }: { entry: QuickEntry }) {
         <div className="qp-meta">{bandLabel(gradeBand)} · free to try</div>
         {lesson.subtitle && <div className="qp-hook clamp2">{lesson.subtitle}</div>}
         <div className="qp-foot">
-          <span className="lab">Quick project</span>
+          <span className="lab">Demo project</span>
           <span className="btn sm">▶ Play</span>
         </div>
       </div>
@@ -1155,7 +1155,7 @@ function ModuleDetail({
         </div>
       </section>
       <SecLabel
-        t="The path"
+        t="Lessons"
         h={`${total} lessons in story order — tap a step to see what's inside`}
       />
       <ol className="path">
@@ -1487,7 +1487,7 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
         <div className="tx">
           <b>Loved it? There's a whole lab to unlock.</b>
           <p>
-            Full worlds, saved progress, badges and fresh projects every week. Ask a grown-up to
+            Full modules, saved progress, badges and fresh projects every week. Ask a grown-up to
             set you up.
           </p>
         </div>
@@ -1497,7 +1497,7 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
       </section>
       {groups.length > 0 ? (
         <>
-          <SecLabel t="What enrolling unlocks" h="a peek at the worlds waiting for you" />
+          <SecLabel t="What enrolling unlocks" h="a peek at the modules waiting for you" />
           <div className="grid-mods">
             {groups.map((g) => (
               <LockedModuleCard key={g.id} group={g} />
@@ -1511,10 +1511,10 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
             em="🎓"
             title={
               grade != null
-                ? `${gradeLabel(grade)} worlds are coming soon`
-                : "Your worlds are coming soon"
+                ? `${gradeLabel(grade)} modules are coming soon`
+                : "Your modules are coming soon"
             }
-            body="Fresh worlds for your grade are in the workshop — ask your teacher what your class unlocks next."
+            body="Fresh modules for your grade are in the workshop — ask your teacher what your class unlocks next."
           />
         </>
       )}
