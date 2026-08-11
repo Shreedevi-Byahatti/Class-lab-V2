@@ -402,3 +402,23 @@
 .pd-root .epanel .bd{font-size:13px; font-weight:600; color:var(--muted); line-height:1.5; max-width:520px}
 .pd-root .epanel .row{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:9px}
 .pd-root .epanel+.grid-mods{margin-top:14px}
+
+/* ── Teacher command bar v2 — segmented one-tap chips (replaces the selects).
+      Appended after the transplant block so it wins the cascade. ── */
+.pd-root .tchbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 14px;margin:4px 0 22px;border-radius:16px;
+  background:rgba(20,18,34,.55);border:1px solid rgba(148,130,220,.14);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pd-root .tchbar .lead,.pd-root .tchbar .select{display:none}
+.pd-root .fgroup{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pd-root .fchip{appearance:none;border:1px solid rgba(148,130,220,.22);
+  background:rgba(30,26,50,.55);color:#cdd6f4;font:inherit;font-size:13px;
+  font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer;line-height:1;
+  transition:transform .12s,background .15s,border-color .15s,color .15s}
+.pd-root .fchip:hover{color:#fff;border-color:rgba(203,166,247,.45);transform:translateY(-1px)}
+.pd-root .fchip.on{background:linear-gradient(135deg,#cba6f7,#FF2D87);
+  border-color:transparent;color:#16121f;box-shadow:0 4px 14px rgba(255,45,135,.28)}
+.pd-root .fchip.sq{min-width:36px;padding:7px 0;text-align:center;font-variant-numeric:tabular-nums}
+.pd-root .fdiv{width:1px;height:22px;background:rgba(148,130,220,.18)}
+.pd-root .tchbar .hint{margin-left:auto;font-size:11.5px;color:#8f89a8;font-weight:600;white-space:nowrap}
+@media (max-width:960px){.pd-root .tchbar .hint{display:none}}

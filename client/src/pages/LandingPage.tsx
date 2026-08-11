@@ -22,7 +22,7 @@ import {
   type StudentInfo,
 } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
-import { apiPlayHello } from "@/lib/api";
+import { apiPlayHello, apiWhoami } from "@/lib/api";
 import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
 // The approved Projects mock (client/public/projects-design.html, dark v4)
 // transplanted + scoped under `.pd-root`. All markup below reuses the mock's
@@ -297,10 +297,28 @@ export function LandingPage() {
   const mode: "demo" | "paid" | "teacher" =
     student == null ? "teacher" : student.type === "paid" ? "paid" : "demo";
 
-  // Teacher catalog filters (the mock's teacherBar selects). Both default to
-  // All; they filter the catalog in place — same cards, same CTAs as a student.
+  // Teacher catalog filters — one-tap segmented chips (no selects). Both
+  // default to All; they filter the catalog in place — same cards, same CTAs
+  // as a student.
   const [courseFilter, setCourseFilter] = useState<string>("all");
   const [gradeFilter, setGradeFilter] = useState<string>("all");
+
+  // Teacher identity for the greeting (whoami is auth'd; fails silently —
+  // "teacher" is the fallback greeting, never an error state).
+  const [teacherName, setTeacherName] = useState<string | null>(null);
+  useEffect(() => {
+    if (mode !== "teacher") return;
+    let alive = true;
+    apiWhoami()
+      .then((r) => {
+        if (alive && r.allowed && r.me.displayName) setTeacherName(r.me.displayName);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
+  const teacherFirst = teacherName?.trim().split(/\s+/)[0] ?? null;
   const filterGrade = gradeFilter === "all" ? null : Number(gradeFilter);
 
   // Catalog ↔ module-detail view (component state only — no router changes).
@@ -511,59 +529,86 @@ export function LandingPage() {
               <div className="greet">
                 <div>
                   <h2 className="hero">
-                    {mode === "teacher" ? "Hey there 👋" : `Hey, ${student?.name ?? "coder"} 👋`}
+                    {mode === "teacher"
+                      ? `Hey, ${teacherFirst ?? "teacher"} 👋`
+                      : `Hey, ${student?.name ?? "coder"} 👋`}
                   </h2>
                   <div className="sub">
                     {mode === "teacher"
-                      ? "Everything your class can build — browse by course or grade."
+                      ? "Your class catalog — every world and quick project your students can build."
                       : "Pick up where you left off, or start a new world."}
                   </div>
                 </div>
-                <div className="pills">
-                  <span className="pill on">All · {countAll}</span>
-                  <span className="pill">
-                    <span className="dot" style={{ background: "#f9e2af" }} />
-                    In progress · {countProg}
-                  </span>
-                  <span className="pill">
-                    <span className="dot" style={{ background: "#a6e3a1" }} />
-                    Done · {countDone}
-                  </span>
-                </div>
+                {mode === "teacher" ? (
+                  <div className="pills">
+                    <span className="pill on">
+                      🌍 {groups.length + teasers.length} world
+                      {groups.length + teasers.length === 1 ? "" : "s"}
+                    </span>
+                    <span className="pill">
+                      ⚡ {quick.length} quick project{quick.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="pills">
+                    <span className="pill on">All · {countAll}</span>
+                    <span className="pill">
+                      <span className="dot" style={{ background: "#f9e2af" }} />
+                      In progress · {countProg}
+                    </span>
+                    <span className="pill">
+                      <span className="dot" style={{ background: "#a6e3a1" }} />
+                      Done · {countDone}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {mode === "teacher" && (
                 <div className="tchbar">
-                  <span className="lead">🎓 Teacher</span>
-                  <span className="select">
-                    <select
-                      aria-label="Course"
-                      value={courseFilter}
-                      onChange={(e) => setCourseFilter(e.target.value)}
+                  <div className="fgroup" role="group" aria-label="Course">
+                    <button
+                      type="button"
+                      className={`fchip${courseFilter === "all" ? " on" : ""}`}
+                      onClick={() => setCourseFilter("all")}
                     >
-                      <option value="all">Course: All</option>
-                      {getCourses().map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.title}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                  <span className="select">
-                    <select
-                      aria-label="Grade"
-                      value={gradeFilter}
-                      onChange={(e) => setGradeFilter(e.target.value)}
+                      All courses
+                    </button>
+                    {getCourses().map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className={`fchip${courseFilter === c.id ? " on" : ""}`}
+                        onClick={() => setCourseFilter(c.id)}
+                      >
+                        {c.id === "math" ? "🧮 " : "🤖 "}
+                        {c.title}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="fdiv" aria-hidden="true" />
+                  <div className="fgroup" role="group" aria-label="Grade">
+                    <button
+                      type="button"
+                      className={`fchip${gradeFilter === "all" ? " on" : ""}`}
+                      onClick={() => setGradeFilter("all")}
                     >
-                      <option value="all">Grade: All</option>
-                      {GRADE_OPTIONS.map((g) => (
-                        <option key={g} value={String(g)}>
-                          {gradeLabel(g)}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                  <span className="hint">Browse any grade — a student sees only their own.</span>
+                      All grades
+                    </button>
+                    {GRADE_OPTIONS.map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        className={`fchip sq${gradeFilter === String(g) ? " on" : ""}`}
+                        onClick={() => setGradeFilter(String(g))}
+                        aria-label={gradeLabel(g)}
+                        title={gradeLabel(g)}
+                      >
+                        {g === 0 ? "K" : g}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="hint">🔒 Students see only their own grade</span>
                 </div>
               )}
 
