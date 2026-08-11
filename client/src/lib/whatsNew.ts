@@ -9,14 +9,41 @@ export const WHATS_NEW_ACKED_EVENT = "classlab-whatsnew-acked";
 
 // Slugs of every live bulletin post. KEEP IN SYNC with POSTS in
 // pages/WhatsNewPage.tsx — that page is the rich source; this is just the
-// badge's denominator. Two posts today.
-export const WHATS_NEW_SLUGS = ["world-cup-shootout", "fraction-pizzeria"] as const;
+// badge's denominator.
+export const WHATS_NEW_SLUGS = [
+  "hawkeye-save-the-city",
+  "fix-robos-rocket",
+  "robos-big-day-out",
+  "world-cup-shootout",
+  "fraction-pizzeria",
+] as const;
+
+// Which posts a teacher has already answered the 3-question read-check for, so
+// she is not re-quizzed on a revisit. Device-local (the server has the team-wide
+// record); a plain set of slugs, independent of the ack state above.
+export const WHATS_NEW_ANSWERED_KEY = "classlab-whatsnew-answered-v1";
 
 export function readWhatsNewAcked(): Record<string, number> {
   try {
     const v = JSON.parse(localStorage.getItem(WHATS_NEW_ACK_KEY) || "{}");
     return v && typeof v === "object" ? v : {};
   } catch { return {}; }
+}
+
+/** Slugs the teacher has already answered the read-check for (device-local). */
+export function readWhatsNewAnswered(): Record<string, number> {
+  try {
+    const v = JSON.parse(localStorage.getItem(WHATS_NEW_ANSWERED_KEY) || "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch { return {}; }
+}
+
+/** Mark a post's read-check as answered so we don't re-ask on revisit. */
+export function markWhatsNewAnswered(slug: string): void {
+  try {
+    const a = readWhatsNewAnswered(); a[slug] = Date.now();
+    localStorage.setItem(WHATS_NEW_ANSWERED_KEY, JSON.stringify(a));
+  } catch { /* quota / private-mode: the server beacon still records the answers */ }
 }
 
 /** Unread = live posts the teacher hasn't acknowledged yet. Drives the nav badge. */

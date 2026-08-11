@@ -7,7 +7,7 @@
 // so the DB path is verified by the adversarial critic pass + code review.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TrackBody, MILESTONE_COL } from "./whatsnew.logic.js";
+import { TrackBody, MILESTONE_COL, AnswersBody, buildAnswersBlob } from "./whatsnew.logic.js";
 
 test("TrackBody accepts every valid event with a kebab slug", () => {
   for (const event of ["open", "ack", "open_lesson"] as const) {
@@ -32,4 +32,37 @@ test("MILESTONE_COL maps each event to the correct column", () => {
   assert.equal(MILESTONE_COL.open, null); // open only ensures the row exists
   assert.equal(MILESTONE_COL.ack, "acked_at");
   assert.equal(MILESTONE_COL.open_lesson, "opened_lesson_at");
+});
+
+test("AnswersBody accepts a valid read-check submission", () => {
+  const r = AnswersBody.parse({
+    slug: "hawkeye-save-the-city",
+    answers: [
+      { i: 0, picked: 0, correct: true },
+      { i: 1, picked: 2, correct: false },
+      { i: 2, picked: 0, correct: true },
+    ],
+  });
+  assert.equal(r.answers.length, 3);
+});
+
+test("AnswersBody rejects an empty answers array or a bad slug", () => {
+  assert.throws(() => AnswersBody.parse({ slug: "hawkeye-save-the-city", answers: [] }));
+  assert.throws(() => AnswersBody.parse({ slug: "Bad Slug!", answers: [{ i: 0, picked: 0, correct: true }] }));
+  assert.throws(() => AnswersBody.parse({ slug: "x", answers: [{ i: 0, picked: 0 }] })); // missing `correct`
+});
+
+test("buildAnswersBlob scores correctly (2 of 3 right)", () => {
+  const blob = buildAnswersBlob(
+    [
+      { i: 0, picked: 0, correct: true },
+      { i: 1, picked: 1, correct: false },
+      { i: 2, picked: 0, correct: true },
+    ],
+    "2026-08-11T00:00:00.000Z",
+  );
+  assert.equal(blob.total, 3);
+  assert.equal(blob.score, 2);
+  assert.equal(blob.at, "2026-08-11T00:00:00.000Z");
+  assert.equal(blob.items.length, 3);
 });

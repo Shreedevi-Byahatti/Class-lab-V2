@@ -8,10 +8,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { OptImage } from "@/components/shared/OptImage";
 import { isStudentSession } from "@/lib/studentSession";
-import { apiWhatsNewTrack } from "@/lib/api";
-import { WHATS_NEW_ACK_KEY as ACK_KEY, readWhatsNewAcked as readAcked, notifyWhatsNewAcked } from "@/lib/whatsNew";
+import { apiWhatsNewTrack, apiWhatsNewAnswers } from "@/lib/api";
+import { WHATS_NEW_ACK_KEY as ACK_KEY, readWhatsNewAcked as readAcked, notifyWhatsNewAcked, readWhatsNewAnswered, markWhatsNewAnswered } from "@/lib/whatsNew";
+import { ReadCheckModal, type ReadCheckAnswer } from "@/components/whatsNew/ReadCheckModal";
 
 type Category = "lesson" | "feature" | "improve" | "fix";
+/** A quick comprehension MCQ shown right after a teacher acknowledges a post.
+ *  Answerable only if she actually read the article. Mirrors the lesson
+ *  QuizQuestion shape (client/src/data/projects/schema.ts). */
+type ReadCheckQ = { prompt: string; options: string[]; correctIndex: number };
 type Post = {
   slug: string;
   category: Category;
@@ -26,6 +31,8 @@ type Post = {
   projectId?: string;
   featured?: boolean;
   Body?: () => JSX.Element;
+  /** 3 quick comprehension questions asked (non-blocking) after "I've read this". */
+  questions?: ReadCheckQ[];
 };
 
 const CAT_LABEL: Record<Category, string> = {
@@ -50,6 +57,9 @@ export function WhatsNewPage() {
   // Lazy-init from localStorage so acknowledged posts render green on the FIRST
   // paint (no flash of "unread" before an effect runs).
   const [acked, setAcked] = useState<Record<string, number>>(() => readAcked());
+  // The post whose 3-question read-check modal is open (null = none). Opened by
+  // acknowledge() AFTER the ack has already been written, so it never blocks it.
+  const [checkSlug, setCheckSlug] = useState<string | null>(null);
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -60,6 +70,7 @@ export function WhatsNewPage() {
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [openSlug]);
 
   const post = useMemo(() => POSTS.find((p) => p.slug === openSlug) ?? null, [openSlug]);
+  const checkPost = checkSlug ? POSTS.find((p) => p.slug === checkSlug) ?? null : null;
   // ?? POSTS[0] so a content edit that forgets to flag `featured` can never
   // white-screen the whole board on a null deref; rest excludes exactly the hero
   // by identity, so a stray second `featured` post still shows in the feed.
@@ -75,6 +86,18 @@ export function WhatsNewPage() {
     setAcked(readAcked());
     notifyWhatsNewAcked(); // refresh the TopNav unread badge live
     if (!isStudentSession()) void apiWhatsNewTrack(slug, "ack");
+    // Non-blocking read-check: the ack above already succeeded and can't be
+    // undone. If this post has comprehension questions and she hasn't answered
+    // them before, prompt now; skipping the modal leaves her marked read.
+    const p = POSTS.find((x) => x.slug === slug);
+    if (!isStudentSession() && p?.questions?.length && !readWhatsNewAnswered()[slug]) {
+      setCheckSlug(slug);
+    }
+  }
+  function submitReadCheck(slug: string, answers: ReadCheckAnswer[]) {
+    markWhatsNewAnswered(slug); // don't re-ask on a revisit
+    if (!isStudentSession()) void apiWhatsNewAnswers(slug, answers);
+    setCheckSlug(null);
   }
   function openLesson(p: Post) {
     if (!p.projectId) return;
@@ -168,6 +191,14 @@ export function WhatsNewPage() {
             ))}
           </div>
         </main>
+      )}
+
+      {checkPost?.questions && (
+        <ReadCheckModal
+          questions={checkPost.questions}
+          onSubmit={(answers) => submitReadCheck(checkPost.slug, answers)}
+          onClose={() => setCheckSlug(null)}
+        />
       )}
     </div>
   );
@@ -334,15 +365,206 @@ function PizzaArticle() {
   );
 }
 
+// ── Fix Robo's Rocket (K-1) ─────────────────────────────────────────────────
+function RoboJuniorArticle() {
+  return (
+    <>
+      <div className="wn-tldr">
+        <h3>The 60-second version</h3>
+        <ul>
+          <li><span className="e">⏱️</span><div><b>7 steps, about 30 minutes, zero setup.</b> Open it in a room and go.</div></li>
+          <li><span className="e">👆</span><div><b>Tap-only, no dragging.</b> Built for the youngest hands, kids tap blocks into place instead of dragging them.</div></li>
+          <li><span className="e">🧠</span><div><b>Three ideas in order:</b> an event (press GO), putting steps in order, then a Repeat loop.</div></li>
+          <li><span className="e">🚀</span><div><b>The story:</b> Robo's rocket crashed, kids find the fallen parts and fix it, then save it to their Portfolio.</div></li>
+          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
+        </ul>
+      </div>
+
+      <h2><span className="k">01</span>What your class will build</h2>
+      <p>The whole lesson is one little story. Robo's rocket crashed and he is knocked out, so the first thing kids do is tap a big <b>GO</b> button to wake him up. That is their first <b>event</b>, code that runs when something happens. Then they march Robo up the hill, putting the steps in the right order to pick up the fallen gears and bolts, which is <b>sequencing</b>. Near the top, one part is stuck up high, and climbing it by hand takes the same Up step over and over, which is exactly where the loop arrives.</p>
+
+      <div className="wn-whatsnew">
+        <div className="wn-nw"><span className="e">▶️</span><div><b>Events</b><p>Press GO to wake Robo. Code that runs when something happens.</p></div></div>
+        <div className="wn-nw"><span className="e">🪜</span><div><b>Sequencing</b><p>Put the steps in order to reach the fallen parts.</p></div></div>
+        <div className="wn-nw"><span className="e">🔁</span><div><b>Loops</b><p>One Repeat block does the same step again and again.</p></div></div>
+        <div className="wn-nw"><span className="e">🔩</span><div><b>The payoff</b><p>The rocket is fixed and saved to the child's Portfolio.</p></div></div>
+      </div>
+
+      <h2><span className="k">02</span>The moment it clicks: one Repeat climbs it all</h2>
+      <p>To reach the part stuck up high, a child could tap five Up blocks in a row. It works, but it is slow and clumsy. Then the lesson shows five identical Up blocks <i>squashing</i> into a single <b>Repeat</b>, and the child rebuilds the climb with one loop instead of five steps. This step is designed so the loop is the only way through, the puzzle caps how many blocks fit, so kids cannot fall back on five taps. Their first loop is something they feel, not a word they are told.</p>
+
+      <div className="wn-callout"><span className="e">💡</span><p><b>Why tap-only matters:</b> dragging is hard for five and six year olds, and a missed drag becomes a "coding is frustrating" moment. Here every block is a tap, so the friction is gone and the thinking stays. Each idea is shown as an animation first, then the child builds it.</p></div>
+
+      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~30 min)</span></h2>
+      <div className="wn-steps">
+        <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "Robo's rocket crashed and he needs our help to fix it." Open the room, share the play link.</div></div>
+        <div className="wn-step"><div className="when">5-25 min</div><div className="what"><b>They play; you circulate.</b> Each idea is taught on screen right before it is needed. Let them tap, try, and retry; it is built to be self-guided for the youngest readers.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>The "One Repeat Climbs It All" step</b> is the first real loop. If a child stalls, the on-screen hints nudge one step at a time, so you never have to explain loops.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the launch.</b> "The rocket is FIXED!" Have a few kids show their fix. Saying it out loud is where it sticks.</div></div>
+      </div>
+
+      <h2><span className="k">04</span>Quick answers</h2>
+      <div className="wn-faq">
+        <details open><summary>Do I need to know how to code?</summary><p>No. If you can run a video, you can run this. Every idea is taught on screen; your job is to encourage and help the youngest readers along.</p></details>
+        <details><summary>Is this the right grade level?</summary><p>Built for Grades K-1 (ages 5-6). It is tap-only, with no dragging, so it fits the youngest fine-motor hands. The natural next step is Robo's Big Day Out (Grades K-2), which moves up to drag-and-drop.</p></details>
+        <details><summary>What if a child finishes early?</summary><p>The finished rocket saves to their Portfolio, so early finishers replay to fix it faster, or move on to the next Robo adventure.</p></details>
+      </div>
+    </>
+  );
+}
+
+// ── Robo's Big Day Out (K-2) ────────────────────────────────────────────────
+function RoboBigDayArticle() {
+  return (
+    <>
+      <div className="wn-tldr">
+        <h3>The 60-second version</h3>
+        <ul>
+          <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
+          <li><span className="e">🧩</span><div><b>Real drag-and-drop blocks,</b> the natural step up from the tap-only Fix Robo's Rocket.</div></li>
+          <li><span className="e">🧠</span><div><b>Five ideas:</b> events, sequencing, loops, decisions (if/then), and that AI is a tool you steer with clear words.</div></li>
+          <li><span className="e">🐱</span><div><b>Rescue four animal friends,</b> each one gifts a new coding power, then fly Robo home.</div></li>
+          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just circulate and cheer.</div></li>
+        </ul>
+      </div>
+
+      <h2><span className="k">01</span>What your class will build</h2>
+      <p>Robo has crashed on Earth and wants to get home. Along the way kids rescue four friends, and each one hands over a coding power. Whiskers the sleepy cat gets them moving, Beep the bouncy puppy brings the loop's spring, Sparky the little dragon lights a flashlight so Robo can see and decide, and Glimmer the rhyming unicorn brings the paintbrush. With all four powers, kids code the rocket and blast home to a party. It is the same friendly Robo world, now with real drag-and-drop blocks and two big new ideas: decisions and steering an AI.</p>
+
+      <div className="wn-whatsnew">
+        <div className="wn-nw"><span className="e">🐶</span><div><b>Loops with a friend</b><p>Beep the puppy brings the Repeat loop's bounce.</p></div></div>
+        <div className="wn-nw"><span className="e">🔦</span><div><b>Decisions (if/then)</b><p>A flashlight maze in the dark: if the path is clear, go.</p></div></div>
+        <div className="wn-nw"><span className="e">🎨</span><div><b>AI is a tool</b><p>Type an idea and the AI paints Robo's rocket.</p></div></div>
+        <div className="wn-nw"><span className="e">☄️</span><div><b>The launch</b><p>Dodge a moving asteroid, then the big party.</p></div></div>
+      </div>
+
+      <h2><span className="k">02</span>The moment it clicks: kids tell an AI what to make</h2>
+      <p>Before the launch, kids <b>paint the rocket</b>. They do not pick from a menu. They type an idea in plain words, "a tiger", "rainbow stripes", "fire", and watch the AI paint the nose, body, and fins to match. It is a young child's first real taste of steering an AI, and it lands because the rocket is clearly <i>theirs</i>. Nearby, a flashlight level makes decisions concrete: the forest is dark, and Robo only moves when the path ahead is clear, so an <b>if/then</b> is something kids see before it has a name.</p>
+
+      <div className="wn-callout"><span className="e">💡</span><p><b>Why this is the right next step:</b> a child who finished Fix Robo's Rocket already knows events, order, and loops by feel. Big Day Out keeps that world and adds decisions and AI, while swapping taps for real drag-and-drop, so the jump feels like a new adventure, not a new subject.</p></div>
+
+      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
+      <div className="wn-steps">
+        <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "Robo crashed on Earth. Let's rescue his friends and code the rocket home." Open the room, share the play link.</div></div>
+        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each rescued friend introduces one idea on screen right before it is used. Let kids read, try, and retry.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>The flashlight forest</b> is the first real if/then, and <b>Paint the Rocket</b> is the AI moment. Both are worth a pause to let kids show what they made.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Throw the party.</b> Launch through the asteroids and land home. Have a few kids show the rocket they painted.</div></div>
+      </div>
+
+      <h2><span className="k">04</span>Quick answers</h2>
+      <div className="wn-faq">
+        <details open><summary>Do I need to know how to code?</summary><p>No. Every idea is taught on screen with a friendly animation before kids build it. You circulate, encourage, and cheer.</p></details>
+        <details><summary>Is this the right grade level?</summary><p>Built for Grades K-2 (ages 5-8). It uses real drag-and-drop, so it suits classes ready to move on from the tap-only Fix Robo's Rocket.</p></details>
+        <details><summary>Does it really use AI?</summary><p>Yes, in one step: kids type words to paint the rocket and the AI draws it. It is bounded and safe, and it is a first, joyful lesson that clear words get clear results.</p></details>
+      </div>
+    </>
+  );
+}
+
+// ── Hawkeye: One Night to Save the City (5-6) ───────────────────────────────
+function HawkeyeArticle() {
+  return (
+    <>
+      <div className="wn-tldr">
+        <h3>The 60-second version</h3>
+        <ul>
+          <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
+          <li><span className="e">🧠</span><div><b>Five coding powers:</b> Aim, Timing, Power, Read, and Signal, which are motion, events, variables, conditionals, and broadcasting.</div></li>
+          <li><span className="e">🐍</span><div><b>Every block shows its real Python,</b> like <i>aim.move_to(x, y)</i> and <i>score = score + 200</i>, so kids see the actual language.</div></li>
+          <li><span className="e">🏹</span><div><b>The story:</b> a villain called the Shadow blacks out the city, and an archer named Vega recruits a kid, Cole, to relight it before dawn.</div></li>
+          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches every idea on screen; you circulate and help them read.</div></li>
+        </ul>
+      </div>
+
+      <h2><span className="k">01</span>What your class will build</h2>
+      <p>The whole lesson is one night's mission. The Shadow is snuffing out the city's beacons to work unseen before sunrise, and veteran archer Vega, pinned down, picks Cole, a street kid with the sharpest eyes in the city, to relight them district by district. Each district teaches one coding power on the archery range, first shown, then built. By dawn, kids have written real motion, events, variables, and conditionals, and even fixed a broken one, without ever being sat down for a lecture on any of them.</p>
+
+      <div className="wn-whatsnew">
+        <div className="wn-nw"><span className="e">🎯</span><div><b>Aim &amp; Timing</b><p>Move to a target with coordinates; fire on an event (the SPACE key).</p></div></div>
+        <div className="wn-nw"><span className="e">🔢</span><div><b>Power (variables)</b><p>Keep a score and add to it: <i>score = score + 200</i>.</p></div></div>
+        <div className="wn-nw"><span className="e">🔀</span><div><b>Read (conditionals)</b><p>If the arrow hits gold, score gold; else score the ring it landed in.</p></div></div>
+        <div className="wn-nw"><span className="e">🐞</span><div><b>A real debug</b><p>A turret checks the wrong ring and never fires. Run, watch, find, fix.</p></div></div>
+      </div>
+
+      <h2><span className="k">02</span>The moment it clicks: beat luck with an if for every case</h2>
+      <p>The climax is a best-of-three <b>duel</b> against the Shadow. The Shadow only sprays wild, random arrows and trusts luck, and the target reticle even drifts as you aim. You cannot out-aim pure chance, so the lesson makes the point that code does: you win by <b>covering every case</b>. Kids write an <b>if</b> for gold, red, blue, and black, so their code scores no matter where an arrow lands. Then a single <b>broadcast</b> relights every rooftop at once, and the crowd chants HAWK-EYE. Conditionals stop being a worksheet and become the thing that beats the villain.</p>
+
+      <div className="wn-callout"><span className="e">💡</span><p><b>Why the Python matters:</b> every block sits next to its real Python line, so kids are not learning a toy dialect. When they write <i>score = score + 200</i> as a block, they are reading the exact code a professional would. It is a gentle on-ramp from blocks to text, built into the play.</p></div>
+
+      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
+      <div className="wn-steps">
+        <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "The Shadow has blacked out the city. You have one night to relight it." Open the room, share the play link.</div></div>
+        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one power right before it is needed. Let students read the Python next to each block.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"The Turret Misfires"</b> is a real debug: an if that checks the wrong ring. And the <b>duel</b> is the payoff. Both reward students talking through what they changed.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Light the city.</b> Run the broadcast finale and let a couple of students explain how covering every ring beat the Shadow's luck.</div></div>
+      </div>
+
+      <h2><span className="k">04</span>Quick answers</h2>
+      <div className="wn-faq">
+        <details open><summary>Do I need to know how to code?</summary><p>No. Every power is taught on screen before it is used, and the real Python is shown right beside each block. You encourage and help students read.</p></details>
+        <details><summary>Is this the right grade level?</summary><p>Built for Grades 5-6 (ages 10-12). It is the most code-forward of the demo lessons, with a genuine debugging mission and real Python on every block.</p></details>
+        <details><summary>What makes the ending land?</summary><p>The duel is unfair on purpose: the Shadow fires random arrows. Students learn that the way to beat randomness is to handle every case with an if, which is a real, lasting idea.</p></details>
+      </div>
+    </>
+  );
+}
+
 const POSTS: Post[] = [
   {
-    slug: "world-cup-shootout", category: "lesson", featured: true,
+    slug: "hawkeye-save-the-city", category: "lesson", featured: true,
+    title: "Hawkeye: One Night to Save the City", date: "Aug 11, 2026", readTime: "4 min read", thumb: "🏹",
+    cover: "/demo/archery/p-hawkeye.png",
+    grade: "Grade 5-6 coding",
+    projectId: "archery-game",
+    summary: "Your Grade 5-6 coders relight a blacked-out city before dawn, picking up motion, events, variables, conditionals, and broadcasting, with the real Python shown on every block.",
+    Body: HawkeyeArticle,
+    questions: [
+      { prompt: "Who is the villain in Hawkeye?", options: ["The Shadow", "SliceBot", "The Keeper"], correctIndex: 0 },
+      { prompt: "In the final duel, how do students beat the Shadow's random arrows?", options: ["Aim faster than the Shadow", "Write an if for every ring, so they score no matter where the arrow lands", "Fire twice as many arrows"], correctIndex: 1 },
+      { prompt: "What real programming language do the blocks map to?", options: ["Python", "JavaScript", "No real language, just blocks"], correctIndex: 0 },
+    ],
+  },
+  {
+    slug: "fix-robos-rocket", category: "lesson",
+    title: "Fix Robo's Rocket", date: "Aug 11, 2026", readTime: "3 min read", thumb: "🚀",
+    cover: "/robo/jr2/rocket.webp",
+    grade: "Grade K-1 coding",
+    projectId: "robo-junior",
+    summary: "Your youngest coders (K-1) fix Robo's crashed rocket by tapping, no dragging. Three ideas in order: an event (press GO), sequencing, and their first Repeat loop.",
+    Body: RoboJuniorArticle,
+    questions: [
+      { prompt: "How do children place code blocks in Fix Robo's Rocket?", options: ["By tapping, no dragging", "By dragging and dropping", "By typing Python"], correctIndex: 0 },
+      { prompt: "The 'One Repeat' step replaces how many identical Up blocks with a single loop?", options: ["Two", "Five", "Ten"], correctIndex: 1 },
+      { prompt: "What do children do first to wake Robo up?", options: ["Press the GO button, which is an event", "Write a loop", "Paint the rocket"], correctIndex: 0 },
+    ],
+  },
+  {
+    slug: "robos-big-day-out", category: "lesson",
+    title: "Robo's Big Day Out", date: "Aug 11, 2026", readTime: "4 min read", thumb: "🤖",
+    cover: "/robo/slide-1.webp",
+    grade: "Grade K-2 coding",
+    projectId: "robo-big-day-out",
+    summary: "The K-2 step up to real drag-and-drop: rescue four animal friends, each gifting a coding power, then code Robo's rocket home. Adds decisions (if/then) and steering an AI.",
+    Body: RoboBigDayArticle,
+    questions: [
+      { prompt: "How many animal friends do children rescue?", options: ["Two", "Four", "Six"], correctIndex: 1 },
+      { prompt: "In the Paint the Rocket step, how do kids decide how the rocket looks?", options: ["They type words and an AI paints it", "They pick from a fixed menu", "It is chosen at random"], correctIndex: 0 },
+      { prompt: "Which new idea does Big Day Out add over Fix Robo's Rocket?", options: ["Decisions (if/then)", "Sequencing", "Events"], correctIndex: 0 },
+    ],
+  },
+  {
+    slug: "world-cup-shootout", category: "lesson",
     title: "World Cup Shootout", date: "Jul 24, 2026", readTime: "4 min read", thumb: "🏆",
     cover: "/tiny/football/the-final.png",
     grade: "Grade 3-5 coding",
     projectId: "world-cup-penalties",
     summary: "Your Grade 3-5 coders code a football team's run to the World Cup, picking up variables, loops, events, and if/then/else without you writing a line of code.",
     Body: WorldCupArticle,
+    questions: [
+      { prompt: "In which order does the lesson teach its four coding ideas?", options: ["Variables, then loops, then events, then if/then/else", "Loops, then variables, then if/then/else, then events", "Events, then loops, then variables, then if/then/else"], correctIndex: 0 },
+      { prompt: "In Step 8, 'Read his jump', what do students read to aim their shot?", options: ["Which way the keeper dives", "The wind speed", "The current score"], correctIndex: 0 },
+      { prompt: "How do students design their champion kit before the final?", options: ["They describe it in plain words and an AI paints it", "They pick a preset kit from a menu", "They colour it in pixel by pixel"], correctIndex: 0 },
+    ],
   },
   {
     slug: "fraction-pizzeria", category: "lesson",
@@ -352,6 +574,11 @@ const POSTS: Post[] = [
     projectId: "pizza-fractions",
     summary: "Grade 3 fractions, made concrete: students run Nonna's pizzeria and solve every order by cutting and topping real pizzas. Halves, quarters, eighths, comparing them, and a fraction of a set.",
     Body: PizzaArticle,
+    questions: [
+      { prompt: "Which slice is bigger, a quarter or an eighth?", options: ["A quarter (1/4)", "An eighth (1/8)", "They are the same size"], correctIndex: 0 },
+      { prompt: "An order wants olives on a quarter of a pizza laid out as 8 spots. How many spots get olives?", options: ["2 spots", "4 spots", "8 spots"], correctIndex: 0 },
+      { prompt: "Who is the rival shop that opened across the street from Nonna's?", options: ["SliceBot", "The Shadow", "Kova"], correctIndex: 0 },
+    ],
   },
 ];
 
