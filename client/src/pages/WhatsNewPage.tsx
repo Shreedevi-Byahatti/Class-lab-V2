@@ -541,13 +541,13 @@ function HawkeyeArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>It all happens in one night. A villain called the Shadow has switched off the city's lights to work in the dark, and one archer, Vega, cannot stop him alone. So she hands her bow to Cole, a street kid with the sharpest eyes in the city. Your class relights the city one district at a time, and each district quietly teaches a coding idea: aim with coordinates, fire on a key press, keep score, make if/then choices, and even fix a piece of broken code. There is no lecture. They just play, and by dawn they have written real code.</p>
+      <p>It all happens in one night. A villain called the Shadow has switched off the city's lights to work in the dark, and one archer, Vega, cannot stop the Shadow alone. So he presses his bow into the hands of Cole, a street kid with the sharpest eyes in the city. Your class relights the city one district at a time, and each district quietly teaches a coding idea: aim with coordinates, fire on a key press, keep score, make if/then choices, and even fix a piece of broken code. There is no lecture. They just play, and by dawn they have written real code.</p>
 
       <div className="wn-whatsnew">
         <div className="wn-nw"><span className="e">🎯</span><div><b>Coordinates &amp; events</b><p>Move to a target using x, y positions, and fire when the SPACE key is pressed.</p></div></div>
         <div className="wn-nw"><span className="e">🔢</span><div><b>Variables (a score)</b><p>Keep a score and add to it: <i>score = score + 200</i>.</p></div></div>
         <div className="wn-nw"><span className="e">🔀</span><div><b>If/then choices</b><p>If the arrow hits gold, score gold; if not, score the ring it hit.</p></div></div>
-        <div className="wn-nw"><span className="e">🐞</span><div><b>Debugging</b><p>A turret checks the wrong ring, so it never fires. Run it, watch, find the bug, fix it.</p></div></div>
+        <div className="wn-nw"><span className="e">🐞</span><div><b>Debugging</b><p>A turret's gold rule checks the wrong ring, so gold shots score nothing. Run it, find the bug, fix it.</p></div></div>
       </div>
 
       <Shot
@@ -584,14 +584,14 @@ function HawkeyeArticle() {
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "The Shadow has blacked out the city. You have one night to relight it." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one idea right before it is needed. Let students take their time and read what each block does.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"The Turret Misfires"</b> is a real debug: an if that checks the wrong ring. And the <b>duel</b> is the payoff. Both reward students talking through what they changed.</div></div>
-        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Light the city.</b> Run the broadcast finale and let a couple of students explain how covering every ring beat the Shadow's luck.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Light the city.</b> Play the final duel, then let a couple of students explain how covering every ring beat the Shadow's luck. The whole city snaps back to light and the crowd chants HAWK-EYE.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
         <details open><summary>Do I need to know how to code?</summary><p>No. Every idea is taught on screen before it is used. You just encourage students and help them read.</p></details>
         <details><summary>Is this the right grade level?</summary><p>Built for Grades 5-6 (ages 10-12). It is the most code-forward of the demo lessons, with a genuine debugging mission where students fix a broken if.</p></details>
-        <details><summary>What if a student finishes early?</summary><p>The duel replays, and beating the Shadow in two straight rounds is a real challenge. Fast finishers also head back to "The Turret Misfires" debug to fix it a second way, or race their own best score.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The duel replays, and taking all three rounds off the Shadow (you only need two of three to win) is a real challenge. Fast finishers also head back to "The Turret Misfires" debug, or race their own best score.</p></details>
         <details><summary>What makes the ending land?</summary><p>The duel is unfair on purpose: the Shadow fires random arrows. Students learn that the way to beat randomness is to handle every case with an if, which is a real, lasting idea.</p></details>
       </div>
     </>
