@@ -14,6 +14,7 @@ const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ defa
 const PortfolioPage = lazy(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })));
 const ConceptsPage = lazy(() => import("./pages/ConceptsPage").then((m) => ({ default: m.ConceptsPage })));
 const WhatsNewPage = lazy(() => import("./pages/WhatsNewPage").then((m) => ({ default: m.WhatsNewPage })));
+const InvitesPage = lazy(() => import("./pages/InvitesPage").then((m) => ({ default: m.InvitesPage })));
 const AppPlayerPage = lazy(() => import("./pages/AppPlayerPage").then((m) => ({ default: m.AppPlayerPage })));
 const AuthWelcomePage = lazy(() => import("./pages/AuthWelcomePage").then((m) => ({ default: m.AuthWelcomePage })));
 const PlayPage = lazy(() => import("./pages/PlayPage").then((m) => ({ default: m.PlayPage })));
@@ -125,6 +126,10 @@ export default function App() {
                   <Route path="/concepts" element={<ConceptsPage />} />
                   {/* Teacher/admin-only bulletin: bounce students who reach it by URL. */}
                   <Route path="/whats-new" element={isStudentSession() ? <Navigate to="/" replace /> : <WhatsNewPage />} />
+                  {/* Invites console — reached from Settings. Students are bounced
+                   *  here; the page itself further gates on canManageInvites (and
+                   *  every invite route enforces it server-side). */}
+                  <Route path="/settings/invites" element={isStudentSession() ? <Navigate to="/" replace /> : <InvitesPage />} />
                   <Route path="/portfolio" element={<PortfolioPage />} />
                   <Route path="/rooms/:roomId" element={isStudentSession() ? <Navigate to="/" replace /> : <RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />

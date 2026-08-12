@@ -165,6 +165,17 @@ html[data-theme="light"] {
     cursor: not-allowed;
   }
 
+  .btn-secondary {
+    @apply btn;
+    background-color: var(--ctp-surface0);
+    color: var(--ctp-text);
+  }
+  .btn-secondary:hover:not(:disabled) { background-color: var(--ctp-surface1); }
+  .btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .btn-ghost {
     @apply px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150;
     color: var(--ctp-subtext0);

@@ -250,6 +250,8 @@ export type SettingsMe = {
   role: "user" | "admin" | "teacher";
   hasFalKey: boolean;
   hasOpenAIKey: boolean;
+  /** May reach the Invites page (admin OR granted via invite_managers). */
+  canManageInvites: boolean;
 };
 export type KeyProvider = "fal" | "openai";
 
@@ -312,6 +314,8 @@ export type Whoami = {
   role: "teacher";
   displayName: string;
   isAdmin: boolean;
+  /** May reach the Invites page (admin OR granted via invite_managers). */
+  canManageInvites: boolean;
 };
 
 /** Post-login gate check. Returns the teacher identity, or
@@ -360,20 +364,64 @@ export function apiInviteTeacher(email: string, confirmReissue = false) {
   );
 }
 
-export type InviteRow = { email: string; invitedAt: string; activated: boolean };
+export type InviteRow = {
+  email: string;
+  invitedAt: string;
+  activated: boolean;
+  /** ISO when the activation email was last delivered, or null (never emailed). */
+  sentAt: string | null;
+  /** Last delivery error (bounce / provider reject) — set means "needs resend". */
+  sendError: string | null;
+};
 
-/** Admin-only: invite roster with activation status. Capped at the
- *  latest 500 rows server-side; totalCount reports the full size. */
-export function apiListInvites() {
-  return request<{ invites: InviteRow[]; totalCount: number; emailConfigured: boolean }>(
-    "GET",
-    "/api/auth/invites",
-  );
+export type InviteStatus = "all" | "pending" | "activated" | "emailed" | "needs_resend";
+
+/** Invite roster (canManageInvites), searchable/filterable/paginated
+ *  server-side. totalCount is the count AFTER filters (for pagination). */
+export function apiListInvites(
+  opts: { q?: string; status?: InviteStatus; limit?: number; offset?: number } = {},
+) {
+  const p = new URLSearchParams();
+  if (opts.q) p.set("q", opts.q);
+  if (opts.status && opts.status !== "all") p.set("status", opts.status);
+  if (opts.limit != null) p.set("limit", String(opts.limit));
+  if (opts.offset != null) p.set("offset", String(opts.offset));
+  const qs = p.toString();
+  return request<{
+    invites: InviteRow[];
+    totalCount: number;
+    limit: number;
+    offset: number;
+    emailConfigured: boolean;
+  }>("GET", `/api/auth/invites${qs ? `?${qs}` : ""}`);
+}
+
+/** Revoke a PENDING invite (canManageInvites). Rejects with a 409 for an
+ *  already-activated teacher (they hold a teachers row — revoking the
+ *  invite would not remove access). */
+export function apiRevokeInvite(email: string) {
+  return request<{ ok: boolean; email: string }>("DELETE", "/api/auth/invite", { email });
+}
+
+// ── invite managers (who — besides admins — may manage invites) ──────
+// Admin-only to read/edit (the server enforces isAdminEmail).
+export type InviteManager = { email: string; grantedAt: string };
+
+export function apiListInviteManagers() {
+  return request<{ managers: InviteManager[] }>("GET", "/api/auth/invite-managers");
+}
+
+export function apiAddInviteManager(email: string) {
+  return request<{ ok: boolean; email: string }>("POST", "/api/auth/invite-managers", { email });
+}
+
+export function apiRemoveInviteManager(email: string) {
+  return request<{ ok: boolean; email: string }>("DELETE", "/api/auth/invite-managers", { email });
 }
 
 export type InviteBatchResult = {
   email: string;
-  status: "invited" | "reinvited" | "already_activated" | "error";
+  status: "invited" | "reinvited" | "already_activated" | "exists_admin_only" | "error";
   link?: string;
   error?: string;
 };
