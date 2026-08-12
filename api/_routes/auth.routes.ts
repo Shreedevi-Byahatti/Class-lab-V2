@@ -2,9 +2,10 @@
 // after login) and teacher invites (admin-only), single + bulk.
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, isAdminEmail } from "../_utils/auth.js";
+import { requireAuth, isAdminEmail, canManageInvites } from "../_utils/auth.js";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { inviteEmailConfigured, sendInviteEmails } from "../_utils/inviteEmail.js";
+import { bustInviteManagerCache } from "../_utils/inviteManagers.js";
 
 const router = Router();
 
@@ -23,6 +24,10 @@ router.get("/whoami", requireAuth, async (req, res) => {
     role: "teacher",
     displayName: data?.display_name ?? "",
     isAdmin: isAdminEmail(req.userEmail),
+    // Whether this user may reach the Invites page. Admins always can;
+    // others only if granted (invite_managers, migration 020). The page
+    // reads this to decide visibility; the routes enforce it server-side.
+    canManageInvites: await canManageInvites(req.userEmail),
   });
 });
 
@@ -41,14 +46,31 @@ const InviteBody = z.object({
    *  (account-takeover vector). The client UI shows a confirm dialog
    *  and sets confirmReissue=true on the second click. */
   confirmReissue: z.boolean().optional(),
+  /** When true (and email delivery is configured), also email the activation
+   *  link to the teacher — not just return it for manual sharing. */
+  sendEmail: z.boolean().optional(),
 });
 
 router.post("/invite", requireAuth, async (req, res) => {
-  if (!isAdminEmail(req.userEmail)) {
-    return res.status(403).json({ error: "admin only" });
+  if (!(await canManageInvites(req.userEmail))) {
+    return res.status(403).json({ error: "not permitted to manage invites" });
   }
-  const { email, confirmReissue } = InviteBody.parse(req.body);
+  const parsed = InviteBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body: a valid email is required" });
+  const { email, confirmReissue, sendEmail } = parsed.data;
   const lower = email.trim().toLowerCase();
+
+  // SECURITY: a non-admin invite-manager must NEVER mint a link for an admin
+  // email — even a brand-new one that hasn't signed up. Minting an invite link
+  // for an unregistered ADMIN_EMAILS address would let the manager create that
+  // account, set its password, and log in as an admin. Admin targets are
+  // admins-only (this also covers the existing-admin-account case below).
+  if (!isAdminEmail(req.userEmail) && isAdminEmail(lower)) {
+    return res.status(403).json({
+      error: "admin_target_admin_only",
+      message: "Only an admin can create an invite link for an admin email.",
+    });
+  }
 
   // The activation link's redirect MUST point at the deployed site. Falling
   // back to localhost in production silently breaks every invite (teachers
@@ -84,6 +106,18 @@ router.post("/invite", requireAuth, async (req, res) => {
     options: { redirectTo },
   });
   const userExists = !!linkErr && /already.*(registered|exists)/i.test(linkErr.message);
+  // SECURITY: re-issuing a link for an EXISTING account mints a recovery
+  // (password-reset) link — an account-takeover vector. Restrict that branch
+  // to full ADMINS (isAdminEmail), NOT the broader canManageInvites set. A
+  // granted invite-manager may invite brand-new teachers, but must never be
+  // able to mint a recovery link for any pre-existing account (which could be
+  // an admin) — otherwise the manager grant becomes a full privilege escalation.
+  if (userExists && !isAdminEmail(req.userEmail)) {
+    return res.status(403).json({
+      error: "existing_account_admin_only",
+      message: "This teacher already has an account. Only an admin can re-issue an activation link for an existing account.",
+    });
+  }
   if (userExists && !confirmReissue) {
     return res.status(409).json({
       error: "already_activated",
@@ -103,54 +137,165 @@ router.post("/invite", requireAuth, async (req, res) => {
       error: `link generation failed: ${linkErr?.message ?? "no link returned"}`,
     });
   }
+  const link = linkData.properties.action_link;
 
-  res.json({ ok: true, email: lower, inviteLink: linkData.properties.action_link });
+  // Optional delivery: when the admin asked to email it AND delivery is
+  // configured, send the activation link and stamp sent_at/send_error
+  // (fire-and-forget, mirroring invite-batch, so a bookkeeping failure never
+  // fails the request — the link is always returned for manual sharing too).
+  const configured = inviteEmailConfigured();
+  let emailed = false;
+  let emailError: string | undefined;
+  if (sendEmail && configured) {
+    const sendRes = await sendInviteEmails([{ email: lower, link }]);
+    emailed = sendRes.ok;
+    emailError = sendRes.error;
+    const stamp = emailed
+      ? { sent_at: new Date().toISOString(), send_error: null }
+      : { send_error: sendRes.error ?? "send failed" };
+    void supabaseAdmin
+      .from("teacher_invites")
+      .update(stamp)
+      .eq("email", lower)
+      .then(({ error }) => {
+        if (error) console.warn("[invite] delivery stamp failed (015 applied?):", error.message);
+      });
+  }
+
+  res.json({
+    ok: true,
+    email: lower,
+    inviteLink: link,
+    emailed,
+    emailConfigured: configured,
+    ...(emailError ? { emailError } : {}),
+  });
 });
 
-// ── GET /api/auth/invites — admin-only invite roster with activation
-// status. claimed_by is stamped on the teacher's first authenticated
-// request after sign-in, so "claimed" === the account is live.
-// Capped at the latest 500 rows (the bulk tool makes 10k-row rosters
-// real; rendering them all in the dialog would hang it). totalCount
-// still reports the full size. emailConfigured tells the dialog
-// whether the "email them now" option can be offered. ────────────────
+// ── GET /api/auth/invites — invite roster (canManageInvites), with
+// search / status filter / pagination. claimed_by is stamped on the
+// teacher's first authenticated request after sign-in, so "claimed" ===
+// the account is live. sent_at / send_error (migration 015) surface
+// delivery: who we emailed and who bounced (needs a resend). Filtered +
+// paginated server-side so a 10k-row roster stays fast. totalCount is the
+// count AFTER filters (for pagination); emailConfigured tells the page
+// whether the "email / remind" options can be offered. ───────────────
+//   query: ?q=<email substring>&status=pending|activated|emailed|needs_resend
+//          &limit=<1..500>&offset=<n>&dir=asc|desc (by invited_at)
 router.get("/invites", requireAuth, async (req, res) => {
-  if (!isAdminEmail(req.userEmail)) {
-    return res.status(403).json({ error: "admin only" });
+  if (!(await canManageInvites(req.userEmail))) {
+    return res.status(403).json({ error: "not permitted to manage invites" });
   }
-  const { data, error, count } = await supabaseAdmin
+  const q = String(req.query.q ?? "").trim().toLowerCase();
+  const status = String(req.query.status ?? "all");
+  const limit = Math.min(Math.max(parseInt(String(req.query.limit ?? "100"), 10) || 100, 1), 500);
+  const offset = Math.max(parseInt(String(req.query.offset ?? "0"), 10) || 0, 0);
+  const ascending = String(req.query.dir ?? "desc") === "asc"; // sort by invited_at
+
+  let query = supabaseAdmin
     .from("teacher_invites")
-    .select("email, invited_at, claimed_by", { count: "exact" })
-    .order("invited_at", { ascending: false })
-    .limit(500);
-  if (error) return res.status(500).json({ error: error.message });
+    .select("email, invited_at, claimed_by, sent_at, send_error", { count: "exact" });
+
+  // Escape LIKE metacharacters (\ % _) so a literal '_' in an email searches
+  // literally instead of acting as a single-char wildcard (Postgres LIKE
+  // default escape is backslash).
+  if (q) query = query.ilike("email", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+  if (status === "pending") query = query.is("claimed_by", null);
+  else if (status === "activated") query = query.not("claimed_by", "is", null);
+  else if (status === "emailed") query = query.not("sent_at", "is", null);
+  else if (status === "needs_resend") query = query.not("send_error", "is", null);
+
+  const { data, error, count } = await query
+    .order("invited_at", { ascending })
+    .range(offset, offset + limit - 1);
+  if (error) {
+    // Paging past the end (offset >= filtered count, e.g. the roster shrank
+    // between loads) yields PostgREST PGRST103 "Requested range not
+    // satisfiable". Return an empty page + the real count instead of a 500 so
+    // the client recovers gracefully.
+    if ((error as { code?: string }).code === "PGRST103") {
+      return res.json({ invites: [], totalCount: count ?? 0, limit, offset, emailConfigured: inviteEmailConfigured() });
+    }
+    return res.status(500).json({ error: error.message });
+  }
   res.json({
     invites: (data ?? []).map((r) => ({
       email: r.email,
       invitedAt: r.invited_at,
       activated: r.claimed_by != null,
+      sentAt: r.sent_at ?? null,
+      sendError: r.send_error ?? null,
     })),
     totalCount: count ?? (data ?? []).length,
+    limit,
+    offset,
     emailConfigured: inviteEmailConfigured(),
   });
 });
 
-// ── POST /api/auth/invite-batch — admin-only bulk minting ────────────
+// ── DELETE /api/auth/invite { email } — revoke a PENDING invite
+// (canManageInvites). Removes the teacher_invites row so its activation
+// link stops resolving (a non-admin whose invite row is gone fails the
+// requireAuth gate). Refuses for an ALREADY-ACTIVATED teacher: they hold
+// a teachers row, so deleting the invite would NOT remove their access —
+// deactivating a live teacher is a separate, heavier flow. ────────────
+const RevokeBody = z.object({ email: z.string().email() });
+router.delete("/invite", requireAuth, async (req, res) => {
+  if (!(await canManageInvites(req.userEmail))) {
+    return res.status(403).json({ error: "not permitted to manage invites" });
+  }
+  const parsed = RevokeBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body: a valid email is required" });
+  const lower = parsed.data.email.trim().toLowerCase();
+  const { data: row } = await supabaseAdmin
+    .from("teacher_invites")
+    .select("claimed_by")
+    .eq("email", lower)
+    .maybeSingle();
+  if (!row) return res.status(404).json({ error: "no such invite" });
+  if (row.claimed_by != null) {
+    return res.status(409).json({
+      error: "already_activated",
+      message:
+        "This teacher has already activated their account, so revoking the invite would not remove their access. Deactivating a live teacher is a separate action.",
+    });
+  }
+  // Guarded delete (still scoped to pending rows). Inspect the deleted rows so
+  // that if the invite was CLAIMED between the read above and this delete
+  // (TOCTOU), we report the truth (409) instead of a misleading { ok: true }.
+  const { data: deleted, error } = await supabaseAdmin
+    .from("teacher_invites")
+    .delete()
+    .eq("email", lower)
+    .is("claimed_by", null)
+    .select("email");
+  if (error) return res.status(500).json({ error: error.message });
+  if (!deleted || deleted.length === 0) {
+    return res.status(409).json({
+      error: "already_activated",
+      message: "This teacher activated their account just now, so the invite can no longer be revoked.",
+    });
+  }
+  res.json({ ok: true, email: lower });
+});
+
+// ── POST /api/auth/invite-batch — bulk minting (canManageInvites) ────
 // Accepts up to 50 emails per call (the client chunks bigger lists and
 // loops). Per email:
 //   • new auth user            → mint INVITE link          → "invited"
-//   • exists, never signed in  → mint RECOVERY link        → "reinvited"
+//   • exists, never signed in  → mint RECOVERY link (ADMIN)→ "reinvited"
+//   • exists, non-admin caller → SKIPPED (no recovery link)→ "exists_admin_only"
 //   • exists, already active   → SKIPPED                   → "already_activated"
 //   • anything else            → "error"
 //
-// Security note on "reinvited": the single-invite flow gates EVERY
-// existing-user re-mint behind an explicit admin confirm, because a
-// recovery link in an admin's copy-paste buffer is an account-takeover
-// vector for a LIVE account. In batch, re-mints are allowed ONLY for
-// accounts that have never authenticated (teacher_invites.claimed_by is
-// null — stamped on first authenticated request, see _utils/auth.ts):
-// there is no account state to take over, and this is exactly the
-// second-wave resend case a 5-10k rollout needs. Activated accounts are
+// SECURITY: minting a RECOVERY link for an existing account is an
+// account-takeover vector, so it is restricted to full ADMINS here
+// (requesterIsAdmin). A granted non-admin invite-manager can bulk-invite
+// brand-new teachers, but for any existing account gets "exists_admin_only"
+// and NO link — otherwise the manager grant would be a privilege escalation
+// (mirror of the single /invite route's admin-only recovery branch). For
+// admins, re-mints are allowed ONLY for accounts that have never
+// authenticated (teacher_invites.claimed_by null); activated accounts are
 // never re-minted here — that stays in the single flow with its confirm.
 //
 // With sendEmail=true (and RESEND configured), all minted links go out
@@ -164,16 +309,19 @@ const InviteBatchBody = z.object({
 
 type BatchResult = {
   email: string;
-  status: "invited" | "reinvited" | "already_activated" | "error";
+  status: "invited" | "reinvited" | "already_activated" | "exists_admin_only" | "error";
   link?: string;
   error?: string;
 };
 
 router.post("/invite-batch", requireAuth, async (req, res) => {
-  if (!isAdminEmail(req.userEmail)) {
-    return res.status(403).json({ error: "admin only" });
+  if (!(await canManageInvites(req.userEmail))) {
+    return res.status(403).json({ error: "not permitted to manage invites" });
   }
-  const { emails, sendEmail } = InviteBatchBody.parse(req.body);
+  const parsedBatch = InviteBatchBody.safeParse(req.body);
+  if (!parsedBatch.success) return res.status(400).json({ error: "invalid request body: emails[] (1-50 valid emails) required" });
+  const { emails, sendEmail } = parsedBatch.data;
+  const requesterIsAdmin = isAdminEmail(req.userEmail);
 
   const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
   if (process.env.NODE_ENV === "production" && (!process.env.APP_ORIGIN || appOrigin.includes("localhost"))) {
@@ -189,6 +337,12 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
 
   const results: BatchResult[] = [];
   for (const email of targets) {
+    // SECURITY (see /invite): a non-admin may not mint a link for an admin
+    // email (even an unregistered one). Skip before creating any invite row.
+    if (!requesterIsAdmin && isAdminEmail(email)) {
+      results.push({ email, status: "exists_admin_only" });
+      continue;
+    }
     // Record (idempotent — on conflict the original invited_at survives).
     const { error: upsertErr } = await supabaseAdmin
       .from("teacher_invites")
@@ -206,7 +360,15 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
     let status: BatchResult["status"] = "invited";
 
     if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
-      // Existing auth user. Re-mint only if they have never signed in.
+      // Existing auth user. Re-issuing mints a RECOVERY (password-reset) link
+      // — an account-takeover vector — so restrict it to ADMINS. A non-admin
+      // invite-manager can only create links for brand-new emails; for an
+      // existing account they get a no-op result, never a recovery link.
+      if (!requesterIsAdmin) {
+        results.push({ email, status: "exists_admin_only" });
+        continue;
+      }
+      // Admin path: re-mint only if they have never signed in.
       const { data: inviteRow } = await supabaseAdmin
         .from("teacher_invites")
         .select("claimed_by")
@@ -258,6 +420,57 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
     emailConfigured: inviteEmailConfigured(),
     ...(emailError ? { emailError } : {}),
   });
+});
+
+// ── invite_managers — who (besides full admins) may use the Invites
+// page. ADMIN-ONLY to read/edit (isAdminEmail, NOT canManageInvites): an
+// invite-manager can send invites but must not be able to grant others
+// access (no privilege escalation). A mutation busts THIS instance's
+// reader cache; other warm serverless instances pick the change up on
+// their own ~30s TTL, so a grant/revoke takes full effect within ~30s
+// across instances (per-instance in-memory cache). (Migration 020.) ───
+router.get("/invite-managers", requireAuth, async (req, res) => {
+  if (!isAdminEmail(req.userEmail)) {
+    return res.status(403).json({ error: "admin only" });
+  }
+  const { data, error } = await supabaseAdmin
+    .from("invite_managers")
+    .select("email, granted_at")
+    .order("granted_at", { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({
+    managers: (data ?? []).map((r) => ({ email: r.email, grantedAt: r.granted_at })),
+  });
+});
+
+const ManagerBody = z.object({ email: z.string().email() });
+
+router.post("/invite-managers", requireAuth, async (req, res) => {
+  if (!isAdminEmail(req.userEmail)) {
+    return res.status(403).json({ error: "admin only" });
+  }
+  const mb = ManagerBody.safeParse(req.body);
+  if (!mb.success) return res.status(400).json({ error: "invalid request body: a valid email is required" });
+  const lower = mb.data.email.trim().toLowerCase();
+  const { error } = await supabaseAdmin
+    .from("invite_managers")
+    .upsert({ email: lower, granted_by: req.userId }, { onConflict: "email" });
+  if (error) return res.status(500).json({ error: error.message });
+  bustInviteManagerCache();
+  res.json({ ok: true, email: lower });
+});
+
+router.delete("/invite-managers", requireAuth, async (req, res) => {
+  if (!isAdminEmail(req.userEmail)) {
+    return res.status(403).json({ error: "admin only" });
+  }
+  const mb = ManagerBody.safeParse(req.body);
+  if (!mb.success) return res.status(400).json({ error: "invalid request body: a valid email is required" });
+  const lower = mb.data.email.trim().toLowerCase();
+  const { error } = await supabaseAdmin.from("invite_managers").delete().eq("email", lower);
+  if (error) return res.status(500).json({ error: error.message });
+  bustInviteManagerCache();
+  res.json({ ok: true, email: lower });
 });
 
 export default router;
