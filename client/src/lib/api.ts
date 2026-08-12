@@ -352,16 +352,20 @@ export async function apiWhoami(): Promise<
   throw new Error(msg);
 }
 
-/** Admin-only: record a teacher invite and mint their activation link.
- *  No email is sent, the admin shares the link manually.
+/** Record a teacher invite and mint their activation link (canManageInvites).
+ *  Pass sendEmail=true to ALSO email the link to the teacher (when delivery is
+ *  configured); the link is always returned for manual sharing too.
  *  Pass confirmReissue=true to override the server's re-mint guard for
- *  already-activated teachers. */
-export function apiInviteTeacher(email: string, confirmReissue = false) {
-  return request<{ ok: boolean; email: string; inviteLink: string }>(
-    "POST",
-    "/api/auth/invite",
-    { email, confirmReissue },
-  );
+ *  already-activated teachers (admins only). */
+export function apiInviteTeacher(email: string, confirmReissue = false, sendEmail = false) {
+  return request<{
+    ok: boolean;
+    email: string;
+    inviteLink: string;
+    emailed?: boolean;
+    emailConfigured?: boolean;
+    emailError?: string;
+  }>("POST", "/api/auth/invite", { email, confirmReissue, sendEmail });
 }
 
 export type InviteRow = {

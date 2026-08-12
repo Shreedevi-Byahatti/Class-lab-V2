@@ -46,6 +46,9 @@ const InviteBody = z.object({
    *  (account-takeover vector). The client UI shows a confirm dialog
    *  and sets confirmReissue=true on the second click. */
   confirmReissue: z.boolean().optional(),
+  /** When true (and email delivery is configured), also email the activation
+   *  link to the teacher — not just return it for manual sharing. */
+  sendEmail: z.boolean().optional(),
 });
 
 router.post("/invite", requireAuth, async (req, res) => {
@@ -54,7 +57,7 @@ router.post("/invite", requireAuth, async (req, res) => {
   }
   const parsed = InviteBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid request body: a valid email is required" });
-  const { email, confirmReissue } = parsed.data;
+  const { email, confirmReissue, sendEmail } = parsed.data;
   const lower = email.trim().toLowerCase();
 
   // SECURITY: a non-admin invite-manager must NEVER mint a link for an admin
@@ -134,8 +137,39 @@ router.post("/invite", requireAuth, async (req, res) => {
       error: `link generation failed: ${linkErr?.message ?? "no link returned"}`,
     });
   }
+  const link = linkData.properties.action_link;
 
-  res.json({ ok: true, email: lower, inviteLink: linkData.properties.action_link });
+  // Optional delivery: when the admin asked to email it AND delivery is
+  // configured, send the activation link and stamp sent_at/send_error
+  // (fire-and-forget, mirroring invite-batch, so a bookkeeping failure never
+  // fails the request — the link is always returned for manual sharing too).
+  const configured = inviteEmailConfigured();
+  let emailed = false;
+  let emailError: string | undefined;
+  if (sendEmail && configured) {
+    const sendRes = await sendInviteEmails([{ email: lower, link }]);
+    emailed = sendRes.ok;
+    emailError = sendRes.error;
+    const stamp = emailed
+      ? { sent_at: new Date().toISOString(), send_error: null }
+      : { send_error: sendRes.error ?? "send failed" };
+    void supabaseAdmin
+      .from("teacher_invites")
+      .update(stamp)
+      .eq("email", lower)
+      .then(({ error }) => {
+        if (error) console.warn("[invite] delivery stamp failed (015 applied?):", error.message);
+      });
+  }
+
+  res.json({
+    ok: true,
+    email: lower,
+    inviteLink: link,
+    emailed,
+    emailConfigured: configured,
+    ...(emailError ? { emailError } : {}),
+  });
 });
 
 // ── GET /api/auth/invites — invite roster (canManageInvites), with

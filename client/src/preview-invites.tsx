@@ -82,7 +82,13 @@ const mockApi: InvitesApi = {
     const offset = opts.offset ?? 0;
     return { invites: rows.slice(offset, offset + limit), totalCount: total, limit, offset, emailConfigured: true };
   },
-  invite: async (email: string) => ({ ok: true, email, inviteLink: `https://classlab.app/auth/welcome#mock-${email}` }),
+  invite: async (email: string, _confirmReissue?: boolean, sendEmail?: boolean) => ({
+    ok: true,
+    email,
+    inviteLink: `https://classlab.app/auth/welcome#mock-${email}`,
+    emailed: !!sendEmail,
+    emailConfigured: true,
+  }),
   inviteBatch: async (emails: string[], sendEmail: boolean) => ({
     results: emails.map((e) => ({ email: e, status: "invited" as const, link: `https://classlab.app/auth/welcome#mock-${e}` })),
     emailed: !!sendEmail,

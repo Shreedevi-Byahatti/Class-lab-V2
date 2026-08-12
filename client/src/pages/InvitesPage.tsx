@@ -129,6 +129,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
   const [busyEmail, setBusyEmail] = useState<string | null>(null);
   const [lastLink, setLastLink] = useState<{ email: string; link: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [singleSend, setSingleSend] = useState(true); // email the link on single invite (when configured)
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -264,15 +265,22 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
     [bulkText],
   );
 
-  async function mintLink(target: string, opts: { confirmReissue?: boolean } = {}) {
+  async function mintLink(target: string, opts: { confirmReissue?: boolean; sendEmail?: boolean } = {}) {
     setBusyEmail(target);
     setError(null);
     setNote(null);
     setCopied(false);
     try {
-      const r = await api.invite(target, opts.confirmReissue);
+      const r = await api.invite(target, opts.confirmReissue, opts.sendEmail);
       setLastLink({ email: r.email, link: r.inviteLink });
       setEmail("");
+      if (opts.sendEmail) {
+        setNote(
+          r.emailed
+            ? `Invite emailed to ${target} (the link is also shown below).`
+            : `Link created for ${target}${r.emailError ? ` — but the email failed: ${r.emailError}` : " — email was not sent"}. Share the link below.`,
+        );
+      }
       refresh();
     } catch (err) {
       const e = err as { status?: number; body?: { needsConfirm?: boolean }; message?: string };
@@ -287,7 +295,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
           // clearing busyEmail and returning the promise) means the outer
           // finally only clears busyEmail after the re-mint fully settles, so
           // the form can't be double-submitted mid-reissue.
-          await mintLink(target, { confirmReissue: true });
+          await mintLink(target, { confirmReissue: true, sendEmail: opts.sendEmail });
           return;
         }
         setError("Cancelled — no new link minted.");
@@ -549,7 +557,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (email.trim()) void mintLink(email.trim().toLowerCase());
+              if (email.trim()) void mintLink(email.trim().toLowerCase(), { sendEmail: singleSend && emailConfigured });
             }}
             className="flex gap-2"
           >
@@ -563,9 +571,29 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
               disabled={busyEmail !== null}
             />
             <button type="submit" className="btn-primary shrink-0" disabled={busyEmail !== null || !email.trim()}>
-              {busyEmail !== null ? "Creating…" : "Generate invite"}
+              {busyEmail !== null ? "Creating…" : singleSend && emailConfigured ? "Send invite" : "Generate invite"}
             </button>
           </form>
+
+          {emailConfigured ? (
+            <label className="flex items-center gap-1.5 text-[12px] font-medium -mt-1" style={{ color: "var(--ctp-text)" }}>
+              <input
+                type="checkbox"
+                checked={singleSend}
+                onChange={(e) => setSingleSend(e.target.checked)}
+                disabled={busyEmail !== null}
+              />
+              Email the activation link to the teacher
+            </label>
+          ) : (
+            <div
+              className="text-[12px] -mt-1"
+              style={{ color: "var(--ctp-overlay1)" }}
+              title="Set RESEND_API_KEY and INVITE_EMAIL_FROM on the server to enable email"
+            >
+              Email delivery is off — a link is created for you to share manually.
+            </div>
+          )}
 
           {lastLink && (
             <div
@@ -573,7 +601,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
               style={{ background: "rgba(166,227,161,0.10)", border: "1px solid rgba(166,227,161,0.3)" }}
             >
               <div className="text-[11px] font-bold mb-1.5" style={{ color: "var(--ctp-green)" }}>
-                ✓ Activation link for {lastLink.email} — copy it and share it (no email is sent):
+                ✓ Activation link for {lastLink.email} — you can also copy it to share directly:
               </div>
               <div className="flex gap-2">
                 <input
