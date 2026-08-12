@@ -1,6 +1,6 @@
 // Invites console — a full page (reached from Settings) for sending and
-// managing teacher invites. Search, status filters, a real aligned table,
-// per-row resend / revoke, bulk "remind all pending", and (for admins) a
+// managing teacher invites. Search, status filters, a sortable aligned table,
+// per-row resend / revoke, bulk invite, export-all, and (for admins) a
 // panel to grant specific people access without making them admins.
 //
 // ACCESS: the route bounces students; this page further gates on
