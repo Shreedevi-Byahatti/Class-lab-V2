@@ -147,7 +147,7 @@ router.post("/invite", requireAuth, async (req, res) => {
 // count AFTER filters (for pagination); emailConfigured tells the page
 // whether the "email / remind" options can be offered. ───────────────
 //   query: ?q=<email substring>&status=pending|activated|emailed|needs_resend
-//          &limit=<1..500>&offset=<n>
+//          &limit=<1..500>&offset=<n>&dir=asc|desc (by invited_at)
 router.get("/invites", requireAuth, async (req, res) => {
   if (!(await canManageInvites(req.userEmail))) {
     return res.status(403).json({ error: "not permitted to manage invites" });
@@ -156,6 +156,7 @@ router.get("/invites", requireAuth, async (req, res) => {
   const status = String(req.query.status ?? "all");
   const limit = Math.min(Math.max(parseInt(String(req.query.limit ?? "100"), 10) || 100, 1), 500);
   const offset = Math.max(parseInt(String(req.query.offset ?? "0"), 10) || 0, 0);
+  const ascending = String(req.query.dir ?? "desc") === "asc"; // sort by invited_at
 
   let query = supabaseAdmin
     .from("teacher_invites")
@@ -171,7 +172,7 @@ router.get("/invites", requireAuth, async (req, res) => {
   else if (status === "needs_resend") query = query.not("send_error", "is", null);
 
   const { data, error, count } = await query
-    .order("invited_at", { ascending: false })
+    .order("invited_at", { ascending })
     .range(offset, offset + limit - 1);
   if (error) {
     // Paging past the end (offset >= filtered count, e.g. the roster shrank

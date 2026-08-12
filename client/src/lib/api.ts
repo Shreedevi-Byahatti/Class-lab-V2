@@ -379,13 +379,14 @@ export type InviteStatus = "all" | "pending" | "activated" | "emailed" | "needs_
 /** Invite roster (canManageInvites), searchable/filterable/paginated
  *  server-side. totalCount is the count AFTER filters (for pagination). */
 export function apiListInvites(
-  opts: { q?: string; status?: InviteStatus; limit?: number; offset?: number } = {},
+  opts: { q?: string; status?: InviteStatus; limit?: number; offset?: number; dir?: "asc" | "desc" } = {},
 ) {
   const p = new URLSearchParams();
   if (opts.q) p.set("q", opts.q);
   if (opts.status && opts.status !== "all") p.set("status", opts.status);
   if (opts.limit != null) p.set("limit", String(opts.limit));
   if (opts.offset != null) p.set("offset", String(opts.offset));
+  if (opts.dir) p.set("dir", opts.dir);
   const qs = p.toString();
   return request<{
     invites: InviteRow[];

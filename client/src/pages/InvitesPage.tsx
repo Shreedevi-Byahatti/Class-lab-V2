@@ -82,6 +82,21 @@ function fmtDate(iso: string | null): string {
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** CSV cell: neutralize spreadsheet formula injection (leading = + - @) then
+ *  RFC-4180 quote. */
+function csvCell(c: string): string {
+  return `"${(/^[=+\-@\t\r]/.test(c) ? `'${c}` : c).replace(/"/g, '""')}"`;
+}
+function downloadCsvFile(name: string, rows: string[][]): void {
+  const csv = rows.map((r) => r.map(csvCell).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 type Counts = { total: number; pending: number; activated: number; needsResend: number };
 
 export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
@@ -107,6 +122,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<InviteStatus>("all");
   const [offset, setOffset] = useState(0);
+  const [invitedDir, setInvitedDir] = useState<"asc" | "desc">("desc"); // sort by invite date
 
   // Single mint + shared feedback.
   const [email, setEmail] = useState("");
@@ -123,6 +139,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
   const [bulkRunning, setBulkRunning] = useState(false);
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
   const [bulkResults, setBulkResults] = useState<InviteBatchResult[]>([]);
+  const [exporting, setExporting] = useState(false);
 
   // Access managers (admin-only panel).
   const [managers, setManagers] = useState<InviteManager[] | null>(null);
@@ -169,7 +186,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
   const loadRoster = useCallback(async () => {
     setRosterLoading(true);
     try {
-      const r = await api.listInvites({ q, status, limit: LIMIT, offset });
+      const r = await api.listInvites({ q, status, limit: LIMIT, offset, dir: invitedDir });
       // If a mutation/filter shrank the roster so this offset is now past the
       // end, snap back to the last valid page (the offset change re-fetches)
       // so the user is never stranded on an empty page. No totalCount>0 guard:
@@ -187,7 +204,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
     } finally {
       setRosterLoading(false);
     }
-  }, [api, q, status, offset]);
+  }, [api, q, status, offset, invitedDir]);
 
   const loadCounts = useCallback(async () => {
     try {
@@ -381,53 +398,39 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
   }
 
   /** Remind every still-pending teacher (up to 500). */
-  async function remindAllPending() {
-    if (!emailConfigured || bulkRunning) return;
-    setBulkRunning(true);
+  /** Export the ENTIRE roster (all pages, unfiltered) to a CSV. */
+  async function exportAllCsv() {
+    if (exporting) return;
+    setExporting(true);
     setError(null);
     setNote(null);
     try {
-      const r = await api.listInvites({ status: "pending", limit: 500, offset: 0 });
-      const emails = r.invites.map((i) => i.email);
-      if (emails.length === 0) {
-        setNote("No pending invites to remind.");
-        return;
+      const PAGE = 500; // server caps limit at 500 → page through
+      const all: InviteRow[] = [];
+      let off = 0;
+      for (let guard = 0; guard < 1000; guard++) {
+        const r = await api.listInvites({ limit: PAGE, offset: off });
+        all.push(...r.invites);
+        if (r.invites.length === 0 || all.length >= r.totalCount) break;
+        off += PAGE;
       }
-      let failedBatches = 0;
-      for (let i = 0; i < emails.length; i += 50) {
-        setBulkProgress({ done: i, total: emails.length });
-        const res = await api.inviteBatch(emails.slice(i, i + 50), true);
-        if (!res.emailed) failedBatches++;
-      }
-      const capped = r.totalCount > emails.length ? ` (first ${emails.length} of ${r.totalCount})` : "";
-      setNote(
-        `Reminded ${emails.length} pending teacher${emails.length === 1 ? "" : "s"}${capped}` +
-          (failedBatches ? ` — ${failedBatches} batch${failedBatches === 1 ? "" : "es"} failed to email` : "") +
-          ".",
-      );
-      refresh();
+      downloadCsvFile(`classlab-invites-all-${new Date().toISOString().slice(0, 10)}.csv`, [
+        ["email", "status", "invited_at", "sent_at", "send_error"],
+        ...all.map((r) => [r.email, rowStatus(r).label, r.invitedAt ?? "", r.sentAt ?? "", r.sendError ?? ""]),
+      ]);
+      setNote(`Exported ${all.length} invite${all.length === 1 ? "" : "s"} to CSV.`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Remind failed");
+      setError(e instanceof Error ? e.message : "Export failed");
     } finally {
-      setBulkProgress(null);
-      setBulkRunning(false);
+      setExporting(false);
     }
   }
 
   function downloadCsv() {
-    const rowsCsv = [["email", "status", "link"], ...bulkResults.map((r) => [r.email, r.status, r.link ?? ""])];
-    // Neutralize spreadsheet formula injection: a cell starting with = + - @
-    // (or tab/CR) is treated as a formula by Excel/Sheets, so prefix it with a
-    // single quote before CSV-quoting. (A crafted email like "+cmd@x.com"
-    // passes email validation but would otherwise execute on open.)
-    const cell = (c: string) => `"${(/^[=+\-@\t\r]/.test(c) ? `'${c}` : c).replace(/"/g, '""')}"`;
-    const csv = rowsCsv.map((r) => r.map(cell).join(",")).join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `classlab-invites-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsvFile(`classlab-invites-${new Date().toISOString().slice(0, 10)}.csv`, [
+      ["email", "status", "link"],
+      ...bulkResults.map((r) => [r.email, r.status, r.link ?? ""]),
+    ]);
   }
 
   async function copyLast() {
@@ -503,30 +506,13 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
           >
             ← Back
           </button>
-          <div className="flex items-end justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-2xl font-bold" style={{ color: "var(--ctp-text)" }}>
-                Invites
-              </h1>
-              <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-                Send teachers their activation links, track who has joined, and resend when they need a nudge.
-              </p>
-            </div>
-            <span
-              className="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0"
-              style={
-                emailConfigured
-                  ? { background: "rgba(166,227,161,0.14)", color: "var(--ctp-green)" }
-                  : { background: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }
-              }
-              title={
-                emailConfigured
-                  ? "Invite emails are configured on the server"
-                  : "Email delivery is off — links are minted for manual sharing"
-              }
-            >
-              {emailConfigured ? "✉ Email on" : "✉ Email off"}
-            </span>
+          <div>
+            <h1 className="text-2xl font-bold" style={{ color: "var(--ctp-text)" }}>
+              Invites
+            </h1>
+            <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+              Send teachers their activation links, track who has joined, and resend when they need a nudge.
+            </p>
           </div>
         </div>
 
@@ -587,7 +573,7 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
               style={{ background: "rgba(166,227,161,0.10)", border: "1px solid rgba(166,227,161,0.3)" }}
             >
               <div className="text-[11px] font-bold mb-1.5" style={{ color: "var(--ctp-green)" }}>
-                ✓ Activation link for {lastLink.email} — copy it now:
+                ✓ Activation link for {lastLink.email} — copy it and share it (no email is sent):
               </div>
               <div className="flex gap-2">
                 <input
@@ -723,16 +709,15 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
             <h2 className="text-[15px] font-bold" style={{ color: "var(--ctp-text)" }}>
               Invited teachers
             </h2>
-            {emailConfigured && (
-              <button
-                type="button"
-                className="btn-secondary text-[12px] ml-auto"
-                disabled={bulkRunning}
-                onClick={() => void remindAllPending()}
-              >
-                {bulkRunning ? "Reminding…" : "✉ Remind all pending"}
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn-secondary text-[12px] ml-auto"
+              disabled={exporting}
+              onClick={() => void exportAllCsv()}
+              title="Download the whole roster (all pages) as a CSV"
+            >
+              {exporting ? "Exporting…" : "⬇ Export all"}
+            </button>
           </div>
 
           {/* Toolbar: search + filter chips */}
@@ -791,7 +776,25 @@ export function InvitesPage({ api = realApi }: { api?: InvitesApi } = {}) {
                         width: i === 1 ? 130 : i === 2 || i === 3 ? 120 : i === 4 ? 150 : "auto",
                       }}
                     >
-                      {h}
+                      {h === "Invited" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInvitedDir((d) => (d === "desc" ? "asc" : "desc"));
+                            setOffset(0);
+                          }}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider"
+                          style={{ color: "var(--ctp-subtext0)" }}
+                          title="Sort by invite date"
+                        >
+                          Invited
+                          <span aria-hidden style={{ color: "var(--ctp-mauve)" }}>
+                            {invitedDir === "desc" ? "↓" : "↑"}
+                          </span>
+                        </button>
+                      ) : (
+                        h
+                      )}
                     </th>
                   ))}
                 </tr>

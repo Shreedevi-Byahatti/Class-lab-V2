@@ -74,6 +74,9 @@ const mockApi: InvitesApi = {
     else if (opts.status === "activated") rows = rows.filter((r) => r.activated);
     else if (opts.status === "emailed") rows = rows.filter((r) => r.sentAt);
     else if (opts.status === "needs_resend") rows = rows.filter((r) => r.sendError);
+    rows.sort((a, b) =>
+      opts.dir === "asc" ? a.invitedAt.localeCompare(b.invitedAt) : b.invitedAt.localeCompare(a.invitedAt),
+    );
     const total = rows.length;
     const limit = opts.limit ?? 100;
     const offset = opts.offset ?? 0;
