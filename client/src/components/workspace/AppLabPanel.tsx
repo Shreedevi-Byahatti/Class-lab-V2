@@ -218,6 +218,7 @@ export function AppLabPanel({
   perTaskRetain = false,
   teacherSolution,
   teacherSolutionBlocks,
+  teacherNote,
   authoring,
 }: {
   projectId: string;
@@ -245,10 +246,13 @@ export function AppLabPanel({
   hints?: string[];
   /** Facilitator-only teacher key for the current step. `teacherSolution` is the
    *  prose (intendedSolution); `teacherSolutionBlocks` is the Blockly serialization
-   *  (solutionBlocks). Rendered behind the 🗝️ button, which is gated to VERIFIED
-   *  teachers/admins (apiWhoami) and never shown to /play students. */
+   *  (solutionBlocks); `teacherNote` is the task-level "why / watch for" note
+   *  rendered under the solution (a note-only step still gets the key). All are
+   *  rendered behind the 🗝️ button, which is gated to VERIFIED teachers/admins
+   *  (apiWhoami) and never shown to /play students. */
   teacherSolution?: string;
   teacherSolutionBlocks?: object;
+  teacherNote?: string;
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -336,7 +340,7 @@ export function AppLabPanel({
     return () => { alive = false; };
   }, []);
   // A new step's key starts closed (never leak the previous step's solution).
-  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks]);
+  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks, teacherNote]);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
   // Workshop-stage pre-Play validation. When the active task lists
   // requiredSlots (e.g. ["nose","body","fins"]), we scan the workspace for
@@ -1022,10 +1026,11 @@ export function AppLabPanel({
           >
             {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
             {/* TEACHER KEY (🗝️, facilitators only — never /play students):
-                the step's intended solution as a cheat-sheet popover, so a
-                teacher can check what this step expects and at least run it.
-                Same progressive-popover shape as the 💡 Hint button. */}
-            {(teacherSolutionBlocks || teacherSolution) && teacherKeyAllowed && (
+                the step's intended solution (+ the task's teacherNote) as a
+                cheat-sheet popover, so a teacher can check what this step
+                expects and at least run it. A note-only step still shows the
+                key. Same progressive-popover shape as the 💡 Hint button. */}
+            {(teacherSolutionBlocks || teacherSolution || teacherNote) && teacherKeyAllowed && (
               <div className="pointer-events-auto relative">
                 <button
                   onClick={() => setShowTeacherKey((v) => !v)}
@@ -1055,6 +1060,15 @@ export function AppLabPanel({
                     ) : teacherSolution ? (
                       <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
                     ) : null}
+                    {/* Task-level facilitation note — the "why this step / what to
+                        watch for" prose UNDER the solution. On a solution-less
+                        step this is the whole key. */}
+                    {teacherNote && (
+                      <div className={teacherSolutionBlocks || teacherSolution ? "mt-2 pt-2" : ""} style={teacherSolutionBlocks || teacherSolution ? { borderTop: "1px solid #efe9fb" } : undefined}>
+                        <div className="text-[11px] font-extrabold mb-1" style={{ color: "#8a7aa8" }}>Why / watch for</div>
+                        <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#6b5f85", margin: 0 }}>{teacherNote}</p>
+                      </div>
+                    )}
                     <div className="flex items-center justify-end mt-2">
                       <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
                     </div>

@@ -9,8 +9,8 @@ export const WHATS_NEW_ACKED_EVENT = "classlab-whatsnew-acked";
 
 // Slugs of every live bulletin post. KEEP IN SYNC with POSTS in
 // pages/WhatsNewPage.tsx — that page is the rich source; this is just the
-// badge's denominator. Two posts today.
-export const WHATS_NEW_SLUGS = ["world-cup-shootout", "fraction-pizzeria"] as const;
+// badge's denominator. Three posts today.
+export const WHATS_NEW_SLUGS = ["world-cup-shootout", "robo-big-day-out", "fraction-pizzeria"] as const;
 
 export function readWhatsNewAcked(): Record<string, number> {
   try {

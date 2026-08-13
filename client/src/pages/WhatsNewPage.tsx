@@ -255,9 +255,12 @@ function WorldCupArticle() {
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~1 hour)</span></h2>
       <div className="wn-steps">
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "We're going to the World Cup, and you're going to code your way there." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-55 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read his jump"</b> is the first real if/then/else. If a student stalls, the built-in hints nudge them along one step at a time, so you don't have to explain conditionals.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 11, the AI kit, is a moment worth naming.</b> When the AI paints the shirt a student described, say it out loud: "You gave instructions in plain English and a computer understood and acted on them — that's exactly what AI does."</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the cup.</b> Have a few students show their kit and their winning shootout. Talking it through is where the concepts stick.</div></div>
       </div>
 
@@ -318,8 +321,10 @@ function PizzaArticle() {
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~40 min)</span></h2>
       <div className="wn-steps">
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and serve every order once — a quick self-run covers everything you need to know before you're in front of the class.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> Nonna's shop is in trouble; SliceBot opened across the street. "Every order we get right wins a customer back."</div></div>
         <div className="wn-step"><div className="when">5-35 min</div><div className="what"><b>They play; you circulate.</b> Each order teaches one idea, then tests it: cutting fair shares, comparing slices, topping a fraction of a set.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 5, comparing 1/4 and 1/8.</b> Many students guess 1/8 is bigger at first. The two pizzas side by side settle it, so let them look before you step in.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>The Fraction Cup test</b> is five quick questions, then a final review, and the payoff: the town queues back to Nonna's while SliceBot sits empty. A clean assessment moment with a real ending.</div></div>
       </div>
@@ -334,6 +339,73 @@ function PizzaArticle() {
   );
 }
 
+// ── The Robo's Big Day Out article (K-2 first-coding lesson) ───────────────
+function RoboArticle() {
+  return (
+    <>
+      <div className="wn-tldr">
+        <h3>The 60-second version</h3>
+        <ul>
+          <li><span className="e">⏱️</span><div><b>12 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
+          <li><span className="e">🧠</span><div><b>The very first coding ideas, in order:</b> events, sequencing, loops, then a first taste of decisions.</div></li>
+          <li><span className="e">🤖</span><div><b>One rescue story carries it all:</b> Robo crashed on Earth, and your class codes the way home — rescuing four friends and rebuilding the rocket on the way.</div></li>
+          <li><span className="e">🔊</span><div><b>Built for K-2 pre-readers.</b> Every step is read aloud automatically, so non-readers play independently.</div></li>
+          <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
+        </ul>
+      </div>
+
+      <h2><span className="k">01</span>What your class will build</h2>
+      <p>The whole lesson is one story: a little robot crash-lands on Earth, and its spaceship breaks into pieces scattered across meadows, trees, and caves. Your students snap their first blocks together to walk Robo through each scene — collecting rocket parts, rescuing four stranded friends (Whiskers 🐱, Beep 🐶, Sparky 🐉, and Glimmer 🦄) — until the rocket is rebuilt and they blast off home. Their first block, their first sequence, and their first loop all happen inside the story, never as an exercise.</p>
+
+      <Shot
+        src="/robo/slide-1.webp"
+        alt="Robo the little robot sits dazed in a meadow at dusk beside its crashed, smoking rocket"
+        caption="Step 1 · Robo crashed on Earth — one block wakes him up"
+        pins={[{ n: 1, x: "33%", y: "74%" }, { n: 2, x: "64%", y: "50%" }, { n: 3, x: "28%", y: "16%" }]}
+        notes={[
+          [1, "<b>The ship broke into pieces.</b> Each step of the lesson recovers a part — the nose cone, the engine, the fuel."],
+          [2, "<b>Robo needs the class's help.</b> The first step is one single block: drag ⬆️ Move up under the green flag, tap Play, and Robo wakes."],
+          [3, "<b>Home is far, far away.</b> The story slides set it up in under a minute — you don't have to explain anything."],
+        ]}
+      />
+
+      <h2><span className="k">02</span>From one block to a real program</h2>
+      <p>The steps escalate gently. First one block. Then three blocks in a row — and order suddenly matters. Then a climb of five identical moves, which is exactly when the lesson hands over the 🔁 repeat block: one loop does what five stacked blocks did. By the end they're using a first decision (IF the path is clear THEN move) and even typing a plain-English prompt so the AI paints a sticker onto their rocket.</p>
+
+      <Shot
+        src="/robo/slide-4.webp"
+        alt="Robo holding a wrench beside the rebuilt rocket, surrounded by colorful paint cans and a dripping paintbrush"
+        caption="Rebuilding the rocket — then painting it any way they like"
+        pins={[{ n: 1, x: "38%", y: "34%" }, { n: 2, x: "60%", y: "52%" }, { n: 3, x: "89%", y: "58%" }]}
+        notes={[
+          [1, "<b>The parts they collected become the rocket.</b> Every maze solved is a piece recovered."],
+          [2, "<b>Robo rebuilds it with them.</b> The rescued friends cheer from the sidelines — a big finish for 5-7 year olds."],
+          [3, "<b>Then they paint it with AI.</b> A typed (or teacher-typed) description becomes real paint on their rocket."],
+        ]}
+      />
+
+      <div className="wn-callout"><span className="e">💡</span><p><b>Why this works for K-2:</b> every puzzle is shaped so the new idea is the natural way through — five squares straight up practically begs for one repeat block. Kids don't get told about loops; they reach for one.</p></div>
+
+      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
+      <div className="wn-steps">
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — wherever a step shows the 🗝️ key icon you'll find the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
+        <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Let the story slides land.</b> Robo crashed; home is far away; the class is the hero. Open the room, share the play link.</div></div>
+        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each step is read aloud automatically, so even pre-readers move at their own pace. The built-in hints handle most stalls.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"Spring Beep 🐶 free!" is the first loop.</b> Beep is five squares straight up. Some kids stack five ⬆️ blocks — great! Ask "is there a lazier way?" and let them find the 🔁 repeat block themselves.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Blast off together.</b> The launch and the Big Party are the payoff — have a few students show their painted rockets and count the friends they rescued.</div></div>
+      </div>
+
+      <h2><span className="k">04</span>Quick answers</h2>
+      <div className="wn-faq">
+        <details open><summary>Do I need to know how to code?</summary><p>No. Every idea is taught on screen right before it's used, and each step's hints do the nudging. You circulate, encourage, and celebrate.</p></details>
+        <details><summary>My students can't read yet — will it work?</summary><p>Yes, it's built for that. Instructions are spoken aloud automatically on every step, and the blocks use arrows and pictures, not words.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The lesson is self-paced and the later steps (the dark-forest flashlight, powering the ship, the asteroid launch) are meaty enough to keep quick finishers busy. Early finishers also love replaying the rocket-painting step with a new design.</p></details>
+      </div>
+    </>
+  );
+}
+
 const POSTS: Post[] = [
   {
     slug: "world-cup-shootout", category: "lesson", featured: true,
@@ -343,6 +415,15 @@ const POSTS: Post[] = [
     projectId: "world-cup-penalties",
     summary: "Your Grade 3-5 coders code a football team's run to the World Cup, picking up variables, loops, events, and if/then/else without you writing a line of code.",
     Body: WorldCupArticle,
+  },
+  {
+    slug: "robo-big-day-out", category: "lesson",
+    title: "Robo's Big Day Out", date: "Aug 13, 2026", readTime: "4 min read", thumb: "🤖",
+    cover: "/robo/slide-1.webp",
+    grade: "K-2 coding",
+    projectId: "robo-big-day-out",
+    summary: "Your youngest coders (K-2) snap their first blocks together to get a crash-landed robot home: events, sequencing, loops, and a first decision, wrapped in a rescue story with four friends to save and an AI-painted rocket.",
+    Body: RoboArticle,
   },
   {
     slug: "fraction-pizzeria", category: "lesson",

@@ -987,7 +987,9 @@ export function ProjectWorkspacePage() {
   // student early-returns → stays false, so a student never sees the key button.
   const [teacherKeyAllowed, setTeacherKeyAllowed] = useState(false);
   useEffect(() => {
-    if (!lesson?.tasks?.some((t) => t.intendedSolution)) return;
+    // teacherNote counts as key content too: a solution-less step with only a
+    // facilitation note still shows the 🗝️ (the popover then holds just the note).
+    if (!lesson?.tasks?.some((t) => t.intendedSolution || t.teacherNote)) return;
     if (isStudentSession()) return;
     if (computeBypass()) { setTeacherKeyAllowed(true); return; }
     let alive = true;
@@ -1554,6 +1556,7 @@ export function ProjectWorkspacePage() {
         // solutionBlocks is the Blockly serialization rendered as a read-only key.
         teacherSolution={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.intendedSolution}
         teacherSolutionBlocks={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.solutionBlocks}
+        teacherNote={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.teacherNote}
         stageType={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
             ?? lesson.stage
@@ -1658,6 +1661,7 @@ export function ProjectWorkspacePage() {
             editorFontSize={lesson.outputInRail ? 15 : undefined}
             teacherKeyAllowed={teacherKeyAllowed}
             teacherSolution={lesson.tasks.find((t) => t.id === activeTabId)?.intendedSolution}
+            teacherNote={lesson.tasks.find((t) => t.id === activeTabId)?.teacherNote}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
