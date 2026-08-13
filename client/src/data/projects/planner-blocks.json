@@ -15,7 +15,7 @@
     {
       "name": "style.css",
       "language": "css",
-      "starter": ":root { --theme: {theme_color}; }\n.topbar { background: #c8ccd8; color: #fff; padding: 16px 18px; }\n.topbar h1 { margin: 0; font-size: 20px; }\n"
+      "starter": ":root { --theme: {theme_color}; }\n.topbar { background: #c8ccd8; color: #fff; padding: 16px 18px; }\n.topbar h1 { margin: 0; font-size: 20px; }\n\n/* ── PICK ONE LOOK ─────────────────────────────────────\n   Three ready-made looks for your planner. SUNNY is on.\n   NIGHT and MINT are asleep inside comment marks — move\n   the marks so exactly ONE look is awake.\n   (A look = background + accent + font.) */\n\n/* LOOK 1 — SUNNY ☀️ (on) */\nbody { background: #fff6e3; font-family: \"Comic Sans MS\", \"Marker Felt\", \"Segoe UI\", system-ui, sans-serif; }\n#list li { border-left: 6px solid #ffb703; }\n\n/* LOOK 2 — NIGHT 🌙 (asleep)\nbody { background: #1d2340; color: #f3f5ff; font-family: \"Trebuchet MS\", \"Segoe UI\", system-ui, sans-serif; }\n#list li { background: #2a315c; color: #f3f5ff; border-left: 6px solid #7c93ff; }\n*/\n\n/* LOOK 3 — MINT 🌿 (asleep)\nbody { background: #e9f9f1; font-family: Georgia, \"Times New Roman\", serif; }\n#list li { border-left: 6px solid #2f9e44; }\n*/\n"
     },
     {
       "name": "script.js",
@@ -174,14 +174,15 @@
       "stepType": "practice",
       "whatYoullLearn": "Paint the top bar with your theme colour using a CSS rule.",
       "conceptIds": ["css-styling"],
-      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**.",
+      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**. Your app already wears the **Sunny** look — two more looks hide in style.css.",
       "teacherNote": "Answer: a style { } rule in style.css, selector left as .topbar, with a declaration set to background : their theme colour — the grey bar turns theirs instantly. First cause-and-effect between a rule and the phone: the selector picks the bar, the declaration paints it. Watch for: the declaration dropped outside the rule or the selector edited away from .topbar — when 'nothing changed', ask 'WHO does your rule point at?' and watch the phone while they fix it.",
       "estimatedMinutes": 6,
       "blockCanvas": { "toolbox": "web-html-css" },
       "hints": [
         "Open the 🎨 CSS drawer. Drag a **style { }** block into the style.css block. Keep the selector as `.topbar`.",
         "Inside that rule, drop a declaration and set it to **background : your colour**.",
-        "The top bar turns your colour in the phone! Press ✓ Check."
+        "The top bar turns your colour in the phone! Press ✓ Check.",
+        "Want a whole new look? Tap **See the code** and find PICK ONE LOOK in style.css: **Sunny** ☀️ is on, and **Night** 🌙 and **Mint** 🌿 are asleep in the comments. Ask your teacher to move the comment marks to wake a different one."
       ],
       "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok"
     },
