@@ -12,6 +12,9 @@
 //                                              only a UX budget, so the server
 //                                              cap is what actually stops abuse.
 //   TEACHER_AI_CALLS_PER_HOUR     default 60   per teacher account (loop brake)
+//   STUDENT_UPLOADS_PER_HOUR      default 20   per student token — file uploads
+//                                              are $0 (no AI) but not free disk;
+//                                              this is the storage-abuse brake
 //   PLAY_HELLO_PER_IP_PER_HOUR    default 120  token guessing brake
 //
 // Rate windows are in-memory (resets on server restart — acceptable: the
@@ -29,6 +32,7 @@ export const LIMITS = {
   studentSpendCapCents: () => envInt("STUDENT_SPEND_CAP_CENTS", 50),
   teacherDailySpendCapCents: () => envInt("TEACHER_DAILY_SPEND_CAP_CENTS", 600),
   teacherAiCallsPerHour: () => envInt("TEACHER_AI_CALLS_PER_HOUR", 60),
+  studentUploadsPerHour: () => envInt("STUDENT_UPLOADS_PER_HOUR", 20),
   helloPerIpPerHour: () => envInt("PLAY_HELLO_PER_IP_PER_HOUR", 120),
 };
 

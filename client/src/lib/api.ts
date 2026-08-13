@@ -155,6 +155,11 @@ export function apiUploadAsset(args: {
   dataBase64: string;
   kind: LibraryAsset["kind"];
 }) {
+  // Student sessions route through the play API (token auth — a play session
+  // has no Supabase JWT, so the teacher lane 401s). Same body + response shape.
+  if (isStudentSession()) {
+    return playRequest<{ asset: LibraryAsset }>("POST", "/api/play/upload", args);
+  }
   return request<{ asset: LibraryAsset }>("POST", "/api/tools/upload", args);
 }
 
@@ -191,6 +196,10 @@ export function apiAiPrompt(args: {
    *  middle-school default in expandImagePrompt. */
   ageBand?: string;
 }) {
+  // Student sessions use the play lane (token auth, server keys, spend caps).
+  if (isStudentSession()) {
+    return playRequest<{ prompt: string; costCents: number }>("POST", "/api/play/ai/prompt", args);
+  }
   return request<{ prompt: string; costCents: number }>("POST", "/api/ai/prompt", args);
 }
 
