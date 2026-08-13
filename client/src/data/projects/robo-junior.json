@@ -121,7 +121,8 @@
           }
         ]
       },
-      "introducesConcept": "events"
+      "introducesConcept": "events",
+      "teacherNote": "Answer: tap ⬆️ Up once, then the big green GO. The real lesson is the GO tap itself — code sleeps until an event starts it, and this is their first-ever run. Watch for: kids tapping Up and then just waiting; don't press GO for them — ask 'what wakes Robo up?' and let them find the button."
     },
     {
       "id": "to-the-rocket",
@@ -241,7 +242,8 @@
           }
         ]
       },
-      "introducesConcept": "sequencing"
+      "introducesConcept": "sequencing",
+      "teacherNote": "Answer: tap ⬆️ Up four times, then GO — Robo marches straight up and grabs the gears on the way. This is sequencing: the steps run top to bottom, in exactly the order they tapped them. Watch for: too few Ups so Robo stops short of the rocket — count the squares out loud together first, one tap per square."
     },
     {
       "id": "gather-parts",
@@ -362,7 +364,8 @@
             "teacherNote": "This is the DEMO, it shows the corner turn. Remind them to grab both bolts."
           }
         ]
-      }
+      },
+      "teacherNote": "Answer: Up, Up, Up along the left to grab both bolts, then Right, Right to the rocket. First corner turn — mixing two directions is real route planning at this age. Watch for: turning right too early and missing a bolt; have them trace the whole path with a finger (up FIRST, then across) and check the Parts counter shows 2 before the rocket."
     },
     {
       "id": "quick-check",
@@ -450,7 +453,8 @@
             ]
           }
         ]
-      }
+      },
+      "teacherNote": "Answers: GO starts the code; the TOP block runs first; a corner is two directions mixed (up then right). A friendly consolidation before the loop arrives — wrong answers cost nothing and re-ask. Watch for: tapping before thinking; run each question as a hands-up class vote first, and if one splits the room, act it out (run a finger down a stack, trace a corner in the air) instead of re-explaining."
     },
     {
       "id": "climb-tall",
@@ -595,7 +599,8 @@
             "teacherNote": "This DEMO shows the five identical blocks. Set up the wish for a shortcut, the loop comes next."
           }
         ]
-      }
+      },
+      "teacherNote": "Answer: tap ⬆️ Up FIVE times, then GO — and yes, that is deliberately a lot of the same block. The tedium IS the lesson: it plants the wish for a shortcut that the Repeat loop answers next step. Watch for: losing count at three or four — count the five taps out loud together and act tired ('phew!'), but don't reveal the loop yet."
     },
     {
       "id": "climb-loop",
@@ -756,7 +761,8 @@
           }
         ]
       },
-      "introducesConcept": "loops"
+      "introducesConcept": "loops",
+      "teacherNote": "Answer: tap 🔁 Repeat FIRST, then tap ⬆️ Up so it hops inside the loop's mouth — one Repeat does the whole five-square climb (the level requires the Repeat and allows only 2 blocks, so five Ups can't pass). This is their first loop: one block that does many moves. Watch for: tapping Up before Repeat, which stacks Ups outside the loop — the fix is always the order: Repeat first, so Up has a mouth to hop into."
     },
     {
       "id": "blast-off",
@@ -798,7 +804,8 @@
             "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
           }
         ]
-      }
+      },
+      "teacherNote": "Answer: nothing to build — tap the button to save the fixed rocket to the Portfolio. Naming the three ideas out loud (GO is an event, steps run in order, one Repeat is a loop) is what makes them stick at this age. Watch for: rushing the ending — recap by asking, not telling ('what woke Robo up? what did Repeat do?'), and celebrate every child by name."
     }
   ]
 }

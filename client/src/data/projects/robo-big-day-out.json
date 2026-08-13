@@ -122,7 +122,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: drag ONE ⬆️ Move up under the green flag, then tap Play. Their first drag AND the events idea in one: code waits until Play starts it. Watch for: the block floating near the flag but not snapped on, or dragging it and never pressing Play — ask 'is your block clicked under the flag? what wakes the code up?'"
     },
     {
       "id": "front-door",
@@ -183,7 +184,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: three ⬆️ Move up blocks snapped in one stack under the flag. Sequencing debut: blocks run top to bottom, first one first. Watch for: only two blocks, or a stack not connected to the flag — count the squares to the door together, then run a finger down the stack top-to-bottom before Play."
     },
     {
       "id": "save-whiskers",
@@ -262,7 +264,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: Right, Right, Up, Up to grab the 🔺 nose cone, then Up, Up, Right, Right on to Whiskers — you must touch BOTH. First mixed-direction path: swap two blocks and Robo lands somewhere new, so plan, then build. Watch for: heading straight for the cat and skipping the 🔺, or bonking a 🌳 — teach the coder trick from the slides: trace the whole path with a finger FIRST, then place the blocks."
     },
     {
       "id": "park-pain",
@@ -319,7 +322,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: five ⬆️ Move up blocks stacked — tedious on purpose. Let the 'ugh, again?' feeling fully land; it's the setup that makes the loop feel like magic in the next task. Watch for: miscounting (four or six) — count the five squares aloud together; and when someone groans, agree with them: 'there must be a better way' is exactly the point."
     },
     {
       "id": "beeps-spring",
@@ -383,7 +387,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: one 🔁 repeat block set to 5 with a single ⬆️ Move up dropped INSIDE it. The payoff of the park: one block now does the whole five-square climb — that's a loop. Watch for: the Move up snapped BELOW the repeat instead of inside its mouth, or the count left at the default — ask 'is your Move block inside the loop's jaws? what number does your repeat say?'"
     },
     {
       "id": "sparkys-cave",
@@ -523,7 +528,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: the tunnel is a staircase — repeat 2 → ⬆️, repeat 2 → ➡️, then that pair again — and the 🪟 and 🎁 sit right on the path. The lesson is mixing tools: loops for the straight runs, single blocks or small loops for the turns; no single giant loop fits a zig-zag. Watch for: one big repeat crashing into the rock, or solving it with all single blocks (which works!) — praise the solve, then challenge: 'same path, fewer blocks — can loops do it?'"
     },
     {
       "id": "sparkys-flashlight",
@@ -678,7 +684,8 @@
         ]
       },
       "rescuesFriend": "glimmer",
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: guard every step — `if path clear` with the Move dropped INSIDE it, one check per step, up twice then left twice through the dark to Glimmer. First decision block, and the fog makes it honest: moving blind crashes, checking first never does. Watch for: the Move snapped NEXT TO the if instead of inside it, and pure trial-and-error stepping — the mantra to repeat is 'one look, one step.'"
     },
     {
       "id": "paint-rocket",
@@ -732,7 +739,8 @@
           }
         ]
       },
-      "stepType": "create"
+      "stepType": "create",
+      "teacherNote": "Answer: three 'paint the …' blocks — one set to nose, one to body, one to fins — with words typed in each, then Play; the three ideas come back as ONE painted rocket. Their first AI prompting: their words literally become the picture, and clearer words make better pictures. Watch for: blank or one-word prompts, or two blocks painting the same part — nudge 'add one more describing word' ('a cat' → 'a flying rainbow cat') and check all three parts are covered before Play."
     },
     {
       "id": "save-glimmer",
@@ -871,7 +879,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: a 🔁 repeat (about 8) with TWO guarded moves inside — `if path clear right → move right`, then `if path clear up → move up`; Robo sweeps the staircase on his own, gathering 📡 🔋 🛰️ on the way to the launchpad. This is the leap from a memorised route to a tiny brain: loop, look, decide — code that reacts. Watch for: hardcoding the exact turns (it can work but misses the idea) — ask 'could Robo find his OWN way?' and point back to putting both checks inside the loop."
     },
     {
       "id": "launch",
@@ -962,7 +971,8 @@
           }
         ]
       },
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: up the left side, then dash the top — `repeat 4 → ⬆️` then `repeat 4 → ➡️` — timed so Robo crosses while the ☄️ is low. The wrinkle: the asteroid moves one square every time Robo moves, so the lesson is watch, wait, then go fast with a loop. Watch for: a mid-dash crash making kids abandon loops for single blocks — keep the loops, change the timing ('Reset, watch the asteroid, change WHEN you dash')."
     },
     {
       "id": "big-party",
@@ -1045,7 +1055,8 @@
         "Then cross the top to the 🎈 balloon in the top-RIGHT corner.",
         "Now bring everyone down to 🏠 HOME in the middle. Mix your loops and `if path clear`, you've got every tool now!"
       ],
-      "stepType": "practice"
+      "stepType": "practice",
+      "teacherNote": "Answer: up the left edge to the 🎂 (repeat 5 ⬆️), across the top to the 🎈 (repeat 4 ➡️), then down the right edge and two steps left to HOME — the middle column is walled, so dropping straight down from the balloon crashes. The capstone: nothing new, just their own mix of order, loops and checks. Watch for: diving down the middle, or reaching HOME with only one party item — trace the route first and confirm both 🎂 and 🎈 are aboard before heading down."
     },
     {
       "id": "wrap",
@@ -1081,7 +1092,8 @@
         "Tap the button to save your finished game to your Portfolio.",
         "Your Portfolio keeps everything you build, show it to your family! 🌟"
       ],
-      "stepType": "celebrate"
+      "stepType": "celebrate",
+      "teacherNote": "Answer: no puzzle — tap the button and save the game to the Portfolio. Give them the word 'shipping': they didn't just learn things, they FINISHED a thing, and that identity is the durable outcome. Watch for: treating this as a skip screen — take two minutes for kids to show a neighbour their painted rocket and name their favourite tool (events, order, loops, decisions, or the AI paint)."
     }
   ]
 }
