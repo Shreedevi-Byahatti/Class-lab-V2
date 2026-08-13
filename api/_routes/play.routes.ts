@@ -464,14 +464,29 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
 const PlayUploadBody = z.object({
   projectId: z.string().min(1),
   filename: z.string().min(1).max(200),
-  mimeType: z.string().min(1).max(100),
+  // Students upload raster images only (the comic wizard is the sole caller).
+  // The bucket is public-read, so a client-chosen contentType like text/html
+  // or image/svg+xml would hand any play-token holder a world-readable
+  // active-content URL on the storage domain — allowlist, never pass-through.
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif"]),
   dataBase64: z.string().min(1).max(4 * 1024 * 1024),
-  kind: z.enum(["image", "video", "audio", "design", "code", "pdf", "document", "other"]),
+  kind: z.literal("image"),
 });
 
 router.post("/upload", requireStudent, async (req, res) => {
   try {
-    const body = PlayUploadBody.parse(req.body);
+    const parsed = PlayUploadBody.safeParse(req.body);
+    if (!parsed.success) {
+      const typeIssue = parsed.error.issues.some(
+        (i) => i.path[0] === "mimeType" || i.path[0] === "kind",
+      );
+      return res.status(400).json({
+        error: typeIssue
+          ? "That file type isn't supported — use a PNG or JPG picture."
+          : "upload failed",
+      });
+    }
+    const body = parsed.data;
     const projectId = canonicalProjectId(body.projectId);
     // Access: paid student → teacher-unlocked lessons only (mirrors the
     // PUT /progress gate above); demo student → only their room's project.
@@ -514,8 +529,10 @@ router.post("/upload", requireStudent, async (req, res) => {
       },
     });
   } catch (e: any) {
+    // Log the real cause server-side; students get a generic message (raw
+    // storage/DB error text is internal detail, not a kid-facing string).
     console.error("[/api/play/upload] error:", String(e?.message ?? "failed"));
-    res.status(400).json({ error: e?.message ?? "failed" });
+    res.status(400).json({ error: "upload failed" });
   }
 });
 

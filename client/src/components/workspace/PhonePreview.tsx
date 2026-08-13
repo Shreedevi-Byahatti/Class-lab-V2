@@ -13,7 +13,9 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { PREVIEW_MSG } from "@/lib/webPreview";
 
 export type PreviewMsg = { kind: "log" | "error"; text: string };
-export type PhonePreviewHandle = { run: (doc: string) => Promise<{ ok: boolean }> };
+export type PhonePreviewHandle = {
+  run: (doc: string, opts?: { force?: boolean }) => Promise<{ ok: boolean }>;
+};
 
 /** Tiny content hash (djb2-xor + length) — just enough to answer "did the
  *  assembled srcDoc actually change since the last run?". Not cryptographic. */
@@ -39,18 +41,24 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
     const lastRun = useRef<{ hash: string; ok: boolean } | null>(null);
 
     useImperativeHandle(ref, () => ({
-      run(nextDoc: string) {
+      run(nextDoc: string, opts?: { force?: boolean }) {
         const hash = hashDoc(nextDoc);
-        if (pending.current?.hash === hash) {
-          // Same source already mounting — piggyback on the pending verdict.
-          const p = pending.current;
-          return new Promise<{ ok: boolean }>((resolve) => {
-            const orig = p.resolve;
-            p.resolve = (r) => { orig(r); resolve(r); };
-          });
-        }
-        if (!pending.current && lastRun.current?.hash === hash) {
-          return Promise.resolve({ ok: lastRun.current.ok });
+        // force = an explicit ▶️ Run press: always remount, even on unchanged
+        // source. Without it a kid whose app wedged AFTER load (runtime error,
+        // self-broken DOM) would have no restart path — the hash dedupe below
+        // exists only to absorb WebBlockLab's automatic ~250ms re-emits.
+        if (!opts?.force) {
+          if (pending.current?.hash === hash) {
+            // Same source already mounting — piggyback on the pending verdict.
+            const p = pending.current;
+            return new Promise<{ ok: boolean }>((resolve) => {
+              const orig = p.resolve;
+              p.resolve = (r) => { orig(r); resolve(r); };
+            });
+          }
+          if (!pending.current && lastRun.current?.hash === hash) {
+            return Promise.resolve({ ok: lastRun.current.ok });
+          }
         }
         return new Promise<{ ok: boolean }>((resolve) => {
           // A NEW source superseding a still-loading one: settle the old

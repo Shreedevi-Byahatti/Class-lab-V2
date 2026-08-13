@@ -446,7 +446,7 @@ export function ProjectWorkspacePage() {
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running your app…", ts: Date.now() }]);
     let previewOk = true;
     try {
-      const res = await phonePreviewRef.current?.run(doc);
+      const res = await phonePreviewRef.current?.run(doc, { force: true });
       previewOk = res?.ok ?? true;
     } catch {
       previewOk = false;
