@@ -1271,8 +1271,7 @@
         "id": "knockout-check",
         "conceptIds": [
           "events",
-          "conditionals",
-          "loops"
+          "conditionals"
         ]
       },
       {

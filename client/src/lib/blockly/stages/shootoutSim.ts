@@ -114,11 +114,75 @@ export type ShootoutConfig = {
    *  `strikerGirlChampion` is the girl-picker's gold kit, resolved at runtime by
    *  resolveStrikerConfig (never authored in JSON). */
   strikerSheet?: "striker" | "strikerChampion" | "strikerGirl" | "strikerGirlChampion";
+  /** (PURELY VISUAL — resolved at runtime from the child's club picks, never
+   *  authored in JSON.) `clubKeeperSheet` is the child's own club keeper — shown
+   *  making the stop/concede on the RIVAL's kicks; `stadiumBg` is the child's
+   *  home stadium backdrop key. Both flow through resolveStrikerConfig. */
+  clubKeeperSheet?: "keeperFox" | "keeperBolt";
+  stadiumBg?: "classic" | "night" | "sunset";
+  /** Which sim slots a student-CREATED Blockly variable may drive in this task
+   *  (the C2 true-variables step config). Unset/empty = variables have no sim
+   *  effect (every pre-existing lesson is byte-identical). L2 authors ["power"],
+   *  L3 authors ["aim","power"]. */
+  variableSlots?: Array<"power" | "aim">;
   /** Static forcing twins (identical trio to PitchConfig). */
   maxBlocks?: number;
   requireBlockType?: string[];
   forcingHint?: string;
 };
+
+/** Words a kid might put in a CHOICE variable that mean an aim lane. */
+const AIM_WORDS: Record<string, Aim> = {
+  left: "left",
+  right: "right",
+  centre: "centre",
+  center: "centre",
+  middle: "centre",
+};
+
+/**
+ * Route a student-created variable write onto a sim slot (the C2 design).
+ *
+ * WHY THIS SHAPE (kid-proof by construction, no magic-string-only matching):
+ *  1. NAME first — a variable the lesson asked them to name ("power"/"aim")
+ *     always drives its slot: the taught contract is deterministic.
+ *  2. VALUE KIND second — a mis-named variable still visibly works: a box
+ *     holding an aim word (left/right/middle…) drives aim, a box holding a
+ *     number drives power. The thing they put IN the box decides what it
+ *     steers, which matches the lesson's own framing (power holds a NUMBER,
+ *     aim holds a CHOICE).
+ *  3. SINGLE-SLOT fallback — in L2 there is only one slot (power), so ANY
+ *     created variable drives it: make → name → set → observe always observes.
+ * Creation order is deliberately NOT used: deleting + re-making a variable
+ * would silently rebind it, and order is invisible to the child.
+ * Returns the slot written, or null when the write has no sim meaning
+ * (multi-slot lesson + unroutable value → it stays a plain variable).
+ */
+export function routeShootoutVar(
+  slots: Array<"power" | "aim">,
+  name: string,
+  value: unknown,
+): { slot: "power" | "aim"; value: number | Aim } | null {
+  if (!slots || slots.length === 0) return null;
+  const n = String(name ?? "").trim().toLowerCase();
+  const strVal = typeof value === "string" ? value.trim().toLowerCase() : null;
+  const aimWord = strVal !== null && strVal in AIM_WORDS ? AIM_WORDS[strVal] : null;
+  const has = (s: "power" | "aim") => slots.includes(s);
+  // 1. exact name match (the taught path).
+  if (n === "power" && has("power")) return { slot: "power", value: Number(value) };
+  if (n === "aim" && has("aim")) return { slot: "aim", value: aimWord ?? "centre" };
+  // 2. value-kind routing (mis-named variables still visibly work).
+  if (aimWord && has("aim")) return { slot: "aim", value: aimWord };
+  if (typeof value === "number" && Number.isFinite(value) && has("power"))
+    return { slot: "power", value };
+  // 3. single-slot lesson: any set drives the one slot.
+  if (slots.length === 1) {
+    return slots[0] === "power"
+      ? { slot: "power", value: Number(value) }
+      : { slot: "aim", value: aimWord ?? "centre" };
+  }
+  return null;
+}
 
 /**
  * Resolve the striker sprite the stage should render from the raw (authored)
@@ -134,10 +198,19 @@ export function resolveStrikerConfig(
   characterSheet: Record<string, string> | undefined,
 ): ShootoutConfig {
   const chosen = characterSheet?.strikerSheet as ShootoutConfig["strikerSheet"] | undefined;
+  const patch: Partial<ShootoutConfig> = {};
   if (raw.strikerSheet === "strikerChampion" && chosen === "strikerGirl")
-    return { ...raw, strikerSheet: "strikerGirlChampion" };
-  if (chosen && !raw.strikerSheet) return { ...raw, strikerSheet: chosen };
-  return raw;
+    patch.strikerSheet = "strikerGirlChampion";
+  else if (chosen && !raw.strikerSheet) patch.strikerSheet = chosen;
+  // The child's CLUB picks (both purely visual, authored config always wins):
+  // their keeper look (shown on the rival's kicks) + their home stadium.
+  const keeper = characterSheet?.keeperSheet as ShootoutConfig["clubKeeperSheet"] | undefined;
+  if ((keeper === "keeperFox" || keeper === "keeperBolt") && !raw.clubKeeperSheet)
+    patch.clubKeeperSheet = keeper;
+  const bg = characterSheet?.stadiumBg as ShootoutConfig["stadiumBg"] | undefined;
+  if ((bg === "classic" || bg === "night" || bg === "sunset") && !raw.stadiumBg)
+    patch.stadiumBg = bg;
+  return Object.keys(patch).length > 0 ? { ...raw, ...patch } : raw;
 }
 
 /** A running shootout. All mutation goes through the mutators + `shoot()` so the
@@ -176,6 +249,10 @@ export type ShootoutSim = {
   setAim(dir: Aim): void;
   setPower(n: number): void;
   changePower(n: number): void;
+  /** (C2 true variables) a student-CREATED Blockly variable was set. Routes the
+   *  write onto a sim slot per `config.variableSlots` (see routeShootoutVar);
+   *  a no-op when the task declares no slots. */
+  setVar(name: string, value: unknown): void;
   shoot(): void;
   /** (Final) claim the trophy — wins only if my score > rival score. */
   liftCup(): void;
@@ -374,6 +451,12 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     setPower(n: number) {
       power = Math.max(0, Math.min(powerMax, toInt(n)));
+    },
+    setVar(name: string, value: unknown) {
+      const routed = routeShootoutVar(config.variableSlots ?? [], name, value);
+      if (!routed) return;
+      if (routed.slot === "power") power = Math.max(0, Math.min(powerMax, toInt(routed.value as number)));
+      else aim = toAim(String(routed.value));
     },
     changePower(n: number) {
       power = Math.max(0, Math.min(powerMax, power + toInt(n)));

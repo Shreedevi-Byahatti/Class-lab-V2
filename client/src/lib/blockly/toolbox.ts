@@ -11,6 +11,8 @@
  * recognize "the pink one is for sounds."
  */
 
+import * as Blockly from "blockly/core";
+
 // PARKED: this is the magic-pet-era generic toolbox. It remains the
 // fallback for unlisted projects (toolboxForProject), but no catalog
 // project uses it today, Robo uses TOOLBOX_ROBO_BIG_DAY_OUT below.
@@ -754,38 +756,43 @@ export function isRoboProject(projectId: string): boolean {
 /** Named toolboxes a lesson can request via its `toolbox` JSON field, so a new
  *  project picks its palette from DATA instead of needing a hardcoded id branch
  *  here. Add a key, reference it from the lesson; no code change per project. */
-/** Shootout 1 (L1 · your-first-kick) — SET a number, ONE kick on an empty goal.
- *  💪 set power + ⚽ shoot, nothing else: the simplest possible program. Aim is
- *  L2's reveal and the 🔁 loop debuts there too (L1 needs only one kick). */
+/** Shootout 1 (task `first-firm-shot`) — MAKE a variable, SET it, ONE kick on
+ *  an empty goal. The 📦 Variables drawer (SHOOTOUT_VARIABLES custom flyout) is
+ *  the whole reveal: the kid clicks "make a variable", names it power, and uses
+ *  the REAL Blockly `variables_set` (number shadow). No fixed 💪 set-power block
+ *  in this palette — creating the box IS the lesson (the old block stays
+ *  defined, so earlier saves still run). Aim is the next step's reveal. */
 export const TOOLBOX_SHOOTOUT_1 = {
   kind: "categoryToolbox",
   contents: [
     { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "📦 Variables", colour: "#a855f7", custom: "SHOOTOUT_VARIABLES" },
     {
       kind: "category",
       name: "🎯 Shoot",
       colour: "#2f9e44",
       contents: [
-        { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } },
         { kind: "block", type: "shootout_shoot" },
       ],
     },
   ],
 };
 
-/** Shootout 2 (L2 · place-it-past-the-keeper) — SET an enum. Adds 🎯 set aim
- *  (the choice box) ahead of set power. */
+/** Shootout 2 (task `past-the-keeper`) — a SECOND kind of variable: a CHOICE
+ *  box. The kid makes an `aim` variable; the SHOOTOUT_VARIABLES flyout gives an
+ *  aim-named variable a left/centre/right choice shadow (shootout_aim_value),
+ *  so `set aim to ◀ left` is buildable without typing. Same drawer also serves
+ *  the power variable (number shadow). */
 export const TOOLBOX_SHOOTOUT_2 = {
   kind: "categoryToolbox",
   contents: [
     { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "📦 Variables", colour: "#a855f7", custom: "SHOOTOUT_VARIABLES" },
     {
       kind: "category",
       name: "🎯 Shoot",
       colour: "#2f9e44",
       contents: [
-        { kind: "block", type: "shootout_set_aim" },
-        { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } },
         { kind: "block", type: "shootout_shoot" },
       ],
     },
@@ -836,32 +843,36 @@ export const TOOLBOX_SHOOTOUT_4 = {
   ],
 };
 
-/** Shootout 5 (L5 · when-the-whistle-blows) — the world fires your handler. */
+/** Shootout 5 (tasks `when-the-whistle-blows` +) — the world fires your handler.
+ *  ONE event grammar (C4): the 🔔 whistle C-wrap is the ONLY hat here — the
+ *  🟢 green-flag stack-hat is deliberately absent, so "which hat do I start
+ *  with?" never comes up in a world-driven step (the whistle drives the rounds
+ *  itself; every solution roots on it). The flag stays in the flag-driven
+ *  palettes shootout-1..4 + kit, where it IS the driver. */
 export const TOOLBOX_SHOOTOUT_5 = {
   kind: "categoryToolbox",
   contents: [
-    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
     { kind: "category", name: "🔔 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "event_when_whistle" }] },
     { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
   ],
 };
 
-/** Shootout 9 (L9 · read-the-keeper) — read the mirror keeper + a conditional. */
+/** Shootout 9 (tasks `shake-the-marker` / `read-the-keeper`) — read the
+ *  telegraph keeper + a conditional. Whistle-only palette (C4, see shootout-5). */
 export const TOOLBOX_SHOOTOUT_9 = {
   kind: "categoryToolbox",
   contents: [
-    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
     { kind: "category", name: "🔔 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "event_when_whistle" }] },
     { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_keeper_diving" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
     { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
   ],
 };
 
-/** Shootout 10 (L10 · the-decider) — read-and-react in a best-of-5. Same palette. */
+/** Shootout 10 (task `the-decider`) — read-and-react in a best-of-5. Same
+ *  whistle-only palette (C4, see shootout-5). */
 export const TOOLBOX_SHOOTOUT_10 = {
   kind: "categoryToolbox",
   contents: [
-    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
     { kind: "category", name: "🔔 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "event_when_whistle" }] },
     { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_keeper_diving" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
     { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
@@ -952,6 +963,84 @@ export const TOOLBOX_ARCHERY_RANDOM = { kind: "categoryToolbox", contents: [ARCH
 // (add) drawers, so the kid can't re-aim onto blue or bare-stack the score to
 // bypass the fix — the parked-on-gold `if` is the only path to the target.
 export const TOOLBOX_ARCHERY_DEBUG = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE] };
+
+/**
+ * The 📦 Variables drawer for the shootout lessons (custom key
+ * "SHOOTOUT_VARIABLES") — REAL Blockly variables, kid-proofed:
+ *
+ *   • "＋ make a variable" button → Blockly's stock create-variable dialog
+ *     (the kid NAMES the box; that act is the lesson).
+ *   • one `variables_set` per created variable, with a SMART shadow: a
+ *     variable named "aim" gets the left/centre/right choice block
+ *     (`shootout_aim_value`), every other variable gets a number shadow —
+ *     so `set power to 3` and `set aim to ◀ left` are both one drag, no
+ *     typing. (variables_get / math_change are deliberately absent: nothing
+ *     in the L2/L3 palettes accepts them, and a dead block is palette noise;
+ *     CHANGE gets its own reveal in raise-your-game.)
+ *
+ * `registerShootoutVariablesFlyout(ws)` wires the button + category callbacks
+ * and refreshes the (continuous) toolbox whenever a variable is created,
+ * renamed or deleted — the plugin only refreshes on BLOCK events by itself,
+ * so without this the freshly-made variable's set-block would never appear.
+ */
+export function buildShootoutVariablesFlyout(ws: Blockly.WorkspaceSvg): Element[] {
+  const items: Element[] = [];
+  const button = Blockly.utils.xml.createElement("button");
+  button.setAttribute("text", "＋ make a variable");
+  button.setAttribute("callbackKey", "SHOOTOUT_CREATE_VARIABLE");
+  items.push(button);
+  for (const v of ws.getVariableMap().getAllVariables()) {
+    const isAim = v.getName().trim().toLowerCase() === "aim";
+    const block = Blockly.utils.xml.createElement("block");
+    block.setAttribute("type", "variables_set");
+    block.setAttribute("gap", "8");
+    // Exactly core's generateVariableFieldDom shape (name/id/variabletype + text).
+    const field = Blockly.utils.xml.createElement("field");
+    field.setAttribute("name", "VAR");
+    field.setAttribute("id", v.getId());
+    field.setAttribute("variabletype", v.getType());
+    field.textContent = v.getName();
+    block.appendChild(field);
+    const value = Blockly.utils.xml.createElement("value");
+    value.setAttribute("name", "VALUE");
+    const shadow = Blockly.utils.xml.createElement("shadow");
+    shadow.setAttribute("type", isAim ? "shootout_aim_value" : "math_number");
+    const shadowField = Blockly.utils.xml.createElement("field");
+    if (isAim) {
+      shadowField.setAttribute("name", "AIM");
+      shadowField.textContent = "left";
+    } else {
+      shadowField.setAttribute("name", "NUM");
+      shadowField.textContent = "3";
+    }
+    shadow.appendChild(shadowField);
+    value.appendChild(shadow);
+    block.appendChild(value);
+    items.push(block);
+  }
+  return items;
+}
+
+export function registerShootoutVariablesFlyout(ws: Blockly.WorkspaceSvg): void {
+  ws.registerToolboxCategoryCallback("SHOOTOUT_VARIABLES", (workspace) =>
+    buildShootoutVariablesFlyout(workspace as Blockly.WorkspaceSvg),
+  );
+  ws.registerButtonCallback("SHOOTOUT_CREATE_VARIABLE", (btn) => {
+    Blockly.Variables.createVariableButtonHandler(btn.getTargetWorkspace(), undefined, "");
+  });
+  // The continuous-toolbox plugin rebuilds its always-open flyout only on
+  // BLOCK create/delete/change — a variable created via the button (no block
+  // yet) would not appear until some other edit. Refresh on VAR events too.
+  ws.addChangeListener((e: Blockly.Events.Abstract) => {
+    if (
+      e.type === Blockly.Events.VAR_CREATE ||
+      e.type === Blockly.Events.VAR_DELETE ||
+      e.type === Blockly.Events.VAR_RENAME
+    ) {
+      (ws.getToolbox() as { refreshSelection?: () => void } | null)?.refreshSelection?.();
+    }
+  });
+}
 
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "archery-1": TOOLBOX_ARCHERY_1,

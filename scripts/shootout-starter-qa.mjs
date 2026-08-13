@@ -39,6 +39,10 @@ async function runProgram(task, blocksDoc) {
   const when = new Map();
   let droveRounds = false;
   const haltIfWon = () => { if (sim.won) throw new Error(STOP); };
+  // (C2) student-created variables: the doc's top-level `variables` list maps
+  // each id to the name the child typed; variables_set routes through the REAL
+  // sim.setVar (the same slot routing the live stage uses).
+  const varNames = new Map((blocksDoc?.variables ?? []).map((v) => [v.id, v.name]));
 
   const evalValue = (b) => {
     if (!b) return false;
@@ -66,6 +70,16 @@ async function runProgram(task, blocksDoc) {
     switch (b.type) {
       case "shootout_set_power": sim.setPower(Number(b.fields?.POWER ?? 0)); break;
       case "shootout_set_aim": sim.setAim(b.fields?.AIM ?? "centre"); break;
+      case "variables_set": {
+        // (C2) `set <kid's box> to <value>` — number shadow or the aim choice
+        // block (shootout_aim_value). Routed by the REAL sim.setVar.
+        const name = varNames.get(b.fields?.VAR?.id) ?? "";
+        const inp = b.inputs?.VALUE;
+        const aimWord = inp?.block?.fields?.AIM ?? inp?.shadow?.fields?.AIM;
+        const value = aimWord !== undefined ? String(aimWord) : shadowNum(inp);
+        sim.setVar(name, value);
+        break;
+      }
       case "shootout_change_power": sim.changePower(shadowNum(b.inputs?.NUM)); break;
       case "shootout_shoot": sim.shoot(); haltIfWon(); break;
       case "shootout_lift_cup": sim.liftCup(); haltIfWon(); break;

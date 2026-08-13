@@ -9,7 +9,7 @@
  *  fixed 500px design width, scaled by the deck's contentScale wrapper. */
 import { useState } from "react";
 import type { ComponentType } from "react";
-import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKER_POSE } from "@/lib/blockly/stages/footballScene";
+import { CLUB_KEEPER_POSE, FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKER_POSE } from "@/lib/blockly/stages/footballScene";
 import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
 import { useStore } from "@/store";
 
@@ -274,6 +274,102 @@ function PickPlayerPanel({ onDone, projectId }: { onDone: () => void; projectId?
   );
 }
 
+/* ─── BUILD YOUR CLUB — keeper look + home stadium (the C1 ownership suite) ── */
+
+const CLUB_KEEPERS = ["keeperFox", "keeperBolt"] as const;
+const CLUB_STADIUMS = [
+  { key: "classic", src: "/tiny/footballbg/stands.png", label: "Day" },
+  { key: "night", src: "/tiny/footballbg/stands-night.png", label: "Night" },
+  { key: "sunset", src: "/tiny/footballbg/stands-sunset.png", label: "Sunset" },
+] as const;
+
+function BuildClubPanel({ onDone, projectId }: { onDone: () => void; projectId?: string }) {
+  const setCharacterField = useStore((s) => s.setCharacterField);
+  const keeper = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.keeperSheet : undefined));
+  const stadium = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.stadiumBg : undefined));
+  // Advance once BOTH club picks are in (either made now or already saved).
+  const maybeDone = (k?: string, s?: string) => {
+    if ((k ?? keeper) && (s ?? stadium)) onDone();
+  };
+  const pickKeeper = (sheet: string) => {
+    if (projectId) setCharacterField(projectId, "keeperSheet", sheet);
+    maybeDone(sheet, undefined);
+  };
+  const pickStadium = (key: string) => {
+    if (projectId) setCharacterField(projectId, "stadiumBg", key);
+    maybeDone(undefined, key);
+  };
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      <div className="text-center font-extrabold" style={{ fontSize: 16, color: "#1e293b" }}>
+        Build your club! 🧤🏟️
+      </div>
+      <div className="flex flex-col gap-2 items-center">
+        <div className="text-center font-bold" style={{ fontSize: 12.5, color: "#475069" }}>
+          Pick your keeper. They guard YOUR goal in the big matches.
+        </div>
+        <div className="flex items-end justify-center gap-5">
+          {CLUB_KEEPERS.map((sheet) => {
+            const on = keeper === sheet;
+            return (
+              <button
+                key={sheet}
+                type="button"
+                onClick={() => pickKeeper(sheet)}
+                className="rounded-2xl p-2 press-bounce transition-all"
+                style={{
+                  border: `3px solid ${on ? OPEN_GREEN : "#e2e8f0"}`,
+                  background: on ? "#f0fdf4" : "#ffffff",
+                  boxShadow: on ? "0 6px 18px rgba(64,192,87,0.32)" : "0 2px 6px rgba(0,0,0,0.08)",
+                }}
+                aria-label="Choose this keeper"
+              >
+                <FootballSprite sheet={sheet} pose={CLUB_KEEPER_POSE.set} height={84} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 items-center">
+        <div className="text-center font-bold" style={{ fontSize: 12.5, color: "#475069" }}>
+          Pick your home stadium. Every match is played there.
+        </div>
+        <div className="flex items-center justify-center gap-3">
+          {CLUB_STADIUMS.map((s) => {
+            const on = stadium === s.key;
+            return (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => pickStadium(s.key)}
+                className="rounded-xl p-1 press-bounce transition-all flex flex-col items-center gap-0.5"
+                style={{
+                  border: `3px solid ${on ? OPEN_GREEN : "#e2e8f0"}`,
+                  background: on ? "#f0fdf4" : "#ffffff",
+                  boxShadow: on ? "0 6px 18px rgba(64,192,87,0.32)" : "0 2px 6px rgba(0,0,0,0.08)",
+                }}
+                aria-label={`Choose the ${s.label} stadium`}
+              >
+                <img
+                  src={s.src}
+                  alt=""
+                  draggable={false}
+                  style={{ width: 108, height: 60, objectFit: "cover", borderRadius: 8 }}
+                />
+                <span className="font-extrabold" style={{ fontSize: 11, color: "#475069" }}>{s.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="text-center" style={{ fontSize: 12, color: "#64748b" }}>
+        {keeper && stadium ? "That's your club! ⚽" : "Tap one keeper and one stadium."}
+      </div>
+    </div>
+  );
+}
+
 /** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
@@ -282,4 +378,5 @@ export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => v
   "shootout-whistle": WhistlePanel,
   "shootout-read-jump": ReadJumpPanel,
   "shootout-pick-player": PickPlayerPanel,
+  "shootout-build-club": BuildClubPanel,
 };

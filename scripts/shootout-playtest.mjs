@@ -52,6 +52,11 @@ export async function runProgram(programFn, config = {}) {
     setPower: async (n) => {
       sim.setPower(n);
     },
+    // (C2) student-created variable write — the worker's setVar scope fn mirrors
+    // to the stage which calls the REAL sim.setVar; here we call it directly.
+    setVar: async (name, value) => {
+      sim.setVar(name, value);
+    },
     changePower: async (n) => {
       sim.changePower(n);
     },
@@ -98,7 +103,7 @@ export async function runProgram(programFn, config = {}) {
 }
 
 // ── Lesson configs (must stay in lockstep with world-cup-penalties.json §D) ──
-const L1 = { winMode: "tally", goalTarget: 1, keeper: { cover: "none", minPower: 2, maxPower: 5 } };
+const L1 = { winMode: "tally", goalTarget: 1, keeper: { cover: "none", minPower: 2, maxPower: 5 }, variableSlots: ["power"] };
 const L3 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 1, maxPower: 2, climb: 1 } };
 const L4 = {
   winMode: "shootout", totalRounds: 5,
@@ -242,6 +247,58 @@ async function selfCheck() {
     }
     check("sweep aim×power: forced iff power ∈ [2,5] (aim irrelevant, one kick)", bandOk);
   }
+
+  // ── C2 · TRUE student-created variables (the L2/L3 make-a-variable path) ──
+  // The kid's `variables_set` routes through sim.setVar per the task's
+  // variableSlots (name → value-kind → single-slot; shootoutSim.routeShootoutVar).
+  // These FAIL if the routing breaks; the generator→worker→stage wiring is
+  // proven end-to-end by shootout-vars-check.ts (real Blockly codegen).
+  console.log("\nC2 · student-created variables (sim.setVar routing per variableSlots)");
+  const L2V = { winMode: "tally", goalTarget: 1, keeper: { cover: "centre", minPower: 2, maxPower: 5 }, variableSlots: ["aim", "power"] };
+  const v1 = await runProgram(async (rt) => {
+    await rt.setVar("power", 3);
+    await rt.shoot();
+  }, L1);
+  check("L2 intended (make power; set 3; shoot) → 1 goal + forced", v1.myScore === 1 && v1.forcingSatisfied);
+  const v2 = await runProgram(async (rt) => {
+    await rt.setVar("kick strength", 3); // mis-named box, single-slot lesson
+    await rt.shoot();
+  }, L1);
+  check("L2 kid-proof: ANY name drives the single slot (mis-named box still scores)", v2.myScore === 1 && v2.forcingSatisfied);
+  const v3 = await runProgram(async (rt) => {
+    await rt.setVar("power", "banana"); // junk value → power 0 → rolls short
+    await rt.shoot();
+  }, L1);
+  check("L2 honest fail: junk value in the power box → power 0 → no goal", v3.myScore === 0 && !v3.forcingSatisfied);
+  const v4 = await runProgram(async (rt) => {
+    await rt.setVar("aim", "left");
+    await rt.setVar("power", 3);
+    await rt.shoot();
+  }, L2V);
+  check("L3 intended (aim ← left, power ← 3) → beats the centre keeper", v4.myScore === 1 && v4.forcingSatisfied);
+  const v5 = await runProgram(async (rt) => {
+    await rt.setVar("direction", "right"); // mis-named but an AIM WORD → aim slot
+    await rt.setVar("strength", 3); // mis-named but a NUMBER → power slot
+    await rt.shoot();
+  }, L2V);
+  check("L3 kid-proof: value-kind routing (direction←right, strength←3) still scores", v5.myScore === 1 && v5.forcingSatisfied);
+  const v6 = await runProgram(async (rt) => {
+    await rt.setVar("aim", 3); // aim NAMED but numeric value → centre (honest miss)
+    await rt.setVar("power", 3);
+    await rt.shoot();
+  }, L2V);
+  check("L3 honest fail: a number in the aim box → centre → Kova catches it", v6.myScore === 0 && !v6.forcingSatisfied);
+  const v7 = await runProgram(async (rt) => {
+    await rt.setVar("power", 3); // order independence: power first, then aim
+    await rt.setVar("aim", "right");
+    await rt.shoot();
+  }, L2V);
+  check("L3 order-independent: set power first, aim second → still scores", v7.myScore === 1 && v7.forcingSatisfied);
+  const v8 = await runProgram(async (rt) => {
+    await rt.setVar("power", 3); // NO variableSlots on this config
+    await rt.shoot();
+  }, { winMode: "tally", goalTarget: 1, keeper: { cover: "none", minPower: 2, maxPower: 5 } });
+  check("no variableSlots declared → setVar has NO sim effect (legacy lessons untouched)", v8.myScore === 0 && !v8.forcingSatisfied);
 
   // ── L2 (cliff-smoother) · SET AIM past a centre keeper (no climb yet). ──
   console.log("\nL2 · past-the-keeper (SET aim; ONE placed kick past the centre keeper, band [2,5])");

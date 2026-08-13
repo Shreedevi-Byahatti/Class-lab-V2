@@ -392,41 +392,45 @@
             "caption": "What makes your code **START**?",
             "options": [
               {
-                "label": "Tapping the big green GO",
+                "label": "Tap the big green GO",
                 "correct": true,
-                "feedback": "Yes! GO is the event that starts your code."
+                "feedback": "Yes! GO starts your code."
               },
               {
-                "label": "Nothing, it just goes",
+                "label": "It starts by itself",
                 "correct": false,
-                "feedback": "Not quite! The code sleeps until you tap GO."
+                "feedback": "Not quite! The code sleeps until you tap GO.",
+                "misconception": "Thinks the code runs on its own, without a start event."
               },
               {
-                "label": "Closing your eyes",
+                "label": "Close your eyes",
                 "correct": false,
-                "feedback": "Not quite! Tapping the big green GO is what starts it."
+                "feedback": "Not quite! Tap the big green GO to start.",
+                "misconception": "Guessing, does not yet link GO to starting the code."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Run your finger top→bottom down a block stack as they answer.",
-            "caption": "Which step does Robo do **first**?",
+            "caption": "Which block does Robo do **first**?",
             "options": [
               {
                 "label": "The top block",
                 "correct": true,
-                "feedback": "Right! Robo starts at the top block."
+                "feedback": "Right! Robo starts at the top."
               },
               {
-                "label": "All at the same time",
+                "label": "All of them at once",
                 "correct": false,
-                "feedback": "Not quite! Robo does one block at a time."
+                "feedback": "Not quite! Robo does one block at a time.",
+                "misconception": "Thinks every block runs together instead of one at a time, top to bottom."
               },
               {
                 "label": "The bottom block",
                 "correct": false,
-                "feedback": "Not quite! Robo starts at the TOP block."
+                "feedback": "Not quite! Robo starts at the TOP block.",
+                "misconception": "Reads the stack from the bottom up."
               }
             ]
           },
@@ -436,25 +440,27 @@
             "caption": "How does Robo turn a **corner**?",
             "options": [
               {
-                "label": "Mix two ways, like up then right",
+                "label": "Go up, then go right",
                 "correct": true,
-                "feedback": "Yes! Mixing two directions makes a corner turn."
+                "feedback": "Yes! Two moves make a corner. Up, then right."
               },
               {
-                "label": "Robo can't turn at all",
+                "label": "Robo can't turn",
                 "correct": false,
-                "feedback": "Not quite! Robo turns by mixing directions, like up then right."
+                "feedback": "Not quite! Robo can turn. Go up, then go right.",
+                "misconception": "Thinks the robot can only go one way, not combine moves."
               },
               {
                 "label": "Tap GO two times",
                 "correct": false,
-                "feedback": "Not quite! You turn by mixing directions, not by tapping GO twice."
+                "feedback": "Not quite! GO only starts the code. To turn, go up, then go right.",
+                "misconception": "Thinks tapping GO again changes direction; GO only starts the code."
               }
             ]
           }
         ]
       },
-      "teacherNote": "Answers: GO starts the code; the TOP block runs first; a corner is two directions mixed (up then right). A friendly consolidation before the loop arrives — wrong answers cost nothing and re-ask. Watch for: tapping before thinking; run each question as a hands-up class vote first, and if one splits the room, act it out (run a finger down a stack, trace a corner in the air) instead of re-explaining."
+      "teacherNote": "Answers: GO starts the code; the TOP block runs first; a corner is go up, then go right (two moves). A friendly consolidation before the loop arrives — wrong answers cost nothing and re-ask. Each wrong option now carries the misconception it reveals, so a split room tells you WHAT to re-teach, not just that someone missed. Watch for: tapping before thinking; run each question as a hands-up class vote first, and if one splits the room, act it out (run a finger down a stack, trace a corner in the air) instead of re-explaining."
     },
     {
       "id": "climb-tall",

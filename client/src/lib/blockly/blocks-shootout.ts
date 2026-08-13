@@ -104,6 +104,56 @@ javascriptGenerator.forBlock["shootout_change_power"] = function (block) {
   return `await rt.changePower(${n});\n`;
 };
 
+// ── (C2) TRUE student-created variables ─────────────────────────────────────
+// The kid clicks "make a variable", NAMES it, and uses Blockly's real
+// `variables_set`. Two pieces make that drive the sim:
+//
+//  1. `shootout_aim_value` — a kid-proof VALUE block for the aim variable: a
+//     choice box (left/centre/right) that plugs into `set [aim] to …`, so a
+//     G3-5 kid never types a string. Emits a plain string literal.
+//  2. A GLOBAL `variables_set` generator override that keeps Blockly's default
+//     JS assignment byte-for-byte (`x = value;`) and ALSO mirrors the write to
+//     the runtime via `setVar(displayName, x)` (a scope function injected by
+//     worker-runtime, exactly like registerWhen). On a shootout stage the
+//     write is routed onto power/aim per the task's `variableSlots`
+//     (shootoutSim.routeShootoutVar); on every other stage the RPC no-ops, so
+//     variables behave exactly as stock Blockly everywhere else.
+//
+// BACKWARD COMPATIBLE by construction: the fixed-field verbs above stay
+// defined and generated, so an old saved workspace (perTaskRetain restores
+// them) still runs unchanged. Additive only.
+Blockly.Blocks["shootout_aim_value"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField(
+        new Blockly.FieldDropdown([
+          ["◀ left", "left"],
+          ["⏺ centre", "centre"],
+          ["right ▶", "right"],
+        ]),
+        "AIM",
+      );
+    this.setOutput(true, null);
+    this.setColour(COLOR_SHOOT);
+    this.setTooltip("A side for your aim variable: left, centre or right.");
+  },
+};
+javascriptGenerator.forBlock["shootout_aim_value"] = function (block) {
+  const dir = block.getFieldValue("AIM") || "centre";
+  return [JSON.stringify(dir), 1 /* Order.ATOMIC */];
+};
+
+// Mirrors Blockly's stock variables_set generator (assignment via the nameDB
+// JS name, valueToCode with Order.ASSIGNMENT, "0" fallback) + the setVar echo.
+javascriptGenerator.forBlock["variables_set"] = function (block, generator) {
+  const value = generator.valueToCode(block, "VALUE", Order.ASSIGNMENT) || "0";
+  const varId = block.getFieldValue("VAR");
+  const jsName = generator.getVariableName(varId);
+  const model = block.workspace.getVariableMap().getVariableById(varId);
+  const display = model ? model.getName() : jsName;
+  return `${jsName} = ${value};\nawait setVar(${JSON.stringify(display)}, ${jsName});\n`;
+};
+
 // ── The action ──────────────────────────────────────────────────────────────
 Blockly.Blocks["shootout_shoot"] = {
   init(this: Blockly.Block) {
