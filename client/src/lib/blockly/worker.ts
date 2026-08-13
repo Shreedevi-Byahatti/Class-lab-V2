@@ -133,6 +133,9 @@ export type StageHandlers = {
   aimRound?(shots: number): Promise<void>;
   touching?(color: string): Promise<boolean>;
   archeryBroadcast?(msg: string): Promise<void>;
+  /** Archery receiver payoff — sweeps the skyline beacons alight. Meant to run
+   *  inside a `when I get` hat, so the kid SEES the broadcast being received. */
+  lightRooftops?(): Promise<void>;
   /** Shootout read-and-react sensors — is the (mirror) keeper / a defender
    *  covering `lane` this round? Synchronous read; false off a shootout stage. */
   keeperDiving?(lane: string): boolean;
@@ -505,6 +508,11 @@ export class AppLabRun {
           }
           case "archeryBroadcast": {
             if (typeof stage.archeryBroadcast === "function") await stage.archeryBroadcast(String(msg.msg ?? "hit"));
+            return reply();
+          }
+          case "lightRooftops": {
+            // Archery receiver payoff — the `when I get` body's visible action.
+            if (typeof stage.lightRooftops === "function") await stage.lightRooftops();
             return reply();
           }
           case "setAim": {
