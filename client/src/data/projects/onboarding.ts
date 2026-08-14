@@ -158,7 +158,7 @@ const ARCHERY: Onboarding = {
   chips: ARCHERY_CHIPS,
   titleEmoji: "",
   kicker: "Train the world's greatest marksman",
-  storyLabel: "Hawkeye: The Origin",
+  storyLabel: "Hawkeye: One Night to Save the City",
   ctaLabel: "Pick up the bow",
 };
 
