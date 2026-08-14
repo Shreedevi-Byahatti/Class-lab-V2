@@ -164,6 +164,14 @@ export type ProjectStateLocal = {
        *  Persists so the kid can navigate away from a paint task and come
        *  back to see their rocket instead of an empty silhouette. */
       workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string; backUrl?: string }>;
+      /** The last PDF this project's code produced (comic-code's comic.pdf),
+       *  so the ⬇ payoff survives console clears / remounts / navigation
+       *  instead of living only in an ephemeral console entry. `dataUrl` is
+       *  stored ONLY for small PDFs (≤ ~2MB base64); bigger ones keep just
+       *  {name, ts} here while the bytes ride an in-memory session cache +
+       *  the saved Output asset (see ProjectWorkspacePage). Stripped down to
+       *  {name, ts} in the server payload either way (saveProject). */
+      lastPdf?: { name: string; ts: number; dataUrl?: string };
       lastSaved: number;
     }
   >;
@@ -308,6 +316,9 @@ export type StoreState = {
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
   setAppLabPet(projectId: string, petSpriteUrl: string): void;
+  /** Remember the last PDF a run produced (name + ts, dataUrl only when small)
+   *  so the comic's ⬇ Download chip outlives console clears and navigation. */
+  setLastPdf(projectId: string, pdf: { name: string; ts: number; dataUrl?: string }): void;
   /** Persist a workshop slot fill (AI image URL or fallback) so the
    *  WorkshopStage can re-render the kid's rocket after they navigate
    *  away and come back. */
@@ -469,7 +480,41 @@ function createThrottledStorage<S>(ms = 400): PersistStorage<S> | undefined {
   let pending: { name: string; value: StorageValue<S> } | null = null;
   const flush = () => {
     if (timer) { clearTimeout(timer); timer = null; }
-    if (pending) { base.setItem(pending.name, pending.value); pending = null; }
+    if (!pending) return;
+    const { name, value } = pending;
+    // Clear BEFORE writing: if setItem throws (quota), a still-set `pending`
+    // would re-throw on every later set() and stall the backup forever.
+    pending = null;
+    try {
+      base.setItem(name, value);
+    } catch {
+      // Quota: a lastPdf dataUrl (≤2MB) can push the blob past the browser
+      // cap. Retry once with dataUrls stripped — same shape as the
+      // serverSafe strip — so progress keeps backing up; the full PDF stays
+      // in memory (and the session cache) for the ⬇ chip.
+      try {
+        const st: any = (value as any)?.state;
+        if (st?.appLabProjects) {
+          const slim = {
+            ...(value as any),
+            state: {
+              ...st,
+              appLabProjects: Object.fromEntries(
+                Object.entries(st.appLabProjects).map(([id, al]: [string, any]) => [
+                  id,
+                  al?.lastPdf?.dataUrl
+                    ? { ...al, lastPdf: { name: al.lastPdf.name, ts: al.lastPdf.ts } }
+                    : al,
+                ]),
+              ),
+            },
+          };
+          base.setItem(name, slim as StorageValue<S>);
+        }
+      } catch {
+        console.warn("[store] localStorage backup skipped: quota exceeded");
+      }
+    }
   };
   window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => {
@@ -1031,6 +1076,24 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      setLastPdf: (projectId, pdf) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: { ...prev, lastPdf: pdf, lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
       setWorkshopSlotFill: (projectId, slot, fill) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1483,6 +1546,17 @@ export const useStore = create<StoreState>()(
           ...p,
           chatMessages: (p.chatMessages ?? []).slice(-30),
           designCanvases: {},
+          // lastPdf dataUrls are MB-scale base64 — strip to the tiny {name, ts}
+          // ref server-side (the actual bytes already live in the saved Output
+          // asset; localStorage keeps the small-PDF dataUrl for the ⬇ chip).
+          appLabProjects: Object.fromEntries(
+            Object.entries(p.appLabProjects ?? {}).map(([id, al]) => [
+              id,
+              al?.lastPdf?.dataUrl
+                ? { ...al, lastPdf: { name: al.lastPdf.name, ts: al.lastPdf.ts } }
+                : al,
+            ]),
+          ),
         };
         // ── Teacher in a room: write to room_teacher_progress so her
         // sandbox state in /api/state stays untouched.

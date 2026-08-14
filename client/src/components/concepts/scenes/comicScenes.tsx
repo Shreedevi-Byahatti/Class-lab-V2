@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BeatCaptionContext } from "./tinyScenes";
 
 /**
@@ -25,6 +25,82 @@ function Caption({ alt }: { alt: string }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tap-to-step (G6). The scenes used to AUTO-CYCLE their values every ~1.2-1.5s
+// with no pause, so the crop tuple / loop counter raced past a kid mid-read.
+// Now the kid steps with ‹ › / the dots / arrow keys, and the auto-advance only
+// runs as an idle ATTRACT: it starts after 6s with no interaction and stops FOR
+// GOOD on the first tap (a reader must never have the values yanked away again).
+// ─────────────────────────────────────────────────────────────────────────────
+const ATTRACT_IDLE_MS = 6000;
+
+function useAttractStepper(count: number, stepMs: number) {
+  const [step, setStep] = useState(0);
+  // null = still idle-waiting; true = attract cycling; false = kid took over.
+  const [attract, setAttract] = useState<boolean | null>(null);
+  const tookOver = useRef(false);
+
+  useEffect(() => {
+    if (tookOver.current || attract !== null) return;
+    const t = window.setTimeout(() => { if (!tookOver.current) setAttract(true); }, ATTRACT_IDLE_MS);
+    return () => window.clearTimeout(t);
+  }, [attract]);
+
+  useEffect(() => {
+    if (attract !== true) return;
+    const id = window.setInterval(() => setStep((s) => (s + 1) % count), stepMs);
+    return () => window.clearInterval(id);
+  }, [attract, count, stepMs]);
+
+  const goTo = (n: number) => {
+    tookOver.current = true;
+    setAttract(false);
+    setStep(((n % count) + count) % count);
+  };
+  return { step, goTo };
+}
+
+/** The ‹ dots › control row shared by both scenes. Buttons handle click +
+ *  Enter/Space natively; ←/→ arrows are wired on the scene root. */
+function SceneStepper({ step, count, tint, goTo }: { step: number; count: number; tint: string; goTo: (n: number) => void }) {
+  const navBtn: React.CSSProperties = {
+    width: 26, height: 26, borderRadius: 999, border: `2px solid ${LINE}`, background: "#fff",
+    color: INK, fontSize: 15, fontWeight: 900, lineHeight: 1, cursor: "pointer",
+    display: "grid", placeItems: "center", padding: 0,
+  };
+  return (
+    <div className="flex items-center" style={{ gap: 10 }} role="group" aria-label="Step through the example">
+      <button type="button" aria-label="Previous" onClick={() => goTo(step - 1)} style={navBtn}>‹</button>
+      <div className="flex items-center" style={{ gap: 7 }}>
+        {Array.from({ length: count }, (_, n) => (
+          <button
+            key={n}
+            type="button"
+            aria-label={`Go to ${n + 1} of ${count}`}
+            aria-current={n === step}
+            onClick={() => goTo(n)}
+            style={{
+              width: 9, height: 9, borderRadius: 999, border: 0, padding: 0, cursor: "pointer",
+              background: n === step ? tint : "#d7dbe6",
+              transform: n === step ? "scale(1.3)" : "none",
+              transition: "all .2s",
+            }}
+          />
+        ))}
+      </div>
+      <button type="button" aria-label="Next" onClick={() => goTo(step + 1)} style={navBtn}>›</button>
+    </div>
+  );
+}
+
+/** ←/→ keyboard stepping for a scene root (fires when focus is inside it). */
+function arrowKeys(step: number, goTo: (n: number) => void) {
+  return (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); goTo(step + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(step - 1); }
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // comic-crop — the coordinate map: a strip split into four quarters, (0,0) at the
 // TOP-left with y growing DOWN, cycling each panel's crop((l,t,r,b)) box.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -36,18 +112,20 @@ const CROP_PANELS = [
 ];
 
 function CropScene() {
-  const [active, setActive] = useState(0);
-  useEffect(() => { const id = setInterval(() => setActive((a) => (a + 1) % 4), 1500); return () => clearInterval(id); }, []);
+  const { step: active, goTo } = useAttractStepper(4, 1500);
   const S = 176; // strip square, px
   const p = CROP_PANELS[active];
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: INK }}>
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6 py-4" style={{ color: INK }} onKeyDown={arrowKeys(active, goTo)}>
       <div className="flex items-center" style={{ gap: 44 }}>
         {/* the strip, a 2x2 grid with the origin marked */}
         <div style={{ position: "relative", width: S, height: S, marginLeft: 30, marginTop: 20 }}>
           {CROP_PANELS.map((pan, i) => (
             <div
               key={i}
+              onClick={() => goTo(i)}
+              role="button"
+              aria-label={`Show panel ${i + 1} (${pan.name})`}
               style={{
                 position: "absolute", left: (pan.col * S) / 2, top: (pan.row * S) / 2,
                 width: S / 2, height: S / 2, border: `1px solid ${LINE}`,
@@ -55,6 +133,7 @@ function CropScene() {
                 boxShadow: i === active ? `inset 0 0 0 3px ${pan.color}` : "none",
                 transition: "all .35s", display: "grid", placeItems: "center",
                 fontSize: 15, fontWeight: 900, color: i === active ? pan.color : "#c3c8d4",
+                cursor: "pointer",
               }}
             >
               {i + 1}
@@ -75,6 +154,7 @@ function CropScene() {
           <div style={{ fontSize: 13, fontWeight: 600, color: MUTE }}>two corners: (left, top, right, bottom)</div>
         </div>
       </div>
+      <SceneStepper step={active} count={4} tint={p.color} goTo={goTo} />
       <Caption alt="**(0, 0)** is the **top-left**, and y grows **down** 📐" />
     </div>
   );
@@ -87,10 +167,10 @@ function CropScene() {
 const LOOP_COLORS = [PURPLE, TEAL, AMBER, PINK];
 
 function LoopScene() {
-  const [i, setI] = useState(1);
-  useEffect(() => { const id = setInterval(() => setI((v) => (v >= 4 ? 1 : v + 1)), 1150); return () => clearInterval(id); }, []);
+  const { step, goTo } = useAttractStepper(4, 1150);
+  const i = step + 1; // i counts 1..4, the stepper counts 0..3
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: INK }}>
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: INK }} onKeyDown={arrowKeys(step, goTo)}>
       <div className="flex items-center" style={{ gap: 36 }}>
         <div className="flex flex-col" style={{ gap: 12 }}>
           <div style={{ fontFamily: "ui-monospace, SFMono-Regular, monospace", fontSize: 18, fontWeight: 800, color: INK, background: "#f6f4fc", border: `2px solid ${PURPLE}44`, borderRadius: 10, padding: "10px 14px" }}>
@@ -109,6 +189,9 @@ function LoopScene() {
             return (
               <div
                 key={n}
+                onClick={() => goTo(n - 1)}
+                role="button"
+                aria-label={`Show loop turn ${n}`}
                 style={{
                   width: 58, height: 58, borderRadius: 9, background: "#fff",
                   border: sealed ? `4px solid ${LOOP_COLORS[n - 1]}` : `2px dashed ${LINE}`,
@@ -116,6 +199,7 @@ function LoopScene() {
                   color: sealed ? LOOP_COLORS[n - 1] : "#c3c8d4",
                   transform: active ? "scale(1.12)" : "scale(1)", transition: "all .3s",
                   boxShadow: active ? `0 8px 18px ${LOOP_COLORS[n - 1]}55` : "none",
+                  cursor: "pointer",
                 }}
               >
                 {sealed ? "🔒" : n}
@@ -124,6 +208,7 @@ function LoopScene() {
           })}
         </div>
       </div>
+      <SceneStepper step={step} count={4} tint={LOOP_COLORS[step]} goTo={goTo} />
       <Caption alt="**One loop**, four panels sealed: i = 1, 2, 3, 4 🔁" />
     </div>
   );

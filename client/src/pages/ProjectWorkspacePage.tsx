@@ -57,6 +57,14 @@ import projectIndex from "@/data/projects/index.json";
  *  reached by direct URL. */
 const VISIBLE_PROJECT_IDS = new Set(projectIndex as string[]);
 
+/** G7 — durable ⬇ Download for generated PDFs (comic.pdf). Small PDFs persist
+ *  their dataUrl in the store (localStorage); PDFs above this cap would blow
+ *  the ~5MB localStorage quota, so their bytes stay ONLY in this module-level
+ *  session cache (chip works until reload; after a reload the chip falls back
+ *  to the saved Output asset's public URL). Keyed `${projectId}/${filename}`. */
+const PDF_PERSIST_MAX_CHARS = 2 * 1024 * 1024; // ~2MB of base64 dataUrl
+const bigPdfSessionCache = new Map<string, string>();
+
 /** Which branded activity-template a beat-less activity step should show. */
 function activityTypeOf(t: LessonTask): "puzzle" | "draw" | "create" {
   const cfg = t.stageConfig as { drawTarget?: unknown; drawFree?: unknown } | undefined;
@@ -119,6 +127,7 @@ export function ProjectWorkspacePage() {
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
+  const setLastPdf = useStore((s) => s.setLastPdf);
   const putAsset = useStore((s) => s.putAsset);
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
@@ -437,7 +446,7 @@ export function ProjectWorkspacePage() {
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running your app…", ts: Date.now() }]);
     let previewOk = true;
     try {
-      const res = await phonePreviewRef.current?.run(doc);
+      const res = await phonePreviewRef.current?.run(doc, { force: true });
       previewOk = res?.ok ?? true;
     } catch {
       previewOk = false;
@@ -638,6 +647,18 @@ export function ProjectWorkspacePage() {
           // ⬇ Download — the payoff moment must not depend on finding the
           // (collapsed) Output folder.
           entries.push({ kind: "pdf", name: f.name, dataUrl, ts: Date.now() });
+          // G7: ALSO persist the payoff outside the ephemeral console entries —
+          // they die on any clear/remount/navigation, but step 10 ("ship-it")
+          // still needs the ⬇. Small PDFs keep their dataUrl in the store
+          // (localStorage); big ones park the bytes in the session cache and
+          // persist just {name, ts} (the durable chip then uses the cache or
+          // the saved Output asset URL).
+          if (dataUrl.length <= PDF_PERSIST_MAX_CHARS) {
+            setLastPdf(projectId, { name: f.name, ts: Date.now(), dataUrl });
+          } else {
+            bigPdfSessionCache.set(`${projectId}/${f.name}`, dataUrl);
+            setLastPdf(projectId, { name: f.name, ts: Date.now() });
+          }
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
@@ -1113,14 +1134,24 @@ export function ProjectWorkspacePage() {
   // including teach steps ("watch it come alive") and the ship-it "look what you
   // built" payoff. WebBlockLab only re-renders the preview on BLOCK steps (on
   // block change), so on a teach step the phone would otherwise sit on stale/
-  // blank glass. Re-assemble the saved code buffers and re-run on step change.
+  // blank glass. Re-assemble the saved code buffers and re-run on step change
+  // AND on buffer change: this used to read codeBuffers via getState() with the
+  // buffers missing from the deps, so a buffer edit never refreshed the preview
+  // (H2). Now it subscribes via the reactive `project` selector; the 250ms
+  // debounce coalesces per-keystroke/per-nudge writes, and PhonePreview's
+  // doc-hash makes an unchanged re-run a no-op — so no remount storm, no loop
+  // (this effect only READS buffers, it never writes them).
+  const webCodeBuffers = lesson?.runtime === "web" ? project?.codeBuffers : undefined;
   useEffect(() => {
     if (lesson?.runtime !== "web") return;
-    const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? {};
+    const bufs = webCodeBuffers ?? {};
     const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: bufs[f.name] ?? "" }));
     if (webFiles.every((f) => !f.text)) return; // nothing built yet
-    void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
-  }, [lesson, currentTaskIdForSync, projectId]);
+    const t = window.setTimeout(() => {
+      void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [lesson, currentTaskIdForSync, projectId, webCodeBuffers]);
 
 
   // auto-complete the `pick-pet` task. They did the work, the lesson should
@@ -1602,6 +1633,40 @@ export function ProjectWorkspacePage() {
       />
     ) : null;
 
+  // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
+  // Backed by the persisted lastPdf (store), NOT the ephemeral console entries,
+  // so it survives Clear / remounts / step navigation and is still there on the
+  // ship-it step. Href precedence: persisted dataUrl (small PDFs) → session
+  // cache (big PDFs, this session) → the saved Output asset's public URL
+  // (any PDF, after a reload).
+  const lastPdf = lesson?.outputInRail ? project?.appLabProjects?.[projectId]?.lastPdf : undefined;
+  let lastPdfHref: string | undefined;
+  if (lastPdf) {
+    lastPdfHref = lastPdf.dataUrl ?? bigPdfSessionCache.get(`${projectId}/${lastPdf.name}`);
+    if (!lastPdfHref) {
+      const assetId = (project?.outputIds ?? []).find((id) => assets[id]?.filename === lastPdf.name);
+      if (assetId) lastPdfHref = assets[assetId]?.public_url;
+    }
+  }
+  const railPdfChip =
+    lastPdf && lastPdfHref ? (
+      <a
+        href={lastPdfHref}
+        {...(lastPdfHref.startsWith("data:")
+          ? { download: lastPdf.name }
+          : { target: "_blank", rel: "noreferrer" })}
+        className="shrink-0 flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[12px] font-bold no-underline"
+        /* Hardcoded light colours to match this rail's white chrome (it never
+           theme-flips), independent of the dark console below. */
+        style={{ background: "#f0fdf4", color: "#15803d", borderBottom: "1px solid #dcfce7" }}
+        title={`Download ${lastPdf.name}`}
+      >
+        <span aria-hidden>📕</span>
+        <span className="truncate">Your {lastPdf.name}</span>
+        <span aria-hidden>⬇</span>
+      </a>
+    ) : null;
+
   return (
     <div className="h-full flex">
       {/* Files sidebar hides ENTIRELY on the BlockLab tab, the kid said
@@ -1782,8 +1847,15 @@ export function ProjectWorkspacePage() {
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
-              <div className="mt-1" style={{ height: 426, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
-                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
+              // Height is viewport-aware (G5): full 426px on tall monitors
+              // (100vh-420 ≥ 426 from ~846px viewports up, i.e. unchanged there),
+              // shrinking to 300px on short laptops so the step instructions above
+              // never collapse. ConsolePanel scrolls internally either way.
+              <div className="mt-1 flex flex-col" style={{ height: "clamp(300px, calc(100vh - 420px), 426px)", borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
+                {railPdfChip}
+                <div className="flex-1 min-h-0">
+                  <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
+                </div>
               </div>
             ) : undefined
           }

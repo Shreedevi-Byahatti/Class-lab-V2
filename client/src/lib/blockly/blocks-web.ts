@@ -174,7 +174,32 @@ export const WEB_BASE_CSS =
   `.add-row input { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid #e2def4; border-radius: 10px; font-size: 15px; outline: none; }\n` +
   `.add-row button { padding: 10px 16px; border: 0; border-radius: 10px; background: #8b93a7; color: #fff; font-weight: 700; cursor: pointer; }\n` +
   `#list { list-style: none; margin: 0; padding: 0 14px 16px; }\n` +
-  `#list li { background: #fff; margin: 8px 0; padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 2px rgba(30,20,60,0.06); font-size: 15px; cursor: pointer; }\n`;
+  `#list li { background: #fff; margin: 8px 0; padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 2px rgba(30,20,60,0.06); font-size: 15px; cursor: pointer; }\n` +
+  // ── PICK ONE LOOK (H1) — three named starter looks (bg + accent + font).
+  // Mirrored in planner-blocks.json's style.css starter: the generated CSS
+  // REPLACES that starter from the first block emit, so the looks must live
+  // here too or they'd vanish at the first build step. Content only — after
+  // the base so a look can restyle body/#list, BEFORE the kid's rules so
+  // their .topbar paint always wins. MUST NOT contain the literal strings
+  // "var(--theme)" or "line-through" (css_contains validators grade raw text,
+  // comments included) and must not touch .topbar (painting it grey→theirs is
+  // the paint-it step's whole payoff).
+  `\n/* ── PICK ONE LOOK ─────────────────────────────────────\n` +
+  `   Three ready-made looks for your planner. SUNNY is on.\n` +
+  `   NIGHT and MINT are asleep inside comment marks — move\n` +
+  `   the marks so exactly ONE look is awake.\n` +
+  `   (A look = background + accent + font.) */\n` +
+  `\n/* LOOK 1 — SUNNY ☀️ (on) */\n` +
+  `body { background: #fff6e3; font-family: "Comic Sans MS", "Marker Felt", "Segoe UI", system-ui, sans-serif; }\n` +
+  `#list li { border-left: 6px solid #ffb703; }\n` +
+  `\n/* LOOK 2 — NIGHT 🌙 (asleep)\n` +
+  `body { background: #1d2340; color: #f3f5ff; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }\n` +
+  `#list li { background: #2a315c; color: #f3f5ff; border-left: 6px solid #7c93ff; }\n` +
+  `*/\n` +
+  `\n/* LOOK 3 — MINT 🌿 (asleep)\n` +
+  `body { background: #e9f9f1; font-family: Georgia, "Times New Roman", serif; }\n` +
+  `#list li { border-left: 6px solid #2f9e44; }\n` +
+  `*/\n`;
 
 Blockly.Blocks["web_style"] = {
   init(this: Blk) {

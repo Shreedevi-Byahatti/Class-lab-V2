@@ -67,7 +67,7 @@
       },
       "theory": {
         "title": "Every hero has an origin",
-        "body": "Modern apps are built as a **pipeline**: pictures and words go **in**, code runs in the middle, and a finished product comes **out**. Today you do both jobs, the artist who directs the art AND the developer who writes the code.\n\n![How a comic pipeline works](/demo/comic/welcome-pipeline.png){full}\n\n## Four answers you will reuse everywhere\n\nBefore any art or code, lock in who your hero is: a **name**, one **real detail** about you, a **power**, and a signature **colour**. These four answers are your inputs, and they come back again and again, first in the AI art, then in the Python you write. Your colour even becomes a line of code you type by hand.\n\n![Your four hero answers](/demo/comic/welcome-steps.png){full}\n\nPick a detail that is really you, your actual glasses or hoodie. It makes the hero feel like you."
+        "body": "Modern apps are built as a **pipeline**: pictures and words go **in**, code runs in the middle, and a finished product comes **out**. Today you do both jobs: you direct the art, AND you write the code.\n\n![How a comic pipeline works](/demo/comic/welcome-pipeline.png){full}\n\n## Four answers you will reuse everywhere\n\nBefore any art or code, lock in who your hero is: a **name**, one **real detail** about you, a **power**, and a signature **colour**. These four answers are your inputs. They come back again and again: first in the AI art, then in the Python you write. Your colour even becomes a line of code you type by hand.\n\n![Your four hero answers](/demo/comic/welcome-steps.png){full}\n\nPick a detail that is really you, your actual glasses or hoodie. It makes the hero feel like you."
       },
       "teacherNote": "Answer: fill the four boxes — hero name, one REAL personal detail, a power, a signature colour; there is no wrong entry. These four answers are the inputs the whole pipeline reuses: first in the AI art, then in the Python, where the colour literally becomes a line of code. Watch for: generic details ('cool hair') — push for something actually theirs (their real glasses, their real hoodie); that's what makes the hero feel like them six steps from now."
     },
@@ -132,7 +132,7 @@
       },
       "theory": {
         "title": "One image, one hero, four panels",
-        "body": "Ask an AI for four pictures separately and you get **four strangers**. Attach ONE source picture of your hero and ask for a single image, and the same face survives every panel.\n\n## One source keeps your hero consistent\n\nYour `hero.png` rides along as the **source image**, so the AI redraws YOUR hero four times instead of inventing a new one each time. That trick is called a **Signal Lock**.\n\n![Four strangers vs one locked hero](/demo/comic/consistency.png){full}\n\nBonus: one image in a 2x2 grid costs about a **quarter** of four separate calls.",
+        "body": "Ask an AI for four pictures separately and you get **four strangers**. Attach ONE source picture of your hero, and the same face survives every panel.\n\n## One source keeps your hero consistent\n\nYour `hero.png` rides along as the **source image**. The AI redraws YOUR hero four times instead of inventing a new hero each time. That trick is called a **Signal Lock**.\n\n![Four strangers vs one locked hero](/demo/comic/consistency.png){full}\n\nBonus: one image in a 2x2 grid costs about a **quarter** of four separate calls.",
         "check": {
           "question": "Why does your `hero.png` ride along as the **source** image?",
           "options": [
@@ -176,7 +176,7 @@
       },
       "theory": {
         "title": "Run it, then change it",
-        "body": "Code is a list of instructions that run **top to bottom**, and it is just text you can edit. You will run a short program, read what it prints, then change one word and run it again. That edit, run, read loop is most of a programmer's day.\n\n## A picture is a grid of pixels\n\nZoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is just how many across and how many down, like `(1024, 1024)`.\n\n![A picture is a grid of pixels](/demo/comic/slice-grid-w.png){full}\n\n## Code is exact words, like a prompt\n\n```python\nimg = Image.open('strip.png')\n```\n\n`Image.open('strip.png')` opens the file with **exactly** that name. Change the name inside the quotes and you open a different file.\n\n![Change the words, change the file](/demo/comic/fix-words.png){full}\n\nTap **Run**, read the two sizes it prints, then change one filename and Run again. You cannot break anything."
+        "body": "Code is a list of instructions that run **top to bottom**. And it is just text: you can edit it. You will run a short program, read what it prints, then change one word and run it again. That edit, run, read loop is most of a programmer's day.\n\n## A picture is a grid of pixels\n\nZoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is just how many across and how many down, like `(1024, 1024)`.\n\n![A picture is a grid of pixels](/demo/comic/slice-grid-w.png){full}\n\n## Code is exact words, like a prompt\n\n```python\nimg = Image.open('strip.png')\n```\n\n`Image.open('strip.png')` opens the file with **exactly** that name. Change the name inside the quotes and you open a different file.\n\n![Change the words, change the file](/demo/comic/fix-words.png){full}\n\nTap **Run**, read the two sizes it prints, then change one filename and Run again. You cannot break anything."
       },
       "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)",
       "teacherNote": "Answer: Run as-is first (it prints the hero's size), then change 'hero.png' to 'strip.png' on the marked line and Run again. This is the edit-run-read loop that IS programming, plus the rule that code is exact text: the filename in the quotes is the file you get. Watch for: fear of breaking something — say 'you cannot break anything here' and mean it; on a typo inside the quotes the error names the missing file, so have them read the message aloud instead of fixing it for them."
@@ -199,7 +199,7 @@
       },
       "theory": {
         "title": "The coordinate map, then the cut",
-        "body": "To cut a piece out of an image you hand Python a **box**: `crop((left, top, right, bottom))`, two corners, where the box **starts** and where it **ends**.\n\n## The twist: (0, 0) is the top-left\n\nOn a screen, `(0, 0)` is the **top-left** corner, and **y grows downward**. That is backwards from maths class, and it trips up every coder once.\n\n[[scene]]\n\nThe strip splits into four quarters. `pw` is half the width, `ph` is half the height. Panel 1 is the top-left box `(0, 0, pw, ph)`. Your turn: fix panel 3, the bottom-left, then write panel 4, the bottom-right, from the same pattern.",
+        "body": "To cut a piece out of an image, you hand Python a **box**: `crop((left, top, right, bottom))`. The four numbers are two corners: where the box **starts** and where it **ends**.\n\n## The twist: (0, 0) is the top-left\n\nOn a screen, `(0, 0)` is the **top-left** corner, and **y grows downward**. That is backwards from maths class, and it trips up every coder once.\n\n[[scene]]\n\nThe strip splits into four quarters. `pw` is half the width, `ph` is half the height. Panel 1 is the top-left box `(0, 0, pw, ph)`. Your turn: fix panel 3 (bottom-left), then write panel 4 (bottom-right) from the same pattern.",
         "scene": "comic-crop",
         "check": {
           "question": "Where is `(0, 0)` on a screen?",
@@ -245,7 +245,7 @@
       },
       "theory": {
         "title": "The one line that seals all four",
-        "body": "Sealing one panel by hand is easy. Sealing four, then forty, is too slow to do by hand. A **for-loop** runs one block over and over while a counter changes.\n\n## Meet the for-loop\n\n```python\nfor i in range(1, 5):\n    ...\n```\n\n`for i in range(1, 5):` runs its block **four times**, with `i` taking the values **1, 2, 3, 4**. It stops **before** 5. That off-by-one rule is the one to remember.\n\n[[scene]]\n\n`f'panel{i}.png'` plugs the current `i` into the filename, so one loop touches `panel1.png`, `panel2.png`, `panel3.png`, `panel4.png` in turn. Inside, `ImageOps.expand(img, border=24, fill=HERO_COLOR)` wraps each panel in a frame in **your** colour.",
+        "body": "Sealing one panel by hand is easy. Sealing four, then forty, is too slow to do by hand. A **for-loop** runs one block over and over while a counter changes.\n\n## Meet the for-loop\n\n```python\nfor i in range(1, 5):\n    ...\n```\n\n`for i in range(1, 5):` runs its block **four times**, with `i` taking the values **1, 2, 3, 4**. It stops **before** 5. That off-by-one rule is the one to remember.\n\n[[scene]]\n\n`f'panel{i}.png'` plugs the current `i` into the filename. One loop touches `panel1.png`, `panel2.png`, `panel3.png`, `panel4.png` in turn. Inside, `ImageOps.expand(img, border=24, fill=HERO_COLOR)` wraps each panel in a frame in **your** colour.",
         "scene": "comic-loop",
         "check": {
           "question": "How many turns does `range(1, 5)` run?",
@@ -276,7 +276,7 @@
     {
       "id": "assemble-page",
       "title": "Assemble the comic page 🧩",
-      "whatYoullLearn": "paste((x, y)) drops a panel back onto a page: the same coordinate map as crop, in reverse",
+      "whatYoullLearn": "paste((x, y)) puts a panel back on the page: the same map as crop, in reverse",
       "conceptIds": [
         "pixel-coords"
       ],
@@ -291,7 +291,7 @@
       },
       "theory": {
         "title": "Put the panels back, same map",
-        "body": "Cutting took the page **apart**. Now you put it back **together**. `paste` drops a panel onto a page at `(x, y)`, the **exact same map** you used to crop: `x` across from the left, `y` down from the top.\n\n## Paste is the opposite of crop\n\n```python\npage.paste(panel, (x, y))\n```\n\nEach panel goes back to the corner it was cut from. Panel 1 to `(0, 0)`, panel 2 to `(pw, 0)`, panel 3 to `(0, ph)`, panel 4 to `(pw, ph)`. `pw` and `ph` are one panel's width and height, so a page twice as wide and twice as tall holds all four in a 2x2 grid.\n\n[[scene]]\n\nTwo panels are pasted for you. Write the last two, bottom-left then bottom-right, and your four panels become one comic page.",
+        "body": "Cutting took the page **apart**. Now you put it back **together**. `paste` drops a panel onto a page at `(x, y)`. It is the **exact same map** you used to crop: `x` across from the left, `y` down from the top.\n\n## Paste is the opposite of crop\n\n```python\npage.paste(panel, (x, y))\n```\n\nEach panel goes back to the corner it was cut from. Panel 1 to `(0, 0)`, panel 2 to `(pw, 0)`, panel 3 to `(0, ph)`, panel 4 to `(pw, ph)`. `pw` and `ph` are one panel's width and height. A page twice as wide and twice as tall holds all four in a 2x2 grid.\n\n[[scene]]\n\nTwo panels are pasted for you. Write the last two, bottom-left then bottom-right, and your four panels become one comic page.",
         "scene": "comic-crop",
         "check": {
           "question": "Where does panel 4, the bottom-right, get pasted?",
@@ -328,7 +328,7 @@
       ],
       "instructions": "In sign-cover.py, write the two lines from the pattern: your hero's NAME at (40, 84), then the byline at (40, 156). Tap ▶️ Run.",
       "estimatedMinutes": 6,
-      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=30)\nname = ImageFont.load_default(size=46)\nsmall = ImageFont.load_default(size=28)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Small y = high up. Three lines stack DOWN the cover, so even a long name fits.\n# The label line is done for you:\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\n\n# YOUR TURN, two lines from the pattern  draw.text((x, y), words, fill='white', font=font):\n#   1) the hero NAME (big font), on its own line:  draw.text((40, 84), hero_name, fill='white', font=name)\n#   2) the byline (small font), lower down:         draw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=60)\nname = ImageFont.load_default(size=92)\nsmall = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Small y = high up. Three lines stack DOWN the cover, so even a long name fits.\n# The label line is done for you:\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\n\n# YOUR TURN, two lines from the pattern  draw.text((x, y), words, fill='white', font=font):\n#   1) the hero NAME (big font), on its own line:  draw.text((40, 84), hero_name, fill='white', font=name)\n#   2) the byline (small font), lower down:         draw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
       "language": "python",
       "validator": "png_valid:cover_signed.png && require_call:text",
       "cta": {
@@ -337,9 +337,9 @@
       },
       "theory": {
         "title": "Same map, new power",
-        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x` (how far from the **left**); the second is `y` (how far **down**, so small `y` means **high up**). Keeping `x` the **same** on each line stacks the title neatly down the corner.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\nThe title stacks in **three lines** so even a long name fits: the label at `(40, 40)`, your **name** at `(40, 84)` in a big font, and the byline at `(40, 156)`. Bigger `y` = lower down the cover."
+        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x`: how far from the **left**. The second is `y`: how far **down**, so a small `y` means **high up**. Keeping `x` the **same** on each line stacks the title neatly down the corner.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\nThe title stacks in **three lines** so even a long name fits: the label at `(40, 40)`, your **name** at `(40, 84)` in a big font, and the byline at `(40, 156)`. Bigger `y` = lower down the cover."
       },
-      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=30)\nname = ImageFont.load_default(size=46)\nsmall = ImageFont.load_default(size=28)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 84), hero_name, fill='white', font=name)\ndraw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)",
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=60)\nname = ImageFont.load_default(size=92)\nsmall = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 84), hero_name, fill='white', font=name)\ndraw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)",
       "teacherNote": "Answer: two draw.text lines from the commented pattern — the hero's name at (40, 84) in the big font, the byline at (40, 156) in the small one. The same coordinate map a third time, now for typography: keeping x at 40 stacks the lines neatly, and a bigger y sits LOWER on the cover. Watch for: surprise that the smaller y is the higher line (y counts down from the top), and loose retyping — the commas and double brackets are load-bearing, so copy the pattern exactly."
     },
     {
@@ -360,7 +360,7 @@
       },
       "theory": {
         "title": "Order is the last weapon",
-        "body": "A book is an **ordered stack** of pages. You give Python the list, cover and comic page, and it binds a real PDF in exactly that order.\n\n## The computer does what you wrote, not what you meant\n\n```python\npages = [cover, page]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n```\n\nThe **cover must be first** in the list, because **list order is page order**. Put the page before the cover and your book opens on the wrong page, with no error at all.\n\n![Ordered pages become a PDF](/demo/comic/bind-stack.png){full}\n\nRun it, and a down-arrow **Download** button appears in the output.",
+        "body": "A book is an **ordered stack** of pages. You give Python the list: cover first, then the comic page. It binds a real PDF in exactly that order.\n\n## The computer does what you wrote, not what you meant\n\n```python\npages = [cover, page]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n```\n\nThe **cover must be first** in the list, because **list order is page order**. Put the page before the cover and your book opens on the wrong page, with no error at all.\n\n![Ordered pages become a PDF](/demo/comic/bind-stack.png){full}\n\nRun it, and a down-arrow **Download** button appears in the output.",
         "check": {
           "question": "You wrote `pages = [page, cover]`. What opens **first**?",
           "options": [
@@ -400,7 +400,7 @@
       },
       "theory": {
         "title": "Shipped beats perfect",
-        "body": "Look at what left your hands today. You directed the AI art, cut it apart with coordinates, sealed it in your colour with a loop, signed it with `draw.text`, and bound it into a real PDF.\n\n## That is real Python\n\n![Everything you built](/demo/comic/welcome-python.png){full}\n\n- **Cut** with `crop` and coordinates\n- **Sealed** with a `for`-loop\n- **Signed** with `draw.text`\n- **Assembled** the panels into one comic page\n- **Bound** the cover + page into a PDF, in order\n\nFinishing a real thing and releasing it is called **shipping**, and most people never get there. Tap the Download button, then ship it to your Portfolio.",
+        "body": "Look at what left your hands today. You directed the AI art, cut it apart with coordinates, sealed it in your colour with a loop, signed it with `draw.text`, and bound it into a real PDF.\n\n## That is real Python\n\n![Everything you built](/demo/comic/welcome-python.png){full}\n\n- **Cut** with `crop` and coordinates\n- **Sealed** with a `for`-loop\n- **Signed** with `draw.text`\n- **Assembled** the panels into one comic page\n- **Bound** the cover + page into a PDF, in order\n\nFinishing a real thing and releasing it is called **shipping**. Most people never get there. Tap the Download button, then ship it to your Portfolio.",
         "check": {
           "question": "A friend's hero looks different in every panel. Your advice?",
           "options": [
