@@ -59,15 +59,20 @@ check('set_power is a FieldDropdown (no free NUM input)', /Blockly\.Blocks\["sho
 const numberChecks = (blocksSrc.match(/setCheck\("Number"\)/g) || []).length;
 check('change_power NUM input uses .setCheck("Number") (>=1)', numberChecks >= 1);
 
-// 4. Every playable task's requireBlockType is present in its toolbox.
+// 4. Every playable task's requireBlockType is present in its toolbox. The
+//    📦 SHOOTOUT_VARIABLES custom category lists no literal block types in the
+//    palette const — its flyout builder provides variables_set + the
+//    shootout_aim_value choice shadow — so those two resolve through the
+//    builder source instead (asserted below in the C2 section).
 console.log("\nworld-cup-penalties.json × toolbox.ts:");
+const VAR_FLYOUT_TYPES = new Set(["variables_set", "shootout_aim_value"]);
 const toolboxRegion = (name) => {
   const n = String(name).split("-")[1].toUpperCase(); // "9"→"9", "final"→"FINAL"
   const key = `TOOLBOX_SHOOTOUT_${n}`;
   const start = toolboxSrc.indexOf(`export const ${key} = {`);
   if (start < 0) return null;
   const rest = toolboxSrc.slice(start + `export const ${key}`.length);
-  const nextExport = rest.search(/export const TOOLBOX_SHOOTOUT_|const TOOLBOXES_BY_NAME/);
+  const nextExport = rest.search(/export const TOOLBOX_SHOOTOUT_|const TOOLBOXES_BY_NAME|export function buildShootoutVariablesFlyout/);
   return nextExport < 0 ? rest : rest.slice(0, nextExport);
 };
 for (const task of lesson.tasks) {
@@ -77,9 +82,59 @@ for (const task of lesson.tasks) {
   check(`task '${task.id}' toolbox '${tb}' region found`, !!region);
   if (!region) continue;
   for (const bt of task.stageConfig?.requireBlockType || []) {
-    check(`  '${task.id}' requires '${bt}' → present in ${tb}`, region.includes(`"${bt}"`));
+    const viaVariablesFlyout =
+      VAR_FLYOUT_TYPES.has(bt) && region.includes('custom: "SHOOTOUT_VARIABLES"');
+    check(`  '${task.id}' requires '${bt}' → present in ${tb}`, region.includes(`"${bt}"`) || viaVariablesFlyout);
   }
 }
+
+// 4b. (C2) TRUE student-created variables — the full wiring, source-grepped at
+//     every layer (the same lockstep discipline as keeperDiving below). The
+//     dynamic half (real Blockly codegen driving the real sim) lives in
+//     scripts/shootout-vars-check.ts.
+console.log("\nC2 student-created variables (generator → worker → stage → sim lockstep):");
+check("toolbox.ts flyout builder offers variables_set", /buildShootoutVariablesFlyout[\s\S]{0,900}"variables_set"/.test(toolboxSrc));
+check("toolbox.ts flyout builder offers the shootout_aim_value choice shadow", /buildShootoutVariablesFlyout[\s\S]{0,2400}"shootout_aim_value"/.test(toolboxSrc));
+check("toolbox.ts registers the make-a-variable button (createVariableButtonHandler)", toolboxSrc.includes("createVariableButtonHandler"));
+check("toolbox.ts refreshes the flyout on VAR_CREATE (continuous-toolbox gap)", toolboxSrc.includes("VAR_CREATE"));
+check("blocks-shootout.ts overrides variables_set to emit setVar(…)", /forBlock\["variables_set"\][\s\S]{0,600}await setVar\(/.test(blocksSrc));
+check("blocks-shootout.ts keeps the plain JS assignment (backward-compatible codegen)", /forBlock\["variables_set"\][\s\S]{0,600}\$\{jsName\} = \$\{value\};/.test(blocksSrc));
+check("blocks-shootout.ts defines shootout_aim_value", blocksSrc.includes('Blockly.Blocks["shootout_aim_value"]'));
+check("worker-runtime.ts exposes setVar in kid-code scope (Function param)", /"registerWhen",\s*\n?\s*"setVar"/.test(workerRuntimeSrc));
+check("worker-runtime.ts rpc-routes setVar", workerRuntimeSrc.includes('rpc("setVar"'));
+check("worker.ts dispatches case \"setVar\" to the stage", workerSrc.includes('case "setVar"'));
+check("worker.ts StageHandlers declares setVar", workerSrc.includes("setVar?(name: string, value: unknown)"));
+check("ShootoutStage.tsx implements the setVar handler via the sim", /setVar: async \(name[\s\S]{0,200}simRef\.current\.setVar\(/.test(stageSrc));
+check("shootoutSim.ts routes via routeShootoutVar (name → value-kind → single-slot)", simSrc.includes("export function routeShootoutVar"));
+check("shootoutSim.ts setVar is a no-op without variableSlots (legacy lessons untouched)", /routeShootoutVar\(config\.variableSlots \?\? \[\]/.test(simSrc));
+// the OLD fixed-field verbs stay defined + generated (old saves must still run)
+for (const legacy of ["shootout_set_power", "shootout_set_aim", "shootout_change_power"]) {
+  check(`legacy ${legacy} still defined (old saved workspaces keep running)`, blocksSrc.includes(`Blockly.Blocks["${legacy}"]`) && blocksSrc.includes(`forBlock["${legacy}"]`));
+}
+// the two variables lessons declare their slots
+const l2task = lesson.tasks.find((t) => t.id === "first-firm-shot");
+const l3task = lesson.tasks.find((t) => t.id === "past-the-keeper");
+check("first-firm-shot declares variableSlots [power]", JSON.stringify(l2task?.stageConfig?.variableSlots) === '["power"]');
+check("past-the-keeper declares variableSlots [aim,power]", JSON.stringify(l3task?.stageConfig?.variableSlots) === '["aim","power"]');
+check("first-firm-shot solution roots the flag on variables_set", JSON.stringify(l2task?.solutionBlocks ?? {}).includes('"variables_set"'));
+check("past-the-keeper solution sets the aim variable via shootout_aim_value", JSON.stringify(l3task?.solutionBlocks ?? {}).includes('"shootout_aim_value"'));
+
+// 4c. (C4) ONE event grammar — the world-driven palettes carry ONLY the 🔔
+//     whistle hat; the 🟢 flag stays in the flag-driven palettes where it IS
+//     the driver. AppLabPanel's empty-canvas guard must re-seed the whistle
+//     (not the flag) on those palettes.
+console.log("\nC4 one event grammar (whistle-only world-driven palettes):");
+for (const tb of ["shootout-5", "shootout-9", "shootout-10"]) {
+  const region = toolboxRegion(tb);
+  check(`${tb}: NO green-flag hat in the palette`, !!region && !region.includes('"event_when_flag_clicked"'));
+  check(`${tb}: 🔔 event_when_whistle present`, !!region && region.includes('"event_when_whistle"'));
+}
+for (const tb of ["shootout-1", "shootout-2", "shootout-3", "shootout-4"]) {
+  const region = toolboxRegion(tb);
+  check(`${tb}: 🟢 green-flag hat kept (it IS the driver here)`, !!region && region.includes('"event_when_flag_clicked"'));
+}
+check("shootout-kit keeps the 🟢 flag (flag-driven design step)", /TOOLBOX_SHOOTOUT_KIT[\s\S]{0,400}"event_when_flag_clicked"/.test(toolboxSrc));
+check("AppLabPanel re-seeds the 🔔 whistle on empty whistle-only canvases", appLabSrc.includes("WHISTLE_ONLY_TOOLBOXES") && /WHISTLE_ONLY_TOOLBOXES = new Set\(\["shootout-5", "shootout-9", "shootout-10"\]\)/.test(appLabSrc));
 
 // 5. (P2 · W1) the 4 event hats must be in BOTH runCode HAT_BLOCKS AND
 //    AppLabPanel HAT_TYPES — else masteryStars can't see blocks inside them and

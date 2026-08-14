@@ -11,7 +11,7 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
+import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
@@ -166,13 +166,19 @@ const HAT_TYPES = new Set([
   // nested under `when space` count toward masteryStars / requireBlockType forcing.
   "archery_when_space", "archery_when_get",
 ]);
-/** No-empty-canvas guard: a kid's workspace must always hold at least the
- *  green-flag hat. If a load (or a delete-everything) left the canvas with no
- *  hat block, drop a fresh `event_when_flag_clicked` in. */
-function ensureHat(ws: Blockly.WorkspaceSvg) {
+/** (C4 · one event grammar) Palettes whose ONLY driver is the 🔔 whistle hat.
+ *  On these the no-empty-canvas guard must re-seed the WHISTLE, not the green
+ *  flag — the flag isn't even in the palette, and re-inserting it would put the
+ *  second grammar back on a world-driven step. */
+const WHISTLE_ONLY_TOOLBOXES = new Set(["shootout-5", "shootout-9", "shootout-10"]);
+/** No-empty-canvas guard: a kid's workspace must always hold at least a start
+ *  hat. If a load (or a delete-everything) left the canvas with no hat block,
+ *  drop a fresh one in — the green flag by default, or the palette's own
+ *  driver hat (`hatType`) on whistle-only shootout steps. */
+function ensureHat(ws: Blockly.WorkspaceSvg, hatType = "event_when_flag_clicked") {
   try {
     if (ws.getTopBlocks(false).some((b) => HAT_TYPES.has(b.type))) return;
-    const hat = ws.newBlock("event_when_flag_clicked");
+    const hat = ws.newBlock(hatType);
     hat.initSvg();
     hat.render();
     hat.moveBy(24, 24);
@@ -420,10 +426,19 @@ export function AppLabPanel({
         : { scrollbars: true, drag: true, wheel: true },
       sounds: false,
     };
+    // The wanted palette may contain the SHOOTOUT_VARIABLES custom category,
+    // whose flyout callback can only be registered on a live workspace — but
+    // inject() builds (and shows) the continuous flyout synchronously and
+    // THROWS on an unregistered custom key. So: inject with a custom-free
+    // stub, register the callbacks, then swap the real palette in.
+    const wantedToolbox = toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+    const needsVarFlyout = JSON.stringify(wantedToolbox).includes("SHOOTOUT_VARIABLES");
     if (!tapMode) {
       // Native drag surface (every existing project): continuous-toolbox
       // category rail + always-open flyout as the drag source.
-      injectConfig.toolbox = toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+      injectConfig.toolbox = needsVarFlyout
+        ? ({ kind: "categoryToolbox", contents: [] } as unknown as Blockly.utils.toolbox.ToolboxDefinition)
+        : wantedToolbox;
       // Swap in the continuous-toolbox components by their REGISTERED
       // STRING NAMES (registerContinuousToolbox at module load registered
       // these for us). The flyout becomes always-open with every category
@@ -438,6 +453,21 @@ export function AppLabPanel({
     // no flyout; blocks arrive only via AppLabTapTray's tap→append→connect.
     const ws = Blockly.inject(containerRef.current, injectConfig);
     workspaceRef.current = ws;
+    // 📦 Variables (C2): wire the make-a-variable button + per-variable flyout
+    // + VAR-event toolbox refresh, then apply the real palette (see above).
+    if (!tapMode) {
+      // Slot-aware drawer shadows: the flyout only offers aim-word shadows
+      // when THIS task's sim actually has an aim slot (see toolbox.ts).
+      setShootoutVariableSlots(stageConfig?.variableSlots as Array<"power" | "aim"> | undefined);
+      registerShootoutVariablesFlyout(ws);
+      if (needsVarFlyout) {
+        try {
+          ws.updateToolbox(wantedToolbox);
+        } catch (e) {
+          console.warn("[AppLab] variables palette failed to apply:", e);
+        }
+      }
+    }
     // DEV-only: expose the live workspace + a loader for headless browser
     // verification (load a solution, Run, read the stage). Guarded by
     // import.meta.env.DEV so it is tree-shaken out of the production build.
@@ -774,10 +804,12 @@ export function AppLabPanel({
           console.warn("[applab] reset: failed to reload starter/seed", e);
         }
       }
-      ensureHat(ws); // never leave the canvas blank after a Reset
+      // never leave the canvas blank after a Reset — with the palette's own
+      // driver hat on whistle-only steps (C4).
+      ensureHat(ws, WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, stageType, starterBlocks]);
+  }, [projectId, stageType, starterBlocks, toolboxName]);
 
   /* ── Tap forward → Worker ─────────────────────────────────────────────── */
   const onCharacterTap = useCallback((spriteId: string) => {
@@ -929,7 +961,7 @@ export function AppLabPanel({
           loadedTaskRef.current = currentTaskId;
           ws.clear();
           if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
-          ensureHat(ws);
+          ensureHat(ws, WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
         } catch (e) {
           console.warn("[applab] per-task load failed:", e);
         }
@@ -948,7 +980,7 @@ export function AppLabPanel({
       }
     }, 40);
     return () => window.clearTimeout(t);
-  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId]);
+  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId, toolboxName]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {
