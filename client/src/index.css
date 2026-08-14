@@ -494,19 +494,27 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
    sits on the CHILD's board; every state is a small step up in the same mauve
    family, so it never competes with the lesson. */
 .tk-key {
-  background: color-mix(in srgb, var(--ctp-mauve) 14%, var(--ctp-base));
+  /* Plain fallbacks FIRST: a browser without color-mix (older ChromeOS in
+     classrooms) drops the color-mix lines individually and keeps these. */
+  background: var(--ctp-surface0);
   color: var(--ctp-mauve);
+  border: 1px solid var(--ctp-mauve);
+  background: color-mix(in srgb, var(--ctp-mauve) 14%, var(--ctp-base));
   border: 1px solid color-mix(in srgb, var(--ctp-mauve) 34%, transparent);
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
 }
 .tk-key:hover {
+  background: var(--ctp-surface1);
   background: color-mix(in srgb, var(--ctp-mauve) 24%, var(--ctp-base));
   border-color: color-mix(in srgb, var(--ctp-mauve) 55%, transparent);
 }
 .tk-key:active { transform: scale(0.94); }
 /* Keyboard users get a real ring; mouse users never see it. */
 .tk-key:focus-visible {
-  outline: none;
+  /* NEVER remove the ring without a replacement that is guaranteed to apply:
+     box-shadow with color-mix can be dropped, outline-with-a-real-color cannot. */
+  outline: 2px solid var(--ctp-mauve);
+  outline-offset: 2px;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ctp-mauve) 32%, transparent);
   border-color: var(--ctp-mauve);
 }

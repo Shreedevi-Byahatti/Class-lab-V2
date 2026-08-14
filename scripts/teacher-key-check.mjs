@@ -168,6 +168,34 @@ for (const [file, needle] of gates) {
   else console.log(`  ✓ ${file.split("/").pop()} gated on teacherKeyAllowed`);
 }
 
+// …and the file that COMPUTES the gate. Checking only the render sites was
+// false assurance: deleting the student check, or defaulting the state to
+// true, left every render site's `teacherKeyAllowed &&` intact and CI green.
+{
+  const file = "client/src/pages/ProjectWorkspacePage.tsx";
+  let src = "";
+  try { src = readFileSync(file, "utf8"); } catch { src = ""; }
+  if (!src) fail(`${file}: unreadable — cannot prove the student guard exists`);
+  else {
+    if (!/useState\(false\)[^\n]*\n?/.test(src) || !src.includes("const [teacherKeyAllowed, setTeacherKeyAllowed] = useState(false)")) {
+      fail(`${file}: teacherKeyAllowed no longer DEFAULTS to false → a student could see the key before whoami answers`);
+    }
+    if (!src.includes("isStudentSession()")) {
+      fail(`${file}: the student check is gone from the gate computation → a /play session could be granted the key`);
+    } else {
+      const guardIdx = src.indexOf("isStudentSession()", src.indexOf("setTeacherKeyAllowed"));
+      const bypassIdx = src.indexOf("computeBypass()", src.indexOf("setTeacherKeyAllowed"));
+      // Order is load-bearing: the student check must come FIRST, or a
+      // bypass-flagged device would hand the key to a child.
+      if (guardIdx > -1 && bypassIdx > -1 && guardIdx > bypassIdx) {
+        fail(`${file}: the bypass check runs BEFORE the student check → a child on a bypass-flagged device gets the key`);
+      } else {
+        console.log("  ✓ ProjectWorkspacePage.tsx: gate defaults false, student check first");
+      }
+    }
+  }
+}
+
 console.log(
   `\n${fails === 0 ? "✓ teacher-key check passed" : `✗ ${fails} FAILURE(S)`}` +
   `${warns ? ` · ${warns} warning(s)` : ""}`,

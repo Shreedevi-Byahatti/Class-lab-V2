@@ -83,10 +83,13 @@ export type TeacherKeyQuizAnswer = { q: number; label: string };
  *  is open-ended by design — any thoughtful answer wins — so it never gets a
  *  key, even though it ships blocks that show one possible shape. */
 export function hasTeacherKey(args: {
-  solutionBlocks?: object; solutionCode?: string; quiz?: TeacherKeyQuizAnswer[]; stepType?: string;
+  solutionBlocks?: object; solutionCode?: string; quiz?: TeacherKeyQuizAnswer[]; teaches?: string; stepType?: string;
 }): boolean {
   if (args.stepType === "create") return false;
-  return !!(args.solutionBlocks || args.solutionCode || args.quiz?.length);
+  // `teaches` counts: a check step carries the idea but no solution of its own
+  // (its answers live on the teaching board), and without this the card
+  // rendered an EMPTY popover.
+  return !!(args.solutionBlocks || args.solutionCode || args.quiz?.length || args.teaches);
 }
 
 /** Section label — same muted purple the key popover already used. */
@@ -107,12 +110,13 @@ export function TeacherKeyCard({
   teaches?: string;
   blocksHeight?: number;
 }) {
-  if (!hasTeacherKey({ solutionBlocks, solutionCode, quiz })) return null;
+  if (!hasTeacherKey({ solutionBlocks, solutionCode, quiz, teaches })) return null;
+  const hasSolution = !!(solutionBlocks || solutionCode || quiz?.length);
   const solutionLabel = solutionBlocks ? "BLOCK SOLUTION" : quiz?.length ? "QUIZ ANSWERS" : "CODE SOLUTION";
   return (
     <>
-      <Label>{solutionLabel}</Label>
-      {solutionBlocks ? (
+      {hasSolution && <Label>{solutionLabel}</Label>}
+      {!hasSolution ? null : solutionBlocks ? (
         <TeacherKeyBlocks blocks={solutionBlocks} height={blocksHeight} />
       ) : solutionCode ? (
         <pre className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "var(--ctp-text)", margin: 0, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{solutionCode}</pre>
@@ -125,7 +129,7 @@ export function TeacherKeyCard({
         ))
       )}
       {teaches && (
-        <div className="mt-2.5 pt-2.5" style={{ borderTop: "1px solid color-mix(in srgb, var(--ctp-mauve) 22%, transparent)" }}>
+        <div className={hasSolution ? "mt-2.5 pt-2.5" : ""} style={hasSolution ? { borderTop: "1px solid color-mix(in srgb, var(--ctp-mauve) 22%, transparent)" } : undefined}>
           <Label>WHAT THIS TEACHES</Label>
           <p className="text-[12.5px] leading-snug" style={{ color: "var(--ctp-subtext0)", margin: 0 }}>{teaches}</p>
         </div>

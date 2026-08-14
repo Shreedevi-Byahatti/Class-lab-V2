@@ -1533,7 +1533,7 @@
       },
       "teacherNote": "Answer: up the left side, then dash the top, `repeat 4 → ⬆️` then `repeat 4 → ➡️`, timed so Robo crosses while the ☄️ is low. The asteroid moves one square every time Robo moves: watch, wait, then go fast. If a crash makes kids abandon loops, keep the loops and shift the timing.",
       "teacherKey": {
-        "teaches": "A loop makes the dash quick, and starting it at the right moment avoids the asteroid."
+        "teaches": "One loop writes a long run of the same step without stacking it out."
       }
     },
     {
@@ -1725,7 +1725,7 @@
       },
       "teacherNote": "Answer: up the left edge to the 🎂, across the top to the 🎈, then down the RIGHT edge and two steps left to HOME; the middle column is walled and crashes. Nothing new here, just their own mix of order, loops and checks. Watch for diving down the middle or arriving with one item: trace the route first.",
       "teacherKey": {
-        "teaches": "One route mixes order and loops to gather the cake and the balloon, then reach home."
+        "teaches": "The last trip needs all three: the right order, loops for the long runs, and a choice at the gap."
       }
     },
     {

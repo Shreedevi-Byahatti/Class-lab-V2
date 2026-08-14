@@ -991,20 +991,15 @@ const Task = z
     /** Teacher "cheat note" for a CODING step (facilitator guidance for the
      *  activity, how to run it, what to watch for). Never shown to the child. */
     teacherNote: z.string().optional(),
-    /** Structured teacher key (v2): the same facilitation content split into
-     *  glanceable sections. When present, the 🗝️ popover renders these
-     *  instead of the prose teacherNote (which stays as the fallback for
-     *  lessons not yet migrated). Never shown to the child. */
+    /** Structured teacher key (v2): the ONE plain line naming the idea this
+     *  step lands. It is the only authored field the key renders — the answer
+     *  itself is the step's solutionBlocks / intendedSolution, and a check
+     *  step's quiz answers are DERIVED from its own questions, never written
+     *  here (a restated answer drifts the moment the question is edited).
+     *  Never shown to the child. */
     teacherKey: z
-      .object({
-        /** The answer in words — one line under the solution blocks (or the
-         *  whole answer on steps with nothing visual to show). */
-        answer: z.string().optional(),
-        /** The common stumble + what to do about it. */
-        watchFor: z.string().optional(),
-        /** A ready-made line the teacher can say aloud, verbatim. */
-        say: z.string().optional(),
-      })
+      .object({ teaches: z.string().optional() })
+      .strict()
       .optional(),
     /** Teach steps only: a hands-on micro-activity rendered in the RIGHT-rail
      *  stage (e.g. "tiny-step", tap a command, watch Tiny obey), while the

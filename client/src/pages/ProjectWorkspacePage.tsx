@@ -1434,6 +1434,9 @@ export function ProjectWorkspacePage() {
         // The teaching/check screen's own key: this step's quiz answers
         // (derived from its question beats) + the one-line idea.
         teacherKey={(() => {
+          // Gate BEFORE deriving: never materialise an answer list inside a
+          // student's session, even as a prop nothing renders.
+          if (!teacherKeyAllowed) return undefined;
           const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
           if (!cur) return undefined;
           const quiz = deriveQuizAnswers(cur as { theory?: { beats?: unknown[] } });
@@ -1742,8 +1745,10 @@ export function ProjectWorkspacePage() {
             hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
             editorFontSize={lesson.outputInRail ? 15 : undefined}
             teacherKeyAllowed={teacherKeyAllowed}
-            teacherSolution={lesson.tasks.find((t) => t.id === activeTabId)?.intendedSolution}
-            teacherNote={lesson.tasks.find((t) => t.id === activeTabId)?.teacherNote}
+            // Same create-step exclusion as the other three key surfaces: an
+            // open-ended step has no right answer, so it offers none here either.
+            teacherSolution={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; intendedSolution?: string } | undefined; return t?.stepType === "create" ? undefined : t?.intendedSolution; })()}
+            teacherNote={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; teacherNote?: string } | undefined; return t?.stepType === "create" ? undefined : t?.teacherNote; })()}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
