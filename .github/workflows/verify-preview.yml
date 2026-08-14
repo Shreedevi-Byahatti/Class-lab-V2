@@ -24,10 +24,20 @@ jobs:
   verify:
     name: verify-preview   # the check name you require in branch protection (R7)
     # Only once Vercel says the deployment is live and gives us a URL.
+    #
+    # TWO Vercel projects deploy from this repo: classlab-brightchamps (prod +
+    # its PR previews — what this gate protects) and class-lab-staging (its own
+    # deploy-on-push flow). The bypass secret below belongs to the prod project
+    # only, so the staging project's deployments always failed here with an SSO
+    # 302 — a permanent red X on every PR (e.g. runs 31711367098 pass vs
+    # 31711371838 fail on the same sha). Skip staging-project URLs; its flow
+    # is verified separately against the staging app itself.
     if: >
       github.event.deployment_status.state == 'success' &&
       (github.event.deployment_status.environment_url != '' ||
-       github.event.deployment_status.target_url != '')
+       github.event.deployment_status.target_url != '') &&
+      !contains(github.event.deployment_status.environment_url, 'class-lab-staging') &&
+      !contains(github.event.deployment_status.target_url, 'class-lab-staging')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
