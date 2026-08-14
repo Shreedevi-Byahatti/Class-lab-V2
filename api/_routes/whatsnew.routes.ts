@@ -5,7 +5,7 @@
 import { Router } from "express";
 import { requireAuth } from "../_utils/auth.js";
 import supabase from "../_utils/supabase.js";
-import { TrackBody, MILESTONE_COL } from "./whatsnew.logic.js";
+import { TrackBody, MILESTONE_COL, AnswersBody, buildAnswersBlob } from "./whatsnew.logic.js";
 
 const router = Router();
 
@@ -43,6 +43,34 @@ router.post("/track", requireAuth, async (req, res) => {
   } catch (e: any) {
     const status = e?.issues ? 400 : 500;
     console.error("[/api/whats-new/track] error:", e?.message ?? e);
+    res.status(status).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// POST /api/whats-new/answers — { slug, answers } from the 3-question read-check.
+// A SEPARATE write from /track's "ack", so marking-as-read is never affected by
+// this. Stores the answers blob in the post_reads.answers jsonb column (015).
+router.post("/answers", requireAuth, async (req, res) => {
+  try {
+    const { slug, answers } = AnswersBody.parse(req.body);
+    const teacherId = req.userId!;
+
+    // Single atomic upsert. On INSERT, first_opened_at gets its column default;
+    // on CONFLICT only the columns in the payload (answers) are updated, so
+    // first_opened_at / acked_at are preserved. Overwrite semantics: last submit
+    // wins, which is what we want. No ensure+update race window.
+    const { error } = await supabase
+      .from("post_reads")
+      .upsert(
+        { teacher_id: teacherId, post_slug: slug, answers: buildAnswersBlob(answers, new Date().toISOString()) },
+        { onConflict: "teacher_id,post_slug" }
+      );
+    if (error) throw new Error(error.message);
+
+    res.json({ ok: true });
+  } catch (e: any) {
+    const status = e?.issues ? 400 : 500;
+    console.error("[/api/whats-new/answers] error:", e?.message ?? e);
     res.status(status).json({ error: e?.message ?? "failed" });
   }
 });

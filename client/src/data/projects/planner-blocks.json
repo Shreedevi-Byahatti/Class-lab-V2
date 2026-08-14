@@ -42,6 +42,7 @@
       "introducesConcept": "web-app-anatomy",
       "conceptIds": ["web-app-anatomy"],
       "instructions": "Watch the quick story, then tap **Start building**.",
+      "teacherNote": "Nothing to build — the story frames the whole lesson: every app is three files (HTML bones, CSS skin, JavaScript brain) and they will build all three from blocks. The check lands the first mapping: index.html is the structure. Watch for: the metaphor sliding past — it's the map for everything that follows, so have kids say bones/skin/brain with the three file names out loud before moving on.",
       "estimatedMinutes": 3,
       "cta": { "action": "next", "label": "Start building", "hint": "You'll pick your planner next" },
       "theory": {
@@ -65,6 +66,7 @@
       "whatYoullLearn": "Real apps start with data the user gives. Yours starts with your choices.",
       "conceptIds": ["web-app-anatomy"],
       "instructions": "Tap **Pick my planner** and fill the 3 boxes: type, colour, and your first task.",
+      "teacherNote": "Answer: three choices in the sheet — which planner, a theme colour, and a real first task; there are no wrong answers. The choices literally become the app: title and colour fill blanks in the code, and the first task is what they'll type in once Add works. Watch for: throwaway first tasks ('aaa') — nudge for a real one from their week; typing it into their OWN working app at the end is the payoff moment.",
       "estimatedMinutes": 3,
       "cta": {
         "action": "character-sheet",
@@ -90,6 +92,7 @@
       "introducesConcept": "html-structure",
       "conceptIds": ["html-structure"],
       "instructions": "Watch how the 3 files work, then tap **Start building** to open the block canvas.",
+      "teacherNote": "Answer: nothing to drag yet — read the three file blocks, then the HTML slice: a form wrapping a text box and an Add button, with the empty list BELOW the form. The key idea is nesting: tags wrap other tags, and the indentation shows what lives inside what. Watch for: check-question guessing — trace the slice with a finger from <form> to </form> so inside-ness is seen, not told; the very next step builds exactly this.",
       "estimatedMinutes": 4,
       "cta": { "action": "next", "label": "Start building", "hint": "The block canvas opens next" },
       "theory": {
@@ -113,6 +116,7 @@
       "whatYoullLearn": "A form holds an input box and a button, so you can type a task and add it.",
       "conceptIds": ["html-structure"],
       "instructions": "Open the **HTML** drawer. Drag in the **add-a-task form**, then drop the **text box** and the **Add button** inside it. Press **✓ Check**.",
+      "teacherNote": "Answer: drag the add-a-task form into index.html's mouth, then drop the text box and the Add button INSIDE the form. Nesting made physical: blocks click into the form the way tags wrap in the code. Watch for: the box or button snapped BELOW the form as siblings instead of inside it — point back at the slice from last step: 'what lives between <form> and </form>?'",
       "estimatedMinutes": 6,
       "blockCanvas": { "toolbox": "web-html" },
       "starterBlocks": {"blocks":{"languageVersion":0,"blocks":[{"type":"web_page","id":"page","x":24,"y":24,"fields":{"TITLE":"{planner_title}"}},{"type":"web_style","id":"style","x":360,"y":24},{"type":"web_script","id":"script","x":700,"y":24}]}},
@@ -130,6 +134,7 @@
       "whatYoullLearn": "A list is where your tasks will show up.",
       "conceptIds": ["html-structure"],
       "instructions": "Drag the **empty task list** in, just **below** the form. Press **✓ Check**.",
+      "teacherNote": "Answer: the empty task list block snaps UNDER the form — a sibling, not inside it. Placement is the lesson: typing happens in the form, finished tasks land in this list, so where a block sits is a real design decision. Watch for: the list dropped inside the form's mouth — the phone gives little feedback either way since the list is empty, so check the canvas itself: list below the form, not swallowed by it.",
       "estimatedMinutes": 4,
       "blockCanvas": { "toolbox": "web-html" },
       "hints": [
@@ -147,6 +152,7 @@
       "introducesConcept": "css-styling",
       "conceptIds": ["css-styling"],
       "instructions": "See how CSS works, then tap **Paint it**.",
+      "teacherNote": "Answer: read only — a CSS rule is a selector (WHAT to style: .topbar) plus a declaration (HOW: background: var(--theme)). That two-part shape is all of CSS, and the next step snaps exactly these two blocks together. Watch for: kids picking the declaration when asked for the selector — the sentence pattern that sticks is 'WHO gets painted? .topbar. WITH what? your theme colour.'",
       "estimatedMinutes": 3,
       "cta": { "action": "next", "label": "Paint it" },
       "theory": {
@@ -169,6 +175,7 @@
       "whatYoullLearn": "Paint the top bar with your theme colour using a CSS rule.",
       "conceptIds": ["css-styling"],
       "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**.",
+      "teacherNote": "Answer: a style { } rule in style.css, selector left as .topbar, with a declaration set to background : their theme colour — the grey bar turns theirs instantly. First cause-and-effect between a rule and the phone: the selector picks the bar, the declaration paints it. Watch for: the declaration dropped outside the rule or the selector edited away from .topbar — when 'nothing changed', ask 'WHO does your rule point at?' and watch the phone while they fix it.",
       "estimatedMinutes": 6,
       "blockCanvas": { "toolbox": "web-html-css" },
       "hints": [
@@ -186,6 +193,7 @@
       "introducesConcept": "dom-events",
       "conceptIds": ["dom-events"],
       "instructions": "Learn how buttons come alive, then tap **Wire it up**.",
+      "teacherNote": "Answer: read only — the six steps of the Add handler in order: stop the reload, get the typed text, MAKE a row, fill it, add it to the list, clear the box. Order is the concept: you must make the row before you can fill or add it. Watch for: skimming the list — they stack these exact six blocks next step, so have them read the six aloud in order once; the check ('what happens first?') tells you who's ready.",
       "estimatedMinutes": 4,
       "cta": { "action": "next", "label": "Wire it up" },
       "theory": {
@@ -209,6 +217,7 @@
       "whatYoullLearn": "When Add is pressed, build a task row and drop it into the list.",
       "conceptIds": ["dom-events"],
       "instructions": "Open the **JavaScript** drawer. Drop in **▶ when the Add form is sent**, then stack the steps inside it in order. Press **✓ Check**, then type a task! (Stuck on the order? Tap **💡 Hint**.)",
+      "teacherNote": "Answer: the ▶ when-the-Add-form-is-sent block goes into script.js with the six steps stacked inside, in order: stop reload → get text → make row → fill row → add row → clear box — then type a task in the phone and press Add. This is the app coming alive: listen for the event, then run the steps top to bottom. Watch for: steps out of order (fill or add before make) or left outside the handler — when Add does nothing, walk the stack with a finger against the six-step list rather than reshuffling it for them.",
       "estimatedMinutes": 8,
       "blockCanvas": { "toolbox": "web-all" },
       "hints": [
@@ -225,6 +234,7 @@
       "whatYoullLearn": "A class is a label; JavaScript adds it on a tap and CSS styles anything wearing it.",
       "conceptIds": ["dom-events", "css-styling"],
       "instructions": "See how a tap crosses a task off, then tap **Wire it up**.",
+      "teacherNote": "Answer: read only — a class is a label: JavaScript toggles 'done' on the tapped task, and a CSS rule draws the strike-through on anything wearing it. The insight is two files, one effect — JS adds the label, CSS draws the line — and toggle means a second tap un-crosses. Watch for: the idea that the tap itself draws the line — ask 'which file knows how things LOOK?' to re-anchor the bones/skin/brain split.",
       "estimatedMinutes": 3,
       "cta": { "action": "next", "label": "Wire it up" },
       "theory": {
@@ -247,6 +257,7 @@
       "whatYoullLearn": "Tapping a task marks it done, and CSS shows it struck through.",
       "conceptIds": ["dom-events", "css-styling"],
       "instructions": "Two parts: drop **let a tap cross off a task** from **JavaScript**, then add a **CSS** rule for `.done` with **text-decoration: line-through**. Press **✓ Check**, then tap a task!",
+      "teacherNote": "Answer: two parts — drop 'let a tap cross off a task' into script.js (a sibling of the Add handler), then add a second CSS rule with selector .done and text-decoration : line-through. It proves the label idea live: the tap only adds 'done'; the CSS rule draws the line, and a second tap undoes it. Watch for: one half done ('I tapped and nothing happened') — ask 'is the label going ON? and is anything STYLING the label?'; both halves must exist before the strike appears.",
       "estimatedMinutes": 7,
       "blockCanvas": { "toolbox": "web-all" },
       "hints": [
@@ -264,6 +275,7 @@
       "introducesConcept": "shipping-an-app",
       "conceptIds": ["shipping-an-app"],
       "instructions": "Add a few real tasks and cross some off in the phone. Then read the recap, answer the question, and tap **Ship my planner**.",
+      "teacherNote": "Answer: add a few real tasks and cross some off in the phone, answer the last check (shipping = finished and shared so people can use it), then tap Ship my planner — it downloads and lands in the Portfolio. The closing beat is identity: they built all three layers of a real app by hand. Watch for: shipping an empty planner — the demo moment is typing the real first task from the design step and watching their own app hold it; that's the story they'll tell at home.",
       "estimatedMinutes": 4,
       "cta": { "action": "download-app", "label": "Ship my planner", "hint": "Downloads your app + saves it to your Portfolio" },
       "theory": {
