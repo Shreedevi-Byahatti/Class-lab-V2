@@ -995,7 +995,8 @@
       "estimatedMinutes": 3,
       "conceptIds": [
         "events",
-        "conditionals"
+        "conditionals",
+        "loops"
       ],
       "instructions": "Coach has four quick questions before the semi-final.",
       "stageType": "teach",
@@ -1104,10 +1105,10 @@
             "type": "question",
             "concept": "loops",
             "level": "apply",
-            "objective": "Trace a loop: repeat 3 runs its inside 3 times, so one shoot block makes 3 kicks.",
-            "teacherNote": "Answer: 3 kicks, all at power 3. The loop runs its inside 3 times even though shoot is written once; power sets strength, not the number of kicks. The 1 distractor reads the loop as a single run; the 9 distractor multiplies 3 by the power.",
-            "caption": "🔁 repeat 3 with ⚽ shoot inside. How many kicks?",
-            "say": "Last one. Read the plan: the whistle rule sets power to 3, then a repeat 3 with shoot inside. The whistle blows once. How many kicks does the plan take?",
+            "objective": "Trace a loop that changes a variable: repeat 3 x (change power by 1) turns power 2 into 5.",
+            "teacherNote": "Answer: 5. Power starts at 2 and the loop adds 1 three times (2+3=5). The 3 distractor thinks the loop runs once; the 6 distractor multiplies 2 by 3 instead of tracing.",
+            "caption": "🔁 repeat 3 with ➕ change power inside. What is power at the end?",
+            "say": "Last one. Read the plan: power starts at 2, then a repeat 3 with 'change power by 1' inside. When the loop finishes, what is power?",
             "blocks": {
               "blocks": {
                 "languageVersion": 0,
@@ -1121,7 +1122,7 @@
                           "type": "shootout_set_power",
                           "id": "q4pow",
                           "fields": {
-                            "POWER": "3"
+                            "POWER": "2"
                           },
                           "next": {
                             "block": {
@@ -1139,8 +1140,19 @@
                                 },
                                 "DO": {
                                   "block": {
-                                    "type": "shootout_shoot",
-                                    "id": "q4shoot"
+                                    "type": "shootout_change_power",
+                                    "id": "q4chg",
+                                    "inputs": {
+                                      "NUM": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "q4d",
+                                          "fields": {
+                                            "NUM": 1
+                                          }
+                                        }
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -1155,19 +1167,19 @@
             },
             "options": [
               {
-                "label": "3 kicks, one for each turn of the loop",
+                "label": "5, the loop adds 1 three times",
                 "correct": true,
-                "feedback": "Right! Repeat 3 runs its inside 3 times: kick, kick, kick, every one at power 3."
+                "feedback": "Right! 2, then +1, +1, +1. The loop runs its inside 3 times, so power ends at 5."
               },
               {
-                "label": "1 kick, shoot is only written once",
-                "feedback": "The loop runs its inside again and again: written once, run 3 times. Try again.",
+                "label": "3, the loop only runs once",
+                "feedback": "The loop runs its inside again and again: 3 turns means 3 adds. Trace it: 2, 3, 4, 5. Try again.",
                 "misconception": "Thinks a block inside a loop runs only once because it is written once."
               },
               {
-                "label": "9 kicks, 3 times power 3",
-                "feedback": "Power sets how hard, not how many. Repeat 3 means 3 kicks. Try again.",
-                "misconception": "Multiplies the repeat count by the power value instead of tracing the loop."
+                "label": "6, that is 2 times 3",
+                "feedback": "The loop does not multiply. It adds 1 each turn: 2 becomes 3, 4, then 5. Try again.",
+                "misconception": "Multiplies the start value by the repeat count instead of tracing the loop."
               }
             ]
           }
@@ -1548,7 +1560,7 @@
         "Not what you imagined? Change your WORDS and press Play again."
       ],
       "intendedSolution": "Three 🎨 paint blocks describe the shirt (colours / pattern / badge), 🏷️ prints the name, and Play sends the description to the AI: clear words in, champion shirt out. Any thoughtful description wins; there is no single right answer.",
-      "teacherNote": "When the AI paints their kit, say: 'You gave instructions in plain English and a computer understood and acted on them. That is exactly what AI does.' Each Play spends one AI credit, so ask kids to read their prompt out loud before pressing Play. If the shirt comes out wrong, tell them: changing your words and trying again is debugging."
+      "teacherNote": "When the AI paints their kit, say: 'You gave instructions in plain English and a computer understood and acted on them. That is exactly what AI does.' Each Play costs 4 credits from the student's wallet, so ask kids to read their prompt out loud before pressing Play. If the shirt comes out wrong, tell them: changing your words and trying again is debugging."
     },
     {
       "id": "the-decider",

@@ -813,7 +813,7 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
         const s =
           `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
-          `style="display:block;max-width:100%;height:auto;">${defs}${groups}</svg>`;
+          `style="display:block;max-width:100%;height:auto;max-height:206px;">${defs}${groups}</svg>`;
         if (!cancelled) setSvg(s);
       } catch (e) {
         if (!cancelled) setFailed(true);
@@ -827,7 +827,7 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: 210 }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: 210, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 

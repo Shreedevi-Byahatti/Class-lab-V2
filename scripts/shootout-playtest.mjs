@@ -270,6 +270,20 @@ async function selfCheck() {
     await rt.shoot();
   }, L1);
   check("L2 honest fail: junk value in the power box → power 0 → no goal", v3.myScore === 0 && !v3.forcingSatisfied);
+  // Audit blocker regression: in a power-only lesson an aim-word write must
+  // NO-OP (stay a plain variable), never coerce to NaN→0 and zero the power.
+  const v3b = await runProgram(async (rt) => {
+    await rt.setVar("power", 3);
+    await rt.setVar("aim", "left"); // extra aim box in a power-only lesson
+    await rt.shoot();
+  }, L1);
+  check("L2 blocker-regression: extra aim write no-ops after power (still scores)", v3b.myScore === 1 && v3b.forcingSatisfied);
+  const v3c = await runProgram(async (rt) => {
+    await rt.setVar("aim", "left"); // and in the other order too
+    await rt.setVar("power", 3);
+    await rt.shoot();
+  }, L1);
+  check("L2 blocker-regression: order-independent (aim first, power second)", v3c.myScore === 1 && v3c.forcingSatisfied);
   const v4 = await runProgram(async (rt) => {
     await rt.setVar("aim", "left");
     await rt.setVar("power", 3);

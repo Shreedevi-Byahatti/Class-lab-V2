@@ -21,6 +21,12 @@
 import * as Blockly from "blockly/core";
 import { javascriptGenerator, Order } from "blockly/javascript";
 
+// The worker wraps generated code in new Function("rt","registerTap",
+// "registerWhen","setVar", ...) — a kid variable with one of those names
+// would emit `var rt;` and shadow the runtime, killing the whole program.
+// Reserving them makes Blockly rename such variables (rt → rt2) at gentime.
+javascriptGenerator.addReservedWords("rt,registerTap,registerWhen,setVar");
+
 const COLOR_SHOOT = "#2f9e44"; // pitch green (PitchStage COLOR)
 
 /**

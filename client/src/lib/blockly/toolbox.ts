@@ -958,7 +958,7 @@ export const TOOLBOX_ARCHERY_4 = { kind: "categoryToolbox", contents: [ARCH_STAR
 export const TOOLBOX_ARCHERY_5 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_SIGNAL, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 // S8 "Clear the Whole Panel": read-all-rings kit + `pick random` in Numbers.
 export const TOOLBOX_ARCHERY_RANDOM = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH_RND] };
-// DEBUG step ("The Turret Misfires"): the whole task is to flip the pre-placed
+// DEBUG step ("The Shooter Misfires"): the whole task is to flip the pre-placed
 // ring-sensor dropdown blue -> gold. Deliberately NO Aim (glide) and NO Score
 // (add) drawers, so the kid can't re-aim onto blue or bare-stack the score to
 // bypass the fix — the parked-on-gold `if` is the only path to the target.
@@ -983,14 +983,27 @@ export const TOOLBOX_ARCHERY_DEBUG = { kind: "categoryToolbox", contents: [ARCH_
  * renamed or deleted — the plugin only refreshes on BLOCK events by itself,
  * so without this the freshly-made variable's set-block would never appear.
  */
+// The current lesson's sim slots — set by AppLabPanel before it registers the
+// drawer, so the shadows only invite what the lesson can actually use (an
+// aim-word shadow in a power-only lesson invited a write the sim ignores).
+let shootoutVariableSlots: Array<"power" | "aim"> = [];
+export function setShootoutVariableSlots(slots: Array<"power" | "aim"> | undefined): void {
+  shootoutVariableSlots = slots ?? [];
+}
+
 export function buildShootoutVariablesFlyout(ws: Blockly.WorkspaceSvg): Element[] {
   const items: Element[] = [];
   const button = Blockly.utils.xml.createElement("button");
   button.setAttribute("text", "＋ make a variable");
   button.setAttribute("callbackKey", "SHOOTOUT_CREATE_VARIABLE");
   items.push(button);
+  const aimInLesson = shootoutVariableSlots.includes("aim");
   for (const v of ws.getVariableMap().getAllVariables()) {
-    const isAim = v.getName().trim().toLowerCase() === "aim";
+    // Slot-aware shadow: in a lesson WITH an aim slot, every non-power
+    // variable gets the aim-word chooser (value-kind routing then lands a
+    // mis-named box in the right slot); in a power-only lesson everything
+    // gets a number, so the drawer never invites a meaningless write.
+    const isAim = aimInLesson && v.getName().trim().toLowerCase() !== "power";
     const block = Blockly.utils.xml.createElement("block");
     block.setAttribute("type", "variables_set");
     block.setAttribute("gap", "8");

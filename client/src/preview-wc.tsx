@@ -17,6 +17,12 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
 import project from "@/data/projects/world-cup-penalties.json";
+import { installBlocklyLocale } from "@/lib/blockly/locale";
+
+// Block figures (BlockBeat) need Blockly's message strings; the product path
+// gets them via AppLabPanel's module scope, but this standalone QA entry must
+// install them itself or controls_repeat_ext figures silently render empty.
+installBlocklyLocale();
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");

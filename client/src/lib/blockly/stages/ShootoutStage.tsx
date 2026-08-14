@@ -105,7 +105,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // the sim in place — the stale handler then fired a phantom centre/power-0
   // kick into the fresh run (rival phantom goals, a burned life on the final).
   // Every await-crossing handler captures the generation at entry and aborts
-  // if reset() has bumped it since.
+  // if reset() has bumped it since. Exception, by design: the plain value
+  // setters (setPower / setAim / setVar) mutate at entry BEFORE any await —
+  // their stale-RPC window is only the worker's 50ms stop grace, and a kid
+  // program re-sets them before shooting anyway.
   const genRef = useRef(0);
   // (W1/W3) finale fanfare fires exactly once, on the won false→true edge.
   const wonRef = useRef(false);

@@ -176,6 +176,28 @@ async function main() {
     check("generated code NEVER emits the loose set-power-5 (the quiz's correct answer)", !code.includes("rt.setPower(5)"));
   }
 
+  console.log("\nreserved runtime names (audit fix) · a kid variable named 'rt' must not shadow the runtime:");
+  {
+    // variables_set for a variable literally named "rt" under the whistle hat.
+    const rtVar = {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: "event_when_whistle", id: "rvhat",
+          inputs: { DO: { block: {
+            type: "variables_set", id: "rvset",
+            fields: { VAR: { id: "rvid", name: "rt", type: "" } },
+            inputs: { VALUE: { shadow: { type: "math_number", id: "rvnum", fields: { NUM: 3 } } } },
+          } } },
+        }],
+      },
+      variables: [{ name: "rt", id: "rvid" }],
+    };
+    const code = generate(rtVar);
+    check("generated code never declares a bare `rt` (Blockly renamed the variable)", !/\bvar rt\b/.test(code) && !/\brt\s*=\s*3/.test(code));
+    check("the renamed variable still mirrors to the sim via setVar('rt', …)", code.includes('setVar("rt"'));
+  }
+
   console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);
   process.exit(failures === 0 ? 0 : 1);
 }

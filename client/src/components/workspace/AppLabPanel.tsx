@@ -11,7 +11,7 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout } from "@/lib/blockly/toolbox";
+import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
@@ -456,6 +456,9 @@ export function AppLabPanel({
     // 📦 Variables (C2): wire the make-a-variable button + per-variable flyout
     // + VAR-event toolbox refresh, then apply the real palette (see above).
     if (!tapMode) {
+      // Slot-aware drawer shadows: the flyout only offers aim-word shadows
+      // when THIS task's sim actually has an aim slot (see toolbox.ts).
+      setShootoutVariableSlots(stageConfig?.variableSlots as Array<"power" | "aim"> | undefined);
       registerShootoutVariablesFlyout(ws);
       if (needsVarFlyout) {
         try {

@@ -7,7 +7,7 @@
  *  design (no persistence) — matching the existing interaction contract.
  *  Visuals reuse the LessonDiagrams primitives + the real sprite sheets;
  *  fixed 500px design width, scaled by the deck's contentScale wrapper. */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { CLUB_KEEPER_POSE, FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKER_POSE } from "@/lib/blockly/stages/footballScene";
 import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
@@ -277,10 +277,12 @@ function PickPlayerPanel({ onDone, projectId }: { onDone: () => void; projectId?
 /* ─── BUILD YOUR CLUB — keeper look + home stadium (the C1 ownership suite) ── */
 
 const CLUB_KEEPERS = ["keeperFox", "keeperBolt"] as const;
+// Thumbnails load the ~215KB webp twins, not the ~1.8MB PNGs — same files the
+// stage itself fetches via OptImage, so the picker also warms the match's cache.
 const CLUB_STADIUMS = [
-  { key: "classic", src: "/tiny/footballbg/stands.png", label: "Day" },
-  { key: "night", src: "/tiny/footballbg/stands-night.png", label: "Night" },
-  { key: "sunset", src: "/tiny/footballbg/stands-sunset.png", label: "Sunset" },
+  { key: "classic", src: "/tiny/footballbg/stands.webp", label: "Day" },
+  { key: "night", src: "/tiny/footballbg/stands-night.webp", label: "Night" },
+  { key: "sunset", src: "/tiny/footballbg/stands-sunset.webp", label: "Sunset" },
 ] as const;
 
 function BuildClubPanel({ onDone, projectId }: { onDone: () => void; projectId?: string }) {
@@ -288,8 +290,15 @@ function BuildClubPanel({ onDone, projectId }: { onDone: () => void; projectId?:
   const keeper = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.keeperSheet : undefined));
   const stadium = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.stadiumBg : undefined));
   // Advance once BOTH club picks are in (either made now or already saved).
+  // Local mirror of this visit's taps: without a projectId the store writes
+  // are skipped, and relying on the (forever-undefined) selectors would
+  // hard-lock the gated beat — degrade to advance-without-save instead,
+  // matching PickPlayerPanel's defensive convention.
+  const picked = useRef<{ k?: string; s?: string }>({});
   const maybeDone = (k?: string, s?: string) => {
-    if ((k ?? keeper) && (s ?? stadium)) onDone();
+    if (k) picked.current.k = k;
+    if (s) picked.current.s = s;
+    if ((picked.current.k ?? keeper) && (picked.current.s ?? stadium)) onDone();
   };
   const pickKeeper = (sheet: string) => {
     if (projectId) setCharacterField(projectId, "keeperSheet", sheet);

@@ -167,19 +167,28 @@ export function routeShootoutVar(
   const n = String(name ?? "").trim().toLowerCase();
   const strVal = typeof value === "string" ? value.trim().toLowerCase() : null;
   const aimWord = strVal !== null && strVal in AIM_WORDS ? AIM_WORDS[strVal] : null;
+  // A number only when the value genuinely is one — NEVER coerce garbage.
+  // Number("left") is NaN, and the old blind Number(value) here let an
+  // aim-word write zero the power slot (kid loses with no explanation).
+  const num =
+    typeof value === "number" && Number.isFinite(value)
+      ? value
+      : strVal !== null && strVal !== "" && Number.isFinite(Number(strVal))
+        ? Number(strVal)
+        : null;
   const has = (s: "power" | "aim") => slots.includes(s);
-  // 1. exact name match (the taught path).
-  if (n === "power" && has("power")) return { slot: "power", value: Number(value) };
-  if (n === "aim" && has("aim")) return { slot: "aim", value: aimWord ?? "centre" };
+  // 1. exact name match (the taught path) — but the VALUE still has to fit;
+  //    a misfit value falls through to value-kind rescue instead of lying.
+  if (n === "power" && has("power") && num !== null) return { slot: "power", value: num };
+  if (n === "aim" && has("aim") && aimWord) return { slot: "aim", value: aimWord };
   // 2. value-kind routing (mis-named variables still visibly work).
   if (aimWord && has("aim")) return { slot: "aim", value: aimWord };
-  if (typeof value === "number" && Number.isFinite(value) && has("power"))
-    return { slot: "power", value };
-  // 3. single-slot lesson: any set drives the one slot.
+  if (num !== null && has("power")) return { slot: "power", value: num };
+  // 3. single-slot lesson: any FITTING set drives the one slot; an unfitting
+  //    write stays a plain variable (no-op) rather than corrupting the slot.
   if (slots.length === 1) {
-    return slots[0] === "power"
-      ? { slot: "power", value: Number(value) }
-      : { slot: "aim", value: aimWord ?? "centre" };
+    if (slots[0] === "power" && num !== null) return { slot: "power", value: num };
+    if (slots[0] === "aim" && aimWord) return { slot: "aim", value: aimWord };
   }
   return null;
 }
