@@ -61,7 +61,8 @@
           }
         ],
         "body": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
-      }
+      },
+      "teacherNote": "Nothing to build — the story recruits them: the Shadow is snuffing the beacons and Vega picks the player to relight the city by dawn. The five-skills slide (Aim, Power, Timing, Read, Signal) is the night's syllabus — name each one and promise a rooftop per skill. Watch for: skimming to get to the bow — thirty seconds of 'you're the one with the eyes' framing buys real investment in the harder middle steps."
     },
     {
       "id": "light-the-first-beacon",
@@ -250,7 +251,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: two glide blocks under the flag — to (-50, 30), then (60, -40) — matching each beacon's printed label; aim only, no shooting yet. Coordinates doing real work: x is left/right, y is up/down, (0, 0) is dead centre. Watch for: a flipped minus sign or swapped x/y sending the aim the wrong way — have them read the beacon's label aloud and match it digit for digit, signs included."
     },
     {
       "id": "beat-the-breakers",
@@ -363,7 +365,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: put loose the arrow INSIDE the when-SPACE block, keep the take shots block under the flag, then Run and press SPACE. The point is the event: the shot waits for the player's cue instead of running by itself. Watch for: the shoot block left under the green flag, or the take shots block tossed out so nothing can fire — ask 'who decides the exact moment the arrow flies?'"
     },
     {
       "id": "power-the-grid",
@@ -575,7 +578,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: inside when-SPACE, right after loose the arrow, add 'add 200 to score'; Run and press SPACE three times — 200 + 200 + 200 banks the 600 volts. The score variable is the new idea: a box that remembers the running total between shots. Watch for: the add-score block sitting outside the when-SPACE so the total never moves — ask 'how many 200s make 600?' and watch the scoreboard together after each press."
     },
     {
       "id": "vegas-check",
@@ -660,7 +664,8 @@
         "motion",
         "events",
         "variables"
-      ]
+      ],
+      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three beacons at 200 volts reach 600. A quick pulse-check on motion, events and variables before the if/else rooftops get harder. Watch for: guess-tapping — vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop before revealing."
     },
     {
       "id": "read-the-live-wire",
@@ -918,7 +923,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: inside when-SPACE, three ifs in a row — touching gold? add 200; touching red? add 150; touching blue? add 100 — while the aim tours the rings; three shots make exactly 450. First conditionals: each if asks its yes/no question at the moment of the shot, so every landing scores its true value. Watch for: only the starter's gold if getting attention, so the score sticks at 200 — ask 'which shots earned nothing?' and add an if per ring rather than editing the gold one."
     },
     {
       "id": "the-turret-misfires",
@@ -1237,7 +1243,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: the turret's 200-volt rule checks the wrong ring (black instead of gold) — flip that one dropdown back to gold and the total climbs to 450. Debugging taught straight: Run, watch which shot fails, find the one wrong step, fix it. Watch for: rewiring point values or rebuilding all three rules — everything else is correct; ask 'which shot landed but paid nothing?' and let that walk them to the one broken if."
     },
     {
       "id": "clear-the-whole-panel",
@@ -1717,7 +1724,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: cover EVERY ring — four ifs (gold 200, red 150, blue 100, black 50) inside when-SPACE — then end the handler with a glide to pick random -58 to 58 for x and y so the aim jumps before the next shot; five shots reach 600. The idea is coding for the unpredictable: you can't choose where a random aim lands, so you handle every case and no shot is wasted. Watch for: a missing ring's if — an arrow landing there banks nothing; when the total stalls, ask 'which ring did that arrow hit, and where's OUR rule for it?'"
     },
     {
       "id": "signal-the-city",
@@ -1949,7 +1957,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: inside when-SPACE, score the hit first (the gold if is pre-built), then drop the signal block right after add-to-score; Run, press SPACE, and one broadcast lights every listening rooftop together. Broadcast is the new power: one message, many listeners, no aiming at each roof. Watch for: the signal placed outside the if or before the score — the story logic is charge the beacon FIRST, then send the all-clear."
     },
     {
       "id": "the-tallest-tower",
@@ -2250,7 +2259,8 @@
           ]
         }
       },
-      "whatYoullLearn": "Combine motion, events, conditionals and variables, and cover every case so unpredictable situations can't beat you."
+      "whatYoullLearn": "Combine motion, events, conditionals and variables, and cover every case so unpredictable situations can't beat you.",
+      "teacherNote": "Answer: the whole game in one program — take shots under the flag, and inside when-SPACE the full if-chain (gold 200, red 150, blue 100, black 50) banking into score; aim for gold through the drift and win 2 of 3 rounds against the Shadow's random spray. The finale composes motion, events, conditionals and variables, and 'cover every case' is exactly why skill beats luck. Watch for: rebuilding from memory and dropping a ring or a value — losing a round is recoverable; ask 'which arrows paid nothing?' before anyone blames the aim."
     },
     {
       "id": "the-marksmans-test",
@@ -2383,7 +2393,8 @@
         "broadcasting",
         "randomness",
         "debugging"
-      ]
+      ],
+      "teacherNote": "Answers: if touching gold; run it, watch, find the bug; pick random; broadcast the all-clear; aim and read every ring. Five questions, one per power — the last consolidation before the title is earned. Watch for: racing through — for each question ask 'which rooftop was that?' so every answer re-attaches to the night's story, not just the words."
     },
     {
       "id": "you-are-hawkeye",
@@ -2435,7 +2446,8 @@
         "conditionals",
         "broadcasting",
         "debugging"
-      ]
+      ],
+      "teacherNote": "Nothing to build — the city relights, the crowd chants, and the child gets the name. Run the recap as call-and-response ('where did we use this tonight?') so each of the five powers lands on its mission moment: the first beacon, the breakers, Main Street, the live ring, the all-clear. Watch for: ending at the cheer and skipping the recap — the naming-it-back minutes are where five skills become theirs."
     }
   ]
 }

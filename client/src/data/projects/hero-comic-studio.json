@@ -68,7 +68,8 @@
       "theory": {
         "title": "Every hero has an origin",
         "body": "Modern apps are built as a **pipeline**: pictures and words go **in**, code runs in the middle, and a finished product comes **out**. Today you do both jobs, the artist who directs the art AND the developer who writes the code.\n\n![How a comic pipeline works](/demo/comic/welcome-pipeline.png){full}\n\n## Four answers you will reuse everywhere\n\nBefore any art or code, lock in who your hero is: a **name**, one **real detail** about you, a **power**, and a signature **colour**. These four answers are your inputs, and they come back again and again, first in the AI art, then in the Python you write. Your colour even becomes a line of code you type by hand.\n\n![Your four hero answers](/demo/comic/welcome-steps.png){full}\n\nPick a detail that is really you, your actual glasses or hoodie. It makes the hero feel like you."
-      }
+      },
+      "teacherNote": "Answer: fill the four boxes — hero name, one REAL personal detail, a power, a signature colour; there is no wrong entry. These four answers are the inputs the whole pipeline reuses: first in the AI art, then in the Python, where the colour literally becomes a line of code. Watch for: generic details ('cool hair') — push for something actually theirs (their real glasses, their real hoodie); that's what makes the hero feel like them six steps from now."
     },
     {
       "id": "summon-hero",
@@ -110,7 +111,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: read the pre-filled prompt, add ONE word of their own (mood or style), then Generate — the portrait saves as hero.png and everything later builds on it. The teachable moment: the AI draws the words literally, so change the words, change the picture. Watch for: 'it missed my glasses' treated as bad luck — the fix is never re-rolling the same words; ask 'is it IN your prompt?' and have them add the missing word before generating again."
     },
     {
       "id": "signal-lock",
@@ -153,7 +155,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: just Generate — hero.png rides along as the source image, so the AI redraws the SAME hero across the four moments of the 2x2 strip. The concept is consistency: four separate asks give four strangers; one attached source locks the identity (and one 2x2 image costs about a quarter of four calls). Watch for: shrugging past WHY the picture is attached — ask the check question out loud before they generate: 'what happens to your hero's face without the source?'"
     },
     {
       "id": "first-code",
@@ -175,7 +178,8 @@
         "title": "Run it, then change it",
         "body": "Code is a list of instructions that run **top to bottom**, and it is just text you can edit. You will run a short program, read what it prints, then change one word and run it again. That edit, run, read loop is most of a programmer's day.\n\n## A picture is a grid of pixels\n\nZoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is just how many across and how many down, like `(1024, 1024)`.\n\n![A picture is a grid of pixels](/demo/comic/slice-grid-w.png){full}\n\n## Code is exact words, like a prompt\n\n```python\nimg = Image.open('strip.png')\n```\n\n`Image.open('strip.png')` opens the file with **exactly** that name. Change the name inside the quotes and you open a different file.\n\n![Change the words, change the file](/demo/comic/fix-words.png){full}\n\nTap **Run**, read the two sizes it prints, then change one filename and Run again. You cannot break anything."
       },
-      "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)"
+      "intendedSolution": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero size:', hero.size)\n\nfname = 'strip.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)",
+      "teacherNote": "Answer: Run as-is first (it prints the hero's size), then change 'hero.png' to 'strip.png' on the marked line and Run again. This is the edit-run-read loop that IS programming, plus the rule that code is exact text: the filename in the quotes is the file you get. Watch for: fear of breaking something — say 'you cannot break anything here' and mean it; on a typo inside the quotes the error names the missing file, so have them read the message aloud instead of fixing it for them."
     },
     {
       "id": "cut-panels",
@@ -220,7 +224,8 @@
           ]
         }
       },
-      "intendedSolution": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\npanel1 = strip.crop((0, 0, pw, ph)); panel1.save('panel1.png')\npanel2 = strip.crop((pw, 0, w, ph)); panel2.save('panel2.png')\npanel3 = strip.crop((0, ph, pw, h)); panel3.save('panel3.png')\npanel4 = strip.crop((pw, ph, w, h)); panel4.save('panel4.png')"
+      "intendedSolution": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\npanel1 = strip.crop((0, 0, pw, ph)); panel1.save('panel1.png')\npanel2 = strip.crop((pw, 0, w, ph)); panel2.save('panel2.png')\npanel3 = strip.crop((0, ph, pw, h)); panel3.save('panel3.png')\npanel4 = strip.crop((pw, ph, w, h)); panel4.save('panel4.png')",
+      "teacherNote": "Answer: panel 3's corners become (0, ph, pw, h), and panel 4 is two new lines using (pw, ph, w, h) plus its save — crop takes a box from corner to corner. The trap this step exists for: on screens (0, 0) is the TOP-left and y grows DOWNWARD, backwards from maths class. Watch for: panel 3 'fixed' but still identical to panel 1 — ask 'which corner does bottom-left START at?' and have them touch the screen: across is x, down is y."
     },
     {
       "id": "loop-seal",
@@ -265,7 +270,8 @@
           ]
         }
       },
-      "intendedSolution": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
+      "intendedSolution": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)",
+      "teacherNote": "Answer: for i in range(1, 5): with the three sealing lines indented inside, filenames swapped to f'panel{i}.png' and f'panel{i}_b.png'. Two ideas land: a loop replaces copy-paste (four by hand, then forty, doesn't scale), and range(1, 5) runs i = 1, 2, 3, 4 — it stops BEFORE 5. Watch for: lines not indented into the loop, and a hardcoded 'panel1.png' left inside so panel 1 gets sealed four times — ask 'what changes each turn, and where does i go?'"
     },
     {
       "id": "assemble-page",
@@ -310,7 +316,8 @@
           ]
         }
       },
-      "intendedSolution": "from PIL import Image\n\np1 = Image.open('panel1_b.png')\np2 = Image.open('panel2_b.png')\np3 = Image.open('panel3_b.png')\np4 = Image.open('panel4_b.png')\n\npw, ph = p1.size\npage = Image.new('RGB', (pw * 2, ph * 2), \"{color}\")\n\npage.paste(p1, (0, 0))\npage.paste(p2, (pw, 0))\npage.paste(p3, (0, ph))\npage.paste(p4, (pw, ph))\n\npage.save('comic_page.png')\nprint('assembled the comic page')"
+      "intendedSolution": "from PIL import Image\n\np1 = Image.open('panel1_b.png')\np2 = Image.open('panel2_b.png')\np3 = Image.open('panel3_b.png')\np4 = Image.open('panel4_b.png')\n\npw, ph = p1.size\npage = Image.new('RGB', (pw * 2, ph * 2), \"{color}\")\n\npage.paste(p1, (0, 0))\npage.paste(p2, (pw, 0))\npage.paste(p3, (0, ph))\npage.paste(p4, (pw, ph))\n\npage.save('comic_page.png')\nprint('assembled the comic page')",
+      "teacherNote": "Answer: two lines from the pattern — page.paste(p3, (0, ph)) and page.paste(p4, (pw, ph)) — each panel returning to the corner it was cut from. Paste is crop in reverse on the SAME coordinate map; that 'one map, both directions' is the aha. Watch for: swapped corners scrambling the page — the preview shows it instantly; ask 'where was this panel cut FROM?' rather than handing over the numbers."
     },
     {
       "id": "sign-cover",
@@ -332,7 +339,8 @@
         "title": "Same map, new power",
         "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x` (how far from the **left**); the second is `y` (how far **down**, so small `y` means **high up**). Keeping `x` the **same** on each line stacks the title neatly down the corner.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\nThe title stacks in **three lines** so even a long name fits: the label at `(40, 40)`, your **name** at `(40, 84)` in a big font, and the byline at `(40, 156)`. Bigger `y` = lower down the cover."
       },
-      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=30)\nname = ImageFont.load_default(size=46)\nsmall = ImageFont.load_default(size=28)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 84), hero_name, fill='white', font=name)\ndraw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)"
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=30)\nname = ImageFont.load_default(size=46)\nsmall = ImageFont.load_default(size=28)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 84), hero_name, fill='white', font=name)\ndraw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)",
+      "teacherNote": "Answer: two draw.text lines from the commented pattern — the hero's name at (40, 84) in the big font, the byline at (40, 156) in the small one. The same coordinate map a third time, now for typography: keeping x at 40 stacks the lines neatly, and a bigger y sits LOWER on the cover. Watch for: surprise that the smaller y is the higher line (y counts down from the top), and loose retyping — the commas and double brackets are load-bearing, so copy the pattern exactly."
     },
     {
       "id": "bind-book",
@@ -376,7 +384,8 @@
           ]
         }
       },
-      "intendedSolution": "from PIL import Image\n\ncover = Image.open('cover_signed.png').convert('RGB')\npage = Image.open('comic_page.png').convert('RGB')\n\npages = [cover, page]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('pages caught, ready to bind')"
+      "intendedSolution": "from PIL import Image\n\ncover = Image.open('cover_signed.png').convert('RGB')\npage = Image.open('comic_page.png').convert('RGB')\n\npages = [cover, page]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('pages caught, ready to bind')",
+      "teacherNote": "Answer: pages = [cover, page], then pages[0].save('comic.pdf', save_all=True, append_images=pages[1:]) — Run, and the Download button appears. The concept: list order IS page order — the computer binds what you wrote, not what you meant, and a reversed list makes a wrong-way book with no error at all. Watch for: [page, cover] — a book that opens on the comic page; that silent wrong result is gold, so ask 'did it crash? no — then how would you ever notice?' before they fix it."
     },
     {
       "id": "ship-it",
@@ -414,7 +423,8 @@
             }
           ]
         }
-      }
+      },
+      "teacherNote": "Answer: tap Download next to comic.pdf, then Ship it to my Portfolio — no new code. The word to leave them with is shipping: a finished real thing beats a perfect imaginary one, and most people never get here. Watch for: rushing past the final check — a friend's inconsistent hero is fixed by remixing from ONE source image, and hearing a student teach that back is your proof the big idea stuck."
     }
   ],
   "outcomes": {

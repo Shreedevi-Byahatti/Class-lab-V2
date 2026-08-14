@@ -20,3 +20,33 @@ export const MILESTONE_COL: Record<TrackEvent, "acked_at" | "opened_lesson_at" |
   ack: "acked_at",
   open_lesson: "opened_lesson_at",
 };
+
+// POST /api/whats-new/answers body — a teacher's answers to a post's 3-question
+// read-check, captured AFTER she acknowledged (a separate write, so the ack is
+// never affected). Stored as jsonb on the existing post_reads row (migration 018).
+export const AnswersBody = z.object({
+  slug: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/),
+  answers: z
+    .array(
+      z.object({
+        i: z.number().int().min(0).max(50), // question index
+        picked: z.number().int().min(0).max(50), // chosen option index
+        correctIndex: z.number().int().min(0).max(50), // the correct option index
+      })
+    )
+    .min(1)
+    .max(20),
+});
+
+/** Fold a validated answers array into the jsonb blob stored on post_reads.
+ *  `correct` is RE-DERIVED here (picked === correctIndex), never trusted from a
+ *  client-sent flag, so the stored score is computed server-side. */
+export function buildAnswersBlob(answers: z.infer<typeof AnswersBody>["answers"], nowIso: string) {
+  const items = answers.map((a) => ({ ...a, correct: a.picked === a.correctIndex }));
+  return {
+    at: nowIso,
+    total: items.length,
+    score: items.filter((a) => a.correct).length,
+    items,
+  };
+}

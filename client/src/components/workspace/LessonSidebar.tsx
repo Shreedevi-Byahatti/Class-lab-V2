@@ -181,6 +181,10 @@ export type LessonTask = {
   /** Facilitator-only: the FULL intended solution as Blockly workspace JSON —
    *  rendered as real read-only blocks in the 🗝️ teacher-key popover. */
   solutionBlocks?: object;
+  /** Facilitator-only: the task-level teacher "cheat note" (why this step, what
+   *  to watch for) rendered UNDER the solution in the 🗝️ popover. A step with
+   *  only a note (no solution) still gets the key. Never shown to students. */
+  teacherNote?: string;
   starterCode?: string;
   language?: "python" | "javascript" | "html" | "css" | "p5js";
   validator?: string;
