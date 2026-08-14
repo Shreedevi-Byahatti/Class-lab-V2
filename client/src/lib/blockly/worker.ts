@@ -101,6 +101,10 @@ export type StageHandlers = {
   /** Shootout (ShootoutStage) — the aim/power VARIABLE verbs + the kick.
    *  setAim/setPower write the kid's variables, changePower nudges the number
    *  box (it remembers between kicks), shoot resolves the penalty. No-op safe. */
+  /** (C2) a student-CREATED Blockly variable was set (name = what the kid typed,
+   *  value = what their block computed). The shootout stage routes it onto
+   *  power/aim per the task's `variableSlots`; other stages ignore it. */
+  setVar?(name: string, value: unknown): Promise<void>;
   setAim?(dir: string): Promise<void>;
   setPower?(n: number): Promise<void>;
   changePower?(n: number): Promise<void>;
@@ -513,6 +517,14 @@ export class AppLabRun {
           case "lightRooftops": {
             // Archery receiver payoff — the `when I get` body's visible action.
             if (typeof stage.lightRooftops === "function") await stage.lightRooftops();
+            return reply();
+          }
+          case "setVar": {
+            // Shootout (C2) — a student-created variable was set. The stage
+            // routes it onto power/aim per the task config. Can't win → no halt.
+            // No-op on stages without it (a generic-palette variable stays a
+            // plain JS variable — the local assignment already happened).
+            if (typeof stage.setVar === "function") await stage.setVar(String(msg.name ?? ""), msg.value);
             return reply();
           }
           case "setAim": {

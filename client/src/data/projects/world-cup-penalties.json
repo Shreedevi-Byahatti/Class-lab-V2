@@ -45,7 +45,7 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Set the DREAM, not a mid-match: this is the child's ROAD to a World Cup penalty shootout, taken entirely in CODE. It opens on the goal (the distant trophy); the next slide lays out the four stops to get there, starting at training. Opponents arrive one step at a time (empty goal first, then the keeper).",
+            "teacherNote": "Frame it as the child's road to a World Cup shootout won entirely in code. The trophy comes first, then the four stops. Opponents arrive one step at a time, empty goal first, then the keeper.",
             "caption": "Your road to the **World Cup** starts here! ⚽",
             "say": "Every World Cup ends in one giant moment: a penalty shootout. That is where YOU are headed. But you will not kick with your foot. You will code every kick. Your road to the cup starts right here.",
             "image": "/tiny/football/the-final.png"
@@ -54,7 +54,13 @@
             "type": "concept",
             "interaction": "shootout-pick-player",
             "say": "First, pick YOUR player! This is the striker you will code all the way to the final. Tap the one you want to be.",
-            "teacherNote": "The ownership moment BEFORE any coding: the child picks their striker (two looks). The choice persists and that striker appears in every match. An authored look (the champion kit at the final) still wins, so the reward arc survives."
+            "teacherNote": "The ownership moment before any coding: the child picks their striker. The choice persists and that striker appears in every match. The authored champion kit still arrives at the final."
+          },
+          {
+            "type": "concept",
+            "interaction": "shootout-build-club",
+            "say": "Now build the rest of YOUR club! Pick your keeper, they guard your goal when the other team takes their kicks. Then pick your home stadium, every match is played there.",
+            "teacherNote": "Let them pick a keeper and a stadium, both persist like the striker pick. The keeper appears in the big matches when the rival kicks, the stadium backs every match. If kids agonise over the choice, say any pick works, there is no wrong one."
           },
           {
             "type": "concept",
@@ -69,7 +75,7 @@
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "The contract slide; the world AND the syllabus in one. At each stop say the PROBLEM first, then point at the purple pill: 'that's a real coding idea, with its real name.' Four ideas win the cup; if a kid asks why the top counter says 6, the fifth (AI as a tool) arrives at the champion-shirt step and the sixth (debugging) at the semi-final, where they fix Coach's backwards plan. Come back here whenever a kid asks why we're learning this."
+            "teacherNote": "At each stop say the problem first, then point at the purple pill: a real coding idea. If a kid asks why the counter says 6, AI arrives at the champion-shirt step and debugging at the semi-final. Point back here whenever kids ask why we are learning this."
           },
           {
             "type": "concept",
@@ -78,16 +84,16 @@
               "text": "Your game needs controls. A **variable** is like a box with a name: the program keeps something inside, a number or a word, and remembers it. Your two controls are variables: **power** (a number) and **aim** (a side).",
               "diagram": "variable-boxes"
             },
-            "teacherNote": "Draw two boxes on the board, labelled power and aim; the box is only the PICTURE, so say the word VARIABLE every time you point at one. 'set power to 3' PUTS 3 in the power variable. 'set power to 5' ERASES the 3; a variable holds one value, always the newest. Catch the classic wrong idea now: 'set power to 3' does NOT kick 3 times; it fills the variable (the step-4 quiz checks exactly this). These two variables are all the next two puzzles need."
+            "teacherNote": "Draw two boxes labelled power and aim, and say VARIABLE each time you point at one. Set power to 3 puts 3 in the box; a second set erases it, the newest value stays. Catch the classic wrong idea now: set power to 3 does not kick 3 times."
           }
         ]
       },
-      "teacherNote": "Nothing to build — the story sets the deal (a shootout won entirely in code), the child picks their striker, and the last slide plants variable-as-a-box. Say VARIABLE out loud every time you point at power or aim; the next two puzzles use exactly those two boxes. Watch for: racing past the road-map slide — it's the syllabus you'll point back to whenever someone asks 'why are we learning this?'"
+      "teacherNote": "Nothing to build, the story sets up the shootout and the child picks their club. Say VARIABLE every time you point at power or aim, the next two puzzles make those boxes. Watch for: racing past the road-map slide, it is the syllabus you point back to when kids ask why we are learning this."
     },
     {
       "id": "first-firm-shot",
       "title": "Your first kick",
-      "whatYoullLearn": "SET puts a number in the variable. The kick uses what it holds.",
+      "whatYoullLearn": "You MAKE a variable and name it. SET puts a number inside.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
@@ -100,28 +106,28 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-1",
-      "instructions": "Score your first penalty! 💪 set power to 3, then ⚽ shoot.",
-      "success": "You set your power and score your first penalty in an empty goal.",
-      "intendedSolution": "when 🟢 flag → 💪 set power to 3 → ⚽ shoot. One firm kick, one goal: any power in the green band scores (the goal is empty).",
-      "commonError": "Never sets power, so the kick is too soft and rolls short.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): an EMPTY goal (keeper cover 'none'), goalTarget 1, band [2,5]. The ONLY way to score is 💪 set power to a number in the band; a kick with no power (0) is below the band and rolls short. requireBlockType demands set_power + shoot. ONE kick only: the simplest possible program (flag → set → shoot), no loop, no aim; those arrive in the next steps. Watch for: a kid tapping ⚽ shoot alone and watching the ball roll short — ask 'what number is in the power box right now?' (nothing was put in, so it kicks with 0).",
+      "instructions": "Make your first variable! 📦 make one named power, set power to 3, then ⚽ shoot.",
+      "success": "You made your power variable, set it to 3, and scored in an empty goal.",
+      "intendedSolution": "📦 make a variable and name it power. Then: when 🟢 flag → set power to 3 → ⚽ shoot. One firm kick, one goal: any power in the green band scores (the goal is empty).",
+      "commonError": "Shoots without making or setting the variable, so the kick is power 0 and rolls short.",
+      "teacherNote": "Answer: 📦 make a variable named power, set power to 3 under the flag, then ⚽ shoot. The goal is empty, any power 2 to 5 scores; no set means power 0 and the kick rolls short. Watch for: kids hunting for a ready-made set-power block, there is not one, making the box is the step.",
       "hints": [
-        "Kick off with 💪 set power to 3 under the green flag.",
-        "Then ⚽ shoot! One firm kick is all it takes.",
-        "Watch the meter: your kick must land in the GREEN band."
+        "Open 📦 Variables and tap ＋ make a variable. Name it power.",
+        "Drag set power to 3 under the green flag. That puts 3 in your box.",
+        "Then ⚽ shoot! The kick uses the number inside your box."
       ],
       "theory": {
-        "title": "Set your power",
-        "body": "Power is a number variable. Set it firm, then shoot.",
+        "title": "Make your power variable",
+        "body": "You make the box. You name it. Set fills it, then shoot.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "Make your POWER variable 💪",
-              "text": "**power** is YOUR variable: a box you make and name 'power' to remember your kick. **Set** puts a value inside it, **set power to 3** puts 3 in the power box (the old value is gone, the newest stays). Then ⚽ shoot uses what's inside, and you watch the meter fill. No set means power 0. Too soft.",
+              "text": "A **variable** is a box YOU make and name. In the 📦 drawer, tap **make a variable** and name it **power**. Now you own a box called power! **Set power to 3** puts 3 inside (the old value is gone, the newest stays). Then ⚽ shoot kicks with what's inside. No set means power 0. Too soft.",
               "diagram": "set-replace"
             },
-            "teacherNote": "The slide's three frames are the whole story; put 3 in, 5 replaces it, shoot reads the variable. Then point at the power meter and the green band on the pitch; the kick must land inside it."
+            "teacherNote": "New this step: the child CREATES the variable themselves (the make-a-variable button), it is not pre-made. The slide's frames still tell the whole story; put 3 in, 5 replaces it, shoot reads the box. Then point at the power meter and the green band; the kick must land inside it."
           }
         ]
       },
@@ -135,13 +141,22 @@
           "maxPower": 5
         },
         "powerMax": 5,
+        "variableSlots": [
+          "power"
+        ],
         "requireBlockType": [
-          "shootout_set_power",
+          "variables_set",
           "shootout_shoot"
         ],
-        "forcingHint": "A soft tap rolls short! Use 💪 set power to 3, then ⚽ shoot."
+        "forcingHint": "Nothing in the power box! 📦 make a variable named power, set power to 3, then ⚽ shoot."
       },
       "solutionBlocks": {
+        "variables": [
+          {
+            "name": "power",
+            "id": "varPowerL2"
+          }
+        ],
         "blocks": {
           "languageVersion": 0,
           "blocks": [
@@ -152,10 +167,23 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "shootout_set_power",
-                  "id": "tp1",
+                  "type": "variables_set",
+                  "id": "tvs1",
                   "fields": {
-                    "POWER": "3"
+                    "VAR": {
+                      "id": "varPowerL2"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "tvn1",
+                        "fields": {
+                          "NUM": 3
+                        }
+                      }
+                    }
                   },
                   "next": {
                     "block": {
@@ -173,7 +201,7 @@
     {
       "id": "past-the-keeper",
       "title": "Place it past the keeper",
-      "whatYoullLearn": "Variables hold choices too. Set aim to pick a side.",
+      "whatYoullLearn": "Variables hold choices too. Your aim box picks a side.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
@@ -185,15 +213,15 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-2",
-      "instructions": "Keeper Kova guards the CENTRE! 🎯 aim left or right, 💪 power 3, ⚽ shoot.",
-      "success": "You aim to a side, away from the keeper, and place your penalty past him.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3 → ⚽ shoot. One kick: the keeper guards the centre, so a firm kick aimed to a side beats him.",
-      "commonError": "Leaves the aim in the middle (the default), so the keeper standing in the centre catches the kick.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L2): keeper cover 'centre', band [2,5], goalTarget 1. A default (centre) kick is caught, so the child MUST 🎯 set aim to a side; the aim VARIABLE gets its own rung with ONE kick (mirrors step 2's one-kick shape; the 🔁 loop debuts at raise-your-game). requireBlockType demands set_aim + set_power + shoot. Watch for: the aim left at centre out of habit, straight into Kova's gloves — ask 'where is he standing, and what should the aim box hold?'",
+      "instructions": "Kova guards the CENTRE! 📦 make aim and power, set aim to a side, power 3, ⚽ shoot.",
+      "success": "You made an aim variable, pointed it away from the keeper, and scored.",
+      "intendedSolution": "📦 make TWO variables: aim and power. Then: when 🟢 flag → set aim to ◀ left (or right ▶), set power to 3 → ⚽ shoot. Aim holds a CHOICE, power holds a NUMBER; Kova guards the centre, so a firm kick aimed to a side beats him.",
+      "commonError": "Never sets the aim variable, so the kick goes down the middle, straight into Kova's gloves.",
+      "teacherNote": "Answer: make TWO variables, aim and power, set aim to a side and power to 3, then ⚽ shoot; Kova guards the centre. Only a box named exactly aim gets the side picker, so if the set block shows a number, rename the variable to aim. Setting only aim leaves power 0 and the kick rolls short.",
       "hints": [
-        "The keeper guards the centre. 🎯 set aim to left or right to go around him.",
-        "Keep your 💪 power firm (3) so it still reaches the net.",
-        "Then ⚽ shoot, one perfectly placed penalty!"
+        "Make TWO boxes in 📦 Variables: name one aim, name one power.",
+        "Set aim to ◀ left or right ▶. Kova is standing in the centre!",
+        "Set power to 3, then ⚽ shoot. A firm kick to a side beats him."
       ],
       "theory": {
         "title": "Aim to a side",
@@ -210,10 +238,10 @@
             "type": "concept",
             "explainer": {
               "term": "Make an AIM variable 🎯",
-              "text": "**aim** is another variable you make and name. Some variables hold a **choice**, not a number: aim holds left, centre or right, and the kick goes where aim points. Set aim to a side Kova is NOT on, and watch it go.",
+              "text": "Make a second box and name it **aim**. Some variables hold a **choice**, not a number: a box named aim gets left, centre or right on its set block, and the kick goes where aim points. Set aim to a side Kova is NOT on, and watch it go.",
               "diagram": "aim-choice"
             },
-            "teacherNote": "Introduce aim as a second kind of variable: power holds a NUMBER, aim holds a CHOICE. Trace the picture left to right: the block puts 'left' in the aim variable, and the kick follows aim to the open side. Ask 'why not centre?'; Kova is standing there. The next puzzle is exactly this picture: set aim away from him, then shoot."
+            "teacherNote": "The child creates BOTH boxes here, each step starts on a fresh canvas. Power holds a NUMBER, aim holds a CHOICE, and only a box named aim offers the side picker on its set block. Ask 'why not centre?', Kova is standing there."
           },
           {
             "type": "concept",
@@ -234,14 +262,28 @@
         },
         "powerMax": 5,
         "keeperName": "Keeper Kova",
+        "variableSlots": [
+          "aim",
+          "power"
+        ],
         "requireBlockType": [
-          "shootout_set_aim",
-          "shootout_set_power",
+          "variables_set",
+          "shootout_aim_value",
           "shootout_shoot"
         ],
-        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
+        "forcingHint": "Kova guards the middle! 📦 make aim and power, set aim to a side, set power to 3, then ⚽ shoot."
       },
       "solutionBlocks": {
+        "variables": [
+          {
+            "name": "aim",
+            "id": "varAimL3"
+          },
+          {
+            "name": "power",
+            "id": "varPowerL3"
+          }
+        ],
         "blocks": {
           "languageVersion": 0,
           "blocks": [
@@ -252,17 +294,43 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "shootout_set_aim",
-                  "id": "ta2",
+                  "type": "variables_set",
+                  "id": "tva2",
                   "fields": {
-                    "AIM": "left"
+                    "VAR": {
+                      "id": "varAimL3"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "shadow": {
+                        "type": "shootout_aim_value",
+                        "id": "tvav2",
+                        "fields": {
+                          "AIM": "left"
+                        }
+                      }
+                    }
                   },
                   "next": {
                     "block": {
-                      "type": "shootout_set_power",
-                      "id": "tp2",
+                      "type": "variables_set",
+                      "id": "tvp2",
                       "fields": {
-                        "POWER": "3"
+                        "VAR": {
+                          "id": "varPowerL3"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "tvpn2",
+                            "fields": {
+                              "NUM": 3
+                            }
+                          }
+                        }
                       },
                       "next": {
                         "block": {
@@ -297,6 +365,9 @@
         "beats": [
           {
             "type": "question",
+            "concept": "variables",
+            "level": "recognize",
+            "objective": "Set stores a value in the variable; shoot takes the kick.",
             "teacherNote": "SET semantics: it stores a value in the variable. It does NOT kick; shoot does. The classic mix-up is thinking blocks 'do the action' rather than 'set the memory'.",
             "caption": "What does 💪 set power to 3 do?",
             "say": "Coach asks: when your program runs 💪 set power to 3, what actually happens?",
@@ -308,12 +379,16 @@
               },
               {
                 "label": "Kicks the ball 3 times",
-                "feedback": "Not quite. Set only fills the variable. Shoot kicks, one time. Try again."
+                "feedback": "Not quite. Set only fills the variable. Shoot kicks, one time. Try again.",
+                "misconception": "Thinks set DOES the action instead of filling the variable."
               }
             ]
           },
           {
             "type": "question",
+            "concept": "variables",
+            "level": "apply",
+            "objective": "Trace two sets: the newest value replaces the old one.",
             "teacherNote": "Trace-a-program item: power is set twice (3 then 5); the newest value wins, so shoot uses 5. Tests that set REPLACES; the '8' distractor catches the set-vs-change (add) misconception.",
             "caption": "💪 set power to 3, then 💪 set power to 5, then ⚽ shoot. What power kicks?",
             "say": "Coach asks: you set power twice, then shoot. Which power does the kick use?",
@@ -325,16 +400,21 @@
               },
               {
                 "label": "3, the first value",
-                "feedback": "Not quite. Set replaces the old value, so the newest, 5, wins. Try again."
+                "feedback": "Not quite. Set replaces the old value, so the newest, 5, wins. Try again.",
+                "misconception": "Thinks the first set sticks; set actually replaces."
               },
               {
                 "label": "8, both added up",
-                "feedback": "No. Set replaces, it does not add. The power is 5. Try again."
+                "feedback": "No. Set replaces, it does not add. The power is 5. Try again.",
+                "misconception": "Confuses set (replace) with change (add)."
               }
             ]
           },
           {
             "type": "question",
+            "concept": "variables",
+            "level": "recognize",
+            "objective": "Know the two kinds: aim holds a choice, power holds a number.",
             "teacherNote": "Aim holds a CHOICE (left/centre/right), power holds a NUMBER; the two variable kinds from the training camp.",
             "caption": "What kind of variable is aim?",
             "say": "Coach asks: what IS aim?",
@@ -346,13 +426,14 @@
               },
               {
                 "label": "A number variable",
-                "feedback": "That's power. Aim holds a CHOICE. Try again."
+                "feedback": "That's power. Aim holds a CHOICE. Try again.",
+                "misconception": "Mixes up the two boxes: power is the number, aim is the choice."
               }
             ]
           }
         ]
       },
-      "teacherNote": "Answers: set PUTS 3 in the variable (it does not kick); the newest set wins, so the kick uses 5; aim holds a CHOICE while power holds a number. These three catch the classic wrong ideas — 'set means kick 3 times' and 'two sets add to 8' — before the loop act builds on variables. Watch for: quick guess-taps — hands-up vote first, and if a wrong answer draws votes, redraw the two labelled boxes on the board instead of re-explaining in words."
+      "teacherNote": "Answers: set puts 3 in the variable and does not kick; the newest set wins, so the kick uses 5; aim holds a choice, power holds a number. Watch for quick guess-taps: hands-up vote first, and if a wrong answer draws votes, redraw the two labelled boxes on the board."
     },
     {
       "id": "raise-your-game",
@@ -374,7 +455,7 @@
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
       "intendedSolution": "🎯 aim to a side (Kova guards the centre) and 💪 set power to 1, then a 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power climbs 1 (kick in [1,2]), 2 ([2,3]), 3 ([3,4]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +1 each kick: [1,2], [2,3], [3,4]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 1, 2, 3 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Fully STARTERLESS: the child builds 🎯 set aim + 💪 set power 1 + the 🔁 repeat 3 [shoot, change power 1] from the shootout-3 palette. Watch for: one fixed power for all three kicks — don't correct it; ask 'which single number fits 1-2, 2-3 AND 3-4?' (none — that's exactly why CHANGE exists).",
+      "teacherNote": "Answer: aim to a side, set power 1, then repeat 3 holding shoot and change power by 1, so power climbs 1, 2, 3. The goal window climbs every kick and the checker demands a change-power block, so one fixed power cannot pass. If a kid tries it, ask 'which single number fits all three windows?'",
       "hints": [
         "Kova guards the centre, so 🎯 set aim to a side, then 💪 set power to 1.",
         "Put ⚽ shoot then 💪 change power by 1 INSIDE the 🔁 repeat 3.",
@@ -389,7 +470,7 @@
             "caption": "Coach's call: **raise your game**! 📣",
             "say": "Coach pulls you aside. 'Kova jumps higher after every kick. One power will not work. Your number must CLIMB with him. CHANGE adds 1 to the variable each kick: 1, 2, 3. One 🔁 loop takes all three kicks.'",
             "image": "/tiny/football/gaffer-call.png",
-            "teacherNote": "The bridge from the quiz (the recap card moved here as the hook): SET is mastered, now the keeper climbs each kick, so the power must CHANGE. Point at the climbing green band on the meter during the run."
+            "teacherNote": "The bridge from the quiz: SET is mastered, now the keeper climbs each kick, so the power must CHANGE. Point at the climbing green band on the meter during the run."
           },
           {
             "type": "concept",
@@ -398,7 +479,7 @@
               "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change power inside. Three kicks, one loop. And CHANGE? It ADDS to the variable: set replaces, change adds.",
               "diagram": "repeat-kicks"
             },
-            "teacherNote": "The loop's DEBUT (one kick per step until now). It arrives exactly when stacking would hurt: three kicks × two blocks. Registry: loops."
+            "teacherNote": "The loop's debut, one kick per step until now. It arrives exactly when stacking would hurt: three kicks, two blocks each."
           }
         ]
       },
@@ -510,7 +591,7 @@
       "success": "You keep five kicks in the green band and score more than the Rivals.",
       "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Power 3 sits in the green band (2-4): past the keeper, under the bar. You score 5, the Rivals score 3.",
       "commonError": "Blasts power 5, every kick flies over the LOW crossbar, or aims centre into the keeper; the Rivals' 3 goals win.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L4): best-of-5 vs rivalPlan [t,t,t,f,f] (rival scores 3), keeper centre, band [2,4] under cap 5; the NEW idea: power now has a SWEET SPOT. Too soft (1) is caught, too hard (5) flies over the bar, so 'always max power' finally fails. The sweep proves centre-aim, soft (1) and over-power (5) all LOSE; aim-side + power 2-4 wins 5-3. This completes the power triad: soft / sweet spot / over. Watch for: the kid who blasts power 5 — let the first kick fly over the low bar, then ask 'too soft or too hard?'; the fix is a number inside the green band, not more muscle.",
+      "teacherNote": "Answer: aim to a side, set power 3, repeat 5 with shoot inside; the Rivals score 3, you win 5-3. Power now has a sweet spot: 1 is caught, 5 flies over their low bar, only 2 to 4 scores. If a kid blasts power 5, let the first kick fly over, then ask 'too soft or too hard?'",
       "hints": [
         "Call it first: what happens at power 5? It flies OVER their low bar!",
         "Keeper Kova guards the centre. 🎯 set aim to left.",
@@ -522,13 +603,13 @@
         "beats": [
           {
             "type": "concept",
-            "say": "The last hurdle before the World Cup: the qualifier against the Rivals! Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your repeat runs it five times.",
+            "say": "The last hurdle before the World Cup: the qualifier against the Rivals! Your build is SMALLER than last time, one loop with just the kick inside. The match is the big part: five kicks each against a real rival, most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your repeat runs it five times.",
             "explainer": {
-              "term": "The qualifier: five kicks each 🆚",
-              "text": "Beat the Rivals and you QUALIFY for the World Cup. Five kicks each, most goals wins. **Careful: their crossbar sits LOW, so power 5 flies over the bar.**",
+              "term": "Smaller build, bigger match 🆚",
+              "text": "Beat the Rivals and you QUALIFY for the World Cup. Your program is SHORTER this time: one 🔁 repeat with ⚽ shoot inside. The match is bigger: five kicks each, a live rival, most goals wins. **Careful: their crossbar sits LOW, so power 5 flies over the bar.**",
               "diagram": "qualifier-board"
             },
-            "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards; watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it. Win here = QUALIFIED, the part-one finish line."
+            "teacherNote": "Name the shape out loud, smaller build, bigger match, so nobody hunts for a new block: this step tests the VALUES in the variables, not new syntax. Point out the rival's scoreboard and the LOW crossbar before they run."
           },
           {
             "type": "concept",
@@ -639,7 +720,7 @@
       "success": "The referee runs your rule two rounds in a row. Two whistles, two goals.",
       "intendedSolution": "Inside 🔔 when the whistle blows: 💪 set power to 3; ⚽ shoot. The ref fires your handler each round and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven; the 🔔 when the whistle blows hat auto-runs each round and fires the kid's rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Kova stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block; the default centre kick sails past him, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands when_whistle + set_power + shoot. Watch for: the kick built under the green flag out of old habit, so 'nothing happens' — ask 'who takes the kicks now, you or the ref?' and move the blocks INSIDE the whistle rule.",
+      "teacherNote": "Answer: put set power 3 and shoot INSIDE the when-the-whistle-blows block; blocks outside it never run. There is no aim block this step, Kova stands left and the default centre kick beats him. If nothing happens, the kick is under the green flag: ask 'who takes the kicks now, you or the ref?'",
       "hints": [
         "The referee blows the whistle every round. What should happen each time it blows?",
         "The ref runs your whistle rule. You write the kick just once.",
@@ -755,7 +836,7 @@
       "success": "You read the keeper's early jump and aim where he isn't. Two goals win the quarter-final.",
       "intendedSolution": "Inside 🔔 when the whistle blows: ❓ if 🧤 is the keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. He commits as the whistle blows; read him each round and the open side is always there. Score 2 of 3 to go through.",
       "commonError": "Aims the same way every round instead of reading. Read 🧤 first, then aim away.",
-      "teacherNote": "Forgiving win, 2 of 3 (per Suneet). The telegraph keeper commits to plan [left, centre, right] as each whistle blows; a perfect read scores all three, and the 2-of-3 target forgives one slip so a first if/else attempt isn't punished by a single misread. The 🧤 read + if/else is still REQUIRED (requireBlockType demands keeper_diving + controls_if), and the strict all-or-nothing test is the FINAL (step 12, 5 of 5, a tie loses). Playtest T8 proves the read wins and the blocks are required. Watch for: a fixed aim that scores once and gets kept — ask after every round 'where did he jump THIS time?'; the 2-of-3 target forgives one misread, so keep a slip light.",
+      "teacherNote": "Answer: inside the whistle rule, if 'keeper on the left?' then aim right, else aim left, then power 3 and shoot. Scoring 2 of 3 wins on purpose, one misread is forgiven, but the checker still requires the sensor and the if/else. If a fixed aim scores once, ask after every round 'where did he jump THIS time?'",
       "hints": [
         "He picks his corner BEFORE your kick. Watch him move when the whistle blows.",
         "Ask 🧤 is the keeper on the left? again every round.",
@@ -784,7 +865,7 @@
                 "Your game: 🧤 keeper on the left? YES → aim right, NO → aim left"
               ]
             },
-            "teacherNote": "The FIRST if/else the child ever builds; teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
+            "teacherNote": "The first if/else the child ever builds, teach the shape here. The sensor block only fits in the IF slot."
           },
           {
             "type": "concept",
@@ -908,7 +989,7 @@
     {
       "id": "knockout-check",
       "title": "Coach's check: before the semi-final",
-      "whatYoullLearn": "Check: loops, events and if/else.",
+      "whatYoullLearn": "Check: events, if/else and loops, on real blocks.",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 3,
@@ -917,14 +998,17 @@
         "conditionals",
         "loops"
       ],
-      "instructions": "Coach has three quick questions before the semi-final.",
+      "instructions": "Coach has four quick questions before the semi-final.",
       "stageType": "teach",
       "theory": {
         "title": "Coach's check: before the semi-final",
-        "body": "Three questions before the semi-final.",
+        "body": "Four questions before the semi-final.",
         "beats": [
           {
             "type": "question",
+            "concept": "events",
+            "level": "recognize",
+            "objective": "Know the rule: an event runs only the blocks inside it.",
             "teacherNote": "Event scope: only blocks INSIDE the when-the-whistle-blows rule run each round; a block left outside it is skipped.",
             "caption": "Only the blocks INSIDE 🔔 when the whistle blows run each round. A block sits OUTSIDE it. Does it run?",
             "say": "The referee runs what is inside your when-the-whistle-blows rule. A block is floating outside it. Does that outside block run when the whistle blows?",
@@ -943,24 +1027,64 @@
           },
           {
             "type": "question",
-            "teacherNote": "Loops: ONE ⚽ shoot inside 🔁 repeat 5 = five kicks (write once, run many).",
-            "caption": "🔁 repeat 5 runs the block inside it 5 times. ONE ⚽ shoot is inside. How many kicks?",
-            "say": "Your 🔁 repeat 5 has just ONE ⚽ shoot block inside it. It runs the inside 5 times. How many kicks does the program take?",
+            "concept": "events",
+            "level": "apply",
+            "objective": "Trace real code: a loose block never runs, so the inside set wins.",
+            "teacherNote": "Answer: power is 3. The loose set-power-5 hangs under no hat and the engine runs only blocks under a hat, so it never runs; point at the GAP between the rule and the loose block. The 5 distractor thinks the loose block runs last; the 8 distractor adds the two sets.",
+            "caption": "Read the real blocks. What is power after the whistle blows?",
+            "say": "Look at the real blocks on the slide. The whistle rule sets power to 3. Below it floats a loose block, set power to 5, connected to nothing. The whistle blows. What is power?",
+            "blocks": {
+              "blocks": {
+                "languageVersion": 0,
+                "blocks": [
+                  {
+                    "type": "event_when_whistle",
+                    "id": "q2hat",
+                    "inputs": {
+                      "DO": {
+                        "block": {
+                          "type": "shootout_set_power",
+                          "id": "q2p3",
+                          "fields": {
+                            "POWER": "3"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "shootout_set_power",
+                    "id": "q2p5",
+                    "fields": {
+                      "POWER": "5"
+                    }
+                  }
+                ]
+              }
+            },
             "options": [
               {
-                "label": "5 kicks",
+                "label": "3, the loose block never runs",
                 "correct": true,
-                "feedback": "Right! Write once, run many. The loop repeats what is inside."
+                "feedback": "Right! Only blocks INSIDE the whistle rule run. The loose set-power-5 is skipped, so power stays 3."
               },
               {
-                "label": "1 kick",
-                "feedback": "The loop re-runs its inside: one shoot in repeat 5 kicks 5 times. Try again.",
-                "misconception": "Counts the blocks written, not the times the loop runs them."
+                "label": "5, the loose block runs last",
+                "feedback": "That block is connected to nothing, so it never runs at all. Power is 3. Try again.",
+                "misconception": "Thinks a loose, disconnected block still runs after the program."
+              },
+              {
+                "label": "8, both add together",
+                "feedback": "Set replaces, it does not add. And the loose block never even runs. Power is 3. Try again.",
+                "misconception": "Adds the two set values instead of tracing which set actually runs."
               }
             ]
           },
           {
             "type": "question",
+            "concept": "conditionals",
+            "level": "apply",
+            "objective": "Trace an if/else: YES runs THEN, so aim away from the keeper.",
             "teacherNote": "Branch semantics: keeper on the left = YES = the THEN branch = 🎯 aim right (aim AWAY from the keeper). NO would run ELSE.",
             "caption": "❓ if 🧤 keeper on the left? then 🎯 aim RIGHT, else 🎯 aim LEFT. The keeper IS on the left. Which aim runs?",
             "say": "Read the if: when the keeper is on the left, it aims RIGHT, otherwise it aims LEFT. This round the keeper is on the left. Which aim runs?",
@@ -976,10 +1100,92 @@
                 "misconception": "Swaps THEN and ELSE."
               }
             ]
+          },
+          {
+            "type": "question",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Trace a loop that changes a variable: repeat 3 x (change power by 1) turns power 2 into 5.",
+            "teacherNote": "Answer: 5. Power starts at 2 and the loop adds 1 three times (2+3=5). The 3 distractor thinks the loop runs once; the 6 distractor multiplies 2 by 3 instead of tracing.",
+            "caption": "Start power at 2, then 🔁 repeat 3 with ➕ add 1 inside. What is power at the end?",
+            "say": "Last one. Read the plan: power starts at 2, then a repeat 3 with 'change power by 1' inside. When the loop finishes, what is power?",
+            "blocks": {
+              "blocks": {
+                "languageVersion": 0,
+                "blocks": [
+                  {
+                    "type": "event_when_whistle",
+                    "id": "q4hat",
+                    "inputs": {
+                      "DO": {
+                        "block": {
+                          "type": "shootout_set_power",
+                          "id": "q4pow",
+                          "fields": {
+                            "POWER": "2"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_repeat_ext",
+                              "id": "q4rep",
+                              "inputs": {
+                                "TIMES": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "q4n",
+                                    "fields": {
+                                      "NUM": 3
+                                    }
+                                  }
+                                },
+                                "DO": {
+                                  "block": {
+                                    "type": "shootout_change_power",
+                                    "id": "q4chg",
+                                    "inputs": {
+                                      "NUM": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "q4d",
+                                          "fields": {
+                                            "NUM": 1
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "options": [
+              {
+                "label": "5, the loop adds 1 three times",
+                "correct": true,
+                "feedback": "Right! 2, then +1, +1, +1. The loop runs its inside 3 times, so power ends at 5."
+              },
+              {
+                "label": "3, the loop only runs once",
+                "feedback": "The loop runs its inside again and again: 3 turns means 3 adds. Trace it: 2, 3, 4, 5. Try again.",
+                "misconception": "Thinks a block inside a loop runs only once because it is written once."
+              },
+              {
+                "label": "6, that is 2 times 3",
+                "feedback": "The loop does not multiply. It adds 1 each turn: 2 becomes 3, 4, then 5. Try again.",
+                "misconception": "Multiplies the start value by the repeat count instead of tracing the loop."
+              }
+            ]
           }
         ]
       },
-      "teacherNote": "Answers: a block OUTSIDE the whistle rule never runs; one ⚽ shoot inside 🔁 repeat 5 is five kicks; keeper on the left means YES, so the THEN branch runs — aim RIGHT. Question 3 is the one to watch: swapping THEN and ELSE is exactly the bug hiding in Coach's plan next step. Watch for: kids who wobble on Q3 — don't belabour it, just say 'remember this question when Mira starts saving everything.'"
+      "teacherNote": "Answers: a block outside the whistle rule never runs; power is 3, the loose set never runs; keeper left means YES so aim RIGHT; repeat 3 means 3 kicks, all at power 3. A kid answering 8 is adding the two sets, ask 'which blocks ever run?' If Q3 wobbles, say 'remember this question when Mira saves everything.'"
     },
     {
       "id": "read-the-keeper",
@@ -998,7 +1204,7 @@
       "success": "Bug found! You swapped the backwards aims, and now you read Mira every round. Five goals.",
       "intendedSolution": "The starter plan has the two aims SWAPPED (it aims INTO Mira — only her centre rounds sneak in, 2 of 5). Fix: ❓ if 🧤 keeper on the left? then 🎯 aim RIGHT, else 🎯 aim LEFT. Same blocks, aims swapped — the read then wins all 5.",
       "commonError": "Rebuilds the whole plan or changes the sensor lane instead of swapping the two aim dropdowns. The bug is ONLY the aims: then-aim and else-aim point the wrong way.",
-      "teacherNote": "DEBUG step: the pre-loaded plan is the solution with the two aims swapped — it aims INTO Mira on every read round. Proven in scripts/shootout-playtest.mjs (T10): backwards plan scores exactly 2 of 5 (her centre rounds leave the wrong-way aim open) and LOSES; the swap (the intended read) is a PERFECT 5. Coach the debug loop out loud: run → watch WHERE the saves happen → read the if → swap → run again. Watch for: kids tearing the whole plan down or changing the 🧤 question — steer them back: every block is right, only the two aim dropdowns point the wrong way.",
+      "teacherNote": "Answer: only the two aim dropdowns are wrong, swap them (then aim RIGHT, else aim LEFT) and the read wins all 5. The backwards plan aims INTO Mira and scores 2 of 5. If kids tear the plan down or change the sensor, steer back: run, watch WHERE she saves, swap the aims.",
       "hints": [
         "Press ▶ first and just WATCH. Where does Mira catch it? She catches it where YOU aimed.",
         "Read the ❓ if: when she IS on the left, the plan aims LEFT, straight into her gloves!",
@@ -1030,7 +1236,7 @@
               "text": "Mira jumps LEFT, RIGHT, even the MIDDLE, three corners. But you ask just ONE question: is she on the left? YES → aim right. If NOT, your **else** sweeps up the other two, centre AND right, with one aim: left. One else, two corners covered.",
               "diagram": "else-covers"
             },
-            "teacherNote": "The big idea of this step: the ELSE is a CATCH-ALL. Answer the classic doubt out loud, 'what if she jumps to the MIDDLE?'; middle and right both fall through to else, so aim-left still wins. One question handles three situations, that is the power of else (and it TRANSFERS to any keeper)."
+            "teacherNote": "The ELSE is a catch-all. Answer the classic doubt out loud, 'what if she jumps to the MIDDLE?': middle and right both fall through to else, so aim-left still wins. One question handles three situations."
           },
           {
             "type": "concept",
@@ -1038,7 +1244,7 @@
               "term": "Coach's plan is backwards! 🔧",
               "text": "Coach already wired the if, but something in the plan is backwards, and Mira keeps saving. Real coders **debug**: press ▶ and watch WHERE she catches it. Then read the plan like a detective and fix the rule. All the blocks are right. One small thing points the wrong way."
             },
-            "teacherNote": "DEBUG framing, tiny-lesson style: the slide names the SYMPTOM (Mira keeps saving; something is backwards) but never the bug or the fix — the child must run, observe, and read the plan. The hint ladder does the progressive reveal (watch → the backwards aim → the swap). Keep the ELSE slide before this intact; the FINAL rebuilds the plan from the palette."
+            "teacherNote": "The slide names only the SYMPTOM, Mira keeps saving, never the bug or the fix. Let the child run, observe and read the plan; the hint ladder does the progressive reveal."
           }
         ]
       },
@@ -1232,7 +1438,7 @@
             "caption": "Design your **champion shirt**! 🎨👕",
             "say": "The final is almost here, and champions wear a special shirt. You are the designer! Use three 🎨 paint blocks: the COLOURS, a PATTERN, and a BADGE. Type an idea in each. Press Play. The computer draws your shirt. Your blocks told it what to DO. Your words tell it what to DRAW.",
             "image": "/tiny/football/kit-studio.png",
-            "teacherNote": "The AI step, now positioned right BEFORE the final. Reuses the WorkshopStage paint mechanic in a 'kit' theme: THREE paint blocks (colours/pattern/badge) buffer into ONE AI image = one credit, behind the per-teacher daily spend cap. Keep prompts short + kid-appropriate."
+            "teacherNote": "Three paint blocks (colours, pattern, badge) stitch into ONE AI image, so each Play costs one credit under the teacher's daily cap. Keep prompts short and kid-appropriate."
           },
           {
             "type": "concept",
@@ -1247,7 +1453,7 @@
             "type": "story",
             "caption": "Now, the final! ⚽🏆",
             "say": "Your champion shirt is ready. Now take the field. One match stands between you and the World Cup: THE FINAL. Read every jump, aim away, and it's yours. Let's go!",
-            "teacherNote": "Bridge INTO the final (the shirt step now sits right before it). The child heads into the last match in champion colours; the final's striker wears the special gold champion kit.",
+            "teacherNote": "Bridge into the final. The child heads into the last match in champion colours; the final's striker wears the special gold champion kit.",
             "image": "/tiny/football/make-it-yours.png"
           }
         ]
@@ -1354,7 +1560,7 @@
         "Not what you imagined? Change your WORDS and press Play again."
       ],
       "intendedSolution": "Three 🎨 paint blocks describe the shirt (colours / pattern / badge), 🏷️ prints the name, and Play sends the description to the AI: clear words in, champion shirt out. Any thoughtful description wins; there is no single right answer.",
-      "teacherNote": "The AI shirt step is the moment parents and students remember most — but the concept matters as much as the output. When the student describes the kit in words and the AI paints it, tell them what just happened: 'You gave instructions in plain English and a computer understood and acted on them. That is exactly what AI does — it takes your words and turns them into something real.' One sentence from you lands the biggest idea in the lesson. Practical: have each kid read their prompt aloud before Play ('would a stranger draw what you imagine from these words?'); iterating on the words IS debugging, and one AI credit per Play means one thoughtful run beats five spams."
+      "teacherNote": "When the AI paints their kit, say: 'You gave instructions in plain English and a computer understood and acted on them. That is exactly what AI does.' Each Play costs 4 credits from the student's wallet, so ask kids to read their prompt out loud before pressing Play. If the shirt comes out wrong, tell them: changing your words and trying again is debugging."
     },
     {
       "id": "the-decider",
@@ -1372,7 +1578,7 @@
       "success": "You read Mira all 5 rounds and scored every kick. Champions, 5-4! 🏆",
       "intendedSolution": "Inside 🔔 when the whistle: ❓ if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS; only reading Mira all five rounds wins it 5-4.",
       "commonError": "Leaves a branch empty or aims one way every round. Mira saves it, the rival ties you, and a tie is a loss.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF; the best blind line (constant centre) ties 4-4 and a tie is a LOSS; only five perfect reads win 5-4. Lives add stakes, not slack: the intended run loses none. Watch for: hearts sinking at a 4-4 'tie loses' finish — set the stakes BEFORE the run ('their striker bags four, so only five perfect reads lift the cup'), and after a lost life point at the one branch that aimed into her jump.",
+      "teacherNote": "Answer: the full if/else read (left? aim right, else aim left, power 3, shoot) wins 5-4; the rival scores 4 and a tie is a LOSS. Set the stakes before the run: 'their striker bags four, so read every jump.' After a lost life, point at the one branch that aimed into her jump.",
       "hints": [
         "Mira jumps at the whistle. Read 🧤 before you aim, every round.",
         "Fill BOTH branches: left? → 🎯 aim right; else → 🎯 aim left.",
@@ -1388,7 +1594,7 @@
             "caption": "THE BIG FINAL! 🏆",
             "say": "The World Cup final! You against Mira, five kicks each. Her team is strong and will score four, so read Mira every round and score all five. Do that and you lift the cup, 5-4! Ready?",
             "image": "/tiny/football/the-decider.png",
-            "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from the quarter-final and the semi-final) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death; a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
+            "teacherNote": "The final composes everything: Mira's telegraph leap at its fastest, best-of-5 against a rival who bags four, five lives, no sudden death, and a tie is a loss. Let the stakes land before the mechanics."
           },
           {
             "type": "concept",
@@ -1559,7 +1765,7 @@
             "type": "celebrate",
             "scene": "wc-champions",
             "say": "CHAMPIONS OF THE WORLD! You read every jump, scored in the final, and lifted the cup. Take the lap, champion. Then let's name the ideas that won it, like a coder.",
-            "teacherNote": "A clean celebration hero: the trophy lift with just the WORLD CHAMPIONS title. Let the moment land, then the recap beat names the ideas. (The old summary panel now lives in the recap.)"
+            "teacherNote": "A clean celebration hero: the trophy lift with just the WORLD CHAMPIONS title. Let the moment land, then the recap beat names the ideas."
           },
           {
             "type": "recap",
@@ -1581,7 +1787,7 @@
           }
         ]
       },
-      "teacherNote": "Nothing to build — let the trophy lift land before any teaching, then run the recap by asking, not listing. For each of the six powers ask 'where did we use this?' and let kids answer with the match moment (Kova climbing → change power, the qualifier → the loop, the whistle → events, Mira's leap → if/else, the backwards plan → debugging, the shirt → AI). Watch for: skipping the celebration to save time — naming it back IS the retention, so protect these three minutes."
+      "teacherNote": "Let the trophy lift land, then run the recap by asking 'where did we use this?' for each power. Match moments: Kova climbing is change, the qualifier the loop, the whistle events, Mira's leap if/else, the backwards plan debugging, the shirt AI. Protect these minutes, naming it back is the retention."
     }
   ]
 }

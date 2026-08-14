@@ -526,6 +526,12 @@ const ShootoutConfig = z
      *  blue kit; the final wears "strikerChampion", the gold champion recolor;
      *  "strikerGirl" is the girl penalty taker, same kit + poses). */
     strikerSheet: z.enum(["striker", "strikerChampion", "strikerGirl"]).optional(),
+    /** (C2 · true student variables) which sim slots a student-CREATED Blockly
+     *  variable may drive in this task. Unset = variables have no sim effect
+     *  (every pre-variables lesson is unchanged). `first-firm-shot` authors
+     *  ["power"]; `past-the-keeper` authors ["aim","power"]. Routing (name →
+     *  value-kind → single-slot) lives in shootoutSim.routeShootoutVar. */
+    variableSlots: z.array(z.enum(["power", "aim"])).nonempty().optional(),
     /** (P2 Act 2) the referee drives the rounds and fires the kid's registered
      *  event handlers (when-whistle / when-I-receive). */
     worldDriven: z.boolean().optional(),
@@ -739,6 +745,11 @@ const TheoryBeat = z.object({
    *  problem is CONCRETE (the child SEES the pizzas / number line being asked
    *  about) instead of floating text. Reuses the shared fraction diagram kit. */
   figure: TheoryFigure.optional(),
+  /** Real Blockly render on a QUESTION beat: a workspace serialization (same
+   *  shape as solutionBlocks, may hold several top-level stacks) shown as the
+   *  ACTUAL blocks the question asks about — e.g. the L9 whistle-hat vs
+   *  loose-block trace item. Same BlockBeat renderer as `explainer.blocks`. */
+  blocks: z.unknown().optional(),
   /** ASSESSMENT METADATA (question beats). `concept`: the ONE registry concept
    *  this item checks (mastery attribution). `level`: cognitive demand,
    *  recognize (recall) < apply (use it) < reason (debug/predict/choose).

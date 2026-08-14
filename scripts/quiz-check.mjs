@@ -31,7 +31,10 @@ const LEVELS = new Set(["recognize", "apply", "reason"]);
 const strict = process.argv.includes("--strict");
 const argIds = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const index = load("client/src/data/projects/index.json");
-const lessons = (argIds.length ? argIds : index).filter((id) => id.startsWith("tiny-"));
+// tiny-* lessons follow the Quick(3)/Big(5) standard; the World Cup flagship
+// ships TWO mid-arc coach's checks of 3-4 questions each (its own profile below).
+const GATED = (id) => id.startsWith("tiny-") || id === "world-cup-penalties";
+const lessons = (argIds.length ? argIds : index).filter(GATED);
 
 // outcomes.concepts display-name -> canonical id (non-codeable ones map to null = not quizzed)
 const NAME2ID = {
@@ -56,11 +59,21 @@ for (const id of lessons) {
   const checks = (j.tasks || []).filter(isCheck);
   const quick = checks.find((t) => /quick|two|first/i.test(t.title)) || checks[0];
   const big = checks.find((t) => /big|final|last/i.test(t.title)) || checks[checks.length - 1];
+  // Profile: the World Cup ships two 3-4-question mid-arc checkpoints (no Big
+  // Check by design — the FINAL match is the summative assessment).
+  const checkpointProfile = id === "world-cup-penalties";
 
   // 1. counts
-  if (quick && questionsOf(quick).length !== 3) (strict ? fail : warn)(`Quick Check has ${questionsOf(quick).length} questions (want 3)`);
-  if (big && questionsOf(big).length !== 5) (strict ? fail : warn)(`Big Check has ${questionsOf(big).length} questions (want 5)`);
-  if (!quick || !big) warn(`missing a Quick and/or Big check step (found ${checks.length} check steps)`);
+  if (checkpointProfile) {
+    if (checks.length !== 2) (strict ? fail : warn)(`expected 2 coach's-check steps, found ${checks.length}`);
+    for (const c of checks) {
+      if (![3, 4].includes(questionsOf(c).length)) (strict ? fail : warn)(`"${c.title}" has ${questionsOf(c).length} questions (want 3-4)`);
+    }
+  } else {
+    if (quick && questionsOf(quick).length !== 3) (strict ? fail : warn)(`Quick Check has ${questionsOf(quick).length} questions (want 3)`);
+    if (big && questionsOf(big).length !== 5) (strict ? fail : warn)(`Big Check has ${questionsOf(big).length} questions (want 5)`);
+    if (!quick || !big) warn(`missing a Quick and/or Big check step (found ${checks.length} check steps)`);
+  }
 
   const allQ = checks.flatMap((t) => questionsOf(t).map((b) => ({ b, step: t.title })));
   for (const { b, step } of allQ) {
@@ -85,14 +98,24 @@ for (const id of lessons) {
   // 6. coverage (uses VALIDATED ids, not outcomes.concepts prose). Pragmatic:
   //    the PRIMARY concept (introducesConcept) MUST be assessed in Big Check;
   //    secondary taught concepts SHOULD be (warn only — don't force filler).
-  const bigConcepts = new Set(questionsOf(big || {}).map((b) => b.concept).filter(Boolean));
+  //    Checkpoint-profile lessons (World Cup) have no Big Check: coverage is the
+  //    UNION of the mid-arc checks and is WARN-only — the playable FINAL is the
+  //    summative gate there, and create-steps (ai-as-tool) are unquizzed by design.
+  const bigConcepts = checkpointProfile
+    ? new Set(checks.flatMap((c) => questionsOf(c).map((b) => b.concept)).filter(Boolean))
+    : new Set(questionsOf(big || {}).map((b) => b.concept).filter(Boolean));
   const primary = [...new Set((j.tasks || []).map((t) => t.introducesConcept).filter(Boolean))];
   const taughtCoding = [...new Set((j.tasks || []).filter((t) => !isCheck(t)).flatMap((t) => t.conceptIds || []))].filter((c) => CONCEPTS.has(c));
-  for (const c of primary) if (!bigConcepts.has(c)) (strict ? fail : warn)(`Big Check does NOT assess PRIMARY concept "${c}"`);
-  for (const c of taughtCoding) if (!primary.includes(c) && !bigConcepts.has(c)) warn(`Big Check does not assess taught concept "${c}" (pragmatic — ok if barely touched)`);
+  for (const c of primary) if (!bigConcepts.has(c)) (strict && !checkpointProfile ? fail : warn)(`${checkpointProfile ? "checks do" : "Big Check does"} NOT assess PRIMARY concept "${c}"`);
+  for (const c of taughtCoding) if (!primary.includes(c) && !bigConcepts.has(c)) warn(`${checkpointProfile ? "checks do" : "Big Check does"} not assess taught concept "${c}" (pragmatic — ok if barely touched)`);
   // 7. level ladder
-  const bigLevels = new Set(questionsOf(big || {}).map((b) => b.level).filter(Boolean));
-  if (big && questionsOf(big).every((b) => b.level) && !bigLevels.has("reason")) warn(`Big Check has no "reason" question (all recall/apply)`);
+  if (checkpointProfile) {
+    const levels = checks.flatMap((c) => questionsOf(c).map((b) => b.level)).filter(Boolean);
+    if (levels.length > 0 && levels.every((l) => l === "recognize")) warn(`checks are all "recognize" (no apply/reason)`);
+  } else {
+    const bigLevels = new Set(questionsOf(big || {}).map((b) => b.level).filter(Boolean));
+    if (big && questionsOf(big).every((b) => b.level) && !bigLevels.has("reason")) warn(`Big Check has no "reason" question (all recall/apply)`);
+  }
 
   // coverage matrix
   const matrix = {};
