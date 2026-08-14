@@ -8,7 +8,7 @@ export const WHATS_NEW_ACK_KEY = "classlab-whatsnew-acked-v1";
 export const WHATS_NEW_ACKED_EVENT = "classlab-whatsnew-acked";
 
 // Slugs of every live bulletin post. KEEP IN SYNC with POSTS in
-// pages/WhatsNewPage.tsx — that page is the rich source; this is just the
+// pages/WhatsNewPage.tsx: that page is the rich source; this is just the
 // badge's denominator.
 export const WHATS_NEW_SLUGS = [
   "hawkeye-save-the-city",

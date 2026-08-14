@@ -260,10 +260,10 @@ function WorldCupArticle() {
       <div className="wn-tldr">
         <h3>The 60-second version</h3>
         <ul>
-          <li><span className="e">⏱️</span><div><b>13 steps, about an hour, zero setup.</b> Open it in a room and go.</div></li>
+          <li><span className="e">⏱️</span><div><b>13 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
           <li><span className="e">🧠</span><div><b>Teaches four coding ideas in order:</b> variables, then loops, then events, then if/then/else.</div></li>
           <li><span className="e">🎨</span><div><b>Students design their own kit with AI</b>, then win a penalty shootout to take the cup.</div></li>
-          <li><span className="e">⚽</span><div><b>Every child picks their own striker,</b> a boy or a girl, who lifts the World Cup in a matching kit.</div></li>
+          <li><span className="e">⚽</span><div><b>Every child picks their own striker,</b> a boy or a girl, and that same striker lifts the World Cup at the end.</div></li>
           <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
         </ul>
       </div>
@@ -300,21 +300,21 @@ function WorldCupArticle() {
 
       <div className="wn-callout"><span className="e">💡</span><p><b>Why this works:</b> every idea is shown as an animation <i>before</i> a single block is dragged. Students watch it play out on screen first, then build it, so the code is just a label for something they already understand.</p></div>
 
-      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~1 hour)</span></h2>
+      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
-        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it. Every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "We're going to the World Cup, and you're going to code your way there." Open the room, share the play link.</div></div>
-        <div className="wn-step"><div className="when">5-55 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
-        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
+        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed. Your job is to encourage and nudge, not front-load.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read his jump"</b> is the first real if/then/else. If a student stalls, the built-in hints nudge them along one step at a time, so you don't have to explain conditionals.</div></div>
-        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 11, the AI kit, is a moment worth naming.</b> When the AI paints the shirt a student described, say it out loud: "You gave instructions in plain English and a computer understood and acted on them — that's exactly what AI does."</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 11, the AI kit, is a moment worth naming.</b> When the AI paints the shirt a student described, say it out loud: "You gave instructions in plain English and a computer understood and acted on them. That's exactly what AI does."</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the cup.</b> Have a few students show their kit and their winning shootout. Talking it through is where the concepts stick.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
         <details open><summary>Do I need to know how to code?</summary><p>No. If you can run a video, you can run this. The lesson teaches every concept on screen; your job is to encourage and help students read.</p></details>
-        <details><summary>What if a student finishes early?</summary><p>The final is a real nail-biter: five lives, and a tie counts as a loss, so it takes five clean keeper-reads to win 5-4. Most students replay it to beat their own score, or head back to the "design your kit" step to refine their kit.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The final is a real nail-biter: five lives, and a tie counts as a loss, so it takes five clean keeper-reads to win 5-4. Most students replay it to beat their own score, or head back to the "Design your champion shirt!" step to refine their kit.</p></details>
         <details><summary>Is this the right grade level?</summary><p>Built for Grades 3-5 (ages 8-11). Younger classes can do it with more support, and older students move fast and enjoy the debug round, where they fix a coach's backwards plan.</p></details>
       </div>
     </>
@@ -335,7 +335,7 @@ function PizzaArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will practise</h2>
-      <p>The whole lesson is one story: Nonna's pizzeria is losing customers to SliceBot, a flashy robot shop that's opened across the street. Students save it by getting every order exactly right, and every order is a fraction. They cut halves, then quarters; they compare a quarter with an eighth; they work out a fraction of a set; and they build a whole pizza from parts.</p>
+      <p>The whole lesson is one story: Nonna's pizzeria is losing customers to SliceBot, a cold pizza robot that's opened across the street. Students save it by getting every order exactly right, and every order is a fraction. They cut halves, then quarters; they compare a quarter with an eighth; they work out a fraction of a set; and they build a whole pizza from parts.</p>
 
       <Shot
         src="/tiny/pizza/slicebot-4-vs-8.jpg"
@@ -368,12 +368,12 @@ function PizzaArticle() {
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~40 min)</span></h2>
       <div className="wn-steps">
-        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and serve every order once — a quick self-run covers everything you need to know before you're in front of the class.</div></div>
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and serve every order once. A quick self-run covers everything you need to know before you're in front of the class.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> Nonna's shop is in trouble; SliceBot opened across the street. "Every order we get right wins a customer back."</div></div>
         <div className="wn-step"><div className="when">5-35 min</div><div className="what"><b>They play; you circulate.</b> Each order teaches one idea, then tests it: cutting fair shares, comparing slices, topping a fraction of a set.</div></div>
-        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed. Your job is to encourage and nudge, not front-load.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 5, comparing 1/4 and 1/8.</b> Many students guess 1/8 is bigger at first. The two pizzas side by side settle it, so let them look before you step in.</div></div>
-        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>The Fraction Cup test</b> is five quick questions, then a final review, and the payoff: the town queues back to Nonna's while SliceBot sits empty. A clean assessment moment with a real ending.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>The Fraction Cup test</b> is five quick questions, then the payoff and a final review: the town queues back to Nonna's while SliceBot sits empty. A clean assessment moment with a real ending.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
@@ -402,7 +402,7 @@ function RoboJuniorArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>The whole lesson is one little story. Robo's rocket crashed and he is knocked out, so to wake him up, kids tap a big <b>GO</b> button. That is their first <b>event</b>, code that runs when something happens. Then they march Robo up the hill, putting the steps in the right order to pick up the fallen gears and bolts, which is <b>sequencing</b>. Near the top, one part is stuck up high, and climbing it by hand takes the same Up step over and over, which is exactly where the loop arrives.</p>
+      <p>The whole lesson is one little story. Robo's rocket crashed and he is knocked out, so to wake him up, kids tap a big <b>GO</b> button. That is their first <b>event</b>, code that runs when something happens. Then they march Robo up toward the rocket, putting the steps in the right order to pick up the fallen gears and bolts, which is <b>sequencing</b>. Near the top, one part is stuck up high, and climbing it by hand takes the same Up step over and over, which is exactly where the loop arrives.</p>
 
       <div className="wn-whatsnew">
         <div className="wn-nw"><span className="e">▶️</span><div><b>Events</b><p>Press GO to wake Robo. Code that runs when something happens.</p></div></div>
@@ -442,11 +442,11 @@ function RoboJuniorArticle() {
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~30 min)</span></h2>
       <div className="wn-steps">
-        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it. Every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "Robo's rocket crashed and he needs our help to fix it." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-25 min</div><div className="what"><b>They play; you circulate.</b> Each idea is taught on screen right before it is needed. Let them tap, try, and retry; it is built to be self-guided for the youngest readers.</div></div>
-        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
-        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>The "One Repeat Climbs It All" step</b> is the first real loop. If a child stalls, the on-screen hints nudge one step at a time, so you never have to explain loops.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed. Your job is to encourage and nudge, not front-load.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>The "One Repeat Climbs It All!" step</b> is the first real loop. If a child stalls, the on-screen hints nudge one step at a time, so you never have to explain loops.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the launch.</b> "The rocket is FIXED!" Have a few kids show their fix. Saying it out loud is where it sticks.</div></div>
       </div>
 
@@ -516,10 +516,10 @@ function RoboBigDayArticle() {
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
-        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it. Every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "Robo crashed on Earth. Let's rescue his friends and code the rocket home." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each new idea is taught on screen right before it is used. Let kids read, try, and retry.</div></div>
-        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed. Your job is to encourage and nudge, not front-load.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>The flashlight forest</b> is the first real if/then, and <b>Paint the Rocket</b> is the AI moment. Both are worth a pause to let kids show what they made.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Throw the party.</b> Launch past the moving asteroid and land home. Have a few kids show the rocket they painted.</div></div>
       </div>
@@ -572,7 +572,7 @@ function HawkeyeArticle() {
       />
 
       <h2><span className="k">02</span>The moment it clicks: beat luck with an if for every case</h2>
-      <p>The climax is a best-of-three <b>duel</b> against the Shadow, who only sprays wild, random arrows and trusts luck while your own reticle drifts as you aim. You cannot out-aim pure luck. So kids do what code does best: <b>cover every case</b>. They write an <b>if</b> for gold, red, blue, and black, so no arrow is ever wasted, it scores wherever it lands. Win the duel and the whole city, relit at last, chants HAWK-EYE. Conditionals stop being a worksheet and become the thing that beats the villain.</p>
+      <p>The climax is a best-of-three <b>duel</b> against the Shadow, who only sprays wild, random arrows and trusts luck while your own aim drifts as you line up each shot. You cannot out-aim pure luck. So kids do what code does best: <b>cover every case</b>. They write an <b>if</b> for gold, red, blue, and black, so no arrow is ever wasted, it scores wherever it lands. Win the duel and the whole city, relit at last, chants HAWK-EYE. Conditionals stop being a worksheet and become the thing that beats the villain.</p>
 
       <Shot
         src="/demo/archery/p-bigshow.png"
@@ -590,11 +590,11 @@ function HawkeyeArticle() {
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
-        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
-        <div className="wn-step"><div className="when">tablets</div><div className="what"><b>iPads work fully.</b> Tablets have no SPACE key, so the stage shows an on-screen SHOOT button — every step is playable by touch, nothing to set up.</div></div>
+        <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it. Every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
+        <div className="wn-step"><div className="when">tablets</div><div className="what"><b>iPads work fully.</b> Tablets have no SPACE key, so the stage shows an on-screen SHOOT button. Every step is playable by touch, nothing to set up.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "The Shadow has blacked out the city. You have one night to relight it." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one idea right before it is needed. Let students take their time and read what each block does.</div></div>
-        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
+        <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed. Your job is to encourage and nudge, not front-load.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"The Shooter Misfires"</b> is a real debug: an if that checks the wrong ring. And the <b>duel</b> is the payoff. Both reward students talking through what they changed.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Light the city.</b> Play the final duel, then let a couple of students explain how covering every ring beat the Shadow's luck. The whole city snaps back to light and the crowd chants HAWK-EYE.</div></div>
       </div>
