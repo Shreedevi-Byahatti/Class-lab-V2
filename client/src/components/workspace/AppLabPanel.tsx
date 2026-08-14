@@ -975,13 +975,11 @@ export function AppLabPanel({
            *  overlapping it on first load. The wrapper is pointer-events:
            *  none so the kid can still drag blocks underneath; each button
            *  opts back in with pointer-events-auto. */}
-          <div
-            /* TAP lessons run from the tray's single green GO button, so the
-             *  floating Play/Reset/Share cluster is hidden to avoid a second,
-             *  differently-named run control (two run buttons confused kids). */
-            className={`absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
-          >
-            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
+          {/* The 🗝️ key lives OUTSIDE the Play/Reset cluster: that cluster is
+           *  hidden on TAP lessons (the tray owns the run control), and the key
+           *  is not a run control — hiding it there left Robo Junior's six keys
+           *  unreachable for a teacher. */}
+          <div className="absolute top-3 right-3 z-30 flex items-center pointer-events-none">
             {/* TEACHER KEY (🗝️, facilitators only — never /play students):
                 the step's solution as blocks/code + the one-line idea. Steps
                 whose solution was never authored (robo-big-day-out, planner)
@@ -1035,6 +1033,15 @@ export function AppLabPanel({
                 )}
               </div>
             )}
+          </div>
+          <div
+            /* TAP lessons run from the tray's single green GO button, so the
+             *  floating Play/Reset/Share cluster is hidden to avoid a second,
+             *  differently-named run control (two run buttons confused kids). */
+            className={`absolute top-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
+            style={{ right: teacherKeyAllowed && (teacherSolutionBlocks || teacherSolution || teacherNote) ? 60 : 12 }}
+          >
+            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
