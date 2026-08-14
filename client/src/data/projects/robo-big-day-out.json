@@ -123,7 +123,29 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: drag ONE ⬆️ Move up under the green flag, then tap Play. Their first drag and the events idea in one: code waits until Play starts it. Watch for a block floating near the flag but not snapped on, or Play never pressed; ask 'what wakes the code up?'"
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag2",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "movement_up",
+                  "id": "mv1"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: drag ONE ⬆️ Move up under the green flag, then tap Play. Their first drag and the events idea in one: code waits until Play starts it. Watch for a block floating near the flag but not snapped on, or Play never pressed; ask 'what wakes the code up?'",
+      "teacherKey": {
+        "teaches": "Code waits until an event starts it, and pressing Play is that event."
+      }
     },
     {
       "id": "front-door",
@@ -185,7 +207,41 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: three ⬆️ Move up blocks snapped in one stack under the flag. Sequencing debut: blocks run top to bottom, first one first. Watch for only two blocks or a stack not connected: count the squares to the door, then run a finger down the stack before Play."
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag6",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "movement_up",
+                  "id": "mv3",
+                  "next": {
+                    "block": {
+                      "type": "movement_up",
+                      "id": "mv4",
+                      "next": {
+                        "block": {
+                          "type": "movement_up",
+                          "id": "mv5"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: three ⬆️ Move up blocks snapped in one stack under the flag. Sequencing debut: blocks run top to bottom, first one first. Watch for only two blocks or a stack not connected: count the squares to the door, then run a finger down the stack before Play.",
+      "teacherKey": {
+        "teaches": "Three blocks make three steps, and they run from the top one down."
+      }
     },
     {
       "id": "save-whiskers",
@@ -265,7 +321,71 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: Right, Right, Up, Up to grab the 🔺 nose cone, then Up, Up, Right, Right on to Whiskers; they must touch BOTH. Swap two blocks and Robo lands somewhere new, so plan first. Watch for heading straight for the cat or bonking a 🌳: trace the whole path with a finger FIRST, then place the blocks."
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag15",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "movement_right",
+                  "id": "mv7",
+                  "next": {
+                    "block": {
+                      "type": "movement_right",
+                      "id": "mv8",
+                      "next": {
+                        "block": {
+                          "type": "movement_up",
+                          "id": "mv9",
+                          "next": {
+                            "block": {
+                              "type": "movement_up",
+                              "id": "mv10",
+                              "next": {
+                                "block": {
+                                  "type": "movement_up",
+                                  "id": "mv11",
+                                  "next": {
+                                    "block": {
+                                      "type": "movement_up",
+                                      "id": "mv12",
+                                      "next": {
+                                        "block": {
+                                          "type": "movement_right",
+                                          "id": "mv13",
+                                          "next": {
+                                            "block": {
+                                              "type": "movement_right",
+                                              "id": "mv14"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: Right, Right, Up, Up to grab the 🔺 nose cone, then Up, Up, Right, Right on to Whiskers; they must touch BOTH. Swap two blocks and Robo lands somewhere new, so plan first. Watch for heading straight for the cat or bonking a 🌳: trace the whole path with a finger FIRST, then place the blocks.",
+      "teacherKey": {
+        "teaches": "Mixing up blocks and right blocks makes a turn, and their order decides where Robo lands."
+      }
     },
     {
       "id": "park-pain",
@@ -323,7 +443,53 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: five ⬆️ Move up blocks stacked, tedious on purpose. Let the 'ugh, again?' feeling land, it sets up the loop next task. Watch for miscounting: count the five squares aloud, and when someone groans, agree that there must be a better way."
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag21",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "movement_up",
+                  "id": "mv16",
+                  "next": {
+                    "block": {
+                      "type": "movement_up",
+                      "id": "mv17",
+                      "next": {
+                        "block": {
+                          "type": "movement_up",
+                          "id": "mv18",
+                          "next": {
+                            "block": {
+                              "type": "movement_up",
+                              "id": "mv19",
+                              "next": {
+                                "block": {
+                                  "type": "movement_up",
+                                  "id": "mv20"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: five ⬆️ Move up blocks stacked, tedious on purpose. Let the 'ugh, again?' feeling land, it sets up the loop next task. Watch for miscounting: count the five squares aloud, and when someone groans, agree that there must be a better way.",
+      "teacherKey": {
+        "teaches": "Five separate blocks do five steps, and stacking them by hand is the slow way."
+      }
     },
     {
       "id": "beeps-spring",
@@ -388,7 +554,46 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: one 🔁 repeat block set to 5 with a single ⬆️ Move up dropped INSIDE it. One block now does the whole five-square climb, that is a loop. Watch for the Move snapped BELOW the repeat or the count left at default; ask 'is your Move inside the loop's jaws?'"
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag25",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rp23",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "nm24",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "mv22"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: one 🔁 repeat block set to 5 with a single ⬆️ Move up dropped INSIDE it. One block now does the whole five-square climb, that is a loop. Watch for the Move snapped BELOW the repeat or the count left at default; ask 'is your Move inside the loop's jaws?'",
+      "teacherKey": {
+        "teaches": "One repeat block with a move inside does the same job as five stacked blocks."
+      }
     },
     {
       "id": "sparkys-cave",
@@ -529,7 +734,115 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: the tunnel is a staircase, repeat 2 ⬆️, repeat 2 ➡️, then that pair again; the 🪟 and 🎁 sit right on the path. All single blocks also works: praise the solve, then challenge 'same path, fewer blocks, can loops do it?' Watch for one big repeat crashing into the rock, no single giant loop fits a zig-zag."
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag38",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rp27",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "nm28",
+                        "fields": {
+                          "NUM": 2
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "mv26"
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_repeat_ext",
+                      "id": "rp30",
+                      "inputs": {
+                        "TIMES": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "nm31",
+                            "fields": {
+                              "NUM": 2
+                            }
+                          }
+                        },
+                        "DO": {
+                          "block": {
+                            "type": "movement_right",
+                            "id": "mv29"
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "rp33",
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "nm34",
+                                "fields": {
+                                  "NUM": 2
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "movement_up",
+                                "id": "mv32"
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_repeat_ext",
+                              "id": "rp36",
+                              "inputs": {
+                                "TIMES": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "nm37",
+                                    "fields": {
+                                      "NUM": 2
+                                    }
+                                  }
+                                },
+                                "DO": {
+                                  "block": {
+                                    "type": "movement_right",
+                                    "id": "mv35"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: the tunnel is a staircase, repeat 2 ⬆️, repeat 2 ➡️, then that pair again; the 🪟 and 🎁 sit right on the path. All single blocks also works: praise the solve, then challenge 'same path, fewer blocks, can loops do it?' Watch for one big repeat crashing into the rock, no single giant loop fits a zig-zag.",
+      "teacherKey": {
+        "teaches": "A zig-zag path is made of short straight runs, and one loop covers each run."
+      }
     },
     {
       "id": "sparkys-flashlight",
@@ -685,7 +998,115 @@
       },
       "rescuesFriend": "glimmer",
       "stepType": "practice",
-      "teacherNote": "Answer: guard every step with `if path clear` and the Move dropped INSIDE it, up twice then left twice through the dark to Glimmer. Moving blind crashes, checking first never does. Watch for the Move snapped NEXT TO the if instead of inside; the mantra is 'one look, one step.'"
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag51",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_if",
+                  "id": "if39",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "sensor_path_clear",
+                        "id": "sn40",
+                        "fields": {
+                          "DIR": "up"
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "mv41"
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "if42",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "sensor_path_clear",
+                            "id": "sn43",
+                            "fields": {
+                              "DIR": "up"
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "movement_up",
+                            "id": "mv44"
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_if",
+                          "id": "if45",
+                          "inputs": {
+                            "IF0": {
+                              "block": {
+                                "type": "sensor_path_clear",
+                                "id": "sn46",
+                                "fields": {
+                                  "DIR": "left"
+                                }
+                              }
+                            },
+                            "DO0": {
+                              "block": {
+                                "type": "movement_left",
+                                "id": "mv47"
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_if",
+                              "id": "if48",
+                              "inputs": {
+                                "IF0": {
+                                  "block": {
+                                    "type": "sensor_path_clear",
+                                    "id": "sn49",
+                                    "fields": {
+                                      "DIR": "left"
+                                    }
+                                  }
+                                },
+                                "DO0": {
+                                  "block": {
+                                    "type": "movement_left",
+                                    "id": "mv50"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: guard every step with `if path clear` and the Move dropped INSIDE it, up twice then left twice through the dark to Glimmer. Moving blind crashes, checking first never does. Watch for the Move snapped NEXT TO the if instead of inside; the mantra is 'one look, one step.'",
+      "teacherKey": {
+        "teaches": "An if checks the path first, and the move inside runs only when it is clear."
+      }
     },
     {
       "id": "paint-rocket",
@@ -880,7 +1301,86 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: a 🔁 repeat (about 8) with TWO guarded moves inside, `if path clear right → move right` then `if path clear up → move up`; Robo sweeps the staircase and gathers 📡 🔋 🛰️ himself. Hardcoded turns can work but miss the idea, code that looks and decides; ask 'could Robo find his OWN way?'"
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag60",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rp58",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "nm59",
+                        "fields": {
+                          "NUM": 8
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "controls_if",
+                        "id": "if52",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "sensor_path_clear",
+                              "id": "sn53",
+                              "fields": {
+                                "DIR": "right"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "movement_right",
+                              "id": "mv54"
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "id": "if55",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "sensor_path_clear",
+                                  "id": "sn56",
+                                  "fields": {
+                                    "DIR": "up"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "movement_up",
+                                  "id": "mv57"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: a 🔁 repeat (about 8) with TWO guarded moves inside, `if path clear right → move right` then `if path clear up → move up`; Robo sweeps the staircase and gathers 📡 🔋 🛰️ himself. Hardcoded turns can work but miss the idea, code that looks and decides; ask 'could Robo find his OWN way?'",
+      "teacherKey": {
+        "teaches": "Putting the checks inside a loop means Robo tests the path before every single step."
+      }
     },
     {
       "id": "launch",
@@ -972,7 +1472,69 @@
         ]
       },
       "stepType": "practice",
-      "teacherNote": "Answer: up the left side, then dash the top, `repeat 4 → ⬆️` then `repeat 4 → ➡️`, timed so Robo crosses while the ☄️ is low. The asteroid moves one square every time Robo moves: watch, wait, then go fast. If a crash makes kids abandon loops, keep the loops and shift the timing."
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag67",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rp62",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "nm63",
+                        "fields": {
+                          "NUM": 4
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "mv61"
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_repeat_ext",
+                      "id": "rp65",
+                      "inputs": {
+                        "TIMES": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "nm66",
+                            "fields": {
+                              "NUM": 4
+                            }
+                          }
+                        },
+                        "DO": {
+                          "block": {
+                            "type": "movement_right",
+                            "id": "mv64"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: up the left side, then dash the top, `repeat 4 → ⬆️` then `repeat 4 → ➡️`, timed so Robo crosses while the ☄️ is low. The asteroid moves one square every time Robo moves: watch, wait, then go fast. If a crash makes kids abandon loops, keep the loops and shift the timing.",
+      "teacherKey": {
+        "teaches": "One loop writes a long run of the same step without stacking it out."
+      }
     },
     {
       "id": "big-party",
@@ -1056,7 +1618,115 @@
         "Now bring everyone down to 🏠 HOME in the middle. Mix your loops and `if path clear`, you've got every tool now!"
       ],
       "stepType": "practice",
-      "teacherNote": "Answer: up the left edge to the 🎂, across the top to the 🎈, then down the RIGHT edge and two steps left to HOME; the middle column is walled and crashes. Nothing new here, just their own mix of order, loops and checks. Watch for diving down the middle or arriving with one item: trace the route first."
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag80",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rp69",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "nm70",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "mv68"
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_repeat_ext",
+                      "id": "rp72",
+                      "inputs": {
+                        "TIMES": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "nm73",
+                            "fields": {
+                              "NUM": 4
+                            }
+                          }
+                        },
+                        "DO": {
+                          "block": {
+                            "type": "movement_right",
+                            "id": "mv71"
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "rp75",
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "nm76",
+                                "fields": {
+                                  "NUM": 5
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "movement_down",
+                                "id": "mv74"
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_repeat_ext",
+                              "id": "rp78",
+                              "inputs": {
+                                "TIMES": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "nm79",
+                                    "fields": {
+                                      "NUM": 2
+                                    }
+                                  }
+                                },
+                                "DO": {
+                                  "block": {
+                                    "type": "movement_left",
+                                    "id": "mv77"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherNote": "Answer: up the left edge to the 🎂, across the top to the 🎈, then down the RIGHT edge and two steps left to HOME; the middle column is walled and crashes. Nothing new here, just their own mix of order, loops and checks. Watch for diving down the middle or arriving with one item: trace the route first.",
+      "teacherKey": {
+        "teaches": "The last trip needs all three: the right order, loops for the long runs, and a choice at the gap."
+      }
     },
     {
       "id": "wrap",

@@ -150,6 +150,9 @@
       "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move ]. Freeze when watched (no step); move when the eyes are shut.",
       "commonError": "Moves when the cat is looking (caught), or forgets the keep going loop.",
       "teacherNote": "First decision. Hold still FREEZES (no step), so Tiny must move on the safe beats. The gaze is RANDOM, so a plain move loses whenever the eyes are open; the sensor plus if/else is what wins. The loop keeps him checking every step.",
+      "teacherKey": {
+        "teaches": "Tiny senses first, then picks one of two paths with if and else."
+      },
       "hints": [
         "Drop your blocks INSIDE the 🔁 keep going loop (it is already there).",
         "if 👀 cat is looking → 🙈 hold still, else → ➡️ move."
@@ -239,6 +242,9 @@
       "intendedSolution": "keep going [ if 🎵 board creaky → ⤴️ jump over, else → ➡️ move ]. Hop over the squeaky boards; step on the safe ones.",
       "commonError": "Steps on a creaky board instead of hopping it, or forgets the loop.",
       "teacherNote": "Creaky boards. The cat is ASLEEP here (no blinking); the hazard is the FLOOR. The sensor peeks at the board ahead: if it creaks, jump over; else, move. One if/else, looped down the hall, checks every board.",
+      "teacherKey": {
+        "teaches": "The same if and else shape works on a new question, with a new action."
+      },
       "hints": [
         "Use ❓ if 🎵 board is creaky → ⤴️ jump over, else → ➡️ move.",
         "Wrap it in 🔁 keep going so Tiny checks every board."
@@ -347,6 +353,9 @@
       "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Weave up and across, freezing when watched.",
       "commonError": "Only moves right (never up), or moves while the cat is looking.",
       "teacherNote": "First 2-D sneak. The furniture carves ONE open path: right, up, right, up. One safe step is now TWO moves. The gaze is checked once per step, so both moves are safe when the eyes are shut. Move-only gets caught; only if/else plus right+up reaches the corner.",
+      "teacherKey": {
+        "teaches": "One branch can hold two moves, so a single safe step is right then up."
+      },
       "hints": [
         "Inside 🔁 keep going: if 👀 cat is looking → 🙈 hold still.",
         "else → ➡️ move right, then ⬆️ move up (one stair-step)."
@@ -475,6 +484,9 @@
       "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Same weave, a path with more turns.",
       "commonError": "Only moves right (never up), or moves while the cat is looking.",
       "teacherNote": "More weave practice: a longer staircase carved through the furniture. The furniture makes the path obvious (right, up, right, up). Same rule as before, just more steps to the corner.",
+      "teacherKey": {
+        "teaches": "A longer path needs no bigger rule, just the same two paths repeated."
+      },
       "hints": [
         "Inside 🔁 keep going: if 👀 cat is looking → 🙈 hold still.",
         "else → ➡️ move right, then ⬆️ move up. Follow the open path."
@@ -703,6 +715,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Sensing comes before deciding, and it sits inside the loop so it happens every step."
       }
     },
     {
@@ -775,6 +790,9 @@
       "intendedSolution": "Swap the branches: if 👀 cat looking → 🙈 hold still, else → ➡️ move. (It was moving WHEN the cat looked.)",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
       "teacherNote": "Debug a decision. The starter has a BACKWARDS if/else in a keep going loop, it moves right into the cat's stare and loses. Run it, watch him get caught, THEN swap the branches. Keep the loop.",
+      "teacherKey": {
+        "teaches": "A backwards rule runs fine and still fails, because the two paths are swapped."
+      },
       "hints": [
         "Run it, Tiny MOVES right when the cat is watching, that's backwards!",
         "Swap them: 🙈 hold still when 👀 looks, ➡️ move when the eyes are shut."
@@ -1180,6 +1198,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Deciding, repeating and moving are three different jobs, and each block does only one."
       }
     },
     {

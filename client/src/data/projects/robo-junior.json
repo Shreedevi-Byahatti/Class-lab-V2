@@ -122,7 +122,10 @@
         ]
       },
       "introducesConcept": "events",
-      "teacherNote": "Answer: tap ⬆️ Up once, then the big green GO. Code sleeps until an event starts it, and this is their first-ever run. Don't press GO for a waiting kid; ask 'what wakes Robo up?' and let them find the button."
+      "teacherNote": "Answer: tap ⬆️ Up once, then the big green GO. Code sleeps until an event starts it, and this is their first-ever run. Don't press GO for a waiting kid; ask 'what wakes Robo up?' and let them find the button.",
+      "teacherKey": {
+        "teaches": "Code does nothing until something starts it, and tapping GO is that start."
+      }
     },
     {
       "id": "to-the-rocket",
@@ -243,7 +246,10 @@
         ]
       },
       "introducesConcept": "sequencing",
-      "teacherNote": "Answer: tap ⬆️ Up four times, then GO; Robo marches straight up and grabs the gears. Steps run top to bottom, in exactly the order they tapped. Watch for too few Ups: count the squares out loud together, one tap per square."
+      "teacherNote": "Answer: tap ⬆️ Up four times, then GO; Robo marches straight up and grabs the gears. Steps run top to bottom, in exactly the order they tapped. Watch for too few Ups: count the squares out loud together, one tap per square.",
+      "teacherKey": {
+        "teaches": "Robo does the steps from the top one down, in the order they were tapped."
+      }
     },
     {
       "id": "gather-parts",
@@ -365,7 +371,10 @@
           }
         ]
       },
-      "teacherNote": "Answer: Up, Up, Up along the left to grab both bolts, then Right, Right to the rocket. First corner turn, real route planning. Watch for turning right too early and missing a bolt: trace the path with a finger (up FIRST, then across) and check the Parts counter shows 2."
+      "teacherNote": "Answer: Up, Up, Up along the left to grab both bolts, then Right, Right to the rocket. First corner turn, real route planning. Watch for turning right too early and missing a bolt: trace the path with a finger (up FIRST, then across) and check the Parts counter shows 2.",
+      "teacherKey": {
+        "teaches": "A route mixes two directions, and going up before right is what reaches both bolts."
+      }
     },
     {
       "id": "quick-check",
@@ -460,7 +469,10 @@
           }
         ]
       },
-      "teacherNote": "Answers: GO starts the code; the TOP block runs first; a corner is go up, then go right. Run each question as a hands-up class vote first. If one splits the room, act it out (run a finger down a stack, trace a corner in the air) instead of re-explaining."
+      "teacherNote": "Answers: GO starts the code; the TOP block runs first; a corner is go up, then go right. Run each question as a hands-up class vote first. If one splits the room, act it out (run a finger down a stack, trace a corner in the air) instead of re-explaining.",
+      "teacherKey": {
+        "teaches": "GO starts the code, the top block runs first, and two moves make a corner."
+      }
     },
     {
       "id": "climb-tall",
@@ -606,7 +618,10 @@
           }
         ]
       },
-      "teacherNote": "Answer: tap ⬆️ Up FIVE times, then GO; the repetition is deliberate. The tedium plants the wish for a shortcut that the Repeat loop answers next step. Count the five taps out loud together and act tired, but don't reveal the loop yet."
+      "teacherNote": "Answer: tap ⬆️ Up FIVE times, then GO; the repetition is deliberate. The tedium plants the wish for a shortcut that the Repeat loop answers next step. Count the five taps out loud together and act tired, but don't reveal the loop yet.",
+      "teacherKey": {
+        "teaches": "Five of the same block works, and the tedium is what makes a loop worth wanting."
+      }
     },
     {
       "id": "climb-loop",
@@ -768,7 +783,10 @@
         ]
       },
       "introducesConcept": "loops",
-      "teacherNote": "Answer: tap 🔁 Repeat FIRST, then ⬆️ Up so it hops inside the loop's mouth; the level allows only 2 blocks, so five Ups cannot pass. Their first loop: one block that does many moves. Watch for Up tapped before Repeat, stacking Ups outside; the fix is always Repeat first."
+      "teacherNote": "Answer: tap 🔁 Repeat FIRST, then ⬆️ Up so it hops inside the loop's mouth; the level allows only 2 blocks, so five Ups cannot pass. Their first loop: one block that does many moves. Watch for Up tapped before Repeat, stacking Ups outside; the fix is always Repeat first.",
+      "teacherKey": {
+        "teaches": "A loop is one block that does the same move many times over."
+      }
     },
     {
       "id": "blast-off",

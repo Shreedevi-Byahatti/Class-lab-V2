@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import { resolveWebToolbox, generateWebFiles, webGenerator } from "@/lib/blockly/blocks-web"; // registers web blocks + generator
+import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
 
 /**
  * WebBlockLab — the EduBlocks-style block host for `runtime:"web"` steps that
@@ -25,6 +26,12 @@ export interface WebBlockLabProps {
   running?: boolean;
   checkMsg?: { ok: boolean; text: string } | null; // Check result (Console is hidden on block steps)
   hints?: string[]; // step hints → a 💡 Hint button IN the canvas toolbar (not the rail), like every other lesson
+  /** 🗝️ TEACHER KEY (facilitators only, never a /play student). This canvas is
+   *  the ONLY surface a web block step renders — AppLabPanel is never mounted
+   *  here — so without this the step's authored solution is invisible. */
+  teacherSolutionBlocks?: object;
+  teacherKey?: { teaches?: string };
+  teacherKeyAllowed?: boolean;
 }
 
 // Light theme so the flyout reads as a solid drawer, not a see-through overlay.
@@ -68,14 +75,15 @@ function buildLineMap(text: string, hat: Blockly.Block): Record<string, Range> {
   return map;
 }
 
-export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints }: WebBlockLabProps) {
+export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false }: WebBlockLabProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   // 💡 Hint: a progressive popover in the toolbar (same shape as AppLabPanel), so
   // hints live IN the canvas where the kid is building — not off in the rail.
   const [hintOpen, setHintOpen] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
   const [hintRevealed, setHintRevealed] = useState(0);
-  useEffect(() => { setHintRevealed(0); setHintOpen(false); }, [hints]);
+  useEffect(() => { setHintRevealed(0); setHintOpen(false); setKeyOpen(false); }, [hints, teacherSolutionBlocks]);
   const wsRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mapsRef = useRef<FileMaps>({ html: {}, css: {}, js: {} });
@@ -234,6 +242,31 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
           <span className="text-xs text-slate-400">drag blocks — the real code writes itself</span>
         )}
         <div className="ml-auto flex items-center gap-2">
+          {teacherKeyAllowed && (teacherSolutionBlocks || teacherKey?.teaches) && (
+            <div className="relative">
+              <button
+                onClick={() => setKeyOpen((o) => !o)}
+                aria-label="Teacher key"
+                aria-expanded={keyOpen}
+                aria-haspopup="dialog"
+                className="tk-key w-8 h-8 rounded-full inline-flex items-center justify-center"
+              >
+                <IconKey size={16} weight={1.9} />
+              </button>
+              {keyOpen && (
+                <div
+                  className="absolute right-0 top-full mt-2 w-[24rem] max-w-[80vw] rounded-2xl p-3 text-left z-30"
+                  style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)" }}
+                >
+                  <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
+                  <TeacherKeyCard solutionBlocks={teacherSolutionBlocks} teaches={teacherKey?.teaches} blocksHeight={240} />
+                  <div className="flex items-center justify-end mt-1">
+                    <button onClick={() => setKeyOpen(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           {hints && hints.length > 0 && (
             <div className="relative">
               <button

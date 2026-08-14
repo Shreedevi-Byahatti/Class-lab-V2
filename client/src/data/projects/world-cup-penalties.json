@@ -196,6 +196,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "A variable is a named box: make it, name it, put a number in it."
       }
     },
     {
@@ -345,6 +348,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "A variable can hold a choice like left or right, not only a number."
       }
     },
     {
@@ -433,7 +439,10 @@
           }
         ]
       },
-      "teacherNote": "Answers: set puts 3 in the variable and does not kick; the newest set wins, so the kick uses 5; aim holds a choice, power holds a number. Watch for quick guess-taps: hands-up vote first, and if a wrong answer draws votes, redraw the two labelled boxes on the board."
+      "teacherNote": "Answers: set puts 3 in the variable and does not kick; the newest set wins, so the kick uses 5; aim holds a choice, power holds a number. Watch for quick guess-taps: hands-up vote first, and if a wrong answer draws votes, redraw the two labelled boxes on the board.",
+      "teacherKey": {
+        "teaches": "Set fills a variable rather than taking the kick, and the newest value wins."
+      }
     },
     {
       "id": "raise-your-game",
@@ -572,7 +581,10 @@
           ]
         }
       },
-      "introducesConcept": "loops"
+      "introducesConcept": "loops",
+      "teacherKey": {
+        "teaches": "A loop repeats the kick, and change adds to the box instead of replacing it."
+      }
     },
     {
       "id": "qualify",
@@ -702,6 +714,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "The value you put in a variable changes the result, even with the same blocks."
       }
     },
     {
@@ -817,6 +832,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "An event says WHEN code runs: the whistle blows, the plan starts."
       }
     },
     {
@@ -984,6 +1002,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "An if asks a yes or no question and picks a path from the answer."
       }
     },
     {
@@ -1185,7 +1206,10 @@
           }
         ]
       },
-      "teacherNote": "Answers: a block outside the whistle rule never runs; power is 3, the loose set never runs; keeper left means YES so aim RIGHT; repeat 3 means 3 kicks, all at power 3. A kid answering 8 is adding the two sets, ask 'which blocks ever run?' If Q3 wobbles, say 'remember this question when Mira saves everything.'"
+      "teacherNote": "Answers: a block outside the whistle rule never runs; power is 3, the loose set never runs; keeper left means YES so aim RIGHT; repeat 3 means 3 kicks, all at power 3. A kid answering 8 is adding the two sets, ask 'which blocks ever run?' If Q3 wobbles, say 'remember this question when Mira saves everything.'",
+      "teacherKey": {
+        "teaches": "Reading the blocks tells you what will run, before anything runs."
+      }
     },
     {
       "id": "read-the-keeper",
@@ -1414,6 +1438,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "Debugging is reading what the code really says, not what you meant it to say."
       }
     },
     {
@@ -1740,6 +1767,9 @@
             }
           ]
         }
+      },
+      "teacherKey": {
+        "teaches": "Both branches filled means the rule has an answer for every jump Mira makes."
       }
     },
     {

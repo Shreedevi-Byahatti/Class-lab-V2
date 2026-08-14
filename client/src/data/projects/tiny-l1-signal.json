@@ -182,6 +182,9 @@
       "intendedSolution": "What is a command?: one Move right block reaches 🍄",
       "commonError": "Stacks too many blocks and overshoots the goal.",
       "teacherNote": "Do the first drag together on the big screen, then let them try.",
+      "teacherKey": {
+        "teaches": "One command is one thing Tiny does, and snapped blocks make a program."
+      },
       "facets": [
         "give-command"
       ],
@@ -280,6 +283,9 @@
       "intendedSolution": "Commands run in order: move right to the corner, then up to reach 🍄",
       "commonError": "Goes up first and crashes into the rock wall.",
       "teacherNote": "Let them try independently; when Tiny crashes, ask what order would work instead.",
+      "teacherKey": {
+        "teaches": "The same commands in a different order send Tiny down a different path."
+      },
       "facets": [
         "sequence-order"
       ],
@@ -395,6 +401,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Tiny runs one block at a time, starting at the top of the stack."
       }
     },
     {
@@ -488,6 +497,9 @@
       "intendedSolution": "Jump over: move right to the wall, then jump over it to reach 🍄",
       "commonError": "Uses Move right into the wall instead of Jump over.",
       "teacherNote": "Let them try independently; roam and nudge with the hints.",
+      "teacherKey": {
+        "teaches": "Each command has its own job: Move bonks into a wall, Jump clears it."
+      },
       "facets": [
         "give-command"
       ],
@@ -523,6 +535,9 @@
       "intendedSolution": "Move right ×2, then Call for Pib",
       "commonError": "Forgets the Call block, so Pib never answers.",
       "teacherNote": "Teach Call ALONE here, before the big crossing combines everything. 'Reach the flower, THEN shout for Pib!'",
+      "teacherKey": {
+        "teaches": "Not every command moves Tiny, some just do a job like shouting for Pib."
+      },
       "hints": [
         "You MUST add a 📣 Call for Pib block.",
         "Reach the 🌼, then Call. No answer? You forgot the Call block!"
@@ -699,6 +714,9 @@
       "intendedSolution": "The big crossing: move right to the hedge, jump over it, move right to the door, then call for Pib to open it 🚪",
       "commonError": "Forgets the Call for Pib block, so the door stays shut.",
       "teacherNote": "Let them try independently; if the door won't open, ask if they remembered to Call.",
+      "teacherKey": {
+        "teaches": "Three different commands in the right order carry Tiny the whole way across."
+      },
       "facets": [
         "sequence-order"
       ],
@@ -738,6 +756,9 @@
       "intendedSolution": "Move right ×3 (draws the 4-tile line)",
       "commonError": "Stops short, the line isn't finished.",
       "teacherNote": "First taste of DRAWING with moves. 'Every Move leaves a glowing trail behind Tiny!'",
+      "teacherKey": {
+        "teaches": "Tiny's glow draws wherever he moves, so the path itself becomes the picture."
+      },
       "hints": [
         "Follow the dashed outline, each Move right draws one square.",
         "Three Move right blocks draw the whole line."
@@ -845,6 +866,9 @@
       "intendedSolution": "Move right ×2, down ×2, left ×2, up ×2 (traces the square)",
       "commonError": "A wrong turn, the square doesn't close.",
       "teacherNote": "Turning WHILE drawing, plan the four sides first. 'Right, down, left, up, and you're back home!'",
+      "teacherKey": {
+        "teaches": "A square is four sides in order, changing direction at every corner to close the shape."
+      },
       "hints": [
         "Go around: right, down, left, up, along the dashed square.",
         "Two of each: Move right, Move down, Move left, Move up."
@@ -1177,6 +1201,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Tiny draws by moving, and a bonk means the blocks were in the wrong order."
       }
     },
     {

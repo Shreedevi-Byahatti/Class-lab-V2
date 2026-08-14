@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
+import { CLASSLAB_THEME } from "@/lib/blockly/theme";
+import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
@@ -43,34 +45,6 @@ import { AppLabTapTray } from "@/components/workspace/AppLabTapTray";
  *  in `authoring==="tap"` mode. The canvas above shrinks by exactly this. */
 const TAP_TRAY_H = 112;
 
-/**
- * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
- * the same vibrant block colors we already use in our toolbox config, so
- * the editor doesn't feel like a foreign tab from a different product.
- */
-const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
-  name: "classlab",
-  base: Blockly.Themes.Classic,
-  componentStyles: {
-    workspaceBackgroundColour: "#1e1e2e",     // canvas stays dark
-    toolboxBackgroundColour:   "#ffffff",     // light category rail
-    toolboxForegroundColour:   "#3a3f55",     // dark label on light
-    flyoutBackgroundColour:    "#f7f8fc",     // light palette
-    flyoutForegroundColour:    "#3a3f55",
-    flyoutOpacity:             1,
-    scrollbarColour:           "#45475a",
-    insertionMarkerColour:     "#cba6f7",     // ctp-mauve
-    insertionMarkerOpacity:    0.4,
-    scrollbarOpacity:          0.6,
-    cursorColour:              "#cba6f7",
-  },
-  fontStyle: {
-    family: "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
-    weight: "700",
-    size: 13,
-  },
-});
-
 // Wire English translations (+ kid-vocabulary overrides) into Blockly.
 installBlocklyLocale();
 
@@ -97,64 +71,6 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
       {children}
     </span>
   );
-}
-
-function IconKey() {
-  return (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="7.5" cy="16.5" r="4" />
-      <path d="M10.3 13.7 21 3" />
-      <path d="m15.5 8.5 3 3" />
-      <path d="m18.5 5.5 2.5 2.5" />
-    </svg>
-  );
-}
-
-/** REAL-BLOCKS teacher key: a tiny read-only Blockly canvas with the SAME
- *  renderer/theme as the main workspace, loaded with the step's `solutionBlocks`
- *  and zoomed to fit — the finished build a facilitator can eyeball or run. */
-function TeacherKeyBlocks({ blocks }: { blocks: object }) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const ws = Blockly.inject(host, {
-      readOnly: true,
-      renderer: "zelos",
-      theme: CLASSLAB_THEME,
-      zoom: { controls: false, wheel: false, pinch: false, startScale: 0.62 },
-      move: { scrollbars: false, drag: false, wheel: false },
-      sounds: false,
-    });
-    let fitTimer: number | undefined;
-    // Manual fit — zoomToFit() THROWS on this scrollbar-less readOnly workspace.
-    // Scale to the blocks' bounding box and centre the canvas by hand.
-    const fit = () => {
-      try {
-        Blockly.svgResize(ws);
-        const box = ws.getBlocksBoundingBox();
-        const bw = box.right - box.left;
-        const bh = box.bottom - box.top;
-        const hw = host.clientWidth - 16;
-        const hh = host.clientHeight - 16;
-        if (bw <= 0 || bh <= 0 || hw <= 0 || hh <= 0) return;
-        const scale = Math.min(0.9, hw / bw, hh / bh);
-        ws.setScale(scale);
-        ws.translate((host.clientWidth - bw * scale) / 2 - box.left * scale, (host.clientHeight - bh * scale) / 2 - box.top * scale);
-      } catch {
-        /* leave the canvas as loaded */
-      }
-    };
-    try {
-      Blockly.serialization.workspaces.load(blocks as never, ws);
-      fitTimer = window.setTimeout(fit, 60);
-      fit();
-    } catch {
-      /* malformed solution JSON → leave the canvas empty */
-    }
-    return () => { window.clearTimeout(fitTimer); ws.dispose(); };
-  }, [blocks]);
-  return <div ref={hostRef} style={{ width: "100%", height: 300, borderRadius: 12, overflow: "hidden", background: "var(--ctp-base)" }} />;
 }
 
 const HAT_TYPES = new Set([
@@ -225,6 +141,7 @@ export function AppLabPanel({
   teacherSolution,
   teacherSolutionBlocks,
   teacherNote,
+  teacherKey,
   authoring,
 }: {
   projectId: string;
@@ -259,6 +176,9 @@ export function AppLabPanel({
   teacherSolution?: string;
   teacherSolutionBlocks?: object;
   teacherNote?: string;
+  /** Structured key (v2): the one-line idea this step lands. When present the
+   *  popover renders the sectioned card instead of the prose note. */
+  teacherKey?: { teaches?: string };
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -346,7 +266,7 @@ export function AppLabPanel({
     return () => { alive = false; };
   }, []);
   // A new step's key starts closed (never leak the previous step's solution).
-  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks, teacherNote]);
+  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks, teacherNote, teacherKey]);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
   // Workshop-stage pre-Play validation. When the active task lists
   // requiredSlots (e.g. ["nose","body","fins"]), we scan the workspace for
@@ -1055,18 +975,18 @@ export function AppLabPanel({
            *  overlapping it on first load. The wrapper is pointer-events:
            *  none so the kid can still drag blocks underneath; each button
            *  opts back in with pointer-events-auto. */}
-          <div
-            /* TAP lessons run from the tray's single green GO button, so the
-             *  floating Play/Reset/Share cluster is hidden to avoid a second,
-             *  differently-named run control (two run buttons confused kids). */
-            className={`absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
-          >
-            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
+          {/* The 🗝️ key lives OUTSIDE the Play/Reset cluster: that cluster is
+           *  hidden on TAP lessons (the tray owns the run control), and the key
+           *  is not a run control — hiding it there left Robo Junior's six keys
+           *  unreachable for a teacher. */}
+          <div className="absolute top-3 right-3 z-30 flex items-center pointer-events-none">
             {/* TEACHER KEY (🗝️, facilitators only — never /play students):
-                the step's intended solution (+ the task's teacherNote) as a
-                cheat-sheet popover, so a teacher can check what this step
-                expects and at least run it. A note-only step still shows the
-                key. Same progressive-popover shape as the 💡 Hint button. */}
+                the step's solution as blocks/code + the one-line idea. Steps
+                whose solution was never authored (robo-big-day-out, planner)
+                still show the key with their teacherNote prose, so no live
+                demo LOSES a key it has today; migrating a lesson swaps that
+                prose for the structured card. `create` steps are excluded
+                upstream in ProjectWorkspacePage — nothing to be right about. */}
             {(teacherSolutionBlocks || teacherSolution || teacherNote) && teacherKeyAllowed && (
               <div className="pointer-events-auto relative">
                 <button
@@ -1087,32 +1007,41 @@ export function AppLabPanel({
                   <ToolbarTip>Teacher key</ToolbarTip>
                 </button>
                 {showTeacherKey && (
-                  <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
-                    {/* Blocks ARE the key — no emoji, no prose (user). The
-                        intendedSolution text only fills in when a step has no
-                        block solution to show. */}
-                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "#7c3aed" }}>Teacher key</div>
-                    {teacherSolutionBlocks ? (
-                      <TeacherKeyBlocks blocks={teacherSolutionBlocks} />
-                    ) : teacherSolution ? (
-                      <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
-                    ) : null}
-                    {/* Task-level facilitation note — the "why this step / what to
-                        watch for" prose UNDER the solution. On a solution-less
-                        step this is the whole key. */}
-                    {teacherNote && (
+                  <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30 overflow-y-auto" style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)", maxHeight: "min(70vh, 560px)" }}>
+                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
+                    {/* Two sections only — the solution (shown, not described)
+                        and the one-line idea. Quiz answers do NOT live here:
+                        a check step's answers belong on the teaching screen
+                        where the questions are (LabConceptsPanel). */}
+                    <TeacherKeyCard
+                      solutionBlocks={teacherSolutionBlocks}
+                      solutionCode={teacherSolution}
+                      teaches={teacherKey?.teaches}
+                    />
+                    {/* Prose fallback for lessons not yet migrated to the
+                        structured key — exactly the old rendering. */}
+                    {!teacherKey && teacherNote && (
                       <div className={teacherSolutionBlocks || teacherSolution ? "mt-2 pt-2" : ""} style={teacherSolutionBlocks || teacherSolution ? { borderTop: "1px solid #efe9fb" } : undefined}>
                         <div className="text-[11px] font-extrabold mb-1" style={{ color: "#8a7aa8" }}>Why / watch for</div>
                         <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#6b5f85", margin: 0 }}>{teacherNote}</p>
                       </div>
                     )}
                     <div className="flex items-center justify-end mt-2">
-                      <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
+                      <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
                     </div>
                   </div>
                 )}
               </div>
             )}
+          </div>
+          <div
+            /* TAP lessons run from the tray's single green GO button, so the
+             *  floating Play/Reset/Share cluster is hidden to avoid a second,
+             *  differently-named run control (two run buttons confused kids). */
+            className={`absolute top-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
+            style={{ right: teacherKeyAllowed && (teacherSolutionBlocks || teacherSolution || teacherNote) ? 60 : 12 }}
+          >
+            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
