@@ -507,6 +507,23 @@ router.post("/upload", requireStudent, async (req, res) => {
         reason: "rate_capped",
       });
     }
+    // Durable backstop: the in-memory window above resets per instance /
+    // cold start, and unlike the /ai/* caps nothing else recomputes uploads
+    // from the DB. Count the hour's upload events so the cap holds across
+    // the fleet; fail open on query error (the memory brake still stands).
+    const { count: hourCount, error: cntErr } = await supabaseAdmin
+      .from("student_events")
+      .select("id", { count: "exact", head: true })
+      .eq("student_id", req.student!.id)
+      .eq("type", "upload")
+      .gte("created_at", new Date(Date.now() - HOUR).toISOString());
+    if (!cntErr && (hourCount ?? 0) >= LIMITS.studentUploadsPerHour()) {
+      res.setHeader("Retry-After", "900");
+      return res.status(429).json({
+        error: "Robo's backpack is full! Try again in a little while.",
+        reason: "rate_capped",
+      });
+    }
     const buffer = Buffer.from(body.dataBase64, "base64");
     // Same filename sanitization buildStoragePath applies on the teacher
     // path — a kid-chosen filename must never become a path segment.
@@ -516,6 +533,14 @@ router.post("/upload", requireStudent, async (req, res) => {
       buffer,
       body.mimeType,
     );
+    // The durable half of the cap above: one typed event per stored upload
+    // (fire-and-forget, same pattern as session_open — an insert failure
+    // must not fail the kid's upload).
+    void supabaseAdmin.from("student_events").insert({
+      student_id: req.student!.id,
+      type: "upload",
+      payload: { bytes: buffer.length, mime: body.mimeType },
+    }).then(({ error }) => { if (error) console.warn("[play] upload event insert failed:", error.message); });
     // Shape-compatible with the teacher /api/tools/upload response; unique
     // id is required (client store keys assets by id — see /ai/image above).
     res.json({
