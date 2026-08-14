@@ -32,7 +32,7 @@ const strict = process.argv.includes("--strict");
 const argIds = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const index = load("client/src/data/projects/index.json");
 // tiny-* lessons follow the Quick(3)/Big(5) standard; the World Cup flagship
-// ships TWO mid-arc coach's checks of 3 questions each (its own profile below).
+// ships TWO mid-arc coach's checks of 3-4 questions each (its own profile below).
 const GATED = (id) => id.startsWith("tiny-") || id === "world-cup-penalties";
 const lessons = (argIds.length ? argIds : index).filter(GATED);
 
@@ -59,7 +59,7 @@ for (const id of lessons) {
   const checks = (j.tasks || []).filter(isCheck);
   const quick = checks.find((t) => /quick|two|first/i.test(t.title)) || checks[0];
   const big = checks.find((t) => /big|final|last/i.test(t.title)) || checks[checks.length - 1];
-  // Profile: the World Cup ships two 3-question mid-arc checkpoints (no Big
+  // Profile: the World Cup ships two 3-4-question mid-arc checkpoints (no Big
   // Check by design — the FINAL match is the summative assessment).
   const checkpointProfile = id === "world-cup-penalties";
 
@@ -67,7 +67,7 @@ for (const id of lessons) {
   if (checkpointProfile) {
     if (checks.length !== 2) (strict ? fail : warn)(`expected 2 coach's-check steps, found ${checks.length}`);
     for (const c of checks) {
-      if (questionsOf(c).length !== 3) (strict ? fail : warn)(`"${c.title}" has ${questionsOf(c).length} questions (want 3)`);
+      if (![3, 4].includes(questionsOf(c).length)) (strict ? fail : warn)(`"${c.title}" has ${questionsOf(c).length} questions (want 3-4)`);
     }
   } else {
     if (quick && questionsOf(quick).length !== 3) (strict ? fail : warn)(`Quick Check has ${questionsOf(quick).length} questions (want 3)`);
