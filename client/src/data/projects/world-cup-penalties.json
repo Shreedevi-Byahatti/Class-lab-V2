@@ -1477,7 +1477,7 @@
         "Not what you imagined? Change your WORDS and press Play again."
       ],
       "intendedSolution": "Three 🎨 paint blocks describe the shirt (colours / pattern / badge), 🏷️ prints the name, and Play sends the description to the AI: clear words in, champion shirt out. Any thoughtful description wins; there is no single right answer.",
-      "teacherNote": "When the AI paints their kit, say: 'You gave instructions in plain English and a computer understood and acted on them. That is exactly what AI does.' Watch for: one AI credit per Play, so have each kid read their prompt aloud first. Rewording the prompt IS debugging."
+      "teacherNote": "When the AI paints their kit, say: 'You gave instructions in plain English and a computer understood and acted on them. That is exactly what AI does.' Each Play spends one AI credit, so ask kids to read their prompt out loud before pressing Play. If the shirt comes out wrong, tell them: changing your words and trying again is debugging."
     },
     {
       "id": "the-decider",
