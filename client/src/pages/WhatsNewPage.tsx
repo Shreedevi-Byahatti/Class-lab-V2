@@ -594,7 +594,7 @@ function HawkeyeArticle() {
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "The Shadow has blacked out the city. You have one night to relight it." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one idea right before it is needed. Let students take their time and read what each block does.</div></div>
         <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
-        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"The Turret Misfires"</b> is a real debug: an if that checks the wrong ring. And the <b>duel</b> is the payoff. Both reward students talking through what they changed.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>"The Shooter Misfires"</b> is a real debug: an if that checks the wrong ring. And the <b>duel</b> is the payoff. Both reward students talking through what they changed.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Light the city.</b> Play the final duel, then let a couple of students explain how covering every ring beat the Shadow's luck. The whole city snaps back to light and the crowd chants HAWK-EYE.</div></div>
       </div>
 
@@ -602,7 +602,7 @@ function HawkeyeArticle() {
       <div className="wn-faq">
         <details open><summary>Do I need to know how to code?</summary><p>No. Every idea is taught on screen before it is used. You just encourage students and help them read.</p></details>
         <details><summary>Is this the right grade level?</summary><p>Built for Grades 5-6 (ages 10-12). It is the most code-forward of the demo lessons, with a genuine debugging mission where students fix a broken if.</p></details>
-        <details><summary>What if a student finishes early?</summary><p>The duel replays, and taking all three rounds off the Shadow (you only need two of three to win) is a real challenge. Fast finishers also head back to "The Turret Misfires" debug, or race their own best score.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The duel replays, and taking all three rounds off the Shadow (you only need two of three to win) is a real challenge. Fast finishers also head back to "The Shooter Misfires" debug, or race their own best score.</p></details>
         <details><summary>What makes the ending land?</summary><p>The duel is unfair on purpose: the Shadow fires random arrows. Students learn that the way to beat randomness is to handle every case with an if, which is a real, lasting idea.</p></details>
       </div>
     </>
