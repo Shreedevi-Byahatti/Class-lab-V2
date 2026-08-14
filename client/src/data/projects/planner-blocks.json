@@ -125,7 +125,63 @@
         "Now drop the ⌨️ text box, then the 🔘 button, INSIDE the form (they click into the form's opening).",
         "Your phone should show a box and an Add button. Press ✓ Check."
       ],
-      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"add-btn\" && preview_ok"
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"add-btn\" && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "A form holds the text box and the Add button, so one tag wraps others."
+      }
     },
     {
       "id": "build-list",
@@ -142,7 +198,68 @@
         "Snap it UNDER the form (not inside it). It is a sibling of the form.",
         "The phone now has an empty space where tasks will appear. Press ✓ Check."
       ],
-      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok"
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "Placement is meaning: the list sits below the form, not inside it."
+      }
     },
     {
       "id": "make-it-yours-teach",
@@ -184,7 +301,89 @@
         "The top bar turns your colour in the phone! Press ✓ Check.",
         "Want a whole new look? Tap **See the code** and find PICK ONE LOOK in style.css: **Sunny** ☀️ is on, and **Night** 🌙 and **Mint** 🌿 are asleep in the comments. Ask your teacher to move the comment marks to wake a different one."
       ],
-      "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok"
+      "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "A CSS rule is two parts: the selector picks what, the declaration says how."
+      }
     },
     {
       "id": "events-teach",
@@ -226,7 +425,128 @@
         "Inside it, stack top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
         "Order matters: you must 🆕 MAKE the row before you can ✍️ fill it or ➕ add it. Then in the phone, type your first task and press Add!"
       ],
-      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok"
+      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_on_add",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_stop_reload",
+                          "next": {
+                            "block": {
+                              "type": "web_get_typed",
+                              "next": {
+                                "block": {
+                                  "type": "web_make_row",
+                                  "next": {
+                                    "block": {
+                                      "type": "web_put_words",
+                                      "next": {
+                                        "block": {
+                                          "type": "web_add_to_list",
+                                          "next": {
+                                            "block": {
+                                              "type": "web_clear_box"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "JavaScript listens for the Add form and runs the six steps in the given order."
+      }
     },
     {
       "id": "crossoff-teach",
@@ -266,7 +586,152 @@
         "In the 🎨 CSS drawer, add another style { } rule. Set the selector to `.done` and give it text-decoration : cross out (line-through).",
         "Press ✓ Check, then tap a task in the phone, and it strikes through! Tap again to undo."
       ],
-      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_contains:line-through && preview_ok"
+      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_contains:line-through && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_rule",
+                        "fields": {
+                          "SEL": ".done"
+                        },
+                        "inputs": {
+                          "BODY": {
+                            "block": {
+                              "type": "web_decl",
+                              "fields": {
+                                "PROP": "text-decoration",
+                                "VAL": "line-through"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_on_add",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_stop_reload",
+                          "next": {
+                            "block": {
+                              "type": "web_get_typed",
+                              "next": {
+                                "block": {
+                                  "type": "web_make_row",
+                                  "next": {
+                                    "block": {
+                                      "type": "web_put_words",
+                                      "next": {
+                                        "block": {
+                                          "type": "web_add_to_list",
+                                          "next": {
+                                            "block": {
+                                              "type": "web_clear_box"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_cross_off"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "JavaScript adds the done label on a tap, and CSS draws the line through it."
+      }
     },
     {
       "id": "ship-it",

@@ -130,6 +130,9 @@
       "intendedSolution": "repeat 5 [ Move up, add 1 to Crumbs ], then one more Move up onto the stretch. The loop fills the Box to 5 and the gate opens.",
       "commonError": "Puts only Move up inside the loop and forgets add 1, so the Box stays at 0.",
       "teacherNote": "Warm up by COMBINING two known powers, a loop plus counting. Demo live, put BOTH Move up and add 1 inside one Repeat, so each turn steps to a crumb and the Box climbs. Do it wrong on purpose (only Move inside) so they see the Box stay at 0, then fix it. Then hand the puzzle over.",
+      "teacherKey": {
+        "teaches": "Powers combine: a loop and a counting box work together inside the same Repeat."
+      },
       "hints": [
         "Put TWO blocks inside Repeat: Move up, then 🍞 add 1 to Crumbs.",
         "Set the loop to 5, then add one more Move up to step onto the stretch."
@@ -344,6 +347,9 @@
       "intendedSolution": "repeat 6 [ Move up, add 1 to Crumbs ], then one more Move up onto the stretch. The Box reaches 6 and the gate opens.",
       "commonError": "Sets the loop too small, so the Box stops short of 6 and the gate stays shut.",
       "teacherNote": "Same combine, a longer stretch. Count the crumbs out loud first, that number is the loop count AND the number the gate needs. Both blocks, Move up and add 1, stay inside the one loop.",
+      "teacherKey": {
+        "teaches": "One count answers two questions here: how many loops, and what the gate needs."
+      },
       "hints": [
         "Count the crumbs up the steps first. How many?",
         "There are 6 crumbs, so loop 6 times, then one more Move up onto the stretch."
@@ -562,6 +568,9 @@
       "intendedSolution": "repeat 2 [ repeat 3 [ Move up ], Move right ], the inside loop climbs three steps up, then Move right, and the outside loop repeats the stair to the top.",
       "commonError": "Uses one flat loop and runs out of blocks, or forgets the inside loop.",
       "teacherNote": "Combine loop plus nested. The stone steps go up in even climbs, so a loop inside a loop fits tidily. Inside loop, Move up three times, then Move right, that is one stair. The outside loop repeats the whole stair. A flat loop overflows the block budget, so nesting is the tidy way.",
+      "teacherKey": {
+        "teaches": "An evenly repeating stair is the shape a loop inside a loop fits best."
+      },
       "hints": [
         "Put a Repeat INSIDE another Repeat.",
         "Inside loop: Move up 3 times. Then Move right. Outside loop: repeat 2 times."
@@ -723,6 +732,9 @@
       "intendedSolution": "keep going [ if 👀 owl looking → 🙈 hold still, else → ➡️ move ]. Freeze while the owl watches, step when its eyes are shut.",
       "commonError": "Moves while the owl is looking and gets caught, or forgets the keep going loop.",
       "teacherNote": "Combine sneak plus move. The owl re-skins the cat from before, its gaze is RANDOM, so a plain move loses whenever the eyes are open. First SENSE (is the owl looking?), then DECIDE with if and else, and keep going so it checks every step.",
+      "teacherKey": {
+        "teaches": "A watcher that blinks at random cannot be planned around, only sensed and answered."
+      },
       "hints": [
         "Drop your blocks INSIDE the 🔁 keep going loop.",
         "if 👀 the owl is looking → 🙈 hold still, else → ➡️ move."
@@ -917,6 +929,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Before combining powers, each one has to be told apart from the others."
       }
     },
     {
@@ -988,6 +1003,9 @@
       "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move up, so the Box counts each crumb: repeat 5 [ Move up, add 1 to Crumbs ], then the last Move up onto the gate (already there).",
       "commonError": "Changes the loop number instead of moving the add 1 block inside the loop.",
       "teacherNote": "Combine bug. The count block sits OUTSIDE the loop, so it runs just once and the Box only reaches 1. Have them RUN it, watch Tiny walk the whole stretch with the Box stuck on 1 and the gate locked, THEN drag add 1 INSIDE the loop under Move up. Two powers only work when they are wired together.",
+      "teacherKey": {
+        "teaches": "Where a block sits decides how often it runs: outside the loop means once."
+      },
       "hints": [
         "Run it, the Box climbs to 1 and stops, it only counts once!",
         "Drag 🍞 add 1 to Crumbs INSIDE the loop, right under Move up."
@@ -1510,6 +1528,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Matching each puzzle shape to the power that fits it, loop, count, nest or choose."
       }
     },
     {

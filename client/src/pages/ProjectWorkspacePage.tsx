@@ -27,6 +27,7 @@ import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { deriveQuizAnswers } from "@/lib/teacherKey";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { CharacterSheetModal } from "@/components/tools/CharacterSheetModal";
@@ -1429,6 +1430,16 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        teacherKeyAllowed={teacherKeyAllowed}
+        // The teaching/check screen's own key: this step's quiz answers
+        // (derived from its question beats) + the one-line idea.
+        teacherKey={(() => {
+          const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
+          if (!cur) return undefined;
+          const quiz = deriveQuizAnswers(cur as { theory?: { beats?: unknown[] } });
+          const teaches = (cur as { teacherKey?: { teaches?: string } }).teacherKey?.teaches;
+          return quiz.length ? { quiz, teaches } : undefined;
+        })()}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab"}
@@ -1585,9 +1596,12 @@ export function ProjectWorkspacePage() {
         // Facilitator-only teacher key for the current step (gated inside
         // AppLabPanel to verified teachers/admins). intendedSolution is prose;
         // solutionBlocks is the Blockly serialization rendered as a read-only key.
-        teacherSolution={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.intendedSolution}
-        teacherSolutionBlocks={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.solutionBlocks}
+        // A `create` step is open-ended (any thoughtful answer wins), so it
+        // gets no key at all — these props feed the 🗝️ popover only.
+        teacherSolution={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; intendedSolution?: string } | undefined; return t?.stepType === "create" ? undefined : t?.intendedSolution; })()}
+        teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
         teacherNote={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.teacherNote}
+        teacherKey={(lesson.tasks.find((t) => t.id === project?.currentTaskId) as { teacherKey?: { teaches?: string } } | undefined)?.teacherKey}
         stageType={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
             ?? lesson.stage
@@ -1619,6 +1633,9 @@ export function ProjectWorkspacePage() {
   const webBlockLabNode =
     isBlocksStep && currentTaskDef ? (
       <WebBlockLab
+        teacherKeyAllowed={teacherKeyAllowed}
+        teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
+        teacherKey={(lesson.tasks.find((t) => t.id === project?.currentTaskId) as { teacherKey?: { teaches?: string } } | undefined)?.teacherKey}
         key={projectId}
         projectId={projectId}
         toolbox={currentTaskDef.blockCanvas?.toolbox}

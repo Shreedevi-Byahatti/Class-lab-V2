@@ -252,7 +252,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: two glide blocks under the flag, to (-50, 30) then (60, -40), matching each signal light's printed label; aim only, no shooting yet. Remember x is left/right, y is up/down, (0, 0) is dead centre. Watch for a flipped minus sign or swapped x/y: read the label aloud and match it, signs included."
+      "teacherNote": "Answer: two glide blocks under the flag, to (-50, 30) then (60, -40), matching each signal light's printed label; aim only, no shooting yet. Remember x is left/right, y is up/down, (0, 0) is dead centre. Watch for a flipped minus sign or swapped x/y: read the label aloud and match it, signs included.",
+      "teacherKey": {
+        "teaches": "Every signal light sits at an (x, y): x goes across, y up and down."
+      }
     },
     {
       "id": "beat-the-breakers",
@@ -385,7 +388,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: shoot the arrow goes INSIDE the when-SPACE block, take shots stays under the flag, then Run and press SPACE or tap SHOOT. The event is the point: the shot waits for the player's cue. Watch for the shoot block left under the green flag or take shots tossed out; ask 'who decides the exact moment the arrow flies?'"
+      "teacherNote": "Answer: shoot the arrow goes INSIDE the when-SPACE block, take shots stays under the flag, then Run and press SPACE or tap SHOOT. The event is the point: the shot waits for the player's cue. Watch for the shoot block left under the green flag or take shots tossed out; ask 'who decides the exact moment the arrow flies?'",
+      "teacherKey": {
+        "teaches": "An event decides when code runs, so the arrow waits for the player's cue."
+      }
     },
     {
       "id": "power-the-grid",
@@ -598,7 +604,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: inside when-SPACE, right after shoot the arrow, add 'add 200 to score', then press SPACE or tap SHOOT three times; 200 + 200 + 200 banks the 600 volts. The score variable is a box that remembers the running total between shots. Watch for the add-score block outside when-SPACE so the total never moves; ask 'how many 200s make 600?'"
+      "teacherNote": "Answer: inside when-SPACE, right after shoot the arrow, add 'add 200 to score', then press SPACE or tap SHOOT three times; 200 + 200 + 200 banks the 600 volts. The score variable is a box that remembers the running total between shots. Watch for the add-score block outside when-SPACE so the total never moves; ask 'how many 200s make 600?'",
+      "teacherKey": {
+        "teaches": "A variable remembers a number between shots, so each hit stacks onto the total."
+      }
     },
     {
       "id": "vegas-check",
@@ -684,7 +693,10 @@
         "events",
         "variables"
       ],
-      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop."
+      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop.",
+      "teacherKey": {
+        "teaches": "Each power has one job: glide aims, when SPACE fires, score keeps the total."
+      }
     },
     {
       "id": "read-the-live-wire",
@@ -977,7 +989,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: three ifs inside when-SPACE, touching gold adds 200, red 150, blue 100, while the aim tours the rings; three shots make exactly 450. Watch for only the starter's gold if getting attention, the score sticks at 200; ask 'which shots earned nothing?' and add an if per ring, not edits to the gold one."
+      "teacherNote": "Answer: three ifs inside when-SPACE, touching gold adds 200, red 150, blue 100, while the aim tours the rings; three shots make exactly 450. Watch for only the starter's gold if getting attention, the score sticks at 200; ask 'which shots earned nothing?' and add an if per ring, not edits to the gold one.",
+      "teacherKey": {
+        "teaches": "An if runs its blocks only when its question is true, one per ring."
+      }
     },
     {
       "id": "the-turret-misfires",
@@ -1331,7 +1346,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: the shooter's 200-volt rule checks the wrong ring, black instead of gold; flip that one dropdown back to gold and the total climbs to 450. Coach the loop out loud: Run, watch which shot fails, fix the one wrong step. Watch for rebuilding all three rules; ask 'which shot landed but paid nothing?'"
+      "teacherNote": "Answer: the shooter's 200-volt rule checks the wrong ring, black instead of gold; flip that one dropdown back to gold and the total climbs to 450. Coach the loop out loud: Run, watch which shot fails, fix the one wrong step. Watch for rebuilding all three rules; ask 'which shot landed but paid nothing?'",
+      "teacherKey": {
+        "teaches": "The shooter runs fine; the gold shot pays nothing because its rule checks the wrong ring."
+      }
     },
     {
       "id": "clear-the-whole-panel",
@@ -1812,7 +1830,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?'"
+      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?'",
+      "teacherKey": {
+        "teaches": "A random spot cannot be predicted, so the program covers every ring it might hit."
+      }
     },
     {
       "id": "signal-the-city",
@@ -2089,7 +2110,10 @@
           ]
         }
       },
-      "teacherNote": "Answer: score the hit with the pre-built gold if, then drop the signal block right after add-to-score; the pre-wired when-I-get listener catches the call and lights every rooftop. Broadcast is the new power: one message, many listeners. Watch for the signal placed before the score (charge the signal light first, then the all-clear) or the listener tossed out, so nobody answers."
+      "teacherNote": "Answer: score the hit with the pre-built gold if, then drop the signal block right after add-to-score; the pre-wired when-I-get listener catches the call and lights every rooftop. Broadcast is the new power: one message, many listeners. Watch for the signal placed before the score (charge the signal light first, then the all-clear) or the listener tossed out, so nobody answers.",
+      "teacherKey": {
+        "teaches": "One signal goes out and every rooftop listening for it answers at the same moment."
+      }
     },
     {
       "id": "the-tallest-tower",
@@ -2391,7 +2415,10 @@
         }
       },
       "whatYoullLearn": "Combine motion, events, conditionals and variables, and cover every case so unpredictable situations can't beat you.",
-      "teacherNote": "Answer: take shots under the flag, and inside when-SPACE the full if-chain (gold 200, red 150, blue 100, black 50) into score; aim for gold and win 2 of 3 rounds against the Shadow's random spray. Covering every case is why skill beats luck. Watch for a dropped ring or value when rebuilding; ask 'which arrows paid nothing?'"
+      "teacherNote": "Answer: take shots under the flag, and inside when-SPACE the full if-chain (gold 200, red 150, blue 100, black 50) into score; aim for gold and win 2 of 3 rounds against the Shadow's random spray. Covering every case is why skill beats luck. Watch for a dropped ring or value when rebuilding; ask 'which arrows paid nothing?'",
+      "teacherKey": {
+        "teaches": "Motion aims, an event fires, ifs read the ring, a variable banks the points. Covering every case is why a program beats luck."
+      }
     },
     {
       "id": "the-marksmans-test",
@@ -2525,7 +2552,10 @@
         "randomness",
         "debugging"
       ],
-      "teacherNote": "Answers: if touching gold; run it, watch, find the bug; pick random; broadcast the all-clear; aim and read every ring. Five questions, one per power. For each, ask 'which rooftop was that?' so the answer re-attaches to the night's story."
+      "teacherNote": "Answers: if touching gold; run it, watch, find the bug; pick random; broadcast the all-clear; aim and read every ring. Five questions, one per power. For each, ask 'which rooftop was that?' so the answer re-attaches to the night's story.",
+      "teacherKey": {
+        "teaches": "Every power solved a different problem: choosing, debugging, randomness, broadcasting, and covering every case."
+      }
     },
     {
       "id": "you-are-hawkeye",

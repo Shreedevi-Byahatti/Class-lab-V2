@@ -11,6 +11,7 @@ import {
   DecisionsGraphic,
 } from "@/components/concepts/ConceptGraphic";
 import { ConceptBeatsPlayer, QuestionPanel } from "@/components/concepts/ConceptBeats";
+import { TeacherKeyCard, TeacherKeyQuizAnswer, IconKey } from "@/components/workspace/TeacherKeyCard";
 // Learning-page (scrollable elder-kid doc) pieces: the fence-capable doc
 // renderer, the inline animated scene registry, the shared caption context,
 // and the reused MCQ end-check persistence/telemetry.
@@ -94,8 +95,43 @@ export type LabConceptsContent =
   | { kind: "activity"; activityType: "puzzle" | "draw" | "create"; title: string; instructions?: string; projectId: string; taskId: string }
   | null;
 
+export type TeacherKeyContent = { quiz?: TeacherKeyQuizAnswer[]; teaches?: string };
+
+/** The 🗝️ button + its popover, for the teaching/check screen. */
+function TeacherKeyButton({ teacherKey }: { teacherKey?: TeacherKeyContent }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Teacher key"
+        title="Teacher key"
+        className="tk-key w-9 h-9 rounded-full inline-flex items-center justify-center"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+      >
+        <IconKey size={17} weight={1.9} />
+      </button>
+      {open && (
+        <div
+          className="absolute right-0 top-full mt-2 w-[24rem] max-w-[80vw] rounded-2xl p-3 text-left z-30"
+          style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)" }}
+        >
+          <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
+          <TeacherKeyCard quiz={teacherKey?.quiz} teaches={teacherKey?.teaches} />
+          <div className="flex items-center justify-end mt-1">
+            <button onClick={() => setOpen(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function LabConceptsPanel({
   content,
+  teacherKey,
+  teacherKeyAllowed = false,
   immersive = false,
   onPrev,
   onNext,
@@ -108,6 +144,10 @@ export function LabConceptsPanel({
   showNarration = false,
 }: {
   content: LabConceptsContent;
+  /** Facilitator-only key for THIS step: the quiz answers (derived from the
+   *  step's own question beats) + the one-line idea. Never shown to a child. */
+  teacherKey?: TeacherKeyContent;
+  teacherKeyAllowed?: boolean;
   /** Immersive layout: full-bleed board with the title + step-nav overlaid. */
   immersive?: boolean;
   /** When provided, replaces the Close button with [<] / [>] arrows that
@@ -136,7 +176,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -453,6 +493,8 @@ function TheoryBody({
   introducesConcept,
   projectId,
   taskId,
+  teacherKey,
+  teacherKeyAllowed = false,
   onPrev,
   onNext,
   position,
@@ -467,6 +509,8 @@ function TheoryBody({
   onBuild,
 }: {
   theory: LessonTaskTheory;
+  teacherKey?: TeacherKeyContent;
+  teacherKeyAllowed?: boolean;
   conceptIds?: string[];
   /** Immersive layout: full-bleed board with overlaid title/caption/nav. */
   immersive?: boolean;
@@ -688,7 +732,17 @@ function TheoryBody({
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
+          {/* The board, with the 🗝️ teacher key floated in its top-right
+           *  corner (below the ‹ › nav, inset from the board edges). A check
+           *  step's answers belong where its questions are. */}
+          <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
+            {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
+              <div className="absolute z-30" style={{ top: 14, right: 14 }}>
+                <TeacherKeyButton teacherKey={teacherKey} />
+              </div>
+            )}
+          </div>
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

@@ -936,9 +936,13 @@ const SuggestedTool = z
 const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
   "stepType", "facets", "difficulty", "track", "success", "intendedSolution",
-  "commonError", "paletteGate", "teacherNote", "interaction", "rescuesFriend",
+  "commonError", "paletteGate", "teacherNote", "teacherKey", "interaction", "rescuesFriend",
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
-  "theory", "cta",
+  // solutionBlocks belongs here too: a text-coding step can carry a BLOCK
+  // solution (the planner steps build on a block canvas and grade the emitted
+  // code), and omitting it made the strict check reject the teacher key's
+  // answer as a misspelling.
+  "solutionBlocks", "theory", "cta",
   // text-coding fields:
   "starterCode", "language", "validator", "quiz", "blockCanvas",
 ]);
@@ -987,6 +991,21 @@ const Task = z
     /** Teacher "cheat note" for a CODING step (facilitator guidance for the
      *  activity, how to run it, what to watch for). Never shown to the child. */
     teacherNote: z.string().optional(),
+    /** Structured teacher key (v2): the same facilitation content split into
+     *  glanceable sections. When present, the 🗝️ popover renders these
+     *  instead of the prose teacherNote (which stays as the fallback for
+     *  lessons not yet migrated). Never shown to the child. */
+    teacherKey: z
+      .object({
+        /** The answer in words — one line under the solution blocks (or the
+         *  whole answer on steps with nothing visual to show). */
+        answer: z.string().optional(),
+        /** The common stumble + what to do about it. */
+        watchFor: z.string().optional(),
+        /** A ready-made line the teacher can say aloud, verbatim. */
+        say: z.string().optional(),
+      })
+      .optional(),
     /** Teach steps only: a hands-on micro-activity rendered in the RIGHT-rail
      *  stage (e.g. "tiny-step", tap a command, watch Tiny obey), while the
      *  center teaches. Keeps "doing" on the right where activities live. */
