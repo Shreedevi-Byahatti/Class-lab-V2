@@ -213,9 +213,21 @@ const UploadBody = z.object({
   dataBase64: z.string(),
   kind: z.enum(["image", "video", "audio", "design", "code", "pdf", "document", "other"]),
 });
+// Content types a browser executes or renders as a document. The bucket is
+// public-read, so a stored text/html or SVG would be a live page hosted on
+// the storage domain under our name — refuse these; everything else
+// (raster images, video, audio, pdf, office docs, archives) serves inert.
+// SVG is included deliberately: it can carry script. Export to PNG instead.
+const ACTIVE_CONTENT_MIME =
+  /^(text\/html|text\/xml|application\/xml|text\/javascript|application\/(javascript|ecmascript|x-javascript)|[a-z0-9.-]+\/[a-z0-9.-]+\+xml)\b/i;
 router.post("/upload", requireAuth, async (req, res) => {
   try {
     const body = UploadBody.parse(req.body);
+    if (ACTIVE_CONTENT_MIME.test(body.mimeType.trim())) {
+      return res.status(400).json({
+        error: "This file type can't be uploaded because browsers run it as a page. Export it as PNG/JPG (or another regular file) and try again.",
+      });
+    }
     const buffer = Buffer.from(body.dataBase64, "base64");
     const storagePath = buildStoragePath({
       userId: req.userId!,
@@ -261,6 +273,12 @@ const OutputBody = z.object({
 router.post("/output", requireAuth, async (req, res) => {
   try {
     const body = OutputBody.parse(req.body);
+    // Same public-bucket rule as /upload: never store browser-executable types.
+    if (ACTIVE_CONTENT_MIME.test(body.mimeType.trim())) {
+      return res.status(400).json({
+        error: "This file type can't be saved because browsers run it as a page. Export it as PNG/JPG or PDF instead.",
+      });
+    }
     const buffer = Buffer.from(body.dataBase64, "base64");
     const storagePath = buildStoragePath({
       userId: req.userId!,
