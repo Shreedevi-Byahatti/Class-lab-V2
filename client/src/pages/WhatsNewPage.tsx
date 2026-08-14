@@ -591,6 +591,7 @@ function HawkeyeArticle() {
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
       <div className="wn-steps">
         <div className="wn-step"><div className="when">before class</div><div className="what"><b>Play it through yourself first.</b> Open the project and complete it — every coding step has a 🗝️ key icon with the teacher answer and explanation, so self-practice covers everything you need to know.</div></div>
+        <div className="wn-step"><div className="when">tablets</div><div className="what"><b>iPads work fully.</b> Tablets have no SPACE key, so the stage shows an on-screen SHOOT button — every step is playable by touch, nothing to set up.</div></div>
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "The Shadow has blacked out the city. You have one night to relight it." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each district teaches one idea right before it is needed. Let students take their time and read what each block does.</div></div>
         <div className="wn-step"><div className="when">during</div><div className="what"><b>Resist the urge to explain each concept ahead of time.</b> The lesson introduces every idea right before it's needed — your job is to encourage and nudge, not front-load.</div></div>
