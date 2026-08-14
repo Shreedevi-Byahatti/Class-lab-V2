@@ -629,6 +629,11 @@ export function AppLabPanel({
     // a flyout we deliberately removed.
     if (tapMode) return;
     try {
+      // Re-set the drawer's slot context BEFORE the toolbox swap: the flyout
+      // rebuilds from a module global, and refreshing it only on panel mount
+      // left a stale-slots window when tasks change without a remount (the
+      // audit's L2→L3 aim-chooser-missing blocker).
+      setShootoutVariableSlots(stageConfig?.variableSlots as Array<"power" | "aim"> | undefined);
       ws.updateToolbox(
         toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       );

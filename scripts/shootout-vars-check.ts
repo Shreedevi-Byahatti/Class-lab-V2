@@ -198,6 +198,40 @@ async function main() {
     check("the renamed variable still mirrors to the sim via setVar('rt', …)", code.includes('setVar("rt"'));
   }
 
+  console.log("\ndrawer shadows (teardown fix) · no dead-end in either slot configuration:");
+  {
+    const { buildShootoutVariablesFlyout, setShootoutVariableSlots } = await import(
+      "../client/src/lib/blockly/toolbox"
+    );
+    const ws = new Blockly.Workspace();
+    try {
+      const vm = ws.getVariableMap();
+      // Blockly v12 createVariable lives on the map (workspace alias exists too).
+      (vm as unknown as { createVariable: (n: string) => void }).createVariable("aim");
+      (vm as unknown as { createVariable: (n: string) => void }).createVariable("strength");
+      const shapes = (slots: Array<"power" | "aim">) => {
+        setShootoutVariableSlots(slots);
+        const items = buildShootoutVariablesFlyout(ws as never);
+        const xml = items.map((el: Element) => el.outerHTML).join("\n");
+        return {
+          chooserCount: (xml.match(/shootout_aim_value/g) || []).length,
+          numberCount: (xml.match(/math_number/g) || []).length,
+          looseChooser: items.some(
+            (el: Element) => el.tagName === "block" && el.getAttribute("type") === "shootout_aim_value",
+          ),
+        };
+      };
+      const l3 = shapes(["aim", "power"]);
+      check("L3 drawer: aim-named box gets the chooser, mis-named keeps a NUMBER path", l3.numberCount >= 1 && l3.chooserCount >= 1);
+      check("L3 drawer: loose side block present (any box can receive a word)", l3.looseChooser);
+      const l2 = shapes(["power"]);
+      check("L2 drawer: no aim chooser anywhere (power-only lesson)", l2.chooserCount === 0 && !l2.looseChooser);
+      setShootoutVariableSlots(undefined);
+    } finally {
+      ws.dispose();
+    }
+  }
+
   console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);
   process.exit(failures === 0 ? 0 : 1);
 }

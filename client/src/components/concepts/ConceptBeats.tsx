@@ -656,7 +656,7 @@ export function QuestionPanel({
        *  overflows a short canvas (justify-center clips the question off the top).
        *  Figure questions reserve the "tap an answer" chip band up top — their
        *  taller column otherwise rises under the absolutely-positioned chip. */}
-      <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks ? { paddingTop: 30 } : undefined}>
+      <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks || beat.figure ? { paddingTop: 30 } : undefined}>
       {/* The question lives INSIDE the frame, above the options. Font is fluid
        *  (clamp) so it scales down on phones/tablets and never overflows; the
        *  balanced wrap keeps it to tidy lines. */}

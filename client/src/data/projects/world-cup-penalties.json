@@ -1107,7 +1107,7 @@
             "level": "apply",
             "objective": "Trace a loop that changes a variable: repeat 3 x (change power by 1) turns power 2 into 5.",
             "teacherNote": "Answer: 5. Power starts at 2 and the loop adds 1 three times (2+3=5). The 3 distractor thinks the loop runs once; the 6 distractor multiplies 2 by 3 instead of tracing.",
-            "caption": "🔁 repeat 3 with ➕ change power inside. What is power at the end?",
+            "caption": "Start power at 2, then 🔁 repeat 3 with ➕ add 1 inside. What is power at the end?",
             "say": "Last one. Read the plan: power starts at 2, then a repeat 3 with 'change power by 1' inside. When the loop finishes, what is power?",
             "blocks": {
               "blocks": {

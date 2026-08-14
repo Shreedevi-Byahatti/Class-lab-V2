@@ -999,11 +999,11 @@ export function buildShootoutVariablesFlyout(ws: Blockly.WorkspaceSvg): Element[
   items.push(button);
   const aimInLesson = shootoutVariableSlots.includes("aim");
   for (const v of ws.getVariableMap().getAllVariables()) {
-    // Slot-aware shadow: in a lesson WITH an aim slot, every non-power
-    // variable gets the aim-word chooser (value-kind routing then lands a
-    // mis-named box in the right slot); in a power-only lesson everything
-    // gets a number, so the drawer never invites a meaningless write.
-    const isAim = aimInLesson && v.getName().trim().toLowerCase() !== "power";
+    // Taught path: exactly "aim" gets the side chooser, everything else a
+    // number (so a mis-named power box always has a number path). The loose
+    // side block appended below covers the other direction: any box can
+    // receive an aim WORD by drag, and value-kind routing lands it right.
+    const isAim = aimInLesson && v.getName().trim().toLowerCase() === "aim";
     const block = Blockly.utils.xml.createElement("block");
     block.setAttribute("type", "variables_set");
     block.setAttribute("gap", "8");
@@ -1030,6 +1030,20 @@ export function buildShootoutVariablesFlyout(ws: Blockly.WorkspaceSvg): Element[
     value.appendChild(shadow);
     block.appendChild(value);
     items.push(block);
+  }
+  if (aimInLesson) {
+    // Loose side block: without it, a box not named "aim" has no drawer path
+    // to a word at all (number shadows only) — the mirror image of the
+    // dead-end the shadows above fix. Dropping this into ANY set block works;
+    // value-kind routing sends the word to the aim slot whatever the name.
+    const loose = Blockly.utils.xml.createElement("block");
+    loose.setAttribute("type", "shootout_aim_value");
+    loose.setAttribute("gap", "8");
+    const looseField = Blockly.utils.xml.createElement("field");
+    looseField.setAttribute("name", "AIM");
+    looseField.textContent = "left";
+    loose.appendChild(looseField);
+    items.push(loose);
   }
   return items;
 }
