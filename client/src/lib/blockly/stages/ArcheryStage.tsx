@@ -29,11 +29,13 @@ import {
 
 /**
  * ArcheryStage — "Hawkeye: The Origin" (G5-6). A concentric-ring target + a
- * drifting reticle the kid's MOTION blocks steer; SPACE (the EVENTS step, routed
- * via a window "archery:key" event → AppLabRun.pressKey → the kid's `when space`
- * hat) or a program `shoot` looses an arrow; the reticle's distance from centre
- * picks the ring → gold/red/blue/black points (the geometry in archerySim that
- * also backs the if/else ring sensors); a broadcast makes the hawk swoop.
+ * drifting reticle the kid's MOTION blocks steer; SPACE or the on-screen SHOOT
+ * button (both run the same fireShot: the EVENTS step, routed via a window
+ * "archery:key" event → AppLabRun.pressKey → the kid's `when space` hat) or a
+ * program `shoot` fires an arrow; the reticle's distance from centre picks the
+ * ring → gold/red/blue/black points (the geometry in archerySim that also backs
+ * the if/else ring sensors); a broadcast makes the hawk swoop, and a `when I
+ * get` receiver's light-the-rooftops sweeps the skyline beacons alight.
  *
  * FORCING = the win: each level's `winMode` (aim/score/shoot/readRing/loop/show)
  * is evaluated by archerySim.evaluateWin at program end; getResult() returns
@@ -138,8 +140,9 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     shadowRoundScore: number; taunt: string; won: boolean | null;
   } | null>(null);
   const [shadowArrows, setShadowArrows] = useState<{ x: number; y: number; color: string }[]>([]);
-  // Broadcasting payoff (winMode "loop", S9): each broadcast replays a left-to-right
-  // rooftop-beacon sweep — the kid literally SEES one signal reach many receivers.
+  // Broadcasting payoff (winMode "loop", S9): the RECEIVER's light-the-rooftops
+  // (a `when I get` body) replays a left-to-right rooftop-beacon sweep — the kid
+  // literally SEES their one signal being received across the skyline.
   const [sweepId, setSweepId] = useState(0);
 
   // measured stage box → size the target off the SHORTER dimension so it stays
@@ -154,12 +157,12 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   //  driftX/Y = the LIVE drifting aim, written by the rAF + read by scoring.
   //  shotX/Y  = the aim FROZEN at the last press (all ring sensors for that press
   //             read this, so one arrow scores one ring deterministically).
-  //  running  = an aimRound driver is live → a SPACE press looses an arrow.
+  //  running  = an aimRound driver is live → a SPACE/SHOOT press fires an arrow.
   //  streak   = consecutive scoring hits (for the escalating flash + ding pitch).
   const st = useRef({
     x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
     score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
-    moved: false, shotThisRun: false, broadcastFired: false, running: false,
+    moved: false, shotThisRun: false, broadcastFired: false, receiverRan: false, running: false,
     reachedTargets: aimTargets.map(() => false) as boolean[],
     duelWon: false,
   });
@@ -256,7 +259,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     st.current = {
       x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
       score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
-      moved: false, shotThisRun: false, broadcastFired: false, running: false,
+      moved: false, shotThisRun: false, broadcastFired: false, receiverRan: false, running: false,
       reachedTargets: aimTargets.map(() => false),
       duelWon: false,
     };
@@ -470,13 +473,22 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     },
 
     // ── BROADCAST (hawk + loop flag) ──
+    // The SEND: hawk + screech mark the signal going out. The visible skyline
+    // payoff belongs to the RECEIVER (lightRooftops below), so a signal with no
+    // `when I get` listener is a call that nobody answers — the felt lesson.
     archeryBroadcast: async (_msg: string) => {
       st.current.broadcastFired = true;
       setMascot(true);
-      setSweepId((n) => n + 1); // one signal → the rooftop beacons light in sequence
       playHawkScreech(); // the signature "call your shot" / finale scream
       setTimeout(() => setMascot(false), 1100);
       await sleep(120);
+    },
+    // The RECEIVE: a `when I get` body's light-the-rooftops sweeps the skyline
+    // beacons alight (winMode "loop" requires this receiver to have run).
+    lightRooftops: async () => {
+      st.current.receiverRan = true;
+      setSweepId((n) => n + 1); // one signal → the rooftop beacons light in sequence
+      await sleep(700); // let the cascade play as its own beat before the run ends
     },
   };
 
@@ -495,6 +507,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           moved: st.current.moved,
           shotThisRun: st.current.shotThisRun,
           broadcastFired: st.current.broadcastFired,
+          receiverRan: st.current.receiverRan,
           reachedTargets: aimTargets.length ? st.current.reachedTargets : undefined,
           duelWon: st.current.duelWon,
         },
@@ -502,10 +515,36 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       ),
   }));
 
-  // SPACE keypress → freeze the aim, loose ONE arrow, and fire the kid's `when
-  // space` hat via AppLabRun.pressKey (so the kid's touching/add_score/shoot read
-  // the same frozen shot). The press also advances the aimRound driver (it waits
-  // on presses). Routed through a window event so both mount sites work sans ref.
+  // Fire ONE shot — the single input path shared by the SPACE key and the
+  // on-screen SHOOT button (tablet parity): count the press, freeze the aim,
+  // land ONE arrow, and fire the kid's `when space` hat via AppLabRun.pressKey
+  // (so the kid's touching/add_score/shoot read the same frozen shot). The
+  // press also advances the aimRound driver (it waits on presses). Routed
+  // through a window event so both mount sites work sans ref.
+  const fireShot = () => {
+    st.current.presses += 1;
+    // In the Duel, a press only shoots on the kid's turn — an out-of-turn mash
+    // while "THE SHADOW FIRES" must NOT plant a kid arrow, flash, or run the
+    // scoring hat.
+    if (duelCfg && !duelKidTurnRef.current) return;
+    if (st.current.running) {
+      // freeze the (possibly drifting) aim so the whole shot scores one ring
+      const sx = drift ? st.current.driftX : st.current.x;
+      const sy = drift ? st.current.driftY : st.current.y;
+      st.current.shotX = sx;
+      st.current.shotY = sy;
+      landArrow(sx, sy);
+      // deterministic ring tour: step the aim to the next position for the NEXT shot
+      if (sequence && seqIdx.current < sequence.length - 1) {
+        seqIdx.current += 1;
+        setReticle(sequence[seqIdx.current].x, sequence[seqIdx.current].y);
+      }
+    }
+    window.dispatchEvent(new CustomEvent("archery:key", { detail: { key: "space" } }));
+  };
+
+  // SPACE keypress → fireShot (same guards as ever; the SHOOT button's
+  // pointerdown is the one-press-per-tap analogue of the e.repeat filter).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Space" || e.repeat) return; // ignore OS key-repeat bursts
@@ -513,24 +552,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return; // don't hijack typing
       e.preventDefault(); // SPACE is the game's shoot control (Enter still works for buttons)
-      st.current.presses += 1;
-      // In the Duel, SPACE only shoots on the kid's turn — an out-of-turn mash while
-      // "THE SHADOW FIRES" must NOT plant a kid arrow, flash, or run the scoring hat.
-      if (duelCfg && !duelKidTurnRef.current) return;
-      if (st.current.running) {
-        // freeze the (possibly drifting) aim so the whole shot scores one ring
-        const sx = drift ? st.current.driftX : st.current.x;
-        const sy = drift ? st.current.driftY : st.current.y;
-        st.current.shotX = sx;
-        st.current.shotY = sy;
-        landArrow(sx, sy);
-        // deterministic ring tour: step the aim to the next position for the NEXT shot
-        if (sequence && seqIdx.current < sequence.length - 1) {
-          seqIdx.current += 1;
-          setReticle(sequence[seqIdx.current].x, sequence[seqIdx.current].y);
-        }
-      }
-      window.dispatchEvent(new CustomEvent("archery:key", { detail: { key: "space" } }));
+      fireShot();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -596,6 +618,14 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
         @keyframes ar-taunt { 0% { transform: translate(-50%,-50%) scale(.6) rotate(-4deg); opacity:0 } 25% { transform: translate(-50%,-50%) scale(1.05) rotate(2deg); opacity:1 } 85% { opacity:1 } 100% { opacity:0 } }
         @keyframes ar-relight { 0% { opacity:0 } 100% { opacity:.85 } }
         @keyframes ar-beacon { 0% { transform: translate(-50%,-50%) scale(.3); opacity:0 } 45% { transform: translate(-50%,-50%) scale(1.4); opacity:1 } 100% { transform: translate(-50%,-50%) scale(1); opacity:.95 } }
+        .ar-shoot {
+          background: rgba(8,8,18,.72); color: #ffd43b;
+          border: 2.5px solid rgba(255,212,59,.9); border-radius: 9999px;
+          box-shadow: 0 4px 14px rgba(0,0,0,.45);
+          transition: transform .06s ease-out, background .06s ease-out, color .06s ease-out;
+          touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+        }
+        .ar-shoot:active { background: #ffd43b; color: #1a1400; transform: scale(.93); }
       `}</style>
 
       {/* painterly neon-rooftop backdrop (same world as the story panels), FULL-BLEED
@@ -747,6 +777,29 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           )}
         </svg>
       </button>
+
+      {/* on-screen SHOOT button — tablet parity for SPACE (same fireShot path,
+          same guards). Always rendered (desktop kids may tap it too); fires on
+          pointerdown, not click, so a tap lands with zero release latency.
+          Big kid-friendly hit target (≥56px tall); pressed flash via :active. */}
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30">
+        <button
+          type="button"
+          aria-label="Shoot"
+          className="ar-shoot flex items-center justify-center gap-2 font-black"
+          style={{ minWidth: 132, minHeight: 56, padding: "8px 26px", fontSize: 19, letterSpacing: ".06em" }}
+          onPointerDown={(e) => {
+            e.preventDefault(); // no focus grab, no synthesized click after the tap
+            fireShot();
+          }}
+        >
+          {/* tiny target glyph (matches the score badge's emoji-free idiom) */}
+          <span style={{ width: 18, height: 18, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#ffd43b" }} />
+          </span>
+          SHOOT
+        </button>
+      </div>
 
       {/* the crisp, self-contained scoring target: ground shadow + white rim +
           equal-width rings. Sized in px off the measured box so it stays fully

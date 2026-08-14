@@ -87,6 +87,7 @@ export type ArcherySimState = {
   moved: boolean; // has a motion block run this program (for winMode "aim")
   shotThisRun: boolean; // has SPACE/shoot fired (for winMode "shoot")
   broadcastFired: boolean; // has a broadcast run (for winMode "loop")
+  receiverRan: boolean; // has a receiver's light-the-rooftops run (for winMode "loop")
   reachedTargets?: boolean[]; // per-aimTarget: reached this run (for multi-coord aim)
   duelWon?: boolean; // the kid led the Shadow after the match (for winMode "versus")
 };
@@ -105,6 +106,7 @@ export function freshState(cfg: { reticle?: { startX?: number; startY?: number }
     moved: false,
     shotThisRun: false,
     broadcastFired: false,
+    receiverRan: false,
   };
 }
 
@@ -165,10 +167,12 @@ export function evaluateWin(mode: WinMode | undefined, s: ArcherySimState, score
       // Level 3: fire an arrow (on SPACE) that lands a scoring hit.
       return s.shotThisRun && s.hits.length > 0 ? "win" : "unforced";
     case "loop":
-      // Level "call your shot": a broadcast ran AND the kid scored (via the
-      // if→add_score inside the when-space hat). Scoring is on `score`, not the
-      // physical `hits` (which only shoot() sets), so check score, not hits.
-      return s.broadcastFired && s.score > 0 ? "win" : "unforced";
+      // Level "signal the city": a broadcast ran, a RECEIVER answered it (the
+      // `when I get` hat's light-the-rooftops — message passing must be seen,
+      // not just sent), AND the kid scored (via the if→add_score inside the
+      // when-space hat). Scoring is on `score`, not the physical `hits` (which
+      // only shoot() sets), so check score, not hits.
+      return s.broadcastFired && s.receiverRan && s.score > 0 ? "win" : "unforced";
     case "versus":
       // The Duel: the kid led the Shadow after the best-of-3 (the stage runs the
       // rounds + the random Shadow, and sets duelWon on the final round).
