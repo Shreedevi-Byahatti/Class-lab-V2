@@ -893,13 +893,15 @@ const ARCH_MATH = {
   kind: "category", name: "Numbers", colour: "#5b80a5",
   contents: [{ kind: "block", type: "math_number", fields: { NUM: 0 } }],
 };
-// Numbers + `pick random` — only the "Eyes in the Dark" step (S8) unlocks it, so
-// the reporter doesn't clutter the earlier fixed-coordinate steps.
+// Numbers + `pick random` — only the "Clear the Whole Panel" step (S8) unlocks
+// it, so the reporter doesn't clutter the earlier fixed-coordinate steps.
+// Shadow defaults are -58..58 to MATCH the step's hints + taught solution
+// (58·√2 ≈ 82 ≤ 90 keeps every random glide on the board, so no shot misses).
 const ARCH_MATH_RND = {
   kind: "category", name: "Numbers", colour: "#5b80a5",
   contents: [
     { kind: "block", type: "math_number", fields: { NUM: 0 } },
-    { kind: "block", type: "archery_pick_random", inputs: { MIN: { shadow: { type: "math_number", fields: { NUM: -80 } } }, MAX: { shadow: { type: "math_number", fields: { NUM: 80 } } } } },
+    { kind: "block", type: "archery_pick_random", inputs: { MIN: { shadow: { type: "math_number", fields: { NUM: -58 } } }, MAX: { shadow: { type: "math_number", fields: { NUM: 58 } } } } },
   ],
 };
 const ARCH_AIM = {
@@ -933,6 +935,7 @@ const ARCH_SIGNAL = {
   contents: [
     { kind: "block", type: "archery_broadcast" },
     { kind: "block", type: "archery_when_get" },
+    { kind: "block", type: "archery_light_rooftops" },
   ],
 };
 export const TOOLBOX_ARCHERY_1 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_AIM, ARCH_MATH] };
@@ -942,7 +945,7 @@ export const TOOLBOX_ARCHERY_EVENTS = { kind: "categoryToolbox", contents: [ARCH
 export const TOOLBOX_ARCHERY_3 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_4 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_5 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_SIGNAL, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
-// S8 "Eyes in the Dark": read-all-rings kit + `pick random` in Numbers.
+// S8 "Clear the Whole Panel": read-all-rings kit + `pick random` in Numbers.
 export const TOOLBOX_ARCHERY_RANDOM = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH_RND] };
 // DEBUG step ("The Turret Misfires"): the whole task is to flip the pre-placed
 // ring-sensor dropdown blue -> gold. Deliberately NO Aim (glide) and NO Score

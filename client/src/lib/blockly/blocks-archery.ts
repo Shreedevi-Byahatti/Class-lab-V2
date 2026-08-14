@@ -7,10 +7,11 @@
  *                  archery_nudge      "nudge aim [up/down/left/right]"  -> rt.nudgeAim(dir)
  *   - VARIABLES    archery_add_score  "add [N] to score"               -> rt.addScore(N)   (the score box)
  *   - EVENTS       archery_when_space "when [space] pressed" (hat)      -> registers a handler the stage fires
- *                  archery_shoot      "loose the arrow!"               -> rt.shoot()       (scores current aim)
+ *                  archery_shoot      "shoot the arrow!"               -> rt.shoot()       (scores current aim)
  *   - CONDITIONALS archery_touching   "arrow on [gold/red/blue/black]?" -> rt.touching(color)  (boolean sensor)
  *   - BROADCAST    archery_broadcast  "signal [message]"               -> rt.broadcastArchery(msg)
  *                  archery_when_get   "when I get [message]" (hat)      -> registers a handler
+ *                  archery_light_rooftops "light the rooftops!"        -> rt.lightRooftops() (the receiver payoff)
  *
  * There is deliberately NO set-score block: score is stage-owned (only a real
  * scoring hit via add_score raises it), the same structural anti-cheat shootout
@@ -131,10 +132,10 @@ javascriptGenerator.forBlock["archery_when_space"] = function (block) {
   return `registerWhen("key:space", async () => {\n${body}});\n`;
 };
 
-// ── EVENTS: loose the arrow (score the current aim) ─────────────────────────
+// ── EVENTS: shoot the arrow (score the current aim) ─────────────────────────
 Blockly.Blocks["archery_shoot"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("loose the arrow!");
+    this.appendDummyInput().appendField("shoot the arrow!");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
@@ -164,7 +165,7 @@ Blockly.Blocks["archery_take_shots"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_EVENT);
-    this.setTooltip("Start the round. Aim, then press SPACE to loose each arrow!");
+    this.setTooltip("Start the round. Aim, then press SPACE or tap SHOOT to fire each arrow!");
   },
 };
 javascriptGenerator.forBlock["archery_take_shots"] = function (block) {
@@ -220,6 +221,23 @@ javascriptGenerator.forBlock["archery_broadcast"] = function (block) {
   const msg = block.getFieldValue("MSG") || "hit";
   // broadcastArchery pops the mascot on stage AND fires the `when I get` hats.
   return `await rt.broadcastArchery("${msg}");\n`;
+};
+
+// ── BROADCAST: light the rooftops (the receiver's visible payoff) ───────────
+// A lightweight action meant to live INSIDE `when I get`: the stage sweeps the
+// skyline beacons alight, so one broadcast visibly reaches many receivers.
+Blockly.Blocks["archery_light_rooftops"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("light the rooftops!");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_CAST);
+    this.setTooltip("Light the skyline! Put this inside 'when I get' so the rooftops answer your signal.");
+  },
+};
+javascriptGenerator.forBlock["archery_light_rooftops"] = function () {
+  return `await rt.lightRooftops();\n`;
 };
 
 // ── BROADCAST: when I get [message] (hat) ───────────────────────────────────

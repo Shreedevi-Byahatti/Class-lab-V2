@@ -152,6 +152,9 @@ const rt = {
     await rpc("archeryBroadcast", { msg });
     for (const h of whenHandlers.get(msg) ?? []) await h();
   },
+  // Archery receiver payoff — the `when I get` body's visible action: the stage
+  // lights the skyline rooftops in sequence (one signal, many receivers, SEEN).
+  lightRooftops: () => rpc("lightRooftops"),
   // WorkshopStage, record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
