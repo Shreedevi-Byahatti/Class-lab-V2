@@ -103,8 +103,11 @@ export function CodeLabSidebar({
           <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} />
         </div>
 
-        {/* 2 — THIS STEP (scrolls if long; always-visible scrollbar) */}
-        <div className="rail-scroll flex-1 min-h-0 px-4 pt-3 pb-3" style={{ overflowY: "auto" }}>
+        {/* 2 — THIS STEP (scrolls if long; always-visible scrollbar).
+            min-h floor: on short viewports the pinned band below used to swallow
+            the whole rail and the INSTRUCTIONS collapsed to 0px — the kid's one
+            essential line must never disappear (G5/H3). */}
+        <div className="rail-scroll flex-1 min-h-[140px] px-4 pt-3 pb-3" style={{ overflowY: "auto" }}>
           {currentTask ? (
             <WebStepBody
               key={currentTask.id}
@@ -119,12 +122,15 @@ export function CodeLabSidebar({
           )}
         </div>
 
-        {/* 3 — PINNED BAND (fixed, bottom) — previewSlot renders the phone chrome
-            (runtime:"web") OR the run output console (outputInRail / comic-code). */}
-        <div className="shrink-0 pt-2 pb-2 px-2" style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd" }}>
+        {/* 3 — PINNED BAND (bottom) — previewSlot renders the phone chrome
+            (runtime:"web") OR the run output console (outputInRail / comic-code).
+            NOT shrink-0 anymore: on short viewports it may shrink (internal
+            scroll) so band 2's instructions keep their 140px floor; on tall
+            monitors nothing changes (content fits, no shrink, no scrollbar). */}
+        <div className="min-h-0 pt-2 pb-2 px-2" style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: "auto" }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#9aa0ae" }}>{lesson.outputInRail ? "Output" : "Live preview"}</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{lesson.outputInRail ? "Output" : "Live preview"}</span>
           </div>
           {previewSlot}
         </div>
