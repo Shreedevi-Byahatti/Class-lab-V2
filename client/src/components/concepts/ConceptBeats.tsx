@@ -653,8 +653,10 @@ export function QuestionPanel({
   return (
     <div className="h-full w-full flex flex-col items-center p-4 overflow-y-auto">
       {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
-       *  overflows a short canvas (justify-center clips the question off the top). */}
-      <div className="my-auto w-full flex flex-col items-center gap-3">
+       *  overflows a short canvas (justify-center clips the question off the top).
+       *  Figure questions reserve the "tap an answer" chip band up top — their
+       *  taller column otherwise rises under the absolutely-positioned chip. */}
+      <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks ? { paddingTop: 30 } : undefined}>
       {/* The question lives INSIDE the frame, above the options. Font is fluid
        *  (clamp) so it scales down on phones/tablets and never overflows; the
        *  balanced wrap keeps it to tidy lines. */}
@@ -671,7 +673,11 @@ export function QuestionPanel({
       {beat.figure ? <QuestionFigure figure={beat.figure} /> : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
           question asks about, rendered by Blockly — loose stacks shown loose. */}
-      {beat.blocks ? <BlockBeat blocks={beat.blocks} /> : null}
+      {/* Question beats share the 420-design-unit card with a stem + 3 options
+          + feedback — a 206px figure blows that budget at short panel heights
+          (chip/stem collision, option 3 clipped). 150px keeps every figure
+          question inside the fit-box formula; Learn beats keep the full size. */}
+      {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
         {order.map((i) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
@@ -751,7 +757,7 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
  * block defs are dynamic-imported so this costs nothing on lessons that never use
  * it, and it fails soft (renders nothing) if a block type isn't registered.
  */
-function BlockBeat({ blocks }: { blocks: unknown }) {
+function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   const [svg, setSvg] = useState<string>("");
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(blocks);
@@ -813,7 +819,7 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
         const s =
           `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
-          `style="display:block;max-width:100%;height:auto;max-height:206px;">${defs}${groups}</svg>`;
+          `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">${defs}${groups}</svg>`;
         if (!cancelled) setSvg(s);
       } catch (e) {
         if (!cancelled) setFailed(true);
@@ -827,7 +833,7 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: 210, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 
