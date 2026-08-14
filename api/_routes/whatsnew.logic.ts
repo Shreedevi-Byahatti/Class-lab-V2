@@ -23,7 +23,7 @@ export const MILESTONE_COL: Record<TrackEvent, "acked_at" | "opened_lesson_at" |
 
 // POST /api/whats-new/answers body — a teacher's answers to a post's 3-question
 // read-check, captured AFTER she acknowledged (a separate write, so the ack is
-// never affected). Stored as jsonb on the existing post_reads row (migration 015).
+// never affected). Stored as jsonb on the existing post_reads row (migration 018).
 export const AnswersBody = z.object({
   slug: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/),
   answers: z

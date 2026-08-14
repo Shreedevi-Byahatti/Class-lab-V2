@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- 015 — post_reads.answers (What's New: 3-question read-check answers)
+-- 018 — post_reads.answers (What's New: 3-question read-check answers)
 --
 -- WHY: after a teacher clicks "I've read this" on a What's New post, she is
 -- asked 3 quick comprehension questions she could only answer if she actually
