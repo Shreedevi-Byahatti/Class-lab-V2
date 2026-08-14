@@ -219,7 +219,7 @@ const UploadBody = z.object({
 // (raster images, video, audio, pdf, office docs, archives) serves inert.
 // SVG is included deliberately: it can carry script. Export to PNG instead.
 const ACTIVE_CONTENT_MIME =
-  /^(text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|text\/javascript|application\/(javascript|ecmascript|x-javascript))\b/i;
+  /^(text\/html|text\/xml|application\/xml|text\/javascript|application\/(javascript|ecmascript|x-javascript)|[a-z0-9.-]+\/[a-z0-9.-]+\+xml)\b/i;
 router.post("/upload", requireAuth, async (req, res) => {
   try {
     const body = UploadBody.parse(req.body);
