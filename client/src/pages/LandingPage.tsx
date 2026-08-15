@@ -957,7 +957,8 @@ function QuickCard({
   const path = `/projects/${lesson.id}`;
   // Every card carries its own state. A card that says "Play" on a project you
   // finished yesterday is the page forgetting what you did.
-  const cta = status === "done" ? "↻ Replay" : status === "in-progress" ? "▶ Resume" : "▶ Play";
+  const ctaGlyph = status === "done" ? "↻" : "▶";
+  const ctaLabel = status === "done" ? "Replay" : status === "in-progress" ? "Resume" : "Play";
   const card = (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="qp">
       <div className="qp-cover">
@@ -1009,7 +1010,8 @@ function QuickCard({
             </span>
           </div>
           <span className={`qp-cta${status === "done" ? " replay" : status === "in-progress" ? " resume" : ""}`}>
-            {cta}
+            <span className="g" aria-hidden>{ctaGlyph}</span>
+            {ctaLabel}
           </span>
         </div>
       </div>

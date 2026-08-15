@@ -829,30 +829,35 @@
 .pd-root .greet .sub{display:block;padding:0;border:0;background:none;border-radius:0;font-weight:400}
 
 /* ── The sparkle beside the greeting ──────────────────────────────────────
-   Two stars, deliberately OUT of phase (2.9s vs 3.7s, and the small one
-   starts late) so they never pulse together — synchronised twinkles read as
-   a loading spinner, offset ones read as alive. Slow and low-amplitude:
-   this sits beside the child's name, so it should feel like the page is
-   breathing, not like something needs clicking.
-   transform-box:fill-box is required for transform-origin to mean the
-   star's own centre rather than the SVG viewBox origin. */
+   A twinkle, not a throb. The first version pulsed continuously at scale 1.16
+   on a 24px icon, which is imperceptible — a star should REST and then FLASH.
+   So: ~80% of each cycle sits idle, then a fast burst with a real scale swing,
+   a rotation sweep and a bloom of drop-shadow glow. The two stars run on
+   different periods (3.6s / 4.9s) and start offset, so they never fire
+   together and the pair never falls into a visible rhythm.
+   transform-box:fill-box makes transform-origin the star's own centre rather
+   than the SVG viewBox origin — without it the small star swings across the
+   frame instead of spinning in place. */
 .pd-root .pg-spark{flex-shrink:0;margin-top:2px;overflow:visible}
-.pd-root .pg-spark .s1,.pd-root .pg-spark .s2{transform-box:fill-box;transform-origin:center}
-.pd-root .pg-spark .s1{animation:pgTwinkleA 2.9s ease-in-out infinite}
-.pd-root .pg-spark .s2{animation:pgTwinkleB 3.7s ease-in-out .55s infinite}
+.pd-root .pg-spark .s1,.pd-root .pg-spark .s2{transform-box:fill-box;transform-origin:center;will-change:transform,opacity}
+.pd-root .pg-spark .s1{animation:pgTwinkleA 3.6s cubic-bezier(.34,1.56,.64,1) infinite}
+.pd-root .pg-spark .s2{animation:pgTwinkleB 4.9s cubic-bezier(.34,1.56,.64,1) 1.1s infinite}
 @keyframes pgTwinkleA{
-  0%,100%{transform:scale(1) rotate(0deg);opacity:.9}
-  38%    {transform:scale(1.16) rotate(9deg);opacity:1}
-  62%    {transform:scale(.97) rotate(3deg);opacity:.86}
+  0%,58%,100%{transform:scale(1) rotate(0deg);opacity:.85;filter:drop-shadow(0 0 0 rgba(255,45,135,0))}
+  68%{transform:scale(1.55) rotate(22deg);opacity:1;filter:drop-shadow(0 0 7px rgba(255,45,135,.85))}
+  78%{transform:scale(.86) rotate(30deg);opacity:.95;filter:drop-shadow(0 0 3px rgba(255,45,135,.35))}
+  88%{transform:scale(1.08) rotate(24deg);opacity:1;filter:drop-shadow(0 0 2px rgba(255,45,135,.2))}
 }
 @keyframes pgTwinkleB{
-  0%,100%{transform:scale(.9) rotate(0deg);opacity:.65}
-  30%    {transform:scale(1.28) rotate(-12deg);opacity:1}
-  55%    {transform:scale(.94) rotate(-4deg);opacity:.72}
+  0%,54%,100%{transform:scale(.85) rotate(0deg);opacity:.55;filter:drop-shadow(0 0 0 rgba(203,166,247,0))}
+  64%{transform:scale(1.75) rotate(-28deg);opacity:1;filter:drop-shadow(0 0 8px rgba(203,166,247,.9))}
+  75%{transform:scale(.78) rotate(-36deg);opacity:.7;filter:drop-shadow(0 0 3px rgba(203,166,247,.3))}
+  85%{transform:scale(1) rotate(-30deg);opacity:.9;filter:drop-shadow(0 0 2px rgba(203,166,247,.18))}
 }
-/* The file's scoped reduced-motion block kills transitions, not animations. */
+/* The page's scoped reduced-motion reset already kills this with !important
+   (line ~350); this is the explicit resting state so the stars still read. */
 @media (prefers-reduced-motion:reduce){
-  .pd-root .pg-spark .s1,.pd-root .pg-spark .s2{animation:none;opacity:1;transform:none}
+  .pd-root .pg-spark .s1,.pd-root .pg-spark .s2{animation:none!important;opacity:1;transform:none;filter:none}
 }
 
 /* Grade chip — bottom-left on the cover. Mauve tint + mauve border so it reads
@@ -888,3 +893,18 @@
   font-size:10.5px; font-weight:700;
   color:#a6adc8; background:rgba(11,10,20,.72); border:1px solid rgba(148,130,220,.2);
 }
+
+/* CTA glyph: U+25B6 / U+21BB carry wide side bearing and render off-weight
+   beside 800-weight text, so "▶ Play" showed a gap that no gap property set.
+   Own span, own metrics: nudge the optical sidebearing out, size it down to
+   match the cap height, and let the flex gap do the spacing. */
+.pd-root .qp-cta{gap:6px}
+.pd-root .qp-cta .g{font-size:.86em;line-height:1;margin-left:-1px;letter-spacing:0}
+
+/* CTA glyph. "▶ Play" was ONE text node, so the pill's gap:7px never applied —
+   the space you see is the literal space PLUS U+25B6's own side bearing, which
+   is wide and renders off-weight beside 800-weight text (same for U+21BB).
+   Give the glyph its own span so spacing is controlled by us, not by whatever
+   font the OS falls back to for the symbol. */
+.pd-root .qp-cta{gap:6px}
+.pd-root .qp-cta .g{font-size:.86em;line-height:1;margin-left:-1px;letter-spacing:0}
