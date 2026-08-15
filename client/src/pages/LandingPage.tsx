@@ -414,9 +414,20 @@ export function LandingPage() {
   );
   const serverCompleted = Boolean((serverP?.extra as { completedAt?: unknown } | undefined)?.completedAt);
   const localDemoState = demoLesson ? projects[demoLesson.id] : undefined;
+  // `startedAt` is stamped unconditionally by newProject() (store.ts), so
+  // testing it means "a row EXISTS", not "the child did something" — and
+  // resetProject() replaces the row with a fresh one. A child who tapped
+  // Refresh was greeted with "Welcome back, you're mid-adventure" over a
+  // "Step 1 of 12" bar on an empty track. Prod had this right and said so:
+  // "a freshly Refreshed project keeps a clean entry ... and should read as
+  // New again". This now asks the same question as hasProgress() above,
+  // which deliberately does NOT look at startedAt.
   const localStarted = Boolean(
     localDemoState &&
-      ((localDemoState.completedTaskIds?.length ?? 0) > 0 || localDemoState.startedAt != null),
+      ((localDemoState.completedTaskIds?.length ?? 0) > 0 ||
+        (localDemoState.wonTaskIds?.length ?? 0) > 0 ||
+        localDemoState.currentTaskId != null ||
+        (localDemoState.totalElapsedMs ?? 0) > 0),
   );
   const demoDoneCount = Math.max(localDemoState?.completedTaskIds?.length ?? 0, serverDoneCount);
   // A FINISHED demo (local completedAt) flips the demo surface from the
@@ -808,6 +819,8 @@ export function LandingPage() {
                                 ? "You have not started anything yet. Pick a project and it will show up here."
                                 : statusFilter === "done"
                                   ? "No finished projects yet. They land here when you complete one."
+                                  : allDone
+                                  ? "You have finished every project. Replay any of them any time."
                                   : "Every project is already underway. Nice."
                             }
                           />
