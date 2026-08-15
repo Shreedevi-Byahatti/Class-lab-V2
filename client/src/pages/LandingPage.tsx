@@ -453,15 +453,16 @@ export function LandingPage() {
   // "Quick projects to try": every student-visible demo lesson, minus lessons
   // already shown inside a world above (a lesson can belong to both a demo
   // taster and the paid module). Demo-mode students never see this list.
-  // PAID LESSONS ARE OFF THIS PAGE until the paid flow ships. Filter by
-  // AUDIENCE, explicitly — the old code subtracted whatever was in `groups`,
-  // which happened to hide the paid set only as a side effect of de-duplicating
-  // against the "Your worlds" shelf. That shelf is gone, so the subtraction was
-  // load-bearing by accident: neutralise it and eight paid lessons appear;
-  // keep it and tiny-l1-signal disappears even though it is a DEMO taster
-  // (it is in both audiences). Audience is the thing we actually mean.
+  // PAID LESSONS ARE OFF THIS PAGE — every lesson carrying a `paid`
+  // membership is hidden for EVERYONE today, which is all nine tiny-l1..l9.
+  // Note tiny-l1-signal also carries a `demo` membership (it was authored as
+  // the catalog's taster), so filtering on "has demo" would have leaked it
+  // back in; filtering on "has paid" is the rule we actually want and hides
+  // all nine. NOTHING IS DELETED: the lessons stay in index.json, the
+  // catalog, the modules and the id-lock, and remain reachable by direct URL.
+  // This one condition is what comes out when the paid flow ships.
   const shownInWorlds = new Set<string>();
-  let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => q.lesson.memberships.some((m) => m.audience === "demo")).filter((q) => !shownInWorlds.has(q.lesson.id));
+  let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => !q.lesson.memberships.some((m) => m.audience === "paid")).filter((q) => !shownInWorlds.has(q.lesson.id));
   if (mode === "teacher") {
     quick = quick.filter(
       (q) =>
