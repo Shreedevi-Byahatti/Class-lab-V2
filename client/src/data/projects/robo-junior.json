@@ -1,9 +1,9 @@
 {
   "id": "robo-junior",
   "title": "Fix Robo's Rocket",
-  "subtitle": "Robo's rocket crashed in the garden. Find every missing part and get it flying again.",
+  "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
   "ageBand": "K-1",
-  "estimatedMinutes": 30,
+  "estimatedMinutes": 15,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "authoring": "tap",

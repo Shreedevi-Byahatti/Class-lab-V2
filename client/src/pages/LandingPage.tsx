@@ -453,7 +453,13 @@ export function LandingPage() {
   // "Quick projects to try": every student-visible demo lesson, minus lessons
   // already shown inside a world above (a lesson can belong to both a demo
   // taster and the paid module). Demo-mode students never see this list.
-  const shownInWorlds = new Set(groups.flatMap((g) => g.lessons.map((l) => l.id)));
+  // The "Your worlds" shelf this used to de-duplicate against is gone, so
+  // subtracting `groups` now only DELETES cards. It was hiding nine of the
+  // sixteen published lessons — including tiny-l1-signal, which is a demo
+  // lesson, published and playable, invisible purely because it also sits in
+  // a paid module. Nothing renders `groups` any more; nothing should subtract
+  // by it either.
+  const shownInWorlds = new Set<string>();
   let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => !shownInWorlds.has(q.lesson.id));
   if (mode === "teacher") {
     quick = quick.filter(

@@ -1,9 +1,9 @@
 {
   "id": "robo-big-day-out",
   "title": "Robo's Big Day Out",
-  "subtitle": "Robo crashed on Earth and wants to go home. Code the rocket, gather the crew and blast off.",
+  "subtitle": "Robo is stranded far from home. Code the rocket, gather the crew and blast off together.",
   "ageBand": "K-2",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 60,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "thumbnail": "/robo/slide-1.webp",
