@@ -202,6 +202,65 @@
     ]
   },
   {
+    "id": "pizza-fractions",
+    "tasks": [
+      {
+        "id": "nonnas-secret",
+        "conceptIds": [
+          "fractions",
+          "equal-parts"
+        ]
+      },
+      {
+        "id": "order-the-twins",
+        "conceptIds": [
+          "fractions",
+          "equal-parts"
+        ]
+      },
+      {
+        "id": "order-the-family",
+        "conceptIds": [
+          "fractions",
+          "equal-parts"
+        ]
+      },
+      {
+        "id": "slicebot-bigger",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "quarter-olives",
+        "conceptIds": [
+          "fractions"
+        ]
+      },
+      {
+        "id": "how-much-left",
+        "conceptIds": [
+          "fractions",
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "the-big-order",
+        "conceptIds": [
+          "fractions",
+          "equal-parts"
+        ]
+      },
+      {
+        "id": "the-fraction-cup-test",
+        "conceptIds": [
+          "fractions",
+          "compare-fractions"
+        ]
+      }
+    ]
+  },
+  {
     "id": "planner-blocks",
     "tasks": [
       {

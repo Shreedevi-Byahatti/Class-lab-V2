@@ -190,7 +190,11 @@
             "teacherNote": "PHASE 2: we-do check-for-understanding before the hands-on cut. The 'big + small' distractor keeps the 'not equal' idea alive."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "fractions",
+        "equal-parts"
+      ]
     },
     {
       "id": "order-the-twins",
@@ -218,7 +222,11 @@
         "scene": "slicing",
         "slices": 2,
         "orderText": "Cut ONE pizza into 2 fair halves 🍕"
-      }
+      },
+      "conceptIds": [
+        "fractions",
+        "equal-parts"
+      ]
     },
     {
       "id": "order-the-family",
@@ -289,7 +297,11 @@
         "scene": "slicing",
         "slices": 4,
         "orderText": "4 in the family, cut it into 4 fair slices 🍕"
-      }
+      },
+      "conceptIds": [
+        "fractions",
+        "equal-parts"
+      ]
     },
     {
       "id": "slicebot-bigger",
@@ -353,7 +365,10 @@
           "m": 1
         },
         "orderText": "Sam's is 1/4, Ava's is 1/8. Tap who ate more."
-      }
+      },
+      "conceptIds": [
+        "compare-fractions"
+      ]
     },
     {
       "id": "quarter-olives",
@@ -397,7 +412,10 @@
             "teacherNote": "PHASE 3: SEE IT: fourth-of-a-set with the coded model. (Old numerator-growth beat trimmed as a re-explanation.)"
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "fractions"
+      ]
     },
     {
       "id": "how-much-left",
@@ -487,7 +505,11 @@
             "teacherNote": "PHASE 4: the parts add to the whole. Keep it to halves/fourths (in grade 3-4 scope)."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "fractions",
+        "compare-fractions"
+      ]
     },
     {
       "id": "the-big-order",
@@ -565,7 +587,11 @@
             "teacherNote": "PHASE 5: the parts rebuild the whole (1/4 × 4 = 4/4 = 1). This part→whole 'aha' is what makes the birthday distinct from the plain cut task; fourths only (grade 3-4 scope)."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "fractions",
+        "equal-parts"
+      ]
     },
     {
       "id": "your-signature-pizza",
@@ -753,7 +779,11 @@
             "teacherNote": "FINAL TEST Q5: compare unit fractions (more cuts = smaller pieces)."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "fractions",
+        "compare-fractions"
+      ]
     },
     {
       "id": "grand-review",

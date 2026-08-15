@@ -533,7 +533,11 @@
       "sidebarMode": "stepFocus",
       "status": "published",
       "taskCount": 11,
-      "concepts": [],
+      "concepts": [
+        "compare-fractions",
+        "equal-parts",
+        "fractions"
+      ],
       "memberships": [
         {
           "course": "math",
@@ -726,6 +730,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "compare-fractions": {
+      "title": "Comparing Fractions",
+      "category": "math",
+      "level": 2
+    },
     "conditionals": {
       "title": "Conditionals",
       "category": "engineering",
@@ -761,6 +770,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "equal-parts": {
+      "title": "Equal Parts",
+      "category": "math",
+      "level": 1
+    },
     "events": {
       "title": "Events",
       "category": "engineering",
@@ -775,6 +789,11 @@
       "title": "File I/O",
       "category": "python",
       "level": "intermediate"
+    },
+    "fractions": {
+      "title": "Fractions",
+      "category": "math",
+      "level": 1
     },
     "html-structure": {
       "title": "HTML Tags",
