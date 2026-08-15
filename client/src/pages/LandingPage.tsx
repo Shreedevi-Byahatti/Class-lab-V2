@@ -889,8 +889,7 @@ function QuickCard({
   const path = `/projects/${lesson.id}`;
   // Every card carries its own state. A card that says "Play" on a project you
   // finished yesterday is the page forgetting what you did.
-  const cta =
-    status === "done" ? "↻ Replay" : status === "in-progress" && prog ? `▶ Resume · step ${prog.step}` : "▶ Play";
+  const cta = status === "done" ? "↻ Replay" : status === "in-progress" ? "▶ Resume" : "▶ Play";
   const card = (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="qp">
       <div className="qp-cover">
@@ -906,36 +905,36 @@ function QuickCard({
       </div>
       <div className="qp-body">
         <div className="qp-title">{lesson.title}</div>
-        {lesson.subtitle && <div className="qp-hook clamp2">{lesson.subtitle}</div>}
-        {/* What it teaches, in the child's own words — the registry's concept
-         *  titles. Capped at 3: past that the chips wrap and start competing
-         *  with the title for the eye. */}
-        {conceptTitles(lesson).length > 0 && (
-          <div className="qp-chips">
-            {conceptTitles(lesson)
-              .slice(0, 3)
-              .map((c) => (
-                <span key={c} className="qp-chip">
-                  {c}
-                </span>
-              ))}
-          </div>
-        )}
-        {prog && prog.total > 0 && status !== "new" && (
-          <div className="qp-prog">
-            <span className="bar">
+        <div className="qp-hook clamp2">{lesson.subtitle ?? " "}</div>
+        {/* Concepts are PLAIN TEXT joined by middots, not pills — the design
+         *  keeps them quiet so they inform without competing with the title.
+         *  Non-breaking space when there are none, so every card's body is
+         *  the same height and the footers line up across the grid. */}
+        <div className="qp-concepts">
+          {conceptTitles(lesson).slice(0, 3).join(" · ") || " "}
+        </div>
+        <div className="qp-foot">
+          <div className="qp-metawrap">
+            <span className="qp-meta">
+              {status === "done"
+                ? `All ${prog?.total ?? lesson.taskCount} steps done`
+                : status === "in-progress" && prog
+                  ? `Step ${prog.step} of ${prog.total}`
+                  : `${lesson.taskCount} steps`}
+            </span>
+            {/* The rail is ALWAYS rendered — an empty track when nothing is
+             *  started — so every footer is the same height and the CTAs align
+             *  across the row. */}
+            <span className="qp-rail">
               <i
                 className={status === "done" ? "ok" : ""}
-                style={{ width: `${status === "done" ? 100 : prog.pct}%` }}
+                style={{ width: `${status === "done" ? 100 : status === "in-progress" ? (prog?.pct ?? 0) : 0}%` }}
               />
             </span>
-            <span className="lab">
-              {status === "done" ? "All steps done" : `${prog.done}/${prog.total} steps`}
-            </span>
           </div>
-        )}
-        <div className="qp-foot" style={{ justifyContent: "flex-end" }}>
-          <span className={`btn sm${status === "done" ? " ghost-ok" : ""}`}>{cta}</span>
+          <span className={`qp-cta${status === "done" ? " replay" : status === "in-progress" ? " resume" : ""}`}>
+            {cta}
+          </span>
         </div>
       </div>
     </Link>
