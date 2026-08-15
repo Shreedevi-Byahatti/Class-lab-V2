@@ -667,9 +667,9 @@ export function LandingPage() {
                       : `Hey, ${student?.name ?? "coder"}`}
                     {/* The design's sparkle mark, not a 👋 emoji — two 4-point
                      *  stars, pink over mauve. */}
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden>
-                      <path d="M12 2.6l1.9 5.6 5.6 1.9-5.6 1.9L12 17.6l-1.9-5.6L4.5 10.1l5.6-1.9L12 2.6z" fill="#FF2D87" />
-                      <path d="M19.2 15.4l.85 2.45 2.45.85-2.45.85-.85 2.45-.85-2.45-2.45-.85 2.45-.85.85-2.45z" fill="#cba6f7" />
+                    <svg className="pg-spark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path className="s1" d="M12 2.6l1.9 5.6 5.6 1.9-5.6 1.9L12 17.6l-1.9-5.6L4.5 10.1l5.6-1.9L12 2.6z" fill="#FF2D87" />
+                      <path className="s2" d="M19.2 15.4l.85 2.45 2.45.85-2.45.85-.85 2.45-.85-2.45-2.45-.85 2.45-.85.85-2.45z" fill="#cba6f7" />
                     </svg>
                   </h2>
                   {/* Subline — I had deleted this; the design has it, and its
