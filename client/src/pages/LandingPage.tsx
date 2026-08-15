@@ -952,7 +952,7 @@ function QuickCard({
   status?: Status;
   prog?: { done: number; total: number; pct: number; step: number };
 }) {
-  const { lesson } = entry;
+  const { lesson, gradeBand } = entry;
   const mins = lesson.estimatedMinutes;
   const path = `/projects/${lesson.id}`;
   // Every card carries its own state. A card that says "Play" on a project you
@@ -969,6 +969,14 @@ function QuickCard({
         {status === "done" && <span className="qp-badge done">✓ COMPLETED</span>}
         {status === "in-progress" && <span className="qp-badge prog">IN PROGRESS</span>}
         {mins ? <span className="qp-time">~{mins} min</span> : null}
+        {/* Grade sits BOTTOM-LEFT on the cover, in the mauve accent so it
+         *  reads as a category rather than a status. Above the title would
+         *  push the title down and cost it primacy; beside the title competes
+         *  with the body's only bold element; inside the concept line buries
+         *  it, and grade is what a teacher scans FIRST. This keeps the three
+         *  at-a-glance facts in distinct corners, and bottom-left is the only
+         *  corner empty in every card state. */}
+        <span className="qp-grade">{bandLabel(gradeBand)}</span>
       </div>
       <div className="qp-body">
         <div className="qp-title">{lesson.title}</div>
