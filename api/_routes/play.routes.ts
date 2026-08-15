@@ -87,6 +87,9 @@ router.post("/hello", async (req, res) => {
   res.json({
     student: { id: student.id, name: student.name },
     classId: student.classId,
+    // The caller's own grade (null when unset) — the projects page scopes the
+    // enrolled catalog to the curriculum for this grade's band.
+    grade: student.grade,
     roomName: roomTeacher?.name ?? "",
     teacher: teacherJoined
       ? { id: teacherJoined.id, name: teacherJoined.display_name || "Teacher" }
@@ -110,6 +113,20 @@ router.post("/hello", async (req, res) => {
 // survives tab-suspension far better than a socket. No body, no spend, no work.
 router.post("/ping", requireStudent, (_req, res) => {
   res.status(204).end();
+});
+
+// ── GET /api/play/progress/all ────────────────────────────────────────
+// P7-lite: EVERY progress row for the calling student, summaries only (no
+// state blobs). Powers cross-device journey states on the Projects page —
+// a classroom is shared iPads, so local-only state reads "new" on the next
+// device. Registered before "/progress" for clarity; paths are distinct.
+router.get("/progress/all", requireStudent, async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from("student_progress")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, completed_at, updated_at")
+    .eq("student_id", req.student!.id);
+  if (error) return res.status(500).json({ error: "db_error" });
+  res.json({ progress: data ?? [] });
 });
 
 // ── GET /api/play/progress ────────────────────────────────────────────
