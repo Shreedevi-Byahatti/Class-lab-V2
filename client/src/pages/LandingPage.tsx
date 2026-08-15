@@ -490,6 +490,22 @@ export function LandingPage() {
   };
 
   // The worlds-empty panel's "Try a quick project" chip scrolls here.
+  // Steps done / total for a lesson — LOCAL store ∪ SERVER row, whichever has
+  // seen more. Every state in the design (hero progress bar, card bar, the
+  // "5/13 steps" label, "Resume · step 6") reads off this one function.
+  const progressOf = (id: string) => {
+    const total = getLesson(id)?.taskCount ?? 0;
+    const local = projects[id]?.completedTaskIds?.length ?? 0;
+    const server = serverRow(id)?.completed_task_ids?.length ?? 0;
+    const done = Math.min(Math.max(local, server), total || Infinity);
+    return { done, total, pct: total ? Math.round((done / total) * 100) : 0, step: done + 1 };
+  };
+
+  // Status filter — the design's own model (All · In progress · Completed ·
+  // Not started). Deliberately NOT course/grade: a child asks "what am I in
+  // the middle of", and grade already decides which projects exist for them.
+  const [statusFilter, setStatusFilter] = useState<"all" | "in-progress" | "done" | "new">("all");
+
   // THE FOLD. One project gets the full-bleed treatment: the one you'd tap
   // next. Resume beats fresh-start beats first-in-grade — and a finished
   // project never leads, or a returning kid lands on a victory lap.
@@ -625,46 +641,33 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {mode === "teacher" && (
-                <div className="tchbar">
-                  {/* Course is a SELECT, not a chip row: the chips grew one
-                   *  per course and pushed the grade filter off the line. A
-                   *  select stays one control however many courses exist. */}
-                  <label className="fsel">
-                    <span className="fsel-lab">Course</span>
-                    <select
-                      value={courseFilter}
-                      onChange={(e) => setCourseFilter(e.target.value)}
-                      aria-label="Course"
-                    >
-                      <option value="all">All courses</option>
-                      {getCourses().map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {/* Grade matches Course: a select, not eight chips. Grade is
-                   *  the ONE thing that differs between what a teacher sees and
-                   *  what a student sees, so it earns a real control — but it
-                   *  should not eat a whole row to say so. */}
-                  <label className="fsel">
-                    <span className="fsel-lab">Grade</span>
-                    <select
-                      value={gradeFilter}
-                      onChange={(e) => setGradeFilter(e.target.value)}
-                      aria-label="Grade"
-                    >
-                      <option value="all">All grades</option>
-                      {GRADE_OPTIONS.map((g) => (
-                        <option key={g} value={String(g)}>
-                          {gradeLabel(g)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <span className="hint">Students see only their own grade</span>
+              {/* STATUS filter — the design's model, and the right one: a child
+               *  asks "what am I in the middle of", not "what grade am I".
+               *  Grade already decides which projects exist for them, silently.
+               *  Counts are live, and a filter with nothing behind it is hidden
+               *  rather than shown empty. */}
+              {quick.length > 0 && (
+                <div className="sfilter" role="group" aria-label="Filter projects by status">
+                  {(
+                    [
+                      ["all", "All", quick.length],
+                      ["in-progress", "In progress", quick.filter((q) => statusOf(q.lesson.id) === "in-progress").length],
+                      ["done", "Completed", quick.filter((q) => statusOf(q.lesson.id) === "done").length],
+                      ["new", "Not started", quick.filter((q) => statusOf(q.lesson.id) === "new").length],
+                    ] as const
+                  )
+                    .filter(([k, , n]) => k === "all" || n > 0)
+                    .map(([k, label, n]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className={`schip${statusFilter === k ? " on" : ""}`}
+                        aria-pressed={statusFilter === k}
+                        onClick={() => setStatusFilter(k)}
+                      >
+                        {label} <span className="n">{n}</span>
+                      </button>
+                    ))}
                 </div>
               )}
 
@@ -727,12 +730,21 @@ export function LandingPage() {
                             resumed={hasProgress(heroEntry.lesson.id)}
                             done={statusOf(heroEntry.lesson.id) === "done"}
                             name={mode === "teacher" ? null : (student?.name ?? null)}
+                            prog={progressOf(heroEntry.lesson.id)}
                           />
                         )}
                         <div className="grid-qp">
-                          {rest.map((q) => (
-                            <QuickCard key={q.lesson.id} entry={q} teacher={mode === "teacher"} />
-                          ))}
+                          {rest
+                            .filter((q) => statusFilter === "all" || statusOf(q.lesson.id) === statusFilter)
+                            .map((q) => (
+                              <QuickCard
+                                key={q.lesson.id}
+                                entry={q}
+                                teacher={mode === "teacher"}
+                                status={statusOf(q.lesson.id)}
+                                prog={progressOf(q.lesson.id)}
+                              />
+                            ))}
                         </div>
                       </>
                     ) : (
@@ -817,45 +829,68 @@ function HeroProject({
   resumed,
   done,
   name,
+  prog,
 }: {
   entry: QuickEntry;
   resumed: boolean;
   done: boolean;
   /** Student's first name, or null for a teacher (no second-person copy). */
   name: string | null;
+  prog: { done: number; total: number; pct: number; step: number };
 }) {
-  const { lesson, gradeBand } = entry;
+  const { lesson } = entry;
   const path = `/projects/${lesson.id}`;
-  const mins = lesson.estimatedMinutes;
   const kicker = resumed && !done ? "Pick up where you left off" : name ? `Ready, ${name}?` : "Start here";
-  const cta = resumed && !done ? "▶ Keep going" : done ? "▶ Play again" : "▶ Start";
+  const cta = resumed && !done ? "▶ Keep going" : done ? "↻ Play again" : "▶ Start";
   return (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="hero-proj">
+      {/* Art LEFT, copy RIGHT — not a full-bleed image with text over it. The
+       *  art keeps its own frame so it reads as the project, and the copy gets
+       *  a plain dark ground so the progress bar and CTA stay legible. */}
       <div className="hp-art">
         <CoverArt lesson={lesson} course={entry.course} size="lg" />
-        <div className="hp-scrim" />
+        {resumed && !done && <span className="hp-badge">IN PROGRESS</span>}
+        {done && <span className="hp-badge done">✓ COMPLETED</span>}
       </div>
       <div className="hp-body">
         <div className="hp-kicker">{kicker}</div>
         <h3 className="hp-title">{lesson.title}</h3>
         {lesson.subtitle && <p className="hp-hook">{lesson.subtitle}</p>}
-        <div className="hp-row">
-          <span className="hp-cta">{cta}</span>
-          <span className="hp-meta">
-            {bandLabel(gradeBand)}
-            {mins ? ` · ~${mins} min` : ""}
-          </span>
-        </div>
+        {prog.total > 0 && (resumed || done) && (
+          <div className="hp-prog">
+            <span className="bar">
+              <i style={{ width: `${done ? 100 : prog.pct}%` }} className={done ? "ok" : ""} />
+            </span>
+            <span className="lab">
+              {done ? "All steps done" : `Step ${prog.step} of ${prog.total}`}
+            </span>
+          </div>
+        )}
+        <span className="hp-cta">{cta}</span>
       </div>
     </Link>
   );
 }
 
 /* ==================== CARD TYPE 3 — QUICK PROJECT (demo) ==================== */
-function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean }) {
-  const { lesson, gradeBand } = entry;
+function QuickCard({
+  entry,
+  teacher,
+  status = "new",
+  prog,
+}: {
+  entry: QuickEntry;
+  teacher?: boolean;
+  status?: Status;
+  prog?: { done: number; total: number; pct: number; step: number };
+}) {
+  const { lesson } = entry;
   const mins = lesson.estimatedMinutes;
   const path = `/projects/${lesson.id}`;
+  // Every card carries its own state. A card that says "Play" on a project you
+  // finished yesterday is the page forgetting what you did.
+  const cta =
+    status === "done" ? "↻ Replay" : status === "in-progress" && prog ? `▶ Resume · step ${prog.step}` : "▶ Play";
   const card = (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="qp">
       <div className="qp-cover">
@@ -864,6 +899,8 @@ function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean })
         {/* No "Demo" badge here: the section is already titled "Demo projects",
          *  and the card used to say it three times (badge + "free to try" +
          *  a "Demo project" footer label). Say it once, at the section. */}
+        {status === "done" && <span className="qp-badge done">✓ COMPLETED</span>}
+        {status === "in-progress" && <span className="qp-badge prog">IN PROGRESS</span>}
         {mins ? <span className="qp-time">▶ ~{mins} min</span> : null}
         {lesson.taskCount ? <span className="qp-steps">{lesson.taskCount} steps</span> : null}
       </div>
@@ -884,8 +921,21 @@ function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean })
               ))}
           </div>
         )}
+        {prog && prog.total > 0 && status !== "new" && (
+          <div className="qp-prog">
+            <span className="bar">
+              <i
+                className={status === "done" ? "ok" : ""}
+                style={{ width: `${status === "done" ? 100 : prog.pct}%` }}
+              />
+            </span>
+            <span className="lab">
+              {status === "done" ? "All steps done" : `${prog.done}/${prog.total} steps`}
+            </span>
+          </div>
+        )}
         <div className="qp-foot" style={{ justifyContent: "flex-end" }}>
-          <span className="btn sm">▶ Play</span>
+          <span className={`btn sm${status === "done" ? " ghost-ok" : ""}`}>{cta}</span>
         </div>
       </div>
     </Link>
