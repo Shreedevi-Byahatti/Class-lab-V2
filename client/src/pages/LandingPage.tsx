@@ -14,7 +14,7 @@ import {
   type Curriculum,
   type Lesson,
 } from "@/lib/catalog";
-import { getConcept as getConceptDetail, type Concept } from "@/lib/concepts";
+import { getConcept as getConceptDetail } from "@/lib/concepts";
 import {
   isStudentSession,
   getStudentInfo,
@@ -1063,10 +1063,6 @@ function DemoProjectView({
   const mins = lesson.estimatedMinutes;
   const band = lesson.memberships.find((m) => m.audience === "demo")?.gradeBand;
   const path = `/projects/${lesson.id}`;
-  const learn = conceptsOf(lesson.id)
-    .map((id) => getConceptDetail(id))
-    .filter((c): c is Concept => Boolean(c))
-    .slice(0, 3);
   const kicker = ["Your project", band ? bandLabel(band) : "", mins ? `~${mins} min` : ""]
     .filter(Boolean)
     .join(" · ");
@@ -1088,7 +1084,7 @@ function DemoProjectView({
           </div>
         </div>
       </div>
-      <section className="land" style={learn.length ? undefined : { gridTemplateColumns: "1fr" }}>
+      <section className="land" style={{ gridTemplateColumns: "1fr" }}>
         <div className="stage">
           <CoverArt lesson={lesson} size="lg" />
           <div className="scrim" />
@@ -1111,21 +1107,6 @@ function DemoProjectView({
             </Link>
           </div>
         </div>
-        {learn.length > 0 && (
-          <div className="learn">
-            <h4>What you'll learn</h4>
-            <div className="lead">Real coding ideas, hidden inside the game.</div>
-            {learn.map((c) => (
-              <div className="lrow" key={c.id}>
-                <span className="lrow-ic">{c.icon}</span>
-                <div>
-                  <b>{c.title}</b>
-                  <p>{c.summary}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
     </>
   );
