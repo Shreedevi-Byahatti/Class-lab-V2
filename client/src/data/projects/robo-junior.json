@@ -1,7 +1,7 @@
 {
   "id": "robo-junior",
   "title": "Fix Robo's Rocket",
-  "subtitle": "Robo's rocket crashed, find the parts and fix it!",
+  "subtitle": "Robo's rocket crashed in the garden. Find every missing part and get it flying again.",
   "ageBand": "K-1",
   "estimatedMinutes": 30,
   "stage": "maze",

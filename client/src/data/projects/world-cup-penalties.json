@@ -1,7 +1,7 @@
 {
   "id": "world-cup-penalties",
   "title": "World Cup Shootout",
-  "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
+  "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "shootout",

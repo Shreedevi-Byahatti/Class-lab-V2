@@ -208,7 +208,7 @@
     {
       "id": "robo-big-day-out",
       "title": "Robo's Big Day Out",
-      "subtitle": "Robo crashed on Earth, code the rocket and blast off home!",
+      "subtitle": "Robo crashed on Earth and wants to go home. Code the rocket, gather the crew and blast off.",
       "ageBand": "K-2",
       "estimatedMinutes": 45,
       "thumbnail": "/robo/slide-1.webp",
@@ -238,7 +238,7 @@
     {
       "id": "robo-junior",
       "title": "Fix Robo's Rocket",
-      "subtitle": "Robo's rocket crashed, find the parts and fix it!",
+      "subtitle": "Robo's rocket crashed in the garden. Find every missing part and get it flying again.",
       "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/robo/jr2/rocket.webp",
@@ -301,7 +301,7 @@
     {
       "id": "tiny-l2-kitchen",
       "title": "Lesson 2 · The Cluttered Kitchen",
-      "subtitle": "Put your steps in order to cross the giant kitchen floor.",
+      "subtitle": "The kitchen floor is a maze of crumbs and clutter. Put your steps in the right order to cross it.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/l2/hook-sneak-in.webp",
@@ -328,7 +328,7 @@
     {
       "id": "tiny-l3-loops",
       "title": "Lesson 3 · Across the Living Room",
-      "subtitle": "Use a loop to cross the living room, past the sleeping cat.",
+      "subtitle": "The living room is long and the cat is sleeping. Write one loop to carry Tiny all the way across.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/l3/hook-cat.webp",
@@ -383,7 +383,7 @@
     {
       "id": "tiny-l5-conditionals",
       "title": "Lesson 5 · Past the Cat",
-      "subtitle": "Use if and else to sneak past the sleepy cat and free Pib.",
+      "subtitle": "The cat wakes and dozes without warning. Use if and else to read it, sneak past and free Pib.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/l5/cat-guard.webp",
@@ -548,7 +548,7 @@
     {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
-      "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
+      "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/football/first-goal.webp",
@@ -610,7 +610,7 @@
     {
       "id": "hero-comic-studio",
       "title": "Code Your Hero Comic 🦸",
-      "subtitle": "Design your hero and code a comic book, in real Python!",
+      "subtitle": "Design your own hero, then write real Python that draws and prints your comic book.",
       "ageBand": "7-8",
       "estimatedMinutes": 50,
       "thumbnail": "/fallbacks/cover.png",
