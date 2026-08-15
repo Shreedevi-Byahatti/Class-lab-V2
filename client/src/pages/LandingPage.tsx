@@ -185,7 +185,7 @@ function CoverArt({
         <span className="g">{g}</span>
         {size !== "sm" && lockup ? <span className="t">{lockup}</span> : null}
       </div>
-      <ArtImg src={lesson?.thumbnail} alt={lockup} />
+      <ArtImg src={lesson?.thumbnail} alt="" />
     </>
   );
 }
@@ -502,7 +502,16 @@ export function LandingPage() {
     const local = projects[id]?.completedTaskIds?.length ?? 0;
     const server = serverRow(id)?.completed_task_ids?.length ?? 0;
     const done = Math.min(Math.max(local, server), total || Infinity);
-    return { done, total, pct: total ? Math.round((done / total) * 100) : 0, step: done + 1 };
+    return {
+      done,
+      total,
+      pct: total ? Math.round((done / total) * 100) : 0,
+      // Clamped: a student with every task in completed_task_ids but a null
+      // completed_at (tab closed before the completion write) is still
+      // "in-progress", and read "Next up: step 13 of 12" on the biggest
+      // element on the page. DemoProjectView already guards this.
+      step: total ? Math.min(done + 1, total) : done + 1,
+    };
   };
 
   // Status filter — the design's own model (All · In progress · Completed ·

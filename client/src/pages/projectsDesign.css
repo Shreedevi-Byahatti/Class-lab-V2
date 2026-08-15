@@ -799,3 +799,24 @@
 @media(prefers-reduced-motion:reduce){
   .pd-root .rstrip,.pd-root .rstrip:hover,.pd-root .rstrip:active,.pd-root .qp:active{transform:none;transition:none}
 }
+
+/* ══ QA PASS 3 — the Chromebook ════════════════════════════════════════
+   19 simultaneous backdrop-filter regions: blur(12px) on all 9 cards,
+   blur(6px) on all 9 time chips, blur(14px) on the strip. Each forces its
+   own compositing layer AND a readback + Gaussian blur of everything under
+   it, re-run every frame they all move. On a Celeron/UHD-600 Chromebook —
+   the actual classroom hardware — the first screen judder-scrolls.
+
+   The ground beneath is already scrimmed to .55/.74/.90, so the blur was
+   buying almost nothing visually. Keeping it on the ONE hero strip, where
+   it is a single layer over the brightest part of the backdrop; dropping
+   the other 18. Solid card/chip grounds compensate. */
+.pd-root .qp{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(22,20,36,.86)}
+.pd-root .qp-time{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,10,20,.9)}
+
+/* The meta line is nowrap with no ellipsis and the CTA cannot shrink
+   (nowrap => min-content = full width). Slack at the 3-col floor is 59px,
+   and ChromeOS "Font size: Large" (1.25x) scales the text but not the grid
+   — so the meta was sliced mid-word UNDER the CTA's opaque gradient. */
+.pd-root .qp-metawrap{overflow:hidden}
+.pd-root .qp-meta{overflow:hidden;text-overflow:ellipsis}
