@@ -294,18 +294,18 @@
 .pd-root .stage{position:relative; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); min-height:360px; background:#15141f}
 .pd-root .stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 .pd-root .stage .scrim{position:absolute; inset:0; background:linear-gradient(180deg,rgba(11,10,20,.12) 0%,rgba(11,10,20,.38) 45%,rgba(11,10,20,.92) 100%)}
-.pd-root .stage .in{position:absolute; left:0; right:0; bottom:0; padding:28px 30px; color:#fff}
+.pd-root .stage .in{position:absolute; left:0; right:0; bottom:0; padding:30px 32px; color:#fff}
+/* Rhythm on the demo card, loosest gap last: the kicker rides close to the
+   title, the blurb sits under it, and the progress row and CTA each get their
+   own air. `.barrow` carried NO bottom margin, so the button sat flush against
+   the progress bar and the two read as one blob. */
 .pd-root .stage .in .k{font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#ffd7ea}
-.pd-root .stage .in h3{margin:6px 0 8px; font-size:34px; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(0,0,0,.5)}
-.pd-root .stage .in p{margin:0 0 16px; font-size:14px; line-height:1.5; max-width:440px; color:rgba(255,255,255,.94)}
-.pd-root .learn{background:var(--panel); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-  border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-sm); padding:22px 24px; display:flex; flex-direction:column}
-.pd-root .learn h4{margin:0 0 4px; font-size:15px; color:var(--text)}
-.pd-root .learn .lead{font-size:12.5px; color:var(--muted2); margin-bottom:12px}
-.pd-root .lrow{display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:1px solid var(--line3)}
-.pd-root .lrow-ic{flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
-         font-size:18px; background:rgba(203,166,247,.14); border:1px solid rgba(203,166,247,.32)}
-.pd-root .lrow b{font-size:13.5px; color:var(--text)} .pd-root .lrow p{margin:2px 0 0; font-size:12px; color:var(--muted); line-height:1.42}
+.pd-root .stage .in h3{margin:10px 0 10px; font-size:34px; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(0,0,0,.5)}
+.pd-root .stage .in p{margin:0 0 22px; font-size:14px; line-height:1.5; max-width:440px; color:rgba(255,255,255,.94)}
+.pd-root .stage .in .barrow{margin:0 0 24px}
+/* `.learn` / `.lrow` (the "What you'll learn" side panel) were removed with the
+   second layout -- the demo screen is now the same single card the teacher
+   sees. Rules deleted rather than left behind as dead CSS. */
 
 /* completion */
 .pd-root .done-banner{position:relative; border-radius:22px; overflow:hidden; border:1px solid rgba(166,227,161,.3); box-shadow:var(--shadow); margin-bottom:8px}
