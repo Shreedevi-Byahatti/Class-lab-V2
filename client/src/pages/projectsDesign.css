@@ -455,3 +455,29 @@
   font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
   color:var(--muted2); border:1px solid var(--line2); background:rgba(255,255,255,.04)}
 .pd-root .rh-note{font-size:12px; font-weight:600; color:var(--muted2)}
+
+/* Course filter as a select (replaced the chip row — one control regardless
+   of how many courses exist, so the grade chips keep their line). */
+.pd-root .fsel { display: inline-flex; align-items: center; gap: 8px; }
+.pd-root .fsel-lab {
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: #7f849c;
+}
+.pd-root .fsel select {
+  appearance: none;
+  background: rgba(20,18,34,.72);
+  border: 1px solid #2a2a3e;
+  border-radius: 999px;
+  color: #e9e7f5;
+  font: inherit; font-size: 13px; font-weight: 700;
+  padding: 7px 30px 7px 14px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #a6adc8 50%),
+                    linear-gradient(135deg, #a6adc8 50%, transparent 50%);
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.pd-root .fsel select:hover { border-color: #cba6f7; }
+.pd-root .fsel select:focus-visible { outline: 2px solid #cba6f7; outline-offset: 2px; }
+.pd-root .fsel select option { background: #12101f; color: #e9e7f5; }

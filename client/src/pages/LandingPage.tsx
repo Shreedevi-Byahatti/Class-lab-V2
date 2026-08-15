@@ -625,26 +625,24 @@ export function LandingPage() {
 
               {mode === "teacher" && (
                 <div className="tchbar">
-                  <div className="fgroup" role="group" aria-label="Course">
-                    <button
-                      type="button"
-                      className={`fchip${courseFilter === "all" ? " on" : ""}`}
-                      onClick={() => setCourseFilter("all")}
+                  {/* Course is a SELECT, not a chip row: the chips grew one
+                   *  per course and pushed the grade filter off the line. A
+                   *  select stays one control however many courses exist. */}
+                  <label className="fsel">
+                    <span className="fsel-lab">Course</span>
+                    <select
+                      value={courseFilter}
+                      onChange={(e) => setCourseFilter(e.target.value)}
+                      aria-label="Course"
                     >
-                      All courses
-                    </button>
-                    {getCourses().map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className={`fchip${courseFilter === c.id ? " on" : ""}`}
-                        onClick={() => setCourseFilter(c.id)}
-                      >
-                        {c.id === "math" ? "🧮 " : "🤖 "}
-                        {c.title}
-                      </button>
-                    ))}
-                  </div>
+                      <option value="all">All courses</option>
+                      {getCourses().map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <span className="fdiv" aria-hidden="true" />
                   <div className="fgroup" role="group" aria-label="Grade">
                     <button
@@ -708,35 +706,11 @@ export function LandingPage() {
                 </div>
               ) : (
                 <>
-                  <SecLabel t="Your modules" h="each module is a set of lessons — your progress saves as you go" />
-                  {groups.length === 0 &&
-                    (mode === "paid" && paidCurriculum ? (
-                      <EmptyState
-                        em="🧑‍🏫"
-                        title="Your class content is coming soon"
-                        body="Your teacher hasn't set up your lessons here yet — check back soon."
-                      />
-                    ) : (
-                      <EmptyState em="🪐" title={worldsSoonTitle} body={worldsSoonBody}>
-                        {quick.length > 0 && (
-                          <button className="btn soft sm" onClick={scrollToQuick}>
-                            Try a demo project ↓
-                          </button>
-                        )}
-                      </EmptyState>
-                    ))}
-                  {teasers.length > 0 && (
-                    <div className="grid-mods">
-                      {teasers.map((t) => (
-                        <TeaserCard
-                          key={t.id}
-                          t={t}
-                          onNotify={() => pushToast(`We'll tell your teacher when ${t.title} opens!`)}
-                        />
-                      ))}
-                    </div>
-                  )}
-
+                  {/* The "Your modules" shelf and the COMING SOON teaser cards
+                   *  are deliberately gone. With paid off the dashboard they
+                   *  rendered as three "NEW MODULE" cards above the real
+                   *  content — which read as paid modules and pushed the demo
+                   *  projects below the fold. Demo projects are the page now. */}
                   <div ref={quickRef}>
                     <SecLabel t="Demo projects" h="free one-off projects — perfect for a first taste" />
                     {quick.length > 0 ? (
@@ -826,15 +800,16 @@ function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean })
       <div className="qp-cover">
         <CoverArt lesson={lesson} course={entry.course} />
         <div className="grad" />
-        <span className="qp-demo">Demo</span>
+        {/* No "Demo" badge here: the section is already titled "Demo projects",
+         *  and the card used to say it three times (badge + "free to try" +
+         *  a "Demo project" footer label). Say it once, at the section. */}
         {mins ? <span className="qp-time">▶ ~{mins} min</span> : null}
       </div>
       <div className="qp-body">
         <div className="qp-title">{lesson.title}</div>
-        <div className="qp-meta">{bandLabel(gradeBand)} · free to try</div>
+        <div className="qp-meta">{bandLabel(gradeBand)}</div>
         {lesson.subtitle && <div className="qp-hook clamp2">{lesson.subtitle}</div>}
-        <div className="qp-foot">
-          <span className="lab">Demo project</span>
+        <div className="qp-foot" style={{ justifyContent: "flex-end" }}>
           <span className="btn sm">▶ Play</span>
         </div>
       </div>
