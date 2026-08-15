@@ -865,11 +865,25 @@ function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean })
          *  and the card used to say it three times (badge + "free to try" +
          *  a "Demo project" footer label). Say it once, at the section. */}
         {mins ? <span className="qp-time">▶ ~{mins} min</span> : null}
+        {lesson.taskCount ? <span className="qp-steps">{lesson.taskCount} steps</span> : null}
       </div>
       <div className="qp-body">
         <div className="qp-title">{lesson.title}</div>
-        <div className="qp-meta">{bandLabel(gradeBand)}</div>
         {lesson.subtitle && <div className="qp-hook clamp2">{lesson.subtitle}</div>}
+        {/* What it teaches, in the child's own words — the registry's concept
+         *  titles. Capped at 3: past that the chips wrap and start competing
+         *  with the title for the eye. */}
+        {conceptTitles(lesson).length > 0 && (
+          <div className="qp-chips">
+            {conceptTitles(lesson)
+              .slice(0, 3)
+              .map((c) => (
+                <span key={c} className="qp-chip">
+                  {c}
+                </span>
+              ))}
+          </div>
+        )}
         <div className="qp-foot" style={{ justifyContent: "flex-end" }}>
           <span className="btn sm">▶ Play</span>
         </div>
