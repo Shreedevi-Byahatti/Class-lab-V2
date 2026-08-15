@@ -968,15 +968,16 @@ function QuickCard({
          *  a "Demo project" footer label). Say it once, at the section. */}
         {status === "done" && <span className="qp-badge done">✓ COMPLETED</span>}
         {status === "in-progress" && <span className="qp-badge prog">IN PROGRESS</span>}
-        {mins ? <span className="qp-time">~{mins} min</span> : null}
-        {/* Grade sits BOTTOM-LEFT on the cover, in the mauve accent so it
-         *  reads as a category rather than a status. Above the title would
-         *  push the title down and cost it primacy; beside the title competes
-         *  with the body's only bold element; inside the concept line buries
-         *  it, and grade is what a teacher scans FIRST. This keeps the three
-         *  at-a-glance facts in distinct corners, and bottom-left is the only
-         *  corner empty in every card state. */}
-        <span className="qp-grade">{bandLabel(gradeBand)}</span>
+        {/* Grade + duration are both ATTRIBUTES of the lesson, so they read
+         *  as one pair bottom-left: grade first and slightly stronger (it is
+         *  what a teacher filters on), duration second and muted. Status is a
+         *  STATE, so it stays alone top-left as the only coloured badge — and
+         *  clearing the top-right corner stops the illustration being boxed
+         *  in on every side. */}
+        <span className="qp-facts">
+          <span className="qp-grade">{bandLabel(gradeBand)}</span>
+          {mins ? <span className="qp-time">~{mins} min</span> : null}
+        </span>
       </div>
       <div className="qp-body">
         <div className="qp-title">{lesson.title}</div>

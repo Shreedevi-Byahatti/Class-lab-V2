@@ -867,3 +867,24 @@
   border:1px solid rgba(203,166,247,.42);
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
 }
+
+/* Grade + duration as ONE bottom-left pair. Both are lesson attributes, so
+   they group; status is a state and stays alone top-left as the only coloured
+   badge. Clearing the top-right corner also stops the art being boxed in on
+   all four sides. */
+.pd-root .qp-facts{position:absolute; left:8px; bottom:8px; z-index:2; display:flex; align-items:center; gap:6px}
+.pd-root .qp-facts .qp-grade,
+.pd-root .qp-facts .qp-time{
+  position:static; inset:auto; padding:4px 10px; border-radius:999px;
+  white-space:nowrap; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+/* grade leads: mauve, heavier */
+.pd-root .qp-facts .qp-grade{
+  font-size:10.5px; font-weight:800; letter-spacing:.02em;
+  color:#cba6f7; background:rgba(11,10,20,.82); border:1px solid rgba(203,166,247,.42);
+}
+/* duration follows: quieter, neutral grey */
+.pd-root .qp-facts .qp-time{
+  font-size:10.5px; font-weight:700;
+  color:#a6adc8; background:rgba(11,10,20,.72); border:1px solid rgba(148,130,220,.2);
+}
