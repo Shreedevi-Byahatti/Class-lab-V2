@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body{margin:0}
+  @keyframes wave{0%,60%,100%{transform:rotate(0deg)}70%{transform:rotate(14deg)}80%{transform:rotate(-8deg)}90%{transform:rotate(12deg)}}
+  .wave{display:inline-block;transform-origin:70% 80%;animation:wave 2.8s ease-in-out infinite}
+
+  a{color:inherit;text-decoration:none}
+  a:hover{color:inherit}
+  .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nav-center{min-width:0}
+  @media(max-width:1000px){.nav-gem,.nav-xp{display:none!important}}
+  @media(max-width:560px){.nav-center{display:none!important}}
+</style>
+</helmet>
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'Apple Color Emoji',sans-serif;min-height:100vh;background:radial-gradient(1200px 540px at 84% -12%, rgba(136,57,239,.30), transparent 60%),radial-gradient(1000px 480px at 4% 2%, rgba(255,45,135,.14), transparent 55%),radial-gradient(900px 760px at 52% 118%, rgba(203,166,247,.10), transparent 60%),linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);color:#e9e7f5;-webkit-font-smoothing:antialiased">
+
+  <header style="height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:1px solid #ece9f4;position:sticky;top:0;z-index:30">
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <img src="assets/logo.png" alt="ClassLab" style="width:36px;height:36px;border-radius:8px;filter:drop-shadow(0 4px 12px rgba(203,166,247,0.4))" />
+      <span style="font-size:16px;font-weight:800;letter-spacing:-0.02em;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 60%,#FFFC00 110%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">ClassLab</span>
+    </div>
+    <div class="nav-center" style="flex:1;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap">
+      <span style="padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c7086">Rooms</span>
+      <span style="padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);box-shadow:0 0 0 1px rgba(255,45,135,0.3),0 4px 14px rgba(255,45,135,0.25)">Projects</span>
+      <span style="padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c7086">Library</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c7086">Concepts<span style="min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#FF2D87;color:#11111b;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">31</span></span>
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c7086">What's New<span style="min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#FF2D87;color:#11111b;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">5</span></span>
+      <span style="padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c7086">Portfolio</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <span class="nav-gem" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:#313244;color:#cba6f7;font-size:12px;font-weight:800">💎<span>600</span><span style="color:#7f849c;font-weight:600">/600</span></span>
+      <span style="width:1px;height:24px;margin:0 4px;background:#11111b;opacity:.12"></span>
+      <span class="nav-xp" style="display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;background:#1e1e2e;border:1px solid #313244">
+        <span style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FFFC00,#FF2D87);box-shadow:0 0 12px rgba(255,45,135,0.35)">1</span>
+        <span style="display:flex;flex-direction:column;line-height:1">
+          <span style="width:80px;height:6px;border-radius:999px;background:#313244;overflow:hidden"><span style="display:block;height:100%;width:73%;border-radius:999px;background:linear-gradient(90deg,#cba6f7,#FF2D87,#FFFC00)"></span></span>
+          <span style="font-size:9px;font-family:ui-monospace,monospace;margin-top:2px;color:#6c7086">55/75 XP</span>
+        </span>
+      </span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span style="position:relative;width:28px;height:28px;flex-shrink:0">
+          <span style="display:block;width:100%;height:100%;border-radius:50%;background-image:url(assets/avatars-sprite.png);background-size:300% 300%;background-position:100% 50%"></span>
+          <span style="position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#a6e3a1;box-shadow:0 0 0 3px #fff"></span>
+        </span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><b style="font-size:13px;font-weight:700;color:#4c4f69">coder</b><span style="font-size:10px;font-family:ui-monospace,monospace;color:#9ca0b0">#8879</span></span>
+      </span>
+    </div>
+  </header>
+
+  <div style="max-width:1180px;margin:0 auto;padding:26px 20px 84px">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap">
+      <div style="min-width:0">
+        <h2 style="margin:0;font-size:30px;font-weight:800;letter-spacing:-.015em;color:#e9e7f5;display:flex;align-items:center;gap:11px">Hey, suneetmansi<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:2px"><path d="M12 2.6l1.9 5.6 5.6 1.9-5.6 1.9L12 17.6l-1.9-5.6L4.5 10.1l5.6-1.9L12 2.6z" fill="#FF2D87"></path><path d="M19.2 15.4l.85 2.45 2.45.85-2.45.85-.85 2.45-.85-2.45-2.45-.85 2.45-.85.85-2.45z" fill="#cba6f7"></path></svg></h2>
+        <div style="font-size:14px;color:#a6adc8;margin-top:7px;line-height:1.5;max-width:560px;text-wrap:pretty">{{ subline }}</div>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasResume }}" hint-placeholder-val="{{ true }}">
+    <a href="#" style="position:relative;display:flex;margin-top:20px;border-radius:20px;overflow:hidden;background:rgba(20,18,34,.66);backdrop-filter:blur(14px);border:1px solid rgba(255,45,135,.3);box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 64px rgba(255,45,135,.09)">
+      <div style="position:relative;flex:0 0 320px;min-height:200px;overflow:hidden">
+        {{ resumeCover }}
+        <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent 42%,rgba(20,18,34,.97) 100%)"></div>
+        <span style="position:absolute;left:14px;top:14px;padding:4px 10px;border-radius:999px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:rgba(11,10,20,.8);color:#f9e2af;border:1px solid rgba(249,226,175,.4)">In progress</span>
+      </div>
+      <div style="flex:1;padding:22px 28px;display:flex;flex-direction:column;justify-content:center;gap:11px;min-width:0">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#FF2D87">{{ resumeKicker }}</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <b style="font-size:22px;font-weight:800;color:#e9e7f5;letter-spacing:-.01em">{{ resumeTitle }}</b>
+        </div>
+        <div style="font-size:13.5px;color:#a6adc8">{{ resumeNext }}</div>
+        {{ resumeBar }}
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;padding:0 28px 0 6px">
+        <span style="display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f9e2af);box-shadow:0 10px 24px rgba(255,45,135,.35);white-space:nowrap">{{ resumeCta }}</span>
+      </div>
+    </a>
+    </sc-if>
+
+    <sc-if value="{{ isAllDone }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:18px;padding:13px 18px;border-radius:14px;background:rgba(64,196,99,.09);border:1px solid rgba(64,196,99,.28);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span style="font-size:13.5px;font-weight:800;color:#a6e3a1">All 9 projects complete</span>
+        <span style="font-size:13px;color:#a6adc8">Replay any of them, or see what's in your portfolio.</span>
+        <a href="#" style="margin-left:auto;font-size:13px;font-weight:800;color:#f9e2af;white-space:nowrap">Open portfolio →</a>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:26px 0 4px">
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:800;color:#16121f;background:linear-gradient(135deg,#cba6f7,#FF2D87);box-shadow:0 4px 14px rgba(255,45,135,.28)">All <span style="font-weight:700;opacity:.7">9</span></span>
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#cdd6f4;background:rgba(30,26,50,.55);border:1px solid rgba(148,130,220,.22)">In progress <span style="color:#7f849c">{{ countActive }}</span></span>
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#cdd6f4;background:rgba(30,26,50,.55);border:1px solid rgba(148,130,220,.22)">Completed <span style="color:#7f849c">{{ countDone }}</span></span>
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#cdd6f4;background:rgba(30,26,50,.55);border:1px solid rgba(148,130,220,.22)">Not started <span style="color:#7f849c">{{ countNew }}</span></span>
+    </div>
+
+    <div style="margin-top:18px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+          <sc-for list="{{ cards }}" as="c" hint-placeholder-count="9">
+            <a class="qpc" href="#" style="display:flex;flex-direction:column;border-radius:15px;overflow:hidden;cursor:pointer;background:rgba(22,20,36,.6);backdrop-filter:blur(12px);border:1px solid #2a2a3e;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .14s,box-shadow .14s,border-color .14s" style-hover="transform:translateY(-3px);box-shadow:0 16px 32px rgba(0,0,0,.5);border-color:rgba(203,166,247,.4)">
+              <div style="position:relative;aspect-ratio:16/9;overflow:hidden;background:#15141f">
+                {{ c.cover }}
+                <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(11,10,20,.62))"></div>
+                {{ c.statusTag }}
+                <span style="position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(11,10,20,.78);color:#cdd6f4;border:1px solid rgba(148,130,220,.2);backdrop-filter:blur(6px)">~{{ c.mins }} min</span>
+              </div>
+              <div style="padding:14px 16px 16px;display:flex;flex-direction:column;flex:1">
+                <div style="font-size:16px;font-weight:800;color:#f2f0fb;letter-spacing:-.015em;line-height:1.25">{{ c.title }}</div>
+                <div class="clamp2" style="font-size:12.5px;color:#9a9ab0;line-height:1.5;margin-top:7px;min-height:38px">{{ c.hook }}</div>
+                <div style="font-size:11px;color:#6c7086;margin-top:8px;line-height:1.4;min-height:16px">{{ c.conceptLine }}</div>
+                <div style="margin-top:auto;padding-top:16px;display:flex;align-items:flex-end;gap:20px">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding-bottom:3px">
+                    <span style="font-size:11.5px;font-weight:700;color:#8f93a8;white-space:nowrap">{{ c.meta }}</span>
+                    {{ c.progressRow }}
+                  </div>
+
+                  {{ c.cta }}
+                </div>
+              </div>
+            </a>
+          </sc-for>
+        </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;scenario&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Nothing started&quot;,&quot;One in progress&quot;,&quot;Two in progress&quot;,&quot;Four in progress&quot;,&quot;All completed&quot;],&quot;default&quot;:&quot;Two in progress&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Progress state&quot;},&quot;showConcepts&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Cards&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const showConcepts = this.props.showConcepts ?? true;
+    const raw = [
+      { title: "Fix Robo's Rocket", band: "K-2", mins: 30, steps: "7 steps", art: "assets/rocket.webp", hook: "Robo's rocket crashed, find the parts and fix it!", concepts: ["Events", "Sequencing", "Loops"] },
+      { title: "Robo's Big Day Out", band: "K-2", mins: 45, steps: "12 steps", art: "assets/robo-slide-1.webp", hook: "Robo crashed on Earth, code the rocket and blast off home!", concepts: ["Events", "Sequencing", "Loops"] },
+      { title: "Lesson 1 · Tiny's Signal", band: "1-2", mins: 45, steps: "14 steps", art: "assets/tiny-l1.webp", hook: "Guide Tiny through the dark garden and draw a signal for Pib.", concepts: ["Commands", "Block Programming", "Sequencing"] },
+      { title: "Fraction Pizzeria", band: "3", mins: 40, steps: "11 steps", art: "assets/pizza.webp", hook: "Slice, top and serve, win the town back for Nonna, one fair slice at a time.", concepts: [] },
+      { title: "World Cup Shootout", band: "3-5", mins: 45, steps: "13 steps", art: "assets/football.webp", hook: "Code every kick. Beat the keeper. Win the World Cup.", concepts: ["Variables", "Loops", "Events"] },
+      { title: "Hawkeye: One Night to Save the City", band: "5-6", mins: 45, steps: "12 steps", art: "assets/archery.webp", hook: "Relight the city's signal lights and beat the Shadow to dawn!", concepts: ["Motion & Coordinates", "Events", "Variables"] },
+      { title: "Build Your Planner 🧩", band: "5-7", mins: 50, steps: "12 steps", art: "assets/planner.webp", hook: "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No typing.", concepts: ["What an App Is Made Of", "HTML Tags", "CSS Style"] },
+      { title: "The Origin of YOU 🦸", band: "7-8", mins: 45, steps: "9 steps", art: "assets/cover.webp", hook: "Design your hero and code a comic book, in real Python!", concepts: ["Input vs. Output", "Anatomy of a Prompt", "File I/O"] },
+      { title: "Code Your Hero Comic 🦸", band: "7-8", mins: 50, steps: "10 steps", art: "assets/cover.webp", hook: "Design your hero and code a comic book, in real Python!", concepts: ["Input vs. Output", "For Loops", "Typography"] }
+    ];
+    const cover = (src) =>
+      React.createElement("img", {
+        src,
+        alt: "",
+        style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }
+      });
+    // Progress state, keyed by title — from completedTaskIds / currentTaskId upstream.
+    // `lastPlayed` (lower = more recent) picks which one owns the hero strip.
+    const scenario = this.props.scenario ?? "Two in progress";
+    const PROG = {
+      "Nothing started": {},
+      "One in progress": {
+        "World Cup Shootout": { done: 5, total: 13, next: "Raise your game", lastPlayed: 1 },
+        "Fix Robo's Rocket": { done: 7, total: 7 },
+        "Lesson 1 · Tiny's Signal": { done: 14, total: 14 }
+      },
+      "Two in progress": {
+        "World Cup Shootout": { done: 5, total: 13, next: "Raise your game", lastPlayed: 1 },
+        "Build Your Planner 🧩": { done: 3, total: 12, next: "Style your first card", lastPlayed: 2 },
+        "Fix Robo's Rocket": { done: 7, total: 7 },
+        "Lesson 1 · Tiny's Signal": { done: 14, total: 14 }
+      },
+      "Four in progress": {
+        "World Cup Shootout": { done: 5, total: 13, next: "Raise your game", lastPlayed: 1 },
+        "Build Your Planner 🧩": { done: 3, total: 12, next: "Style your first card", lastPlayed: 2 },
+        "Hawkeye: One Night to Save the City": { done: 9, total: 12, next: "Beat the Shadow", lastPlayed: 3 },
+        "The Origin of YOU 🦸": { done: 1, total: 9, next: "Name your hero", lastPlayed: 4 },
+        "Fix Robo's Rocket": { done: 7, total: 7 }
+      },
+      "All completed": {}
+    };
+    if (scenario === "All completed") {
+      raw.forEach((c) => {
+        const n = parseInt(c.steps, 10) || 10;
+        PROG["All completed"][c.title] = { done: n, total: n };
+      });
+    }
+    const prog = PROG[scenario] || {};
+    const h = React.createElement;
+    const tag = (label, color, bg, border) =>
+      h("span", { style: {
+        position: "absolute", top: 8, left: 8, display: "inline-flex", alignItems: "center", gap: 6,
+        padding: "3px 9px", borderRadius: 999, fontSize: 10, fontWeight: 800, letterSpacing: ".04em",
+        textTransform: "uppercase", background: bg, color, border: "1px solid " + border
+      } }, label);
+    const statusTag = (p) => {
+      if (!p) return null;
+      return p.done >= p.total
+        ? tag("✓ Completed", "#40c463", "rgba(11,10,20,.86)", "rgba(64,196,99,.45)")
+        : tag("In progress", "#f9a825", "rgba(11,10,20,.86)", "rgba(249,168,37,.45)");
+    };
+    // Thin rail, always present so every card's footer is the same height and
+    // the buttons align across the grid. Empty track when nothing is started.
+    const progressRow = (p) => {
+      const pct = p ? Math.round((p.done / p.total) * 100) : 0;
+      const complete = !!p && p.done >= p.total;
+      return h("span", { style: { display: "block", height: 5, borderRadius: 999, background: "#2a2a3e", overflow: "hidden" } },
+        h("i", { style: { display: "block", height: "100%", width: pct + "%", borderRadius: 999,
+          background: complete ? "#40c463" : "linear-gradient(90deg,#FF2D87,#f9e2af)" } }));
+    };
+    const metaLine = (c) => {
+      const p = prog[c.title];
+      if (p && p.done >= p.total) return "All " + p.total + " steps done";
+      if (p) return "Step " + (p.done + 1) + " of " + p.total;
+      return c.steps;
+    };
+    const active = raw
+      .filter((c) => { const p = prog[c.title]; return p && p.done < p.total; })
+      .sort((a, b) => (prog[a.title].lastPlayed || 99) - (prog[b.title].lastPlayed || 99));
+    const hero = active[0] || null;
+    const heroProg = hero ? prog[hero.title] : null;
+    const others = active.length - 1;
+    const countActive = active.length;
+    const countDone = raw.filter((c) => { const p = prog[c.title]; return p && p.done >= p.total; }).length;
+
+    const pill = (label, color, bg, border, extra) =>
+      h("span", { style: Object.assign({
+        display: "inline-flex", alignItems: "center", gap: 7, padding: "8px 15px", borderRadius: 999,
+        fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap", background: bg, color, border: "1px solid " + border
+      }, extra || {}) }, label);
+
+    const cta = (c) => {
+      const p = prog[c.title];
+      if (!p) return pill("▶ Play", "#11111b", "linear-gradient(135deg,#FF2D87,#f9e2af)", "transparent",
+        { boxShadow: "0 6px 16px rgba(255,45,135,.3)" });
+      if (p.done >= p.total) return pill("↻ Replay", "#a6e3a1", "rgba(64,196,99,.12)", "rgba(64,196,99,.38)");
+      return pill("▶ Resume", "#11111b", "linear-gradient(135deg,#f9e2af,#FF2D87)", "transparent",
+        { boxShadow: "0 6px 16px rgba(249,226,175,.22)" });
+    };
+
+    return {
+      hasResume: !!hero,
+      isAllDone: countDone === raw.length,
+      subline: countActive === 0 && countDone === 0
+        ? "Pick a project and ship something. Everything you make goes into your portfolio."
+        : "Progress saves as you go. Everything you make goes into your portfolio.",
+      countActive, countDone,
+      countNew: raw.length - countActive - countDone,
+      resumeKicker: "Pick up where you left off",
+      resumeTitle: hero ? hero.title : "",
+      resumeNext: heroProg && heroProg.next
+        ? "Next up: " + heroProg.next
+        : "Next up: step " + ((heroProg ? heroProg.done : 0) + 1),
+      resumeCta: "▶ Keep going",
+      resumeCover: cover(hero ? hero.art : "assets/football.webp"),
+      resumeBar: heroProg ? h("div", { style: { display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" } }, [
+        h("div", { key: "t", style: { height: 9, borderRadius: 999, background: "#2a2a3e", overflow: "hidden", flex: 1, minWidth: 80, maxWidth: 320 } },
+          h("i", { style: { display: "block", height: "100%", width: Math.round((heroProg.done / heroProg.total) * 100) + "%",
+            borderRadius: 999, background: "linear-gradient(90deg,#FF2D87,#f9e2af)", boxShadow: "0 0 12px rgba(255,45,135,.45)" } })),
+        h("span", { key: "l", style: { fontSize: 12.5, fontWeight: 800, color: "#cdd6f4", whiteSpace: "nowrap" } }, [
+          "Step " + (heroProg.done + 1) + " ",
+          h("span", { key: "s", style: { color: "#7f849c", fontWeight: 600 } }, "of " + heroProg.total)
+        ])
+      ]) : null,
+      cards: raw.map((c) => ({
+        ...c,
+        cover: cover(c.art),
+        statusTag: statusTag(prog[c.title]),
+        progressRow: progressRow(prog[c.title]),
+        meta: metaLine(c),
+        cta: cta(c),
+        conceptLine: showConcepts && c.concepts.length ? c.concepts.slice(0, 3).join(" · ") : "\u00a0"
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

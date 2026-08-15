@@ -744,3 +744,9 @@
     linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);
   background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
 }
+
+/* QA fixes: an earlier .schip .n{opacity:.75} leaked past the port rule, so
+   counts rendered dimmer than the design. The greeting container was never
+   transcribed either — .greet was winning with center/16px/margin. */
+.pd-root .schip .n{opacity:1}
+.pd-root .pg-greet{align-items:flex-start;gap:24px;margin-bottom:0}

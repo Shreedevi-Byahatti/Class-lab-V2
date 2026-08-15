@@ -509,11 +509,27 @@ export function LandingPage() {
   // THE FOLD. One project gets the full-bleed treatment: the one you'd tap
   // next. Resume beats fresh-start beats first-in-grade — and a finished
   // project never leads, or a returning kid lands on a victory lap.
-  const heroEntry =
-    quick.find((q) => hasProgress(q.lesson.id) && statusOf(q.lesson.id) !== "done") ??
-    quick.find((q) => !hasProgress(q.lesson.id)) ??
-    quick[0];
-  const rest = heroEntry ? quick.filter((q) => q.lesson.id !== heroEntry.lesson.id) : quick;
+  // ONLY a genuinely in-progress project earns the strip — the design's rule
+  // (`hasResume = !!active[0]`). The old fallback chain ended at `quick[0]`,
+  // so a child's FIRST EVER visit read "IN PROGRESS · Fix Robo's Rocket ·
+  // Step 1 of 7" over a project nobody had opened, and a finished shelf put a
+  // completed project under an amber "in progress" tag. Both were lies.
+  //
+  // Ordered by RECENCY, not catalog order: `updated_at` was already on the
+  // server row and simply unused, so the strip used to offer September's
+  // half-done lesson instead of the one you were in five minutes ago.
+  const heroEntry = quick
+    .filter((q) => statusOf(q.lesson.id) === "in-progress")
+    .sort((a, b) => {
+      const t = (id: string) =>
+        Date.parse(serverRow(id)?.updated_at ?? "") || projects[id]?.startedAt || 0;
+      return t(b.lesson.id) - t(a.lesson.id);
+    })[0];
+  // The hero project KEEPS its card. Removing it meant the thing you are
+  // mid-way through had no status badge anywhere in the list, and it made the
+  // chip counts disagree with the number of cards on screen.
+  const shown = quick.filter((q) => statusFilter === "all" || statusOf(q.lesson.id) === statusFilter);
+  const allDone = quick.length > 0 && quick.every((q) => statusOf(q.lesson.id) === "done");
 
   const quickRef = useRef<HTMLDivElement>(null);
   const scrollToQuick = () =>
@@ -654,35 +670,6 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* STATUS filter — the design's model, and the right one: a child
-               *  asks "what am I in the middle of", not "what grade am I".
-               *  Grade already decides which projects exist for them, silently.
-               *  Counts are live, and a filter with nothing behind it is hidden
-               *  rather than shown empty. */}
-              {quick.length > 0 && (
-                <div className="sfilter" role="group" aria-label="Filter projects by status">
-                  {(
-                    [
-                      ["all", "All", quick.length],
-                      ["in-progress", "In progress", quick.filter((q) => statusOf(q.lesson.id) === "in-progress").length],
-                      ["done", "Completed", quick.filter((q) => statusOf(q.lesson.id) === "done").length],
-                      ["new", "Not started", quick.filter((q) => statusOf(q.lesson.id) === "new").length],
-                    ] as const
-                  )
-                    .filter(([k, , n]) => k === "all" || n > 0)
-                    .map(([k, label, n]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        className={`schip${statusFilter === k ? " on" : ""}`}
-                        aria-pressed={statusFilter === k}
-                        onClick={() => setStatusFilter(k)}
-                      >
-                        {label} <span className="n">{n}</span>
-                      </button>
-                    ))}
-                </div>
-              )}
 
               {wholeEmpty ? (
                 // ONE full-width panel instead of two empty sections — plus the
@@ -733,23 +720,54 @@ export function LandingPage() {
                      *  real product as a trial, which it is not. */}
                     {quick.length > 0 ? (
                       <>
-                        {/* THE FOLD: the one thing to tap next, full-bleed.
-                         *  Resumed if there is progress, otherwise the first
-                         *  project for this grade. Identical for teacher and
-                         *  student — that is the point of one page. */}
+                        {/* ORDER MATTERS and I had it wrong: the design runs
+                         *  greeting → strip → all-done banner → chips → grid.
+                         *  The chips were rendering ABOVE the strip, so the
+                         *  first thing under the greeting was a filter row
+                         *  rather than the thing you were told to tap. */}
                         {heroEntry && (
                           <HeroProject
                             entry={heroEntry}
-                            resumed={hasProgress(heroEntry.lesson.id)}
-                            done={statusOf(heroEntry.lesson.id) === "done"}
+                            done={false}
                             name={mode === "teacher" ? null : (student?.name ?? null)}
                             prog={progressOf(heroEntry.lesson.id)}
                           />
                         )}
-                        <div className="grid-qp">
-                          {rest
-                            .filter((q) => statusFilter === "all" || statusOf(q.lesson.id) === statusFilter)
-                            .map((q) => (
+
+                        {allDone && (
+                          <div className="alldone">
+                            <b>All {quick.length} projects complete</b>
+                            <span className="m">Replay any of them, or see what's in your portfolio.</span>
+                            <Link to="/portfolio">Open portfolio →</Link>
+                          </div>
+                        )}
+
+                        {/* All four chips, always — the design keeps them fixed
+                         *  so the row does not change width as you play. */}
+                        <div className="sfilter" role="group" aria-label="Filter projects by status">
+                          {(
+                            [
+                              ["all", "All", quick.length],
+                              ["in-progress", "In progress", quick.filter((q) => statusOf(q.lesson.id) === "in-progress").length],
+                              ["done", "Completed", quick.filter((q) => statusOf(q.lesson.id) === "done").length],
+                              ["new", "Not started", quick.filter((q) => statusOf(q.lesson.id) === "new").length],
+                            ] as const
+                          ).map(([k, label, n]) => (
+                            <button
+                              key={k}
+                              type="button"
+                              className={`schip${statusFilter === k ? " on" : ""}`}
+                              aria-pressed={statusFilter === k}
+                              onClick={() => setStatusFilter(k)}
+                            >
+                              {label} <span className="n">{n}</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {shown.length > 0 ? (
+                          <div className="grid-qp">
+                            {shown.map((q) => (
                               <QuickCard
                                 key={q.lesson.id}
                                 entry={q}
@@ -758,7 +776,22 @@ export function LandingPage() {
                                 prog={progressOf(q.lesson.id)}
                               />
                             ))}
-                        </div>
+                          </div>
+                        ) : (
+                          /* A filter can now legitimately match nothing. It used
+                           * to render a bare page with no explanation. */
+                          <EmptyState
+                            em="🔍"
+                            title="Nothing here yet"
+                            body={
+                              statusFilter === "in-progress"
+                                ? "You have not started anything yet. Pick a project and it will show up here."
+                                : statusFilter === "done"
+                                  ? "No finished projects yet. They land here when you complete one."
+                                  : "Every project is already underway. Nice."
+                            }
+                          />
+                        )}
                       </>
                     ) : (
                       <EmptyState
@@ -839,13 +872,11 @@ function TeaserCard({ t, onNotify }: { t: ComingSoonWorld; onNotify: () => void 
  *  and student, which is the whole point of one page. */
 function HeroProject({
   entry,
-  resumed,
   done,
   name,
   prog,
 }: {
   entry: QuickEntry;
-  resumed: boolean;
   done: boolean;
   /** Student's first name, or null for a teacher (no second-person copy). */
   name: string | null;
@@ -853,8 +884,8 @@ function HeroProject({
 }) {
   const { lesson } = entry;
   const path = `/projects/${lesson.id}`;
-  const kicker = resumed && !done ? "Pick up where you left off" : name ? `Ready, ${name}?` : "Start here";
-  const cta = resumed && !done ? "▶ Keep going" : done ? "↻ Play again" : "▶ Start";
+  const kicker = "Pick up where you left off";
+  const cta = "▶ Keep going";
   return (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="rstrip">
       {/* Exact port: 320px art column, a 90deg scrim fading to near-opaque
@@ -863,13 +894,13 @@ function HeroProject({
       <div className="rs-art">
         <CoverArt lesson={lesson} course={entry.course} size="lg" />
         <div className="rs-scrim" />
-        <span className="rs-tag">{done ? "✓ Completed" : "In progress"}</span>
+        <span className="rs-tag">In progress</span>
       </div>
       <div className="rs-body">
         <div className="rs-kick">{kicker}</div>
         <b className="rs-title">{lesson.title}</b>
         <div className="rs-next">
-          {lesson.subtitle ?? `Next up: step ${prog.step}`}
+          {`Next up: step ${prog.step} of ${prog.total}`}
         </div>
         {prog.total > 0 && (
           <div className="rs-bar">
@@ -877,7 +908,7 @@ function HeroProject({
               <i style={{ width: `${done ? 100 : prog.pct}%` }} />
             </div>
             <span className="l">
-              Step {done ? prog.total : prog.step} <span>of {prog.total}</span>
+              Step {prog.step} <span>of {prog.total}</span>
             </span>
           </div>
         )}
@@ -917,8 +948,7 @@ function QuickCard({
          *  a "Demo project" footer label). Say it once, at the section. */}
         {status === "done" && <span className="qp-badge done">✓ COMPLETED</span>}
         {status === "in-progress" && <span className="qp-badge prog">IN PROGRESS</span>}
-        {mins ? <span className="qp-time">▶ ~{mins} min</span> : null}
-        {lesson.taskCount ? <span className="qp-steps">{lesson.taskCount} steps</span> : null}
+        {mins ? <span className="qp-time">~{mins} min</span> : null}
       </div>
       <div className="qp-body">
         <div className="qp-title">{lesson.title}</div>
