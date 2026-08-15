@@ -36,15 +36,18 @@ for **zero teacher impact until Phase 6** (the production-branch swap).
 
 ---
 
-## Decisions already made
+## Decisions proposed by this plan — NONE of them were adopted as written
 
-| Decision | Choice | Why |
-|---|---|---|
-| Branch model | `feat/*` → `develop` → `main` | Standard, matches GitHub/Vercel defaults |
-| Data isolation | **B1: separate Supabase project for staging** | Worst-case staging mistakes don't touch teacher data |
-| AI API keys | **Reuse prod keys on staging, tighter rate caps** | Less setup; per-env caps keep spend tiny |
-| CI | GitHub Actions: `pnpm typecheck && pnpm build` on PR | Required status check on `main` |
-| Old branch | Archive `claude/relaxed-galileo-vspgn` → `archive/pre-deploy-flow-2026-06-15` after migration | Old links don't 404 |
+*(Section retitled 2026-08-15. It previously read "Decisions already made", which is false:
+this plan was never executed. What actually shipped is in the right-hand column.)*
+
+| Proposed | What actually happened |
+|---|---|
+| Branch model `feat/*` → `develop` → `main` | **Abandoned.** No `develop` branch exists. Model is `agent/*` → PR → `claude/relaxed-galileo-vspgn`. |
+| B1: separate Supabase project for staging | **Adopted, later and differently** — staging Supabase live 2026-08-10, creds in `.env.staging`. |
+| Reuse prod AI keys on staging with tighter caps | Not implemented as described; caps live in `api/_utils/limits.ts`. |
+| CI: GitHub Actions typecheck + build on PR | **Superseded by something stronger** — `.github/workflows/ci.yml` also runs `validate:lessons`, the ESM import guard, the teacher-key eval and three headless playtests; `verify-preview.yml` black-boxes the deployed artifact. |
+| ~~Archive `claude/relaxed-galileo-vspgn` → `archive/…`~~ | **NEVER DO THIS.** That is the live production branch. Instruction removed 2026-08-15 — see the Phase 8 note below. |
 
 ---
 
@@ -150,15 +153,22 @@ When you give the go-ahead:
 18. Run a short lesson. Generate one small AI image (tiny FAL credit).
     Confirm it works end-to-end.
 
-### Phase 6 — Production-branch swap (YOU, ~5 min — the one risky moment)
+### Phase 6 — Production-branch swap — ⛔ DO NOT RUN
 
-19. Pick a low-traffic window (early morning weekday, or weekend).
-20. **Vercel** → Settings → Git → change Production Branch from
+> **This step is unsafe today and its safety condition no longer holds.**
+> Step 20 swaps Vercel's Production Branch to `main` on the assumption that step 11
+> first fast-forwarded `main` to the prod tip. **Step 11 was never run.** `main` is now
+> **hundreds of commits stale** and does not contain most of the live product, so
+> performing the swap would deploy a months-old build to real classrooms.
+> Left here as a record of the plan; do not execute any part of it.
+
+19. ~~Pick a low-traffic window (early morning weekday, or weekend).~~
+20. ~~**Vercel** → Settings → Git → change Production Branch from
     `claude/relaxed-galileo-vspgn` → `main`. Because steps 11+ made `main`
     identical to the `claude/...` tip, the rebuild is byte-identical for
-    teachers.
-21. Watch the new prod deployment go Ready. Test the production URL.
-22. If custom domain exists, confirm it still routes to prod.
+    teachers.~~ — the premise is false; see the warning above.
+21. ~~Watch the new prod deployment go Ready. Test the production URL.~~
+22. ~~If custom domain exists, confirm it still routes to prod.~~
 
 ### Phase 7 — Lock the doors (CLAUDE, ~15 min)
 
