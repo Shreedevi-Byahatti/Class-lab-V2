@@ -365,9 +365,25 @@ export function LandingPage() {
   const serverRow = (id: string) => serverAll?.get(canonicalId(id));
 
   // Per-lesson progress → status: LOCAL store ∪ SERVER summaries.
+  //
+  // The two halves MUST ask the same question. They used not to: the local
+  // check demanded a FINISHED task (completedTaskIds / wonTaskIds) while the
+  // server check counted merely being inside one (current_task_id, elapsed).
+  // So opening a project, playing half of task 1 and leaving read as "new" —
+  // no resume anywhere. Worse for a teacher, who never fetches the server
+  // rows at all (see the progress/all effect), so the local check was the
+  // ONLY check and a started-but-unfinished project was invisible.
   const hasProgress = (id: string) => {
     const st = projects[id];
-    if (st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0)) return true;
+    if (
+      st &&
+      ((st.completedTaskIds?.length ?? 0) > 0 ||
+        (st.wonTaskIds?.length ?? 0) > 0 ||
+        st.currentTaskId != null ||
+        (st.totalElapsedMs ?? 0) > 0)
+    ) {
+      return true;
+    }
     const sv = serverRow(id);
     return Boolean(
       sv && ((sv.completed_task_ids?.length ?? 0) > 0 || sv.current_task_id != null || sv.total_elapsed_ms > 0),
@@ -474,6 +490,15 @@ export function LandingPage() {
   };
 
   // The worlds-empty panel's "Try a quick project" chip scrolls here.
+  // THE FOLD. One project gets the full-bleed treatment: the one you'd tap
+  // next. Resume beats fresh-start beats first-in-grade — and a finished
+  // project never leads, or a returning kid lands on a victory lap.
+  const heroEntry =
+    quick.find((q) => hasProgress(q.lesson.id) && statusOf(q.lesson.id) !== "done") ??
+    quick.find((q) => !hasProgress(q.lesson.id)) ??
+    quick[0];
+  const rest = heroEntry ? quick.filter((q) => q.lesson.id !== heroEntry.lesson.id) : quick;
+
   const quickRef = useRef<HTMLDivElement>(null);
   const scrollToQuick = () =>
     quickRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -691,11 +716,25 @@ export function LandingPage() {
                      *  projects — perfect for a first taste") also framed the
                      *  real product as a trial, which it is not. */}
                     {quick.length > 0 ? (
-                      <div className="grid-qp">
-                        {quick.map((q) => (
-                          <QuickCard key={q.lesson.id} entry={q} teacher={mode === "teacher"} />
-                        ))}
-                      </div>
+                      <>
+                        {/* THE FOLD: the one thing to tap next, full-bleed.
+                         *  Resumed if there is progress, otherwise the first
+                         *  project for this grade. Identical for teacher and
+                         *  student — that is the point of one page. */}
+                        {heroEntry && (
+                          <HeroProject
+                            entry={heroEntry}
+                            resumed={hasProgress(heroEntry.lesson.id)}
+                            done={statusOf(heroEntry.lesson.id) === "done"}
+                            name={mode === "teacher" ? null : (student?.name ?? null)}
+                          />
+                        )}
+                        <div className="grid-qp">
+                          {rest.map((q) => (
+                            <QuickCard key={q.lesson.id} entry={q} teacher={mode === "teacher"} />
+                          ))}
+                        </div>
+                      </>
                     ) : (
                       <EmptyState
                         em="🧪"
@@ -764,6 +803,51 @@ function TeaserCard({ t, onNotify }: { t: ComingSoonWorld; onNotify: () => void 
         </div>
       </div>
     </article>
+  );
+}
+
+/* ==================== THE FOLD — one project, full-bleed ====================
+ *  The old top fold was a greeting, a subtitle, two count pills and a filter
+ *  row: five bands of chrome that answered nothing. This answers the only
+ *  question anyone opens this page with — what do I do right now — with a
+ *  real project rather than a claim about the catalog. Identical for teacher
+ *  and student, which is the whole point of one page. */
+function HeroProject({
+  entry,
+  resumed,
+  done,
+  name,
+}: {
+  entry: QuickEntry;
+  resumed: boolean;
+  done: boolean;
+  /** Student's first name, or null for a teacher (no second-person copy). */
+  name: string | null;
+}) {
+  const { lesson, gradeBand } = entry;
+  const path = `/projects/${lesson.id}`;
+  const mins = lesson.estimatedMinutes;
+  const kicker = resumed && !done ? "Pick up where you left off" : name ? `Ready, ${name}?` : "Start here";
+  const cta = resumed && !done ? "▶ Keep going" : done ? "▶ Play again" : "▶ Start";
+  return (
+    <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="hero-proj">
+      <div className="hp-art">
+        <CoverArt lesson={lesson} course={entry.course} size="lg" />
+        <div className="hp-scrim" />
+      </div>
+      <div className="hp-body">
+        <div className="hp-kicker">{kicker}</div>
+        <h3 className="hp-title">{lesson.title}</h3>
+        {lesson.subtitle && <p className="hp-hook">{lesson.subtitle}</p>}
+        <div className="hp-row">
+          <span className="hp-cta">{cta}</span>
+          <span className="hp-meta">
+            {bandLabel(gradeBand)}
+            {mins ? ` · ~${mins} min` : ""}
+          </span>
+        </div>
+      </div>
+    </Link>
   );
 }
 
