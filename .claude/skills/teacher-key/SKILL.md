@@ -82,21 +82,28 @@ change.
 **Published lessons only.** A draft is in front of no teacher, so it carries no
 key obligation; the moment its `status` flips to `published` the eval starts
 demanding one. Coding lessons only: robo-junior, robo-big-day-out, world-cup-penalties,
-archery-game, hero-comic-studio, planner-blocks, tiny-l1…l9. **Maths lessons
-(pizza-fractions, cookie-jar and future maths) are out of scope** — they carry
-their own teaching model and were deliberately excluded.
+archery-game, hero-comic-studio, planner-blocks, tiny-l1…l9. **Maths lessons are out of
+scope** — they carry their own teaching model and were deliberately excluded. The
+authoritative exclusion list is `OUT_OF_SCOPE` in `scripts/teacher-key-check.mjs`
+(today: pizza-fractions, plus the reserved ids cookie-jar / merge-orchard / ten-tower,
+none of which have lesson JSON yet).
 
 ## Verifying
 
-1. `pnpm validate:lessons` — the schema accepts `teacherKey` as an optional
+1. **`pnpm check:teacher-key`** — the real gate (`scripts/teacher-key-check.mjs`, wired
+   into CI). It proves quiz answers are real, solutions load, coverage is honest both
+   ways, the lines are usable, no coding activity step is answer-less, and the student
+   gate still holds. Run it before anything else; step 5 below is what it automates.
+2. `pnpm validate:lessons` — the schema accepts `teacherKey` as an optional
    task field; a typo in the key fails here.
-2. `pnpm typecheck` and `pnpm -F @class-lab/client build`.
-3. Look at it: `client/preview-key.html` renders the REAL card against real
+3. `pnpm typecheck` and `pnpm -F @class-lab/client build`.
+4. Look at it: `client/preview-key.html` renders the REAL card against real
    lesson JSON with no auth and no DB.
    `open http://localhost:5173/preview-key.html?lesson=<id>` — every eligible
    step's key, and nothing for the steps that should have none.
-4. Coverage check — every key-eligible step in a migrated lesson has a
-   `teaches` line, and no `create`/story/celebration step has one.
+5. Coverage check — every key-eligible step in a migrated lesson has a
+   `teaches` line, and no `create`/story/celebration step has one. (Step 1
+   enforces this; do it by hand only when you are changing the rule itself.)
 
 ## Files
 

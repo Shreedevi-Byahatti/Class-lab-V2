@@ -6,8 +6,15 @@ description: Load BEFORE shipping, merging, or calling "done"/"verified" on ANY 
 # Release verification protocol
 
 ClassLab is **live, used by children in real classrooms, and `deploy = merge`** —
-merging to `claude/relaxed-galileo-vspgn` ships to prod in ~30–60s with no staging
-gate. A broken deploy is a live outage. This protocol is how we make deploys boring.
+merging to `claude/relaxed-galileo-vspgn` ships to prod in ~30–60s, and nothing
+automatically gates that merge. A broken deploy is a live outage. This protocol is how
+we make deploys boring.
+
+A staging rig **does** exist (staging Supabase + the `class-lab-staging` Vercel project,
+deployed from the `staging` branch; creds in `.env.staging`, and `smoke.mjs`/`flip.mjs`
+take `--staging`). **Rehearse migrations, DB work and risky UX there first.** But staging
+is not wired as an automatic gate on prod merges, so the ladder below still applies in
+full to every deploy-affecting change.
 
 ## The one law
 
@@ -60,8 +67,10 @@ node scripts/verify-release.mjs https://<the-preview>.vercel.app
 It must print `✅ RELEASE OK`. It asserts the function **booted** (`/api/health` 200),
 the **auth path runs** (`/api/rooms` unauth → 401, not 500), the **student route runs**
 (`/api/play/hello` junk → 4xx), and the **client shell serves**. In CI the
-`verify-preview` workflow runs this automatically on every deployment — treat a red
-`verify-preview` as **merge-blocking**, always. **If you cannot get a green
+`verify-preview` workflow runs this automatically on every **prod-project** deployment
+(URLs from the `class-lab-staging` project are skipped by design — that project's own
+flow is verified separately) — treat a red `verify-preview` as **merge-blocking**,
+always. **If you cannot get a green
 `verify-release` against the preview, you may not merge. No exceptions, no "it's a
 one-liner."**
 
