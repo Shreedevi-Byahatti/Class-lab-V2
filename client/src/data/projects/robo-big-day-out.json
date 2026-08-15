@@ -3,7 +3,7 @@
   "title": "Robo's Big Day Out",
   "subtitle": "Robo is stranded far from home. Code the rocket, gather the crew and blast off together.",
   "ageBand": "K-2",
-  "estimatedMinutes": 60,
+  "estimatedMinutes": 45,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "thumbnail": "/robo/slide-1.webp",

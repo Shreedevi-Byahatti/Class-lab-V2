@@ -3,7 +3,7 @@
   "title": "Fix Robo's Rocket",
   "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
   "ageBand": "K-1",
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 30,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "authoring": "tap",
