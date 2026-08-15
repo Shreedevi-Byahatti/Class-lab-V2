@@ -20,3 +20,16 @@ export function gradeLabel(g: number | null | undefined): string {
   if (g === 0) return "Kindergarten";
   return `Grade ${g}`;
 }
+
+/** Map a student's grade → the curriculum `gradeBand` it enrols into.
+ *
+ *  PINNED, deliberately NOT fuzzy: grades 1 and 2 → the "1-2" band; EVERY other
+ *  grade (Kindergarten, 3-6, or null) → null. This is intentional because the
+ *  only paid curriculum authored today is `coding-g1-2-paid` (gradeBand "1-2");
+ *  no other grade has paid content, so any other grade must resolve to null →
+ *  the caller renders a "coming soon" state rather than the wrong band's course.
+ *  Widen this ONLY when a paid curriculum for another band is actually authored. */
+export function gradeToBand(grade: number | null): string | null {
+  if (grade === 1 || grade === 2) return "1-2";
+  return null;
+}

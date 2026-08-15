@@ -1,14 +1,14 @@
 {
   "id": "robo-junior",
   "title": "Fix Robo's Rocket",
-  "subtitle": "Robo's rocket crashed, find the parts and fix it!",
+  "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
   "ageBand": "K-1",
-  "estimatedMinutes": 30,
+  "estimatedMinutes": 15,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "authoring": "tap",
   "toolbox": "robot-home-moves",
-  "thumbnail": "/robo/jr2/rocket.webp",
+  "thumbnail": "/robo/jr2/slide-5.webp",
   "outcomes": {
     "skills": [
       "Start code with GO",

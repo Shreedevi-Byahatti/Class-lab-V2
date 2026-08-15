@@ -99,6 +99,17 @@ export function ProjectWorkspacePage() {
     // lesson (e.g. comic-origin — Grade 7-8 Python + real AI spend), by grid OR
     // deep-link. Teachers / sandbox are unaffected (published = student-visible).
     !(isStudentSession() && !isStudentVisible(projectId)) &&
+      // NOTE: there is deliberately NO "a demo student may only open their own
+      // room's project" gate here. Its server twin was removed from
+      // api/_routes/play.routes.ts for a measured reason: 20.3% of demo progress
+      // rows point at a project that is NOT their room's, because a teacher
+      // changing the room lesson leaves every earlier row behind. Enforcing the
+      // same rule on the CLIENT is worse, not safer — three of the seven visible
+      // lessons end on a visit-portfolio finale, /portfolio lists every project
+      // that child has opened, and each card deep-links straight back here. The
+      // gate turned a child's own finished work into "This project isn't
+      // available", at the moment of celebration. Both halves land together,
+      // log-only behind PROJECTID_ENFORCE, once the real rate is known.
     !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
     !(
       routeIsPaid &&

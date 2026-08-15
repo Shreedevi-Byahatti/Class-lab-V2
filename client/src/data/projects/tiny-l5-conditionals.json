@@ -1,7 +1,7 @@
 {
   "id": "tiny-l5-conditionals",
   "title": "Lesson 5 · Past the Cat",
-  "subtitle": "Use if and else to sneak past the sleepy cat and free Pib.",
+  "subtitle": "The cat wakes and dozes without warning. Use if and else to read it, sneak past and free Pib.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -1283,5 +1283,6 @@
         ]
       }
     }
-  ]
+  ],
+  "thumbnail": "/tiny/l5/cat-guard.webp"
 }

@@ -1,7 +1,7 @@
 {
   "id": "tiny-l2-kitchen",
   "title": "Lesson 2 · The Cluttered Kitchen",
-  "subtitle": "Put your steps in order to cross the giant kitchen floor.",
+  "subtitle": "The kitchen floor is a maze of crumbs and clutter. Put your steps in the right order to cross it.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -1260,5 +1260,5 @@
       "estimatedMinutes": 2
     }
   ],
-  "thumbnail": "/tiny/l2/slide-1.jpg"
+  "thumbnail": "/tiny/l2/hook-sneak-in.webp"
 }

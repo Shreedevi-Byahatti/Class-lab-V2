@@ -1,0 +1,910 @@
+/* projectsDesign.css — the approved Projects mock (client/public/projects-design.html,
+ * DARK v4: deep-indigo ground, glassy cards, 3 card types, expandable lesson path)
+ * transplanted VERBATIM, scoped under .pd-root. Generated mechanically:
+ *   :root -> .pd-root ; html,body -> .pd-root ; body -> .pd-root ;
+ *   every other selector prefixed with ".pd-root " ; @keyframes names kept as-is ;
+ *   the reduced-motion reset stays scoped to `.pd-root *` (NEVER a bare `*` —
+ *   see CLAUDE.md: a blanket reset froze the educational animations).
+ * NOT ported: the mock's reviewer switcher (.rev/.seg — the mock itself labels it
+ * "meta chrome, not part of the product"). The mock's white .nav bar is ported for
+ * fidelity but unused in-app (the app renders its own TopNav above this page).
+ * In-app embedding adaptations (fixed frame + inner scroller + anchor reset for
+ * react-router <Link>s standing in for the mock's <button>s) are appended at the
+ * bottom. Do NOT hand-edit to "improve" — re-run the transform against the mock
+ * if the design source changes.
+ */
+.pd-root{
+  --bg0:#08070e; --bg1:#12101f; --bg2:#0d0b1f;
+  --panel:rgba(20,18,34,.66); --panel2:rgba(22,20,36,.6); --solid:#14121f;
+  --scrim:#0b0a14;
+  --text:#e9e7f5; --text2:#cdd6f4; --muted:#a6adc8; --muted2:#7f849c; --muted3:#585b70;
+  --line:#2a2a3e; --line2:#26263a; --line3:#1f1f2e;
+  --pink:#FF2D87; --mauve:#cba6f7; --purple:#8839ef; --gold:#f9e2af;
+  --green:#a6e3a1; --amber:#f9e2af;
+  --grad:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);
+  --cta:linear-gradient(135deg,#FF2D87,#f9e2af);
+  --fill:linear-gradient(90deg,#FF2D87,#f9e2af);
+  --track:#2a2a3e;
+  --shadow:0 18px 44px rgba(0,0,0,.5);
+  --shadow-sm:0 8px 24px rgba(0,0,0,.4);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+}
+.pd-root *{box-sizing:border-box}
+.pd-root{max-width:100%;overflow-x:hidden}
+.pd-root{
+  margin:0; font-family:var(--font); color:var(--text);
+  background:
+    radial-gradient(1200px 540px at 84% -12%, rgba(136,57,239,.30), transparent 60%),
+    radial-gradient(1000px 480px at 4% 2%, rgba(255,45,135,.14), transparent 55%),
+    radial-gradient(900px 760px at 52% 118%, rgba(203,166,247,.10), transparent 60%),
+    linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);
+  background-attachment:fixed;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+.pd-root .hero{font-family:var(--font); font-weight:800; letter-spacing:-.01em; color:var(--text)}
+.pd-root img{max-width:100%; display:block}
+.pd-root button{font-family:inherit}
+
+/* ---- top nav (real light nav — frag-nav; white bar over dark content) ---- */
+.pd-root .nav{height:56px; background:#fff; border-bottom:1px solid #ece9f4; display:flex;
+     align-items:center; gap:10px; padding:0 18px; position:sticky; top:0; z-index:20;
+     box-shadow:0 6px 22px rgba(0,0,0,.32)}
+.pd-root .nav-logo{display:flex; align-items:center; gap:9px; cursor:pointer}
+.pd-root .nav-center{flex:1; display:flex; align-items:center; justify-content:center; gap:6px}
+.pd-root .np{padding:7px 15px; border-radius:999px; font-size:13.5px; font-weight:600; color:#5f6470; white-space:nowrap; cursor:pointer}
+.pd-root .np.active{cursor:default; padding:7px 17px; font-weight:700; color:#11111b;
+  background:var(--grad); box-shadow:0 0 0 1px rgba(255,45,135,.3), 0 4px 14px rgba(255,45,135,.25)}
+.pd-root .np .c{min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--pink);
+       color:#11111b; font-size:9px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-left:6px}
+.pd-root .nav-gem{display:inline-flex; align-items:center; gap:7px; background:rgba(136,57,239,.09);
+  border:1px solid rgba(136,57,239,.22); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:800; color:var(--purple); white-space:nowrap}
+.pd-root .nav-xp{display:flex; align-items:center; gap:9px; background:#f3f0fb; border:1px solid #e6e1f4;
+        border-radius:999px; padding:5px 12px 5px 6px}
+.pd-root .nav-xp .lvl{width:30px; height:30px; border-radius:50%; background:var(--grad); color:#11111b;
+             font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center}
+.pd-root .nav-xp .bar{width:132px; height:8px; border-radius:999px; background:#e4def2; overflow:hidden}
+.pd-root .nav-xp .bar>i{display:block; width:76%; height:100%; background:linear-gradient(90deg,#FF2D87,#f9e2af)}
+.pd-root .nav-xp small{font-size:9.5px; font-weight:700; color:#8c8fa1; letter-spacing:.02em}
+.pd-root .nav-user{display:flex; align-items:center; gap:8px}
+.pd-root .nav-ava{position:relative; width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,#c4b5fd,#8839ef); display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:900; color:#fff; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pd-root .nav-ava i{position:absolute; right:-1px; bottom:-1px; width:10px; height:10px; border-radius:50%; background:#40a02b; border:2px solid #fff}
+
+/* ---- layout ---- */
+.pd-root .wrap{max-width:1180px; margin:0 auto; padding:26px 20px 84px}
+.pd-root .greet{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:6px}
+.pd-root .greet h2{margin:0; font-size:26px}
+.pd-root .greet .sub{font-size:13px; color:var(--muted); margin-top:4px}
+
+/* section labels (pill kicker + hint) — establishes rhythm */
+.pd-root .seclabel{display:flex; align-items:center; gap:12px; margin:30px 0 14px}
+.pd-root .seclabel .t{font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--text2);
+  background:rgba(255,255,255,.05); border:1px solid var(--line); padding:5px 12px; border-radius:999px; white-space:nowrap}
+.pd-root .seclabel .h{font-size:12px; color:var(--muted2); min-width:0}
+.pd-root .seclabel .sp{flex:1}
+
+/* filter + teacher pills */
+.pd-root .pills{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.pd-root .pill{display:inline-flex; align-items:center; gap:7px; padding:7px 14px; border-radius:999px;
+      font-size:12.5px; font-weight:700; background:rgba(17,17,27,.6); border:1px solid var(--line); color:var(--muted)}
+.pd-root .pill.on{background:var(--grad); border-color:transparent; color:#11111b}
+.pd-root .pill .dot{width:7px; height:7px; border-radius:50%}
+.pd-root .select{position:relative; display:inline-flex; align-items:center}
+.pd-root .select select{appearance:none; -webkit-appearance:none; font-family:inherit; font-size:12.5px; font-weight:700;
+  color:var(--text2); background:#1a1830; border:1px solid var(--line); border-radius:999px;
+  padding:8px 30px 8px 14px; cursor:pointer; outline:none}
+.pd-root .select select:focus{border-color:var(--mauve); box-shadow:0 0 0 3px rgba(203,166,247,.25)}
+.pd-root .select::after{content:"▾"; position:absolute; right:12px; color:var(--muted2); font-size:11px; pointer-events:none}
+.pd-root .tchbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--panel);
+        -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+        border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow-sm); margin:14px 0 2px}
+.pd-root .tchbar .lead{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; color:var(--mauve)}
+.pd-root .tchbar .hint{font-size:12px; color:var(--muted2)}
+
+/* status pills (shared) */
+.pd-root .spill{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; white-space:nowrap;
+  font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
+  background:rgba(11,10,20,.78); border:1px solid var(--line); color:var(--muted)}
+.pd-root .spill.prog{color:var(--amber); border-color:rgba(249,226,175,.4)}
+.pd-root .spill.done{color:var(--green); border-color:rgba(166,227,161,.4)}
+.pd-root .spill.here{color:var(--pink); border-color:rgba(255,45,135,.5)}
+.pd-root .spill.soon{color:var(--muted2)}
+.pd-root .spill.new{background:var(--cta); color:#11111b; border:0; box-shadow:0 4px 12px rgba(255,45,135,.4)}
+.pd-root .chip-c{padding:2px 9px; border-radius:999px; font-size:10.5px; font-weight:700;
+  background:rgba(203,166,247,.14); border:1px solid rgba(203,166,247,.3); color:var(--mauve); white-space:nowrap}
+.pd-root .tags{display:flex; flex-wrap:wrap; gap:6px}
+.pd-root .clamp2{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+
+/* ---- CARD TYPE 1 — continue hero (cinematic, one per page) ---- */
+.pd-root .cont{position:relative; display:flex; border-radius:20px; overflow:hidden; background:var(--panel);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid rgba(255,45,135,.3); box-shadow:0 22px 54px rgba(0,0,0,.55), 0 0 64px rgba(255,45,135,.09)}
+.pd-root .cont-cover{position:relative; flex:0 0 320px; min-height:200px; overflow:hidden}
+.pd-root .cont-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.pd-root .cont-cover .ov{position:absolute; inset:0; background:linear-gradient(90deg,transparent 42%,rgba(20,18,34,.97) 100%)}
+.pd-root .cont-cover .flag{position:absolute; left:14px; top:14px; padding:4px 10px; border-radius:999px; font-size:9.5px;
+  font-weight:800; text-transform:uppercase; letter-spacing:.08em; background:rgba(11,10,20,.8);
+  color:var(--amber); border:1px solid rgba(249,226,175,.4)}
+.pd-root .cont-body{flex:1; padding:22px 28px; display:flex; flex-direction:column; justify-content:center; gap:11px; min-width:0}
+.pd-root .eyebrow{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.14em; color:var(--pink)}
+.pd-root .cont-title{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.pd-root .cont-title b{font-size:22px; font-weight:800; color:var(--text); letter-spacing:-.01em}
+.pd-root .cont-sub{font-size:13.5px; color:var(--muted)}
+.pd-root .cont-sub b{color:var(--text2)}
+.pd-root .cont-cta{flex:0 0 auto; display:flex; align-items:center; padding:0 28px 0 6px}
+@media(max-width:820px){
+  .pd-root .cont{flex-direction:column}
+  .pd-root .cont-cover{flex-basis:172px; width:100%}
+  .pd-root .cont-cover .ov{background:linear-gradient(0deg,rgba(20,18,34,.97),transparent 62%)}
+  .pd-root .cont-cta{padding:0 24px 22px}
+  .pd-root .cont-cta .btn{width:100%; justify-content:center}
+}
+
+/* progress bars */
+.pd-root .bar{height:9px; border-radius:999px; background:var(--track); overflow:hidden; flex:1; min-width:80px}
+.pd-root .bar>i{display:block; height:100%; background:var(--fill); border-radius:999px; box-shadow:0 0 12px rgba(255,45,135,.45)}
+.pd-root .bar.thin{height:7px}
+.pd-root .barrow{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.pd-root .barrow .cnt,.pd-root .mod-cnt{font-size:12.5px; font-weight:800; color:var(--text2); white-space:nowrap}
+.pd-root .barrow .cnt s,.pd-root .mod-cnt s{color:var(--muted2); font-weight:600; text-decoration:none}
+
+/* buttons */
+.pd-root .btn{display:inline-flex; align-items:center; gap:9px; border:0; cursor:pointer; white-space:nowrap;
+  padding:12px 24px; border-radius:999px; font-size:14px; font-weight:800; color:#11111b;
+  background:var(--cta); box-shadow:0 10px 24px rgba(255,45,135,.35); transition:transform .12s, box-shadow .12s}
+.pd-root .btn:hover{transform:translateY(-1px); box-shadow:0 14px 30px rgba(255,45,135,.46)}
+.pd-root .btn:active{transform:translateY(0)}
+.pd-root .btn.sm{padding:8px 15px; font-size:12.5px; box-shadow:0 6px 16px rgba(255,45,135,.3)}
+.pd-root .btn.lg{padding:15px 30px; font-size:16px}
+.pd-root .btn.ghost{background:rgba(255,255,255,.06); color:var(--text2); border:1px solid var(--line); box-shadow:none}
+.pd-root .btn.ghost:hover{background:rgba(255,255,255,.12); box-shadow:none}
+.pd-root .btn.soft{background:rgba(203,166,247,.14); color:var(--mauve); border:1px solid rgba(203,166,247,.42); box-shadow:none}
+.pd-root .btn.soft:hover{background:rgba(203,166,247,.24); box-shadow:none}
+.pd-root .btn.green{background:rgba(166,227,161,.14); color:var(--green); border:1px solid rgba(166,227,161,.42); box-shadow:none}
+.pd-root .btn.green:hover{background:rgba(166,227,161,.22); box-shadow:none}
+.pd-root .btn.mute{background:rgba(255,255,255,.05); color:var(--muted); border:1px solid var(--line); box-shadow:none}
+.pd-root .btn.mute:hover{background:rgba(255,255,255,.09); box-shadow:none}
+
+/* ---- CARD TYPE 2 — MODULE ("a world"): big art-forward banner ---- */
+.pd-root .grid-mods{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+@media(max-width:820px){.pd-root .grid-mods{grid-template-columns:1fr}}
+.pd-root .mod{position:relative; border-radius:18px; overflow:hidden; min-height:176px; display:flex;
+  border:1px solid var(--line); box-shadow:0 14px 34px rgba(0,0,0,.45); transition:transform .15s, box-shadow .15s}
+.pd-root .mod.link{cursor:pointer}
+.pd-root .mod.link:hover{transform:translateY(-3px); box-shadow:0 22px 46px rgba(0,0,0,.58)}
+.pd-root .mod.hi{border:1.5px solid rgba(255,45,135,.5); box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 32px rgba(255,45,135,.13)}
+.pd-root .mod-art{position:absolute; inset:0}
+.pd-root .mod-art img{width:100%; height:100%; object-fit:cover}
+.pd-root .mod-scrim{position:absolute; inset:0;
+  background:linear-gradient(90deg,rgba(11,10,20,.95) 0%,rgba(11,10,20,.82) 48%,rgba(11,10,20,.30) 100%)}
+.pd-root .mod.soon .mod-art img{filter:grayscale(.6) brightness(.62)}
+.pd-root .mod-in{position:relative; flex:1; padding:16px 20px; display:flex; flex-direction:column; gap:7px; min-width:0}
+.pd-root .mod-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.pd-root .mod-grade{font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap}
+.pd-root .mod-kick{font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--mauve)}
+.pd-root .mod-title{font-size:20px; font-weight:800; color:#fff; letter-spacing:-.01em; line-height:1.15}
+.pd-root .mod-hook{font-size:12.5px; color:#bac2de; line-height:1.4}
+.pd-root .mod-foot{margin-top:auto; padding-top:4px; display:flex; align-items:center; gap:12px}
+.pd-root .mod-prog{flex:1; display:flex; align-items:center; gap:10px; min-width:120px}
+.pd-root .mod-prog .bar{flex:1}
+
+/* ---- CARD TYPE 3 — QUICK PROJECT (demo): small, light glassy taster ---- */
+/* 3-up, not 5-up. The cover art IS the draw for a 6-8 year old; at five
+   across it was a thumbnail. Bigger cards also let the hook breathe instead
+   of clamping. Falls to 2 then 1 on narrow screens. */
+.pd-root .grid-qp{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+@media (max-width:1000px){ .pd-root .grid-qp{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:640px){ .pd-root .grid-qp{grid-template-columns:1fr} }
+.pd-root .qp{display:flex; flex-direction:column; border-radius:15px; overflow:hidden; cursor:pointer;
+  background:var(--panel2); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border:1px solid var(--line); box-shadow:0 8px 22px rgba(0,0,0,.35); transition:transform .14s, box-shadow .14s, border-color .14s}
+.pd-root .qp:hover{transform:translateY(-3px); box-shadow:0 16px 32px rgba(0,0,0,.5); border-color:rgba(203,166,247,.4)}
+.pd-root .qp-cover{position:relative; aspect-ratio:16/9; overflow:hidden; background:#15141f}
+.pd-root .qp-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.pd-root .qp-cover .grad{position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,rgba(11,10,20,.6))}
+.pd-root .qp-demo{position:absolute; top:8px; left:8px; padding:3px 9px; border-radius:999px; font-size:9px; font-weight:800;
+  text-transform:uppercase; letter-spacing:.07em; background:rgba(203,166,247,.92); color:#2a1a4a; box-shadow:0 3px 10px rgba(136,57,239,.35)}
+.pd-root .qp-time{position:absolute; bottom:8px; right:8px; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:700;
+  background:rgba(11,10,20,.82); color:var(--text2); border:1px solid var(--line)}
+.pd-root .qp-body{padding:11px 13px 13px; display:flex; flex-direction:column; gap:6px; flex:1}
+.pd-root .qp-title{font-size:15px; font-weight:800; color:var(--text); letter-spacing:-.01em; line-height:1.2}
+.pd-root .qp-meta{font-size:11px; font-weight:700; color:var(--muted2)}
+.pd-root .qp-hook{font-size:12px; color:var(--muted); line-height:1.4}
+.pd-root .qp-foot{margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px}
+.pd-root .qp-foot .lab{font-size:11px; font-weight:700; color:var(--muted2)}
+
+.pd-root .empty{padding:28px; text-align:center; color:var(--muted2); background:rgba(20,18,34,.5);
+  border:1px dashed var(--line); border-radius:16px}
+
+/* ---- module detail — breadcrumb + hero ---- */
+.pd-root .crumb{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+.pd-root .back{display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; font-size:13px;
+      font-weight:800; background:rgba(20,18,34,.7); border:1px solid var(--line); color:var(--text2); cursor:pointer}
+.pd-root .back:hover{background:rgba(30,28,46,.9)}
+.pd-root .crumb .path-c{font-size:12.5px; font-weight:600; color:var(--muted2)}
+.pd-root .crumb .path-c b{color:var(--text2)}
+.pd-root .mhero{position:relative; display:flex; border-radius:20px; overflow:hidden; min-height:194px;
+  border:1px solid var(--line); box-shadow:0 20px 48px rgba(0,0,0,.5); margin-bottom:8px}
+.pd-root .mhero-art{position:absolute; inset:0}
+.pd-root .mhero-art img{width:100%; height:100%; object-fit:cover}
+.pd-root .mhero-scrim{position:absolute; inset:0;
+  background:linear-gradient(90deg,rgba(11,10,20,.95) 0%,rgba(11,10,20,.8) 45%,rgba(11,10,20,.4) 100%)}
+.pd-root .mhero-in{position:relative; flex:1; padding:24px 28px; display:flex; flex-direction:column; justify-content:center; gap:11px; min-width:0}
+.pd-root .mhero-in h3{margin:0; font-size:26px; color:#fff; letter-spacing:-.01em}
+.pd-root .mhero-in p{margin:0; font-size:13.5px; color:#bac2de; line-height:1.55; max-width:560px}
+.pd-root .mtitle-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+@media(max-width:820px){
+  .pd-root .mhero-scrim{background:linear-gradient(180deg,rgba(11,10,20,.5) 0%,rgba(11,10,20,.95) 100%)}
+}
+
+/* ---- module detail — the PATH (ordered list of expandable lesson rows) ---- */
+.pd-root .path{position:relative; list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+.pd-root .path::before{content:""; position:absolute; left:27px; top:26px; bottom:26px; width:2px; z-index:0;
+  background:linear-gradient(180deg,rgba(203,166,247,.4),rgba(255,45,135,.14))}
+.pd-root .lesson{position:relative; z-index:1; border-radius:14px; border:1px solid var(--line); overflow:hidden;
+  background:var(--panel2); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  transition:border-color .15s, box-shadow .15s}
+.pd-root .lesson.hi{border-color:rgba(255,45,135,.46); box-shadow:0 0 28px rgba(255,45,135,.1)}
+.pd-root .lesson.locked{opacity:.72}
+.pd-root .lesson-row{display:flex; align-items:center; gap:14px; padding:12px 14px; cursor:pointer}
+.pd-root .node{flex:0 0 auto; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:900; color:#cdd6f4; background:#1d1b2e; border:2px solid var(--line);
+  box-shadow:0 0 0 5px rgba(11,10,20,.85)}
+.pd-root .node.done{background:linear-gradient(135deg,#40a02b,#a6e3a1); color:#08170a; border-color:transparent}
+.pd-root .node.here{background:var(--grad); color:#11111b; border-color:transparent; box-shadow:0 0 0 5px rgba(11,10,20,.85), 0 0 16px rgba(255,45,135,.5)}
+.pd-root .node.locked{color:var(--muted3)}
+.pd-root .thumb{flex:0 0 auto; width:54px; height:54px; border-radius:11px; overflow:hidden; border:1px solid var(--line); background:#15141f}
+.pd-root .thumb img{width:100%; height:100%; object-fit:cover}
+.pd-root .lesson.locked .thumb img{filter:grayscale(1) brightness(.6)}
+.pd-root .lesson-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px}
+.pd-root .lesson-title{font-size:15px; font-weight:800; color:var(--text); letter-spacing:-.01em}
+.pd-root .lesson.locked .lesson-title{color:var(--muted2)}
+.pd-root .lesson-tags{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap}
+.pd-root .lstatus{font-size:11px; font-weight:700}
+.pd-root .lstatus.done{color:var(--green)} .pd-root .lstatus.prog{color:var(--amber)} .pd-root .lstatus.here{color:var(--pink)}
+.pd-root .lstatus.todo{color:var(--muted2)} .pd-root .lstatus.locked{color:var(--muted2)}
+.pd-root .ldur{font-size:11px; color:var(--muted2); font-weight:600}
+.pd-root .lesson-actions{flex:0 0 auto; display:flex; align-items:center; gap:10px}
+.pd-root .chev{width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  color:var(--muted); background:rgba(255,255,255,.04); border:1px solid var(--line); font-size:12px; transition:transform .2s, color .2s}
+.pd-root .lesson.open .chev{transform:rotate(180deg); color:var(--mauve)}
+.pd-root .lesson-sub{display:none; padding:2px 16px 14px 60px}
+.pd-root .lesson.open .lesson-sub{display:block; animation:subin .2s ease}
+@keyframes subin{from{opacity:0; transform:translateY(-4px)}to{opacity:1; transform:translateY(0)}}
+.pd-root .sub-title{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--muted2); margin-bottom:9px}
+.pd-root .sub-rail{display:flex; flex-wrap:wrap; gap:8px}
+.pd-root .sub{display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:9px; font-size:11.5px; font-weight:700;
+  background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--muted)}
+.pd-root .sub.done{color:var(--green); border-color:rgba(166,227,161,.3); background:rgba(166,227,161,.08)}
+.pd-root .sub.now{color:#11111b; background:var(--cta); border-color:transparent}
+.pd-root .sub.soon{color:var(--muted2)}
+.pd-root .sub em{font-style:normal; color:var(--muted3); font-size:10px; margin-left:3px}
+@media(max-width:560px){
+  .pd-root .lesson-row{flex-wrap:wrap}
+  .pd-root .thumb{width:46px; height:46px}
+  .pd-root .lesson-actions{width:100%; justify-content:flex-end; margin-left:46px}
+  .pd-root .lesson-sub{padding-left:16px}
+  .pd-root .path::before{display:none}
+}
+
+/* ---- new-demo landing (what-you'll-learn) ---- */
+.pd-root .land{display:grid; grid-template-columns:1.15fr .85fr; gap:20px; align-items:stretch}
+@media(max-width:860px){.pd-root .land{grid-template-columns:1fr}}
+.pd-root .stage{position:relative; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); min-height:360px; background:#15141f}
+.pd-root .stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.pd-root .stage .scrim{position:absolute; inset:0; background:linear-gradient(180deg,rgba(11,10,20,.12) 0%,rgba(11,10,20,.38) 45%,rgba(11,10,20,.92) 100%)}
+.pd-root .stage .in{position:absolute; left:0; right:0; bottom:0; padding:28px 30px; color:#fff}
+.pd-root .stage .in .k{font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#ffd7ea}
+.pd-root .stage .in h3{margin:6px 0 8px; font-size:34px; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(0,0,0,.5)}
+.pd-root .stage .in p{margin:0 0 16px; font-size:14px; line-height:1.5; max-width:440px; color:rgba(255,255,255,.94)}
+.pd-root .learn{background:var(--panel); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-sm); padding:22px 24px; display:flex; flex-direction:column}
+.pd-root .learn h4{margin:0 0 4px; font-size:15px; color:var(--text)}
+.pd-root .learn .lead{font-size:12.5px; color:var(--muted2); margin-bottom:12px}
+.pd-root .lrow{display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:1px solid var(--line3)}
+.pd-root .lrow-ic{flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+         font-size:18px; background:rgba(203,166,247,.14); border:1px solid rgba(203,166,247,.32)}
+.pd-root .lrow b{font-size:13.5px; color:var(--text)} .pd-root .lrow p{margin:2px 0 0; font-size:12px; color:var(--muted); line-height:1.42}
+
+/* completion */
+.pd-root .done-banner{position:relative; border-radius:22px; overflow:hidden; border:1px solid rgba(166,227,161,.3); box-shadow:var(--shadow); margin-bottom:8px}
+.pd-root .done-banner .bg{position:absolute; inset:0} .pd-root .done-banner .bg img{width:100%; height:100%; object-fit:cover}
+.pd-root .done-banner .sc{position:absolute; inset:0; background:linear-gradient(90deg,rgba(31,74,26,.9) 0%,rgba(13,11,25,.62) 55%,rgba(13,11,25,.35) 100%)}
+.pd-root .done-banner .in{position:relative; padding:30px 32px; color:#fff; max-width:640px}
+.pd-root .done-banner .in .k{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#d6f5cf}
+.pd-root .done-banner .in h3{margin:8px 0 8px; font-size:30px; font-weight:900; letter-spacing:-.01em; text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.pd-root .done-banner .in p{margin:0 0 16px; font-size:14px; line-height:1.5; color:rgba(255,255,255,.95)}
+.pd-root .done-banner .row{display:flex; gap:10px; flex-wrap:wrap}
+.pd-root .enroll{display:flex; align-items:center; gap:18px; flex-wrap:wrap; border:1px solid var(--line);
+  border-radius:20px; padding:20px 24px; box-shadow:var(--shadow-sm); margin-top:14px;
+  background:linear-gradient(135deg, rgba(136,57,239,.18), rgba(255,45,135,.10) 62%, rgba(249,226,175,.10))}
+.pd-root .enroll .em{width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.06); border:1px solid var(--line);
+            display:flex; align-items:center; justify-content:center; font-size:30px; flex:0 0 auto}
+.pd-root .enroll .tx{flex:1; min-width:220px}
+.pd-root .enroll .tx b{font-size:17px; color:var(--text)}
+.pd-root .enroll .tx p{margin:4px 0 0; font-size:13px; color:var(--muted); line-height:1.45}
+
+/* toast */
+.pd-root #toasts{position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:90;
+        display:flex; flex-direction:column; gap:10px; align-items:center; width:max-content; max-width:92vw}
+.pd-root .toast{display:flex; align-items:center; gap:10px; background:#1a1830; color:var(--text2);
+  border:1px solid var(--line); border-left:4px solid var(--pink); border-radius:12px; padding:12px 16px;
+  font-size:13.5px; font-weight:700; box-shadow:0 16px 38px rgba(0,0,0,.55);
+  animation:toastin .28s cubic-bezier(.2,.8,.2,1)}
+.pd-root .toast .i{width:24px; height:24px; border-radius:7px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:13px; color:#11111b}
+@keyframes toastin{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
+.pd-root .toast.out{animation:toastout .3s forwards}
+@keyframes toastout{to{opacity:0; transform:translateY(8px)}}
+
+/* nav degrades gracefully at mid-width (desktop 1180 mock is unchanged) */
+@media(max-width:1000px){ .pd-root .nav-gem,.pd-root .nav-xp{display:none} }
+@media(max-width:560px){
+  .pd-root .nav-center,.pd-root .nav-gem,.pd-root .nav-xp{display:none}
+  .pd-root .greet h2{font-size:22px}
+  .pd-root .stage .in h3{font-size:26px}
+  .pd-root .mhero-in h3{font-size:22px}
+}
+
+/* reduced motion — scoped to this page only (never a bare `*`) */
+@media (prefers-reduced-motion:reduce){.pd-root *{animation:none!important;transition:none!important}}
+
+/* --- in-app embedding adaptations (frame + inner scroller) --- */
+.pd-root{position:relative;height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
+.pd-root .pd-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;z-index:1}
+/* react-router <Link>s stand in for the mock's <button>s — neutralise UA anchor styling */
+.pd-root a{color:inherit;text-decoration:none}
+
+/* --- in-app additions beyond the mock (empty-state + coming-soon pass) ---
+ * Product features the static mock doesn't carry: the designed cover fallback,
+ * COMING SOON teaser cards, and the v4 empty-state panels. Kept scoped here,
+ * clearly separated from the mechanically-transplanted mock CSS above. */
+
+/* designed cover fallback: course tint + soft glyph + subtle title lockup */
+.pd-root .pdcover{position:absolute; inset:0; overflow:hidden; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px; padding:10px; text-align:center}
+.pd-root .pdcover.coding{background:
+  radial-gradient(130% 120% at 16% -4%, rgba(203,166,247,.32), transparent 55%),
+  radial-gradient(120% 130% at 88% 108%, rgba(255,45,135,.16), transparent 55%),
+  linear-gradient(135deg,#241f45 0%,#3a3170 52%,#6a54ae 100%)}
+.pd-root .pdcover.math{background:
+  radial-gradient(130% 120% at 16% -4%, rgba(249,226,175,.26), transparent 55%),
+  radial-gradient(120% 130% at 88% 108%, rgba(255,45,135,.18), transparent 55%),
+  linear-gradient(135deg,#40203a 0%,#7c3f52 52%,#d1836b 100%)}
+.pd-root .pdcover .g{font-size:56px; line-height:1; opacity:.6; transform:rotate(-8deg);
+  filter:saturate(.85) drop-shadow(0 12px 26px rgba(0,0,0,.5))}
+.pd-root .pdcover .t{max-width:86%; font-size:10.5px; font-weight:800; letter-spacing:.16em;
+  text-transform:uppercase; color:rgba(255,255,255,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pd-root .pdcover.sm{gap:0; padding:4px}
+.pd-root .pdcover.sm .g{font-size:24px}
+.pd-root .pdcover.lg .g{font-size:104px}
+.pd-root .pdcover.lg .t{font-size:12.5px}
+/* real art paints ABOVE the fallback layer: the fallback is positioned, so
+ * every cover img must be positioned too (later in DOM = on top). Containers
+ * that were static get a positioning context. */
+.pd-root .thumb{position:relative}
+.pd-root .mod-art img,.pd-root .mhero-art img,.pd-root .thumb img,.pd-root .done-banner .bg img{position:absolute; inset:0}
+
+/* locked/soon surfaces mute the fallback cover exactly like real art */
+.pd-root .lesson.locked .pdcover{filter:grayscale(1) brightness(.6)}
+.pd-root .mod.soon .pdcover{filter:grayscale(.6) brightness(.62)}
+
+/* COMING SOON teaser cards (.mod-style, never playable) */
+.pd-root .mod.tease{cursor:default}
+.pd-root .mod.tease .pdcover{filter:saturate(.45) brightness(.7)}
+.pd-root .tease-badge{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+  white-space:nowrap; font-size:9.5px; font-weight:800; letter-spacing:.08em;
+  background:rgba(11,10,20,.78); border:1px dashed rgba(249,226,175,.5); color:var(--amber)}
+.pd-root .tease-note{font-size:11px; font-weight:700; color:var(--muted2); white-space:nowrap}
+
+/* v4 empty-state panels */
+.pd-root .epanel{display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center;
+  padding:32px 24px; background:var(--panel2); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border:1px dashed var(--line); border-radius:18px}
+.pd-root .epanel .em{width:54px; height:54px; border-radius:16px; background:rgba(255,255,255,.05);
+  border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:3px}
+.pd-root .epanel .tt{font-size:16px; font-weight:800; color:var(--text)}
+.pd-root .epanel .bd{font-size:13px; font-weight:600; color:var(--muted); line-height:1.5; max-width:520px}
+.pd-root .epanel .row{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:9px}
+.pd-root .epanel+.grid-mods{margin-top:14px}
+
+/* ── Teacher command bar v2 — segmented one-tap chips (replaces the selects).
+      Appended after the transplant block so it wins the cascade. ── */
+.pd-root .tchbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 14px;margin:4px 0 22px;border-radius:16px;
+  background:rgba(20,18,34,.55);border:1px solid rgba(148,130,220,.14);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pd-root .tchbar .lead,.pd-root .tchbar .select{display:none}
+.pd-root .fgroup{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pd-root .fchip{appearance:none;border:1px solid rgba(148,130,220,.22);
+  background:rgba(30,26,50,.55);color:#cdd6f4;font:inherit;font-size:13px;
+  font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer;line-height:1;
+  transition:transform .12s,background .15s,border-color .15s,color .15s}
+.pd-root .fchip:hover{color:#fff;border-color:rgba(203,166,247,.45);transform:translateY(-1px)}
+.pd-root .fchip.on{background:linear-gradient(135deg,#cba6f7,#FF2D87);
+  border-color:transparent;color:#16121f;box-shadow:0 4px 14px rgba(255,45,135,.28)}
+.pd-root .fchip.sq{min-width:36px;padding:7px 0;text-align:center;font-variant-numeric:tabular-nums}
+.pd-root .fdiv{width:1px;height:22px;background:rgba(148,130,220,.18)}
+.pd-root .tchbar .hint{margin-left:auto;font-size:11.5px;color:#8f89a8;font-weight:600;white-space:nowrap}
+@media (max-width:960px){.pd-root .tchbar .hint{display:none}}
+
+/* ── Module-detail heuristic fixes (docs/projects-ux-research-plan.md §3) ──
+ * A7 — honest frontier chip: a fresh frontier row says "○ Start here" — same
+ * quiet visual family as "○ Up next" (.lstatus.todo), one notch brighter so it
+ * still reads on the highlighted row. "● You are here" stays .lstatus.here and
+ * renders only when the lesson has real progress. */
+.pd-root .lstatus.start{color:var(--muted)}
+
+/* ── Teacher-loop additions — appended after the transplant block. ──
+ * .qp-wrap/.qp-run — the demo card's second, teacher-only action: the card
+ *   itself still plays the project; the quiet ghost link underneath starts
+ *   the classroom loop (a new demo room pre-aimed at this project).
+ * .rehearse/.rh-* — the teacher rehearsal outline inside an expanded lesson
+ *   row: the lesson's real steps as a compact read-only ordered list. */
+.pd-root .qp-wrap{display:flex; flex-direction:column; gap:6px; min-width:0}
+.pd-root .qp-wrap .qp{flex:1}
+.pd-root .qp-run{display:inline-flex; align-items:center; align-self:flex-start; gap:6px;
+  padding:5px 10px; margin-left:3px; border-radius:9px; font-size:11.5px; font-weight:700;
+  color:var(--muted2); border:1px solid transparent;
+  transition:color .15s, background .15s, border-color .15s}
+.pd-root .qp-run:hover{color:var(--text2); background:rgba(255,255,255,.06); border-color:var(--line)}
+.pd-root ol.rehearse{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.pd-root .rehearse li{display:flex; align-items:center; gap:9px; min-width:0}
+.pd-root .rehearse .rh-n{flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800; color:var(--muted);
+  background:rgba(255,255,255,.05); border:1px solid var(--line2)}
+.pd-root .rehearse .rh-t{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:12.5px; font-weight:600; color:var(--text2)}
+.pd-root .rehearse .rh-tag{flex:0 0 auto; padding:2px 7px; border-radius:999px;
+  font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--muted2); border:1px solid var(--line2); background:rgba(255,255,255,.04)}
+.pd-root .rh-note{font-size:12px; font-weight:600; color:var(--muted2)}
+
+/* Course filter as a select (replaced the chip row — one control regardless
+   of how many courses exist, so the grade chips keep their line). */
+.pd-root .fsel { display: inline-flex; align-items: center; gap: 8px; }
+.pd-root .fsel-lab {
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: #7f849c;
+}
+.pd-root .fsel select {
+  appearance: none;
+  background: rgba(20,18,34,.72);
+  border: 1px solid #2a2a3e;
+  border-radius: 999px;
+  color: #e9e7f5;
+  font: inherit; font-size: 13px; font-weight: 700;
+  padding: 7px 30px 7px 14px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #a6adc8 50%),
+                    linear-gradient(135deg, #a6adc8 50%, transparent 50%);
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.pd-root .fsel select:hover { border-color: #cba6f7; }
+.pd-root .fsel select:focus-visible { outline: 2px solid #cba6f7; outline-offset: 2px; }
+.pd-root .fsel select option { background: #12101f; color: #e9e7f5; }
+
+/* ── THE FOLD ─────────────────────────────────────────────────────────────
+   One project, full-bleed, art-led. This is the first thing a 6-year-old
+   sees; the cover does the persuading, the copy just names it. */
+.pd-root .hero-proj{
+  position:relative; display:block; margin:0 0 26px;
+  border-radius:22px; overflow:hidden; text-decoration:none;
+  min-height:280px; border:1px solid #2a2a3e;
+  background:#12101f;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.pd-root .hero-proj:hover{
+  transform:translateY(-3px);
+  border-color:#cba6f7;
+  box-shadow:0 18px 50px rgba(203,166,247,.22);
+}
+.pd-root .hero-proj:focus-visible{ outline:2px solid #cba6f7; outline-offset:3px }
+.pd-root .hp-art{ position:absolute; inset:0; overflow:hidden; background:#15141f }
+/* The real thumbnail must be absolutely positioned to sit ON TOP of .pdcover
+   (the generated fallback, itself position:absolute). .qp-cover img does this
+   for the small cards; without the equivalent here the <img> fell into normal
+   flow underneath the fallback and the hero showed no photo at all. */
+.pd-root .hp-art img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+/* Scrim: art stays vivid on the right, copy stays readable on the left. */
+.pd-root .hp-scrim{
+  position:absolute; inset:0;
+  background:linear-gradient(90deg,#0b0912 0%,rgba(11,9,18,.92) 38%,rgba(11,9,18,.35) 68%,rgba(11,9,18,.1) 100%);
+}
+.pd-root .hp-body{
+  position:relative; z-index:1; max-width:min(560px,64%);
+  padding:34px 30px; display:flex; flex-direction:column; gap:10px;
+  min-height:280px; justify-content:center;
+}
+.pd-root .hp-kicker{
+  font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  color:#f9e2af;
+}
+.pd-root .hp-title{
+  margin:0; font-size:clamp(28px,3.4vw,42px); line-height:1.05; font-weight:900;
+  color:#fff; text-wrap:balance;
+}
+.pd-root .hp-hook{
+  margin:0; font-size:15px; line-height:1.45; color:#cdd6f4;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.pd-root .hp-row{ display:flex; align-items:center; gap:14px; margin-top:8px; flex-wrap:wrap }
+.pd-root .hp-cta{
+  display:inline-flex; align-items:center; padding:12px 24px; border-radius:999px;
+  font-weight:900; font-size:16px; color:#1a1626;
+  background:linear-gradient(90deg,#FF2D87,#f9e2af);
+  box-shadow:0 8px 24px rgba(255,45,135,.34);
+}
+.pd-root .hero-proj:hover .hp-cta{ filter:brightness(1.06) }
+.pd-root .hp-meta{ font-size:13px; font-weight:700; color:#a6adc8 }
+@media (max-width:700px){
+  .pd-root .hp-body{ max-width:100%; padding:24px 20px }
+  .pd-root .hp-scrim{ background:linear-gradient(180deg,rgba(11,9,18,.25) 0%,rgba(11,9,18,.9) 55%,#0b0912 100%) }
+}
+@media (prefers-reduced-motion:reduce){
+  .pd-root .hero-proj,.pd-root .hero-proj:hover{ transition:none; transform:none }
+}
+
+/* ── PAGE BACKDROP ────────────────────────────────────────────────────────
+   client/public/home-backdrop.webp — the coding-lab bench (retro robot, rocket
+   on a launchpad, CRT of code, flasks, floppies, crystals). It shipped with the
+   repo but was never referenced by anything; only login-backdrop is used, by
+   the auth screens.
+
+   It suits a page backdrop precisely because it is bottom-anchored: near-black
+   across the top two-thirds where the greeting, filters and hero copy sit, with
+   all the colour along the bench at the foot of the frame. So it reads as
+   atmosphere, not as a competing image.
+
+   Layer order (CSS paints the FIRST listed layer on TOP):
+     1-3  the existing brand radials, tinting over the art so it belongs
+     4    a soft scrim protecting text where the bench gets bright
+     5    the art itself, bottom-anchored and fixed
+     6    the original base gradient, so nothing is transparent if the art 404s
+   webp only: the 1.1MB png is the source, not something to ship on a
+   classroom Chromebook. */
+.pd-root{
+  background:
+    radial-gradient(1200px 540px at 84% -12%, rgba(136,57,239,.30), transparent 60%),
+    radial-gradient(1000px 480px at 4% 2%, rgba(255,45,135,.14), transparent 55%),
+    radial-gradient(900px 760px at 52% 118%, rgba(203,166,247,.10), transparent 60%),
+    linear-gradient(180deg, rgba(11,10,20,.30) 0%, rgba(11,10,20,.55) 52%, rgba(8,7,14,.78) 100%),
+    url(/home-backdrop.webp) center bottom / cover no-repeat,
+    linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);
+  background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
+}
+
+/* ── PROJECT CARD: full information set ───────────────────────────────────
+   Time bottom-LEFT, step count bottom-RIGHT on the art; concept chips under
+   the hook. Grade left off deliberately — it is the page's filter, so on a
+   card it repeats the control the reader just used. */
+.pd-root .qp-time{ left:8px; right:auto }
+.pd-root .qp-steps{
+  position:absolute; bottom:8px; right:8px; padding:3px 8px; border-radius:999px;
+  font-size:10px; font-weight:700;
+  background:rgba(11,10,20,.82); color:var(--text2); border:1px solid var(--line);
+}
+.pd-root .qp-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px }
+.pd-root .qp-chip{
+  padding:4px 10px; border-radius:999px;
+  font-size:11px; font-weight:700; line-height:1.3;
+  color:var(--mauve);
+  background:rgba(136,57,239,.14);
+  border:1px solid rgba(203,166,247,.34);
+  white-space:nowrap;
+}
+
+/* ── REDESIGN: status filter · hero · card state ──────────────────────────
+   Ported from docs/design/projects-page-redesign.html. */
+
+/* Status chips — All / In progress / Completed / Not started, with counts. */
+.pd-root .sfilter{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:18px 0 16px}
+.pd-root .schip{
+  display:inline-flex; align-items:center; gap:7px; padding:8px 15px; border-radius:999px;
+  font-size:13px; font-weight:800; cursor:pointer; font-family:inherit;
+  background:rgba(20,18,34,.66); border:1px solid var(--line); color:var(--muted);
+  transition:border-color .15s ease, color .15s ease;
+}
+.pd-root .schip:hover{border-color:var(--mauve); color:var(--text2)}
+.pd-root .schip .n{opacity:.75; font-weight:700}
+.pd-root .schip.on{background:var(--grad); border-color:transparent; color:#11111b}
+.pd-root .schip.on .n{opacity:.9}
+.pd-root .schip:focus-visible{outline:2px solid var(--mauve); outline-offset:2px}
+
+/* Hero: art LEFT, copy RIGHT. */
+.pd-root .hero-proj{
+  display:grid; grid-template-columns:minmax(0,380px) 1fr; gap:0;
+  min-height:0; background:rgba(20,18,34,.72); align-items:stretch;
+}
+.pd-root .hero-proj .hp-art{position:relative; inset:auto; aspect-ratio:16/10; min-height:100%}
+.pd-root .hero-proj .hp-body{
+  position:relative; max-width:none; min-height:0; padding:26px 30px; gap:8px; justify-content:center;
+}
+.pd-root .hp-badge{
+  position:absolute; top:10px; left:10px; z-index:2; padding:5px 11px; border-radius:999px;
+  font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase;
+  background:rgba(11,10,20,.86); border:1px solid var(--line); color:var(--gold);
+}
+.pd-root .hp-badge.done{color:var(--green); border-color:rgba(166,227,161,.4)}
+.pd-root .hero-proj .hp-title{font-size:clamp(22px,2.3vw,30px)}
+.pd-root .hp-prog{display:flex; align-items:center; gap:12px; margin-top:6px}
+.pd-root .hp-prog .bar{flex:1; max-width:320px; height:8px; border-radius:999px; background:var(--track); overflow:hidden}
+.pd-root .hp-prog .bar>i{display:block; height:100%; background:var(--fill); border-radius:999px}
+.pd-root .hp-prog .bar>i.ok{background:linear-gradient(90deg,#a6e3a1,#94e2d5)}
+.pd-root .hp-prog .lab{font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap}
+.pd-root .hero-proj .hp-cta{align-self:flex-start; margin-top:10px; font-size:15px; padding:11px 22px}
+@media (max-width:820px){
+  .pd-root .hero-proj{grid-template-columns:1fr}
+  .pd-root .hero-proj .hp-art{aspect-ratio:16/9}
+}
+
+/* Card state: status badge, progress, state-aware CTA. */
+.pd-root .qp-badge{
+  position:absolute; top:8px; left:8px; padding:4px 10px; border-radius:999px;
+  font-size:9.5px; font-weight:900; letter-spacing:.08em; text-transform:uppercase;
+  background:rgba(11,10,20,.86); border:1px solid var(--line);
+}
+.pd-root .qp-badge.done{color:var(--green); border-color:rgba(166,227,161,.42)}
+.pd-root .qp-badge.prog{color:var(--gold); border-color:rgba(249,226,175,.42)}
+.pd-root .qp-prog{display:flex; align-items:center; gap:10px; margin-top:4px}
+.pd-root .qp-prog .bar{flex:1; height:6px; border-radius:999px; background:var(--track); overflow:hidden}
+.pd-root .qp-prog .bar>i{display:block; height:100%; background:var(--fill); border-radius:999px}
+.pd-root .qp-prog .bar>i.ok{background:linear-gradient(90deg,#a6e3a1,#94e2d5)}
+.pd-root .qp-prog .lab{font-size:10.5px; font-weight:800; color:var(--muted2); white-space:nowrap}
+.pd-root .btn.ghost-ok{
+  background:transparent; color:var(--green);
+  border:1px solid rgba(166,227,161,.5); box-shadow:none;
+}
+
+/* ══ EXACT PORT — docs/design/projects-page-redesign.html ═══════════════
+   Values transcribed from the design source, not approximated. */
+.pd-root .pg-greet h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.015em;color:#e9e7f5;display:flex;align-items:center;gap:11px}
+.pd-root .pg-sub{font-size:14px;color:#a6adc8;margin-top:7px;line-height:1.5;max-width:560px;text-wrap:pretty}
+
+.pd-root .rstrip{position:relative;display:flex;margin-top:20px;border-radius:20px;overflow:hidden;
+  background:rgba(20,18,34,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,45,135,.3);box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 64px rgba(255,45,135,.09)}
+.pd-root .rs-art{position:relative;flex:0 0 320px;min-height:200px;overflow:hidden}
+.pd-root .rs-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pd-root .rs-scrim{position:absolute;inset:0;background:linear-gradient(90deg,transparent 42%,rgba(20,18,34,.97) 100%)}
+.pd-root .rs-tag{position:absolute;left:14px;top:14px;padding:4px 10px;border-radius:999px;font-size:9.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;background:rgba(11,10,20,.8);color:#f9e2af;border:1px solid rgba(249,226,175,.4)}
+.pd-root .rs-body{flex:1;padding:22px 28px;display:flex;flex-direction:column;justify-content:center;gap:11px;min-width:0}
+.pd-root .rs-kick{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#FF2D87}
+.pd-root .rs-title{font-size:22px;font-weight:800;color:#e9e7f5;letter-spacing:-.01em}
+.pd-root .rs-next{font-size:13.5px;color:#a6adc8}
+.pd-root .rs-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pd-root .rs-bar .t{height:9px;border-radius:999px;background:#2a2a3e;overflow:hidden;flex:1;min-width:80px;max-width:320px}
+.pd-root .rs-bar .t>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF2D87,#f9e2af);box-shadow:0 0 12px rgba(255,45,135,.45)}
+.pd-root .rs-bar .l{font-size:12.5px;font-weight:800;color:#cdd6f4;white-space:nowrap}
+.pd-root .rs-bar .l span{color:#7f849c;font-weight:600}
+.pd-root .rs-ctaw{flex:0 0 auto;display:flex;align-items:center;padding:0 28px 0 6px}
+.pd-root .rs-cta{display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:800;
+  color:#11111b;background:linear-gradient(135deg,#FF2D87,#f9e2af);box-shadow:0 10px 24px rgba(255,45,135,.35);white-space:nowrap}
+@media(max-width:820px){.pd-root .rstrip{flex-wrap:wrap}.pd-root .rs-art{flex:1 0 100%;min-height:170px}.pd-root .rs-ctaw{padding:0 28px 22px}}
+
+.pd-root .alldone{margin-top:18px;padding:13px 18px;border-radius:14px;background:rgba(64,196,99,.09);
+  border:1px solid rgba(64,196,99,.28);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pd-root .alldone b{font-size:13.5px;font-weight:800;color:#a6e3a1}
+.pd-root .alldone .m{font-size:13px;color:#a6adc8}
+
+.pd-root .sfilter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:26px 0 4px}
+.pd-root .schip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;
+  color:#cdd6f4;background:rgba(30,26,50,.55);border:1px solid rgba(148,130,220,.22);cursor:pointer;font-family:inherit}
+.pd-root .schip .n{color:#7f849c}
+.pd-root .schip.on{font-weight:800;color:#16121f;background:linear-gradient(135deg,#cba6f7,#FF2D87);border-color:transparent;box-shadow:0 4px 14px rgba(255,45,135,.28)}
+.pd-root .schip.on .n{color:inherit;font-weight:700;opacity:.7}
+.pd-root .schip:focus-visible{outline:2px solid #cba6f7;outline-offset:2px}
+
+.pd-root .grid-qp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+@media(max-width:1000px){.pd-root .grid-qp{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.pd-root .grid-qp{grid-template-columns:1fr}}
+.pd-root .qp{border-radius:15px;background:rgba(22,20,36,.6);border:1px solid #2a2a3e;box-shadow:0 8px 22px rgba(0,0,0,.35);
+  transition:transform .14s,box-shadow .14s,border-color .14s}
+.pd-root .qp:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(0,0,0,.5);border-color:rgba(203,166,247,.4)}
+.pd-root .qp-cover .grad{background:linear-gradient(180deg,transparent 40%,rgba(11,10,20,.62))}
+.pd-root .qp-badge{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
+  font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(11,10,20,.86)}
+.pd-root .qp-badge.done{color:#40c463;border:1px solid rgba(64,196,99,.45)}
+.pd-root .qp-badge.prog{color:#f9a825;border:1px solid rgba(249,168,37,.45)}
+.pd-root .qp-time{top:10px;right:10px;bottom:auto;left:auto;padding:4px 10px;font-size:10.5px;font-weight:700;
+  background:rgba(11,10,20,.78);color:#cdd6f4;border:1px solid rgba(148,130,220,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pd-root .qp-body{padding:14px 16px 16px;gap:0}
+.pd-root .qp-title{font-size:16px;font-weight:800;color:#f2f0fb;letter-spacing:-.015em;line-height:1.25}
+.pd-root .qp-hook{font-size:12.5px;color:#9a9ab0;line-height:1.5;margin-top:7px;min-height:38px}
+.pd-root .qp-concepts{font-size:11px;color:#6c7086;margin-top:8px;line-height:1.4;min-height:16px}
+.pd-root .qp-foot{margin-top:auto;padding-top:16px;display:flex;align-items:flex-end;gap:20px;justify-content:flex-start}
+.pd-root .qp-metawrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding-bottom:3px}
+.pd-root .qp-meta{font-size:11.5px;font-weight:700;color:#8f93a8;white-space:nowrap}
+.pd-root .qp-rail{display:block;height:5px;border-radius:999px;background:#2a2a3e;overflow:hidden}
+.pd-root .qp-rail>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF2D87,#f9e2af)}
+.pd-root .qp-rail>i.ok{background:#40c463}
+.pd-root .qp-cta{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:800;
+  white-space:nowrap;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f9e2af);border:1px solid transparent;box-shadow:0 6px 16px rgba(255,45,135,.3)}
+.pd-root .qp-cta.resume{background:linear-gradient(135deg,#f9e2af,#FF2D87);box-shadow:0 6px 16px rgba(249,226,175,.22)}
+.pd-root .qp-cta.replay{color:#a6e3a1;background:rgba(64,196,99,.12);border-color:rgba(64,196,99,.38);box-shadow:none}
+
+/* ── BACKDROP, dialled back ───────────────────────────────────────────────
+   The design source ships a plain gradient ground. Keeping the coding-lab
+   backdrop, but pushing a heavier translucent scrim over it so it reads as
+   TEXTURE under the page rather than a picture competing with the cards.
+   Raised from .30/.55/.78 to .55/.74/.90 — the bench is now a suggestion at
+   the foot of the frame, and the card borders and progress rails keep their
+   contrast against it. Layer order unchanged (first listed = painted on top). */
+.pd-root{
+  background:
+    radial-gradient(1200px 540px at 84% -12%, rgba(136,57,239,.30), transparent 60%),
+    radial-gradient(1000px 480px at 4% 2%, rgba(255,45,135,.14), transparent 55%),
+    radial-gradient(900px 760px at 52% 118%, rgba(203,166,247,.10), transparent 60%),
+    linear-gradient(180deg, rgba(11,10,20,.55) 0%, rgba(11,10,20,.74) 46%, rgba(8,7,14,.90) 100%),
+    url(/home-backdrop.webp) center bottom / cover no-repeat,
+    linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);
+  background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
+}
+
+/* QA fixes: an earlier .schip .n{opacity:.75} leaked past the port rule, so
+   counts rendered dimmer than the design. The greeting container was never
+   transcribed either — .greet was winning with center/16px/margin. */
+.pd-root .schip .n{opacity:1}
+.pd-root .pg-greet{align-items:flex-start;gap:24px;margin-bottom:0}
+
+/* ══ QA PASS 2 — rhythm, art, legibility ═══════════════════════════════
+   Measured sequence below the greeting was 26/20/18/18 — one value with
+   ±8px jitter, so nothing grouped and nothing separated. That was the
+   "spacing feels wrong" complaint, precisely located. New sequence puts a
+   real section break above the chips and pulls the grid tight under them. */
+.pd-root .wrap{padding-top:20px}
+.pd-root .pg-sub{margin-top:10px}          /* 7px fused deck to a 30px title */
+.pd-root .rstrip{margin-top:24px}          /* clears one 21px line box */
+.pd-root .sfilter{margin:40px 0 0}         /* the page's ONE section break */
+.pd-root .grid-qp{margin-top:14px}         /* chips own the grid: 40 vs 14 */
+/* Hero → grid is now ~87px against an 18px gutter: a tier, not row zero. */
+
+/* Card interior: three information types were all ~7-8px apart, so the
+   title owned nothing. 6 / 12 makes the grouping legible. */
+.pd-root .qp-hook{margin-top:6px}
+.pd-root .qp-concepts{margin-top:12px;color:#8f93a8}  /* #6c7086 was ~3.6:1, below AA */
+.pd-root .qp-body{padding-bottom:14px}
+.pd-root .qp-foot{padding-top:14px}
+
+/* ART. The card scrim ramped to 62% black from 40% down — but every overlay
+   carries its own opaque pill and all of them sit in the CLEAR top 40%. The
+   scrim's only remaining job is blending into the body, which a short
+   feather does. Recovers ~28,700px² of cover art per card. */
+.pd-root .qp-cover .grad{background:linear-gradient(180deg,transparent 0 78%,rgba(11,10,20,.55) 100%)}
+/* The hero showed LESS unscrimmed art (134×200) than a small card (368×83),
+   and what survived was a 2:3 portrait crop of a 16:9 cover — a footballer
+   mid-volley does not survive that. Wider column, later fade. */
+.pd-root .rs-art{flex:0 0 clamp(320px,34%,440px)}
+.pd-root .rs-scrim{background:linear-gradient(90deg,transparent 58%,rgba(20,18,34,.92) 90%,rgba(20,18,34,.97) 100%)}
+.pd-root .rs-title{font-size:26px}         /* was outranked by the salutation */
+
+/* The active filter chip wore primary-CTA clothing — a saturated gradient
+   with a coloured shadow, and not even the CTAs' gradient, so it taught no
+   rule. Demoted to a tinted outline. */
+.pd-root .schip.on{background:rgba(203,166,247,.16);border:1px solid rgba(203,166,247,.55);
+  color:#e9e7f5;box-shadow:none}
+.pd-root .schip.on .n{color:#cdd6f4;opacity:1}
+
+/* The hero — the page's primary target — had no hover, active or focus rule
+   anywhere, while the secondary cards animated. On a classroom touchscreen
+   that is zero feedback between tap and navigation. */
+.pd-root .rstrip{transition:transform .14s,box-shadow .14s,border-color .14s}
+.pd-root .rstrip:hover{transform:translateY(-2px);border-color:rgba(255,45,135,.5)}
+.pd-root .rstrip:active,.pd-root .qp:active{transform:scale(.99)}
+.pd-root .rstrip:focus-visible,.pd-root .qp:focus-visible{outline:2px solid #cba6f7;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .pd-root .rstrip,.pd-root .rstrip:hover,.pd-root .rstrip:active,.pd-root .qp:active{transform:none;transition:none}
+}
+
+/* ══ QA PASS 3 — the Chromebook ════════════════════════════════════════
+   19 simultaneous backdrop-filter regions: blur(12px) on all 9 cards,
+   blur(6px) on all 9 time chips, blur(14px) on the strip. Each forces its
+   own compositing layer AND a readback + Gaussian blur of everything under
+   it, re-run every frame they all move. On a Celeron/UHD-600 Chromebook —
+   the actual classroom hardware — the first screen judder-scrolls.
+
+   The ground beneath is already scrimmed to .55/.74/.90, so the blur was
+   buying almost nothing visually. Keeping it on the ONE hero strip, where
+   it is a single layer over the brightest part of the backdrop; dropping
+   the other 18. Solid card/chip grounds compensate. */
+.pd-root .qp{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(22,20,36,.86)}
+.pd-root .qp-time{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,10,20,.9)}
+
+/* The meta line is nowrap with no ellipsis and the CTA cannot shrink
+   (nowrap => min-content = full width). Slack at the 3-col floor is 59px,
+   and ChromeOS "Font size: Large" (1.25x) scales the text but not the grid
+   — so the meta was sliced mid-word UNDER the CTA's opaque gradient. */
+.pd-root .qp-metawrap{overflow:hidden}
+.pd-root .qp-meta{overflow:hidden;text-overflow:ellipsis}
+
+/* The DEMO student's greeting subline was inheriting .pd-root .sub — the
+   lesson-step PILL (inline-flex, padding, border, background) — because
+   `.greet .sub` only overrides font-size/color/margin-top. The redesigned
+   greeting got its own `.pg-sub`; the demo view was left colliding, so every
+   demo child saw their subline rendered as a bordered chip. */
+.pd-root .greet .sub{display:block;padding:0;border:0;background:none;border-radius:0;font-weight:400}
+
+/* ── The sparkle beside the greeting ──────────────────────────────────────
+   A twinkle, not a throb. The first version pulsed continuously at scale 1.16
+   on a 24px icon, which is imperceptible — a star should REST and then FLASH.
+   So: ~80% of each cycle sits idle, then a fast burst with a real scale swing,
+   a rotation sweep and a bloom of drop-shadow glow. The two stars run on
+   different periods (3.6s / 4.9s) and start offset, so they never fire
+   together and the pair never falls into a visible rhythm.
+   transform-box:fill-box makes transform-origin the star's own centre rather
+   than the SVG viewBox origin — without it the small star swings across the
+   frame instead of spinning in place. */
+.pd-root .pg-spark{flex-shrink:0;margin-top:2px;overflow:visible}
+.pd-root .pg-spark .s1,.pd-root .pg-spark .s2{transform-box:fill-box;transform-origin:center;will-change:transform,opacity}
+.pd-root .pg-spark .s1{animation:pgTwinkleA 3.6s cubic-bezier(.34,1.56,.64,1) infinite}
+.pd-root .pg-spark .s2{animation:pgTwinkleB 4.9s cubic-bezier(.34,1.56,.64,1) 1.1s infinite}
+@keyframes pgTwinkleA{
+  0%,58%,100%{transform:scale(1) rotate(0deg);opacity:.85;filter:drop-shadow(0 0 0 rgba(255,45,135,0))}
+  68%{transform:scale(1.55) rotate(22deg);opacity:1;filter:drop-shadow(0 0 7px rgba(255,45,135,.85))}
+  78%{transform:scale(.86) rotate(30deg);opacity:.95;filter:drop-shadow(0 0 3px rgba(255,45,135,.35))}
+  88%{transform:scale(1.08) rotate(24deg);opacity:1;filter:drop-shadow(0 0 2px rgba(255,45,135,.2))}
+}
+@keyframes pgTwinkleB{
+  0%,54%,100%{transform:scale(.85) rotate(0deg);opacity:.55;filter:drop-shadow(0 0 0 rgba(203,166,247,0))}
+  64%{transform:scale(1.75) rotate(-28deg);opacity:1;filter:drop-shadow(0 0 8px rgba(203,166,247,.9))}
+  75%{transform:scale(.78) rotate(-36deg);opacity:.7;filter:drop-shadow(0 0 3px rgba(203,166,247,.3))}
+  85%{transform:scale(1) rotate(-30deg);opacity:.9;filter:drop-shadow(0 0 2px rgba(203,166,247,.18))}
+}
+/* The page's scoped reduced-motion reset already kills this with !important
+   (line ~350); this is the explicit resting state so the stars still read. */
+@media (prefers-reduced-motion:reduce){
+  .pd-root .pg-spark .s1,.pd-root .pg-spark .s2{animation:none!important;opacity:1;transform:none;filter:none}
+}
+
+/* Grade chip — bottom-left on the cover. Mauve tint + mauve border so it reads
+   as a CATEGORY, distinct from the status badge (green/amber, top-left) and
+   the duration chip (neutral, top-right). Sits above the cover scrim, which
+   now fades in from 78% and so darkens exactly this corner. */
+.pd-root .qp-grade{
+  position:absolute; left:8px; bottom:8px; z-index:2;
+  padding:4px 10px; border-radius:999px;
+  font-size:10.5px; font-weight:800; letter-spacing:.02em; white-space:nowrap;
+  color:#cba6f7; background:rgba(11,10,20,.82);
+  border:1px solid rgba(203,166,247,.42);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+
+/* Grade + duration as ONE bottom-left pair. Both are lesson attributes, so
+   they group; status is a state and stays alone top-left as the only coloured
+   badge. Clearing the top-right corner also stops the art being boxed in on
+   all four sides. */
+.pd-root .qp-facts{position:absolute; left:8px; bottom:8px; z-index:2; display:flex; align-items:center; gap:6px}
+.pd-root .qp-facts .qp-grade,
+.pd-root .qp-facts .qp-time{
+  position:static; inset:auto; padding:4px 10px; border-radius:999px;
+  white-space:nowrap; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+/* grade leads: mauve, heavier */
+.pd-root .qp-facts .qp-grade{
+  font-size:10.5px; font-weight:800; letter-spacing:.02em;
+  color:#cba6f7; background:rgba(11,10,20,.82); border:1px solid rgba(203,166,247,.42);
+}
+/* duration follows: quieter, neutral grey */
+.pd-root .qp-facts .qp-time{
+  font-size:10.5px; font-weight:700;
+  color:#a6adc8; background:rgba(11,10,20,.72); border:1px solid rgba(148,130,220,.2);
+}
+
+/* CTA glyph: U+25B6 / U+21BB carry wide side bearing and render off-weight
+   beside 800-weight text, so "▶ Play" showed a gap that no gap property set.
+   Own span, own metrics: nudge the optical sidebearing out, size it down to
+   match the cap height, and let the flex gap do the spacing. */
+.pd-root .qp-cta{gap:6px}
+.pd-root .qp-cta .g{font-size:.86em;line-height:1;margin-left:-1px;letter-spacing:0}
+
+/* CTA glyph. "▶ Play" was ONE text node, so the pill's gap:7px never applied —
+   the space you see is the literal space PLUS U+25B6's own side bearing, which
+   is wide and renders off-weight beside 800-weight text (same for U+21BB).
+   Give the glyph its own span so spacing is controlled by us, not by whatever
+   font the OS falls back to for the symbol. */
+.pd-root .qp-cta{gap:6px}
+.pd-root .qp-cta .g{font-size:.86em;line-height:1;margin-left:-1px;letter-spacing:0}

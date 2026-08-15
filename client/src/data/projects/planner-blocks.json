@@ -1,9 +1,10 @@
 {
   "id": "planner-blocks",
   "title": "Build Your Planner 🧩",
-  "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No typing.",
+  "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No code to write.",
   "ageBand": "5-7",
   "estimatedMinutes": 50,
+  "thumbnail": "/demo/planner/ob-one-planner.webp",
   "sidebarMode": "codeLab",
   "runtime": "web",
   "files": [

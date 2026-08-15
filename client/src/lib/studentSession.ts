@@ -6,6 +6,10 @@ export type StudentInfo = {
   id: string;
   name: string;
   classId: string;
+  /** The student's own grade (null when unset). Scopes the projects grid to the
+   *  paid curriculum for this grade's band. Optional/additive: older cached
+   *  sessions predate it and read as undefined. */
+  grade?: number | null;
   projectId: string;
   /** Room name + roster for the in-workspace avatar strip. */
   roomName?: string;

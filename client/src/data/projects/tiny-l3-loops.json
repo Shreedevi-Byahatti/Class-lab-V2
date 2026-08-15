@@ -1,7 +1,7 @@
 {
   "id": "tiny-l3-loops",
   "title": "Lesson 3 · Across the Living Room",
-  "subtitle": "Use a loop to cross the living room, past the sleeping cat.",
+  "subtitle": "The living room is long and the cat is sleeping. Write one loop to carry Tiny all the way across.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -1327,5 +1327,6 @@
         ]
       }
     }
-  ]
+  ],
+  "thumbnail": "/tiny/l3/hook-cat.webp"
 }

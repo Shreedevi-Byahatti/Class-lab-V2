@@ -1,9 +1,9 @@
 {
   "id": "world-cup-penalties",
   "title": "World Cup Shootout",
-  "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
+  "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
   "ageBand": "3-5",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 65,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -1819,5 +1819,6 @@
       },
       "teacherNote": "Let the trophy lift land, then run the recap by asking 'where did we use this?' for each power. Match moments: Kova climbing is change, the qualifier the loop, the whistle events, Mira's leap if/else, the backwards plan debugging, the shirt AI. Protect these minutes, naming it back is the retention."
     }
-  ]
+  ],
+  "thumbnail": "/tiny/football/first-goal.webp"
 }

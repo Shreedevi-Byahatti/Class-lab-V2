@@ -2,10 +2,10 @@
   "id": "hero-comic-studio",
   "status": "published",
   "title": "Code Your Hero Comic 🦸",
-  "subtitle": "Design your hero and code a comic book, in real Python!",
+  "subtitle": "Design your own hero, then write real Python that draws and prints your comic book.",
   "ageBand": "7-8",
   "estimatedMinutes": 50,
-  "thumbnail": "/fallbacks/cover.png",
+  "thumbnail": "/demo/comic/cover-16x9.webp",
   "seedAssets": [
     {
       "filename": "hero.png",

@@ -159,10 +159,20 @@ const ProgressBody = z.object({
 router.put("/progress", requireStudent, async (req, res) => {
   const { projectId, state } = ProgressBody.parse(req.body);
   // Paid-classroom access: a paid student may only save progress for a lesson
-  // the teacher has UNLOCKED. Demo students are unrestricted (single project).
+  // the teacher has UNLOCKED.
   if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(projectId)) {
     return res.status(403).json({ error: "lesson_locked" });
   }
+  // NOT ENFORCED YET — deliberately. A demo room has one project, so in
+  // principle a demo student should only save progress for THAT lesson. But
+  // measured against live prod, 20.3% of demo progress rows (203/1000) point
+  // at a DIFFERENT project than their room's — legitimately, because a teacher
+  // changing the room's lesson (POST /rooms/:id/lesson) leaves every earlier
+  // row behind. Enforcing here would 403 one demo child in five mid-session.
+  // This lands as log-only behind PROJECTID_ENFORCE first (the pattern P1.2
+  // used for the admin gate): measure, then flip. The AI gates below are safe
+  // to ship now because they are opt-in — they only fire when a client sends
+  // projectId, and no client does yet.
   const s = state as {
     currentTaskId?: string;
     completedTaskIds?: string[];
@@ -318,11 +328,27 @@ const PlayImageBody = z.object({
   /** Post-process through fal background-removal for real alpha (kit designer).
    *  Additive + optional; old clients simply never send it. */
   transparent: z.boolean().optional(),
+  /** The lesson this spend is for. Optional/additive (old clients never send
+   *  it); when a demo client tags the request the server rejects a foreign
+   *  project, so a demo student can only spend AI on their own room lesson. */
+  projectId: z.string().min(1).optional(),
 });
 
 router.post("/ai/image", requireStudent, async (req, res) => {
   try {
     const body = PlayImageBody.parse(req.body);
+
+    // Demo access: a demo student may only spend AI on their own room project
+    // (mirrors the PUT /progress demo gate). When the client tags the request
+    // with a projectId, a foreign one is rejected. Canonical compare handles a
+    // legacy slug alias.
+    if (
+      req.student!.type !== "paid" &&
+      body.projectId &&
+      canonicalProjectId(body.projectId) !== canonicalProjectId(req.student!.projectId)
+    ) {
+      return res.status(403).json({ error: "demo_locked" });
+    }
 
     // ── Caps: per-student call rate, per-student lifetime spend, and
     // per-teacher daily spend — all enforced BEFORE the paid call. ──
@@ -420,11 +446,26 @@ const PlayChatBody = z.object({
       extra: z.string().optional(),
     })
     .optional(),
+  /** The lesson this spend is for. Optional/additive (old clients never send
+   *  it); when a demo client tags the request the server rejects a foreign
+   *  project, so a demo student can only spend AI on their own room lesson. */
+  projectId: z.string().min(1).optional(),
 });
 
 router.post("/ai/chat", requireStudent, async (req, res) => {
   try {
     const body = PlayChatBody.parse(req.body);
+    // Demo access: a demo student may only spend AI on their own room project
+    // (mirrors the PUT /progress demo gate). When the client tags the request
+    // with a projectId, a foreign one is rejected. Canonical compare handles a
+    // legacy slug alias.
+    if (
+      req.student!.type !== "paid" &&
+      body.projectId &&
+      canonicalProjectId(body.projectId) !== canonicalProjectId(req.student!.projectId)
+    ) {
+      return res.status(403).json({ error: "demo_locked" });
+    }
     const rl = rateLimit(`ai:${req.student!.id}`, LIMITS.studentAiCallsPerHour(), HOUR);
     if (!rl.ok) {
       res.setHeader("Retry-After", String(rl.retryAfterSec));

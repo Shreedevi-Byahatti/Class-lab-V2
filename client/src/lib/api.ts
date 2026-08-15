@@ -537,6 +537,9 @@ export function apiPlayHello(token: string) {
   return playRequest<{
     student: { id: string; name: string };
     classId: string;
+    /** The caller's own grade (null when unset). Scopes the enrolled catalog to
+     *  the paid curriculum for this grade's band (see gradeToBand). */
+    grade: number | null;
     roomName: string;
     teacher: { id: string; name: string } | null;
     members: { id: string; name: string; grade: number | null }[];
@@ -558,6 +561,20 @@ export function apiPlayProgressGet(projectId?: string) {
 
 export function apiPlayProgressPut(projectId: string, state: Record<string, unknown>) {
   return playRequest<{ ok: boolean }>("PUT", "/api/play/progress", { projectId, state });
+}
+
+/** P7-lite: summary of EVERY progress row for the calling student (no state
+ *  blobs). Powers cross-device lesson states on the Projects page. */
+export type PlayProgressSummary = {
+  project_id: string;
+  current_task_id: string | null;
+  completed_task_ids: string[];
+  total_elapsed_ms: number;
+  completed_at: string | null;
+  updated_at: string;
+};
+export function apiPlayProgressAll() {
+  return playRequest<{ progress: PlayProgressSummary[] }>("GET", "/api/play/progress/all");
 }
 
 /** Liveness heartbeat, stamps students.last_seen_at (via requireStudent) so the
