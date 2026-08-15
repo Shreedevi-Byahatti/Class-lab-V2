@@ -584,7 +584,7 @@
       "thumbnail": "/fallbacks/cover.png",
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "draft",
       "taskCount": 9,
       "concepts": [
         "batch-vs-single-call",
@@ -616,7 +616,7 @@
       "thumbnail": "/fallbacks/cover.png",
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 10,
       "concepts": [
         "batch-vs-single-call",
@@ -642,7 +642,7 @@
     {
       "id": "archery-game",
       "title": "Hawkeye: One Night to Save the City",
-      "subtitle": "Relight the city's beacons and beat the Shadow to dawn!",
+      "subtitle": "Relight the city's signal lights and beat the Shadow to dawn!",
       "ageBand": "5-6",
       "estimatedMinutes": 45,
       "thumbnail": "/demo/archery/onb-5-become.webp",

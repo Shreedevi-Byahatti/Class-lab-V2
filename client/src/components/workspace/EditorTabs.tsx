@@ -58,6 +58,7 @@ export function EditorTabs({
   hideAi = false,
   editorFontSize,
   teacherSolution,
+  teacherNote,
   teacherKeyAllowed = false,
 }: {
   projectId: string;
@@ -92,6 +93,10 @@ export function EditorTabs({
    *  in the IDE toolbar (before ✨ AI) ONLY when `teacherKeyAllowed` — students
    *  never see it, so a student has 2 toolbar buttons (AI + Run), a teacher 3. */
   teacherSolution?: string;
+  /** The active step's task-level facilitation note ("why / watch for"),
+   *  rendered under the solution inside the 🗝️ popover. A note-only step
+   *  still shows the key. Facilitators only — same gate as teacherSolution. */
+  teacherNote?: string;
   teacherKeyAllowed?: boolean;
 }) {
   const setCode = useStore((s) => s.setCode);
@@ -385,7 +390,7 @@ export function EditorTabs({
              *  ProjectWorkspacePage) AND the step having an intendedSolution.
              *  A /play student never sees it → student has 2 buttons (AI + Run),
              *  a teacher has 3 (Key + AI + Run). */}
-            {teacherKeyAllowed && teacherSolution && (
+            {teacherKeyAllowed && (teacherSolution || teacherNote) && (
               <div style={{ position: "relative", pointerEvents: "auto" }}>
                 <button
                   onClick={() => setShowKey((v) => !v)}
@@ -393,21 +398,37 @@ export function EditorTabs({
                   aria-label="Teacher key — the intended solution"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold transition-colors"
                   style={{
-                    color: showKey ? "var(--ctp-crust)" : "#cba6f7",
-                    backgroundColor: showKey ? "#cba6f7" : "var(--ctp-mantle)",
+                    color: showKey ? "var(--ctp-crust)" : "var(--ctp-peach)",
+                    backgroundColor: showKey ? "var(--ctp-peach)" : "var(--ctp-mantle)",
                     border: "1px solid var(--ctp-surface0)",
                     boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
                   }}
+                  onMouseEnter={(e) => { if (!showKey) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+                  onMouseLeave={(e) => { if (!showKey) e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
                 >
-                  🗝️ Key
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 1 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+                    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+                  </svg>
+                  Key
                 </button>
                 {showKey && (
                   <div
                     className="absolute right-0 top-full mt-2 rounded-lg p-3 text-left"
                     style={{ width: 360, maxWidth: "70vw", background: "var(--ctp-base)", border: "1px solid var(--ctp-surface1)", boxShadow: "0 16px 36px rgba(0,0,0,0.5)", zIndex: 30 }}
                   >
-                    <div className="text-[11px] font-extrabold mb-1.5" style={{ color: "#cba6f7" }}>🗝️ Teacher key — the solution</div>
-                    <pre className="whitespace-pre-wrap font-mono" style={{ fontSize: 11, lineHeight: 1.5, color: "var(--ctp-text)", margin: 0, maxHeight: 320, overflow: "auto" }}>{teacherSolution}</pre>
+                    <div className="text-[11px] font-extrabold mb-1.5" style={{ color: "var(--ctp-peach)" }}>{teacherSolution ? "Teacher key — the solution" : "Teacher key"}</div>
+                    {teacherSolution && (
+                      <pre className="whitespace-pre-wrap font-mono" style={{ fontSize: 11, lineHeight: 1.5, color: "var(--ctp-text)", margin: 0, maxHeight: 320, overflow: "auto" }}>{teacherSolution}</pre>
+                    )}
+                    {/* Task-level facilitation note, under the solution (the whole
+                        key on a solution-less step). Muted, popover-consistent. */}
+                    {teacherNote && (
+                      <div className={teacherSolution ? "mt-2 pt-2" : ""} style={teacherSolution ? { borderTop: "1px solid var(--ctp-surface0)" } : undefined}>
+                        <div className="text-[10px] font-extrabold uppercase tracking-wide mb-1" style={{ color: "var(--ctp-subtext0)" }}>Why / watch for</div>
+                        <p className="whitespace-pre-wrap" style={{ fontSize: 11.5, lineHeight: 1.5, color: "var(--ctp-subtext1)", margin: 0, maxHeight: 200, overflow: "auto" }}>{teacherNote}</p>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

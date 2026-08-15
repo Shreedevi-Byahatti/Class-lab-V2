@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
 import { Wizard, WizardStep } from "../shared/Wizard";
 import { apiUploadAsset, LibraryAsset } from "@/lib/api";
+import { isStudentSession } from "@/lib/studentSession";
 import { useStore } from "@/store";
 
 /**
@@ -157,7 +158,9 @@ function FilePane({
           {file ? "Replace file" : "Click or drop a file here"}
         </div>
         <div className="text-xs mt-1">
-          Images, videos, audio, PDFs, anything goes into Assets
+          {isStudentSession()
+            ? "PNG or JPG pictures go into Assets"
+            : "Images, videos, audio, PDFs, anything goes into Assets"}
         </div>
         <input
           id="upload-file-input"
@@ -585,7 +588,9 @@ function FilePickerPane({
         <div className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
           {file ? "Replace file" : "Click or drop a file here"}
         </div>
-        <div className="text-[11px] mt-1">Images, videos, audio, PDFs, anything works.</div>
+        <div className="text-[11px] mt-1">
+          {isStudentSession() ? "PNG or JPG pictures work best." : "Images, videos, audio, PDFs, anything works."}
+        </div>
         <input
           id="upload-wizard-input"
           type="file"

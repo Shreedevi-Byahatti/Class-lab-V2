@@ -39,6 +39,12 @@ const FB_SHEETS = {
   // teal trim + gloves, matching her story art) sliced → 5×1:
   // [set, dive-left, gloves-up, dive-right, caught].
   keeperMira: { src: "/tiny/footballsheet/keeper-mira_packed.png", cols: 5, rows: 1, cellW: 265, cellH: 359 },
+  // The child's OWN CLUB keeper (the build-your-club pick, C1) — two looks, both
+  // 5×1 in the SAME pose order as Mira's sheet [set, dive-left, gloves-up,
+  // dive-right, caught], so CLUB_KEEPER_POSE maps onto either. Shown answering
+  // the RIVAL's kicks (never replaces Kova/Mira, who are the story's opponents).
+  keeperFox: { src: "/tiny/footballsheet/keeper-fox_packed.png", cols: 5, rows: 1, cellW: 275, cellH: 365 },
+  keeperBolt: { src: "/tiny/footballsheet/keeper-bolt_packed.png", cols: 5, rows: 1, cellW: 275, cellH: 365 },
 } satisfies Record<string, FbSheet>;
 
 export type FbSheetKey = keyof typeof FB_SHEETS;
@@ -77,6 +83,9 @@ export const KEEPER_MIRA_POSE = {
   diveRight: [3, 0],
   caught: [4, 0],
 } as const;
+
+/** The child's club-keeper looks share Mira's 5×1 pose order. */
+export const CLUB_KEEPER_POSE = KEEPER_MIRA_POSE;
 
 export function FootballSprite({
   sheet,

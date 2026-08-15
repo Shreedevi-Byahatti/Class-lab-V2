@@ -8,7 +8,8 @@ import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/pl
 import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
-import { chat } from "../_generation/aiAssist.js";
+import { chat, expandImagePrompt } from "../_generation/aiAssist.js";
+import { uploadToStorage } from "../_utils/storage.js";
 import {
   LIMITS,
   rateLimit,
@@ -500,6 +501,173 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
       student_id: req.student!.id,
       type: "ai_call",
       payload: { kind: "chat", costCents: r.costCents },
+    }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
+    res.json(r);
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ── POST /api/play/upload — student file upload (comic-lesson art) ────
+// Mirrors the teacher /api/tools/upload contract (same body, same
+// { asset } response shape) but authenticates by play token. Assets are
+// attributed like /ai/image above: stored under students/<id>/<projectId>/
+// in the bucket, NO library_assets row — the play lane never writes
+// library_assets (limits.ts relies on that disjointness for spend
+// accounting, and there is no teacher user_id to pin the row to).
+//
+// Size: the real ceiling is express.json({ limit: "4mb" }) in index.ts —
+// same ceiling the teacher lane has (tools.routes adds no cap of its own).
+// The Zod max below just documents it and holds if the global limit rises.
+const PlayUploadBody = z.object({
+  projectId: z.string().min(1),
+  filename: z.string().min(1).max(200),
+  // Students upload raster images only (the comic wizard is the sole caller).
+  // The bucket is public-read, so a client-chosen contentType like text/html
+  // or image/svg+xml would hand any play-token holder a world-readable
+  // active-content URL on the storage domain — allowlist, never pass-through.
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif"]),
+  dataBase64: z.string().min(1).max(4 * 1024 * 1024),
+  kind: z.literal("image"),
+});
+
+router.post("/upload", requireStudent, async (req, res) => {
+  try {
+    const parsed = PlayUploadBody.safeParse(req.body);
+    if (!parsed.success) {
+      const typeIssue = parsed.error.issues.some(
+        (i) => i.path[0] === "mimeType" || i.path[0] === "kind",
+      );
+      return res.status(400).json({
+        error: typeIssue
+          ? "That file type isn't supported — use a PNG or JPG picture."
+          : "upload failed",
+      });
+    }
+    const body = parsed.data;
+    const projectId = canonicalProjectId(body.projectId);
+    // Access: paid student → teacher-unlocked lessons only (mirrors the
+    // PUT /progress gate above); demo student → only their room's project.
+    if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(body.projectId)) {
+      return res.status(403).json({ error: "lesson_locked" });
+    }
+    if (req.student!.type === "demo" && projectId !== canonicalProjectId(req.student!.projectId)) {
+      return res.status(403).json({ error: "lesson_locked" });
+    }
+    // Uploads are $0 (no AI call) but not free disk — separate bucket from
+    // the ai:<id> brake so a kid mid-comic can't lock themselves out of
+    // image generation by uploading, and vice versa.
+    const rl = rateLimit(`upload:${req.student!.id}`, LIMITS.studentUploadsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({
+        error: "Robo's backpack is full! Try again in a little while.",
+        reason: "rate_capped",
+      });
+    }
+    // Durable backstop: the in-memory window above resets per instance /
+    // cold start, and unlike the /ai/* caps nothing else recomputes uploads
+    // from the DB. Count the hour's upload events so the cap holds across
+    // the fleet; fail open on query error (the memory brake still stands).
+    const { count: hourCount, error: cntErr } = await supabaseAdmin
+      .from("student_events")
+      .select("id", { count: "exact", head: true })
+      .eq("student_id", req.student!.id)
+      .eq("type", "upload")
+      .gte("created_at", new Date(Date.now() - HOUR).toISOString());
+    if (!cntErr && (hourCount ?? 0) >= LIMITS.studentUploadsPerHour()) {
+      res.setHeader("Retry-After", "900");
+      return res.status(429).json({
+        error: "Robo's backpack is full! Try again in a little while.",
+        reason: "rate_capped",
+      });
+    }
+    const buffer = Buffer.from(body.dataBase64, "base64");
+    // Same filename sanitization buildStoragePath applies on the teacher
+    // path — a kid-chosen filename must never become a path segment.
+    const safeFilename = body.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const stored = await uploadToStorage(
+      `students/${req.student!.id}/${projectId}/${Date.now()}-${safeFilename}`,
+      buffer,
+      body.mimeType,
+    );
+    // The durable half of the cap above: one typed event per stored upload
+    // (fire-and-forget, same pattern as session_open — an insert failure
+    // must not fail the kid's upload).
+    void supabaseAdmin.from("student_events").insert({
+      student_id: req.student!.id,
+      type: "upload",
+      payload: { bytes: buffer.length, mime: body.mimeType },
+    }).then(({ error }) => { if (error) console.warn("[play] upload event insert failed:", error.message); });
+    // Shape-compatible with the teacher /api/tools/upload response; unique
+    // id is required (client store keys assets by id — see /ai/image above).
+    res.json({
+      asset: {
+        id: `play-${req.student!.id}-${Date.now()}`,
+        public_url: stored.publicUrl,
+        filename: body.filename,
+        kind: body.kind,
+        mime_type: body.mimeType,
+        created_at: new Date().toISOString(),
+      },
+    });
+  } catch (e: any) {
+    // Log the real cause server-side; students get a generic message (raw
+    // storage/DB error text is internal detail, not a kid-facing string).
+    console.error("[/api/play/upload] error:", String(e?.message ?? "failed"));
+    res.status(400).json({ error: "upload failed" });
+  }
+});
+
+// ── POST /api/play/ai/prompt — ✨ expand for the student image wizard ─
+// Same body contract as the teacher /api/ai/prompt; server env key +
+// the full /ai/chat cap ladder (rate, student lifetime, teacher daily).
+const PlayPromptBody = z.object({
+  shortDesc: z.string().min(1).max(500),
+  modality: z.enum(["image", "video"]).default("image"),
+  styleHint: z.string().optional(),
+  ageBand: z.string().max(16).optional(),
+});
+
+router.post("/ai/prompt", requireStudent, async (req, res) => {
+  try {
+    const body = PlayPromptBody.parse(req.body);
+    // Shares the ai:<id> bucket with /ai/image + /ai/chat — one brake for
+    // all student AI calls, same as those routes.
+    const rl = rateLimit(`ai:${req.student!.id}`, LIMITS.studentAiCallsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({ error: CAP_MESSAGE, reason: "rate_capped" });
+    }
+    const [studentSpend, teacherSpend] = await Promise.all([
+      getStudentSpendCents(req.student!.id),
+      getTeacherDailySpendCents(req.student!.teacherId),
+    ]);
+    if (studentSpend >= LIMITS.studentSpendCapCents()) {
+      return res.status(429).json({ error: CAP_MESSAGE, reason: "student_spend_capped" });
+    }
+    if (teacherSpend >= LIMITS.teacherDailySpendCapCents()) {
+      return res.status(429).json({ error: CAP_MESSAGE, reason: "teacher_spend_capped" });
+    }
+    const openaiKey = process.env.OPENAI_API_KEY ?? "";
+    if (!openaiKey) throw new Error("prompt assist not configured (OPENAI_API_KEY missing)");
+
+    // expandImagePrompt always books 1¢, so the reservation covers it exactly.
+    const PROMPT_RESERVATION_CENTS = 1;
+    const refund = reserveSpend(req.student!.id, req.student!.teacherId, PROMPT_RESERVATION_CENTS);
+    let r;
+    try {
+      r = await expandImagePrompt({ ...body, openaiKey });
+    } catch (promptErr) {
+      refund();
+      throw promptErr;
+    }
+    refund();
+    noteSpend(req.student!.id, req.student!.teacherId, r.costCents);
+    void supabaseAdmin.from("student_events").insert({
+      student_id: req.student!.id,
+      type: "ai_call",
+      payload: { kind: "prompt", costCents: r.costCents, shortDesc: body.shortDesc.slice(0, 200) },
     }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
     res.json(r);
   } catch (e: any) {

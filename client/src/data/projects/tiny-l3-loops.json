@@ -117,6 +117,9 @@
       "intendedSolution": "repeat 6 [ Move up ], one loop follows the whole trail across to the door 🚪.",
       "commonError": "Move up beside Repeat, not inside.",
       "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 on purpose so it falls short, then fix to 6 as a class. THEN hand the same puzzle over for them to build themselves. A stack of Move blocks won't fit the budget, the loop must appear.",
+      "teacherKey": {
+        "teaches": "One Repeat block does the work of six identical moves, said just once."
+      },
       "hints": [
         "Drop Move up INSIDE the Repeat.",
         "Set the number to 6."
@@ -270,6 +273,9 @@
       "intendedSolution": "repeat 6 [ Move right ], one loop crosses the whole shelf.",
       "commonError": "Stacks Move right blocks instead of looping, or the number is too small.",
       "teacherNote": "A loop in a NEW direction, sideways this time. Same idea as before. A stack of Move rights is too many blocks for the budget, so the loop must appear.",
+      "teacherKey": {
+        "teaches": "The loop does not care which move it repeats, sideways works the same as up."
+      },
       "hints": [
         "Drop Move right INSIDE the Repeat.",
         "Count the steps to the cheese 🧀, set the number to 6."
@@ -388,6 +394,9 @@
       "intendedSolution": "repeat 5 [ Move up, Move right ], loop the up-right pattern to weave the whole trail across to 🚪.",
       "commonError": "Puts only ONE block inside the loop (forgets Move right).",
       "teacherNote": "THE BIG IDEA of this lesson, a loop repeats a PATTERN, not just one move. A long stack of moves won't fit the budget, so the loop MUST appear. Make sure BOTH blocks go inside the Repeat.",
+      "teacherKey": {
+        "teaches": "A loop repeats everything inside it, so a whole up-and-right pattern can go in."
+      },
       "hints": [
         "Put TWO blocks inside Repeat: Move up, then Move right.",
         "The whole pattern repeats: up, right, up, right!"
@@ -544,6 +553,9 @@
       "intendedSolution": "repeat 7 [ Move up ], count the steps across to the door, set the number, cross to 🚪.",
       "commonError": "Under-counts, stops short.",
       "teacherNote": "Counting focus. Count the gaps out loud BEFORE building. A stack of moves overflows the budget, so a loop with the RIGHT number is the smart way.",
+      "teacherKey": {
+        "teaches": "The number in the Repeat is exactly how many times, counted off the path first."
+      },
       "hints": [
         "Count the squares from Tiny across to the door, that is your Repeat number.",
         "The door is 7 steps away, set your Repeat to 7."
@@ -791,6 +803,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Naming the loop block, what goes inside it, and the exact count it needs."
       }
     },
     {
@@ -849,6 +864,9 @@
       "intendedSolution": "Add Move right inside the loop: repeat 4 [ Move up, Move right ] to weave across to the door.",
       "commonError": "Adds the move OUTSIDE the Repeat, or changes the number instead.",
       "teacherNote": "Debug a PATTERN loop. Have them RUN it, watch Tiny go straight up and miss, THEN find the missing Move right. Keep the fix INSIDE the Repeat, the budget won't allow a big stack.",
+      "teacherKey": {
+        "teaches": "A loop repeats only what is inside it, so a missing block goes missing every turn."
+      },
       "hints": [
         "Run it, Tiny only goes up and bonks the sofa, he never goes right!",
         "Drop Move right INSIDE the Repeat, right after Move up."
@@ -1231,6 +1249,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Choosing a loop over six blocks, and counting the moves rather than the crumbs."
       }
     },
     {

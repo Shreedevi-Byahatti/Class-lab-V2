@@ -127,6 +127,9 @@
       "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3, feeds the hedgehog, and it moves aside.",
       "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0, the hedgehog is unfed, and it stays put.",
       "teacherNote": "Demo LIVE first, walk to one crumb, snap the 🍞 add 1 block, watch the Box go from 0 to 1. Do it wrong on purpose (just walk, no add) so they SEE the gate stay shut, then fix it. THEN hand the puzzle over. Picking up a crumb is not enough, you must ADD 1 to the Box.",
+      "teacherKey": {
+        "teaches": "A variable is a box holding a number, and only add 1 makes it climb."
+      },
       "hints": [
         "Walk onto a crumb, then snap 🍞 add 1 to Crumbs under it.",
         "Do that for all three crumbs. Watch the Box climb 1, 2, 3, then the gate opens!"
@@ -267,6 +270,9 @@
       "intendedSolution": "Move right and add 1 to Crumbs at each of the five crumbs, so the Box climbs to 5, then step to the gate.",
       "commonError": "Stops adding too early, so the Box is under 5 and the gate-keeper stays put.",
       "teacherNote": "A bigger number to hold. Same move, walk and add, but the box has to reach 5. Have them read the Box out loud as it climbs so they know when to stop.",
+      "teacherKey": {
+        "teaches": "The same add 1 fills any size box, and reading it tells you when to stop."
+      },
       "hints": [
         "Every crumb gets its own 🍞 add 1 to Crumbs.",
         "Watch the Box: 1, 2, 3, 4, 5. When it shows 5, the gate opens."
@@ -410,6 +416,9 @@
       "intendedSolution": "repeat 6 [ Move right, add 1 to Crumbs ], then one more Move right to the gate. The loop fills the Box to 6 and the gate opens.",
       "commonError": "Puts only Move inside the loop and forgets add 1, so the Box never climbs.",
       "teacherNote": "THE big idea, put BOTH Move right AND add 1 inside one Repeat, so each turn walks a step and counts a crumb. A long stack will not fit the block budget, so the loop must appear. Make sure add 1 is INSIDE the loop.",
+      "teacherKey": {
+        "teaches": "One loop can do two jobs a turn: take the step and count the crumb."
+      },
       "hints": [
         "Put TWO blocks inside Repeat: Move right, then 🍞 add 1 to Crumbs.",
         "Set the loop to 6, then add one more Move right to reach the gate."
@@ -611,6 +620,9 @@
       "intendedSolution": "Count the four crumbs, then walk to each one and add 1 to Crumbs so the Box lands on exactly 4, then step to the gate.",
       "commonError": "Stops adding too early, so the Box is under 4 and the gate-keeper stays put.",
       "teacherNote": "Counting focus. Count the crumbs OUT LOUD before building, that number is the loop count AND the number the gate needs. Too few and the gate-keeper stays put.",
+      "teacherKey": {
+        "teaches": "The gate opens on an exact number, so the crumbs get counted before any block."
+      },
       "hints": [
         "Count the crumbs on the path first. How many?",
         "There are 4 crumbs. Add 1 at each, so the Box lands on exactly 4."
@@ -842,6 +854,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "A box remembers a number, add 1 climbs it by one, and the target is exact."
       }
     },
     {
@@ -906,6 +921,9 @@
       "intendedSolution": "Add 🍞 add 1 to Crumbs INSIDE the loop, after Move right, so the Box climbs to 5: repeat 5 [ Move right, add 1 to Crumbs ].",
       "commonError": "Changes the loop number instead of adding the missing add 1 block.",
       "teacherNote": "The classic variable bug, the loop moves but never CHANGES the box. Have them RUN it, watch Tiny reach the gate with the Box still at 0 and the gate still shut, THEN spot the missing add 1. The fix goes INSIDE the loop.",
+      "teacherKey": {
+        "teaches": "Moving is not counting: the box stays at zero until something actually adds to it."
+      },
       "hints": [
         "Run it, Tiny walks the whole way but the Box never climbs, it stays at 0!",
         "The loop moves but never counts. Drop 🍞 add 1 to Crumbs INSIDE the loop, under Move right."
@@ -1360,6 +1378,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "A box only changes when you change it, and it keeps that number afterwards."
       }
     },
     {

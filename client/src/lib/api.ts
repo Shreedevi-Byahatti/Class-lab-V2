@@ -96,6 +96,23 @@ export async function apiWhatsNewTrack(
   }
 }
 
+/** Fire-and-forget: store a teacher's answers to a post's 3-question read-check.
+ *  Teacher-only; a SEPARATE write from the "ack" beacon, so marking-as-read
+ *  always succeeds regardless of this. Never throws. */
+export type WhatsNewAnswer = { i: number; picked: number; correctIndex: number };
+export async function apiWhatsNewAnswers(slug: string, answers: WhatsNewAnswer[]): Promise<void> {
+  try {
+    await fetch("/api/whats-new/answers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(await authHeader()) },
+      body: JSON.stringify({ slug, answers }),
+      keepalive: true,
+    });
+  } catch {
+    /* fire-and-forget */
+  }
+}
+
 // ── tools ───────────────────────────────────────────────────────────────────
 export function apiGenerateImage(args: {
   prompt: string;
@@ -155,6 +172,21 @@ export function apiUploadAsset(args: {
   dataBase64: string;
   kind: LibraryAsset["kind"];
 }) {
+  // Student sessions route through the play API (token auth — a play session
+  // has no Supabase JWT, so the teacher lane 401s). Same body + response shape.
+  if (isStudentSession()) {
+    // Size gate BEFORE the network: iPad photos commonly run 3-7MB, and the
+    // server-side ceilings above ~3MB each fail uglier than the last (zod 400
+    // → express 413 → a non-JSON Vercel error page). One friendly message
+    // here beats all three. 3.5M base64 chars ≈ 2.6MB binary, safely under
+    // every ceiling.
+    if (args.dataBase64.length > 3_500_000) {
+      return Promise.reject(
+        new Error("That photo is too big — try a smaller picture or a screenshot of it."),
+      );
+    }
+    return playRequest<{ asset: LibraryAsset }>("POST", "/api/play/upload", args);
+  }
   return request<{ asset: LibraryAsset }>("POST", "/api/tools/upload", args);
 }
 
@@ -191,6 +223,10 @@ export function apiAiPrompt(args: {
    *  middle-school default in expandImagePrompt. */
   ageBand?: string;
 }) {
+  // Student sessions use the play lane (token auth, server keys, spend caps).
+  if (isStudentSession()) {
+    return playRequest<{ prompt: string; costCents: number }>("POST", "/api/play/ai/prompt", args);
+  }
   return request<{ prompt: string; costCents: number }>("POST", "/api/ai/prompt", args);
 }
 
@@ -250,6 +286,8 @@ export type SettingsMe = {
   role: "user" | "admin" | "teacher";
   hasFalKey: boolean;
   hasOpenAIKey: boolean;
+  /** May reach the Invites page (admin OR granted via invite_managers). */
+  canManageInvites: boolean;
 };
 export type KeyProvider = "fal" | "openai";
 
@@ -312,6 +350,8 @@ export type Whoami = {
   role: "teacher";
   displayName: string;
   isAdmin: boolean;
+  /** May reach the Invites page (admin OR granted via invite_managers). */
+  canManageInvites: boolean;
 };
 
 /** Post-login gate check. Returns the teacher identity, or
@@ -348,32 +388,81 @@ export async function apiWhoami(): Promise<
   throw new Error(msg);
 }
 
-/** Admin-only: record a teacher invite and mint their activation link.
- *  No email is sent, the admin shares the link manually.
+/** Record a teacher invite and mint their activation link (canManageInvites).
+ *  Pass sendEmail=true to ALSO email the link to the teacher (when delivery is
+ *  configured); the link is always returned for manual sharing too.
  *  Pass confirmReissue=true to override the server's re-mint guard for
- *  already-activated teachers. */
-export function apiInviteTeacher(email: string, confirmReissue = false) {
-  return request<{ ok: boolean; email: string; inviteLink: string }>(
-    "POST",
-    "/api/auth/invite",
-    { email, confirmReissue },
-  );
+ *  already-activated teachers (admins only). */
+export function apiInviteTeacher(email: string, confirmReissue = false, sendEmail = false) {
+  return request<{
+    ok: boolean;
+    email: string;
+    inviteLink: string;
+    emailed?: boolean;
+    emailConfigured?: boolean;
+    emailError?: string;
+  }>("POST", "/api/auth/invite", { email, confirmReissue, sendEmail });
 }
 
-export type InviteRow = { email: string; invitedAt: string; activated: boolean };
+export type InviteRow = {
+  email: string;
+  invitedAt: string;
+  activated: boolean;
+  /** ISO when the activation email was last delivered, or null (never emailed). */
+  sentAt: string | null;
+  /** Last delivery error (bounce / provider reject) — set means "needs resend". */
+  sendError: string | null;
+};
 
-/** Admin-only: invite roster with activation status. Capped at the
- *  latest 500 rows server-side; totalCount reports the full size. */
-export function apiListInvites() {
-  return request<{ invites: InviteRow[]; totalCount: number; emailConfigured: boolean }>(
-    "GET",
-    "/api/auth/invites",
-  );
+export type InviteStatus = "all" | "pending" | "activated" | "emailed" | "needs_resend";
+
+/** Invite roster (canManageInvites), searchable/filterable/paginated
+ *  server-side. totalCount is the count AFTER filters (for pagination). */
+export function apiListInvites(
+  opts: { q?: string; status?: InviteStatus; limit?: number; offset?: number; dir?: "asc" | "desc" } = {},
+) {
+  const p = new URLSearchParams();
+  if (opts.q) p.set("q", opts.q);
+  if (opts.status && opts.status !== "all") p.set("status", opts.status);
+  if (opts.limit != null) p.set("limit", String(opts.limit));
+  if (opts.offset != null) p.set("offset", String(opts.offset));
+  if (opts.dir) p.set("dir", opts.dir);
+  const qs = p.toString();
+  return request<{
+    invites: InviteRow[];
+    totalCount: number;
+    limit: number;
+    offset: number;
+    emailConfigured: boolean;
+  }>("GET", `/api/auth/invites${qs ? `?${qs}` : ""}`);
+}
+
+/** Revoke a PENDING invite (canManageInvites). Rejects with a 409 for an
+ *  already-activated teacher (they hold a teachers row — revoking the
+ *  invite would not remove access). */
+export function apiRevokeInvite(email: string) {
+  return request<{ ok: boolean; email: string }>("DELETE", "/api/auth/invite", { email });
+}
+
+// ── invite managers (who — besides admins — may manage invites) ──────
+// Admin-only to read/edit (the server enforces isAdminEmail).
+export type InviteManager = { email: string; grantedAt: string };
+
+export function apiListInviteManagers() {
+  return request<{ managers: InviteManager[] }>("GET", "/api/auth/invite-managers");
+}
+
+export function apiAddInviteManager(email: string) {
+  return request<{ ok: boolean; email: string }>("POST", "/api/auth/invite-managers", { email });
+}
+
+export function apiRemoveInviteManager(email: string) {
+  return request<{ ok: boolean; email: string }>("DELETE", "/api/auth/invite-managers", { email });
 }
 
 export type InviteBatchResult = {
   email: string;
-  status: "invited" | "reinvited" | "already_activated" | "error";
+  status: "invited" | "reinvited" | "already_activated" | "exists_admin_only" | "error";
   link?: string;
   error?: string;
 };
@@ -413,7 +502,15 @@ async function playRequest<T>(method: string, path: string, body?: unknown): Pro
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const text = await r.text();
-  const json = text ? JSON.parse(text) : null;
+  // Guarded like request(): a platform-level error (e.g. Vercel's payload-
+  // too-large page) is HTML, and an unguarded parse would surface a raw
+  // SyntaxError to a kid instead of the friendly message below.
+  let json: any = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    /* non-JSON body — fall through to the status-based error */
+  }
   if (!r.ok) {
     // A 401 mid-session means the token was revoked/regenerated by the
     // teacher (or expired), the cached student session is now a zombie that

@@ -27,6 +27,7 @@ import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { deriveQuizAnswers } from "@/lib/teacherKey";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { CharacterSheetModal } from "@/components/tools/CharacterSheetModal";
@@ -56,6 +57,14 @@ import projectIndex from "@/data/projects/index.json";
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
  *  reached by direct URL. */
 const VISIBLE_PROJECT_IDS = new Set(projectIndex as string[]);
+
+/** G7 — durable ⬇ Download for generated PDFs (comic.pdf). Small PDFs persist
+ *  their dataUrl in the store (localStorage); PDFs above this cap would blow
+ *  the ~5MB localStorage quota, so their bytes stay ONLY in this module-level
+ *  session cache (chip works until reload; after a reload the chip falls back
+ *  to the saved Output asset's public URL). Keyed `${projectId}/${filename}`. */
+const PDF_PERSIST_MAX_CHARS = 2 * 1024 * 1024; // ~2MB of base64 dataUrl
+const bigPdfSessionCache = new Map<string, string>();
 
 /** Which branded activity-template a beat-less activity step should show. */
 function activityTypeOf(t: LessonTask): "puzzle" | "draw" | "create" {
@@ -123,6 +132,7 @@ export function ProjectWorkspacePage() {
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
+  const setLastPdf = useStore((s) => s.setLastPdf);
   const putAsset = useStore((s) => s.putAsset);
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
@@ -441,7 +451,7 @@ export function ProjectWorkspacePage() {
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running your app…", ts: Date.now() }]);
     let previewOk = true;
     try {
-      const res = await phonePreviewRef.current?.run(doc);
+      const res = await phonePreviewRef.current?.run(doc, { force: true });
       previewOk = res?.ok ?? true;
     } catch {
       previewOk = false;
@@ -642,6 +652,18 @@ export function ProjectWorkspacePage() {
           // ⬇ Download — the payoff moment must not depend on finding the
           // (collapsed) Output folder.
           entries.push({ kind: "pdf", name: f.name, dataUrl, ts: Date.now() });
+          // G7: ALSO persist the payoff outside the ephemeral console entries —
+          // they die on any clear/remount/navigation, but step 10 ("ship-it")
+          // still needs the ⬇. Small PDFs keep their dataUrl in the store
+          // (localStorage); big ones park the bytes in the session cache and
+          // persist just {name, ts} (the durable chip then uses the cache or
+          // the saved Output asset URL).
+          if (dataUrl.length <= PDF_PERSIST_MAX_CHARS) {
+            setLastPdf(projectId, { name: f.name, ts: Date.now(), dataUrl });
+          } else {
+            bigPdfSessionCache.set(`${projectId}/${f.name}`, dataUrl);
+            setLastPdf(projectId, { name: f.name, ts: Date.now() });
+          }
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
@@ -991,7 +1013,9 @@ export function ProjectWorkspacePage() {
   // student early-returns → stays false, so a student never sees the key button.
   const [teacherKeyAllowed, setTeacherKeyAllowed] = useState(false);
   useEffect(() => {
-    if (!lesson?.tasks?.some((t) => t.intendedSolution)) return;
+    // teacherNote counts as key content too: a solution-less step with only a
+    // facilitation note still shows the 🗝️ (the popover then holds just the note).
+    if (!lesson?.tasks?.some((t) => t.intendedSolution || t.teacherNote)) return;
     if (isStudentSession()) return;
     if (computeBypass()) { setTeacherKeyAllowed(true); return; }
     let alive = true;
@@ -1115,14 +1139,24 @@ export function ProjectWorkspacePage() {
   // including teach steps ("watch it come alive") and the ship-it "look what you
   // built" payoff. WebBlockLab only re-renders the preview on BLOCK steps (on
   // block change), so on a teach step the phone would otherwise sit on stale/
-  // blank glass. Re-assemble the saved code buffers and re-run on step change.
+  // blank glass. Re-assemble the saved code buffers and re-run on step change
+  // AND on buffer change: this used to read codeBuffers via getState() with the
+  // buffers missing from the deps, so a buffer edit never refreshed the preview
+  // (H2). Now it subscribes via the reactive `project` selector; the 250ms
+  // debounce coalesces per-keystroke/per-nudge writes, and PhonePreview's
+  // doc-hash makes an unchanged re-run a no-op — so no remount storm, no loop
+  // (this effect only READS buffers, it never writes them).
+  const webCodeBuffers = lesson?.runtime === "web" ? project?.codeBuffers : undefined;
   useEffect(() => {
     if (lesson?.runtime !== "web") return;
-    const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? {};
+    const bufs = webCodeBuffers ?? {};
     const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: bufs[f.name] ?? "" }));
     if (webFiles.every((f) => !f.text)) return; // nothing built yet
-    void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
-  }, [lesson, currentTaskIdForSync, projectId]);
+    const t = window.setTimeout(() => {
+      void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [lesson, currentTaskIdForSync, projectId, webCodeBuffers]);
 
 
   // auto-complete the `pick-pet` task. They did the work, the lesson should
@@ -1400,6 +1434,19 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        teacherKeyAllowed={teacherKeyAllowed}
+        // The teaching/check screen's own key: this step's quiz answers
+        // (derived from its question beats) + the one-line idea.
+        teacherKey={(() => {
+          // Gate BEFORE deriving: never materialise an answer list inside a
+          // student's session, even as a prop nothing renders.
+          if (!teacherKeyAllowed) return undefined;
+          const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
+          if (!cur) return undefined;
+          const quiz = deriveQuizAnswers(cur as { theory?: { beats?: unknown[] } });
+          const teaches = (cur as { teacherKey?: { teaches?: string } }).teacherKey?.teaches;
+          return quiz.length ? { quiz, teaches } : undefined;
+        })()}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab"}
@@ -1556,8 +1603,12 @@ export function ProjectWorkspacePage() {
         // Facilitator-only teacher key for the current step (gated inside
         // AppLabPanel to verified teachers/admins). intendedSolution is prose;
         // solutionBlocks is the Blockly serialization rendered as a read-only key.
-        teacherSolution={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.intendedSolution}
-        teacherSolutionBlocks={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.solutionBlocks}
+        // A `create` step is open-ended (any thoughtful answer wins), so it
+        // gets no key at all — these props feed the 🗝️ popover only.
+        teacherSolution={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; intendedSolution?: string } | undefined; return t?.stepType === "create" ? undefined : t?.intendedSolution; })()}
+        teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
+        teacherNote={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.teacherNote}
+        teacherKey={(lesson.tasks.find((t) => t.id === project?.currentTaskId) as { teacherKey?: { teaches?: string } } | undefined)?.teacherKey}
         stageType={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
             ?? lesson.stage
@@ -1589,6 +1640,9 @@ export function ProjectWorkspacePage() {
   const webBlockLabNode =
     isBlocksStep && currentTaskDef ? (
       <WebBlockLab
+        teacherKeyAllowed={teacherKeyAllowed}
+        teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
+        teacherKey={(lesson.tasks.find((t) => t.id === project?.currentTaskId) as { teacherKey?: { teaches?: string } } | undefined)?.teacherKey}
         key={projectId}
         projectId={projectId}
         toolbox={currentTaskDef.blockCanvas?.toolbox}
@@ -1601,6 +1655,40 @@ export function ProjectWorkspacePage() {
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}
       />
+    ) : null;
+
+  // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
+  // Backed by the persisted lastPdf (store), NOT the ephemeral console entries,
+  // so it survives Clear / remounts / step navigation and is still there on the
+  // ship-it step. Href precedence: persisted dataUrl (small PDFs) → session
+  // cache (big PDFs, this session) → the saved Output asset's public URL
+  // (any PDF, after a reload).
+  const lastPdf = lesson?.outputInRail ? project?.appLabProjects?.[projectId]?.lastPdf : undefined;
+  let lastPdfHref: string | undefined;
+  if (lastPdf) {
+    lastPdfHref = lastPdf.dataUrl ?? bigPdfSessionCache.get(`${projectId}/${lastPdf.name}`);
+    if (!lastPdfHref) {
+      const assetId = (project?.outputIds ?? []).find((id) => assets[id]?.filename === lastPdf.name);
+      if (assetId) lastPdfHref = assets[assetId]?.public_url;
+    }
+  }
+  const railPdfChip =
+    lastPdf && lastPdfHref ? (
+      <a
+        href={lastPdfHref}
+        {...(lastPdfHref.startsWith("data:")
+          ? { download: lastPdf.name }
+          : { target: "_blank", rel: "noreferrer" })}
+        className="shrink-0 flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[12px] font-bold no-underline"
+        /* Hardcoded light colours to match this rail's white chrome (it never
+           theme-flips), independent of the dark console below. */
+        style={{ background: "#f0fdf4", color: "#15803d", borderBottom: "1px solid #dcfce7" }}
+        title={`Download ${lastPdf.name}`}
+      >
+        <span aria-hidden>📕</span>
+        <span className="truncate">Your {lastPdf.name}</span>
+        <span aria-hidden>⬇</span>
+      </a>
     ) : null;
 
   return (
@@ -1661,7 +1749,10 @@ export function ProjectWorkspacePage() {
             hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
             editorFontSize={lesson.outputInRail ? 15 : undefined}
             teacherKeyAllowed={teacherKeyAllowed}
-            teacherSolution={lesson.tasks.find((t) => t.id === activeTabId)?.intendedSolution}
+            // Same create-step exclusion as the other three key surfaces: an
+            // open-ended step has no right answer, so it offers none here either.
+            teacherSolution={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; intendedSolution?: string } | undefined; return t?.stepType === "create" ? undefined : t?.intendedSolution; })()}
+            teacherNote={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; teacherNote?: string } | undefined; return t?.stepType === "create" ? undefined : t?.teacherNote; })()}
           />
         </div>
         {/* Notes/Console drawer, restored for codeLab too (the console at the
@@ -1782,8 +1873,15 @@ export function ProjectWorkspacePage() {
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
-              <div className="mt-1" style={{ height: 426, borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
-                <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
+              // Height is viewport-aware (G5): full 426px on tall monitors
+              // (100vh-420 ≥ 426 from ~846px viewports up, i.e. unchanged there),
+              // shrinking to 300px on short laptops so the step instructions above
+              // never collapse. ConsolePanel scrolls internally either way.
+              <div className="mt-1 flex flex-col" style={{ height: "clamp(300px, calc(100vh - 420px), 426px)", borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
+                {railPdfChip}
+                <div className="flex-1 min-h-0">
+                  <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
+                </div>
               </div>
             ) : undefined
           }

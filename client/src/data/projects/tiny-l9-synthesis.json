@@ -117,6 +117,9 @@
       "intendedSolution": "repeat 6 [ move right ], one loop dashes across the open rooftop to the far edge.",
       "commonError": "Stacks single move blocks instead of using one loop.",
       "teacherNote": "The gentle warm-up, pick the loop power. A stack of moves overflows the block budget, so one repeat is the smart way. This is the first of several powers they will choose.",
+      "teacherKey": {
+        "teaches": "The same step over and over is the shape that calls for a loop."
+      },
       "hints": [
         "Drop move right INSIDE the Repeat.",
         "Count the steps to the far edge, set the number to 6."
@@ -235,6 +238,9 @@
       "intendedSolution": "repeat 6 [ move right, add 1 to Crumbs ], then one more move right to the far roof. The box fills to 6 and you cross.",
       "commonError": "Puts only move inside the loop and forgets add 1, so the box never fills.",
       "teacherNote": "Two blocks inside one loop, step to a crumb AND add 1. The box must reach 6 for the planks to hold. A long stack overflows the block budget, so the loop must appear.",
+      "teacherKey": {
+        "teaches": "The planks hold at an exact number, so the crossing counts as it goes."
+      },
       "hints": [
         "Put TWO blocks inside Repeat: move right, then 🍞 add 1 to Crumbs.",
         "Set the loop to 6, then one more move right to reach the far roof."
@@ -396,6 +402,9 @@
       "intendedSolution": "keep going [ if the owl is looking, hold still, else move right ], sneak along the ridge, freezing whenever it watches.",
       "commonError": "Moves while the owl is looking and gets caught.",
       "teacherNote": "A straight sneak, no climbing. The ridge is one path to the right. The gaze is random, so a plain move loses whenever the eyes open. Check the owl: hold still if it looks, else move right. Blank start, the child builds the whole thing.",
+      "teacherKey": {
+        "teaches": "Nothing is set up here, so the whole look-then-choose rule gets built from scratch."
+      },
       "hints": [
         "Inside 🔁 keep going: if 👀 the owl looks, 🙈 hold still.",
         "else, ➡️ move right past the owl to the far edge."
@@ -506,6 +515,9 @@
       "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ], climb up each chimney stack, then step to the next.",
       "commonError": "Uses one flat loop, or forgets the step right between stacks.",
       "teacherNote": "Nested climb. The stacks make a tall staircase, up 3, right 1, again. The inner loop climbs one stack, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
+      "teacherKey": {
+        "teaches": "Up, up, up then across, repeated, is the shape that a nested loop matches."
+      },
       "hints": [
         "Put a Repeat INSIDE another Repeat.",
         "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each stack. There are 2 stacks, so set the big outer Repeat to 2."
@@ -713,6 +725,9 @@
             "teacherNote": "Checks the if-rule in the clearest case. Any \"move\" answer means they are ignoring the condition, ask them: is the owl looking right now?"
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Each power answers a different question: how many times, how many, or which way."
       }
     },
     {
@@ -785,6 +800,9 @@
       "intendedSolution": "swap the branches: if the owl looks, hold still, else move right. It was moving right into the owl's stare.",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
       "teacherNote": "Debug the long plan. The starter has a backwards if/else in a keep going loop, it moves right when the owl looks and loses. Run it, watch him get caught, then swap the branches. Keep the loop.",
+      "teacherKey": {
+        "teaches": "Finding the single wrong piece in a long plan is what debugging really is."
+      },
       "hints": [
         "Run it. Tiny moves right WHEN the owl is looking, that is backwards!",
         "Swap them: 🙈 hold still when 👀 it looks, ➡️ move when its eyes are shut."
@@ -1156,6 +1174,9 @@
             "teacherNote": "The debugging habit: find and fix, do not give up or \"go faster\". Ask: what is the rule doing wrong?"
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Every power from the journey, plus the habit of finding a mistake and fixing it."
       }
     },
     {

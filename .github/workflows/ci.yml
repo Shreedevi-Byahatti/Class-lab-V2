@@ -30,6 +30,10 @@ jobs:
         run: pnpm build
       - name: validate lessons (schema + concept index)
         run: pnpm validate:lessons
+      # A wrong teacher key is a room taught the wrong thing, so it blocks the
+      # PR like any other correctness gate.
+      - name: teacher key (answers real · coverage honest · student gate intact)
+        run: node scripts/teacher-key-check.mjs
       - name: headless playtests (maze · shootout · archery)
         run: |
           node scripts/maze-playtest.mjs

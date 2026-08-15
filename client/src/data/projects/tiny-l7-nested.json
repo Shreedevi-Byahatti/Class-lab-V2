@@ -126,6 +126,9 @@
       "intendedSolution": "Nest one loop inside another: repeat 2 times [ repeat 3 times Move up, then Move right ]. Tiny climbs three, steps across, and does the whole thing again to reach the top.",
       "commonError": "Puts Move right INSIDE the little climb loop, or forgets the outer Repeat and only climbs one row.",
       "teacherNote": "Demo it LIVE first. Build the inner repeat [ Move up ] set to 2, run it, watch Tiny climb one row and stop. Then wrap it in an outer Repeat with a Move right after, and watch him climb the whole wall. THEN hand it over. A flat stack will not fit the block budget, so the nest must appear.",
+      "teacherKey": {
+        "teaches": "A loop can go inside a loop: the inside makes one row, the outside repeats it."
+      },
       "hints": [
         "Make a small loop first: repeat Move up, 3 times. That climbs one row.",
         "Now put that little loop AND a Move right inside a big Repeat. Set the big one to 2."
@@ -297,6 +300,9 @@
       "intendedSolution": "repeat 3 [ repeat 3 [ Move up ], Move right ], the inside loop climbs THREE up, then Move right, and the outside loop repeats it three times to reach the gate.",
       "commonError": "Sets the inner loop to 2 instead of 3, so Tiny stops short before the row ends.",
       "teacherNote": "Same nest, and the inner loop climbs UP now. Have them read the row: how tall is one row? Three leaves. The inner loop is the row height, the outer loop steps over.",
+      "teacherKey": {
+        "teaches": "The inside loop's number is the height of one row, read straight off the wall."
+      },
       "hints": [
         "The rows are 3 leaves tall. The inside loop must climb all 3 up BEFORE the Move right.",
         "Outer Repeat is 3. Inside it: Move up 3 times, then one Move right."
@@ -575,6 +581,9 @@
       "intendedSolution": "repeat 2 [ repeat 4 [ Move down ], Move right ], the inside loop slides FOUR down a vine, then Move right, and the outside loop repeats it twice to reach the gate.",
       "commonError": "Sets the inner slide to 3 instead of 4, so Tiny stops short of the vine bottom.",
       "teacherNote": "Now the vines hang DOWN. The inner slide is 4 down each vine, and there are TWO vines, so the outer Repeat is 2. Have them count the vines first: the outer number is how many vines.",
+      "teacherKey": {
+        "teaches": "The outside loop's number is how many vines there are, counted before building."
+      },
       "hints": [
         "The vines hang down. The inside loop must slide all 4 down BEFORE the Move right.",
         "Outer Repeat is 2. Inside it: Move down 4 times, then one Move right."
@@ -782,6 +791,9 @@
       "intendedSolution": "repeat 2 [ repeat 4 [ Move up ], Move right ], the inside loop climbs FOUR leaves up, then Move right, and the outside loop repeats the tall row twice to the top.",
       "commonError": "Steps right before the inner climb is done, so Tiny cuts a row short and hits a leaf.",
       "teacherNote": "The key idea is inner-finishes-first. Run it slow: the inner loop climbs ALL 4 up, THEN the outer loop takes its one step right, THEN the whole row happens again. Inside finishes before outside moves on. Watch for kids who mix Move right into the climb.",
+      "teacherKey": {
+        "teaches": "The inside loop finishes its whole row before the outside loop takes one step."
+      },
       "hints": [
         "This wall is 4 leaves high. The inside loop must finish all 4 climbs BEFORE the Move right.",
         "Outer Repeat is 2. Inside it: Move up 4 times, then one Move right."
@@ -1073,6 +1085,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Naming the nest, and telling the inside loop's job apart from the outside loop's."
       }
     },
     {
@@ -1131,6 +1146,9 @@
       "intendedSolution": "Wrap the flat climb loop in an outer loop and add a step across: repeat 2 times [ repeat 3 times Move up, then Move right ]. The single loop only climbed the first column and had no way to step over.",
       "commonError": "Keeps just one loop, so Tiny climbs one row and still has no way to step across to the next row.",
       "teacherNote": "The classic nested bug: one flat loop climbs a single row and has NO outer loop to repeat it, so Tiny gets stuck. Have them RUN it, watch Tiny climb one row and stall at a leaf. THEN wrap the climb loop in an outer Repeat and add a Move right, so it climbs row after row. The missing OUTER loop is the bug, nesting is the fix.",
+      "teacherKey": {
+        "teaches": "One flat loop only ever makes one row, and the missing piece is the outer loop."
+      },
       "hints": [
         "Run it, Tiny climbs one row and stops. His loop only goes up, it never steps over to the next row!",
         "Wrap the little climb loop in a BIG Repeat, and add a Move right after it. Set the big one to 2."
@@ -1569,6 +1587,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Which number goes where: rows outside, row height inside, and the inside runs first."
       }
     },
     {

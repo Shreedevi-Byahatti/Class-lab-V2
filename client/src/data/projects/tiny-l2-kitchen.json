@@ -202,6 +202,9 @@
       "intendedSolution": "Move up, Move right, Move right, Move right, Move down, go up and over the fork to reach 🧀.",
       "commonError": "Wrong order, or walks straight into the fork.",
       "teacherNote": "Guided demo, watch the route, then have them build the same plan. Roam and nudge with the hints.",
+      "teacherKey": {
+        "teaches": "A plan is the whole route decided in advance, then read from the top down."
+      },
       "facets": [
         "order-matters"
       ],
@@ -335,6 +338,9 @@
       "intendedSolution": "Move down, Move right, Move right, Move right, Move right, Move up, go UNDER the cookies to reach 🧀.",
       "commonError": "Tries to go straight or over, and bonks the cookies, the way is UNDER.",
       "teacherNote": "This is the longest ordered path so far. Have them trace the whole route first, then put every step in order. If a step is out of order Tiny bonks a cookie, that's the lesson.",
+      "teacherKey": {
+        "teaches": "A longer route means more turns, and every one of them has to sit in order."
+      },
       "facets": [
         "order-matters",
         "plan-route"
@@ -498,6 +504,9 @@
       "intendedSolution": "Move right, up, right, up, right, up, then JUMP over the bread loaf to land on the cheese 🧀. A jump clears the wall a single step cannot.",
       "commonError": "Steps out of order, or tries to walk INTO the bread instead of jumping over it.",
       "teacherNote": "The mastery puzzle: a long winding path with many turns. Let them plan the whole route first.",
+      "teacherKey": {
+        "teaches": "The right move at the right moment matters: only a jump clears the bread loaf."
+      },
       "facets": [
         "plan-route"
       ],
@@ -616,6 +625,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Steps run one at a time, so their order is what decides where Tiny lands."
       }
     },
     {
@@ -772,6 +784,9 @@
       "intendedSolution": "The last Move right walks into the cereal, change it to Move down so Tiny reaches 🧀.",
       "commonError": "Wrong order, or stops short of the goal.",
       "teacherNote": "Debugging, have them RUN it, spot where it goes wrong, then fix.",
+      "teacherKey": {
+        "teaches": "A bug is one step in the wrong place, found by running and watching."
+      },
       "facets": [
         "debug"
       ],
@@ -910,6 +925,9 @@
       "intendedSolution": "Tiny stops one square short, add a Move down at the end to reach 🧀.",
       "commonError": "Wrong order, or stops short of the goal.",
       "teacherNote": "Debugging, have them RUN it, spot where it goes wrong, then fix.",
+      "teacherKey": {
+        "teaches": "Stopping short means a step is missing, so the fix is adding one, not restarting."
+      },
       "facets": [
         "debug"
       ],
@@ -1159,6 +1177,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "Saying why the order matters, not just following it, is what this check asks for."
       }
     },
     {

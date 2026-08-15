@@ -149,6 +149,11 @@ export type LessonTheoryBeat = {
     | { kind: "pizza"; n: number; shaded?: number }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
     | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+  /** REAL Blockly code figure on a question beat: a workspace serialization
+   *  (same shape as solutionBlocks; may hold several top-level stacks, loose
+   *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
+   *  whistle-hat vs loose-block trace item. */
+  blocks?: unknown;
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
@@ -181,6 +186,10 @@ export type LessonTask = {
   /** Facilitator-only: the FULL intended solution as Blockly workspace JSON —
    *  rendered as real read-only blocks in the 🗝️ teacher-key popover. */
   solutionBlocks?: object;
+  /** Facilitator-only: the task-level teacher "cheat note" (why this step, what
+   *  to watch for) rendered UNDER the solution in the 🗝️ popover. A step with
+   *  only a note (no solution) still gets the key. Never shown to students. */
+  teacherNote?: string;
   starterCode?: string;
   language?: "python" | "javascript" | "html" | "css" | "p5js";
   validator?: string;

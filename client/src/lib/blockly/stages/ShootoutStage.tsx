@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
-import { DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
+import { CLUB_KEEPER_POSE, DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
 import { isMuted, playChampionsFanfare, playCrowdAww, playCrowdRoar, playKeeperSave, playKickThwack, playWhistleSfx, toggleMuted } from "@/lib/sfx";
 
 /**
@@ -49,6 +49,14 @@ const FLASH_LABEL: Record<FlashKind, string> = {
   tackled: "Tackled! Pass first! 🦵",
 };
 
+/** Home-stadium pick (the child's club) → backdrop file. "classic" is the
+ *  original stands art, so an unset pick renders byte-identically. */
+const STADIUM_BG: Record<string, string> = {
+  classic: "/tiny/footballbg/stands.png",
+  night: "/tiny/footballbg/stands-night.png",
+  sunset: "/tiny/footballbg/stands-sunset.png",
+};
+
 // ── Front-on penalty geometry (% of the stage) — the camera is ALWAYS behind the
 //    ball looking at the goal; goalSide (a legacy config field) is ignored. ──
 const GOAL_MOUTH_Y = 44;           // where the ball meets the goal line (far end)
@@ -80,6 +88,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     config.keeperReacts,
     JSON.stringify(config.keeper),
     JSON.stringify(config.rivalPlan),
+    JSON.stringify(config.variableSlots), // (C2) slot routing is forcing-relevant
   ]);
 
   const shootoutMode = config.winMode === "shootout";
@@ -96,7 +105,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // the sim in place — the stale handler then fired a phantom centre/power-0
   // kick into the fresh run (rival phantom goals, a burned life on the final).
   // Every await-crossing handler captures the generation at entry and aborts
-  // if reset() has bumped it since.
+  // if reset() has bumped it since. Exception, by design: the plain value
+  // setters (setPower / setAim / setVar) mutate at entry BEFORE any await —
+  // their stale-RPC window is only the worker's 50ms stop grace, and a kid
+  // program re-sets them before shooting anyway.
   const genRef = useRef(0);
   // (W1/W3) finale fanfare fires exactly once, on the won false→true edge.
   const wonRef = useRef(false);
@@ -277,6 +289,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         // Let the meter CHARGE bar-by-bar to the chosen level before the next
         // block runs (the staggered light-up is ~70ms per bar) — the kid watches
         // their number become bars, then the kick happens.
+        await sleep(Math.max(STEP_MS, 160 + simRef.current.power * 75));
+      },
+      // (C2) a student-CREATED variable was set. The sim routes it onto
+      // power/aim per this task's `variableSlots`; then the same charge beat as
+      // setPower so make → name → set → OBSERVE lands (the meter/aim chip move).
+      setVar: async (name: string, value: unknown) => {
+        simRef.current.setVar(name, value);
+        syncQuiet();
         await sleep(Math.max(STEP_MS, 160 + simRef.current.power * 75));
       },
       changePower: async (n: number) => {
@@ -582,10 +602,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           a blank blue/white barrier wall at its bottom edge; NO pitch exists in
           the image at all), so the coded pitch below is the SINGLE ground and no
           "second field" can ever leak behind the goal. Anchored bottom so the
-          barrier wall sits right on the goal line. */}
+          barrier wall sits right on the goal line. The FILE comes from the
+          child's home-stadium pick (config.stadiumBg via resolveStrikerConfig);
+          classic stands.png is the default so every existing save is unchanged. */}
       <OptImage
         data-stands
-        src="/tiny/footballbg/stands.png"
+        src={STADIUM_BG[config.stadiumBg ?? "classic"] ?? STADIUM_BG.classic}
         alt=""
         draggable={false}
         className="absolute inset-x-0 top-0 w-full"
@@ -953,7 +975,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           `transform`, which would REPLACE -translate-x-1/2 on the same element
           and shove the pill half off the right edge (reported). */}
       {rivalFlash && (
-        <div className="absolute z-30 left-1/2 -translate-x-1/2" style={{ top: "34%" }}>
+        <div className="absolute z-30 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1" style={{ top: "34%" }}>
           <div
             className="px-3.5 py-1.5 rounded-full font-extrabold whitespace-nowrap animate-fab-pop"
             style={{
@@ -963,8 +985,24 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               boxShadow: "0 6px 18px rgba(0,0,0,0.35)",
             }}
           >
-            {rivalFlash === "goal" ? "The Rivals score! 😬" : "The Rivals miss! 🙌"}
+            {rivalFlash === "goal"
+              ? "The Rivals score! 😬"
+              : config.clubKeeperSheet
+                ? "YOUR keeper saves it! 🙌"
+                : "The Rivals miss! 🙌"}
           </div>
+          {/* The child's OWN club keeper answers the rival's kick — the pick from
+              the build-your-club step, visible in every best-of match: caught
+              pose on a save (your keeper stopped them), a dive on a concede. */}
+          {config.clubKeeperSheet && (
+            <div className="animate-fab-pop" aria-hidden>
+              <FootballSprite
+                sheet={config.clubKeeperSheet}
+                pose={rivalFlash === "save" ? CLUB_KEEPER_POSE.caught : CLUB_KEEPER_POSE.diveLeft}
+                height={Math.max(44, Math.round(base * 0.2))}
+              />
+            </div>
+          )}
         </div>
       )}
 

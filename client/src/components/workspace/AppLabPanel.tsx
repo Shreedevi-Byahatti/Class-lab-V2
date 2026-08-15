@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
+import { CLASSLAB_THEME } from "@/lib/blockly/theme";
+import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
@@ -11,7 +13,7 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
+import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
@@ -43,34 +45,6 @@ import { AppLabTapTray } from "@/components/workspace/AppLabTapTray";
  *  in `authoring==="tap"` mode. The canvas above shrinks by exactly this. */
 const TAP_TRAY_H = 112;
 
-/**
- * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
- * the same vibrant block colors we already use in our toolbox config, so
- * the editor doesn't feel like a foreign tab from a different product.
- */
-const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
-  name: "classlab",
-  base: Blockly.Themes.Classic,
-  componentStyles: {
-    workspaceBackgroundColour: "#1e1e2e",     // canvas stays dark
-    toolboxBackgroundColour:   "#ffffff",     // light category rail
-    toolboxForegroundColour:   "#3a3f55",     // dark label on light
-    flyoutBackgroundColour:    "#f7f8fc",     // light palette
-    flyoutForegroundColour:    "#3a3f55",
-    flyoutOpacity:             1,
-    scrollbarColour:           "#45475a",
-    insertionMarkerColour:     "#cba6f7",     // ctp-mauve
-    insertionMarkerOpacity:    0.4,
-    scrollbarOpacity:          0.6,
-    cursorColour:              "#cba6f7",
-  },
-  fontStyle: {
-    family: "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
-    weight: "700",
-    size: 13,
-  },
-});
-
 // Wire English translations (+ kid-vocabulary overrides) into Blockly.
 installBlocklyLocale();
 
@@ -99,64 +73,6 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
   );
 }
 
-function IconKey() {
-  return (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="7.5" cy="16.5" r="4" />
-      <path d="M10.3 13.7 21 3" />
-      <path d="m15.5 8.5 3 3" />
-      <path d="m18.5 5.5 2.5 2.5" />
-    </svg>
-  );
-}
-
-/** REAL-BLOCKS teacher key: a tiny read-only Blockly canvas with the SAME
- *  renderer/theme as the main workspace, loaded with the step's `solutionBlocks`
- *  and zoomed to fit — the finished build a facilitator can eyeball or run. */
-function TeacherKeyBlocks({ blocks }: { blocks: object }) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const ws = Blockly.inject(host, {
-      readOnly: true,
-      renderer: "zelos",
-      theme: CLASSLAB_THEME,
-      zoom: { controls: false, wheel: false, pinch: false, startScale: 0.62 },
-      move: { scrollbars: false, drag: false, wheel: false },
-      sounds: false,
-    });
-    let fitTimer: number | undefined;
-    // Manual fit — zoomToFit() THROWS on this scrollbar-less readOnly workspace.
-    // Scale to the blocks' bounding box and centre the canvas by hand.
-    const fit = () => {
-      try {
-        Blockly.svgResize(ws);
-        const box = ws.getBlocksBoundingBox();
-        const bw = box.right - box.left;
-        const bh = box.bottom - box.top;
-        const hw = host.clientWidth - 16;
-        const hh = host.clientHeight - 16;
-        if (bw <= 0 || bh <= 0 || hw <= 0 || hh <= 0) return;
-        const scale = Math.min(0.9, hw / bw, hh / bh);
-        ws.setScale(scale);
-        ws.translate((host.clientWidth - bw * scale) / 2 - box.left * scale, (host.clientHeight - bh * scale) / 2 - box.top * scale);
-      } catch {
-        /* leave the canvas as loaded */
-      }
-    };
-    try {
-      Blockly.serialization.workspaces.load(blocks as never, ws);
-      fitTimer = window.setTimeout(fit, 60);
-      fit();
-    } catch {
-      /* malformed solution JSON → leave the canvas empty */
-    }
-    return () => { window.clearTimeout(fitTimer); ws.dispose(); };
-  }, [blocks]);
-  return <div ref={hostRef} style={{ width: "100%", height: 300, borderRadius: 12, overflow: "hidden", background: "var(--ctp-base)" }} />;
-}
-
 const HAT_TYPES = new Set([
   "event_when_flag_clicked", "event_when_tapped",
   "event_when_character_tapped", "event_when_toy_tapped",
@@ -166,13 +82,19 @@ const HAT_TYPES = new Set([
   // nested under `when space` count toward masteryStars / requireBlockType forcing.
   "archery_when_space", "archery_when_get",
 ]);
-/** No-empty-canvas guard: a kid's workspace must always hold at least the
- *  green-flag hat. If a load (or a delete-everything) left the canvas with no
- *  hat block, drop a fresh `event_when_flag_clicked` in. */
-function ensureHat(ws: Blockly.WorkspaceSvg) {
+/** (C4 · one event grammar) Palettes whose ONLY driver is the 🔔 whistle hat.
+ *  On these the no-empty-canvas guard must re-seed the WHISTLE, not the green
+ *  flag — the flag isn't even in the palette, and re-inserting it would put the
+ *  second grammar back on a world-driven step. */
+const WHISTLE_ONLY_TOOLBOXES = new Set(["shootout-5", "shootout-9", "shootout-10"]);
+/** No-empty-canvas guard: a kid's workspace must always hold at least a start
+ *  hat. If a load (or a delete-everything) left the canvas with no hat block,
+ *  drop a fresh one in — the green flag by default, or the palette's own
+ *  driver hat (`hatType`) on whistle-only shootout steps. */
+function ensureHat(ws: Blockly.WorkspaceSvg, hatType = "event_when_flag_clicked") {
   try {
     if (ws.getTopBlocks(false).some((b) => HAT_TYPES.has(b.type))) return;
-    const hat = ws.newBlock("event_when_flag_clicked");
+    const hat = ws.newBlock(hatType);
     hat.initSvg();
     hat.render();
     hat.moveBy(24, 24);
@@ -218,6 +140,8 @@ export function AppLabPanel({
   perTaskRetain = false,
   teacherSolution,
   teacherSolutionBlocks,
+  teacherNote,
+  teacherKey,
   authoring,
 }: {
   projectId: string;
@@ -245,10 +169,16 @@ export function AppLabPanel({
   hints?: string[];
   /** Facilitator-only teacher key for the current step. `teacherSolution` is the
    *  prose (intendedSolution); `teacherSolutionBlocks` is the Blockly serialization
-   *  (solutionBlocks). Rendered behind the 🗝️ button, which is gated to VERIFIED
-   *  teachers/admins (apiWhoami) and never shown to /play students. */
+   *  (solutionBlocks); `teacherNote` is the task-level "why / watch for" note
+   *  rendered under the solution (a note-only step still gets the key). All are
+   *  rendered behind the 🗝️ button, which is gated to VERIFIED teachers/admins
+   *  (apiWhoami) and never shown to /play students. */
   teacherSolution?: string;
   teacherSolutionBlocks?: object;
+  teacherNote?: string;
+  /** Structured key (v2): the one-line idea this step lands. When present the
+   *  popover renders the sectioned card instead of the prose note. */
+  teacherKey?: { teaches?: string };
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -336,7 +266,7 @@ export function AppLabPanel({
     return () => { alive = false; };
   }, []);
   // A new step's key starts closed (never leak the previous step's solution).
-  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks]);
+  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks, teacherNote, teacherKey]);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
   // Workshop-stage pre-Play validation. When the active task lists
   // requiredSlots (e.g. ["nose","body","fins"]), we scan the workspace for
@@ -416,10 +346,19 @@ export function AppLabPanel({
         : { scrollbars: true, drag: true, wheel: true },
       sounds: false,
     };
+    // The wanted palette may contain the SHOOTOUT_VARIABLES custom category,
+    // whose flyout callback can only be registered on a live workspace — but
+    // inject() builds (and shows) the continuous flyout synchronously and
+    // THROWS on an unregistered custom key. So: inject with a custom-free
+    // stub, register the callbacks, then swap the real palette in.
+    const wantedToolbox = toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+    const needsVarFlyout = JSON.stringify(wantedToolbox).includes("SHOOTOUT_VARIABLES");
     if (!tapMode) {
       // Native drag surface (every existing project): continuous-toolbox
       // category rail + always-open flyout as the drag source.
-      injectConfig.toolbox = toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+      injectConfig.toolbox = needsVarFlyout
+        ? ({ kind: "categoryToolbox", contents: [] } as unknown as Blockly.utils.toolbox.ToolboxDefinition)
+        : wantedToolbox;
       // Swap in the continuous-toolbox components by their REGISTERED
       // STRING NAMES (registerContinuousToolbox at module load registered
       // these for us). The flyout becomes always-open with every category
@@ -434,6 +373,21 @@ export function AppLabPanel({
     // no flyout; blocks arrive only via AppLabTapTray's tap→append→connect.
     const ws = Blockly.inject(containerRef.current, injectConfig);
     workspaceRef.current = ws;
+    // 📦 Variables (C2): wire the make-a-variable button + per-variable flyout
+    // + VAR-event toolbox refresh, then apply the real palette (see above).
+    if (!tapMode) {
+      // Slot-aware drawer shadows: the flyout only offers aim-word shadows
+      // when THIS task's sim actually has an aim slot (see toolbox.ts).
+      setShootoutVariableSlots(stageConfig?.variableSlots as Array<"power" | "aim"> | undefined);
+      registerShootoutVariablesFlyout(ws);
+      if (needsVarFlyout) {
+        try {
+          ws.updateToolbox(wantedToolbox);
+        } catch (e) {
+          console.warn("[AppLab] variables palette failed to apply:", e);
+        }
+      }
+    }
     // DEV-only: expose the live workspace + a loader for headless browser
     // verification (load a solution, Run, read the stage). Guarded by
     // import.meta.env.DEV so it is tree-shaken out of the production build.
@@ -595,6 +549,11 @@ export function AppLabPanel({
     // a flyout we deliberately removed.
     if (tapMode) return;
     try {
+      // Re-set the drawer's slot context BEFORE the toolbox swap: the flyout
+      // rebuilds from a module global, and refreshing it only on panel mount
+      // left a stale-slots window when tasks change without a remount (the
+      // audit's L2→L3 aim-chooser-missing blocker).
+      setShootoutVariableSlots(stageConfig?.variableSlots as Array<"power" | "aim"> | undefined);
       ws.updateToolbox(
         toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       );
@@ -770,10 +729,12 @@ export function AppLabPanel({
           console.warn("[applab] reset: failed to reload starter/seed", e);
         }
       }
-      ensureHat(ws); // never leave the canvas blank after a Reset
+      // never leave the canvas blank after a Reset — with the palette's own
+      // driver hat on whistle-only steps (C4).
+      ensureHat(ws, WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, stageType, starterBlocks]);
+  }, [projectId, stageType, starterBlocks, toolboxName]);
 
   /* ── Tap forward → Worker ─────────────────────────────────────────────── */
   const onCharacterTap = useCallback((spriteId: string) => {
@@ -925,7 +886,7 @@ export function AppLabPanel({
           loadedTaskRef.current = currentTaskId;
           ws.clear();
           if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
-          ensureHat(ws);
+          ensureHat(ws, WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
         } catch (e) {
           console.warn("[applab] per-task load failed:", e);
         }
@@ -944,7 +905,7 @@ export function AppLabPanel({
       }
     }, 40);
     return () => window.clearTimeout(t);
-  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId]);
+  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId, toolboxName]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {
@@ -1014,18 +975,19 @@ export function AppLabPanel({
            *  overlapping it on first load. The wrapper is pointer-events:
            *  none so the kid can still drag blocks underneath; each button
            *  opts back in with pointer-events-auto. */}
-          <div
-            /* TAP lessons run from the tray's single green GO button, so the
-             *  floating Play/Reset/Share cluster is hidden to avoid a second,
-             *  differently-named run control (two run buttons confused kids). */
-            className={`absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
-          >
-            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
+          {/* The 🗝️ key lives OUTSIDE the Play/Reset cluster: that cluster is
+           *  hidden on TAP lessons (the tray owns the run control), and the key
+           *  is not a run control — hiding it there left Robo Junior's six keys
+           *  unreachable for a teacher. */}
+          <div className="absolute top-3 right-3 z-30 flex items-center pointer-events-none">
             {/* TEACHER KEY (🗝️, facilitators only — never /play students):
-                the step's intended solution as a cheat-sheet popover, so a
-                teacher can check what this step expects and at least run it.
-                Same progressive-popover shape as the 💡 Hint button. */}
-            {(teacherSolutionBlocks || teacherSolution) && teacherKeyAllowed && (
+                the step's solution as blocks/code + the one-line idea. Steps
+                whose solution was never authored (robo-big-day-out, planner)
+                still show the key with their teacherNote prose, so no live
+                demo LOSES a key it has today; migrating a lesson swaps that
+                prose for the structured card. `create` steps are excluded
+                upstream in ProjectWorkspacePage — nothing to be right about. */}
+            {(teacherSolutionBlocks || teacherSolution || teacherNote) && teacherKeyAllowed && (
               <div className="pointer-events-auto relative">
                 <button
                   onClick={() => setShowTeacherKey((v) => !v)}
@@ -1045,23 +1007,41 @@ export function AppLabPanel({
                   <ToolbarTip>Teacher key</ToolbarTip>
                 </button>
                 {showTeacherKey && (
-                  <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
-                    {/* Blocks ARE the key — no emoji, no prose (user). The
-                        intendedSolution text only fills in when a step has no
-                        block solution to show. */}
-                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "#7c3aed" }}>Teacher key</div>
-                    {teacherSolutionBlocks ? (
-                      <TeacherKeyBlocks blocks={teacherSolutionBlocks} />
-                    ) : teacherSolution ? (
-                      <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
-                    ) : null}
+                  <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30 overflow-y-auto" style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)", maxHeight: "min(70vh, 560px)" }}>
+                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
+                    {/* Two sections only — the solution (shown, not described)
+                        and the one-line idea. Quiz answers do NOT live here:
+                        a check step's answers belong on the teaching screen
+                        where the questions are (LabConceptsPanel). */}
+                    <TeacherKeyCard
+                      solutionBlocks={teacherSolutionBlocks}
+                      solutionCode={teacherSolution}
+                      teaches={teacherKey?.teaches}
+                    />
+                    {/* Prose fallback for lessons not yet migrated to the
+                        structured key — exactly the old rendering. */}
+                    {!teacherKey && teacherNote && (
+                      <div className={teacherSolutionBlocks || teacherSolution ? "mt-2 pt-2" : ""} style={teacherSolutionBlocks || teacherSolution ? { borderTop: "1px solid #efe9fb" } : undefined}>
+                        <div className="text-[11px] font-extrabold mb-1" style={{ color: "#8a7aa8" }}>Why / watch for</div>
+                        <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#6b5f85", margin: 0 }}>{teacherNote}</p>
+                      </div>
+                    )}
                     <div className="flex items-center justify-end mt-2">
-                      <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
+                      <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
                     </div>
                   </div>
                 )}
               </div>
             )}
+          </div>
+          <div
+            /* TAP lessons run from the tray's single green GO button, so the
+             *  floating Play/Reset/Share cluster is hidden to avoid a second,
+             *  differently-named run control (two run buttons confused kids). */
+            className={`absolute top-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
+            style={{ right: teacherKeyAllowed && (teacherSolutionBlocks || teacherSolution || teacherNote) ? 60 : 12 }}
+          >
+            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}

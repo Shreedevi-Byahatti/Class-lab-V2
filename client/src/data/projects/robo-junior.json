@@ -121,7 +121,11 @@
           }
         ]
       },
-      "introducesConcept": "events"
+      "introducesConcept": "events",
+      "teacherNote": "Answer: tap ⬆️ Up once, then the big green GO. Code sleeps until an event starts it, and this is their first-ever run. Don't press GO for a waiting kid; ask 'what wakes Robo up?' and let them find the button.",
+      "teacherKey": {
+        "teaches": "Code does nothing until something starts it, and tapping GO is that start."
+      }
     },
     {
       "id": "to-the-rocket",
@@ -241,7 +245,11 @@
           }
         ]
       },
-      "introducesConcept": "sequencing"
+      "introducesConcept": "sequencing",
+      "teacherNote": "Answer: tap ⬆️ Up four times, then GO; Robo marches straight up and grabs the gears. Steps run top to bottom, in exactly the order they tapped. Watch for too few Ups: count the squares out loud together, one tap per square.",
+      "teacherKey": {
+        "teaches": "Robo does the steps from the top one down, in the order they were tapped."
+      }
     },
     {
       "id": "gather-parts",
@@ -362,6 +370,10 @@
             "teacherNote": "This is the DEMO, it shows the corner turn. Remind them to grab both bolts."
           }
         ]
+      },
+      "teacherNote": "Answer: Up, Up, Up along the left to grab both bolts, then Right, Right to the rocket. First corner turn, real route planning. Watch for turning right too early and missing a bolt: trace the path with a finger (up FIRST, then across) and check the Parts counter shows 2.",
+      "teacherKey": {
+        "teaches": "A route mixes two directions, and going up before right is what reaches both bolts."
       }
     },
     {
@@ -389,41 +401,45 @@
             "caption": "What makes your code **START**?",
             "options": [
               {
-                "label": "Tapping the big green GO",
+                "label": "Tap the big green GO",
                 "correct": true,
-                "feedback": "Yes! GO is the event that starts your code."
+                "feedback": "Yes! GO starts your code."
               },
               {
-                "label": "Nothing, it just goes",
+                "label": "It starts by itself",
                 "correct": false,
-                "feedback": "Not quite! The code sleeps until you tap GO."
+                "feedback": "Not quite! The code sleeps until you tap GO.",
+                "misconception": "Thinks the code runs on its own, without a start event."
               },
               {
-                "label": "Closing your eyes",
+                "label": "Close your eyes",
                 "correct": false,
-                "feedback": "Not quite! Tapping the big green GO is what starts it."
+                "feedback": "Not quite! Tap the big green GO to start.",
+                "misconception": "Guessing, does not yet link GO to starting the code."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Run your finger top→bottom down a block stack as they answer.",
-            "caption": "Which step does Robo do **first**?",
+            "caption": "Which block does Robo do **first**?",
             "options": [
               {
                 "label": "The top block",
                 "correct": true,
-                "feedback": "Right! Robo starts at the top block."
+                "feedback": "Right! Robo starts at the top."
               },
               {
-                "label": "All at the same time",
+                "label": "All of them at once",
                 "correct": false,
-                "feedback": "Not quite! Robo does one block at a time."
+                "feedback": "Not quite! Robo does one block at a time.",
+                "misconception": "Thinks every block runs together instead of one at a time, top to bottom."
               },
               {
                 "label": "The bottom block",
                 "correct": false,
-                "feedback": "Not quite! Robo starts at the TOP block."
+                "feedback": "Not quite! Robo starts at the TOP block.",
+                "misconception": "Reads the stack from the bottom up."
               }
             ]
           },
@@ -433,23 +449,29 @@
             "caption": "How does Robo turn a **corner**?",
             "options": [
               {
-                "label": "Mix two ways, like up then right",
+                "label": "Go up, then go right",
                 "correct": true,
-                "feedback": "Yes! Mixing two directions makes a corner turn."
+                "feedback": "Yes! Two moves make a corner. Up, then right."
               },
               {
-                "label": "Robo can't turn at all",
+                "label": "Robo can't turn",
                 "correct": false,
-                "feedback": "Not quite! Robo turns by mixing directions, like up then right."
+                "feedback": "Not quite! Robo can turn. Go up, then go right.",
+                "misconception": "Thinks the robot can only go one way, not combine moves."
               },
               {
                 "label": "Tap GO two times",
                 "correct": false,
-                "feedback": "Not quite! You turn by mixing directions, not by tapping GO twice."
+                "feedback": "Not quite! GO only starts the code. To turn, go up, then go right.",
+                "misconception": "Thinks tapping GO again changes direction; GO only starts the code."
               }
             ]
           }
         ]
+      },
+      "teacherNote": "Answers: GO starts the code; the TOP block runs first; a corner is go up, then go right. Run each question as a hands-up class vote first. If one splits the room, act it out (run a finger down a stack, trace a corner in the air) instead of re-explaining.",
+      "teacherKey": {
+        "teaches": "GO starts the code, the top block runs first, and two moves make a corner."
       }
     },
     {
@@ -595,6 +617,10 @@
             "teacherNote": "This DEMO shows the five identical blocks. Set up the wish for a shortcut, the loop comes next."
           }
         ]
+      },
+      "teacherNote": "Answer: tap ⬆️ Up FIVE times, then GO; the repetition is deliberate. The tedium plants the wish for a shortcut that the Repeat loop answers next step. Count the five taps out loud together and act tired, but don't reveal the loop yet.",
+      "teacherKey": {
+        "teaches": "Five of the same block works, and the tedium is what makes a loop worth wanting."
       }
     },
     {
@@ -756,7 +782,11 @@
           }
         ]
       },
-      "introducesConcept": "loops"
+      "introducesConcept": "loops",
+      "teacherNote": "Answer: tap 🔁 Repeat FIRST, then ⬆️ Up so it hops inside the loop's mouth; the level allows only 2 blocks, so five Ups cannot pass. Their first loop: one block that does many moves. Watch for Up tapped before Repeat, stacking Ups outside; the fix is always Repeat first.",
+      "teacherKey": {
+        "teaches": "A loop is one block that does the same move many times over."
+      }
     },
     {
       "id": "blast-off",
@@ -798,7 +828,8 @@
             "teacherNote": "Recap warmly. Ask the class which idea was their favourite."
           }
         ]
-      }
+      },
+      "teacherNote": "Answer: nothing to build, tap the button to save the fixed rocket to the Portfolio. Recap by asking, not telling: 'what woke Robo up? what did Repeat do?' Name the three ideas out loud (GO is an event, steps run in order, one Repeat is a loop) and celebrate every child by name."
     }
   ]
 }

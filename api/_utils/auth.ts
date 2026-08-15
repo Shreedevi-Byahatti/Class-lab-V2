@@ -4,6 +4,7 @@
 // the ADMIN_EMAILS env (bootstrap for the owner — no invite row needed).
 import type { Request, Response, NextFunction } from "express";
 import { supabaseAuth, supabaseAdmin } from "./supabase.js";
+import { inviteManagerSet } from "./inviteManagers.js";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -25,6 +26,24 @@ const ADMIN_EMAILS = new Set(
 
 export function isAdminEmail(email: string | undefined): boolean {
   return !!email && ADMIN_EMAILS.has(email.toLowerCase());
+}
+
+/**
+ * May this email send/manage teacher invites? True for full admins
+ * (ADMIN_EMAILS) OR anyone an admin has granted via the invite_managers
+ * table (migration 020). Async because the grant list is read through a
+ * short-TTL cache; fail-closed — a read error grants NO extra access, so
+ * this only ever widens access when the DB confirms the grant.
+ *
+ * NOTE: this gates USING the Invites page. Editing WHO can manage (the
+ * invite_managers list itself) stays admin-only — see auth.routes.ts, so
+ * an invite-manager can't escalate.
+ */
+export async function canManageInvites(email: string | undefined): Promise<boolean> {
+  if (isAdminEmail(email)) return true;
+  if (!email) return false;
+  const set = await inviteManagerSet();
+  return set.has(email.toLowerCase());
 }
 
 // Teacher lookups hit the DB; cache positives briefly so every API call

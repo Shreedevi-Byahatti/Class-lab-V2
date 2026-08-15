@@ -16,7 +16,7 @@
     {
       "name": "style.css",
       "language": "css",
-      "starter": ":root { --theme: {theme_color}; }\n.topbar { background: #c8ccd8; color: #fff; padding: 16px 18px; }\n.topbar h1 { margin: 0; font-size: 20px; }\n"
+      "starter": ":root { --theme: {theme_color}; }\n.topbar { background: #c8ccd8; color: #fff; padding: 16px 18px; }\n.topbar h1 { margin: 0; font-size: 20px; }\n\n/* ── PICK ONE LOOK ─────────────────────────────────────\n   Three ready-made looks for your planner. SUNNY is on.\n   NIGHT and MINT are asleep inside comment marks — move\n   the marks so exactly ONE look is awake.\n   (A look = background + accent + font.) */\n\n/* LOOK 1 — SUNNY ☀️ (on) */\nbody { background: #fff6e3; font-family: \"Comic Sans MS\", \"Marker Felt\", \"Segoe UI\", system-ui, sans-serif; }\n#list li { border-left: 6px solid #ffb703; }\n\n/* LOOK 2 — NIGHT 🌙 (asleep)\nbody { background: #1d2340; color: #f3f5ff; font-family: \"Trebuchet MS\", \"Segoe UI\", system-ui, sans-serif; }\n#list li { background: #2a315c; color: #f3f5ff; border-left: 6px solid #7c93ff; }\n*/\n\n/* LOOK 3 — MINT 🌿 (asleep)\nbody { background: #e9f9f1; font-family: Georgia, \"Times New Roman\", serif; }\n#list li { border-left: 6px solid #2f9e44; }\n*/\n"
     },
     {
       "name": "script.js",
@@ -31,8 +31,18 @@
       "Styling with CSS selectors and a theme colour",
       "Handling clicks and form events"
     ],
-    "concepts": ["web-app-anatomy", "html-structure", "css-styling", "dom-events", "shipping-an-app"],
-    "tools": ["Block canvas", "Live phone preview", "See-the-code panel"]
+    "concepts": [
+      "web-app-anatomy",
+      "html-structure",
+      "css-styling",
+      "dom-events",
+      "shipping-an-app"
+    ],
+    "tools": [
+      "Block canvas",
+      "Live phone preview",
+      "See-the-code panel"
+    ]
   },
   "tasks": [
     {
@@ -41,10 +51,17 @@
       "stepType": "story",
       "whatYoullLearn": "Every app is three files: HTML bones, CSS skin, JavaScript brain.",
       "introducesConcept": "web-app-anatomy",
-      "conceptIds": ["web-app-anatomy"],
+      "conceptIds": [
+        "web-app-anatomy"
+      ],
       "instructions": "Watch the quick story, then tap **Start building**.",
+      "teacherNote": "Nothing to build; the story frames the lesson: every app is three files, HTML bones, CSS skin, JavaScript brain. The check lands the first mapping: index.html is the structure. Have kids say bones/skin/brain with the three file names out loud before moving on.",
       "estimatedMinutes": 3,
-      "cta": { "action": "next", "label": "Start building", "hint": "You'll pick your planner next" },
+      "cta": {
+        "action": "next",
+        "label": "Start building",
+        "hint": "You'll pick your planner next"
+      },
       "theory": {
         "title": "What even IS an app?",
         "scene": "planner-three-files",
@@ -52,9 +69,23 @@
         "check": {
           "question": "An app is built from three files. Which one is the **structure**, the bones?",
           "options": [
-            { "label": "index.html", "correct": true, "feedback": "Yes! HTML is the bones: the structure and the words." },
-            { "label": "style.css", "correct": false, "feedback": "That is the skin (colours). The bones are index.html.", "misconception": "confuses structure with styling" },
-            { "label": "script.js", "correct": false, "feedback": "That is the brain (actions). The bones are index.html.", "misconception": "confuses structure with behaviour" }
+            {
+              "label": "index.html",
+              "correct": true,
+              "feedback": "Yes! HTML is the bones: the structure and the words."
+            },
+            {
+              "label": "style.css",
+              "correct": false,
+              "feedback": "That is the skin (colours). The bones are index.html.",
+              "misconception": "confuses structure with styling"
+            },
+            {
+              "label": "script.js",
+              "correct": false,
+              "feedback": "That is the brain (actions). The bones are index.html.",
+              "misconception": "confuses structure with behaviour"
+            }
           ]
         }
       }
@@ -64,8 +95,11 @@
       "title": "Design your planner",
       "stepType": "create",
       "whatYoullLearn": "Real apps start with data the user gives. Yours starts with your choices.",
-      "conceptIds": ["web-app-anatomy"],
+      "conceptIds": [
+        "web-app-anatomy"
+      ],
       "instructions": "Tap **Pick my planner** and fill the 3 boxes: type, colour, and your first task.",
+      "teacherNote": "Answer: three choices in the sheet, which planner, a theme colour, and a real first task; there are no wrong answers. The choices literally become the app: title and colour fill blanks in the code. Watch for throwaway first tasks ('aaa'): nudge for a real one from their week.",
       "estimatedMinutes": 3,
       "cta": {
         "action": "character-sheet",
@@ -73,9 +107,32 @@
         "kicker": "Make it yours",
         "title": "Design your planner 🗓️",
         "fields": [
-          { "key": "planner_title", "label": "Which planner?", "choices": ["My Weekly Timetable", "My Homework Tracker", "My Habit Tracker", "My Daily Routine"] },
-          { "key": "theme_color", "label": "Your theme colour", "choices": ["#4C6EF5", "#E8590C", "#2F9E44", "#9C36B5"] },
-          { "key": "first_item", "label": "Your first task", "placeholder": "e.g. Maths worksheet", "maxLength": 40 }
+          {
+            "key": "planner_title",
+            "label": "Which planner?",
+            "choices": [
+              "My Weekly Timetable",
+              "My Homework Tracker",
+              "My Habit Tracker",
+              "My Daily Routine"
+            ]
+          },
+          {
+            "key": "theme_color",
+            "label": "Your theme colour",
+            "choices": [
+              "#4C6EF5",
+              "#E8590C",
+              "#2F9E44",
+              "#9C36B5"
+            ]
+          },
+          {
+            "key": "first_item",
+            "label": "Your first task",
+            "placeholder": "e.g. Maths worksheet",
+            "maxLength": 40
+          }
         ]
       },
       "theory": {
@@ -89,10 +146,17 @@
       "stepType": "guided",
       "whatYoullLearn": "HTML wraps content in tags, and each block you drag IS one tag.",
       "introducesConcept": "html-structure",
-      "conceptIds": ["html-structure"],
+      "conceptIds": [
+        "html-structure"
+      ],
       "instructions": "Watch how the 3 files work, then tap **Start building** to open the block canvas.",
+      "teacherNote": "Answer: nothing to drag yet; read the three file blocks, then the HTML slice: a form wrapping a text box and an Add button, with the empty list BELOW the form. The key idea is nesting: tags wrap other tags. Trace the slice with a finger from <form> to </form> so inside-ness is seen, not told.",
       "estimatedMinutes": 4,
-      "cta": { "action": "next", "label": "Start building", "hint": "The block canvas opens next" },
+      "cta": {
+        "action": "next",
+        "label": "Start building",
+        "hint": "The block canvas opens next"
+      },
       "theory": {
         "title": "Your app is 3 files",
         "scene": "planner-html-tag",
@@ -100,9 +164,23 @@
         "check": {
           "question": "Look at the code above. Where do the **text box** and the **Add button** live?",
           "options": [
-            { "label": "Inside the form", "correct": true, "feedback": "Right, the form wraps the text box and the button." },
-            { "label": "Inside the list", "correct": false, "feedback": "The list is for finished tasks. Typing goes in the form.", "misconception": "confuses form and list" },
-            { "label": "On their own, outside every tag", "correct": false, "feedback": "They belong together, inside the form.", "misconception": "misses nesting" }
+            {
+              "label": "Inside the form",
+              "correct": true,
+              "feedback": "Right, the form wraps the text box and the button."
+            },
+            {
+              "label": "Inside the list",
+              "correct": false,
+              "feedback": "The list is for finished tasks. Typing goes in the form.",
+              "misconception": "confuses form and list"
+            },
+            {
+              "label": "On their own, outside every tag",
+              "correct": false,
+              "feedback": "They belong together, inside the form.",
+              "misconception": "misses nesting"
+            }
           ]
         }
       }
@@ -112,33 +190,187 @@
       "title": "A place to type",
       "stepType": "practice",
       "whatYoullLearn": "A form holds an input box and a button, so you can type a task and add it.",
-      "conceptIds": ["html-structure"],
+      "conceptIds": [
+        "html-structure"
+      ],
       "instructions": "Open the **HTML** drawer. Drag in the **add-a-task form**, then drop the **text box** and the **Add button** inside it. Press **✓ Check**.",
+      "teacherNote": "Answer: drag the add-a-task form into index.html's mouth, then drop the text box and the Add button INSIDE the form. Blocks click into the form the way tags wrap in the code. Watch for the box or button snapped BELOW the form as siblings; point back at the slice: 'what lives between <form> and </form>?'",
       "estimatedMinutes": 6,
-      "blockCanvas": { "toolbox": "web-html" },
-      "starterBlocks": {"blocks":{"languageVersion":0,"blocks":[{"type":"web_page","id":"page","x":24,"y":24,"fields":{"TITLE":"{planner_title}"}},{"type":"web_style","id":"style","x":360,"y":24},{"type":"web_script","id":"script","x":700,"y":24}]}},
+      "blockCanvas": {
+        "toolbox": "web-html"
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
       "hints": [
         "Open the 🧱 HTML drawer on the left. Drag the 📝 add-a-task form into the index.html block's mouth.",
         "Now drop the ⌨️ text box, then the 🔘 button, INSIDE the form (they click into the form's opening).",
         "Your phone should show a box and an Add button. Press ✓ Check."
       ],
-      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"add-btn\" && preview_ok"
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"add-btn\" && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "A form holds the text box and the Add button, so one tag wraps others."
+      }
     },
     {
       "id": "build-list",
       "title": "A place for tasks",
       "stepType": "practice",
       "whatYoullLearn": "A list is where your tasks will show up.",
-      "conceptIds": ["html-structure"],
+      "conceptIds": [
+        "html-structure"
+      ],
       "instructions": "Drag the **empty task list** in, just **below** the form. Press **✓ Check**.",
+      "teacherNote": "Answer: the empty task list block snaps UNDER the form, a sibling, not inside it. Placement is the lesson: typing happens in the form, finished tasks land in this list. The phone gives little feedback either way, so check the canvas itself: list below the form, not swallowed by it.",
       "estimatedMinutes": 4,
-      "blockCanvas": { "toolbox": "web-html" },
+      "blockCanvas": {
+        "toolbox": "web-html"
+      },
       "hints": [
         "In the 🧱 HTML drawer, grab the 📋 empty task list block.",
         "Snap it UNDER the form (not inside it). It is a sibling of the form.",
         "The phone now has an empty space where tasks will appear. Press ✓ Check."
       ],
-      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok"
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "Placement is meaning: the list sits below the form, not inside it."
+      }
     },
     {
       "id": "make-it-yours-teach",
@@ -146,19 +378,39 @@
       "stepType": "guided",
       "whatYoullLearn": "CSS styles the page: a selector picks what to style, a rule says how.",
       "introducesConcept": "css-styling",
-      "conceptIds": ["css-styling"],
+      "conceptIds": [
+        "css-styling"
+      ],
       "instructions": "See how CSS works, then tap **Paint it**.",
+      "teacherNote": "Answer: read only; a CSS rule is a selector (WHAT to style: .topbar) plus a declaration (HOW: background: var(--theme)). That two-part shape is all of CSS, and the next step snaps exactly these two blocks together. The sentence that sticks: 'WHO gets painted? .topbar. WITH what? your theme colour.'",
       "estimatedMinutes": 3,
-      "cta": { "action": "next", "label": "Paint it" },
+      "cta": {
+        "action": "next",
+        "label": "Paint it"
+      },
       "theory": {
         "title": "Make it yours",
         "body": "Your app works, but it is grey. Time to give it **your** colour. That is the job of CSS, the **skin** of your app.\n\n## A CSS rule = selector + declaration\n\nEvery CSS rule has two parts:\n\n- a **selector** that picks *what* to style\n- a **declaration** that says *how* to style it\n\nHere is a rule that paints the top bar:\n\n```css\n.topbar {\n  background: var(--theme);\n}\n```\n\n`.topbar` is the selector: it points at the bar across the top of your app. `background: var(--theme)` is the declaration: it fills that bar with the theme colour you picked. You will snap these two parts together as blocks.",
         "check": {
           "question": "In `.topbar { background: var(--theme); }`, which part is the **selector**?",
           "options": [
-            { "label": ".topbar", "correct": true, "feedback": "Yes! `.topbar` picks WHAT to paint (the top bar)." },
-            { "label": "background: var(--theme)", "correct": false, "feedback": "That is the declaration, the HOW. The selector is `.topbar`.", "misconception": "swaps selector and declaration" },
-            { "label": "the { } brackets", "correct": false, "feedback": "The brackets just hold the rule. The selector is `.topbar`.", "misconception": "misreads syntax" }
+            {
+              "label": ".topbar",
+              "correct": true,
+              "feedback": "Yes! `.topbar` picks WHAT to paint (the top bar)."
+            },
+            {
+              "label": "background: var(--theme)",
+              "correct": false,
+              "feedback": "That is the declaration, the HOW. The selector is `.topbar`.",
+              "misconception": "swaps selector and declaration"
+            },
+            {
+              "label": "the { } brackets",
+              "correct": false,
+              "feedback": "The brackets just hold the rule. The selector is `.topbar`.",
+              "misconception": "misreads syntax"
+            }
           ]
         }
       }
@@ -168,16 +420,104 @@
       "title": "Paint your planner",
       "stepType": "practice",
       "whatYoullLearn": "Paint the top bar with your theme colour using a CSS rule.",
-      "conceptIds": ["css-styling"],
-      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**.",
+      "conceptIds": [
+        "css-styling"
+      ],
+      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**. Your app already wears the **Sunny** look — two more looks hide in style.css.",
+      "teacherNote": "Answer: a style { } rule in style.css, selector left as .topbar, a declaration set to background : their theme colour; the grey bar turns theirs instantly. The selector picks the bar, the declaration paints it. When 'nothing changed', the declaration is outside the rule or the selector was edited; ask 'WHO does your rule point at?'",
       "estimatedMinutes": 6,
-      "blockCanvas": { "toolbox": "web-html-css" },
+      "blockCanvas": {
+        "toolbox": "web-html-css"
+      },
       "hints": [
         "Open the 🎨 CSS drawer. Drag a **style { }** block into the style.css block. Keep the selector as `.topbar`.",
         "Inside that rule, drop a declaration and set it to **background : your colour**.",
-        "The top bar turns your colour in the phone! Press ✓ Check."
+        "The top bar turns your colour in the phone! Press ✓ Check.",
+        "Want a whole new look? Tap **See the code** and find PICK ONE LOOK in style.css: **Sunny** ☀️ is on, and **Night** 🌙 and **Mint** 🌿 are asleep in the comments. Ask your teacher to move the comment marks to wake a different one."
       ],
-      "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok"
+      "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "A CSS rule is two parts: the selector picks what, the declaration says how."
+      }
     },
     {
       "id": "events-teach",
@@ -185,10 +525,16 @@
       "stepType": "guided",
       "whatYoullLearn": "JavaScript listens for events (like a click) and then changes the page.",
       "introducesConcept": "dom-events",
-      "conceptIds": ["dom-events"],
+      "conceptIds": [
+        "dom-events"
+      ],
       "instructions": "Learn how buttons come alive, then tap **Wire it up**.",
+      "teacherNote": "Answer: read only; the six steps of the Add handler in order: stop the reload, get the typed text, MAKE a row, fill it, add it to the list, clear the box. You must make the row before you can fill or add it. Have them read the six aloud once, they stack these exact blocks next step.",
       "estimatedMinutes": 4,
-      "cta": { "action": "next", "label": "Wire it up" },
+      "cta": {
+        "action": "next",
+        "label": "Wire it up"
+      },
       "theory": {
         "title": "Make it DO things",
         "scene": "planner-events",
@@ -196,9 +542,23 @@
         "check": {
           "question": "You want a new task to appear in the list. Which step has to happen **first**?",
           "options": [
-            { "label": "Make a new row", "correct": true, "feedback": "Right, you have to make the row before you can fill it or add it." },
-            { "label": "Add the row to the list", "correct": false, "feedback": "You can only add a row after you have made it.", "misconception": "adds before creating" },
-            { "label": "Clear the text box", "correct": false, "feedback": "That comes last, after the task is safely in the list.", "misconception": "reverses the order" }
+            {
+              "label": "Make a new row",
+              "correct": true,
+              "feedback": "Right, you have to make the row before you can fill it or add it."
+            },
+            {
+              "label": "Add the row to the list",
+              "correct": false,
+              "feedback": "You can only add a row after you have made it.",
+              "misconception": "adds before creating"
+            },
+            {
+              "label": "Clear the text box",
+              "correct": false,
+              "feedback": "That comes last, after the task is safely in the list.",
+              "misconception": "reverses the order"
+            }
           ]
         }
       }
@@ -208,35 +568,182 @@
       "title": "Make Add work",
       "stepType": "practice",
       "whatYoullLearn": "When Add is pressed, build a task row and drop it into the list.",
-      "conceptIds": ["dom-events"],
+      "conceptIds": [
+        "dom-events"
+      ],
       "instructions": "Open the **JavaScript** drawer. Drop in **▶ when the Add form is sent**, then stack the steps inside it in order. Press **✓ Check**, then type a task! (Stuck on the order? Tap **💡 Hint**.)",
+      "teacherNote": "Answer: the when-the-Add-form-is-sent block goes into script.js with the six steps stacked inside in order (stop reload, get text, make row, fill row, add row, clear box), then type a task and press Add. When Add does nothing, steps are out of order or outside the handler: walk the stack with a finger against the six-step list.",
       "estimatedMinutes": 8,
-      "blockCanvas": { "toolbox": "web-all" },
+      "blockCanvas": {
+        "toolbox": "web-all"
+      },
       "hints": [
         "Start with ▶ when the Add form is sent (in the 🧠 JavaScript drawer). Drop it into the script.js block.",
         "Inside it, stack top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
         "Order matters: you must 🆕 MAKE the row before you can ✍️ fill it or ➕ add it. Then in the phone, type your first task and press Add!"
       ],
-      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok"
+      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_on_add",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_stop_reload",
+                          "next": {
+                            "block": {
+                              "type": "web_get_typed",
+                              "next": {
+                                "block": {
+                                  "type": "web_make_row",
+                                  "next": {
+                                    "block": {
+                                      "type": "web_put_words",
+                                      "next": {
+                                        "block": {
+                                          "type": "web_add_to_list",
+                                          "next": {
+                                            "block": {
+                                              "type": "web_clear_box"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "An event ties code to something the user does, here submitting the Add form."
+      }
     },
     {
       "id": "crossoff-teach",
       "title": "Cross it off",
       "stepType": "guided",
       "whatYoullLearn": "A class is a label; JavaScript adds it on a tap and CSS styles anything wearing it.",
-      "conceptIds": ["dom-events", "css-styling"],
+      "conceptIds": [
+        "dom-events",
+        "css-styling"
+      ],
       "instructions": "See how a tap crosses a task off, then tap **Wire it up**.",
+      "teacherNote": "Answer: read only; a class is a label: JavaScript toggles 'done' on the tapped task, and a CSS rule draws the strike-through on anything wearing it. JS adds the label, CSS draws the line, a second tap un-crosses. If kids think the tap draws the line, ask 'which file knows how things LOOK?'",
       "estimatedMinutes": 3,
-      "cta": { "action": "next", "label": "Wire it up" },
+      "cta": {
+        "action": "next",
+        "label": "Wire it up"
+      },
       "theory": {
         "title": "Cross it off",
         "body": "One more touch: tapping a done task should **cross it off**. This is JavaScript and CSS working **together**.\n\n## A class is a label\n\nA **class** is a label you can add to or remove from anything on the page. When a task is tapped, JavaScript adds a `done` label to it:\n\n```javascript\nlist.addEventListener(\"click\", function (e) {\n  if (e.target.tagName === \"LI\") {\n    e.target.classList.toggle(\"done\"); // add the label, or take it off\n  }\n});\n```\n\n`toggle` means: if the label is not there, add it; if it is, take it off, so a second tap **un**-crosses the task.\n\n## CSS styles the label\n\nJavaScript only adds the label. To actually draw the line, CSS styles anything wearing the `done` label:\n\n```css\n.done {\n  text-decoration: line-through;\n}\n```\n\nSo a tap adds the label, and this rule draws the line. Two files, one effect.",
         "check": {
           "question": "Tapping a task adds a **done** label to it. What actually draws the line through it?",
           "options": [
-            { "label": "A CSS rule that styles anything with the done label", "correct": true, "feedback": "Right, JavaScript adds the label and CSS draws the line." },
-            { "label": "The tap itself draws the line", "correct": false, "feedback": "The tap only adds the label, CSS draws the line.", "misconception": "thinks the event draws the style" },
-            { "label": "JavaScript draws the line dot by dot", "correct": false, "feedback": "JavaScript just adds the label, styling is CSS's job.", "misconception": "assigns styling to JS" }
+            {
+              "label": "A CSS rule that styles anything with the done label",
+              "correct": true,
+              "feedback": "Right, JavaScript adds the label and CSS draws the line."
+            },
+            {
+              "label": "The tap itself draws the line",
+              "correct": false,
+              "feedback": "The tap only adds the label, CSS draws the line.",
+              "misconception": "thinks the event draws the style"
+            },
+            {
+              "label": "JavaScript draws the line dot by dot",
+              "correct": false,
+              "feedback": "JavaScript just adds the label, styling is CSS's job.",
+              "misconception": "assigns styling to JS"
+            }
           ]
         }
       }
@@ -246,16 +753,167 @@
       "title": "Cross it off",
       "stepType": "practice",
       "whatYoullLearn": "Tapping a task marks it done, and CSS shows it struck through.",
-      "conceptIds": ["dom-events", "css-styling"],
+      "conceptIds": [
+        "dom-events",
+        "css-styling"
+      ],
       "instructions": "Two parts: drop **let a tap cross off a task** from **JavaScript**, then add a **CSS** rule for `.done` with **text-decoration: line-through**. Press **✓ Check**, then tap a task!",
+      "teacherNote": "Answer: two parts, drop 'let a tap cross off a task' into script.js (a sibling of the Add handler), then a second CSS rule with selector .done and text-decoration : line-through. The tap only adds 'done'; the CSS rule draws the line. When 'nothing happened', one half is missing: ask 'is the label going ON? is anything STYLING it?'",
       "estimatedMinutes": 7,
-      "blockCanvas": { "toolbox": "web-all" },
+      "blockCanvas": {
+        "toolbox": "web-all"
+      },
       "hints": [
         "In the 🧠 JavaScript drawer, drop ☑️ let a tap cross off a task into the script.js block (a sibling of your Add handler).",
         "In the 🎨 CSS drawer, add another style { } rule. Set the selector to `.done` and give it text-decoration : cross out (line-through).",
         "Press ✓ Check, then tap a task in the phone, and it strikes through! Tap again to undo."
       ],
-      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_contains:line-through && preview_ok"
+      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_contains:line-through && preview_ok",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_rule",
+                        "fields": {
+                          "SEL": ".done"
+                        },
+                        "inputs": {
+                          "BODY": {
+                            "block": {
+                              "type": "web_decl",
+                              "fields": {
+                                "PROP": "text-decoration",
+                                "VAL": "line-through"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_on_add",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_stop_reload",
+                          "next": {
+                            "block": {
+                              "type": "web_get_typed",
+                              "next": {
+                                "block": {
+                                  "type": "web_make_row",
+                                  "next": {
+                                    "block": {
+                                      "type": "web_put_words",
+                                      "next": {
+                                        "block": {
+                                          "type": "web_add_to_list",
+                                          "next": {
+                                            "block": {
+                                              "type": "web_clear_box"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_cross_off"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "JavaScript adds the done label on a tap, and CSS draws the line through it."
+      }
     },
     {
       "id": "ship-it",
@@ -263,19 +921,40 @@
       "stepType": "celebrate",
       "whatYoullLearn": "You built all three layers (HTML, CSS and JavaScript) into one real app.",
       "introducesConcept": "shipping-an-app",
-      "conceptIds": ["shipping-an-app"],
+      "conceptIds": [
+        "shipping-an-app"
+      ],
       "instructions": "Add a few real tasks and cross some off in the phone. Then read the recap, answer the question, and tap **Ship my planner**.",
+      "teacherNote": "Answer: add a few real tasks, cross some off, answer the last check (shipping = finished and shared so people can use it), then tap Ship my planner; it downloads and lands in the Portfolio. Watch for shipping an empty planner: the demo moment is typing the real first task from the design step and watching their own app hold it.",
       "estimatedMinutes": 4,
-      "cta": { "action": "download-app", "label": "Ship my planner", "hint": "Downloads your app + saves it to your Portfolio" },
+      "cta": {
+        "action": "download-app",
+        "label": "Ship my planner",
+        "hint": "Downloads your app + saves it to your Portfolio"
+      },
       "theory": {
         "title": "Ship your planner 🚀",
         "body": "Bones, skin, and brain: you built all three. This is a real app, and you made it by hand.\n\n![You built a real app](/demo/planner/celebrate.png){full}\n\n## Look what you built\n\nYou used the same skills that build **every** website:\n\n- **HTML** gave it structure: a form, a text box, and a list\n- **CSS** gave it your colour and the cross-off style\n- **JavaScript** gave it actions: listen for a tap, make a row, cross it off\n\nAdd a few real tasks for tomorrow and cross some off in the phone. Then answer one last question and ship it.\n\n## What is next\n\nYour planner could keep growing: due dates, reminders, sharing with a friend. Every big app started right where you are now.",
         "check": {
           "question": "What does it mean to **ship** your app?",
           "options": [
-            { "label": "Finish it and share it so other people can use it", "correct": true, "feedback": "Yes! Shipping means it is done enough for real people to use." },
-            { "label": "Post it to a friend in a box", "correct": false, "feedback": "Not that kind of shipping, it means putting your app out for people to use.", "misconception": "takes 'ship' literally" },
-            { "label": "Delete it and start again", "correct": false, "feedback": "The opposite, shipping is sharing your finished app.", "misconception": "confuses ship with discard" }
+            {
+              "label": "Finish it and share it so other people can use it",
+              "correct": true,
+              "feedback": "Yes! Shipping means it is done enough for real people to use."
+            },
+            {
+              "label": "Post it to a friend in a box",
+              "correct": false,
+              "feedback": "Not that kind of shipping, it means putting your app out for people to use.",
+              "misconception": "takes 'ship' literally"
+            },
+            {
+              "label": "Delete it and start again",
+              "correct": false,
+              "feedback": "The opposite, shipping is sharing your finished app.",
+              "misconception": "confuses ship with discard"
+            }
           ]
         }
       }

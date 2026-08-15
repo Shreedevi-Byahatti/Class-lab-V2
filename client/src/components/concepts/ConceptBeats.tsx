@@ -653,8 +653,10 @@ export function QuestionPanel({
   return (
     <div className="h-full w-full flex flex-col items-center p-4 overflow-y-auto">
       {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
-       *  overflows a short canvas (justify-center clips the question off the top). */}
-      <div className="my-auto w-full flex flex-col items-center gap-3">
+       *  overflows a short canvas (justify-center clips the question off the top).
+       *  Figure questions reserve the "tap an answer" chip band up top — their
+       *  taller column otherwise rises under the absolutely-positioned chip. */}
+      <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks || beat.figure ? { paddingTop: 30 } : undefined}>
       {/* The question lives INSIDE the frame, above the options. Font is fluid
        *  (clamp) so it scales down on phones/tablets and never overflows; the
        *  balanced wrap keeps it to tidy lines. */}
@@ -669,6 +671,13 @@ export function QuestionPanel({
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
           number line), never floating text. */}
       {beat.figure ? <QuestionFigure figure={beat.figure} /> : null}
+      {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
+          question asks about, rendered by Blockly — loose stacks shown loose. */}
+      {/* Question beats share the 420-design-unit card with a stem + 3 options
+          + feedback — a 206px figure blows that budget at short panel heights
+          (chip/stem collision, option 3 clipped). 150px keeps every figure
+          question inside the fit-box formula; Learn beats keep the full size. */}
+      {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
         {order.map((i) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
@@ -748,7 +757,7 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
  * block defs are dynamic-imported so this costs nothing on lessons that never use
  * it, and it fails soft (renders nothing) if a block type isn't registered.
  */
-function BlockBeat({ blocks }: { blocks: unknown }) {
+function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   const [svg, setSvg] = useState<string>("");
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(blocks);
@@ -762,6 +771,9 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
         const Blockly = await import("blockly/core");
         await import("blockly/blocks"); // register standard shadow blocks (math_number, controls_if)
         await import("@/lib/blockly/blocks-archery"); // register the archery block defs
+        // register the shootout block defs (the World Cup quiz code figures)
+        await import("@/lib/blockly/blocks-shootout");
+        await import("@/lib/blockly/blocks-shootout-events");
         if (cancelled) return; // unmounted during the async imports — don't inject
         hidden = document.createElement("div");
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
@@ -769,28 +781,45 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const injected = Blockly.inject(hidden, { renderer: "zelos", readOnly: true, sounds: false, trashcan: false, move: { scrollbars: false, drag: false, wheel: false } }) as any;
         ws = injected as PreviewWs;
-        // Append the FIRST top block at the origin (transform-free) and capture its
-        // own svgRoot — the proven useBlockPreviews technique. (Loading a whole
-        // workspace instead puts a transform on the canvas that misaligns the bbox.)
+        // Append EACH top block at the origin (transform-free) and capture its
+        // own svgRoot + bbox — the proven useBlockPreviews technique. (Loading a
+        // whole workspace instead puts a transform on the canvas that misaligns
+        // the bbox.) Multiple top stacks — e.g. the L9 "loose block below the
+        // whistle hat" figure — are then STACKED vertically in the output SVG,
+        // so the figure honestly shows a disconnected block as disconnected.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const state = blocks as any;
         const list = state?.blocks?.blocks ?? (state?.type ? [state] : []);
         if (!list.length) throw new Error("no blocks");
-        const first = { ...list[0] }; delete first.x; delete first.y;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const block = Blockly.serialization.blocks.append(first, injected) as any;
-        block?.render?.();
-        const svgRoot: SVGGElement | undefined = block?.getSvgRoot?.();
-        if (!svgRoot) throw new Error("no svgRoot");
-        const bbox = svgRoot.getBBox();
-        if (bbox.width < 1 || bbox.height < 1) throw new Error("empty render");
         const defs = injected.getParentSvg().querySelector("defs")?.outerHTML ?? "";
-        const pad = 6;
-        const vbW = bbox.width + pad * 2, vbH = bbox.height + pad * 2;
+        const shots: { svg: string; w: number; h: number; x: number; y: number }[] = [];
+        for (const raw of list) {
+          const one = { ...raw }; delete one.x; delete one.y;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const block = Blockly.serialization.blocks.append(one, injected) as any;
+          block?.render?.();
+          const svgRoot: SVGGElement | undefined = block?.getSvgRoot?.();
+          if (!svgRoot) throw new Error("no svgRoot");
+          const bbox = svgRoot.getBBox();
+          if (bbox.width < 1 || bbox.height < 1) throw new Error("empty render");
+          shots.push({ svg: svgRoot.outerHTML, w: bbox.width, h: bbox.height, x: bbox.x, y: bbox.y });
+          block?.dispose?.(false);
+        }
+        const pad = 6, gap = 10;
+        const vbW = Math.max(...shots.map((s) => s.w)) + pad * 2;
+        const vbH = shots.reduce((a, s) => a + s.h, 0) + gap * (shots.length - 1) + pad * 2;
+        let yCursor = pad;
+        const groups = shots
+          .map((s) => {
+            const g = `<g transform="translate(${pad - s.x}, ${yCursor - s.y})">${s.svg}</g>`;
+            yCursor += s.h + gap;
+            return g;
+          })
+          .join("");
         const s =
           `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
-          `viewBox="${bbox.x - pad} ${bbox.y - pad} ${vbW} ${vbH}" ` +
-          `style="display:block;max-width:100%;height:auto;">${defs}${svgRoot.outerHTML}</svg>`;
+          `viewBox="0 0 ${vbW} ${vbH}" ` +
+          `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">${defs}${groups}</svg>`;
         if (!cancelled) setSvg(s);
       } catch (e) {
         if (!cancelled) setFailed(true);
@@ -804,7 +833,7 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: 210 }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 

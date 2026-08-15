@@ -28,6 +28,14 @@
 import * as Blockly from "blockly/core";
 import { javascriptGenerator, Order } from "blockly/javascript";
 
+// The worker wraps generated code in new Function("rt","registerTap",
+// "registerWhen","setVar", ...). A kid variable with one of those names emits
+// `var rt;` and shadows the runtime, killing the program. This module is in
+// EVERY codegen chunk (workspace, shared-app player, figures), so reserving
+// here protects all of them — blocks-shootout repeats it harmlessly for its
+// own graph.
+javascriptGenerator.addReservedWords("rt,registerTap,registerWhen,setVar");
+
 /** Default sprite picker option, replaced at runtime by the picked pet. */
 export const SPRITES = [
   ["my pet", "MY_PET"],

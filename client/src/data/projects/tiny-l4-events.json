@@ -135,6 +135,9 @@
       "intendedSolution": "when 🟢 flag → move ×5. The flag is the start signal; the moves carry Tiny to the flag.",
       "commonError": "Forgets to stack enough move blocks to reach the flag.",
       "teacherNote": "Just the START event here, the flag runs the moves. Keep it simple before the dodging begins.",
+      "teacherKey": {
+        "teaches": "The green flag is a when: it starts the code, and the moves do the walking."
+      },
       "hints": [
         "Stack ➡️ move blocks under the green flag, one for each tile.",
         "Press ▶ to send Tiny across."
@@ -200,6 +203,9 @@
       "intendedSolution": "The moves are seeded. Add a SEPARATE rule: when 💧 a drip → hop aside. The one rule fires at BOTH drips automatically.",
       "commonError": "Puts hop under the flag instead of in its own when-drip rule.",
       "teacherNote": "The reactive event, and the big idea: ONE rule fires at EVERY drip. The world (sink) triggers it, not the kid, no tapping.",
+      "teacherKey": {
+        "teaches": "One rule fires every time its signal happens, with nobody pressing anything."
+      },
       "hints": [
         "Drag a 'when 💧 a drip' block onto the canvas, it's its OWN rule.",
         "Drop 🤸 hop aside inside it, then press ▶."
@@ -411,6 +417,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "A rule waits for its own signal, while a stack of moves just runs in order."
       }
     },
     {
@@ -432,6 +441,9 @@
       "intendedSolution": "The moves are seeded. Add when 🪥 clutter → jump over. A DIFFERENT signal, so it needs its own rule.",
       "commonError": "Reuses the drip rule, clutter needs its own 'when 🪥' rule.",
       "teacherNote": "A second kind of event. A new signal (clutter) needs its own when-rule, with a fitting action (jump).",
+      "teacherKey": {
+        "teaches": "A different signal needs its own rule, with an action that fits that hazard."
+      },
       "hints": [
         "Clutter is a different hazard, it needs its OWN 'when 🪥 clutter' rule.",
         "Drop ⤴️ jump over inside it."
@@ -551,6 +563,9 @@
       "intendedSolution": "The moves are seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
       "commonError": "Builds only one rule, so Tiny fails at the other hazard.",
       "teacherNote": "The peak: TWO events working together. Each 'when' waits for its own signal and fires every time.",
+      "teacherKey": {
+        "teaches": "Two rules wait side by side, each firing only on the signal it listens for."
+      },
       "hints": [
         "You need TWO rules: one for 💧 drips, one for 🪥 clutter.",
         "when 💧 → hop, and when 🪥 → jump."
@@ -736,6 +751,9 @@
       "intendedSolution": "Put 'hop aside' inside the empty 'when 💧 a drip' rule, so it actually does something.",
       "commonError": "Adds hop outside the when-drip rule, or changes the walk.",
       "teacherNote": "Debug an event. The when-drip rule is EMPTY, so it never registers, Tiny walks into the drip. Drop hop aside inside.",
+      "teacherKey": {
+        "teaches": "A rule with nothing inside still fires, it just has nothing to do."
+      },
       "hints": [
         "Run it, Tiny splashes because the drip rule is empty.",
         "Drop 🤸 hop aside INSIDE the 'when 💧 a drip' block."
@@ -1065,6 +1083,9 @@
             ]
           }
         ]
+      },
+      "teacherKey": {
+        "teaches": "When this, do that: rules react, while the ordered moves are what carry Tiny."
       }
     },
     {

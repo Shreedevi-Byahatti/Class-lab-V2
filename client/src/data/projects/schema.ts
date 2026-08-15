@@ -526,6 +526,12 @@ const ShootoutConfig = z
      *  blue kit; the final wears "strikerChampion", the gold champion recolor;
      *  "strikerGirl" is the girl penalty taker, same kit + poses). */
     strikerSheet: z.enum(["striker", "strikerChampion", "strikerGirl"]).optional(),
+    /** (C2 · true student variables) which sim slots a student-CREATED Blockly
+     *  variable may drive in this task. Unset = variables have no sim effect
+     *  (every pre-variables lesson is unchanged). `first-firm-shot` authors
+     *  ["power"]; `past-the-keeper` authors ["aim","power"]. Routing (name →
+     *  value-kind → single-slot) lives in shootoutSim.routeShootoutVar. */
+    variableSlots: z.array(z.enum(["power", "aim"])).nonempty().optional(),
     /** (P2 Act 2) the referee drives the rounds and fires the kid's registered
      *  event handlers (when-whistle / when-I-receive). */
     worldDriven: z.boolean().optional(),
@@ -739,6 +745,11 @@ const TheoryBeat = z.object({
    *  problem is CONCRETE (the child SEES the pizzas / number line being asked
    *  about) instead of floating text. Reuses the shared fraction diagram kit. */
   figure: TheoryFigure.optional(),
+  /** Real Blockly render on a QUESTION beat: a workspace serialization (same
+   *  shape as solutionBlocks, may hold several top-level stacks) shown as the
+   *  ACTUAL blocks the question asks about — e.g. the L9 whistle-hat vs
+   *  loose-block trace item. Same BlockBeat renderer as `explainer.blocks`. */
+  blocks: z.unknown().optional(),
   /** ASSESSMENT METADATA (question beats). `concept`: the ONE registry concept
    *  this item checks (mastery attribution). `level`: cognitive demand,
    *  recognize (recall) < apply (use it) < reason (debug/predict/choose).
@@ -925,9 +936,13 @@ const SuggestedTool = z
 const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
   "stepType", "facets", "difficulty", "track", "success", "intendedSolution",
-  "commonError", "paletteGate", "teacherNote", "interaction", "rescuesFriend",
+  "commonError", "paletteGate", "teacherNote", "teacherKey", "interaction", "rescuesFriend",
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
-  "theory", "cta",
+  // solutionBlocks belongs here too: a text-coding step can carry a BLOCK
+  // solution (the planner steps build on a block canvas and grade the emitted
+  // code), and omitting it made the strict check reject the teacher key's
+  // answer as a misspelling.
+  "solutionBlocks", "theory", "cta",
   // text-coding fields:
   "starterCode", "language", "validator", "quiz", "blockCanvas",
 ]);
@@ -976,6 +991,16 @@ const Task = z
     /** Teacher "cheat note" for a CODING step (facilitator guidance for the
      *  activity, how to run it, what to watch for). Never shown to the child. */
     teacherNote: z.string().optional(),
+    /** Structured teacher key (v2): the ONE plain line naming the idea this
+     *  step lands. It is the only authored field the key renders — the answer
+     *  itself is the step's solutionBlocks / intendedSolution, and a check
+     *  step's quiz answers are DERIVED from its own questions, never written
+     *  here (a restated answer drifts the moment the question is edited).
+     *  Never shown to the child. */
+    teacherKey: z
+      .object({ teaches: z.string().optional() })
+      .strict()
+      .optional(),
     /** Teach steps only: a hands-on micro-activity rendered in the RIGHT-rail
      *  stage (e.g. "tiny-step", tap a command, watch Tiny obey), while the
      *  center teaches. Keeps "doing" on the right where activities live. */

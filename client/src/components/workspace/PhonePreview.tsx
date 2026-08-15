@@ -13,25 +13,65 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { PREVIEW_MSG } from "@/lib/webPreview";
 
 export type PreviewMsg = { kind: "log" | "error"; text: string };
-export type PhonePreviewHandle = { run: (doc: string) => Promise<{ ok: boolean }> };
+export type PhonePreviewHandle = {
+  run: (doc: string, opts?: { force?: boolean }) => Promise<{ ok: boolean }>;
+};
+
+/** Tiny content hash (djb2-xor + length) — just enough to answer "did the
+ *  assembled srcDoc actually change since the last run?". Not cryptographic. */
+function hashDoc(s: string): string {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return `${s.length}:${h.toString(36)}`;
+}
 
 export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: PreviewMsg) => void }>(
   function PhonePreview({ onMessage }, ref) {
     const iframeRef = useRef<HTMLIFrameElement | null>(null);
     const [doc, setDoc] = useState<string>("");
-    const [runId, setRunId] = useState(0); // key bump → a FRESH iframe/window per Run
+    const [runId, setRunId] = useState(0); // key bump → a FRESH iframe/window per SOURCE change
     // Per-run resolution: `errored` flips if the shim posts an error before "loaded".
-    const pending = useRef<{ resolve: (r: { ok: boolean }) => void; errored: boolean } | null>(null);
+    const pending = useRef<{ resolve: (r: { ok: boolean }) => void; errored: boolean; hash: string } | null>(null);
+    // The last doc actually mounted + its load verdict. A run() whose doc hashes
+    // the same is a NO-OP: WebBlockLab re-emits on every block nudge (~250ms
+    // debounce) and each nudge used to key-bump → remount → a fresh window that
+    // destroyed the kid's runtime DOM (tasks they'd typed into their own app).
+    // Now only a REAL source change remounts; an unchanged re-Run resolves with
+    // the previous load verdict and leaves the running app alone.
+    const lastRun = useRef<{ hash: string; ok: boolean } | null>(null);
 
     useImperativeHandle(ref, () => ({
-      run(nextDoc: string) {
+      run(nextDoc: string, opts?: { force?: boolean }) {
+        const hash = hashDoc(nextDoc);
+        // force = an explicit ▶️ Run press: always remount, even on unchanged
+        // source. Without it a kid whose app wedged AFTER load (runtime error,
+        // self-broken DOM) would have no restart path — the hash dedupe below
+        // exists only to absorb WebBlockLab's automatic ~250ms re-emits.
+        if (!opts?.force) {
+          if (pending.current?.hash === hash) {
+            // Same source already mounting — piggyback on the pending verdict.
+            const p = pending.current;
+            return new Promise<{ ok: boolean }>((resolve) => {
+              const orig = p.resolve;
+              p.resolve = (r) => { orig(r); resolve(r); };
+            });
+          }
+          if (!pending.current && lastRun.current?.hash === hash) {
+            return Promise.resolve({ ok: lastRun.current.ok });
+          }
+        }
         return new Promise<{ ok: boolean }>((resolve) => {
-          pending.current = { resolve, errored: false };
+          // A NEW source superseding a still-loading one: settle the old
+          // promise now (its document is being torn down) so no caller —
+          // e.g. runWeb's await — hangs forever on it.
+          if (pending.current) pending.current.resolve({ ok: !pending.current.errored });
+          pending.current = { resolve, errored: false, hash };
           setDoc(nextDoc);
           setRunId((n) => n + 1);
           // Backstop: if the iframe never posts "loaded", settle by timeout.
           window.setTimeout(() => {
-            if (pending.current) {
+            if (pending.current?.hash === hash) {
+              lastRun.current = { hash, ok: !pending.current.errored };
               pending.current.resolve({ ok: !pending.current.errored });
               pending.current = null;
             }
@@ -49,6 +89,7 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
         if (!d || d.__tag !== PREVIEW_MSG) return;
         if (d.kind === "loaded") {
           if (pending.current) {
+            lastRun.current = { hash: pending.current.hash, ok: !pending.current.errored };
             pending.current.resolve({ ok: !pending.current.errored });
             pending.current = null;
           }
@@ -108,12 +149,16 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
               <span>▮▮▮ ⌁</span>
             </div>
             <iframe
-              key={runId} /* fresh document + fresh window each Run */
+              key={runId} /* fresh document + fresh window per SOURCE change (see run()) */
               ref={iframeRef}
               title="App preview"
               sandbox="allow-scripts" /* NO allow-same-origin → fully isolated */
               srcDoc={doc}
-              style={{ width: 216, height: 384, border: 0, display: "block", background: "#fff" }}
+              /* Viewport-aware height: full 384px on tall monitors (100vh-460 ≥ 384
+                 from ~844px viewports up, i.e. unchanged there); shrinks down to
+                 300px on short laptops so the rail's step instructions above the
+                 pinned phone keep their min-height instead of collapsing (G5/H3). */
+              style={{ width: 216, height: "clamp(300px, calc(100vh - 460px), 384px)", border: 0, display: "block", background: "#fff" }}
             />
           </div>
         </div>

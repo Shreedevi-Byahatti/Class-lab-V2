@@ -1,7 +1,7 @@
 {
   "id": "archery-game",
   "title": "Hawkeye: One Night to Save the City",
-  "subtitle": "Relight the city's beacons and beat the Shadow to dawn!",
+  "subtitle": "Relight the city's signal lights and beat the Shadow to dawn!",
   "ageBand": "5-6",
   "estimatedMinutes": 45,
   "thumbnail": "/demo/archery/onb-5-become.webp",
@@ -42,16 +42,16 @@
           {
             "type": "story",
             "image": "/demo/archery/p-blackout.png",
-            "imageDescription": "A dark, moonlit blackout skyline: the city plunged into darkness with only a lone distant beacon glowing.",
+            "imageDescription": "A dark, moonlit blackout skyline: the city plunged into darkness with only a lone distant signal light glowing.",
             "caption": "The city is going dark.\nOnly you can shoot.",
-            "say": "One by one, tower by tower, the city is going dark tonight, and nobody knows why. A masked rival called the Shadow is snuffing every beacon to work unseen before sunrise. High on the rooftops the veteran archer Vega is pinned down and cannot make the shots. But he has seen your eyes, and there are no sharper eyes in the city than yours."
+            "say": "One by one, tower by tower, the city is going dark tonight, and nobody knows why. A masked rival called the Shadow is snuffing every signal light to work unseen before sunrise. High on the rooftops the veteran archer Vega is pinned down and cannot make the shots. But he has seen your eyes, and there are no sharper eyes in the city than yours."
           },
           {
             "type": "story",
             "image": "/demo/archery/p-spotted.png",
             "imageDescription": "Vega, the veteran archer, kneels on a dark blacked-out rooftop and locks eyes with Cole, a hooded city kid.",
             "caption": "Vega picks you.\nOne night to save it.",
-            "say": "Vega swings across the gap and locks eyes with you. You have watched every shot I ever made, he says. Now the city needs YOUR eye. Light the beacons district by district and beat the Shadow to sunrise. Ready your bow, marksman. It starts now."
+            "say": "Vega swings across the gap and locks eyes with you. You have watched every shot I ever made, he says. Now the city needs YOUR eye. Light the signal lights district by district and beat the Shadow to sunrise. Ready your bow, marksman. It starts now."
           },
           {
             "type": "concept",
@@ -62,21 +62,22 @@
           }
         ],
         "body": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
-      }
+      },
+      "teacherNote": "Nothing to build: the Shadow is snuffing the signal lights and Vega recruits the player to relight the city by dawn. The five-skills slide (Aim, Power, Timing, Read, Signal) is the night's syllabus, name each one. Watch for skimming to the bow: the framing buys investment in the harder middle steps."
     },
     {
       "id": "light-the-first-beacon",
-      "title": "Light the Beacons",
+      "title": "Light the Signal Lights",
       "stepType": "practice",
       "estimatedMinutes": 5,
       "conceptIds": [
         "motion"
       ],
-      "instructions": "Add a glide block for each beacon, at (-50, 30) then (60, -40), then Run to light both.",
+      "instructions": "Add a glide block for each signal light, at (-50, 30) then (60, -40), then Run to light both.",
       "hints": [
-        "Two beacons glow, each with its own (x, y) label. Land your aim on BOTH.",
-        "Set the first glide to x -50, y 30 to match the first beacon's label.",
-        "Add a second glide to x 60, y -40 for the other beacon, then Run to light both."
+        "Two signal lights glow, each with its own (x, y) label. Land your aim on BOTH.",
+        "Set the first glide to x -50, y 30 to match the first signal light's label.",
+        "Add a second glide to x 60, y -40 for the other signal light, then Run to light both."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -94,7 +95,7 @@
         "requireBlockType": [
           "archery_glide"
         ],
-        "forcingHint": "Add a glide block for each beacon and land your aim on both.",
+        "forcingHint": "Add a glide block for each signal light and land your aim on both.",
         "reticle": {
           "drift": 0
         },
@@ -104,20 +105,20 @@
       },
       "toolbox": "archery-1",
       "theory": {
-        "title": "Light the First Beacon",
+        "title": "Light the First Signal Light",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-steady.png",
             "imageDescription": "Vega hands Cole his first bow on a rooftop range; the aim wobbles.",
-            "caption": "Two beacons to light.\nGlide onto each.",
-            "say": "Two dead beacons glow faint on the rooftops, each pinned to its own spot on the board and labelled with its (x, y). Your aim starts off to the side. Slide your reticle onto the first beacon, then the second, and both flicker awake. No shooting yet, tonight is all about the aim."
+            "caption": "Two signal lights to wake.\nGlide onto each.",
+            "say": "Two dead signal lights glow faint on the rooftops, each pinned to its own spot on the board and labelled with its (x, y). Your aim starts off to the side. Slide your aim ring onto the first signal light, then the second, and both flicker awake. No shooting yet, tonight is all about the aim."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "**Motion** + coordinates",
-              "text": "**x** moves your aim left and right, **y** moves it up and down. **(0, 0)** is dead centre. Read each beacon's (x, y) and glide to the same numbers.",
+              "text": "**x** moves your aim left and right, **y** moves it up and down. **(0, 0)** is dead centre. Read each signal light's (x, y) and glide to the same numbers.",
               "image": "/demo/archery/dg-coords.png"
             }
           },
@@ -125,7 +126,7 @@
             "type": "concept",
             "explainer": {
               "term": "This is the real block",
-              "text": "Drag **glide the arrow to x y** and type the beacon's numbers. In Python it is aim.move_to(x, y).",
+              "text": "Drag **glide the arrow to x y** and type the signal light's numbers. In Python it is aim.move_to(x, y).",
               "blocks": {
                 "blocks": {
                   "languageVersion": 0,
@@ -157,7 +158,7 @@
             }
           }
         ],
-        "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says, is just to hold the sight on a target. Read a beacon's numbers, glide there, then do the second. You will not shoot yet, only aim."
+        "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says, is just to hold the sight on a target. Read a signal light's numbers, glide there, then do the second. You will not shoot yet, only aim."
       },
       "solutionBlocks": {
         "blocks": {
@@ -251,6 +252,10 @@
             }
           ]
         }
+      },
+      "teacherNote": "Answer: two glide blocks under the flag, to (-50, 30) then (60, -40), matching each signal light's printed label; aim only, no shooting yet. Remember x is left/right, y is up/down, (0, 0) is dead centre. Watch for a flipped minus sign or swapped x/y: read the label aloud and match it, signs included.",
+      "teacherKey": {
+        "teaches": "Every signal light sits at an (x, y): x goes across, y up and down."
       }
     },
     {
@@ -261,11 +266,11 @@
       "conceptIds": [
         "events"
       ],
-      "instructions": "Put a loose the arrow block inside when SPACE, then Run and press SPACE to fire.",
+      "instructions": "Put a shoot the arrow block inside when SPACE, then Run and press SPACE or tap SHOOT to fire.",
       "hints": [
         "Your arrow should wait for YOUR cue, not fire on its own. That is an event.",
-        "Grab a when SPACE pressed block and put the loose the arrow! block inside it.",
-        "Keep the take shots block so you can fire, then Run and press SPACE to loose an arrow."
+        "Grab a when SPACE pressed block and put the shoot the arrow! block inside it.",
+        "Keep the take shots block so you can fire, then Run and press SPACE or tap SHOOT to shoot an arrow."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -275,7 +280,7 @@
           "archery_shoot",
           "archery_take_shots"
         ],
-        "forcingHint": "Put loose the arrow inside a when SPACE block, then add a take shots block so you can fire.",
+        "forcingHint": "Put shoot the arrow inside a when SPACE block, then add a take shots block so you can fire.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
@@ -288,14 +293,14 @@
             "type": "story",
             "image": "/demo/archery/p-cue.png",
             "imageDescription": "A tight shot of Cole at full draw on a rooftop at night, breath held, the split-second before release.",
-            "caption": "The arrow flies\nwhen YOU press SPACE.",
-            "say": "The Shadow jammed the breakers, and the only power flows when you fire on your own cue. A green flag will not do it. YOU choose the instant: draw your breath, watch the panel, and hit SPACE to loose the arrow exactly when you mean to."
+            "caption": "The arrow flies when YOU\npress SPACE or tap SHOOT.",
+            "say": "The Shadow jammed the breakers, and the only power flows when you fire on your own cue. A green flag will not do it. YOU choose the instant: draw your breath, watch the panel, and press SPACE or tap SHOOT to fire the arrow exactly when you mean to."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "**Events** wait for your cue",
-              "text": "A **when SPACE** block holds your shot until you press the key. It runs the moment you say go, not before.",
+              "text": "A **when SPACE** block holds your shot until you press SPACE or tap SHOOT. It runs the moment you say go, not before.",
               "image": "/demo/archery/dg-event.png"
             }
           },
@@ -304,11 +309,30 @@
             "explainer": {
               "term": "In Python, that's an event handler",
               "text": "It names the code to run the exact moment the key is pressed. Games use this for every button.",
-              "image": "/demo/archery/dg-event-code.png"
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "archery_when_space",
+                      "fields": {
+                        "KEY": "space"
+                      },
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "archery_shoot"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
-        "body": "You can hold the sight now. A real marksman shoots when HE decides, not a moment before, Vega says. From here the arrow flies only when you hit SPACE. Time it."
+        "body": "You can hold the sight now. A real marksman shoots when HE decides, not a moment before, Vega says. From here the arrow flies only when you press SPACE or tap SHOOT. Time it."
       },
       "solutionBlocks": {
         "blocks": {
@@ -364,6 +388,10 @@
             }
           ]
         }
+      },
+      "teacherNote": "Answer: shoot the arrow goes INSIDE the when-SPACE block, take shots stays under the flag, then Run and press SPACE or tap SHOOT. The event is the point: the shot waits for the player's cue. Watch for the shoot block left under the green flag or take shots tossed out; ask 'who decides the exact moment the arrow flies?'",
+      "teacherKey": {
+        "teaches": "An event decides when code runs, so the arrow waits for the player's cue."
       }
     },
     {
@@ -375,11 +403,11 @@
         "variables",
         "events"
       ],
-      "instructions": "After loose the arrow, add a 200 to score block, then Run and press SPACE to bank 600.",
+      "instructions": "After shoot the arrow, add a 200 to score block, then Run and press SPACE or tap SHOOT to bank 600.",
       "hints": [
-        "Each beacon is 200 volts. Now you loose an arrow AND bank its 200 to reach 600.",
-        "Inside when SPACE, right after loose the arrow, drop an add to score block set to 200.",
-        "Run and press SPACE three times: 200 + 200 + 200 = 600, and Main Street lights."
+        "Each signal light is 200 volts. Now you shoot an arrow AND bank its 200 to reach 600.",
+        "Inside when SPACE, right after shoot the arrow, drop an add to score block set to 200.",
+        "Run and press SPACE or tap SHOOT three times: 200 + 200 + 200 = 600, and Main Street lights."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -392,7 +420,7 @@
           "archery_add_score",
           "archery_take_shots"
         ],
-        "forcingHint": "Inside when space, loose the arrow then add 200 to score. Keep the take shots block so you can fire.",
+        "forcingHint": "Inside when space, shoot the arrow then add 200 to score. Keep the take shots block so you can fire.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
@@ -404,9 +432,9 @@
           {
             "type": "story",
             "image": "/demo/archery/p-score.png",
-            "imageDescription": "Cole looses a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
+            "imageDescription": "Cole shoots a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
             "caption": "200 volts a shot.\nBank three to hit 600.",
-            "say": "Main Street is stone dark, and its grid needs 600 volts to wake up. Now every arrow you loose into a beacon banks 200 volts, but one shot is not enough. Loose an arrow, add its 200, and do it again until the grid hits 600 and Main Street blazes back on."
+            "say": "Main Street is stone dark, and its grid needs 600 volts to wake up. Now every arrow you shoot into a signal light banks 200 volts, but one shot is not enough. Shoot an arrow, add its 200, and do it again until the grid hits 600 and Main Street blazes back on."
           },
           {
             "type": "concept",
@@ -444,7 +472,7 @@
             }
           }
         ],
-        "body": "Now that you can fire on cue, Vega taps a glowing scoreboard. Every arrow you land is worth 200 volts. Loose the arrow, then bank 200 to score, three times, to power Main Street to 600."
+        "body": "Now that you can fire on cue, Vega taps a glowing scoreboard. Every arrow you land is worth 200 volts. Shoot the arrow, then bank 200 to score, three times, to power Main Street to 600."
       },
       "solutionBlocks": {
         "blocks": {
@@ -576,6 +604,10 @@
             }
           ]
         }
+      },
+      "teacherNote": "Answer: inside when-SPACE, right after shoot the arrow, add 'add 200 to score', then press SPACE or tap SHOOT three times; 200 + 200 + 200 banks the 600 volts. The score variable is a box that remembers the running total between shots. Watch for the add-score block outside when-SPACE so the total never moves; ask 'how many 200s make 600?'",
+      "teacherKey": {
+        "teaches": "A variable remembers a number between shots, so each hit stacks onto the total."
       }
     },
     {
@@ -590,7 +622,7 @@
         "beats": [
           {
             "type": "question",
-            "caption": "Which block moves your aim onto a beacon?",
+            "caption": "Which block moves your aim onto a signal light?",
             "teacherNote": "Motion recall.",
             "options": [
               {
@@ -618,7 +650,7 @@
               {
                 "label": "when SPACE pressed",
                 "correct": true,
-                "feedback": "Yes, the shot flies when YOU press SPACE."
+                "feedback": "Yes, the shot flies when YOU press SPACE or tap SHOOT."
               },
               {
                 "label": "glide the arrow to x y",
@@ -634,7 +666,7 @@
           },
           {
             "type": "question",
-            "caption": "Each beacon gives 200 volts. How many to reach 600?",
+            "caption": "Each signal light gives 200 volts. How many to reach 600?",
             "teacherNote": "Variables recall.",
             "options": [
               {
@@ -645,7 +677,7 @@
               {
                 "label": "Two",
                 "correct": false,
-                "feedback": "Two beacons is only 400 volts."
+                "feedback": "Two signal lights make only 400 volts."
               },
               {
                 "label": "Six",
@@ -661,7 +693,11 @@
         "motion",
         "events",
         "variables"
-      ]
+      ],
+      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop.",
+      "teacherKey": {
+        "teaches": "Each power has one job: glide aims, when SPACE fires, score keeps the total."
+      }
     },
     {
       "id": "read-the-live-wire",
@@ -734,7 +770,41 @@
             "explainer": {
               "term": "In Python, that's an if statement",
               "text": "The code inside runs only when the question is **true**. Every app makes decisions this way.",
-              "image": "/demo/archery/dg-if-code.png"
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "controls_if",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "archery_touching",
+                            "fields": {
+                              "RING": "gold"
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "archery_add_score",
+                            "inputs": {
+                              "N": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 200
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
@@ -919,21 +989,25 @@
             }
           ]
         }
+      },
+      "teacherNote": "Answer: three ifs inside when-SPACE, touching gold adds 200, red 150, blue 100, while the aim tours the rings; three shots make exactly 450. Watch for only the starter's gold if getting attention, the score sticks at 200; ask 'which shots earned nothing?' and add an if per ring, not edits to the gold one.",
+      "teacherKey": {
+        "teaches": "An if runs its blocks only when its question is true, one per ring."
       }
     },
     {
       "id": "the-turret-misfires",
-      "title": "The Turret Misfires",
+      "title": "The Shooter Misfires",
       "stepType": "debug",
       "estimatedMinutes": 6,
       "conceptIds": [
         "debugging",
         "conditionals"
       ],
-      "instructions": "The turret scores the same three rings, but its gold rule points at the wrong colour, so the gold shot scores nothing. Run, find the miss, fix it to reach 450.",
+      "instructions": "The shooter scores the same three rings, but its gold rule points at the wrong colour, so the gold shot scores nothing. Run, find the miss, fix it to reach 450.",
       "hints": [
         "Run it. Watch the first shot (gold). It lands but the score doesn't move.",
-        "The turret has three rules. The 200-Volt rule should check gold, but it's checking the wrong ring.",
+        "The shooter has three rules. The 200-Volt rule should check gold, but it's checking the wrong ring.",
         "Fix that ring back to gold, then Run. 200 + 150 + 100 = 450."
       ],
       "stageType": "archery",
@@ -964,27 +1038,27 @@
           "archery_add_score",
           "archery_take_shots"
         ],
-        "forcingHint": "The turret's gold rule scores nothing. Its if is checking the wrong ring. Change it back to gold.",
+        "forcingHint": "The shooter's gold rule scores nothing. Its if is checking the wrong ring. Change it back to gold.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
       },
       "toolbox": "archery-debug",
       "theory": {
-        "title": "The Turret Misfires",
+        "title": "The Shooter Misfires",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-turret.png",
-            "imageDescription": "The Shadow slinks away after sabotaging Vega's turret, which misfires wide of the gold ring in sparks while Cole and Vega look on.",
-            "caption": "The turret's gold rule\nchecks the wrong ring.",
-            "say": "This turret scores the three rings just like you learned, but its 200-Volt rule is checking the wrong ring, so the gold shot scores nothing. Run it, see which shot fails, and fix the ring."
+            "imageDescription": "The Shadow slinks away after sabotaging Vega's shooter, which misfires wide of the gold ring in sparks while Cole and Vega look on.",
+            "caption": "The shooter's gold rule\nchecks the wrong ring.",
+            "say": "This shooter scores the three rings just like you learned, but its 200-Volt rule is checking the wrong ring, so the gold shot scores nothing. Run it, see which shot fails, and fix the ring."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "A **bug** is a mistake in the steps",
-              "text": "A bug is not a crash. The turret runs fine. Its **if** just asks about the wrong ring, so it never fires. Find the wrong colour and fix it.",
+              "text": "A bug is not a crash. The shooter runs fine. Its **if** just asks about the wrong ring, so it never fires. Find the wrong colour and fix it.",
               "image": "/demo/archery/dg-ifelse.png"
             }
           },
@@ -993,11 +1067,45 @@
             "explainer": {
               "term": "Debug it: Run, Watch, Find, Fix",
               "text": "Good coders **run** the code, **watch** what really happens, **find** the one wrong step, and **fix** it. When the if finally checks gold, the volts climb.",
-              "image": "/demo/archery/dg-if-code.png"
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "controls_if",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "archery_touching",
+                            "fields": {
+                              "RING": "gold"
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "archery_add_score",
+                            "inputs": {
+                              "N": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 200
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
-        "body": "The turret was built to score all three rings, Vega says, but a wire is crossed. The 200-Volt rule reads the wrong ring. Run it, find the miss, fix the ring."
+        "body": "The shooter was built to score all three rings, Vega says, but a wire is crossed. The 200-Volt rule reads the wrong ring. Run it, find the miss, fix the ring."
       },
       "starterBlocks": {
         "blocks": {
@@ -1238,6 +1346,10 @@
             }
           ]
         }
+      },
+      "teacherNote": "Answer: the shooter's 200-volt rule checks the wrong ring, black instead of gold; flip that one dropdown back to gold and the total climbs to 450. Coach the loop out loud: Run, watch which shot fails, fix the one wrong step. Watch for rebuilding all three rules; ask 'which shot landed but paid nothing?'",
+      "teacherKey": {
+        "teaches": "The shooter runs fine; the gold shot pays nothing because its rule checks the wrong ring."
       }
     },
     {
@@ -1295,7 +1407,7 @@
             "type": "concept",
             "explainer": {
               "term": "**Random** means you can't predict it",
-              "text": "**pick random -80 to 80** gives a different number every time. Two of them send the aim jumping anywhere, so you must read whatever ring it hits.",
+              "text": "**pick random -58 to 58** gives a different number every time. Two of them send the aim jumping anywhere, so you must read whatever ring it hits.",
               "blocks": {
                 "blocks": {
                   "languageVersion": 0,
@@ -1311,7 +1423,7 @@
                                 "shadow": {
                                   "type": "math_number",
                                   "fields": {
-                                    "NUM": -80
+                                    "NUM": -58
                                   }
                                 }
                               },
@@ -1319,7 +1431,7 @@
                                 "shadow": {
                                   "type": "math_number",
                                   "fields": {
-                                    "NUM": 80
+                                    "NUM": 58
                                   }
                                 }
                               }
@@ -1334,7 +1446,7 @@
                                 "shadow": {
                                   "type": "math_number",
                                   "fields": {
-                                    "NUM": -80
+                                    "NUM": -58
                                   }
                                 }
                               },
@@ -1342,7 +1454,7 @@
                                 "shadow": {
                                   "type": "math_number",
                                   "fields": {
-                                    "NUM": 80
+                                    "NUM": 58
                                   }
                                 }
                               }
@@ -1718,6 +1830,10 @@
             }
           ]
         }
+      },
+      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?'",
+      "teacherKey": {
+        "teaches": "A random spot cannot be predicted, so the program covers every ring it might hit."
       }
     },
     {
@@ -1728,11 +1844,11 @@
       "conceptIds": [
         "broadcasting"
       ],
-      "instructions": "After you score, add a signal block, then Run and press SPACE to light every rooftop.",
+      "instructions": "After you score, add a signal block, then Run and press SPACE or tap SHOOT. The when I get listener hears your call and lights every rooftop.",
       "hints": [
         "You cannot reach the far districts by aiming. You need ONE signal that reaches them all.",
         "Inside when SPACE, score a hit, then drop a signal block right after.",
-        "Score first so the beacon is charged, then signal. Run and press SPACE to send the hawk out."
+        "Keep the when I get block: it is the listener. When your signal arrives, it lights the rooftops. Run and press SPACE or tap SHOOT."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -1740,9 +1856,11 @@
         "requireBlockType": [
           "archery_when_space",
           "archery_take_shots",
-          "archery_broadcast"
+          "archery_broadcast",
+          "archery_when_get",
+          "archery_light_rooftops"
         ],
-        "forcingHint": "Inside when space, score a hit and then use signal to call it. Keep the take shots block so you can fire.",
+        "forcingHint": "Inside when space, score a hit and then use signal to call it. Keep the when I get listener so the rooftops answer, and the take shots block so you can fire.",
         "assets": {
           "bg": "/demo/archery/bg-blaze.webp"
         }
@@ -1756,7 +1874,7 @@
             "image": "/demo/archery/p-call.png",
             "imageDescription": "Cole's bright signal-arrow and the hawk blast through the Shadow's blue-violet signal jamming; far rooftops light up in a chain.",
             "caption": "Score, then signal.\nOne call, every roof.",
-            "say": "The Shadow jammed your signal, so the far districts are still black and out of your range. There is one way to reach them all at once: score a hit to charge the beacon, then broadcast the all-clear. The message races out, and every rooftop listening for it lights up together behind the hawk's wings."
+            "say": "The Shadow jammed your signal, so the far districts are still black and out of your range. There is one way to reach them all at once: score a hit to charge the signal light, then broadcast the all-clear. The message races out, and every rooftop listening for it lights up together behind the hawk's wings."
           },
           {
             "type": "concept",
@@ -1771,7 +1889,19 @@
             "explainer": {
               "term": "In Python, that's message passing",
               "text": "One signal wakes every listener waiting on it. This is how the parts of a big program talk.",
-              "image": "/demo/archery/dg-broadcast-code.png"
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "archery_broadcast",
+                      "fields": {
+                        "MSG": "hit"
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
@@ -1864,6 +1994,21 @@
                   }
                 }
               }
+            },
+            {
+              "type": "archery_when_get",
+              "x": 32,
+              "y": 300,
+              "fields": {
+                "MSG": "hit"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "archery_light_rooftops"
+                  }
+                }
+              }
             }
           ]
         }
@@ -1947,9 +2092,28 @@
                   }
                 }
               }
+            },
+            {
+              "type": "archery_when_get",
+              "x": 32,
+              "y": 300,
+              "fields": {
+                "MSG": "hit"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "archery_light_rooftops"
+                  }
+                }
+              }
             }
           ]
         }
+      },
+      "teacherNote": "Answer: score the hit with the pre-built gold if, then drop the signal block right after add-to-score; the pre-wired when-I-get listener catches the call and lights every rooftop. Broadcast is the new power: one message, many listeners. Watch for the signal placed before the score (charge the signal light first, then the all-clear) or the listener tossed out, so nobody answers.",
+      "teacherKey": {
+        "teaches": "One signal goes out and every rooftop listening for it answers at the same moment."
       }
     },
     {
@@ -1967,7 +2131,7 @@
       "hints": [
         "This is the duel. You aim and read every ring. The Shadow only sprays random arrows.",
         "Inside when SPACE, chain your ring ifs and add each ring's points to score.",
-        "Aim for gold and red on every shot. Win 2 of the 3 rounds and the city is saved."
+        "Your aim swings wide now. Watch it, and fire as it crosses gold or red. Win 2 of the 3 rounds and the city is saved."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -1976,9 +2140,9 @@
           "totalRounds": 3,
           "roundShots": 3,
           "shadowSpread": [
-            80,
-            65,
-            50
+            140,
+            130,
+            120
           ]
         },
         "requireBlockType": [
@@ -1996,7 +2160,7 @@
           "bg": "/demo/archery/bg-blaze.webp"
         },
         "reticle": {
-          "drift": 20
+          "drift": 55
         }
       },
       "toolbox": "archery-5",
@@ -2021,7 +2185,7 @@
             "type": "concept",
             "explainer": {
               "term": "You just used it all",
-              "text": "Aim (**motion**), fire on **SPACE** (**events**), read the ring (**conditionals**), bank the points (**variables**). Four ideas, one program. That's how real games and apps are built."
+              "text": "Aim (**motion**), press SPACE or tap SHOOT to fire (**events**), read the ring (**conditionals**), bank the points (**variables**). Four ideas, one program. That's how real games and apps are built."
             }
           }
         ],
@@ -2251,7 +2415,11 @@
           ]
         }
       },
-      "whatYoullLearn": "Combine motion, events, conditionals and variables, and cover every case so unpredictable situations can't beat you."
+      "whatYoullLearn": "Combine motion, events, conditionals and variables, and cover every case so unpredictable situations can't beat you.",
+      "teacherNote": "Answer: take shots under the flag, and inside when-SPACE the full if-chain (gold 200, red 150, blue 100, black 50) into score; aim for gold and win 2 of 3 rounds against the Shadow's random spray. Covering every case is why skill beats luck. Watch for a dropped ring or value when rebuilding; ask 'which arrows paid nothing?'",
+      "teacherKey": {
+        "teaches": "Motion aims, an event fires, ifs read the ring, a variable banks the points. Covering every case is why a program beats luck."
+      }
     },
     {
       "id": "the-marksmans-test",
@@ -2287,7 +2455,7 @@
           },
           {
             "type": "question",
-            "caption": "A turret fired but the score stayed on 0. What is a coder's first move?",
+            "caption": "A shooter fired but the score stayed on 0. What is a coder's first move?",
             "teacherNote": "Debugging.",
             "options": [
               {
@@ -2384,7 +2552,11 @@
         "broadcasting",
         "randomness",
         "debugging"
-      ]
+      ],
+      "teacherNote": "Answers: if touching gold; run it, watch, find the bug; pick random; broadcast the all-clear; aim and read every ring. Five questions, one per power. For each, ask 'which rooftop was that?' so the answer re-attaches to the night's story.",
+      "teacherKey": {
+        "teaches": "Every power solved a different problem: choosing, debugging, randomness, broadcasting, and covering every case."
+      }
     },
     {
       "id": "you-are-hawkeye",
@@ -2401,30 +2573,30 @@
             "image": "/demo/archery/p-hawkeye.png",
             "imageDescription": "Cole triumphant on the rooftop, bow raised, a real hawk circling above the neon skyline as the city celebrates.",
             "caption": "The city is lit.\nYou are Hawkeye.",
-            "say": "The last beacon flares and the whole city snaps back to light, block after block, brighter than before. Down in the streets the crowd looks up and starts to chant, HAWK-EYE, HAWK-EYE, as the hawk circles once over your head. The Shadow is gone, the towers burn gold against the dawn, and Vega just nods. Tonight a nobody kid became the sharpest name in the city. You are Hawkeye."
+            "say": "The last signal light flares and the whole city snaps back to light, block after block, brighter than before. Down in the streets the crowd looks up and starts to chant, HAWK-EYE, HAWK-EYE, as the hawk circles once over your head. The Shadow is gone, the towers burn gold against the dawn, and Vega just nods. Tonight a nobody kid became the sharpest name in the city. You are Hawkeye."
           },
           {
             "type": "recap",
             "explainer": {
               "term": "What you learned tonight",
-              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. You squashed a turret's bug, and when the Shadow cut the lights you let the aim go random and read every ring. Then you faced the Shadow head to head and out-shot it, round for round, to save the city.",
+              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. You squashed a shooter's bug, and when the Shadow cut the lights you let the aim go random and read every ring. Then you faced the Shadow head to head and out-shot it, round for round, to save the city.",
               "points": [
-                "🎯 Aim: steer the shot onto the beacon (motion)",
-                "⚡ Timing: the arrow flies on your SPACE (events)",
+                "🎯 Aim: steer the shot onto the signal light (motion)",
+                "⚡ Timing: the arrow flies when you press SPACE or tap SHOOT (events)",
                 "🔢 Power: 200 volts a shot to fill the grid (variables)",
                 "🚦 Read: fire only on the live gold ring (conditionals)",
                 "📡 Signal: one broadcast lights every rooftop (broadcast)"
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, the breakers, Main Street, the live ring, the all-clear)."
+            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first signal light, the breakers, Main Street, the live ring, the all-clear)."
           },
           {
             "type": "story",
             "image": "/demo/archery/onb-5-become.png",
             "imageDescription": "Cole in his hero outfit on the rooftop, hawk circling, ready for what's next over the neon city.",
             "caption": "The Shadow is gone.\nThe city is saved.",
-            "say": "Dawn breaks gold over a city that is whole again. Every beacon burns bright, the Shadow is gone, and the streets below are safe. You did it, Hawkeye. Tonight, a nobody kid saved the whole city, and this is only the beginning."
+            "say": "Dawn breaks gold over a city that is whole again. Every signal light burns bright, the Shadow is gone, and the streets below are safe. You did it, Hawkeye. Tonight, a nobody kid saved the whole city, and this is only the beginning."
           }
         ],
         "body": "Bullseye after bullseye. The crowd below starts to chant, and a real hawk circles the roof. Vega just smiles. They have got a name for you now, kid. Hawkeye."
@@ -2436,7 +2608,8 @@
         "conditionals",
         "broadcasting",
         "debugging"
-      ]
+      ],
+      "teacherNote": "Nothing to build: the city relights and the child gets the name. Run the recap as call-and-response ('where did we use this tonight?') so each power lands on its mission moment: the first signal light, the breakers, Main Street, the live ring, the all-clear. Do not skip it, naming it back is the retention."
     }
   ]
 }
