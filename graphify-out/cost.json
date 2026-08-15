@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {
+      "date": "2026-08-09T16:09:19.074298+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 409,
+      "note": "code AST local (0 tok); docs via host subagents (~1.03M subagent tok)"
+    }
+  ],
+  "total_input_tokens": 0,
+  "total_output_tokens": 0
+}
