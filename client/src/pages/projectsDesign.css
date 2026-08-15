@@ -726,3 +726,21 @@
   white-space:nowrap;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f9e2af);border:1px solid transparent;box-shadow:0 6px 16px rgba(255,45,135,.3)}
 .pd-root .qp-cta.resume{background:linear-gradient(135deg,#f9e2af,#FF2D87);box-shadow:0 6px 16px rgba(249,226,175,.22)}
 .pd-root .qp-cta.replay{color:#a6e3a1;background:rgba(64,196,99,.12);border-color:rgba(64,196,99,.38);box-shadow:none}
+
+/* ── BACKDROP, dialled back ───────────────────────────────────────────────
+   The design source ships a plain gradient ground. Keeping the coding-lab
+   backdrop, but pushing a heavier translucent scrim over it so it reads as
+   TEXTURE under the page rather than a picture competing with the cards.
+   Raised from .30/.55/.78 to .55/.74/.90 — the bench is now a suggestion at
+   the foot of the frame, and the card borders and progress rails keep their
+   contrast against it. Layer order unchanged (first listed = painted on top). */
+.pd-root{
+  background:
+    radial-gradient(1200px 540px at 84% -12%, rgba(136,57,239,.30), transparent 60%),
+    radial-gradient(1000px 480px at 4% 2%, rgba(255,45,135,.14), transparent 55%),
+    radial-gradient(900px 760px at 52% 118%, rgba(203,166,247,.10), transparent 60%),
+    linear-gradient(180deg, rgba(11,10,20,.55) 0%, rgba(11,10,20,.74) 46%, rgba(8,7,14,.90) 100%),
+    url(/home-backdrop.webp) center bottom / cover no-repeat,
+    linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);
+  background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
+}
