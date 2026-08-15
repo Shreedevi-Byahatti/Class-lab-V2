@@ -585,6 +585,11 @@ export function LandingPage() {
             )
           ) : (
             <>
+              {/* ONE page for teacher and student. The greeting is the whole
+               *  top fold — no subtitle, no count pills. The old teacher pill
+               *  read "📚 4 modules" while no module shelf existed, which is
+               *  the page claiming content it does not show. Grade decides
+               *  what is on the page; nothing else needs saying up here. */}
               <div className="greet">
                 <div>
                   <h2 className="hero">
@@ -592,35 +597,7 @@ export function LandingPage() {
                       ? `Hey, ${teacherFirst ?? "teacher"} 👋`
                       : `Hey, ${student?.name ?? "coder"} 👋`}
                   </h2>
-                  <div className="sub">
-                    {mode === "teacher"
-                      ? "Your class catalog — every module and demo project your students can build."
-                      : "Pick up where you left off, or start a new module."}
-                  </div>
                 </div>
-                {mode === "teacher" ? (
-                  <div className="pills">
-                    <span className="pill on">
-                      📚 {groups.length + teasers.length} module
-                      {groups.length + teasers.length === 1 ? "" : "s"}
-                    </span>
-                    <span className="pill">
-                      ⚡ {quick.length} demo project{quick.length === 1 ? "" : "s"}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="pills">
-                    <span className="pill on">All · {countAll}</span>
-                    <span className="pill">
-                      <span className="dot" style={{ background: "#f9e2af" }} />
-                      In progress · {countProg}
-                    </span>
-                    <span className="pill">
-                      <span className="dot" style={{ background: "#a6e3a1" }} />
-                      Done · {countDone}
-                    </span>
-                  </div>
-                )}
               </div>
 
               {mode === "teacher" && (
@@ -643,29 +620,26 @@ export function LandingPage() {
                       ))}
                     </select>
                   </label>
-                  <span className="fdiv" aria-hidden="true" />
-                  <div className="fgroup" role="group" aria-label="Grade">
-                    <button
-                      type="button"
-                      className={`fchip${gradeFilter === "all" ? " on" : ""}`}
-                      onClick={() => setGradeFilter("all")}
+                  {/* Grade matches Course: a select, not eight chips. Grade is
+                   *  the ONE thing that differs between what a teacher sees and
+                   *  what a student sees, so it earns a real control — but it
+                   *  should not eat a whole row to say so. */}
+                  <label className="fsel">
+                    <span className="fsel-lab">Grade</span>
+                    <select
+                      value={gradeFilter}
+                      onChange={(e) => setGradeFilter(e.target.value)}
+                      aria-label="Grade"
                     >
-                      All grades
-                    </button>
-                    {GRADE_OPTIONS.map((g) => (
-                      <button
-                        key={g}
-                        type="button"
-                        className={`fchip sq${gradeFilter === String(g) ? " on" : ""}`}
-                        onClick={() => setGradeFilter(String(g))}
-                        aria-label={gradeLabel(g)}
-                        title={gradeLabel(g)}
-                      >
-                        {g === 0 ? "K" : g}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="hint">🔒 Students see only their own grade</span>
+                      <option value="all">All grades</option>
+                      {GRADE_OPTIONS.map((g) => (
+                        <option key={g} value={String(g)}>
+                          {gradeLabel(g)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <span className="hint">Students see only their own grade</span>
                 </div>
               )}
 
@@ -712,7 +686,10 @@ export function LandingPage() {
                    *  content — which read as paid modules and pushed the demo
                    *  projects below the fold. Demo projects are the page now. */}
                   <div ref={quickRef}>
-                    <SecLabel t="Demo projects" h="free one-off projects — perfect for a first taste" />
+                    {/* No section label. There is one section — the projects —
+                     *  so naming it is chrome. The old copy ("free one-off
+                     *  projects — perfect for a first taste") also framed the
+                     *  real product as a trial, which it is not. */}
                     {quick.length > 0 ? (
                       <div className="grid-qp">
                         {quick.map((q) => (
@@ -820,17 +797,11 @@ function QuickCard({ entry, teacher }: { entry: QuickEntry; teacher?: boolean })
   // and the card's own play tap stays exactly as it was): a quiet ghost link
   // into the teacher's real classroom loop — a new demo room pre-aimed at this
   // project. /rooms reads the project + new params.
-  return (
-    <div className="qp-wrap">
-      {card}
-      <Link
-        to={`/rooms?project=${encodeURIComponent(lesson.id)}&new=1`}
-        className="qp-run"
-      >
-        Run with a class →
-      </Link>
-    </div>
-  );
+  // NOTE: the teacher-only "Run with a class →" action used to hang off every
+  // card here. Removed: teacher and student now see ONE page, and an action
+  // only one of them can use breaks that the moment a card is shared or
+  // projected. Creating a room already lives in /rooms, prefilled.
+  return card;
 }
 
 /* ==================== module detail — hero + the PATH ==================== */

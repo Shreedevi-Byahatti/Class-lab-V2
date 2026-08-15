@@ -190,7 +190,12 @@
 .pd-root .mod-prog .bar{flex:1}
 
 /* ---- CARD TYPE 3 — QUICK PROJECT (demo): small, light glassy taster ---- */
-.pd-root .grid-qp{display:grid; grid-template-columns:repeat(auto-fill,minmax(214px,1fr)); gap:14px}
+/* 3-up, not 5-up. The cover art IS the draw for a 6-8 year old; at five
+   across it was a thumbnail. Bigger cards also let the hook breathe instead
+   of clamping. Falls to 2 then 1 on narrow screens. */
+.pd-root .grid-qp{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+@media (max-width:1000px){ .pd-root .grid-qp{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:640px){ .pd-root .grid-qp{grid-template-columns:1fr} }
 .pd-root .qp{display:flex; flex-direction:column; border-radius:15px; overflow:hidden; cursor:pointer;
   background:var(--panel2); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
   border:1px solid var(--line); box-shadow:0 8px 22px rgba(0,0,0,.35); transition:transform .14s, box-shadow .14s, border-color .14s}
