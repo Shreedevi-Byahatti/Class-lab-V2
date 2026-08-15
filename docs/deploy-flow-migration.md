@@ -1,7 +1,24 @@
 # Deployment flow migration — staging + production
 
-**Status:** plan agreed, not yet executed. Resume tomorrow at Phase 1.
-**Owner:** Suneet (Vercel/Supabase UI work) + Claude (git/GitHub work).
+> # ⚠️ SUPERSEDED — DO NOT EXECUTE
+>
+> **Status: HISTORICAL, as of 2026-08-15. Written 2026-06-15; never executed.**
+>
+> Every goal in this document was met by a **different route** than the one below:
+> CI exists (`.github/workflows/ci.yml`, `verify-preview.yml`), a staging Supabase +
+> a `class-lab-staging` Vercel app went live on 2026-08-10 (deploying from the
+> `staging` branch), and the `feat/* → develop → main` model was abandoned. There is
+> no `develop` branch and prod still deploys from `claude/relaxed-galileo-vspgn`.
+>
+> **The specific danger:** Phase 8 instructed renaming `claude/relaxed-galileo-vspgn`.
+> **That is the live production branch** (Vercel's Production Branch). The earlier
+> phases that would have made the rename safe never ran, so following this document
+> today takes the site down. Phase 8 has been removed.
+>
+> Current truth: `docs/platform-foundations/STATUS.md` and `PLAN.md`.
+> Retained only as a record of the reasoning.
+
+**Owner (historical):** Suneet (Vercel/Supabase UI work) + Claude (git/GitHub work).
 **Last touched:** 2026-06-15.
 
 ---
@@ -151,9 +168,12 @@ When you give the go-ahead:
 25. Add **GitHub Actions** workflow: on PR run `pnpm typecheck && pnpm build`.
     Make it a required status check on `main`.
 
-### Phase 8 — Archive (CLAUDE, ~1 min)
+### Phase 8 — REMOVED 2026-08-15
 
-26. Rename `claude/relaxed-galileo-vspgn` → `archive/pre-deploy-flow-2026-06-15`.
+Step 26 instructed renaming `claude/relaxed-galileo-vspgn` to an `archive/*` name. That
+branch is **production**. The rename was only ever safe as the last step of a migration
+whose earlier phases were never run, so the instruction has been deleted rather than left
+for someone to follow in good faith. Do not reinstate it.
 
 ---
 
