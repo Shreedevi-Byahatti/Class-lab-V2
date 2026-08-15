@@ -756,7 +756,12 @@ export function LandingPage() {
                          *  The chips were rendering ABOVE the strip, so the
                          *  first thing under the greeting was a filter row
                          *  rather than the thing you were told to tap. */}
-                        {heroEntry && (
+                        {/* The hero answers "what do I do next". While a
+                         *  filter is active the child is BROWSING, not being
+                         *  told — and showing an in-progress hero above
+                         *  "No finished projects yet" is a screen arguing
+                         *  with itself. */}
+                        {heroEntry && statusFilter === "all" && (
                           <HeroProject
                             entry={heroEntry}
                             done={false}
@@ -989,7 +994,7 @@ function QuickCard({
          *  clearing the top-right corner stops the illustration being boxed
          *  in on every side. */}
         <span className="qp-facts">
-          <span className="qp-grade">{bandLabel(gradeBand)}</span>
+          <span className="qp-grade">{bandLabel(lesson.ageBand ?? gradeBand)}</span>
           {mins ? <span className="qp-time">~{mins} min</span> : null}
         </span>
       </div>
