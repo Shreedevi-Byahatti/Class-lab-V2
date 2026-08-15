@@ -346,7 +346,11 @@ export function LandingPage() {
   // zustand store (local wins ties — it's fresher mid-session).
   const [serverAll, setServerAll] = useState<Map<string, PlayProgressSummary> | null>(null);
   useEffect(() => {
-    if (mode === "teacher") return;
+    // Teachers used to skip this entirely, so every rail, chip count and the
+    // hero's own pick reflected the teacher's private localStorage rather than
+    // anything real. The call is student-token authed, so it simply no-ops for
+    // a teacher — but keeping the early return meant the page quietly showed
+    // one person's dabbling as if it were state.
     let alive = true;
     apiPlayProgressAll()
       .then((r) => {

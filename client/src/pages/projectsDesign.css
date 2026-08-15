@@ -750,3 +750,52 @@
    transcribed either — .greet was winning with center/16px/margin. */
 .pd-root .schip .n{opacity:1}
 .pd-root .pg-greet{align-items:flex-start;gap:24px;margin-bottom:0}
+
+/* ══ QA PASS 2 — rhythm, art, legibility ═══════════════════════════════
+   Measured sequence below the greeting was 26/20/18/18 — one value with
+   ±8px jitter, so nothing grouped and nothing separated. That was the
+   "spacing feels wrong" complaint, precisely located. New sequence puts a
+   real section break above the chips and pulls the grid tight under them. */
+.pd-root .wrap{padding-top:20px}
+.pd-root .pg-sub{margin-top:10px}          /* 7px fused deck to a 30px title */
+.pd-root .rstrip{margin-top:24px}          /* clears one 21px line box */
+.pd-root .sfilter{margin:40px 0 0}         /* the page's ONE section break */
+.pd-root .grid-qp{margin-top:14px}         /* chips own the grid: 40 vs 14 */
+/* Hero → grid is now ~87px against an 18px gutter: a tier, not row zero. */
+
+/* Card interior: three information types were all ~7-8px apart, so the
+   title owned nothing. 6 / 12 makes the grouping legible. */
+.pd-root .qp-hook{margin-top:6px}
+.pd-root .qp-concepts{margin-top:12px;color:#8f93a8}  /* #6c7086 was ~3.6:1, below AA */
+.pd-root .qp-body{padding-bottom:14px}
+.pd-root .qp-foot{padding-top:14px}
+
+/* ART. The card scrim ramped to 62% black from 40% down — but every overlay
+   carries its own opaque pill and all of them sit in the CLEAR top 40%. The
+   scrim's only remaining job is blending into the body, which a short
+   feather does. Recovers ~28,700px² of cover art per card. */
+.pd-root .qp-cover .grad{background:linear-gradient(180deg,transparent 0 78%,rgba(11,10,20,.55) 100%)}
+/* The hero showed LESS unscrimmed art (134×200) than a small card (368×83),
+   and what survived was a 2:3 portrait crop of a 16:9 cover — a footballer
+   mid-volley does not survive that. Wider column, later fade. */
+.pd-root .rs-art{flex:0 0 clamp(320px,34%,440px)}
+.pd-root .rs-scrim{background:linear-gradient(90deg,transparent 58%,rgba(20,18,34,.92) 90%,rgba(20,18,34,.97) 100%)}
+.pd-root .rs-title{font-size:26px}         /* was outranked by the salutation */
+
+/* The active filter chip wore primary-CTA clothing — a saturated gradient
+   with a coloured shadow, and not even the CTAs' gradient, so it taught no
+   rule. Demoted to a tinted outline. */
+.pd-root .schip.on{background:rgba(203,166,247,.16);border:1px solid rgba(203,166,247,.55);
+  color:#e9e7f5;box-shadow:none}
+.pd-root .schip.on .n{color:#cdd6f4;opacity:1}
+
+/* The hero — the page's primary target — had no hover, active or focus rule
+   anywhere, while the secondary cards animated. On a classroom touchscreen
+   that is zero feedback between tap and navigation. */
+.pd-root .rstrip{transition:transform .14s,box-shadow .14s,border-color .14s}
+.pd-root .rstrip:hover{transform:translateY(-2px);border-color:rgba(255,45,135,.5)}
+.pd-root .rstrip:active,.pd-root .qp:active{transform:scale(.99)}
+.pd-root .rstrip:focus-visible,.pd-root .qp:focus-visible{outline:2px solid #cba6f7;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .pd-root .rstrip,.pd-root .rstrip:hover,.pd-root .rstrip:active,.pd-root .qp:active{transform:none;transition:none}
+}
