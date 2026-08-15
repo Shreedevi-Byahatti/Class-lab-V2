@@ -631,13 +631,26 @@ export function LandingPage() {
                *  read "📚 4 modules" while no module shelf existed, which is
                *  the page claiming content it does not show. Grade decides
                *  what is on the page; nothing else needs saying up here. */}
-              <div className="greet">
-                <div>
-                  <h2 className="hero">
+              <div className="greet pg-greet">
+                <div style={{ minWidth: 0 }}>
+                  <h2>
                     {mode === "teacher"
-                      ? `Hey, ${teacherFirst ?? "teacher"} 👋`
-                      : `Hey, ${student?.name ?? "coder"} 👋`}
+                      ? `Hey, ${teacherFirst ?? "teacher"}`
+                      : `Hey, ${student?.name ?? "coder"}`}
+                    {/* The design's sparkle mark, not a 👋 emoji — two 4-point
+                     *  stars, pink over mauve. */}
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden>
+                      <path d="M12 2.6l1.9 5.6 5.6 1.9-5.6 1.9L12 17.6l-1.9-5.6L4.5 10.1l5.6-1.9L12 2.6z" fill="#FF2D87" />
+                      <path d="M19.2 15.4l.85 2.45 2.45.85-2.45.85-.85 2.45-.85-2.45-2.45-.85 2.45-.85.85-2.45z" fill="#cba6f7" />
+                    </svg>
                   </h2>
+                  {/* Subline — I had deleted this; the design has it, and its
+                   *  copy CHANGES when the shelf is untouched. */}
+                  <div className="pg-sub">
+                    {quick.every((q) => statusOf(q.lesson.id) === "new")
+                      ? "Pick a project and ship something. Everything you make goes into your portfolio."
+                      : "Progress saves as you go. Everything you make goes into your portfolio."}
+                  </div>
                 </div>
               </div>
 
@@ -843,30 +856,34 @@ function HeroProject({
   const kicker = resumed && !done ? "Pick up where you left off" : name ? `Ready, ${name}?` : "Start here";
   const cta = resumed && !done ? "▶ Keep going" : done ? "↻ Play again" : "▶ Start";
   return (
-    <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="hero-proj">
-      {/* Art LEFT, copy RIGHT — not a full-bleed image with text over it. The
-       *  art keeps its own frame so it reads as the project, and the copy gets
-       *  a plain dark ground so the progress bar and CTA stay legible. */}
-      <div className="hp-art">
+    <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="rstrip">
+      {/* Exact port: 320px art column, a 90deg scrim fading to near-opaque
+       *  INSIDE the art box (so it blends into the panel rather than ending on
+       *  a hard edge), centred copy, and the CTA in its own right-hand column. */}
+      <div className="rs-art">
         <CoverArt lesson={lesson} course={entry.course} size="lg" />
-        {resumed && !done && <span className="hp-badge">IN PROGRESS</span>}
-        {done && <span className="hp-badge done">✓ COMPLETED</span>}
+        <div className="rs-scrim" />
+        <span className="rs-tag">{done ? "✓ Completed" : "In progress"}</span>
       </div>
-      <div className="hp-body">
-        <div className="hp-kicker">{kicker}</div>
-        <h3 className="hp-title">{lesson.title}</h3>
-        {lesson.subtitle && <p className="hp-hook">{lesson.subtitle}</p>}
-        {prog.total > 0 && (resumed || done) && (
-          <div className="hp-prog">
-            <span className="bar">
-              <i style={{ width: `${done ? 100 : prog.pct}%` }} className={done ? "ok" : ""} />
-            </span>
-            <span className="lab">
-              {done ? "All steps done" : `Step ${prog.step} of ${prog.total}`}
+      <div className="rs-body">
+        <div className="rs-kick">{kicker}</div>
+        <b className="rs-title">{lesson.title}</b>
+        <div className="rs-next">
+          {lesson.subtitle ?? `Next up: step ${prog.step}`}
+        </div>
+        {prog.total > 0 && (
+          <div className="rs-bar">
+            <div className="t">
+              <i style={{ width: `${done ? 100 : prog.pct}%` }} />
+            </div>
+            <span className="l">
+              Step {done ? prog.total : prog.step} <span>of {prog.total}</span>
             </span>
           </div>
         )}
-        <span className="hp-cta">{cta}</span>
+      </div>
+      <div className="rs-ctaw">
+        <span className="rs-cta">{cta}</span>
       </div>
     </Link>
   );
