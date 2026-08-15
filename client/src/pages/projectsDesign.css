@@ -547,3 +547,32 @@
 @media (prefers-reduced-motion:reduce){
   .pd-root .hero-proj,.pd-root .hero-proj:hover{ transition:none; transform:none }
 }
+
+/* ── PAGE BACKDROP ────────────────────────────────────────────────────────
+   client/public/home-backdrop.webp — the coding-lab bench (retro robot, rocket
+   on a launchpad, CRT of code, flasks, floppies, crystals). It shipped with the
+   repo but was never referenced by anything; only login-backdrop is used, by
+   the auth screens.
+
+   It suits a page backdrop precisely because it is bottom-anchored: near-black
+   across the top two-thirds where the greeting, filters and hero copy sit, with
+   all the colour along the bench at the foot of the frame. So it reads as
+   atmosphere, not as a competing image.
+
+   Layer order (CSS paints the FIRST listed layer on TOP):
+     1-3  the existing brand radials, tinting over the art so it belongs
+     4    a soft scrim protecting text where the bench gets bright
+     5    the art itself, bottom-anchored and fixed
+     6    the original base gradient, so nothing is transparent if the art 404s
+   webp only: the 1.1MB png is the source, not something to ship on a
+   classroom Chromebook. */
+.pd-root{
+  background:
+    radial-gradient(1200px 540px at 84% -12%, rgba(136,57,239,.30), transparent 60%),
+    radial-gradient(1000px 480px at 4% 2%, rgba(255,45,135,.14), transparent 55%),
+    radial-gradient(900px 760px at 52% 118%, rgba(203,166,247,.10), transparent 60%),
+    linear-gradient(180deg, rgba(11,10,20,.30) 0%, rgba(11,10,20,.55) 52%, rgba(8,7,14,.78) 100%),
+    url(/home-backdrop.webp) center bottom / cover no-repeat,
+    linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%);
+  background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
+}
