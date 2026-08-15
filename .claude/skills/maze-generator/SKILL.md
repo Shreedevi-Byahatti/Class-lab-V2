@@ -24,7 +24,7 @@ Build ClassLab maze puzzles that are **beautiful, evident, and genuinely force t
    - **all-move / no-if** is CAUGHT ~100%,
    - **backwards** (act when it should hold) is CAUGHT ~100%,
    - **all-hold / do-nothing** STALLS 100%.
-   Only inject the board if every case passes. A pattern to copy lives in the scratchpad sims (`sim-weave.mjs`, `gen-weave-mazes.mjs`).
+   Only inject the board if every case passes. Patterns to copy live in `scripts/`: `maze-check.mjs` (static board/forcing checks) and `maze-playtest.mjs` (headless run of a candidate solution).
 4. **Wire + gate.** Write the `stageConfig` into the lesson JSON, then run all four:
    `pnpm typecheck && pnpm build && pnpm validate:lessons && node scripts/eval-lesson.mjs <id>`.
    `eval`'s "shortest N moves" should match your carved corridor length.
