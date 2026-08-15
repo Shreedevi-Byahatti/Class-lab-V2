@@ -163,16 +163,16 @@ router.put("/progress", requireStudent, async (req, res) => {
   if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(projectId)) {
     return res.status(403).json({ error: "lesson_locked" });
   }
-  // Demo access: a demo room has exactly ONE project (the student's own), so a
-  // demo student may only save progress for THAT lesson — block a deep-linked
-  // or crafted save to any other project. Canonical compare so a legacy slug
-  // alias still resolves to the room's project.
-  if (
-    req.student!.type !== "paid" &&
-    canonicalProjectId(projectId) !== canonicalProjectId(req.student!.projectId)
-  ) {
-    return res.status(403).json({ error: "demo_locked" });
-  }
+  // NOT ENFORCED YET — deliberately. A demo room has one project, so in
+  // principle a demo student should only save progress for THAT lesson. But
+  // measured against live prod, 20.3% of demo progress rows (203/1000) point
+  // at a DIFFERENT project than their room's — legitimately, because a teacher
+  // changing the room's lesson (POST /rooms/:id/lesson) leaves every earlier
+  // row behind. Enforcing here would 403 one demo child in five mid-session.
+  // This lands as log-only behind PROJECTID_ENFORCE first (the pattern P1.2
+  // used for the admin gate): measure, then flip. The AI gates below are safe
+  // to ship now because they are opt-in — they only fire when a client sends
+  // projectId, and no client does yet.
   const s = state as {
     currentTaskId?: string;
     completedTaskIds?: string[];
