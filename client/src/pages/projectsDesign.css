@@ -820,3 +820,10 @@
    — so the meta was sliced mid-word UNDER the CTA's opaque gradient. */
 .pd-root .qp-metawrap{overflow:hidden}
 .pd-root .qp-meta{overflow:hidden;text-overflow:ellipsis}
+
+/* The DEMO student's greeting subline was inheriting .pd-root .sub — the
+   lesson-step PILL (inline-flex, padding, border, background) — because
+   `.greet .sub` only overrides font-size/color/margin-top. The redesigned
+   greeting got its own `.pg-sub`; the demo view was left colliding, so every
+   demo child saw their subline rendered as a bordered chip. */
+.pd-root .greet .sub{display:block;padding:0;border:0;background:none;border-radius:0;font-weight:400}

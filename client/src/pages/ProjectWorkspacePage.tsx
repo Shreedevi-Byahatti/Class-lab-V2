@@ -50,7 +50,7 @@ import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
-import { isStudentVisible } from "@/lib/catalog";
+import { canonicalId, isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
 
 /** Only catalog-listed projects are loadable, parked projects keep their
@@ -102,7 +102,7 @@ export function ProjectWorkspacePage() {
     // Demo deep-link (mirrors the server PUT /progress + AI demo_locked gate):
     // a demo room has exactly ONE project (the student's own), so any OTHER
     // projectId — reached by deep-link — is treated as not-visible.
-    !(isStudentSession() && !routeIsPaid && projectId !== routeStudent?.projectId) &&
+    !(isStudentSession() && !routeIsPaid && canonicalId(projectId) !== canonicalId(routeStudent?.projectId ?? "")) &&
     !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
     !(
       routeIsPaid &&

@@ -346,11 +346,10 @@ export function LandingPage() {
   // zustand store (local wins ties — it's fresher mid-session).
   const [serverAll, setServerAll] = useState<Map<string, PlayProgressSummary> | null>(null);
   useEffect(() => {
-    // Teachers used to skip this entirely, so every rail, chip count and the
-    // hero's own pick reflected the teacher's private localStorage rather than
-    // anything real. The call is student-token authed, so it simply no-ops for
-    // a teacher — but keeping the early return meant the page quietly showed
-    // one person's dabbling as if it were state.
+    // Teachers have no student token, so this endpoint 401s for them every
+    // time. Skipping is not an optimisation, it is the correct behaviour: a
+    // teacher's progress lives in the local store and always has.
+    if (mode === "teacher") return;
     let alive = true;
     apiPlayProgressAll()
       .then((r) => {
