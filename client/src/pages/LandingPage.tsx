@@ -1124,17 +1124,6 @@ function DemoProjectView({
                 </div>
               </div>
             ))}
-            <div style={{ flex: 1 }} />
-            <div className="lrow" style={{ border: 0, paddingTop: 14 }}>
-              <Link
-                to={path}
-                onClick={(e) => projectClickClearsRoom(e, path)}
-                className="btn"
-                style={{ width: "100%", justifyContent: "center" }}
-              >
-                {started ? "▶ Keep going" : `▶ Start ${lesson.title}`}
-              </Link>
-            </div>
           </div>
         )}
       </section>
