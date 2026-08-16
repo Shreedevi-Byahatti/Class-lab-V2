@@ -20,6 +20,11 @@
       "label": "Engineering",
       "icon": "🔧",
       "tint": "var(--snap-yellow)"
+    },
+    "math": {
+      "label": "Maths",
+      "icon": "➗",
+      "tint": "var(--ctp-blue)"
     }
   },
   "concepts": [

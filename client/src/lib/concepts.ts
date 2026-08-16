@@ -20,7 +20,7 @@
 
 import registry from "@/data/concepts/registry.json";
 
-export type ConceptCategory = "python" | "gen-ai" | "design" | "engineering";
+export type ConceptCategory = "python" | "gen-ai" | "design" | "engineering" | "math";
 export type ConceptLevel = "basic" | "intermediate" | "advanced";
 
 export type Concept = {
@@ -47,7 +47,7 @@ export type ConceptStatus = "locked" | "new" | "in-progress" | "mastered";
 /** Fraction of total teaching tasks completed to count as Mastered. */
 export const MASTERY_PCT = 0.8;
 
-export const CATEGORY_ORDER: ConceptCategory[] = ["python", "gen-ai", "design", "engineering"];
+export const CATEGORY_ORDER: ConceptCategory[] = ["python", "gen-ai", "design", "engineering", "math"];
 const LEVEL_ORDER: Record<ConceptLevel, number> = { basic: 0, intermediate: 1, advanced: 2 };
 
 const CONCEPTS: Concept[] = (registry as { concepts: Concept[] }).concepts;
@@ -90,8 +90,16 @@ export function getConcept(id: string): Concept | undefined {
   return BY_ID[id];
 }
 
+/** Shown when a concept names a category the registry does not define. */
+const UNKNOWN_CATEGORY: CategoryMeta = { label: "Concept", icon: "•", tint: "currentColor" };
+
 export function categoryMeta(cat: ConceptCategory): CategoryMeta {
-  return CATEGORIES[cat];
+  // Never return undefined. /concepts went down in production because three
+  // maths concepts shipped with category "math" before that category existed,
+  // and ConceptCard read .icon straight off the result. The registry is cast
+  // with `as` at import, so the compiler cannot catch that mismatch -- this
+  // fallback is the only thing standing between a content typo and a blank page.
+  return CATEGORIES[cat] ?? UNKNOWN_CATEGORY;
 }
 
 export function isConceptInSystem(id: string): boolean {
@@ -169,11 +177,15 @@ type CatSlot = {
 /** Per-category and overall status counters for the Concepts page header. */
 export function categoryProgress(completedTaskIds: Set<string>) {
   const empty = (): CatSlot => ({ total: 0, mastered: 0, inProgress: 0, newCount: 0, locked: 0 });
-  const byCat: Record<ConceptCategory, CatSlot> = {
-    python: empty(), "gen-ai": empty(), design: empty(), engineering: empty(),
-  };
+  // Derived from CATEGORY_ORDER, never hand-listed. This was a hardcoded map of
+  // four categories, so the first maths concept made byCat["math"] undefined and
+  // the `slot.total += 1` below threw before the page rendered a single tile.
+  const byCat = Object.fromEntries(
+    CATEGORY_ORDER.map((c) => [c, empty()]),
+  ) as Record<ConceptCategory, CatSlot>;
   for (const c of CONCEPTS) {
-    const slot = byCat[c.category];
+    // A category outside CATEGORY_ORDER still gets counted rather than crashing.
+    const slot = (byCat[c.category] ??= empty());
     slot.total += 1;
     switch (conceptProgress(completedTaskIds, c.id).status) {
       case "mastered":    slot.mastered   += 1; break;
