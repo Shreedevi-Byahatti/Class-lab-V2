@@ -20,7 +20,7 @@
 
 import type { StageHandlers } from "../worker";
 
-export type StageType = "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "shootout" | "archery";
+export type StageType = "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "shootout" | "archery";
 
 /** What every stage must expose imperatively. `getResult` is optional and
  *  only meaningful for stages with explicit win conditions (maze, scavenge,
@@ -44,6 +44,7 @@ export const KNOWN_STAGES: StageType[] = [
   "turtle",
   "sink",
   "pizza",
+  "candy",
   "shootout",
   "archery",
 ];

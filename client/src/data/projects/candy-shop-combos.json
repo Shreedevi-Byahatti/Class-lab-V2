@@ -1,0 +1,645 @@
+{
+  "id": "candy-shop-combos",
+  "title": "Tiny's Candy Shop",
+  "subtitle": "Fill the order two ways, how many ways can you make a number?",
+  "ageBand": "1",
+  "estimatedMinutes": 25,
+  "stage": "candy",
+  "sidebarMode": "stepFocus",
+  "status": "published",
+  "outcomes": {
+    "skills": [
+      "Build a whole from two parts (a number bond)",
+      "Find more than one way to make the same number",
+      "Make the numbers that add to ten",
+      "Find the missing part to reach the whole",
+      "Fix a total that is too small or too big"
+    ],
+    "concepts": [
+      "Number bonds",
+      "Part, part, whole",
+      "Bonds of ten",
+      "Missing part",
+      "Many ways to make a number"
+    ],
+    "tools": [
+      "Tiny's Candy Shop"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "open-the-shop",
+      "title": "Grand Opening!",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Meet Tiny, the smallest mouse, and open the candy shop!",
+      "theory": {
+        "title": "Grand Opening!",
+        "body": "Tiny's Candy Shop needs a helper, you.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Meet **Tiny**, the smallest mouse! 🐭",
+            "say": "Tiny the mouse just opened a candy shop, and the whole forest is lining up! Tiny says, I am small, but I see EVERY candy. That is my superpower. Will you help?",
+            "imageDescription": "Tiny the little grey apron-mouse beaming in the doorway of a cozy candy shop, Pib the bird hanging bunting, forest animals waiting, Berry Woods glowing gold.",
+            "image": "/tiny/candy/grand-opening.jpg",
+            "teacherNote": "PHASE 1 Mission Hook. Reframe 'tiny' as the superpower this lesson needs: small enough to see every candy means see BOTH parts of a bond. The child is Tiny's helper. ASK: what do you think Tiny sells?"
+          },
+          {
+            "type": "story",
+            "caption": "One way\u2026 or MANY? 🤔",
+            "say": "Some people think a number has just ONE way to make it. Do you think there is only one way to make 5, or are there MANY? Let us find out together!",
+            "imageDescription": "Two open hands side by side, one showing pink candies and one showing blue candies, joining to make a group of 5.",
+            "image": "/tiny/candy/two-hands-five.jpg",
+            "teacherNote": "PHASE 1 the hook: many-ways vs the common belief of one-way. Showing many ways IS the maths. Frame it as the child's own discovery, no villain needed."
+          },
+          {
+            "type": "concept",
+            "caption": "Two **parts** make one **whole**! 🍬",
+            "say": "Fill two jars to make each order. A pink part and a blue part join to make one whole number. Look, 2 and 3 make 5!",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
+            "teacherNote": "PHASE 1 name the parts and the whole out loud while pointing at the cherry. This is the one idea the whole lesson turns on."
+          },
+          {
+            "type": "question",
+            "caption": "Can you make **5** more than one way?",
+            "say": "Take your best guess. It is okay if you are not sure, you will find out by the end!",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
+            "options": [
+              {
+                "label": "Yes, lots of ways!",
+                "correct": true,
+                "feedback": "Great guess! By the end you will be able to PROVE it."
+              },
+              {
+                "label": "Only one way",
+                "correct": false,
+                "feedback": "Lots of people think that! Let us find out together.",
+                "misconception": "believes a number has a single fixed decomposition"
+              },
+              {
+                "label": "You cannot make 5",
+                "correct": false,
+                "feedback": "You can! Let's find out how many ways there are.",
+                "misconception": "does not yet see a number as built from smaller parts"
+              }
+            ],
+            "teacherNote": "PROVE-IT BASELINE (the 'before'): a guess made BEFORE any teaching, while many still believe there is only one way. The staircase shows one way found and more still hidden. Mirrored at the finale so the child FEELS the before to after. A wrong guess is curiosity, never failure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "be-the-trays",
+      "title": "You be the two parts",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Use your two hands to make a number bond.",
+      "theory": {
+        "title": "You be the two parts",
+        "body": "Two parts join to make a whole.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "You be the **two parts**! ✋ ✋",
+            "say": "Hold up your two hands. Put 2 fingers up on the left, 3 fingers up on the right. Count them all, 2 and 3 make 5! Your two hands are the two parts.",
+            "imageDescription": "Two child paw-hands, the left showing 2 fingers glowing pink, the right showing 3 fingers glowing blue, a gold halo joining them.",
+            "image": "/tiny/candy/two-hands-five.jpg",
+            "teacherNote": "PHASE 2 the Concrete step. Do it AS A CLASS: everyone holds up 2 and 3 fingers and counts the whole aloud. WATCH FOR children who recount from 1. ASK: can you keep the 2 in your head and count on, 3, 4, 5?"
+          },
+          {
+            "type": "concept",
+            "caption": "**2 and 3 make 5** 🐭",
+            "say": "Two parts, 2 and 3. One whole, 5. We call this a number bond!",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
+            "teacherNote": "PHASE 2 name the maths: say PART, PART and WHOLE and point to each circle. This same bond becomes the two candy trays on the next screen."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bellas-order",
+      "title": "Bella's party bag",
+      "stepType": "guided",
+      "stageType": "candy",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Fill the jars to make exactly 5 candies for Bella.",
+      "theory": {
+        "title": "Bella's party bag",
+        "body": "Your first real order.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Bella Bear** needs 5! 🐻",
+            "say": "The bell jingles. Bella Bear needs exactly 5 candies for a party bag. Watch how the new helper fills the order!",
+            "imageDescription": "Bella Bear with a pink bow holding an empty party bag at Tiny's counter, Tiny reaching for a jar of pink and blue candies.",
+            "image": "/tiny/candy/bella-order.jpg",
+            "teacherNote": "PHASE 3 Build, the first order. Keep the stakes tiny and warm so the first win comes fast."
+          },
+          {
+            "type": "concept",
+            "caption": "Bella's **5**: 2 and 3! 🐻",
+            "say": "Bella's party bag needs 5. Any two parts that make 5 will do! Too many? Take one back. Too few? Add one.",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3,
+              "customer": "bella"
+            },
+            "teacherNote": "PHASE 3 point at the frame filling as the child taps. This beat TEACHES the fix skill: too many means take one back, too few means add one, never restart. Feedback in the stage is coaching, never a red scold."
+          }
+        ]
+      },
+      "stageConfig": {
+        "customer": "bella",
+        "target": 5,
+        "phases": 1,
+        "frame": 5
+      }
+    },
+    {
+      "id": "a-different-way",
+      "title": "A different way",
+      "stepType": "practice",
+      "stageType": "candy",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Make 5 again, but split it a brand new way.",
+      "theory": {
+        "title": "A different way",
+        "body": "One number, many bonds.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Bella wants to **share**! 🎀",
+            "say": "Bella wants to share, so she needs 5 again, a DIFFERENT way this time. Can you find a brand new way?",
+            "imageDescription": "Bella Bear tipping her candy bag to share with a smaller friend, Tiny smiling behind the counter.",
+            "image": "/tiny/candy/different-way.jpg",
+            "teacherNote": "PHASE 3 the 'many ways' aha begins. The stage rejects a repeat or its flip, so a new way is a real discovery."
+          },
+          {
+            "type": "concept",
+            "caption": "Make **5** a NEW way for Bella! 🎀",
+            "say": "If you made 2 and 3, try 1 and 4. A new way uses different parts. And 3 and 2? It also makes 5! But it is the SAME two parts, just swapped seats, so it is not a NEW way.",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
+            "teacherNote": "PHASE 3 misconception (the most-missed idea). A child WILL say 'but 3 and 2 is different!' Celebrate it, then show both trays hold the same two parts. A different WAY means a different PAIR."
+          },
+          {
+            "type": "question",
+            "caption": "Say you made **5** with **2 and 3**. Which is NEW?",
+            "say": "Which of these is a brand new way to make 5?",
+            "options": [
+              {
+                "label": "1 and 4",
+                "correct": true,
+                "feedback": "Yes! 1 and 4 are two new friends."
+              },
+              {
+                "label": "3 and 2",
+                "correct": false,
+                "feedback": "3 and 2 also makes 5, but it is the same two parts just swapped. Not a NEW way.",
+                "misconception": "treats a flipped bond as a new decomposition"
+              },
+              {
+                "label": "2 and 3",
+                "correct": false,
+                "feedback": "You already used 2 and 3! Try new friends, like 1 and 4.",
+                "misconception": "repeats the same bond rather than finding a new pair"
+              }
+            ],
+            "teacherNote": "PHASE 3 we-do check. The flip distractor (3 and 2) is the key teach: keep the flip rule the SAME as the stage."
+          }
+        ]
+      },
+      "stageConfig": {
+        "customer": "bella",
+        "target": 5,
+        "phases": 2,
+        "requireDistinctSplits": true,
+        "frame": 5
+      }
+    },
+    {
+      "id": "remys-ten",
+      "title": "Friends of ten",
+      "stepType": "practice",
+      "stageType": "candy",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Make 10 for Remy, then make 10 a different way.",
+      "theory": {
+        "title": "Friends of ten",
+        "body": "The most important bonds of all.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Remy Rabbit** needs 10! 🐰",
+            "say": "Remy hops in with a picnic basket. He needs exactly 10 candies. Now the BIG one, ten! Make 10 two different ways.",
+            "imageDescription": "Remy Rabbit with tall pink-lined ears and a picnic basket at the counter, a blanket with ten candies in two rows of five.",
+            "image": "/tiny/candy/remy-ten.jpg",
+            "teacherNote": "PHASE 4 Build. Friends of ten are the most important bonds in Grade 1. Watch the ten-frame fill right up so ten becomes a felt landmark."
+          },
+          {
+            "type": "concept",
+            "caption": "Remy's **10**: 6 and 4! 🐰",
+            "say": "Remy's picnic needs 10. Fill a row of 5, then more. 6 and 4 make 10! There are many friends of ten.",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 10,
+              "a": 6,
+              "b": 4,
+              "customer": "remy"
+            },
+            "teacherNote": "PHASE 4 friends of ten are a memory target, chant them like a rhyme. WATCH FOR children who count every box, push them to SEE a full row of 5 and count on."
+          },
+          {
+            "type": "question",
+            "caption": "**6** and how many more make **10**?",
+            "say": "Remy's tray shows 6. Count the empty boxes. How many more?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 6
+            },
+            "options": [
+              {
+                "label": "4 more",
+                "correct": true,
+                "feedback": "Yes! 6 and 4 make 10. They are friends of ten."
+              },
+              {
+                "label": "6 more",
+                "correct": false,
+                "feedback": "Count on from 6: 7, 8, 9, 10. That is 4 more.",
+                "misconception": "doubles the known part instead of finding the complement to ten"
+              },
+              {
+                "label": "16 more",
+                "correct": false,
+                "feedback": "Too many! The order is only 10. 6 and 4 make 10.",
+                "misconception": "misreads the whole as larger than ten"
+              }
+            ],
+            "teacherNote": "PHASE 4 we-do check. The ten-frame shows 6 filled and 4 empty, count the empties. Encourage counting ON from 6."
+          }
+        ]
+      },
+      "stageConfig": {
+        "customer": "remy",
+        "target": 10,
+        "phases": 2,
+        "requireDistinctSplits": true,
+        "frame": 10
+      }
+    },
+    {
+      "id": "finns-missing-part",
+      "title": "The missing part",
+      "stepType": "practice",
+      "stageType": "candy",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Tray 1 already has 7. Add blueberries to make 10.",
+      "theory": {
+        "title": "The missing part",
+        "body": "Find the part that is missing.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Finn Fox** and the missing part 🦊",
+            "say": "Finn's tray already has 7 strawberries. Look at the empty boxes. Fill in that many blueberries to make 10.",
+            "imageDescription": "Finn Fox with a school bag at the counter, a tray of seven pink candies and a ten-frame with seven boxes filled and three empty boxes glowing.",
+            "image": "/tiny/candy/finn-missing.jpg",
+            "teacherNote": "PHASE 5 the missing part. One part and the whole are known, find the other. This is the seed of subtraction."
+          },
+          {
+            "type": "concept",
+            "caption": "Finn has **7**, needs 3 more! 🦊",
+            "say": "Finn already has 7. Count on, 8, 9, 10. That is 3 more! 7 and 3 make 10.",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 10,
+              "a": 7,
+              "b": 3,
+              "customer": "finn"
+            },
+            "teacherNote": "PHASE 5 misconception: counting all versus counting on. WATCH FOR the child who recounts from 1. ASK: can your finger start on 7 and hop up, 8, 9, 10?"
+          },
+          {
+            "type": "question",
+            "caption": "Finn has **7**. How many more make **10**?",
+            "say": "Count on from 7. How many more candies?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 7
+            },
+            "options": [
+              {
+                "label": "3 more",
+                "correct": true,
+                "feedback": "Yes! 7 and 3 make 10. Count on: 8, 9, 10."
+              },
+              {
+                "label": "7 more",
+                "correct": false,
+                "feedback": "Do not start again. Count on from 7: 8, 9, 10. That is 3 more.",
+                "misconception": "counts all from 1 or repeats the known part"
+              },
+              {
+                "label": "17 more",
+                "correct": false,
+                "feedback": "The order is only 10. 7 and 3 make 10.",
+                "misconception": "misreads the whole as larger than ten"
+              }
+            ],
+            "teacherNote": "PHASE 5 we-do check. 7 to 10 is 3. The empty boxes are the missing part made visible."
+          }
+        ]
+      },
+      "stageConfig": {
+        "customer": "finn",
+        "target": 10,
+        "phases": 1,
+        "frame": 10,
+        "prefill": {
+          "tray": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "your-bond-family",
+      "title": "Your bond family",
+      "stepType": "create",
+      "stageType": "candy",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Pick a number and find every way to make it, then wrap the box.",
+      "theory": {
+        "title": "Your bond family",
+        "body": "Show off every way to make YOUR number.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Olive Owl** wants YOUR box! 🦉",
+            "say": "Olive Owl asks for a box made YOUR way. Pick your lucky number, then show every way to make it. Each new way fills a jar on your bond wall!",
+            "imageDescription": "Olive Owl with round glasses holding an empty gift box, gazing at a shelf of glowing candy jars behind Tiny, a growing bond wall.",
+            "image": "/tiny/candy/olive-box.jpg",
+            "teacherNote": "PHASE 6 Capstone. The child owns a number and shows its whole family. Finding them ALL is the deepest number-sense goal."
+          },
+          {
+            "type": "concept",
+            "caption": "Olive wants **EVERY** way! 🦉",
+            "say": "A number's family is EVERY way to make it. Even an empty jar counts! An empty jar and 5 still makes 5, so 0 and 5 is a way too. For 5: 0 and 5, 1 and 4, 2 and 3. Fill your bond wall!",
+            "figure": {
+              "kind": "bondStaircase",
+              "whole": 5,
+              "filled": 3
+            },
+            "teacherNote": "PHASE 6 NAME the zero-bond out loud (an empty jar IS a part) so 0 and 5 is not a surprise on the wall. Celebrate a full wall as the proof. ASK: how do we KNOW that is all? Move one candy across each time, like a staircase."
+          }
+        ]
+      },
+      "stageConfig": {
+        "customer": "olive",
+        "mode": "create",
+        "chooseFrom": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "golden-wrapper-test",
+      "title": "The Golden Wrapper test",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Five questions to earn your Golden Candy Wrapper!",
+      "theory": {
+        "title": "The Golden Wrapper test",
+        "body": "Show everything you learned, five questions!",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "**2 and 3** make ___",
+            "say": "Tray one shows 2, tray two shows 3. How many in all?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 5,
+              "a": 2,
+              "b": 3
+            },
+            "options": [
+              {
+                "label": "5",
+                "correct": true,
+                "feedback": "Yes! 2 and 3 make 5."
+              },
+              {
+                "label": "6",
+                "correct": false,
+                "feedback": "Count again: 2 and then 3 more is 5.",
+                "misconception": "miscounts the total of the two parts"
+              },
+              {
+                "label": "23",
+                "correct": false,
+                "feedback": "Do not stick them together. 2 and 3 make 5.",
+                "misconception": "concatenates the digits instead of combining the parts"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q1: two parts make a whole. WATCH FOR the '23' answer, sticking digits together."
+          },
+          {
+            "type": "question",
+            "caption": "You used **2 and 3**. Which is a NEW way to make 5?",
+            "say": "Which is a brand new way to make 5?",
+            "options": [
+              {
+                "label": "1 and 4",
+                "correct": true,
+                "feedback": "Yes! 1 and 4 are two new friends."
+              },
+              {
+                "label": "3 and 2",
+                "correct": false,
+                "feedback": "3 and 2 also makes 5, but it is the same two parts just swapped. Not a NEW way.",
+                "misconception": "treats a flipped bond as a new decomposition"
+              },
+              {
+                "label": "5 and 1",
+                "correct": false,
+                "feedback": "5 and 1 makes 6, not 5! A way to make 5 needs two parts that add to 5.",
+                "misconception": "does not check the two parts add to the whole"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q2: a new way needs DIFFERENT parts (the flip rule). The 5-and-1 distractor also checks the parts sum to the whole, so it is not a 50/50 guess."
+          },
+          {
+            "type": "question",
+            "caption": "**6** and ___ make **10**",
+            "say": "Remy's tray shows 6. Count the empty boxes. How many more make 10?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 6
+            },
+            "options": [
+              {
+                "label": "4",
+                "correct": true,
+                "feedback": "Right! 6 and 4 are friends of ten."
+              },
+              {
+                "label": "6",
+                "correct": false,
+                "feedback": "Count on from 6: 7, 8, 9, 10. That is 4.",
+                "misconception": "doubles the known part"
+              },
+              {
+                "label": "10",
+                "correct": false,
+                "feedback": "6 is already there. Just 4 more makes 10.",
+                "misconception": "gives the whole instead of the missing part"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q3: friends of ten (6 and 4)."
+          },
+          {
+            "type": "question",
+            "caption": "**Finn** has **8**. How many more make **10**?",
+            "say": "Finn's tray has 8. Count on. How many more make 10?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 8
+            },
+            "options": [
+              {
+                "label": "2",
+                "correct": true,
+                "feedback": "Yes! 8 and 2 make 10. Count on: 9, 10."
+              },
+              {
+                "label": "8",
+                "correct": false,
+                "feedback": "Do not start again. Count on: 9, 10. That is 2.",
+                "misconception": "counts all from 1"
+              },
+              {
+                "label": "18",
+                "correct": false,
+                "feedback": "The order is only 10. 8 and 2 make 10.",
+                "misconception": "misreads the whole as larger than ten"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q4: missing part by counting on (8 to 10 is 2)."
+          },
+          {
+            "type": "question",
+            "caption": "You made **6** but the order was **5**. What now?",
+            "say": "Oops, your trays hold 6 but the order was only 5. What is the fix?",
+            "options": [
+              {
+                "label": "Take one candy back",
+                "correct": true,
+                "feedback": "Right! 6 is one too many, take one back to make 5."
+              },
+              {
+                "label": "Add one more candy",
+                "correct": false,
+                "feedback": "That makes 7, even further from 5. Take one back.",
+                "misconception": "adjusts in the wrong direction"
+              },
+              {
+                "label": "Start all over again",
+                "correct": false,
+                "feedback": "No need to restart! Just take one back.",
+                "misconception": "resets instead of adjusting by one"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q5: fix a too-big total by adjusting by one (taught in Bella's order). WATCH FOR the child who wants to restart."
+          }
+        ]
+      }
+    },
+    {
+      "id": "famous-in-berry-woods",
+      "title": "Famous in Berry Woods",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "You did it! See all the ways you found!",
+      "cta": {
+        "action": "visit-portfolio"
+      },
+      "theory": {
+        "title": "Famous in Berry Woods",
+        "body": "The whole forest loves Tiny's shop.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "⭐ **FAMOUS IN BERRY WOODS** ⭐",
+            "say": "The whole forest lines up at Tiny's shop! Bella, Remy, Finn and Olive all cheer, and Pib raises a banner. You made the smallest mouse the most famous shop in Berry Woods!",
+            "imageDescription": "A joyful packed candy shop, the cast of animals cheering, balloons and bunting, a shelf of glowing candy jars, golden confetti.",
+            "image": "/tiny/candy/famous-finale.jpg",
+            "teacherNote": "PHASE 7 the visible celebration. Bella, Remy, Finn and Olive each got an order, and the shop grew warm and full."
+          },
+          {
+            "type": "concept",
+            "caption": "You found SO many ways! 🏆",
+            "say": "Remember at the start? You guessed if a number has one way or many. Now you can PROVE it, a number has MANY ways to make! You did it!",
+            "imageDescription": "Tiny's shop full of happy customers, a wall of candy jars showing all the different ways, confetti falling.",
+            "image": "/tiny/candy/famous-finale.jpg",
+            "teacherNote": "PROVE-IT CALLBACK (the 'after'): ties back to the grand-opening guess. ASK: what did you guess at the start? What do you KNOW now? Being wrong then learning IS the win."
+          },
+          {
+            "type": "recap",
+            "caption": "You are a **number bond star**! 🍬",
+            "say": "Two parts make a whole. One number has many bonds. And you can find the missing part. The smallest mouse sees every candy, and now so do you, both parts of every bond!",
+            "figure": {
+              "kind": "bondStaircase",
+              "whole": 5,
+              "filled": 3
+            },
+            "teacherNote": "PHASE 7 the wrap. Award the Golden Candy Wrapper. The staircase shows all three ways to make 5, the proof the child leaves with. Bonds to ten only (in Grade 1 scope)."
+          }
+        ]
+      }
+    }
+  ]
+}

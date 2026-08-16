@@ -56,6 +56,14 @@
     "moduleIds": ["web-builders"]
   },
   {
+    "id": "math-g1-demo",
+    "course": "math",
+    "gradeBand": "1",
+    "audience": "demo",
+    "title": "Math · Grade 1 (Demo)",
+    "moduleIds": ["number-bonds"]
+  },
+  {
     "id": "math-g3-demo",
     "course": "math",
     "gradeBand": "3",

@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -472,6 +472,59 @@ const PizzaConfig = z
     { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
   );
 
+/** The "candy" stage ("Tiny's Candy Shop", NUMBER BONDS, G1). A tap manipulative
+ *  in the PizzaStage family (the kid taps two jars to fill two trays; no blocks).
+ *  Teaches part-part-whole: tray1 + tray2 = target, with a live ten-frame + bond
+ *  cherry + equation. Two forcing moves: exact-target win (difference scaffold),
+ *  and a "make it a DIFFERENT way" phase that rejects a repeated bond or its flip.
+ *  Kept in lockstep with `CandyConfig` in lib/blockly/stages/CandyStage.tsx. */
+const CandyConfig = z
+  .object({
+    /** The whole to make (omit for mode:"create", where the child picks it). */
+    target: z.number().int().positive().optional(),
+    /** Pre-fill one tray so the child finds the MISSING part (counting-on). */
+    prefill: z
+      .object({ tray: z.union([z.literal(1), z.literal(2)]), count: z.number().int().nonnegative() })
+      .strict()
+      .optional(),
+    customer: z.enum(["bella", "remy", "finn", "poppy", "kip", "olive"]).optional(),
+    orderText: z.string().optional(),
+    extOrderText: z.string().optional(),
+    doneText: z.string().optional(),
+    /** 2 = after the first win, ask for the same total a DIFFERENT way. */
+    phases: z.union([z.literal(1), z.literal(2)]).optional(),
+    requireDistinctSplits: z.boolean().optional(),
+    maxPerTray: z.number().int().positive().optional(),
+    /** Ten-frame size (defaults to 5 for targets ≤5, else 10). */
+    frame: z.number().int().positive().optional(),
+    /** "create" = the child taps a number, then builds its whole bond family. */
+    mode: z.enum(["make", "create"]).optional(),
+    chooseFrom: z.array(z.number().int().positive()).optional(),
+  })
+  .strict()
+  // make-mode needs a target ≥ 2 so at least two distinct bonds exist.
+  .refine((d) => d.mode === "create" || (d.target ?? 0) >= 2, {
+    message: "candy make-mode needs `target` ≥ 2", path: ["target"],
+  })
+  // the target must be reachable within the two trays.
+  .refine((d) => (d.target ?? 2) <= 2 * (d.maxPerTray ?? 16), {
+    message: "candy `target` must be ≤ 2 × maxPerTray", path: ["target"],
+  })
+  // a prefill can't already meet/exceed the target (soft-lock / pre-win).
+  .refine((d) => !d.prefill || (d.target ?? 0) > d.prefill.count, {
+    message: "candy `prefill.count` must be less than `target`", path: ["prefill"],
+  })
+  // the ten-frame must be at least as big as the target.
+  .refine((d) => d.mode === "create" || (d.frame ?? 10) >= (d.target ?? 0), {
+    message: "candy `frame` must be ≥ `target`", path: ["frame"],
+  })
+  // create-mode's number picker must offer at least one valid number (≥ 2), or the
+  // child is stranded on an empty picker with no way forward.
+  .refine(
+    (d) => d.mode !== "create" || (Array.isArray(d.chooseFrom) && d.chooseFrom.length > 0 && d.chooseFrom.every((n) => n >= 2)),
+    { message: "candy create-mode needs `chooseFrom` with ≥ 1 number, each ≥ 2", path: ["chooseFrom"] },
+  );
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -693,6 +746,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   turtle: TurtleConfig,
   sink: SinkConfig,
   pizza: PizzaConfig,
+  candy: CandyConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };
@@ -726,6 +780,16 @@ const TheoryFigure = z.union([
     ticks: z.number().int().positive(),
     marks: z.array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" })).min(1).max(2),
   }),
+  // Number-bond figures (Tiny's Candy Shop): a ten-frame, a part-part-whole
+  // "cherry", and a staircase of a number's whole bond family (for the prove-it
+  // completeness visual). `a`/`b` are the two parts; `filled` rungs are revealed.
+  z.object({ kind: z.literal("tenFrame"), frame: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative().optional() }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
+  z.object({ kind: z.literal("bondCherry"), whole: z.number().int().nonnegative(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative() }).refine((f) => f.a + f.b === f.whole, { message: "bondCherry: a + b must equal whole" }),
+  z.object({ kind: z.literal("bondStaircase"), whole: z.number().int().positive(), filled: z.number().int().nonnegative().optional() }),
+  // A cohesive candy-shop worked example: a candy ten-frame + the bond cherry +
+  // the number sentence + the customer, so a concept slide looks like the stage
+  // (the order IS the number bond), not an abstract diagram.
+  z.object({ kind: z.literal("bondScene"), whole: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative(), frame: z.number().int().positive().optional(), customer: z.enum(["bella", "remy", "finn", "poppy", "kip", "olive", "tiny"]).optional() }).refine((f) => f.a + f.b === f.whole, { message: "bondScene: a + b must equal whole" }),
 ]);
 
 const TheoryBeat = z.object({

@@ -16,6 +16,7 @@ import { assembleDoc, type WebFile } from "@/lib/webPreview";
 import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
+import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -1255,7 +1256,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza") markTaskComplete(projectId, tid);
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy") markTaskComplete(projectId, tid);
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 
@@ -1568,21 +1569,40 @@ export function ProjectWorkspacePage() {
   // App-Lab pseudo-tab slot: on a teach step the centre shows the beats, then
   // "Let's try!" flips the centre to this board, while the RIGHT rail runs the
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
-  const isMathStage = lesson.stage === "pizza";
+  const isCandyStage = lesson.stage === "candy";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
-  // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
-  // a teach/story step shows a friendly empty kitchen (the story plays on the
-  // left, and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = mathBoardTask?.stageType === "pizza" && !!mathBoardTask?.stageConfig;
+  // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
+  // teach/story step shows a friendly empty scene (the story plays on the left,
+  // and "Let's try!" on a puzzle step brings the child in here).
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        <PizzaStage
-          key={mathBoardTask?.id ?? "pizza-board"}
-          ref={mazeStageRef}
-          config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
-          onWin={handleMazeWin}
-        />
+        isCandyStage ? (
+          <CandyStage
+            key={mathBoardTask?.id ?? "candy-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as CandyConfig}
+            onWin={handleMazeWin}
+          />
+        ) : (
+          <PizzaStage
+            key={mathBoardTask?.id ?? "pizza-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
+            onWin={handleMazeWin}
+          />
+        )
+      ) : isCandyStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🍬</div>
+          <div className="text-lg font-extrabold" style={{ color: "#4a2f22" }}>The shop is calm right now</div>
+          <div className="text-sm max-w-xs" style={{ color: "#8a5a3a", lineHeight: 1.5 }}>
+            Read Tiny's story on the left. When a customer comes in, tap{" "}
+            <b style={{ color: "#c26a2b" }}>Let's try! →</b> to fill the trays and make the order.
+          </div>
+        </div>
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🍕</div>
@@ -1749,7 +1769,9 @@ export function ProjectWorkspacePage() {
               isBlocksStep
                 ? { label: "🧩 Build with blocks", text: "Blocks", tint: "#7C4DFF" }
                 : isMathStage
-                  ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                  ? isCandyStage
+                    ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }
+                    : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
@@ -1949,7 +1971,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
@@ -2147,7 +2169,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,
