@@ -894,7 +894,11 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .focus-sheet__close { width: 30px; height: 30px; border-radius: 9px; border: none; background: #f4f1fb; color: #8839ef; font-size: 15px; cursor: pointer; }
 .focus-sheet__list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 9px; }
 
-@media (max-width: 1024px) {
+/* Collapse on any TOUCH device (iPads of every size, incl. iPad Pro at 1366px —
+   width alone can't tell a big tablet from a laptop; `pointer: coarse` = a touch
+   primary pointer) OR any narrow screen. Mouse/trackpad laptops report `fine`
+   and keep the full list. */
+@media (pointer: coarse), (max-width: 1024px) {
   .sprout-rail.focus-rail { width: 66px; min-width: 66px; overflow: visible; }
   .sprout-rail.focus-rail .focus-hide-ipad { display: none !important; }
   .sprout-rail.focus-rail .focus-strip { display: flex; }
