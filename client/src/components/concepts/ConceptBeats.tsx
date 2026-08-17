@@ -615,11 +615,11 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
 
 /** One candy cell (a glossy pink/blue candy or an empty box) for the candy
  *  ten-frame, so the concept card reads as the candy shop, not a plain grid. */
-function CandyCell({ kind }: { kind: "p" | "b" | "e" }) {
+function CandyCell({ kind, px = 30 }: { kind: "p" | "b" | "e"; px?: number }) {
   const col = kind === "p" ? CF.pink : kind === "b" ? CF.blue : null;
   return (
-    <div className="rounded-md relative" style={{ width: 30, height: 30, background: col ?? CF.empty, border: `1px solid ${CF.border}` }}>
-      {col && <span className="absolute rounded-full" aria-hidden style={{ left: 6, top: 5, width: 9, height: 6, background: "rgba(255,255,255,.6)" }} />}
+    <div className="rounded-md relative" style={{ width: px, height: px, background: col ?? CF.empty, border: `1px solid ${CF.border}` }}>
+      {col && <span className="absolute rounded-full" aria-hidden style={{ left: px * 0.2, top: px * 0.17, width: px * 0.3, height: px * 0.2, background: "rgba(255,255,255,.6)" }} />}
     </div>
   );
 }
@@ -631,19 +631,20 @@ function BondScene({ whole, a, b, frame, customer }: { whole: number; a: number;
   const f = frame ?? (whole <= 5 ? 5 : 10);
   const rows = f > 5 ? 2 : 1;
   const cols = Math.ceil(f / rows);
+  const px = f > 10 ? 20 : 30; // shrink cells for within-20 so a double-ten-frame still fits
   const cells = Array.from({ length: f }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e") as "p" | "b" | "e");
   return (
-    <div className="flex flex-col items-center gap-2.5 px-5 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#fff6ef,#ffe7d8)", border: "3px solid #ffd7b0", boxShadow: "0 4px 0 #ffd7b0" }}>
+    <div className="flex flex-col items-center gap-2 px-3 py-3 rounded-3xl" style={{ background: "linear-gradient(180deg,#fff6ef,#ffe7d8)", border: "3px solid #ffd7b0", boxShadow: "0 4px 0 #ffd7b0", maxWidth: "100%" }}>
       {customer && customer !== "tiny" ? (
-        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 66, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 52, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
       ) : null}
-      <div className="flex items-center gap-4 flex-wrap justify-center">
+      <div className="flex items-center gap-3 flex-wrap justify-center" style={{ maxWidth: "100%" }}>
         <div className="grid gap-1 p-1.5 rounded-lg" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: "#fff", border: `2px solid ${CF.border}` }}>
-          {cells.map((c, i) => <CandyCell key={i} kind={c} />)}
+          {cells.map((c, i) => <CandyCell key={i} kind={c} px={px} />)}
         </div>
         <BondCherryFig whole={whole} a={a} b={b} />
       </div>
-      <div className="text-[26px] font-extrabold tabular-nums" style={{ lineHeight: 1 }}>
+      <div className="text-[24px] font-extrabold tabular-nums" style={{ lineHeight: 1 }}>
         <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
       </div>
     </div>
@@ -784,7 +785,11 @@ export function QuestionPanel({
       ) : null}
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
           number line), never floating text. */}
-      {beat.figure ? <QuestionFigure figure={beat.figure} /> : null}
+      {beat.figure ? (
+        <div className="w-full flex justify-center overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
+          <QuestionFigure figure={beat.figure} />
+        </div>
+      ) : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
           question asks about, rendered by Blockly — loose stacks shown loose. */}
       {/* Question beats share the 420-design-unit card with a stem + 3 options
