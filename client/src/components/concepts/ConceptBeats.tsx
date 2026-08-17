@@ -627,24 +627,42 @@ function CandyCell({ kind, px = 30 }: { kind: "p" | "b" | "e"; px?: number }) {
 /** A cohesive candy-shop worked example: the CUSTOMER + a candy ten-frame + the
  *  bond cherry + the number sentence, so a concept slide looks like the candy
  *  shop (the order IS the number bond) instead of a floating diagram. */
-function BondScene({ whole, a, b, frame, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
-  const f = frame ?? (whole <= 5 ? 5 : 10);
-  const rows = f > 5 ? 2 : 1;
-  const cols = Math.ceil(f / rows);
-  const px = f > 10 ? 20 : 30; // shrink cells for within-20 so a double-ten-frame still fits
-  const cells = Array.from({ length: f }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e") as "p" | "b" | "e");
+function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
+  // little candy dots so a "part" is a NUMBER and a QUANTITY at once.
+  const Dots = ({ n, color }: { n: number; color: string }) => (
+    <div className="flex flex-wrap justify-center gap-0.5" style={{ maxWidth: 84 }}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className="rounded-full" aria-hidden style={{ width: 11, height: 11, background: color, border: "1px solid rgba(0,0,0,.12)" }} />
+      ))}
+    </div>
+  );
+  const Node = ({ n, color, label, ink, size, dots }: { n: number; color: string; label: string; ink: string; size: number; dots?: number }) => (
+    <div className="flex flex-col items-center gap-1.5">
+      <span className="font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: 1, color: "#b07a4e" }}>{label}</span>
+      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.44), fontWeight: 900, border: "3px solid rgba(0,0,0,.08)", boxShadow: "0 3px 0 rgba(0,0,0,.12)" }}>{n}</div>
+      {dots != null ? <Dots n={dots} color={color} /> : null}
+    </div>
+  );
   return (
-    <div className="flex flex-col items-center gap-2 px-3 py-3 rounded-3xl" style={{ background: "linear-gradient(180deg,#fff6ef,#ffe7d8)", border: "3px solid #ffd7b0", boxShadow: "0 4px 0 #ffd7b0", maxWidth: "100%" }}>
+    <div className="flex flex-col items-center gap-1.5 px-4 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#fff6ef,#ffe7d8)", border: "3px solid #ffd7b0", boxShadow: "0 4px 0 #ffd7b0", maxWidth: "100%" }}>
       {customer && customer !== "tiny" ? (
-        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 52, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 46, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
       ) : null}
-      <div className="flex items-center gap-3 flex-wrap justify-center" style={{ maxWidth: "100%" }}>
-        <div className="grid gap-1 p-1.5 rounded-lg" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: "#fff", border: `2px solid ${CF.border}` }}>
-          {cells.map((c, i) => <CandyCell key={i} kind={c} px={px} />)}
-        </div>
-        <BondCherryFig whole={whole} a={a} b={b} />
+      {/* THE WHOLE on top */}
+      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={58} />
+      {/* connectors down to the two parts */}
+      <svg width="150" height="22" viewBox="0 0 150 22" aria-hidden style={{ marginTop: -2, marginBottom: -2 }}>
+        <line x1="75" y1="0" x2="36" y2="22" stroke="#e0b98d" strokeWidth="3" />
+        <line x1="75" y1="0" x2="114" y2="22" stroke="#e0b98d" strokeWidth="3" />
+      </svg>
+      {/* the TWO PARTS, each a number + that many candies */}
+      <div className="flex items-start justify-center gap-4">
+        <Node n={a} color={CF.pink} label="part" ink="#fff" size={50} dots={a} />
+        <span className="font-black" style={{ fontSize: 26, color: "#c9a170", marginTop: 20 }}>+</span>
+        <Node n={b} color={CF.blue} label="part" ink="#fff" size={50} dots={b} />
       </div>
-      <div className="text-[24px] font-extrabold tabular-nums" style={{ lineHeight: 1 }}>
+      {/* the number sentence — the abstract link */}
+      <div className="text-[24px] font-extrabold tabular-nums" style={{ lineHeight: 1, marginTop: 4 }}>
         <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
       </div>
     </div>
