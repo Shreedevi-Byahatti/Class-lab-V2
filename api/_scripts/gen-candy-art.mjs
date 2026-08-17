@@ -72,6 +72,17 @@ const JOBS = {
     scene:
       "Joyful festival finale at night: the Berry Woods Candy Festival is in full swing outside the shop, golden FIREWORKS bursting in the starry purple sky, glowing paper lanterns and fairy lights everywhere, all the happy animals (a bear, a rabbit, a fox, a panda, a koala, an owl) dancing and cheering with their candy boxes, a little yellow-and-teal bird raising a blank banner, golden confetti raining down, Tiny the grey apron mouse lifted up as the STAR of the festival, beaming in the middle. No text or letters anywhere.",
   },
+  // ---- ONBOARDING PANELS (16:9 landscape story slides, distinct from lesson art) ----
+  "onboard-flavors": {
+    aspect: "16:9", refKey: "tiny-apron",
+    scene:
+      "Close warm scene at the candy counter: Tiny the grey apron mouse (from the reference) proudly holds up one open gift candy box filled with a mix of candies, some strawberry-pink on the left side and some blueberry-blue on the right side; a big glass jar of pink candies on one side of the box and a big glass jar of blue candies on the other side, a soft golden glow linking the two jars toward the one box to suggest two parts joining into one whole; cozy lamplit shop with rows of glass candy jars on wooden shelves behind. Absolutely no text, letters, numbers or writing anywhere.",
+  },
+  "onboard-apron": {
+    aspect: "16:9", refKey: "tiny-apron",
+    scene:
+      "Tiny the grey apron mouse (from the reference), already wearing his own striped apron and chef hat, stands behind the candy counter and reaches both arms straight FORWARD toward the viewer, holding out a SECOND neatly folded pink-and-white striped candy-shop apron as a gift, presenting it to the camera with a big warm hopeful smile, as if saying this apron is for YOU. The offered folded apron is clearly separate and held forward in his outstretched paws, closer to the viewer than the mouse. Cozy lamplit candy shop with rows of glass jars of pink and blue candies on wooden shelves behind. Absolutely no text, letters, numbers or writing anywhere.",
+  },
   // ---- LIVING-RAIL BACKDROP (3:4, no characters; sprites composite on top) ----
   "shop-interior": {
     aspect: "9:16", png: true,

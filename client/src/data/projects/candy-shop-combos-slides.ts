@@ -1,13 +1,14 @@
 /**
  * Onboarding storyboard for "Tiny's Candy Festival" (candy-shop-combos, G1-2),
- * mirrors the PIZZA_SLIDES / ROBO_SLIDES shape so the shared onboarding overlay
- * renders it. Reuses the lesson's existing warm story art (/tiny/candy/*.jpg,
- * all with .webp twins), so it ships today with real images.
+ * mirrors the ROBO_SLIDES shape + VOICE: short single-line story captions and
+ * punchy read-aloud narration (short sentences, dramatic pauses), NOT long prose.
+ * Reuses the lesson's warm story art (/tiny/candy/*.jpg, all with .webp twins);
+ * slides 3 & 4 use bespoke landscape onboarding art (onboard-flavors / onboard-
+ * apron) generated to keep Tiny consistent — see api/_scripts/gen-candy-art.mjs.
  *
- * Story arc (hero + the kid's role, per the studio voice recipe, kept Grade-1
- * plain): meet Tiny on festival night -> the whole forest wants a candy box ->
- * Tiny's secret is TWO flavours in every box (a number bond) -> tiny hands YOU
- * the apron -> picture the festival, let's fill every box.
+ * Arc: festival night at Tiny's shop -> the whole forest lines up -> the secret
+ * is TWO flavours in every box (a number bond) -> Tiny hands YOU the apron ->
+ * let's fill every box.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
@@ -15,33 +16,33 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const CANDY_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/candy/grand-opening.jpg",
-    caption: "Meet Tiny's Candy Shop!",
+    caption: "It's Candy Festival night!",
     narration:
-      "Meet Tiny, the smallest mouse in all of Berry Woods. Tonight is the big Candy Festival, and Tiny's little shop is glowing with lights.",
+      "Meet Tiny. The smallest mouse in Berry Woods. Tonight is the big Candy Festival. The whole forest is coming!",
     emoji: "🍬",
     bg: "linear-gradient(180deg, #2a0d1a 0%, #7c2d52 45%, #f5588f 92%, #ffd0e0 120%)",
   },
   {
     image: "/tiny/candy/bella-order.jpg",
-    caption: "The whole forest is coming!",
+    caption: "Everyone wants a candy box!",
     narration:
-      "Ding! The bell rings. Bella Bear is first in line, and behind her the whole forest waits. Every friend wants their own festival box of candy.",
+      "Ding! The bell rings. Bella Bear is first in line. And the whole forest waits behind her.",
     emoji: "🎉",
     bg: "linear-gradient(180deg, #241017 0%, #8a3a2a 45%, #f4a259 100%)",
   },
   {
-    image: "/tiny/candy/shop-interior.jpg",
-    caption: "Every box mixes TWO flavors.",
+    image: "/tiny/candy/onboard-flavors.jpg",
+    caption: "Every box mixes two flavors.",
     narration:
-      "Here is Tiny's secret. Every box has some pink candies and some blue candies. Two flavors join to make one full box. That is a number bond!",
+      "Here is the secret. Some pink candies. Some blue candies. Two parts make one box. That is a number bond!",
     emoji: "🍬",
     bg: "linear-gradient(180deg, #0e1430 0%, #3b2a6a 45%, #5b8def 100%)",
   },
   {
-    image: "/tiny/candy/tiny-apron.jpg",
+    image: "/tiny/candy/onboard-apron.jpg",
     caption: "Tiny hands YOU the apron.",
     narration:
-      "But Tiny is so small, and the line is so long! Tiny holds out a candy-shop apron, just for you. Tonight, YOU are the candy chef.",
+      "But Tiny is so small. And the line is so long. So Tiny gives the apron to YOU. Tonight, you are the candy chef!",
     emoji: "🧑‍🍳",
     bg: "linear-gradient(180deg, #241207 0%, #7c3a12 50%, #f4b942 115%)",
   },
@@ -49,7 +50,7 @@ export const CANDY_SLIDES: RoboSlide[] = [
     image: "/tiny/candy/famous-finale.jpg",
     caption: "Let's fill every box!",
     narration:
-      "Picture it. Every friend cheering, every box full, and Tiny the star of the festival. Ready to mix the flavors and fill each box? Let's open the shop!",
+      "Mix the flavors. Fill every box. Be the star of the festival. Ready? Let's go!",
     emoji: "🌟",
     bg: "linear-gradient(180deg, #2a0d1a 0%, #b3357a 45%, #f5588f 100%)",
   },
