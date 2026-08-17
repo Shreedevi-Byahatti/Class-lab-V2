@@ -630,38 +630,39 @@ function CandyCell({ kind, px = 30 }: { kind: "p" | "b" | "e"; px?: number }) {
 function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
   // little candy dots so a "part" is a NUMBER and a QUANTITY at once.
   const Dots = ({ n, color }: { n: number; color: string }) => (
-    <div className="flex flex-wrap justify-center" style={{ gap: 3, maxWidth: 128 }}>
+    <div className="flex flex-wrap justify-center" style={{ gap: 2, maxWidth: 92 }}>
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className="rounded-full" aria-hidden style={{ width: 14, height: 14, background: color, border: "1px solid rgba(0,0,0,.12)", boxShadow: "inset 0 -2px 0 rgba(0,0,0,.12)" }} />
+        <span key={i} className="rounded-full" aria-hidden style={{ width: 10, height: 10, background: color, border: "1px solid rgba(0,0,0,.12)" }} />
       ))}
     </div>
   );
   const Node = ({ n, color, label, ink, size, dots }: { n: number; color: string; label: string; ink: string; size: number; dots?: number }) => (
-    <div className="flex flex-col items-center" style={{ gap: 8 }}>
-      <span className="font-extrabold uppercase" style={{ fontSize: 13, letterSpacing: 1.5, color: "#a06a3c" }}>{label}</span>
-      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.46), fontWeight: 900, border: "4px solid rgba(255,255,255,.72)", boxShadow: "0 6px 0 rgba(0,0,0,.1), 0 12px 22px rgba(120,70,20,.18)" }}>{n}</div>
+    <div className="flex flex-col items-center" style={{ gap: 5 }}>
+      <span className="font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{label}</span>
+      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.46), fontWeight: 900, border: "3px solid rgba(255,255,255,.7)", boxShadow: "0 3px 0 rgba(0,0,0,.1)" }}>{n}</div>
       {dots != null ? <Dots n={dots} color={color} /> : null}
     </div>
   );
-  // No box — the LabConcepts board IS the canvas. This is a generous, borderless
-  // part-part-whole that fills the slide: THE WHOLE up top, connectors fanning down
-  // to two PART circles (each a number + that many candies), and the number sentence.
+  // Modest, borderless part-part-whole (house scale — supports the title, doesn't
+  // dominate): THE WHOLE, connectors down to two PART circles (number + that many
+  // candies), and the number sentence. Labels use --ctp- tokens; pink/blue/gold are
+  // the lesson's manipulative colours.
   return (
-    <div className="flex flex-col items-center" style={{ gap: 12 }}>
+    <div className="flex flex-col items-center" style={{ gap: 7 }}>
       {customer && customer !== "tiny" ? (
-        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 56, objectFit: "contain", filter: "drop-shadow(0 3px 3px rgba(0,0,0,.18))" }} />
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
       ) : null}
-      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={86} />
-      <svg width="210" height="34" viewBox="0 0 210 34" aria-hidden style={{ marginTop: -4, marginBottom: -4 }}>
-        <line x1="105" y1="2" x2="46" y2="32" stroke="#e0b98d" strokeWidth="4" strokeLinecap="round" />
-        <line x1="105" y1="2" x2="164" y2="32" stroke="#e0b98d" strokeWidth="4" strokeLinecap="round" />
+      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={54} />
+      <svg width="140" height="20" viewBox="0 0 140 20" aria-hidden style={{ marginTop: -2, marginBottom: -2 }}>
+        <line x1="70" y1="1" x2="34" y2="19" stroke="var(--ctp-overlay1)" strokeWidth="3" strokeLinecap="round" />
+        <line x1="70" y1="1" x2="106" y2="19" stroke="var(--ctp-overlay1)" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      <div className="flex items-start justify-center" style={{ gap: 34 }}>
-        <Node n={a} color={CF.pink} label="part" ink="#fff" size={70} dots={a} />
-        <span className="font-black" style={{ fontSize: 40, color: "#c9a170", marginTop: 34 }}>+</span>
-        <Node n={b} color={CF.blue} label="part" ink="#fff" size={70} dots={b} />
+      <div className="flex items-start justify-center" style={{ gap: 20 }}>
+        <Node n={a} color={CF.pink} label="part" ink="#fff" size={46} dots={a} />
+        <span className="font-black" style={{ fontSize: 24, color: "var(--ctp-overlay1)", marginTop: 20 }}>+</span>
+        <Node n={b} color={CF.blue} label="part" ink="#fff" size={46} dots={b} />
       </div>
-      <div className="font-extrabold tabular-nums" style={{ fontSize: 34, lineHeight: 1, marginTop: 8 }}>
+      <div className="font-extrabold tabular-nums" style={{ fontSize: 22, lineHeight: 1, marginTop: 3 }}>
         <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
       </div>
     </div>
@@ -673,26 +674,19 @@ function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: num
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
  *  so it isn't scaled up. */
 function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
-  const scale = figure.kind === "bondScene" ? 1.0 : 1.25;
-  // A self-contained concept slide (like the demos' image/scene beats): a themed
-  // full-bleed board with the figure as the HERO and the caption as a TITLE chip
-  // ON the slide — never a floating line of text below the canvas.
+  // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
+  // centered, fills the board (inset-0), NO background/box of its own, title + say in
+  // --ctp- design tokens, and a MODEST supporting figure that never dominates.
   return (
-    <div className="absolute inset-0 overflow-hidden flex flex-col items-center" style={{ background: "radial-gradient(130% 100% at 50% 8%, #fff9f0, #ffe6d2)" }}>
-      <div className="flex-1 min-h-0 w-full grid place-items-center overflow-auto p-3 thin-scroll">
-        <div style={{ transform: `scale(${scale})`, transformOrigin: "center", maxWidth: "100%" }}>
-          <QuestionFigure figure={figure} />
-        </div>
-      </div>
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {caption ? (
-        <div className="shrink-0 w-full flex justify-center px-3 pb-3" style={{ marginTop: -2 }}>
-          <div className="text-center" style={{ maxWidth: "94%", background: "linear-gradient(#8a5a38,#6d4426)", border: "2px solid #d9a441", borderRadius: 16, padding: "8px 18px", boxShadow: "0 5px 12px rgba(60,25,10,.26)" }}>
-            <div className="font-extrabold" style={{ color: "#ffedc8", fontSize: "clamp(16px,3.4vw,21px)", lineHeight: 1.18, textWrap: "balance" }}>{renderCaption(caption)}</div>
-            {say ? (
-              <div className="mt-1 font-medium" style={{ color: "rgba(255,237,200,.86)", fontSize: 12.5, lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{say}</div>
-            ) : null}
-          </div>
-        </div>
+        <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
+      ) : null}
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: 250 }}>
+        <QuestionFigure figure={figure} />
+      </div>
+      {say ? (
+        <p className="font-semibold" style={{ fontSize: 14, lineHeight: 1.45, color: "var(--ctp-subtext1)", maxWidth: 560, textWrap: "balance" }}>{say}</p>
       ) : null}
     </div>
   );
