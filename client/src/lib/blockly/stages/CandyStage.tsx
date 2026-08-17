@@ -188,6 +188,30 @@ function Confetti() {
 }
 
 /** All candy-stage keyframes in one place (cd-* = interaction juice, cs-* = scene). */
+/** The COMBINE moment on "Give": the two flavor groups fly in from left + right and
+ *  pour into one gift box that pops open with the whole number — addition-as-joining
+ *  (two parts become one whole) made visible for a beat before the cheer. */
+function CombineOverlay({ a, b, whole }: { a: number; b: number; whole: number }) {
+  const fan = (n: number, baseDx: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      dx: baseDx + (baseDx < 0 ? (i % 4) * 15 : -(i % 4) * 15),
+      dy: -36 + Math.floor(i / 4) * 20 + (i % 2) * 4,
+      d: i * 0.045,
+    }));
+  const candy = (key: string, grad: string, p: { dx: number; dy: number; d: number }) => (
+    <span key={key} className="absolute rounded-full" style={{ left: "50%", top: "45%", width: 22, height: 22, background: grad, boxShadow: "inset 0 -3px 0 rgba(0,0,0,.12)", "--dx": `${p.dx}px`, "--dy": `${p.dy}px`, animation: `cd-fly 1.15s cubic-bezier(.5,0,.55,1) ${p.d}s both` } as CSSProperties} />
+  );
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 45 }}>
+      <div className="absolute inset-0" style={{ background: "radial-gradient(closest-side, rgba(255,247,230,.5), rgba(255,247,230,0) 75%)", animation: "cd-cofade 1.3s ease both" }} />
+      <div className="absolute" style={{ left: "50%", top: "45%", fontSize: 96, filter: "drop-shadow(0 8px 10px rgba(80,40,10,.3))", animation: "cd-boxpop 1.3s cubic-bezier(.34,1.56,.64,1) both" }} aria-hidden>🎁</div>
+      <div className="absolute font-black tabular-nums" style={{ left: "50%", top: "43%", color: "#fff", fontSize: 46, textShadow: "0 2px 0 #c26a2b, 0 0 14px rgba(255,203,77,.85)", animation: "cd-numpop 1.3s ease both", zIndex: 2 }}>{whole}</div>
+      {fan(a, -240).map((p, i) => candy("a" + i, "radial-gradient(circle at 7px 5px,#ffd0e0,#ff5f8d 72%)", p))}
+      {fan(b, 240).map((p, i) => candy("b" + i, "radial-gradient(circle at 7px 5px,#cdeeff,#22b5f5 72%)", p))}
+    </div>
+  );
+}
+
 function CandyKeyframes() {
   return (
     <style>{`
@@ -200,6 +224,10 @@ function CandyKeyframes() {
       @keyframes cd-shimmer { 0% { transform: translateX(-140%); } 100% { transform: translateX(340%); } }
       @keyframes cd-pulse { 0%,100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
       @keyframes cd-coin { 0% { transform: translate(-50%,0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-50%,-48px) scale(1); opacity: 0; } }
+      @keyframes cd-fly { from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 1; } 68% { opacity: 1; } to { transform: translate(-50%,-50%) scale(.22); opacity: 0; } }
+      @keyframes cd-boxpop { 0% { transform: translate(-50%,-50%) scale(.45); } 60% { transform: translate(-50%,-50%) scale(.55); } 76% { transform: translate(-50%,-50%) scale(1.28); } 100% { transform: translate(-50%,-50%) scale(1); } }
+      @keyframes cd-numpop { 0%,62% { opacity: 0; transform: translate(-50%,-50%) scale(.4); } 80% { opacity: 1; transform: translate(-50%,-50%) scale(1.35); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+      @keyframes cd-cofade { 0% { opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
       @keyframes cd-jarfly { 0% { transform: translateY(-22px) scale(.4); opacity: 0; } 70% { transform: translateY(0) scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
       @keyframes cd-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(420px) rotate(340deg); opacity: 0; } }
       @keyframes cd-twinkle { 0%,100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.3); } }
@@ -513,6 +541,8 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const [wiggle, setWiggle] = useState<1 | 2 | null>(null); // wiggle over-full tray
   const [cheer, setCheer] = useState(false);   // Tiny cheer + customer hop
   const [celebrate, setCelebrate] = useState(false); // confetti burst
+  const [combining, setCombining] = useState(false); // "Give" → the two flavors pour into one box
+  const combineParts = useRef<{ a: number; b: number; whole: number } | null>(null);
   const [coins, setCoins] = useState<{ id: number; label: string }[]>([]);
   const coinId = useRef(0);
   const floatCoin = (label: string) => {
@@ -535,7 +565,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     setFamily([]);
     setFb(null);
     setChosen(isCreate ? null : (config.target ?? null));
-    setCoachShort(false); setWiggle(null); setCheer(false); setCelebrate(false); setCoins([]);
+    setCoachShort(false); setWiggle(null); setCheer(false); setCelebrate(false); setCombining(false); setCoins([]);
     setLastTray(null);
   }, [config.prefill, config.target, isCreate]);
 
@@ -626,7 +656,10 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
       return;
     }
 
-    // final win for this order
+    // final win for this order — dramatize the COMBINE (two flavors → one box) first
+    combineParts.current = { a: t1, b: t2, whole: target };
+    setCombining(true);
+    window.setTimeout(() => setCombining(false), 1300);
     setFb({ tone: "win", msg: config.doneText ?? (cust ? cust.done : `${t1} + ${t2} = ${target}. Order complete!`) });
     solve();
   };
@@ -838,6 +871,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
             </>
           )}
         </div>
+        {combining && combineParts.current && <CombineOverlay a={combineParts.current.a} b={combineParts.current.b} whole={combineParts.current.whole} />}
         {celebrate && <Confetti />}
       </div>
 
