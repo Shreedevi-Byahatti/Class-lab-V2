@@ -47,14 +47,14 @@
             "caption": "🎉 It's the **Candy Festival** tonight!",
             "say": "Tonight is the Berry Woods Candy Festival, and the whole forest is racing to Tiny's shop for a candy box! Tiny is the smallest mouse of all, but Tiny has a superpower, Tiny sees EVERY candy. Will you help Tiny fill every order before the festival begins?",
             "image": "/tiny/candy/grand-opening.jpg",
-            "teacherNote": "PHASE 1 Mission Hook. The GOAL for the whole lesson: fill every friend's festival box before the sun sets. Warm, high-energy, a real reason to make numbers. ASK: who do you think will come to the shop tonight?"
+            "teacherNote": "Welcome the class to the candy festival. Ask them: who will come to the shop tonight? Tell them today's job is to make a candy box for every animal."
           },
           {
             "type": "story",
             "caption": "Every box has **two flavors** 🍬",
             "say": "Here is the festival secret. Every candy box mixes TWO flavors, pink candies and blue candies. Two flavors join together to make one yummy box. The sun is going down, so let's get mixing!",
             "image": "/tiny/candy/shop-interior.jpg",
-            "teacherNote": "PHASE 1 plant the whole idea WITHOUT numbers yet: a box = two flavor-parts joined into one whole. Point at the pink jar and the blue jar. The maths (part, part, whole) lands hands-on two screens from now."
+            "teacherNote": "Show the pink jar and the blue jar. Say that every box has two flavors: some pink and some blue. Do not use numbers yet."
           },
           {
             "type": "question",
@@ -79,7 +79,7 @@
                 "misconception": "does not yet see a number as built from smaller parts"
               }
             ],
-            "teacherNote": "PROVE-IT BASELINE (the 'before'): a guess made BEFORE any teaching. No figure on purpose, it is a hunch, not a sum. Mirrored at the festival finale so the child FEELS the before-to-after. A wrong guess is curiosity, never failure."
+            "teacherNote": "Ask the class to guess: can we make 5 in more than one way? It is only a guess. Tell them they will find the answer during the lesson."
           }
         ]
       }
@@ -106,7 +106,7 @@
               "a": 2,
               "b": 3
             },
-            "teacherNote": "PHASE 2 the ONE concrete anchor for part-part-whole (done as a class: everyone holds up fingers and counts the whole aloud). This is the only place the bond is 'taught' before the child DOES it, every following step lets the canvas do the discovering. Say PART, PART, WHOLE and point. WATCH FOR children who recount from 1; ASK: can you keep one part in your head and count on?"
+            "teacherNote": "Ask everyone to hold up fingers: a few on the left hand, a few on the right hand. Count all the fingers together. The two hands are the two parts, and together they make the whole number. If a child counts again from 1, tell them to keep one part in their head and count on."
           }
         ]
       }
@@ -128,7 +128,7 @@
             "caption": "🔔 First friend: **Bella Bear** wants 5!",
             "say": "Ding! The bell rings and in walks Bella Bear, first in line! Bella wants a festival box of exactly 5 candies. Mix pink and blue to fill her box. Too many? Take one back. Too few? Add one. You never start over!",
             "image": "/tiny/candy/bella-order.jpg",
-            "teacherNote": "PHASE 3 Build, the first REAL order, on the canvas. No concept beat spoiling the answer, the child discovers a way to make 5 by mixing. The stage coaches the fix skill (add one / take one back) so a wobble is never a fail. Keep the first win fast and warm."
+            "teacherNote": "This is the first order. Bella wants a box of exactly 5 candies. Let one child tap the jars while the class counts out loud. If there are too many, take one out. If there are too few, add one. They do not start again."
           }
         ]
       },
@@ -157,7 +157,7 @@
             "caption": "Bella's brother wants his OWN box! 😤",
             "say": "Uh oh, Bella's little brother is here and he's JEALOUS! He wants a box of 5 too, but a brand NEW way, so his box feels special. Can you make 5 a different way?",
             "image": "/tiny/candy/different-way.jpg",
-            "teacherNote": "PHASE 3 the 'many ways' aha, with a real story reason (a jealous sibling wants his box to look different). The stage rejects a repeat or its flip, so a new way is a genuine discovery."
+            "teacherNote": "Bella's brother wants a box of 5 as well, but made a different way. Ask the class to make 5 using two different numbers."
           },
           {
             "type": "concept",
@@ -168,7 +168,7 @@
               "whole": 5,
               "filled": 3
             },
-            "teacherNote": "PHASE 3 the NEW idea: one whole, many bonds, plus the swap rule (commutativity is TRUE but doesn't count as a new pair for our list). The staircase shows the ways in order. WATCH FOR the child who says '3 and 2 is different!', celebrate it, then show it's the same pair swapped."
+            "teacherNote": "Explain that one number can be made in many ways. If a child says '3 and 2' is a new way after '2 and 3', tell them it is the same two parts in a different order, so it is not new."
           },
           {
             "type": "question",
@@ -193,7 +193,7 @@
                 "misconception": "repeats the same bond rather than finding a new pair"
               }
             ],
-            "teacherNote": "PHASE 3 we-do check. The flip distractor (3 and 2) is the key teach; keep it identical to the stage's rule."
+            "teacherNote": "A quick check. '3 and 2' is the same as '2 and 3', so it is not a new way. A new way must use two different numbers."
           }
         ]
       },
@@ -223,7 +223,7 @@
             "caption": "🐰 **Remy Rabbit's** family needs 10!",
             "say": "Hop hop hop! Remy Rabbit bounces in with his whole family, and they need 10 candies for their festival blanket. Now the BIG one, ten! Fill their box, then make 10 a different way for the cousins.",
             "image": "/tiny/candy/remy-ten.jpg",
-            "teacherNote": "PHASE 4 Build. Ten is the landmark of Grade 1. Watch the ten-frame fill right up so 'ten' becomes a number the child can SEE and feel."
+            "teacherNote": "Remy's family needs 10 candies. Ten is the most important number to learn. Let one child fill the box to 10, then make 10 again a different way. Watch the ten-frame fill right up."
           },
           {
             "type": "concept",
@@ -234,7 +234,7 @@
               "whole": 10,
               "filled": 6
             },
-            "teacherNote": "PHASE 4 the NEW idea: friends of ten, chanted as a class. These bonds are the memory target AND the anchor for make-a-ten later. WATCH FOR children who count every box; push them to SEE a full row of 5 and count on."
+            "teacherNote": "Teach the friends of ten. Say them together like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Knowing these pairs helps with every bigger number."
           },
           {
             "type": "question",
@@ -264,7 +264,7 @@
                 "misconception": "off by one when counting the complement to ten"
               }
             ],
-            "teacherNote": "PHASE 4 we-do check. The ten-frame shows 6 filled and 4 empty; count the empties. Encourage counting ON from 6."
+            "teacherNote": "The tray shows 6. Ask how many more make 10. Tell them to count on: 7, 8, 9, 10, so it is 4 more. Count the empty boxes, do not start from 1."
           }
         ]
       },
@@ -293,7 +293,7 @@
             "caption": "🦊 **Finn Fox** already grabbed 7!",
             "say": "Finn Fox got so excited he already grabbed 7 candies for his box! But his festival box needs 10. Look at the empty boxes, how many MORE candies does Finn need?",
             "image": "/tiny/candy/finn-missing.jpg",
-            "teacherNote": "PHASE 5 the missing part. One part (7) and the whole (10) are known, find the OTHER part. This is the seed of subtraction, met as a festival hurry-up."
+            "teacherNote": "Finn already has 7 candies, but his box needs 10. Ask the class how many more he needs. One jar is locked, so they only add to the empty one."
           },
           {
             "type": "concept",
@@ -304,7 +304,7 @@
               "frame": 10,
               "a": 7
             },
-            "teacherNote": "PHASE 5 the NEW idea: find the missing part by counting ON (not counting all from 1). The empty boxes ARE the missing part, made visible. WATCH FOR the child who recounts from 1; ASK: can your finger start on 7 and hop up?"
+            "teacherNote": "One part is already there (7) and the whole is 10. Find the other part by counting on: 8, 9, 10, so it is 3 more. Tell them not to count again from 1."
           },
           {
             "type": "question",
@@ -334,7 +334,7 @@
                 "misconception": "off by one when counting on to ten"
               }
             ],
-            "teacherNote": "PHASE 5 we-do check. 7 to 10 is 3. The empty boxes are the missing part."
+            "teacherNote": "Ask how many more make 10 when Finn has 7. Count on from 7: 8, 9, 10. The answer is 3."
           }
         ]
       },
@@ -366,7 +366,7 @@
             "caption": "🐼 **Poppy Panda** is SO hungry — 13!",
             "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT festival box of 13 candies, and 13 is more than ten! A brand new challenge for the big night.",
             "image": "/tiny/candy/poppy-order.jpg",
-            "teacherNote": "PHASE 5b WITHIN-20. The first order past ten. The board shows a DOUBLE ten-frame with a bold ten line, so 'a full ten, then a few more' is visible."
+            "teacherNote": "Poppy wants 13 candies, which is more than ten. This is the first order bigger than ten. The board shows two ten-frames with a line at ten."
           },
           {
             "type": "concept",
@@ -379,7 +379,7 @@
               "b": 5,
               "frame": 20
             },
-            "teacherNote": "PHASE 5b the NEW idea: make-a-ten (bridging through ten), the core within-20 strategy. Point at the ten line: fill the top ten, the rest spill below. WATCH FOR children who count all from 1 instead of using the ten as a landmark."
+            "teacherNote": "Teach the make-a-ten trick. First fill one whole ten, then count the extra. A full ten and 3 more makes 13. Point at the ten line: the ten is full on top, the rest go below."
           },
           {
             "type": "question",
@@ -409,7 +409,7 @@
                 "misconception": "misreads the teen number as a bigger number"
               }
             ],
-            "teacherNote": "PHASE 5b we-do check: a teen number is a TEN and some more. Ten and 3 is 13."
+            "teacherNote": "One whole ten is filled. Ask how many more make 13. It is just 3 more. Remind them a teen number is a ten and some more."
           }
         ]
       },
@@ -437,7 +437,7 @@
             "caption": "🦉 **Olive Owl's** prize game!",
             "say": "The wise old owl, Olive, runs the festival's big PRIZE GAME! Pick your lucky number, then show EVERY single way to make it. Find them ALL and you win the golden prize! Each new way fills a jar on your wall.",
             "image": "/tiny/candy/olive-box.jpg",
-            "teacherNote": "PHASE 6 Capstone, framed as a festival game with a prize. The child owns a number and shows its whole family. Finding them ALL is the deepest number-sense goal of the night."
+            "teacherNote": "Olive runs a prize game. The class picks a number, then finds every way to make it. Finding all the ways wins the prize. Each new way fills a jar on the wall."
           },
           {
             "type": "concept",
@@ -448,7 +448,7 @@
               "whole": 5,
               "filled": 3
             },
-            "teacherNote": "PHASE 6 the NEW idea: COMPLETENESS. Name the zero-bond out loud (an empty tray IS a part). Move one candy across each time, like a staircase, so 'how do I KNOW that's all?' is answered by the ORDER. The stage now requires the full family to win."
+            "teacherNote": "Teach them to find the ways in order so none are missed: 0 and 5, 1 and 4, 2 and 3. Remind them an empty tray counts as a way. When the wall is full, they win."
           }
         ]
       },
@@ -503,7 +503,7 @@
                 "misconception": "concatenates the digits instead of combining the parts"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q1: JOIN both groups. The '3' distractor catches the child who counts ONE tray and ignores the other addend (the DNA's #1 join trap); '23' catches sticking digits together."
+            "teacherNote": "Check that they join both trays. The answer is 5. If a child says 3, they only counted one tray, so remind them to join both."
           },
           {
             "type": "question",
@@ -528,7 +528,7 @@
                 "misconception": "does not check the two parts add to the whole"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q2: a new way needs DIFFERENT parts (the flip rule). The 5-and-1 distractor also checks the parts sum to the whole, so it is not a 50/50 guess."
+            "teacherNote": "Check the new way rule. The answer is 1 and 4. '3 and 2' is the same as '2 and 3', and 5 and 1 makes 6, not 5."
           },
           {
             "type": "question",
@@ -558,7 +558,7 @@
                 "misconception": "gives the whole instead of the missing part"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q3: friends of ten (6 and 4)."
+            "teacherNote": "Check friends of ten. The answer is 4. Count on from 6: 7, 8, 9, 10."
           },
           {
             "type": "question",
@@ -588,7 +588,7 @@
                 "misconception": "off by one when counting on to ten"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q4: missing part by counting on (8 to 10 is 2)."
+            "teacherNote": "Check the missing part. The answer is 2. Count on from 8: 9, 10."
           },
           {
             "type": "question",
@@ -613,7 +613,7 @@
                 "misconception": "resets instead of adjusting by one"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q5: fix a too-big total by adjusting by one (taught on Bella's box). WATCH FOR the child who wants to restart."
+            "teacherNote": "Check the fix. The answer is take one candy back. Remind them they never start over."
           },
           {
             "type": "question",
@@ -638,7 +638,7 @@
                 "misconception": "believes both parts must be greater than zero"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q6: the ZERO-BOND. Secures the 'empty tray is a valid part' idea from Olive's game so 0+n is not a surprise."
+            "teacherNote": "Check the zero idea. The answer is yes, an empty tray and 5 makes 5. Zero is a part too."
           },
           {
             "type": "question",
@@ -663,7 +663,7 @@
                 "misconception": "concatenates the digits instead of combining the groups"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q7: TRANSFER. Same join skill, no candy, no ten-frame, a plain word problem, so the bond is shown to travel beyond the shop."
+            "teacherNote": "Same joining, but with birds, not candy. The answer is 7. This shows the skill works everywhere."
           }
         ]
       }
@@ -688,7 +688,7 @@
             "caption": "🎆 The **festival begins**!",
             "say": "Every box is filled just in time! Lanterns light up, music plays, and every animal in Berry Woods has their perfect candy box. Bella, Remy, Finn, Poppy and Olive all cheer, and Pib raises a banner. You helped the smallest mouse become the STAR of the festival!",
             "image": "/tiny/candy/famous-finale.jpg",
-            "teacherNote": "PHASE 7 the visible payoff of the whole quest: every friend served, the festival lights up because the child made every number."
+            "teacherNote": "Every box is filled and the festival begins. Celebrate with the class. They made a box for every friend."
           },
           {
             "type": "recap",
@@ -699,7 +699,7 @@
               "whole": 5,
               "filled": 3
             },
-            "teacherNote": "PROVE-IT CALLBACK (the 'after'): ties straight back to the grand-opening guess. ASK: what did you guess at the start? What do you KNOW now? The staircase is the proof the child leaves with."
+            "teacherNote": "Remind them of their guess at the start: one way or many? Ask what they know now. A number can be made in many ways."
           },
           {
             "type": "recap",
@@ -711,7 +711,7 @@
               "a": 2,
               "b": 3
             },
-            "teacherNote": "PARENT-FACING OUTCOME. A plain-English summary the child reports home (addition = combining two parts) that prompts a home conversation, the Trial-conversion moment."
+            "teacherNote": "Ask them to tell someone at home what they learned: I can make a number in two different ways, and I can find the missing part."
           }
         ]
       }

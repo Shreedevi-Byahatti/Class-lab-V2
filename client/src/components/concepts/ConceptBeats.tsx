@@ -85,7 +85,6 @@ export function ConceptBeatsPlayer({
   fill = false,
   immersive = false,
   showNarration = false,
-  teacherNotes = false,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
@@ -99,10 +98,6 @@ export function ConceptBeatsPlayer({
    *  caption. Voice is disabled product-wide, so without this the narrative
    *  never reaches the student and beats read as disconnected captions. */
   showNarration?: boolean;
-  /** Focus lessons, teacher sessions only: render the per-slide teacher-notes
-   *  panel (read-aloud script + facilitation cue for THIS slide). A student
-   *  session always gets false, so the panel/icon never exist for a child. */
-  teacherNotes?: boolean;
   /** Lesson + task ids, used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
@@ -122,9 +117,6 @@ export function ConceptBeatsPlayer({
   onBoardWidth?: (w: number) => void;
 }) {
   const [idx, setIdx] = useState(0);
-  // Teacher-only per-slide notes sheet (focus lessons). Never rendered for a
-  // student — `teacherNotes` is false in a /play session.
-  const [notesOpen, setNotesOpen] = useState(false);
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
   const awardXp = useStore((s) => s.awardXp);
@@ -513,55 +505,6 @@ export function ConceptBeatsPlayer({
           </button>
         ) : null}
       </div>
-
-      {/* ── Teacher-ONLY per-slide notes ──────────────────────────────────
-       *  A small 🎓 pill (teacher sessions of focus lessons only) opens a
-       *  bottom sheet with the read-aloud script + facilitation cue for THIS
-       *  slide — one slide's worth at a time, so the teacher reads a little,
-       *  not a wall. Follows the beat as she pages, and closes with ×. A
-       *  student never receives `teacherNotes=true`, so this never renders. */}
-      {teacherNotes && (
-        <>
-          {notesOpen && (
-            <div
-              className="absolute z-40 rounded-2xl overflow-hidden flex flex-col"
-              style={{ left: 10, right: 10, bottom: 56, maxHeight: "64%", background: "linear-gradient(180deg,#f6f3ff,#ebe4ff)", border: "2px solid #cdbef7", boxShadow: "0 16px 36px rgba(60,40,120,0.30)" }}
-            >
-              <div className="flex items-center justify-between px-4 py-2.5 shrink-0" style={{ background: "#4c3f8f", color: "#fff" }}>
-                <span className="text-[12px] font-extrabold" style={{ letterSpacing: "0.04em" }}>🎓 FOR THE TEACHER · slide {safeIdx + 1} of {beats.length}</span>
-                <button type="button" onClick={() => setNotesOpen(false)} aria-label="Close teacher notes" className="press-bounce" style={{ color: "#fff", fontSize: 20, lineHeight: 1, fontWeight: 900, padding: "0 2px" }}>×</button>
-              </div>
-              <div className="px-4 py-3 overflow-y-auto thin-scroll">
-                {beat.say ? (
-                  <div className="mb-3">
-                    <div className="text-[11px] font-extrabold uppercase mb-1" style={{ color: "#7a5cc9", letterSpacing: "0.05em" }}>📢 Read aloud</div>
-                    <p className="text-[14.5px] font-semibold leading-relaxed" style={{ color: "#33285f" }}>{beat.say}</p>
-                  </div>
-                ) : null}
-                {beat.teacherNote ? (
-                  <div>
-                    <div className="text-[11px] font-extrabold uppercase mb-1" style={{ color: "#7a5cc9", letterSpacing: "0.05em" }}>💡 Teaching tip</div>
-                    <p className="text-[13.5px] leading-relaxed" style={{ color: "#4a4070" }}>{beat.teacherNote}</p>
-                  </div>
-                ) : null}
-                {!beat.say && !beat.teacherNote ? (
-                  <p className="text-[13.5px] italic" style={{ color: "#8a7fb0" }}>No teacher notes for this slide.</p>
-                ) : null}
-              </div>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => setNotesOpen((v) => !v)}
-            aria-label="Teacher notes for this slide"
-            aria-expanded={notesOpen}
-            className="absolute z-40 inline-flex items-center gap-1.5 press-bounce"
-            style={{ left: 12, bottom: 12, padding: "7px 13px", borderRadius: 999, fontSize: 12.5, fontWeight: 800, background: notesOpen ? "#4c3f8f" : "#efeaff", color: notesOpen ? "#ffffff" : "#5b4bb3", border: "1.5px solid #cdbef7", boxShadow: "0 3px 10px rgba(76,63,143,0.18)" }}
-          >
-            🎓 Teacher{notesOpen ? "" : " notes"}
-          </button>
-        </>
-      )}
     </div>
   );
 }

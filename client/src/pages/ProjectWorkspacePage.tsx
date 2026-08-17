@@ -184,7 +184,7 @@ export function ProjectWorkspacePage() {
   const browsingConceptsRef = useRef(false);
   const useLegacyPopups = useStore((s) => !!s.profile.useLegacyPopups);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
-  const [bottomTab, setBottomTab] = useState<"notes" | "console">("notes");
+  const [bottomTab, setBottomTab] = useState<"notes" | "console" | "tips">("notes");
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
@@ -939,7 +939,7 @@ export function ProjectWorkspacePage() {
   // instead of squeezing it), so the only way to collapse it is the tab: click
   // a tab to open it to a comfy height; click the already-open tab to close.
   const EXPANDED_CONSOLE_H = 220;
-  const toggleBottomPanel = (tab: "notes" | "console") => {
+  const toggleBottomPanel = (tab: "notes" | "console" | "tips") => {
     if (consoleHeight > 80 && bottomTab === tab) {
       setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
     } else {
@@ -1474,9 +1474,6 @@ export function ProjectWorkspacePage() {
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
-        // Teacher-ONLY per-slide notes panel, focus-mode lessons only. Its own
-        // teacher gate (see focusTeacherAllowed) — a /play student is always false.
-        teacherNotes={focusTeacherAllowed}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step
@@ -1860,6 +1857,11 @@ export function ProjectWorkspacePage() {
                         tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
                         defaultTaskId={project?.currentTaskId}
                       />
+                    ) : bottomTab === "tips" ? (
+                      <TipsPanel
+                        stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
+                        tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string }[]).map((b) => b.teacherNote).filter((x): x is string => !!x)}
+                      />
                     ) : (
                       <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
                     )}
@@ -1895,6 +1897,17 @@ export function ProjectWorkspacePage() {
                 onClick={() => toggleBottomPanel("console")}
                 badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
               />
+              {/* Teacher-ONLY Tips tab (focus lessons). focusTeacherAllowed is
+               *  false for any /play student, so a child never sees this tab. */}
+              {focusTeacherAllowed && (
+                <BottomTab
+                  label="💡 Tips"
+                  active={bottomTab === "tips" && consoleHeight > 80}
+                  tint={tinyDesign ? "#f59e0b" : "#e8a54a"}
+                  light={tinyDesign}
+                  onClick={() => toggleBottomPanel("tips")}
+                />
+              )}
             </div>
           </div>
         )}
@@ -2198,6 +2211,31 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
+    </div>
+  );
+}
+
+// Teacher-only tips for the CURRENT step, one line per slide in the order she
+// teaches them. Plain, short, live-lesson guidance — never shown to a student
+// (the tab that mounts this is gated on focusTeacherAllowed).
+function TipsPanel({ tips, stepTitle }: { tips: string[]; stepTitle?: string }) {
+  return (
+    <div className="h-full overflow-y-auto px-4 py-3.5" style={{ background: "#fffdf7" }}>
+      <div className="text-[11px] font-extrabold uppercase mb-2.5" style={{ color: "#b0864a", letterSpacing: "0.05em" }}>
+        💡 Teacher tips{stepTitle ? ` · ${stepTitle}` : ""}
+      </div>
+      {tips.length ? (
+        <ol className="space-y-2.5">
+          {tips.map((tip, i) => (
+            <li key={i} className="flex gap-2.5 items-start">
+              <span className="shrink-0 inline-grid place-items-center rounded-full font-extrabold tabular-nums" style={{ width: 20, height: 20, fontSize: 11, background: "#f4e2bf", color: "#8a6a2f" }}>{i + 1}</span>
+              <span className="text-[13.5px] leading-relaxed" style={{ color: "#3a3320" }}>{tip}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-[13px] italic" style={{ color: "#a99880" }}>No tips for this step.</p>
+      )}
     </div>
   );
 }
