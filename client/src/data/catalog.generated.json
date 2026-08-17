@@ -574,14 +574,14 @@
     {
       "id": "candy-shop-combos",
       "title": "Tiny's Candy Shop",
-      "subtitle": "Fill the order two ways, how many ways can you make a number?",
+      "subtitle": "Make numbers up to 20 — how many ways can you make a number?",
       "ageBand": "1",
-      "estimatedMinutes": 25,
+      "estimatedMinutes": 30,
       "thumbnail": null,
       "stage": "candy",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 10,
       "concepts": [],
       "memberships": [
         {

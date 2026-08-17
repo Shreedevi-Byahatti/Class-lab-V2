@@ -79,6 +79,7 @@ const CUSTOMERS: Record<CustomerId, { name: string; order: (n: number) => string
 const PINK = "#f5588f";
 const BLUE = "#5b8def";
 const GOLD = "#f4b942";
+const TEAL = "#0E7C7B";
 const DESIGN_W = 1280;
 const DESIGN_H = 720;
 /** The maroon striped letterbox backdrop (from the source #scene / body). */
@@ -283,6 +284,51 @@ function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFil
   );
 }
 
+/** One ten-frame cell (pink part / blue part / empty), with the pop, over-full
+ *  shake, and coach-pulse juice from the original inline grid. */
+function BoxCell({ c, i, over, filledIdx, coachShort, px }: { c: "p" | "b" | "e"; i: number; over: boolean; filledIdx: number; coachShort: boolean; px: number }) {
+  return (
+    <div key={c === "e" ? `e${i}` : `f${i}`} style={{ width: px, height: px, borderRadius: Math.round(px / 5), background: c === "p" ? PINK : c === "b" ? BLUE : "#fdeede", border: over ? "2px solid #e0524f" : "1px solid #e7b98d", boxShadow: over ? "0 0 0 2px rgba(224,82,79,.35)" : undefined, animation: c !== "e" && i === filledIdx ? "cd-pop .32s cubic-bezier(.34,1.56,.64,1)" : over ? "cd-shake .45s ease" : c === "e" && coachShort ? "cd-pulse 1s ease-in-out infinite" : undefined }} />
+  );
+}
+
+/** The candy-box frame. For a whole ≤ 10 it's one 5- or 10-frame. For within-20
+ *  it becomes a DOUBLE ten-frame split by a bold "10" line, so "make a ten, then
+ *  a few more" (bridging through ten) is visible: the top ten fills, then the
+ *  extras spill into the bottom row. */
+function BoxFrame({ cells, frame, complete, filledIdx, coachShort }: { cells: ("p" | "b" | "e")[]; frame: number; complete: boolean; filledIdx: number; coachShort: boolean }) {
+  const border = `4px solid ${complete ? GOLD : "#e7b98d"}`;
+  if (frame > 10) {
+    const px = 26;
+    const first = cells.slice(0, 10);
+    const rest = cells.slice(10);
+    const tenDone = cells.slice(0, 10).every((c) => c !== "e");
+    const gridBase: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 4, padding: 7, background: "#fff" };
+    return (
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div style={{ ...gridBase, border, borderBottom: "none", borderRadius: "12px 12px 0 0" }}>
+          {first.map((c, i) => <BoxCell key={i} c={c} i={i} over={false} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
+        </div>
+        {/* the TEN LINE — the make-a-ten landmark */}
+        <div aria-hidden style={{ position: "relative", width: "92%", height: 0, borderTop: `3px dashed ${tenDone ? TEAL : "#e7b98d"}`, transition: "border-color .25s" }}>
+          <span style={{ position: "absolute", right: -6, top: -10, background: tenDone ? TEAL : "#e7b98d", color: "#fff", fontSize: 11, fontWeight: 900, borderRadius: 6, padding: "0 6px", transition: "background .25s" }}>10</span>
+        </div>
+        <div style={{ ...gridBase, border, borderTop: "none", borderRadius: "0 0 12px 12px" }}>
+          {rest.map((c, i) => <BoxCell key={i} c={c} i={i + 10} over={i + 10 >= frame} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
+        </div>
+      </div>
+    );
+  }
+  const rows = frame > 5 ? 2 : 1;
+  const cols = Math.ceil(frame / rows);
+  return (
+    <div style={{ position: "relative", display: "grid", gap: 4, padding: 7, borderRadius: 12, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border, boxShadow: complete ? "0 0 0 4px rgba(244,185,66,.35)" : "none", overflow: "hidden" }}>
+      {cells.map((c, i) => <BoxCell key={i} c={c} i={i} over={i >= frame} filledIdx={filledIdx} coachShort={coachShort} px={38} />)}
+      {complete && <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, width: "40%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)", animation: "cd-shimmer .7s ease-out" }} />}
+    </div>
+  );
+}
+
 /**
  * CandyRail — the LIVING candy-shop scene for the right rail (the story layer).
  * The SAME built shop as the board, non-interactive: Tiny keeps shop, the
@@ -444,7 +490,11 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   // ── state ──────────────────────────────────────────────────────────────
   const [chosen, setChosen] = useState<number | null>(isCreate ? null : (config.target ?? null));
   const target = isCreate ? chosen : (config.target ?? null);
-  const frame = isCreate ? Math.max(2, target ?? 10) : (config.frame ?? ((target ?? 10) <= 5 ? 5 : 10));
+  // Frame size tiers to the whole: 5-frame, ten-frame, or a DOUBLE ten-frame for
+  // within-20 (so make-a-ten bridging is visible). Task can override via config.frame.
+  const frameFor = (n: number) => (n <= 5 ? 5 : n <= 10 ? 10 : 20);
+  const frame = config.frame ?? frameFor(target ?? 10);
+  const isWide = frame > 10;
 
   const [t1, setT1] = useState(config.prefill?.tray === 1 ? config.prefill.count : 0);
   const [t2, setT2] = useState(config.prefill?.tray === 2 ? config.prefill.count : 0);
@@ -583,16 +633,18 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
 
   const wrapBox = () => {
     if (won || family.length === 0) return;
-    floatCoin("🎀");
     const goal = target ? fullFamilySize(target) : family.length;
-    if (family.length >= goal) {
-      // completeness: every bond found — the biggest celebration.
-      setFb({ tone: "win", msg: `PERFECT! You found ALL ${family.length} ways to make ${chosen}. Your box is FAMOUS in Berry Woods! 🌟` });
-    } else {
-      // soft early-wrap: honour the choice, but name that the family isn't full yet.
+    // COMPLETENESS GATE: the box isn't ready until EVERY way is found. The bond
+    // wall's ghost slots (staircase order) show exactly which bonds are still
+    // missing, so this is a "find the rest" nudge, never a dead end.
+    if (family.length < goal) {
       const left = goal - family.length;
-      setFb({ tone: "win", msg: `Lovely ${chosen}-box! You found ${family.length} of ${goal} ways, ${left} still hidden. Wrapped and famous! 🎀` });
+      setCoachShort(true);
+      setFb({ tone: "coach", msg: `Not yet! You found ${family.length} of ${goal} ways. ${left} more ${left === 1 ? "way is" : "ways are"} still hidden — look at the ❔ slots and find ${left === 1 ? "it" : "them all"}!` });
+      return;
     }
+    floatCoin("🎀");
+    setFb({ tone: "win", msg: `PERFECT! You found ALL ${family.length} ways to make ${chosen}. That is the WHOLE family — your box is FAMOUS in Berry Woods! 🌟` });
     solve();
   };
 
@@ -608,8 +660,6 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   // grows to hold every candy so it always agrees with the jars + the equation.
   const cells = Array.from({ length: Math.max(frame, t1 + t2) }, (_, i) => (i < t1 ? "p" : i < t1 + t2 ? "b" : "e")) as ("p" | "b" | "e")[];
   const filledIdx = t1 + t2 - 1; // the box that just filled (for the pop)
-  const rows = frame > 5 ? 2 : 1;
-  const cols = Math.ceil(frame / rows);
 
   // warmth-as-score: the shop glows warmer with progress
   const warmth = isCreate
@@ -718,18 +768,11 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                   shop (not a bare wall). Replaces the old empty edge-stubs. */}
               <div aria-hidden className="absolute" style={{ left: 4, top: 150, width: 176, filter: "drop-shadow(0 6px 7px rgba(90,45,15,.22))" }}><ShelfArt /></div>
               <div aria-hidden className="absolute" style={{ right: 4, top: 150, width: 176, filter: "drop-shadow(0 6px 7px rgba(90,45,15,.22))" }}><ShelfArt /></div>
-              {/* ORDER SLATE — the candy box: ten-frame (the whole) + cherry (the bond) */}
-              <div className="absolute" style={{ left: 300, top: 78, width: 440, background: "linear-gradient(#fffdf6,#fdeede)", border: "5px solid #e0a86a", borderRadius: 22, padding: "16px 14px 14px", boxShadow: "0 10px 18px rgba(90,45,15,.26)", display: "flex", alignItems: "center", justifyContent: "center", gap: 18 }}>
+              {/* ORDER SLATE — the candy box: ten-frame (the whole) + cherry (the bond).
+                  Within-20 widens the box and shows a DOUBLE ten-frame (see BoxFrame). */}
+              <div className="absolute" style={{ left: isWide ? 252 : 300, top: 78, width: isWide ? 536 : 440, background: "linear-gradient(#fffdf6,#fdeede)", border: "5px solid #e0a86a", borderRadius: 22, padding: "16px 14px 14px", boxShadow: "0 10px 18px rgba(90,45,15,.26)", display: "flex", alignItems: "center", justifyContent: "center", gap: isWide ? 22 : 18 }}>
                 <div style={{ position: "absolute", top: -16, left: "50%", transform: "translateX(-50%)", background: "#e0a86a", color: "#fff", fontWeight: 800, fontSize: 14, padding: "3px 16px", borderRadius: 10, whiteSpace: "nowrap" }}>🎁 the candy box</div>
-                <div style={{ position: "relative", display: "grid", gap: 4, padding: 7, borderRadius: 12, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border: `4px solid ${complete ? GOLD : "#e7b98d"}`, boxShadow: complete ? "0 0 0 4px rgba(244,185,66,.35)" : "none", overflow: "hidden" }}>
-                  {cells.map((c, i) => {
-                    const over = i >= frame; // a candy beyond the box = "too many"
-                    return (
-                      <div key={c === "e" ? `e${i}` : `f${i}`} style={{ width: 38, height: 38, borderRadius: 8, background: c === "p" ? PINK : c === "b" ? BLUE : "#fdeede", border: over ? "2px solid #e0524f" : "1px solid #e7b98d", boxShadow: over ? "0 0 0 2px rgba(224,82,79,.35)" : undefined, animation: c !== "e" && i === filledIdx ? "cd-pop .32s cubic-bezier(.34,1.56,.64,1)" : over ? "cd-shake .45s ease" : c === "e" && coachShort ? "cd-pulse 1s ease-in-out infinite" : undefined }} />
-                    );
-                  })}
-                  {complete && <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, width: "40%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)", animation: "cd-shimmer .7s ease-out" }} />}
-                </div>
+                <BoxFrame cells={cells} frame={frame} complete={complete} filledIdx={filledIdx} coachShort={coachShort} />
                 <svg width="150" height="112" viewBox="0 0 132 98" aria-label="number bond">
                   <line x1="66" y1="30" x2="30" y2="70" stroke="#d9b48f" strokeWidth="3" />
                   <line x1="66" y1="30" x2="102" y2="70" stroke="#d9b48f" strokeWidth="3" />
@@ -762,17 +805,36 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                 <div style={{ height: 62, background: "linear-gradient(#8a5a34,#6a4326)", borderTop: "3px solid #5f3b1f", boxShadow: "inset 0 8px 12px rgba(0,0,0,.18)" }} />
               </div>
 
-              {/* bond wall (create): filled jars + GHOST slots for the ways still
-                  hidden, so the child SEES the whole family and knows it is complete. */}
-              {isCreate && chosen != null && (
-                <div className="absolute" style={{ right: 18, top: 6, background: "linear-gradient(180deg,#f6e3cf,#eed0b3)", borderBottom: "6px solid #cda876", borderRadius: 10, padding: "6px 8px", maxWidth: 260, zIndex: 5 }}>
-                  <div style={{ fontSize: 12, textTransform: "uppercase", fontWeight: 800, color: "#b07a4e", textAlign: "center" }}>your wall · {family.length}/{familyGoal}{familyFull ? " 🌟" : ""}</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 3, justifyContent: "center" }}>
-                    {family.map((b, i) => (<span key={i} style={{ fontSize: 15, fontWeight: 900, borderRadius: 8, padding: "2px 8px", background: "#fff", border: "2px solid #e7b98d", animation: i === family.length - 1 ? "cd-jarfly .45s cubic-bezier(.34,1.56,.64,1)" : undefined }}>🍬{b}</span>))}
-                    {Array.from({ length: Math.max(0, familyGoal - family.length) }, (_, i) => (<span key={`e${i}`} style={{ fontSize: 15, fontWeight: 900, borderRadius: 8, padding: "2px 8px", background: "rgba(255,255,255,.32)", border: "2px dashed #cda876", color: "#b28a5c" }}>❔</span>))}
+              {/* bond wall (create): a STAIRCASE of every bond of the number, in order.
+                  The pink part climbs 0,1,2… and each blue part reveals as it's found,
+                  so the child SEES which ways are still hidden — the systematic proof of
+                  "how do I know that's all?". */}
+              {isCreate && chosen != null && (() => {
+                const n = chosen;
+                const found = new Set(family.map((b) => { const [a, c] = b.split(" + ").map(Number); return `${Math.min(a, c)}+${Math.max(a, c)}`; }));
+                const rungs = fullFamilySize(n);
+                const chip = (bg: string, val: string | number, dashed?: boolean) => (
+                  <span style={{ display: "inline-grid", placeItems: "center", minWidth: 26, height: 26, borderRadius: 7, background: bg, color: dashed ? "#b28a5c" : "#fff", fontSize: 15, fontWeight: 900, border: dashed ? "2px dashed #cda876" : "2px solid rgba(0,0,0,.08)" }}>{val}</span>
+                );
+                return (
+                  <div className="absolute" style={{ right: 18, top: 6, background: "linear-gradient(180deg,#f6e3cf,#eed0b3)", borderBottom: "6px solid #cda876", borderRadius: 12, padding: "8px 12px", zIndex: 5 }}>
+                    <div style={{ fontSize: 12, textTransform: "uppercase", fontWeight: 800, color: "#b07a4e", textAlign: "center", marginBottom: 5 }}>your wall · {family.length}/{familyGoal}{familyFull ? " 🌟" : ""}</div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      {Array.from({ length: rungs }, (_, k) => {
+                        const other = n - k;
+                        const isFound = found.has(`${Math.min(k, other)}+${Math.max(k, other)}`);
+                        return (
+                          <div key={k} style={{ display: "flex", alignItems: "center", gap: 5, opacity: isFound ? 1 : 0.9 }}>
+                            {chip(PINK, k)}
+                            <span style={{ color: "#b07a4e", fontSize: 11, fontWeight: 800 }}>and</span>
+                            {isFound ? chip(BLUE, other) : chip("rgba(255,255,255,.4)", "?", true)}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </>
           )}
         </div>

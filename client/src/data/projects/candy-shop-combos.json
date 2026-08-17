@@ -1,9 +1,9 @@
 {
   "id": "candy-shop-combos",
   "title": "Tiny's Candy Shop",
-  "subtitle": "Fill the order two ways, how many ways can you make a number?",
+  "subtitle": "Make numbers up to 20 — how many ways can you make a number?",
   "ageBand": "1",
-  "estimatedMinutes": 25,
+  "estimatedMinutes": 30,
   "stage": "candy",
   "sidebarMode": "stepFocus",
   "status": "published",
@@ -11,8 +11,9 @@
     "skills": [
       "Build a whole from two parts (a number bond)",
       "Find more than one way to make the same number",
-      "Make the numbers that add to ten",
+      "Make the numbers that add to ten (friends of ten)",
       "Find the missing part to reach the whole",
+      "Make a ten to add past ten (numbers within 20)",
       "Fix a total that is too small or too big"
     ],
     "concepts": [
@@ -20,6 +21,7 @@
       "Part, part, whole",
       "Bonds of ten",
       "Missing part",
+      "Make a ten (within 20)",
       "Many ways to make a number"
     ],
     "tools": [
@@ -49,7 +51,7 @@
           },
           {
             "type": "story",
-            "caption": "One way\u2026 or MANY? 🤔",
+            "caption": "One way… or MANY? 🤔",
             "say": "Some people think a number has just ONE way to make it. Do you think there is only one way to make 5, or are there MANY? Let us find out together!",
             "imageDescription": "Two open hands side by side, one showing pink candies and one showing blue candies, joining to make a group of 5.",
             "image": "/tiny/candy/two-hands-five.jpg",
@@ -200,8 +202,20 @@
           },
           {
             "type": "concept",
+            "caption": "🔄 **Swap trick**: 2 and 3 is the same as 3 and 2!",
+            "say": "Here is a cool trick. 2 and 3 makes 5. Now SWAP the trays, 3 and 2, and it STILL makes 5! Swapping the two parts never changes the whole. That always works!",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
+            "teacherNote": "PHASE 3 COMMUTATIVITY named as a true, useful property FIRST (2+3 = 3+2) and celebrated as a win. The NEXT beat then adds the enumeration rule (a swap is not a NEW pair for our list), so the two ideas stay separate and the swap is never called 'wrong'."
+          },
+          {
+            "type": "concept",
             "caption": "Make **5** a NEW way for Bella! 🎀",
-            "say": "If you made 2 and 3, try 1 and 4. A new way uses different parts. And 3 and 2? It also makes 5! But it is the SAME two parts, just swapped seats, so it is not a NEW way.",
+            "say": "If you made 2 and 3, try 1 and 4. A new way uses different parts. And 3 and 2? It also makes 5! But it is the SAME two parts, just swapped seats, so for our list of ways it is not a NEW one.",
             "figure": {
               "kind": "bondScene",
               "whole": 5,
@@ -279,6 +293,17 @@
             "teacherNote": "PHASE 4 friends of ten are a memory target, chant them like a rhyme. WATCH FOR children who count every box, push them to SEE a full row of 5 and count on."
           },
           {
+            "type": "concept",
+            "caption": "🎵 **Friends of ten** — say them all!",
+            "say": "Ten has special friends. Say them like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5! Knowing the friends of ten helps you build every big number.",
+            "figure": {
+              "kind": "bondStaircase",
+              "whole": 10,
+              "filled": 6
+            },
+            "teacherNote": "PHASE 4 make the friends-of-ten chant CHILD-FACING (it was buried in a teacher note). Chant the ordered set together; these bonds are the memory target AND the anchor for make-a-ten bridging into the teens."
+          },
+          {
             "type": "question",
             "caption": "**6** and how many more make **10**?",
             "say": "Remy's tray shows 6. Count the empty boxes. How many more?",
@@ -300,10 +325,10 @@
                 "misconception": "doubles the known part instead of finding the complement to ten"
               },
               {
-                "label": "16 more",
+                "label": "5 more",
                 "correct": false,
-                "feedback": "Too many! The order is only 10. 6 and 4 make 10.",
-                "misconception": "misreads the whole as larger than ten"
+                "feedback": "So close! Count the empty boxes again: 7, 8, 9, 10. That is 4 more.",
+                "misconception": "off by one when counting the complement to ten"
               }
             ],
             "teacherNote": "PHASE 4 we-do check. The ten-frame shows 6 filled and 4 empty, count the empties. Encourage counting ON from 6."
@@ -373,10 +398,10 @@
                 "misconception": "counts all from 1 or repeats the known part"
               },
               {
-                "label": "17 more",
+                "label": "4 more",
                 "correct": false,
-                "feedback": "The order is only 10. 7 and 3 make 10.",
-                "misconception": "misreads the whole as larger than ten"
+                "feedback": "Count ON from 7: 8, 9, 10. That is 3 more, not 4.",
+                "misconception": "off by one when counting on to ten"
               }
             ],
             "teacherNote": "PHASE 5 we-do check. 7 to 10 is 3. The empty boxes are the missing part made visible."
@@ -395,13 +420,91 @@
       }
     },
     {
+      "id": "poppys-thirteen",
+      "title": "Poppy's big order",
+      "stepType": "practice",
+      "stageType": "candy",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Poppy needs 13! Make a full ten first, then a few more.",
+      "theory": {
+        "title": "Poppy's big order",
+        "body": "Numbers bigger than ten: make a ten first.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Poppy Panda** needs 13! 🐼",
+            "say": "Movie night in the bamboo grove! Poppy needs 13 candies for the bowl. Whoa, 13 is more than TEN! A brand new challenge.",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 13,
+              "a": 6,
+              "b": 7,
+              "customer": "poppy",
+              "frame": 20
+            },
+            "teacherNote": "PHASE 5b WITHIN-20. The first order past ten. The board shows a DOUBLE ten-frame with a bold ten line, so 'a ten, then some more' is visible."
+          },
+          {
+            "type": "concept",
+            "caption": "**Make a ten**, then a few more! 🔟",
+            "say": "Here is the big-number trick. First fill a whole TEN, then count the extra. Look, 8 and 5: fill 8, then 2 more finishes the ten, and 3 are left over. A ten and 3 more is 13!",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 13,
+              "a": 8,
+              "b": 5,
+              "frame": 20
+            },
+            "teacherNote": "PHASE 5b MAKE-A-TEN (bridging through ten), the core within-20 strategy. Point at the ten line: fill the top ten, the rest spill below. WATCH FOR children who count all from 1 instead of using the ten as a landmark."
+          },
+          {
+            "type": "question",
+            "caption": "You filled a whole **ten**. How many MORE make **13**?",
+            "say": "The first ten-frame is full, that is 10. How many more candies reach 13?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 10
+            },
+            "options": [
+              {
+                "label": "3 more",
+                "correct": true,
+                "feedback": "Yes! Ten and 3 more make 13."
+              },
+              {
+                "label": "13 more",
+                "correct": false,
+                "feedback": "You already have a whole ten! Just 3 more makes 13.",
+                "misconception": "adds the whole again instead of the extra past ten"
+              },
+              {
+                "label": "23 more",
+                "correct": false,
+                "feedback": "Ten and 3 more is 13, not 23. Just 3 more.",
+                "misconception": "misreads the teen number as a bigger number"
+              }
+            ],
+            "teacherNote": "PHASE 5b we-do check: a teen number is a TEN and some more. Ten and 3 is 13."
+          }
+        ]
+      },
+      "stageConfig": {
+        "customer": "poppy",
+        "target": 13,
+        "phases": 1,
+        "frame": 20
+      }
+    },
+    {
       "id": "your-bond-family",
       "title": "Your bond family",
       "stepType": "create",
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Pick a number and find every way to make it, then wrap the box.",
+      "instructions": "Pick a number (even a big one!) and find every way to make it, then wrap the box.",
       "theory": {
         "title": "Your bond family",
         "body": "Show off every way to make YOUR number.",
@@ -436,7 +539,9 @@
           7,
           8,
           9,
-          10
+          10,
+          11,
+          12
         ]
       }
     },
@@ -447,10 +552,10 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Five questions to earn your Golden Candy Wrapper!",
+      "instructions": "Seven questions to earn your Golden Candy Wrapper!",
       "theory": {
         "title": "The Golden Wrapper test",
-        "body": "Show everything you learned, five questions!",
+        "body": "Show everything you learned, seven questions!",
         "beats": [
           {
             "type": "question",
@@ -469,10 +574,10 @@
                 "feedback": "Yes! 2 and 3 make 5."
               },
               {
-                "label": "6",
+                "label": "3",
                 "correct": false,
-                "feedback": "Count again: 2 and then 3 more is 5.",
-                "misconception": "miscounts the total of the two parts"
+                "feedback": "That is only tray TWO! You must join BOTH trays. 2 and 3 make 5.",
+                "misconception": "ignores one addend and counts only one group"
               },
               {
                 "label": "23",
@@ -481,7 +586,7 @@
                 "misconception": "concatenates the digits instead of combining the parts"
               }
             ],
-            "teacherNote": "GOLDEN WRAPPER Q1: two parts make a whole. WATCH FOR the '23' answer, sticking digits together."
+            "teacherNote": "GOLDEN WRAPPER Q1: JOIN both groups. The '3' distractor catches the child who counts ONE tray and ignores the other addend (the DNA's #1 join trap); '23' catches sticking digits together."
           },
           {
             "type": "question",
@@ -560,10 +665,10 @@
                 "misconception": "counts all from 1"
               },
               {
-                "label": "18",
+                "label": "3",
                 "correct": false,
-                "feedback": "The order is only 10. 8 and 2 make 10.",
-                "misconception": "misreads the whole as larger than ten"
+                "feedback": "Count on: 9, 10. That is 2 more, not 3.",
+                "misconception": "off by one when counting on to ten"
               }
             ],
             "teacherNote": "GOLDEN WRAPPER Q4: missing part by counting on (8 to 10 is 2)."
@@ -592,6 +697,56 @@
               }
             ],
             "teacherNote": "GOLDEN WRAPPER Q5: fix a too-big total by adjusting by one (taught in Bella's order). WATCH FOR the child who wants to restart."
+          },
+          {
+            "type": "question",
+            "caption": "An **empty jar** and **5** — is that a way to make 5?",
+            "say": "One jar is empty, the other has 5. Does that make 5?",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 0,
+              "b": 5
+            },
+            "options": [
+              {
+                "label": "Yes! 0 and 5 make 5",
+                "correct": true,
+                "feedback": "Yes! An empty jar is a part too. 0 and 5 make 5."
+              },
+              {
+                "label": "No, both jars need candies",
+                "correct": false,
+                "feedback": "An empty jar still counts! 0 candies and 5 candies make 5.",
+                "misconception": "believes both parts must be greater than zero"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q6: the ZERO-BOND. Secures the 'empty jar is a valid part' idea from the capstone so 0+n is not a surprise."
+          },
+          {
+            "type": "question",
+            "caption": "🐦 **4 birds** on a branch. **3 more** land. How many?",
+            "say": "No candy this time! 4 birds sit on a branch. 3 more birds land. How many birds now?",
+            "options": [
+              {
+                "label": "7 birds",
+                "correct": true,
+                "feedback": "Yes! 4 and 3 join to make 7. It works with birds too, not just candy!"
+              },
+              {
+                "label": "4 birds",
+                "correct": false,
+                "feedback": "That is only the FIRST group. Join both: 4 and 3 more make 7.",
+                "misconception": "ignores the second addend in a join word problem"
+              },
+              {
+                "label": "43 birds",
+                "correct": false,
+                "feedback": "Do not stick them together! 4 and 3 join to make 7.",
+                "misconception": "concatenates the digits instead of combining the groups"
+              }
+            ],
+            "teacherNote": "GOLDEN WRAPPER Q7: TRANSFER. Same join skill, no candy, no ten-frame, a plain word problem, so the bond is shown to travel beyond the shop. The '4' distractor is the DNA's ignore-an-addend trap in a new context."
           }
         ]
       }
@@ -636,7 +791,13 @@
               "whole": 5,
               "filled": 3
             },
-            "teacherNote": "PHASE 7 the wrap. Award the Golden Candy Wrapper. The staircase shows all three ways to make 5, the proof the child leaves with. Bonds to ten only (in Grade 1 scope)."
+            "teacherNote": "PHASE 7 the wrap. Award the Golden Candy Wrapper. The staircase shows all three ways to make 5, the proof the child leaves with."
+          },
+          {
+            "type": "recap",
+            "caption": "📢 **Show a grown-up what you can do!**",
+            "say": "Tell someone at home: I can make a number two different ways, I know the friends of ten, and I can find the missing part! Adding means putting two groups together, not just remembering answers.",
+            "teacherNote": "PARENT-FACING OUTCOME. A plain-English summary the child reports home (addition = combining two groups, not memorised symbols) that prompts a home conversation, the Trial-conversion moment."
           }
         ]
       }
