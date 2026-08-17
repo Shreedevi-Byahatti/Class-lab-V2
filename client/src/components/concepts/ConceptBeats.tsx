@@ -8,7 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
+import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
@@ -562,14 +562,20 @@ const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede"
 
 /** A ten-frame: `a` pink boxes, `b` blue, the rest empty, so "how many more"
  *  is countable on the teach card just like in the stage. */
+/** A clean, outlined TEN-FRAME teaching diagram (coding-diagram house style): a
+ *  crisp ink-bordered frame; filled counters are flat pink/blue with one soft
+ *  highlight; empty cells are pale with a light outline (the "missing part"). */
 function TenFrameFig({ frame, a, b }: { frame: number; a: number; b: number }) {
   const rows = frame > 5 ? 2 : 1;
   const cols = Math.ceil(frame / rows);
   const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
+  const px = 34;
   return (
-    <div className="grid gap-1 p-1.5 rounded-lg" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: "#fff", border: `2px solid ${CF.border}` }}>
+    <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
       {cells.map((c, i) => (
-        <div key={i} className="rounded-md" style={{ width: 30, height: 30, background: c === "p" ? CF.pink : c === "b" ? CF.blue : CF.empty, border: `1px solid ${CF.border}` }} />
+        <div key={i} style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px solid ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
+          {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+        </div>
       ))}
     </div>
   );
@@ -594,22 +600,41 @@ function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number })
 /** A staircase of a number's DISTINCT bonds (0+n, 1+(n-1) …). `filled` rungs are
  *  revealed with real numbers; the rest are "? and ?" — the prove-it visual for
  *  "how many ways, and have I found them all?". */
+/** "Ways to make N" — the systematic decomposition a teacher walks the class
+ *  through: the whole is named once, then every part-pair IN ORDER (0+n, 1+…),
+ *  each an ink-outlined pink + blue tile summing to the whole. Unfound pairs are
+ *  dashed "?" tiles, so "have we found them ALL?" is visible. Coding-diagram style. */
 function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
   const rungs = Math.floor(whole / 2) + 1;
+  const W = 480;
+  const rowH = 30, top = 40;
+  const H = top + rungs * rowH + 24;
+  const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
+    <g>
+      <rect x={x} y={y} width={30} height={24} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + 15} y={y + 17} textAnchor="middle" fontSize={14} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+    </g>
+  );
   return (
-    <div className="flex flex-col gap-1">
-      {Array.from({ length: rungs }, (_, k) => {
-        const lit = k < filled;
-        return (
-          <div key={k} className="flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center rounded-md text-[13px] font-extrabold" style={{ width: 26, height: 26, background: lit ? CF.pink : CF.empty, color: lit ? "#fff" : "#c9a06a", border: `1px solid ${CF.border}` }}>{lit ? k : "?"}</span>
-            <span className="text-[12px] font-bold" style={{ color: "#b07a4e" }}>and</span>
-            <span className="inline-flex items-center justify-center rounded-md text-[13px] font-extrabold" style={{ width: 26, height: 26, background: lit ? CF.blue : CF.empty, color: lit ? "#fff" : "#c9a06a", border: `1px solid ${CF.border}` }}>{lit ? whole - k : "?"}</span>
-            <span className="text-[12px] font-bold" style={{ color: lit ? "#3a9d3a" : "#c9a06a" }}>{lit ? `make ${whole}` : ""}</span>
-          </div>
-        );
-      })}
-    </div>
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-pop", 0.04)}><TagPill cx={W / 2} y={4} label={`WAYS TO MAKE ${whole}`} color="#c99a2f" /></g>
+        {Array.from({ length: rungs }, (_, k) => {
+          const lit = k < filled;
+          const y = top + k * rowH;
+          const x0 = W / 2 - 96 + k * 7; // gentle staircase so order is felt
+          return (
+            <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
+              <Tile x={x0} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
+              <text x={x0 + 46} y={y + 17} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
+              <Tile x={x0 + 62} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
+              {lit && <text x={x0 + 104} y={y + 17} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+            </g>
+          );
+        })}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text="One whole — many pairs of parts. Find them in order!" /></g>
+      </svg>
+    </Frame>
   );
 }
 
@@ -672,61 +697,63 @@ function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: num
 /** Two HANDS making a bond: the left hand shows `a` fingers up (pink), the right
  *  shows `b` up (blue) — the embodied "you be the two parts" step. Fingers not
  *  raised sit down and grey, so the count is unmistakable. */
-function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
-  // A plump, softly-shaded counting hand: raised fingers stand tall (gradient +
-  // fingertip highlight), folded fingers tuck into the palm; a wristband cuff
-  // grounds it. Pink hand = pink part, blue hand = blue part (candy colours).
-  const FING = [40, 52, 58, 50, 40]; // index→pinky, middle tallest
-  const Hand = ({ n, tint, tintDark }: { n: number; tint: string; tintDark: string }) => (
-    <div className="flex flex-col items-center">
-      <div className="flex items-end justify-center" style={{ gap: 6, height: 62 }}>
-        {FING.map((h, i) => {
-          const up = i < n;
-          return (
-            <div key={i} aria-hidden style={{
-              position: "relative", width: 18, height: up ? h : 14, borderRadius: 9,
-              background: up ? `linear-gradient(180deg, ${tint}, ${tintDark})` : "#efddc9",
-              boxShadow: up
-                ? "inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 6px rgba(0,0,0,.14), 0 2px 5px rgba(90,45,20,.16)"
-                : "inset 0 2px 0 rgba(0,0,0,.05)",
-            }}>
-              {up && <span style={{ position: "absolute", top: 4, left: "50%", transform: "translateX(-50%)", width: 9, height: 7, borderRadius: 5, background: "rgba(255,255,255,.55)" }} />}
-            </div>
-          );
-        })}
-      </div>
-      <div style={{
-        width: 124, height: 52, marginTop: -6, borderRadius: "16px 16px 26px 26px",
-        background: `linear-gradient(180deg, ${tint}, ${tintDark})`,
-        boxShadow: "inset 0 4px 0 rgba(255,255,255,.34), 0 7px 13px rgba(90,45,20,.22)",
-        position: "relative", overflow: "hidden",
-      }}>
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 20, background: "rgba(255,255,255,.16)" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 16, background: tintDark, boxShadow: "inset 0 2px 0 rgba(0,0,0,.16)" }} />
-      </div>
-    </div>
-  );
+/** A clean, flat OUTLINED hand (coding-diagram style): palm + four fingers + a
+ *  thumb, all ink-stroked and tinted. `n` fingers stand up; the rest fold to
+ *  short nubs, so the count is unmistakable. baseY = the palm's bottom edge. */
+function MiniHand({ n, tint, cx, baseY, flip }: { n: number; tint: string; cx: number; baseY: number; flip?: boolean }) {
+  const heights = [22, 27, 24, 18]; // index → pinky raised heights
+  const upCount = Math.min(n, 4);
+  const palmTop = baseY - 26;
   return (
-    <div className="flex flex-col items-center" style={{ gap: 13 }}>
-      <div className="flex items-end justify-center" style={{ gap: 20 }}>
-        <div className="flex flex-col items-center" style={{ gap: 7 }}>
-          <Hand n={a} tint={CF.pink} tintDark="#d23f71" />
-          <span className="uppercase font-black" style={{ fontSize: 10.5, letterSpacing: 1, color: "#d23f71" }}>part {a}</span>
-        </div>
-        <span className="font-black" style={{ fontSize: 28, color: "#c9a170", marginBottom: 34 }}>+</span>
-        <div className="flex flex-col items-center" style={{ gap: 7 }}>
-          <Hand n={b} tint={CF.blue} tintDark="#3a67c2" />
-          <span className="uppercase font-black" style={{ fontSize: 10.5, letterSpacing: 1, color: "#3a67c2" }}>part {b}</span>
-        </div>
-      </div>
-      <div className="font-black tabular-nums" style={{ fontSize: 25, lineHeight: 1 }}>
-        <span style={{ color: CF.pink }}>{a}</span>
-        <span style={{ color: "#c9a170" }}> + </span>
-        <span style={{ color: CF.blue }}>{b}</span>
-        <span style={{ color: "#c9a170" }}> = </span>
-        <span style={{ color: "#3a9d3a" }}>{whole}</span>
-      </div>
-    </div>
+    <g transform={flip ? `translate(${2 * cx} 0) scale(-1 1)` : undefined}>
+      {/* fingers (drawn first; the palm hides their roots) */}
+      {heights.map((h, i) => {
+        const fh = i < upCount ? h : 7;
+        const fxx = cx - 18 + i * 12;
+        return <rect key={i} x={fxx - 5} y={palmTop - fh} width={10} height={fh + 12} rx={5} fill={tint} stroke={INK} strokeWidth={1.6} />;
+      })}
+      {/* thumb (the 5th finger) angled out to the side */}
+      <rect x={cx + 17} y={baseY - 18} width={10} height={n >= 5 ? 22 : 12} rx={5} fill={tint} stroke={INK} strokeWidth={1.6} transform={`rotate(36 ${cx + 22} ${baseY - 7})`} />
+      {/* palm on top */}
+      <rect x={cx - 25} y={palmTop} width={50} height={30} rx={12} fill={tint} stroke={INK} strokeWidth={1.8} />
+    </g>
+  );
+}
+
+/** A part-part-whole NUMBER-BOND teaching diagram: the WHOLE on top, connectors
+ *  down to the two PARTS — drawn as two hands (a fingers + b fingers), the
+ *  concrete anchor for the unplugged "your two hands are the parts" step. Built
+ *  in the coding-diagram house style (ink outlines, TagPill labels, staged
+ *  reveal + a Caption a teacher reads), so it EXPLAINS rather than decorates. */
+function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  const W = 460, H = 216;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {/* WHOLE */}
+        <g style={fx("ld-pop", 0.05)}>
+          <TagPill cx={W / 2} y={2} label="WHOLE" color="#c99a2f" />
+          <circle cx={W / 2} cy={50} r={25} fill={CF.gold} stroke={INK} strokeWidth={2.2} />
+          <text x={W / 2} y={58} textAnchor="middle" fontSize={25} fontWeight="900" fill="#4a2f22">{whole}</text>
+        </g>
+        {/* connectors down to the two hands (the parts) */}
+        <g style={fx("ld-rise", 0.2)}>
+          <line x1={W / 2 - 15} y1={72} x2={162} y2={100} stroke="#64748b" strokeWidth={2.5} strokeLinecap="round" />
+          <line x1={W / 2 + 15} y1={72} x2={298} y2={100} stroke="#64748b" strokeWidth={2.5} strokeLinecap="round" />
+        </g>
+        {/* the two HANDS = the two parts */}
+        <g style={fx("ld-pop", 0.32)}><MiniHand n={a} tint="#ffc7dc" cx={150} baseY={156} /></g>
+        <g style={fx("ld-pop", 0.42)}><MiniHand n={b} tint="#c9e0ff" cx={310} baseY={156} flip /></g>
+        {/* PART labels */}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART ${a}`} color={CF.pink} /></g>
+        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART ${b}`} color={CF.blue} /></g>
+        {/* the number sentence + caption */}
+        <g style={fx("ld-rise", 0.72)}>
+          <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
+        </g>
+        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={206} text="Two parts join to make one whole — a number bond." /></g>
+      </svg>
+    </Frame>
   );
 }
 
