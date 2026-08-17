@@ -491,16 +491,42 @@ export type PlayProgress = {
   updated_at: string;
 } | null;
 
+/** Ceiling on a student request. vercel.json allows the function 300s; without
+ *  a client-side limit a request that is never answered leaves a child staring
+ *  at a loading screen for five minutes with no error and no way back. On
+ *  2026-08-16 a malformed /play token did exactly that (the server fix is in
+ *  play.routes.ts), and nothing on this side ever gave up. 30s is far above a
+ *  normal call — /hello answers in ~2s, AI generation has its own longer path. */
+const PLAY_TIMEOUT_MS = 30_000;
+
 async function playRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = getStudentToken();
-  const r = await fetch(path, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { "X-Student-Token": token } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), PLAY_TIMEOUT_MS);
+  let r: Response;
+  try {
+    r = await fetch(path, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { "X-Student-Token": token } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    });
+  } catch (e: any) {
+    // Surface the timeout as a real error so callers' catch blocks run. Without
+    // this the promise simply never settles and every caller hangs with it.
+    if (e?.name === "AbortError") {
+      const err: any = new Error("That took too long. Check your connection and try again.");
+      err.status = 0;
+      err.timeout = true;
+      throw err;
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   const text = await r.text();
   // Guarded like request(): a platform-level error (e.g. Vercel's payload-
   // too-large page) is HTML, and an unguarded parse would surface a raw

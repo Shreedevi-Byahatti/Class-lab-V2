@@ -12,6 +12,7 @@ import playRoutes from "./_routes/play.routes.js";
 import roomsRoutes from "./_routes/rooms.routes.js";
 import reportRoutes from "./_routes/report.routes.js";
 import whatsNewRoutes from "./_routes/whatsnew.routes.js";
+import { safeRouter } from "./_utils/asyncRoute.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
@@ -45,17 +46,17 @@ app.get("/api/health", (_req: express.Request, res: express.Response) => {
   });
 });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/play", playRoutes);
-app.use("/api/rooms", roomsRoutes);
-app.use("/api/tools", toolsRoutes);
-app.use("/api/ai", aiRoutes);
-app.use("/api/state", stateRoutes);
-app.use("/api/library", libraryRoutes);
-app.use("/api/settings", settingsRoutes);
-app.use("/api/applab", applabRoutes);
-app.use("/api/report", reportRoutes);
-app.use("/api/whats-new", whatsNewRoutes);
+app.use("/api/auth", safeRouter(authRoutes));
+app.use("/api/play", safeRouter(playRoutes));
+app.use("/api/rooms", safeRouter(roomsRoutes));
+app.use("/api/tools", safeRouter(toolsRoutes));
+app.use("/api/ai", safeRouter(aiRoutes));
+app.use("/api/state", safeRouter(stateRoutes));
+app.use("/api/library", safeRouter(libraryRoutes));
+app.use("/api/settings", safeRouter(settingsRoutes));
+app.use("/api/applab", safeRouter(applabRoutes));
+app.use("/api/report", safeRouter(reportRoutes));
+app.use("/api/whats-new", safeRouter(whatsNewRoutes));
 
 app.use((err: any, _req: any, res: any, _next: any) => {
   // Body-parser throws PayloadTooLargeError (type: entity.too.large) when
@@ -63,6 +64,14 @@ app.use((err: any, _req: any, res: any, _next: any) => {
   // so clients can react cleanly instead of treating it as a 500.
   if (err?.type === "entity.too.large" || err?.statusCode === 413) {
     return res.status(413).json({ error: "request body too large" });
+  }
+  // A ZodError reaching here is a bad REQUEST, not a server fault. Routes should
+  // use safeParse and answer 400 themselves; this is the floor for any that is
+  // missed, so a validation failure never masquerades as a 500. Matches the
+  // existing idiom at state.routes.ts:84 (`e?.issues ? 400 : 500`).
+  if (err?.issues || err?.name === "ZodError") {
+    console.warn("[server] invalid request body:", err?.message);
+    return res.status(400).json({ error: "invalid request body" });
   }
   console.error("[server] error:", err);
   res.status(500).json({ error: err?.message ?? "internal error" });
