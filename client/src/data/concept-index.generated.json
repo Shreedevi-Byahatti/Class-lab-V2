@@ -119,6 +119,12 @@
         ]
       },
       {
+        "id": "friends-of-ten-clap",
+        "conceptIds": [
+          "bonds-of-ten"
+        ]
+      },
+      {
         "id": "finns-missing-part",
         "conceptIds": [
           "number-bonds",
@@ -143,6 +149,7 @@
         "id": "golden-wrapper-test",
         "conceptIds": [
           "number-bonds",
+          "many-ways",
           "bonds-of-ten",
           "missing-part",
           "make-a-ten"

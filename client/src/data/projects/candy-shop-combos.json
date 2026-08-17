@@ -20,11 +20,10 @@
     ],
     "concepts": [
       "Number bonds",
-      "Part, part, whole",
-      "Bonds of ten",
-      "Missing part",
-      "Make a ten (within 20)",
-      "Many ways to make a number"
+      "Many ways to make a number",
+      "Friends of ten",
+      "Find the missing part",
+      "Make a ten to add"
     ],
     "tools": [
       "Tiny's Candy Shop"
@@ -307,6 +306,36 @@
       "introducesConcept": "bonds-of-ten"
     },
     {
+      "id": "friends-of-ten-clap",
+      "title": "Wiggle break!",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Stand up! Clap the friends of ten with your hands.",
+      "theory": {
+        "title": "Wiggle break!",
+        "body": "Say the friends of ten out loud.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "🙌 Stand up and **clap the friends of ten**!",
+            "say": "Time to wiggle! Stand up tall and hold up all ten fingers. Now clap the friends of ten with me: ONE and NINE! TWO and EIGHT! THREE and SEVEN! FOUR and SIX! FIVE and FIVE! One more time, faster! Now shake it out and back to the shop.",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 5,
+              "b": 5
+            },
+            "teacherNote": "A quick UNPLUGGED movement break — no screen. Everyone stands and holds up ten fingers, then claps the friends of ten as a chant: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Fold fingers down to show each pair. This resets attention and drills the friends of ten before the harder orders."
+          }
+        ]
+      },
+      "conceptIds": [
+        "bonds-of-ten"
+      ]
+    },
+    {
       "id": "finns-missing-part",
       "title": "Finn already grabbed 7!",
       "stepType": "practice",
@@ -524,199 +553,150 @@
         "beats": [
           {
             "type": "question",
-            "caption": "**2 and 3** make ___",
-            "say": "Tray one shows 2, tray two shows 3. How many in all?",
+            "caption": "**4 and 2** make ___",
+            "say": "Tray one shows 4, tray two shows 2. Join both trays. How many in all?",
             "figure": {
               "kind": "tenFrame",
-              "frame": 5,
-              "a": 2,
-              "b": 3
+              "frame": 6,
+              "a": 4,
+              "b": 2
             },
             "options": [
               {
-                "label": "5",
+                "label": "6",
                 "correct": true,
-                "feedback": "Yes! 2 and 3 make 5."
+                "feedback": "Yes! 4 and 2 join to make 6."
               },
               {
-                "label": "3",
+                "label": "4",
                 "correct": false,
-                "feedback": "That is only tray TWO! You must join BOTH trays. 2 and 3 make 5.",
-                "misconception": "ignores one addend and counts only one group"
+                "feedback": "That is only tray ONE. Join BOTH trays: 4 and 2 make 6.",
+                "misconception": "counts only one group"
               },
               {
-                "label": "23",
+                "label": "42",
                 "correct": false,
-                "feedback": "Do not stick them together. 2 and 3 make 5.",
+                "feedback": "Do not stick them together. 4 and 2 make 6.",
                 "misconception": "concatenates the digits instead of combining the parts"
               }
             ],
-            "teacherNote": "Check that they join both trays. The answer is 5. If a child says 3, they only counted one tray, so remind them to join both."
+            "teacherNote": "Number bond on NEW numbers, not the ones they built. The answer is 6. If a child says 4, they counted only one tray — join both."
           },
           {
             "type": "question",
-            "caption": "You used **2 and 3**. Which is a NEW way to make 5?",
-            "say": "Which is a brand new way to make 5?",
+            "caption": "You made 6 with **4 and 2**. Which is a NEW way?",
+            "say": "You already made 6 with 4 and 2. Which of these is a brand NEW way to make 6?",
             "options": [
               {
-                "label": "1 and 4",
+                "label": "5 and 1",
                 "correct": true,
-                "feedback": "Yes! 1 and 4 are two new friends."
+                "feedback": "Yes! 5 and 1 is a new pair that makes 6."
               },
               {
-                "label": "3 and 2",
+                "label": "2 and 4",
                 "correct": false,
-                "feedback": "3 and 2 also makes 5, but it's the same two parts just swapped. Not a NEW way.",
+                "feedback": "That is 4 and 2 swapped — the same two parts. Not a NEW way.",
                 "misconception": "treats a flipped bond as a new decomposition"
               },
               {
-                "label": "5 and 1",
+                "label": "6 and 1",
                 "correct": false,
-                "feedback": "5 and 1 makes 6, not 5! A way to make 5 needs two parts that add to 5.",
+                "feedback": "6 and 1 makes 7, not 6! A way to make 6 needs two parts that add to 6.",
                 "misconception": "does not check the two parts add to the whole"
               }
             ],
-            "teacherNote": "Check the new way rule. The answer is 1 and 4. '3 and 2' is the same as '2 and 3', and 5 and 1 makes 6, not 5."
+            "teacherNote": "The new-way rule on a fresh whole (6). The answer is 5 and 1. '2 and 4' is 4 and 2 swapped; 6 and 1 makes 7."
           },
           {
             "type": "question",
-            "caption": "**6** and ___ make **10**",
-            "say": "Remy's tray shows 6. Count the empty boxes. How many more make 10?",
+            "caption": "**9** and ___ make **10**",
+            "say": "A tray shows 9. Count the empty box. How many more make 10?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
-              "a": 6
+              "a": 9
             },
             "options": [
               {
-                "label": "4",
+                "label": "1",
                 "correct": true,
-                "feedback": "Right! 6 and 4 are friends of ten."
+                "feedback": "Yes! 9 and 1 are friends of ten."
               },
               {
-                "label": "6",
+                "label": "9",
                 "correct": false,
-                "feedback": "Count on from 6: 7, 8, 9, 10. That is 4.",
-                "misconception": "doubles the known part"
+                "feedback": "9 is already there. Count on — just 1 more makes 10.",
+                "misconception": "repeats the known part"
               },
-              {
-                "label": "10",
-                "correct": false,
-                "feedback": "6 is already there. Just 4 more makes 10.",
-                "misconception": "gives the whole instead of the missing part"
-              }
-            ],
-            "teacherNote": "Check friends of ten. The answer is 4. Count on from 6: 7, 8, 9, 10."
-          },
-          {
-            "type": "question",
-            "caption": "**Finn** has **8**. How many more make **10**?",
-            "say": "Finn's tray has 8. Count on. How many more make 10?",
-            "figure": {
-              "kind": "tenFrame",
-              "frame": 10,
-              "a": 8
-            },
-            "options": [
               {
                 "label": "2",
-                "correct": true,
-                "feedback": "Yes! 8 and 2 make 10. Count on: 9, 10."
-              },
-              {
-                "label": "8",
                 "correct": false,
-                "feedback": "Don't start again. Count on: 9, 10. That is 2.",
-                "misconception": "counts all from 1"
-              },
-              {
-                "label": "3",
-                "correct": false,
-                "feedback": "Count on: 9, 10. That is 2 more, not 3.",
-                "misconception": "off by one when counting on to ten"
+                "feedback": "Count the empty box: only 1 more makes 10.",
+                "misconception": "off by one when counting the complement to ten"
               }
             ],
-            "teacherNote": "Check the missing part. The answer is 2. Count on from 8: 9, 10."
+            "teacherNote": "Missing part to ten on a new number. The answer is 1. Count on from 9: 10."
           },
           {
             "type": "question",
-            "caption": "You made **6** but the order was **5**. What now?",
-            "say": "Oops, your trays hold 6 but the order was only 5. What is the fix?",
-            "options": [
-              {
-                "label": "Take one candy back",
-                "correct": true,
-                "feedback": "Right! 6 is one too many, take one back to make 5."
-              },
-              {
-                "label": "Add one more candy",
-                "correct": false,
-                "feedback": "That makes 7, even further from 5. Take one back.",
-                "misconception": "adjusts in the wrong direction"
-              },
-              {
-                "label": "Start all over again",
-                "correct": false,
-                "feedback": "No need to restart! Just take one back.",
-                "misconception": "resets instead of adjusting by one"
-              }
-            ],
-            "teacherNote": "Check the fix. The answer is take one candy back. Remind them they never start over."
-          },
-          {
-            "type": "question",
-            "caption": "An **empty tray** and **5** — is that a way to make 5?",
-            "say": "One tray is empty, the other has 5. Does that make 5?",
+            "caption": "A full **ten** and **2 more** — what number?",
+            "say": "The ten-frame is full, that is 10. Two more candies sit below. What number is that?",
             "figure": {
-              "kind": "bondScene",
-              "whole": 5,
-              "a": 0,
-              "b": 5
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 10
             },
             "options": [
               {
-                "label": "Yes! 0 and 5 make 5",
+                "label": "12",
                 "correct": true,
-                "feedback": "Yes! An empty tray is a part too. 0 and 5 make 5."
+                "feedback": "Yes! A ten and 2 more make 12."
               },
               {
-                "label": "No, both trays need candies",
+                "label": "2",
                 "correct": false,
-                "feedback": "An empty tray still counts! 0 candies and 5 candies make 5.",
-                "misconception": "believes both parts must be greater than zero"
+                "feedback": "You have a whole ten too! Ten and 2 more is 12.",
+                "misconception": "forgets the full ten already there"
+              },
+              {
+                "label": "102",
+                "correct": false,
+                "feedback": "Do not stick them together. Ten and 2 more is 12.",
+                "misconception": "concatenates instead of reading the teen number"
               }
             ],
-            "teacherNote": "Check the zero idea. The answer is yes, an empty tray and 5 makes 5. Zero is a part too."
+            "teacherNote": "Make-a-ten on a NEW teen number (12, not the 13 they built). The answer is 12. A teen number is a ten and some more."
           },
           {
             "type": "question",
-            "caption": "🐦 **4 birds** on a branch. **3 more** land. How many?",
-            "say": "No candy this time! 4 birds sit on a branch. 3 more birds land. How many birds now?",
+            "caption": "🐦 **5 birds** on a branch. **2 more** land. How many?",
+            "say": "No candy this time! 5 birds sit on a branch. 2 more birds land. How many birds now?",
             "options": [
               {
                 "label": "7 birds",
                 "correct": true,
-                "feedback": "Yes! 4 and 3 join to make 7. It works with birds too, not just candy!"
+                "feedback": "Yes! 5 and 2 join to make 7. It works with birds too, not just candy!"
               },
               {
-                "label": "4 birds",
+                "label": "5 birds",
                 "correct": false,
-                "feedback": "That is only the FIRST group. Join both: 4 and 3 more make 7.",
+                "feedback": "That is only the first group. Join both: 5 and 2 more make 7.",
                 "misconception": "ignores the second addend in a join word problem"
               },
               {
-                "label": "43 birds",
+                "label": "52 birds",
                 "correct": false,
-                "feedback": "Don't stick them together! 4 and 3 join to make 7.",
+                "feedback": "Don't stick them together! 5 and 2 join to make 7.",
                 "misconception": "concatenates the digits instead of combining the groups"
               }
             ],
-            "teacherNote": "Same joining, but with birds, not candy. The answer is 7. This shows the skill works everywhere."
+            "teacherNote": "TRANSFER: the same joining idea, but with birds and new numbers. The answer is 7 — the skill works everywhere, not just candy."
           }
         ]
       },
       "conceptIds": [
         "number-bonds",
+        "many-ways",
         "bonds-of-ten",
         "missing-part",
         "make-a-ten"
