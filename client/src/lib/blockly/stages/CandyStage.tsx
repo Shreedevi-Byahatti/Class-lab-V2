@@ -327,36 +327,28 @@ function BoxCell({ c, i, over, filledIdx, coachShort, px }: { c: "p" | "b" | "e"
  *  a few more" (bridging through ten) is visible: the top ten fills, then the
  *  extras spill into the bottom row. */
 function BoxFrame({ cells, frame, complete, filledIdx, coachShort }: { cells: ("p" | "b" | "e")[]; frame: number; complete: boolean; filledIdx: number; coachShort: boolean }) {
-  const border = `4px solid ${complete ? GOLD : "#e7b98d"}`;
-  if (frame > 10) {
-    const px = 26;
-    const first = cells.slice(0, 10);
-    const rest = cells.slice(10);
-    const tenDone = cells.slice(0, 10).every((c) => c !== "e");
-    const gridBase: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 4, padding: 7, background: "#fff" };
-    return (
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ ...gridBase, border, borderBottom: "none", borderRadius: "12px 12px 0 0" }}>
-          {first.map((c, i) => <BoxCell key={i} c={c} i={i} over={false} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
-        </div>
-        {/* the TEN LINE — the make-a-ten landmark */}
-        <div aria-hidden style={{ position: "relative", width: "92%", height: 0, borderTop: `3px dashed ${tenDone ? TEAL : "#e7b98d"}`, transition: "border-color .25s" }}>
-          <span style={{ position: "absolute", right: -6, top: -10, background: tenDone ? TEAL : "#e7b98d", color: "#fff", fontSize: 11, fontWeight: 900, borderRadius: 6, padding: "0 6px", transition: "background .25s" }}>10</span>
-        </div>
-        <div style={{ ...gridBase, border, borderTop: "none", borderRadius: "0 0 12px 12px" }}>
-          {rest.map((c, i) => <BoxCell key={i} c={c} i={i + 10} over={i + 10 >= frame} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
-        </div>
-      </div>
-    );
-  }
-  const rows = frame > 5 ? 2 : 1;
-  const cols = Math.ceil(frame / rows);
+  // ONE candy box that GROWS with the number (matching the shop reference): a
+  // 5-wide grid for small wholes, a 10-wide grid for within-20 — cell size shrinks
+  // as it widens. Always gold-framed with a soft halo, like the shop box.
+  const cols = frame <= 5 ? frame : frame <= 10 ? 5 : 10;
+  const px = cols >= 10 ? 38 : 50;
+  const gap = cols >= 10 ? 6 : 8;
   return (
-    <div style={{ position: "relative", display: "grid", gap: 4, padding: 7, borderRadius: 12, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border, boxShadow: complete ? "0 0 0 4px rgba(244,185,66,.35)" : "none", overflow: "hidden" }}>
-      {cells.map((c, i) => <BoxCell key={i} c={c} i={i} over={i >= frame} filledIdx={filledIdx} coachShort={coachShort} px={38} />)}
+    <div style={{ position: "relative", display: "grid", gap, padding: cols >= 10 ? 8 : 10, borderRadius: cols >= 10 ? 13 : 14, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border: `4px solid ${GOLD}`, boxShadow: "0 0 0 5px rgba(244,185,66,.32)", overflow: "hidden" }}>
+      {cells.map((c, i) => <BoxCell key={i} c={c} i={i} over={i >= frame} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
       {complete && <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, width: "40%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)", animation: "cd-shimmer .7s ease-out" }} />}
     </div>
   );
+}
+
+/** A rounded uppercase caption pill sitting atop a part/whole column. */
+function TagPill({ label, bg, fg, shadow }: { label: string; bg: string; fg: string; shadow: string }) {
+  return <div style={{ height: 40, display: "flex", alignItems: "center", padding: "0 24px", borderRadius: 999, background: bg, color: fg, fontSize: 18, fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", boxShadow: `0 3px 0 ${shadow}`, whiteSpace: "nowrap" }}>{label}</div>;
+}
+
+/** The big +/= operator that sits centred beside the jars in the equation row. */
+function EqOp({ sign }: { sign: string }) {
+  return <div aria-hidden style={{ alignSelf: "stretch", position: "relative", width: 30 }}><div style={{ position: "absolute", left: 0, right: 0, top: 64, bottom: 74, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48, fontWeight: 900, color: "#c69a64", textShadow: "0 3px 0 #fff6e6" }}>{sign}</div></div>;
 }
 
 /**
@@ -738,7 +730,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     const wrap = wrapRef.current, stage = stageRef.current;
     if (!wrap || !stage) return;
     const measure = () => {
-      const s = Math.max(0.5, Math.min(1.6, Math.min(wrap.clientWidth / 1040, wrap.clientHeight / 650)));
+      const s = Math.max(0.42, Math.min(1.4, Math.min(wrap.clientWidth / 1180, wrap.clientHeight / 724)));
       stage.style.setProperty("--s", String(s));
     };
     measure();
@@ -767,101 +759,154 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const showPicker = isCreate && chosen == null;
   const maxT = config.maxPerTray ?? 16;
 
+  const first = cust ? cust.name.split(" ")[0] : "";
+  const dotsShown = Math.min(target ?? 5, 10);
   return (
-    <div className="relative w-full h-full flex flex-col" style={{ background: "linear-gradient(#f6e0c5,#e9c39c)", color: "#4a2f22", overflow: "hidden" }}>
+    <div className="relative w-full h-full" style={{ background: "#f6dfc4", color: "#4a2f22", overflow: "hidden" }}>
+      <div ref={wrapRef} className="relative w-full h-full" style={{ overflow: "hidden" }}>
+        {/* décor bleed so a differently-shaped container never shows empty bars */}
+        <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 74% 44% at 50% 18%,rgba(255,240,212,.62),transparent 70%),repeating-linear-gradient(90deg,#ffeedd 0 54px,#f6dfc4 54px 58px,#ffeedd 58px 112px,#ffdfe6 112px 116px)" }} />
 
-      {/* ══ L3a · ANSWER BANNER (unscaled: always findable + legible) ══ */}
-      <div className="relative flex items-center justify-center flex-shrink-0" style={{ gap: "clamp(8px,1.4vw,16px)", padding: "clamp(6px,1.4vh,14px) 12px", zIndex: 20 }}>
-        {target != null && !showPicker && (
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "#fff", border: "2px solid #e7b98d", borderRadius: 999, padding: "clamp(3px,.8vh,7px) clamp(10px,1.4vw,16px)", fontWeight: 800, color: "#8a5a3a", fontSize: "clamp(13px,1.6vw,18px)", boxShadow: "0 2px 0 #e7b98d", whiteSpace: "nowrap" }}>
-            🎯 make <span style={{ color: "#c26a2b", fontSize: "1.35em", fontWeight: 900 }}>{target}</span>
+        {/* ══ the fixed 1180×724 candy-shop frame, scaled to fit ══ */}
+        <div ref={stageRef} className="absolute" style={{ left: "50%", top: "50%", width: 1180, height: 724, transform: "translate(-50%,-50%) scale(var(--s,1))", transformOrigin: "center center", overflow: "hidden", background: "#f6dfc4" }}>
+
+          {/* striped candy-shop wall */}
+          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 74% 44% at 50% 18%,rgba(255,240,212,.62),transparent 70%),repeating-linear-gradient(90deg,#ffeedd 0 54px,#f6dfc4 54px 58px,#ffeedd 58px 112px,#ffdfe6 112px 116px)" }} />
+          {/* top shelf valance */}
+          <div aria-hidden className="absolute left-0 right-0 top-0" style={{ height: 24, background: "linear-gradient(#fff9ee,#f2ddbe 55%,#dfc094)", borderBottom: "3px solid #c69a64", zIndex: 6 }} />
+          {/* pink scalloped awning */}
+          <div aria-hidden className="absolute left-0 right-0" style={{ top: 24, height: 14, background: "repeating-linear-gradient(90deg,#ee6f9d 0 30px,#fff8ec 30px 60px)", zIndex: 6 }}>
+            <div style={{ position: "absolute", bottom: -11, left: 0, right: 0, height: 12, background: "radial-gradient(circle at 10px 0,#ee6f9d 10px,transparent 11px) 0 0 / 20px 12px repeat-x" }} />
           </div>
-        )}
-        {target != null && !showPicker && (
-          <div className="tabular-nums" style={{ display: "flex", alignItems: "center", gap: "clamp(4px,.9vw,12px)", background: "linear-gradient(#fffdf7,#fff2df)", border: "3px solid #e7b98d", borderRadius: 18, padding: "clamp(3px,.8vh,8px) clamp(14px,1.8vw,26px)", boxShadow: "0 4px 0 #e7b98d", fontWeight: 900, fontSize: "clamp(26px,4.2vw,50px)", lineHeight: 1 }}>
-            <span key={`a${t1}`} style={{ color: PINK, display: "inline-block", animation: "cd-bump .3s ease" }}>{t1}</span>
-            <span style={{ color: "#c9a170" }}>+</span>
-            <span key={`b${t2}`} style={{ color: BLUE, display: "inline-block", animation: "cd-bump .3s ease" }}>{t2}</span>
-            <span style={{ color: "#c9a170" }}>=</span>
-            <span key={needsAuthor ? "q" : total} style={{ color: needsAuthor ? "#c26a2b" : complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: needsAuthor ? "cd-pulse 1s ease-in-out infinite" : "cd-bump .3s ease" }}>{needsAuthor ? "?" : total}</span>
-          </div>
-        )}
-        {/* askTotal: the child taps the total to finish the sentence (predict + author) */}
-        {needsAuthor && (
-          <div className="absolute flex items-center" style={{ left: "50%", top: "100%", transform: "translate(-50%, 5px)", gap: 8, zIndex: 25, background: "rgba(255,253,247,.97)", border: "2px solid #e7b98d", borderRadius: 16, padding: "6px 12px 7px", boxShadow: "0 6px 14px rgba(90,50,20,.22)", whiteSpace: "nowrap" }}>
-            <span style={{ fontWeight: 800, color: "#8a5a3a", fontSize: "clamp(11px,1.4vw,14px)" }}>tap the total 👇</span>
-            {authorTiles.map((n) => (
-              <button key={n} onClick={() => {
-                if (n === target) { setAuthored(true); playDing(); floatCoin("✓"); setFb(null); }
-                else { setWiggle(t1 >= t2 ? 1 : 2); setFb({ tone: "coach", msg: `Not quite! Count them all: ${t1} and ${t2} more.` }); }
-              }} style={{ fontSize: "clamp(17px,2.2vw,24px)", fontWeight: 900, width: "clamp(38px,4.4vw,50px)", height: "clamp(38px,4.4vw,50px)", borderRadius: 12, background: GOLD, color: "#4a2f22", border: "2.5px solid #cf9a2f", boxShadow: "0 3px 0 #cf9a2f", cursor: "pointer" }}>{n}</button>
+          {/* bunting flags — left + right */}
+          <div aria-hidden className="absolute" style={{ left: 76, top: 48, height: 32, display: "flex", zIndex: 5 }}>
+            {["#ff8fb8", "#ffe081", "#9fd9f5", "#b6e39a", "#ff8fb8"].map((c, i) => (
+              <div key={i} style={{ width: 32, height: 32, background: c, clipPath: "polygon(0 0,100% 0,50% 100%)", transformOrigin: "top center", animation: `cd-sway ${3.1 + i * 0.28}s ease-in-out infinite` }} />
             ))}
           </div>
-        )}
-        {showPicker && <div style={{ fontWeight: 900, color: "#8a5a3a", fontSize: "clamp(18px,2.6vw,26px)" }}>Pick your lucky number 🍬</div>}
-      </div>
+          <div aria-hidden className="absolute" style={{ right: 76, top: 48, height: 32, display: "flex", zIndex: 5 }}>
+            {["#ff8fb8", "#ffe081", "#9fd9f5", "#b6e39a", "#ff8fb8"].map((c, i) => (
+              <div key={i} style={{ width: 32, height: 32, background: c, clipPath: "polygon(0 0,100% 0,50% 100%)", transformOrigin: "top center", animation: `cd-sway ${3.1 + i * 0.28}s ease-in-out infinite` }} />
+            ))}
+          </div>
+          {/* twinkle stars */}
+          {[{ x: 66, y: 206, s: 12, d: 0 }, { x: 116, y: 372, s: 11, d: 1.1 }, { x: 1064, y: 180, s: 13, d: .5 }, { x: 1122, y: 274, s: 12, d: .8 }].map((t, i) => (
+            <div key={i} aria-hidden className="absolute" style={{ left: t.x, top: t.y, width: t.s, height: t.s, background: "#fff3c4", clipPath: "polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)", animation: `cd-twinkle ${2.6 + i * 0.3}s ease-in-out ${t.d}s infinite`, zIndex: 3 }} />
+          ))}
 
-      {/* ══ L1+L2 · the zoomed COUNTER scene (scaled art + locked manipulatives) ══ */}
-      <div ref={wrapRef} className="relative flex-1" style={{ overflow: "hidden", minHeight: 0 }}>
-        {/* décor bleed — warm shop wall fills the area so there are NEVER letterbox bars */}
-        <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(72% 62% at 50% 32%, #fde6ce, transparent 72%), repeating-linear-gradient(90deg,#f4dcbe 0 40px,#eed3b0 40px 44px,#f4dcbe 44px 84px)" }} />
-        <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(125% 92% at 50% 42%, transparent 44%, rgba(90,45,20,.2))" }} />
-
-        {/* the CONTAINed safe-core: fixed 1040×720 design canvas scaled to fit (never cropped) */}
-        <div ref={stageRef} className="absolute" style={{ left: "50%", top: "50%", width: 1040, height: 650, transform: "translate(-50%,-50%) scale(var(--s,1))", transformOrigin: "center center" }}>
           {showPicker ? (
-            <div className="absolute inset-0 flex flex-wrap items-center justify-center" style={{ gap: 22, padding: 90 }}>
-              {pickN.map((n) => (
-                <button key={n} onClick={() => setChosen(n)} style={{ fontSize: 42, fontWeight: 900, borderRadius: 22, padding: "20px 32px", background: GOLD, color: "#4a2f22", boxShadow: "0 6px 0 #cf9a2f", border: "none", cursor: "pointer" }}>{n}</button>
-              ))}
-            </div>
+            <>
+              <div className="absolute left-0 right-0 text-center" style={{ top: 104, fontWeight: 900, color: "#7a3b12", fontSize: 30, zIndex: 8 }}>Pick your lucky number 🍬</div>
+              <div className="absolute inset-0 flex flex-wrap items-center justify-center" style={{ gap: 22, padding: 130 }}>
+                {pickN.map((n) => (
+                  <button key={n} onClick={() => setChosen(n)} style={{ fontSize: 44, fontWeight: 900, borderRadius: 22, padding: "22px 34px", background: GOLD, color: "#4a2f22", boxShadow: "0 6px 0 #cf9a2f", border: "none", cursor: "pointer" }}>{n}</button>
+                ))}
+              </div>
+            </>
           ) : (
             <>
-              {/* candy-shelf décor flanking the box, so the board reads as INSIDE the
-                  shop (not a bare wall). Replaces the old empty edge-stubs. */}
-              <div aria-hidden className="absolute" style={{ left: 4, top: 150, width: 176, filter: "drop-shadow(0 6px 7px rgba(90,45,15,.22))" }}><ShelfArt /></div>
-              <div aria-hidden className="absolute" style={{ right: 4, top: 150, width: 176, filter: "drop-shadow(0 6px 7px rgba(90,45,15,.22))" }}><ShelfArt /></div>
-              {/* ORDER SLATE — the candy box: ten-frame (the whole) + cherry (the bond).
-                  Within-20 widens the box and shows a DOUBLE ten-frame (see BoxFrame). */}
-              <div className="absolute" style={{ left: isWide ? 252 : 300, top: 78, width: isWide ? 536 : 440, background: "linear-gradient(#fffdf6,#fdeede)", border: "5px solid #e0a86a", borderRadius: 22, padding: "16px 14px 14px", boxShadow: "0 10px 18px rgba(90,45,15,.26)", display: "flex", alignItems: "center", justifyContent: "center", gap: isWide ? 22 : 18 }}>
-                <div style={{ position: "absolute", top: -16, left: "50%", transform: "translateX(-50%)", background: "#e0a86a", color: "#fff", fontWeight: 800, fontSize: 14, padding: "3px 16px", borderRadius: 10, whiteSpace: "nowrap" }}>🎁 the candy box</div>
-                <BoxFrame cells={cells} frame={frame} complete={complete} filledIdx={filledIdx} coachShort={coachShort} />
-                <svg width="150" height="112" viewBox="0 0 132 98" aria-label="number bond">
-                  <line x1="66" y1="30" x2="30" y2="70" stroke="#d9b48f" strokeWidth="3" />
-                  <line x1="66" y1="30" x2="102" y2="70" stroke="#d9b48f" strokeWidth="3" />
-                  <circle cx="66" cy="20" r="18" fill={complete ? GOLD : "#fff"} stroke="#d9b48f" strokeWidth="3" style={{ transition: "fill .25s" }} />
-                  <text x="66" y="26" textAnchor="middle" fontSize="17" fontWeight="800" fill="#4a2f22">{target}</text>
-                  <circle cx="30" cy="76" r="16" fill={PINK} stroke="#d9b48f" strokeWidth="3" />
-                  <text x="30" y="82" textAnchor="middle" fontSize="16" fontWeight="800" fill="#fff">{t1}</text>
-                  <circle cx="102" cy="76" r="16" fill={BLUE} stroke="#d9b48f" strokeWidth="3" />
-                  <text x="102" y="82" textAnchor="middle" fontSize="16" fontWeight="800" fill="#fff">{t2}</text>
-                </svg>
+              {/* ── progress dots pill ── */}
+              {target != null && (
+                <div className="absolute left-0 right-0 flex justify-center" style={{ top: 52, zIndex: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 18px", borderRadius: 999, background: "rgba(30,20,12,.82)", boxShadow: "0 3px 10px rgba(0,0,0,.34),inset 0 0 0 1px rgba(255,255,255,.1)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      {Array.from({ length: dotsShown }, (_, i) => {
+                        const done = i < Math.min(total, dotsShown);
+                        const cur = i === total && total < target && total < dotsShown;
+                        return <div key={i} style={{ width: 15, height: 15, borderRadius: 999, background: done ? "#7CFC98" : cur ? "#ffd36b" : "rgba(255,255,255,.2)", border: `2px solid ${done ? "#46b869" : cur ? "#e0a83a" : "rgba(255,255,255,.4)"}`, boxShadow: done ? "0 0 8px rgba(124,252,152,.7)" : cur ? "0 0 10px rgba(255,211,107,.95)" : "none", animation: cur ? "cd-pulse 1s ease-in-out infinite" : undefined }} />;
+                      })}
+                    </div>
+                    <span className="tabular-nums" style={{ fontSize: 16, fontWeight: 800, color: "#fff2da" }}>{Math.min(total, target)}/{target}</span>
+                  </div>
+                </div>
+              )}
+              {/* ── order banner ── */}
+              {target != null && (
+                <div className="absolute left-0 right-0 flex justify-center" style={{ top: 104, zIndex: 8, padding: "0 20px" }}>
+                  <div style={{ padding: "9px 26px", borderRadius: 999, background: "rgba(255,247,230,.94)", boxShadow: "0 3px 9px rgba(90,45,15,.24)", whiteSpace: "nowrap", maxWidth: "100%" }}>
+                    <span style={{ fontSize: 25, fontWeight: 800, color: "#7a3b12" }}>
+                      {isCreate
+                        ? <>Show me the ways to make <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span>!</>
+                        : phase === 2
+                          ? <>🔔 {first || "Make"} wants <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> a NEW way</>
+                          : cust
+                            ? <>🔔 {first} needs exactly <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> candies</>
+                            : <>🎯 Make exactly <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> candies</>}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* ── askTotal: tap the total to finish the sentence ── */}
+              {needsAuthor && (
+                <div className="absolute left-0 right-0 flex justify-center" style={{ top: 150, zIndex: 13 }}>
+                  <div className="flex items-center" style={{ gap: 8, background: "rgba(255,253,247,.97)", border: "2px solid #e7b98d", borderRadius: 16, padding: "6px 12px 7px", boxShadow: "0 6px 14px rgba(90,50,20,.22)", whiteSpace: "nowrap" }}>
+                    <span style={{ fontWeight: 800, color: "#8a5a3a", fontSize: 14 }}>tap the total 👇</span>
+                    {authorTiles.map((n) => (
+                      <button key={n} onClick={() => {
+                        if (n === target) { setAuthored(true); playDing(); floatCoin("✓"); setFb(null); }
+                        else { setWiggle(t1 >= t2 ? 1 : 2); setFb({ tone: "coach", msg: `Not quite! Count them all: ${t1} and ${t2} more.` }); }
+                      }} style={{ fontSize: 22, fontWeight: 900, width: 48, height: 48, borderRadius: 12, background: GOLD, color: "#4a2f22", border: "2.5px solid #cf9a2f", boxShadow: "0 3px 0 #cf9a2f", cursor: "pointer" }}>{n}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ══ EQUATION (part jar + part jar = whole box) + TINY — one centred
+                  flex, so a WIDER box (bigger number) pushes Tiny right and they never
+                  overlap. Bottom-anchored so everything stands on the counter. ══ */}
+              <div className="absolute" style={{ left: 0, right: 0, bottom: 256, display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 26, padding: "0 30px", zIndex: 9 }}>
+                <div style={{ display: "flex", alignItems: "stretch", justifyContent: "center", gap: isWide ? 14 : 20 }}>
+                  {/* pink part */}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <TagPill label="part" bg={PINK} fg="#fff" shadow="#d33a70" />
+                    <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
+                      <div style={{ transform: "scale(1.06)", transformOrigin: "bottom center" }}>
+                        <JarControl tray={1} count={t1} col={PINK} onAdd={() => add(1)} onRemove={() => remove(1)} capped={cap1} wiggle={wiggle === 1} lastFilled={lastTray === 1} disabled={won || t1 >= maxT} />
+                      </div>
+                    </div>
+                  </div>
+                  <EqOp sign="+" />
+                  {/* blue part */}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <TagPill label="part" bg={BLUE} fg="#fff" shadow="#3a6cc9" />
+                    <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
+                      <div style={{ transform: "scale(1.06)", transformOrigin: "bottom center" }}>
+                        <JarControl tray={2} count={t2} col={BLUE} onAdd={() => add(2)} onRemove={() => remove(2)} capped={cap2} wiggle={wiggle === 2} lastFilled={lastTray === 2} disabled={won || t2 >= maxT} />
+                      </div>
+                    </div>
+                  </div>
+                  <EqOp sign="=" />
+                  {/* whole box — grows with the number */}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <TagPill label="whole" bg={GOLD} fg="#4a2f22" shadow="#cf9a2f" />
+                    <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
+                      <div style={{ position: "relative", padding: "22px 18px 14px", borderRadius: 20, background: "linear-gradient(#fffdf6,#fdeede)", border: "5px solid #e0a86a", boxShadow: "0 12px 22px rgba(90,45,15,.28)" }}>
+                        <div style={{ position: "absolute", top: -15, left: "50%", transform: "translateX(-50%)", padding: "4px 18px", borderRadius: 10, background: "#e0a86a", color: "#fff", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", boxShadow: "0 2px 5px rgba(90,45,15,.24)" }}>🎁 the candy box</div>
+                        <BoxFrame cells={cells} frame={frame} complete={complete} filledIdx={filledIdx} coachShort={coachShort} />
+                        <div style={{ marginTop: 12, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
+                          <span key={total} className="tabular-nums" style={{ fontSize: 40, fontWeight: 900, lineHeight: 1, color: complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: "cd-bump .3s ease" }}>{total}</span>
+                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? " — full!" : ""}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {/* TINY — the host, standing right of the box; the flex shifts him as the box grows */}
+                <div style={{ position: "relative", width: 168, alignSelf: "flex-end", zIndex: 10 }}>
+                  <div aria-hidden style={{ position: "absolute", left: "50%", bottom: 2, transform: "translateX(-50%)", width: 122, height: 16, borderRadius: "50%", background: "rgba(70,35,12,.3)", filter: "blur(4px)" }} />
+                  <div style={{ transformOrigin: "bottom center", animation: cheer || won ? "cd-cheer .8s ease infinite" : "cd-bob 3.6s ease-in-out infinite" }}>
+                    {cheer || won ? <CastArt name="tiny-cheer" /> : scooping ? <CastArt name="tiny-scoop" /> : <CastAnim name="tiny-idle" blinkDur={4.6} />}
+                  </div>
+                </div>
               </div>
 
-              {/* Tiny peek — small, centred behind the counter (host warmth, not the star) */}
-              <div className="absolute" style={{ left: 462, bottom: 82, width: 118, zIndex: 1, transformOrigin: "bottom center", animation: cheer || won ? "cd-cheer .8s ease infinite" : "cd-breathe 3.2s ease-in-out infinite" }}>
-                {cheer || won ? <CastArt name="tiny-cheer" /> : scooping ? <CastArt name="tiny-scoop" /> : <CastAnim name="tiny-idle" blinkDur={4.6} />}
-              </div>
+              {/* coin float (+1 ⭐) */}
+              {coins.map((c) => (
+                <div key={c.id} aria-hidden className="absolute" style={{ left: "50%", bottom: 300, transform: "translateX(-50%)", color: "#c26a2b", fontWeight: 900, fontSize: 24, animation: "cd-coin 1s ease forwards", zIndex: 15, pointerEvents: "none" }}>{c.label}</div>
+              ))}
 
-              {/* the two big JARS — the two parts, dominant, on the counter */}
-              <div className="absolute" style={{ left: 196, bottom: 82, zIndex: 3, transform: "scale(1.55)", transformOrigin: "bottom center" }}>
-                <JarControl tray={1} count={t1} col={PINK} onAdd={() => add(1)} onRemove={() => remove(1)} capped={cap1} wiggle={wiggle === 1} lastFilled={lastTray === 1} disabled={won || t1 >= maxT} />
-              </div>
-              <div className="absolute" style={{ left: 624, bottom: 82, zIndex: 3, transform: "scale(1.55)", transformOrigin: "bottom center" }}>
-                <JarControl tray={2} count={t2} col={BLUE} onAdd={() => add(2)} onRemove={() => remove(2)} capped={cap2} wiggle={wiggle === 2} lastFilled={lastTray === 2} disabled={won || t2 >= maxT} />
-              </div>
-
-              {/* the wooden COUNTER — the hero stage, bleeds full width */}
-              <div aria-hidden className="absolute" style={{ left: -80, right: -80, bottom: 0, height: 92, zIndex: 2 }}>
-                <div style={{ height: 20, background: "linear-gradient(#ecbd86,#c9965f 58%,#a8763f)", borderTop: "4px solid #5f3b1f", boxShadow: "inset 0 4px 0 rgba(255,238,205,.6), 0 4px 9px rgba(90,50,20,.3)" }} />
-                <div style={{ height: 10, background: "repeating-linear-gradient(90deg,#ff8fb8 0 26px,#fff6ec 26px 52px)" }} />
-                <div style={{ height: 62, background: "linear-gradient(#8a5a34,#6a4326)", borderTop: "3px solid #5f3b1f", boxShadow: "inset 0 8px 12px rgba(0,0,0,.18)" }} />
-              </div>
-
-              {/* bond wall (create): a STAIRCASE of every bond of the number, in order.
-                  The pink part climbs 0,1,2… and each blue part reveals as it's found,
-                  so the child SEES which ways are still hidden — the systematic proof of
-                  "how do I know that's all?". */}
+              {/* create-mode bond wall (kept; no shop reference for it) */}
               {isCreate && chosen != null && (() => {
                 const n = chosen;
                 const found = new Set(family.map((b) => { const [a, c] = b.split(" + ").map(Number); return `${Math.min(a, c)}+${Math.max(a, c)}`; }));
@@ -870,7 +915,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                   <span style={{ display: "inline-grid", placeItems: "center", minWidth: 26, height: 26, borderRadius: 7, background: bg, color: dashed ? "#b28a5c" : "#fff", fontSize: 15, fontWeight: 900, border: dashed ? "2px dashed #cda876" : "2px solid rgba(0,0,0,.08)" }}>{val}</span>
                 );
                 return (
-                  <div className="absolute" style={{ right: 18, top: 6, background: "linear-gradient(180deg,#f6e3cf,#eed0b3)", borderBottom: "6px solid #cda876", borderRadius: 12, padding: "8px 12px", zIndex: 5 }}>
+                  <div className="absolute" style={{ right: 16, top: 150, background: "linear-gradient(180deg,#f6e3cf,#eed0b3)", borderBottom: "6px solid #cda876", borderRadius: 12, padding: "8px 12px", zIndex: 11 }}>
                     <div style={{ fontSize: 12, textTransform: "uppercase", fontWeight: 800, color: "#b07a4e", textAlign: "center", marginBottom: 5 }}>your wall · {family.length}/{familyGoal}{familyFull ? " 🌟" : ""}</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       {Array.from({ length: rungs }, (_, k) => {
@@ -889,30 +934,42 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                   </div>
                 );
               })()}
+
+              {/* feedback pill */}
+              {fb && (
+                <div className="absolute left-0 right-0 flex justify-center" style={{ bottom: 100, zIndex: 13, pointerEvents: "none", padding: "0 20px" }}>
+                  <div style={{ textAlign: "center", fontWeight: 800, fontSize: 17, padding: "8px 20px", borderRadius: 999, background: fb.tone === "win" ? "#e2f7e2" : "#fff4d6", color: fb.tone === "win" ? "#2a7d2a" : "#9a6a1a", boxShadow: "0 4px 12px rgba(90,50,20,.2)", maxWidth: "82%" }}>{fb.msg}</div>
+                </div>
+              )}
             </>
           )}
+
+          {/* ── the wooden COUNTER shelf the candies stand on (bleeds past the edges) ── */}
+          <div aria-hidden className="absolute" style={{ left: -30, right: -30, top: 466, zIndex: 2, filter: "drop-shadow(0 10px 11px rgba(90,45,15,.3))" }}>
+            <div style={{ height: 20, borderRadius: 6, background: "linear-gradient(#c98f52,#a8703f 55%,#8a5a32)", border: "3px solid #7a4a26", boxShadow: "inset 0 3px 0 rgba(255,232,192,.5)" }} />
+            <div style={{ height: 7, margin: "0 18px", background: "linear-gradient(#7a4a26,#5f3b1f)", borderRadius: "0 0 6px 6px" }} />
+          </div>
+
+          {/* ── CTA row: reset + give ── */}
+          {!showPicker && target != null && (
+            <div className="absolute left-0 right-0 flex items-center justify-center" style={{ bottom: 26, gap: 18, zIndex: 12 }}>
+              <button onClick={() => { if (!won) reset(); }} title="start over" style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(255,255,255,.72)", border: "2px solid #d9b891", color: "#96704e", fontSize: 24, fontWeight: 800, cursor: "pointer" }}>↺</button>
+              {isCreate ? (
+                // ONE button — each valid way lights a jar on the wall; the LAST way auto-wins.
+                <button onClick={ship} style={{ height: 62, padding: "0 34px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 24, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>Add this way ➕</button>
+              ) : (
+                <button onClick={ship} style={{ height: 62, padding: "0 36px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: complete ? "0 3px 0 #d9a441, 0 0 0 5px rgba(244,185,66,.4)" : "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 26, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${first} her box` : "Give the box 🎁"}</button>
+              )}
+            </div>
+          )}
+
+          {/* vignette */}
+          <div aria-hidden className="absolute inset-0" style={{ pointerEvents: "none", zIndex: 14, background: "radial-gradient(128% 82% at 50% 42%,transparent 48%,rgba(112,52,26,.2))" }} />
         </div>
+
         {combining && combineParts.current && <CombineOverlay a={combineParts.current.a} b={combineParts.current.b} whole={combineParts.current.whole} />}
         {celebrate && <Confetti />}
       </div>
-
-      {/* ══ L3b · CONTROL DOCK (unscaled: one primary CTA, demoted reset) ══ */}
-      {!showPicker && target != null && (
-        <div className="relative flex items-center justify-center flex-shrink-0" style={{ padding: "clamp(8px,1.6vh,16px)", zIndex: 20, minHeight: 62 }}>
-          <button onClick={() => { if (!won) reset(); }} title="start over" style={{ position: "absolute", left: "clamp(10px,2vw,30px)", top: "50%", transform: "translateY(-50%)", width: 52, height: 52, borderRadius: "50%", background: "#fff8ee", color: "#b07a4e", border: "2px solid #e0c19a", fontSize: 24, fontWeight: 900, cursor: "pointer", boxShadow: "0 2px 0 #cda876" }}>↺</button>
-          {isCreate ? (
-            // ONE button. Each valid way lights a jar on the wall; adding the LAST
-            // way (the wall is full) auto-wins — no confusing second "wrap" step.
-            <button onClick={ship} style={{ fontSize: "clamp(18px,2.3vw,24px)", fontWeight: 900, borderRadius: 999, padding: "clamp(12px,1.8vh,18px) clamp(28px,3.6vw,50px)", background: complete ? GOLD : "#fff8ee", color: "#4a2f22", border: "2.5px solid #4a2f22", cursor: "pointer", boxShadow: complete ? "0 5px 0 #cf9a2f" : "0 3px 0 rgba(0,0,0,.2)", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>Add this way ➕</button>
-          ) : (
-            <button onClick={ship} style={{ fontSize: "clamp(18px,2.3vw,24px)", fontWeight: 900, borderRadius: 999, padding: "clamp(12px,1.8vh,18px) clamp(28px,3.6vw,50px)", background: GOLD, color: "#4a2f22", border: "none", cursor: "pointer", boxShadow: complete ? "0 5px 0 #cf9a2f, 0 0 0 5px rgba(244,185,66,.45)" : "0 5px 0 #cf9a2f", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${cust.name.split(" ")[0]} 🎁` : "Give it 🎁"}</button>
-          )}
-        </div>
-      )}
-
-      {fb && (
-        <div className="absolute left-0 right-0 text-center font-bold z-30" style={{ bottom: "clamp(66px,9vh,86px)", padding: "clamp(5px,1.2vh,10px) 12px", fontSize: "clamp(14px,1.7vw,18px)", background: fb.tone === "win" ? "#e2f7e2" : "#fff4d6", color: fb.tone === "win" ? "#2a7d2a" : "#9a6a1a", borderTop: "2px solid rgba(0,0,0,.06)", borderBottom: "2px solid rgba(0,0,0,.06)" }}>{fb.msg}</div>
-      )}
       <CandyKeyframes />
     </div>
   );
