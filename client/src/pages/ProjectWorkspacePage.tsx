@@ -1458,6 +1458,9 @@ export function ProjectWorkspacePage() {
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
+        // Teacher-ONLY per-slide notes panel, focus-mode lessons only. Gated on
+        // the verified-teacher flag, so a /play student never gets the prop true.
+        teacherNotes={teacherKeyAllowed && !!lesson.focusMode}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step

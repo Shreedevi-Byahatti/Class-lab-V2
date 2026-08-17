@@ -142,6 +142,7 @@ export function LabConceptsPanel({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  teacherNotes = false,
 }: {
   content: LabConceptsContent;
   /** Facilitator-only key for THIS step: the quiz answers (derived from the
@@ -171,12 +172,16 @@ export function LabConceptsPanel({
   showFinish?: boolean;
   /** codeLab only: beats display their `say` narration as on-screen story text. */
   showNarration?: boolean;
+  /** Focus lessons: show the teacher-ONLY per-slide notes panel in the beats
+   *  player (the read-aloud script + facilitation cue for the CURRENT slide).
+   *  Gated to verified teachers upstream; a student session never gets it. */
+  teacherNotes?: boolean;
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} teacherNotes={teacherNotes} immersive={immersive} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -503,6 +508,7 @@ function TheoryBody({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  teacherNotes = false,
   immersive,
   buildStep = false,
   goal,
@@ -540,6 +546,8 @@ function TheoryBody({
   showFinish?: boolean;
   /** codeLab: beats show their narration as on-screen story text. */
   showNarration?: boolean;
+  /** Focus lessons: teacher-only per-slide notes panel in the beats player. */
+  teacherNotes?: boolean;
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
@@ -736,7 +744,7 @@ function TheoryBody({
            *  corner (below the ‹ › nav, inset from the board edges). A check
            *  step's answers belong where its questions are. */}
           <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} teacherNotes={teacherNotes} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
             {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
               <div className="absolute z-30" style={{ top: 14, right: 14 }}>
                 <TeacherKeyButton teacherKey={teacherKey} />
