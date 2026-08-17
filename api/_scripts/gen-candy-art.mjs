@@ -78,10 +78,10 @@ const JOBS = {
     scene:
       "Close warm scene at the candy counter: Tiny the grey apron mouse (from the reference) proudly holds up one open gift candy box filled with a mix of candies, some strawberry-pink on the left side and some blueberry-blue on the right side; a big glass jar of pink candies on one side of the box and a big glass jar of blue candies on the other side, a soft golden glow linking the two jars toward the one box to suggest two parts joining into one whole; cozy lamplit shop with rows of glass candy jars on wooden shelves behind. Absolutely no text, letters, numbers or writing anywhere.",
   },
-  "onboard-apron": {
+  "onboard-help": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "Tiny the grey apron mouse (from the reference), already wearing his own striped apron and chef hat, stands behind the candy counter and reaches both arms straight FORWARD toward the viewer, holding out a SECOND neatly folded pink-and-white striped candy-shop apron as a gift, presenting it to the camera with a big warm hopeful smile, as if saying this apron is for YOU. The offered folded apron is clearly separate and held forward in his outstretched paws, closer to the viewer than the mouse. Cozy lamplit candy shop with rows of glass jars of pink and blue candies on wooden shelves behind. Absolutely no text, letters, numbers or writing anywhere.",
+      "Tiny the little grey apron mouse (from the reference) stands small behind the candy counter looking up toward the viewer with big hopeful pleading eyes and both paws pressed together, asking for help. Around and in front of him is a tall wobbly stack of empty open gift candy boxes waiting to be filled, and a long curling paper order-scroll spilling off the edge of the counter. In the soft-blurred background a long eager line of forest animals (a bear cub, a fox, a rabbit, a panda) waits at the shop door. Cozy lamplit candy shop with glass jars of pink and blue candies on the shelves. The tiny mouse looks a little overwhelmed but hopeful. Absolutely no text, letters, numbers or writing anywhere.",
   },
   // ---- LIVING-RAIL BACKDROP (3:4, no characters; sprites composite on top) ----
   "shop-interior": {
