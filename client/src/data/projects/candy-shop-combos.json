@@ -118,9 +118,13 @@
           {
             "type": "concept",
             "caption": "You be the **two parts**! ✋ ✋",
-            "say": "Hold up your two hands. Put 2 fingers up on the left, 3 fingers up on the right. Count them all, 2 and 3 make 5! Your two hands are the two parts.",
-            "imageDescription": "Two child paw-hands, the left showing 2 fingers glowing pink, the right showing 3 fingers glowing blue, a gold halo joining them.",
-            "image": "/tiny/candy/two-hands-five.jpg",
+            "say": "Hold up your own two hands! Put 2 fingers up on your LEFT hand, and 3 fingers up on your RIGHT hand. Now count them all: 2 and 3 make 5. Your two hands are the two parts!",
+            "figure": {
+              "kind": "handBond",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
             "teacherNote": "PHASE 2 the Concrete step. Do it AS A CLASS: everyone holds up 2 and 3 fingers and counts the whole aloud. WATCH FOR children who recount from 1. ASK: can you keep the 2 in your head and count on, 3, 4, 5?"
           },
           {

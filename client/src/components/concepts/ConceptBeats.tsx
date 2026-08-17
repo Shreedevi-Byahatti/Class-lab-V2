@@ -669,6 +669,41 @@ function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: num
   );
 }
 
+/** Two HANDS making a bond: the left hand shows `a` fingers up (pink), the right
+ *  shows `b` up (blue) — the embodied "you be the two parts" step. Fingers not
+ *  raised sit down and grey, so the count is unmistakable. */
+function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  const Hand = ({ n, color, flip }: { n: number; color: string; flip?: boolean }) => (
+    <div className="flex flex-col items-center" style={{ gap: 3, transform: flip ? "scaleX(-1)" : undefined }}>
+      <div className="flex items-end" style={{ gap: 4, height: 46 }}>
+        {Array.from({ length: 5 }, (_, i) => {
+          const up = i < n;
+          return <span key={i} aria-hidden style={{ width: 10, height: up ? 40 : 15, borderRadius: 6, background: up ? color : "#e2cfb6", boxShadow: up ? "inset 0 -3px 0 rgba(0,0,0,.14)" : undefined, transition: "all .2s" }} />;
+        })}
+      </div>
+      <div aria-hidden style={{ width: 64, height: 30, borderRadius: "9px 9px 16px 16px", background: color, opacity: 0.92, boxShadow: "0 3px 0 rgba(0,0,0,.1)" }} />
+    </div>
+  );
+  return (
+    <div className="flex flex-col items-center" style={{ gap: 9 }}>
+      <div className="flex items-end justify-center" style={{ gap: 22 }}>
+        <div className="flex flex-col items-center" style={{ gap: 6 }}>
+          <Hand n={a} color={CF.pink} />
+          <span className="uppercase font-extrabold" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{a} up</span>
+        </div>
+        <span className="font-black" style={{ fontSize: 24, color: "var(--ctp-overlay1)", marginBottom: 30 }}>+</span>
+        <div className="flex flex-col items-center" style={{ gap: 6 }}>
+          <Hand n={b} color={CF.blue} flip />
+          <span className="uppercase font-extrabold" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{b} up</span>
+        </div>
+      </div>
+      <div className="font-extrabold tabular-nums" style={{ fontSize: 22, lineHeight: 1 }}>
+        <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
+      </div>
+    </div>
+  );
+}
+
 /** A CONCEPT slide that is graphics-first: one big coded number-bond figure and
  *  a short caption below (the teacher reads `say` aloud). Keeps the learning
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
@@ -692,11 +727,16 @@ function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheor
   );
 }
 
-function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
   if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
   if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
   if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} />;
-  if (figure.kind === "bondScene") return <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
+  // In a QUESTION the card must fit stem + figure + 3 options, so bondScene renders as
+  // the small bond CHERRY (compact); the full part-part-whole is for concept slides.
+  if (figure.kind === "bondScene") return compact
+    ? <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />
+    : <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
+  if (figure.kind === "handBond") return <HandBondFig whole={figure.whole} a={figure.a} b={figure.b} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">
@@ -813,7 +853,7 @@ export function QuestionPanel({
           number line), never floating text. */}
       {beat.figure ? (
         <div className="w-full flex justify-center overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
-          <QuestionFigure figure={beat.figure} />
+          <QuestionFigure figure={beat.figure} compact />
         </div>
       ) : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the

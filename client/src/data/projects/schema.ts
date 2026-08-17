@@ -790,6 +790,8 @@ const TheoryFigure = z.union([
   // the number sentence + the customer, so a concept slide looks like the stage
   // (the order IS the number bond), not an abstract diagram.
   z.object({ kind: z.literal("bondScene"), whole: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative(), frame: z.number().int().positive().optional(), customer: z.enum(["bella", "remy", "finn", "poppy", "kip", "olive", "tiny"]).optional() }).refine((f) => f.a + f.b === f.whole, { message: "bondScene: a + b must equal whole" }),
+  // Two HANDS making a bond (the embodied "you be the two parts" step): a fingers up + b fingers up.
+  z.object({ kind: z.literal("handBond"), whole: z.number().int().positive().max(5), a: z.number().int().min(0).max(5), b: z.number().int().min(0).max(5) }).refine((f) => f.a + f.b === f.whole, { message: "handBond: a + b must equal whole (≤5 per hand)" }),
 ]);
 
 const TheoryBeat = z.object({
