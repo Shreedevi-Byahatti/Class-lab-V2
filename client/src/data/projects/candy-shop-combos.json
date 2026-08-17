@@ -362,14 +362,7 @@
             "type": "story",
             "caption": "🐼 **Poppy Panda** is SO hungry — 13!",
             "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT festival box of 13 candies, and 13 is more than ten! A brand new challenge for the big night.",
-            "figure": {
-              "kind": "bondScene",
-              "whole": 13,
-              "a": 6,
-              "b": 7,
-              "customer": "poppy",
-              "frame": 20
-            },
+            "image": "/tiny/candy/poppy-order.jpg",
             "teacherNote": "PHASE 5b WITHIN-20. The first order past ten. The board shows a DOUBLE ten-frame with a bold ten line, so 'a full ten, then a few more' is visible."
           },
           {

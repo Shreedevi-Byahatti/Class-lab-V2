@@ -30,7 +30,7 @@ const JOBS = {
   "grand-opening": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "Wide establishing scene: a cozy candy shop with a striped awning nestled among Berry Woods trees at golden hour, warm light spilling from the window, a happy line of forest animals (a bear cub, a rabbit, a fox) waiting at the door, a little yellow-and-teal bird hanging a strand of plain party bunting (blank triangular flags, no writing) over the sign. The grey apron mouse (from the reference) beams in the shop doorway, welcoming the animals in. Every surface, sign and flag is a plain smooth blank shape with absolutely no letters, no words and no writing anywhere.",
+      "Wide establishing scene at dusk: the Berry Woods CANDY FESTIVAL is about to begin. A cozy candy shop with a striped awning nestled among the trees, strings of warm glowing paper lanterns and fairy lights criss-crossing overhead, a rich sunset sky turning purple, festival stalls and blank bunting in the background. A happy line of forest animals (a bear cub, a rabbit, a fox, a panda) waits eagerly at the door, and a little yellow-and-teal bird flutters with a lantern. The grey apron mouse (from the reference) beams in the glowing shop doorway, ready for the big night. Every surface, sign, flag and lantern is a plain smooth blank shape with absolutely no letters, no words and no writing anywhere.",
   },
   "two-hands-five": {
     aspect: "16:9",
@@ -45,12 +45,12 @@ const JOBS = {
   "different-way": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "Warm scene: the honey-brown bear cub happily tipping her candy bag to share pink and blue candies with a smaller woodland friend, Tiny (grey apron mouse) smiling warmly behind the counter, glowing glass candy jars of pink and blue candies on the shelves behind them.",
+      "Warm, gently funny festival scene: the honey-brown bear cub stands with her candy box while her SMALLER little brother bear cub tugs her arm, pouting and jealous with big pleading eyes, pointing at her box because he wants his OWN special box too. Tiny (grey apron mouse) behind the counter smiles reassuringly, reaching for a jar, glowing paper lanterns and glass candy jars of pink and blue candies behind them.",
   },
   "remy-ten": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "A fluffy white rabbit with tall pink-lined ears holding a picnic basket at Tiny's counter, a checked picnic blanket laid with exactly ten round candies arranged in two neat rows of five (a ten-frame feel), some strawberry-pink and some blueberry-blue, sunny doorway light, Tiny the grey apron mouse helping.",
+      "A fluffy white rabbit with tall pink-lined ears at Tiny's counter with his WHOLE happy rabbit FAMILY around him (a couple of little bunny children hopping excitedly), a festival blanket laid with exactly ten round candies in two neat rows of five (a ten-frame feel), some strawberry-pink and some blueberry-blue, warm lantern light, Tiny the grey apron mouse helping.",
   },
   "finn-missing": {
     aspect: "16:9", refKey: "tiny-apron",
@@ -60,12 +60,17 @@ const JOBS = {
   "olive-box": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "A warm brown owl with a cream face-disc and round amber spectacles at the counter holding an empty gift box, gazing up at a wooden shelf behind Tiny that is beginning to fill with glowing labelled candy-jars (a 'bond wall'), Tiny the grey apron mouse proud beside it, cozy atmosphere.",
+      "A warm brown owl with a cream face-disc and round amber spectacles hosting a festival PRIZE GAME at the counter, gesturing invitingly toward a big golden trophy candy-box prize on a small pedestal, and a wooden wall behind Tiny lined with glowing empty jar-slots waiting to be filled, festival lanterns and a little curtain of fairy lights, Tiny the grey apron mouse excited beside the owl.",
+  },
+  "poppy-order": {
+    aspect: "16:9", refKey: "tiny-apron",
+    scene:
+      "A round, jolly black-and-white PANDA cub at Tiny's festival counter, patting her tummy and beaming hungrily, holding out a GIANT empty candy box (much bigger than the other animals' boxes) for a huge order, a small pile of pink and blue candies already gathering, warm glowing lanterns overhead, Tiny the grey apron mouse (from the reference) laughing and reaching for two big jars, cozy festival atmosphere.",
   },
   "famous-finale": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "Joyful celebration finale: the candy shop overflowing with happy Berry Woods animals (a bear, a rabbit, a fox, a panda, a koala, an owl), balloons and a big festive banner strung up by a little yellow-and-teal bird, a wooden shelf behind Tiny fully lined with glowing candy-jars, golden confetti raining down, Tiny the grey apron mouse beaming in the middle.",
+      "Joyful festival finale at night: the Berry Woods Candy Festival is in full swing outside the shop, golden FIREWORKS bursting in the starry purple sky, glowing paper lanterns and fairy lights everywhere, all the happy animals (a bear, a rabbit, a fox, a panda, a koala, an owl) dancing and cheering with their candy boxes, a little yellow-and-teal bird raising a blank banner, golden confetti raining down, Tiny the grey apron mouse lifted up as the STAR of the festival, beaming in the middle. No text or letters anywhere.",
   },
   // ---- LIVING-RAIL BACKDROP (3:4, no characters; sprites composite on top) ----
   "shop-interior": {
