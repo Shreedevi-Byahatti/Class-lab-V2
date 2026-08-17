@@ -13,7 +13,7 @@ function Slide({ variant, title }: { variant: "objective" | "recap"; title: stri
   return (
     <div>
       <div style={{ font: "800 13px ui-rounded,system-ui", color: "#5b4a3a", marginBottom: 6 }}>{title}</div>
-      <div style={{ width: 680, height: 430, background: "#eef0f5", borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(0,0,0,.15)" }}>
+      <div style={{ width: 680, height: 430, background: "#F8FAFC", backgroundImage: "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)", backgroundSize: "26px 26px", borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(0,0,0,.15)" }}>
         <LearnBoard variant={variant} />
       </div>
     </div>

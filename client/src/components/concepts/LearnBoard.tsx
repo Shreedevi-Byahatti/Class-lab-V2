@@ -96,20 +96,22 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
       {CONCEPTS.slice(from, to).map((c, k) => <Tile key={c.label} c={c} i={from + k} />)}
     </div>
   );
+  // NO white panel of our own — the LabConcepts slide is already the board/card.
+  // We render the header + tiles + caption directly onto it (the white tiles pop
+  // against that slide surface); wrapping this in another white container was a
+  // box-in-a-box mistake.
   return (
-    <div style={{ height: "100%", width: "100%", display: "grid", placeItems: "center", padding: 6 }}>
+    <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 15, padding: "8px 14px" }}>
       <style>{`
 @keyframes ld-rise { from { opacity:0; transform:translateY(9px) } to { opacity:1; transform:none } }
 @keyframes ld-drop { 0% { opacity:0; transform:translateY(-14px) } 70% { opacity:1; transform:translateY(3px) } 100% { opacity:1; transform:none } }
 @keyframes ld-stamp { 0% { opacity:0; transform:scale(2.1) } 100% { opacity:1; transform:scale(1) } }`}</style>
-      <div style={{ maxWidth: "100%", background: "#fff", border: "2px solid #e6e9f2", borderRadius: 22, boxShadow: "0 14px 34px rgba(43,51,80,.11)", padding: "20px 22px 18px", display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ textAlign: "center", ...fx("ld-drop", 0) }}>
-          <span style={{ fontWeight: 900, fontSize: 14, letterSpacing: "1.5px", color: recap ? OPEN_GREEN : MAUVE }}>{recap ? "✅  YOU LEARNED ALL FIVE" : "🎯  WHAT YOU’LL LEARN TONIGHT"}</span>
-        </div>
-        <Row from={0} to={3} />
-        <Row from={3} to={5} />
-        <div style={{ textAlign: "center", marginTop: 2, fontWeight: 600, fontSize: 14.5, color: SUB, ...fx("ld-rise", 0.6) }}>{recap ? "You made bonds, found the missing part, and made a ten. You did it!" : "Split a whole into two parts. That is a number bond."}</div>
+      <div style={{ textAlign: "center", ...fx("ld-drop", 0) }}>
+        <span style={{ fontWeight: 900, fontSize: 14, letterSpacing: "1.5px", color: recap ? OPEN_GREEN : MAUVE }}>{recap ? "✅  YOU LEARNED ALL FIVE" : "🎯  WHAT YOU’LL LEARN TONIGHT"}</span>
       </div>
+      <Row from={0} to={3} />
+      <Row from={3} to={5} />
+      <div style={{ textAlign: "center", marginTop: 2, fontWeight: 600, fontSize: 14.5, color: SUB, ...fx("ld-rise", 0.6) }}>{recap ? "You made bonds, found the missing part, and made a ten. You did it!" : "Split a whole into two parts. That is a number bond."}</div>
     </div>
   );
 }
