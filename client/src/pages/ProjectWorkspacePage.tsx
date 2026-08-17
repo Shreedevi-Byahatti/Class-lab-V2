@@ -1031,6 +1031,22 @@ export function ProjectWorkspacePage() {
     return () => { alive = false; };
   }, [lesson]);
 
+  // Teacher gate for FOCUS-mode lessons' per-slide notes. SEPARATE from
+  // teacherKeyAllowed (which requires TASK-level key content — candy's notes are
+  // per-BEAT, so that gate never flips true here), and kept separate on purpose
+  // so enabling notes never surfaces the 🗝️ quiz-answer key. Same teacher check:
+  // a /play student is locked out; a verified teacher (or ?bypass=on / dev)
+  // passes. Only runs for a focusMode lesson, so no other project pays a whoami.
+  const [focusTeacherAllowed, setFocusTeacherAllowed] = useState(false);
+  useEffect(() => {
+    if (!lesson?.focusMode) return;
+    if (isStudentSession()) return;
+    if (computeBypass()) { setFocusTeacherAllowed(true); return; }
+    let alive = true;
+    apiWhoami().then((w) => { if (alive) setFocusTeacherAllowed(w.allowed); }).catch(() => { if (alive) setFocusTeacherAllowed(false); });
+    return () => { alive = false; };
+  }, [lesson]);
+
   useEffect(() => {
     // Wait until the real project state is loaded before deciding, otherwise
     // we'd open on optimistic "fresh" state and flash closed when the server
@@ -1458,9 +1474,9 @@ export function ProjectWorkspacePage() {
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
-        // Teacher-ONLY per-slide notes panel, focus-mode lessons only. Gated on
-        // the verified-teacher flag, so a /play student never gets the prop true.
-        teacherNotes={teacherKeyAllowed && !!lesson.focusMode}
+        // Teacher-ONLY per-slide notes panel, focus-mode lessons only. Its own
+        // teacher gate (see focusTeacherAllowed) — a /play student is always false.
+        teacherNotes={focusTeacherAllowed}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step
