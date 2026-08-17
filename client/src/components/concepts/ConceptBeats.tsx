@@ -673,32 +673,58 @@ function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: num
  *  shows `b` up (blue) — the embodied "you be the two parts" step. Fingers not
  *  raised sit down and grey, so the count is unmistakable. */
 function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
-  const Hand = ({ n, color, flip }: { n: number; color: string; flip?: boolean }) => (
-    <div className="flex flex-col items-center" style={{ gap: 3, transform: flip ? "scaleX(-1)" : undefined }}>
-      <div className="flex items-end" style={{ gap: 4, height: 46 }}>
-        {Array.from({ length: 5 }, (_, i) => {
+  // A plump, softly-shaded counting hand: raised fingers stand tall (gradient +
+  // fingertip highlight), folded fingers tuck into the palm; a wristband cuff
+  // grounds it. Pink hand = pink part, blue hand = blue part (candy colours).
+  const FING = [40, 52, 58, 50, 40]; // index→pinky, middle tallest
+  const Hand = ({ n, tint, tintDark }: { n: number; tint: string; tintDark: string }) => (
+    <div className="flex flex-col items-center">
+      <div className="flex items-end justify-center" style={{ gap: 6, height: 62 }}>
+        {FING.map((h, i) => {
           const up = i < n;
-          return <span key={i} aria-hidden style={{ width: 10, height: up ? 40 : 15, borderRadius: 6, background: up ? color : "#e2cfb6", boxShadow: up ? "inset 0 -3px 0 rgba(0,0,0,.14)" : undefined, transition: "all .2s" }} />;
+          return (
+            <div key={i} aria-hidden style={{
+              position: "relative", width: 18, height: up ? h : 14, borderRadius: 9,
+              background: up ? `linear-gradient(180deg, ${tint}, ${tintDark})` : "#efddc9",
+              boxShadow: up
+                ? "inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 6px rgba(0,0,0,.14), 0 2px 5px rgba(90,45,20,.16)"
+                : "inset 0 2px 0 rgba(0,0,0,.05)",
+            }}>
+              {up && <span style={{ position: "absolute", top: 4, left: "50%", transform: "translateX(-50%)", width: 9, height: 7, borderRadius: 5, background: "rgba(255,255,255,.55)" }} />}
+            </div>
+          );
         })}
       </div>
-      <div aria-hidden style={{ width: 64, height: 30, borderRadius: "9px 9px 16px 16px", background: color, opacity: 0.92, boxShadow: "0 3px 0 rgba(0,0,0,.1)" }} />
+      <div style={{
+        width: 124, height: 52, marginTop: -6, borderRadius: "16px 16px 26px 26px",
+        background: `linear-gradient(180deg, ${tint}, ${tintDark})`,
+        boxShadow: "inset 0 4px 0 rgba(255,255,255,.34), 0 7px 13px rgba(90,45,20,.22)",
+        position: "relative", overflow: "hidden",
+      }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 20, background: "rgba(255,255,255,.16)" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 16, background: tintDark, boxShadow: "inset 0 2px 0 rgba(0,0,0,.16)" }} />
+      </div>
     </div>
   );
   return (
-    <div className="flex flex-col items-center" style={{ gap: 9 }}>
-      <div className="flex items-end justify-center" style={{ gap: 22 }}>
-        <div className="flex flex-col items-center" style={{ gap: 6 }}>
-          <Hand n={a} color={CF.pink} />
-          <span className="uppercase font-extrabold" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{a} up</span>
+    <div className="flex flex-col items-center" style={{ gap: 13 }}>
+      <div className="flex items-end justify-center" style={{ gap: 20 }}>
+        <div className="flex flex-col items-center" style={{ gap: 7 }}>
+          <Hand n={a} tint={CF.pink} tintDark="#d23f71" />
+          <span className="uppercase font-black" style={{ fontSize: 10.5, letterSpacing: 1, color: "#d23f71" }}>part {a}</span>
         </div>
-        <span className="font-black" style={{ fontSize: 24, color: "var(--ctp-overlay1)", marginBottom: 30 }}>+</span>
-        <div className="flex flex-col items-center" style={{ gap: 6 }}>
-          <Hand n={b} color={CF.blue} flip />
-          <span className="uppercase font-extrabold" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{b} up</span>
+        <span className="font-black" style={{ fontSize: 28, color: "#c9a170", marginBottom: 34 }}>+</span>
+        <div className="flex flex-col items-center" style={{ gap: 7 }}>
+          <Hand n={b} tint={CF.blue} tintDark="#3a67c2" />
+          <span className="uppercase font-black" style={{ fontSize: 10.5, letterSpacing: 1, color: "#3a67c2" }}>part {b}</span>
         </div>
       </div>
-      <div className="font-extrabold tabular-nums" style={{ fontSize: 22, lineHeight: 1 }}>
-        <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
+      <div className="font-black tabular-nums" style={{ fontSize: 25, lineHeight: 1 }}>
+        <span style={{ color: CF.pink }}>{a}</span>
+        <span style={{ color: "#c9a170" }}> + </span>
+        <span style={{ color: CF.blue }}>{b}</span>
+        <span style={{ color: "#c9a170" }}> = </span>
+        <span style={{ color: "#3a9d3a" }}>{whole}</span>
       </div>
     </div>
   );

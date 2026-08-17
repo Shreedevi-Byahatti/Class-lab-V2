@@ -7,7 +7,7 @@
  *  design (no persistence) — matching the existing interaction contract.
  *  Visuals reuse the LessonDiagrams primitives + the real sprite sheets;
  *  fixed 500px design width, scaled by the deck's contentScale wrapper. */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { CLUB_KEEPER_POSE, FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKER_POSE } from "@/lib/blockly/stages/footballScene";
 import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
@@ -379,116 +379,6 @@ function BuildClubPanel({ onDone, projectId }: { onDone: () => void; projectId?:
   );
 }
 
-/* ─── Candy warm-up · MAKE 5 WITH YOUR TWO HANDS (two parts → one whole) ────
- *  Replaces the static handBond figure on Tiny's Step 2. The child taps each
- *  hand to raise a finger; a PINK part + a BLUE part build one whole, colour-
- *  matched to the candy jars. Reaching 5 with BOTH hands (a real two-part bond)
- *  cheers + confetti and unlocks Next. Mirrors the "hold up your fingers" moment
- *  the teacher runs with the class, so the embodied anchor is on screen too. */
-const CMF_KEYFRAMES = `
-@keyframes cmf-cheer { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-9px) rotate(-4deg)} 60%{transform:translateY(-4px) rotate(4deg)} }
-@keyframes cmf-pop { 0%{transform:scale(.4);opacity:0} 60%{transform:scale(1.18)} 100%{transform:scale(1);opacity:1} }
-@keyframes cmf-conf { 0%{transform:translate(0,0) rotate(0);opacity:1} 100%{transform:translate(var(--dx),130px) rotate(340deg);opacity:0} }
-`;
-const HAND_PINK = "#f5588f", HAND_PINKD = "#d13e70";
-const HAND_BLUE = "#4c92f0", HAND_BLUED = "#2f6fce";
-const CMF_FINGERS = [40, 52, 58, 50, 40]; // natural hand — middle tallest
-
-function CountHand({ n, tint, tintDark, onTap, cheer, label }: { n: number; tint: string; tintDark: string; onTap: () => void; cheer: boolean; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onTap}
-      aria-label={`${label} hand showing ${n} fingers. Tap to raise a finger.`}
-      className="relative select-none press-bounce"
-      style={{ background: "transparent", border: "none", cursor: "pointer", padding: 6, borderRadius: 18, animation: cheer ? "cmf-cheer .6s ease" : undefined, transformOrigin: "bottom center" }}
-    >
-      <div className="flex items-end justify-center" style={{ gap: 6, height: 60 }}>
-        {CMF_FINGERS.map((h, i) => {
-          const up = i < n;
-          return (
-            <div key={i} aria-hidden style={{
-              width: 17, height: up ? h : 13, borderRadius: 9,
-              background: up ? `linear-gradient(180deg, ${tint} 0%, ${tintDark} 100%)` : "#efdcc6",
-              boxShadow: up ? "inset 0 3px 0 rgba(255,255,255,.4), 0 2px 5px rgba(0,0,0,.14)" : "inset 0 2px 0 rgba(0,0,0,.05)",
-              transition: "height .24s cubic-bezier(.34,1.56,.64,1), background .2s",
-            }} />
-          );
-        })}
-      </div>
-      <div style={{ width: 120, height: 50, marginTop: -5, borderRadius: "16px 16px 24px 24px", background: `linear-gradient(180deg, ${tint}, ${tintDark})`, boxShadow: "inset 0 4px 0 rgba(255,255,255,.3), 0 6px 11px rgba(90,45,20,.2)", position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 18, background: "rgba(255,255,255,.16)" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 15, background: tintDark, boxShadow: "inset 0 2px 0 rgba(0,0,0,.14)" }} />
-      </div>
-    </button>
-  );
-}
-
-function HandsMakeFivePanel({ onDone }: { onDone: () => void }) {
-  const [a, setA] = useState(0);
-  const [b, setB] = useState(0);
-  const [won, setWon] = useState(false);
-  const [cheer, setCheer] = useState<"a" | "b" | "both" | null>(null);
-  const total = a + b;
-
-  useEffect(() => {
-    if (total === 5 && a >= 1 && b >= 1 && !won) {
-      setWon(true);
-      setCheer("both");
-      onDone();
-      const t = setTimeout(() => setCheer(null), 750);
-      return () => clearTimeout(t);
-    }
-  }, [a, b, total, won, onDone]);
-
-  const tap = (which: "a" | "b") => {
-    (which === "a" ? setA : setB)((x) => (x >= 5 ? 0 : x + 1));
-    if (!won) { setCheer(which); window.setTimeout(() => setCheer((c) => (c === which ? null : c)), 240); }
-  };
-
-  let tone: "good" | "bad" | "idle" = "idle";
-  let msg: React.ReactNode = "Tap a hand to put a finger up! ✋";
-  if (total > 5) { tone = "bad"; msg = `Ooh, that's ${total}! Tap a hand to start it over.`; }
-  else if (total === 5 && (a === 0 || b === 0)) { msg = "That's 5! Now try it with BOTH hands."; }
-  else if (total === 5) { tone = "good"; msg = `You made 5! ${a} and ${b}. 🎉`; }
-  else if (total > 0) { msg = `${5 - total} more to make 5!`; }
-
-  return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-4" style={{ maxWidth: 480, margin: "0 auto" }}>
-      <style>{CMF_KEYFRAMES}</style>
-      <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#4a2f22" }}>
-        Make <span style={{ color: "#e0912f" }}>5</span> with your two hands! ✋ ✋
-      </div>
-      <div className="relative flex items-end justify-center" style={{ gap: 14 }}>
-        <div className="flex flex-col items-center" style={{ gap: 4 }}>
-          <CountHand n={a} tint={HAND_PINK} tintDark={HAND_PINKD} onTap={() => tap("a")} cheer={cheer === "a" || cheer === "both"} label="Pink" />
-          <span className="uppercase font-black" style={{ fontSize: 10, letterSpacing: 1, color: HAND_PINKD }}>part {a}</span>
-        </div>
-        <span className="font-black" style={{ fontSize: 26, color: "#c9a170", marginBottom: 36 }}>+</span>
-        <div className="flex flex-col items-center" style={{ gap: 4 }}>
-          <CountHand n={b} tint={HAND_BLUE} tintDark={HAND_BLUED} onTap={() => tap("b")} cheer={cheer === "b" || cheer === "both"} label="Blue" />
-          <span className="uppercase font-black" style={{ fontSize: 10, letterSpacing: 1, color: HAND_BLUED }}>part {b}</span>
-        </div>
-        {cheer === "both" && Array.from({ length: 14 }, (_, i) => {
-          const dx = (i % 2 ? 1 : -1) * (10 + (i % 4) * 12);
-          const st: React.CSSProperties = { position: "absolute", top: "4%", left: `${8 + i * 6}%`, width: 8, height: 8, borderRadius: 2, background: [HAND_PINK, HAND_BLUE, "#f4b942"][i % 3], animation: "cmf-conf .85s ease-out forwards" };
-          (st as Record<string, string | number>)["--dx"] = `${dx}px`;
-          return <span key={i} aria-hidden style={st} />;
-        })}
-      </div>
-      <div className="font-black tabular-nums" style={{ fontSize: 26, lineHeight: 1 }}>
-        <span style={{ color: HAND_PINK }}>{a}</span>
-        <span style={{ color: "#c9a170" }}> + </span>
-        <span style={{ color: HAND_BLUE }}>{b}</span>
-        <span style={{ color: "#c9a170" }}> = </span>
-        <span key={total} style={{ color: total === 5 ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: "cmf-pop .3s ease" }}>{total}</span>
-      </div>
-      <StatusPill tone={tone}>{msg}</StatusPill>
-      <button type="button" onClick={() => { setA(0); setB(0); }} className="press-bounce" style={{ fontSize: 11.5, fontWeight: 800, color: "#b07a4e", background: "#fff6ec", border: "1.5px solid #e7c8a0", borderRadius: 999, padding: "4px 12px", cursor: "pointer" }}>↺ start over</button>
-    </div>
-  );
-}
-
 /** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
@@ -498,5 +388,4 @@ export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => v
   "shootout-read-jump": ReadJumpPanel,
   "shootout-pick-player": PickPlayerPanel,
   "shootout-build-club": BuildClubPanel,
-  "candy-make-five": HandsMakeFivePanel,
 };

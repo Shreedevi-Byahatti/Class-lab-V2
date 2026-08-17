@@ -100,8 +100,13 @@
             "type": "concept",
             "caption": "Your two **hands** are the two parts! ✋ ✋",
             "say": "Before the first friend arrives, let's warm up! Your two hands are just like the two flavor trays. Put some fingers up on your left hand, and some up on your right hand, then count them ALL. Two parts join to make one whole. We call that a NUMBER BOND!",
-            "interaction": "candy-make-five",
-            "teacherNote": "The screen is a hands-on warm-up: children tap each hand to raise fingers and build 5 from two parts. Run it with the class too: everyone holds up fingers, some on the left hand and some on the right, then count them all together. The two hands are the two parts, and together they make the whole. If a child counts again from 1, tell them to keep one part in their head and count on."
+            "figure": {
+              "kind": "handBond",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
+            "teacherNote": "This is an UNPLUGGED warm-up: children use their own two hands, not the screen. Ask everyone to hold up fingers, some on the left hand and some on the right, then count them all together. The two hands are the two parts, and together they make the whole number. If a child counts again from 1, tell them to keep one part in their head and count on."
           }
         ]
       }
