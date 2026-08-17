@@ -905,6 +905,13 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   .sprout-rail.focus-rail .focus-scrim { display: block; }
   .sprout-rail.focus-rail .focus-sheet { display: flex; }
 }
+/* Manual collapse (railCollapsible flag): the same strip layout FORCED on any
+   device, regardless of the media query — a person clicked the header chevron. */
+.sprout-rail.focus-rail.is-collapsed { width: 66px; min-width: 66px; overflow: visible; }
+.sprout-rail.focus-rail.is-collapsed .focus-hide-ipad { display: none !important; }
+.sprout-rail.focus-rail.is-collapsed .focus-strip { display: flex; }
+.sprout-rail.focus-rail.is-collapsed .focus-scrim { display: block; }
+.sprout-rail.focus-rail.is-collapsed .focus-sheet { display: flex; }
 
 /* WebBlockLab (EduBlocks web-block canvas) — make the category flyout read as a
    proper opaque drawer with a soft shadow + rounded right edge. Scoped to

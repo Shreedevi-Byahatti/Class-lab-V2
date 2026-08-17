@@ -335,6 +335,7 @@ export type LessonProject = {
    *  further collapses to a thin status strip. Unset = today's rail behavior for
    *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
   focusMode?: boolean;
+  railCollapsible?: boolean;
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

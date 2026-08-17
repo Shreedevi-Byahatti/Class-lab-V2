@@ -183,6 +183,14 @@ export function SproutSidebar({
   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
   // so this stays false there (the strip/overlay are display:none above 1024px).
   const [railExpanded, setRailExpanded] = useState(false);
+  // Optional MANUAL collapse (opt-in via lesson.railCollapsible): a chevron in the
+  // rail header collapses the full list to the icon strip on ANY device — even a
+  // mouse desktop, where the auto pointer:coarse rule never fires. The strip's grip
+  // expands it back. Tapping the strip expands when manually collapsed, or peeks
+  // the slide-out sheet when the strip is forced by the iPad media rule.
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const collapsible = focusList && !!lesson.railCollapsible;
+  const openStrip = () => { if (railCollapsed) setRailCollapsed(false); else setRailExpanded(true); };
   const isDone = currentTask ? completed.has(currentTask.id) : false;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
@@ -372,7 +380,7 @@ export function SproutSidebar({
 
   return (
     <aside
-      className={`sprout-rail shrink-0 flex flex-col relative${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}`}
+      className={`sprout-rail shrink-0 flex flex-col relative${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
       style={{
         backgroundColor: "#ffffff",
         borderLeft: "1px solid #e4e2ee",
@@ -386,10 +394,10 @@ export function SproutSidebar({
           role="button"
           tabIndex={0}
           aria-label="Show all steps"
-          onClick={() => setRailExpanded(true)}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setRailExpanded(true); } }}
+          onClick={openStrip}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStrip(); } }}
         >
-          <div className="focus-strip__grip" aria-hidden>☰</div>
+          <div className="focus-strip__grip" aria-hidden>{railCollapsed ? "‹" : "☰"}</div>
           <div className="focus-strip__icons">
             {lesson.tasks.map((t, i) => {
               const st = (t as { stepType?: string }).stepType;
@@ -403,7 +411,7 @@ export function SproutSidebar({
                   type="button"
                   title={`Step ${i + 1}: ${t.title}`}
                   aria-current={cur ? "step" : undefined}
-                  onClick={(e) => { e.stopPropagation(); setRailExpanded(true); }}
+                  onClick={(e) => { e.stopPropagation(); openStrip(); }}
                   className={`focus-tile${cur ? " is-cur" : ""}${locked ? " is-lock" : ""}`}
                   style={{ background: locked ? "#c9ccd6" : m.color }}
                 >
@@ -468,6 +476,11 @@ export function SproutSidebar({
               );
             })}
           </div>
+          {/* Manual collapse → icon strip (opt-in via railCollapsible). The strip's
+              grip expands it back. Hidden once collapsed (the header hides with it). */}
+          {collapsible && (
+            <button type="button" onClick={() => setRailCollapsed(true)} title="Collapse the steps" aria-label="Collapse the steps" className="rounded-lg press-bounce shrink-0" style={{ width: 26, height: 26, display: "grid", placeItems: "center", background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef", fontSize: 15, lineHeight: 1, cursor: "pointer" }}>›</button>
+          )}
           {/* Separate arrow CTA, opens/closes the whole-lesson list in the body. */}
           <button
             type="button"
