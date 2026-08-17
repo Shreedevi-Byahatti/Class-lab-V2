@@ -155,8 +155,7 @@
         "customer": "bella",
         "target": 5,
         "phases": 1,
-        "frame": 5,
-        "askTotal": true
+        "frame": 5
       },
       "conceptIds": [
         "number-bonds"
@@ -225,8 +224,7 @@
         "target": 5,
         "phases": 2,
         "requireDistinctSplits": true,
-        "frame": 5,
-        "askTotal": true
+        "frame": 5
       },
       "conceptIds": [
         "number-bonds",
