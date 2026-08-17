@@ -346,7 +346,7 @@ export function ConceptBeatsPlayer({
           ) : beat.image ? (
             <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.figure ? (
-            <FigureSlide figure={beat.figure} />
+            <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (
@@ -381,7 +381,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !beat.recipe && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.figure && !beat.explainer && !beat.recipe && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
@@ -630,39 +630,38 @@ function CandyCell({ kind, px = 30 }: { kind: "p" | "b" | "e"; px?: number }) {
 function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
   // little candy dots so a "part" is a NUMBER and a QUANTITY at once.
   const Dots = ({ n, color }: { n: number; color: string }) => (
-    <div className="flex flex-wrap justify-center gap-0.5" style={{ maxWidth: 84 }}>
+    <div className="flex flex-wrap justify-center" style={{ gap: 3, maxWidth: 128 }}>
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className="rounded-full" aria-hidden style={{ width: 11, height: 11, background: color, border: "1px solid rgba(0,0,0,.12)" }} />
+        <span key={i} className="rounded-full" aria-hidden style={{ width: 14, height: 14, background: color, border: "1px solid rgba(0,0,0,.12)", boxShadow: "inset 0 -2px 0 rgba(0,0,0,.12)" }} />
       ))}
     </div>
   );
   const Node = ({ n, color, label, ink, size, dots }: { n: number; color: string; label: string; ink: string; size: number; dots?: number }) => (
-    <div className="flex flex-col items-center gap-1.5">
-      <span className="font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: 1, color: "#b07a4e" }}>{label}</span>
-      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.44), fontWeight: 900, border: "3px solid rgba(0,0,0,.08)", boxShadow: "0 3px 0 rgba(0,0,0,.12)" }}>{n}</div>
+    <div className="flex flex-col items-center" style={{ gap: 8 }}>
+      <span className="font-extrabold uppercase" style={{ fontSize: 13, letterSpacing: 1.5, color: "#a06a3c" }}>{label}</span>
+      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.46), fontWeight: 900, border: "4px solid rgba(255,255,255,.72)", boxShadow: "0 6px 0 rgba(0,0,0,.1), 0 12px 22px rgba(120,70,20,.18)" }}>{n}</div>
       {dots != null ? <Dots n={dots} color={color} /> : null}
     </div>
   );
+  // No box — the LabConcepts board IS the canvas. This is a generous, borderless
+  // part-part-whole that fills the slide: THE WHOLE up top, connectors fanning down
+  // to two PART circles (each a number + that many candies), and the number sentence.
   return (
-    <div className="flex flex-col items-center gap-1.5 px-4 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#fff6ef,#ffe7d8)", border: "3px solid #ffd7b0", boxShadow: "0 4px 0 #ffd7b0", maxWidth: "100%" }}>
+    <div className="flex flex-col items-center" style={{ gap: 12 }}>
       {customer && customer !== "tiny" ? (
-        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 46, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 56, objectFit: "contain", filter: "drop-shadow(0 3px 3px rgba(0,0,0,.18))" }} />
       ) : null}
-      {/* THE WHOLE on top */}
-      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={58} />
-      {/* connectors down to the two parts */}
-      <svg width="150" height="22" viewBox="0 0 150 22" aria-hidden style={{ marginTop: -2, marginBottom: -2 }}>
-        <line x1="75" y1="0" x2="36" y2="22" stroke="#e0b98d" strokeWidth="3" />
-        <line x1="75" y1="0" x2="114" y2="22" stroke="#e0b98d" strokeWidth="3" />
+      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={86} />
+      <svg width="210" height="34" viewBox="0 0 210 34" aria-hidden style={{ marginTop: -4, marginBottom: -4 }}>
+        <line x1="105" y1="2" x2="46" y2="32" stroke="#e0b98d" strokeWidth="4" strokeLinecap="round" />
+        <line x1="105" y1="2" x2="164" y2="32" stroke="#e0b98d" strokeWidth="4" strokeLinecap="round" />
       </svg>
-      {/* the TWO PARTS, each a number + that many candies */}
-      <div className="flex items-start justify-center gap-4">
-        <Node n={a} color={CF.pink} label="part" ink="#fff" size={50} dots={a} />
-        <span className="font-black" style={{ fontSize: 26, color: "#c9a170", marginTop: 20 }}>+</span>
-        <Node n={b} color={CF.blue} label="part" ink="#fff" size={50} dots={b} />
+      <div className="flex items-start justify-center" style={{ gap: 34 }}>
+        <Node n={a} color={CF.pink} label="part" ink="#fff" size={70} dots={a} />
+        <span className="font-black" style={{ fontSize: 40, color: "#c9a170", marginTop: 34 }}>+</span>
+        <Node n={b} color={CF.blue} label="part" ink="#fff" size={70} dots={b} />
       </div>
-      {/* the number sentence — the abstract link */}
-      <div className="text-[24px] font-extrabold tabular-nums" style={{ lineHeight: 1, marginTop: 4 }}>
+      <div className="font-extrabold tabular-nums" style={{ fontSize: 34, lineHeight: 1, marginTop: 8 }}>
         <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
       </div>
     </div>
@@ -673,13 +672,28 @@ function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: num
  *  a short caption below (the teacher reads `say` aloud). Keeps the learning
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
  *  so it isn't scaled up. */
-function FigureSlide({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
-  const scale = figure.kind === "bondScene" ? 1.0 : 1.3;
+function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
+  const scale = figure.kind === "bondScene" ? 1.0 : 1.25;
+  // A self-contained concept slide (like the demos' image/scene beats): a themed
+  // full-bleed board with the figure as the HERO and the caption as a TITLE chip
+  // ON the slide — never a floating line of text below the canvas.
   return (
-    <div className="h-full w-full grid place-items-center overflow-auto p-4">
-      <div style={{ transform: `scale(${scale})`, transformOrigin: "center" }}>
-        <QuestionFigure figure={figure} />
+    <div className="absolute inset-0 overflow-hidden flex flex-col items-center" style={{ background: "radial-gradient(130% 100% at 50% 8%, #fff9f0, #ffe6d2)" }}>
+      <div className="flex-1 min-h-0 w-full grid place-items-center overflow-auto p-3 thin-scroll">
+        <div style={{ transform: `scale(${scale})`, transformOrigin: "center", maxWidth: "100%" }}>
+          <QuestionFigure figure={figure} />
+        </div>
       </div>
+      {caption ? (
+        <div className="shrink-0 w-full flex justify-center px-3 pb-3" style={{ marginTop: -2 }}>
+          <div className="text-center" style={{ maxWidth: "94%", background: "linear-gradient(#8a5a38,#6d4426)", border: "2px solid #d9a441", borderRadius: 16, padding: "8px 18px", boxShadow: "0 5px 12px rgba(60,25,10,.26)" }}>
+            <div className="font-extrabold" style={{ color: "#ffedc8", fontSize: "clamp(16px,3.4vw,21px)", lineHeight: 1.18, textWrap: "balance" }}>{renderCaption(caption)}</div>
+            {say ? (
+              <div className="mt-1 font-medium" style={{ color: "rgba(255,237,200,.86)", fontSize: 12.5, lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{say}</div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
