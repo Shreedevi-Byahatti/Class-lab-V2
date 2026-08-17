@@ -323,6 +323,11 @@ export type LessonProject = {
    *  layout: an editor-only center + a right-rail accordion (This Step / Steps
    *  / Console / Files / Concy). Mounts CodeLabSidebar. */
   sidebarMode?: "stepList" | "stepFocus" | "shell" | "codeLab";
+  /** Show each beat's `say` (read-aloud script) ON the beat (subtitle under the
+   *  caption / supporting line under a figure). Default OFF; forced ON for
+   *  codeLab. Opt-in for a stepFocus lesson so a projected teacher + class SEE
+   *  the words, not just one caption line. */
+  showNarration?: boolean;
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

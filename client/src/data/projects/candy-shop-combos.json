@@ -6,6 +6,7 @@
   "estimatedMinutes": 30,
   "stage": "candy",
   "sidebarMode": "stepFocus",
+  "showNarration": true,
   "status": "published",
   "outcomes": {
     "skills": [
@@ -457,12 +458,7 @@
         "chooseFrom": [
           5,
           6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12
+          7
         ]
       }
     },
@@ -709,6 +705,12 @@
             "type": "recap",
             "caption": "📢 **Show a grown-up** what you can do!",
             "say": "Tell someone at home: I can make a number two different ways, I know the friends of ten, and I can find the missing part! Adding means putting two parts together, not just remembering answers.",
+            "figure": {
+              "kind": "bondScene",
+              "whole": 5,
+              "a": 2,
+              "b": 3
+            },
             "teacherNote": "PARENT-FACING OUTCOME. A plain-English summary the child reports home (addition = combining two parts) that prompts a home conversation, the Trial-conversion moment."
           }
         ]

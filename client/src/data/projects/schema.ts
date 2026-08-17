@@ -1199,6 +1199,13 @@ export const ProjectSchema = z.object({
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),
+  /** Show each beat's `say` (the read-aloud script) ON the beat — a subtitle
+   *  under the caption on story slides, a supporting line under concept figures.
+   *  Default OFF (the app is silent by design; teachers lead the read-aloud), and
+   *  ON only for `codeLab` lessons via the sidebar. Opt-in here for a `stepFocus`
+   *  lesson so a projected teacher (and the class) SEE the words, not just one
+   *  caption line — the biggest gap surfaced in the Candy demo walkthroughs. */
+  showNarration: z.boolean().optional(),
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child

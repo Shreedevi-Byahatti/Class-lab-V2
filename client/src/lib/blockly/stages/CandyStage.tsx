@@ -658,11 +658,17 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
       const nextFamily = [...family, `${t1} + ${t2}`];
       setFamily(nextFamily);
       if (nextFamily.length >= fullFamilySize(target)) {
-        setCelebrate(true);
-        setFb({ tone: "win", msg: `WOW! You found ALL ${nextFamily.length} ways to make ${target}! Wrap the box, you are famous!` });
-      } else {
-        setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. A new jar for your wall! Find another way, or wrap the box.` });
+        // The wall is FULL — the whole family is found. That final way IS the
+        // win: no separate "wrap" step (that second button confused kids). Keep
+        // the winning pair on the trays, dramatize the combine, then solve.
+        combineParts.current = { a: t1, b: t2, whole: target };
+        setCombining(true);
+        window.setTimeout(() => setCombining(false), 1300);
+        setFb({ tone: "win", msg: `WOW! You found ALL ${nextFamily.length} ways to make ${target}! Your box is FAMOUS in Berry Woods! 🌟` });
+        solve();
+        return;
       }
+      setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. A new jar for your wall! Find another way.` });
       setT1(0); setT2(0);
       return;
     }
@@ -680,23 +686,6 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     setCombining(true);
     window.setTimeout(() => setCombining(false), 1300);
     setFb({ tone: "win", msg: config.doneText ?? (cust ? cust.done : `${t1} + ${t2} = ${target}. Order complete!`) });
-    solve();
-  };
-
-  const wrapBox = () => {
-    if (won || family.length === 0) return;
-    const goal = target ? fullFamilySize(target) : family.length;
-    // COMPLETENESS GATE: the box isn't ready until EVERY way is found. The bond
-    // wall's ghost slots (staircase order) show exactly which bonds are still
-    // missing, so this is a "find the rest" nudge, never a dead end.
-    if (family.length < goal) {
-      const left = goal - family.length;
-      setCoachShort(true);
-      setFb({ tone: "coach", msg: `Not yet! You found ${family.length} of ${goal} ways. ${left} more ${left === 1 ? "way is" : "ways are"} still hidden — look at the ❔ slots and find ${left === 1 ? "it" : "them all"}!` });
-      return;
-    }
-    floatCoin("🎀");
-    setFb({ tone: "win", msg: `PERFECT! You found ALL ${family.length} ways to make ${chosen}. That is the WHOLE family — your box is FAMOUS in Berry Woods! 🌟` });
     solve();
   };
 
@@ -896,6 +885,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                         );
                       })}
                     </div>
+                    <div style={{ fontSize: 10, fontWeight: 800, color: "#b07a4e", textAlign: "center", marginTop: 6, opacity: 0.92 }}>🫙 an empty jar is a way too!</div>
                   </div>
                 );
               })()}
@@ -911,10 +901,9 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
         <div className="relative flex items-center justify-center flex-shrink-0" style={{ padding: "clamp(8px,1.6vh,16px)", zIndex: 20, minHeight: 62 }}>
           <button onClick={() => { if (!won) reset(); }} title="start over" style={{ position: "absolute", left: "clamp(10px,2vw,30px)", top: "50%", transform: "translateY(-50%)", width: 52, height: 52, borderRadius: "50%", background: "#fff8ee", color: "#b07a4e", border: "2px solid #e0c19a", fontSize: 24, fontWeight: 900, cursor: "pointer", boxShadow: "0 2px 0 #cda876" }}>↺</button>
           {isCreate ? (
-            <div className="flex items-center" style={{ gap: "clamp(8px,1.4vw,14px)" }}>
-              <button onClick={ship} style={{ fontSize: "clamp(15px,2vw,19px)", fontWeight: 900, borderRadius: 999, padding: "clamp(9px,1.4vh,15px) clamp(16px,2vw,26px)", background: complete ? GOLD : "#fff8ee", color: "#4a2f22", border: "2.5px solid #4a2f22", cursor: "pointer", boxShadow: "0 3px 0 rgba(0,0,0,.2)", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>Add this way ➕</button>
-              <button onClick={wrapBox} disabled={family.length === 0} style={{ fontSize: "clamp(15px,2vw,19px)", fontWeight: 900, borderRadius: 999, padding: "clamp(9px,1.4vh,15px) clamp(18px,2.4vw,30px)", background: family.length ? GOLD : "#e9d5b5", color: "#4a2f22", border: "none", cursor: family.length ? "pointer" : "default", boxShadow: family.length ? "0 4px 0 #cf9a2f" : "none", animation: familyFull ? "cd-bump .5s ease infinite" : undefined }}>Wrap it 🎀</button>
-            </div>
+            // ONE button. Each valid way lights a jar on the wall; adding the LAST
+            // way (the wall is full) auto-wins — no confusing second "wrap" step.
+            <button onClick={ship} style={{ fontSize: "clamp(18px,2.3vw,24px)", fontWeight: 900, borderRadius: 999, padding: "clamp(12px,1.8vh,18px) clamp(28px,3.6vw,50px)", background: complete ? GOLD : "#fff8ee", color: "#4a2f22", border: "2.5px solid #4a2f22", cursor: "pointer", boxShadow: complete ? "0 5px 0 #cf9a2f" : "0 3px 0 rgba(0,0,0,.2)", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>Add this way ➕</button>
           ) : (
             <button onClick={ship} style={{ fontSize: "clamp(18px,2.3vw,24px)", fontWeight: 900, borderRadius: 999, padding: "clamp(12px,1.8vh,18px) clamp(28px,3.6vw,50px)", background: GOLD, color: "#4a2f22", border: "none", cursor: "pointer", boxShadow: complete ? "0 5px 0 #cf9a2f, 0 0 0 5px rgba(244,185,66,.45)" : "0 5px 0 #cf9a2f", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${cust.name.split(" ")[0]} 🎁` : "Give it 🎁"}</button>
           )}
