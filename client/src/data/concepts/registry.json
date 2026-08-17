@@ -1877,7 +1877,7 @@
       "id": "fractions",
       "title": "Fractions",
       "category": "math",
-      "level": 1,
+      "level": "basic",
       "icon": "🍕",
       "summary": "A fraction names equal parts of one whole: cut a pizza into 4 fair slices and each slice is 1/4.",
       "body": "A fraction has a top and a bottom. The bottom says how many EQUAL parts the whole was cut into. The top says how many of those parts you have. Two halves, four quarters and eight eighths all rebuild the same pizza, which is why 2/4 and 1/2 are the same amount."
@@ -1886,7 +1886,7 @@
       "id": "equal-parts",
       "title": "Equal Parts",
       "category": "math",
-      "level": 1,
+      "level": "basic",
       "icon": "⚖️",
       "summary": "Parts only count as a fraction when every piece is the same size.",
       "body": "Cutting a pizza into four pieces is not the same as cutting it into quarters. If one slice is bigger than another then no slice is a fair quarter. Fair sharing is the test: everyone gets the same amount."
@@ -1895,7 +1895,7 @@
       "id": "compare-fractions",
       "title": "Comparing Fractions",
       "category": "math",
-      "level": 2,
+      "level": "intermediate",
       "icon": "📊",
       "summary": "With the same whole, more parts means each part is smaller.",
       "body": "A half is bigger than a quarter even though 4 is bigger than 2, because the bottom number counts how many ways the whole was split. The more you split it, the less each person gets."
