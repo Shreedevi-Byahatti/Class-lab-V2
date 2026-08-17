@@ -306,36 +306,6 @@
       "introducesConcept": "bonds-of-ten"
     },
     {
-      "id": "friends-of-ten-clap",
-      "title": "Wiggle break!",
-      "stepType": "unplugged",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "instructions": "Stand up! Clap the friends of ten with your hands.",
-      "theory": {
-        "title": "Wiggle break!",
-        "body": "Say the friends of ten out loud.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "🙌 Stand up and **clap the friends of ten**!",
-            "say": "Time to wiggle! Stand up tall and hold up all ten fingers. Now clap the friends of ten with me: ONE and NINE! TWO and EIGHT! THREE and SEVEN! FOUR and SIX! FIVE and FIVE! One more time, faster! Now shake it out and back to the shop.",
-            "figure": {
-              "kind": "tenFrame",
-              "frame": 10,
-              "a": 5,
-              "b": 5
-            },
-            "teacherNote": "A quick UNPLUGGED movement break — no screen. Everyone stands and holds up ten fingers, then claps the friends of ten as a chant: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Fold fingers down to show each pair. This resets attention and drills the friends of ten before the harder orders."
-          }
-        ]
-      },
-      "conceptIds": [
-        "bonds-of-ten"
-      ]
-    },
-    {
       "id": "finns-missing-part",
       "title": "Finn already grabbed 7!",
       "stepType": "practice",
