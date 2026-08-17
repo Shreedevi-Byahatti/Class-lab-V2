@@ -168,17 +168,17 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Bella's brother is jealous! Make 5 a brand new way.",
+      "instructions": "Bella's back for her little brother! Help her make 5 a different way.",
       "theory": {
         "title": "A different way!",
         "body": "One number, many boxes.",
         "beats": [
           {
             "type": "story",
-            "caption": "Bella's brother wants his OWN box! 😤",
-            "say": "Uh oh, Bella's little brother is here and he's JEALOUS! He wants a box of 5 too, but a brand NEW way, so his box feels special. Can you make 5 a different way?",
+            "caption": "Bella's back — a box for her **little brother**! 🐻",
+            "say": "Bella loved her box so much, she's back, this time for her little brother! He wants 5 candies too, but a brand NEW way so his box feels special. Help Bella make 5 a different way.",
             "image": "/tiny/candy/different-way.jpg",
-            "teacherNote": "Bella's brother wants a box of 5 as well, but made a different way. Ask the class to make 5 using two different numbers.",
+            "teacherNote": "Bella is ordering a second box, now for her little brother, made a different way. There is no wrong split, but encourage a NEW mix: if they made 2 and 3 before, try 4 and 1. One box to fill this time.",
             "imageDescription": "Bella Bear's little brother pouting and pointing at his own empty candy box beside Bella's full one, wanting his OWN box of 5 made a different way; Tiny reassures him with a smile."
           },
           {
@@ -222,8 +222,7 @@
       "stageConfig": {
         "customer": "bella",
         "target": 5,
-        "phases": 2,
-        "requireDistinctSplits": true,
+        "phases": 1,
         "frame": 5
       },
       "conceptIds": [
@@ -239,7 +238,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Remy's whole family needs 10! Make 10 two ways.",
+      "instructions": "Remy's whole family needs 10! Mix pink and blue to make 10.",
       "theory": {
         "title": "Remy's family",
         "body": "The most important bonds of all.",
@@ -247,9 +246,9 @@
           {
             "type": "story",
             "caption": "🐰 **Remy Rabbit's** family needs 10!",
-            "say": "Hop hop hop! Remy Rabbit bounces in with his whole family, and they need 10 candies for their festival blanket. Now the BIG one, ten! Fill their box, then make 10 a different way for the cousins.",
+            "say": "Hop hop hop! Remy Rabbit bounces in with his whole family, and they need 10 candies for their festival blanket. Now the BIG one, ten! Fill their box with pink candies and blue candies.",
             "image": "/tiny/candy/remy-ten.jpg",
-            "teacherNote": "Remy's family needs 10 candies. Ten is the most important number to learn. Let one child fill the box to 10, then make 10 again a different way. Watch the ten-frame fill right up.",
+            "teacherNote": "Remy's family needs 10 candies, the most important number to learn. Let one child fill the box to exactly 10, and watch the ten-frame fill right up.",
             "imageDescription": "Remy Rabbit and his family of little rabbits hopping up to the counter with a big box that needs 10 candies; Tiny holds a ten-frame candy box ready to fill."
           },
           {
@@ -298,8 +297,7 @@
       "stageConfig": {
         "customer": "remy",
         "target": 10,
-        "phases": 2,
-        "requireDistinctSplits": true,
+        "phases": 1,
         "frame": 10
       },
       "conceptIds": [
@@ -394,7 +392,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Poppy needs 13! Make a full ten first, then a few more.",
+      "instructions": "Poppy needs 13! Fill a ten, then a few more makes it easy.",
       "theory": {
         "title": "Poppy's HUGE order",
         "body": "Numbers bigger than ten: make a ten first.",
@@ -404,7 +402,7 @@
             "caption": "🐼 **Poppy Panda** is SO hungry — 13!",
             "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT festival box of 13 candies, and 13 is more than ten! A brand new challenge for the big night.",
             "image": "/tiny/candy/poppy-order.jpg",
-            "teacherNote": "Poppy wants 13 candies, which is more than ten. This is the first order bigger than ten. The board shows two ten-frames with a line at ten.",
+            "teacherNote": "Poppy wants 13, more than ten. The easy way is to fill a full ten first, then add a few more. The candy box grows to hold all 13 candies.",
             "imageDescription": "Poppy Panda, very hungry, holding a HUGE order slip for 13 candies; on the counter a full ten-box plus a few extra candies starting a second row, the make-a-ten idea."
           },
           {
