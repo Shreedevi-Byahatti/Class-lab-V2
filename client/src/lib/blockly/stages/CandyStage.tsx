@@ -265,7 +265,10 @@ function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFil
     <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", animation: wiggle ? "cd-shake .4s ease" : "cd-bob 3.6s ease-in-out infinite" }}>
       <div style={{ fontSize: 13, fontWeight: 800, color: col, opacity: capped ? 0 : count === 0 ? 1 : 0.5, marginBottom: 2 }}>{capped ? "" : "tap ▾"}</div>
       <div aria-hidden style={{ width: 80, height: 14, borderRadius: 7, background: capped ? "#8a5a38" : "linear-gradient(#f2d287,#d9a441 60%,#a8781f)", border: "2px solid #7a5220", zIndex: 2 }} />
-      <button onClick={() => { if (!capped) onAdd(); }} disabled={capped || disabled} title={capped ? "started for you" : "add one candy"} style={{ position: "relative", width: 112, height: 138, marginTop: -4, borderRadius: "11px 11px 30px 30px", border: "3px solid rgba(255,255,255,.85)", background: "linear-gradient(160deg,rgba(255,255,255,.6) 0 12%,rgba(206,236,255,.32) 40%,rgba(176,216,242,.28))", boxShadow: "0 8px 9px rgba(90,45,15,.26), inset -8px 0 10px -5px rgba(120,170,205,.4), inset 0 -6px 8px -3px rgba(120,170,205,.35)", cursor: capped || disabled ? "default" : "pointer", overflow: "hidden", display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 3, padding: 9 }}>
+      {/* a tray-coloured ribbon under the lid so the PINK jar and the BLUE jar are
+          told apart at a glance, even before any candy is dropped in. */}
+      <div aria-hidden style={{ width: 90, height: 10, marginTop: -3, borderRadius: 4, background: col, boxShadow: `inset 0 -2px 0 rgba(0,0,0,.14)`, opacity: capped ? 0.4 : 1, zIndex: 3 }} />
+      <button onClick={() => { if (!capped) onAdd(); }} disabled={capped || disabled} title={capped ? "started for you" : "add one candy"} style={{ position: "relative", width: 112, height: 132, marginTop: -3, borderRadius: "11px 11px 30px 30px", border: `3px solid ${col}66`, background: `linear-gradient(160deg,rgba(255,255,255,.62) 0 12%,${col}24 42%,${col}3d)`, boxShadow: `0 8px 9px rgba(90,45,15,.26), inset -8px 0 10px -5px ${col}55, inset 0 -6px 8px -3px ${col}55`, cursor: capped || disabled ? "default" : "pointer", overflow: "hidden", display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 3, padding: 9 }}>
         <span aria-hidden style={{ position: "absolute", left: 15, top: 13, width: 12, height: 90, borderRadius: 8, background: "linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))", transform: "rotate(6deg)", pointerEvents: "none" }} />
         {Array.from({ length: count }, (_, i) => (
           <span key={i} aria-hidden style={{ width: 22, height: 22, borderRadius: "50%", background: tray === 1 ? "radial-gradient(circle at 7px 5px,#ffd0e0,#ff5f8d 72%)" : "radial-gradient(circle at 7px 5px,#cdeeff,#22b5f5 72%)", boxShadow: "inset 0 -3px 0 rgba(0,0,0,.12)", animation: i === count - 1 && lastFilled ? "cd-jarfly .4s cubic-bezier(.34,1.56,.64,1)" : undefined }} />
@@ -700,8 +703,6 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
         {/* décor bleed — warm shop wall fills the area so there are NEVER letterbox bars */}
         <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(72% 62% at 50% 32%, #fde6ce, transparent 72%), repeating-linear-gradient(90deg,#f4dcbe 0 40px,#eed3b0 40px 44px,#f4dcbe 44px 84px)" }} />
         <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(125% 92% at 50% 42%, transparent 44%, rgba(90,45,20,.2))" }} />
-        <div aria-hidden className="absolute" style={{ left: 0, top: "16%", width: "16%", height: 11, background: "linear-gradient(#c8945c,#a06f3d)", boxShadow: "0 5px 7px rgba(90,55,25,.25)" }} />
-        <div aria-hidden className="absolute" style={{ right: 0, top: "16%", width: "16%", height: 11, background: "linear-gradient(#c8945c,#a06f3d)", boxShadow: "0 5px 7px rgba(90,55,25,.25)" }} />
 
         {/* the CONTAINed safe-core: fixed 1040×720 design canvas scaled to fit (never cropped) */}
         <div ref={stageRef} className="absolute" style={{ left: "50%", top: "50%", width: 1040, height: 650, transform: "translate(-50%,-50%) scale(var(--s,1))", transformOrigin: "center center" }}>
@@ -713,6 +714,10 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
             </div>
           ) : (
             <>
+              {/* candy-shelf décor flanking the box, so the board reads as INSIDE the
+                  shop (not a bare wall). Replaces the old empty edge-stubs. */}
+              <div aria-hidden className="absolute" style={{ left: 4, top: 150, width: 176, filter: "drop-shadow(0 6px 7px rgba(90,45,15,.22))" }}><ShelfArt /></div>
+              <div aria-hidden className="absolute" style={{ right: 4, top: 150, width: 176, filter: "drop-shadow(0 6px 7px rgba(90,45,15,.22))" }}><ShelfArt /></div>
               {/* ORDER SLATE — the candy box: ten-frame (the whole) + cherry (the bond) */}
               <div className="absolute" style={{ left: 300, top: 78, width: 440, background: "linear-gradient(#fffdf6,#fdeede)", border: "5px solid #e0a86a", borderRadius: 22, padding: "16px 14px 14px", boxShadow: "0 10px 18px rgba(90,45,15,.26)", display: "flex", alignItems: "center", justifyContent: "center", gap: 18 }}>
                 <div style={{ position: "absolute", top: -16, left: "50%", transform: "translateX(-50%)", background: "#e0a86a", color: "#fff", fontWeight: 800, fontSize: 14, padding: "3px 16px", borderRadius: 10, whiteSpace: "nowrap" }}>🎁 the candy box</div>
