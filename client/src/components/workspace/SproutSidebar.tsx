@@ -179,6 +179,10 @@ export function SproutSidebar({
   // (the list is the only state). The child's whole attention is the center
   // (slides + canvas). Every other lesson leaves this false → unchanged.
   const focusList = !!lesson.focusMode;
+  // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
+  // slides the full step list out as an overlay. Desktop keeps the list in-flow,
+  // so this stays false there (the strip/overlay are display:none above 1024px).
+  const [railExpanded, setRailExpanded] = useState(false);
   const isDone = currentTask ? completed.has(currentTask.id) : false;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
@@ -368,12 +372,51 @@ export function SproutSidebar({
 
   return (
     <aside
-      className="sprout-rail shrink-0 flex flex-col relative"
+      className={`sprout-rail shrink-0 flex flex-col relative${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}`}
       style={{
         backgroundColor: "#ffffff",
         borderLeft: "1px solid #e4e2ee",
       }}
     >
+      {/* ── iPad ICON STRIP (focus lessons; CSS shows it only ≤1024px). Tapping
+       *  the strip — or any icon — slides the full list out as an overlay. ── */}
+      {focusList && (
+        <div
+          className="focus-strip"
+          role="button"
+          tabIndex={0}
+          aria-label="Show all steps"
+          onClick={() => setRailExpanded(true)}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setRailExpanded(true); } }}
+        >
+          <div className="focus-strip__grip" aria-hidden>☰</div>
+          <div className="focus-strip__icons">
+            {lesson.tasks.map((t, i) => {
+              const st = (t as { stepType?: string }).stepType;
+              const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
+              const done = completed.has(t.id);
+              const cur = i === currentIdx;
+              const locked = !done && !cur;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  title={`Step ${i + 1}: ${t.title}`}
+                  aria-current={cur ? "step" : undefined}
+                  onClick={(e) => { e.stopPropagation(); setRailExpanded(true); }}
+                  className={`focus-tile${cur ? " is-cur" : ""}${locked ? " is-lock" : ""}`}
+                  style={{ background: locked ? "#c9ccd6" : m.color }}
+                >
+                  <span aria-hidden>{st ? m.emoji : i + 1}</span>
+                  {done && <span className="focus-tile__badge focus-tile__tick" aria-hidden>✓</span>}
+                  {locked && <span className="focus-tile__badge focus-tile__lk" aria-hidden>🔒</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* ── Header: project title + progress dots + timeline toggle ─────
        *  The title + chevron region toggles the full step drawer. Each
        *  progress DOT is its own button: hovering shows a hover state +
@@ -381,7 +424,7 @@ export function SproutSidebar({
        *  (Earlier the whole row was one button and the dots were inert
        *  spans, clicking a dot just opened the drawer.) */}
       <div
-        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full"
+        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full focus-hide-ipad"
         style={{
           borderBottom: "1px solid #edeaf5",
           background: "#ffffff",
@@ -488,7 +531,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -695,7 +738,7 @@ export function SproutSidebar({
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
-          className="sprout-rail__chrome px-4 py-5 flex items-center gap-2 shrink-0"
+          className="sprout-rail__chrome px-4 py-5 flex items-center gap-2 shrink-0 focus-hide-ipad"
           style={{
             borderTop: "1px solid #edeaf5",
             background: "#fff",
@@ -824,6 +867,24 @@ export function SproutSidebar({
             →
           </button>
         </div>
+      )}
+
+      {/* ── iPad overlay: the full step list slides out from the right over a
+       *  scrim (focus lessons; CSS shows it only ≤1024px, when .is-open). Tap a
+       *  step, the ✕, or the scrim to tuck it back to the strip. ── */}
+      {focusList && (
+        <>
+          <div className="focus-scrim" aria-hidden onClick={() => setRailExpanded(false)} />
+          <div className="focus-sheet" role="dialog" aria-label="All steps" aria-modal="true">
+            <div className="focus-sheet__head">
+              <h3>Step {currentIdx + 1} <span>of {lesson.tasks.length}</span></h3>
+              <button type="button" className="focus-sheet__close" aria-label="Close steps" onClick={() => setRailExpanded(false)}>✕</button>
+            </div>
+            <div className="focus-sheet__list">
+              {tocItems(() => setRailExpanded(false))}
+            </div>
+          </div>
+        </>
       )}
 
     </aside>
