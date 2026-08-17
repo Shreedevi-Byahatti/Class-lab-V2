@@ -158,7 +158,8 @@ export type LessonTheoryBeat = {
     | { kind: "bondCherry"; whole: number; a: number; b: number }
     | { kind: "bondStaircase"; whole: number; filled?: number }
     | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
-    | { kind: "handBond"; whole: number; a: number; b: number };
+    | { kind: "handBond"; whole: number; a: number; b: number }
+    | { kind: "learnBoard"; variant: "objective" | "recap" };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9

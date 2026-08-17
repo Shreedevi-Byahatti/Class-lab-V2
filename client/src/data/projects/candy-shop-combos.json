@@ -60,13 +60,13 @@
           },
           {
             "type": "concept",
-            "caption": "Your mission tonight, candy chef! 🍬",
+            "caption": "Here is your job tonight, candy chef! 🍬",
             "say": "Here's your job tonight, candy chef! Take a WHOLE number of candies and split it into two PARTS, some pink and some blue. That's a NUMBER BOND. You'll find lots of ways to make a number, learn the friends of ten, find the missing part, and even make a ten to fill the biggest boxes. Ready? Let's open the shop!",
-            "explainer": {
-              "term": "Today you will learn",
-              "text": "Split a **whole** into two **parts** — that's a **number bond**! Then find **many ways** to make a number, the **friends of ten**, and more."
-            },
-            "teacherNote": "Read this objective aloud and leave it up for a beat, it is the lesson's 'I can…' statement. You will circle back to it in the final celebration."
+            "teacherNote": "Read this objective aloud and leave it up for a beat, it is the lesson's 'I can…' statement. You will circle back to it in the final celebration.",
+            "figure": {
+              "kind": "learnBoard",
+              "variant": "objective"
+            }
           },
           {
             "type": "question",
@@ -739,24 +739,12 @@
           },
           {
             "type": "recap",
-            "caption": "You did it, candy chef! 🏆",
-            "explainer": {
-              "term": "Today you learned",
-              "text": "You made **number bonds** — two parts into one whole! You found **many ways** to make a number, the **friends of ten**, the **missing part**, and how to **make a ten**."
-            },
-            "teacherNote": "The visible learning summary for the grown-up, mirroring the 'Today you will learn' slide from the start. Point to each thing the child can now do."
-          },
-          {
-            "type": "recap",
-            "caption": "📢 **Show a grown-up** what you can do!",
-            "say": "Tell someone at home: I can make a number two different ways, I know the friends of ten, and I can find the missing part! Adding means putting two parts together, not just remembering answers.",
+            "caption": "Look what you can do now! 🏆",
+            "teacherNote": "The visible learning summary for the grown-up, mirroring the 'Today you will learn' slide from the start. Point to each thing the child can now do.",
             "figure": {
-              "kind": "bondScene",
-              "whole": 5,
-              "a": 2,
-              "b": 3
-            },
-            "teacherNote": "Ask them to tell someone at home what they learned: I can make a number in two different ways, and I can find the missing part."
+              "kind": "learnBoard",
+              "variant": "recap"
+            }
           }
         ]
       },

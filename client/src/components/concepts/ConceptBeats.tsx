@@ -757,6 +757,104 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
   );
 }
 
+/** The illustrated, ANIMATED objective / recap board — the night's five ideas as
+ *  small pictured rows, staged in with the coding-lesson motion kit. Replaces the
+ *  flat text "Today you'll learn / learned" slides: a 6-year-old sees a PICTURE of
+ *  every skill (a bond cherry, a ten-frame, a missing part…), not a paragraph.
+ *  `objective` = the job board before the shop opens; `recap` = the same board
+ *  with a green "done" stamp popping onto every row at the end. */
+function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
+  const recap = variant === "recap";
+  const W = 560, rowH = 34, top = 52, PADX = 26;
+  const gx = PADX + 6; // glyph left edge
+  const lx = PADX + 70; // label left edge
+  const rows = [
+    { key: "bond", label: "Two parts make a whole" },
+    { key: "many", label: "Many ways to make a number" },
+    { key: "ten", label: "Friends of ten" },
+    { key: "missing", label: "Find the missing part" },
+    { key: "maketen", label: "Make a ten" },
+  ];
+  const H = top + rows.length * rowH + 14;
+
+  // A tiny illustration per idea, drawn in a ~44px box centred on gy.
+  const Glyph = ({ k, gy }: { k: string; gy: number }) => {
+    const cx = gx + 20;
+    if (k === "bond") return (
+      <g>
+        <line x1={cx} y1={gy - 5} x2={cx - 13} y2={gy + 10} stroke="#c9a24a" strokeWidth={2} />
+        <line x1={cx} y1={gy - 5} x2={cx + 13} y2={gy + 10} stroke="#c9a24a" strokeWidth={2} />
+        <circle cx={cx} cy={gy - 8} r={8.5} fill={CF.gold} stroke={INK} strokeWidth={1.6} />
+        <circle cx={cx - 13} cy={gy + 11} r={7} fill={CF.pink} stroke={INK} strokeWidth={1.6} />
+        <circle cx={cx + 13} cy={gy + 11} r={7} fill={CF.blue} stroke={INK} strokeWidth={1.6} />
+      </g>
+    );
+    if (k === "many") return (
+      <g>
+        {[0, 1].map((r) => (
+          <g key={r} transform={`translate(0 ${r * 13})`}>
+            <rect x={cx - 15} y={gy - 9} width={13} height={10} rx={2.5} fill={CF.pink} stroke={INK} strokeWidth={1.3} />
+            <rect x={cx + 2} y={gy - 9} width={13} height={10} rx={2.5} fill={CF.blue} stroke={INK} strokeWidth={1.3} />
+          </g>
+        ))}
+      </g>
+    );
+    if (k === "ten") {
+      const cells = Array.from({ length: 10 }, (_, i) => (i < 5 ? CF.pink : CF.blue));
+      return <g>{cells.map((c, i) => {
+        const r = Math.floor(i / 5), cc = i % 5;
+        return <rect key={i} x={gx + 3 + cc * 8} y={gy - 8 + r * 8} width={6.5} height={6.5} rx={1.5} fill={c} stroke={INK} strokeWidth={1} />;
+      })}</g>;
+    }
+    if (k === "missing") return (
+      <g>
+        {[0, 1, 2].map((i) => <rect key={i} x={gx + i * 10} y={gy - 6} width={8.5} height={12} rx={2} fill={CF.pink} stroke={INK} strokeWidth={1.2} />)}
+        <rect x={gx + 30} y={gy - 6} width={8.5} height={12} rx={2} fill="#fff" stroke="#b9c2d6" strokeWidth={1.2} strokeDasharray="2 2" />
+        <text x={gx + 34.2} y={gy + 4} textAnchor="middle" fontSize={9} fontWeight="900" fill="#aab3c6">?</text>
+      </g>
+    );
+    return ( // maketen: a full ten + a few more
+      <g>
+        <rect x={gx} y={gy - 9} width={30} height={18} rx={4} fill={`${OPEN_GREEN}22`} stroke={OPEN_GREEN} strokeWidth={1.6} />
+        <text x={gx + 15} y={gy + 4} textAnchor="middle" fontSize={11} fontWeight="900" fill={OPEN_GREEN}>10</text>
+        <text x={gx + 41} y={gy + 4} textAnchor="middle" fontSize={11} fontWeight="900" fill={CF.pink}>+3</text>
+      </g>
+    );
+  };
+
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {/* menu card */}
+        <rect x={2} y={2} width={W - 4} height={H - 4} rx={18} fill="#fffaf2" stroke={INK} strokeWidth={2.4} />
+        {/* header banner (rounded top, flat bottom) + title */}
+        <g style={fx("ld-drop", 0)}>
+          <path d={`M4 24 Q4 5 24 5 L ${W - 24} 5 Q ${W - 4} 5 ${W - 4} 24 L ${W - 4} 42 L 4 42 Z`} fill={recap ? "#ffe6b0" : "#ffd7e6"} />
+          <line x1={4} y1={42} x2={W - 4} y2={42} stroke={INK} strokeWidth={1.6} />
+          <TagPill cx={W / 2} y={14} label={recap ? "YOU DID IT, CANDY CHEF!" : "TONIGHT YOU'LL LEARN"} color={recap ? "#c99a2f" : "#d24d84"} fs={13} />
+        </g>
+        {rows.map((row, i) => {
+          const y = top + i * rowH;
+          const gy = y + (rowH - 6) / 2;
+          return (
+            <g key={row.key} style={fx("ld-rise", 0.16 + i * 0.11)}>
+              <rect x={PADX - 6} y={y} width={W - 2 * (PADX - 6)} height={rowH - 6} rx={9} fill={recap ? `${OPEN_GREEN}12` : "#ffffff"} stroke={recap ? `${OPEN_GREEN}55` : "#eadfce"} strokeWidth={1.4} />
+              <Glyph k={row.key} gy={gy} />
+              <text x={lx} y={gy + 5} fontSize={14.5} fontWeight="800" fill={INK}>{row.label}</text>
+              {recap ? (
+                <g style={fx("ld-stamp", 0.62 + i * 0.12)}>
+                  <circle cx={W - PADX - 2} cy={gy} r={11} fill={OPEN_GREEN} />
+                  <path d={`M ${W - PADX - 8} ${gy + 0.5} l 3.4 3.6 l 6.2 -7.4`} fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+    </Frame>
+  );
+}
+
 /** A CONCEPT slide that is graphics-first: one big coded number-bond figure and
  *  a short caption below (the teacher reads `say` aloud). Keeps the learning
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
@@ -790,6 +888,7 @@ function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryB
     ? <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />
     : <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
   if (figure.kind === "handBond") return <HandBondFig whole={figure.whole} a={figure.a} b={figure.b} />;
+  if (figure.kind === "learnBoard") return <LearnBoard variant={figure.variant} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">

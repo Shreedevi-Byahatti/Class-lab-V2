@@ -794,6 +794,10 @@ const TheoryFigure = z.union([
   z.object({ kind: z.literal("bondScene"), whole: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative(), frame: z.number().int().positive().optional(), customer: z.enum(["bella", "remy", "finn", "poppy", "kip", "olive", "tiny"]).optional() }).refine((f) => f.a + f.b === f.whole, { message: "bondScene: a + b must equal whole" }),
   // Two HANDS making a bond (the embodied "you be the two parts" step): a fingers up + b fingers up.
   z.object({ kind: z.literal("handBond"), whole: z.number().int().positive().max(5), a: z.number().int().min(0).max(5), b: z.number().int().min(0).max(5) }).refine((f) => f.a + f.b === f.whole, { message: "handBond: a + b must equal whole (≤5 per hand)" }),
+  // An illustrated, animated objective / recap board (Tiny's Candy Shop bookends):
+  // the night's ideas as pictured rows — a graphical replacement for the flat
+  // "Today you'll learn / learned" text slides.
+  z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]) }),
 ]);
 
 const TheoryBeat = z.object({
