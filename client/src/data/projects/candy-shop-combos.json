@@ -135,7 +135,8 @@
         "customer": "bella",
         "target": 5,
         "phases": 1,
-        "frame": 5
+        "frame": 5,
+        "askTotal": true
       }
     },
     {
@@ -200,7 +201,8 @@
         "target": 5,
         "phases": 2,
         "requireDistinctSplits": true,
-        "frame": 5
+        "frame": 5,
+        "askTotal": true
       }
     },
     {

@@ -51,6 +51,8 @@ export type CandyConfig = {
   /** 2 = after the first win, ask for the same total a DIFFERENT way. */
   phases?: 1 | 2;
   requireDistinctSplits?: boolean;
+  /** Scaffold: child taps the total to finish "a + b = ?" before giving (predict + author). */
+  askTotal?: boolean;
   maxPerTray?: number;
   /** Ten-frame size (defaults to 5 for targets <= 5, else 10; = target in create). */
   frame?: number;
@@ -543,6 +545,9 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const [celebrate, setCelebrate] = useState(false); // confetti burst
   const [combining, setCombining] = useState(false); // "Give" → the two flavors pour into one box
   const combineParts = useRef<{ a: number; b: number; whole: number } | null>(null);
+  // askTotal (predict + author-the-sentence): the child must TAP the total to finish
+  // "a + b = ?" before giving the box. `authored` = they placed the correct total this round.
+  const [authored, setAuthored] = useState(false);
   const [coins, setCoins] = useState<{ id: number; label: string }[]>([]);
   const coinId = useRef(0);
   const floatCoin = (label: string) => {
@@ -552,6 +557,13 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   };
 
   const complete = target != null && total === target;
+  const needsAuthor = !!config.askTotal && complete && !authored && !won;
+  const authorTiles = useMemo(() => {
+    if (target == null) return [] as number[];
+    const opts = [target, Math.max(0, target - 1), target + 1];
+    const rot = target % 3; // vary the correct tile's position by target
+    return opts.slice(rot).concat(opts.slice(0, rot));
+  }, [target]);
   const familyFull = isCreate && target != null && family.length >= fullFamilySize(target);
 
   // ── ref contract ─────────────────────────────────────────────────────────
@@ -565,7 +577,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     setFamily([]);
     setFb(null);
     setChosen(isCreate ? null : (config.target ?? null));
-    setCoachShort(false); setWiggle(null); setCheer(false); setCelebrate(false); setCombining(false); setCoins([]);
+    setCoachShort(false); setWiggle(null); setCheer(false); setCelebrate(false); setCombining(false); setAuthored(false); setCoins([]);
     setLastTray(null);
   }, [config.prefill, config.target, isCreate]);
 
@@ -589,7 +601,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const add = (tray: 1 | 2) => {
     if (won) return;
     if ((tray === 1 ? t1 : t2) >= maxPerTray) return;
-    setFb(null); setCoachShort(false); setWiggle(null);
+    setFb(null); setCoachShort(false); setWiggle(null); setAuthored(false);
     if (tray === 1) setT1((n) => Math.min(maxPerTray, n + 1));
     else setT2((n) => Math.min(maxPerTray, n + 1));
     setLastTray(tray);
@@ -597,7 +609,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   };
   const remove = (tray: 1 | 2) => {
     if (won) return;
-    setFb(null); setCoachShort(false); setWiggle(null);
+    setFb(null); setCoachShort(false); setWiggle(null); setAuthored(false);
     if (tray === 1) setT1((n) => Math.max(0, n - 1));
     else setT2((n) => Math.max(0, n - 1));
     playPlaceTopping();
@@ -616,6 +628,12 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
         setWiggle(t1 >= t2 ? 1 : 2);
         setFb({ tone: "coach", msg: `Ooh, ${diff} too many! Tap a − button ${diff === 1 ? "one time" : `${diff} times`} to take ${diff === 1 ? "one out" : "some out"}.` });
       }
+      return;
+    }
+    // askTotal (predict + author-the-sentence): the child must place the total to
+    // finish "a + b = ?" before the box can be given.
+    if (config.askTotal && !authored) {
+      setFb({ tone: "coach", msg: `Finish the sentence! What do ${t1} and ${t2} make? Tap it above.` });
       return;
     }
     const key = bondKey(t1, t2);
@@ -652,6 +670,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     if (config.phases === 2 && phase === 1) {
       setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. Now make ${target} a DIFFERENT way!` });
       setPhase(2);
+      setAuthored(false);
       setT1(0); setT2(0);
       return;
     }
@@ -775,7 +794,19 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
             <span style={{ color: "#c9a170" }}>+</span>
             <span key={`b${t2}`} style={{ color: BLUE, display: "inline-block", animation: "cd-bump .3s ease" }}>{t2}</span>
             <span style={{ color: "#c9a170" }}>=</span>
-            <span key={total} style={{ color: complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: "cd-bump .3s ease" }}>{total}</span>
+            <span key={needsAuthor ? "q" : total} style={{ color: needsAuthor ? "#c26a2b" : complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: needsAuthor ? "cd-pulse 1s ease-in-out infinite" : "cd-bump .3s ease" }}>{needsAuthor ? "?" : total}</span>
+          </div>
+        )}
+        {/* askTotal: the child taps the total to finish the sentence (predict + author) */}
+        {needsAuthor && (
+          <div className="absolute flex items-center" style={{ left: "50%", top: "100%", transform: "translate(-50%, 5px)", gap: 8, zIndex: 25, background: "rgba(255,253,247,.97)", border: "2px solid #e7b98d", borderRadius: 16, padding: "6px 12px 7px", boxShadow: "0 6px 14px rgba(90,50,20,.22)", whiteSpace: "nowrap" }}>
+            <span style={{ fontWeight: 800, color: "#8a5a3a", fontSize: "clamp(11px,1.4vw,14px)" }}>tap the total 👇</span>
+            {authorTiles.map((n) => (
+              <button key={n} onClick={() => {
+                if (n === target) { setAuthored(true); playDing(); floatCoin("✓"); setFb(null); }
+                else { setWiggle(t1 >= t2 ? 1 : 2); setFb({ tone: "coach", msg: `Not quite! Count them all: ${t1} and ${t2} more.` }); }
+              }} style={{ fontSize: "clamp(17px,2.2vw,24px)", fontWeight: 900, width: "clamp(38px,4.4vw,50px)", height: "clamp(38px,4.4vw,50px)", borderRadius: 12, background: GOLD, color: "#4a2f22", border: "2.5px solid #cf9a2f", boxShadow: "0 3px 0 #cf9a2f", cursor: "pointer" }}>{n}</button>
+            ))}
           </div>
         )}
         {showPicker && <div style={{ fontWeight: 900, color: "#8a5a3a", fontSize: "clamp(18px,2.6vw,26px)" }}>Pick your lucky number 🍬</div>}
