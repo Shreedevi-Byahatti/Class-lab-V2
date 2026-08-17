@@ -577,12 +577,18 @@
       "subtitle": "It's festival night — fill every friend's candy box, two flavors at a time!",
       "ageBand": "1",
       "estimatedMinutes": 30,
-      "thumbnail": null,
+      "thumbnail": "/tiny/candy/grand-opening.webp",
       "stage": "candy",
       "sidebarMode": "stepFocus",
       "status": "published",
       "taskCount": 10,
-      "concepts": [],
+      "concepts": [
+        "bonds-of-ten",
+        "make-a-ten",
+        "many-ways",
+        "missing-part",
+        "number-bonds"
+      ],
       "memberships": [
         {
           "course": "math",
@@ -765,6 +771,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "bonds-of-ten": {
+      "title": "Bonds of Ten",
+      "category": "math",
+      "level": "basic"
+    },
     "broadcasting": {
       "title": "Broadcasting",
       "category": "engineering",
@@ -860,6 +871,21 @@
       "category": "python",
       "level": "basic"
     },
+    "make-a-ten": {
+      "title": "Make a Ten",
+      "category": "math",
+      "level": "basic"
+    },
+    "many-ways": {
+      "title": "Many Ways to Make a Number",
+      "category": "math",
+      "level": "basic"
+    },
+    "missing-part": {
+      "title": "Missing Part",
+      "category": "math",
+      "level": "basic"
+    },
     "motion": {
       "title": "Motion & Coordinates",
       "category": "engineering",
@@ -868,6 +894,11 @@
     "nested-loops": {
       "title": "Nested Loops",
       "category": "engineering",
+      "level": "basic"
+    },
+    "number-bonds": {
+      "title": "Number Bonds",
+      "category": "math",
       "level": "basic"
     },
     "pixel-coords": {

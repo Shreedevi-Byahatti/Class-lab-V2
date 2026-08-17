@@ -48,14 +48,26 @@
             "caption": "🎉 It's the **Candy Festival** tonight!",
             "say": "Tonight is the Berry Woods Candy Festival, and the whole forest is racing to Tiny's shop for a candy box! Tiny is the smallest mouse of all, but Tiny has a superpower, Tiny sees EVERY candy. Will you help Tiny fill every order before the festival begins?",
             "image": "/tiny/candy/grand-opening.jpg",
-            "teacherNote": "Welcome the class to the candy festival. Ask them: who will come to the shop tonight? Tell them today's job is to make a candy box for every animal."
+            "teacherNote": "Welcome the class to the candy festival. Ask them: who will come to the shop tonight? Tell them today's job is to make a candy box for every animal.",
+            "imageDescription": "Warm cartoon, candy-festival night: a cozy candy shop glowing with string lights and pink-and-white bunting; Tiny the mouse shopkeeper in an apron waves from behind a counter of two big glass flavour jars (pink candies, blue candies) as a line of happy woodland-animal friends arrives."
           },
           {
             "type": "story",
             "caption": "Every box has **two flavors** 🍬",
             "say": "Here is the festival secret. Every candy box mixes TWO flavors, pink candies and blue candies. Two flavors join together to make one yummy box. The sun is going down, so let's get mixing!",
             "image": "/tiny/candy/shop-interior.jpg",
-            "teacherNote": "Show the pink jar and the blue jar. Say that every box has two flavors: some pink and some blue. Do not use numbers yet."
+            "teacherNote": "Show the pink jar and the blue jar. Say that every box has two flavors: some pink and some blue. Do not use numbers yet.",
+            "imageDescription": "Close warm shot of the candy counter: two glass jars side by side, one full of pink candies and one full of blue, with an open gift candy box between them holding a mix of both, showing every box has TWO flavours."
+          },
+          {
+            "type": "concept",
+            "caption": "Your mission tonight, candy chef! 🍬",
+            "say": "Here's your job tonight, candy chef! Take a WHOLE number of candies and split it into two PARTS, some pink and some blue. That's a NUMBER BOND. You'll find lots of ways to make a number, learn the friends of ten, find the missing part, and even make a ten to fill the biggest boxes. Ready? Let's open the shop!",
+            "explainer": {
+              "term": "Today you will learn",
+              "text": "Split a **whole** into two **parts** — that's a **number bond**! Then find **many ways** to make a number, the **friends of ten**, and more."
+            },
+            "teacherNote": "Read this objective aloud and leave it up for a beat, it is the lesson's 'I can…' statement. You will circle back to it in the final celebration."
           },
           {
             "type": "question",
@@ -83,7 +95,8 @@
             "teacherNote": "Ask the class to guess: can we make 5 in more than one way? It is only a guess. Tell them they will find the answer during the lesson."
           }
         ]
-      }
+      },
+      "conceptIds": []
     },
     {
       "id": "be-the-trays",
@@ -110,7 +123,11 @@
             "teacherNote": "This is an UNPLUGGED warm-up: children use their own two hands, not the screen. Ask everyone to hold up fingers, some on the left hand and some on the right, then count them all together. The two hands are the two parts, and together they make the whole number. If a child counts again from 1, tell them to keep one part in their head and count on."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "number-bonds"
+      ],
+      "introducesConcept": "number-bonds"
     },
     {
       "id": "bellas-order",
@@ -129,7 +146,8 @@
             "caption": "🔔 First friend: **Bella Bear** wants 5!",
             "say": "Ding! The bell rings and in walks Bella Bear, first in line! Bella wants a festival box of exactly 5 candies. Mix pink and blue to fill her box. Too many? Take one back. Too few? Add one. You never start over!",
             "image": "/tiny/candy/bella-order.jpg",
-            "teacherNote": "This is the first order. Bella wants a box of exactly 5 candies. Let one child tap the jars while the class counts out loud. If there are too many, take one out. If there are too few, add one. They do not start again."
+            "teacherNote": "This is the first order. Bella wants a box of exactly 5 candies. Let one child tap the jars while the class counts out loud. If there are too many, take one out. If there are too few, add one. They do not start again.",
+            "imageDescription": "Bella Bear at the counter, paws up and excited, ordering her party-bag box; on the counter a gift box holding 5 candies (a pink-and-blue mix) as Tiny scoops from the jars."
           }
         ]
       },
@@ -139,7 +157,10 @@
         "phases": 1,
         "frame": 5,
         "askTotal": true
-      }
+      },
+      "conceptIds": [
+        "number-bonds"
+      ]
     },
     {
       "id": "a-different-way",
@@ -158,7 +179,8 @@
             "caption": "Bella's brother wants his OWN box! 😤",
             "say": "Uh oh, Bella's little brother is here and he's JEALOUS! He wants a box of 5 too, but a brand NEW way, so his box feels special. Can you make 5 a different way?",
             "image": "/tiny/candy/different-way.jpg",
-            "teacherNote": "Bella's brother wants a box of 5 as well, but made a different way. Ask the class to make 5 using two different numbers."
+            "teacherNote": "Bella's brother wants a box of 5 as well, but made a different way. Ask the class to make 5 using two different numbers.",
+            "imageDescription": "Bella Bear's little brother pouting and pointing at his own empty candy box beside Bella's full one, wanting his OWN box of 5 made a different way; Tiny reassures him with a smile."
           },
           {
             "type": "concept",
@@ -205,7 +227,12 @@
         "requireDistinctSplits": true,
         "frame": 5,
         "askTotal": true
-      }
+      },
+      "conceptIds": [
+        "number-bonds",
+        "many-ways"
+      ],
+      "introducesConcept": "many-ways"
     },
     {
       "id": "remys-ten",
@@ -224,7 +251,8 @@
             "caption": "🐰 **Remy Rabbit's** family needs 10!",
             "say": "Hop hop hop! Remy Rabbit bounces in with his whole family, and they need 10 candies for their festival blanket. Now the BIG one, ten! Fill their box, then make 10 a different way for the cousins.",
             "image": "/tiny/candy/remy-ten.jpg",
-            "teacherNote": "Remy's family needs 10 candies. Ten is the most important number to learn. Let one child fill the box to 10, then make 10 again a different way. Watch the ten-frame fill right up."
+            "teacherNote": "Remy's family needs 10 candies. Ten is the most important number to learn. Let one child fill the box to 10, then make 10 again a different way. Watch the ten-frame fill right up.",
+            "imageDescription": "Remy Rabbit and his family of little rabbits hopping up to the counter with a big box that needs 10 candies; Tiny holds a ten-frame candy box ready to fill."
           },
           {
             "type": "concept",
@@ -275,7 +303,12 @@
         "phases": 2,
         "requireDistinctSplits": true,
         "frame": 10
-      }
+      },
+      "conceptIds": [
+        "number-bonds",
+        "bonds-of-ten"
+      ],
+      "introducesConcept": "bonds-of-ten"
     },
     {
       "id": "finns-missing-part",
@@ -294,7 +327,8 @@
             "caption": "🦊 **Finn Fox** already grabbed 7!",
             "say": "Finn Fox got so excited he already grabbed 7 candies for his box! But his festival box needs 10. Look at the empty boxes, how many MORE candies does Finn need?",
             "image": "/tiny/candy/finn-missing.jpg",
-            "teacherNote": "Finn already has 7 candies, but his box needs 10. Ask the class how many more he needs. One jar is locked, so they only add to the empty one."
+            "teacherNote": "Finn already has 7 candies, but his box needs 10. Ask the class how many more he needs. One jar is locked, so they only add to the empty one.",
+            "imageDescription": "Finn Fox at the counter already clutching a small handful of 7 pink candies, looking at a 10-box with 3 empty spaces (the missing part) as Tiny points to the gaps."
           },
           {
             "type": "concept",
@@ -348,7 +382,12 @@
           "tray": 1,
           "count": 7
         }
-      }
+      },
+      "conceptIds": [
+        "number-bonds",
+        "missing-part"
+      ],
+      "introducesConcept": "missing-part"
     },
     {
       "id": "poppys-thirteen",
@@ -367,7 +406,8 @@
             "caption": "🐼 **Poppy Panda** is SO hungry — 13!",
             "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT festival box of 13 candies, and 13 is more than ten! A brand new challenge for the big night.",
             "image": "/tiny/candy/poppy-order.jpg",
-            "teacherNote": "Poppy wants 13 candies, which is more than ten. This is the first order bigger than ten. The board shows two ten-frames with a line at ten."
+            "teacherNote": "Poppy wants 13 candies, which is more than ten. This is the first order bigger than ten. The board shows two ten-frames with a line at ten.",
+            "imageDescription": "Poppy Panda, very hungry, holding a HUGE order slip for 13 candies; on the counter a full ten-box plus a few extra candies starting a second row, the make-a-ten idea."
           },
           {
             "type": "concept",
@@ -419,7 +459,13 @@
         "target": 13,
         "phases": 1,
         "frame": 20
-      }
+      },
+      "conceptIds": [
+        "number-bonds",
+        "make-a-ten"
+      ],
+      "introducesConcept": "make-a-ten",
+      "difficulty": "medium"
     },
     {
       "id": "your-bond-family",
@@ -438,7 +484,8 @@
             "caption": "🦉 **Olive Owl's** prize game!",
             "say": "The wise old owl, Olive, runs the festival's big PRIZE GAME! Pick your lucky number, then show EVERY single way to make it. Find them ALL and you win the golden prize! Each new way fills a jar on your wall.",
             "image": "/tiny/candy/olive-box.jpg",
-            "teacherNote": "Olive runs a prize game. The class picks a number, then finds every way to make it. Finding all the ways wins the prize. Each new way fills a jar on the wall."
+            "teacherNote": "Olive runs a prize game. The class picks a number, then finds every way to make it. Finding all the ways wins the prize. Each new way fills a jar on the wall.",
+            "imageDescription": "Olive Owl running a festival prize game: a wall of little candy jars showing all the different ways to make a number, as Tiny and Olive proudly present the collection."
           },
           {
             "type": "concept",
@@ -461,7 +508,11 @@
           6,
           7
         ]
-      }
+      },
+      "conceptIds": [
+        "number-bonds",
+        "many-ways"
+      ]
     },
     {
       "id": "golden-wrapper-test",
@@ -667,7 +718,14 @@
             "teacherNote": "Same joining, but with birds, not candy. The answer is 7. This shows the skill works everywhere."
           }
         ]
-      }
+      },
+      "conceptIds": [
+        "number-bonds",
+        "bonds-of-ten",
+        "missing-part",
+        "make-a-ten"
+      ],
+      "difficulty": "medium"
     },
     {
       "id": "famous-in-berry-woods",
@@ -689,7 +747,8 @@
             "caption": "🎆 The **festival begins**!",
             "say": "Every box is filled just in time! Lanterns light up, music plays, and every animal in Berry Woods has their perfect candy box. Bella, Remy, Finn, Poppy and Olive all cheer, and Pib raises a banner. You helped the smallest mouse become the STAR of the festival!",
             "image": "/tiny/candy/famous-finale.jpg",
-            "teacherNote": "Every box is filled and the festival begins. Celebrate with the class. They made a box for every friend."
+            "teacherNote": "Every box is filled and the festival begins. Celebrate with the class. They made a box for every friend.",
+            "imageDescription": "Big celebration: fireworks over the candy festival, all the animal friends (Bella, Remy, Finn, Poppy, Olive) cheering with their full candy boxes and Tiny in the middle on a little podium, the shop now famous in Berry Woods."
           },
           {
             "type": "recap",
@@ -704,6 +763,15 @@
           },
           {
             "type": "recap",
+            "caption": "You did it, candy chef! 🏆",
+            "explainer": {
+              "term": "Today you learned",
+              "text": "You made **number bonds** — two parts into one whole! You found **many ways** to make a number, the **friends of ten**, the **missing part**, and how to **make a ten**."
+            },
+            "teacherNote": "The visible learning summary for the grown-up, mirroring the 'Today you will learn' slide from the start. Point to each thing the child can now do."
+          },
+          {
+            "type": "recap",
             "caption": "📢 **Show a grown-up** what you can do!",
             "say": "Tell someone at home: I can make a number two different ways, I know the friends of ten, and I can find the missing part! Adding means putting two parts together, not just remembering answers.",
             "figure": {
@@ -715,7 +783,9 @@
             "teacherNote": "Ask them to tell someone at home what they learned: I can make a number in two different ways, and I can find the missing part."
           }
         ]
-      }
+      },
+      "conceptIds": []
     }
-  ]
+  ],
+  "thumbnail": "/tiny/candy/grand-opening.webp"
 }
