@@ -354,12 +354,13 @@ function CandyRail({ config }: { config: CandyConfig }) {
         {/* wood FLOOR (behind the counter, down to the canvas bottom) */}
         <div aria-hidden className="absolute inset-x-0" style={{ top: 704, bottom: 0, background: "linear-gradient(rgba(70,32,8,.22), rgba(70,32,8,.04) 24%, transparent 60%), repeating-linear-gradient(0deg,#9c6631 0 4px,#cf9451 4px 20px,#c2853f 20px 38px,#9c6631 38px 42px)", zIndex: 1 }} />
 
-        {/* Tiny the shopkeeper — behind the counter, peeking */}
-        <div className="absolute" style={{ right: 92, top: 546, width: 130, zIndex: 2 }}>
+        {/* Tiny the shopkeeper — standing BEHIND the counter, peeking over it. Her
+         *  feet sit below the counter top (700) so the counter (zIndex 3) hides her
+         *  lower half; she reads as grounded behind the counter, not floating. */}
+        <div className="absolute" style={{ right: 96, top: 604, width: 132, zIndex: 2 }}>
           <div style={{ transformOrigin: "bottom center", animation: bounce }}>
             {cheering ? <CastArt name="tiny-cheer" /> : <CastAnim name="tiny-idle" blinkDur={4.9} />}
           </div>
-          <div aria-hidden style={{ width: "62%", height: 11, margin: "-5px auto 0", borderRadius: "50%", background: "rgba(70,35,12,.24)", filter: "blur(3px)" }} />
         </div>
 
         {/* the wooden serving COUNTER */}
@@ -375,24 +376,27 @@ function CandyRail({ config }: { config: CandyConfig }) {
           <div style={{ position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)", background: "#fff8e6", border: "2px solid #571d33", borderRadius: 4, fontSize: 9, fontWeight: 800, color: "#7e3149", padding: "0 4px" }}>5¢</div>
         </div>
 
-        {/* Bella the customer — in front of the counter, grounded, order bubble */}
+        {/* The current customer — in front of the counter, grounded, order bubble.
+         *  ONLY rendered when a customer is configured (interactive order steps).
+         *  Teach/story steps have no customer, so the shop stays calm — no empty
+         *  "Hi! I'm" bubble and no missing-character gap. */}
+        {cust && (
         <div className="absolute" style={{ left: 214, bottom: 128, width: 168, zIndex: 6 }}>
           <div className="relative">
             <div style={{ position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-44%)", marginBottom: 6, background: "#fff", border: "3px solid #ff9ec4", borderRadius: 18, padding: "9px 16px", boxShadow: "0 6px 13px rgba(0,0,0,.16)", textAlign: "center", whiteSpace: "nowrap" }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: cheering ? "#2a7d2a" : "#c26a2b" }}>{cheering ? "Thank you! 🎉" : `Hi! I'm ${cust ? cust.name.split(" ")[0] : ""}`}</div>
-              {!cheering && cust && (target != null
+              <div style={{ fontSize: 15, fontWeight: 800, color: cheering ? "#2a7d2a" : "#c26a2b" }}>{cheering ? "Thank you! 🎉" : `Hi! I'm ${cust.name.split(" ")[0]}`}</div>
+              {!cheering && (target != null
                 ? <div style={{ fontSize: 18, fontWeight: 900, color: "#7c1445", marginTop: 2, lineHeight: 1.1 }}>I'd like <span style={{ color: "#c26a2b", fontSize: "1.4em" }}>{target}</span> 🍬</div>
                 : <div style={{ fontSize: 16, fontWeight: 900, color: "#7c1445", marginTop: 2, lineHeight: 1.1 }}>Make me a box YOUR way! 🍬</div>)}
               <div aria-hidden style={{ position: "absolute", bottom: -14, left: "50%", transform: "translateX(-50%)", borderLeft: "9px solid transparent", borderRight: "9px solid transparent", borderTop: "14px solid #ff9ec4" }} />
             </div>
-            {cust && (
-              <div style={{ transformOrigin: "bottom center", animation: bounce }}>
-                {cheering ? <CastArt name={`${config.customer}-happy`} /> : <CastAnim name={config.customer!} blinkDur={5.1} />}
-              </div>
-            )}
+            <div style={{ transformOrigin: "bottom center", animation: bounce }}>
+              {cheering ? <CastArt name={`${config.customer}-happy`} /> : <CastAnim name={config.customer!} blinkDur={5.1} />}
+            </div>
           </div>
           <div aria-hidden style={{ width: "50%", height: 14, margin: "-4px auto 0", borderRadius: "50%", background: "rgba(70,35,12,.26)", filter: "blur(4px)" }} />
         </div>
+        )}
 
         {/* served-progress */}
         <div className="absolute" style={{ left: "50%", top: 858, transform: "translateX(-50%)", zIndex: 7, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,.95)", border: "2px solid #ffd7b0", borderRadius: 999, padding: "5px 15px", boxShadow: "0 3px 6px rgba(90,50,20,.2)", whiteSpace: "nowrap" }}>
