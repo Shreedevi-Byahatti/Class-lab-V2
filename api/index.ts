@@ -64,6 +64,14 @@ app.use((err: any, _req: any, res: any, _next: any) => {
   if (err?.type === "entity.too.large" || err?.statusCode === 413) {
     return res.status(413).json({ error: "request body too large" });
   }
+  // A ZodError reaching here is a bad REQUEST, not a server fault. Routes should
+  // use safeParse and answer 400 themselves; this is the floor for any that is
+  // missed, so a validation failure never masquerades as a 500. Matches the
+  // existing idiom at state.routes.ts:84 (`e?.issues ? 400 : 500`).
+  if (err?.issues || err?.name === "ZodError") {
+    console.warn("[server] invalid request body:", err?.message);
+    return res.status(400).json({ error: "invalid request body" });
+  }
   console.error("[server] error:", err);
   res.status(500).json({ error: err?.message ?? "internal error" });
 });
