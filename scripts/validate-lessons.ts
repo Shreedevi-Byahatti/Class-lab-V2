@@ -50,11 +50,60 @@ function loadConceptIds(): Set<string> {
   }
 }
 
+/** The concept registry's OWN shape. Nothing checked this before: loadConceptIds
+ *  reads only `c.id`, so `category` and `level` could be anything and still ship
+ *  green. That is exactly how 2026-08-16 happened -- three maths concepts went
+ *  out with category "math" (never defined in registry.categories, which crashed
+ *  /concepts for every viewer) and numeric level 1/2 against a
+ *  "basic"|"intermediate"|"advanced" union (which rendered "Maths · 1" on the
+ *  tile and made the sort comparator return NaN).
+ *
+ *  TypeScript cannot catch either: the registry is imported with an `as` cast,
+ *  so the compiler takes the declared types on faith. This check is the only
+ *  thing standing between a content typo and a live outage. */
+function validateConceptRegistry(): number {
+  const LEVELS = new Set(["basic", "intermediate", "advanced"]);
+  let bad = 0;
+  let raw: any;
+  try {
+    raw = readJson(CONCEPTS_PATH);
+  } catch (e) {
+    console.log(`${RED("✗")} concepts/registry.json  ${RED("could not read/parse")}`);
+    console.log(`    ${RED(String((e as Error).message))}\n`);
+    return 1;
+  }
+  const categories = Object.keys(raw?.categories ?? {});
+  const known = new Set(categories);
+  if (!categories.length) {
+    console.log(`${RED("✗")} concepts/registry.json  ${RED("has no `categories` map")}\n`);
+    return 1;
+  }
+  for (const c of (raw?.concepts ?? []) as any[]) {
+    if (!known.has(c?.category)) {
+      console.log(
+        `${RED("✗")} concept ${c?.id}  category ${JSON.stringify(c?.category)} ` +
+          `${RED("is not defined in registry.categories")} (have: ${categories.join(", ")})`,
+      );
+      bad++;
+    }
+    if (!LEVELS.has(c?.level)) {
+      console.log(
+        `${RED("✗")} concept ${c?.id}  level ${JSON.stringify(c?.level)} ` +
+          `${RED("must be basic | intermediate | advanced")}`,
+      );
+      bad++;
+    }
+  }
+  if (bad) console.log("");
+  else console.log(`${DIM(`concepts/registry.json: ${raw.concepts.length} concept(s), ${categories.length} categories — OK`)}\n`);
+  return bad;
+}
+
 function main(): number {
   const slugs = readJson(resolve(PROJECTS_DIR, "index.json")) as string[];
   const conceptIds = loadConceptIds();
 
-  let errorCount = 0;
+  let errorCount = validateConceptRegistry();
   let warnCount = 0;
 
   console.log(DIM(`Validating ${slugs.length} project(s) from index.json…\n`));

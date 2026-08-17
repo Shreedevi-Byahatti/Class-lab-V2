@@ -20,7 +20,14 @@
 
 import registry from "@/data/concepts/registry.json";
 
-export type ConceptCategory = "python" | "gen-ai" | "design" | "engineering" | "math";
+// DERIVED from the registry, never hand-listed. On 2026-08-16 three maths
+// concepts shipped with category "math" while this union still named four
+// categories and the registry defined four -- /concepts threw before render for
+// every viewer. Typecheck could not see it because the union was written by
+// hand and the JSON is imported with an `as` cast, so the two were free to
+// disagree. Keyed off the data, a category present in registry.json is legal
+// automatically, and one used but never defined cannot compile.
+export type ConceptCategory = keyof typeof registry.categories;
 export type ConceptLevel = "basic" | "intermediate" | "advanced";
 
 export type Concept = {
@@ -47,7 +54,13 @@ export type ConceptStatus = "locked" | "new" | "in-progress" | "mastered";
 /** Fraction of total teaching tasks completed to count as Mastered. */
 export const MASTERY_PCT = 0.8;
 
-export const CATEGORY_ORDER: ConceptCategory[] = ["python", "gen-ai", "design", "engineering", "math"];
+// Also derived. The hand-listed version of this array is what caused the SECOND
+// crash site on 2026-08-16: categoryProgress built its byCat map from it, so a
+// category missing here meant byCat[c.category] was undefined and `slot.total
+// += 1` threw. Sourced from the registry it cannot fall behind the data.
+export const CATEGORY_ORDER = Object.keys(
+  (registry as { categories: Record<string, CategoryMeta> }).categories,
+) as ConceptCategory[];
 const LEVEL_ORDER: Record<ConceptLevel, number> = { basic: 0, intermediate: 1, advanced: 2 };
 
 const CONCEPTS: Concept[] = (registry as { concepts: Concept[] }).concepts;
