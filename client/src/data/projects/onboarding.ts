@@ -14,6 +14,7 @@ import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
 import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
+import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
@@ -135,6 +136,15 @@ const PIZZA: Onboarding = {
   ctaLabel: "Put on the apron! 🧑‍🍳",
 };
 
+const CANDY: Onboarding = {
+  slides: CANDY_SLIDES,
+  chips: CANDY_CONCEPT_CHIPS,
+  titleEmoji: "🍬",
+  kicker: "A sweet number-bond adventure",
+  storyLabel: "Tiny's Candy Festival",
+  ctaLabel: "Open the shop! 🍬",
+};
+
 const WORLDCUP: Onboarding = {
   slides: WORLDCUP_SLIDES,
   chips: WORLDCUP_CONCEPT_CHIPS,
@@ -194,6 +204,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "tiny-l8-combine") return TINY_L8;
   if (projectId === "tiny-l9-synthesis") return TINY_L9;
   if (projectId === "pizza-fractions") return PIZZA;
+  if (projectId === "candy-shop-combos") return CANDY;
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
