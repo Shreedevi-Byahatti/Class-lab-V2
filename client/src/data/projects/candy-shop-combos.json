@@ -6,7 +6,7 @@
   "estimatedMinutes": 30,
   "stage": "candy",
   "sidebarMode": "stepFocus",
-  "showNarration": true,
+  "focusMode": true,
   "status": "published",
   "outcomes": {
     "skills": [

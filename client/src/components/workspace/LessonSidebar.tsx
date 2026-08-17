@@ -328,6 +328,13 @@ export type LessonProject = {
    *  codeLab. Opt-in for a stepFocus lesson so a projected teacher + class SEE
    *  the words, not just one caption line. */
   showNarration?: boolean;
+  /** Young-learner FOCUS layout (opt-in, one project at a time). For a stepFocus
+   *  lesson: the right rail becomes a pure step-list tracker (no decorative
+   *  ambient stage, no expand/collapse toggle — the list is the only state), so
+   *  the child's whole attention is the center (slides + canvas). On tablets it
+   *  further collapses to a thin status strip. Unset = today's rail behavior for
+   *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
+  focusMode?: boolean;
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

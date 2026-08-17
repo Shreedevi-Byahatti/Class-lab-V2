@@ -174,6 +174,11 @@ export function SproutSidebar({
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
+  // FOCUS layout (opt-in per project, e.g. Candy Shop): the rail is a PURE
+  // step-list tracker — no decorative ambient stage, no expand/collapse toggle
+  // (the list is the only state). The child's whole attention is the center
+  // (slides + canvas). Every other lesson leaves this false → unchanged.
+  const focusList = !!lesson.focusMode;
   const isDone = currentTask ? completed.has(currentTask.id) : false;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
@@ -428,7 +433,7 @@ export function SproutSidebar({
             aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
             title={timelineOpen ? "Hide all steps" : "Show all steps"}
             className="w-8 h-8 rounded-lg flex items-center justify-center press-bounce transition-colors"
-            style={{ background: timelineOpen ? "#ede9fe" : "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
+            style={{ background: timelineOpen ? "#ede9fe" : "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef", display: focusList ? "none" : undefined }}
           >
             <svg
               width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -449,7 +454,7 @@ export function SproutSidebar({
        *  in the centre already shows the title + order ticket + its own Learn
        *  tab, so this rail header just duplicated it. Every other project keeps
        *  it (the rail IS their activity surface). */}
-      {currentTask && !isTeach && !timelineOpen && lesson.stage !== "pizza" && (
+      {currentTask && !isTeach && !timelineOpen && !focusList && lesson.stage !== "pizza" && (
         <div
           className="px-4 py-3 shrink-0"
           style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
@@ -491,6 +496,17 @@ export function SproutSidebar({
           // share the same imperative ref shape (MazeStageRef), so the
           // parent's mazeStageRef wires either one for AppLabRun handlers.
           const activeStageType = currentTask?.stageType ?? lesson.stage;
+          // FOCUS layout: the rail is ALWAYS the step list. No ambient stage,
+          // no per-step scene — the child's attention is the center (slides +
+          // canvas). This short-circuits every stage branch below for the
+          // opted-in project only.
+          if (focusList) {
+            return (
+              <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
+                {tocItems()}
+              </div>
+            );
+          }
           // Arrow-CTA open → the whole rail body shows the full step list (the
           // SAME list as a theory step), so it's one layout, not a dropdown.
           if (timelineOpen) {

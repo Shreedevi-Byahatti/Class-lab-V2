@@ -1206,6 +1206,11 @@ export const ProjectSchema = z.object({
    *  lesson so a projected teacher (and the class) SEE the words, not just one
    *  caption line — the biggest gap surfaced in the Candy demo walkthroughs. */
   showNarration: z.boolean().optional(),
+  /** Young-learner FOCUS layout (opt-in, one project). stepFocus: the right rail
+   *  becomes a pure step-list tracker (no ambient stage, no collapse toggle), so
+   *  the child's attention is the center (slides + canvas); tablets collapse it
+   *  to a thin status strip. Unset = today's rail for every other lesson. */
+  focusMode: z.boolean().optional(),
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child
