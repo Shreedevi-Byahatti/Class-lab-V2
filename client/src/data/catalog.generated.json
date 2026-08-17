@@ -778,7 +778,7 @@
     "compare-fractions": {
       "title": "Comparing Fractions",
       "category": "math",
-      "level": 2
+      "level": "intermediate"
     },
     "conditionals": {
       "title": "Conditionals",
@@ -818,7 +818,7 @@
     "equal-parts": {
       "title": "Equal Parts",
       "category": "math",
-      "level": 1
+      "level": "basic"
     },
     "events": {
       "title": "Events",
@@ -838,7 +838,7 @@
     "fractions": {
       "title": "Fractions",
       "category": "math",
-      "level": 1
+      "level": "basic"
     },
     "html-structure": {
       "title": "HTML Tags",

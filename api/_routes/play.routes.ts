@@ -46,8 +46,17 @@ router.post("/hello", async (req, res) => {
     res.setHeader("Retry-After", String(rl.retryAfterSec));
     return res.status(429).json({ error: "too_many_attempts" });
   }
-  const { token } = HelloBody.parse(req.body);
-  const student = await resolveStudentToken(token);
+  // safeParse, never .parse. This handler is async AND unauthenticated, and
+  // express@4 does not forward async rejections -- lib/router/layer.js:94-98
+  // wraps the call in a SYNCHRONOUS try/catch, so a throwing parse escapes the
+  // error middleware at index.ts:60-69 and the request is NEVER answered.
+  // Measured against staging 2026-08-16: {} / {"token":"abc"} / {"token":123}
+  // each hung with no response until the client gave up at 40s, while a
+  // well-formed-but-unknown token returned 404 in 2.1s. A child whose /play
+  // link is truncated or line-wrapped sits on "Getting your lab ready" forever.
+  const parsed = HelloBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid_link_token" });
+  const student = await resolveStudentToken(parsed.data.token);
   if (!student) {
     return res.status(404).json({ error: "invalid_or_revoked_link" });
   }
@@ -157,7 +166,9 @@ const ProgressBody = z.object({
 });
 
 router.put("/progress", requireStudent, async (req, res) => {
-  const { projectId, state } = ProgressBody.parse(req.body);
+  const parsed = ProgressBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { projectId, state } = parsed.data;
   // Paid-classroom access: a paid student may only save progress for a lesson
   // the teacher has UNLOCKED.
   if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(projectId)) {
@@ -292,7 +303,9 @@ const EventBody = z.object({
 });
 
 router.post("/event", requireStudent, async (req, res) => {
-  const { type, payload } = EventBody.parse(req.body);
+  const parsed = EventBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { type, payload } = parsed.data;
   const { error } = await supabaseAdmin.from("student_events").insert({
     student_id: req.student!.id,
     type,

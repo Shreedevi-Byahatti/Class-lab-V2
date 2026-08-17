@@ -130,7 +130,9 @@ const CreateRoomBody = z.object({
 });
 
 router.post("/", async (req, res) => {
-  const body = CreateRoomBody.parse(req.body);
+  const parsed = CreateRoomBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const body = parsed.data;
   const roomType = body.type ?? "demo";
   // P1.2 (CF-8, D4): classroom creation is admin-only. The teacher UI only ever
   // creates demos (type omitted → 'demo'); a non-admin requesting a classroom is
@@ -277,7 +279,9 @@ router.post("/:id/students", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
 
-  const { students } = AddStudentsBody.parse(req.body);
+  const parsed = AddStudentsBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { students } = parsed.data;
   // Inherit the room's type so a student added to a classroom is 'paid' (else
   // they'd default to 'demo' and bypass the per-lesson lock).
   const studentType = (room as { type?: string }).type === "classroom" ? "paid" : "demo";
@@ -361,7 +365,9 @@ function currentUnlocked(room: unknown): string[] {
 router.post("/:id/lesson", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
-  const { projectId } = SetLessonBody.parse(req.body);
+  const parsed = SetLessonBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { projectId } = parsed.data;
 
   const cur = currentUnlocked(room);
   const unlocked = cur.includes(projectId) ? cur : [...cur, projectId];
@@ -386,7 +392,9 @@ router.post("/:id/lesson", async (req, res) => {
 router.post("/:id/unlock", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
-  const { projectId } = SetLessonBody.parse(req.body);
+  const parsed = SetLessonBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { projectId } = parsed.data;
 
   const cur = currentUnlocked(room);
   if (cur.includes(projectId)) return res.json({ ok: true, unlocked: cur });
@@ -471,7 +479,9 @@ router.put("/:id/me/progress", idempotency(), async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
 
-  const { projectId, state } = TeacherProgressBody.parse(req.body);
+  const parsed = TeacherProgressBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { projectId, state } = parsed.data;
   const s = state as {
     currentTaskId?: string;
     completedTaskIds?: string[];

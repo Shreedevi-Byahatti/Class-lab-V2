@@ -113,6 +113,41 @@ const check = (name, pass, detail = "") => results.push({ name, pass: !!pass, de
   check("api.play/hello junk → 4xx (route runs, not 500)", r.status >= 400 && r.status < 500, `HTTP ${r.status}`);
 }
 
+// ── 3b. MALFORMED bodies get ANSWERED. This is the gate check 3 could not make.
+// Check 3 sends { token: "z".repeat(20) } — 20 chars, which PASSES HelloBody's
+// .min(16). The parse succeeds and the handler returns a clean 404, so check 3
+// stayed green for months over a live defect.
+//
+// A body that FAILS the schema used to throw inside an async express@4 handler,
+// whose rejection express cannot forward (lib/router/layer.js wraps the call in
+// a SYNCHRONOUS try/catch). The request was then never answered at all —
+// measured on staging 2026-08-16: no response until the client gave up at 40s.
+//
+// So the assertion here is NOT "some status" — a hang produces no status. It is
+// "a real answer came back, and it was a 4xx". http() reports an aborted request
+// as status 0, which is precisely the hang signature we must fail on.
+for (const [label, body] of [
+  ["empty object", "{}"],
+  ["token too short", '{"token":"abc"}'],
+  ["token wrong type", '{"token":123}'],
+]) {
+  const r = await http("POST", "/api/play/hello", {
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+  check(
+    `api.play/hello malformed (${label}) → answered 4xx, not a hang`,
+    r.status >= 400 && r.status < 500,
+    r.status === 0 ? `NO RESPONSE (${r.text}) — the async-rejection hang is back` : `HTTP ${r.status}`,
+  );
+}
+
+// ── 3c. The function still serves after malformed input (no poisoned instance).
+{
+  const r = await http("GET", "/api/health");
+  check("api.health still 200 after malformed input", r.status === 200, `HTTP ${r.status}`);
+}
+
 // ── 4. The CLIENT shell serves (the SPA is reachable, assets referenced).
 {
   const r = await http("GET", "/");
