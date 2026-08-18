@@ -20,10 +20,8 @@
     ],
     "concepts": [
       "Number bonds",
-      "Many ways to make a number",
       "Friends of ten",
-      "Find the missing part",
-      "Make a ten to add"
+      "Missing part"
     ],
     "tools": [
       "Tiny's Candy Shop"
@@ -225,10 +223,8 @@
         "frame": 5
       },
       "conceptIds": [
-        "number-bonds",
-        "many-ways"
-      ],
-      "introducesConcept": "many-ways"
+        "number-bonds"
+      ]
     },
     {
       "id": "remys-ten",
@@ -457,9 +453,8 @@
       },
       "conceptIds": [
         "number-bonds",
-        "make-a-ten"
+        "bonds-of-ten"
       ],
-      "introducesConcept": "make-a-ten",
       "difficulty": "medium"
     },
     {
@@ -505,8 +500,7 @@
         ]
       },
       "conceptIds": [
-        "number-bonds",
-        "many-ways"
+        "number-bonds"
       ]
     },
     {
@@ -666,10 +660,8 @@
       },
       "conceptIds": [
         "number-bonds",
-        "many-ways",
         "bonds-of-ten",
-        "missing-part",
-        "make-a-ten"
+        "missing-part"
       ],
       "difficulty": "medium"
     },

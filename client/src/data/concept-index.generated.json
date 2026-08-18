@@ -107,8 +107,7 @@
       {
         "id": "a-different-way",
         "conceptIds": [
-          "number-bonds",
-          "many-ways"
+          "number-bonds"
         ]
       },
       {
@@ -129,24 +128,21 @@
         "id": "poppys-thirteen",
         "conceptIds": [
           "number-bonds",
-          "make-a-ten"
+          "bonds-of-ten"
         ]
       },
       {
         "id": "your-bond-family",
         "conceptIds": [
-          "number-bonds",
-          "many-ways"
+          "number-bonds"
         ]
       },
       {
         "id": "golden-wrapper-test",
         "conceptIds": [
           "number-bonds",
-          "many-ways",
           "bonds-of-ten",
-          "missing-part",
-          "make-a-ten"
+          "missing-part"
         ]
       }
     ]

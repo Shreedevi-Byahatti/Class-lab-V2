@@ -1910,15 +1910,6 @@
       "body": "Two parts join to make one whole — that is a number bond (part, part, whole). If you know the whole and one part, you can work out the other part. The same whole can be built from different pairs of parts, which is why number bonds are the first step to adding and taking away."
     },
     {
-      "id": "many-ways",
-      "title": "Many Ways to Make a Number",
-      "category": "math",
-      "level": "basic",
-      "icon": "🌈",
-      "summary": "The same whole can be made more than one way: 5 is 0+5, 1+4, and 2+3.",
-      "body": "A number is not made just one way. Five can be two and three, or one and four, or five and none. Finding every pair in order (0 and 5, then 1 and 4, then 2 and 3) shows the child there is a fixed set of ways and helps them know when they have found them all."
-    },
-    {
       "id": "bonds-of-ten",
       "title": "Bonds of Ten",
       "category": "math",
@@ -1935,15 +1926,6 @@
       "icon": "❓",
       "summary": "Know the whole and one part, count on to find the other: 7 and how many make 10?",
       "body": "If the whole is ten and one part is seven, the other part is missing. Instead of counting all over again, the child counts on from the part they have — eight, nine, ten, that is three more. Finding the missing part is the same skill as taking away."
-    },
-    {
-      "id": "make-a-ten",
-      "title": "Make a Ten",
-      "category": "math",
-      "level": "basic",
-      "icon": "➕",
-      "summary": "To add past ten, fill a ten first, then add the few left over: 8 + 5 is 10 and 3, so 13.",
-      "body": "Numbers within twenty are easiest as a full ten and a few more. To add 8 and 5, take 2 from the 5 to fill a ten, then the 3 left over sits on top: ten and three is thirteen. Making a ten turns a hard fact into an easy one."
     }
   ]
 }

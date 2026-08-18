@@ -584,8 +584,6 @@
       "taskCount": 10,
       "concepts": [
         "bonds-of-ten",
-        "make-a-ten",
-        "many-ways",
         "missing-part",
         "number-bonds"
       ],
@@ -869,16 +867,6 @@
     "loops-for": {
       "title": "For Loops",
       "category": "python",
-      "level": "basic"
-    },
-    "make-a-ten": {
-      "title": "Make a Ten",
-      "category": "math",
-      "level": "basic"
-    },
-    "many-ways": {
-      "title": "Many Ways to Make a Number",
-      "category": "math",
       "level": "basic"
     },
     "missing-part": {
