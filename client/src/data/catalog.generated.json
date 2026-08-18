@@ -574,7 +574,7 @@
     {
       "id": "candy-shop-combos",
       "title": "Tiny's Candy Shop",
-      "subtitle": "It's festival night — fill every friend's candy box, two flavors at a time!",
+      "subtitle": "It's festival night! Fill every friend's candy box, two flavors at a time!",
       "ageBand": "1",
       "estimatedMinutes": 30,
       "thumbnail": "/tiny/candy/grand-opening.webp",
@@ -770,7 +770,7 @@
       "level": "basic"
     },
     "bonds-of-ten": {
-      "title": "Bonds of Ten",
+      "title": "Friends of Ten",
       "category": "math",
       "level": "basic"
     },

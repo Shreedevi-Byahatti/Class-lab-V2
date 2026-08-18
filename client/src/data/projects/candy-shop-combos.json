@@ -1,7 +1,7 @@
 {
   "id": "candy-shop-combos",
   "title": "Tiny's Candy Shop",
-  "subtitle": "It's festival night — fill every friend's candy box, two flavors at a time!",
+  "subtitle": "It's festival night! Fill every friend's candy box, two flavors at a time!",
   "ageBand": "1",
   "estimatedMinutes": 30,
   "stage": "candy",
@@ -172,7 +172,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "Bella's back — a box for her **little brother**! 🐻",
+            "caption": "Bella's back with a box for her **little brother**! 🐻",
             "say": "Bella loved her box so much, she's back, this time for her little brother! He wants 5 candies too, but a brand NEW way so his box feels special. Help Bella make 5 a different way.",
             "image": "/tiny/candy/different-way.jpg",
             "teacherNote": "Bella is ordering a second box, now for her little brother, made a different way. There is no wrong split, but encourage a NEW mix: if they made 2 and 3 before, try 4 and 1. One box to fill this time.",
@@ -323,7 +323,7 @@
           },
           {
             "type": "concept",
-            "caption": "Find the **missing part** — count ON! 🦊",
+            "caption": "Find the **missing part**. Count ON! 🦊",
             "say": "One part is already here, 7. The whole box needs 10. Don't start again, count ON from 7: 8, 9, 10. That's 3 more! The missing part is 3.",
             "figure": {
               "kind": "tenFrame",
@@ -394,7 +394,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "🐼 **Poppy Panda** is SO hungry — 13!",
+            "caption": "🐼 **Poppy Panda** is SO hungry, she wants 13!",
             "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT festival box of 13 candies, and 13 is more than ten! A brand new challenge for the big night.",
             "image": "/tiny/candy/poppy-order.jpg",
             "teacherNote": "Poppy wants 13, more than ten. The easy way is to fill a full ten first, then add a few more. The candy box grows to hold all 13 candies.",
@@ -479,7 +479,7 @@
           },
           {
             "type": "concept",
-            "caption": "Find **EVERY** way — in order! 🏆",
+            "caption": "Find **EVERY** way, in order! 🏆",
             "say": "A number's family is EVERY way to make it. Even an empty tray counts, an empty tray and 5 still makes 5! Go IN ORDER so you know you found them all: 0 and 5, 1 and 4, 2 and 3. When your wall is full, you win!",
             "figure": {
               "kind": "bondStaircase",
@@ -544,7 +544,7 @@
                 "misconception": "concatenates the digits instead of combining the parts"
               }
             ],
-            "teacherNote": "Number bond on NEW numbers, not the ones they built. The answer is 6. If a child says 4, they counted only one tray — join both."
+            "teacherNote": "Number bond on NEW numbers, not the ones they built. The answer is 6. If a child says 4, they counted only one tray, so join both."
           },
           {
             "type": "question",
@@ -559,7 +559,7 @@
               {
                 "label": "2 and 4",
                 "correct": false,
-                "feedback": "That is 4 and 2 swapped — the same two parts. Not a NEW way.",
+                "feedback": "That is 4 and 2 swapped, the same two parts. Not a NEW way.",
                 "misconception": "treats a flipped bond as a new decomposition"
               },
               {
@@ -589,7 +589,7 @@
               {
                 "label": "9",
                 "correct": false,
-                "feedback": "9 is already there. Count on — just 1 more makes 10.",
+                "feedback": "9 is already there. Count on. Just 1 more makes 10.",
                 "misconception": "repeats the known part"
               },
               {
@@ -603,7 +603,7 @@
           },
           {
             "type": "question",
-            "caption": "A full **ten** and **2 more** — what number?",
+            "caption": "A full **ten** and **2 more**. What number?",
             "say": "The ten-frame is full, that is 10. Two more candies sit below. What number is that?",
             "figure": {
               "kind": "tenFrame",
@@ -654,7 +654,7 @@
                 "misconception": "concatenates the digits instead of combining the groups"
               }
             ],
-            "teacherNote": "TRANSFER: the same joining idea, but with birds and new numbers. The answer is 7 — the skill works everywhere, not just candy."
+            "teacherNote": "TRANSFER: the same joining idea, but with birds and new numbers. The answer is 7. The skill works everywhere, not just candy."
           }
         ]
       },
