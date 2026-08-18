@@ -36,7 +36,7 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
   };
   // 1) NUMBER BONDS — a concrete bond WITH numbers: 5 = 2 + 3
   const Bond = () => (
-    <svg viewBox="0 0 130 92" width={124} height={88}>
+    <svg viewBox="0 0 130 92" width="100%" height="100%">
       <line x1={65} y1={40} x2={41} y2={62} stroke={INK} strokeWidth={2.8} opacity={0.5} strokeLinecap="round" />
       <line x1={65} y1={40} x2={89} y2={62} stroke={INK} strokeWidth={2.8} opacity={0.5} strokeLinecap="round" />
       <circle cx={65} cy={28} r={21} fill={G} stroke={INK} strokeWidth={2.6} /><Shine cx={65} cy={28} r={21} />
@@ -48,10 +48,10 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
     </svg>
   );
   // 2) FRIENDS OF TEN — a distinct pair that makes ten: 6 pink + 4 blue
-  const Ten = () => <svg viewBox="0 0 130 92" width={124} height={88}><Frame10 fill={[...Array(6).fill(P), ...Array(4).fill(B)]} /></svg>;
+  const Ten = () => <svg viewBox="0 0 130 92" width="100%" height="100%"><Frame10 fill={[...Array(6).fill(P), ...Array(4).fill(B)]} /></svg>;
   // 3) MISSING PART — 7 pink known, 3 missing (empty + ?), on-brand pink
   const Missing = () => (
-    <svg viewBox="0 0 130 92" width={124} height={88}>
+    <svg viewBox="0 0 130 92" width="100%" height="100%">
       <Frame10 fill={[...Array(7).fill(P), null, null, null]} />
       <circle cx={97} cy={46} r={13} fill="#fff" stroke={INK} strokeWidth={2.6} />
       <text x={97} y={52} textAnchor="middle" fontSize={18} fontWeight={900} fill={INK}>?</text>
@@ -62,13 +62,16 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
     { label: "Friends of ten", accent: B, Diag: Ten },
     { label: "Missing part", accent: P, Diag: Missing },
   ];
+  // Tiles FLEX-SHRINK (flex:1 1 0, minWidth:0) so the 3-tile row fits any panel
+  // width — the slide's design width scales with panel aspect ratio, so a fixed
+  // width would overflow on a narrow/portrait panel. The SVG diagrams are fluid.
   const Tile = ({ c, i }: { c: (typeof CONCEPTS)[number]; i: number }) => (
-    <div style={{ position: "relative", width: 188, background: "#fff", border: `1.8px solid ${recap ? "#bfe3c6" : "#e4e7f0"}`, borderRadius: 18, boxShadow: "0 5px 12px rgba(43,51,80,.09)", padding: "15px 12px 13px", display: "flex", flexDirection: "column", alignItems: "center", gap: 9, ...fx("ld-rise", 0.14 + i * 0.11) }}>
+    <div style={{ position: "relative", flex: "1 1 0", minWidth: 0, maxWidth: 200, background: "#fff", border: `1.8px solid ${recap ? "#bfe3c6" : "#e4e7f0"}`, borderRadius: 18, boxShadow: "0 5px 12px rgba(43,51,80,.09)", padding: "15px 12px 13px", display: "flex", flexDirection: "column", alignItems: "center", gap: 9, ...fx("ld-rise", 0.14 + i * 0.11) }}>
       <div style={{ position: "absolute", top: 10, left: 10, width: 23, height: 23, borderRadius: "50%", background: recap ? OPEN_GREEN : "#f1f3f9", color: recap ? "#fff" : SUB, display: "grid", placeItems: "center", fontWeight: 900, fontSize: 12.5, ...(recap ? fx("ld-stamp", 0.5 + i * 0.12) : {}) }}>{recap ? "✓" : i + 1}</div>
-      <div style={{ height: 88, display: "grid", placeItems: "center" }}><c.Diag /></div>
-      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-        <span style={{ width: 10, height: 10, borderRadius: "50%", background: c.accent }} />
-        <span style={{ fontWeight: 800, fontSize: 16, color: INK }}>{c.label}</span>
+      <div style={{ width: "100%", maxWidth: 126, aspectRatio: "130 / 92" }}><c.Diag /></div>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, maxWidth: "100%" }}>
+        <span style={{ flexShrink: 0, width: 10, height: 10, borderRadius: "50%", background: c.accent }} />
+        <span style={{ fontWeight: 800, fontSize: 15.5, color: INK, textAlign: "center", lineHeight: 1.1 }}>{c.label}</span>
       </div>
     </div>
   );
@@ -81,7 +84,7 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
       <div style={{ textAlign: "center", ...fx("ld-drop", 0) }}>
         <span style={{ fontWeight: 900, fontSize: 15, letterSpacing: "1.5px", color: recap ? OPEN_GREEN : MAUVE }}>{recap ? "✅  YOU LEARNED ALL THREE" : "🎯  WHAT YOU’LL LEARN TONIGHT"}</span>
       </div>
-      <div style={{ display: "flex", justifyContent: "center", gap: 16 }}>
+      <div style={{ display: "flex", justifyContent: "center", gap: 14, width: "100%", maxWidth: 660, margin: "0 auto" }}>
         {CONCEPTS.map((c, i) => <Tile key={c.label} c={c} i={i} />)}
       </div>
       <div style={{ textAlign: "center", fontWeight: 600, fontSize: 15, color: SUB, ...fx("ld-rise", 0.5) }}>{recap ? "You made number bonds, learned the friends of ten, and found the missing part!" : "A number is made of two parts. That is a number bond."}</div>

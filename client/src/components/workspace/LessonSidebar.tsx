@@ -106,7 +106,8 @@ export type LessonTaskTheory = {
       | { kind: "bondCherry"; whole: number; a: number; b: number }
       | { kind: "bondStaircase"; whole: number; filled?: number }
       | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
-      | { kind: "handBond"; whole: number; a: number; b: number };
+      | { kind: "handBond"; whole: number; a: number; b: number }
+      | { kind: "learnBoard"; variant: "objective" | "recap" };
   };
 };
 

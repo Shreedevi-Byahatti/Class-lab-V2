@@ -53,11 +53,10 @@ export const CANDY_SLIDES: RoboSlide[] = [
   },
 ];
 
-/** "What you'll learn" chips for the intro card — the lesson's core ideas, in
- *  the same child words as the splash + the illustrated learn board. */
+/** "What you'll learn" chips for the intro card — the lesson's THREE core concepts,
+ *  the same three shown on the illustrated learn board + outcomes.concepts. */
 export const CANDY_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🍬", label: "Number bonds" },
-  { icon: "🌈", label: "Many ways" },
   { icon: "🔟", label: "Friends of ten" },
   { icon: "🦊", label: "Missing part" },
 ];
