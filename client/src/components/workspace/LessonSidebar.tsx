@@ -101,7 +101,13 @@ export type LessonTaskTheory = {
     figure?:
       | { kind: "pizza"; n: number; shaded?: number }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
+      | { kind: "tenFrame"; frame: number; a: number; b?: number }
+      | { kind: "bondCherry"; whole: number; a: number; b: number }
+      | { kind: "bondStaircase"; whole: number; filled?: number }
+      | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
+      | { kind: "handBond"; whole: number; a: number; b: number }
+      | { kind: "learnBoard"; variant: "objective" | "recap" };
   };
 };
 
@@ -148,7 +154,13 @@ export type LessonTheoryBeat = {
   figure?:
     | { kind: "pizza"; n: number; shaded?: number }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
+    | { kind: "tenFrame"; frame: number; a: number; b?: number }
+    | { kind: "bondCherry"; whole: number; a: number; b: number }
+    | { kind: "bondStaircase"; whole: number; filled?: number }
+    | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
+    | { kind: "handBond"; whole: number; a: number; b: number }
+    | { kind: "learnBoard"; variant: "objective" | "recap" };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
@@ -220,7 +232,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "shootout" | "archery";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "shootout" | "archery";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -295,7 +307,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "shootout" | "archery";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "shootout" | "archery";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
@@ -313,6 +325,19 @@ export type LessonProject = {
    *  layout: an editor-only center + a right-rail accordion (This Step / Steps
    *  / Console / Files / Concy). Mounts CodeLabSidebar. */
   sidebarMode?: "stepList" | "stepFocus" | "shell" | "codeLab";
+  /** Show each beat's `say` (read-aloud script) ON the beat (subtitle under the
+   *  caption / supporting line under a figure). Default OFF; forced ON for
+   *  codeLab. Opt-in for a stepFocus lesson so a projected teacher + class SEE
+   *  the words, not just one caption line. */
+  showNarration?: boolean;
+  /** Young-learner FOCUS layout (opt-in, one project at a time). For a stepFocus
+   *  lesson: the right rail becomes a pure step-list tracker (no decorative
+   *  ambient stage, no expand/collapse toggle — the list is the only state), so
+   *  the child's whole attention is the center (slides + canvas). On tablets it
+   *  further collapses to a thin status strip. Unset = today's rail behavior for
+   *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
+  focusMode?: boolean;
+  railCollapsible?: boolean;
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

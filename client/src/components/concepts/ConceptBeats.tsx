@@ -8,7 +8,8 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
+import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
+import { LearnBoard } from "./LearnBoard";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
@@ -345,6 +346,12 @@ export function ConceptBeatsPlayer({
             </div>
           ) : beat.image ? (
             <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+          ) : beat.figure?.kind === "learnBoard" ? (
+            // The learn board is its OWN full slide (2-row panel, its own header),
+            // not a capped figure — so it fills the slide instead of the 250px slot.
+            <LearnBoard variant={beat.figure.variant} />
+          ) : beat.figure ? (
+            <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (
@@ -365,7 +372,7 @@ export function ConceptBeatsPlayer({
 
   return (
     <div
-      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
+      className={`select-none relative ${fill ? "flex flex-col items-center" : ""} ${className}`}
     >
       {/* Classic fill mode wraps the card in a measurer (fitRef) so it fits the
           panel; immersive / non-fill render the card directly. */}
@@ -379,7 +386,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !beat.recipe && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.figure && !beat.explainer && !beat.recipe && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
@@ -555,7 +562,241 @@ const MAX_TRIES = 2; // first attempt + one retry
 /** A coded diagram above a question's options — reuses the shared fraction kit so a
  *  word problem is CONCRETE (two pizzas to compare, a number line, or one pizza),
  *  never floating text. */
-function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+/** Candy-shop number-bond figure colours (match CandyStage's stage views). */
+const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede", border: "#e7b98d" };
+
+/** A ten-frame: `a` pink boxes, `b` blue, the rest empty, so "how many more"
+ *  is countable on the teach card just like in the stage. */
+/** A clean, outlined TEN-FRAME teaching diagram (coding-diagram house style): a
+ *  crisp ink-bordered frame; filled counters are flat pink/blue with one soft
+ *  highlight; empty cells are pale with a light outline (the "missing part"). */
+function TenFrameFig({ frame, a, b }: { frame: number; a: number; b: number }) {
+  const rows = frame > 5 ? 2 : 1;
+  const cols = Math.ceil(frame / rows);
+  const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
+  const px = 34;
+  return (
+    <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
+      {cells.map((c, i) => (
+        <div key={i} style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px solid ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
+          {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A part-part-whole "cherry": whole on top (gold), two parts below. */
+function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  return (
+    <svg width="150" height="112" viewBox="0 0 150 112" aria-label="number bond">
+      <line x1="75" y1="34" x2="36" y2="82" stroke="#c99" strokeWidth="3" />
+      <line x1="75" y1="34" x2="114" y2="82" stroke="#c99" strokeWidth="3" />
+      <circle cx="75" cy="24" r="21" fill={CF.gold} stroke="#c99" strokeWidth="3" />
+      <text x="75" y="31" textAnchor="middle" fontSize="20" fontWeight="800" fill="#4a2f22">{whole}</text>
+      <circle cx="36" cy="88" r="19" fill={CF.pink} stroke="#c99" strokeWidth="3" />
+      <text x="36" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{a}</text>
+      <circle cx="114" cy="88" r="19" fill={CF.blue} stroke="#c99" strokeWidth="3" />
+      <text x="114" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{b}</text>
+    </svg>
+  );
+}
+
+/** A staircase of a number's DISTINCT bonds (0+n, 1+(n-1) …). `filled` rungs are
+ *  revealed with real numbers; the rest are "? and ?" — the prove-it visual for
+ *  "how many ways, and have I found them all?". */
+/** "Ways to make N" — the systematic decomposition a teacher walks the class
+ *  through: the whole is named once, then every part-pair IN ORDER (0+n, 1+…),
+ *  each an ink-outlined pink + blue tile summing to the whole. Unfound pairs are
+ *  dashed "?" tiles, so "have we found them ALL?" is visible. Coding-diagram style. */
+function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
+  const rungs = Math.floor(whole / 2) + 1;
+  const W = 480;
+  const rowH = 30, top = 40;
+  const H = top + rungs * rowH + 24;
+  const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
+    <g>
+      <rect x={x} y={y} width={30} height={24} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + 15} y={y + 17} textAnchor="middle" fontSize={14} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+    </g>
+  );
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-pop", 0.04)}><TagPill cx={W / 2} y={4} label={`WAYS TO MAKE ${whole}`} color="#c99a2f" /></g>
+        {Array.from({ length: rungs }, (_, k) => {
+          const lit = k < filled;
+          const y = top + k * rowH;
+          const x0 = W / 2 - 96 + k * 7; // gentle staircase so order is felt
+          return (
+            <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
+              <Tile x={x0} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
+              <text x={x0 + 46} y={y + 17} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
+              <Tile x={x0 + 62} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
+              {lit && <text x={x0 + 104} y={y + 17} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+            </g>
+          );
+        })}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text="One whole — many pairs of parts. Find them in order!" /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/** One candy cell (a glossy pink/blue candy or an empty box) for the candy
+ *  ten-frame, so the concept card reads as the candy shop, not a plain grid. */
+function CandyCell({ kind, px = 30 }: { kind: "p" | "b" | "e"; px?: number }) {
+  const col = kind === "p" ? CF.pink : kind === "b" ? CF.blue : null;
+  return (
+    <div className="rounded-md relative" style={{ width: px, height: px, background: col ?? CF.empty, border: `1px solid ${CF.border}` }}>
+      {col && <span className="absolute rounded-full" aria-hidden style={{ left: px * 0.2, top: px * 0.17, width: px * 0.3, height: px * 0.2, background: "rgba(255,255,255,.6)" }} />}
+    </div>
+  );
+}
+
+/** A cohesive candy-shop worked example: the CUSTOMER + a candy ten-frame + the
+ *  bond cherry + the number sentence, so a concept slide looks like the candy
+ *  shop (the order IS the number bond) instead of a floating diagram. */
+function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
+  // little candy dots so a "part" is a NUMBER and a QUANTITY at once.
+  const Dots = ({ n, color }: { n: number; color: string }) => (
+    <div className="flex flex-wrap justify-center" style={{ gap: 2, maxWidth: 92 }}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className="rounded-full" aria-hidden style={{ width: 10, height: 10, background: color, border: "1px solid rgba(0,0,0,.12)" }} />
+      ))}
+    </div>
+  );
+  const Node = ({ n, color, label, ink, size, dots }: { n: number; color: string; label: string; ink: string; size: number; dots?: number }) => (
+    <div className="flex flex-col items-center" style={{ gap: 5 }}>
+      <span className="font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{label}</span>
+      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.46), fontWeight: 900, border: "3px solid rgba(255,255,255,.7)", boxShadow: "0 3px 0 rgba(0,0,0,.1)" }}>{n}</div>
+      {dots != null ? <Dots n={dots} color={color} /> : null}
+    </div>
+  );
+  // Modest, borderless part-part-whole (house scale — supports the title, doesn't
+  // dominate): THE WHOLE, connectors down to two PART circles (number + that many
+  // candies), and the number sentence. Labels use --ctp- tokens; pink/blue/gold are
+  // the lesson's manipulative colours.
+  return (
+    <div className="flex flex-col items-center" style={{ gap: 7 }}>
+      {customer && customer !== "tiny" ? (
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
+      ) : null}
+      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={54} />
+      <svg width="140" height="20" viewBox="0 0 140 20" aria-hidden style={{ marginTop: -2, marginBottom: -2 }}>
+        <line x1="70" y1="1" x2="34" y2="19" stroke="var(--ctp-overlay1)" strokeWidth="3" strokeLinecap="round" />
+        <line x1="70" y1="1" x2="106" y2="19" stroke="var(--ctp-overlay1)" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+      <div className="flex items-start justify-center" style={{ gap: 20 }}>
+        <Node n={a} color={CF.pink} label="part" ink="#fff" size={46} dots={a} />
+        <span className="font-black" style={{ fontSize: 24, color: "var(--ctp-overlay1)", marginTop: 20 }}>+</span>
+        <Node n={b} color={CF.blue} label="part" ink="#fff" size={46} dots={b} />
+      </div>
+      <div className="font-extrabold tabular-nums" style={{ fontSize: 22, lineHeight: 1, marginTop: 3 }}>
+        <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Two HANDS making a bond: the left hand shows `a` fingers up (pink), the right
+ *  shows `b` up (blue) — the embodied "you be the two parts" step. Fingers not
+ *  raised sit down and grey, so the count is unmistakable. */
+/** A clean, flat OUTLINED hand (coding-diagram style): palm + four fingers + a
+ *  thumb, all ink-stroked and tinted. `n` fingers stand up; the rest fold to
+ *  short nubs, so the count is unmistakable. baseY = the palm's bottom edge. */
+function MiniHand({ n, tint, cx, baseY, flip }: { n: number; tint: string; cx: number; baseY: number; flip?: boolean }) {
+  const heights = [22, 27, 24, 18]; // index → pinky raised heights
+  const upCount = Math.min(n, 4);
+  const palmTop = baseY - 26;
+  return (
+    <g transform={flip ? `translate(${2 * cx} 0) scale(-1 1)` : undefined}>
+      {/* fingers (drawn first; the palm hides their roots) */}
+      {heights.map((h, i) => {
+        const fh = i < upCount ? h : 7;
+        const fxx = cx - 18 + i * 12;
+        return <rect key={i} x={fxx - 5} y={palmTop - fh} width={10} height={fh + 12} rx={5} fill={tint} stroke={INK} strokeWidth={1.6} />;
+      })}
+      {/* thumb (the 5th finger) angled out to the side */}
+      <rect x={cx + 17} y={baseY - 18} width={10} height={n >= 5 ? 22 : 12} rx={5} fill={tint} stroke={INK} strokeWidth={1.6} transform={`rotate(36 ${cx + 22} ${baseY - 7})`} />
+      {/* palm on top */}
+      <rect x={cx - 25} y={palmTop} width={50} height={30} rx={12} fill={tint} stroke={INK} strokeWidth={1.8} />
+    </g>
+  );
+}
+
+/** A part-part-whole NUMBER-BOND teaching diagram: the WHOLE on top, connectors
+ *  down to the two PARTS — drawn as two hands (a fingers + b fingers), the
+ *  concrete anchor for the unplugged "your two hands are the parts" step. Built
+ *  in the coding-diagram house style (ink outlines, TagPill labels, staged
+ *  reveal + a Caption a teacher reads), so it EXPLAINS rather than decorates. */
+function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  const W = 460, H = 216;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {/* WHOLE */}
+        <g style={fx("ld-pop", 0.05)}>
+          <TagPill cx={W / 2} y={2} label="WHOLE" color="#c99a2f" />
+          <circle cx={W / 2} cy={50} r={25} fill={CF.gold} stroke={INK} strokeWidth={2.2} />
+          <text x={W / 2} y={58} textAnchor="middle" fontSize={25} fontWeight="900" fill="#4a2f22">{whole}</text>
+        </g>
+        {/* connectors down to the two hands (the parts) */}
+        <g style={fx("ld-rise", 0.2)}>
+          <line x1={W / 2 - 15} y1={72} x2={162} y2={100} stroke="#64748b" strokeWidth={2.5} strokeLinecap="round" />
+          <line x1={W / 2 + 15} y1={72} x2={298} y2={100} stroke="#64748b" strokeWidth={2.5} strokeLinecap="round" />
+        </g>
+        {/* the two HANDS = the two parts */}
+        <g style={fx("ld-pop", 0.32)}><MiniHand n={a} tint="#ffc7dc" cx={150} baseY={156} /></g>
+        <g style={fx("ld-pop", 0.42)}><MiniHand n={b} tint="#c9e0ff" cx={310} baseY={156} flip /></g>
+        {/* PART labels */}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART ${a}`} color={CF.pink} /></g>
+        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART ${b}`} color={CF.blue} /></g>
+        {/* the number sentence + caption */}
+        <g style={fx("ld-rise", 0.72)}>
+          <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
+        </g>
+        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={206} text="Two parts join to make one whole — a number bond." /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+
+/** A CONCEPT slide that is graphics-first: one big coded number-bond figure and
+ *  a short caption below (the teacher reads `say` aloud). Keeps the learning
+ *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
+ *  so it isn't scaled up. */
+function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
+  // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
+  // centered, fills the board (inset-0), NO background/box of its own, title + say in
+  // --ctp- design tokens, and a MODEST supporting figure that never dominates.
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
+      {caption ? (
+        <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
+      ) : null}
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: 250 }}>
+        <QuestionFigure figure={figure} />
+      </div>
+      {say ? (
+        <p className="font-semibold" style={{ fontSize: 14, lineHeight: 1.45, color: "var(--ctp-subtext1)", maxWidth: 560, textWrap: "balance" }}>{say}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
+  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
+  if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
+  if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} />;
+  // In a QUESTION the card must fit stem + figure + 3 options, so bondScene renders as
+  // the small bond CHERRY (compact); the full part-part-whole is for concept slides.
+  if (figure.kind === "bondScene") return compact
+    ? <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />
+    : <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
+  if (figure.kind === "handBond") return <HandBondFig whole={figure.whole} a={figure.a} b={figure.b} />;
+  if (figure.kind === "learnBoard") return <LearnBoard variant={figure.variant} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">
@@ -670,7 +911,11 @@ export function QuestionPanel({
       ) : null}
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
           number line), never floating text. */}
-      {beat.figure ? <QuestionFigure figure={beat.figure} /> : null}
+      {beat.figure ? (
+        <div className="w-full flex justify-center overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
+          <QuestionFigure figure={beat.figure} compact />
+        </div>
+      ) : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
           question asks about, rendered by Blockly — loose stacks shown loose. */}
       {/* Question beats share the 420-design-unit card with a stem + 3 options

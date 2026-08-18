@@ -52,6 +52,12 @@
     "lessonIds": ["planner-blocks"]
   },
   {
+    "id": "number-bonds",
+    "curriculum": "math-g1-demo",
+    "title": "Number Bonds",
+    "lessonIds": ["candy-shop-combos"]
+  },
+  {
     "id": "fractions",
     "curriculum": "math-g3-demo",
     "title": "Fractions",

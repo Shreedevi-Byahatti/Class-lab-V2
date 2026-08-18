@@ -90,6 +90,64 @@
     ]
   },
   {
+    "id": "candy-shop-combos",
+    "tasks": [
+      {
+        "id": "be-the-trays",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "bellas-order",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "a-different-way",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "remys-ten",
+        "conceptIds": [
+          "number-bonds",
+          "bonds-of-ten"
+        ]
+      },
+      {
+        "id": "finns-missing-part",
+        "conceptIds": [
+          "number-bonds",
+          "missing-part"
+        ]
+      },
+      {
+        "id": "poppys-thirteen",
+        "conceptIds": [
+          "number-bonds",
+          "bonds-of-ten"
+        ]
+      },
+      {
+        "id": "your-bond-family",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "golden-wrapper-test",
+        "conceptIds": [
+          "number-bonds",
+          "bonds-of-ten",
+          "missing-part"
+        ]
+      }
+    ]
+  },
+  {
     "id": "comic-origin",
     "tasks": [
       {

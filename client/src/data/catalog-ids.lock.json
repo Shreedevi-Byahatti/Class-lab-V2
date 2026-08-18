@@ -2,6 +2,7 @@
   "note": "Published catalog ids — an id may never disappear (ADR-001 one-way door #1). Additions OK; retirement = status flip + alias, never delete. Regenerate via scripts/gen-catalog.mjs.",
   "ids": [
     "archery-game",
+    "candy-shop-combos",
     "coding",
     "coding-fundamentals",
     "coding-g1-2-demo",
@@ -18,7 +19,9 @@
     "hero-arcade",
     "hero-comic-studio",
     "math",
+    "math-g1-demo",
     "math-g3-demo",
+    "number-bonds",
     "pizza-fractions",
     "planner-blocks",
     "python-studio",

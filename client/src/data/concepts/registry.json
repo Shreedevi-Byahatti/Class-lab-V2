@@ -1899,6 +1899,33 @@
       "icon": "📊",
       "summary": "With the same whole, more parts means each part is smaller.",
       "body": "A half is bigger than a quarter even though 4 is bigger than 2, because the bottom number counts how many ways the whole was split. The more you split it, the less each person gets."
+    },
+    {
+      "id": "number-bonds",
+      "title": "Number Bonds",
+      "category": "math",
+      "level": "basic",
+      "icon": "🍬",
+      "summary": "A number bond splits one whole into two parts: 5 is 2 and 3, or 4 and 1.",
+      "body": "Two parts join to make one whole. That is a number bond (part, part, whole). If you know the whole and one part, you can work out the other part. The same whole can be built from different pairs of parts, which is why number bonds are the first step to adding and taking away."
+    },
+    {
+      "id": "bonds-of-ten",
+      "title": "Friends of Ten",
+      "category": "math",
+      "level": "basic",
+      "icon": "🔟",
+      "summary": "The pairs that add to ten: 1+9, 2+8, 3+7, 4+6, 5+5. These are the friends of ten.",
+      "body": "The friends of ten (also called bonds of ten) are the pairs that make exactly ten. Knowing them by heart, like 6 and 4 or 7 and 3, is the key fact that makes adding, taking away, and making a ten fast and sure."
+    },
+    {
+      "id": "missing-part",
+      "title": "Missing Part",
+      "category": "math",
+      "level": "basic",
+      "icon": "❓",
+      "summary": "Know the whole and one part, count on to find the other: 7 and how many make 10?",
+      "body": "If the whole is ten and one part is seven, the other part is missing. Instead of counting all over again, the child counts on from the part they have: eight, nine, ten, that is three more. Finding the missing part is the same skill as taking away."
     }
   ]
 }

@@ -18,6 +18,7 @@
       "id": "math",
       "title": "Mathematics",
       "curriculumIds": [
+        "math-g1-demo",
         "math-g3-demo"
       ]
     }
@@ -91,6 +92,16 @@
       "title": "Coding · Grades 5-7 (Demo)",
       "moduleIds": [
         "web-builders"
+      ]
+    },
+    {
+      "id": "math-g1-demo",
+      "course": "math",
+      "gradeBand": "1",
+      "audience": "demo",
+      "title": "Math · Grade 1 (Demo)",
+      "moduleIds": [
+        "number-bonds"
       ]
     },
     {
@@ -190,6 +201,17 @@
       "title": "Web Builders",
       "lessonIds": [
         "planner-blocks"
+      ]
+    },
+    {
+      "id": "number-bonds",
+      "curriculum": "math-g1-demo",
+      "course": "math",
+      "gradeBand": "1",
+      "audience": "demo",
+      "title": "Number Bonds",
+      "lessonIds": [
+        "candy-shop-combos"
       ]
     },
     {
@@ -550,6 +572,33 @@
       ]
     },
     {
+      "id": "candy-shop-combos",
+      "title": "Tiny's Candy Shop",
+      "subtitle": "It's festival night! Fill every friend's candy box, two flavors at a time!",
+      "ageBand": "K-1",
+      "estimatedMinutes": 30,
+      "thumbnail": "/tiny/candy/grand-opening.webp",
+      "stage": "candy",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 10,
+      "concepts": [
+        "bonds-of-ten",
+        "missing-part",
+        "number-bonds"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g1-demo",
+          "module": "number-bonds",
+          "audience": "demo",
+          "gradeBand": "1",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
       "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
@@ -720,6 +769,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "bonds-of-ten": {
+      "title": "Friends of Ten",
+      "category": "math",
+      "level": "basic"
+    },
     "broadcasting": {
       "title": "Broadcasting",
       "category": "engineering",
@@ -815,6 +869,11 @@
       "category": "python",
       "level": "basic"
     },
+    "missing-part": {
+      "title": "Missing Part",
+      "category": "math",
+      "level": "basic"
+    },
     "motion": {
       "title": "Motion & Coordinates",
       "category": "engineering",
@@ -823,6 +882,11 @@
     "nested-loops": {
       "title": "Nested Loops",
       "category": "engineering",
+      "level": "basic"
+    },
+    "number-bonds": {
+      "title": "Number Bonds",
+      "category": "math",
       "level": "basic"
     },
     "pixel-coords": {

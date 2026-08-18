@@ -16,6 +16,7 @@ import { assembleDoc, type WebFile } from "@/lib/webPreview";
 import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
+import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -183,7 +184,7 @@ export function ProjectWorkspacePage() {
   const browsingConceptsRef = useRef(false);
   const useLegacyPopups = useStore((s) => !!s.profile.useLegacyPopups);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
-  const [bottomTab, setBottomTab] = useState<"notes" | "console">("notes");
+  const [bottomTab, setBottomTab] = useState<"notes" | "console" | "tips">("notes");
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
@@ -938,7 +939,7 @@ export function ProjectWorkspacePage() {
   // instead of squeezing it), so the only way to collapse it is the tab: click
   // a tab to open it to a comfy height; click the already-open tab to close.
   const EXPANDED_CONSOLE_H = 220;
-  const toggleBottomPanel = (tab: "notes" | "console") => {
+  const toggleBottomPanel = (tab: "notes" | "console" | "tips") => {
     if (consoleHeight > 80 && bottomTab === tab) {
       setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
     } else {
@@ -1027,6 +1028,22 @@ export function ProjectWorkspacePage() {
     if (computeBypass()) { setTeacherKeyAllowed(true); return; }
     let alive = true;
     apiWhoami().then((w) => { if (alive) setTeacherKeyAllowed(w.allowed); }).catch(() => { if (alive) setTeacherKeyAllowed(false); });
+    return () => { alive = false; };
+  }, [lesson]);
+
+  // Teacher gate for FOCUS-mode lessons' per-slide notes. SEPARATE from
+  // teacherKeyAllowed (which requires TASK-level key content — candy's notes are
+  // per-BEAT, so that gate never flips true here), and kept separate on purpose
+  // so enabling notes never surfaces the 🗝️ quiz-answer key. Same teacher check:
+  // a /play student is locked out; a verified teacher (or ?bypass=on / dev)
+  // passes. Only runs for a focusMode lesson, so no other project pays a whoami.
+  const [focusTeacherAllowed, setFocusTeacherAllowed] = useState(false);
+  useEffect(() => {
+    if (!lesson?.focusMode) return;
+    if (isStudentSession()) return;
+    if (computeBypass()) { setFocusTeacherAllowed(true); return; }
+    let alive = true;
+    apiWhoami().then((w) => { if (alive) setFocusTeacherAllowed(w.allowed); }).catch(() => { if (alive) setFocusTeacherAllowed(false); });
     return () => { alive = false; };
   }, [lesson]);
 
@@ -1255,7 +1272,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza") markTaskComplete(projectId, tid);
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy") markTaskComplete(projectId, tid);
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 
@@ -1456,7 +1473,7 @@ export function ProjectWorkspacePage() {
         })()}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
-        showNarration={lesson.sidebarMode === "codeLab"}
+        showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step
@@ -1568,21 +1585,40 @@ export function ProjectWorkspacePage() {
   // App-Lab pseudo-tab slot: on a teach step the centre shows the beats, then
   // "Let's try!" flips the centre to this board, while the RIGHT rail runs the
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
-  const isMathStage = lesson.stage === "pizza";
+  const isCandyStage = lesson.stage === "candy";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
-  // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
-  // a teach/story step shows a friendly empty kitchen (the story plays on the
-  // left, and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = mathBoardTask?.stageType === "pizza" && !!mathBoardTask?.stageConfig;
+  // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
+  // teach/story step shows a friendly empty scene (the story plays on the left,
+  // and "Let's try!" on a puzzle step brings the child in here).
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        <PizzaStage
-          key={mathBoardTask?.id ?? "pizza-board"}
-          ref={mazeStageRef}
-          config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
-          onWin={handleMazeWin}
-        />
+        isCandyStage ? (
+          <CandyStage
+            key={mathBoardTask?.id ?? "candy-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as CandyConfig}
+            onWin={handleMazeWin}
+          />
+        ) : (
+          <PizzaStage
+            key={mathBoardTask?.id ?? "pizza-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
+            onWin={handleMazeWin}
+          />
+        )
+      ) : isCandyStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🍬</div>
+          <div className="text-lg font-extrabold" style={{ color: "#4a2f22" }}>The shop is calm right now</div>
+          <div className="text-sm max-w-xs" style={{ color: "#8a5a3a", lineHeight: 1.5 }}>
+            Read Tiny's story on the left. When a customer comes in, tap{" "}
+            <b style={{ color: "#c26a2b" }}>Let's try! →</b> to fill the trays and make the order.
+          </div>
+        </div>
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🍕</div>
@@ -1749,7 +1785,9 @@ export function ProjectWorkspacePage() {
               isBlocksStep
                 ? { label: "🧩 Build with blocks", text: "Blocks", tint: "#7C4DFF" }
                 : isMathStage
-                  ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                  ? isCandyStage
+                    ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }
+                    : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
@@ -1819,6 +1857,11 @@ export function ProjectWorkspacePage() {
                         tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
                         defaultTaskId={project?.currentTaskId}
                       />
+                    ) : bottomTab === "tips" ? (
+                      <TipsPanel
+                        stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
+                        tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string }[]).map((b) => b.teacherNote).filter((x): x is string => !!x)}
+                      />
                     ) : (
                       <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
                     )}
@@ -1854,6 +1897,17 @@ export function ProjectWorkspacePage() {
                 onClick={() => toggleBottomPanel("console")}
                 badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
               />
+              {/* Teacher-ONLY Tips tab (focus lessons). focusTeacherAllowed is
+               *  false for any /play student, so a child never sees this tab. */}
+              {focusTeacherAllowed && (
+                <BottomTab
+                  label="💡 Tips"
+                  active={bottomTab === "tips" && consoleHeight > 80}
+                  tint={tinyDesign ? "#f59e0b" : "#e8a54a"}
+                  light={tinyDesign}
+                  onClick={() => toggleBottomPanel("tips")}
+                />
+              )}
             </div>
           </div>
         )}
@@ -1949,7 +2003,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
@@ -2147,7 +2201,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,
@@ -2157,6 +2211,31 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
+    </div>
+  );
+}
+
+// Teacher-only tips for the CURRENT step, one line per slide in the order she
+// teaches them. Plain, short, live-lesson guidance — never shown to a student
+// (the tab that mounts this is gated on focusTeacherAllowed).
+function TipsPanel({ tips, stepTitle }: { tips: string[]; stepTitle?: string }) {
+  return (
+    <div className="h-full overflow-y-auto px-4 py-3.5" style={{ background: "#fffdf7" }}>
+      <div className="text-[11px] font-extrabold uppercase mb-2.5" style={{ color: "#b0864a", letterSpacing: "0.05em" }}>
+        💡 Teacher tips{stepTitle ? ` · ${stepTitle}` : ""}
+      </div>
+      {tips.length ? (
+        <ol className="space-y-2.5">
+          {tips.map((tip, i) => (
+            <li key={i} className="flex gap-2.5 items-start">
+              <span className="shrink-0 inline-grid place-items-center rounded-full font-extrabold tabular-nums" style={{ width: 20, height: 20, fontSize: 11, background: "#f4e2bf", color: "#8a6a2f" }}>{i + 1}</span>
+              <span className="text-[13.5px] leading-relaxed" style={{ color: "#3a3320" }}>{tip}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-[13px] italic" style={{ color: "#a99880" }}>No tips for this step.</p>
+      )}
     </div>
   );
 }
