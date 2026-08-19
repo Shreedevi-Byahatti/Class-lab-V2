@@ -857,20 +857,22 @@ function pvTower(x: number, y: number, w = 18, h = 34, key?: number) {
 /** 10 small units group into 1 bigger unit (make a ten / make a hundred). */
 function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
   const isTen = unit === "ten";
+  const yC = 82;                  // shared vertical centre: input, arrow and output line up
+  const capY = isTen ? 138 : 158; // captions sit a fixed gap under each (short floor vs tall tower)
   return (
     <Frame w={512} h={198}>
       <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0)}>
-          {isTen ? pvUnitsGrid(10, 104, 50, 5, 18, 5) : pvFloorsStack(10, 104, 140, 34, 8)}
-          <Caption cx={104} y={156} text={isTen ? "10 ones" : "10 tens"} />
+          {isTen ? pvUnitsGrid(10, 104, yC - 21, 5, 18, 5) : pvFloorsStack(10, 104, yC + 48, 34, 8)}
+          <Caption cx={104} y={capY} text={isTen ? "10 ones" : "10 tens"} />
         </g>
         <g style={fx("ld-rise", 0.35)}>
-          <TagPill cx={256} y={64} label="group 10" color={PV_ARROW} />
-          <HArrow x1={198} x2={316} y={98} color={PV_ARROW} />
+          <TagPill cx={256} y={yC - 34} label="group 10" color={PV_ARROW} />
+          <HArrow x1={200} x2={314} y={yC} color={PV_ARROW} />
         </g>
         <g style={fx("ld-pop", 0.55)}>
-          {isTen ? pvFloor(378, 92, 66, 22) : pvTower(393, 44, 36, 98)}
-          <Caption cx={isTen ? 411 : 412} y={156} text={isTen ? "1 ten = 10" : "1 hundred = 100"} />
+          {isTen ? pvFloor(378, yC - 11, 66, 22) : pvTower(393, yC - 49, 36, 98)}
+          <Caption cx={411} y={capY} text={isTen ? "1 ten = 10" : "1 hundred = 100"} />
         </g>
       </svg>
     </Frame>
