@@ -50,12 +50,13 @@ export type TowerCrewGameProps = {
 };
 
 type FallInfo = { kind: "room" | "floor" | "tower"; x: number; w: number; h: number };
+type Place = "ones" | "tens" | "hundreds";
 type GState = {
   count: number | null; falling: boolean; fallTop: number; fall: FallInfo | null; merging: Merging;
-  toast: string; won: boolean; touched: boolean; puff: { left: number; top: number } | null; beat: number;
+  toast: string; won: boolean; touched: boolean; puff: { left: number; top: number } | null; beat: number; wrongPlace: Place | null;
 };
 
-const INITIAL: GState = { count: null, falling: false, fallTop: HOOK_TOP, fall: null, merging: null, toast: "", won: false, touched: false, puff: null, beat: 0 };
+const INITIAL: GState = { count: null, falling: false, fallTop: HOOK_TOP, fall: null, merging: null, toast: "", won: false, touched: false, puff: null, beat: 0, wrongPlace: null };
 
 // the crane carries the COLOUR of the unit it is about to place: clay room, teal floor,
 // purple tower — so a ten never looks like an orange block first.
@@ -203,16 +204,18 @@ export function TowerCrewGame({
     if (next === tgt()) after(floorEarn || towerEarn ? 1100 : 320, () => { set({ won: true, toast: "" }); onWinRef.current?.(); });
   };
 
-  const drop = () => {
+  const PLACE_STEP: Record<Place, number> = { ones: 1, tens: 10, hundreds: 100 };
+  const unitName = (v: number) => (v >= 100 ? "tower" : v >= 10 ? "floor" : "room");
+
+  // deposit ONE unit of size `step` (1 room / 10 floor / 100 tower): drop the coloured block
+  // where the placed unit will appear, then settle.
+  const doDrop = (step: number) => {
     const s = st.current;
     if (!live || s.falling || s.merging || s.won) return;
     const cur = curCount();
-    const step = nextStep();
     if (step <= 0 || cur >= tgt()) return;
     const next = cur + step;
     if (next > 999) return;
-    // build the coloured unit the crane carries + where it lands (matches where the placed
-    // room/floor/tower will appear, so the falling block becomes the unit seamlessly).
     let fall: FallInfo, land: number;
     if (step === 1) {
       fall = { kind: "room", x: SLOT_X + (cur % 10) * (SLOT + SLOT_GAP), w: SLOT, h: SLOT };
@@ -225,9 +228,26 @@ export function TowerCrewGame({
       fall = { kind: "tower", x: 26 + (idx % 4) * 96, w: 84, h: 166 };
       land = GY - 166 - Math.floor(idx / 4) * 174;
     }
-    set({ count: cur, falling: true, fall, fallTop: HOOK_TOP, touched: true });
+    set({ count: cur, falling: true, fall, fallTop: HOOK_TOP, touched: true, wrongPlace: null });
     requestAnimationFrame(() => requestAnimationFrame(() => set({ fallTop: land })));
     after(step === 1 ? 300 : 340, () => settle(cur, next, step));
+  };
+
+  // the child places a unit by tapping its PLACE tile (ones/tens/hundreds). They must tap the
+  // place the crane is carrying — tapping the wrong box shakes it and says what is needed, so
+  // every tap is a deliberate place-value choice (and 406 means never tapping the FLOORS box).
+  const tapPlace = (place: Place) => {
+    const s = st.current;
+    if (!live || s.falling || s.merging || s.won) return;
+    const want = nextStep();
+    if (want <= 0 || curCount() >= tgt()) return;
+    if (PLACE_STEP[place] === want) {
+      doDrop(want);
+    } else {
+      set({ wrongPlace: place, toast: `Not that box — add a ${unitName(want)} now!`, touched: true });
+      after(550, () => set((p) => (p.wrongPlace === place ? { wrongPlace: null } : {})));
+      after(1700, () => set((p) => (p.toast.startsWith("Not that box") ? { toast: "" } : {})));
+    }
   };
 
   const reset = () => { clearTimers(); st.current = { ...INITIAL }; force(); };
@@ -286,10 +306,11 @@ export function TowerCrewGame({
   const showHundreds = hundreds > 0 || target_ >= 100;
   const showCount = count > 0;
   const showHintNow = live && (showHint ?? true) && !s.touched && !s.won;
-  // the hint tells the child what THIS tap will place, so it never lies (a hundreds build
-  // opens by adding towers/floors, not rooms).
+  // the hint points at the exact PLACE box to tap next, so a child always knows what to do.
   const firstStep = live ? nextStep() : 1;
-  const hintText = firstStep >= 100 ? "Tap to add a tower!" : firstStep >= 10 ? "Tap to add a floor!" : "Tap to drop a room!";
+  const nextPlace: Place = firstStep >= 100 ? "hundreds" : firstStep >= 10 ? "tens" : "ones";
+  const hintText = `Tap the ${firstStep >= 100 ? "TOWERS" : firstStep >= 10 ? "FLOORS" : "ROOMS"} box! 👇`;
+  const canTap = live && !falling && !merging && !s.won && curCount() < target_;
   const toastText = s.toast || toastProp || "";
   const wonNow = s.won || (!live && flag(wonProp));
   const winBreakdown = parts.join(" + ");
@@ -314,8 +335,7 @@ export function TowerCrewGame({
   return (
     <div ref={wrapRef} style={{ width: "100%", height: "100%", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(180deg,#c8e6d5 0%,#d3ecdd 46%)", touchAction: "none", userSelect: "none", pointerEvents: live ? undefined : "none" }}>
       <div
-        onPointerDown={live ? drop : undefined}
-        style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden", background: "#d3ecdd", cursor: live ? "pointer" : "default" }}
+        style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden", background: "#d3ecdd", cursor: "default" }}
       >
         {/* sky + sun + clouds */}
         <div style={abs({ left: 0, right: 0, top: 0, height: 320, background: "#c8e6d5" })} />
@@ -491,13 +511,13 @@ export function TowerCrewGame({
           </div>
         )}
 
-        {/* PLATE — place-value readout */}
-        <div style={abs({ left: 0, right: 0, bottom: 18, display: "flex", justifyContent: "center", gap: 16, pointerEvents: "none" })}>
+        {/* PLATE — place-value readout AND the controls: tap a box to place that unit */}
+        <div style={abs({ left: 0, right: 0, bottom: 18, display: "flex", justifyContent: "center", gap: 16 })}>
           {showHundreds && (
-            <PlateCard value={hundreds} cap="HUNDREDS" sub="TOWERS" color="#7a4fb5" capColor="#7a4fb5" anim={hundredsAnim} />
+            <PlateCard value={hundreds} cap="HUNDREDS" sub="TOWERS" color="#7a4fb5" capColor="#7a4fb5" anim={hundredsAnim} onTap={live ? () => tapPlace("hundreds") : undefined} active={canTap && nextPlace === "hundreds"} wrong={s.wrongPlace === "hundreds"} />
           )}
-          <PlateCard value={tens} cap="TENS" sub="FLOORS" color="#0f8c85" capColor="#0f8c85" anim={tensAnim} />
-          <PlateCard value={ones} cap="ONES" sub="ROOMS" color="#e8512a" capColor="#c2451c" anim={onesAnim} />
+          <PlateCard value={tens} cap="TENS" sub="FLOORS" color="#0f8c85" capColor="#0f8c85" anim={tensAnim} onTap={live ? () => tapPlace("tens") : undefined} active={canTap && nextPlace === "tens"} wrong={s.wrongPlace === "tens"} />
+          <PlateCard value={ones} cap="ONES" sub="ROOMS" color="#e8512a" capColor="#c2451c" anim={onesAnim} onTap={live ? () => tapPlace("ones") : undefined} active={canTap && nextPlace === "ones"} wrong={s.wrongPlace === "ones"} />
         </div>
 
         {/* WIN modal — standalone only (integrated, ClassLab's splash celebrates) */}
@@ -517,9 +537,23 @@ export function TowerCrewGame({
   );
 }
 
-function PlateCard({ value, cap, sub, color, capColor, anim }: { value: number; cap: string; sub: string; color: string; capColor: string; anim: string }) {
+function PlateCard({ value, cap, sub, color, capColor, anim, onTap, active, wrong }: { value: number; cap: string; sub: string; color: string; capColor: string; anim: string; onTap?: () => void; active?: boolean; wrong?: boolean }) {
+  const clickable = !!onTap;
   return (
-    <div style={{ width: 126, borderRadius: 14, background: "#fdf6e8", border: `4px solid ${color}`, boxShadow: "0 5px 0 rgba(0,0,0,.14)", padding: "5px 0 9px", display: "flex", flexDirection: "column", alignItems: "center", animation: anim }}>
+    <div
+      onPointerDown={onTap ? (e) => { e.stopPropagation(); onTap(); } : undefined}
+      style={{
+        width: 126, borderRadius: 14, background: active ? "#fffdf3" : "#fdf6e8",
+        border: `${active ? 5 : 4}px solid ${color}`,
+        boxShadow: active ? `0 5px 0 rgba(0,0,0,.14), 0 0 0 5px ${color}40` : "0 5px 0 rgba(0,0,0,.14)",
+        padding: "5px 0 9px", display: "flex", flexDirection: "column", alignItems: "center",
+        cursor: clickable ? "pointer" : "default",
+        pointerEvents: clickable ? "auto" : "none",
+        opacity: clickable && !active && !wrong ? 0.8 : 1,
+        transition: "opacity .16s ease, background .16s ease, border-color .16s ease",
+        animation: wrong ? "tc-shake .5s ease both" : active ? "tc-glow 1.3s ease-in-out infinite" : anim,
+      }}
+    >
       <div style={{ fontFamily: "'Baloo 2', Inter, ui-rounded, system-ui, sans-serif", fontSize: 48, fontWeight: 800, color: "#2f3b36", lineHeight: 1 }}>{value}</div>
       <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: ".1em", color: capColor }}>{cap}</div>
       <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: ".08em", color: "#9a8f7e" }}>{sub}</div>
@@ -540,6 +574,8 @@ const KEYFRAMES = `
 @keyframes tc-slam {0%{transform:translateY(-18px);opacity:.35}62%{transform:translateY(3px) scaleY(.84)}100%{transform:none}}
 @keyframes tc-shock {0%{opacity:.95;transform:scaleX(.15) scaleY(1)}100%{opacity:0;transform:scaleX(1.12) scaleY(3.4)}}
 @keyframes tc-plus {0%{opacity:0;transform:translateY(10px) scale(.7)}22%{opacity:1;transform:translateY(-2px) scale(1.06)}78%{opacity:1}100%{opacity:0;transform:translateY(-64px) scale(1)}}
+@keyframes tc-glow {0%,100%{transform:translateY(-4px) scale(1)}50%{transform:translateY(-8px) scale(1.045)}}
+@keyframes tc-shake {0%,100%{transform:translateX(0)}18%{transform:translateX(-8px)}38%{transform:translateX(8px)}58%{transform:translateX(-6px)}78%{transform:translateX(6px)}}
 @keyframes tc-conf {0%{opacity:1;transform:translateY(-16px) rotate(0)}100%{opacity:0;transform:translateY(150px) rotate(340deg)}}
 @keyframes tc-tickA {0%{transform:scale(1)}38%{transform:scale(1.17)}100%{transform:scale(1)}}
 @keyframes tc-tickB {0%{transform:scale(1)}38%{transform:scale(1.17)}100%{transform:scale(1)}}
