@@ -244,7 +244,7 @@ export function TowerCrewGame({
     if (PLACE_STEP[place] === want) {
       doDrop(want);
     } else {
-      set({ wrongPlace: place, toast: `Not that box — add a ${unitName(want)} now!`, touched: true });
+      set({ wrongPlace: place, toast: `Not that box! Add a ${unitName(want)} now.`, touched: true });
       after(550, () => set((p) => (p.wrongPlace === place ? { wrongPlace: null } : {})));
       after(1700, () => set((p) => (p.toast.startsWith("Not that box") ? { toast: "" } : {})));
     }
