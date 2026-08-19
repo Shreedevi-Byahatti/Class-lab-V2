@@ -49,12 +49,21 @@ export type TowerCrewGameProps = {
   won?: boolean;
 };
 
+type FallInfo = { kind: "room" | "floor" | "tower"; x: number; w: number; h: number };
 type GState = {
-  count: number | null; falling: boolean; fallTop: number; merging: Merging;
+  count: number | null; falling: boolean; fallTop: number; fall: FallInfo | null; merging: Merging;
   toast: string; won: boolean; touched: boolean; puff: { left: number; top: number } | null; beat: number;
 };
 
-const INITIAL: GState = { count: null, falling: false, fallTop: HOOK_TOP, merging: null, toast: "", won: false, touched: false, puff: null, beat: 0 };
+const INITIAL: GState = { count: null, falling: false, fallTop: HOOK_TOP, fall: null, merging: null, toast: "", won: false, touched: false, puff: null, beat: 0 };
+
+// the crane carries the COLOUR of the unit it is about to place: clay room, teal floor,
+// purple tower — so a ten never looks like an orange block first.
+const UNIT: Record<FallInfo["kind"], { bg: string; bd: string }> = {
+  room: { bg: "#e8512a", bd: "#b03a15" },
+  floor: { bg: "#0f8c85", bd: "#0a635e" },
+  tower: { bg: "#7a4fb5", bd: "#55317f" },
+};
 
 const flag = (v: unknown) => v !== undefined && v !== false && v !== "false" && v !== "";
 
@@ -160,28 +169,38 @@ export function TowerCrewGame({
 
   // resolve a landed deposit: fire the right merge/chime, latch the earned flags, and
   // report the win once we hit target. `landing` is non-null only for a single room fall.
-  const settle = (cur: number, next: number, landing: number | null) => {
-    if (landing != null) {
+  // resolve a landed deposit. A ROOM dropped as the 10th earns a floor (orange rooms
+  // collapse into a teal floor); a FLOOR dropped as the 10th earns a tower (teal floors
+  // collapse into a purple tower). Every other drop simply PLACES its own coloured unit —
+  // the crane already carried that colour, so nothing has to change colour after landing.
+  const settle = (cur: number, next: number, step: number) => {
+    const floorEarn = step === 1 && next % 10 === 0;    // 10 rooms  -> 1 floor
+    const towerEarn = step === 10 && next % 100 === 0;   // 10 floors -> 1 tower
+    if (step === 1) {
       chime("drop");
+      const landing = GY - (Math.floor(cur / 10) % 10) * SLAB_STEP - 36;
       set((p) => ({ puff: { left: SLOT_X + (cur % 10) * (SLOT + SLOT_GAP) - 12, top: landing + 20 }, beat: p.beat + 1 }));
       after(620, () => set({ puff: null }));
     }
-    if (next % 100 === 0) {
+    if (towerEarn) {
       earnedFloor.current = true; earnedTower.current = true;
-      set({ count: next, falling: false, merging: "building", toast: "10 floors make a tower!" });
+      set({ count: next, falling: false, fall: null, merging: "building", toast: "10 floors make a tower!" });
       chime("building");
       after(950, () => set({ merging: null }));
       after(1900, () => set({ toast: "" }));
-    } else if (next % 10 === 0) {
+    } else if (floorEarn) {
       earnedFloor.current = true;
-      set({ count: next, falling: false, merging: "floor", toast: "10 rooms make a floor!" });
+      set({ count: next, falling: false, fall: null, merging: "floor", toast: "10 rooms make a floor!" });
       chime("floor");
       after(720, () => set({ merging: null }));
       after(1700, () => set({ toast: "" }));
     } else {
-      set({ count: next, falling: false });
+      // a direct place of an already-coloured floor/tower/room (no rebuild-from-rooms)
+      if (step === 100) { earnedFloor.current = true; earnedTower.current = true; chime("building"); }
+      else if (step === 10) { earnedFloor.current = true; chime("floor"); }
+      set({ count: next, falling: false, fall: null });
     }
-    if (next === tgt()) after(next % 10 === 0 ? 1100 : 280, () => { set({ won: true, toast: "" }); onWinRef.current?.(); });
+    if (next === tgt()) after(floorEarn || towerEarn ? 1100 : 320, () => { set({ won: true, toast: "" }); onWinRef.current?.(); });
   };
 
   const drop = () => {
@@ -192,17 +211,23 @@ export function TowerCrewGame({
     if (step <= 0 || cur >= tgt()) return;
     const next = cur + step;
     if (next > 999) return;
+    // build the coloured unit the crane carries + where it lands (matches where the placed
+    // room/floor/tower will appear, so the falling block becomes the unit seamlessly).
+    let fall: FallInfo, land: number;
     if (step === 1) {
-      // a single room drops from the crane into the next slot (the reference animation).
-      const landing = GY - (Math.floor(cur / 10) % 10) * SLAB_STEP - 36;
-      set({ count: cur, falling: true, fallTop: HOOK_TOP, touched: true });
-      requestAnimationFrame(() => requestAnimationFrame(() => set({ fallTop: landing })));
-      after(300, () => settle(cur, next, landing));
+      fall = { kind: "room", x: SLOT_X + (cur % 10) * (SLOT + SLOT_GAP), w: SLOT, h: SLOT };
+      land = GY - (Math.floor(cur / 10) % 10) * SLAB_STEP - 36;
+    } else if (step === 10) {
+      fall = { kind: "floor", x: FRAME_X, w: 344, h: SLAB_H };
+      land = GY - SLAB_H - (Math.floor(cur / 10) % 10) * SLAB_STEP;
     } else {
-      // a whole floor (+10) or tower (+100) is delivered pre-built — straight to the merge.
-      set({ touched: true });
-      settle(cur, next, null);
+      const idx = Math.floor(cur / 100);
+      fall = { kind: "tower", x: 26 + (idx % 4) * 96, w: 84, h: 166 };
+      land = GY - 166 - Math.floor(idx / 4) * 174;
     }
+    set({ count: cur, falling: true, fall, fallTop: HOOK_TOP, touched: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => set({ fallTop: land })));
+    after(step === 1 ? 300 : 340, () => settle(cur, next, step));
   };
 
   const reset = () => { clearTimers(); st.current = { ...INITIAL }; force(); };
@@ -323,17 +348,25 @@ export function TowerCrewGame({
           <div style={abs({ left: 38, top: 30, width: 4, height: 12, background: "#17494a" })} />
         </div>
 
-        {/* hook (loaded room) */}
-        {hookLoaded && (
-          <div style={abs({ left: slotLeft, top: 176, width: 30, height: 30, borderRadius: 5, background: "#e8512a", border: "3px solid #b03a15", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .3s cubic-bezier(.22,.8,.36,1)", animation: "tc-bob 2.4s ease-in-out infinite" })}>
-            <div style={room("#ffd9c8")} />
-          </div>
-        )}
+        {/* hook: the crane carries the COLOUR of the NEXT unit (clay room / teal floor / purple tower) */}
+        {hookLoaded && (() => {
+          const hk: FallInfo["kind"] = firstStep >= 100 ? "tower" : firstStep >= 10 ? "floor" : "room";
+          const hw = hk === "tower" ? 26 : hk === "floor" ? 48 : 30, hh = hk === "tower" ? 42 : hk === "floor" ? 18 : 30;
+          return (
+            <div style={abs({ left: hk === "room" ? slotLeft : slotLeft + 15 - hw / 2, top: 176, width: hw, height: hh, borderRadius: hk === "room" ? 5 : 4, background: UNIT[hk].bg, border: `3px solid ${UNIT[hk].bd}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 2, padding: hk === "room" ? 0 : 3, transition: "left .3s cubic-bezier(.22,.8,.36,1)", animation: "tc-bob 2.4s ease-in-out infinite" })}>
+              {hk === "room" && <div style={room("#ffd9c8")} />}
+              {hk === "floor" && Array.from({ length: 6 }, (_, j) => <div key={j} style={{ flex: 1, alignSelf: "stretch", background: "#12a89e" }} />)}
+              {hk === "tower" && <div style={{ width: "100%", height: "100%", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gridTemplateRows: "repeat(7,1fr)", gap: 1 }}>{Array.from({ length: 28 }, (_, j) => <div key={j} style={{ background: j % 3 ? "#6a41a2" : "#ecd9ff" }} />)}</div>}
+            </div>
+          );
+        })()}
 
-        {/* falling room */}
-        {falling && (
-          <div style={abs({ left: slotLeft, top: s.fallTop, width: 30, height: 30, borderRadius: 5, background: "#e8512a", border: "3px solid #b03a15", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", transition: "top .28s cubic-bezier(.5,0,.9,1)" })}>
-            <div style={room("#ffd9c8")} />
+        {/* falling unit — clay room (+1), teal floor (+10) or purple tower (+100) */}
+        {falling && s.fall && (
+          <div style={abs({ left: s.fall.x, top: s.fallTop, width: s.fall.w, height: s.fall.h, borderRadius: s.fall.kind === "room" ? 5 : 4, background: UNIT[s.fall.kind].bg, border: `3px solid ${UNIT[s.fall.kind].bd}`, boxSizing: "border-box", display: "flex", alignItems: "stretch", justifyContent: "center", gap: 2, padding: s.fall.kind === "room" ? 0 : 3, transition: "top .3s cubic-bezier(.5,0,.9,1)" })}>
+            {s.fall.kind === "room" && <div style={{ ...room("#ffd9c8"), alignSelf: "center" }} />}
+            {s.fall.kind === "floor" && Array.from({ length: 10 }, (_, j) => <div key={j} style={{ flex: 1, background: "#12a89e" }} />)}
+            {s.fall.kind === "tower" && <div style={{ width: "100%", height: "100%", display: "grid", gridTemplateColumns: "repeat(6,1fr)", gridTemplateRows: "repeat(10,1fr)", gap: 1 }}>{Array.from({ length: 60 }, (_, j) => <div key={j} style={{ background: j % 3 ? "#6a41a2" : "#ecd9ff" }} />)}</div>}
           </div>
         )}
 
