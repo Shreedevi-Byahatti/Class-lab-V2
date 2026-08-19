@@ -379,6 +379,110 @@ function BuildClubPanel({ onDone, projectId }: { onDone: () => void; projectId?:
   );
 }
 
+/* ─── tower · tap 10 rooms → they group into 1 floor (place-value foundation) ──
+ *  The hands-on version of the "what is a ten" idea: the child fills a floor
+ *  themselves, room by room, and at 10 they group into one floor worth 10. The
+ *  deck gate holds Next until the floor is made (onDone). */
+const PV_CLAY = "#E4572E", PV_CLAYD = "#BC3F1B", PV_GLOW = "#FFCB4D", PV_TEAL = "#0E7C7B", PV_TEALD = "#0A5A58", PV_PURPLE = "#7A4FB5", PV_PURPLED = "#553475", PV_INK = "#2b3350";
+
+function PvFillFloorPanel({ onDone }: { onDone: () => void }) {
+  const [rooms, setRooms] = useState(0);
+  const [made, setMade] = useState(false);
+  const add = () => {
+    if (made) return;
+    const n = Math.min(10, rooms + 1);
+    setRooms(n);
+    if (n >= 10) { setMade(true); setTimeout(onDone, 500); }
+  };
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      {!made ? (
+        <>
+          <div className="text-center font-extrabold" style={{ fontSize: 15, color: PV_INK }}>
+            Tap to drop rooms. Fill 10 to make a floor!
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 44px)", gridTemplateRows: "repeat(2, 44px)", gap: 8, padding: 12, borderRadius: 16, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <div key={i} style={{ borderRadius: 8, background: i < rooms ? PV_CLAY : "#eef1f7", border: i < rooms ? `2px solid ${PV_CLAYD}` : "2px dashed #c3cadb", display: "grid", placeItems: "center", animation: i === rooms - 1 ? "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" : undefined }}>
+                {i < rooms ? <span style={{ width: 16, height: 16, borderRadius: 3, background: PV_GLOW }} /> : null}
+              </div>
+            ))}
+          </div>
+          <div style={{ fontWeight: 900, fontSize: 20, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
+            {rooms} <span style={{ color: PV_TEAL }}>/ 10 rooms</span>
+          </div>
+          <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_CLAY, color: "#fff", padding: "12px 26px", fontSize: 17, boxShadow: `0 5px 0 ${PV_CLAYD}`, border: 0, cursor: "pointer" }}>
+            + Add a room
+          </button>
+        </>
+      ) : (
+        <div className="flex flex-col items-center gap-3" style={{ animation: "li-pop .4s cubic-bezier(.34,1.56,.64,1) both" }}>
+          <div style={{ display: "flex", gap: 3, padding: 8, borderRadius: 12, background: PV_TEAL, border: `3px solid ${PV_TEALD}` }}>
+            {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ width: 18, height: 28, borderRadius: 3, background: PV_GLOW }} />)}
+          </div>
+          <div className="text-center font-extrabold" style={{ fontSize: 18, color: PV_TEAL }}>
+            10 rooms made 1 FLOOR, worth <span style={{ color: PV_TEAL }}>10</span>! 🎉
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── tower · tap 10 floors → they group into 1 tower (make a HUNDRED) ────────
+ *  The Grade-2 unitising move, one level up from pv-fill-floor: the child
+ *  stacks 10 floors themselves and at 10 they group into one tower worth 100.
+ *  Same gate contract — Next holds until the tower is made (onDone). */
+function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
+  const [floors, setFloors] = useState(0);
+  const [made, setMade] = useState(false);
+  const add = () => {
+    if (made) return;
+    const n = Math.min(10, floors + 1);
+    setFloors(n);
+    if (n >= 10) { setMade(true); setTimeout(onDone, 500); }
+  };
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      {!made ? (
+        <>
+          <div className="text-center font-extrabold" style={{ fontSize: 15, color: PV_INK }}>
+            Tap to stack floors. Fill 10 to make a tower!
+          </div>
+          <div style={{ display: "flex", flexDirection: "column-reverse", gap: 4, padding: 10, borderRadius: 14, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <div key={i} style={{ width: 156, height: 18, borderRadius: 5, background: i < floors ? PV_TEAL : "#eef1f7", border: i < floors ? `2px solid ${PV_TEALD}` : "2px dashed #c3cadb", display: "flex", gap: 4, alignItems: "center", justifyContent: "center", animation: i === floors - 1 ? "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" : undefined }}>
+                {i < floors ? Array.from({ length: 5 }, (_, w) => <span key={w} style={{ width: 9, height: 9, borderRadius: 2, background: PV_GLOW }} />) : null}
+              </div>
+            ))}
+          </div>
+          <div style={{ fontWeight: 900, fontSize: 20, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
+            {floors} <span style={{ color: PV_TEAL }}>/ 10 floors</span>
+          </div>
+          <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_TEAL, color: "#fff", padding: "12px 26px", fontSize: 17, boxShadow: `0 5px 0 ${PV_TEALD}`, border: 0, cursor: "pointer" }}>
+            + Add a floor
+          </button>
+        </>
+      ) : (
+        <div className="flex flex-col items-center gap-3" style={{ animation: "li-pop .4s cubic-bezier(.34,1.56,.64,1) both" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: 6, borderRadius: 10, background: PV_PURPLE, border: `3px solid ${PV_PURPLED}` }}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <span key={i} style={{ display: "flex", gap: 3 }}>
+                {Array.from({ length: 5 }, (_, w) => <span key={w} style={{ width: 11, height: 6, borderRadius: 1, background: PV_GLOW }} />)}
+              </span>
+            ))}
+          </div>
+          <div className="text-center font-extrabold" style={{ fontSize: 18, color: PV_PURPLE }}>
+            10 floors made 1 TOWER, worth <span style={{ color: PV_PURPLE }}>100</span>! 🎉
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
@@ -388,4 +492,6 @@ export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => v
   "shootout-read-jump": ReadJumpPanel,
   "shootout-pick-player": PickPlayerPanel,
   "shootout-build-club": BuildClubPanel,
+  "pv-fill-floor": PvFillFloorPanel,
+  "pv-fill-tower": PvFillTowerPanel,
 };

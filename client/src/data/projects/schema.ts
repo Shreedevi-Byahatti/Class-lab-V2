@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -527,6 +527,29 @@ const CandyConfig = z
     { message: "candy create-mode needs `chooseFrom` with ≥ 1 number, each ≥ 2", path: ["chooseFrom"] },
   );
 
+/** stageConfig for a "tower" task — Grade-2 place value ("Maya's Tower Crew").
+ *  Kept in lockstep with `TowerConfig` in lib/blockly/stages/TowerStage.tsx. */
+const TowerConfig = z
+  .object({
+    mode: z.enum(["build", "compare", "create"]).optional(),
+    target: z.number().int().min(1).max(999).optional(),
+    preload: z.number().int().min(0).max(9).optional(),
+    twoDigit: z.boolean().optional(),
+    holdTopOut: z.boolean().optional(),
+    compareA: z.number().int().min(1).max(999).optional(),
+    compareB: z.number().int().min(1).max(999).optional(),
+    chooseFrom: z.array(z.number().int().min(1).max(999)).optional(),
+    builderName: z.string().max(24).optional(),
+    ambient: z.boolean().optional(),
+    earnTopOut: z.boolean().optional(),
+  })
+  .strict()
+  .refine((d) => d.mode === "compare" || d.mode === "create" || d.target != null, { message: "tower build mode needs a target" })
+  .refine((d) => d.mode !== "create" || (Array.isArray(d.chooseFrom) && d.chooseFrom.length > 0), { message: "tower create mode needs a non-empty chooseFrom" })
+  .refine((d) => d.mode === "compare" || d.preload == null || (d.target ?? 0) > d.preload, { message: "tower preload must be less than target (else the build soft-locks)" })
+  .refine((d) => d.mode !== "compare" || (d.compareA != null && d.compareB != null), { message: "tower compare mode needs compareA and compareB" })
+  .refine((d) => d.mode !== "compare" || d.compareA !== d.compareB, { message: "tower compare needs two different numbers" });
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -749,6 +772,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   sink: SinkConfig,
   pizza: PizzaConfig,
   candy: CandyConfig,
+  tower: TowerConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };
@@ -797,7 +821,9 @@ const TheoryFigure = z.union([
   // An illustrated, animated objective / recap board (Tiny's Candy Shop bookends):
   // the night's ideas as pictured rows — a graphical replacement for the flat
   // "Today you'll learn / learned" text slides.
-  z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]) }),
+  z.object({ kind: z.literal("placeValue"), hundreds: z.number().int().min(0).max(9), tens: z.number().int().min(0).max(9), ones: z.number().int().min(0).max(9) }),
+  z.object({ kind: z.literal("placeChart"), hundreds: z.number().int().min(0).max(9).optional(), tens: z.number().int().min(0).max(9).optional(), ones: z.number().int().min(0).max(9).optional(), worth: z.boolean().optional() }),
+  z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]), board: z.enum(["candy", "tower"]).optional() }),
 ]);
 
 const TheoryBeat = z.object({
@@ -842,6 +868,11 @@ const TheoryBeat = z.object({
     .object({
       term: z.string().optional(),
       image: z.string().optional(),
+      /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
+       *  place-value house style): flat SVG drawn from the shared primitives,
+       *  shown in the explainer's visual slot. Free-form key (a bad key renders
+       *  nothing rather than crashing a live classroom). */
+      diagram: z.string().optional(),
       /** Real Blockly render: a workspace serialization (same shape as
        *  solutionBlocks) shown as the ACTUAL palette block(s), not stylized art —
        *  rendered offscreen to an inline SVG in the explainer's visual slot. */
