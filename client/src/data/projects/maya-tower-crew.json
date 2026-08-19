@@ -15,7 +15,7 @@
       "Build a 2- and 3-digit number from hundreds, tens and ones",
       "Read a number in expanded form (200 + 30 + 4)",
       "Show why zero holds a place (406 is not forty-six)",
-      "Catch and fix a place-value mistake",
+      "Catch a place-value mistake",
       "Compare two numbers by the biggest place first"
     ],
     "concepts": [
@@ -30,56 +30,16 @@
   "tasks": [
     {
       "id": "meet-crew",
-      "title": "Opening day!",
-      "stepType": "story",
+      "title": "Today's plan",
+      "stepType": "teach",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "It's opening day! Meet the crew and learn the big rule.",
+      "instructions": "See today's plan and how big each number can be.",
       "theory": {
-        "title": "Opening day!",
-        "body": "Maya's crew builds the city. You run the crane!",
+        "title": "Today's plan",
+        "body": "Meet your numbers: rooms, floors and towers.",
         "beats": [
-          {
-            "type": "story",
-            "caption": "🏗️ It's **opening day** at Maya's crew!",
-            "say": "It's opening day! The city needs new buildings. Today you drive the crane. Bo the puppy will help. Let's build!",
-            "imageDescription": "Maya the girl engineer in a mustard hard hat waving at an empty building lot with a tall crane, a pale mint sky, purple city buildings behind.",
-            "image": "/tiny/tower/maya-hello.jpg",
-            "teacherNote": "Mission hook. The child runs the crane; Bo the pup is the learner they help all lesson. Name the three units: ROOMS, FLOORS, TOWERS."
-          },
-          {
-            "type": "story",
-            "caption": "The big rule: **10 makes 1** 🏢",
-            "say": "Here is the big rule. 10 rooms make 1 floor. 10 floors make 1 tower. Rooms, floors, towers!",
-            "imageDescription": "Ten small orange room-crates in two rows of five joining into one solid apartment floor, a crane hook above, sparkles.",
-            "image": "/tiny/tower/trade-floor.jpg",
-            "teacherNote": "Grouping into tens is faster than counting by ones. Name both jumps: 10 rooms = 1 floor, 10 floors = 1 tower."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "A room, a floor, a **tower**",
-              "text": "A room is a ONE. A floor is a TEN. A tower is a HUNDRED. Each one is 10 of the one before it.",
-              "diagram": "pv-recap-hundreds"
-            },
-            "teacherNote": "THE bridge line, on screen so the child sees it: room = one, floor = ten, tower = hundred. This links the crane words to the maths words used in every chart."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your job today 🏗️",
-              "text": "You're the crane driver! Each plan is a new number to build. Learn the crew's tricks and fill the whole city.",
-              "points": [
-                "🧱 Make a floor: 10 rooms make 1 floor",
-                "🏢 Make a tower: 10 floors make 1 tower",
-                "0️⃣ Zero holds a place: 406 is not 46",
-                "🔍 Compare: the biggest place wins"
-              ],
-              "pointsLayout": "journey"
-            },
-            "teacherNote": "The objective roadmap in the house style (a journey, like the catalogue's strong lessons), replacing the old dense learn-board. Point at each stop; you circle back to these in the final recap."
-          },
           {
             "type": "question",
             "caption": "How many **rooms** make **1 floor**?",
@@ -104,6 +64,30 @@
               }
             ],
             "teacherNote": "BASELINE guess, re-asked at the end so the child answers it again from knowledge. A wrong guess is curiosity, never failure."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A room, a floor, a **tower**",
+              "text": "A room is a ONE. A floor is a TEN. A tower is a HUNDRED. Each one is 10 of the one before it.",
+              "diagram": "pv-recap-hundreds"
+            },
+            "teacherNote": "THE bridge line, on screen so the child sees it: room = one, floor = ten, tower = hundred. This links the crane words to the maths words used in every chart."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your job today 🏗️",
+              "text": "You're the crane driver! Each plan is a new number to build. Learn the crew's tricks and fill the whole city.",
+              "points": [
+                "🧱 Make floors out of rooms",
+                "🏢 Make towers out of floors",
+                "0️⃣ Give zero its own place",
+                "🔍 Compare, biggest place first"
+              ],
+              "pointsLayout": "journey"
+            },
+            "teacherNote": "The objective roadmap in the house style (a journey, like the catalogue's strong lessons), replacing the old dense learn-board. Point at each stop; you circle back to these in the final recap."
           }
         ]
       },
@@ -178,15 +162,6 @@
         "body": "32 is 3 floors and 2 rooms.",
         "beats": [
           {
-            "type": "concept",
-            "explainer": {
-              "term": "**32** is 3 floors and 2 rooms",
-              "text": "30 + 2 = 32. The first digit, 3, counts the floors.",
-              "diagram": "pv-num-32"
-            },
-            "teacherNote": "The tens digit = number of floors. ASK before building: how many floors will 32 need? (3)"
-          },
-          {
             "type": "question",
             "caption": "Bo says: \"**32** needs **3 floors**.\" Is Bo right?",
             "say": "Bo is learning to read numbers. Check his work. Is he right this time?",
@@ -212,18 +187,28 @@
             "teacherNote": "Bo's FIRST claim, and it's RIGHT. This builds Bo's credibility so 'is Bo right?' is a real question later. Three options force placing the digit, not a coin flip."
           },
           {
+            "type": "concept",
+            "explainer": {
+              "term": "**32** is 3 floors and 2 rooms",
+              "text": "30 + 2 = 32. The first digit, 3, counts the floors.",
+              "diagram": "pv-num-32"
+            },
+            "teacherNote": "The tens digit = number of floors. ASK before building: how many floors will 32 need? (3)"
+          },
+          {
             "type": "story",
             "caption": "Build **32** 🏢",
             "say": "Now build 32! Get 3 floors and 2 rooms.",
             "imageDescription": "A growing orange apartment building with three floors of windows and two loose rooms, Maya beside it.",
             "image": "/tiny/tower/build-order.jpg",
-            "teacherNote": "PRACTICE. The child hand-taps a full 10 rooms to make floor 1 (~10 taps), then the crane bundles floors 2 and 3, then 2 rooms. Let the child lead."
+            "teacherNote": "PRACTICE. 8 rooms are preloaded, so the child taps 2 to finish floor 1, then the crane bundles floors 2 and 3, then 2 rooms (~6 taps). Floor-making was mastered at build-14; here the child leads with floors."
           }
         ]
       },
       "stageConfig": {
         "mode": "build",
-        "target": 32
+        "target": 32,
+        "preload": 8
       },
       "conceptIds": [
         "place-value"
@@ -301,28 +286,28 @@
           },
           {
             "type": "question",
-            "caption": "In **234**, how many **towers**?",
-            "say": "Look at 234. The first digit is the towers. How many towers?",
+            "caption": "Now a NEW number: in **462**, how many **towers**?",
+            "say": "New number! In 462, the first digit is the towers. How many towers?",
             "options": [
               {
-                "label": "2 towers",
-                "correct": true,
-                "feedback": "Yes! The first digit, 2, is in the towers place, so 2 towers, which is 200."
-              },
-              {
                 "label": "4 towers",
-                "correct": false,
-                "feedback": "4 is the LAST digit, that is the rooms. The first digit, 2, is the towers.",
-                "misconception": "reads the ones digit as the hundreds"
+                "correct": true,
+                "feedback": "Yes! The first digit, 4, is in the towers place, so 4 towers, which is 400."
               },
               {
-                "label": "3 towers",
+                "label": "6 towers",
                 "correct": false,
-                "feedback": "3 sits in the middle, that is the floors. The towers are the first digit, 2.",
-                "misconception": "off by one place, tens instead of hundreds"
+                "feedback": "6 is the MIDDLE digit, that is the floors. The towers are the first digit, 4.",
+                "misconception": "reads the tens digit as the hundreds"
+              },
+              {
+                "label": "2 towers",
+                "correct": false,
+                "feedback": "2 is the LAST digit, that is the rooms. The first digit, 4, is the towers.",
+                "misconception": "reads the ones digit as the hundreds"
               }
             ],
-            "teacherNote": "Places the hundreds digit before building. A check on 234, not a copy of the chart."
+            "teacherNote": "Applies 3-digit reading to a NEW number (462), not the 234 taught on the slide before, so it is a real check and not a copy."
           },
           {
             "type": "story",
@@ -525,7 +510,7 @@
             "type": "concept",
             "explainer": {
               "term": "Compare from the **biggest place**",
-              "text": "To compare 340 and 380, start with the towers. Both have 3. Then check the floors: 8 beats 4, so 380 is more.",
+              "text": "Start with the towers. More towers wins! 340 and 380 both have 3 towers, so check the floors: 8 beats 4, so 380 is more.",
               "diagram": "pv-compare-340-380"
             },
             "teacherNote": "WORKED EXAMPLE on 340 vs 380 (biggest place first). The quick check below uses a fresh pair."
@@ -665,28 +650,28 @@
           },
           {
             "type": "question",
-            "caption": "**253** is the same as which?",
-            "say": "253 has 2 towers, 5 floors, 3 rooms. Which one is the same as 253?",
+            "caption": "**425** is the same as which?",
+            "say": "425 has 4 towers, 2 floors, 5 rooms. Which one is the same as 425?",
             "options": [
               {
-                "label": "2 + 5 + 3",
+                "label": "4 + 2 + 5",
                 "correct": false,
-                "feedback": "Do not forget the places! The 2 is 200 and the 5 is 50, not just 2 and 5.",
+                "feedback": "Do not forget the places! The 4 is 400 and the 2 is 20, not just 4 and 2.",
                 "misconception": "ignores place value in expanded form"
               },
               {
-                "label": "200 + 50 + 3",
+                "label": "400 + 20 + 5",
                 "correct": true,
-                "feedback": "Yes! 200 for the towers, 50 for the floors, 3 for the rooms. That is 253."
+                "feedback": "Yes! 400 for the towers, 20 for the floors, 5 for the rooms. That is 425."
               },
               {
-                "label": "200 + 500 + 3",
+                "label": "400 + 200 + 5",
                 "correct": false,
-                "feedback": "The 5 is in the floors place, so it is 50, not 500. So 200 + 50 + 3.",
+                "feedback": "The 2 is in the floors place, so it is 20, not 200. So 400 + 20 + 5.",
                 "misconception": "reads the tens digit as hundreds"
               }
             ],
-            "teacherNote": "Expanded form, a stated outcome the child now performs. New number, no chart to copy."
+            "teacherNote": "Expanded form on a fresh number (425), not the 253 modelled in the create step. No chart to copy."
           },
           {
             "type": "question",

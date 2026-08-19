@@ -828,6 +828,31 @@ function pvFlat(x: number, y: number, size = 88) {
     </g>
   );
 }
+// A TEN drawn as the crane game draws it: a horizontal teal FLOOR bar with lit windows
+// (not a vertical Dienes rod), so the diagram matches the thing the child builds.
+function pvFloor(x: number, y: number, w = 30, h = 11, key?: number) {
+  const segs = Math.max(3, Math.round(w / 6.5)), pad = 1.8, sw = (w - pad * 2) / segs;
+  return (
+    <g key={key}>
+      <rect x={x} y={y} width={w} height={h} rx={2.4} fill={PV_T} stroke={PV_T_S} strokeWidth={1.2} />
+      {Array.from({ length: segs }, (_, i) => <rect key={i} x={x + pad + i * sw + 0.7} y={y + pad} width={sw - 1.4} height={h - pad * 2} rx={0.9} fill="#37b0a5" />)}
+    </g>
+  );
+}
+function pvFloorsStack(n: number, cx: number, yBottom: number, w = 30, fh = 8, gap = 1.6) {
+  return <>{Array.from({ length: n }, (_, i) => pvFloor(cx - w / 2, yBottom - (i + 1) * (fh + gap), w, fh, i))}</>;
+}
+// A HUNDRED drawn as a tall purple TOWER with a window grid (not a square Dienes flat).
+function pvTower(x: number, y: number, w = 18, h = 34, key?: number) {
+  const cols = 3, rows = Math.max(4, Math.round((h - 4) * cols / (w - 4)));
+  const pad = 2.4, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows;
+  return (
+    <g key={key}>
+      <rect x={x} y={y} width={w} height={h} rx={2.8} fill={PV_H} stroke={PV_H_S} strokeWidth={1.4} />
+      {Array.from({ length: cols * rows }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return <rect key={i} x={x + pad + c * cw + cw * 0.2} y={y + pad + r * ch + ch * 0.2} width={cw * 0.6} height={ch * 0.6} rx={0.7} fill={(r + c) % 3 ? "#6a41a2" : "#ecd9ff"} />; })}
+    </g>
+  );
+}
 
 /** 10 small units group into 1 bigger unit (make a ten / make a hundred). */
 function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
@@ -836,7 +861,7 @@ function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
     <Frame w={512} h={198}>
       <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0)}>
-          {isTen ? pvUnitsGrid(10, 104, 50, 5, 18, 5) : pvRodsRow(10, 104, 46, 11, 4)}
+          {isTen ? pvUnitsGrid(10, 104, 50, 5, 18, 5) : pvFloorsStack(10, 104, 140, 34, 8)}
           <Caption cx={104} y={156} text={isTen ? "10 ones" : "10 tens"} />
         </g>
         <g style={fx("ld-rise", 0.35)}>
@@ -844,7 +869,7 @@ function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
           <HArrow x1={198} x2={316} y={98} color={PV_ARROW} />
         </g>
         <g style={fx("ld-pop", 0.55)}>
-          {isTen ? pvRod(402, 46, 18, 9) : pvFlat(366, 46, 92)}
+          {isTen ? pvFloor(378, 92, 66, 22) : pvTower(393, 44, 36, 98)}
           <Caption cx={isTen ? 411 : 412} y={156} text={isTen ? "1 ten = 10" : "1 hundred = 100"} />
         </g>
       </svg>
@@ -853,9 +878,9 @@ function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
 }
 
 function pvPlaceIcon(place: "hundreds" | "tens" | "ones", cx: number, topY: number) {
-  if (place === "hundreds") return pvFlat(cx - 13, topY, 26);
-  if (place === "tens") return pvRod(cx - 4.5, topY, 9, 2.4);
-  return pvUnit(cx - 9, topY + 4, 18);
+  if (place === "hundreds") return pvTower(cx - 8, topY, 16, 32);
+  if (place === "tens") return pvFloor(cx - 15, topY + 13, 30, 11);
+  return pvUnit(cx - 9, topY + 9, 18);
 }
 
 function PvPlaceBox({ cx, digit, place, color, stroke, value, ph }: { cx: number; digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }) {
@@ -952,8 +977,8 @@ function PvRecap({ top }: { top: "ten" | "hundred" }) {
   const kinds = top === "hundred" ? (["one", "ten", "hundred"] as const) : (["one", "ten"] as const);
   const draw = (k: "one" | "ten" | "hundred", cx: number) => {
     if (k === "one") return <>{pvUnit(cx - 12, 112, 24)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_O}>= 1</text><Caption cx={cx} y={183} text="one" /></>;
-    if (k === "ten") return <>{pvRod(cx - 8, 44, 16, 9.2)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_T}>= 10</text><Caption cx={cx} y={183} text="ten" /></>;
-    return <>{pvFlat(cx - 33, 70, 66)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_H}>= 100</text><Caption cx={cx} y={183} text="hundred" /></>;
+    if (k === "ten") return <>{pvFloor(cx - 24, 118, 48, 18)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_T}>= 10</text><Caption cx={cx} y={183} text="ten" /></>;
+    return <>{pvTower(cx - 18, 40, 36, 96)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_H}>= 100</text><Caption cx={cx} y={183} text="hundred" /></>;
   };
   return (
     <Frame w={512} h={198}>

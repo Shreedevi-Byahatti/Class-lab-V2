@@ -239,8 +239,10 @@ export function TowerCrewGame({
   const merging: Merging = s.merging || (live ? null : (phase || null) as Merging);
   const target_ = tgt();
   const shown = merging ? count - 1 : count;
-  const ones = merging ? (shown % 10) + 1 : count % 10;
-  const tens = merging === "building" ? 9 : (merging ? Math.floor(shown / 10) % 10 : Math.floor(count / 10) % 10);
+  // during a floors→tower merge the truth is 10 floors + 0 rooms (not the rooms→floor
+  // maths of 9 floors + 10 rooms), so the plate reads an honest 0 towers / 10 floors / 0 rooms.
+  const ones = merging === "building" ? 0 : merging ? (shown % 10) + 1 : count % 10;
+  const tens = merging === "building" ? 10 : (merging ? Math.floor(shown / 10) % 10 : Math.floor(count / 10) % 10);
   const hundreds = merging ? Math.floor(shown / 100) : Math.floor(count / 100);
 
   const frameBase = GY - tens * SLAB_STEP;
@@ -406,8 +408,8 @@ export function TowerCrewGame({
         <div style={abs({ left: MAST_L, top: frameTop, width: 12, height: mastH, background: "repeating-linear-gradient(180deg, #f5a623 0 12px, #2f2a26 12px 24px)", transition: "top .32s cubic-bezier(.22,.8,.36,1)" })} />
         <div style={abs({ left: MAST_R, top: frameTop, width: 12, height: mastH, background: "repeating-linear-gradient(180deg, #f5a623 0 12px, #2f2a26 12px 24px)", transition: "top .32s cubic-bezier(.22,.8,.36,1)" })} />
 
-        {/* room slots */}
-        {slotList.map((sl, i) => (
+        {/* room slots (hidden during a floors→tower merge: a tower has no loose rooms) */}
+        {merging !== "building" && slotList.map((sl, i) => (
           <div key={"s" + i} style={abs({ left: sl.left, top: sl.top, width: 30, height: 30, borderRadius: 5, background: sl.bg, border: sl.border, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", animation: sl.anim })}>
             <div style={room(sl.win)} />
           </div>
