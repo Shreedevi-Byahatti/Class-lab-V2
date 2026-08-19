@@ -86,15 +86,15 @@
             "say": "Quick guess! How many rooms make 1 floor?",
             "options": [
               {
-                "label": "10 rooms",
-                "correct": true,
-                "feedback": "Great guess! 10 rooms fill up and become 1 floor. You will PROVE it in a moment."
-              },
-              {
                 "label": "2 rooms",
                 "correct": false,
                 "feedback": "Lots of people guess that! A floor needs a full 10 rooms. Watch the crane fill them.",
                 "misconception": "does not yet know a ten is made of ten ones"
+              },
+              {
+                "label": "10 rooms",
+                "correct": true,
+                "feedback": "Great guess! 10 rooms fill up and become 1 floor. You will PROVE it in a moment."
               },
               {
                 "label": "100 rooms",
@@ -192,11 +192,6 @@
             "say": "Bo is learning to read numbers. Check his work. Is he right this time?",
             "options": [
               {
-                "label": "Yes, 3 floors!",
-                "correct": true,
-                "feedback": "You checked Bo, and he's right! The 3 sits in the floors place, so 3 floors, which is 30."
-              },
-              {
                 "label": "No, 3 rooms",
                 "correct": false,
                 "feedback": "The rooms are the LAST digit. The first digit, 3, counts floors. Bo got this one right.",
@@ -207,6 +202,11 @@
                 "correct": false,
                 "feedback": "Towers come with 3-digit numbers. 32 has only floors and rooms, so the 3 is floors.",
                 "misconception": "confuses the tens place with the hundreds place"
+              },
+              {
+                "label": "Yes, 3 floors!",
+                "correct": true,
+                "feedback": "You checked Bo, and he's right! The 3 sits in the floors place, so 3 floors, which is 30."
               }
             ],
             "teacherNote": "Bo's FIRST claim, and it's RIGHT. This builds Bo's credibility so 'is Bo right?' is a real question later. Three options force placing the digit, not a coin flip."
@@ -360,15 +360,15 @@
             "say": "406 is 4 towers, no floors, 6 rooms. If we skip the empty floors, does it shrink to 46? Guess first!",
             "options": [
               {
-                "label": "No, it stays 406",
-                "correct": true,
-                "feedback": "Right! The empty floors place still counts. A zero holds it, so the 4 towers stay put. It stays 406."
-              },
-              {
                 "label": "Yes, it becomes 46",
                 "correct": false,
                 "feedback": "Watch what happens next. If the floors place is just gone, the 4 towers fall down. We need a zero to hold the place.",
                 "misconception": "treats an empty place as nothing"
+              },
+              {
+                "label": "No, it stays 406",
+                "correct": true,
+                "feedback": "Right! The empty floors place still counts. A zero holds it, so the 4 towers stay put. It stays 406."
               },
               {
                 "label": "Yes, drop the empty part",
@@ -434,11 +434,6 @@
             "say": "Look where the 3 is standing in 340. Is Bo right this time?",
             "options": [
               {
-                "label": "No, it means 3 towers",
-                "correct": true,
-                "feedback": "You caught it! In 340 the 3 is in the towers place, so 3 towers, which is 300."
-              },
-              {
                 "label": "Yes, 3 rooms",
                 "correct": false,
                 "feedback": "Rooms are the LAST digit. The 3 is first, so it is 3 towers, not 3 rooms.",
@@ -449,6 +444,11 @@
                 "correct": false,
                 "feedback": "Close! But the 3 is in the FIRST spot of a 3-digit number, so it is towers, not floors.",
                 "misconception": "off by one place, tens instead of hundreds"
+              },
+              {
+                "label": "No, it means 3 towers",
+                "correct": true,
+                "feedback": "You caught it! In 340 the 3 is in the towers place, so 3 towers, which is 300."
               }
             ],
             "teacherNote": "Bo's WRONG claim. The 'floors' distractor catches a child who is one place off."
@@ -459,15 +459,15 @@
             "say": "Now check 507. Is Bo right this time, or not?",
             "options": [
               {
-                "label": "Yes, 5 towers!",
-                "correct": true,
-                "feedback": "Yes! In 507 the 5 is first, in the towers place. 5 towers is 500. Bo got this one right!"
-              },
-              {
                 "label": "No, 5 rooms",
                 "correct": false,
                 "feedback": "The 5 is the FIRST digit, so it is towers, not rooms. Bo is right this time.",
                 "misconception": "reads the first digit as the ones"
+              },
+              {
+                "label": "Yes, 5 towers!",
+                "correct": true,
+                "feedback": "Yes! In 507 the 5 is first, in the towers place. 5 towers is 500. Bo got this one right!"
               },
               {
                 "label": "No, 5 floors",
@@ -511,12 +511,12 @@
     },
     {
       "id": "compare-towers",
-      "title": "Who has more?",
+      "title": "Which is taller?",
       "stepType": "practice",
-      "stageType": "tower",
+      "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "Two buildings. Tap the one that is MORE.",
+      "instructions": "Read both numbers. Which one is more?",
       "theory": {
         "title": "Compare from the biggest place",
         "body": "Start with the biggest place, the towers.",
@@ -528,22 +528,42 @@
               "text": "To compare 340 and 380, start with the towers. Both have 3. Then check the floors: 8 beats 4, so 380 is more.",
               "diagram": "pv-compare-340-380"
             },
-            "teacherNote": "WORKED EXAMPLE on 340 vs 380. The game below uses a DIFFERENT pair so the child applies the method, not copies the answer."
+            "teacherNote": "WORKED EXAMPLE on 340 vs 380 (biggest place first). The quick check below uses a fresh pair."
           },
           {
             "type": "story",
-            "caption": "Who has **more**? 🔍",
-            "say": "Inspector Sam has 260 and 290. Both have 2 towers. Check the floors. Tap the bigger one!",
-            "imageDescription": "Sam the boy inspector in a white hard hat pointing between two orange buildings of different heights.",
+            "caption": "Inspector Sam checks two buildings 🔍",
+            "say": "Inspector Sam built 260 and 290. Both have 2 towers. Which one is taller?",
+            "imageDescription": "Sam the boy inspector in a white hard hat pointing between two tall orange buildings of almost the same height.",
             "image": "/tiny/tower/compare-two.jpg",
-            "teacherNote": "FRESH pair (260 vs 290), not the worked example. Same towers, so the floors decide: 290 is more. The child applies 'biggest place first' themselves."
+            "teacherNote": "A quick teacher-with-child moment: read both numbers and start at the biggest place. Same towers, so the floors decide."
+          },
+          {
+            "type": "question",
+            "caption": "Which is **more**: **260** or **290**?",
+            "say": "Both have 2 towers. Check the floors. Which is more?",
+            "options": [
+              {
+                "label": "260",
+                "correct": false,
+                "feedback": "Same towers, so check the floors: 290 has 9 floors, 260 has 6. 290 is more.",
+                "misconception": "picks the first number without comparing the floors"
+              },
+              {
+                "label": "290",
+                "correct": true,
+                "feedback": "Yes! Same 2 towers, so the floors decide: 9 floors beats 6 floors. 290 is more."
+              },
+              {
+                "label": "They are the same",
+                "correct": false,
+                "feedback": "They both have 2 towers, but the floors are different, so 290 is more.",
+                "misconception": "stops at the hundreds place and ignores the tens"
+              }
+            ],
+            "teacherNote": "Compare as a simple question (no game). Same towers, so the floors decide. Correct is B."
           }
         ]
-      },
-      "stageConfig": {
-        "mode": "compare",
-        "compareA": 260,
-        "compareB": 290
       },
       "conceptIds": [
         "place-value"
@@ -582,7 +602,14 @@
       },
       "stageConfig": {
         "mode": "create",
-        "chooseFrom": [124, 213, 250, 253, 305, 342]
+        "chooseFrom": [
+          124,
+          213,
+          250,
+          253,
+          305,
+          342
+        ]
       },
       "conceptIds": [
         "place-value",
@@ -614,13 +641,8 @@
           {
             "type": "question",
             "caption": "How many **rooms** make **1 floor**?",
-            "say": "You proved this at the start. How many rooms make 1 floor?",
+            "say": "Quick one! How many rooms make 1 floor?",
             "options": [
-              {
-                "label": "10 rooms",
-                "correct": true,
-                "feedback": "Yes! You proved it yourself: 10 rooms make 1 floor. And 10 floors make 1 tower."
-              },
               {
                 "label": "2 rooms",
                 "correct": false,
@@ -632,9 +654,14 @@
                 "correct": false,
                 "feedback": "A floor needs all 10 rooms, not 5.",
                 "misconception": "half the group size"
+              },
+              {
+                "label": "10 rooms",
+                "correct": true,
+                "feedback": "Yes! 10 rooms make 1 floor. And 10 floors make 1 tower."
               }
             ],
-            "teacherNote": "Re-asks the exact step-1 baseline guess, so the 'you proved it' payoff is measured, not just narrated."
+            "teacherNote": "A quick foundational recall to open the checkpoint: 10 rooms = 1 floor."
           },
           {
             "type": "question",
@@ -642,15 +669,15 @@
             "say": "253 has 2 towers, 5 floors, 3 rooms. Which one is the same as 253?",
             "options": [
               {
-                "label": "200 + 50 + 3",
-                "correct": true,
-                "feedback": "Yes! 200 for the towers, 50 for the floors, 3 for the rooms. That is 253."
-              },
-              {
                 "label": "2 + 5 + 3",
                 "correct": false,
                 "feedback": "Do not forget the places! The 2 is 200 and the 5 is 50, not just 2 and 5.",
                 "misconception": "ignores place value in expanded form"
+              },
+              {
+                "label": "200 + 50 + 3",
+                "correct": true,
+                "feedback": "Yes! 200 for the towers, 50 for the floors, 3 for the rooms. That is 253."
               },
               {
                 "label": "200 + 500 + 3",
@@ -692,11 +719,6 @@
             "say": "Start with the biggest place, the towers. Which number is more?",
             "options": [
               {
-                "label": "210",
-                "correct": true,
-                "feedback": "Yes! 210 has 2 towers. 198 has only 1 tower. More towers wins, even if 198's other digits look big."
-              },
-              {
                 "label": "198",
                 "correct": false,
                 "feedback": "198 has bigger floors and rooms, but only 1 tower. 210 has 2 towers. Towers come first!",
@@ -707,6 +729,11 @@
                 "correct": false,
                 "feedback": "They are different. 210 has 2 towers, 198 has 1. So 210 is more.",
                 "misconception": "does not compare by place"
+              },
+              {
+                "label": "210",
+                "correct": true,
+                "feedback": "Yes! 210 has 2 towers. 198 has only 1 tower. More towers wins, even if 198's other digits look big."
               }
             ],
             "teacherNote": "Compare decided at the HUNDREDS place, where the lower digits mislead. This is where 'biggest place first' really matters."
@@ -748,15 +775,6 @@
             "imageDescription": "Bo the golden crane-pup in a yellow hard hat sitting up proudly, one paw raised pointing at a finished tower he just read, Maya kneeling beside him with a happy thumbs-up.",
             "image": "/tiny/tower/bo-reads.jpg",
             "teacherNote": "Closes the teach-the-learner loop: Bo, who was unsure and made mistakes, now reads a fresh 3-digit number correctly because the child helped him. This is the emotional payoff of the checker arc."
-          },
-          {
-            "type": "recap",
-            "explainer": {
-              "term": "You **proved** your guess! 🏆",
-              "text": "10 rooms make a floor. 10 floors make a tower. Each place is 10 times bigger than the one before it.",
-              "diagram": "pv-recap-hundreds"
-            },
-            "teacherNote": "Callback to the opening guess (10 rooms = 1 floor) and the whole ladder: 1, 10, 100, each step up is 10 times bigger."
           },
           {
             "type": "recap",
