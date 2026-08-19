@@ -394,7 +394,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.scene && !beat.image && !beat.figure && !beat.explainer && !beat.recipe && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.figure && !beat.explainer && !beat.recipe && !beat.interaction && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"

@@ -75,7 +75,6 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Make a floor yourself! ✋",
             "say": "The first plan says 14. First, make a floor. Tap 10 rooms and watch!",
             "interaction": "pv-fill-floor",
             "teacherNote": "HANDS-ON foundation (discovery #1): the child drops 10 rooms one by one and watches them group into 1 teal floor. Next stays LOCKED until they make the floor."
@@ -196,7 +195,6 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Make a **tower**! ✋",
             "say": "Now the biggest one yet! Stack 10 floors together. They make 1 tower. A tower is 1 hundred!",
             "interaction": "pv-fill-tower",
             "teacherNote": "THE Grade-2 star (discovery #2), one level up from make-a-ten. The child stacks 10 teal floors and they group into 1 purple tower (worth 100). Say it as they tap: ten tens make ONE hundred. Next stays locked until they make the tower."
