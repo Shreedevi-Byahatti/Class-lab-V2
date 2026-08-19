@@ -1,0 +1,44 @@
+/** Standalone preview of the objective JOURNEY slide (house style), one per page. Dev only. */
+import "./index.css";
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ExplainerSlide } from "@/components/concepts/ConceptBeats";
+
+const slides: Record<string, Record<string, unknown>> = {
+  objective: {
+    term: "Your job today 🏗️",
+    text: "You're the crane driver! Each plan is a new number to build. Learn the crew's tricks and fill the whole city.",
+    points: [
+      "🧱 Make a floor: 10 rooms make 1 floor",
+      "🏢 Make a tower: 10 floors make 1 tower",
+      "0️⃣ Zero holds a place: 406 is not 46",
+      "🔍 Compare: the biggest place wins",
+    ],
+    pointsLayout: "journey",
+  },
+  recap: {
+    term: "Look what you can do now! 🏆",
+    text: "You built a whole city of numbers. Say each power out loud, like a real Tower Crew engineer!",
+    points: [
+      "🧱 You made floors: 10 rooms make 1 floor",
+      "🏢 You made towers: 10 floors make 1 tower",
+      "0️⃣ You gave zero its own place",
+      "🔍 You compared by the biggest place",
+    ],
+    pointsLayout: "journey",
+  },
+};
+
+function App() {
+  const which = new URLSearchParams(location.search).get("s") || "objective";
+  const [cfg] = useState(slides[which] || slides.objective);
+  return (
+    <div style={{ minHeight: "100vh", background: "#eef3ef", display: "grid", placeItems: "center", padding: 24 }}>
+      <div style={{ width: 900, height: 600, background: "#fff", borderRadius: 20, boxShadow: "0 10px 30px rgba(40,80,60,.18)", overflow: "hidden", position: "relative" }}>
+        {/* @ts-expect-error preview passes plain props */}
+        <ExplainerSlide {...cfg} />
+      </div>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

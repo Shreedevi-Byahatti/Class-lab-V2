@@ -67,14 +67,18 @@
           },
           {
             "type": "concept",
-            "caption": "Your job today! 🏗️",
-            "say": "Your job: build the number on each plan. Fill the city and be a Tower Crew star!",
-            "figure": {
-              "kind": "learnBoard",
-              "variant": "objective",
-              "board": "tower"
+            "explainer": {
+              "term": "Your job today 🏗️",
+              "text": "You're the crane driver! Each plan is a new number to build. Learn the crew's tricks and fill the whole city.",
+              "points": [
+                "🧱 Make a floor: 10 rooms make 1 floor",
+                "🏢 Make a tower: 10 floors make 1 tower",
+                "0️⃣ Zero holds a place: 406 is not 46",
+                "🔍 Compare: the biggest place wins"
+              ],
+              "pointsLayout": "journey"
             },
-            "teacherNote": "The objective board is the lesson's 'I can'. Keep narration short, the three tiles do the talking. You circle back to this board in the final celebration."
+            "teacherNote": "The objective roadmap in the house style (a journey, like the catalogue's strong lessons), replacing the old dense learn-board. Point at each stop; you circle back to these in the final recap."
           },
           {
             "type": "question",
@@ -756,13 +760,18 @@
           },
           {
             "type": "recap",
-            "caption": "Look what you can do now! 🏆",
-            "figure": {
-              "kind": "learnBoard",
-              "variant": "recap",
-              "board": "tower"
+            "explainer": {
+              "term": "Look what you can do now! 🏆",
+              "text": "You built a whole city of numbers. Say each power out loud, like a real Tower Crew engineer!",
+              "points": [
+                "🧱 You made floors: 10 rooms make 1 floor",
+                "🏢 You made towers: 10 floors make 1 tower",
+                "0️⃣ You gave zero its own place",
+                "🔍 You compared by the biggest place"
+              ],
+              "pointsLayout": "journey"
             },
-            "teacherNote": "Visible learning summary, mirroring the objective board from step 1. Point to each thing the child can now do."
+            "teacherNote": "The recap roadmap in the house style, mirroring the step-1 objective journey. Point at each stop and ask 'where did we use this?'"
           },
           {
             "type": "story",
