@@ -37,6 +37,14 @@ const JOBS = {
   // canvas. Empty of any crane/person/text; a clear paved plaza across the bottom for the
   // Maya sprite to stand on.
   "rail-city": { aspect: "9:16", scene: `A cozy, richly detailed 3D cartoon EVENING CITY NEIGHBOURHOOD background for a children's game, portrait orientation, completely EMPTY of any crane, person, vehicle or text. A friendly cluster of FINISHED clay-orange apartment TOWERS of different heights fills the middle and upper background, hundreds of warm GLOWING yellow windows lit up, a few tiny cozy rooftop gardens and water tanks. Between the towers a small green pocket PARK with one round tree and a soft street lamp. The sky is a deep dusk blue fading to warm peach near the horizon with a soft round moon and a scatter of gentle stars, strings of tiny warm fairy-lights between buildings. The lower fifth is a clean warm paved PLAZA with a low planter, kept open and clear across the CENTER and LEFT for a character to stand. Warm inviting glow, gentle depth of field, soft bokeh lights.` },
+  // A HUNDREDS build (for build-234 + the create step): a genuinely TALL multi-tower build,
+  // so a 3-digit number never reuses the single-room build-order image.
+  "build-tall":     { refKey: "maya-hello", scene: `${MAYA}, smiling and pointing proudly up at a TALL apartment tower under construction — many stacked clay-orange floors of warm glowing windows rising high into the sky, with a second tall finished tower close beside it — as a big yellow tower crane lifts a glowing clay-orange block near the very top; a busy cozy construction lot below, warm afternoon light, gentle golden glow.` },
+  // Bo the crane-pup FINALLY reads a number right (lesson's teach-the-learner payoff).
+  "bo-reads":       { refKey: "catch-mistake-bo", scene: `Bo, the same cute fluffy golden-tan puppy wearing a little yellow hard hat, now sitting up VERY PROUDLY and happily with a big bright smile and sparkling eyes, one front paw raised pointing confidently up at a tall finished clay-orange apartment tower he has just read correctly; ${MAYA} kneeling beside him giving a warm cheerful thumbs-up and a proud smile; warm golden late-afternoon construction-site light, gentle celebratory glow.` },
+  // Compare step: two towers of ALMOST-equal height so the child must count the floors,
+  // not pick the obviously-taller one by silhouette (replaces the old very-different pair).
+  "compare-two":    { scene: `${SAM}, standing between TWO clay-orange apartment towers of ALMOST the SAME height — both fairly tall with many floors of warm glowing windows, the RIGHT tower only ONE floor taller than the LEFT one — looking up and carefully comparing them, one hand pointing at the slightly taller right tower; warm friendly construction site, soft city skyline behind, gentle golden light.` },
 };
 
 const OUT = new URL("../../client/public/tiny/tower/", import.meta.url);

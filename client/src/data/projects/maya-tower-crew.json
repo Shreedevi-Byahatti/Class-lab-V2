@@ -328,8 +328,8 @@
             "type": "story",
             "caption": "Build **234**! 🏗️",
             "say": "Your turn! Build 2 towers, 3 floors and 4 rooms. That's 234!",
-            "imageDescription": "A crane lowering a glowing orange room onto a tall building with two towers and three floors, the number plate counting up, Maya cheering.",
-            "image": "/tiny/tower/build-order.jpg",
+            "imageDescription": "Maya smiling and pointing proudly up at two tall apartment towers under construction, a yellow crane lifting a clay-orange block near the top.",
+            "image": "/tiny/tower/build-tall.jpg",
             "teacherNote": "GUIDED 3-digit build. Now the crane delivers whole towers and floors, so it is a handful of taps, not 234. Read the finished number aloud: two hundred and thirty-four."
           }
         ]
@@ -574,8 +574,8 @@
             "type": "story",
             "caption": "Build **YOUR** number! 🏙️",
             "say": "Pick a number. Say it in towers, floors and rooms. Then build it. Your building joins the city!",
-            "imageDescription": "A crane lowering a glowing orange room onto a growing building, the number plate counting up, Maya cheering it on.",
-            "image": "/tiny/tower/build-order.jpg",
+            "imageDescription": "Maya pointing proudly up at two tall apartment towers she is building, a yellow crane lifting a block near the top, a busy construction lot below.",
+            "image": "/tiny/tower/build-tall.jpg",
             "teacherNote": "CAPSTONE. The child OWNS the number. 305 and 250 keep the zero-placeholder in play. Their building joins the CITY. The next step checks what they learned."
           }
         ]
@@ -745,8 +745,8 @@
             "type": "story",
             "caption": "**Bo** can read numbers now! 🐶",
             "say": "Look at Bo! He reads 428 all by himself: 4 towers, 2 floors, 8 rooms. He learned it from YOU. Good job, teacher!",
-            "imageDescription": "Bo the crane-pup in a yellow hard hat proudly reading a big number card that says 428, Maya giving him a high-five.",
-            "image": "/tiny/tower/catch-mistake-bo.jpg",
+            "imageDescription": "Bo the golden crane-pup in a yellow hard hat sitting up proudly, one paw raised pointing at a finished tower he just read, Maya kneeling beside him with a happy thumbs-up.",
+            "image": "/tiny/tower/bo-reads.jpg",
             "teacherNote": "Closes the teach-the-learner loop: Bo, who was unsure and made mistakes, now reads a fresh 3-digit number correctly because the child helped him. This is the emotional payoff of the checker arc."
           },
           {
