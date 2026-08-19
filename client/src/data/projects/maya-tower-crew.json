@@ -30,64 +30,32 @@
   "tasks": [
     {
       "id": "meet-crew",
-      "title": "Today's plan",
-      "stepType": "teach",
+      "title": "Meet your numbers",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "See today's plan and how big each number can be.",
+      "instructions": "Meet the three pieces you build with, and the grouping trick.",
       "theory": {
-        "title": "Today's plan",
-        "body": "Meet your numbers: rooms, floors and towers.",
+        "title": "Meet your numbers",
+        "body": "Rooms, floors and towers — and the trick to build big.",
         "beats": [
           {
-            "type": "question",
-            "caption": "How many **rooms** make **1 floor**?",
-            "say": "Quick guess! How many rooms make 1 floor?",
-            "options": [
-              {
-                "label": "2 rooms",
-                "correct": false,
-                "feedback": "Lots of people guess that! A floor needs a full 10 rooms. Watch the crane fill them.",
-                "misconception": "does not yet know a ten is made of ten ones"
-              },
-              {
-                "label": "10 rooms",
-                "correct": true,
-                "feedback": "Great guess! 10 rooms fill up and become 1 floor. You will PROVE it in a moment."
-              },
-              {
-                "label": "100 rooms",
-                "correct": false,
-                "feedback": "That is a whole tower! A floor is just 10 rooms.",
-                "misconception": "confuses the ten unit with the hundred unit"
-              }
-            ],
-            "teacherNote": "BASELINE guess, re-asked at the end so the child answers it again from knowledge. A wrong guess is curiosity, never failure."
+            "type": "story",
+            "caption": "You run the crane! 🏗️",
+            "say": "Welcome to the crew! Every number is a building you make. Big buildings all start the same way, by grouping. Let's meet the pieces you build with.",
+            "imageDescription": "A big friendly yellow tower crane lowering a glowing clay-orange room-block onto a half-built apartment floor, Maya smiling and pointing up, a warm construction site.",
+            "image": "/tiny/tower/build-order.jpg",
+            "teacherNote": "Warm re-entry from the story intro. Say the lesson's whole idea once: we build BIG numbers by GROUPING small pieces. Then meet the three units on the next slide."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "A room, a floor, a **tower**",
-              "text": "A room is a ONE. A floor is a TEN. A tower is a HUNDRED. Each one is 10 of the one before it.",
+              "text": "A room is a ONE. A floor is a TEN. A tower is a HUNDRED. Group 10 of one to make the next!",
               "diagram": "pv-recap-hundreds"
             },
-            "teacherNote": "THE bridge line, on screen so the child sees it: room = one, floor = ten, tower = hundred. This links the crane words to the maths words used in every chart."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your job today 🏗️",
-              "text": "You're the crane driver! Each plan is a new number to build. Learn the crew's tricks and fill the whole city.",
-              "points": [
-                "🧱 Make floors out of rooms",
-                "🏢 Make towers out of floors",
-                "0️⃣ Give zero its own place",
-                "🔍 Compare, biggest place first"
-              ],
-              "pointsLayout": "journey"
-            },
-            "teacherNote": "The objective roadmap in the house style (a journey, like the catalogue's strong lessons), replacing the old dense learn-board. Point at each stop; you circle back to these in the final recap."
+            "teacherNote": "THE foundation the whole lesson stands on: room = one, floor = ten, tower = hundred, and each is 10 of the one before. The ladder diagram uses the game's own shapes (a room, a teal floor bar, a tall tower). Next step: make a floor by hand."
           }
         ]
       },
