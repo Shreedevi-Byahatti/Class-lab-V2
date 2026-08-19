@@ -10,6 +10,8 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
+import { TowerLearnBoard } from "./TowerLearnBoard";
+import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
@@ -349,7 +351,13 @@ export function ConceptBeatsPlayer({
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
-            <LearnBoard variant={beat.figure.variant} />
+            beat.figure.board === "tower"
+              ? <TowerLearnBoard variant={beat.figure.variant} />
+              : <LearnBoard variant={beat.figure.variant} />
+          ) : beat.figure?.kind === "placeChart" ? (
+            // The place chart is its OWN full teaching slide (labelled columns +
+            // its own header), not a capped figure — fills the slide.
+            <PlaceChart hundreds={beat.figure.hundreds} tens={beat.figure.tens} ones={beat.figure.ones} worth={beat.figure.worth} />
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
@@ -786,6 +794,57 @@ function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheor
   );
 }
 
+/** One base-10 unit for the place-value figure: a TOWER (ten floors), a FLOOR
+ *  (ten rooms) or a single ROOM — the tower lesson's manipulative, drawn small. */
+function PVUnit({ kind }: { kind: "tower" | "floor" | "room" }) {
+  const clay = "#E4572E", clayD = "#BC3F1B", glow = "#FFCB4D";
+  if (kind === "tower") return (
+    <div style={{ width: 16, height: 40, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", gridTemplateRows: "repeat(5,1fr)", gap: 1, padding: 1.5 }}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ background: glow, borderRadius: 0.5 }} />)}
+    </div>
+  );
+  if (kind === "floor") return (
+    <div style={{ width: 40, height: 10, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 1.5, padding: 1.5 }}>
+      {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ background: glow }} />)}
+    </div>
+  );
+  return <div style={{ width: 12, height: 12, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", placeItems: "center" }}><span style={{ width: 5, height: 5, background: glow }} /></div>;
+}
+function PVGroup({ count, cap, sub, kind }: { count: number; cap: string; sub: string; kind: "tower" | "floor" | "room" }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-wrap items-end justify-center gap-1" style={{ maxWidth: 108, minHeight: 42 }}>
+        {count === 0
+          ? <span className="grid place-items-center" style={{ width: 40, height: 40, border: "2px dashed #c99a64", borderRadius: 6, color: "#b07a4e", fontWeight: 900 }}>0</span>
+          : Array.from({ length: count }, (_, i) => <PVUnit key={i} kind={kind} />)}
+      </div>
+      <div style={{ fontSize: 24, fontWeight: 900, lineHeight: 1, color: "#E4572E" }}>{count}</div>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1, color: "#0E7C7B" }}>{cap}</div>
+      <div style={{ fontSize: 9, fontWeight: 700, color: "#8a5a3a" }}>{sub}</div>
+    </div>
+  );
+}
+/** Place-value figure (Maya's Tower Crew): the number as base-10 towers/floors/
+ *  rooms + its expanded form, so a concept beat SHOWS the number (like bondScene
+ *  shows a bond). An empty (0) group teaches the zero placeholder. */
+function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: number; ones: number }) {
+  const n = hundreds * 100 + tens * 10 + ones;
+  const three = hundreds > 0 || n >= 100;
+  return (
+    <div className="flex flex-col items-center gap-3 px-5 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#eaf6f0,#d6ede2)", border: "3px solid #b6d8c9", boxShadow: "0 4px 0 #b6d8c9" }}>
+      <div className="flex items-end justify-center gap-4 flex-wrap">
+        {three && <PVGroup count={hundreds} cap="HUNDREDS" sub="TOWERS" kind="tower" />}
+        <PVGroup count={tens} cap="TENS" sub="FLOORS" kind="floor" />
+        <PVGroup count={ones} cap="ONES" sub="ROOMS" kind="room" />
+      </div>
+      <div className="text-[22px] font-extrabold tabular-nums" style={{ color: "#2B2118", lineHeight: 1 }}>
+        {three ? <><span style={{ color: "#0E7C7B" }}>{hundreds * 100}</span> + </> : null}
+        <span style={{ color: "#0E7C7B" }}>{tens * 10}</span> + <span style={{ color: "#0E7C7B" }}>{ones}</span> = <span style={{ color: "#E4572E" }}>{n}</span>
+      </div>
+    </div>
+  );
+}
+
 function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
   if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
   if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
@@ -796,7 +855,9 @@ function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryB
     ? <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />
     : <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
   if (figure.kind === "handBond") return <HandBondFig whole={figure.whole} a={figure.a} b={figure.b} />;
-  if (figure.kind === "learnBoard") return <LearnBoard variant={figure.variant} />;
+  if (figure.kind === "learnBoard") return figure.board === "tower" ? <TowerLearnBoard variant={figure.variant} /> : <LearnBoard variant={figure.variant} />;
+  if (figure.kind === "placeValue") return <PlaceValueFig hundreds={figure.hundreds} tens={figure.tens} ones={figure.ones} />;
+  if (figure.kind === "placeChart") return <PlaceChart hundreds={figure.hundreds} tens={figure.tens} ones={figure.ones} worth={figure.worth} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">

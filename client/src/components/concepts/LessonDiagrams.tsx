@@ -785,9 +785,209 @@ export const JOURNEY_ICONS: Record<string, ComponentType<IconProps>> = {
   "🧩": IconPuzzle,
 };
 
+/* ─── place value (Maya's Tower) — one colour per PLACE, so the three are distinct ──
+ *  Each place has its OWN colour (ones = clay, tens = teal, hundreds = grape) — the
+ *  three read apart at a glance. The clay ones match the game's clay rooms; teal and
+ *  grape distinguish the bigger units. Grouping/×10 arrows are NEUTRAL grey (an
+ *  operation, not a place, so they never read as a phantom fourth colour); no green
+ *  anywhere. Block sizes never lie: a rod is ten unit-segments, a flat is ten rods. */
+const PV_O = "#e4572e", PV_O_S = "#a5361a"; // ones — clay
+const PV_T = "#0e7c7b", PV_T_S = "#0a5a58"; // tens — teal
+const PV_H = "#7a4fa3", PV_H_S = "#553475"; // hundreds — grape
+const PV_ARROW = GRAY;                        // neutral grouping / operation marks (no green)
+
+function pvUnit(x: number, y: number, s = 16, fill = PV_O, stroke = PV_O_S, key?: number) {
+  return <rect key={key} x={x} y={y} width={s} height={s} rx={Math.max(2, s * 0.16)} fill={fill} stroke={stroke} strokeWidth={1.3} />;
+}
+function pvUnitsGrid(n: number, cx: number, y: number, cols = 5, s = 16, gap = 4, fill = PV_O, stroke = PV_O_S) {
+  const rowW = Math.min(n, cols) * (s + gap) - gap;
+  const x0 = cx - rowW / 2;
+  return <>{Array.from({ length: n }, (_, i) => pvUnit(x0 + (i % cols) * (s + gap), y + Math.floor(i / cols) * (s + gap), s, fill, stroke, i))}</>;
+}
+function pvRod(x: number, y: number, w = 12, segH = 8.2, key?: number) {
+  const h = segH * 10;
+  return (
+    <g key={key}>
+      <rect x={x} y={y} width={w} height={h} rx={2.5} fill={PV_T} stroke={PV_T_S} strokeWidth={1.3} />
+      {Array.from({ length: 9 }, (_, i) => <line key={i} x1={x} y1={y + (i + 1) * segH} x2={x + w} y2={y + (i + 1) * segH} stroke={PV_T_S} strokeWidth={0.7} opacity={0.6} />)}
+    </g>
+  );
+}
+function pvRodsRow(n: number, cx: number, y: number, w = 11, gap = 4, segH = 8.2) {
+  const rowW = n * (w + gap) - gap;
+  const x0 = cx - rowW / 2;
+  return <>{Array.from({ length: n }, (_, i) => pvRod(x0 + i * (w + gap), y, w, segH, i))}</>;
+}
+function pvFlat(x: number, y: number, size = 88) {
+  const cell = size / 10;
+  return (
+    <g>
+      <rect x={x} y={y} width={size} height={size} rx={4} fill={PV_H} stroke={PV_H_S} strokeWidth={1.6} />
+      {Array.from({ length: 9 }, (_, i) => <line key={`v${i}`} x1={x + (i + 1) * cell} y1={y} x2={x + (i + 1) * cell} y2={y + size} stroke={PV_H_S} strokeWidth={0.6} opacity={0.5} />)}
+      {Array.from({ length: 9 }, (_, i) => <line key={`h${i}`} x1={x} y1={y + (i + 1) * cell} x2={x + size} y2={y + (i + 1) * cell} stroke={PV_H_S} strokeWidth={0.6} opacity={0.5} />)}
+    </g>
+  );
+}
+
+/** 10 small units group into 1 bigger unit (make a ten / make a hundred). */
+function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
+  const isTen = unit === "ten";
+  return (
+    <Frame w={512} h={198}>
+      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}>
+          {isTen ? pvUnitsGrid(10, 104, 50, 5, 18, 5) : pvRodsRow(10, 104, 46, 11, 4)}
+          <Caption cx={104} y={156} text={isTen ? "10 ones" : "10 tens"} />
+        </g>
+        <g style={fx("ld-rise", 0.35)}>
+          <TagPill cx={256} y={64} label="group 10" color={PV_ARROW} />
+          <HArrow x1={198} x2={316} y={98} color={PV_ARROW} />
+        </g>
+        <g style={fx("ld-pop", 0.55)}>
+          {isTen ? pvRod(402, 46, 18, 9) : pvFlat(366, 46, 92)}
+          <Caption cx={isTen ? 411 : 412} y={156} text={isTen ? "1 ten = 10" : "1 hundred = 100"} />
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+function pvPlaceIcon(place: "hundreds" | "tens" | "ones", cx: number, topY: number) {
+  if (place === "hundreds") return pvFlat(cx - 13, topY, 26);
+  if (place === "tens") return pvRod(cx - 4.5, topY, 9, 2.4);
+  return pvUnit(cx - 9, topY + 4, 18);
+}
+
+function PvPlaceBox({ cx, digit, place, color, stroke, value, ph }: { cx: number; digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }) {
+  const boxY = 46, w = 88;
+  return (
+    <g>
+      <g style={fx("ld-rise", 0.1)}>{pvPlaceIcon(place, cx, 12)}</g>
+      <rect x={cx - w / 2} y={boxY} width={w} height={88} rx={15} fill={ph ? "#fdecec" : "#fbf3da"} stroke={ph ? COVER_RED : stroke} strokeWidth={2.6} strokeDasharray={ph ? "6 4" : undefined} />
+      <text x={cx} y={boxY + 60} textAnchor="middle" fontSize={44} fontWeight={900} fill={INK}>{digit}</text>
+      <Caption cx={cx} y={boxY + 108} text={place} />
+      <text x={cx} y={boxY + 126} textAnchor="middle" fontSize={13} fontWeight={800} fill={ph ? COVER_RED : color}>{ph ? "holds the place" : `= ${value}`}</text>
+    </g>
+  );
+}
+
+/** A number broken into its places: colour-coded digit boxes joined by a neutral
+ *  "+", equals the whole. `zero` marks a 0 place as a red placeholder. */
+function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: boolean }) {
+  const cells: { digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }[] = [];
+  if (h > 0) cells.push({ digit: h, place: "hundreds", color: PV_H, stroke: PV_H_S, value: `${h * 100}` });
+  cells.push({ digit: t, place: "tens", color: PV_T, stroke: PV_T_S, value: `${t * 10}`, ph: zero && t === 0 });
+  cells.push({ digit: o, place: "ones", color: PV_O, stroke: PV_O_S, value: `${o}` });
+  const total = h * 100 + t * 10 + o;
+  const items: ({ kind: "box"; c: (typeof cells)[number] } | { kind: "plus" } | { kind: "eq" } | { kind: "total" })[] = [];
+  cells.forEach((c, i) => { if (i > 0) items.push({ kind: "plus" }); items.push({ kind: "box", c }); });
+  items.push({ kind: "eq" }, { kind: "total" });
+  const W: Record<string, number> = { box: 88, plus: 30, eq: 30, total: 96 };
+  const gap = 8;
+  const totalW = items.reduce((s, it) => s + W[it.kind], 0) + gap * (items.length - 1);
+  let acc = (512 - totalW) / 2;
+  const boxY = 46;
+  return (
+    <Frame w={512} h={198}>
+      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+        {items.map((it, i) => {
+          const w = W[it.kind]; const cx = acc + w / 2; acc += w + gap;
+          if (it.kind === "box") return <PvPlaceBox key={i} cx={cx} {...it.c} />;
+          if (it.kind === "plus") return <text key={i} x={cx} y={boxY + 60} textAnchor="middle" fontSize={30} fontWeight={900} fill={PV_ARROW}>+</text>;
+          if (it.kind === "eq") return <text key={i} x={cx} y={boxY + 60} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>=</text>;
+          return (
+            <g key={i} style={fx("ld-pop", 0.55)}>
+              <rect x={cx - 48} y={boxY} width={96} height={88} rx={15} fill="#edf0f7" stroke={INK} strokeWidth={2.6} />
+              <text x={cx} y={boxY + 60} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{total}</text>
+              <Caption cx={cx} y={boxY + 108} text="the number" />
+            </g>
+          );
+        })}
+      </svg>
+    </Frame>
+  );
+}
+
+/** Two numbers compared by the biggest place first; the first differing place
+ *  is ringed and the larger number is tagged. */
+function PvCompare({ a, b }: { a: number; b: number }) {
+  const dig = (n: number) => [Math.floor(n / 100) % 10, Math.floor(n / 10) % 10, n % 10];
+  const da = dig(a), db = dig(b);
+  const colX = [250, 330, 410];
+  const diffIdx = [0, 1, 2].find((i) => da[i] !== db[i]) ?? 2;
+  const places = ["hundreds", "tens", "ones"] as const;
+  const border = [PV_H_S, PV_T_S, PV_O_S];
+  const rowY = [34, 112];
+  const rows = [{ d: da, n: a, big: a > b }, { d: db, n: b, big: b > a }];
+  return (
+    <Frame w={512} h={198}>
+      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+        {/* deciding-column highlight (neutral spotlight, not a place colour) */}
+        <g style={fx("ld-pop", 0.5)}>
+          <rect x={colX[diffIdx] - 34} y={22} width={68} height={150} rx={12} fill={PV_ARROW} opacity={0.14} stroke={PV_ARROW} strokeWidth={2} strokeDasharray="6 4" />
+          <Caption cx={colX[diffIdx]} y={188} text="compare here" />
+        </g>
+        {rows.map((row, r) => (
+          <g key={r} style={fx("ld-rise", r * 0.12)}>
+            <text x={150} y={rowY[r] + 40} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>{row.n}</text>
+            {row.d.map((d, i) => (
+              <g key={i}>
+                <rect x={colX[i] - 28} y={rowY[r]} width={56} height={56} rx={11} fill="#fbf3da" stroke={border[i]} strokeWidth={2.4} />
+                <text x={colX[i]} y={rowY[r] + 39} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>{d}</text>
+              </g>
+            ))}
+            {row.big ? <g style={fx("ld-pop", 0.7)}><TagPill cx={470} y={rowY[r] + 18} label="more" color={PV_ARROW} /></g> : null}
+          </g>
+        ))}
+        {places.map((p, i) => <Caption key={p} cx={colX[i]} y={16} text={p} fs={10.5} />)}
+      </svg>
+    </Frame>
+  );
+}
+
+/** Recap: the units and their worth, each 10× the last (make-a-ten/hundred
+ *  summarised). `top` caps it at ten (G1) or hundred (G2). */
+function PvRecap({ top }: { top: "ten" | "hundred" }) {
+  const cxs = top === "hundred" ? [110, 270, 430] : [180, 345];
+  const kinds = top === "hundred" ? (["one", "ten", "hundred"] as const) : (["one", "ten"] as const);
+  const draw = (k: "one" | "ten" | "hundred", cx: number) => {
+    if (k === "one") return <>{pvUnit(cx - 12, 112, 24)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_O}>= 1</text><Caption cx={cx} y={183} text="one" /></>;
+    if (k === "ten") return <>{pvRod(cx - 8, 44, 16, 9.2)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_T}>= 10</text><Caption cx={cx} y={183} text="ten" /></>;
+    return <>{pvFlat(cx - 33, 70, 66)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_H}>= 100</text><Caption cx={cx} y={183} text="hundred" /></>;
+  };
+  return (
+    <Frame w={512} h={198}>
+      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+        {kinds.map((k, i) => <g key={i} style={fx("ld-pop", i * 0.15)}>{draw(k, cxs[i])}</g>)}
+        {cxs.slice(1).map((cx, i) => {
+          const mid = (cxs[i] + cx) / 2;
+          return (
+            <g key={`a${i}`} style={fx("ld-rise", 0.25 + i * 0.15)}>
+              <TagPill cx={mid} y={74} label="× 10" color={PV_ARROW} />
+              <HArrow x1={cxs[i] + 38} x2={cx - 38} y={104} color={PV_ARROW} />
+            </g>
+          );
+        })}
+      </svg>
+    </Frame>
+  );
+}
+
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "pv-make-a-ten": () => <PvGroup unit="ten" />,
+  "pv-make-a-hundred": () => <PvGroup unit="hundred" />,
+  "pv-num-14": () => <PvNumber h={0} t={1} o={4} />,
+  "pv-num-23": () => <PvNumber h={0} t={2} o={3} />,
+  "pv-num-32": () => <PvNumber h={0} t={3} o={2} />,
+  "pv-num-234": () => <PvNumber h={2} t={3} o={4} />,
+  "pv-num-253": () => <PvNumber h={2} t={5} o={3} />,
+  "pv-num-340": () => <PvNumber h={3} t={4} o={0} />,
+  "pv-num-406": () => <PvNumber h={4} t={0} o={6} zero />,
+  "pv-compare-340-380": () => <PvCompare a={340} b={380} />,
+  "pv-recap-tens": () => <PvRecap top="ten" />,
+  "pv-recap-hundreds": () => <PvRecap top="hundred" />,
   "variable-boxes": VariableBoxesDiagram,
   "set-replace": SetReplaceDiagram,
   "aim-choice": AimChoiceDiagram,

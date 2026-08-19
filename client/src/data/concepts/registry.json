@@ -1926,6 +1926,33 @@
       "icon": "❓",
       "summary": "Know the whole and one part, count on to find the other: 7 and how many make 10?",
       "body": "If the whole is ten and one part is seven, the other part is missing. Instead of counting all over again, the child counts on from the part they have: eight, nine, ten, that is three more. Finding the missing part is the same skill as taking away."
+    },
+    {
+      "id": "place-value",
+      "title": "Place Value",
+      "category": "math",
+      "level": "basic",
+      "icon": "🏢",
+      "summary": "Where a digit sits tells what it is worth: in 340 the 3 is 3 hundreds, not 3 ones.",
+      "body": "In a number, a digit's PLACE tells its value. Ones, tens and hundreds — each place is ten times the one beside it. The same digit is worth different amounts in different places: the 3 in 340 is three hundreds, but the 3 in 34 is three tens. Reading a number by its places (hundreds, tens and ones) is what makes bigger numbers make sense."
+    },
+    {
+      "id": "regrouping",
+      "title": "Regrouping",
+      "category": "math",
+      "level": "basic",
+      "icon": "🔁",
+      "summary": "Ten of one place trade for one of the next: 10 ones make a ten, 10 tens make a hundred.",
+      "body": "Regrouping (also called trading) means swapping ten of one unit for one of the next bigger unit. Ten ones become one ten; ten tens become one hundred. The AMOUNT never changes, only how it is grouped. The same number can be shown two ways, like 13 tens or 1 hundred and 3 tens, and both are 130."
+    },
+    {
+      "id": "zero-placeholder",
+      "title": "Zero the Placeholder",
+      "category": "math",
+      "level": "basic",
+      "icon": "0️⃣",
+      "summary": "Zero holds an empty place so the other digits keep their value: 406 is not 46.",
+      "body": "Zero is not just nothing — in a number it holds a place. In 406 the zero says there are no tens, but it keeps the 4 in the hundreds place. Without it, 406 would slump into 46. A held place is why we read four hundred and six, not forty-six."
     }
   ]
 }

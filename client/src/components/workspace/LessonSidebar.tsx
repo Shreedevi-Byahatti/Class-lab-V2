@@ -107,7 +107,9 @@ export type LessonTaskTheory = {
       | { kind: "bondStaircase"; whole: number; filled?: number }
       | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
       | { kind: "handBond"; whole: number; a: number; b: number }
-      | { kind: "learnBoard"; variant: "objective" | "recap" };
+      | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
+      | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
+      | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
   };
 };
 
@@ -160,7 +162,9 @@ export type LessonTheoryBeat = {
     | { kind: "bondStaircase"; whole: number; filled?: number }
     | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
     | { kind: "handBond"; whole: number; a: number; b: number }
-    | { kind: "learnBoard"; variant: "objective" | "recap" };
+    | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
+    | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
+    | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
@@ -232,7 +236,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "shootout" | "archery";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "shootout" | "archery";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -307,7 +311,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "shootout" | "archery";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "shootout" | "archery";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
