@@ -16,6 +16,11 @@ const slides: Record<string, Record<string, unknown>> = {
     ],
     pointsLayout: "journey",
   },
+  places: {
+    term: "What you'll learn: ONES, TENS, HUNDREDS 🔢",
+    text: "Every number is made of ones, tens and hundreds. A room is a ONE, a floor is a TEN, a tower is a HUNDRED!",
+    diagram: "pv-places",
+  },
   excited: {
     term: "🌟 You'll build a whole CITY!",
     text: "By tonight the city lights up, and YOU built every building. Your mission:",
