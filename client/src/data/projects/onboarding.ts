@@ -21,6 +21,7 @@ import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { PLANNER_SLIDES, PLANNER_CONCEPT_CHIPS } from "./planner-app-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
+import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -200,9 +201,19 @@ const TOWER: Onboarding = {
   ctaLabel: "Start the crane! 🏗️",
 };
 
+const BRIDGE: Onboarding = {
+  slides: BRIDGE_SLIDES,
+  chips: BRIDGE_CONCEPT_CHIPS,
+  titleEmoji: "🌉",
+  kicker: "The bridge is out",
+  storyLabel: "Bridge-Builder",
+  ctaLabel: "Start building! 🌉",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "maya-tower-crew") return TOWER;
+  if (projectId === "bridge-builder") return BRIDGE;
   if (projectId === "robo-junior") return ROBO_JR;
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
   if (projectId === "tiny-l1-signal") return TINY;
