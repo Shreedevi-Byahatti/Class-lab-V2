@@ -50,17 +50,12 @@
           },
           {
             "type": "concept",
-            "explainer": {
-              "term": "🌟 You'll build a whole CITY!",
-              "text": "By tonight the city lights up, and YOU built every building. Your mission:",
-              "image": "/tiny/tower/skyline-finale.jpg",
-              "points": [
-                "Stack rooms into floors, and floors into towers",
-                "Build any number, from small to HUGE",
-                "Light up the whole city and be a Tower Crew star!"
-              ]
+            "figure": {
+              "kind": "learnBoard",
+              "variant": "objective",
+              "board": "tower"
             },
-            "teacherNote": "The exciting 'what you'll do today' HOOK: the payoff (the glowing city they will build) makes kids want to start, not a dry goals list. The abstract room=one/floor=ten ladder was moved to make-a-hundred, where it is earned. Circle back to this city at the finale."
+            "teacherNote": "The illustrated 'what you'll learn' board (same format as the candy board): 3 numbered cards for the lesson's 3 core ideas, rooms/floors/towers, trade 10 up, and zero holds a place, each colour-coded to the game and clear for Grade 2. The board renders its own header + footer, so no caption over the nav and no photo."
           }
         ]
       },
