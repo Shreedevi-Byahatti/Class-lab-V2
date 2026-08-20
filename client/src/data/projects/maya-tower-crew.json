@@ -55,7 +55,21 @@
               "text": "A room is a ONE. A floor is a TEN. A tower is a HUNDRED. Group 10 of one to make the next!",
               "diagram": "pv-recap-hundreds"
             },
-            "teacherNote": "THE foundation the whole lesson stands on: room = one, floor = ten, tower = hundred, and each is 10 of the one before. The ladder diagram uses the game's own shapes (a room, a teal floor bar, a tall tower). Next step: make a floor by hand."
+            "teacherNote": "THE foundation the whole lesson stands on: room = one, floor = ten, tower = hundred, and each is 10 of the one before. The ladder diagram uses the game's own shapes (a room, a teal floor bar, a tall tower)."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn today 🎯",
+              "text": "By the end you'll be a Tower Crew star. Today you will:",
+              "points": [
+                "Build big numbers on the crane",
+                "Trade 10 up to make floors and towers",
+                "Give zero its very own place",
+                "Compare two numbers, biggest place first"
+              ]
+            },
+            "teacherNote": "The 'what you'll learn' checklist (a clean ticked list, NOT the journey roadmap and NOT the units slide before it). The day's four goals; circle back to them in the final recap."
           }
         ]
       },

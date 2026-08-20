@@ -16,6 +16,16 @@ const slides: Record<string, Record<string, unknown>> = {
     ],
     pointsLayout: "journey",
   },
+  learn: {
+    term: "What you'll learn today 🎯",
+    text: "By the end you'll be a Tower Crew star. Today you will:",
+    points: [
+      "Build big numbers on the crane",
+      "Trade 10 up to make floors and towers",
+      "Give zero its very own place",
+      "Compare two numbers, biggest place first",
+    ],
+  },
   recap: {
     term: "Look what you can do now! 🏆",
     text: "You built a whole city of numbers. Say each power out loud, like a real Tower Crew engineer!",
