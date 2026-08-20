@@ -90,6 +90,67 @@
     ]
   },
   {
+    "id": "bridge-builder",
+    "tasks": [
+      {
+        "id": "cut-plank",
+        "conceptIds": [
+          "equal-parts",
+          "fractions"
+        ]
+      },
+      {
+        "id": "match-planks",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "longer-plank",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "count-parts",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "span-five-eighths",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "span-seven-tenths",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "the-mistake",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "final-span",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "inspector-check",
+        "conceptIds": [
+          "equivalent-fractions",
+          "add-like-fractions"
+        ]
+      }
+    ]
+  },
+  {
     "id": "candy-shop-combos",
     "tasks": [
       {

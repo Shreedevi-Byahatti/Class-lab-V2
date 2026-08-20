@@ -1901,6 +1901,24 @@
       "body": "A half is bigger than a quarter even though 4 is bigger than 2, because the bottom number counts how many ways the whole was split. The more you split it, the less each person gets."
     },
     {
+      "id": "equivalent-fractions",
+      "title": "Equivalent Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🟰",
+      "summary": "Different fractions can name the same amount: 1/2 and 2/4 are the same length.",
+      "body": "If you cut a half plank into two smaller pieces you get 2/4, but the total length has not changed. Equivalent fractions sit on the exact same spot on the number line, so they are equal even though the top and bottom numbers look different."
+    },
+    {
+      "id": "add-like-fractions",
+      "title": "Adding Like Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "➕",
+      "summary": "To add fractions with the same bottom number, count the parts: 3/8 + 2/8 = 5/8.",
+      "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just add how many you have: three eighths plus two eighths is five eighths. The bottom number stays the same because the part size never changed."
+    },
+    {
       "id": "number-bonds",
       "title": "Number Bonds",
       "category": "math",

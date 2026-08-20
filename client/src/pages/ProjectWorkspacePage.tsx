@@ -18,6 +18,7 @@ import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -1273,7 +1274,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower") markTaskComplete(projectId, tid);
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge") markTaskComplete(projectId, tid);
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 
@@ -1588,16 +1589,24 @@ export function ProjectWorkspacePage() {
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
   const isCandyStage = lesson.stage === "candy";
   const isTowerStage = lesson.stage === "tower";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage;
+  const isBridgeStage = lesson.stage === "bridge";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isCandyStage ? (
+        isBridgeStage ? (
+          <BridgeStage
+            key={mathBoardTask?.id ?? "bridge-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as BridgeConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isCandyStage ? (
           <CandyStage
             key={mathBoardTask?.id ?? "candy-board"}
             ref={mazeStageRef}
@@ -1635,6 +1644,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#3a5a4a", lineHeight: 1.5 }}>
             Read Maya's story on the left. When an order comes in, tap{" "}
             <b style={{ color: "#0E7C7B" }}>Let's try! →</b> to run the crane and build the number.
+          </div>
+        </div>
+      ) : isBridgeStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🌉</div>
+          <div className="text-lg font-extrabold" style={{ color: "#1e4b73" }}>The gorge is quiet right now</div>
+          <div className="text-sm max-w-xs" style={{ color: "#3a6a8a", lineHeight: 1.5 }}>
+            Read the story on the left. When there's a gap to span, tap{" "}
+            <b style={{ color: "#3d7dca" }}>Let's try! →</b> to cut planks and build the bridge.
           </div>
         </div>
       ) : (

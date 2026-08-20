@@ -68,5 +68,11 @@
     "curriculum": "math-g3-demo",
     "title": "Fractions",
     "lessonIds": ["pizza-fractions"]
+  },
+  {
+    "id": "fraction-operations",
+    "curriculum": "math-g4-demo",
+    "title": "Equivalence & Adding Fractions",
+    "lessonIds": ["bridge-builder"]
   }
 ]

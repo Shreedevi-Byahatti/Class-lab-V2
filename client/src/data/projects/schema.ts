@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -550,6 +550,24 @@ const TowerConfig = z
   .refine((d) => d.mode !== "compare" || (d.compareA != null && d.compareB != null), { message: "tower compare mode needs compareA and compareB" })
   .refine((d) => d.mode !== "compare" || d.compareA !== d.compareB, { message: "tower compare needs two different numbers" });
 
+/** stageConfig for a "bridge" task — Grade-4 fractions ("Bridge-Builder").
+ *  Kept in lockstep with `BridgeConfig` in lib/blockly/stages/BridgeStage.tsx. */
+const BridgeFrac = z.object({ n: z.number().int().min(1).max(20), m: z.number().int().min(0).max(20).optional() }).strict();
+const BridgeConfig = z
+  .object({
+    scene: z.enum(["ambient", "cut", "compare", "span"]).optional(),
+    parts: z.number().int().min(2).max(12).optional(),
+    a: BridgeFrac.optional(),
+    b: BridgeFrac.optional(),
+    num: z.number().int().min(1).max(20).optional(),
+    den: z.number().int().min(2).max(20).optional(),
+    orderText: z.string().max(120).optional(),
+  })
+  .strict()
+  .refine((d) => d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
+  .refine((d) => d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
+  .refine((d) => d.scene !== "span" || (d.num != null && d.den != null && d.num <= d.den), { message: "bridge span needs num<=den" });
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -773,6 +791,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   pizza: PizzaConfig,
   candy: CandyConfig,
   tower: TowerConfig,
+  bridge: BridgeConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };
