@@ -157,7 +157,7 @@ export function NumberLine({
   const tone = (t?: "a" | "b") => (t === "b" ? "#2563eb" : FD.shade);
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 30" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
+      <svg width="100%" viewBox="0 -8 100 40" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
         <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.line} strokeWidth="1.4" strokeLinecap="round" />
         {Array.from({ length: ticks + 1 }).map((_, i) => {
           const px = at(i / ticks);
