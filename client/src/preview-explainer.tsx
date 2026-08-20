@@ -16,6 +16,16 @@ const slides: Record<string, Record<string, unknown>> = {
     ],
     pointsLayout: "journey",
   },
+  excited: {
+    term: "🌟 You'll build a whole CITY!",
+    text: "By tonight the city lights up, and YOU built every building. Your mission:",
+    image: "/tiny/tower/skyline-finale.jpg",
+    points: [
+      "Stack rooms into floors, and floors into towers",
+      "Build any number, from small to HUGE",
+      "Light up the whole city and be a Tower Crew star!",
+    ],
+  },
   learn: {
     term: "What you'll learn today 🎯",
     text: "By the end you'll be a Tower Crew star. Today you will:",
