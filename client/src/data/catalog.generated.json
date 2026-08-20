@@ -226,17 +226,6 @@
       ]
     },
     {
-      "id": "tens-and-ones",
-      "curriculum": "math-g1-demo",
-      "course": "math",
-      "gradeBand": "1",
-      "audience": "demo",
-      "title": "Tens & Ones",
-      "lessonIds": [
-        "maya-first-tens"
-      ]
-    },
-    {
       "id": "place-value",
       "curriculum": "math-g2-demo",
       "course": "math",
@@ -244,7 +233,6 @@
       "audience": "demo",
       "title": "Place Value",
       "lessonIds": [
-        "maya-make-a-hundred",
         "maya-tower-crew"
       ]
     },
@@ -633,58 +621,6 @@
       ]
     },
     {
-      "id": "maya-first-tens",
-      "title": "Maya's First Tens",
-      "subtitle": "Meet the big idea of maths: 10 ones make 1 ten.",
-      "ageBand": "1",
-      "estimatedMinutes": 12,
-      "thumbnail": "/tiny/tower/maya-hello.webp",
-      "stage": "tower",
-      "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
-      "taskCount": 6,
-      "concepts": [
-        "place-value"
-      ],
-      "memberships": [
-        {
-          "course": "math",
-          "curriculum": "math-g1-demo",
-          "module": "tens-and-ones",
-          "audience": "demo",
-          "gradeBand": "1",
-          "order": 1
-        }
-      ]
-    },
-    {
-      "id": "maya-make-a-hundred",
-      "title": "Maya's Make a Hundred",
-      "subtitle": "You can make tens. Now make the biggest one: a hundred!",
-      "ageBand": "2",
-      "estimatedMinutes": 16,
-      "thumbnail": "/tiny/tower/tall-tower.webp",
-      "stage": "tower",
-      "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
-      "taskCount": 6,
-      "concepts": [
-        "place-value",
-        "regrouping",
-        "zero-placeholder"
-      ],
-      "memberships": [
-        {
-          "course": "math",
-          "curriculum": "math-g2-demo",
-          "module": "place-value",
-          "audience": "demo",
-          "gradeBand": "2",
-          "order": 1
-        }
-      ]
-    },
-    {
       "id": "maya-tower-crew",
       "title": "Maya's Tower Crew",
       "subtitle": "It's opening day! Build every number and fill the whole city.",
@@ -707,7 +643,7 @@
           "module": "place-value",
           "audience": "demo",
           "gradeBand": "2",
-          "order": 2
+          "order": 1
         }
       ]
     },
