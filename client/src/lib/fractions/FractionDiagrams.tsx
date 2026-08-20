@@ -166,20 +166,34 @@ export function NumberLine({
         })}
         <text x={at(0)} y={28} textAnchor="middle" fontSize="6" fontWeight="800" fill={FD.ink}>0</text>
         <text x={at(1)} y={28} textAnchor="middle" fontSize="6" fontWeight="800" fill={FD.ink}>1</text>
-        {marks.map((mk, i) => {
-          const px = at(mk.m / mk.n);
-          const col = tone(mk.tone);
-          // Stagger two rows so labels of nearby marks (e.g. 1/8 next to 1/4)
-          // never collide: even mark → higher row, odd mark → lower row.
-          const labelY = 4 + (i % 2) * 6.5;
-          return (
-            <g key={i}>
-              <line x1={px} y1={Y} x2={px} y2={labelY + 2} stroke={col} strokeWidth="1.1" strokeDasharray="1.5 1.5" />
-              <circle cx={px} cy={Y} r="2.6" fill={col} stroke="#fff7e6" strokeWidth="1" />
-              <text x={px} y={labelY} textAnchor="middle" fontSize="7" fontWeight="900" fill={col} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2 }}>{mk.label ?? `${mk.m}/${mk.n}`}</text>
-            </g>
-          );
-        })}
+        {(() => {
+          // Group marks that land on the SAME point — two EQUIVALENT fractions
+          // (e.g. 1/2 and 4/8) sit at the identical spot, so one dot with a merged
+          // "1/2 = 4/8" label reads cleanly instead of two dots + labels stacking
+          // on top of each other. Non-coincident marks stay separate.
+          const groups: { pos: number; labels: string[]; tone?: "a" | "b" }[] = [];
+          marks.forEach((mk) => {
+            const pos = Math.max(0, Math.min(1, mk.m / mk.n));
+            const label = mk.label ?? `${mk.m}/${mk.n}`;
+            const g = groups.find((gr) => Math.abs(gr.pos - pos) < 0.001);
+            if (g) g.labels.push(label);
+            else groups.push({ pos, labels: [label], tone: mk.tone });
+          });
+          return groups.map((g, i) => {
+            const px = at(g.pos);
+            const col = tone(g.tone);
+            // Stagger two rows so labels of nearby (not coincident) marks never
+            // collide: even → higher row, odd → lower row.
+            const labelY = 4 + (i % 2) * 6.5;
+            return (
+              <g key={i}>
+                <line x1={px} y1={Y} x2={px} y2={labelY + 2} stroke={col} strokeWidth="1.1" strokeDasharray="1.5 1.5" />
+                <circle cx={px} cy={Y} r="2.6" fill={col} stroke="#fff7e6" strokeWidth="1" />
+                <text x={px} y={labelY} textAnchor="middle" fontSize="7" fontWeight="900" fill={col} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2 }}>{g.labels.join(" = ")}</text>
+              </g>
+            );
+          });
+        })()}
       </svg>
     </div>
   );
