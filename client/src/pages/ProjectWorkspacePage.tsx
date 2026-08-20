@@ -1825,7 +1825,9 @@ export function ProjectWorkspacePage() {
                     ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }
                     : isTowerStage
                       ? { label: "🏗️ Maya's Tower Crew", text: "Tower Crew", tint: "#0E7C7B" }
-                      : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                      : isBridgeStage
+                        ? { label: "🌉 Bridge-Builder", text: "Bridge", tint: "#3d7dca" }
+                        : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
