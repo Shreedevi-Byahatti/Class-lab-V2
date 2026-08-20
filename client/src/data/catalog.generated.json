@@ -252,7 +252,7 @@
     {
       "id": "robo-big-day-out",
       "title": "Robo's Big Day Out",
-      "subtitle": "Robo is stranded far from home. Code the rocket, gather the crew and blast off together.",
+      "subtitle": "Code Robo's rocket home to learn sequencing, loops and simple decisions.",
       "ageBand": "K-2",
       "estimatedMinutes": 45,
       "thumbnail": "/robo/slide-1.webp",
@@ -282,7 +282,7 @@
     {
       "id": "robo-junior",
       "title": "Fix Robo's Rocket",
-      "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
+      "subtitle": "Rebuild Robo's rocket to learn your first code: steps in order, events and loops.",
       "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/robo/jr2/slide-5.webp",
@@ -650,7 +650,7 @@
     {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
-      "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
+      "subtitle": "Code every kick to learn variables, loops and if-decisions, then debug your way to the cup.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/football/first-goal.webp",
@@ -744,7 +744,7 @@
     {
       "id": "archery-game",
       "title": "Hawkeye: One Night to Save the City",
-      "subtitle": "Relight the city's signal lights and beat the Shadow to dawn!",
+      "subtitle": "Relight the city before dawn using coordinates, variables and if-decisions.",
       "ageBand": "5-6",
       "estimatedMinutes": 45,
       "thumbnail": "/demo/archery/onb-5-become.webp",
