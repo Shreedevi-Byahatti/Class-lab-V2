@@ -51,25 +51,16 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "A room, a floor, a **tower**",
-              "text": "A room is a ONE. A floor is a TEN. A tower is a HUNDRED. Group 10 of one to make the next!",
-              "diagram": "pv-recap-hundreds"
-            },
-            "teacherNote": "THE foundation the whole lesson stands on: room = one, floor = ten, tower = hundred, and each is 10 of the one before. The ladder diagram uses the game's own shapes (a room, a teal floor bar, a tall tower)."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "What you'll learn today 🎯",
-              "text": "By the end you'll be a Tower Crew star. Today you will:",
+              "term": "🌟 You'll build a whole CITY!",
+              "text": "By tonight the city lights up, and YOU built every building. Your mission:",
+              "image": "/tiny/tower/skyline-finale.jpg",
               "points": [
-                "Build big numbers on the crane",
-                "Trade 10 up to make floors and towers",
-                "Give zero its very own place",
-                "Compare two numbers, biggest place first"
+                "Stack rooms into floors, and floors into towers",
+                "Build any number, from small to HUGE",
+                "Light up the whole city and be a Tower Crew star!"
               ]
             },
-            "teacherNote": "The 'what you'll learn' checklist (a clean ticked list, NOT the journey roadmap and NOT the units slide before it). The day's four goals; circle back to them in the final recap."
+            "teacherNote": "The exciting 'what you'll do today' HOOK: the payoff (the glowing city they will build) makes kids want to start, not a dry goals list. The abstract room=one/floor=ten ladder was moved to make-a-hundred, where it is earned. Circle back to this city at the finale."
           }
         ]
       },
@@ -221,6 +212,15 @@
               "diagram": "pv-make-a-hundred"
             },
             "teacherNote": "Name it: 10 tens = 1 hundred. The 10 teal floors group into 1 purple tower. Same trick as making a ten, one step up."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "See the pattern! 🪜",
+              "text": "A room is 1. A floor is 10. A tower is 100. Each one is 10 times bigger than the last!",
+              "diagram": "pv-recap-hundreds"
+            },
+            "teacherNote": "CONSOLIDATION, now that the child has made a ten AND a hundred: the 1 → 10 → 100 ladder shows the times-ten pattern the whole number system runs on. This is where the abstract ladder belongs (earned), not at the cold open of step 1."
           },
           {
             "type": "story",
