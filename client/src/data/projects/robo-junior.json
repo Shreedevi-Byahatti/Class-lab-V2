@@ -1,7 +1,7 @@
 {
   "id": "robo-junior",
   "title": "Fix Robo's Rocket",
-  "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
+  "subtitle": "Rebuild Robo's rocket to learn your first code: steps in order, events and loops.",
   "ageBand": "K-1",
   "estimatedMinutes": 30,
   "stage": "maze",

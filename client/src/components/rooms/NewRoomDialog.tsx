@@ -18,6 +18,7 @@ const PROJECTS: readonly ProjectOption[] = [
   { id: "robo-junior", label: "🚀 Fix Robo's Rocket", grades: "Grades K–1", course: "Coding" },
   { id: "candy-shop-combos", label: "🍬 Tiny's Candy Shop", grades: "Grades K–1", course: "Mathematics" },
   { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades K–2", course: "Coding" },
+  { id: "maya-tower-crew", label: "🏗️ Maya's Tower Crew", grades: "Grade 2", course: "Mathematics" },
   { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", course: "Mathematics" },
   { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5", course: "Coding" },
   { id: "archery-game", label: "🏹 Hawkeye: One Night to Save the City", grades: "Grades 5–6", course: "Coding" },

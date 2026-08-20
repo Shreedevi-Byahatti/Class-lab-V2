@@ -19,6 +19,7 @@
       "title": "Mathematics",
       "curriculumIds": [
         "math-g1-demo",
+        "math-g2-demo",
         "math-g3-demo"
       ]
     }
@@ -102,6 +103,16 @@
       "title": "Math · Grade 1 (Demo)",
       "moduleIds": [
         "number-bonds"
+      ]
+    },
+    {
+      "id": "math-g2-demo",
+      "course": "math",
+      "gradeBand": "2",
+      "audience": "demo",
+      "title": "Math · Grade 2 (Demo)",
+      "moduleIds": [
+        "place-value"
       ]
     },
     {
@@ -215,6 +226,17 @@
       ]
     },
     {
+      "id": "place-value",
+      "curriculum": "math-g2-demo",
+      "course": "math",
+      "gradeBand": "2",
+      "audience": "demo",
+      "title": "Place Value",
+      "lessonIds": [
+        "maya-tower-crew"
+      ]
+    },
+    {
       "id": "fractions",
       "curriculum": "math-g3-demo",
       "course": "math",
@@ -230,7 +252,7 @@
     {
       "id": "robo-big-day-out",
       "title": "Robo's Big Day Out",
-      "subtitle": "Robo is stranded far from home. Code the rocket, gather the crew and blast off together.",
+      "subtitle": "Code Robo's rocket home to learn sequencing, loops and simple decisions.",
       "ageBand": "K-2",
       "estimatedMinutes": 45,
       "thumbnail": "/robo/slide-1.webp",
@@ -260,7 +282,7 @@
     {
       "id": "robo-junior",
       "title": "Fix Robo's Rocket",
-      "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
+      "subtitle": "Rebuild Robo's rocket to learn your first code: steps in order, events and loops.",
       "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/robo/jr2/slide-5.webp",
@@ -547,7 +569,7 @@
     {
       "id": "pizza-fractions",
       "title": "Fraction Pizzeria",
-      "subtitle": "Slice, top and serve, win the town back for Nonna, one fair slice at a time.",
+      "subtitle": "Slice pizzas into fair, equal parts to learn fractions, and compare which slice is bigger.",
       "ageBand": "3",
       "estimatedMinutes": 40,
       "thumbnail": "/tiny/pizza/nonna-apron.webp",
@@ -574,7 +596,7 @@
     {
       "id": "candy-shop-combos",
       "title": "Tiny's Candy Shop",
-      "subtitle": "It's festival night! Fill every friend's candy box, two flavors at a time!",
+      "subtitle": "Fill candy boxes two ways to learn number bonds, and find the pairs that make 10.",
       "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/tiny/candy/grand-opening.webp",
@@ -599,9 +621,36 @@
       ]
     },
     {
+      "id": "maya-tower-crew",
+      "title": "Maya's Tower Crew",
+      "subtitle": "Build with towers, floors and rooms to learn place value, and how tens and hundreds are made.",
+      "ageBand": "2",
+      "estimatedMinutes": 30,
+      "thumbnail": "/tiny/tower/maya-hello.webp",
+      "stage": "tower",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "place-value",
+        "regrouping",
+        "zero-placeholder"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g2-demo",
+          "module": "place-value",
+          "audience": "demo",
+          "gradeBand": "2",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
-      "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
+      "subtitle": "Code every kick to learn variables, loops and if-decisions, then debug your way to the cup.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/football/first-goal.webp",
@@ -695,7 +744,7 @@
     {
       "id": "archery-game",
       "title": "Hawkeye: One Night to Save the City",
-      "subtitle": "Relight the city's signal lights and beat the Shadow to dawn!",
+      "subtitle": "Relight the city before dawn using coordinates, variables and if-decisions.",
       "ageBand": "5-6",
       "estimatedMinutes": 45,
       "thumbnail": "/demo/archery/onb-5-become.webp",
@@ -894,6 +943,11 @@
       "category": "design",
       "level": "basic"
     },
+    "place-value": {
+      "title": "Place Value",
+      "category": "math",
+      "level": "basic"
+    },
     "prompt-anatomy": {
       "title": "Anatomy of a Prompt",
       "category": "gen-ai",
@@ -902,6 +956,11 @@
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
+      "level": "basic"
+    },
+    "regrouping": {
+      "title": "Regrouping",
+      "category": "math",
       "level": "basic"
     },
     "sequencing": {
@@ -937,6 +996,11 @@
     "web-app-anatomy": {
       "title": "What an App Is Made Of",
       "category": "engineering",
+      "level": "basic"
+    },
+    "zero-placeholder": {
+      "title": "Zero the Placeholder",
+      "category": "math",
       "level": "basic"
     }
   }

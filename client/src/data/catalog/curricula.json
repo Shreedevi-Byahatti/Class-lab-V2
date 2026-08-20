@@ -64,6 +64,14 @@
     "moduleIds": ["number-bonds"]
   },
   {
+    "id": "math-g2-demo",
+    "course": "math",
+    "gradeBand": "2",
+    "audience": "demo",
+    "title": "Math · Grade 2 (Demo)",
+    "moduleIds": ["place-value"]
+  },
+  {
     "id": "math-g3-demo",
     "course": "math",
     "gradeBand": "3",

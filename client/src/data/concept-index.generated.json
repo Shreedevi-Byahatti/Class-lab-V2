@@ -260,6 +260,70 @@
     ]
   },
   {
+    "id": "maya-tower-crew",
+    "tasks": [
+      {
+        "id": "build-14",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "build-32",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "make-a-hundred",
+        "conceptIds": [
+          "place-value",
+          "regrouping"
+        ]
+      },
+      {
+        "id": "build-234",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "build-406",
+        "conceptIds": [
+          "place-value",
+          "zero-placeholder"
+        ]
+      },
+      {
+        "id": "catch-mistake",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "compare-towers",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "your-tower",
+        "conceptIds": [
+          "place-value",
+          "regrouping",
+          "zero-placeholder"
+        ]
+      },
+      {
+        "id": "skyline-check",
+        "conceptIds": [
+          "place-value",
+          "zero-placeholder"
+        ]
+      }
+    ]
+  },
+  {
     "id": "pizza-fractions",
     "tasks": [
       {
