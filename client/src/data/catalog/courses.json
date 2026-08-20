@@ -15,6 +15,6 @@
   {
     "id": "math",
     "title": "Mathematics",
-    "curriculumIds": ["math-g1-demo", "math-g2-demo", "math-g3-demo"]
+    "curriculumIds": ["math-g1-demo", "math-g2-demo", "math-g3-demo", "math-g4-demo"]
   }
 ]

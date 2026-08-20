@@ -78,5 +78,13 @@
     "audience": "demo",
     "title": "Math · Grade 3 (Demo)",
     "moduleIds": ["fractions"]
+  },
+  {
+    "id": "math-g4-demo",
+    "course": "math",
+    "gradeBand": "4",
+    "audience": "demo",
+    "title": "Math · Grade 4 (Demo)",
+    "moduleIds": ["fraction-operations"]
   }
 ]
