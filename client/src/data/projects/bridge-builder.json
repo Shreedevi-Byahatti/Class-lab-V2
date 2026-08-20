@@ -42,6 +42,8 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/bridge/storm-broke.jpg",
+            "imageDescription": "A broken rope-and-plank bridge over a gorge at dusk, the town cut off across the river.",
             "caption": "The bridge is out! 🌉",
             "say": "Welcome to the Bridge Crew! A storm broke the bridge. We fix it with wooden planks. Each plank is a fraction. Lay them to close every gap before dark!",
             "teacherNote": "Set the mission: span every gap by tonight. The whole lesson is one linear plank model, so the crane-free 'planks' are the fractions themselves."
@@ -54,8 +56,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
-                  { "n": 8, "m": 4, "label": "4/8", "tone": "b" }
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 4,
+                    "label": "4/8",
+                    "tone": "b"
+                  }
                 ]
               }
             },
@@ -69,8 +81,18 @@
               "kind": "numberLine",
               "ticks": 4,
               "marks": [
-                { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
-                { "n": 4, "m": 2, "label": "2/4", "tone": "b" }
+                {
+                  "n": 2,
+                  "m": 1,
+                  "label": "1/2",
+                  "tone": "a"
+                },
+                {
+                  "n": 4,
+                  "m": 2,
+                  "label": "2/4",
+                  "tone": "b"
+                }
               ]
             },
             "options": [
@@ -117,7 +139,13 @@
               "text": "Before the screen, make planks with your hands! Take a paper strip. It is one whole plank. Fold it in half: 2 halves, each is 1/2. Fold again: 4 fourths, each is 1/4.",
               "numberLine": {
                 "ticks": 4,
-                "marks": [{ "n": 4, "m": 1, "label": "1/4" }]
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4"
+                  }
+                ]
               }
             },
             "teacherNote": "MATERIALS: one paper strip per child (or the printable). This is the classic US fraction-strips activity (4.NF.A.1). Fold, then label each piece: halves, fourths, eighths."
@@ -130,8 +158,18 @@
               "numberLine": {
                 "ticks": 4,
                 "marks": [
-                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
-                  { "n": 4, "m": 2, "label": "2/4", "tone": "b" }
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 4,
+                    "m": 2,
+                    "label": "2/4",
+                    "tone": "b"
+                  }
                 ]
               }
             },
@@ -163,13 +201,21 @@
               "text": "The bottom number (called the denominator) tells how many equal parts you cut the plank into. Cut it into 4 parts. Each part is 1/4.",
               "numberLine": {
                 "ticks": 4,
-                "marks": [{ "n": 4, "m": 1, "label": "1/4" }]
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4"
+                  }
+                ]
               }
             },
             "teacherNote": "Name it: denominator = how many equal parts. The parts must be EQUAL to be a fraction."
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/plank-fractions.jpg",
+            "imageDescription": "A young builder in a hard hat holding a wooden plank beside a stack of planks.",
             "caption": "Cut a plank into 4! 🪚",
             "say": "Your turn! Tap the plank to cut it into 4 equal parts. Each piece is 1/4.",
             "teacherNote": "GATED cut: the child taps to divide the plank into 4 equal parts, each labelled 1/4. This is the concrete 'a fraction is equal parts of one whole'."
@@ -207,8 +253,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
-                  { "n": 8, "m": 4, "label": "4/8", "tone": "b" }
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 4,
+                    "label": "4/8",
+                    "tone": "b"
+                  }
                 ]
               }
             },
@@ -216,6 +272,8 @@
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/meet-crew.jpg",
+            "imageDescription": "The builder and a helper cub at the gorge edge with a toolbox and stacked planks.",
             "caption": "Which planks match? 🔎",
             "say": "Some planks are the same length, even if the cuts look different. Check 1/2 and 2/4. Tap the longer one, or Same if they match.",
             "teacherNote": "COMPARE scene with an equivalent pair: the answer is Same. This proves the opening guess on the planks."
@@ -224,8 +282,14 @@
       },
       "stageConfig": {
         "scene": "compare",
-        "a": { "n": 2, "m": 1 },
-        "b": { "n": 4, "m": 2 },
+        "a": {
+          "n": 2,
+          "m": 1
+        },
+        "b": {
+          "n": 4,
+          "m": 2
+        },
         "orderText": "1/2 and 2/4: which plank is longer? (or Same?)"
       },
       "conceptIds": [
@@ -253,8 +317,18 @@
               "kind": "numberLine",
               "ticks": 5,
               "marks": [
-                { "n": 3, "m": 2, "label": "2/3", "tone": "a" },
-                { "n": 5, "m": 2, "label": "2/5", "tone": "b" }
+                {
+                  "n": 3,
+                  "m": 2,
+                  "label": "2/3",
+                  "tone": "a"
+                },
+                {
+                  "n": 5,
+                  "m": 2,
+                  "label": "2/5",
+                  "tone": "b"
+                }
               ]
             },
             "options": [
@@ -280,6 +354,8 @@
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/plank-fractions.jpg",
+            "imageDescription": "A young builder holding a plank beside a stack of different-length planks.",
             "caption": "Check it on the planks! 🪵",
             "say": "Now check with the real planks. Tap the LONGER one, or Same if they match.",
             "teacherNote": "COMPARE scene, 2/3 vs 2/5. Tapping the longer (2/3) confirms the reasoning physically."
@@ -288,8 +364,14 @@
       },
       "stageConfig": {
         "scene": "compare",
-        "a": { "n": 3, "m": 2 },
-        "b": { "n": 5, "m": 2 },
+        "a": {
+          "n": 3,
+          "m": 2
+        },
+        "b": {
+          "n": 5,
+          "m": 2
+        },
         "orderText": "Which plank is longer? (or Same?)"
       },
       "conceptIds": [
@@ -315,7 +397,13 @@
               "text": "3/8 means three 1/8 planks in a row. The top number (called the numerator) counts how many parts you have. The bottom number is the size of each part.",
               "numberLine": {
                 "ticks": 8,
-                "marks": [{ "n": 8, "m": 3, "label": "3/8" }]
+                "marks": [
+                  {
+                    "n": 8,
+                    "m": 3,
+                    "label": "3/8"
+                  }
+                ]
               }
             },
             "teacherNote": "This is the hinge for adding: a fraction is n copies of a unit part. It makes the next step click."
@@ -327,7 +415,13 @@
             "figure": {
               "kind": "numberLine",
               "ticks": 8,
-              "marks": [{ "n": 8, "m": 5, "label": "5/8" }]
+              "marks": [
+                {
+                  "n": 8,
+                  "m": 5,
+                  "label": "5/8"
+                }
+              ]
             },
             "options": [
               {
@@ -376,8 +470,18 @@
               "numberLine": {
                 "ticks": 8,
                 "marks": [
-                  { "n": 8, "m": 3, "label": "3/8", "tone": "a" },
-                  { "n": 8, "m": 5, "label": "5/8", "tone": "b" }
+                  {
+                    "n": 8,
+                    "m": 3,
+                    "label": "3/8",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 8,
+                    "m": 5,
+                    "label": "5/8",
+                    "tone": "b"
+                  }
                 ]
               }
             },
@@ -385,6 +489,8 @@
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/span-goal.jpg",
+            "imageDescription": "A wooden plank bridge spanning a rocky gorge.",
             "caption": "Span the 5/8 gap! 🌉",
             "say": "Lay 1/8 planks to reach 5/8. That is 3/8, then 2/8 more. Reach the other side!",
             "teacherNote": "SPAN scene: lay five 1/8 planks. The walker crosses when it reaches exactly 5/8. This is adding like denominators made physical."
@@ -421,13 +527,21 @@
               "text": "Same trick with tenths: 4/10 + 3/10 = 7/10. Add the top numbers, keep the bottom number. All the parts are tenths.",
               "numberLine": {
                 "ticks": 10,
-                "marks": [{ "n": 10, "m": 7, "label": "7/10" }]
+                "marks": [
+                  {
+                    "n": 10,
+                    "m": 7,
+                    "label": "7/10"
+                  }
+                ]
               }
             },
             "teacherNote": "Generalise to a new denominator so it is a rule, not a memorised fact about eighths."
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/span-goal.jpg",
+            "imageDescription": "A wooden plank bridge spanning a rocky gorge.",
             "caption": "Span 7/10! 🌉",
             "say": "New gap! Lay 1/10 planks to reach 7/10. Add them up: 4/10, then 3/10 more.",
             "teacherNote": "SPAN scene, tenths. Reaching exactly 7/10 wins."
@@ -458,6 +572,8 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/bridge/storm-broke.jpg",
+            "imageDescription": "A broken, too-short bridge over a gorge that does not reach the far side.",
             "caption": "A rival built it wrong! 🚧",
             "say": "A rival crew added 3/8 + 2/8 and got 5/16. Their bridge was too short! Nobody could cross. Can you find their mistake?",
             "teacherNote": "Set up the misconception. The rival added the denominators too, so 5/16 is too short for the 5/8 gap."
@@ -470,8 +586,18 @@
               "kind": "numberLine",
               "ticks": 16,
               "marks": [
-                { "n": 16, "m": 5, "label": "5/16", "tone": "a" },
-                { "n": 8, "m": 5, "label": "5/8", "tone": "b" }
+                {
+                  "n": 16,
+                  "m": 5,
+                  "label": "5/16",
+                  "tone": "a"
+                },
+                {
+                  "n": 8,
+                  "m": 5,
+                  "label": "5/8",
+                  "tone": "b"
+                }
               ]
             },
             "options": [
@@ -502,7 +628,13 @@
             "figure": {
               "kind": "numberLine",
               "ticks": 6,
-              "marks": [{ "n": 6, "m": 5, "label": "5/6" }]
+              "marks": [
+                {
+                  "n": 6,
+                  "m": 5,
+                  "label": "5/6"
+                }
+              ]
             },
             "options": [
               {
@@ -550,13 +682,21 @@
               "text": "One gap left before dark! Reach 9/10 to finish the bridge. Lay your 1/10 planks and count them, all the way across.",
               "numberLine": {
                 "ticks": 10,
-                "marks": [{ "n": 10, "m": 9, "label": "9/10" }]
+                "marks": [
+                  {
+                    "n": 10,
+                    "m": 9,
+                    "label": "9/10"
+                  }
+                ]
               }
             },
             "teacherNote": "The climactic span, biggest yet. Same rule, more parts."
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/mission-sunset.jpg",
+            "imageDescription": "The builder standing at the gorge at golden sunset, the town waiting across the canyon.",
             "caption": "Finish the bridge! 🎉",
             "say": "The whole town is watching! Reach 9/10 with 1/10 planks. Let them cross!",
             "teacherNote": "SPAN scene, 9/10. The finale build before the celebrate step."
@@ -593,8 +733,18 @@
               "numberLine": {
                 "ticks": 6,
                 "marks": [
-                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
-                  { "n": 6, "m": 3, "label": "3/6", "tone": "b" }
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 6,
+                    "m": 3,
+                    "label": "3/6",
+                    "tone": "b"
+                  }
                 ]
               }
             },
@@ -699,6 +849,8 @@
         "beats": [
           {
             "type": "celebrate",
+            "image": "/tiny/bridge/mission-sunset.jpg",
+            "imageDescription": "The builder at the gorge at sunset as the town reconnects across the finished bridge.",
             "caption": "🎉 The bridge is open!",
             "say": "Every gap is closed! The whole town crosses your bridge as the sun sets. You are a Bridge Crew star!",
             "teacherNote": "Celebrate the finished bridge."
@@ -720,6 +872,8 @@
           },
           {
             "type": "story",
+            "image": "/tiny/bridge/meet-crew.jpg",
+            "imageDescription": "The builder and helper cub at the gorge, ready for the next build.",
             "caption": "Next: different-size planks! 🤔",
             "say": "Tomorrow's gap needs 1/2 and 1/4, planks of different sizes! How do you add those? Next time...",
             "teacherNote": "CLIFFHANGER toward unlike denominators (Grade 5). Leave it unsolved."
