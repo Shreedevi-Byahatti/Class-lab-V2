@@ -45,10 +45,10 @@ const slides: Record<string, Record<string, unknown>> = {
     term: "Look what you can do now! 🏆",
     text: "You built a whole city of numbers. Say each power out loud, like a real Tower Crew engineer!",
     points: [
-      "🧱 You made floors: 10 rooms make 1 floor",
-      "🏢 You made towers: 10 floors make 1 tower",
+      "🧱 You made tens: 10 ones make 1 ten",
+      "🏢 You made hundreds: 10 tens make 1 hundred",
       "0️⃣ You gave zero its own place",
-      "🔍 You compared by the biggest place",
+      "🔍 You compared from the biggest place",
     ],
     pointsLayout: "journey",
   },
