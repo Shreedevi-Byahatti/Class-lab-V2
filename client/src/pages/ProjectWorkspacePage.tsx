@@ -1815,7 +1815,7 @@ export function ProjectWorkspacePage() {
                       {bottomTab === "notes" ? (
                         <NotesPanel projectId={projectId} tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))} defaultTaskId={project?.currentTaskId} />
                       ) : (
-                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light />
+                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
                     </div>
                   </div>
@@ -1828,7 +1828,7 @@ export function ProjectWorkspacePage() {
                         defaultTaskId={project?.currentTaskId}
                       />
                     ) : (
-                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
                   </div>
                 )}
