@@ -50,12 +50,12 @@
           },
           {
             "type": "concept",
-            "figure": {
-              "kind": "learnBoard",
-              "variant": "objective",
-              "board": "tower"
+            "explainer": {
+              "term": "What you'll learn: ONES, TENS, HUNDREDS 🔢",
+              "text": "Every number is made of ones, tens and hundreds. A room is a ONE, a floor is a TEN, a tower is a HUNDRED!",
+              "diagram": "pv-places"
             },
-            "teacherNote": "The illustrated 'what you'll learn' board (same format as the candy board): 3 numbered cards for the lesson's 3 core ideas, rooms/floors/towers, trade 10 up, and zero holds a place, each colour-coded to the game and clear for Grade 2. The board renders its own header + footer, so no caption over the nav and no photo."
+            "teacherNote": "The 'what you'll learn' in the app's ExplainerSlide style: a place-value chart that NAMES the three places (ones/tens/hundreds) and maps each to its crane-game model (room/floor/tower) and worth. This is the maths-vocabulary anchor the whole lesson leans on, so name ones/tens/hundreds out loud here."
           }
         ]
       },

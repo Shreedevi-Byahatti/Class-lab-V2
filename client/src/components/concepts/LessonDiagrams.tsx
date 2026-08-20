@@ -1000,9 +1000,37 @@ function PvRecap({ top }: { top: "ten" | "hundred" }) {
   );
 }
 
+/** Place-value chart: the three PLACES named (HUNDREDS, TENS, ONES) with the
+ *  crane-game model under each (tower, floor, room) and its worth. The
+ *  "what you'll learn" anchor for the maths vocabulary. */
+function PvPlaces() {
+  const cols = [
+    { name: "HUNDREDS", val: "100", metaphor: "a tower", c: PV_H, draw: (cx: number) => pvTower(cx - 16, 40, 32, 74) },
+    { name: "TENS", val: "10", metaphor: "a floor", c: PV_T, draw: (cx: number) => pvFloor(cx - 32, 68, 64, 20) },
+    { name: "ONES", val: "1", metaphor: "a room", c: PV_O, draw: (cx: number) => pvUnit(cx - 14, 64, 28) },
+  ];
+  const xs = [124, 256, 388];
+  return (
+    <Frame w={512} h={198}>
+      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+        <line x1={190} y1={16} x2={190} y2={176} stroke="#dbdfea" strokeWidth={1.6} />
+        <line x1={322} y1={16} x2={322} y2={176} stroke="#dbdfea" strokeWidth={1.6} />
+        {cols.map((col, i) => (
+          <g key={i} style={fx("ld-rise", 0.1 + i * 0.12)}>
+            <text x={xs[i]} y={30} textAnchor="middle" fontSize={18} fontWeight={900} fill={col.c} style={{ letterSpacing: "0.5px" }}>{col.name}</text>
+            {col.draw(xs[i])}
+            <text x={xs[i]} y={162} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={SUB}>{col.metaphor} = <tspan fontWeight={900} fill={col.c}>{col.val}</tspan></text>
+          </g>
+        ))}
+      </svg>
+    </Frame>
+  );
+}
+
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "pv-places": () => <PvPlaces />,
   "pv-make-a-ten": () => <PvGroup unit="ten" />,
   "pv-make-a-hundred": () => <PvGroup unit="hundred" />,
   "pv-num-14": () => <PvNumber h={0} t={1} o={4} />,
