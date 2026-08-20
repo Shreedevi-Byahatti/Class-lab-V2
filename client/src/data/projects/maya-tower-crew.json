@@ -3,7 +3,7 @@
   "title": "Maya's Tower Crew",
   "subtitle": "It's opening day! Build every number and fill the whole city.",
   "ageBand": "2",
-  "estimatedMinutes": 29,
+  "estimatedMinutes": 30,
   "stage": "tower",
   "sidebarMode": "stepFocus",
   "focusMode": true,
@@ -34,7 +34,7 @@
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "instructions": "Meet the three pieces you build with, and the grouping trick.",
       "theory": {
         "title": "Meet your numbers",
