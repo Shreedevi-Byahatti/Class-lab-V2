@@ -21,6 +21,14 @@ export interface WebBlockLabProps {
   initialBlocks?: unknown; // the saved project-level canvas, if any
   starterBlocks?: unknown; // first-time seed (the 3 file hats)
   onSource: (gen: { html?: string; css?: string; js?: string }) => void;
+  /** Substitutes the student's Character-Sheet picks ({planner_title},
+   *  {theme_color}) for the "See the code" panel. The generator emits the raw
+   *  templates and ProjectWorkspacePage fills them on the way into codeBuffers,
+   *  so WITHOUT this the phone showed "My Homework Tracker" while the code panel
+   *  right next to it showed a literal `--theme: {theme_color};` — the child is
+   *  told this is "the real code that runs", and it wasn't. Line-for-line
+   *  substitution, so block→line highlight ranges stay valid. */
+  fill?: (src: string) => string;
   onSaveBlocks: (blocks: unknown) => void;
   onCheck: () => void;
   running?: boolean;
@@ -75,7 +83,7 @@ function buildLineMap(text: string, hat: Blockly.Block): Record<string, Range> {
   return map;
 }
 
-export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false }: WebBlockLabProps) {
+export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, fill, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false }: WebBlockLabProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   // 💡 Hint: a progressive popover in the toolbar (same shape as AppLabPanel), so
@@ -223,13 +231,58 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
     onCheck();
   };
 
+  // ── The code panel is a TEACHING surface, not a file viewer ──────────────
+  //
+  // A teacher reported it on planner-blocks/build-form (2026-08-16): "The code
+  // looks very complicated. Is it available for students to see? Will they not
+  // get confused at this grade level."
+  //
+  // The panel was showing the code required to RUN the page. A beginner does not
+  // need <!doctype>, <meta charset>, <meta viewport>, the <link> to a stylesheet
+  // or the <script src> — those are plumbing. They make the page work; they teach
+  // nothing about "my block became this line", which is the entire point of the
+  // See-the-code button.
+  //
+  // Structure STAYS: <html>, <head>, <title>, <body> and every element the child
+  // built. A page having a shape is worth seeing. Wiring does not.
+  //
+  // Nothing here touches what actually runs — assembleDoc() still emits the full
+  // document for the live preview. This is display only, and "Show the real code"
+  // reveals every line, so nothing is hidden from a curious kid or a teacher.
+  const PLUMBING = [
+    /^\s*<!doctype/i,
+    /^\s*<meta\s/i,
+    /^\s*<link\b[^>]*stylesheet/i,
+    /^\s*<script\b[^>]*\bsrc=/i,
+  ];
+  /** Lines to SHOW, each carrying the index it had in the generated file.
+   *  Carrying `orig` is not optional: mapsRef stores each block's line range
+   *  against the UNFILTERED file, so click-a-block-highlight-its-code breaks the
+   *  moment the displayed rows stop being 1:1 with the generated ones. */
+  const teachingLines = (text: string | undefined, strip: boolean) => {
+    const raw = (text ?? "").replace(/\n+$/, "").split("\n");
+    const out: { t: string; orig: number }[] = [];
+    raw.forEach((t, orig) => {
+      if (strip && PLUMBING.some((re) => re.test(t))) return;
+      out.push({ t, orig });
+    });
+    return out;
+  };
+
+  const [showAllFiles, setShowAllFiles] = useState(false);
+  // Fill the student's picks in for DISPLAY only. The generator's raw output is
+  // what onSource hands up (the page fills it there), so this never changes what
+  // gets graded or previewed — only what the child reads.
+  const shown = (src?: string) => (src === undefined ? undefined : fill ? fill(src) : src);
+  // All three files, always. A kid needs to see that style.css and script.js
+  // exist and are waiting — an empty file hat is information, not clutter.
   const codeFiles = useMemo(
     () => [
-      { key: "html" as const, name: "index.html", tint: "#cba6f7", text: gen.html },
-      { key: "css" as const, name: "style.css", tint: "#89dceb", text: gen.css },
-      { key: "js" as const, name: "script.js", tint: "#f9e2af", text: gen.js },
+      { key: "html" as const, name: "index.html", tint: "#cba6f7", blurb: "The shape of your page", lines: teachingLines(shown(gen.html), !showAllFiles) },
+      { key: "css" as const, name: "style.css", tint: "#89dceb", blurb: "How it looks", lines: teachingLines(shown(gen.css), false) },
+      { key: "js" as const, name: "script.js", tint: "#f9e2af", blurb: "What happens when you tap", lines: teachingLines(shown(gen.js), false) },
     ],
-    [gen],
+    [gen, showAllFiles, fill],
   );
 
   return (
@@ -322,9 +375,14 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
           <div ref={codeScrollRef} className="w-80 shrink-0 border-l border-slate-200 overflow-auto bg-[#1e1e2e] text-[11px] leading-[1.55] font-mono py-2">
             {codeFiles.map((f) => (
               <div key={f.key} className="mb-2">
-                <div className="px-3 py-1 font-bold sticky top-0 bg-[#181825]" style={{ color: f.tint }}>{f.name}</div>
-                {(f.text ?? "—").replace(/\n+$/, "").split("\n").map((ln, i) => {
-                  const on = hl?.file === f.key && i >= hl.start && i <= hl.end;
+                <div className="px-3 py-1 sticky top-0 bg-[#181825]">
+                  <div className="font-bold" style={{ color: f.tint }}>{f.name}</div>
+                  {/* Answers the teacher's actual question -- "is this available for
+                      students to see?" -- with yes, and here is what it is. */}
+                  <div className="text-[10px] font-sans font-normal text-slate-400">{f.blurb}</div>
+                </div>
+                {(f.lines.length ? f.lines : [{ t: "", orig: -1 }]).map(({ t: ln, orig }, i) => {
+                  const on = hl?.file === f.key && orig >= hl.start && orig <= hl.end;
                   return (
                     <div
                       key={i}
@@ -337,6 +395,15 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
                 })}
               </div>
             ))}
+            {!showAllFiles && (
+              <button
+                onClick={() => setShowAllFiles(true)}
+                className="mx-3 mb-2 mt-1 px-2 py-1 rounded-md font-sans text-[11px] font-semibold w-[calc(100%-1.5rem)]"
+                style={{ color: "#cdd6f4", background: "#313244" }}
+              >
+                Show the real code that runs
+              </button>
+            )}
           </div>
         )}
       </div>

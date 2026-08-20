@@ -3,11 +3,21 @@
  * codeLab right rail (runtime:"web" lessons). Wraps a sandboxed <iframe> that
  * renders the assembled srcDoc (see webPreview.ts::assembleDoc).
  *
- * SAFETY: sandbox="allow-scripts" WITHOUT "allow-same-origin" — the student app
- * runs in an opaque-origin document the parent CANNOT read into (no DOM access,
- * no parent globals). That isolation is exactly WHY grading is source-based
- * (validators read the code buffers, not the rendered DOM); the only channel is
- * the injected shim's postMessage, authenticated below by event.source.
+ * SAFETY: sandbox WITHOUT "allow-same-origin" — the student app runs in an
+ * opaque-origin document the parent CANNOT read into (no DOM access, no parent
+ * globals). That isolation is exactly WHY grading is source-based (validators
+ * read the code buffers, not the rendered DOM); the only channel is the injected
+ * shim's postMessage, authenticated below by event.source.
+ *
+ * allow-forms IS required. Until 2026-08-20 the sandbox was "allow-scripts"
+ * alone, which silently blocked every form submission in the preview. Build Your
+ * Planner is built entirely on `form.addEventListener("submit", ...)` fired by a
+ * <button type="submit">, so the child pressed Add and NOTHING happened — no row,
+ * no cross-off, no final app — on steps 9, 11 and 12. A teacher reported it, not
+ * us, because source-based grading cannot see it: every ✓ Check went green
+ * (js_contains:addEventListener et al all match) over a completely inert app.
+ * allow-forms permits submission inside the sandboxed document only; it does NOT
+ * relax the origin isolation, which is what allow-same-origin would do.
  */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { PREVIEW_MSG } from "@/lib/webPreview";
@@ -152,7 +162,10 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
               key={runId} /* fresh document + fresh window per SOURCE change (see run()) */
               ref={iframeRef}
               title="App preview"
-              sandbox="allow-scripts" /* NO allow-same-origin → fully isolated */
+              /* allow-forms is load-bearing: without it the browser blocks the
+                 <form> submit the whole planner lesson hangs off, so Add does
+                 nothing. NEVER add allow-same-origin — that is the isolation. */
+              sandbox="allow-scripts allow-forms"
               srcDoc={doc}
               /* Viewport-aware height: full 384px on tall monitors (100vh-460 ≥ 384
                  from ~844px viewports up, i.e. unchanged there); shrinks down to

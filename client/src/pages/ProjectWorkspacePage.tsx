@@ -1656,6 +1656,7 @@ export function ProjectWorkspacePage() {
         initialBlocks={project?.appLabProjects?.[projectId]?.blocks}
         starterBlocks={blockSeed}
         onSource={handleBlockSource}
+        fill={(src) => fillTemplate(src, project?.characterSheet ?? {})}
         onSaveBlocks={(b) => setAppLabBlocks(projectId, b)}
         onCheck={run}
         running={running}
@@ -1770,7 +1771,14 @@ export function ProjectWorkspacePage() {
          *  the expanded body FLOATS above it, collapsed until you click a tab.
          *  Suppressed entirely for `outputInRail` lessons (comic-code) — their
          *  run output is pinned in the CodeLabSidebar rail instead. */}
-        {activeTabId !== PSEUDO_TAB.applab && !lesson.outputInRail && (
+        {/* The Notes/Console strip was hidden on the block canvas, so a planner
+            student on a Blocks step never saw the console that was actively
+            filling with "Running your app…" and "Step complete" (reported from a
+            real session, step 7). Web lessons keep the strip on the canvas: the
+            phone preview shows the RESULT, the console shows what RAN, and a
+            child debugging their own JavaScript needs both. Block lessons that
+            teach without a console (Tiny, Robo) are unchanged. */}
+        {(lesson.runtime === "web" || activeTabId !== PSEUDO_TAB.applab) && !lesson.outputInRail && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
