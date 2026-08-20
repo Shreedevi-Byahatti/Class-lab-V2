@@ -209,7 +209,7 @@ export function NumberLineFill({
   n,
   m,
   from = 0,
-  width = 260,
+  width = 220,
   showEnds = true,
   showLabel = false,
   accent = FD.shade, // tomato — our "this part is filled" colour
@@ -222,46 +222,48 @@ export function NumberLineFill({
   showLabel?: boolean;
   accent?: string;
 }) {
-  const PAD = 9; // room so end labels / round caps never clip
+  // Deliberately SLIM: the card house-style is text-forward, so the line should
+  // read as a light, elegant support — not a fat bar that dominates.
+  const PAD = 7; // room so end labels never clip
   const AXIS = 100 - PAD * 2;
-  const Y = 20;
+  const Y = 14;
   const at = (frac: number) => PAD + Math.max(0, Math.min(1, frac)) * AXIS;
   const start = Math.max(0, Math.min(n, from));
   const end = Math.max(start, Math.min(n, from + m));
   const hasFill = end > start;
-  const FILL = 12; // bar thickness
+  const FILL = 6.4; // bar thickness (slim)
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 34" role="img" aria-label={`${m} of ${n} on a number line`} style={{ display: "block", overflow: "visible" }}>
+      <svg width="100%" viewBox="0 0 100 24" role="img" aria-label={`${m} of ${n} on a number line`} style={{ display: "block", overflow: "visible" }}>
         {/* track */}
-        <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.barEmpty} strokeWidth={3.2} strokeLinecap="round" />
-        {/* segment ticks (end ticks taller) */}
+        <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.barEmpty} strokeWidth={1.8} strokeLinecap="round" />
+        {/* segment ticks (end ticks a touch taller) */}
         {Array.from({ length: n + 1 }).map((_, i) => {
           const px = at(i / n);
           const endTick = i === 0 || i === n;
-          const h = endTick ? 7 : 4.5;
-          return <line key={i} x1={px} y1={Y - h} x2={px} y2={Y + h} stroke={FD.line} strokeWidth={endTick ? 2 : 1.4} strokeLinecap="round" />;
+          const h = endTick ? 4.6 : 3;
+          return <line key={i} x1={px} y1={Y - h} x2={px} y2={Y + h} stroke={FD.line} strokeWidth={endTick ? 1.5 : 1} strokeLinecap="round" opacity={endTick ? 0.9 : 0.7} />;
         })}
-        {/* the chunky fill + white unit dividers. A rounded RECT (not a stroked
-            line) so the coloured LENGTH is EXACTLY the fraction — round caps
-            would bulge past the endpoints and overstate m/n. */}
+        {/* the fill + white unit dividers. A rounded RECT (not a stroked line) so
+            the coloured LENGTH is EXACTLY the fraction — round caps would bulge
+            past the endpoints and overstate m/n. */}
         {hasFill && (
           <>
             <rect x={at(start / n)} y={Y - FILL / 2} width={at(end / n) - at(start / n)} height={FILL} rx={FILL / 2} fill={accent} />
             {Array.from({ length: end - start - 1 }).map((_, i) => {
               const px = at((start + i + 1) / n);
-              return <line key={i} x1={px} y1={Y - 4} x2={px} y2={Y + 4} stroke="#fff" strokeWidth={1.7} strokeLinecap="round" opacity={0.92} />;
+              return <line key={i} x1={px} y1={Y - 2.2} x2={px} y2={Y + 2.2} stroke="#fff" strokeWidth={1.1} strokeLinecap="round" opacity={0.9} />;
             })}
           </>
         )}
         {showEnds && (
           <>
-            <text x={at(0)} y={Y - 10} textAnchor="middle" fontSize={6} fontWeight={800} fill={FD.ink}>0</text>
-            <text x={at(1)} y={Y - 10} textAnchor="middle" fontSize={6} fontWeight={800} fill={FD.ink}>1</text>
+            <text x={at(0)} y={Y - 6.5} textAnchor="middle" fontSize={5} fontWeight={800} fill={FD.ink}>0</text>
+            <text x={at(1)} y={Y - 6.5} textAnchor="middle" fontSize={5} fontWeight={800} fill={FD.ink}>1</text>
           </>
         )}
         {showLabel && (
-          <text x={50} y={Y + 13.5} textAnchor="middle" fontSize={7} fontWeight={900} fill="#b45309">{from > 0 ? `${from}/${n} → ${end}/${n}` : `${m}/${n}`}</text>
+          <text x={50} y={Y + 10} textAnchor="middle" fontSize={6} fontWeight={900} fill="#b45309">{from > 0 ? `${from}/${n} → ${end}/${n}` : `${m}/${n}`}</text>
         )}
       </svg>
     </div>

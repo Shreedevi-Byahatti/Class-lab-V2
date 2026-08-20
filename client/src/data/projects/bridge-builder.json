@@ -248,8 +248,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Same length, cut differently 🟰",
-              "text": "Cut a 1/2 plank in two. It is now 2/4, but the same length! Both numbers doubled: 1/2 = 2/4. Fractions that are the same length are equal. The math word is equivalent: 1/2 = 2/4 = 4/8.",
+              "term": "Same length, cut differently",
+              "text": "Cut a 1/2 plank into more pieces. It becomes 2/4, then 4/8, but the length never changes. Same length means equal. We call these equivalent.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
