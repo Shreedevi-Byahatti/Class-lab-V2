@@ -569,7 +569,7 @@
     {
       "id": "pizza-fractions",
       "title": "Fraction Pizzeria",
-      "subtitle": "Slice, top and serve, win the town back for Nonna, one fair slice at a time.",
+      "subtitle": "Slice pizzas into fair, equal parts to learn fractions, and compare which slice is bigger.",
       "ageBand": "3",
       "estimatedMinutes": 40,
       "thumbnail": "/tiny/pizza/nonna-apron.webp",
@@ -596,7 +596,7 @@
     {
       "id": "candy-shop-combos",
       "title": "Tiny's Candy Shop",
-      "subtitle": "It's festival night! Fill every friend's candy box, two flavors at a time!",
+      "subtitle": "Fill candy boxes two ways to learn number bonds, and find the pairs that make 10.",
       "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/tiny/candy/grand-opening.webp",
@@ -623,7 +623,7 @@
     {
       "id": "maya-tower-crew",
       "title": "Maya's Tower Crew",
-      "subtitle": "It's opening day! Build every number and fill the whole city.",
+      "subtitle": "Build with towers, floors and rooms to learn place value, and how tens and hundreds are made.",
       "ageBand": "2",
       "estimatedMinutes": 30,
       "thumbnail": "/tiny/tower/maya-hello.webp",
