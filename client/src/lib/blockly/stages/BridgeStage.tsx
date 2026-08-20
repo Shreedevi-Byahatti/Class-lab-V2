@@ -16,7 +16,7 @@ import type { MazeStageRef } from "./MazeStage";
  * Solving a scene calls onWin + getResult "win".
  */
 export type BridgeConfig = {
-  scene?: "cut" | "compare" | "span";
+  scene?: "ambient" | "cut" | "compare" | "span";
   /** cut: target number of equal parts. */
   parts?: number;
   /** compare: two plank lengths m/n (unit fraction if m omitted). */
@@ -194,6 +194,30 @@ function SpanScene({ num, den, orderText, onSolved }: { num: number; den: number
   );
 }
 
+/** ─── AMBIENT: a calm gorge with a half-built bridge + builder, for the story
+ *  rail (never gates). Kept simple; the polished art skin lands later. ─── */
+function AmbientScene({ done = 0 }: { done?: number }) {
+  const GX0 = 60, GX1 = 460, GW = GX1 - GX0, deckY = 150, plankH = 18;
+  const laid = Math.max(0, Math.min(8, done));
+  return (
+    <Frame>
+      {/* sun */}
+      <circle cx={430} cy={62} r={22} fill="#ffdf80" opacity={0.85} />
+      {/* cliffs */}
+      <path d={`M0 ${deckY} L${GX0} ${deckY} L${GX0} 280 L0 280 Z`} fill={CLIFF} stroke={CLIFF_D} strokeWidth={2} />
+      <path d={`M${GX1} ${deckY} L520 ${deckY} L520 280 L${GX1} 280 Z`} fill={CLIFF} stroke={CLIFF_D} strokeWidth={2} />
+      {/* rope lines */}
+      <path d={`M${GX0} ${deckY - 8} Q260 ${deckY + 24} ${GX1} ${deckY - 8}`} fill="none" stroke="#a9895f" strokeWidth={2} opacity={0.7} />
+      {/* planks laid so far */}
+      {Array.from({ length: laid }).map((_, i) => (
+        <rect key={i} x={GX0 + (GW / 8) * i + 1.5} y={deckY - plankH} width={GW / 8 - 3} height={plankH} rx={3} fill={WOOD} stroke={WOOD_D} strokeWidth={2} />
+      ))}
+      <text x={GX0 - 24} y={deckY - plankH - 4} textAnchor="middle" fontSize={20}>👷</text>
+      <text x={260} y={250} textAnchor="middle" fontSize={14} fontWeight={700} fill={SUB}>The Bridge Crew — span every gap with fractions.</text>
+    </Frame>
+  );
+}
+
 export const BridgeStage = forwardRef<MazeStageRef, { config: BridgeConfig; onWin?: () => void }>(
   function BridgeStage({ config, onWin }, ref) {
     const scene = config.scene ?? "span";
@@ -219,7 +243,9 @@ export const BridgeStage = forwardRef<MazeStageRef, { config: BridgeConfig; onWi
 
     return (
       <div className="relative w-full h-full overflow-hidden">
-        {scene === "cut" ? (
+        {scene === "ambient" ? (
+          <AmbientScene />
+        ) : scene === "cut" ? (
           <CutScene key={resetKey} target={config.parts ?? 4} orderText={config.orderText} onSolved={solve} />
         ) : scene === "compare" ? (
           <CompareScene key={resetKey} a={config.a ?? { n: 2, m: 1 }} b={config.b ?? { n: 4, m: 2 }} orderText={config.orderText} onSolved={solve} />
