@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { LESSON_DIAGRAMS } from "@/components/concepts/LessonDiagrams";
 
 const KEYS = [
+  "pv-places",
   "pv-make-a-ten", "pv-make-a-hundred",
   "pv-num-14", "pv-num-32", "pv-num-234", "pv-num-253", "pv-num-340", "pv-num-406",
   "pv-compare-340-380", "pv-recap-hundreds",
