@@ -93,6 +93,13 @@
     "id": "bridge-builder",
     "tasks": [
       {
+        "id": "fold-planks",
+        "conceptIds": [
+          "equal-parts",
+          "equivalent-fractions"
+        ]
+      },
+      {
         "id": "cut-plank",
         "conceptIds": [
           "equal-parts",

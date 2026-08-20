@@ -3,7 +3,7 @@
   "title": "Bridge-Builder",
   "subtitle": "Cut planks into fraction lengths and span every gap. Learn equivalence and adding like fractions.",
   "ageBand": "4",
-  "estimatedMinutes": 30,
+  "estimatedMinutes": 33,
   "stage": "bridge",
   "sidebarMode": "stepFocus",
   "focusMode": true,
@@ -99,6 +99,52 @@
       "conceptIds": []
     },
     {
+      "id": "fold-planks",
+      "title": "Fold your own planks",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Fold a paper strip into halves and fourths. See that 2/4 = 1/2.",
+      "theory": {
+        "title": "Fold your own planks",
+        "body": "A paper strip is one whole plank.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Fold your own planks 📄",
+              "text": "Before the screen, make planks with your hands! Take a paper strip. It is one whole plank. Fold it in half: 2 halves, each is 1/2. Fold again: 4 fourths, each is 1/4.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [{ "n": 4, "m": 1, "label": "1/4" }]
+              }
+            },
+            "teacherNote": "MATERIALS: one paper strip per child (or the printable). This is the classic US fraction-strips activity (4.NF.A.1). Fold, then label each piece: halves, fourths, eighths."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Lay them on top! 🔎",
+              "text": "Put two 1/4 pieces on top of one 1/2 piece. They match! So 2/4 = 1/2. Now line up three 1/8 pieces, then two more: that is 5/8. You just added with your hands.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
+                  { "n": 4, "m": 2, "label": "2/4", "tone": "b" }
+                ]
+              }
+            },
+            "teacherNote": "Overlay proves equivalence PHYSICALLY before the screen does, and lining up eighths previews adding like fractions. Hands-first, then the game."
+          }
+        ]
+      },
+      "conceptIds": [
+        "equal-parts",
+        "equivalent-fractions"
+      ]
+    },
+    {
       "id": "cut-plank",
       "title": "Cut a plank",
       "stepType": "guided",
@@ -114,7 +160,7 @@
             "type": "concept",
             "explainer": {
               "term": "Equal parts make a fraction 🪚",
-              "text": "The bottom number tells how many equal parts you cut the plank into. Cut it into 4 parts. Each part is 1/4.",
+              "text": "The bottom number (called the denominator) tells how many equal parts you cut the plank into. Cut it into 4 parts. Each part is 1/4.",
               "numberLine": {
                 "ticks": 4,
                 "marks": [{ "n": 4, "m": 1, "label": "1/4" }]
@@ -157,7 +203,7 @@
             "type": "concept",
             "explainer": {
               "term": "Same length, cut differently 🟰",
-              "text": "Cut a 1/2 plank in two. Now it is 2/4, but the same length! Fractions that are the same length are equal. The math word is equivalent: 1/2 = 2/4 = 4/8.",
+              "text": "Cut a 1/2 plank in two. It is now 2/4, but the same length! Both numbers doubled: 1/2 = 2/4. Fractions that are the same length are equal. The math word is equivalent: 1/2 = 2/4 = 4/8.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -266,7 +312,7 @@
             "type": "concept",
             "explainer": {
               "term": "A fraction is a count of parts 🧱",
-              "text": "3/8 means three 1/8 planks in a row. The top number counts how many parts you have. The bottom number is the size of each part.",
+              "text": "3/8 means three 1/8 planks in a row. The top number (called the numerator) counts how many parts you have. The bottom number is the size of each part.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [{ "n": 8, "m": 3, "label": "3/8" }]
