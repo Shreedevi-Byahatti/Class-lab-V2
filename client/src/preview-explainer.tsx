@@ -47,8 +47,8 @@ const slides: Record<string, Record<string, unknown>> = {
     points: [
       "🧱 You made tens: 10 ones make 1 ten",
       "🏢 You made hundreds: 10 tens make 1 hundred",
-      "0️⃣ You gave zero its own place",
-      "🔍 You compared from the biggest place",
+      "0️⃣ You placed zero: it holds a place",
+      "🔍 You compared: biggest place first",
     ],
     pointsLayout: "journey",
   },

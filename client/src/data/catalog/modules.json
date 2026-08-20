@@ -58,16 +58,10 @@
     "lessonIds": ["candy-shop-combos"]
   },
   {
-    "id": "tens-and-ones",
-    "curriculum": "math-g1-demo",
-    "title": "Tens & Ones",
-    "lessonIds": ["maya-first-tens"]
-  },
-  {
     "id": "place-value",
     "curriculum": "math-g2-demo",
     "title": "Place Value",
-    "lessonIds": ["maya-make-a-hundred", "maya-tower-crew"]
+    "lessonIds": ["maya-tower-crew"]
   },
   {
     "id": "fractions",

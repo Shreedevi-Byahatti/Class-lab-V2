@@ -260,66 +260,6 @@
     ]
   },
   {
-    "id": "maya-first-tens",
-    "tasks": [
-      {
-        "id": "make-a-ten",
-        "conceptIds": [
-          "place-value"
-        ]
-      },
-      {
-        "id": "build-14",
-        "conceptIds": [
-          "place-value"
-        ]
-      },
-      {
-        "id": "build-23",
-        "conceptIds": [
-          "place-value"
-        ]
-      },
-      {
-        "id": "read-it",
-        "conceptIds": [
-          "place-value"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "maya-make-a-hundred",
-    "tasks": [
-      {
-        "id": "make-a-hundred",
-        "conceptIds": [
-          "place-value",
-          "regrouping"
-        ]
-      },
-      {
-        "id": "build-234",
-        "conceptIds": [
-          "place-value"
-        ]
-      },
-      {
-        "id": "mind-the-zero",
-        "conceptIds": [
-          "place-value",
-          "zero-placeholder"
-        ]
-      },
-      {
-        "id": "compare",
-        "conceptIds": [
-          "place-value"
-        ]
-      }
-    ]
-  },
-  {
     "id": "maya-tower-crew",
     "tasks": [
       {
