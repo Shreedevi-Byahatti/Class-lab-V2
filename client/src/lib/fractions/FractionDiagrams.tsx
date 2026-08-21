@@ -199,72 +199,74 @@ export function NumberLine({
   );
 }
 
-/** A clean 0→1 NUMBER LINE with a CHUNKY filled sweep (Duolingo-style, our
- *  warm palette): the axis is divided into `n` equal segments and a fat, rounded
- *  bar fills the fraction as a LENGTH, with white unit-dividers so a child can
- *  COUNT the filled parts. This is the "fraction as a length you can see" model,
- *  the same visual voice as the pizza wedges + bars. `from` lets a run start off
- *  0 (pattern / comparison rows); `m` is how many 1/n units are filled. */
+/** Palette for the number-line state model. Mirrors the Duolingo fraction
+ *  state-catalogue ROLES (structure / set / correct / incorrect) but in
+ *  ClassLab's warm fraction colours instead of the Duo blue-green-red. */
+export const NL_COLORS = {
+  track: "#eae3d5", // structure — the light 5px track (their #E5E5E5)
+  tick: "#bcac90", // ticks + unreached numerals (their #AFAFAF)
+  set: FD.shade, // tomato — a committed value (their #1CB0F6 Macaw)
+  correct: "#5ab13f", // a graded-correct value (their #58CC02)
+  incorrect: "#cf4033", // a graded-wrong value (their #FF4B4B)
+} as const;
+
+/** A 0→1 NUMBER LINE in the Duolingo state-catalogue geometry, ClassLab palette.
+ *  Structure is a light 5px track with thin ticks (endpoints tall + always grey,
+ *  interior short). A same-weight COLOUR fill is drawn OVER the track from 0 to
+ *  the value, the interior passed ticks recolour, a pentagon marker sits BELOW
+ *  the value, and the numerals live ABOVE the track (0/1 at the ends, the value
+ *  over its marker) in the state's colour. No white dividers, no outline on the
+ *  fill — fill paints over structure. `state` recolours the whole figure. */
 export function NumberLineFill({
   n,
   m,
   from = 0,
-  width = 220,
-  showEnds = true,
-  showLabel = false,
-  accent = FD.shade, // tomato — our "this part is filled" colour
+  width = 300,
+  state = "set",
+  showValue = true,
+  label,
 }: {
   n: number;
   m: number;
   from?: number;
   width?: number;
-  showEnds?: boolean;
-  showLabel?: boolean;
-  accent?: string;
+  state?: "empty" | "set" | "correct" | "incorrect";
+  showValue?: boolean;
+  label?: string;
 }) {
-  // Deliberately SLIM: the card house-style is text-forward, so the line should
-  // read as a light, elegant support — not a fat bar that dominates.
-  const PAD = 7; // room so end labels never clip
-  const AXIS = 100 - PAD * 2;
-  const Y = 14;
-  const at = (frac: number) => PAD + Math.max(0, Math.min(1, frac)) * AXIS;
-  const start = Math.max(0, Math.min(n, from));
-  const end = Math.max(start, Math.min(n, from + m));
-  const hasFill = end > start;
-  const FILL = 6.4; // bar thickness (slim)
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  const at = (frac: number) => 12 + clamp(frac) * 276; // track x: 12 → 288, PAD 12
+  const Y = 26;
+  const fill = state === "correct" ? NL_COLORS.correct : state === "incorrect" ? NL_COLORS.incorrect : NL_COLORS.set;
+  const startF = clamp(from / n);
+  const endF = clamp((from + m) / n);
+  const hasFill = state !== "empty" && endF > startF;
+  const valLabel = label ?? `${from + m}/${n}`;
+  const marker = (cx: number) => `M${cx} 34 L${cx + 10} 44 L${cx + 10} 54 L${cx - 10} 54 L${cx - 10} 44 Z`;
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 24" role="img" aria-label={`${m} of ${n} on a number line`} style={{ display: "block", overflow: "visible" }}>
-        {/* track */}
-        <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.barEmpty} strokeWidth={1.8} strokeLinecap="round" />
-        {/* segment ticks (end ticks a touch taller) */}
+      <svg width="100%" viewBox="0 -26 300 92" role="img" aria-label={`${m} of ${n} on a number line`} style={{ display: "block", overflow: "visible" }}>
+        {/* track (structure) */}
+        <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={NL_COLORS.track} strokeWidth={5} strokeLinecap="round" />
+        {/* colour fill over the track */}
+        {hasFill && <line x1={at(startF)} y1={Y} x2={at(endF)} y2={Y} stroke={fill} strokeWidth={5} strokeLinecap="round" />}
+        {/* ticks: endpoints tall + always grey; interior short, passed = fill */}
         {Array.from({ length: n + 1 }).map((_, i) => {
-          const px = at(i / n);
-          const endTick = i === 0 || i === n;
-          const h = endTick ? 4.6 : 3;
-          return <line key={i} x1={px} y1={Y - h} x2={px} y2={Y + h} stroke={FD.line} strokeWidth={endTick ? 1.5 : 1} strokeLinecap="round" opacity={endTick ? 0.9 : 0.7} />;
+          const f = i / n;
+          const px = at(f);
+          const end = i === 0 || i === n;
+          const passed = hasFill && !end && f > startF - 1e-9 && f < endF + 1e-9;
+          const h = end ? 10 : 7;
+          return <line key={i} x1={px} y1={Y - h} x2={px} y2={Y + h} stroke={passed ? fill : NL_COLORS.tick} strokeWidth={4} strokeLinecap="round" />;
         })}
-        {/* the fill + white unit dividers. A rounded RECT (not a stroked line) so
-            the coloured LENGTH is EXACTLY the fraction — round caps would bulge
-            past the endpoints and overstate m/n. */}
-        {hasFill && (
-          <>
-            <rect x={at(start / n)} y={Y - FILL / 2} width={at(end / n) - at(start / n)} height={FILL} rx={FILL / 2} fill={accent} />
-            {Array.from({ length: end - start - 1 }).map((_, i) => {
-              const px = at((start + i + 1) / n);
-              return <line key={i} x1={px} y1={Y - 2.2} x2={px} y2={Y + 2.2} stroke="#fff" strokeWidth={1.1} strokeLinecap="round" opacity={0.9} />;
-            })}
-          </>
-        )}
-        {showEnds && (
-          <>
-            <text x={at(0)} y={Y - 6.5} textAnchor="middle" fontSize={5} fontWeight={800} fill={FD.ink}>0</text>
-            <text x={at(1)} y={Y - 6.5} textAnchor="middle" fontSize={5} fontWeight={800} fill={FD.ink}>1</text>
-          </>
-        )}
-        {showLabel && (
-          <text x={50} y={Y + 10} textAnchor="middle" fontSize={6} fontWeight={900} fill="#b45309">{from > 0 ? `${from}/${n} → ${end}/${n}` : `${m}/${n}`}</text>
-        )}
+        {/* pentagon marker below the value */}
+        {hasFill && <path d={marker(at(endF))} fill={fill} />}
+        {/* numerals above the track */}
+        <g fontSize={15} fontWeight={800} textAnchor="middle">
+          {(!hasFill || endF > 0.07) && <text x={at(0)} y={-8} fill={hasFill && startF < 0.001 ? fill : NL_COLORS.tick}>0</text>}
+          {(!hasFill || endF < 0.93) && <text x={at(1)} y={-8} fill={hasFill && endF > 0.999 ? fill : NL_COLORS.tick}>1</text>}
+          {hasFill && showValue && <text x={at(endF)} y={-8} fill={fill}>{valLabel}</text>}
+        </g>
       </svg>
     </div>
   );

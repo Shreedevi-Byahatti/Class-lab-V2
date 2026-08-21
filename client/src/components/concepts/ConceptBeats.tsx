@@ -888,27 +888,22 @@ function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryB
  *  One mark → a single bar; two-or-more marks → stacked bars sharing a 0→1 axis
  *  (equivalence reads as equal-length bars, comparison as different lengths) —
  *  the Duolingo pattern-row layout, in our warm fraction palette. */
-function NumberLineFigure({ ticks, marks, width = 280 }: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[]; width?: number }) {
-  // Compact by design: the slim NumberLineFill + small labels keep the figure a
-  // support for the text, never the dominant element on the card.
+function NumberLineFigure({ ticks, marks, width = 300 }: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[]; width?: number }) {
+  // Numerals live ABOVE the track (0/1 + the value over its marker), so no
+  // right-side labels: one line per mark, stacked. Two marks stack as two lines
+  // (equivalence reads as equal-length fills, comparison as different lengths).
   if (!marks || marks.length <= 1) {
     const mk = marks?.[0];
     return (
-      <div className="flex items-center justify-center gap-2.5" style={{ width, maxWidth: "100%" }}>
-        <div className="flex-1 min-w-0"><NumberLineFill n={mk?.n ?? ticks} m={mk?.m ?? 0} width={width} /></div>
-        {mk?.label ? <span style={{ minWidth: 28, fontWeight: 900, fontSize: 13, color: "#b45309" }}>{mk.label}</span> : null}
+      <div className="flex justify-center" style={{ width, maxWidth: "100%" }}>
+        <NumberLineFill n={mk?.n ?? ticks} m={mk?.m ?? 0} label={mk?.label} state={mk ? "set" : "empty"} width={width} />
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-1.5" style={{ width, maxWidth: "100%" }}>
+    <div className="flex flex-col gap-2 items-center" style={{ width, maxWidth: "100%" }}>
       {marks.map((mk, i) => (
-        <div key={i} className="flex items-center gap-2.5">
-          <div className="flex-1 min-w-0">
-            <NumberLineFill n={mk.n} m={mk.m} width={width} />
-          </div>
-          <span style={{ minWidth: 28, fontWeight: 900, fontSize: 13, color: "#b45309" }}>{mk.label ?? `${mk.m}/${mk.n}`}</span>
-        </div>
+        <NumberLineFill key={i} n={mk.n} m={mk.m} label={mk.label} state="set" width={width} />
       ))}
     </div>
   );
