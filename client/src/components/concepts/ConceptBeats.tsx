@@ -128,6 +128,15 @@ export function ConceptBeatsPlayer({
   // Bump this when a question is answered so the panel re-reads durable state.
   const [, forceSync] = useState(0);
 
+  // A fraction lesson (any beat uses a fraction figure) gets a WARM title accent
+  // on its explainer slides so the whole card reads in one palette — the purple
+  // house title clashed with the tomato/amber fraction figures. Derived from the
+  // beats (no per-project hardcoding); coding lessons keep the mauve title.
+  const fractionThemed = beats.some(
+    (b) => b?.explainer?.model || b?.explainer?.numberLine || ["numberLine", "pizza", "comparePizzas"].includes((b?.figure as { kind?: string })?.kind ?? ""),
+  );
+  const titleAccent = fractionThemed ? "#b45309" : undefined;
+
   // One MCQ pick. Persist the selection to telemetry (student sessions only ,
   // a teacher reviewing in sandbox shouldn't pollute the kid's data), record
   // durable per-question state, and award 5 XP the FIRST time this exact
@@ -361,7 +370,7 @@ export function ConceptBeatsPlayer({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
-            <ExplainerSlide {...beat.explainer} />
+            <ExplainerSlide {...beat.explainer} accent={titleAccent} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -879,27 +888,22 @@ function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryB
  *  One mark → a single bar; two-or-more marks → stacked bars sharing a 0→1 axis
  *  (equivalence reads as equal-length bars, comparison as different lengths) —
  *  the Duolingo pattern-row layout, in our warm fraction palette. */
-function NumberLineFigure({ ticks, marks, width = 280 }: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[]; width?: number }) {
-  // Compact by design: the slim NumberLineFill + small labels keep the figure a
-  // support for the text, never the dominant element on the card.
+function NumberLineFigure({ ticks, marks, width = 300 }: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[]; width?: number }) {
+  // Numerals live ABOVE the track (0/1 + the value over its marker), so no
+  // right-side labels: one line per mark, stacked. Two marks stack as two lines
+  // (equivalence reads as equal-length fills, comparison as different lengths).
   if (!marks || marks.length <= 1) {
     const mk = marks?.[0];
     return (
-      <div className="flex items-center justify-center gap-2.5" style={{ width, maxWidth: "100%" }}>
-        <div className="flex-1 min-w-0"><NumberLineFill n={mk?.n ?? ticks} m={mk?.m ?? 0} width={width} /></div>
-        {mk?.label ? <span style={{ minWidth: 28, fontWeight: 900, fontSize: 13, color: "#b45309" }}>{mk.label}</span> : null}
+      <div className="flex justify-center" style={{ width, maxWidth: "100%" }}>
+        <NumberLineFill n={mk?.n ?? ticks} m={mk?.m ?? 0} label={mk?.label} state={mk ? "set" : "empty"} width={width} />
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-1.5" style={{ width, maxWidth: "100%" }}>
+    <div className="flex flex-col gap-2 items-center" style={{ width, maxWidth: "100%" }}>
       {marks.map((mk, i) => (
-        <div key={i} className="flex items-center gap-2.5">
-          <div className="flex-1 min-w-0">
-            <NumberLineFill n={mk.n} m={mk.m} width={width} />
-          </div>
-          <span style={{ minWidth: 28, fontWeight: 900, fontSize: 13, color: "#b45309" }}>{mk.label ?? `${mk.m}/${mk.n}`}</span>
-        </div>
+        <NumberLineFill key={i} n={mk.n} m={mk.m} label={mk.label} state="set" width={width} />
       ))}
     </div>
   );
@@ -1185,9 +1189,13 @@ export function ExplainerSlide({
   numberLine,
   example,
   counter,
+  accent,
 }: {
   term?: string;
   text: string;
+  /** Title colour override (fraction lessons pass a warm accent so the title
+   *  matches the figures; undefined keeps the mauve house colour). */
+  accent?: string;
   points?: string[];
   /** "journey" renders points as a horizontal road strip (World Cup recap). */
   pointsLayout?: string;
@@ -1212,7 +1220,7 @@ export function ExplainerSlide({
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {text ? (
@@ -1256,7 +1264,7 @@ export function ExplainerSlide({
               <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
               {word ? <span className="font-bold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
             </div>
-            <FractionBar n={model.n} m={mm} showEnds width={210} />
+            <FractionBar n={model.n} m={mm} showLabel={false} width={210} />
           </div>
         </div>
       ) : numberLine ? (

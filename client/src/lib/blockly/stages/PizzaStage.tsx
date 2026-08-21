@@ -1152,7 +1152,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
       >
         <EqualPartsPizza n={n} shaded={m} size={104} />
         <div style={{ fontSize: 24, fontWeight: 900, color: "#ffd98a" }}>{label(n, m)}</div>
-        <FractionBar n={n} m={m} width={130} showEnds={false} showLabel={false} />
+        <FractionBar n={n} m={m} width={130} showLabel={false} />
       </button>
     );
   };
