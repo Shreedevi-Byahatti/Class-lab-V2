@@ -93,32 +93,6 @@
     "id": "bridge-builder",
     "tasks": [
       {
-        "id": "fold-planks",
-        "conceptIds": [
-          "equal-parts",
-          "equivalent-fractions"
-        ]
-      },
-      {
-        "id": "cut-plank",
-        "conceptIds": [
-          "equal-parts",
-          "fractions"
-        ]
-      },
-      {
-        "id": "match-planks",
-        "conceptIds": [
-          "equivalent-fractions"
-        ]
-      },
-      {
-        "id": "longer-plank",
-        "conceptIds": [
-          "compare-fractions"
-        ]
-      },
-      {
         "id": "count-parts",
         "conceptIds": [
           "add-like-fractions"
@@ -137,7 +111,19 @@
         ]
       },
       {
+        "id": "how-much-more",
+        "conceptIds": [
+          "subtract-like-fractions"
+        ]
+      },
+      {
         "id": "the-mistake",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "build-your-own",
         "conceptIds": [
           "add-like-fractions"
         ]
@@ -151,8 +137,58 @@
       {
         "id": "inspector-check",
         "conceptIds": [
+          "add-like-fractions",
+          "subtract-like-fractions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bridge-planks",
+    "tasks": [
+      {
+        "id": "cut-plank",
+        "conceptIds": [
+          "equal-parts",
+          "fractions"
+        ]
+      },
+      {
+        "id": "fold-planks",
+        "conceptIds": [
+          "equal-parts",
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "match-planks",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "equivalence-pattern",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "longer-plank",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "two-ribbons",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "planks-checkpoint",
+        "conceptIds": [
           "equivalent-fractions",
-          "add-like-fractions"
+          "compare-fractions"
         ]
       }
     ]

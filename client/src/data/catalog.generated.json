@@ -264,8 +264,9 @@
       "course": "math",
       "gradeBand": "4",
       "audience": "demo",
-      "title": "Equivalence & Adding Fractions",
+      "title": "Grade 4 Fractions",
       "lessonIds": [
+        "bridge-planks",
         "bridge-builder"
       ]
     }
@@ -670,18 +671,17 @@
       ]
     },
     {
-      "id": "bridge-builder",
-      "title": "Bridge-Builder",
-      "subtitle": "Cut planks into fraction lengths and span every gap. Learn equivalence and adding like fractions.",
+      "id": "bridge-planks",
+      "title": "Ready the Planks",
+      "subtitle": "Get the fraction planks ready: cut equal parts, match equal lengths, and compare which plank is longer.",
       "ageBand": "4",
-      "estimatedMinutes": 33,
+      "estimatedMinutes": 39,
       "thumbnail": "/tiny/bridge/bridge-hero.webp",
       "stage": "bridge",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
-        "add-like-fractions",
         "compare-fractions",
         "equal-parts",
         "equivalent-fractions",
@@ -695,6 +695,32 @@
           "audience": "demo",
           "gradeBand": "4",
           "order": 1
+        }
+      ]
+    },
+    {
+      "id": "bridge-builder",
+      "title": "Build the Bridge",
+      "subtitle": "Join fraction planks to span every gap. Add and subtract like fractions to open the bridge.",
+      "ageBand": "4",
+      "estimatedMinutes": 42,
+      "thumbnail": "/tiny/bridge/bridge-hero.webp",
+      "stage": "bridge",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 10,
+      "concepts": [
+        "add-like-fractions",
+        "subtract-like-fractions"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g4-demo",
+          "module": "fraction-operations",
+          "audience": "demo",
+          "gradeBand": "4",
+          "order": 2
         }
       ]
     },
@@ -1037,6 +1063,11 @@
     "shipping-mindset": {
       "title": "Shipping Mindset",
       "category": "engineering",
+      "level": "intermediate"
+    },
+    "subtract-like-fractions": {
+      "title": "Subtracting Like Fractions",
+      "category": "math",
       "level": "intermediate"
     },
     "typography": {

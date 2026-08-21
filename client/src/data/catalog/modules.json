@@ -72,7 +72,7 @@
   {
     "id": "fraction-operations",
     "curriculum": "math-g4-demo",
-    "title": "Equivalence & Adding Fractions",
-    "lessonIds": ["bridge-builder"]
+    "title": "Grade 4 Fractions",
+    "lessonIds": ["bridge-planks", "bridge-builder"]
   }
 ]

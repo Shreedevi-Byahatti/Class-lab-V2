@@ -21,6 +21,7 @@
  */
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+import { FD, NL_COLORS } from "@/lib/fractions/FractionDiagrams";
 import { useStore } from "@/store";
 
 export const INK = "#2b3350";
@@ -1027,9 +1028,163 @@ function PvPlaces() {
   );
 }
 
+/* ─── fraction operations (G4) — animated 0..1 bars in the number-line kit ────
+ *  Three looping teaching bars for equivalence / add / subtract. They reuse the
+ *  fraction kit's palette (NL_COLORS: cream track, tomato fill, green "correct",
+ *  red "incorrect") so a child sees the SAME colours here as on every number
+ *  line and puzzle board. Modest single-bar figures (~340px) that sit in a
+ *  text-forward ExplainerSlide slot — the motion carries the idea, so each is a
+ *  clean 0..1 bar, not a dense scene. CSS-only loops (no reduced-motion guard,
+ *  house policy — the motion IS the lesson). */
+
+// shared bar geometry (design space; the whole 340px Frame renders at natural
+// size in the centred card). One bar spans FB_X → FB_X+FB_W.
+const FB_X = 30, FB_W = 280, FB_Y = 60, FB_H = 40;
+
+/** The n-1 equal cut lines across the whole bar, drawn ON TOP of any fill so a
+ *  filled length visibly reads as `n` equal pieces (the teaching point of every
+ *  one of these). */
+function FracDividers({ n }: { n: number }) {
+  const cw = FB_W / n;
+  return (
+    <>
+      {Array.from({ length: n - 1 }, (_, i) => {
+        const px = FB_X + cw * (i + 1);
+        return <line key={i} x1={px} y1={FB_Y} x2={px} y2={FB_Y + FB_H} stroke={FD.ink} strokeWidth={1.4} opacity={0.5} />;
+      })}
+    </>
+  );
+}
+
+/** The 0 and 1 endpoint numerals under the bar. */
+function FracEnds() {
+  return (
+    <g textAnchor="middle" fontSize={12} fontWeight={800} fill={FD.ink}>
+      <text x={FB_X} y={FB_Y + FB_H + 20}>0</text>
+      <text x={FB_X + FB_W} y={FB_Y + FB_H + 20}>1</text>
+    </g>
+  );
+}
+
+/** Keyframes for the three fraction bars. Cross-fades and grows/slides that
+ *  loop cleanly (each cycle ends back at its own start). Injected per-diagram
+ *  via a local <style> (one mounts at a time, so duplicate tags are harmless). */
+const FRAC_KEYFRAMES = `
+@keyframes eq-p1 { 0%,26% { opacity:1 } 34%,92% { opacity:0 } 100% { opacity:1 } }
+@keyframes eq-p2 { 0%,26% { opacity:0 } 34%,59% { opacity:1 } 67%,100% { opacity:0 } }
+@keyframes eq-p3 { 0%,59% { opacity:0 } 67%,92% { opacity:1 } 100% { opacity:0 } }
+@keyframes add-a { 0% { transform:scaleX(0) } 8% { transform:scaleX(1) } 94% { transform:scaleX(1) } 100% { transform:scaleX(0) } }
+@keyframes add-b { 0%,34% { transform:scaleX(0) } 44% { transform:scaleX(1) } 94% { transform:scaleX(1) } 100% { transform:scaleX(0) } }
+@keyframes add-l1 { 0% { opacity:0 } 8%,34% { opacity:1 } 42%,100% { opacity:0 } }
+@keyframes add-l2 { 0%,40% { opacity:0 } 46%,92% { opacity:1 } 98%,100% { opacity:0 } }
+@keyframes add-plus { 0%,40% { opacity:0 } 48%,92% { opacity:1 } 98%,100% { opacity:0 } }
+@keyframes sub-go { 0%,38% { opacity:1; transform:translateX(0) } 52% { opacity:0; transform:translateX(26px) } 88% { opacity:0; transform:translateX(26px) } 94% { opacity:0; transform:translateX(0) } 100% { opacity:1; transform:translateX(0) } }
+@keyframes sub-l1 { 0%,38% { opacity:1 } 48%,92% { opacity:0 } 100% { opacity:1 } }
+@keyframes sub-l2 { 0%,46% { opacity:0 } 54%,86% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes sub-tag { 0%,38% { opacity:0; transform:scale(.5) } 46% { opacity:1; transform:scale(1.12) } 52%,84% { opacity:1; transform:scale(1) } 92% { opacity:0; transform:scale(.9) } 100% { opacity:0; transform:scale(.5) } }
+`;
+
+const FILL_ORIGIN: CSSProperties = { transformBox: "fill-box", transformOrigin: "left" };
+const CENTER_ORIGIN: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
+
+/** EQUIVALENCE: one bar, the SAME filled length (left half, tomato) held constant
+ *  while the cut re-slices 1/2 → 2/4 → 4/8. More dividers, identical fill — the
+ *  three fractions are the same amount. Loops ~4.5s. */
+function EquivRecutDiagram() {
+  const halfW = FB_W / 2;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the constant filled length — never changes, only the cut does */}
+        <rect x={FB_X} y={FB_Y} width={halfW} height={FB_H} fill={NL_COLORS.set} />
+        <g style={{ animation: "eq-p1 4.5s ease-in-out infinite" }}><FracDividers n={2} /></g>
+        <g style={{ animation: "eq-p2 4.5s ease-in-out infinite" }}><FracDividers n={4} /></g>
+        <g style={{ animation: "eq-p3 4.5s ease-in-out infinite" }}><FracDividers n={8} /></g>
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* current fraction (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "eq-p1 4.5s ease-in-out infinite" }}>1/2</text>
+          <text x={170} y={35} style={{ animation: "eq-p2 4.5s ease-in-out infinite" }}>2/4</text>
+          <text x={170} y={35} style={{ animation: "eq-p3 4.5s ease-in-out infinite" }}>4/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>Same length. More pieces.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** ADD: a 0..1 bar in eighths. 3 pieces fill (3/8, tomato), pause, then 2 more
+ *  fill on (green, +2/8) to land on 5/8. The bottom number (8) never changes —
+ *  only the top counts up. Loops ~5s. */
+function AddCombineDiagram() {
+  const n = 8, cw = FB_W / n;
+  const threeW = cw * 3, twoW = cw * 2, twoStart = FB_X + threeW;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the first 3/8 grow in */}
+        <rect x={FB_X} y={FB_Y} width={threeW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "add-a 5s ease-in-out infinite", ...FILL_ORIGIN }} />
+        {/* the added 2/8 grow in after a pause */}
+        <rect x={twoStart} y={FB_Y} width={twoW} height={FB_H} fill={NL_COLORS.correct} style={{ animation: "add-b 5s ease-in-out infinite", ...FILL_ORIGIN }} />
+        <text x={twoStart + twoW / 2} y={FB_Y + FB_H / 2 + 4} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#fff" style={{ animation: "add-plus 5s ease-in-out infinite" }}>+2/8</text>
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* running total (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25}>
+          <text x={170} y={35} fill={NL_COLORS.set} style={{ animation: "add-l1 5s ease-in-out infinite" }}>3/8</text>
+          <text x={170} y={35} fill={FD.ink} style={{ animation: "add-l2 5s ease-in-out infinite" }}>5/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>The bottom stays 8.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** SUBTRACT: a 0..1 bar in sixths filled to 5/6 (tomato). Two right-hand pieces
+ *  slide out and fade, leaving 3/6 (5/6 take away 2/6 is 3/6). The bottom number
+ *  (6) never changes. Loops ~5s. */
+function SubTakeawayDiagram() {
+  const n = 6, cw = FB_W / n;
+  const stayW = cw * 3, goW = cw * 2, goStart = FB_X + stayW;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the 3/6 that stay */}
+        <rect x={FB_X} y={FB_Y} width={stayW} height={FB_H} fill={NL_COLORS.set} />
+        {/* the 2/6 taken away — slide right and fade out */}
+        <rect x={goStart} y={FB_Y} width={goW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "sub-go 5s ease-in-out infinite", ...CENTER_ORIGIN }} />
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* the take-away amount pops as the pieces leave */}
+        <g style={{ animation: "sub-tag 5s ease-in-out infinite", ...CENTER_ORIGIN }}>
+          <TagPill cx={goStart + goW / 2} y={44} label="− 2/6" color={NL_COLORS.incorrect} fs={11} />
+        </g>
+        {/* current value (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25}>
+          <text x={100} y={35} fill={NL_COLORS.set} style={{ animation: "sub-l1 5s ease-in-out infinite" }}>5/6</text>
+          <text x={100} y={35} fill={FD.ink} style={{ animation: "sub-l2 5s ease-in-out infinite" }}>3/6</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>Take 2 away. 3 are left.</text>
+      </svg>
+    </Frame>
+  );
+}
+
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "equiv-recut": EquivRecutDiagram,
+  "add-combine": AddCombineDiagram,
+  "sub-takeaway": SubTakeawayDiagram,
   "pv-places": () => <PvPlaces />,
   "pv-make-a-ten": () => <PvGroup unit="ten" />,
   "pv-make-a-hundred": () => <PvGroup unit="hundred" />,

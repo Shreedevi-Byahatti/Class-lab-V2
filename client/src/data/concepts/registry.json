@@ -1919,6 +1919,15 @@
       "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just add how many you have: three eighths plus two eighths is five eighths. The bottom number stays the same because the part size never changed."
     },
     {
+      "id": "subtract-like-fractions",
+      "title": "Subtracting Like Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "➖",
+      "summary": "To subtract fractions with the same bottom number, count how many parts are left: 9/10 - 6/10 = 3/10.",
+      "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just take away how many you have: nine tenths minus six tenths is three tenths. The bottom number stays the same because the part size never changed. Subtracting like fractions is how you work out how much more you need to reach the whole."
+    },
+    {
       "id": "number-bonds",
       "title": "Number Bonds",
       "category": "math",

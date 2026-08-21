@@ -17,6 +17,13 @@ export type BridgeConfig = {
   b?: { n: number; m?: number };
   num?: number;
   den?: number;
+  /** SPAN prefill (subtraction): planks 0..start are pre-laid; the child lays
+   *  only the remaining num-start, and the readout frames it as num/den minus
+   *  start/den. Requires num; 0 <= start < num. */
+  start?: number;
+  /** SPAN "build your own" (create): show 2-3 target buttons; tapping one sets
+   *  the goal, then the child spans to it. `num` is not needed (the child picks). */
+  pick?: boolean;
   orderText?: string;
   sound?: boolean;
 };

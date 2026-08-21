@@ -1,9 +1,9 @@
 {
   "id": "bridge-builder",
-  "title": "Bridge-Builder",
-  "subtitle": "Cut planks into fraction lengths and span every gap. Learn equivalence and adding like fractions.",
+  "title": "Build the Bridge",
+  "subtitle": "Join fraction planks to span every gap. Add and subtract like fractions to open the bridge.",
   "ageBand": "4",
-  "estimatedMinutes": 33,
+  "estimatedMinutes": 42,
   "stage": "bridge",
   "sidebarMode": "stepFocus",
   "focusMode": true,
@@ -11,17 +11,15 @@
   "status": "published",
   "outcomes": {
     "skills": [
-      "Cut a whole into equal parts and name the unit fraction",
-      "Show that equivalent fractions are the same length (1/2 = 2/4 = 4/8)",
-      "Compare two fractions by their length",
       "See a fraction as a count of equal unit parts",
-      "Add and subtract fractions with the same denominator",
-      "Catch the 'add the bottoms too' mistake"
+      "Add fractions with the same denominator",
+      "Subtract fractions with the same denominator to find how much more",
+      "Catch the 'add the bottoms too' mistake",
+      "Pick a target and build your own span"
     ],
     "concepts": [
-      "Equal parts",
-      "Equivalent fractions",
-      "Adding like fractions"
+      "Adding like fractions",
+      "Subtracting like fractions"
     ],
     "tools": [
       "Bridge-Builder"
@@ -29,354 +27,82 @@
   },
   "tasks": [
     {
-      "id": "bridge-out",
-      "title": "The bridge is out!",
+      "id": "build-recap",
+      "title": "Now we build!",
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Meet the Bridge Crew and the fraction planks you build with.",
+      "estimatedMinutes": 4,
+      "instructions": "Recap the planks, then guess how far five 1/8 planks reach.",
       "theory": {
-        "title": "The bridge is out!",
-        "body": "Rebuild the bridge with planks cut into fraction lengths.",
+        "title": "Now we build!",
+        "body": "The planks are ready. Time to span every gap.",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/bridge/storm-broke.jpg",
-            "imageDescription": "A broken rope-and-plank bridge over a gorge at dusk, the town cut off across the river.",
-            "caption": "The bridge is out! 🌉",
-            "say": "Welcome to the Bridge Crew! A storm broke the bridge. We fix it with wooden planks. Each plank is a fraction. Lay them to close every gap before dark!",
-            "teacherNote": "Set the mission: span every gap by tonight. The whole lesson is one linear plank model, so the crane-free 'planks' are the fractions themselves."
+            "image": "/tiny/bridge/meet-crew.jpg",
+            "imageDescription": "The builder and helper cub back at the gorge, planks stacked and ready, the far cliff waiting across the gap.",
+            "caption": "The planks are ready! 🌉",
+            "say": "Welcome back, Bridge Crew! The planks are cut and matched. Now we BUILD! Join planks end to end to span each gap and reach the far cliff.",
+            "teacherNote": "RECAP + mission. Lesson 1 readied the planks; this lesson joins them. One linear plank model carries the whole build."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "What you'll learn 🧮",
-              "text": "A fraction is equal parts of one whole. 1/2 and 2/4 are the same length. You add fractions by counting parts.",
+              "term": "Planks are fraction lengths 🧱",
+              "text": "Each plank is a fraction of the way across. Lay planks end to end to close a gap. One small plank here is 1/8 of the way.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
                   {
-                    "n": 2,
-                    "m": 1,
-                    "label": "1/2",
-                    "tone": "a"
-                  },
-                  {
                     "n": 8,
-                    "m": 4,
-                    "label": "4/8",
-                    "tone": "b"
+                    "m": 1,
+                    "label": "1/8 plank"
                   }
                 ]
               }
             },
-            "teacherNote": "The what-you'll-learn on a number line: 1/2 and 4/8 land on the SAME spot. That equivalence is the whole Chapter-1 idea, previewed."
+            "teacherNote": "Anchor: a plank is a unit fraction length on the 0 to 1 bed. This sets up 'a fraction is a count of these planks'."
           },
           {
             "type": "question",
-            "caption": "Quick guess: is **2/4** the same length as **1/2**?",
-            "say": "Before we build, take a guess. Look at the line. Is 2/4 the same as 1/2?",
+            "caption": "Lay three **1/8** planks, then two more. How far do they reach?",
+            "say": "Quick guess before we build. Lay three 1/8 planks, then two more 1/8 planks. How far along do they reach?",
             "figure": {
               "kind": "numberLine",
-              "ticks": 4,
+              "ticks": 8,
               "marks": [
                 {
-                  "n": 2,
-                  "m": 1,
-                  "label": "1/2",
-                  "tone": "a"
-                },
-                {
-                  "n": 4,
-                  "m": 2,
-                  "label": "2/4",
-                  "tone": "b"
+                  "n": 8,
+                  "m": 3,
+                  "label": "3 planks so far"
                 }
               ]
             },
             "options": [
               {
-                "label": "Yes, same spot",
+                "label": "5/16",
+                "correct": false,
+                "feedback": "Hold that thought. Watch the bottom number as we add planks. You will see it stays 8.",
+                "misconception": "adds the bottom numbers when adding fractions"
+              },
+              {
+                "label": "5/8",
                 "correct": true,
-                "feedback": "Great eye! 1/2 and 2/4 sit on the same spot. They are the same length. You'll see it on the planks next."
+                "feedback": "Great thinking! Three planks and two more make five 1/8 planks. That is 5/8. You will lay them next."
               },
               {
-                "label": "No, 2/4 is bigger",
+                "label": "6/8",
                 "correct": false,
-                "feedback": "Look again. 2/4 lands right on 1/2. Cutting a half in two keeps the same length.",
-                "misconception": "thinks bigger numbers mean a bigger fraction"
-              },
-              {
-                "label": "No, 1/2 is bigger",
-                "correct": false,
-                "feedback": "They land on the same spot. 1/2 and 2/4 are equal. You'll see it when you cut a plank.",
-                "misconception": "thinks fewer parts always means bigger"
+                "feedback": "Close! Count again: three planks, then two more. You will build it and check.",
+                "misconception": "miscounts the parts"
               }
             ],
-            "teacherNote": "PREDICT baseline. A wrong guess is fine, it is paid off at the equivalence build and again at the finale."
+            "teacherNote": "PREDICT baseline. A wrong guess is fine; it is paid off at the 5/8 span and again at the finale. Correct answer sits in the middle here."
           }
         ]
       },
       "conceptIds": []
-    },
-    {
-      "id": "fold-planks",
-      "title": "Fold your own planks",
-      "stepType": "unplugged",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Fold a paper strip into halves and fourths. See that 2/4 = 1/2.",
-      "theory": {
-        "title": "Fold your own planks",
-        "body": "A paper strip is one whole plank.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Fold your own planks 📄",
-              "text": "Try it with your hands first! Take a paper strip. That is one whole plank. Fold it in half: two 1/2 pieces. Fold again: four 1/4 pieces.",
-              "numberLine": {
-                "ticks": 4,
-                "marks": [
-                  {
-                    "n": 4,
-                    "m": 1,
-                    "label": "1/4"
-                  }
-                ]
-              }
-            },
-            "teacherNote": "MATERIALS: one paper strip per child (or the printable). This is the classic US fraction-strips activity (4.NF.A.1). Fold, then label each piece: halves, fourths, eighths."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Lay them on top! 🔎",
-              "text": "Lay two 1/4 pieces on one 1/2 piece. They match, so 2/4 = 1/2. Then lay five 1/8 pieces in a row: that is 5/8!",
-              "numberLine": {
-                "ticks": 4,
-                "marks": [
-                  {
-                    "n": 2,
-                    "m": 1,
-                    "label": "1/2",
-                    "tone": "a"
-                  },
-                  {
-                    "n": 4,
-                    "m": 2,
-                    "label": "2/4",
-                    "tone": "b"
-                  }
-                ]
-              }
-            },
-            "teacherNote": "Overlay proves equivalence PHYSICALLY before the screen does, and lining up eighths previews adding like fractions. Hands-first, then the game."
-          }
-        ]
-      },
-      "conceptIds": [
-        "equal-parts",
-        "equivalent-fractions"
-      ]
-    },
-    {
-      "id": "cut-plank",
-      "title": "Cut a plank",
-      "stepType": "guided",
-      "stageType": "bridge",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "instructions": "Cut a plank into 4 equal parts. Each part is 1/4.",
-      "theory": {
-        "title": "Cut a plank",
-        "body": "The bottom number tells how many equal parts.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Equal parts make a fraction 🪚",
-              "text": "Cut the plank into 4 equal parts. Each part is 1/4. The bottom number is the denominator. It counts the equal parts.",
-              "numberLine": {
-                "ticks": 4,
-                "marks": [
-                  {
-                    "n": 4,
-                    "m": 1,
-                    "label": "1/4"
-                  }
-                ]
-              }
-            },
-            "teacherNote": "Name it: denominator = how many equal parts. The parts must be EQUAL to be a fraction."
-          },
-          {
-            "type": "story",
-            "image": "/tiny/bridge/plank-fractions.jpg",
-            "imageDescription": "A young builder in a hard hat holding a wooden plank beside a stack of planks.",
-            "caption": "Cut a plank into 4! 🪚",
-            "say": "Your turn! Tap the plank to cut it into 4 equal parts. Each piece is 1/4.",
-            "teacherNote": "GATED cut: the child taps to divide the plank into 4 equal parts, each labelled 1/4. This is the concrete 'a fraction is equal parts of one whole'."
-          }
-        ]
-      },
-      "stageConfig": {
-        "scene": "cut",
-        "parts": 4,
-        "orderText": "Tap the plank to cut it into 4 equal parts"
-      },
-      "conceptIds": [
-        "equal-parts",
-        "fractions"
-      ],
-      "introducesConcept": "equal-parts"
-    },
-    {
-      "id": "match-planks",
-      "title": "Same length, cut differently",
-      "stepType": "guided",
-      "stageType": "bridge",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Discover that 1/2 and 2/4 are the same length.",
-      "theory": {
-        "title": "Equivalent fractions",
-        "body": "Different cuts, same length.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Same length, cut differently",
-              "text": "Cut a 1/2 plank into more pieces. It becomes 2/4, then 4/8, but the length never changes. Same length means equal. We call these equivalent.",
-              "numberLine": {
-                "ticks": 8,
-                "marks": [
-                  {
-                    "n": 2,
-                    "m": 1,
-                    "label": "1/2",
-                    "tone": "a"
-                  },
-                  {
-                    "n": 8,
-                    "m": 4,
-                    "label": "4/8",
-                    "tone": "b"
-                  }
-                ]
-              }
-            },
-            "teacherNote": "Equivalence = same spot on the line. Re-cutting a plank makes more, smaller pieces but the same total length."
-          },
-          {
-            "type": "story",
-            "image": "/tiny/bridge/meet-crew.jpg",
-            "imageDescription": "The builder and a helper cub at the gorge edge with a toolbox and stacked planks.",
-            "caption": "Which planks match? 🔎",
-            "say": "Some planks are the same length, even if the cuts look different. Check 1/2 and 2/4. Tap the longer one, or Same if they match.",
-            "teacherNote": "COMPARE scene with an equivalent pair: the answer is Same. This proves the opening guess on the planks."
-          }
-        ]
-      },
-      "stageConfig": {
-        "scene": "compare",
-        "a": {
-          "n": 2,
-          "m": 1
-        },
-        "b": {
-          "n": 4,
-          "m": 2
-        },
-        "orderText": "1/2 and 2/4: which plank is longer? (or Same?)"
-      },
-      "conceptIds": [
-        "equivalent-fractions"
-      ],
-      "introducesConcept": "equivalent-fractions"
-    },
-    {
-      "id": "longer-plank",
-      "title": "Which plank is longer?",
-      "stepType": "practice",
-      "stageType": "bridge",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Compare 2/3 and 2/5 by their length.",
-      "theory": {
-        "title": "Compare by length",
-        "body": "Same top, bigger bottom means smaller parts.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Sam says: \"**2/5** is longer than **2/3**.\" Is Sam right?",
-            "say": "Inspector Sam is checking planks. Read the fractions. Is Sam right this time?",
-            "figure": {
-              "kind": "numberLine",
-              "ticks": 5,
-              "marks": [
-                {
-                  "n": 3,
-                  "m": 2,
-                  "label": "2/3",
-                  "tone": "a"
-                },
-                {
-                  "n": 5,
-                  "m": 2,
-                  "label": "2/5",
-                  "tone": "b"
-                }
-              ]
-            },
-            "options": [
-              {
-                "label": "No, 2/3 is longer",
-                "correct": true,
-                "feedback": "You caught it! Both have 2 parts. But fifths are smaller than thirds. So 2/5 is shorter. 2/3 is longer."
-              },
-              {
-                "label": "Yes, 2/5 is longer",
-                "correct": false,
-                "feedback": "A bigger bottom number makes smaller pieces. So 2/5 is shorter. 2/3 is longer.",
-                "misconception": "thinks a bigger denominator makes a bigger fraction"
-              },
-              {
-                "label": "They are the same",
-                "correct": false,
-                "feedback": "They land on different spots. 2/3 reaches farther, so it is longer.",
-                "misconception": "ignores the size of the parts"
-              }
-            ],
-            "teacherNote": "Bo/Sam-style checker: Sam is WRONG here, so the child must read the parts, not reflex-agree."
-          },
-          {
-            "type": "story",
-            "image": "/tiny/bridge/plank-fractions.jpg",
-            "imageDescription": "A young builder holding a plank beside a stack of different-length planks.",
-            "caption": "Check it on the planks! 🪵",
-            "say": "Now check with the real planks. Tap the LONGER one, or Same if they match.",
-            "teacherNote": "COMPARE scene, 2/3 vs 2/5. Tapping the longer (2/3) confirms the reasoning physically."
-          }
-        ]
-      },
-      "stageConfig": {
-        "scene": "compare",
-        "a": {
-          "n": 3,
-          "m": 2
-        },
-        "b": {
-          "n": 5,
-          "m": 2
-        },
-        "orderText": "Which plank is longer? (or Same?)"
-      },
-      "conceptIds": [
-        "compare-fractions"
-      ]
     },
     {
       "id": "count-parts",
@@ -384,8 +110,8 @@
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 2,
-      "instructions": "See that 3/8 means three 1/8 planks.",
+      "estimatedMinutes": 4,
+      "instructions": "See that 3/8 means three 1/8 planks, then count the parts in 5/8.",
       "theory": {
         "title": "A count of parts",
         "body": "The top number counts the parts.",
@@ -395,23 +121,17 @@
             "explainer": {
               "term": "A fraction is a count of parts 🧱",
               "text": "3/8 means three 1/8 planks in a row. The top number is the numerator. It counts how many parts you have.",
-              "numberLine": {
-                "ticks": 8,
-                "marks": [
-                  {
-                    "n": 8,
-                    "m": 3,
-                    "label": "3/8"
-                  }
-                ]
+              "model": {
+                "n": 8,
+                "m": 3
               }
             },
-            "teacherNote": "This is the hinge for adding: a fraction is n copies of a unit part. It makes the next step click."
+            "teacherNote": "The hinge for adding: a fraction is n copies of a unit part. It makes the next step click."
           },
           {
             "type": "question",
             "caption": "How many **1/8** planks make **5/8**?",
-            "say": "Count the parts. How many 1/8 planks do you need for 5/8?",
+            "say": "Count the parts. How many 1/8 planks do you need to reach 5/8?",
             "figure": {
               "kind": "numberLine",
               "ticks": 8,
@@ -425,11 +145,6 @@
             },
             "options": [
               {
-                "label": "5 planks",
-                "correct": true,
-                "feedback": "Yes! The top number counts the parts. 5/8 is five 1/8 planks."
-              },
-              {
                 "label": "8 planks",
                 "correct": false,
                 "feedback": "8 is the bottom number, the size of each part. The top number, 5, counts the planks.",
@@ -440,9 +155,14 @@
                 "correct": false,
                 "feedback": "Don't add the top and bottom. The top number counts the parts: 5.",
                 "misconception": "adds numerator and denominator"
+              },
+              {
+                "label": "5 planks",
+                "correct": true,
+                "feedback": "Yes! The top number counts the parts. 5/8 is five 1/8 planks."
               }
             ],
-            "teacherNote": "Retrieval of the count idea before the add step."
+            "teacherNote": "Retrieval of the count idea before the add step. Correct answer is last here."
           }
         ]
       },
@@ -456,7 +176,7 @@
       "stepType": "guided",
       "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 5,
       "instructions": "Add like fractions: span 5/8 with 1/8 planks.",
       "theory": {
         "title": "Add by counting parts",
@@ -466,7 +186,8 @@
             "type": "concept",
             "explainer": {
               "term": "Add by counting parts ➕",
-              "text": "When the bottom numbers match, just add the top numbers. 3/8 + 2/8 = 5/8. The bottom stays 8.",
+              "text": "All these planks are 1/8, so they are the same-size parts. Fractions with the same bottom number are called LIKE DENOMINATORS. The bottom number is the denominator, the size of each part. Same-size parts means you just count them, so you add the top numbers. The denominator stays the same because the parts are still that size: 3/8 + 2/8 = 5/8.",
+              "diagram": "add-combine",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -485,15 +206,14 @@
                 ]
               }
             },
-            "teacherNote": "Name the rule: add the numerators, keep the denominator (the part size does not change)."
+            "teacherNote": "Name the rule: add the numerators, keep the denominator. The part size does not change."
           },
           {
             "type": "story",
             "image": "/tiny/bridge/span-goal.jpg",
-            "imageDescription": "A wooden plank bridge spanning a rocky gorge.",
-            "caption": "Span the 5/8 gap! 🌉",
-            "say": "Lay 1/8 planks to reach 5/8. That is 3/8, then 2/8 more. Reach the other side!",
-            "teacherNote": "SPAN scene: lay five 1/8 planks. The walker crosses when it reaches exactly 5/8. This is adding like denominators made physical."
+            "imageDescription": "A wooden plank bridge spanning a rocky gorge, the helper cub waiting on the far side.",
+            "say": "Lay 1/8 planks to reach 5/8. That is 3/8, then 2/8 more. Reach the cub on the far side!",
+            "teacherNote": "SPAN scene: lay five 1/8 planks. The walker crosses when it reaches exactly 5/8. Adding like denominators made physical. Game beat carries say only, no caption."
           }
         ]
       },
@@ -514,8 +234,8 @@
       "stepType": "practice",
       "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Same trick with tenths: span 7/10.",
+      "estimatedMinutes": 4,
+      "instructions": "Same rule with tenths: span 7/10.",
       "theory": {
         "title": "Any size part",
         "body": "4/10 + 3/10 = 7/10.",
@@ -524,7 +244,7 @@
             "type": "concept",
             "explainer": {
               "term": "It works for any size part 🔟",
-              "text": "Same trick with tenths. 4/10 + 3/10 = 7/10. Add the tops, keep the bottom.",
+              "text": "Same rule with tenths. 4/10 + 3/10 = 7/10. Add the tops, keep the bottom.",
               "numberLine": {
                 "ticks": 10,
                 "marks": [
@@ -541,10 +261,9 @@
           {
             "type": "story",
             "image": "/tiny/bridge/span-goal.jpg",
-            "imageDescription": "A wooden plank bridge spanning a rocky gorge.",
-            "caption": "Span 7/10! 🌉",
+            "imageDescription": "A fresh gorge gap with a wooden plank walkway starting across it.",
             "say": "New gap! Lay 1/10 planks to reach 7/10. Add them up: 4/10, then 3/10 more.",
-            "teacherNote": "SPAN scene, tenths. Reaching exactly 7/10 wins."
+            "teacherNote": "SPAN scene, tenths. Reaching exactly 7/10 wins. Game beat carries say only, no caption."
           }
         ]
       },
@@ -559,12 +278,71 @@
       ]
     },
     {
+      "id": "how-much-more",
+      "title": "How much more?",
+      "stepType": "guided",
+      "stageType": "bridge",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Some planks are already down. Lay the rest and find how much more.",
+      "theory": {
+        "title": "How much more?",
+        "body": "9/10 minus 6/10 = 3/10.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "How much more? ➖",
+              "text": "The gap needs 9/10. Six 1/10 planks are already down, that is 6/10. Both are tenths, the same-size parts, so you have like denominators. To find how much MORE, take away what is already there: 9/10 minus 6/10. Keep the bottom 10 and count only the new planks.",
+              "diagram": "sub-takeaway",
+              "numberLine": {
+                "ticks": 10,
+                "marks": [
+                  {
+                    "n": 10,
+                    "m": 6,
+                    "label": "6/10 laid",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 10,
+                    "m": 9,
+                    "label": "9/10 goal",
+                    "tone": "b"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "SUBTRACT as how-much-more. Same part size (tenths), so subtract the tops and keep the bottom. The gap from 6/10 to 9/10 is the answer."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/bridge/span-goal.jpg",
+            "imageDescription": "A bridge gap already part way built, six planks down and a stretch of open gap still to the far ledge.",
+            "say": "Six planks are already laid. Lay the rest to reach 9/10. Count only the new planks you add. That is how much more.",
+            "teacherNote": "SPAN scene with a 6/10 prefill; the child lays the remaining planks and the readout shows 9/10 minus 6/10 = 3/10. Game beat carries say only, no caption."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "span",
+        "start": 6,
+        "num": 9,
+        "den": 10,
+        "orderText": "6/10 is laid. Lay planks to reach 9/10."
+      },
+      "conceptIds": [
+        "subtract-like-fractions"
+      ],
+      "introducesConcept": "subtract-like-fractions"
+    },
+    {
       "id": "the-mistake",
       "title": "Catch the mistake",
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 5,
       "instructions": "A rival added the bottoms too. Find the mistake.",
       "theory": {
         "title": "Catch the mistake",
@@ -573,14 +351,14 @@
           {
             "type": "story",
             "image": "/tiny/bridge/storm-broke.jpg",
-            "imageDescription": "A broken, too-short bridge over a gorge that does not reach the far side.",
+            "imageDescription": "A too-short bridge over a gorge that stops well before the far side, a walker peering over the open gap unable to cross.",
             "caption": "A rival built it wrong! 🚧",
-            "say": "A rival crew added 3/8 + 2/8 and got 5/16. Their bridge was too short! Nobody could cross. Can you find their mistake?",
-            "teacherNote": "Set up the misconception. The rival added the denominators too, so 5/16 is too short for the 5/8 gap."
+            "say": "A rival crew added 3/8 + 2/8 and got 5/16. Their bridge fell short! The walker peers over the gap and cannot cross. Can you find their mistake?",
+            "teacherNote": "Set up the misconception. The rival added the denominators too, so 5/16 is far too short for the 5/8 gap."
           },
           {
             "type": "question",
-            "caption": "**3/8 + 2/8 = 5/16.** Why did it fall short?",
+            "caption": "**3/8 + 2/8 = 5/16.** Why did the bridge fall short?",
             "say": "Look at the line. 5/16 is much shorter than 5/8. What did the rival do wrong?",
             "figure": {
               "kind": "numberLine",
@@ -602,15 +380,15 @@
             },
             "options": [
               {
-                "label": "They added the bottoms too. Keep it 8: 5/8",
-                "correct": true,
-                "feedback": "Exactly! The bottom number stays the same. 3/8 + 2/8 = 5/8. And 5/8 reaches across!"
-              },
-              {
-                "label": "5/16 is right, the gap was too big",
+                "label": "5/16 is right, the gap is too big",
                 "correct": false,
                 "feedback": "The gap was 5/8. The answer is wrong, not the gap. Adding the bottoms made the parts too small.",
                 "misconception": "trusts the wrong sum over the model"
+              },
+              {
+                "label": "They added the bottoms too. Keep it 8: 5/8",
+                "correct": true,
+                "feedback": "Exactly! The bottom number stays the same. 3/8 + 2/8 = 5/8. And 5/8 reaches across!"
               },
               {
                 "label": "It should be 6/8",
@@ -619,45 +397,48 @@
                 "misconception": "adds the numerators wrong"
               }
             ],
-            "teacherNote": "THE WOW. The number line shows 5/16 physically short of 5/8. The value is the explanation: the denominator is the part size and does not change when you add."
-          },
-          {
-            "type": "question",
-            "caption": "So what is **4/6 + 1/6**?",
-            "say": "Use the same rule. Add the top numbers, keep the bottom.",
-            "figure": {
-              "kind": "numberLine",
-              "ticks": 6,
-              "marks": [
-                {
-                  "n": 6,
-                  "m": 5,
-                  "label": "5/6"
-                }
-              ]
-            },
-            "options": [
-              {
-                "label": "5/6",
-                "correct": true,
-                "feedback": "Yes! 4 parts and 1 more make 5 parts, all sixths: 5/6."
-              },
-              {
-                "label": "5/12",
-                "correct": false,
-                "feedback": "Keep the bottom the same. The parts are still sixths. So it is 5/6.",
-                "misconception": "adds the denominators"
-              },
-              {
-                "label": "5/36",
-                "correct": false,
-                "feedback": "Don't multiply the bottoms. The parts stay sixths: 5/6.",
-                "misconception": "multiplies the denominators"
-              }
-            ],
-            "teacherNote": "Immediate transfer of the corrected rule to a fresh number."
+            "teacherNote": "THE WOW. The number line shows 5/16 physically short of 5/8. The value is the explanation: the denominator is the part size and does not change when you add. Correct answer sits in the middle."
           }
         ]
+      },
+      "conceptIds": [
+        "add-like-fractions"
+      ]
+    },
+    {
+      "id": "build-your-own",
+      "title": "Build your own span",
+      "stepType": "create",
+      "stageType": "bridge",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Pick your own target, then lay planks to reach it.",
+      "theory": {
+        "title": "Build your own span",
+        "body": "Your turn: pick a target and build it.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn to build 🌟",
+              "text": "Now you are in charge. Pick how far to span, then lay unit planks one by one until they reach your target. Count the parts as you go."
+            },
+            "teacherNote": "CREATE step: the child chooses the target, then builds it. Ownership + apply the add rule with a number they picked."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/bridge/plank-fractions.jpg",
+            "imageDescription": "A young builder in a hard hat choosing from a stack of planks, deciding how far to build.",
+            "say": "Pick your own target on the line. Then lay planks one by one until you reach it. The game checks when your planks reach the target.",
+            "teacherNote": "SPAN create scene: the child sets the goal with the chooser, then lays planks. Game beat carries say only, no caption."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "span",
+        "pick": true,
+        "den": 8,
+        "orderText": "Pick a target, then lay planks to reach it"
       },
       "conceptIds": [
         "add-like-fractions"
@@ -669,7 +450,7 @@
       "stepType": "guided",
       "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "instructions": "Span the last, biggest gap: 9/10.",
       "theory": {
         "title": "The last gap",
@@ -679,7 +460,7 @@
             "type": "concept",
             "explainer": {
               "term": "The last, biggest gap 🌉",
-              "text": "One gap left before dark! Reach 9/10 to finish. Lay your 1/10 planks and count all the way across.",
+              "text": "One gap left before dark! The whole town is watching. Reach 9/10 to open the bridge. Lay your 1/10 planks and count all the way across.",
               "numberLine": {
                 "ticks": 10,
                 "marks": [
@@ -696,10 +477,9 @@
           {
             "type": "story",
             "image": "/tiny/bridge/mission-sunset.jpg",
-            "imageDescription": "The builder standing at the gorge at golden sunset, the town waiting across the canyon.",
-            "caption": "Finish the bridge! 🎉",
-            "say": "The whole town is watching! Reach 9/10 with 1/10 planks. Let them cross!",
-            "teacherNote": "SPAN scene, 9/10. The finale build before the celebrate step."
+            "imageDescription": "The builder at the gorge at golden sunset, the town waiting across the canyon for the last plank.",
+            "say": "The whole town is watching! Lay your 1/10 planks all the way to 9/10. Open the bridge and let them cross!",
+            "teacherNote": "SPAN scene, 9/10. The finale build before the celebrate step. Game beat carries say only, no caption."
           }
         ]
       },
@@ -719,8 +499,8 @@
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "New numbers, no planks. Show what you know.",
+      "estimatedMinutes": 5,
+      "instructions": "New numbers, no planks. Show what you know about adding and subtracting.",
       "theory": {
         "title": "Inspector's test",
         "body": "Fresh numbers, no chart to copy.",
@@ -729,62 +509,26 @@
             "type": "concept",
             "explainer": {
               "term": "The inspector checks your work 🔍",
-              "text": "New numbers now, and no planks to lay. Read each one carefully. Use what you know.",
-              "numberLine": {
-                "ticks": 6,
-                "marks": [
-                  {
-                    "n": 2,
-                    "m": 1,
-                    "label": "1/2",
-                    "tone": "a"
-                  },
-                  {
-                    "n": 6,
-                    "m": 3,
-                    "label": "3/6",
-                    "tone": "b"
-                  }
-                ]
-              }
+              "text": "New numbers now, and no planks to lay. These all have LIKE DENOMINATORS, the same bottom number, so the parts are the same size. To add or subtract fractions with like denominators, count the parts and keep the bottom the same. Read each one carefully."
             },
-            "teacherNote": "A visual anchor (1/2 = 3/6) before the fresh checkpoint items."
-          },
-          {
-            "type": "question",
-            "caption": "Which fraction is the **same** as **1/2**?",
-            "say": "Same length as one half. Which one?",
-            "options": [
-              {
-                "label": "3/6",
-                "correct": true,
-                "feedback": "Yes! 3/6 lands on the same spot as 1/2. They are equivalent."
-              },
-              {
-                "label": "2/3",
-                "correct": false,
-                "feedback": "2/3 is more than a half. The one equal to 1/2 is 3/6.",
-                "misconception": "picks a fraction that is not equivalent"
-              },
-              {
-                "label": "1/4",
-                "correct": false,
-                "feedback": "1/4 is less than a half. 3/6 is the one that equals 1/2.",
-                "misconception": "confuses smaller with equal"
-              }
-            ],
-            "teacherNote": "Equivalence on a fresh pair, no re-cut shown."
+            "teacherNote": "Set the checkpoint: add and subtract like denominators on fresh numbers, plus a word problem off the bridge metaphor."
           },
           {
             "type": "question",
             "caption": "What is **2/5 + 2/5**?",
             "say": "Add the top numbers, keep the bottom.",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 5,
+              "marks": [
+                {
+                  "n": 5,
+                  "m": 2,
+                  "label": "2/5"
+                }
+              ]
+            },
             "options": [
-              {
-                "label": "4/5",
-                "correct": true,
-                "feedback": "Yes! 2 parts and 2 more make 4 parts, all fifths: 4/5."
-              },
               {
                 "label": "4/10",
                 "correct": false,
@@ -796,25 +540,84 @@
                 "correct": false,
                 "feedback": "Don't multiply the bottoms. The parts stay fifths: 4/5.",
                 "misconception": "multiplies the denominators"
+              },
+              {
+                "label": "4/5",
+                "correct": true,
+                "feedback": "Yes! 2 parts and 2 more make 4 parts, all fifths: 4/5."
               }
             ],
-            "teacherNote": "Add like denominators on a fresh number."
+            "teacherNote": "Add like denominators on a fresh number. Correct answer is last here."
           },
           {
             "type": "question",
-            "caption": "Two ribbons, **2/6 m** and **3/6 m**, are tied together. How long?",
-            "say": "No planks now. Same idea: add the parts.",
+            "caption": "What is **5/6 minus 2/6**?",
+            "say": "Take away the parts. Keep the bottom the same.",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 6,
+              "marks": [
+                {
+                  "n": 6,
+                  "m": 5,
+                  "label": "5/6"
+                }
+              ]
+            },
             "options": [
               {
-                "label": "5/6 m",
+                "label": "3/6",
                 "correct": true,
-                "feedback": "Yes! 2 sixths and 3 sixths make 5 sixths. Fractions add the same way everywhere."
+                "feedback": "Yes! Take 2 parts from 5 parts and 3 parts are left, all sixths: 3/6."
               },
+              {
+                "label": "3/12",
+                "correct": false,
+                "feedback": "Keep the bottom the same. The parts are still sixths: 3/6.",
+                "misconception": "subtracts the denominators too"
+              },
+              {
+                "label": "7/6",
+                "correct": false,
+                "feedback": "This is take away, not add. 5 parts minus 2 parts is 3 parts: 3/6.",
+                "misconception": "adds instead of subtracting"
+              }
+            ],
+            "teacherNote": "Subtract like denominators on a fresh number. Correct answer is first here."
+          },
+          {
+            "type": "question",
+            "caption": "Two ropes, **2/6 m** and **3/6 m**, are tied together. How long?",
+            "say": "No planks now. Same idea: add the parts.",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 6,
+              "marks": [
+                {
+                  "n": 6,
+                  "m": 2,
+                  "label": "rope 2/6",
+                  "tone": "a"
+                },
+                {
+                  "n": 6,
+                  "m": 3,
+                  "label": "rope 3/6",
+                  "tone": "b"
+                }
+              ]
+            },
+            "options": [
               {
                 "label": "5/12 m",
                 "correct": false,
                 "feedback": "Keep the bottom the same. Both are sixths, so it is 5/6 m.",
                 "misconception": "adds the denominators"
+              },
+              {
+                "label": "5/6 m",
+                "correct": true,
+                "feedback": "Yes! 2 sixths and 3 sixths make 5 sixths. Fractions add the same way everywhere."
               },
               {
                 "label": "6/6 m",
@@ -823,13 +626,13 @@
                 "misconception": "adds the numerators wrong"
               }
             ],
-            "teacherNote": "TRANSFER item off the bridge metaphor, proving the idea travels."
+            "teacherNote": "TRANSFER item off the bridge metaphor, proving the idea travels. Correct answer sits in the middle."
           }
         ]
       },
       "conceptIds": [
-        "equivalent-fractions",
-        "add-like-fractions"
+        "add-like-fractions",
+        "subtract-like-fractions"
       ]
     },
     {
@@ -850,32 +653,32 @@
           {
             "type": "celebrate",
             "image": "/tiny/bridge/mission-sunset.jpg",
-            "imageDescription": "The builder at the gorge at sunset as the town reconnects across the finished bridge.",
+            "imageDescription": "The finished bridge at sunset as the town crosses the gorge, the builder and cub cheering.",
             "caption": "🎉 The bridge is open!",
-            "say": "Every gap is closed! The whole town crosses your bridge as the sun sets. You are a Bridge Crew star!",
-            "teacherNote": "Celebrate the finished bridge."
+            "say": "Every gap is closed! Remember your first guess, that three 1/8 planks and two more reach 5/8? You were right, and you built it plank by plank. The whole town crosses your bridge as the sun sets!",
+            "teacherNote": "Celebrate the finished bridge and pay off the opening predict (5/8)."
           },
           {
             "type": "recap",
             "explainer": {
               "term": "Look what you can do! 🏆",
-              "text": "You cut fractions from equal parts. You matched equal lengths. And you added fractions by counting the parts.",
+              "text": "You counted the parts, added planks, took some away to find how much more, and caught the tricky mistake.",
               "points": [
-                "🪚 Equal parts: cut a whole into fair pieces",
-                "🟰 Equal fractions: 1/2 = 2/4 = 4/8",
+                "🧱 Count parts: 3/8 is three 1/8 planks",
                 "➕ Add fractions: 3/8 + 2/8 = 5/8",
+                "➖ Subtract: 9/10 take away 6/10 is 3/10",
                 "🔎 Catch mistakes: keep the bottom the same"
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "Recap the four powers, mirroring the opening what-you'll-learn."
+            "teacherNote": "Recap the four powers of this lesson, mirroring the build."
           },
           {
             "type": "story",
             "image": "/tiny/bridge/meet-crew.jpg",
-            "imageDescription": "The builder and helper cub at the gorge, ready for the next build.",
+            "imageDescription": "The builder and helper cub at the gorge, looking at a new gap that needs two different plank sizes.",
             "caption": "Next: different-size planks! 🤔",
-            "say": "Tomorrow's gap needs 1/2 and 1/4, planks of different sizes! How do you add those? Next time...",
+            "say": "Tomorrow's gap needs 1/2 and 1/4, planks of different sizes! How do you add those? That is unlike denominators, coming in Grade 5. Next time...",
             "teacherNote": "CLIFFHANGER toward unlike denominators (Grade 5). Leave it unsolved."
           }
         ]

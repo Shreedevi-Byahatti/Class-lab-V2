@@ -245,40 +245,97 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
 // The gap IS the whole (0 → 1), divided into `den` equal ticks. A goal flag
 // stands on a rock spire at num/den. The child lays TRUE 1/den planks (each
 // 1/den of the whole gap) up to the flag; the remaining (den-num)/den stays
-// visibly open, so 5/8 is plainly 5 of 8 parts — never a full crossing.
-export function SpanScene({ num = 5, den = 8, sound = true, orderText, onWin }: { num?: number; den?: number; sound?: boolean; orderText?: string; onWin?: () => void }) {
-  const { s, set, after } = useGame({ laid: 0, dropIdx: null as number | null, over: false, walk: false, won: false, beat: 0 });
+// visibly open, so 5/8 is plainly 5 of 8 parts, never a full crossing.
+//
+// Two optional modes ride on the SAME engine + number-line art:
+//   • start=k   PREFILL (subtraction). Planks 0..k are pre-laid (a settled,
+//               already-built section); the child lays only the remaining
+//               num-k, and the readout frames it as num/den minus start/den.
+//   • pick=true CHOOSE-YOUR-TARGET (create). 2-3 target buttons sit above the
+//               bed; tapping one sets the goal, then the child spans to it.
+/** For pick mode: 2-3 spread numerators over `den` (den 8 → 3/8, 5/8, 7/8). */
+function spanTargets(den: number): number[] {
+  const raw = [Math.round(den * 0.375), Math.round(den * 0.625), Math.round(den * 0.875)];
+  const seen = new Set<number>();
+  const out: number[] = [];
+  for (const r of raw) {
+    const v = Math.min(den, Math.max(1, r));
+    if (!seen.has(v)) { seen.add(v); out.push(v); }
+  }
+  return out;
+}
+export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = true, orderText, onWin }: { num?: number; den?: number; start?: number; pick?: boolean; sound?: boolean; orderText?: string; onWin?: () => void }) {
+  const targets = pick ? spanTargets(den) : [];
+  // pre-laid planks (subtraction). Clamp to leave at least one plank to lay; pick mode ignores start.
+  const effStart = pick ? 0 : Math.min(Math.max(Math.floor(start), 0), Math.max(num - 1, 0));
+  const sub = effStart > 0;            // subtraction framing (something already built)
+  const { s, set, after } = useGame({ laid: effStart, goal: (pick ? null : num) as number | null, dropIdx: null as number | null, over: false, walk: false, won: false, beat: 0 });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
   const unit = GAPW / den;             // one 1/den plank = 1/den of the WHOLE gap
-  const goalX = X0 + unit * num;       // the num/den mark (where the flag stands)
+  const target = s.goal;               // effective goal (null in pick mode until a target is chosen)
+  const goalX = target != null ? X0 + unit * target : 0;  // the num/den mark (where the flag stands)
   const done = s.won;
+  const remaining = target != null ? target - s.laid : 0;
+  const choose = (g: number) => {
+    if (done || s.goal !== null) return;
+    set({ goal: g }); sfx("ding");
+  };
   const lay = () => {
-    if (done || s.dropIdx !== null) return;
-    if (s.laid + 1 > num) { sfx("nope"); set({ over: true }); after(560, () => set({ over: false })); return; }
+    if (done || s.dropIdx !== null || target == null) return;
+    if (s.laid + 1 > target) { sfx("nope"); set({ over: true }); after(560, () => set({ over: false })); return; }
     const nl = s.laid + 1;
     set({ laid: nl, dropIdx: nl - 1, over: false, beat: s.beat + 1 }); sfx("thunk");
     after(430, () => set({ dropIdx: null }));
-    if (nl === num) { sfx("reach"); after(360, () => set({ walk: true })); after(1500, () => { set({ won: true }); onWinRef.current?.(); }); }
+    if (nl === target) { sfx("reach"); after(360, () => set({ walk: true })); after(1500, () => { set({ won: true }); onWinRef.current?.(); }); }
   };
+  const title = done
+    ? (sub
+        ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}. You reached the cub!`
+        : `You reached the cub at ${target}/${den}. That's ${target} of ${den} equal parts!`)
+    : (pick && target == null)
+      ? (orderText ?? `Pick a target, then lay 1/${den} planks to build it`)
+      : sub
+        ? (orderText ?? `You built ${effStart}/${den} already. Lay ${remaining} more to reach ${target}/${den}`)
+        : (orderText ?? `Lay 1/${den} planks to reach the cub at ${target}/${den}`);
+  const counterText = s.over
+    ? `That passes ${target}/${den}!`
+    : sub
+      ? (done ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}`
+              : `built ${effStart}/${den}  ·  laid ${s.laid - effStart} more  ·  reach ${target}/${den}`)
+      : `${s.laid}/${den} laid  ·  reach ${target}/${den}`;
   return (
-    <GorgeFrame title={done ? `You reached the cub at ${num}/${den}. That's ${num} of ${den} equal parts!` : orderText ?? `Lay 1/${den} planks to reach the cub at ${num}/${den}`} tone={done ? "ok" : "ink"}>
+    <GorgeFrame title={title} tone={done ? "ok" : "ink"}>
       {/* goal outcrop at num/den (behind the scale) — a narrow perch for the cub */}
-      <div style={abs({ left: goalX - 22, top: DECK_Y - 4, width: 44, height: 210, background: C.rockSh, ...poly([[10, 0], [90, 0], [100, 8], [78, 100], [22, 100], [0, 8]]) })} />
-      <div style={abs({ left: goalX - 22, top: DECK_Y - 4, width: 44, height: 20, background: C.grass, ...poly([[0, 50], [34, 26], [66, 40], [100, 30], [100, 100], [0, 100]]) })} />
-      {/* THE NUMBER LINE (hero) */}
-      <NumberLine den={den} goalNum={num} />
-      {/* laid planks — each a TRUE 1/den unit; only the first names the unit */}
-      {Array.from({ length: s.laid }).map((_, i) => <Plank key={"pk" + i} x={X0 + unit * i + 1.5} y={DECK_Y - PLANK_H} w={unit - 3} h={PLANK_H} tone={done ? "green" : "wood"} label={i === 0 ? `1/${den}` : undefined} drop={i === s.dropIdx} />)}
+      {target != null && <>
+        <div style={abs({ left: goalX - 22, top: DECK_Y - 4, width: 44, height: 210, background: C.rockSh, ...poly([[10, 0], [90, 0], [100, 8], [78, 100], [22, 100], [0, 8]]) })} />
+        <div style={abs({ left: goalX - 22, top: DECK_Y - 4, width: 44, height: 20, background: C.grass, ...poly([[0, 50], [34, 26], [66, 40], [100, 30], [100, 100], [0, 100]]) })} />
+      </>}
+      {/* THE NUMBER LINE (hero) — cream 0→1 bed; gold tick on the chosen goal */}
+      <NumberLine den={den} goalNum={target ?? undefined} />
+      {/* laid planks — each a TRUE 1/den unit; pre-laid (subtraction) ones read as already-built; only the first names the unit */}
+      {Array.from({ length: s.laid }).map((_, i) => (
+        <div key={"pkw" + i} style={abs({ left: X0 + unit * i + 1.5, top: DECK_Y - PLANK_H, width: unit - 3, height: PLANK_H, pointerEvents: "none", filter: !done && i < effStart ? "brightness(.85) saturate(.9)" : undefined })}>
+          <Plank x={0} y={0} w={unit - 3} h={PLANK_H} tone={done ? "green" : "wood"} label={i === 0 ? `1/${den}` : undefined} drop={i === s.dropIdx} />
+        </div>
+      ))}
       {s.dropIdx !== null && <div style={abs({ left: X0 + unit * (s.dropIdx + 0.5) - 26, top: DECK_Y - PLANK_H - 16, width: 52, height: 18, borderRadius: 10, background: "rgba(245,232,205,.9)", pointerEvents: "none", animation: `${s.beat % 2 ? "bg-dustA" : "bg-dustB"} .5s ease-out both` })} />}
       {/* the cub waits at num/den + a single goal tag above it */}
-      <div style={abs({ left: goalX - 20, top: DECK_Y - 46, zIndex: 4 })}><Cub H={40} /></div>
-      <div style={abs({ left: goalX - 24, top: DECK_Y - PLANK_H - 34, width: 48, height: 26, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, fontWeight: 900, color: "#4a3708", zIndex: 4, boxShadow: "0 3px 0 #c4820c" })}>{num}/{den}</div>
+      {target != null && <>
+        <div style={abs({ left: goalX - 20, top: DECK_Y - 46, zIndex: 4 })}><Cub H={40} /></div>
+        <div style={abs({ left: goalX - 24, top: DECK_Y - PLANK_H - 34, width: 48, height: 26, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, fontWeight: 900, color: "#4a3708", zIndex: 4, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
+      </>}
       {/* the builder walks along the built planks to the cub (num/den) */}
-      <div style={abs({ left: X0 - 88, top: DECK_Y - 100, transform: `translateX(${s.walk ? unit * num - 52 : 0}px)`, transition: "transform 1.2s ease-in-out", zIndex: 3 })}><Builder H={100} cheer={done} /></div>
+      <div style={abs({ left: X0 - 88, top: DECK_Y - 100, transform: `translateX(${s.walk && target != null ? unit * target - 52 : 0}px)`, transition: "transform 1.2s ease-in-out", zIndex: 3 })}><Builder H={100} cheer={done} /></div>
       {done && <Confetti />}
-      <Counter over={s.over} text={s.over ? `That passes ${num}/${den}!` : `${s.laid}/${den} laid  ·  reach ${num}/${den}`} />
-      {!done && <div style={abs({ left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center" })}>
+      {target != null && <Counter over={s.over} text={counterText} />}
+      {/* pick mode: the target chooser sits ABOVE the bed until a goal is set */}
+      {pick && target == null && !done && <div style={abs({ left: 0, right: 0, top: DECK_Y - 128, display: "flex", gap: 16, justifyContent: "center", zIndex: 5 })}>
+        {targets.map((g) => (
+          <button key={g} type="button" onPointerDown={(e) => { e.stopPropagation(); choose(g); }} style={{ border: "none", padding: "12px 26px", borderRadius: 16, background: C.teal, color: "#eafcf6", fontSize: 28, fontWeight: 900, boxShadow: "0 5px 0 rgba(9,63,58,.5)", cursor: "pointer", animation: "bg-bob 2.6s ease-in-out infinite" }}>{g}/{den}</button>
+        ))}
+      </div>}
+      {!done && target != null && <div style={abs({ left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center" })}>
         <button type="button" onPointerDown={(e) => { e.stopPropagation(); lay(); }} style={{ border: "none", padding: "15px 40px", borderRadius: 999, background: C.gold, color: "#4a3708", fontSize: 30, fontWeight: 800, boxShadow: "0 6px 0 #c4820c", cursor: "pointer", animation: "bg-bob 2.6s ease-in-out infinite" }}>+ lay 1/{den}</button>
       </div>}
     </GorgeFrame>
@@ -383,12 +440,12 @@ function AmbientScene({ orderText }: { orderText?: string }) {
 }
 
 /** Route a bridge stageConfig to its scene. */
-export function BridgeGameScene(props: { scene?: string; parts?: number; a?: { n: number; m?: number }; b?: { n: number; m?: number }; num?: number; den?: number; orderText?: string; sound?: boolean; onWin?: () => void }) {
+export function BridgeGameScene(props: { scene?: string; parts?: number; a?: { n: number; m?: number }; b?: { n: number; m?: number }; num?: number; den?: number; start?: number; pick?: boolean; orderText?: string; sound?: boolean; onWin?: () => void }) {
   const { scene = "span", ...rest } = props;
   if (scene === "ambient") return <AmbientScene orderText={rest.orderText} />;
   if (scene === "cut") return <CutScene parts={rest.parts} orderText={rest.orderText} sound={rest.sound} onWin={rest.onWin} />;
   if (scene === "compare") return <CompareScene a={rest.a} b={rest.b} orderText={rest.orderText} sound={rest.sound} onWin={rest.onWin} />;
-  return <SpanScene num={rest.num} den={rest.den} orderText={rest.orderText} sound={rest.sound} onWin={rest.onWin} />;
+  return <SpanScene num={rest.num} den={rest.den} start={rest.start} pick={rest.pick} orderText={rest.orderText} sound={rest.sound} onWin={rest.onWin} />;
 }
 
 // back-compat alias for the standalone preview
