@@ -1,0 +1,725 @@
+{
+  "id": "bridge-planks",
+  "title": "Ready the Planks",
+  "subtitle": "Get the fraction planks ready: cut equal parts, match equal lengths, and compare which plank is longer.",
+  "ageBand": "4",
+  "estimatedMinutes": 39,
+  "stage": "bridge",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "published",
+  "outcomes": {
+    "skills": [
+      "Cut a whole plank into equal parts and name the unit fraction",
+      "Show that equivalent fractions are the same length (1/2 = 2/4 = 4/8)",
+      "Compare two fractions by their length",
+      "See that more parts means smaller pieces"
+    ],
+    "concepts": [
+      "Equal parts",
+      "Equivalent fractions",
+      "Compare fractions"
+    ],
+    "tools": [
+      "Bridge-Builder"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "bridge-out",
+      "title": "The bridge is out!",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Meet the Bridge Crew and take a first guess about matching planks.",
+      "theory": {
+        "title": "The bridge is out!",
+        "body": "Get the fraction planks ready to rebuild the bridge.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/bridge/storm-broke.jpg",
+            "imageDescription": "A broken rope-and-plank bridge over a gorge at dusk, the town cut off across the river.",
+            "caption": "The bridge is out! 🌉",
+            "say": "A storm broke our bridge! Meet the Bridge Crew, a builder and a cub. We rebuild the bridge with wooden planks, and each plank is a fraction length. First, let's get the planks right.",
+            "teacherNote": "Set the mission: get every plank ready today, then build tomorrow. The whole lesson is one linear plank model, so the planks ARE the fractions."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Some planks match 🪵",
+              "text": "Some planks look different but are the same length. Look at the line. 1/2 and 2/4 sit on the same spot, so they are the same length.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 4,
+                    "m": 2,
+                    "label": "2/4",
+                    "tone": "b"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "Preview the Chapter-1 idea on a number line: 1/2 and 2/4 land on the SAME spot. That equivalence is what the whole lesson proves."
+          },
+          {
+            "type": "question",
+            "caption": "Quick guess: is a **2/4** plank the same length as **1/2**?",
+            "say": "Before we build, take a guess. Look at the line. Is a 2/4 plank the same length as a 1/2 plank?",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 4,
+              "marks": [
+                {
+                  "n": 2,
+                  "m": 1,
+                  "label": "1/2",
+                  "tone": "a"
+                },
+                {
+                  "n": 4,
+                  "m": 2,
+                  "label": "2/4",
+                  "tone": "b"
+                }
+              ]
+            },
+            "options": [
+              {
+                "label": "Yes, same length",
+                "correct": true,
+                "feedback": "Great guess! 1/2 and 2/4 land on the same spot, so they are the same length. You will prove it on the planks soon."
+              },
+              {
+                "label": "No, 2/4 is longer",
+                "correct": false,
+                "feedback": "Look again. 2/4 lands right on 1/2. Cutting a half into two keeps the same length.",
+                "misconception": "thinks more parts means a longer plank"
+              },
+              {
+                "label": "No, 1/2 is longer",
+                "correct": false,
+                "feedback": "They land on the same spot. 1/2 and 2/4 are the same length. You will see it when you cut a plank.",
+                "misconception": "thinks fewer parts always means longer"
+              }
+            ],
+            "teacherNote": "PREDICT baseline. A wrong guess is fine, it is paid off at the equivalence build and again at the finale."
+          }
+        ]
+      },
+      "conceptIds": []
+    },
+    {
+      "id": "cut-plank",
+      "title": "Cut a plank",
+      "stepType": "guided",
+      "stageType": "bridge",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Cut a plank into 4 equal parts. Each part is 1/4.",
+      "theory": {
+        "title": "Cut a plank",
+        "body": "The bottom number tells how many equal parts.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Equal parts make a fraction 🪚",
+              "text": "The bottom number, the denominator, tells how many EQUAL parts. Cut a plank into 4 equal parts. One equal part is a unit fraction, 1/4. The denominator counts the equal parts.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  {
+                    "n": 4,
+                    "m": 1,
+                    "label": "1/4"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "Name it: denominator = how many equal parts. The parts must be EQUAL to be a fraction."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/bridge/plank-fractions.jpg",
+            "imageDescription": "A young builder in a hard hat holding a wooden plank beside a stack of planks.",
+            "say": "Your turn! Tap the plank to cut it into 4 equal parts. Each piece is 1/4.",
+            "teacherNote": "GATED cut: the child taps to divide the plank into 4 equal parts, each labelled 1/4. Concrete 'a fraction is equal parts of one whole'. Interaction beat, say only."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "cut",
+        "parts": 4,
+        "orderText": "Tap the plank to cut it into 4 equal parts"
+      },
+      "conceptIds": [
+        "equal-parts",
+        "fractions"
+      ],
+      "introducesConcept": "equal-parts"
+    },
+    {
+      "id": "fold-planks",
+      "title": "Fold your own planks",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Fold a paper strip into halves and fourths. See that 2/4 = 1/2.",
+      "theory": {
+        "title": "Fold your own planks",
+        "body": "A paper strip is one whole plank.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Fold your own planks 📄",
+              "text": "Try it with your hands. Take a paper strip. That is one whole plank. Fold it in half to make two 1/2 pieces. Fold it again to make four 1/4 pieces.",
+              "model": {
+                "n": 4,
+                "m": 1
+              }
+            },
+            "teacherNote": "MATERIALS: one paper strip per child (or the printable). The classic fraction-strips activity (4.NF.A.1). Fold, then label each piece: halves, fourths."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Lay them on top 🔎",
+              "text": "Lay two small parts (2/4) on one big part (1/2). They cover it exactly. Same length! So 2/4 = 1/2.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 4,
+                    "m": 2,
+                    "label": "2/4",
+                    "tone": "b"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "Overlay proves equivalence PHYSICALLY before the screen does. Hands first, then the game."
+          }
+        ]
+      },
+      "conceptIds": [
+        "equal-parts",
+        "equivalent-fractions"
+      ]
+    },
+    {
+      "id": "match-planks",
+      "title": "Same length, different cut",
+      "stepType": "guided",
+      "stageType": "bridge",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Discover that 1/2 and 2/4 are the same length.",
+      "theory": {
+        "title": "Equivalent fractions",
+        "body": "Different cuts, same length.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Same length, cut differently",
+              "text": "Cut a 1/2 plank into two pieces and you get 2/4. But the LENGTH did not change. Same length means equal. We call these equivalent.",
+              "diagram": "equiv-recut"
+            },
+            "teacherNote": "Equivalence = same spot on the line. Re-cutting a plank makes more, smaller pieces but the same total length."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/bridge/meet-crew.jpg",
+            "imageDescription": "The builder and a helper cub at the gorge edge with a toolbox and stacked planks.",
+            "say": "Check the planks. 1/2 and 2/4. Tap Same if they match, or tap the longer plank.",
+            "teacherNote": "COMPARE scene with an equivalent pair, so the answer is Same. This proves the opening guess on the planks. Interaction beat, say only."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "compare",
+        "a": {
+          "n": 2,
+          "m": 1
+        },
+        "b": {
+          "n": 4,
+          "m": 2
+        },
+        "orderText": "1/2 and 2/4: tap Same, or tap the longer plank"
+      },
+      "conceptIds": [
+        "equivalent-fractions"
+      ],
+      "introducesConcept": "equivalent-fractions"
+    },
+    {
+      "id": "equivalence-pattern",
+      "title": "See the pattern 1/2 = 2/4 = 4/8",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Cut again to reach 4/8. See that 1/2 = 2/4 = 4/8.",
+      "theory": {
+        "title": "1/2 = 2/4 = 4/8",
+        "body": "Cut again and the length still does not change.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "1/2 = 2/4 = 4/8",
+              "text": "Cut the plank again and you get 4/8. Still the same length. So 1/2 = 2/4 = 4/8. More cuts make more pieces, but the plank is just as long.",
+              "example": {
+                "title": "Same length, cut three ways",
+                "steps": [
+                  {
+                    "n": 2,
+                    "shaded": 1,
+                    "label": "1/2"
+                  },
+                  {
+                    "n": 4,
+                    "shaded": 2,
+                    "label": "2/4"
+                  },
+                  {
+                    "n": 8,
+                    "shaded": 4,
+                    "label": "4/8"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "Three stacked bars show the same length cut into 2, 4, and 8. The chain 1/2 = 2/4 = 4/8 is the equivalence pattern."
+          },
+          {
+            "type": "question",
+            "caption": "Which plank is **also** the same length as **1/2**?",
+            "say": "One half is one half of the whole plank. Which plank below is also the same length as 1/2?",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 8,
+              "marks": [
+                {
+                  "n": 2,
+                  "m": 1,
+                  "label": "1/2",
+                  "tone": "a"
+                },
+                {
+                  "n": 8,
+                  "m": 4,
+                  "label": "4/8",
+                  "tone": "b"
+                }
+              ]
+            },
+            "options": [
+              {
+                "label": "3/8",
+                "correct": false,
+                "feedback": "3/8 is a little less than a half. The one that matches 1/2 is 4/8.",
+                "misconception": "picks a fraction shorter than a half"
+              },
+              {
+                "label": "4/8",
+                "correct": true,
+                "feedback": "Yes! 4/8 lands right on 1/2. Half of eight parts is four parts. So 1/2 = 4/8."
+              },
+              {
+                "label": "5/8",
+                "correct": false,
+                "feedback": "5/8 is a little more than a half. The one that matches 1/2 is 4/8.",
+                "misconception": "picks a fraction longer than a half"
+              }
+            ],
+            "teacherNote": "Check the equivalence pattern. The figure shows 4/8 landing on 1/2 to support the reasoning."
+          }
+        ]
+      },
+      "conceptIds": [
+        "equivalent-fractions"
+      ]
+    },
+    {
+      "id": "longer-plank",
+      "title": "Which plank is longer?",
+      "stepType": "practice",
+      "stageType": "bridge",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Compare 2/3 and 2/5 by their length.",
+      "theory": {
+        "title": "Compare by length",
+        "body": "Same top, more parts means smaller pieces.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "More parts, smaller pieces",
+              "text": "2/3 and 2/5 have the same numerator, 2 on top. But the denominator 5 makes smaller parts than 3. Smaller parts make a shorter plank. So 2/3 is GREATER than 2/5, the longer plank.",
+              "numberLine": {
+                "ticks": 5,
+                "marks": [
+                  {
+                    "n": 3,
+                    "m": 2,
+                    "label": "2/3",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 5,
+                    "m": 2,
+                    "label": "2/5",
+                    "tone": "b"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "Same numerator, bigger denominator means smaller parts, so 2/5 is shorter. Read the parts, do not just read the numbers."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/bridge/plank-fractions.jpg",
+            "imageDescription": "A young builder holding a plank beside a stack of different-length planks.",
+            "say": "Check with the real planks. Which fraction is GREATER, 2/3 or 2/5? Tap the longer plank, or tap Same if they match.",
+            "teacherNote": "COMPARE scene, 2/3 vs 2/5. Tapping the longer (2/3) confirms the reasoning physically. Interaction beat, say only."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "compare",
+        "a": {
+          "n": 3,
+          "m": 2
+        },
+        "b": {
+          "n": 5,
+          "m": 2
+        },
+        "orderText": "Which is GREATER? Tap the longer plank, or tap Same"
+      },
+      "conceptIds": [
+        "compare-fractions"
+      ],
+      "introducesConcept": "compare-fractions"
+    },
+    {
+      "id": "two-ribbons",
+      "title": "Two ribbons",
+      "stepType": "practice",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Compare two ribbons, 2/3 m and 2/5 m, in a new context.",
+      "theory": {
+        "title": "Two ribbons",
+        "body": "The same idea works off the planks too.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/bridge/meet-crew.jpg",
+            "imageDescription": "The builder and cub tying colourful ribbons on the matched planks by the gorge.",
+            "caption": "Ribbons on the planks 🎗️",
+            "say": "The crew ties a ribbon on each matched plank. Time to compare two of them in a new way, by their length in metres.",
+            "teacherNote": "Move the compare idea off the plank metaphor onto ribbons, so the child sees it travels to a new context."
+          },
+          {
+            "type": "question",
+            "caption": "Priya's ribbon is **2/3** m. Sam's is **2/5** m. Which is **GREATER** (the longer ribbon)?",
+            "say": "Priya's ribbon is 2/3 of a metre. Sam's is 2/5 of a metre. Which fraction is greater, the longer ribbon?",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 5,
+              "marks": [
+                {
+                  "n": 3,
+                  "m": 2,
+                  "label": "2/3",
+                  "tone": "a"
+                },
+                {
+                  "n": 5,
+                  "m": 2,
+                  "label": "2/5",
+                  "tone": "b"
+                }
+              ]
+            },
+            "options": [
+              {
+                "label": "Sam, 2/5",
+                "correct": false,
+                "feedback": "Fifths are smaller than thirds. So 2/5 is shorter. Priya's 2/3 ribbon is longer.",
+                "misconception": "thinks a bigger bottom number makes a longer ribbon"
+              },
+              {
+                "label": "Same length",
+                "correct": false,
+                "feedback": "They land on different spots. 2/3 reaches farther, so Priya's ribbon is longer.",
+                "misconception": "ignores the size of the parts"
+              },
+              {
+                "label": "Priya, 2/3",
+                "correct": true,
+                "feedback": "Yes! Both have 2 on top, but thirds are bigger than fifths. So 2/3 is greater, the longer ribbon."
+              }
+            ],
+            "teacherNote": "TRANSFER item: compare fractions in a fresh ribbon context, away from the plank game."
+          }
+        ]
+      },
+      "conceptIds": [
+        "compare-fractions"
+      ]
+    },
+    {
+      "id": "planks-checkpoint",
+      "title": "Planks-ready checkpoint",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Fresh numbers, no chart to copy. Show what you know about equal lengths.",
+      "theory": {
+        "title": "Planks-ready checkpoint",
+        "body": "New planks, fresh numbers.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The foreman checks the planks 🔍",
+              "text": "New planks, fresh numbers, and no chart to copy. Read each one carefully. Remember: same spot on the line means same length.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 4,
+                    "m": 2,
+                    "label": "2/4",
+                    "tone": "b"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "A neutral reminder (1/2 = 2/4) before the fresh checkpoint items, without giving away any answer."
+          },
+          {
+            "type": "question",
+            "caption": "Which fraction is **EQUIVALENT** to **1/3** (same length)?",
+            "say": "Which fraction is equivalent to one third? That means the same length.",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 6,
+              "marks": [
+                {
+                  "n": 3,
+                  "m": 1,
+                  "label": "1/3",
+                  "tone": "a"
+                }
+              ]
+            },
+            "options": [
+              {
+                "label": "1/6",
+                "correct": false,
+                "feedback": "1/6 is shorter than 1/3. The one that matches 1/3 is 2/6.",
+                "misconception": "picks a shorter fraction"
+              },
+              {
+                "label": "2/6",
+                "correct": true,
+                "feedback": "Yes! 2/6 lands on the same spot as 1/3. They are equivalent, the same length."
+              },
+              {
+                "label": "3/6",
+                "correct": false,
+                "feedback": "3/6 is the same as a half, which is longer than 1/3. The match for 1/3 is 2/6.",
+                "misconception": "picks a fraction equal to a half, not a third"
+              }
+            ],
+            "teacherNote": "CHECKPOINT (a): equivalence on a fresh pair, 1/3 = 2/6."
+          },
+          {
+            "type": "question",
+            "caption": "Which is **GREATER**, **3/4** or **3/8** (the longer plank)?",
+            "say": "Both planks have 3 on top. Which fraction is greater, the longer plank?",
+            "figure": {
+              "kind": "comparePizzas",
+              "a": {
+                "n": 4,
+                "shaded": 3,
+                "label": "3/4"
+              },
+              "b": {
+                "n": 8,
+                "shaded": 3,
+                "label": "3/8"
+              }
+            },
+            "options": [
+              {
+                "label": "3/8",
+                "correct": false,
+                "feedback": "Eighths are smaller than fourths. So 3/8 is shorter. 3/4 is longer.",
+                "misconception": "thinks a bigger bottom number makes a longer plank"
+              },
+              {
+                "label": "They are the same",
+                "correct": false,
+                "feedback": "They are not the same. Fourths are bigger than eighths, so 3/4 is longer.",
+                "misconception": "ignores the size of the parts"
+              },
+              {
+                "label": "3/4",
+                "correct": true,
+                "feedback": "Yes! Both have 3 on top, but fourths are bigger than eighths. So 3/4 is greater, the longer plank."
+              }
+            ],
+            "teacherNote": "CHECKPOINT (b): compare by length with the same numerator, 3/4 vs 3/8."
+          },
+          {
+            "type": "question",
+            "caption": "Fill the gap: **1/2 = ?/8**",
+            "say": "One half is equivalent to how many eighths?",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 8,
+              "marks": [
+                {
+                  "n": 2,
+                  "m": 1,
+                  "label": "1/2",
+                  "tone": "a"
+                }
+              ]
+            },
+            "options": [
+              {
+                "label": "4/8",
+                "correct": true,
+                "feedback": "Yes! Half of eight parts is four parts. So 1/2 = 4/8."
+              },
+              {
+                "label": "2/8",
+                "correct": false,
+                "feedback": "2/8 is only a quarter, shorter than a half. Half of 8 is 4, so 1/2 = 4/8.",
+                "misconception": "picks a fraction shorter than a half"
+              },
+              {
+                "label": "6/8",
+                "correct": false,
+                "feedback": "6/8 is more than a half. Half of 8 is 4, so 1/2 = 4/8.",
+                "misconception": "picks a fraction longer than a half"
+              }
+            ],
+            "teacherNote": "CHECKPOINT (c): find the equivalent fraction, 1/2 = 4/8."
+          }
+        ]
+      },
+      "conceptIds": [
+        "equivalent-fractions",
+        "compare-fractions"
+      ]
+    },
+    {
+      "id": "planks-ready",
+      "title": "The planks are ready!",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "See the matched planks, then get ready to build.",
+      "theory": {
+        "title": "The planks are ready!",
+        "body": "Every plank is cut, checked, and ready.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "image": "/tiny/bridge/mission-sunset.jpg",
+            "imageDescription": "The builder and cub at the gorge at golden sunset, a neat row of matched fraction planks laid out and ready.",
+            "caption": "🎉 The planks are ready!",
+            "say": "The crew lines up every matched plank in a neat row. All cut, all checked, all ready. Great work, plank master!",
+            "teacherNote": "Celebrate the finished plank prep, the payoff of the whole lesson."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Remember your first guess? 🤔",
+              "text": "At the start you guessed about a 2/4 plank and a 1/2 plank. Now you KNOW: 2/4 is the same length as 1/2. You proved it on the planks!",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  {
+                    "n": 2,
+                    "m": 1,
+                    "label": "1/2",
+                    "tone": "a"
+                  },
+                  {
+                    "n": 4,
+                    "m": 2,
+                    "label": "2/4",
+                    "tone": "b"
+                  }
+                ]
+              }
+            },
+            "teacherNote": "PREDICT payoff: tie back to the opening guess. Ask aloud what they guessed at the start and what they know now."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Look what you can do! 🏆",
+              "text": "You cut whole planks into equal parts. You found planks that are the same length. And you compared planks to see which is longer.",
+              "points": [
+                "🪚 Equal parts: cut a whole into fair pieces",
+                "🧩 Unit fraction: one part is 1/4",
+                "🟰 Same length: 1/2 = 2/4 = 4/8",
+                "🔎 More parts means smaller pieces"
+              ],
+              "pointsLayout": "journey"
+            },
+            "teacherNote": "Recap the four powers, mirroring the opening preview."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/bridge/span-goal.jpg",
+            "imageDescription": "A wooden plank bridge starting to span a rocky gorge, the far cliff waiting.",
+            "caption": "Next: build the bridge! 🌉",
+            "say": "Tomorrow we BUILD! We join the planks to span every gap and reach the far cliff. See you at the gorge!",
+            "teacherNote": "HOOK to Lesson 2 (Build the Bridge). Leave the build for next time."
+          }
+        ]
+      },
+      "conceptIds": []
+    }
+  ],
+  "thumbnail": "/tiny/bridge/bridge-hero.webp"
+}

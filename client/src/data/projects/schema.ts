@@ -561,12 +561,23 @@ const BridgeConfig = z
     b: BridgeFrac.optional(),
     num: z.number().int().min(1).max(20).optional(),
     den: z.number().int().min(2).max(20).optional(),
+    /** SPAN prefill (subtraction): planks 0..start are pre-laid; the child lays
+     *  only the remaining num-start, and the readout frames it as num/den minus
+     *  start/den. Requires num; 0 <= start < num. */
+    start: z.number().int().min(0).max(20).optional(),
+    /** SPAN "build your own" (create): 2-3 target buttons let the child pick the
+     *  goal, then span to it. In pick mode `num` is not required (the child picks). */
+    pick: z.boolean().optional(),
     orderText: z.string().max(120).optional(),
   })
   .strict()
   .refine((d) => d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
   .refine((d) => d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
-  .refine((d) => d.scene !== "span" || (d.num != null && d.den != null && d.num <= d.den), { message: "bridge span needs num<=den" });
+  .refine((d) => d.scene !== "span" || d.den != null, { message: "bridge span needs den" })
+  // A normal or subtraction span needs num<=den; pick mode lets the child choose num, so only den is required.
+  .refine((d) => d.scene !== "span" || d.pick === true || (d.num != null && d.num <= (d.den ?? 0)), { message: "bridge span needs num<=den (unless pick mode)" })
+  // start is the subtraction prefill: it needs an explicit num and must sit below it (0 <= start < num).
+  .refine((d) => d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
 
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
