@@ -39,7 +39,7 @@ function ExplainerCard({ term, text, children }: { term: string; text: string; c
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 22 }}>📖</span>
-        <span style={{ fontWeight: 800, fontSize: 20, color: "#7c3aed" }}>{term}</span>
+        <span style={{ fontWeight: 800, fontSize: 20, color: "#b45309" }}>{term}</span>
       </div>
       <p style={{ fontWeight: 600, fontSize: 15.5, lineHeight: 1.5, color: "#334155", maxWidth: 560, margin: 0 }}>{text}</p>
       <div style={{ marginTop: 4 }}>{children}</div>
@@ -63,7 +63,7 @@ function App() {
         <NumberLineFigure marks={[{ n: 4, m: 1, label: "1/4" }, { n: 8, m: 1, label: "1/8" }]} />
       </ExplainerCard>
 
-      <ExplainerCard term="Equal parts = a fraction" text="Cut a pizza into 2 equal parts. One part is 1/2 — the same as halfway along the line.">
+      <ExplainerCard term="Equal parts = a fraction" text="Cut a pizza into 2 equal parts. One part is 1/2, the same as halfway along the line.">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
           <EqualPartsPizza n={2} shaded={1} size={104} labelParts />
           <NumberLineFigure marks={[{ n: 2, m: 1, label: "1/2" }]} width={250} />

@@ -52,7 +52,7 @@
             "type": "concept",
             "explainer": {
               "term": "What you'll learn 🧮",
-              "text": "A fraction is equal parts of one whole. 1/2 and 2/4 are the same length. And you can add fractions by counting the parts.",
+              "text": "A fraction is equal parts of one whole. 1/2 and 2/4 are the same length. You add fractions by counting parts.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -136,7 +136,7 @@
             "type": "concept",
             "explainer": {
               "term": "Fold your own planks 📄",
-              "text": "Before the screen, make planks with your hands! Take a paper strip. It is one whole plank. Fold it in half: 2 halves, each is 1/2. Fold again: 4 fourths, each is 1/4.",
+              "text": "Try it with your hands first! Take a paper strip. That is one whole plank. Fold it in half: two 1/2 pieces. Fold again: four 1/4 pieces.",
               "numberLine": {
                 "ticks": 4,
                 "marks": [
@@ -154,7 +154,7 @@
             "type": "concept",
             "explainer": {
               "term": "Lay them on top! 🔎",
-              "text": "Put two 1/4 pieces on top of one 1/2 piece. They match! So 2/4 = 1/2. Now line up three 1/8 pieces, then two more: that is 5/8. You just added with your hands.",
+              "text": "Lay two 1/4 pieces on one 1/2 piece. They match, so 2/4 = 1/2. Then lay five 1/8 pieces in a row: that is 5/8!",
               "numberLine": {
                 "ticks": 4,
                 "marks": [
@@ -198,7 +198,7 @@
             "type": "concept",
             "explainer": {
               "term": "Equal parts make a fraction 🪚",
-              "text": "The bottom number (called the denominator) tells how many equal parts you cut the plank into. Cut it into 4 parts. Each part is 1/4.",
+              "text": "Cut the plank into 4 equal parts. Each part is 1/4. The bottom number is the denominator. It counts the equal parts.",
               "numberLine": {
                 "ticks": 4,
                 "marks": [
@@ -394,7 +394,7 @@
             "type": "concept",
             "explainer": {
               "term": "A fraction is a count of parts 🧱",
-              "text": "3/8 means three 1/8 planks in a row. The top number (called the numerator) counts how many parts you have. The bottom number is the size of each part.",
+              "text": "3/8 means three 1/8 planks in a row. The top number is the numerator. It counts how many parts you have.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -466,7 +466,7 @@
             "type": "concept",
             "explainer": {
               "term": "Add by counting parts ➕",
-              "text": "To add fractions with the same bottom number, add the top numbers. 3/8 + 2/8 = 5/8. Three planks and two more make five. The bottom number stays 8.",
+              "text": "When the bottom numbers match, just add the top numbers. 3/8 + 2/8 = 5/8. The bottom stays 8.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -524,7 +524,7 @@
             "type": "concept",
             "explainer": {
               "term": "It works for any size part 🔟",
-              "text": "Same trick with tenths: 4/10 + 3/10 = 7/10. Add the top numbers, keep the bottom number. All the parts are tenths.",
+              "text": "Same trick with tenths. 4/10 + 3/10 = 7/10. Add the tops, keep the bottom.",
               "numberLine": {
                 "ticks": 10,
                 "marks": [
@@ -679,7 +679,7 @@
             "type": "concept",
             "explainer": {
               "term": "The last, biggest gap 🌉",
-              "text": "One gap left before dark! Reach 9/10 to finish the bridge. Lay your 1/10 planks and count them, all the way across.",
+              "text": "One gap left before dark! Reach 9/10 to finish. Lay your 1/10 planks and count all the way across.",
               "numberLine": {
                 "ticks": 10,
                 "marks": [

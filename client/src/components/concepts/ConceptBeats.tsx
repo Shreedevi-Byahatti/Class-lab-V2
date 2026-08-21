@@ -128,6 +128,15 @@ export function ConceptBeatsPlayer({
   // Bump this when a question is answered so the panel re-reads durable state.
   const [, forceSync] = useState(0);
 
+  // A fraction lesson (any beat uses a fraction figure) gets a WARM title accent
+  // on its explainer slides so the whole card reads in one palette — the purple
+  // house title clashed with the tomato/amber fraction figures. Derived from the
+  // beats (no per-project hardcoding); coding lessons keep the mauve title.
+  const fractionThemed = beats.some(
+    (b) => b?.explainer?.model || b?.explainer?.numberLine || ["numberLine", "pizza", "comparePizzas"].includes((b?.figure as { kind?: string })?.kind ?? ""),
+  );
+  const titleAccent = fractionThemed ? "#b45309" : undefined;
+
   // One MCQ pick. Persist the selection to telemetry (student sessions only ,
   // a teacher reviewing in sandbox shouldn't pollute the kid's data), record
   // durable per-question state, and award 5 XP the FIRST time this exact
@@ -361,7 +370,7 @@ export function ConceptBeatsPlayer({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
-            <ExplainerSlide {...beat.explainer} />
+            <ExplainerSlide {...beat.explainer} accent={titleAccent} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -1185,9 +1194,13 @@ export function ExplainerSlide({
   numberLine,
   example,
   counter,
+  accent,
 }: {
   term?: string;
   text: string;
+  /** Title colour override (fraction lessons pass a warm accent so the title
+   *  matches the figures; undefined keeps the mauve house colour). */
+  accent?: string;
   points?: string[];
   /** "journey" renders points as a horizontal road strip (World Cup recap). */
   pointsLayout?: string;
@@ -1212,7 +1225,7 @@ export function ExplainerSlide({
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {text ? (
