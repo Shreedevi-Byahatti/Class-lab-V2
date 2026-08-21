@@ -961,8 +961,12 @@ export function QuestionPanel({
   const chosenOpt = chosen != null ? opts[chosen] : null;
   const gotItRight = !!chosenOpt?.correct;
   const locked = gotItRight || revealed;
-  // ≤3 options → a single vertical column; 4 → a 2×2 grid.
-  const twoCol = opts.length >= 4;
+  // Layout: text-only questions keep a single vertical column. Questions WITH a
+  // figure/image pack the options into 2 columns (AB / CD, or AB / C with the
+  // odd one spanning) so a tall figure + 3-4 options still fit the card without
+  // pushing the last option off the bottom. 4+ options are always a 2-col grid.
+  const hasVisual = !!(beat.figure || beat.blocks || beat.image);
+  const twoCol = opts.length >= 4 || (hasVisual && opts.length >= 3);
 
   const pick = (i: number) => {
     if (locked) return;
@@ -1019,7 +1023,7 @@ export function QuestionPanel({
           question inside the fit-box formula; Learn beats keep the full size. */}
       {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
-        {order.map((i) => {
+        {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
           const o = opts[i];
@@ -1028,13 +1032,16 @@ export function QuestionPanel({
           const showState = chosen === i || (revealed && o.correct);
           const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
           const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          // In a 2-col grid with an odd count, the last option spans both columns
+          // (AB / C) so it stays centered and balanced instead of half-empty.
+          const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
           return (
             <button
               key={i}
               type="button"
               disabled={locked}
               onClick={() => pick(i)}
-              className="rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default"
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
               style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
             >
               <span className="flex items-start gap-2">
