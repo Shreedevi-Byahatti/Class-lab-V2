@@ -45,7 +45,7 @@ function DiagramTriple({ diagram, word, symbol }: { diagram?: RecipeDiagram; wor
   if (diagram.kind === "bar") {
     return (
       <div className="flex items-center justify-center gap-4 my-2">
-        <FractionBar n={diagram.n} m={diagram.m} width={260} />
+        <FractionBar n={diagram.n} m={diagram.m} width={260} showLabel={false} />
         {symbol && <MiniFraction symbol={symbol} />}
       </div>
     );
@@ -56,7 +56,7 @@ function DiagramTriple({ diagram, word, symbol }: { diagram?: RecipeDiagram; wor
     <div className="flex items-center justify-center gap-4 my-2 flex-wrap">
       <EqualPartsPizza n={diagram.n} shaded={shaded} size={132} labelParts={diagram.n <= 4} />
       <div className="flex flex-col items-center gap-2">
-        <FractionBar n={diagram.n} m={shaded} width={190} />
+        <FractionBar n={diagram.n} m={shaded} width={190} showLabel={false} />
         {symbol && <MiniFraction symbol={symbol} />}
         {word && <div style={{ fontSize: 15, fontWeight: 800, fontStyle: "italic", color: FD.ink }}>“{word}”</div>}
       </div>

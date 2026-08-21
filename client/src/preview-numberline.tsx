@@ -3,7 +3,7 @@
  *  stacked lesson figures. */
 import "./index.css";
 import { createRoot } from "react-dom/client";
-import { NumberLineFill } from "@/lib/fractions/FractionDiagrams";
+import { NumberLineFill, FractionBar, CompareRow, EqualPartsPizza } from "@/lib/fractions/FractionDiagrams";
 
 function Row({ label, note, children }: { label: string; note?: string; children: React.ReactNode }) {
   return (
@@ -59,7 +59,35 @@ function App() {
         </ExplainerCard>
       </div>
 
-      <h2 style={{ fontSize: 15, letterSpacing: "0.12em", textTransform: "uppercase", margin: "34px 0 10px", color: "#201e1d" }}>Singles</h2>
+      <h2 style={{ fontSize: 15, letterSpacing: "0.12em", textTransform: "uppercase", margin: "40px 0 10px", color: "#201e1d" }}>Bar — Section B states</h2>
+      <div style={{ display: "flex", gap: 40, flexWrap: "wrap", alignItems: "flex-start" }}>
+        {([["B1 · Empty", 4, 0, "empty"], ["B3 · Set", 4, 2, "set"], ["B4 · Correct", 4, 3, "correct"], ["B5 · Incorrect", 4, 1, "incorrect"]] as const).map(([lab, n, m, st]) => (
+          <div key={lab} style={{ width: 200 }}>
+            <div style={{ fontSize: 12, color: "#6b7280", fontWeight: 700, marginBottom: 6 }}>{lab}</div>
+            <FractionBar n={n} m={m} state={st} width={200} />
+          </div>
+        ))}
+      </div>
+
+      <h2 style={{ fontSize: 15, letterSpacing: "0.12em", textTransform: "uppercase", margin: "40px 0 10px", color: "#201e1d" }}>Compare (bars) + pizza-beside-bar (model slide)</h2>
+      <div style={{ display: "flex", gap: 40, flexWrap: "wrap", alignItems: "center" }}>
+        <div style={{ width: 300 }}>
+          <div style={{ fontSize: 12, color: "#6b7280", fontWeight: 700, marginBottom: 6 }}>CompareRow — 2/3 vs 2/5</div>
+          <CompareRow a={{ n: 3, m: 2 }} b={{ n: 5, m: 2 }} width={300} />
+        </div>
+        <div>
+          <div style={{ fontSize: 12, color: "#6b7280", fontWeight: 700, marginBottom: 6 }}>model slide: pizza (themed) + clean bar</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            <EqualPartsPizza n={4} shaded={3} size={108} labelParts />
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+              <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>3/4</span>
+              <FractionBar n={4} m={3} showLabel={false} width={210} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 style={{ fontSize: 15, letterSpacing: "0.12em", textTransform: "uppercase", margin: "40px 0 10px", color: "#201e1d" }}>Singles</h2>
       <div style={{ display: "flex", gap: 40, flexWrap: "wrap" }}>
         {[["3/8", 8, 3], ["5/8", 8, 5], ["7/10", 10, 7], ["9/10", 10, 9]].map(([lab, n, m]) => (
           <div key={lab as string} style={{ width: 300 }}>

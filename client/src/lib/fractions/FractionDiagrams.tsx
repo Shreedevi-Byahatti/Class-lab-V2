@@ -96,38 +96,43 @@ export function EqualPartsPizza({
   );
 }
 
-/** A 0→1 bar partitioned into `n` equal segments with the first `m` shaded ,
- *  the linear / number-line model (fraction as a length/magnitude). */
+/** A 0→1 BAR partitioned into `n` equal cells with the first `m` filled — the
+ *  linear / area model in the Duolingo state-catalogue style: thin light
+ *  structure (a hairline outline + dividers), a fill painted OVER the dividers
+ *  it crosses (no per-cell strokes, no white gaps), and an optional numeral
+ *  BELOW in the state's colour. ClassLab palette; `state` recolours the fill. */
 export function FractionBar({
   n,
   m,
   width = 240,
-  showEnds = true,
   showLabel = true,
-  fill = FD.barFill,
+  state = "set",
 }: {
   n: number;
   m: number;
   width?: number;
-  showEnds?: boolean;
   showLabel?: boolean;
-  fill?: string;
+  state?: "empty" | "set" | "correct" | "incorrect";
 }) {
-  const segW = 100 / n;
+  const fill = state === "correct" ? NL_COLORS.correct : state === "incorrect" ? NL_COLORS.incorrect : NL_COLORS.set;
+  const filled = state === "empty" ? 0 : Math.max(0, Math.min(n, m));
+  const X = 4, Y = 12, W = 152, H = 36, cw = W / n;
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 16" preserveAspectRatio="none" role="img" aria-label={`${m} of ${n}`} style={{ display: "block" }}>
-        <rect x="0" y="2" width="100" height="12" rx="1.5" fill={FD.barEmpty} stroke={FD.line} strokeWidth="0.7" />
-        {Array.from({ length: n }).map((_, i) => (
-          <rect key={i} x={(i * segW).toFixed(3)} y="2" width={segW.toFixed(3)} height="12" fill={i < m ? fill : "transparent"} stroke={FD.line} strokeWidth="0.5" />
-        ))}
+      <svg width="100%" viewBox="0 0 160 60" role="img" aria-label={`${m} of ${n}`} style={{ display: "block" }}>
+        {/* structure: white cells + thin dividers */}
+        <rect x={X} y={Y} width={W} height={H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2} />
+        {Array.from({ length: n - 1 }).map((_, i) => {
+          const px = X + cw * (i + 1);
+          return <line key={i} x1={px} y1={Y} x2={px} y2={Y + H} stroke={NL_COLORS.track} strokeWidth={2} />;
+        })}
+        {/* the fill paints over the structure it covers */}
+        {filled > 0 && <rect x={X} y={Y} width={cw * filled} height={H} fill={fill} />}
+        {/* redraw the outline so the fill can't eat the left edge */}
+        <rect x={X} y={Y} width={W} height={H} fill="none" stroke={NL_COLORS.track} strokeWidth={2} />
       </svg>
-      {(showEnds || showLabel) && (
-        <div className="flex items-center justify-between mt-0.5" style={{ fontSize: 11, fontWeight: 800, color: FD.ink }}>
-          {showEnds ? <span>0</span> : <span />}
-          {showLabel && <span style={{ color: "#b45309" }}>{m}/{n}</span>}
-          {showEnds ? <span>1</span> : <span />}
-        </div>
+      {showLabel && (
+        <div style={{ textAlign: "center", fontWeight: 900, fontSize: 15, marginTop: 4, color: filled > 0 ? fill : NL_COLORS.tick }}>{m}/{n}</div>
       )}
     </div>
   );
@@ -277,12 +282,12 @@ export function NumberLineFill({
 export function CompareRow({ a, b, width = 240 }: { a: { n: number; m?: number }; b: { n: number; m?: number }; width?: number }) {
   const rows = [a, b];
   return (
-    <div className="flex flex-col gap-2" style={{ width, maxWidth: "100%" }}>
+    <div className="flex flex-col gap-2.5" style={{ width, maxWidth: "100%" }}>
       {rows.map((f, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <span style={{ fontSize: 15, fontWeight: 900, color: "#b45309", minWidth: 34, textAlign: "right" }}>{f.m ?? 1}/{f.n}</span>
+        <div key={i} className="flex items-center gap-2.5">
+          <span style={{ fontSize: 15, fontWeight: 900, color: NL_COLORS.set, minWidth: 34, textAlign: "right" }}>{f.m ?? 1}/{f.n}</span>
           <div className="flex-1 min-w-0">
-            <FractionBar n={f.n} m={f.m ?? 1} showEnds={false} showLabel={false} />
+            <FractionBar n={f.n} m={f.m ?? 1} showLabel={false} />
           </div>
         </div>
       ))}

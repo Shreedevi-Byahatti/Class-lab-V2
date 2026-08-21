@@ -1264,7 +1264,7 @@ export function ExplainerSlide({
               <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
               {word ? <span className="font-bold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
             </div>
-            <FractionBar n={model.n} m={mm} showEnds width={210} />
+            <FractionBar n={model.n} m={mm} showLabel={false} width={210} />
           </div>
         </div>
       ) : numberLine ? (
