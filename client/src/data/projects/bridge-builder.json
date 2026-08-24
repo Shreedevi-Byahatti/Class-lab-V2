@@ -43,7 +43,7 @@
             "image": "/tiny/bridge/meet-crew.jpg",
             "imageDescription": "The builder and helper cub back at the gorge, planks stacked and ready, the far cliff waiting across the gap.",
             "caption": "The planks are ready! 🌉",
-            "say": "Welcome back, Bridge Crew! The planks are cut and matched. Now we BUILD! Join planks end to end to span each gap and reach the far cliff.",
+            "say": "Welcome back, Bridge Crew! The planks are cut and matched. Now we build! Join planks end to end to span each gap and reach the far cliff.",
             "teacherNote": "RECAP + mission. Lesson 1 readied the planks; this lesson joins them. One linear plank model carries the whole build."
           },
           {
@@ -66,7 +66,7 @@
           },
           {
             "type": "question",
-            "caption": "Lay three **1/8** planks, then two more. How far do they reach?",
+            "caption": "Lay three **1/8** planks, then two more 1/8 planks. How far do they reach?",
             "say": "Quick guess before we build. Lay three 1/8 planks, then two more 1/8 planks. How far along do they reach?",
             "figure": {
               "kind": "numberLine",
@@ -186,7 +186,7 @@
             "type": "concept",
             "explainer": {
               "term": "Add by counting parts ➕",
-              "text": "All these planks are 1/8, so they are the same-size parts. Fractions with the same bottom number are called LIKE DENOMINATORS. The bottom number is the denominator, the size of each part. Same-size parts means you just count them, so you add the top numbers. The denominator stays the same because the parts are still that size: 3/8 + 2/8 = 5/8.",
+              "text": "All these planks are 1/8, so they are the same-size parts. Fractions with the same bottom number are called like denominators. The bottom number is the denominator, the size of each part. Same-size parts means you just count them, so you add the top numbers. The denominator stays the same because the parts are still that size: 3/8 + 2/8 = 5/8.",
               "diagram": "add-combine",
               "numberLine": {
                 "ticks": 8,
@@ -293,7 +293,7 @@
             "type": "concept",
             "explainer": {
               "term": "How much more? ➖",
-              "text": "The gap needs 9/10. Six 1/10 planks are already down, that is 6/10. Both are tenths, the same-size parts, so you have like denominators. To find how much MORE, take away what is already there: 9/10 minus 6/10. Keep the bottom 10 and count only the new planks.",
+              "text": "The gap needs 9/10. Six 1/10 planks are already down, that is 6/10. Both are tenths, the same-size parts, so you have like denominators. To find how much more, take away what is already there: 9/10 minus 6/10. Keep the bottom 10 and count only the new planks.",
               "diagram": "sub-takeaway",
               "numberLine": {
                 "ticks": 10,
@@ -509,7 +509,7 @@
             "type": "concept",
             "explainer": {
               "term": "The inspector checks your work 🔍",
-              "text": "New numbers now, and no planks to lay. These all have LIKE DENOMINATORS, the same bottom number, so the parts are the same size. To add or subtract fractions with like denominators, count the parts and keep the bottom the same. Read each one carefully."
+              "text": "New numbers now, and no planks to lay. These all have like denominators, the same bottom number, so the parts are the same size. To add or subtract fractions with like denominators, count the parts and keep the bottom the same. Read each one carefully."
             },
             "teacherNote": "Set the checkpoint: add and subtract like denominators on fresh numbers, plus a word problem off the bridge metaphor."
           },

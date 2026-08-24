@@ -1146,12 +1146,12 @@ function AddCombineDiagram() {
   );
 }
 
-/** SUBTRACT: a 0..1 bar in sixths filled to 5/6 (tomato). Two right-hand pieces
- *  slide out and fade, leaving 3/6 (5/6 take away 2/6 is 3/6). The bottom number
- *  (6) never changes. Loops ~5s. */
+/** SUBTRACT ("how much more"): a 0..1 bar in TENTHS filled to 9/10 (tomato). The
+ *  6/10 already there slide out and fade, leaving 3/10 — i.e. 9/10 take away 6/10
+ *  is 3/10, the amount still needed. Matches the step (9/10 − 6/10). Loops ~5s. */
 function SubTakeawayDiagram() {
-  const n = 6, cw = FB_W / n;
-  const stayW = cw * 3, goW = cw * 2, goStart = FB_X + stayW;
+  const n = 10, cw = FB_W / n;
+  const stayW = cw * 3, goW = cw * 6, goStart = FB_X + stayW;
   return (
     <Frame w={340} h={152}>
       <style>{FRAC_KEYFRAMES}</style>
@@ -1166,14 +1166,14 @@ function SubTakeawayDiagram() {
         <FracEnds />
         {/* the take-away amount pops as the pieces leave */}
         <g style={{ animation: "sub-tag 5s ease-in-out infinite", ...CENTER_ORIGIN }}>
-          <TagPill cx={goStart + goW / 2} y={44} label="− 2/6" color={NL_COLORS.incorrect} fs={11} />
+          <TagPill cx={goStart + goW / 2} y={44} label="− 6/10" color={NL_COLORS.incorrect} fs={11} />
         </g>
         {/* current value (cross-fading) */}
-        <g textAnchor="middle" fontWeight={900} fontSize={25}>
-          <text x={100} y={35} fill={NL_COLORS.set} style={{ animation: "sub-l1 5s ease-in-out infinite" }}>5/6</text>
-          <text x={100} y={35} fill={FD.ink} style={{ animation: "sub-l2 5s ease-in-out infinite" }}>3/6</text>
+        <g textAnchor="middle" fontWeight={900} fontSize={24}>
+          <text x={96} y={35} fill={NL_COLORS.set} style={{ animation: "sub-l1 5s ease-in-out infinite" }}>9/10</text>
+          <text x={96} y={35} fill={FD.ink} style={{ animation: "sub-l2 5s ease-in-out infinite" }}>3/10</text>
         </g>
-        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>Take 2 away. 3 are left.</text>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>9/10 take away 6/10 leaves 3/10.</text>
       </svg>
     </Frame>
   );

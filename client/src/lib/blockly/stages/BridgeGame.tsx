@@ -294,13 +294,13 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
   };
   const title = done
     ? (sub
-        ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}. You reached the cub!`
-        : `You reached the cub at ${target}/${den}. That's ${target} of ${den} equal parts!`)
+        ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}. The gap is closed!`
+        : `You reached ${target}/${den}! That's ${target} of ${den} equal parts.`)
     : (pick && target == null)
       ? (orderText ?? `Pick a target, then lay 1/${den} planks to build it`)
       : sub
         ? (orderText ?? `You built ${effStart}/${den} already. Lay ${remaining} more to reach ${target}/${den}`)
-        : (orderText ?? `Lay 1/${den} planks to reach the cub at ${target}/${den}`);
+        : (orderText ?? `Lay 1/${den} planks to reach ${target}/${den}`);
   const counterText = s.over
     ? `That passes ${target}/${den}!`
     : sub
