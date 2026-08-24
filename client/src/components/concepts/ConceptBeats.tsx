@@ -657,19 +657,18 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
    *  It was five stacked "+1"/"-1" chips wedged into the row gaps — the gaps are
    *  the tightest space on the figure and the rule is the same every time, so
    *  repeating it just made it unreadable. The empty margins either side are the
-   *  right home for it. The direction word lives INSIDE the chip: as a separate
-   *  label above the arrow it sat in the tile row and clipped the tiles. */
-  const Rule = ({ cx, label, word, col }: { cx: number; label: string; word: string; col: string }) => {
+   *  right home for it. Just the number: the arrow already carries the direction,
+   *  so a "goes up"/"goes down" label only added words too small to read. */
+  const Rule = ({ cx, label, col }: { cx: number; label: string; col: string }) => {
     const yA = yMid(0), yB = yMid(Math.min(filled, rungs) - 1);
     const head = yB - 7, mid = (yA + yB) / 2;
     return (
       <g style={fx("ld-rise", 0.5)}>
-        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.2} strokeLinecap="round" opacity={0.5} />
-        <path d={`M ${cx - 5} ${head} L ${cx} ${head + 7} L ${cx + 5} ${head} Z`} fill={col} opacity={0.5} />
+        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
+        <path d={`M ${cx - 5.5} ${head} L ${cx} ${head + 7.5} L ${cx + 5.5} ${head} Z`} fill={col} opacity={0.55} />
         <g transform={`translate(${cx} ${mid})`}>
-          <rect x={-26} y={-18} width={52} height={36} rx={12} fill="#fff" stroke={col} strokeWidth={1.8} />
-          <text x={0} y={-1} textAnchor="middle" fontSize={13.5} fontWeight="900" fill={col}>{label}</text>
-          <text x={0} y={11} textAnchor="middle" fontSize={8.5} fontWeight="800" fill={col} opacity={0.9}>{word}</text>
+          <rect x={-21} y={-14} width={42} height={28} rx={14} fill="#fff" stroke={col} strokeWidth={2} />
+          <text x={0} y={6} textAnchor="middle" fontSize={16} fontWeight="900" fill={col}>{label}</text>
         </g>
       </g>
     );
@@ -690,8 +689,8 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
             </g>
           );
         })}
-        {filled > 1 ? <Rule cx={xp - 40} label="+1" word="goes up" col={CF.pink} /> : null}
-        {filled > 1 ? <Rule cx={xb + tw + 32} label="−1" word="goes down" col={CF.blue} /> : null}
+        {filled > 1 ? <Rule cx={xp - 40} label="+1" col={CF.pink} /> : null}
+        {filled > 1 ? <Rule cx={xb + tw + 32} label="−1" col={CF.blue} /> : null}
         <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 13} text="One whole, many pairs of parts: part + part = whole." /></g>
       </svg>
     </Frame>
