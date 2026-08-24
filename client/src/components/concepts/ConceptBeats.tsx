@@ -640,18 +640,39 @@ function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number })
 function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
   const rungs = Math.floor(whole / 2) + 1;
   const W = 480;
-  // The figure slot in a concept slide caps at 250px (FigureSlide), so the taller
-  // staircases must shrink rather than clip: tiles slim down past 4 rungs, and the
-  // gutter stays a constant 10px so the +1 / -1 markers always have room.
-  const tileH = rungs > 4 ? 20 : 24;
-  const rowH = tileH + 10, top = 40;
-  const H = top + rungs * rowH + 24;
+  // Columns are ALIGNED (no per-row stagger). The stagger read as a staircase but
+  // fought what this figure is for: seeing the left column climb 0,1,2 while the
+  // right falls 5,4,3. Aligned, each column is a sequence you can read down.
+  const tileH = 26, gutter = 12, rowH = tileH + gutter, top = 44;
+  const H = top + rungs * rowH + 26;
+  const xp = 162, xb = xp + 74, tw = 34;   // pink tile, blue tile, tile width
+  const yMid = (k: number) => top + k * rowH + tileH / 2;
   const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
     <g>
-      <rect x={x} y={y} width={30} height={tileH} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
-      <text x={x + 15} y={y + tileH / 2 + 5} textAnchor="middle" fontSize={tileH > 22 ? 14 : 12.5} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+      <rect x={x} y={y} width={tw} height={tileH} rx={7} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + tw / 2} y={y + tileH / 2 + 6} textAnchor="middle" fontSize={16} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
     </g>
   );
+  /** The pattern stated ONCE per column, as an arrow running down beside it.
+   *  It was five stacked "+1"/"-1" chips wedged into the row gaps — the gaps are
+   *  the tightest space on the figure and the rule is the same every time, so
+   *  repeating it just made it unreadable. The empty margins either side are the
+   *  right home for it: one arrow, one label, full height of the column. */
+  const Rule = ({ cx, label, col, dir }: { cx: number; label: string; col: string; dir: 1 | -1 }) => {
+    const yA = yMid(0), yB = yMid(Math.min(filled, rungs) - 1);
+    const head = yB - 7;
+    return (
+      <g style={fx("ld-rise", 0.5)}>
+        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.2} strokeLinecap="round" opacity={0.55} />
+        <path d={`M ${cx - 5} ${head} L ${cx} ${head + 7} L ${cx + 5} ${head} Z`} fill={col} opacity={0.55} />
+        <g transform={`translate(${cx} ${(yA + yB) / 2})`}>
+          <rect x={-19} y={-11} width={38} height={22} rx={11} fill="#fff" stroke={col} strokeWidth={1.8} />
+          <text x={0} y={5} textAnchor="middle" fontSize={13} fontWeight="900" fill={col}>{label}</text>
+        </g>
+        <text x={cx} y={yA - 12} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={col} opacity={0.85}>{dir > 0 ? "goes up" : "goes down"}</text>
+      </g>
+    );
+  };
   return (
     <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
@@ -659,34 +680,17 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
         {Array.from({ length: rungs }, (_, k) => {
           const lit = k < filled;
           const y = top + k * rowH;
-          const x0 = W / 2 - 96 + k * 7; // gentle staircase so order is felt
           return (
             <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
-              <Tile x={x0} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
-              <text x={x0 + 46} y={y + tileH / 2 + 4} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
-              <Tile x={x0 + 62} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
-              {lit && <text x={x0 + 104} y={y + tileH / 2 + 4.5} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+              <Tile x={xp} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
+              <text x={xp + 54} y={y + tileH / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#475069">and</text>
+              <Tile x={xb} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
+              {lit && <text x={xb + tw + 54} y={y + tileH / 2 + 5.5} fontSize={14} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
             </g>
           );
         })}
-        {/* The +1 / -1 pattern between consecutive rungs — the structure BEHIND the
-            list. Going down the staircase one part grows by 1 while the other shrinks
-            by 1, which is why the pairs come in this order and why the list is
-            complete. Drawn only between two revealed rungs. */}
-        {Array.from({ length: Math.max(0, Math.min(filled, rungs) - 1) }, (_, k) => {
-          const x0 = W / 2 - 96 + k * 7;
-          const yGap = top + k * rowH + tileH + (rowH - tileH) / 2 + 3.5;
-          return (
-            <g key={`d${k}`} style={fx("ld-pop", 0.3 + k * 0.09)}>
-              <text x={x0 + 18} y={yGap} textAnchor="middle" fontSize={10} fontWeight="900" fill={CF.pink}>+1</text>
-              <text x={x0 + 80} y={yGap} textAnchor="middle" fontSize={10} fontWeight="900" fill={CF.blue}>−1</text>
-            </g>
-          );
-        })}
-        {/* Names the relationship the picture shows, instead of only instructing the
-            child to hunt. The "a swapped pair is the same pair" point lives in each
-            beat's read-aloud — the figure's height budget is 250px and prose here
-            clips the staircase instead. */}
+        {filled > 1 ? <Rule cx={xp - 32} label="+1" col={CF.pink} dir={1} /> : null}
+        {filled > 1 ? <Rule cx={xb + tw + 22} label="−1" col={CF.blue} dir={-1} /> : null}
         <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 8} text="One whole, many pairs of parts: part + part = whole." /></g>
       </svg>
     </Frame>
@@ -828,7 +832,11 @@ export function FigureSlide({ figure, caption, say }: { figure: NonNullable<Less
       {caption ? (
         <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
       ) : null}
-      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: 250 }}>
+      {/* 250 was a single budget for every figure, but a slide WITHOUT narration
+          has that room going spare — and squeezing a tall figure into 250 is what
+          forced the bond staircase into a 10px gutter. Give the space back when
+          there is no `say` under it. */}
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: say ? 250 : 320 }}>
         <QuestionFigure figure={figure} />
       </div>
       {say ? (

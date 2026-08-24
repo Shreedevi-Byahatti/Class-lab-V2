@@ -4,7 +4,7 @@ against the real lesson data + components. One row per reviewed screen (41).
 Screens the reviewer marked "keep as is" are listed as NO-ACTION so the coverage
 is visible rather than implied.  Run from the repo root:  python3 scripts/audit-candy-review.py
 """
-import json, sys
+import json, re, sys
 B='client/src/'
 J=json.load(open(B+'data/projects/candy-shop-combos.json')); T=J['tasks']
 def bt(i): return T[i]['theory']['beats']
@@ -37,9 +37,19 @@ chk(15,"minor","staircase states part + part = whole", 'part + part = whole' in 
 chk("15,19,31","minor","every staircase beat says a swapped pair is the same pair", all('same pair' in (b.get('teacherNote') or '').lower() or 'same two parts' in (b.get('teacherNote') or '').lower() for b in [bt(3)[1],bt(4)[1],bt(7)[1]]),"teacherNote -> Tips tab")
 chk(16,"minor","'Which is NEW?' names the task", bt(3)[2]['caption']=="You made 5 with **2 and 3**. Which pair is a **new way** to make 5?","t3b2")
 noact(18,"story")
-chk(19,"minor","+1 / -1 pattern is DRAWN", 'the structure BEHIND' in CB and '>+1</text>' in CB and '>−1</text>' in CB,"BondStaircaseFig")
+chk(19,"minor","+1 / -1 pattern is DRAWN, once per column", 'label="+1"' in CB and 'label="−1"' in CB and 'const Rule = ' in CB,"BondStaircaseFig")
 chk(19,"minor","+1 / -1 pattern is in the teacher's script", 'goes UP by one' in (bt(4)[1].get('teacherNote') or ''),"teacherNote -> Tips tab")
-chk("15,19,31","minor","staircase fits the 250px figure slot at every whole", 'const tileH = rungs > 4 ? 20 : 24;' in CB,"BondStaircaseFig")
+# compute the staircase's real height from the source constants and check it
+# against the figure slot, instead of pinning a specific layout in a string.
+def _stair_h(whole):
+    m=re.search(r'const tileH = (\d+), gutter = (\d+), rowH = tileH \+ gutter, top = (\d+);', CB)
+    if not m: return None
+    tileH,gutter,top=(int(g) for g in m.groups())
+    rungs=whole//2+1
+    return top + rungs*(tileH+gutter) + 26
+_BUDGET=320  # FigureSlide maxHeight when the slide has no narration
+chk("15,19,31","minor","staircase fits the figure slot at every whole used", all((_stair_h(w) or 9e9) <= _BUDGET for w in (5,6,7,10)),f"computed vs {_BUDGET}px budget")
+chk("15,19,31","minor","the figure slot gives back the space a narration-less slide is not using", 'maxHeight: say ? 250 : 320' in CB,"FigureSlide")
 chk(20,"minor","stem -> 'How many more do you need to make 10?'", bt(4)[2]['caption']=="How many **more** do you need to make **10**?","t4b2")
 noact(22,"story")
 chk("23,24","minor","duplicate ten-frame screens merged", len(bt(5))==2 and bt(5)[1]['type']=='question',"t5")
