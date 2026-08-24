@@ -1,9 +1,11 @@
 /**
- * WALKTHROUGH of Tiny's Candy Shop exactly as a child meets it: the real
- * ConceptBeatsPlayer for each step's beats, then the real interactive CandyStage
- * where the step has one. No auth, no DB, nothing writes anywhere.
- *   open /preview-candy-walk.html
+ * WALKTHROUGH of a maths lesson exactly as a child meets it: the story
+ * onboarding, the real ConceptBeatsPlayer for each step's beats, the Tips lines
+ * the teacher sees, and the real interactive stage where the step has one.
+ * No auth, no DB, nothing writes anywhere.
+ *   open /preview-lesson-walk.html?lesson=<id>
  *   ?step=6  jump straight to a step
+ * Lessons: candy-shop-combos · maya-tower-crew · pizza-fractions
  */
 import "./fonts-self-hosted.css";
 import "./fonts-noto-emoji.css";
@@ -11,12 +13,35 @@ import "./index.css";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
-import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
-import project from "@/data/projects/candy-shop-combos.json";
+import { CandyStage } from "@/lib/blockly/stages/CandyStage";
+import { TowerStage } from "@/lib/blockly/stages/TowerStage";
+import { PizzaStage } from "@/lib/blockly/stages/PizzaStage";
+import candyJson from "@/data/projects/candy-shop-combos.json";
+import towerJson from "@/data/projects/maya-tower-crew.json";
+import pizzaJson from "@/data/projects/pizza-fractions.json";
 import { CANDY_SLIDES } from "@/data/projects/candy-shop-combos-slides";
+import { TOWER_SLIDES } from "@/data/projects/maya-tower-crew-slides";
+import { PIZZA_SLIDES } from "@/data/projects/pizza-fractions-slides";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const TASKS: any[] = (project as any).tasks;
+const LESSONS: Record<string, { data: any; slides: any[] }> = {
+  "candy-shop-combos": { data: candyJson, slides: CANDY_SLIDES },
+  "maya-tower-crew": { data: towerJson, slides: TOWER_SLIDES },
+  "pizza-fractions": { data: pizzaJson, slides: PIZZA_SLIDES },
+};
+const lessonId = new URLSearchParams(location.search).get("lesson") ?? "candy-shop-combos";
+const picked = LESSONS[lessonId] ?? LESSONS["candy-shop-combos"];
+const project: any = picked.data;
+const SLIDES: any[] = picked.slides ?? [];
+const TASKS: any[] = project.tasks;
+
+/** Mount whatever stage the lesson declares. */
+function Stage({ stage, config, onWin }: { stage: string; config: any; onWin: () => void }) {
+  const r = useRef(null);
+  if (stage === "tower") return <TowerStage ref={r} config={config} onWin={onWin} />;
+  if (stage === "pizza") return <PizzaStage ref={r} config={config} onWin={onWin} />;
+  return <CandyStage ref={r} config={config} onWin={onWin} />;
+}
 // exactly how production decides it (ProjectWorkspacePage.tsx:1477)
 const NARRATION = (project as any).sidebarMode === "codeLab" || (project as any).showNarration === true;
 const startStep = Math.max(0, Math.min(TASKS.length - 1, Number(new URLSearchParams(location.search).get("step") ?? 0)));
@@ -25,7 +50,7 @@ const INK = "#1f2937", SUB = "#64748b", LINE = "#e2e8f0";
 
 function Story() {
   const [i, setI] = useState(0);
-  const s = CANDY_SLIDES[i];
+  const s = SLIDES[i];
   return (
     <div>
       <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", background: s.bg, aspectRatio: "16/9" }}>
@@ -36,8 +61,8 @@ function Story() {
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center", marginTop: 12 }}>
         <button onClick={() => setI((n) => Math.max(0, n - 1))} disabled={i === 0} style={btn(i === 0)}>← Back</button>
-        <span style={{ color: SUB, fontSize: 13, fontWeight: 700 }}>story slide {i + 1} of {CANDY_SLIDES.length}</span>
-        <button onClick={() => setI((n) => Math.min(CANDY_SLIDES.length - 1, n + 1))} disabled={i === CANDY_SLIDES.length - 1} style={btn(i === CANDY_SLIDES.length - 1)}>Next →</button>
+        <span style={{ color: SUB, fontSize: 13, fontWeight: 700 }}>story slide {i + 1} of {SLIDES.length}</span>
+        <button onClick={() => setI((n) => Math.min(SLIDES.length - 1, n + 1))} disabled={i === SLIDES.length - 1} style={btn(i === CANDY_SLIDES.length - 1)}>Next →</button>
       </div>
     </div>
   );
@@ -47,13 +72,12 @@ function btn(disabled: boolean) {
   return { padding: "8px 16px", borderRadius: 999, border: `1.5px solid ${LINE}`, background: disabled ? "#f1f5f9" : "#fff", color: disabled ? "#cbd5e1" : INK, fontWeight: 800, fontSize: 14, cursor: disabled ? "default" : "pointer" } as const;
 }
 
-function Board({ config }: { config: CandyConfig }) {
-  const ref = useRef(null);
+function Board({ config }: { config: any }) {
   const [won, setWon] = useState(false);
   return (
     <div>
       <div style={{ width: "100%", aspectRatio: "16/10", borderRadius: 16, overflow: "hidden", boxShadow: "0 10px 30px rgba(15,23,42,.16)", background: "#ffe9dd" }}>
-        <CandyStage ref={ref} config={config} onWin={() => setWon(true)} />
+        <Stage stage={project.stage} config={config} onWin={() => setWon(true)} />
       </div>
       {won ? <div style={{ marginTop: 10, textAlign: "center", fontWeight: 800, color: "#15803d" }}>✅ step solved</div> : null}
     </div>
@@ -85,7 +109,7 @@ function App() {
         ))}
       </div>
 
-      {step === 0 ? (
+      {step === 0 && SLIDES.length ? (
         <section style={{ marginBottom: 26 }}>
           <h2 style={{ fontSize: 15, color: SUB, textTransform: "uppercase", letterSpacing: ".1em", margin: "0 0 10px" }}>Story onboarding (shown before the lesson · skippable)</h2>
           <Story />
@@ -133,9 +157,11 @@ function App() {
       {t.stageConfig ? (
         <section style={{ marginBottom: 26 }}>
           <h2 style={{ fontSize: 15, color: SUB, textTransform: "uppercase", letterSpacing: ".1em", margin: "0 0 10px" }}>Playable board — try to break it</h2>
-          <Board config={t.stageConfig as CandyConfig} />
+          <Board config={t.stageConfig} />
           <p style={{ color: SUB, fontSize: 13, marginTop: 8 }}>
-            Overfill check: a jar stops at the whole, and the total stops 3 past the target with a coach line.
+            {project.id === "candy-shop-combos"
+              ? "Overfill check: a jar stops at the whole, and the total stops 3 past the target with a coach line."
+              : "Try tapping the wrong place box — the refusal should say WHY, in this number's own terms."}
           </p>
         </section>
       ) : null}
