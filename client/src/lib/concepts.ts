@@ -38,6 +38,10 @@ export type Concept = {
   icon: string;
   summary: string;
   body: string;
+  /** Common Core standard codes this concept maps to. METADATA ONLY — no UI
+   *  reads this field; it is for curriculum audit / reporting, not child- or
+   *  teacher-facing. Optional (only tagged where a mapping is confirmed). */
+  ccss?: string[];
 };
 
 export type CategoryMeta = {

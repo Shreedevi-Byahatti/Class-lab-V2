@@ -1875,6 +1875,7 @@
     },
     {
       "id": "fractions",
+      "ccss": ["3.NF.A.1"],
       "title": "Fractions",
       "category": "math",
       "level": "basic",
@@ -1884,6 +1885,7 @@
     },
     {
       "id": "equal-parts",
+      "ccss": ["3.NF.A.1"],
       "title": "Equal Parts",
       "category": "math",
       "level": "basic",
@@ -1893,6 +1895,7 @@
     },
     {
       "id": "compare-fractions",
+      "ccss": ["4.NF.A.2"],
       "title": "Comparing Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1902,6 +1905,7 @@
     },
     {
       "id": "equivalent-fractions",
+      "ccss": ["4.NF.A.1"],
       "title": "Equivalent Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1911,6 +1915,7 @@
     },
     {
       "id": "add-like-fractions",
+      "ccss": ["4.NF.B.3a","4.NF.B.3b","4.NF.B.3d"],
       "title": "Adding Like Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1920,6 +1925,7 @@
     },
     {
       "id": "subtract-like-fractions",
+      "ccss": ["4.NF.B.3a","4.NF.B.3d"],
       "title": "Subtracting Like Fractions",
       "category": "math",
       "level": "intermediate",
