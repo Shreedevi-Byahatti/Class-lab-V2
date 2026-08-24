@@ -73,6 +73,6 @@
     "id": "fraction-operations",
     "curriculum": "math-g4-demo",
     "title": "Grade 4 Fractions",
-    "lessonIds": ["bridge-planks", "bridge-builder"]
+    "lessonIds": ["bridge-builder"]
   }
 ]
