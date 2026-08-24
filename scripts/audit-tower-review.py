@@ -103,7 +103,7 @@ chk("all","structural","the taught verb is 'make', not 'group into'", "group int
 # is only safe while every figure is narrower than every container it lands in —
 # the moment one grew past that it drew over its neighbours instead of shrinking.
 chk("all","structural","diagram frames scale down instead of overflowing a narrow panel",
-    'maxWidth: w, aspectRatio' in LD and 'className="relative shrink-0" style={{ width: w, height: h }}' not in LD,"Frame")
+    'width: w, maxWidth: "100%", aspectRatio' in LD and 'shrink-0' not in LD.split('export function Frame')[1][:400],"Frame")
 
 G,R,D,Y,C="\033[32m","\033[31m","\033[2m","\033[33m","\033[36m"; X="\033[0m"
 w=max(len(str(r[0])) for r in rows)
