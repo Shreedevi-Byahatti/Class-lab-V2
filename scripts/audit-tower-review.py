@@ -98,6 +98,11 @@ chk("all","structural","every beat carries a teacherNote for the Tips tab", all(
 chk("all","structural","`say` is surfaced in the Tips tab, so nothing is stranded", 'Read aloud · ' in PW,"TipsPanel")
 chk("all","structural","one correct option per question", all(sum(1 for o in (b.get('options') or []) if o.get('correct'))==1 for t in T for b in (t.get('theory') or {}).get('beats') or [] if b.get('options')),"all questions")
 chk("all","structural","the taught verb is 'make', not 'group into'", "group into" not in BLOB,"copy sweep")
+# Frame must SCALE, not overflow. It was shrink-0 with a hard pixel width, which
+# is only safe while every figure is narrower than every container it lands in —
+# the moment one grew past that it drew over its neighbours instead of shrinking.
+chk("all","structural","diagram frames scale down instead of overflowing a narrow panel",
+    'maxWidth: w, aspectRatio' in LD and 'className="relative shrink-0" style={{ width: w, height: h }}' not in LD,"Frame")
 
 G,R,D,Y,C="\033[32m","\033[31m","\033[2m","\033[33m","\033[36m"; X="\033[0m"
 w=max(len(str(r[0])) for r in rows)

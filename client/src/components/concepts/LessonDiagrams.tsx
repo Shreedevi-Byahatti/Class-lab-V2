@@ -181,9 +181,16 @@ export function Caption({ cx, y, text, fs = 11.5 }: { cx: number; y: number; tex
   return <text x={cx} y={y} textAnchor="middle" fontSize={fs} fontWeight="700" fill={SUB}>{text}</text>;
 }
 
+/** A diagram's drawing surface. `w`/`h` are its NATURAL size — the size it wants
+ *  when there is room — not a fixed one. It used to be `shrink-0` with a hard
+ *  pixel width, which is safe only while every figure is narrower than every
+ *  container it can land in; the moment one grew past that it overflowed and drew
+ *  straight over its neighbours instead of scaling down. Capped by max-width and
+ *  held to shape by aspect-ratio, so the SVG's own viewBox does the scaling and a
+ *  narrow or portrait panel gets a smaller figure rather than a broken one. */
 export function Frame({ w, h, children }: { w: number; h: number; children: ReactNode }) {
   return (
-    <div aria-hidden className="relative shrink-0" style={{ width: w, height: h }}>
+    <div aria-hidden className="relative" style={{ width: "100%", maxWidth: w, aspectRatio: `${w} / ${h}` }}>
       <style>{LD_KEYFRAMES}</style>
       {children}
     </div>
