@@ -93,6 +93,14 @@
     "id": "bridge-builder",
     "tasks": [
       {
+        "id": "equal-and-equivalent",
+        "conceptIds": [
+          "equal-parts",
+          "fractions",
+          "equivalent-fractions"
+        ]
+      },
+      {
         "id": "cut-plank",
         "conceptIds": [
           "equal-parts",
@@ -100,21 +108,59 @@
         ]
       },
       {
-        "id": "equivalence-pattern",
+        "id": "match-half",
         "conceptIds": [
           "equivalent-fractions"
         ]
       },
       {
-        "id": "longer-plank",
+        "id": "match-chain",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "planks-check",
+        "conceptIds": [
+          "equal-parts",
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "compare-planks",
         "conceptIds": [
           "compare-fractions"
         ]
       },
       {
-        "id": "count-parts",
+        "id": "longer-numerator",
         "conceptIds": [
-          "add-like-fractions"
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "longer-denominator",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "benchmark-half",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "sort-check",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "add-subtract",
+        "conceptIds": [
+          "add-like-fractions",
+          "subtract-like-fractions"
         ]
       },
       {
@@ -127,12 +173,6 @@
         "id": "how-much-more",
         "conceptIds": [
           "subtract-like-fractions"
-        ]
-      },
-      {
-        "id": "the-mistake",
-        "conceptIds": [
-          "add-like-fractions"
         ]
       },
       {
