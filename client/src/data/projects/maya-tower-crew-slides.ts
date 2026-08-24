@@ -43,7 +43,11 @@ export const TOWER_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #10241f 0%, #1f6f5f 45%, #f5a623 115%)",
   },
   {
-    image: "/tiny/tower/skyline-finale.jpg",
+    // The finale art was ALSO the onboarding's closing slide, so the child met the
+    // fireworks before doing any work and again after — spending the reward early
+    // and blunting the ending. build-order is the crane-and-site image: a launch,
+    // which is what this beat is. Same asset already in the lesson, no new art.
+    image: "/tiny/tower/build-order.jpg",
     caption: "You drive the crane. Ready, crew? Let's build!",
     narration: "",
     emoji: "🌟",
