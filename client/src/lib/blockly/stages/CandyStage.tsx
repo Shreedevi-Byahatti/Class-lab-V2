@@ -676,7 +676,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
         solve();
         return;
       }
-      setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. A new jar for your wall! Find another way.` });
+      setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. A new way on your wall! Find another way.` });
       setT1(0); setT2(0);
       return;
     }
