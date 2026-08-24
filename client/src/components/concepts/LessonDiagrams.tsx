@@ -1015,42 +1015,61 @@ function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: b
 /** Two numbers compared by the biggest place first; the first differing place
  *  is ringed and the larger number is tagged. */
 function PvCompare({ a, b }: { a: number; b: number }) {
+  // Comparison in the SAME chart, two rows deep — which is how it is taught:
+  // line the numbers up by place and walk left to right until a column differs.
   const dig = (n: number) => [Math.floor(n / 100) % 10, Math.floor(n / 10) % 10, n % 10];
   const da = dig(a), db = dig(b);
-  const colX = [250, 330, 410];
-  const diffIdx = [0, 1, 2].find((i) => da[i] !== db[i]) ?? 2;
   const places = ["hundreds", "tens", "ones"] as const;
-  const border = [PV_H_S, PV_T_S, PV_O_S];
-  const rowY = [34, 112];
+  const story = ["towers", "floors", "rooms"];
+  const cc = [PV_H, PV_T, PV_O];
+  const diffIdx = [0, 1, 2].find((i) => da[i] !== db[i]) ?? 2;
+  const numW = 96, colW = 108, headH = PVC.headH, rowH = 62;
+  const chartW = numW + 3 * colW, chartH = headH + 2 * rowH;
+  const FW = chartW + 2 * PVC.pad + 92, FH = chartH + 48;   // +92 for the tag, +48 clears the marker
+  const x0 = PVC.pad, y0 = 8;
   const rows = [{ d: da, n: a, big: a > b }, { d: db, n: b, big: b > a }];
   return (
-    <Frame w={512} h={198}>
-      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
-        {/* deciding-column highlight (neutral spotlight, not a place colour) */}
-        <g style={fx("ld-pop", 0.5)}>
-          <rect x={colX[diffIdx] - 34} y={22} width={68} height={150} rx={12} fill={PV_ARROW} opacity={0.14} stroke={PV_ARROW} strokeWidth={2} strokeDasharray="6 4" />
-          <Caption cx={colX[diffIdx]} y={188} text="compare here" />
+    <Frame w={FW} h={FH}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
+        {/* the deciding column, marked before the rows so it sits behind them */}
+        <g style={fx("ld-pop", 0.45)}>
+          <rect x={x0 + numW + diffIdx * colW} y={y0} width={colW} height={chartH} fill={PV_ARROW} opacity={0.12} />
         </g>
-        {rows.map((row, r) => (
-          <g key={r} style={fx("ld-rise", r * 0.12)}>
-            <text x={150} y={rowY[r] + 40} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>{row.n}</text>
-            {row.d.map((d, i) => (
-              <g key={i}>
-                <rect x={colX[i] - 28} y={rowY[r]} width={56} height={56} rx={11} fill="#fbf3da" stroke={border[i]} strokeWidth={2.4} />
-                <text x={colX[i]} y={rowY[r] + 39} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>{d}</text>
-              </g>
-            ))}
-            {row.big ? <g style={fx("ld-pop", 0.7)}><TagPill cx={470} y={rowY[r] + 18} label="greater" color={PV_ARROW} /></g> : null}
-          </g>
-        ))}
-        {places.map((p, i) => <Caption key={p} cx={colX[i]} y={16} text={p} fs={10.5} />)}
+        <rect x={x0} y={y0} width={chartW} height={chartH} rx={14} fill="none" stroke={INK} strokeWidth={2.6} />
+        {places.map((p, i) => {
+          const cx = x0 + numW + i * colW + colW / 2;
+          return (
+            <g key={p} style={fx("ld-rise", 0.08 + i * 0.08)}>
+              <text x={cx} y={y0 + 22} textAnchor="middle" fontSize={14} fontWeight={900} letterSpacing={0.5} fill={cc[i]}>{p.toUpperCase()}</text>
+              <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11} fontWeight={700} fill="#7a8296">({story[i]})</text>
+              <line x1={x0 + numW + i * colW} y1={y0} x2={x0 + numW + i * colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} />
+            </g>
+          );
+        })}
+        <line x1={x0} y1={y0 + headH} x2={x0 + chartW} y2={y0 + headH} stroke={INK} strokeWidth={2} opacity={0.85} />
+        {rows.map((row, r) => {
+          const cy = y0 + headH + r * rowH + rowH / 2;
+          return (
+            <g key={r} style={fx("ld-rise", 0.16 + r * 0.12)}>
+              <text x={x0 + numW / 2} y={cy + 12} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>{row.n}</text>
+              {row.d.map((d, i) => (
+                <text key={i} x={x0 + numW + i * colW + colW / 2} y={cy + 11} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>{d}</text>
+              ))}
+              {row.big ? <g style={fx("ld-pop", 0.7)}><TagPill cx={x0 + chartW + 46} y={cy - 11} label="greater" color={PV_ARROW} /></g> : null}
+              {r === 0 ? <line x1={x0} y1={y0 + headH + rowH} x2={x0 + chartW} y2={y0 + headH + rowH} stroke={INK} strokeWidth={1.4} opacity={0.5} /> : null}
+            </g>
+          );
+        })}
+        {/* just the column marker — the beat's own text already walks the method,
+            and the two lines were colliding 16px apart at the bottom edge */}
+        <g style={fx("ld-rise", 0.55)}>
+          <Caption cx={x0 + numW + diffIdx * colW + colW / 2} y={y0 + chartH + 24} text="compare here" />
+        </g>
       </svg>
     </Frame>
   );
 }
 
-/** Recap: the units and their worth, each 10× the last (make-a-ten/hundred
- *  summarised). `top` caps it at ten (G1) or hundred (G2). */
 function PvRecap({ top }: { top: "ten" | "hundred" }) {
   const cxs = top === "hundred" ? [110, 270, 430] : [180, 345];
   const kinds = top === "hundred" ? (["one", "ten", "hundred"] as const) : (["one", "ten"] as const);
@@ -1081,24 +1100,43 @@ function PvRecap({ top }: { top: "ten" | "hundred" }) {
  *  crane-game model under each (tower, floor, room) and its worth. The
  *  "what you'll learn" anchor for the maths vocabulary. */
 function PvPlaces() {
+  // The SAME chart the child meets on every later screen, empty of a number:
+  // headers, columns, one unit per place with what it is worth. It used to be
+  // three headings over hairline dividers — chart-like but a different artefact,
+  // so the lesson showed the child two different "charts" and expected them to
+  // connect. One visual language: meet it here, fill it in from now on.
   const cols = [
-    { name: "HUNDREDS", val: "100", metaphor: "a tower", c: PV_H, draw: (cx: number) => pvTower(cx - 16, 40, 32, 74) },
-    { name: "TENS", val: "10", metaphor: "a floor", c: PV_T, draw: (cx: number) => pvFloor(cx - 32, 68, 64, 20) },
-    { name: "ONES", val: "1", metaphor: "a room", c: PV_O, draw: (cx: number) => pvUnit(cx - 14, 64, 28) },
+    { place: "hundreds", story: "towers", val: "100", unit: "a tower", c: PV_H, draw: (cx: number, cy: number) => pvTower(cx - 13, cy - 27, 26, 54) },
+    { place: "tens", story: "floors", val: "10", unit: "a floor", c: PV_T, draw: (cx: number, cy: number) => pvFloor(cx - 34, cy - 8, 68, 16) },
+    { place: "ones", story: "rooms", val: "1", unit: "a room", c: PV_O, draw: (cx: number, cy: number) => pvUnit(cx - 12, cy - 12, 24) },
   ];
-  const xs = [124, 256, 388];
+  const colW = PVC.colW, chartW = cols.length * colW, headH = PVC.headH, bodyH = 96;
+  const chartH = headH + bodyH;
+  const FW = chartW + 2 * PVC.pad, FH = chartH + 54;   // clearance for the rule line below
+  const x0 = PVC.pad, y0 = 8;
   return (
-    <Frame w={512} h={198}>
-      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
-        <line x1={190} y1={16} x2={190} y2={176} stroke="#dbdfea" strokeWidth={1.6} />
-        <line x1={322} y1={16} x2={322} y2={176} stroke="#dbdfea" strokeWidth={1.6} />
-        {cols.map((col, i) => (
-          <g key={i} style={fx("ld-rise", 0.1 + i * 0.12)}>
-            <text x={xs[i]} y={30} textAnchor="middle" fontSize={18} fontWeight={900} fill={col.c} style={{ letterSpacing: "0.5px" }}>{col.name}</text>
-            {col.draw(xs[i])}
-            <text x={xs[i]} y={162} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={SUB}>{col.metaphor} = <tspan fontWeight={900} fill={col.c}>{col.val}</tspan></text>
-          </g>
-        ))}
+    <Frame w={FW} h={FH}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
+        <rect x={x0} y={y0} width={chartW} height={chartH} rx={14} fill="#fff" stroke={INK} strokeWidth={2.6} />
+        {cols.map((col, i) => {
+          const cx = x0 + i * colW + colW / 2;
+          return (
+            <g key={i} style={fx("ld-rise", 0.1 + i * 0.1)}>
+              <rect x={x0 + i * colW} y={y0} width={colW} height={headH} fill={`${col.c}1a`} />
+              <text x={cx} y={y0 + 22} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing={0.6} fill={col.c}>{col.place.toUpperCase()}</text>
+              <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#7a8296">({col.story})</text>
+              {col.draw(cx, y0 + headH + 40)}
+              <text x={cx} y={y0 + headH + 82} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={SUB}>{col.unit} = <tspan fontWeight={900} fill={col.c}>{col.val}</tspan></text>
+              {i > 0 ? <line x1={x0 + i * colW} y1={y0} x2={x0 + i * colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} /> : null}
+            </g>
+          );
+        })}
+        <line x1={x0} y1={y0 + headH} x2={x0 + chartW} y2={y0 + headH} stroke={INK} strokeWidth={2} opacity={0.85} />
+        <g style={fx("ld-rise", 0.5)}>
+          <text x={FW / 2} y={y0 + chartH + 30} textAnchor="middle" fontSize={15} fontWeight={800} fill={INK}>
+            10 rooms make 1 floor, and 10 floors make 1 tower.
+          </text>
+        </g>
       </svg>
     </Frame>
   );
