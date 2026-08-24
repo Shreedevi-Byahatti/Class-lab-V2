@@ -180,7 +180,9 @@ function App() {
           <p style={{ color: SUB, fontSize: 13, marginTop: 8 }}>
             {project.id === "candy-shop-combos"
               ? "Overfill check: a jar stops at the whole, and the total stops 3 past the target with a coach line."
-              : "Try tapping the wrong place box — the refusal should say WHY, in this number's own terms."}
+              : project.id === "maya-tower-crew"
+              ? "Try tapping the wrong place box — the refusal should say WHY, in this number's own terms."
+              : "The pizza is CUT: every fraction here is a number of slices of one whole, never a count of scattered spots."}
           </p>
         </section>
       ) : null}

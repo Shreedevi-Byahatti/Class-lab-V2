@@ -163,13 +163,13 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         {scene === "slicing" ? (
           <SlicingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "topping" ? (
-          <AssembleScene key={resetKey} config={config} won={won} onSolved={solve} />
+          <SliceToppingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "compare" ? (
           <CompareScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "serving" ? (
           <ServeScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "capstone" ? (
-          <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
+          <SliceToppingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "array" ? (
           <ArrayScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "groups" ? (
@@ -1122,6 +1122,108 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
  *  Two fractions shown as a pizza wedge AND a bar; the child taps the bigger and
  *  confirms. Correct → "fewer cuts = bigger pieces". The number-line/area pairing
  *  is exactly what the research (Siegler) says builds fraction magnitude. */
+/* ── Slice-topping: assign a topping to each SLICE of one cut pizza ─────────
+ *  Replaces the two off-grade "spots" scenes. Those defined the whole as a SET of
+ *  8 discrete spots, so "1/2 pepperoni" meant 4 of 8 — fraction-of-a-set, which is
+ *  4.NF/5.NF, not Grade 3. Worse, the pizza was drawn UNCUT, so no fraction of a
+ *  whole ever appeared and the task could be completed by counting to a target.
+ *
+ *  Here the whole is ONE pizza cut into equal slices, which is 3.NF.A.1. Each
+ *  order is a number of those slices: 1/2 pepperoni on a pizza cut in 4 is two
+ *  adjacent slices, so the child SEES that two fourths make a half rather than
+ *  being told. Finishing produces a pizza where 1/2, 1/4 and 1/4 are visible as
+ *  regions, which is what the order actually said.
+ */
+function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const orders = useMemo(() => (config.orders ?? [{ topping: "olive", num: 1, den: 4 }]), [config.orders]);
+  // slices = the common denominator the order is written in
+  const slices = Math.max(2, config.slices ?? Math.max(...orders.map((o) => o.den ?? 4)));
+  const needFor = (o: { num?: number; den?: number }) => Math.round(((o.num ?? 1) / (o.den ?? slices)) * slices);
+  const [paint, setPaint] = useState<(string | null)[]>(() => Array(slices).fill(null));
+  const [active, setActive] = useState<string>(orders[0]?.topping ?? "olive");
+  useEffect(() => { setPaint(Array(slices).fill(null)); }, [slices]);
+
+  const countOf = (t: string) => paint.filter((p) => p === t).length;
+  const done = orders.every((o) => countOf(o.topping) === needFor(o)) && paint.every(Boolean);
+  const topped = paint.filter(Boolean).length;
+
+  const tap = (i: number) => {
+    if (won) return;
+    setPaint((p) => p.map((v, k) => (k === i ? (v === active ? null : active) : v)));
+    playPlaceTopping(); pingRail("place");
+  };
+
+  const RIN = R * 0.055;
+  const wedge = (i: number) => {
+    const step = TAU / slices, g = Math.min(0.05, step * 0.22);
+    const a0 = START + i * step + g / 2, a1 = START + (i + 1) * step - g / 2;
+    const ox0 = CX + R * Math.cos(a0), oy0 = CY + R * Math.sin(a0);
+    const ox1 = CX + R * Math.cos(a1), oy1 = CY + R * Math.sin(a1);
+    const ix0 = CX + RIN * Math.cos(a0), iy0 = CY + RIN * Math.sin(a0);
+    const ix1 = CX + RIN * Math.cos(a1), iy1 = CY + RIN * Math.sin(a1);
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    return `M ${ix0.toFixed(1)} ${iy0.toFixed(1)} L ${ox0.toFixed(1)} ${oy0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${ox1.toFixed(1)} ${oy1.toFixed(1)} L ${ix1.toFixed(1)} ${iy1.toFixed(1)} A ${RIN} ${RIN} 0 ${large} 0 ${ix0.toFixed(1)} ${iy0.toFixed(1)} Z`;
+  };
+  const mid = (i: number) => START + (i + 0.5) * (TAU / slices);
+
+  return (
+    <StageShell
+      // a plain count, not "2/4" — fraction notation on a progress readout was
+      // being read as the fraction the task is about
+      progress={{ done: topped, total: slices }}
+      orderText={config.orderText}
+      confirmLabel="Serve it!"
+      confirmReady={done && !won}
+      onConfirm={onSolved}
+      celebrating={won}
+      readout={
+        won ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 {orders.map((o) => `${o.num}/${o.den} ${o.topping}`).join(" + ")} = one whole pizza!</div>
+        ) : done ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>Every slice topped! Tap Serve ✅</div>
+        ) : (
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>
+            Slices topped: <b>{topped}</b> of <b>{slices}</b> — pick a topping, then tap a slice.
+          </div>
+        )
+      }
+    >
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3">
+        <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "62%", maxWidth: "100%" }}>
+          <CuttingBoard />
+          <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+          <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+          {Array.from({ length: slices }, (_, i) => {
+            const t = paint[i];
+            return (
+              <g key={i} onClick={() => tap(i)} style={{ cursor: won ? "default" : "pointer" }}>
+                <path d={wedge(i)} fill={t ? "#f0b842" : "#F6C445"} stroke="#E0982E" strokeWidth="3" strokeLinejoin="round" />
+                {t ? <ToppingIcon x={CX + R * 0.55 * Math.cos(mid(i))} y={CY + R * 0.55 * Math.sin(mid(i))} kind={t} r={15} /> : null}
+              </g>
+            );
+          })}
+        </svg>
+        <div className="flex items-center justify-center gap-2 flex-wrap px-2">
+          {orders.map((o) => {
+            const need = needFor(o), have = countOf(o.topping), on = active === o.topping;
+            return (
+              <button key={o.topping} type="button" onClick={() => setActive(o.topping)} disabled={won}
+                className="flex items-center gap-2 rounded-2xl px-3 py-2 press-bounce transition-all"
+                style={{ background: on ? "rgba(255,217,138,0.22)" : "rgba(0,0,0,0.14)", boxShadow: on ? "0 0 0 3px #ffd98a" : "0 0 0 2px rgba(255,255,255,0.14)", cursor: won ? "default" : "pointer" }}>
+                <svg viewBox="0 0 34 34" width="26" height="26"><ToppingIcon x={17} y={17} kind={o.topping} r={13} /></svg>
+                <span style={{ color: "#ffe9c9", fontWeight: 800, fontSize: 14 }}>
+                  {o.num}/{o.den} {TOPPINGS[o.topping]?.label ?? o.topping}
+                  <span style={{ opacity: 0.75, fontWeight: 700 }}>{"  "}{have}/{need} slices</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </StageShell>
+  );
+}
+
 function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
   const A = config.compareA ?? { n: 4, m: 1 };
   const B = config.compareB ?? { n: 8, m: 1 };

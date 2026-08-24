@@ -569,7 +569,7 @@
     {
       "id": "pizza-fractions",
       "title": "Fraction Pizzeria",
-      "subtitle": "Slice pizzas into fair, equal parts to learn fractions, and compare which slice is bigger.",
+      "subtitle": "Slice pizzas into equal parts to learn fractions — then find which slice of the same pizza is bigger.",
       "ageBand": "3",
       "estimatedMinutes": 40,
       "thumbnail": "/tiny/pizza/nonna-apron.webp",

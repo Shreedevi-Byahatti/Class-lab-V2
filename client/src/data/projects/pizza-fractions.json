@@ -1,7 +1,7 @@
 {
   "id": "pizza-fractions",
   "title": "Fraction Pizzeria",
-  "subtitle": "Slice pizzas into fair, equal parts to learn fractions, and compare which slice is bigger.",
+  "subtitle": "Slice pizzas into equal parts to learn fractions — then find which slice of the same pizza is bigger.",
   "ageBand": "3",
   "estimatedMinutes": 40,
   "stage": "pizza",
@@ -10,8 +10,9 @@
     "skills": [
       "Cut a whole into equal parts (halves, fourths)",
       "Name a fraction from equal slices",
-      "Take a fraction of a set of toppings",
-      "Read a word problem and work out the fair fraction",
+      "Show a fraction on a number line",
+      "Build a whole from unit fractions (4/4 = 1)",
+      "Tell which slice is bigger when the pizzas are the same size",
       "Spot when parts are NOT equal"
     ],
     "concepts": [
@@ -377,39 +378,43 @@
       "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "A customer wants olives on 1/4 of the 8 spots. Work out how many, then place them.",
+      "instructions": "Put olives on one fourth of the pizza.",
       "stageConfig": {
         "scene": "topping",
-        "spots": 8,
-        "topNumerator": 1,
-        "topDenominator": 4,
-        "topping": "olive",
-        "orderText": "Olives on 1/4 of the 8 spots. How many is that?"
+        "slices": 4,
+        "orders": [
+          {
+            "topping": "olive",
+            "num": 1,
+            "den": 4
+          }
+        ],
+        "orderText": "Olives on 1/4 of the pizza — that is 1 of the 4 equal slices."
       },
       "theory": {
         "title": "A quarter olives",
-        "body": "Take a fraction of the toppings.",
+        "body": "One fourth of the pizza is 1 of its 4 equal slices.",
         "beats": [
           {
             "type": "story",
-            "caption": "Word problem: **olives on 1/4** of 8 spots 🫒",
-            "say": "A careful customer orders: 'Just a few olives, please, on ONE FOURTH of the pizza.' The pizza has 8 topping spots. One fourth of them get olives. How many olives is that?",
+            "caption": "Nonna wants olives on **one fourth** 🫒",
+            "say": "Nonna is finishing an order. She wants olives on one fourth of the pizza. The pizza is cut into 4 equal slices — so how many slices get olives?",
             "imageDescription": "A pizza base with 8 clear empty topping circles, a small bowl of shiny black olives to the side, a customer pointing to a quarter of the pizza.",
             "image": "/tiny/pizza/quarter-olives.jpg",
-            "teacherNote": "PHASE 3: Word problem. The child DERIVES: 1/4 of a set of 8 → split 8 into 4 equal groups, take 1 group = 2. The Topping scene force-validates 2 olives."
+            "teacherNote": "One fourth of the pizza means 1 of its 4 equal slices. Ask which slice they will choose, then let them tap it."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "A fraction of a set 🫒",
-              "text": "New kind of whole! The picture shows **1/4** is one of **4 equal parts**. This time our whole is a **set of 8 spots**. Same idea: split the 8 into **4 equal groups** and take **one** group. 8 split into 4 groups is 2 in each, so **1/4 of 8 = 2 olives**.",
+              "term": "**1/4** of the pizza 🍕",
+              "text": "The pizza is cut into **4 equal slices**. **1/4** means **1** of those **4** slices.\\nThe bottom number says how many equal slices the whole is cut into. The top number says how many we take.",
               "model": {
                 "n": 4,
                 "m": 1,
                 "word": "one fourth"
               }
             },
-            "teacherNote": "PHASE 3: SEE IT: fourth-of-a-set with the coded model. (Old numerator-growth beat trimmed as a re-explanation.)"
+            "teacherNote": "Name both numbers: bottom = how many equal slices the whole has (4), top = how many we take (1). Point at the one slice."
           }
         ]
       },
@@ -600,23 +605,23 @@
       "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 5,
-      "instructions": "Build the Chef's Special, 1/2 pepperoni, 1/4 mushroom, 1/4 olive on the 8 spots!",
+      "instructions": "Build the Chef's Special: 1/2 pepperoni, 1/4 mushroom, 1/4 olive — one topping per slice.",
       "theory": {
         "title": "Your signature pizza",
-        "body": "Show the town your math, many fractions, one pizza.",
+        "body": "Different fractions share one whole pizza, and together they make all of it.",
         "beats": [
           {
             "type": "story",
             "caption": "Build your **signature** pizza! 🌟",
-            "say": "You've earned it, build the Chef's Special! This pizza has 8 spots and THREE toppings: half pepperoni, a quarter mushrooms, a quarter olives. Pick a topping, tap the spots, and match every fraction. Together they fill one whole pizza!",
+            "say": "Last job, chef! Build your signature pizza. The pizza is cut into 4 equal slices, and every slice gets a topping. Half of it is pepperoni, one fourth is mushroom, one fourth is olive.",
             "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
             "image": "/tiny/pizza/signature-pizza.jpg",
-            "teacherNote": "PHASE 6: Capstone. Combine several fractions of ONE set: 1/2 + 1/4 + 1/4 = 1 whole. Apply everything."
+            "teacherNote": "The whole is ONE pizza in 4 equal slices. Half of it is 2 slices — let them work that out before they tap."
           },
           {
             "type": "concept",
             "explainer": {
-              "text": "Many fractions can share one pizza, and they add up to the **whole**. Our whole here is the **8 spots**, so 1/2 means 4 of the 8 spots (the same as half the pizza) and 1/4 means 2 spots (the same as a quarter of the pizza):",
+              "text": "One pizza, **4 equal slices**. Pepperoni takes **2** of them — and 2 of 4 slices IS **one half**.\\nMushroom takes **1/4**, olive takes **1/4**.\\n**1/2 + 1/4 + 1/4 = 1 whole pizza.**",
               "example": {
                 "title": "1/2 + 1/4 + 1/4 = 1 whole",
                 "steps": [
@@ -636,15 +641,16 @@
                     "label": "1/4 olive"
                   }
                 ]
-              }
+              },
+              "term": "Fractions **share** one whole 🍕"
             },
-            "teacherNote": "PHASE 6: the fractions combine to one whole; then build it."
+            "teacherNote": "Two fourths make one half. Nudge them to put the two pepperoni slices SIDE BY SIDE — placed as neighbours the half is visible, placed opposite it is still correct but harder to see. Finish on the sentence: 1/2 + 1/4 + 1/4 makes one whole pizza."
           }
         ]
       },
       "stageConfig": {
         "scene": "capstone",
-        "spots": 8,
+        "slices": 4,
         "orders": [
           {
             "topping": "pepperoni",
@@ -662,7 +668,7 @@
             "den": 4
           }
         ],
-        "orderText": "Chef's Special: 1/2 pepperoni, 1/4 mushroom, 1/4 olive"
+        "orderText": "Chef's Special: 1/2 pepperoni, 1/4 mushroom, 1/4 olive — give every slice a topping."
       }
     },
     {
@@ -738,42 +744,45 @@
           },
           {
             "type": "question",
-            "caption": "There are **8** mushrooms. **Half** of them go on the pizza. How many mushrooms?",
-            "say": "There are eight mushrooms. Half of them go on the pizza. How many?",
+            "caption": "Two pizzas are the **same size**. One is cut into **2** equal slices, the other into **4**. Which slice is bigger?",
+            "say": "Two pizzas are exactly the same size. One is cut into two equal slices, the other into four. Which slice is bigger?",
             "options": [
               {
-                "label": "4",
+                "label": "1/2",
                 "correct": true,
-                "feedback": "Right! Half of 8: split 8 into 2 equal groups → 4."
+                "feedback": "Yes! Cutting the same pizza into more slices makes each slice smaller, so 1/2 is bigger than 1/4."
               },
               {
-                "label": "8",
-                "feedback": "That's ALL of them. Half means split 8 into 2 → 4."
+                "label": "1/4",
+                "correct": false,
+                "feedback": "4 is a bigger number than 2, but the pizza is cut into more pieces — so each piece is smaller. Try again 💪",
+                "misconception": "bigger denominator means bigger fraction"
               },
               {
-                "label": "2",
-                "feedback": "Half of 8 is 4, split 8 into 2 equal groups and take one group."
+                "label": "They are the same size",
+                "correct": false,
+                "feedback": "Both pizzas are the same size, but they are cut differently. Which one has fewer, bigger slices? Try again 💪"
               }
             ],
-            "teacherNote": "FINAL TEST Q4: fraction of a set (half of 8 = 4)."
+            "teacherNote": "Same-size pizzas, so more cuts make smaller slices. Half of a pizza is bigger than a quarter of the same pizza."
           },
           {
             "type": "question",
-            "caption": "Which slice is **bigger**, **1/4** or **1/8**?",
-            "say": "Which is bigger, one fourth or one eighth?",
+            "caption": "Two pizzas are the **same size**. Which slice is bigger, **1/4** or **1/8**?",
+            "say": "Two pizzas are exactly the same size. One is cut into four slices, the other into eight. Which slice is bigger?",
             "options": [
               {
                 "label": "1/4",
                 "correct": true,
-                "feedback": "Yes! More cuts make SMALLER pieces, so 1/4 is bigger than 1/8."
+                "feedback": "Yes! On the same-size pizza, more cuts make smaller pieces — so 1/4 is bigger than 1/8."
               },
               {
                 "label": "1/8",
-                "feedback": "Careful, more cuts = smaller pieces. 1/4 is bigger than 1/8."
+                "feedback": "8 is a bigger number than 4, but the pizza is cut into more pieces, so each piece is smaller. Try again 💪"
               },
               {
                 "label": "They're equal",
-                "feedback": "Not equal, fewer cuts make bigger pieces, so 1/4 is bigger."
+                "feedback": "Both pizzas are the same size, so more slices means smaller slices. Which pizza has fewer slices? Try again 💪"
               }
             ],
             "teacherNote": "FINAL TEST Q5: compare unit fractions (more cuts = smaller pieces)."
@@ -811,7 +820,7 @@
             "say": "Rewind to the very start. SliceBot bragged that the pizza cut into 8 gives the bigger slice. Back then, you took a guess. Now you KNOW: 1/4 is bigger than 1/8, because more cuts make smaller pieces, and 1/4 sits farther from 0 on the number line. You don't just guess anymore, you can PROVE it.",
             "explainer": {
               "term": "You beat SliceBot's trick 🏆",
-              "text": "At the START you guessed. Now you can **prove** it: **1/4 is bigger than 1/8**. A bigger bottom number does NOT mean a bigger fraction, more pieces just means each piece is smaller.",
+              "text": "At the **start** you guessed. Now you can **prove** it: **1/4 is bigger than 1/8**.\\nWhen the whole is the same, cutting it into **more equal parts** makes each part **smaller**.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -830,13 +839,13 @@
                 ]
               }
             },
-            "teacherNote": "PROVE-IT CALLBACK (the 'after'): explicitly ties back to the grand-opening BASELINE prediction. The proof is pedagogical, the child now answers correctly the exact trap they guessed on at the start (also just re-tested as cup-test Q5). No score, no feature, the evidence is the child's own reasoning. Ask aloud: 'What did you guess at the very start? What do you know now?'"
+            "teacherNote": "Close the loop with the opening guess. Say the rule with its condition: SAME pizza, more equal parts, smaller parts. Without 'same pizza' the rule is not true."
           },
           {
             "type": "recap",
             "explainer": {
               "term": "Chef's Report Card 🧑‍🍳",
-              "text": "Today you learned to make **fractions** the Nonna way: cut a whole into **equal parts**, name **halves and fourths**, take a **fraction of the toppings**, read a fair-share **word problem**, and spot when parts are **not equal**.",
+              "text": "Today you learned to cut a whole into **equal parts**, name **halves** and **fourths**, show them on a **number line**, build a whole from its parts (**4/4 = 1**), and tell **which slice is bigger** when the pizzas are the same size.",
               "example": {
                 "title": "You can now read all of these",
                 "steps": [
@@ -868,7 +877,7 @@
                 "Fraction of a set (half of 8 = 4)"
               ]
             },
-            "teacherNote": "PHASE 7: the visible learning summary for the parent. Halves/fourths only (in scope)."
+            "teacherNote": "Final recap. Name the four things they can now do, in the order the lesson taught them."
           }
         ]
       }
