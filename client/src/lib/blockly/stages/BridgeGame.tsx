@@ -232,15 +232,33 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
 }
 
 /** The builder (left ledge) + cub (right ledge) as sprites over the scene. mood
- *  drives pose + motion: idle waits (gentle bob), win cheers, wrong shakes/saddens. */
-function Characters({ mood = "idle" }: { mood?: "idle" | "win" | "wrong" }) {
+ *  drives pose + motion: idle waits (gentle bob), work leans in / bounces with the
+ *  activity, win cheers, wrong shakes/saddens. A positioned WRAPPER carries the mood
+ *  loop; an inner img carries a one-shot REACT hop that replays on each interaction
+ *  (bump `reactKey`). Splitting them keeps the sprite seated on its ledge either way. */
+function Characters({ mood = "idle", reactKey = 0 }: { mood?: "idle" | "work" | "win" | "wrong"; reactKey?: number }) {
   const builder = mood === "win" ? "builder-cheer.png" : "builder-idle.png";
-  const bAnim = mood === "win" ? "bg-cheer .55s ease-in-out infinite" : mood === "wrong" ? "bg-shake .5s ease-in-out both" : "bg-bob 3s ease-in-out infinite";
+  const bAnim =
+    mood === "win" ? "bg-cheer .55s ease-in-out infinite" :
+    mood === "wrong" ? "bg-shake .5s ease-in-out both" :
+    mood === "work" ? "bg-work 1.05s ease-in-out infinite" :
+    "bg-bob 3s ease-in-out infinite";
   const cub = mood === "win" ? "cub-happy.png" : mood === "wrong" ? "cub-sad.png" : "cub-idle.png";
-  const cAnim = mood === "win" ? "bg-cheer .62s ease-in-out infinite" : mood === "wrong" ? "bg-shake .5s ease-in-out both" : "bg-bob 3.4s ease-in-out infinite";
+  const cAnim =
+    mood === "win" ? "bg-cheer .62s ease-in-out infinite" :
+    mood === "wrong" ? "bg-shake .5s ease-in-out both" :
+    mood === "work" ? "bg-watch .9s ease-in-out infinite" :
+    "bg-bob 3.4s ease-in-out infinite";
+  // one-shot pulse: bumping reactKey remounts the inner sprite (same cached src, no
+  // reload) so bg-react replays from 0 on top of whatever mood loop is running.
+  const react = reactKey > 0 ? "bg-react .32s cubic-bezier(.3,1.5,.5,1) both" : undefined;
   return <>
-    <img src={SPR + builder} alt="" draggable={false} style={abs({ left: 92, top: DECK_Y - 142, height: 156, zIndex: 6, pointerEvents: "none", animation: bAnim, transformOrigin: "bottom center", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.3))" })} />
-    <img src={SPR + cub} alt="" draggable={false} style={abs({ left: X0 + GAPW + 22, top: DECK_Y - 92, height: 104, zIndex: 6, pointerEvents: "none", animation: cAnim, transformOrigin: "bottom center", filter: "drop-shadow(0 5px 4px rgba(40,25,10,.3))" })} />
+    <div style={abs({ left: 92, top: DECK_Y - 142, height: 156, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.3))", animation: bAnim })}>
+      <img key={reactKey} src={SPR + builder} alt="" draggable={false} style={{ display: "block", height: "100%", transformOrigin: "bottom center", animation: react }} />
+    </div>
+    <div style={abs({ left: X0 + GAPW + 22, top: DECK_Y - 92, height: 104, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 5px 4px rgba(40,25,10,.3))", animation: cAnim })}>
+      <img key={reactKey} src={SPR + cub} alt="" draggable={false} style={{ display: "block", height: "100%", transformOrigin: "bottom center", animation: react }} />
+    </div>
   </>;
 }
 
@@ -309,7 +327,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
       : `${s.laid}/${den} laid  ·  reach ${target}/${den}`;
   return (
     <GorgeFrame title={title} tone={done ? "ok" : "ink"}>
-      <Characters mood={done ? "win" : s.over ? "wrong" : "idle"} />
+      <Characters mood={done ? "win" : s.over ? "wrong" : s.beat >= 1 ? "work" : "idle"} reactKey={s.beat} />
       {/* THE NUMBER LINE (hero) — cream 0→1 bed; gold tick on the chosen goal */}
       <NumberLine den={den} goalNum={target ?? undefined} />
       {/* laid planks — each a TRUE 1/den unit; pre-laid (subtraction) ones read as already-built; only the first names the unit */}
@@ -357,7 +375,7 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
   return (
     <GorgeFrame title={done ? `${target} equal parts. Each one is 1/${target}!` : orderText ?? `Tap the plank to cut it into ${target} equal parts`} tone={done ? "ok" : "ink"}>
       {/* number-line bed = the whole plank (1), divided as it is cut */}
-      <Characters mood={done ? "win" : "idle"} />
+      <Characters mood={done ? "win" : s.parts > 1 ? "work" : "idle"} reactKey={s.beat} />
       <NumberLine den={s.parts} ticks={s.parts > 1} />
       {/* the WHOLE plank (=1); tap to cut into distinct 1/N pieces that sit on the bed */}
       <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DECK_Y - PLANK_H, width: GAPW, height: PLANK_H, zIndex: 3, cursor: done ? "default" : "pointer", animation: done ? "bg-glow 1.4s ease-in-out infinite" : undefined })}>
@@ -450,6 +468,9 @@ export const BridgeSpanGame = SpanScene;
 const KEYFRAMES = `
 @keyframes bg-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes bg-cheer {0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes bg-work {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes bg-watch {0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-11px) scale(1.05)}62%{transform:translateY(-2px) scale(1)}}
+@keyframes bg-react {0%{transform:translateY(0) scale(1)}38%{transform:translateY(-13px) scale(1.13)}100%{transform:translateY(0) scale(1)}}
 @keyframes bg-drift {from{transform:translateX(-40px)}to{transform:translateX(40px)}}
 @keyframes bg-fly {0%{transform:translateX(0) translateY(0)}50%{transform:translateX(120px) translateY(-14px)}100%{transform:translateX(240px) translateY(0)}}
 @keyframes bg-shimmer {0%,100%{opacity:.35}50%{opacity:.85}}

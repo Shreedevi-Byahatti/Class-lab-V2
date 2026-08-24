@@ -2,10 +2,9 @@ import "./index.css";
 import { createRoot } from "react-dom/client";
 import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
 import { BridgeGameScene } from "@/lib/blockly/stages/BridgeGame";
-import L1 from "@/data/projects/bridge-planks.json";
 import L2 from "@/data/projects/bridge-builder.json";
 
-/* Local, DB-free walkthrough of both Grade-4 lessons. Each task renders the REAL
+/* Local, DB-free walkthrough of the Grade-4 lesson. Each task renders the REAL
  * concept board (ConceptBeatsPlayer, page the beats with ‹ ›) plus, for bridge
  * steps, the REAL interactive game (BridgeGameScene). No room/student/prod. */
 
@@ -66,9 +65,8 @@ function Lesson({ project, accent }: { project: any; accent: string }) {
 function App() {
   return (
     <div style={{ padding: 26, fontFamily: "Inter, system-ui, sans-serif", background: "#0f172a", minHeight: "100vh" }}>
-      <h1 style={{ fontSize: 20, color: "#f8fafc", margin: "0 0 4px" }}>Grade-4 Fractions — both lessons (local walkthrough)</h1>
-      <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 22 }}>Every step of both lessons, rendered from the lesson JSON. Page each board with the ‹ › arrows; bridge steps play below. No room / student / prod data.</div>
-      <Lesson project={L1} accent="#f59e0b" />
+      <h1 style={{ fontSize: 20, color: "#f8fafc", margin: "0 0 4px" }}>Grade-4 Fractions (local walkthrough)</h1>
+      <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 22 }}>Every step of the lesson, rendered from the lesson JSON. Page each board with the ‹ › arrows; bridge steps play below. No room / student / prod data.</div>
       <Lesson project={L2} accent="#22c55e" />
     </div>
   );

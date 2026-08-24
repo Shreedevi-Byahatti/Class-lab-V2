@@ -93,6 +93,25 @@
     "id": "bridge-builder",
     "tasks": [
       {
+        "id": "cut-plank",
+        "conceptIds": [
+          "equal-parts",
+          "fractions"
+        ]
+      },
+      {
+        "id": "equivalence-pattern",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "longer-plank",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
         "id": "count-parts",
         "conceptIds": [
           "add-like-fractions"
@@ -100,12 +119,6 @@
       },
       {
         "id": "span-five-eighths",
-        "conceptIds": [
-          "add-like-fractions"
-        ]
-      },
-      {
-        "id": "span-seven-tenths",
         "conceptIds": [
           "add-like-fractions"
         ]
@@ -129,66 +142,10 @@
         ]
       },
       {
-        "id": "final-span",
-        "conceptIds": [
-          "add-like-fractions"
-        ]
-      },
-      {
         "id": "inspector-check",
         "conceptIds": [
           "add-like-fractions",
           "subtract-like-fractions"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "bridge-planks",
-    "tasks": [
-      {
-        "id": "cut-plank",
-        "conceptIds": [
-          "equal-parts",
-          "fractions"
-        ]
-      },
-      {
-        "id": "fold-planks",
-        "conceptIds": [
-          "equal-parts",
-          "equivalent-fractions"
-        ]
-      },
-      {
-        "id": "match-planks",
-        "conceptIds": [
-          "equivalent-fractions"
-        ]
-      },
-      {
-        "id": "equivalence-pattern",
-        "conceptIds": [
-          "equivalent-fractions"
-        ]
-      },
-      {
-        "id": "longer-plank",
-        "conceptIds": [
-          "compare-fractions"
-        ]
-      },
-      {
-        "id": "two-ribbons",
-        "conceptIds": [
-          "compare-fractions"
-        ]
-      },
-      {
-        "id": "planks-checkpoint",
-        "conceptIds": [
-          "equivalent-fractions",
-          "compare-fractions"
         ]
       }
     ]

@@ -266,7 +266,6 @@
       "audience": "demo",
       "title": "Grade 4 Fractions",
       "lessonIds": [
-        "bridge-planks",
         "bridge-builder"
       ]
     }
@@ -671,46 +670,22 @@
       ]
     },
     {
-      "id": "bridge-planks",
-      "title": "Ready the Planks",
-      "subtitle": "Get the fraction planks ready: cut equal parts, match equal lengths, and compare which plank is longer.",
-      "ageBand": "4",
-      "estimatedMinutes": 39,
-      "thumbnail": "/tiny/bridge/bridge-planks-hero.webp",
-      "stage": "bridge",
-      "sidebarMode": "stepFocus",
-      "status": "published",
-      "taskCount": 9,
-      "concepts": [
-        "compare-fractions",
-        "equal-parts",
-        "equivalent-fractions",
-        "fractions"
-      ],
-      "memberships": [
-        {
-          "course": "math",
-          "curriculum": "math-g4-demo",
-          "module": "fraction-operations",
-          "audience": "demo",
-          "gradeBand": "4",
-          "order": 1
-        }
-      ]
-    },
-    {
       "id": "bridge-builder",
-      "title": "Build the Bridge",
-      "subtitle": "Join fraction planks to span every gap. Add and subtract like fractions to open the bridge.",
+      "title": "Bridge-Builder",
+      "subtitle": "Ready the fraction planks, then join them to span every gap. Cut equal parts, match equal lengths, compare, then add and subtract like fractions to open the bridge.",
       "ageBand": "4",
-      "estimatedMinutes": 42,
+      "estimatedMinutes": 40,
       "thumbnail": "/tiny/bridge/bridge-build-hero.webp",
       "stage": "bridge",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 10,
+      "taskCount": 11,
       "concepts": [
         "add-like-fractions",
+        "compare-fractions",
+        "equal-parts",
+        "equivalent-fractions",
+        "fractions",
         "subtract-like-fractions"
       ],
       "memberships": [
@@ -720,7 +695,7 @@
           "module": "fraction-operations",
           "audience": "demo",
           "gradeBand": "4",
-          "order": 2
+          "order": 1
         }
       ]
     },
