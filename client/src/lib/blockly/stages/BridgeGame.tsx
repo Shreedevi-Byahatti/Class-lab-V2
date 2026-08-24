@@ -11,8 +11,12 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-const DESIGN_W = 1200, DESIGN_H = 726;
-const X0 = 322, GAPW = 556, DECK_Y = 388, PLANK_H = 40;
+// Design frame matches the generated scene backdrop (16:9). X0/GAPW/DECK_Y are
+// tuned to the gorge GAP in /tiny/bridge/gorge-scene.jpg so the coded number-line
+// + planks lay exactly across the empty gap between the two ledges.
+const DESIGN_W = 1024, DESIGN_H = 576;
+const X0 = 322, GAPW = 372, DECK_Y = 280, PLANK_H = 28;
+const SPR = "/tiny/bridge/";
 
 const C = {
   ink: "#3a2318",
@@ -167,24 +171,8 @@ function GorgeFrame({ title, tone = "ink", children }: { title: string; tone?: "
   return (
     <div ref={wrapRef} style={{ width: "100%", height: "100%", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#f6c98d", touchAction: "none", userSelect: "none" }}>
       <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden" }}>
-        {/* sky */}
-        <div style={abs({ inset: 0, background: "linear-gradient(180deg,#ffd79a 0%,#ffe7bd 34%,#ffcf8c 70%,#f6ab63 100%)" })} />
-        <div style={abs({ left: 96, top: 44, width: 156, height: 156, borderRadius: 78, background: "#fff2c4", opacity: .5, filter: "blur(3px)" })} />
-        <div style={abs({ left: 128, top: 76, width: 92, height: 92, borderRadius: 46, background: "#fff4cf", boxShadow: "0 0 44px rgba(255,224,138,.9)" })} />
-        {/* a faint, low horizon — soft enough to recede behind the number line */}
-        <Mountain x={-40} y={244} w={600} h={150} color={C.mtn1} />
-        <Mountain x={560} y={256} w={680} h={138} color={C.mtn2} />
-        {[{ x: 180, y: 66, w: 150, s: 30 }, { x: 940, y: 90, w: 128, s: 34 }].map((c, i) => <div key={"cl" + i} style={abs({ left: c.x, top: c.y, width: c.w, height: c.w * 0.22, borderRadius: c.w, background: "#fff7ec", opacity: .7, animation: `bg-drift ${c.s}s ease-in-out infinite alternate${i % 2 ? "-reverse" : ""}` })} />)}
-        {/* gorge interior — a calm backdrop; the lesson lives on the deck line above */}
-        <div style={abs({ left: X0, top: DECK_Y - 6, width: GAPW, bottom: 0, overflow: "hidden" })}>
-          <div style={abs({ inset: 0, background: `linear-gradient(180deg,${C.rockSh} 0%,${C.rockDk} 46%,${C.rockDeep} 84%,#38230f 100%)` })} />
-          <div style={abs({ inset: 0, background: C.rockDk, opacity: .55, ...poly([[0, 0], [9, 0], [46, 100], [0, 100]]) })} />
-          <div style={abs({ inset: 0, background: C.rockDeep, opacity: .6, ...poly([[91, 0], [100, 0], [100, 100], [58, 100]]) })} />
-          <div style={abs({ left: "42%", bottom: 0, width: "16%", height: "11%", background: `linear-gradient(180deg,${C.riverLt},${C.riverDk})`, borderRadius: "40% 40% 0 0", opacity: .75 })} />
-        </div>
-        {/* cliffs */}
-        <Cliff side="left" />
-        <Cliff side="right" />
+        {/* generated scene backdrop — the whole world + the builder + cub live here */}
+        <img src="/tiny/bridge/gorge-scene.jpg" alt="" draggable={false} style={abs({ inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" })} />
 
         {children}
 
@@ -235,10 +223,25 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
         const big = i === 0 || i === den || i === goalNum;
         return <div key={"tk" + i} style={abs({ left: X0 + unit * i - (big ? 2 : 1.25), top: RY + 3, width: big ? 4 : 2.5, height: big ? RH - 6 : RH - 13, borderRadius: 2, background: i === goalNum ? C.gold : "#8a5a2e" })} />;
       })}
-      <div style={abs({ left: X0 - 14, top: RY + RH + 2, width: 24, textAlign: "center", fontSize: 22, fontWeight: 900, color: "#5a3a18" })}>0</div>
-      <div style={abs({ left: X0 + GAPW - 10, top: RY + RH + 2, width: 24, textAlign: "center", fontSize: 22, fontWeight: 900, color: "#5a3a18" })}>1</div>
+      {/* 0 and 1 ALWAYS render at the bed ends, on a cream pill so they stay
+          legible over any part of the scene (never washed out / never misplaced) */}
+      <div style={abs({ left: X0 - 16, top: RY + RH + 1, width: 28, height: 25, borderRadius: 7, background: "rgba(246,234,210,.96)", textAlign: "center", fontSize: 20, fontWeight: 900, color: "#5a3a18", lineHeight: "25px", boxShadow: "0 1px 3px rgba(60,35,10,.3)" })}>0</div>
+      <div style={abs({ left: X0 + GAPW - 12, top: RY + RH + 1, width: 28, height: 25, borderRadius: 7, background: "rgba(246,234,210,.96)", textAlign: "center", fontSize: 20, fontWeight: 900, color: "#5a3a18", lineHeight: "25px", boxShadow: "0 1px 3px rgba(60,35,10,.3)" })}>1</div>
     </div>
   );
+}
+
+/** The builder (left ledge) + cub (right ledge) as sprites over the scene. mood
+ *  drives pose + motion: idle waits (gentle bob), win cheers, wrong shakes/saddens. */
+function Characters({ mood = "idle" }: { mood?: "idle" | "win" | "wrong" }) {
+  const builder = mood === "win" ? "builder-cheer.png" : "builder-idle.png";
+  const bAnim = mood === "win" ? "bg-cheer .55s ease-in-out infinite" : mood === "wrong" ? "bg-shake .5s ease-in-out both" : "bg-bob 3s ease-in-out infinite";
+  const cub = mood === "win" ? "cub-happy.png" : mood === "wrong" ? "cub-sad.png" : "cub-idle.png";
+  const cAnim = mood === "win" ? "bg-cheer .62s ease-in-out infinite" : mood === "wrong" ? "bg-shake .5s ease-in-out both" : "bg-bob 3.4s ease-in-out infinite";
+  return <>
+    <img src={SPR + builder} alt="" draggable={false} style={abs({ left: 92, top: DECK_Y - 142, height: 156, zIndex: 6, pointerEvents: "none", animation: bAnim, transformOrigin: "bottom center", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.3))" })} />
+    <img src={SPR + cub} alt="" draggable={false} style={abs({ left: X0 + GAPW + 22, top: DECK_Y - 92, height: 104, zIndex: 6, pointerEvents: "none", animation: cAnim, transformOrigin: "bottom center", filter: "drop-shadow(0 5px 4px rgba(40,25,10,.3))" })} />
+  </>;
 }
 
 // ── SPAN ────────────────────────────────────────────────────────────────────
@@ -306,11 +309,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
       : `${s.laid}/${den} laid  ·  reach ${target}/${den}`;
   return (
     <GorgeFrame title={title} tone={done ? "ok" : "ink"}>
-      {/* goal outcrop at num/den (behind the scale) — a narrow perch for the cub */}
-      {target != null && <>
-        <div style={abs({ left: goalX - 22, top: DECK_Y - 4, width: 44, height: 210, background: C.rockSh, ...poly([[10, 0], [90, 0], [100, 8], [78, 100], [22, 100], [0, 8]]) })} />
-        <div style={abs({ left: goalX - 22, top: DECK_Y - 4, width: 44, height: 20, background: C.grass, ...poly([[0, 50], [34, 26], [66, 40], [100, 30], [100, 100], [0, 100]]) })} />
-      </>}
+      <Characters mood={done ? "win" : s.over ? "wrong" : "idle"} />
       {/* THE NUMBER LINE (hero) — cream 0→1 bed; gold tick on the chosen goal */}
       <NumberLine den={den} goalNum={target ?? undefined} />
       {/* laid planks — each a TRUE 1/den unit; pre-laid (subtraction) ones read as already-built; only the first names the unit */}
@@ -320,13 +319,12 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
         </div>
       ))}
       {s.dropIdx !== null && <div style={abs({ left: X0 + unit * (s.dropIdx + 0.5) - 26, top: DECK_Y - PLANK_H - 16, width: 52, height: 18, borderRadius: 10, background: "rgba(245,232,205,.9)", pointerEvents: "none", animation: `${s.beat % 2 ? "bg-dustA" : "bg-dustB"} .5s ease-out both` })} />}
-      {/* the cub waits at num/den + a single goal tag above it */}
+      {/* goal FLAG at num/den — the cub in the backdrop cheers from the far ledge */}
       {target != null && <>
-        <div style={abs({ left: goalX - 20, top: DECK_Y - 46, zIndex: 4 })}><Cub H={40} /></div>
-        <div style={abs({ left: goalX - 24, top: DECK_Y - PLANK_H - 34, width: 48, height: 26, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, fontWeight: 900, color: "#4a3708", zIndex: 4, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
+        <div style={abs({ left: goalX - 1.5, top: DECK_Y - PLANK_H - 30, width: 3, height: PLANK_H + 30, background: "#8a5a2e", zIndex: 4 })} />
+        <div style={abs({ left: goalX + 1.5, top: DECK_Y - PLANK_H - 30, width: 30, height: 20, background: "#e0691a", ...poly([[0, 0], [100, 50], [0, 100]]), zIndex: 4, animation: "bg-wave 2.2s ease-in-out infinite", transformOrigin: "left" })} />
+        <div style={abs({ left: goalX - 25, top: DECK_Y - PLANK_H - 58, width: 50, height: 24, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, color: "#4a3708", zIndex: 5, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
       </>}
-      {/* the builder walks along the built planks to the cub (num/den) */}
-      <div style={abs({ left: X0 - 88, top: DECK_Y - 100, transform: `translateX(${s.walk && target != null ? unit * target - 52 : 0}px)`, transition: "transform 1.2s ease-in-out", zIndex: 3 })}><Builder H={100} cheer={done} /></div>
       {done && <Confetti />}
       {target != null && <Counter over={s.over} text={counterText} />}
       {/* pick mode: the target chooser sits ABOVE the bed until a goal is set */}
@@ -359,6 +357,7 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
   return (
     <GorgeFrame title={done ? `${target} equal parts. Each one is 1/${target}!` : orderText ?? `Tap the plank to cut it into ${target} equal parts`} tone={done ? "ok" : "ink"}>
       {/* number-line bed = the whole plank (1), divided as it is cut */}
+      <Characters mood={done ? "win" : "idle"} />
       <NumberLine den={s.parts} ticks={s.parts > 1} />
       {/* the WHOLE plank (=1); tap to cut into distinct 1/N pieces that sit on the bed */}
       <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DECK_Y - PLANK_H, width: GAPW, height: PLANK_H, zIndex: 3, cursor: done ? "default" : "pointer", animation: done ? "bg-glow 1.4s ease-in-out infinite" : undefined })}>
@@ -373,7 +372,6 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
         )}
       </div>
       {s.dust && Array.from({ length: 4 }).map((_, i) => <div key={"d" + i} style={abs({ left: X0 + seg * (s.parts - 1) - 12 + i * 8, top: DECK_Y - PLANK_H - 12, width: 8, height: 8, borderRadius: "50%", background: C.woodLt, pointerEvents: "none", animation: "bg-dustA .34s ease-out forwards" })} />)}
-      <div style={abs({ left: X0 - 96, top: DECK_Y - 100, zIndex: 3 })}><Builder H={100} cheer={done} saw={!done} /></div>
       {done && <Confetti />}
       <Counter text={done ? "The whole plank is 1. Each equal piece is a unit fraction." : `so far: ${s.parts} part${s.parts > 1 ? "s" : ""}`} />
     </GorgeFrame>
@@ -403,6 +401,7 @@ export function CompareScene({ a = { n: 2, m: 1 }, b = { n: 4, m: 2 }, sound = t
   return (
     <GorgeFrame title={done ? (correct === "same" ? "Same length. They're equal!" : "Nice! You read the length, not the number.") : orderText ?? "Which plank reaches further? (or Same?)"} tone={done ? "ok" : "ink"}>
       {/* number-line bed = the whole (0 → 1) both lanes are measured against */}
+      <Characters mood={done ? "win" : s.wrong ? "wrong" : "idle"} />
       <NumberLine den={2} ticks={false} />
       {/* left anchor post both lanes lie against */}
       <div style={abs({ left: X0 - 10, top: BACK - 8, width: 12, height: FRONT - BACK + PLANK_H + 12, borderRadius: 4, background: C.woodDk, zIndex: 3 })} />
@@ -417,7 +416,6 @@ export function CompareScene({ a = { n: 2, m: 1 }, b = { n: 4, m: 2 }, sound = t
           </div>
         );
       })}
-      <div style={abs({ left: X0 - 108, top: DECK_Y - 100, zIndex: 4 })}><Builder H={100} cheer={done} /></div>
       {done && correct === "same" && <Confetti />}
       {!done && (
         <div style={abs({ left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center" })}>
@@ -433,8 +431,6 @@ function AmbientScene({ orderText }: { orderText?: string }) {
   return (
     <GorgeFrame title={orderText ?? "The Bridge Crew — span every gap with fractions"} tone="ink">
       <NumberLine den={4} ticks={false} />
-      <div style={abs({ left: X0 - 96, top: DECK_Y - 100 })}><Builder H={100} /></div>
-      <div style={abs({ left: X0 + GAPW + 30, top: DECK_Y - 42 })}><Cub H={40} /></div>
     </GorgeFrame>
   );
 }

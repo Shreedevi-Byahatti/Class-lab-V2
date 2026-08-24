@@ -21,7 +21,7 @@ function App() {
         {PUZZLES.map((p) => (
           <div key={p.id}>
             <div style={{ fontSize: 13, fontWeight: 800, color: "#dfe6ee", margin: "0 0 6px" }}>{p.label}</div>
-            <div style={{ width: "100%", aspectRatio: "1200 / 726", borderRadius: 14, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.4)" }}>
+            <div style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 14, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.4)" }}>
               <BridgeGameScene {...p.cfg} sound={false} />
             </div>
           </div>
