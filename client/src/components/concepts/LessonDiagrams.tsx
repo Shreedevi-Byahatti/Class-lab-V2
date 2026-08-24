@@ -895,27 +895,36 @@ function pvPlaceIcon(place: "hundreds" | "tens" | "ones", cx: number, topY: numb
   return pvUnit(cx - 9, topY + 9, 18);
 }
 
+/** One place of a number. Composition notes, because this took two passes:
+ *  the VALUE is the card — a row of these joined by + and = has to read
+ *  "200 + 30 + 4 = 234" in its largest type, since a Grade-2 child reads the big
+ *  numerals and the operators first. The digit and the unit icon are provenance,
+ *  so they sit UNDER the card as one quiet line, not stacked on top of it: icon
+ *  above chip above card gave every place a bottle-with-a-cap silhouette and
+ *  pushed the cards into the bottom half of an otherwise empty frame.
+ */
+// One vertical rhythm for the whole expanded-form figure.
+const PV_BOX_Y = 16, PV_BOX_H = 140, PV_BOX_W = 136;
+const PV_META_Y = PV_BOX_Y + PV_BOX_H + 34;   // digit chip + unit icon
+const PV_LABEL_Y = PV_META_Y + 40;            // place name, story word under it
+
 function PvPlaceBox({ cx, digit, place, color, stroke, value, ph }: { cx: number; digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }) {
-  // The card used to put the DIGIT in 44px and its value in 13px, so a row of
-  // them joined by + and = literally read "2 + 3 + 4 = 234" in the largest type
-  // on the screen, with the true statement in the smallest. A Grade-2 child reads
-  // the big numerals and the operators first, so the wrong reading was the one
-  // being taught. Inverted: the VALUE is the card, the digit is a small chip
-  // above it, and the place label names the maths word with the story word after.
-  const boxY = 52, w = 88;
   const story = place === "hundreds" ? "towers" : place === "tens" ? "floors" : "rooms";
+  const icon = place === "hundreds" ? pvTower(cx + 12, PV_META_Y - 16, 17, 31)
+             : place === "tens" ? pvFloor(cx + 6, PV_META_Y - 7, 38, 15)
+             : pvUnit(cx + 12, PV_META_Y - 9, 19);
   return (
     <g>
-      <g style={fx("ld-rise", 0.1)}>{pvPlaceIcon(place, cx, 4)}</g>
-      {/* the digit, as a small chip — this is the numeral you WRITE */}
-      <g style={fx("ld-rise", 0.16)}>
-        <rect x={cx - 13} y={boxY - 22} width={26} height={20} rx={6} fill="#fff" stroke={stroke} strokeWidth={1.6} />
-        <text x={cx} y={boxY - 7} textAnchor="middle" fontSize={14} fontWeight={900} fill={ph ? COVER_RED : INK}>{digit}</text>
+      <rect x={cx - PV_BOX_W / 2} y={PV_BOX_Y} width={PV_BOX_W} height={PV_BOX_H} rx={16} fill={ph ? "#fdecec" : "#fbf3da"} stroke={ph ? COVER_RED : stroke} strokeWidth={2.8} strokeDasharray={ph ? "7 5" : undefined} />
+      <text x={cx} y={PV_BOX_Y + PV_BOX_H / 2 + 23} textAnchor="middle" fontSize={value.length > 2 ? 58 : 66} fontWeight={900} fill={ph ? COVER_RED : INK}>{value}</text>
+      {/* provenance: the digit you WRITE, and the unit it stands for */}
+      <g style={fx("ld-rise", 0.2)}>
+        <rect x={cx - 38} y={PV_META_Y - 16} width={34} height={30} rx={10} fill="#fff" stroke={stroke} strokeWidth={2.2} />
+        <text x={cx - 21} y={PV_META_Y + 6} textAnchor="middle" fontSize={20} fontWeight={900} fill={ph ? COVER_RED : INK}>{digit}</text>
+        {icon}
       </g>
-      <rect x={cx - w / 2} y={boxY} width={w} height={80} rx={15} fill={ph ? "#fdecec" : "#fbf3da"} stroke={ph ? COVER_RED : stroke} strokeWidth={2.6} strokeDasharray={ph ? "6 4" : undefined} />
-      {/* the VALUE, at card size — this is what the digit is WORTH */}
-      <text x={cx} y={boxY + 53} textAnchor="middle" fontSize={ph ? 40 : (value.length > 2 ? 34 : 40)} fontWeight={900} fill={ph ? COVER_RED : INK}>{value}</text>
-      <Caption cx={cx} y={boxY + 100} text={`${place} (${story})`} />
+      <Caption cx={cx} y={PV_LABEL_Y} text={place} />
+      <Caption cx={cx} y={PV_LABEL_Y + 15} text={`(${story})`} />
     </g>
   );
 }
@@ -931,27 +940,28 @@ function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: b
   const items: ({ kind: "box"; c: (typeof cells)[number] } | { kind: "plus" } | { kind: "eq" } | { kind: "total" })[] = [];
   cells.forEach((c, i) => { if (i > 0) items.push({ kind: "plus" }); items.push({ kind: "box", c }); });
   items.push({ kind: "eq" }, { kind: "total" });
-  const W: Record<string, number> = { box: 88, plus: 30, eq: 30, total: 96 };
-  const gap = 8;
-  const totalW = items.reduce((s, it) => s + W[it.kind], 0) + gap * (items.length - 1);
-  // 544 not 512: the place labels now name both words ("hundreds (towers)"), which
-  // is wider than the 88px card, so the old frame clipped the outermost label.
-  const FW = 544;
+  const W: Record<string, number> = { box: PV_BOX_W, plus: 40, eq: 40, total: PV_BOX_W + 10 };
+  const gap = 10;
+  const totalW = items.reduce((s2, it) => s2 + W[it.kind], 0) + gap * (items.length - 1);
+  // Frame sized to the row rather than a fixed 512, so two- and three-place
+  // numbers both sit centred with equal air either side.
+  const FW = Math.max(totalW + 28, 480);
+  const FH = PV_LABEL_Y + 26;
   let acc = (FW - totalW) / 2;
-  const boxY = 52;   // matches PvPlaceBox: digit chip sits above the card
+  const opY = PV_BOX_Y + PV_BOX_H / 2 + 12;
   return (
-    <Frame w={FW} h={196}>
-      <svg viewBox={`0 0 ${FW} 196`} width="100%" height="100%" className="absolute inset-0">
+    <Frame w={FW} h={FH}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
         {items.map((it, i) => {
           const w = W[it.kind]; const cx = acc + w / 2; acc += w + gap;
           if (it.kind === "box") return <PvPlaceBox key={i} cx={cx} {...it.c} />;
-          if (it.kind === "plus") return <text key={i} x={cx} y={boxY + 53} textAnchor="middle" fontSize={30} fontWeight={900} fill={PV_ARROW}>+</text>;
-          if (it.kind === "eq") return <text key={i} x={cx} y={boxY + 53} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>=</text>;
+          if (it.kind === "plus") return <text key={i} x={cx} y={opY} textAnchor="middle" fontSize={44} fontWeight={900} fill={PV_ARROW}>+</text>;
+          if (it.kind === "eq") return <text key={i} x={cx} y={opY} textAnchor="middle" fontSize={44} fontWeight={900} fill={INK}>=</text>;
           return (
             <g key={i} style={fx("ld-pop", 0.55)}>
-              <rect x={cx - 48} y={boxY} width={96} height={80} rx={15} fill="#edf0f7" stroke={INK} strokeWidth={2.6} />
-              <text x={cx} y={boxY + 53} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{total}</text>
-              <Caption cx={cx} y={boxY + 100} text="the number" />
+              <rect x={cx - (PV_BOX_W + 10) / 2} y={PV_BOX_Y} width={PV_BOX_W + 10} height={PV_BOX_H} rx={16} fill="#edf0f7" stroke={INK} strokeWidth={2.8} />
+              <text x={cx} y={PV_BOX_Y + PV_BOX_H / 2 + 23} textAnchor="middle" fontSize={66} fontWeight={900} fill={INK}>{total}</text>
+              <Caption cx={cx} y={PV_LABEL_Y} text="the number" />
             </g>
           );
         })}

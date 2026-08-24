@@ -4,7 +4,7 @@ against the real lesson data + components. One row per reviewed screen (55).
 Screens the reviewer marked "keep as is" are listed NO-ACTION so coverage is
 visible rather than implied.  Run from the repo root.
 """
-import json, sys
+import json, re, sys
 B='client/src/'
 J=json.load(open(B+'data/projects/maya-tower-crew.json')); T=J['tasks']
 def bt(i): return T[i]['theory']['beats']
@@ -35,8 +35,17 @@ chk(8,"major","'Every number is made of...' (false for 7) corrected", "Every num
 chk(8,"major","the grouping rules are stated on the same screen", "10 ones make 1 ten, and 10 tens make 1 hundred" in BLOB,"t0b1")
 chk(9,"major","prompt names the BUTTON, not an action it lacks", "Tap <b>+ Add a room</b> to fill the floor." in LI,"LessonInteractions")
 chk(10,"major","the ten returns to 14 instead of reading as finished", "Now 4 more rooms to finish 14" in BLOB,"t1b1")
-chk("11,16,26,31,42","major","the card's LARGEST type carries the true statement", "the VALUE is the card, the digit is a small chip" in LD,"PvPlaceBox")
-chk("11,16,26,31,42","major","place labels name maths word + story word", "${place} (${story})" in LD,"PvPlaceBox")
+# Behaviour, not source text: the value must be set larger than the digit, so a
+# redesign is re-verified rather than silently un-asserted (this pair broke once
+# already when the figure was recomposed, while both findings still held).
+_val = re.search(r'>\{value\}</text>', LD)
+_valsize = re.search(r'fontSize=\{value\.length > 2 \? (\d+) : (\d+)\}', LD)
+_digsize = re.search(r'fontSize=\{(\d+)\} fontWeight=\{900\} fill=\{ph \? COVER_RED : INK\}>\{digit\}', LD)
+chk("11,16,26,31,42","major","the card's LARGEST type carries the VALUE, not the digit",
+    bool(_val and _valsize and _digsize) and min(int(_valsize.group(1)), int(_valsize.group(2))) >= 2 * int(_digsize.group(1)),
+    f"value {_valsize.groups() if _valsize else '?'}px vs digit {_digsize.group(1) if _digsize else '?'}px")
+chk("11,16,26,31,42","major","place labels name the maths word AND the story word",
+    'text={place}' in LD and 'text={`(${story})`}' in LD,"PvPlaceBox")
 noact(13,"hand-off")
 chk(14,"major","game hint names the maths word first", 'HUNDREDS (towers)' in TG and 'ONES (rooms)' in TG,"TowerCrewGame hintText")
 chk(15,"minor","distractor is a real Grade-2 error (wrong digit)", any(o['label']=='No, 2 tens' for o in opts(2,0)) and not any(o['label']=='No, 3 hundreds' for o in opts(2,0)),"t2b0")
