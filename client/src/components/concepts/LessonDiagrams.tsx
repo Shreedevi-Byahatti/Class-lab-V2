@@ -830,12 +830,17 @@ function pvFlat(x: number, y: number, size = 88) {
 }
 // A TEN drawn as the crane game draws it: a horizontal teal FLOOR bar with lit windows
 // (not a vertical Dienes rod), so the diagram matches the thing the child builds.
+/** A TEN drawn as a floor of exactly TEN rooms. The segment count used to be
+ *  derived from the WIDTH (round(w / 6.5)), so a floor rendered 5-7 rooms
+ *  depending on how big it was drawn — and the reviewer counted them. At this age
+ *  the picture beats the caption, so a floor that isn't ten rooms teaches against
+ *  the rule the whole lesson rests on. Ten, always. */
 function pvFloor(x: number, y: number, w = 30, h = 11, key?: number) {
-  const segs = Math.max(3, Math.round(w / 6.5)), pad = 1.8, sw = (w - pad * 2) / segs;
+  const segs = 10, pad = 1.8, sw = (w - pad * 2) / segs;
   return (
     <g key={key}>
       <rect x={x} y={y} width={w} height={h} rx={2.4} fill={PV_T} stroke={PV_T_S} strokeWidth={1.2} />
-      {Array.from({ length: segs }, (_, i) => <rect key={i} x={x + pad + i * sw + 0.7} y={y + pad} width={sw - 1.4} height={h - pad * 2} rx={0.9} fill="#37b0a5" />)}
+      {Array.from({ length: segs }, (_, i) => <rect key={i} x={x + pad + i * sw + Math.min(0.7, sw * 0.14)} y={y + pad} width={Math.max(0.8, sw - Math.min(1.4, sw * 0.28))} height={h - pad * 2} rx={0.9} fill="#37b0a5" />)}
     </g>
   );
 }
@@ -843,13 +848,18 @@ function pvFloorsStack(n: number, cx: number, yBottom: number, w = 30, fh = 8, g
   return <>{Array.from({ length: n }, (_, i) => pvFloor(cx - w / 2, yBottom - (i + 1) * (fh + gap), w, fh, i))}</>;
 }
 // A HUNDRED drawn as a tall purple TOWER with a window grid (not a square Dienes flat).
+/** A HUNDRED drawn as a tower of exactly TEN floors — and, when there is room to
+ *  draw them, ten rooms per floor, so a child who counts finds 100. The window
+ *  grid used to be 3 columns by however many rows fitted the height, which made a
+ *  hundred countable as roughly a dozen. Rows are always 10; columns become 10
+ *  once the tower is wide enough for them to read as separate rooms. */
 function pvTower(x: number, y: number, w = 18, h = 34, key?: number) {
-  const cols = 3, rows = Math.max(4, Math.round((h - 4) * cols / (w - 4)));
+  const rows = 10, cols = w >= 30 ? 10 : 3;
   const pad = 2.4, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows;
   return (
     <g key={key}>
       <rect x={x} y={y} width={w} height={h} rx={2.8} fill={PV_H} stroke={PV_H_S} strokeWidth={1.4} />
-      {Array.from({ length: cols * rows }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return <rect key={i} x={x + pad + c * cw + cw * 0.2} y={y + pad + r * ch + ch * 0.2} width={cw * 0.6} height={ch * 0.6} rx={0.7} fill={(r + c) % 3 ? "#6a41a2" : "#ecd9ff"} />; })}
+      {Array.from({ length: cols * rows }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return <rect key={i} x={x + pad + c * cw + cw * 0.18} y={y + pad + r * ch + ch * 0.18} width={Math.max(0.7, cw * 0.64)} height={Math.max(0.7, ch * 0.64)} rx={0.6} fill={cols === 10 ? "#ecd9ff" : ((r + c) % 3 ? "#6a41a2" : "#ecd9ff")} />; })}
     </g>
   );
 }
@@ -886,14 +896,26 @@ function pvPlaceIcon(place: "hundreds" | "tens" | "ones", cx: number, topY: numb
 }
 
 function PvPlaceBox({ cx, digit, place, color, stroke, value, ph }: { cx: number; digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }) {
-  const boxY = 46, w = 88;
+  // The card used to put the DIGIT in 44px and its value in 13px, so a row of
+  // them joined by + and = literally read "2 + 3 + 4 = 234" in the largest type
+  // on the screen, with the true statement in the smallest. A Grade-2 child reads
+  // the big numerals and the operators first, so the wrong reading was the one
+  // being taught. Inverted: the VALUE is the card, the digit is a small chip
+  // above it, and the place label names the maths word with the story word after.
+  const boxY = 52, w = 88;
+  const story = place === "hundreds" ? "towers" : place === "tens" ? "floors" : "rooms";
   return (
     <g>
-      <g style={fx("ld-rise", 0.1)}>{pvPlaceIcon(place, cx, 12)}</g>
-      <rect x={cx - w / 2} y={boxY} width={w} height={88} rx={15} fill={ph ? "#fdecec" : "#fbf3da"} stroke={ph ? COVER_RED : stroke} strokeWidth={2.6} strokeDasharray={ph ? "6 4" : undefined} />
-      <text x={cx} y={boxY + 60} textAnchor="middle" fontSize={44} fontWeight={900} fill={INK}>{digit}</text>
-      <Caption cx={cx} y={boxY + 108} text={place} />
-      <text x={cx} y={boxY + 126} textAnchor="middle" fontSize={13} fontWeight={800} fill={ph ? COVER_RED : color}>{ph ? "holds the place" : `= ${value}`}</text>
+      <g style={fx("ld-rise", 0.1)}>{pvPlaceIcon(place, cx, 4)}</g>
+      {/* the digit, as a small chip — this is the numeral you WRITE */}
+      <g style={fx("ld-rise", 0.16)}>
+        <rect x={cx - 13} y={boxY - 22} width={26} height={20} rx={6} fill="#fff" stroke={stroke} strokeWidth={1.6} />
+        <text x={cx} y={boxY - 7} textAnchor="middle" fontSize={14} fontWeight={900} fill={ph ? COVER_RED : INK}>{digit}</text>
+      </g>
+      <rect x={cx - w / 2} y={boxY} width={w} height={80} rx={15} fill={ph ? "#fdecec" : "#fbf3da"} stroke={ph ? COVER_RED : stroke} strokeWidth={2.6} strokeDasharray={ph ? "6 4" : undefined} />
+      {/* the VALUE, at card size — this is what the digit is WORTH */}
+      <text x={cx} y={boxY + 53} textAnchor="middle" fontSize={ph ? 40 : (value.length > 2 ? 34 : 40)} fontWeight={900} fill={ph ? COVER_RED : INK}>{value}</text>
+      <Caption cx={cx} y={boxY + 100} text={`${place} (${story})`} />
     </g>
   );
 }
@@ -912,21 +934,24 @@ function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: b
   const W: Record<string, number> = { box: 88, plus: 30, eq: 30, total: 96 };
   const gap = 8;
   const totalW = items.reduce((s, it) => s + W[it.kind], 0) + gap * (items.length - 1);
-  let acc = (512 - totalW) / 2;
-  const boxY = 46;
+  // 544 not 512: the place labels now name both words ("hundreds (towers)"), which
+  // is wider than the 88px card, so the old frame clipped the outermost label.
+  const FW = 544;
+  let acc = (FW - totalW) / 2;
+  const boxY = 52;   // matches PvPlaceBox: digit chip sits above the card
   return (
-    <Frame w={512} h={198}>
-      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={FW} h={196}>
+      <svg viewBox={`0 0 ${FW} 196`} width="100%" height="100%" className="absolute inset-0">
         {items.map((it, i) => {
           const w = W[it.kind]; const cx = acc + w / 2; acc += w + gap;
           if (it.kind === "box") return <PvPlaceBox key={i} cx={cx} {...it.c} />;
-          if (it.kind === "plus") return <text key={i} x={cx} y={boxY + 60} textAnchor="middle" fontSize={30} fontWeight={900} fill={PV_ARROW}>+</text>;
-          if (it.kind === "eq") return <text key={i} x={cx} y={boxY + 60} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>=</text>;
+          if (it.kind === "plus") return <text key={i} x={cx} y={boxY + 53} textAnchor="middle" fontSize={30} fontWeight={900} fill={PV_ARROW}>+</text>;
+          if (it.kind === "eq") return <text key={i} x={cx} y={boxY + 53} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>=</text>;
           return (
             <g key={i} style={fx("ld-pop", 0.55)}>
-              <rect x={cx - 48} y={boxY} width={96} height={88} rx={15} fill="#edf0f7" stroke={INK} strokeWidth={2.6} />
-              <text x={cx} y={boxY + 60} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{total}</text>
-              <Caption cx={cx} y={boxY + 108} text="the number" />
+              <rect x={cx - 48} y={boxY} width={96} height={80} rx={15} fill="#edf0f7" stroke={INK} strokeWidth={2.6} />
+              <text x={cx} y={boxY + 53} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>{total}</text>
+              <Caption cx={cx} y={boxY + 100} text="the number" />
             </g>
           );
         })}
@@ -963,7 +988,7 @@ function PvCompare({ a, b }: { a: number; b: number }) {
                 <text x={colX[i]} y={rowY[r] + 39} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>{d}</text>
               </g>
             ))}
-            {row.big ? <g style={fx("ld-pop", 0.7)}><TagPill cx={470} y={rowY[r] + 18} label="more" color={PV_ARROW} /></g> : null}
+            {row.big ? <g style={fx("ld-pop", 0.7)}><TagPill cx={470} y={rowY[r] + 18} label="greater" color={PV_ARROW} /></g> : null}
           </g>
         ))}
         {places.map((p, i) => <Caption key={p} cx={colX[i]} y={16} text={p} fs={10.5} />)}
