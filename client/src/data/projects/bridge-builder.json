@@ -35,15 +35,15 @@
   "tasks": [
     {
       "id": "bridge-out",
-      "title": "The bridge is out!",
+      "title": "Section 1 · Ready the Planks",
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 2,
-      "instructions": "Meet the Bridge Crew and take a first guess about matching planks.",
+      "estimatedMinutes": 3,
+      "instructions": "Meet the Bridge Crew, learn what this section covers, and take a first guess.",
       "theory": {
-        "title": "The bridge is out!",
-        "body": "Meet the crew and set the mission.",
+        "title": "Section 1 · Ready the Planks",
+        "body": "The bridge is out. First, ready the planks.",
         "beats": [
           {
             "type": "story",
@@ -51,7 +51,19 @@
             "imageDescription": "A broken rope-and-plank bridge over a gorge at dusk, the town cut off across the river.",
             "caption": "The storm broke the bridge! 🌉",
             "say": "A storm snapped the rope bridge in the night, and the town is cut off across the gorge. At dawn the Bridge Crew arrive, a builder and a cub, with a cart of planks cut into fraction lengths. To fix it we first get the planks right, then we build the bridge. Let's go!",
-            "teacherNote": "Set the mission out loud: first READY the planks (cut, match, compare), then BUILD the bridge (add, subtract). The whole lesson is one linear plank model, so the planks ARE the fractions."
+            "teacherNote": "Lesson cold-open AND Section 1 framing. Set the whole arc (first ready the planks, then build the bridge), then read the objective on the next slide."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn 🎯",
+              "text": "The mill's planks arrive all jumbled up, so first we understand them.",
+              "points": [
+                "Cut a plank into equal parts (a fraction)",
+                "Find planks that are the same length (equivalent)"
+              ]
+            },
+            "teacherNote": "Section 1's learning objective, read it aloud so the class knows the goal for this section."
           },
           {
             "type": "question",
@@ -78,50 +90,13 @@
     },
 
     {
-      "id": "s1-intro",
-      "title": "Section 1 · Ready the Planks",
-      "stepType": "story",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 1,
-      "instructions": "Section 1: understand the planks before we build.",
-      "theory": {
-        "title": "Section 1 · Ready the Planks",
-        "body": "First, understand every plank.",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/bridge/plank-fractions.jpg",
-            "imageDescription": "A young builder in a hard hat beside a cart of fresh wooden planks cut into different fraction lengths.",
-            "caption": "Section 1 · Ready the Planks 🪵",
-            "say": "The mill sent a whole cart of planks, already cut into fraction lengths, but all jumbled up. Before we build anything, we must understand each plank.",
-            "teacherNote": "Section 1 opener. Set the scene, then read the objective on the next slide."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "What you'll learn 🎯",
-              "text": "In this section you get the planks ready to build with.",
-              "points": [
-                "Cut a plank into equal parts (a fraction)",
-                "Find planks that are the same length (equivalent)"
-              ]
-            },
-            "teacherNote": "The section's learning objective, read it aloud so the class knows the goal."
-          }
-        ]
-      },
-      "conceptIds": []
-    },
-
-    {
       "id": "what-is-a-fraction",
       "title": "What is a fraction?",
-      "stepType": "story",
-      "stageType": "teach",
+      "stepType": "teach",
+      "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Teach and example: equal parts and the unit fraction.",
+      "estimatedMinutes": 4,
+      "instructions": "Learn what a fraction is, then cut a plank into equal parts.",
       "theory": {
         "title": "Equal parts and the unit fraction",
         "body": "A fraction is equal parts of one whole.",
@@ -154,6 +129,11 @@
           }
         ]
       },
+      "stageConfig": {
+        "scene": "cut",
+        "parts": 4,
+        "orderText": "Now your turn: tap the plank to cut it into 4 equal parts"
+      },
       "conceptIds": [ "equal-parts", "fractions" ],
       "introducesConcept": "equal-parts"
     },
@@ -161,11 +141,11 @@
     {
       "id": "equivalent-planks",
       "title": "Same length, different name",
-      "stepType": "story",
-      "stageType": "teach",
+      "stepType": "teach",
+      "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Teach and example: 1/2 = 2/4 = 4/8.",
+      "estimatedMinutes": 4,
+      "instructions": "Learn equivalence, then match equal-length planks.",
       "theory": {
         "title": "Equivalent planks",
         "body": "Different names, the same length.",
@@ -204,39 +184,14 @@
           }
         ]
       },
-      "conceptIds": [ "equivalent-fractions" ],
-      "introducesConcept": "equivalent-fractions"
-    },
-
-    {
-      "id": "s1-puzzles",
-      "title": "Practice · Cut and match",
-      "stepType": "guided",
-      "stageType": "bridge",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Three quick builds: cut a plank into equal parts, then match equal lengths.",
-      "theory": {
-        "title": "Ready the planks",
-        "body": "Cut, then match. Three quick builds.",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/bridge/plank-fractions.jpg",
-            "imageDescription": "A builder at the workbench, ready to cut and compare planks.",
-            "say": "Now practice! First cut a plank into equal parts, then check which planks are the same length. Three quick builds, one after another.",
-            "teacherNote": "GUIDED PRACTICE: three puzzles back-to-back in one step. Dots at the top show progress. 1) cut into fourths, 2) 1/2 = 2/4, 3) 1/2 = 4/8."
-          }
-        ]
-      },
       "stageConfig": {
         "puzzles": [
-          { "scene": "cut", "parts": 4, "orderText": "Tap the plank to cut it into 4 equal parts" },
-          { "scene": "compare", "a": { "n": 2, "m": 1 }, "b": { "n": 4, "m": 2 }, "orderText": "Do these match? Tap Same if they are equal" },
+          { "scene": "compare", "a": { "n": 2, "m": 1 }, "b": { "n": 4, "m": 2 }, "orderText": "Your turn: do these match? Tap Same if equal" },
           { "scene": "compare", "a": { "n": 2, "m": 1 }, "b": { "n": 8, "m": 4 }, "orderText": "Is 4/8 the same length as 1/2?" }
         ]
       },
-      "conceptIds": [ "equal-parts", "fractions", "equivalent-fractions" ]
+      "conceptIds": [ "equivalent-fractions" ],
+      "introducesConcept": "equivalent-fractions"
     },
 
     {
@@ -377,11 +332,11 @@
     {
       "id": "compare-numerator-teach",
       "title": "More parts, smaller pieces",
-      "stepType": "story",
-      "stageType": "teach",
+      "stepType": "teach",
+      "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Teach and example: why 2/3 is longer than 2/5.",
+      "estimatedMinutes": 4,
+      "instructions": "Learn why 2/3 beats 2/5, then tap the longer plank.",
       "theory": {
         "title": "Same top, more parts is shorter",
         "body": "More parts means smaller pieces.",
@@ -420,6 +375,12 @@
           }
         ]
       },
+      "stageConfig": {
+        "scene": "compare",
+        "a": { "n": 3, "m": 2 },
+        "b": { "n": 5, "m": 2 },
+        "orderText": "Now your turn: tap the longer plank"
+      },
       "conceptIds": [ "compare-fractions" ],
       "introducesConcept": "compare-fractions"
     },
@@ -427,11 +388,11 @@
     {
       "id": "benchmark-teach",
       "title": "Same bottom, and the half yardstick",
-      "stepType": "story",
-      "stageType": "teach",
+      "stepType": "teach",
+      "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Teach and example: same bottom means count, and use one half.",
+      "estimatedMinutes": 4,
+      "instructions": "Learn to count same-size parts and use one half, then compare.",
       "theory": {
         "title": "Same bottom, just count",
         "body": "Count the parts, and use one half.",
@@ -470,35 +431,10 @@
           }
         ]
       },
-      "conceptIds": [ "compare-fractions" ]
-    },
-
-    {
-      "id": "s2-puzzles",
-      "title": "Practice · Sort the planks",
-      "stepType": "guided",
-      "stageType": "bridge",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Three quick compares: tap the longer plank each time.",
-      "theory": {
-        "title": "Sort the planks",
-        "body": "Tap the longer plank. Three quick compares.",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/bridge/gorge-chasm.jpg",
-            "imageDescription": "Planks laid across the gap, ready to compare which reaches farther.",
-            "say": "Now sort the planks! Tap the longer plank each time. Three quick compares, one after another.",
-            "teacherNote": "GUIDED PRACTICE: three compare puzzles in one step. 1) 2/3 vs 2/5, 2) 5/8 vs 3/8, 3) 1/2 vs 3/8 (benchmark)."
-          }
-        ]
-      },
       "stageConfig": {
         "puzzles": [
-          { "scene": "compare", "a": { "n": 3, "m": 2 }, "b": { "n": 5, "m": 2 }, "orderText": "Tap the longer plank" },
-          { "scene": "compare", "a": { "n": 8, "m": 5 }, "b": { "n": 8, "m": 3 }, "orderText": "Tap the longer plank" },
-          { "scene": "compare", "a": { "n": 2, "m": 1 }, "b": { "n": 8, "m": 3 }, "orderText": "Tap the longer plank" }
+          { "scene": "compare", "a": { "n": 8, "m": 5 }, "b": { "n": 8, "m": 3 }, "orderText": "Now your turn: tap the longer plank" },
+          { "scene": "compare", "a": { "n": 2, "m": 1 }, "b": { "n": 8, "m": 3 }, "orderText": "Tap the longer plank, is 3/8 under half?" }
         ]
       },
       "conceptIds": [ "compare-fractions" ]
@@ -659,11 +595,11 @@
     {
       "id": "add-teach",
       "title": "Add by counting parts",
-      "stepType": "story",
-      "stageType": "teach",
+      "stepType": "teach",
+      "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Teach and example: a fraction is a count, so add by counting.",
+      "estimatedMinutes": 4,
+      "instructions": "Learn to add like fractions, then span 5/8 and build your own.",
       "theory": {
         "title": "Add by counting parts",
         "body": "Count the parts, keep the bottom.",
@@ -695,6 +631,12 @@
           }
         ]
       },
+      "stageConfig": {
+        "puzzles": [
+          { "scene": "span", "num": 5, "den": 8, "orderText": "Now your turn: lay 1/8 planks to reach 5/8" },
+          { "scene": "span", "pick": true, "den": 8, "orderText": "Build your own: pick a target, then lay planks to reach it" }
+        ]
+      },
       "conceptIds": [ "add-like-fractions" ],
       "introducesConcept": "add-like-fractions"
     },
@@ -702,11 +644,11 @@
     {
       "id": "subtract-teach",
       "title": "How much more?",
-      "stepType": "story",
-      "stageType": "teach",
+      "stepType": "teach",
+      "stageType": "bridge",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Teach and example: subtract to find how much more.",
+      "estimatedMinutes": 4,
+      "instructions": "Learn to subtract like fractions, then finish the gap from 6/10 to 9/10.",
       "theory": {
         "title": "How much more?",
         "body": "Take away to find what is left.",
@@ -744,39 +686,15 @@
           }
         ]
       },
+      "stageConfig": {
+        "scene": "span",
+        "start": 6,
+        "num": 9,
+        "den": 10,
+        "orderText": "Now your turn: 6/10 is laid, lay planks to reach 9/10"
+      },
       "conceptIds": [ "subtract-like-fractions" ],
       "introducesConcept": "subtract-like-fractions"
-    },
-
-    {
-      "id": "s3-puzzles",
-      "title": "Practice · Span the gaps",
-      "stepType": "create",
-      "stageType": "bridge",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Three spans: reach 5/8, finish 9/10, then build your own.",
-      "theory": {
-        "title": "Span the gaps",
-        "body": "Add, then finish, then build your own. Three spans.",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/bridge/span-goal.jpg",
-            "imageDescription": "A plank bridge spanning a gorge, the cub waiting on the far side.",
-            "say": "Now build! Span the first gap to 5/8, finish the next one from 6/10 to 9/10, then build your own span. Three builds, one after another.",
-            "teacherNote": "GUIDED PRACTICE: three span puzzles in one step. 1) add to 5/8, 2) subtract 6/10 to 9/10, 3) build your own (pick a target)."
-          }
-        ]
-      },
-      "stageConfig": {
-        "puzzles": [
-          { "scene": "span", "num": 5, "den": 8, "orderText": "Lay 1/8 planks to reach 5/8" },
-          { "scene": "span", "start": 6, "num": 9, "den": 10, "orderText": "6/10 is laid. Lay planks to reach 9/10." },
-          { "scene": "span", "pick": true, "den": 8, "orderText": "Pick a target, then lay planks to reach it" }
-        ]
-      },
-      "conceptIds": [ "add-like-fractions", "subtract-like-fractions" ]
     },
 
     {
