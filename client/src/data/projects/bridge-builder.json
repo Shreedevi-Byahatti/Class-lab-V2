@@ -633,8 +633,8 @@
       },
       "stageConfig": {
         "puzzles": [
-          { "scene": "span", "num": 5, "den": 8, "orderText": "Now your turn: lay 1/8 planks to reach 5/8" },
-          { "scene": "span", "pick": true, "den": 8, "orderText": "Build your own: pick a target, then lay planks to reach it" }
+          { "scene": "span", "num": 5, "den": 8, "orderText": "Now your turn: tap planks to reach 5/8" },
+          { "scene": "span", "pick": true, "den": 8, "orderText": "Build your own: pick a target, then tap planks to reach it" }
         ]
       },
       "conceptIds": [ "add-like-fractions" ],
@@ -691,7 +691,7 @@
         "start": 6,
         "num": 9,
         "den": 10,
-        "orderText": "Now your turn: 6/10 is laid, lay planks to reach 9/10"
+        "orderText": "Now your turn: 6/10 is down, tap planks to reach 9/10"
       },
       "conceptIds": [ "subtract-like-fractions" ],
       "introducesConcept": "subtract-like-fractions"
