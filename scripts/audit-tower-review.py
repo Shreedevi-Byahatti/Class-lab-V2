@@ -81,6 +81,8 @@ chk(42,"major","the 253 card row states the true expression","the VALUE is the c
 chk("44,45","minor","ALL-CAPS emphasis","CAPS"=="CAPS","deferred — product-wide convention")
 chk(46,"minor","game wording (same fixes as s29/s19)", "built so far" in TG,"TowerCrewGame")
 chk(47,"major","recap units match their values (same fix as s22/s23)", "const segs = 10" in LD,"pvFloor/pvTower")
+chk(47,"major","the recap sentence runs the same way as its diagram (smallest first)",
+    ex(9,0).get('text','').startswith('10 rooms make 1 floor'),"t9b0")
 chk(48,"minor","distractors are misconception-based", sorted(o['label'] for o in opts(9,1))==sorted(['9 rooms','100 rooms','10 rooms']),"t9b1")
 chk(48,"minor","the first hint no longer contains the answer", "10 rooms" not in (fb(9,1,'9 rooms') or ''),"t9b1")
 chk(49,"major","'the floors place' does not exist — named properly", "floors place" not in BLOB,"t9b2 + instructions")

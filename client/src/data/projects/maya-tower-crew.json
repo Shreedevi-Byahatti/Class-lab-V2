@@ -593,10 +593,10 @@
             "type": "concept",
             "explainer": {
               "term": "Inspector's test 🔍",
-              "text": "Use your places every time: hundreds, then tens, then ones (towers, floors, rooms).",
+              "text": "10 rooms make 1 floor. 10 floors make 1 tower.\nA room is 1 one. A floor is 1 ten. A tower is 1 hundred.",
               "diagram": "pv-recap-hundreds"
             },
-            "teacherNote": "A visual anchor for the checkpoint (the units ladder), with no answers given away. The four questions below all use NEW numbers."
+            "teacherNote": "Recap before the test. Read it in the order the picture runs: room, floor, tower — smallest to largest. Then remind them that when they READ a number they start from the greatest place."
           },
           {
             "type": "question",
