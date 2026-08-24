@@ -29,6 +29,12 @@ const LESSONS: Record<string, { data: any; slides: any[] }> = {
   "maya-tower-crew": { data: towerJson, slides: TOWER_SLIDES },
   "pizza-fractions": { data: pizzaJson, slides: PIZZA_SLIDES },
 };
+const LESSON_ORDER = ["candy-shop-combos", "maya-tower-crew", "pizza-fractions"];
+const LESSON_LABEL: Record<string, string> = {
+  "candy-shop-combos": "1 · Tiny's Candy Shop · G1",
+  "maya-tower-crew": "2 · Maya's Tower Crew · G2",
+  "pizza-fractions": "3 · Fraction Pizzeria · G3",
+};
 const lessonId = new URLSearchParams(location.search).get("lesson") ?? "candy-shop-combos";
 const picked = LESSONS[lessonId] ?? LESSONS["candy-shop-combos"];
 const project: any = picked.data;
@@ -91,6 +97,19 @@ function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
   return (
     <div style={{ maxWidth: 1000, margin: "0 auto", padding: "22px 20px 70px", fontFamily: "ui-rounded,system-ui,sans-serif", color: INK }}>
+      {/* all three maths lessons from one page */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        {LESSON_ORDER.map((id) => {
+          const on = id === lessonId;
+          return (
+            <a key={id} href={`?lesson=${id}`}
+               style={{ padding: "8px 15px", borderRadius: 10, textDecoration: "none", fontWeight: 800, fontSize: 13.5,
+                        border: `2px solid ${on ? INK : LINE}`, background: on ? INK : "#fff", color: on ? "#fff" : SUB }}>
+              {LESSON_LABEL[id]}
+            </a>
+          );
+        })}
+      </div>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: `2px solid ${INK}`, paddingBottom: 12 }}>
         <div>
           <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "#c2410c" }}>Walkthrough · nothing writes anywhere</div>

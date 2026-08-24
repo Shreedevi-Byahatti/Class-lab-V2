@@ -157,7 +157,10 @@ export function NumberLine({
   const tone = (t?: "a" | "b") => (t === "b" ? "#2563eb" : FD.shade);
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 30" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
+      {/* viewBox starts at -7, not 0: the top row of mark labels sits at y=4 with a
+          ~5.6 ascender, so it was drawing above the frame and spilling onto whatever
+          sat above the line. overflow:visible hid the fault instead of clipping it. */}
+      <svg width="100%" viewBox="0 -7 100 37" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
         <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.line} strokeWidth="1.4" strokeLinecap="round" />
         {Array.from({ length: ticks + 1 }).map((_, i) => {
           const px = at(i / ticks);

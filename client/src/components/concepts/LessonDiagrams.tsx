@@ -190,7 +190,10 @@ export function Caption({ cx, y, text, fs = 11.5 }: { cx: number; y: number; tex
  *  narrow or portrait panel gets a smaller figure rather than a broken one. */
 export function Frame({ w, h, children }: { w: number; h: number; children: ReactNode }) {
   return (
-    <div aria-hidden className="relative" style={{ width: "100%", maxWidth: w, aspectRatio: `${w} / ${h}` }}>
+    // width:w (a DEFINITE basis) capped by max-width:100%. `width:100%` alone
+    // collapses to 0 inside a shrink-to-fit parent such as `grid place-items-center`,
+    // which is exactly what FigureSlide uses — the figure vanished rather than scaled.
+    <div aria-hidden className="relative" style={{ width: w, maxWidth: "100%", aspectRatio: `${w} / ${h}` }}>
       <style>{LD_KEYFRAMES}</style>
       {children}
     </div>

@@ -9,7 +9,7 @@
 import "./fonts-self-hosted.css";
 import "./fonts-noto-emoji.css";
 import "./index.css";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
 import { LearnBoard } from "@/components/concepts/LearnBoard";
@@ -102,12 +102,59 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
   );
 }
 
+/** Layout audit, shown in the page so it cannot be "verified" by glancing.
+ *  Checks four failure modes I have actually shipped on this lesson set:
+ *  a figure rendering at ZERO size, a figure overflowing its slot, text spilling
+ *  its frame, and text drawn on top of other text. */
+function FigureAudit() {
+  const [bad, setBad] = useState<string[] | null>(null);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const bb = (e: Element) => e.getBoundingClientRect();
+      const out: string[] = [];
+      document.querySelectorAll("svg[viewBox]").forEach((s) => {
+        const sb = bb(s);
+        const host = s.parentElement?.parentElement;
+        if (sb.width < 2 || sb.height < 2) { out.push(`figure "${s.getAttribute("viewBox")}" rendered at ZERO size`); return; }
+        if (host) {
+          const fr = bb(s.parentElement!), hr = bb(host);
+          const ox = Math.max(0, fr.right - hr.right, hr.left - fr.left);
+          if (ox > 1) out.push(`figure overflows its slot by ${Math.round(ox)}px`);
+        }
+        const texts = [...s.querySelectorAll("text")];
+        texts.forEach((t) => {
+          const tb = bb(t);
+          const d = Math.max(0, sb.left - tb.left, tb.right - sb.right, tb.bottom - sb.bottom, sb.top - tb.top);
+          if (d > 1) out.push(`"${t.textContent?.slice(0, 18)}" spills its frame by ${Math.round(d)}px`);
+        });
+        for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+          const a = bb(texts[i]), b = bb(texts[j]);
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 2 && oy > 2) out.push(`"${texts[i].textContent?.slice(0, 12)}" overlaps "${texts[j].textContent?.slice(0, 12)}"`);
+        }
+      });
+      setBad([...new Set(out)]);
+    }, 900);
+    return () => clearTimeout(id);
+  }, []);
+  if (bad === null) return <div style={{ font: "700 12px system-ui", color: "#64748b", margin: "0 0 14px" }}>measuring figures…</div>;
+  const ok = bad.length === 0;
+  return (
+    <div style={{ margin: "0 0 18px", padding: "10px 14px", borderRadius: 10, border: `1.5px solid ${ok ? "#86c9a4" : "#e07a6f"}`, background: ok ? "#eef8f2" : "#fdeeec", color: ok ? "#1b6a4e" : "#a33226", font: "800 13px system-ui" }}>
+      {ok ? "✓ figures: none zero-sized, none overflowing, no spill, no text on text" : `✗ figures: ${bad.length} problem(s)`}
+      {ok ? null : <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontWeight: 600 }}>{bad.map((b, i) => <li key={i}>{b}</li>)}</ul>}
+    </div>
+  );
+}
+
 function App() {
   const tasks: Task[] = (project as Task).tasks.filter((t: Task) => !onlyTask || t.id === onlyTask);
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
       <h1 style={{ fontSize: 18 }}>{(project as Task).title} — every slide in the production card frame (maxHeight 420, overflow hidden)</h1>
       <p className="sub" style={{ color: "#64748b", fontSize: 13 }}>If content is cut off at the bottom of a card, it clips for the child too.</p>
+      <FigureAudit />
       {tasks.map((t) => (
         <section key={t.id} style={{ marginBottom: 34 }}>
           <h2 style={{ fontSize: 15, color: "#0f172a", borderTop: "1px solid #cbd5e1", paddingTop: 12 }}>
