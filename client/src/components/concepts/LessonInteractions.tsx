@@ -400,7 +400,7 @@ function PvFillFloorPanel({ onDone }: { onDone: () => void }) {
       {!made ? (
         <>
           <div className="text-center font-extrabold" style={{ fontSize: 15, color: PV_INK }}>
-            Tap to drop rooms. Fill 10 to make a floor!
+            Tap <b>+ Add a room</b> to fill the floor.
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 44px)", gridTemplateRows: "repeat(2, 44px)", gap: 8, padding: 12, borderRadius: 16, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
             {Array.from({ length: 10 }, (_, i) => (
@@ -410,7 +410,7 @@ function PvFillFloorPanel({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           <div style={{ fontWeight: 900, fontSize: 20, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
-            {rooms} <span style={{ color: PV_TEAL }}>/ 10 rooms</span>
+            {rooms} <span style={{ color: PV_TEAL }}>/ 10 rooms (ones)</span>
           </div>
           <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_CLAY, color: "#fff", padding: "12px 26px", fontSize: 17, boxShadow: `0 5px 0 ${PV_CLAYD}`, border: 0, cursor: "pointer" }}>
             + Add a room
@@ -422,7 +422,7 @@ function PvFillFloorPanel({ onDone }: { onDone: () => void }) {
             {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ width: 18, height: 28, borderRadius: 3, background: PV_GLOW }} />)}
           </div>
           <div className="text-center font-extrabold" style={{ fontSize: 18, color: PV_TEAL }}>
-            10 rooms made 1 FLOOR, worth <span style={{ color: PV_TEAL }}>10</span>! 🎉
+            10 rooms make 1 floor. A floor is 1 ten, worth <span style={{ color: PV_TEAL }}>10</span>! 🎉
           </div>
         </div>
       )}
@@ -449,17 +449,17 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
       {!made ? (
         <>
           <div className="text-center font-extrabold" style={{ fontSize: 15, color: PV_INK }}>
-            Tap to stack floors. Fill 10 to make a tower!
+            Tap <b>+ Add a floor</b> to build the tower.
           </div>
           <div style={{ display: "flex", flexDirection: "column-reverse", gap: 4, padding: 10, borderRadius: 14, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
             {Array.from({ length: 10 }, (_, i) => (
               <div key={i} style={{ width: 156, height: 18, borderRadius: 5, background: i < floors ? PV_TEAL : "#eef1f7", border: i < floors ? `2px solid ${PV_TEALD}` : "2px dashed #c3cadb", display: "flex", gap: 4, alignItems: "center", justifyContent: "center", animation: i === floors - 1 ? "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" : undefined }}>
-                {i < floors ? Array.from({ length: 5 }, (_, w) => <span key={w} style={{ width: 9, height: 9, borderRadius: 2, background: PV_GLOW }} />) : null}
+                {i < floors ? Array.from({ length: 10 }, (_, w) => <span key={w} style={{ width: 6, height: 9, borderRadius: 1.5, background: PV_GLOW }} />) : null}
               </div>
             ))}
           </div>
           <div style={{ fontWeight: 900, fontSize: 20, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
-            {floors} <span style={{ color: PV_TEAL }}>/ 10 floors</span>
+            {floors} <span style={{ color: PV_TEAL }}>/ 10 floors (tens)</span>
           </div>
           <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_TEAL, color: "#fff", padding: "12px 26px", fontSize: 17, boxShadow: `0 5px 0 ${PV_TEALD}`, border: 0, cursor: "pointer" }}>
             + Add a floor
@@ -475,7 +475,7 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           <div className="text-center font-extrabold" style={{ fontSize: 18, color: PV_PURPLE }}>
-            10 floors made 1 TOWER, worth <span style={{ color: PV_PURPLE }}>100</span>! 🎉
+            10 floors make 1 tower. A tower is 1 hundred, worth <span style={{ color: PV_PURPLE }}>100</span>! 🎉
           </div>
         </div>
       )}
