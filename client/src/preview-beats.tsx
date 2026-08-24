@@ -16,11 +16,13 @@ import { LearnBoard } from "@/components/concepts/LearnBoard";
 import pizza from "@/data/projects/pizza-fractions.json";
 import candy from "@/data/projects/candy-shop-combos.json";
 import tower from "@/data/projects/maya-tower-crew.json";
+import bridgePlanks from "@/data/projects/bridge-planks.json";
+import bridgeBuilder from "@/data/projects/bridge-builder.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-const LESSONS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower };
+const LESSONS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower, "bridge-planks": bridgePlanks, "bridge-builder": bridgeBuilder };
 const lessonId = params.get("lesson") ?? "pizza-fractions";
 const project = LESSONS[lessonId] ?? pizza;
 /* ProjectWorkspacePage.tsx:1477 */
