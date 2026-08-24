@@ -134,7 +134,7 @@
             "type": "concept",
             "explainer": {
               "term": "Equal parts make a fraction 🪚",
-              "text": "The bottom number, the denominator, tells how many EQUAL parts. Cut a plank into 4 equal parts. One equal part is a unit fraction, 1/4. The denominator counts the equal parts.",
+              "text": "The bottom number, the denominator, tells how many equal parts. Cut a plank into 4. One equal part is a unit fraction, 1/4. The top number, the numerator, tells how many of those parts we take.",
               "numberLine": {
                 "ticks": 4,
                 "marks": [
@@ -240,7 +240,7 @@
             "type": "concept",
             "explainer": {
               "term": "Same length, cut differently",
-              "text": "Cut a 1/2 plank into two pieces and you get 2/4. But the LENGTH did not change. Same length means equal. We call these equivalent.",
+              "text": "Cut a 1/2 plank into two pieces and you get 2/4. But the length did not change. Same length means equal. We call these equivalent.",
               "diagram": "equiv-recut"
             },
             "teacherNote": "Equivalence = same spot on the line. Re-cutting a plank makes more, smaller pieces but the same total length."
@@ -376,7 +376,7 @@
             "type": "concept",
             "explainer": {
               "term": "More parts, smaller pieces",
-              "text": "2/3 and 2/5 have the same numerator, 2 on top. But the denominator 5 makes smaller parts than 3. Smaller parts make a shorter plank. So 2/3 is GREATER than 2/5, the longer plank.",
+              "text": "Both planks are cut from the same whole. 2/3 and 2/5 have the same numerator, 2 on top. But the denominator 5 makes smaller parts than 3, so each part is shorter. So 2/3 is greater than 2/5, the longer plank.",
               "numberLine": {
                 "ticks": 5,
                 "marks": [
@@ -401,7 +401,7 @@
             "type": "story",
             "image": "/tiny/bridge/plank-fractions.jpg",
             "imageDescription": "A young builder holding a plank beside a stack of different-length planks.",
-            "say": "Check with the real planks. Which fraction is GREATER, 2/3 or 2/5? Tap the longer plank, or tap Same if they match.",
+            "say": "Check the real planks, both cut from the same whole. Which fraction is greater, 2/3 or 2/5? Tap the longer plank, or tap Same if they match.",
             "teacherNote": "COMPARE scene, 2/3 vs 2/5. Tapping the longer (2/3) confirms the reasoning physically. Interaction beat, say only."
           }
         ]
@@ -416,7 +416,7 @@
           "n": 5,
           "m": 2
         },
-        "orderText": "Which is GREATER? Tap the longer plank, or tap Same"
+        "orderText": "Which is greater? Tap the longer plank, or tap Same"
       },
       "conceptIds": [
         "compare-fractions"
@@ -445,7 +445,7 @@
           },
           {
             "type": "question",
-            "caption": "Priya's ribbon is **2/3** m. Sam's is **2/5** m. Which is **GREATER** (the longer ribbon)?",
+            "caption": "Priya's ribbon is **2/3** m. Sam's is **2/5** m. Which is **greater** (the longer ribbon)?",
             "say": "Priya's ribbon is 2/3 of a metre. Sam's is 2/5 of a metre. Which fraction is greater, the longer ribbon?",
             "figure": {
               "kind": "numberLine",
@@ -531,7 +531,7 @@
           },
           {
             "type": "question",
-            "caption": "Which fraction is **EQUIVALENT** to **1/3** (same length)?",
+            "caption": "Which fraction is **equivalent** to **1/3** (same length)?",
             "say": "Which fraction is equivalent to one third? That means the same length.",
             "figure": {
               "kind": "numberLine",
@@ -568,8 +568,8 @@
           },
           {
             "type": "question",
-            "caption": "Which is **GREATER**, **3/4** or **3/8** (the longer plank)?",
-            "say": "Both planks have 3 on top. Which fraction is greater, the longer plank?",
+            "caption": "Which is **greater**, **3/4** or **3/8** (the longer plank)?",
+            "say": "Both planks are cut from the same whole and both have 3 on top. Which fraction is greater, the longer plank?",
             "figure": {
               "kind": "comparePizzas",
               "a": {
@@ -672,7 +672,7 @@
             "type": "concept",
             "explainer": {
               "term": "Remember your first guess? 🤔",
-              "text": "At the start you guessed about a 2/4 plank and a 1/2 plank. Now you KNOW: 2/4 is the same length as 1/2. You proved it on the planks!",
+              "text": "At the start you guessed about a 2/4 plank and a 1/2 plank. Now you know: 2/4 is the same length as 1/2. You proved it on the planks!",
               "numberLine": {
                 "ticks": 4,
                 "marks": [
@@ -713,7 +713,7 @@
             "image": "/tiny/bridge/span-goal.jpg",
             "imageDescription": "A wooden plank bridge starting to span a rocky gorge, the far cliff waiting.",
             "caption": "Next: build the bridge! 🌉",
-            "say": "Tomorrow we BUILD! We join the planks to span every gap and reach the far cliff. See you at the gorge!",
+            "say": "Tomorrow we build! We join the planks to span every gap and reach the far cliff. See you at the gorge!",
             "teacherNote": "HOOK to Lesson 2 (Build the Bridge). Leave the build for next time."
           }
         ]
