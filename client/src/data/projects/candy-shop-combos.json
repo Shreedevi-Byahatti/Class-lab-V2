@@ -406,11 +406,12 @@
           {
             "type": "question",
             "caption": "You filled a whole **ten**. How many MORE make **13**?",
-            "say": "The first ten-frame is full, that is 10. How many more candies reach 13?",
+            "say": "The ten-frame is full: 8 pink and 2 blue make 10. Now count the empty boxes. How many more candies reach 13?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
-              "a": 10,
+              "a": 8,
+              "b": 2,
               "extra": 3,
               "extraFilled": 0
             },

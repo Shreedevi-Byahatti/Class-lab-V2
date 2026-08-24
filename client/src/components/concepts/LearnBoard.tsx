@@ -92,7 +92,7 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
       <div style={{ display: "flex", justifyContent: "center", gap: 14, width: "100%", maxWidth: 660, margin: "0 auto" }}>
         {CONCEPTS.map((c, i) => <Tile key={c.label} c={c} i={i} />)}
       </div>
-      <div style={{ textAlign: "center", fontWeight: 600, fontSize: 15, color: SUB, ...fx("ld-rise", 0.5) }}>{recap ? "You made number bonds, learned the friends of ten, and found the missing part!" : "A number can be split into two parts. That is a number bond."}</div>
+      <div style={{ textAlign: "center", fontWeight: 600, fontSize: 15, color: SUB, ...fx("ld-rise", 0.5) }}>{recap ? "You made number bonds, found friends of ten, and found missing parts!" : "A number can be split into two parts. That is a number bond."}</div>
     </div>
   );
 }
