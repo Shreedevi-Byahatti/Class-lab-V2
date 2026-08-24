@@ -255,7 +255,7 @@
               "whole": 10,
               "filled": 6
             },
-            "teacherNote": "Teach the friends of ten. Say them together like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Knowing these pairs helps with every bigger number."
+            "teacherNote": "Teach the friends of ten. Say them together like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Point at the +1 / -1 marks on the staircase: one part goes UP by one while the other goes DOWN by one — that is why the list is complete. If a child offers 6 and 4 after 4 and 6, say it is the same pair swapped, not a new one."
           },
           {
             "type": "question",
@@ -401,7 +401,7 @@
               "extra": 3,
               "extraFilled": 3
             },
-            "teacherNote": "Teach the make-a-ten trick. First fill one whole ten, then count the extra. A full ten and 3 more makes 13. Point at the ten line: the ten is full on top, the rest go below."
+            "teacherNote": "Teach the make-a-ten trick. The frame shows 8 pink, then 2 blue finishing the ten — say those 2 came out of Poppy's 5. That leaves 3 loose beside the frame. A full ten and 3 more makes 13."
           },
           {
             "type": "question",
@@ -480,7 +480,7 @@
               "whole": 5,
               "filled": 3
             },
-            "teacherNote": "Teach them to find the ways in order so none are missed: 0 and 5, 1 and 4, 2 and 3. Remind them an empty tray counts as a way. When the wall is full, they win."
+            "teacherNote": "Teach them to find the ways in order so none are missed: 0 and 5, 1 and 4, 2 and 3. Remind them an empty tray counts as a way, and that swapping the two parts (3 and 2 after 2 and 3) is the same pair, not a new one. When the wall is full, they win."
           }
         ]
       },

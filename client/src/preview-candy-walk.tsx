@@ -17,6 +17,8 @@ import { CANDY_SLIDES } from "@/data/projects/candy-shop-combos-slides";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const TASKS: any[] = (project as any).tasks;
+// exactly how production decides it (ProjectWorkspacePage.tsx:1477)
+const NARRATION = (project as any).sidebarMode === "codeLab" || (project as any).showNarration === true;
 const startStep = Math.max(0, Math.min(TASKS.length - 1, Number(new URLSearchParams(location.search).get("step") ?? 0)));
 
 const INK = "#1f2937", SUB = "#64748b", LINE = "#e2e8f0";
@@ -98,7 +100,25 @@ function App() {
             height on a flex column, player as flex-1 min-h-0. Anything looser and
             the canvas collapses to 0 or the nav floats to the top. */}
         <div style={{ border: `1px solid ${LINE}`, borderRadius: 18, background: "#fff", padding: 14, height: 580, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-          <ConceptBeatsPlayer key={t.id} beats={beats} projectId={(project as any).id} taskId={t.id} showNarration fill className="flex-1 min-h-0 w-full" />
+          <ConceptBeatsPlayer key={t.id} beats={beats} projectId={(project as any).id} taskId={t.id} showNarration={NARRATION} fill className="flex-1 min-h-0 w-full" />
+        </div>
+      </section>
+
+      <section style={{ marginBottom: 26 }}>
+        <h2 style={{ fontSize: 15, color: SUB, textTransform: "uppercase", letterSpacing: ".1em", margin: "0 0 10px" }}>
+          💡 Tips tab (teacher-only · next to Notes / Console) — one line per slide
+        </h2>
+        <div style={{ background: "#fffdf7", border: `1px solid #f0e2c4`, borderRadius: 14, padding: "14px 18px" }}>
+          <ol style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "grid", gap: 10 }}>
+            {beats.map((b: any, i: number) => (
+              <li key={i} style={{ display: "grid", gridTemplateColumns: "22px 1fr", gap: 10, alignItems: "start" }}>
+                <span style={{ width: 20, height: 20, borderRadius: 999, background: "#f4e2bf", color: "#8a6a2f", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800 }}>{i + 1}</span>
+                <span style={{ fontSize: 13.5, lineHeight: 1.55, color: b.teacherNote ? "#3a3320" : "#c0392b" }}>
+                  {b.teacherNote || "⚠ no teacherNote — this slide gives the teacher nothing"}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

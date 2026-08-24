@@ -34,11 +34,11 @@ chk("13,17,21,25,29,33","major","total bounded to target+3", 'const OVERSHOOT = 
 chk("13,17,21,25,29,33","major","the ceiling explains itself", "That's already more than ${target}!" in CS,"CandyStage")
 noact(14,"story")
 chk(15,"minor","staircase states part + part = whole", 'part + part = whole' in CB,"BondStaircaseFig")
-chk("15,19,31","minor","every staircase beat says a swapped pair is the SAME pair", all('SAME pair' in b['say'] for b in [bt(3)[1],bt(4)[1],bt(7)[1]]),"say text")
+chk("15,19,31","minor","every staircase beat says a swapped pair is the same pair", all('same pair' in (b.get('teacherNote') or '').lower() or 'same two parts' in (b.get('teacherNote') or '').lower() for b in [bt(3)[1],bt(4)[1],bt(7)[1]]),"teacherNote -> Tips tab")
 chk(16,"minor","'Which is NEW?' names the task", bt(3)[2]['caption']=="You made 5 with **2 and 3**. Which pair is a **new way** to make 5?","t3b2")
 noact(18,"story")
 chk(19,"minor","+1 / -1 pattern is DRAWN", 'the structure BEHIND' in CB and '>+1</text>' in CB and '>−1</text>' in CB,"BondStaircaseFig")
-chk(19,"minor","+1 / -1 pattern is also said aloud", 'One part goes up by 1 and the other goes down by 1' in bt(4)[1]['say'],"t4b1")
+chk(19,"minor","+1 / -1 pattern is in the teacher's script", 'goes UP by one' in (bt(4)[1].get('teacherNote') or ''),"teacherNote -> Tips tab")
 chk("15,19,31","minor","staircase fits the 250px figure slot at every whole", 'const tileH = rungs > 4 ? 20 : 24;' in CB,"BondStaircaseFig")
 chk(20,"minor","stem -> 'How many more do you need to make 10?'", bt(4)[2]['caption']=="How many **more** do you need to make **10**?","t4b2")
 noact(22,"story")
@@ -62,6 +62,11 @@ chk(38,"minor","birds question has a figure", bt(8)[4].get('figure')=={"kind":"t
 noact(39,"closing screen")
 chk(40,"minor","recap staircase is a statement, not an instruction", 'Find them in order!' not in CB,"BondStaircaseFig")
 chk(41,"minor","recap sentence does not repeat 'learned' after the heading", 'You made number bonds, found friends of ten, and found missing parts!' in LB,"LearnBoard")
+
+# ── surface guard: stepFocus never renders `say`, so teaching must live in
+# teacherNote (the Tips tab next to Notes/Console) or on the slide itself.
+chk("all","structural","lesson is stepFocus -> `say` is not a rendered surface", J.get('sidebarMode')=='stepFocus' and J.get('showNarration') is not True,"lesson json")
+chk("all","structural","every beat carries a teacherNote for the Tips tab", all((b.get('teacherNote') or '').strip() for t in T for b in (t.get('theory') or {}).get('beats') or []),"all beats")
 
 # ── terminology sweep: "jar" must mean the manipulative only ──────────────
 chk("13-33","minor","'jar' never names a prize or a whole", 'jar for your wall' not in CS and not any('jar' in (b.get('say','') or '').lower() for t in T for b in (t.get('theory') or {}).get('beats') or []),"copy sweep")
