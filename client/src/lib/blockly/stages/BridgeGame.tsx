@@ -124,8 +124,8 @@ function Builder({ H, cheer, saw }: { H: number; cheer?: boolean; saw?: boolean 
       <div style={abs({ left: p(33), bottom: 0, width: p(19), height: p(11), borderRadius: p(5), background: boot })} />
       <div style={abs({ left: p(14), top: p(34), width: p(36), height: p(38), borderRadius: p(11), background: shirt })} />
       <div style={abs({ left: p(16), top: p(36), width: p(32), height: p(33), borderRadius: p(10), background: vest, borderBottom: `${p(3)}px solid ${vestD}`, boxSizing: "border-box" })} />
-      <div style={abs({ left: p(16), top: p(45), width: p(32), height: p(5), background: "#ffe3a8" })} />
-      <div style={abs({ left: p(30), top: p(36), width: p(5), height: p(33), background: "#ffe3a8" })} />
+      <div style={abs({ left: p(21), top: p(37), width: p(4.5), height: p(31), background: "#ffe3a8" })} />
+      <div style={abs({ left: p(38.5), top: p(37), width: p(4.5), height: p(31), background: "#ffe3a8" })} />
       {cheer ? (<>
         <div style={abs({ left: p(5), top: p(22), width: p(10), height: p(26), borderRadius: p(6), background: shirt, transform: "rotate(30deg)" })} />
         <div style={abs({ right: p(5), top: p(22), width: p(10), height: p(26), borderRadius: p(6), background: shirt, transform: "rotate(-30deg)" })} />
@@ -289,99 +289,110 @@ function spanTargets(den: number): number[] {
   }
   return out;
 }
-/** The plank TRAY: 2-3 plank sizes (in 1/den units) the child taps to COMPOSE the
- *  target. Different sizes force real "add like fractions" thinking (build 5/8 as
- *  3/8 + 2/8, your way), not one button tapped five times. */
-function spanTray(den: number): number[] {
-  return [1, 2, 3].filter((s) => s < den);
+/** A FIXED HAND of planks (each usable once). Designed so exactly ONE subset sums
+ *  to the needed length AND a greedy first pick overshoots — so the child must
+ *  reason "add like fractions", and a wrong build genuinely FAILS. */
+function spanInv(need: number): number[] {
+  if (need <= 1) return [1, 1, 2];
+  if (need === 2) return [1, 2, 3];
+  const a = Math.floor(need / 2), b = need - a;   // a + b = need  (the one solution)
+  return [need + 1, a, b].filter((x) => x >= 1);  // the (need+1) plank tempts a greedy pick → overshoot
 }
-export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = true, orderText, onWin }: { num?: number; den?: number; start?: number; pick?: boolean; sound?: boolean; orderText?: string; onWin?: () => void }) {
+export function SpanScene({ num = 5, den = 8, start = 0, pick = false, inv, sound = true, orderText, onWin }: { num?: number; den?: number; start?: number; pick?: boolean; inv?: number[]; sound?: boolean; orderText?: string; onWin?: () => void }) {
   const targets = pick ? spanTargets(den) : [];
-  // pre-laid section (subtraction). Clamp to leave at least one plank to lay; pick mode ignores start.
   const effStart = pick ? 0 : Math.min(Math.max(Math.floor(start), 0), Math.max(num - 1, 0));
-  const sub = effStart > 0;            // subtraction framing (something already built)
-  // pieces = the plank LENGTHS (in 1/den units) the child has laid, in order.
-  const { s, set, after } = useGame({ pieces: [] as number[], goal: (pick ? null : num) as number | null, over: null as number | null, drop: false, walk: false, crossed: false, beat: 0 });
+  const sub = effStart > 0;
+  const { s, set, after } = useGame({ used: [] as number[], goal: (pick ? null : num) as number | null, phase: "build" as "build" | "win" | "fail", why: "" as "long" | "short" | "", beat: 0 });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
-  const unit = GAPW / den;             // one 1/den = 1/den of the WHOLE gap
-  const target = s.goal;               // effective goal (null in pick mode until chosen)
-  const reached = s.walk;              // target hit → crossing/celebration
-  const laidUnits = effStart + s.pieces.reduce((a, b) => a + b, 0);
+  const unit = GAPW / den;
+  const target = s.goal;
+  const need = target != null ? target - effStart : 0;
+  const hand = inv && inv.length ? inv : spanInv(need);
+  const placedSizes = s.used.map((i) => hand[i]);
+  const laid = effStart + placedSizes.reduce((a, b) => a + b, 0);
   const goalX = target != null ? X0 + unit * target : 0;
-  const tray = spanTray(den);
-  const choose = (g: number) => { if (reached || s.goal !== null) return; set({ goal: g }); sfx("ding"); };
-  const place = (size: number) => {
-    if (reached || target == null) return;
-    if (laidUnits + size > target) { sfx("nope"); set({ over: size }); after(560, () => set({ over: null })); return; }
-    const pieces = [...s.pieces, size];
-    const total = effStart + pieces.reduce((a, b) => a + b, 0);
-    set({ pieces, over: null, drop: true, beat: s.beat + 1 }); sfx("thunk");
-    after(430, () => set({ drop: false }));
-    if (total === target) { sfx("reach"); after(340, () => set({ walk: true })); after(520, () => set({ crossed: true })); after(1850, () => onWinRef.current?.()); }
+  const won = s.phase === "win", failed = s.phase === "fail";
+
+  const choose = (g: number) => { if (s.phase !== "build" || s.goal !== null) return; set({ goal: g }); sfx("ding"); };
+  const place = (i: number) => { if (s.phase !== "build" || target == null || s.used.includes(i)) return; sfx("thunk"); set({ used: [...s.used, i], beat: s.beat + 1 }); };
+  const undo = () => { if (s.phase !== "build" || !s.used.length) return; set({ used: s.used.slice(0, -1) }); sfx("cut"); };
+  const sendBuilder = () => {
+    if (s.phase !== "build" || target == null || !s.used.length) return;
+    if (laid === target) { sfx("reach"); set({ phase: "win" }); after(1500, () => onWinRef.current?.()); }
+    else { sfx("nope"); set({ phase: "fail", why: laid > target ? "long" : "short" }); after(1750, () => set({ phase: "build", used: [], why: "" })); }
   };
-  const undo = () => { if (reached || !s.pieces.length) return; set({ pieces: s.pieces.slice(0, -1) }); sfx("cut"); };
-  const title = reached
-    ? (sub ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}. Cross the bridge!` : `You spanned ${target}/${den} — cross the bridge!`)
-    : (pick && target == null) ? (orderText ?? `Pick a target, then build it from the plank tray`)
-    : sub ? (orderText ?? `${effStart}/${den} is down. Tap planks to reach ${target}/${den}`)
-    : (orderText ?? `Tap planks from the tray to reach ${target}/${den}`);
-  const counterText = s.over != null
-    ? `A ${s.over}/${den} plank passes ${target}/${den}!`
-    : reached ? (sub ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}` : `${laidUnits}/${den} — the bridge holds!`)
-    : `${laidUnits}/${den} laid  ·  reach ${target}/${den}`;
+
+  const title = won
+    ? (sub ? `${target}/${den} − ${effStart}/${den} = ${(target ?? 0) - effStart}/${den}. The bridge holds!` : `${target}/${den} exactly. The bridge holds!`)
+    : failed ? (s.why === "long" ? `Too long! ${laid}/${den} passes ${target}/${den}, so it fell!` : `Too short! ${laid}/${den} cannot reach ${target}/${den}, so it fell!`)
+    : (pick && target == null) ? (orderText ?? `Pick how far to span`)
+    : sub ? (orderText ?? `${effStart}/${den} is down. Add planks to reach exactly ${target}/${den}, then Send the Builder`)
+    : (orderText ?? `Build the bridge to exactly ${target}/${den}, then Send the Builder`);
+  const counterText = won ? `${laid}/${den} = ${target}/${den} ✓` : failed ? (s.why === "long" ? "Too long!" : "Too short!") : `built ${laid}/${den}  ·  goal ${target}/${den}`;
+
+  const BED_TOP = DECK_Y - PLANK_H, BED_H = PLANK_H;   // planks lie IN the ruler
   let off = effStart;
   return (
-    <GorgeFrame title={title} tone={reached ? "ok" : "ink"}>
-      <Characters mood={reached ? "win" : s.over != null ? "wrong" : s.pieces.length ? "work" : "idle"} hideBuilder={s.walk} />
-      {/* THE NUMBER LINE (hero) — cream 0→1 bed; gold tick on the chosen goal */}
-      <NumberLine den={den} goalNum={target ?? undefined} />
-      {/* pre-laid section (subtraction) — reads as already-built */}
-      {effStart > 0 && (
-        <div style={abs({ left: X0, top: DECK_Y - PLANK_H, width: unit * effStart, height: PLANK_H, pointerEvents: "none", filter: reached ? undefined : "brightness(.85) saturate(.9)" })}>
-          <Plank x={0} y={0} w={unit * effStart} h={PLANK_H} tone={reached ? "green" : "wood"} label={`${effStart}/${den}`} />
-        </div>
-      )}
-      {/* child-laid planks, end to end — each labelled with ITS OWN fraction, so the
-          composition (3/8 + 2/8) is visible right on the bed */}
-      {s.pieces.map((size, i) => {
-        const left = X0 + unit * off, w = unit * size; off += size;
-        return (
-          <div key={"pc" + i} style={abs({ left, top: DECK_Y - PLANK_H, width: w, height: PLANK_H, pointerEvents: "none" })}>
-            <Plank x={0} y={0} w={w} h={PLANK_H} tone={reached ? "green" : "wood"} label={`${size}/${den}`} drop={i === s.pieces.length - 1 && s.drop} />
-          </div>
-        );
-      })}
-      {/* goal FLAG at num/den */}
+    <GorgeFrame title={title} tone={won ? "ok" : "ink"}>
+      <Characters mood={won ? "win" : failed ? "wrong" : s.used.length ? "work" : "idle"} />
       {target != null && <>
-        <div style={abs({ left: goalX - 1.5, top: DECK_Y - PLANK_H - 30, width: 3, height: PLANK_H + 30, background: "#8a5a2e", zIndex: 4 })} />
-        <div style={abs({ left: goalX + 1.5, top: DECK_Y - PLANK_H - 30, width: 30, height: 20, background: "#e0691a", ...poly([[0, 0], [100, 50], [0, 100]]), zIndex: 4, animation: "bg-wave 2.2s ease-in-out infinite", transformOrigin: "left" })} />
-        <div style={abs({ left: goalX - 25, top: DECK_Y - PLANK_H - 58, width: 50, height: 24, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, color: "#4a3708", zIndex: 5, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
+        {/* the ruler bed — the 0→1 measured channel the planks lie IN */}
+        <div style={abs({ left: X0 - 4, top: BED_TOP - 2, width: GAPW + 8, height: BED_H + 4, borderRadius: 6, background: "#f6ead2", boxShadow: "0 3px 0 rgba(120,80,40,.28)", zIndex: 1 })} />
+        {/* pre-laid section (subtraction) */}
+        {effStart > 0 && (
+          <div style={abs({ left: X0, top: BED_TOP, width: unit * effStart, height: BED_H, pointerEvents: "none", zIndex: 2, filter: won ? undefined : "brightness(.85) saturate(.9)", animation: failed ? "bg-fall .8s ease-in .1s forwards" : undefined })}>
+            <Plank x={0} y={0} w={unit * effStart} h={BED_H} tone={won ? "green" : "wood"} label={`${effStart}/${den}`} />
+          </div>
+        )}
+        {/* placed planks, end to end, IN the ruler */}
+        {placedSizes.map((size, i) => {
+          const left = X0 + unit * off, w = unit * size; off += size;
+          return (
+            <div key={"pc" + i} style={abs({ left, top: BED_TOP, width: w, height: BED_H, pointerEvents: "none", zIndex: 3, animation: failed ? `bg-fall .8s ease-in ${0.05 * i}s forwards` : undefined })}>
+              <Plank x={0} y={0} w={w} h={BED_H} tone={won ? "green" : "wood"} label={`${size}/${den}`} drop={i === placedSizes.length - 1 && !won && !failed} />
+            </div>
+          );
+        })}
+        {/* division ticks OVER the planks — the plank is visibly measured on the ruler */}
+        <div style={abs({ inset: 0, zIndex: 4, pointerEvents: "none" })}>
+          {Array.from({ length: den + 1 }).map((_, i) => {
+            const big = i === 0 || i === den || i === target;
+            return <div key={"tk" + i} style={abs({ left: X0 + unit * i - (big ? 2 : 1), top: BED_TOP - (big ? 6 : 2), width: big ? 3.5 : 2, height: BED_H + (big ? 12 : 6), borderRadius: 2, background: i === target ? C.gold : "rgba(90,58,30,.5)" })} />;
+          })}
+          <div style={abs({ left: X0 - 16, top: BED_TOP + BED_H + 8, width: 28, height: 24, borderRadius: 7, background: "rgba(246,234,210,.96)", textAlign: "center", fontSize: 19, fontWeight: 900, color: "#5a3a18", lineHeight: "24px", boxShadow: "0 1px 3px rgba(60,35,10,.3)" })}>0</div>
+          <div style={abs({ left: X0 + GAPW - 12, top: BED_TOP + BED_H + 8, width: 28, height: 24, borderRadius: 7, background: "rgba(246,234,210,.96)", textAlign: "center", fontSize: 19, fontWeight: 900, color: "#5a3a18", lineHeight: "24px", boxShadow: "0 1px 3px rgba(60,35,10,.3)" })}>1</div>
+        </div>
+        {/* goal FLAG at target */}
+        <div style={abs({ left: goalX - 1.5, top: BED_TOP - 42, width: 3, height: 42, background: "#8a5a2e", zIndex: 5 })} />
+        <div style={abs({ left: goalX + 1.5, top: BED_TOP - 42, width: 28, height: 18, background: "#e0691a", ...poly([[0, 0], [100, 50], [0, 100]]), zIndex: 5, animation: "bg-wave 2.2s ease-in-out infinite", transformOrigin: "left" })} />
+        <div style={abs({ left: goalX - 24, top: BED_TOP - 70, width: 48, height: 24, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, color: "#4a3708", zIndex: 6, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
       </>}
-      {/* PAYOFF: the builder walks the finished span to the goal flag */}
-      {s.walk && <div style={abs({ left: s.crossed ? goalX - 44 : 120, top: DECK_Y - PLANK_H - 116, zIndex: 10, transition: "left 1.35s ease-in-out" })}><Builder H={112} cheer /></div>}
-      {reached && <Confetti />}
-      {target != null && <Counter over={s.over != null} text={counterText} />}
+      {won && <Confetti />}
+      {target != null && <Counter over={failed} text={counterText} />}
+
       {/* pick mode: choose the target first */}
-      {pick && target == null && !reached && <div style={abs({ left: 0, right: 0, top: DECK_Y - 128, display: "flex", gap: 16, justifyContent: "center", zIndex: 5 })}>
+      {pick && target == null && s.phase === "build" && <div style={abs({ left: 0, right: 0, top: DECK_Y - 128, display: "flex", gap: 16, justifyContent: "center", zIndex: 8 })}>
         {targets.map((g) => (
           <button key={g} type="button" onPointerDown={(e) => { e.stopPropagation(); choose(g); }} style={{ border: "none", padding: "12px 26px", borderRadius: 16, background: C.teal, color: "#eafcf6", fontSize: 28, fontWeight: 900, boxShadow: "0 5px 0 rgba(9,63,58,.5)", cursor: "pointer", animation: "bg-bob 2.6s ease-in-out infinite" }}>{g}/{den}</button>
         ))}
       </div>}
-      {/* THE PLANK TRAY — tap a plank size to lay it; build the target your way */}
-      {!reached && target != null && <div style={abs({ left: 0, right: 0, bottom: 14, zIndex: 8, display: "flex", justifyContent: "center" })}>
-        <div style={{ display: "flex", gap: 12, alignItems: "flex-end", padding: "10px 16px 12px", borderRadius: 18, background: "rgba(58,35,18,.42)" }}>
-          <span style={{ alignSelf: "center", color: "#fff8ec", fontWeight: 800, fontSize: 17, marginRight: 2, textShadow: "0 1px 2px rgba(0,0,0,.45)" }}>Planks</span>
-          {tray.map((size) => {
-            const w = Math.max(unit * size, 46), fits = laidUnits + size <= target;
+
+      {/* THE PLANK HAND (each usable once) + Send the Builder → win or FALL */}
+      {s.phase === "build" && target != null && <div style={abs({ left: 0, right: 0, bottom: 12, zIndex: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 })}>
+        <div style={{ display: "flex", gap: 10, alignItems: "flex-end", padding: "9px 14px 11px", borderRadius: 16, background: "rgba(58,35,18,.42)" }}>
+          <span style={{ alignSelf: "center", color: "#fff8ec", fontWeight: 800, fontSize: 16, marginRight: 2, textShadow: "0 1px 2px rgba(0,0,0,.45)" }}>Planks</span>
+          {hand.map((size, i) => {
+            const usedP = s.used.includes(i), w = Math.max(unit * size, 44);
             return (
-              <button key={size} type="button" onPointerDown={(e) => { e.stopPropagation(); place(size); }} style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", opacity: fits ? 1 : 0.4, animation: s.over === size ? "bg-shake .5s" : "bg-bob 3s ease-in-out infinite" }}>
-                <div style={{ position: "relative", width: w, height: PLANK_H + 6 }}><Plank x={0} y={3} w={w} h={PLANK_H} tone="wood" label={`${size}/${den}`} /></div>
+              <button key={i} type="button" disabled={usedP} onPointerDown={(e) => { e.stopPropagation(); place(i); }} style={{ border: "none", background: "transparent", padding: 0, cursor: usedP ? "default" : "pointer", opacity: usedP ? 0.28 : 1, animation: usedP ? undefined : "bg-bob 3s ease-in-out infinite" }}>
+                <div style={{ position: "relative", width: w, height: PLANK_H + 4 }}><Plank x={0} y={2} w={w} h={PLANK_H} tone="wood" label={`${size}/${den}`} /></div>
               </button>
             );
           })}
-          {s.pieces.length > 0 && <button type="button" onPointerDown={(e) => { e.stopPropagation(); undo(); }} style={{ alignSelf: "center", border: "none", borderRadius: 12, background: "rgba(255,252,244,.92)", color: "#a8461e", fontWeight: 900, fontSize: 22, padding: "6px 13px", cursor: "pointer", marginLeft: 2, boxShadow: "0 3px 0 rgba(120,60,20,.4)" }}>↩</button>}
+          {s.used.length > 0 && <button type="button" onPointerDown={(e) => { e.stopPropagation(); undo(); }} style={{ alignSelf: "center", border: "none", borderRadius: 12, background: "rgba(255,252,244,.92)", color: "#a8461e", fontWeight: 900, fontSize: 20, padding: "6px 12px", cursor: "pointer", marginLeft: 2, boxShadow: "0 3px 0 rgba(120,60,20,.4)" }}>↩</button>}
         </div>
+        <button type="button" disabled={!s.used.length} onPointerDown={(e) => { e.stopPropagation(); sendBuilder(); }} style={{ border: "none", padding: "11px 32px", borderRadius: 999, background: s.used.length ? C.gold : "rgba(180,150,110,.5)", color: "#4a3708", fontSize: 23, fontWeight: 900, boxShadow: s.used.length ? "0 5px 0 #c4820c" : "none", cursor: s.used.length ? "pointer" : "default", animation: s.used.length ? "bg-bob 2.4s ease-in-out infinite" : undefined }}>Send the Builder! 🚶</button>
       </div>}
     </GorgeFrame>
   );
@@ -389,38 +400,52 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
 
 // ── CUT ───────────────────────────────────────────────────────────────────
 export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: { parts?: number; sound?: boolean; orderText?: string; onWin?: () => void }) {
-  const { s, set, after } = useGame({ parts: 1, dust: false, won: false, beat: 0 });
+  const { s, set, after } = useGame({ parts: 1, phase: "build" as "build" | "win" | "fail", why: "" as "few" | "many" | "", dust: false, beat: 0 });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
-  const done = s.won;
-  const cut = () => {
-    if (done) return;
-    const np = Math.min(target, s.parts + 1);
-    set({ parts: np, dust: true, beat: s.beat + 1 });
-    after(340, () => set({ dust: false }));
-    if (np >= target) { sfx("ding"); after(420, () => { set({ won: true }); onWinRef.current?.(); }); } else sfx("cut");
+  const won = s.phase === "win", failed = s.phase === "fail";
+  const MAXP = target + 3;                          // can over-cut (and then fail) — a real choice
+  const cbtn = (bg: string, fg: string): React.CSSProperties => ({ border: "none", padding: "11px 22px", borderRadius: 14, background: bg, color: fg, fontSize: 20, fontWeight: 900, boxShadow: "0 4px 0 rgba(80,50,20,.35)", cursor: "pointer" });
+  const cut = () => { if (s.phase !== "build") return; if (s.parts >= MAXP) { sfx("nope"); return; } sfx("cut"); set({ parts: s.parts + 1, dust: true, beat: s.beat + 1 }); after(320, () => set({ dust: false })); };
+  const uncut = () => { if (s.phase !== "build" || s.parts <= 1) return; sfx("cut"); set({ parts: s.parts - 1 }); };
+  const commit = () => {
+    if (s.phase !== "build") return;
+    if (s.parts === target) { sfx("ding"); set({ phase: "win" }); after(1400, () => onWinRef.current?.()); }
+    else { sfx("nope"); set({ phase: "fail", why: s.parts < target ? "few" : "many" }); after(1750, () => set({ phase: "build", parts: 1, why: "" })); }
   };
   const seg = GAPW / s.parts;
+  const title = won ? `${target} equal parts. Each piece is 1/${target}!`
+    : failed ? (s.why === "few" ? `Too few pieces. 1/${s.parts} is bigger than 1/${target}, so it broke!` : `Too many cuts. 1/${s.parts} is smaller than 1/${target}, so it snapped!`)
+    : orderText ?? `Cut the plank so every piece is exactly 1/${target}`;
+  const counter = won ? `each equal piece = 1/${target} ✓` : failed ? (s.why === "few" ? "pieces too big!" : "pieces too thin!") : `each piece = 1/${s.parts}  ·  goal 1/${target}`;
   return (
-    <GorgeFrame title={done ? `${target} equal parts. Each one is 1/${target}!` : orderText ?? `Tap the plank to cut it into ${target} equal parts`} tone={done ? "ok" : "ink"}>
+    <GorgeFrame title={title} tone={won ? "ok" : "ink"}>
       {/* number-line bed = the whole plank (1), divided as it is cut */}
-      <Characters mood={done ? "win" : s.parts > 1 ? "work" : "idle"} />
+      <Characters mood={won ? "win" : failed ? "wrong" : s.parts > 1 ? "work" : "idle"} />
       <NumberLine den={s.parts} ticks={s.parts > 1} />
-      {/* the WHOLE plank (=1); tap to cut into distinct 1/N pieces that sit on the bed */}
-      <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DECK_Y - PLANK_H, width: GAPW, height: PLANK_H, zIndex: 3, cursor: done ? "default" : "pointer", animation: done ? "bg-glow 1.4s ease-in-out infinite" : undefined })}>
+      {/* the WHOLE plank (=1); tap to add a cut → distinct equal 1/N pieces on the bed */}
+      <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DECK_Y - PLANK_H, width: GAPW, height: PLANK_H, zIndex: 3, cursor: won || failed ? "default" : "pointer", animation: won ? "bg-glow 1.4s ease-in-out infinite" : undefined })}>
         {s.parts === 1 ? (
           <Plank x={0} y={0} w={GAPW} h={PLANK_H} tone="wood" label="1 whole" />
         ) : (
           Array.from({ length: s.parts }).map((_, i) => (
-            <div key={"pc" + i} style={{ animation: i === s.parts - 1 ? "bg-pop .3s ease-out" : undefined }}>
-              <Plank x={seg * i + 3} y={0} w={seg - 6} h={PLANK_H} tone={done ? "green" : "wood"} label={`1/${s.parts}`} />
+            <div key={"pc" + i} style={{ animation: failed ? `bg-fall .8s ease-in ${0.05 * i}s forwards` : i === s.parts - 1 ? "bg-pop .3s ease-out" : undefined }}>
+              <Plank x={seg * i + 3} y={0} w={seg - 6} h={PLANK_H} tone={won ? "green" : "wood"} label={`1/${s.parts}`} />
             </div>
           ))
         )}
       </div>
-      {s.dust && Array.from({ length: 4 }).map((_, i) => <div key={"d" + i} style={abs({ left: X0 + seg * (s.parts - 1) - 12 + i * 8, top: DECK_Y - PLANK_H - 12, width: 8, height: 8, borderRadius: "50%", background: C.woodLt, pointerEvents: "none", animation: "bg-dustA .34s ease-out forwards" })} />)}
-      {done && <Confetti />}
-      <Counter text={done ? "The whole plank is 1. Each equal piece is a unit fraction." : `so far: ${s.parts} part${s.parts > 1 ? "s" : ""}`} />
+      {/* gold aim-notch at 1/target so the child can size the FIRST piece to the goal */}
+      {!won && !failed && <div style={abs({ left: X0 + GAPW / target - 1.5, top: DECK_Y - PLANK_H - 26, width: 3, height: 26, background: C.gold, zIndex: 4 })} />}
+      {s.dust && !failed && Array.from({ length: 4 }).map((_, i) => <div key={"d" + i} style={abs({ left: X0 + seg * (s.parts - 1) - 12 + i * 8, top: DECK_Y - PLANK_H - 12, width: 8, height: 8, borderRadius: "50%", background: C.woodLt, pointerEvents: "none", animation: "bg-dustA .34s ease-out forwards" })} />)}
+      {won && <Confetti />}
+      <Counter over={failed} text={counter} />
+      {/* controls: cut, undo a cut, commit — the real decision is WHEN to stop */}
+      {!won && !failed && <div style={abs({ left: 0, right: 0, bottom: 16, zIndex: 8, display: "flex", gap: 12, justifyContent: "center", alignItems: "center" })}>
+        <button type="button" onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={{ ...cbtn(C.teal, "#eafcf6"), animation: "bg-bob 3s ease-in-out infinite" }}>✂ Cut</button>
+        {s.parts > 1 && <button type="button" onPointerDown={(e) => { e.stopPropagation(); uncut(); }} style={cbtn("rgba(255,252,244,.92)", "#a8461e")}>↩</button>}
+        <button type="button" onPointerDown={(e) => { e.stopPropagation(); commit(); }} style={{ ...cbtn(C.gold, "#4a3708"), boxShadow: "0 4px 0 #c4820c" }}>Use these pieces!</button>
+      </div>}
     </GorgeFrame>
   );
 }
@@ -429,15 +454,18 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
 export function CompareScene({ a = { n: 2, m: 1 }, b = { n: 4, m: 2 }, sound = true, orderText, onWin }: { a?: { n: number; m?: number }; b?: { n: number; m?: number }; sound?: boolean; orderText?: string; onWin?: () => void }) {
   const lenA = (a.m ?? 1) / a.n, lenB = (b.m ?? 1) / b.n;
   const correct: "a" | "b" | "same" = Math.abs(lenA - lenB) < 1e-9 ? "same" : lenA > lenB ? "a" : "b";
-  const { s, set, after } = useGame({ done: false, wrong: null as string | null });
+  const { s, set, after } = useGame({ phase: "ask" as "ask" | "win" | "fail", chosen: null as "a" | "b" | "same" | null, beat: 0 });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
+  const won = s.phase === "win", failed = s.phase === "fail";
+  // A wrong pick isn't free: the builder steps onto that plank and it CRACKS +
+  // tumbles into the gorge (real fail), then the round resets to try again.
   const pick = (c: "a" | "b" | "same") => {
-    if (s.done) return;
-    if (c === correct) { set({ done: true }); sfx("ding"); after(500, () => onWinRef.current?.()); }
-    else { set({ wrong: c }); sfx("nope"); after(600, () => set({ wrong: null })); }
+    if (s.phase !== "ask") return;
+    if (c === correct) { sfx("ding"); set({ phase: "win", chosen: c }); after(1500, () => onWinRef.current?.()); }
+    else { sfx("nope"); set({ phase: "fail", chosen: c }); after(1700, () => set({ phase: "ask", chosen: null })); }
   };
-  const done = s.done, sameWin = done && correct === "same";
+  const sameWin = won && correct === "same";
   // BOTH planks laid side by side on the SAME broken-bridge span, both anchored at 0
   // (front lane + back lane), so length is compared directly — never one floating above the other.
   const BACK = DECK_Y - PLANK_H - 24, FRONT = DECK_Y - PLANK_H;
@@ -445,28 +473,40 @@ export function CompareScene({ a = { n: 2, m: 1 }, b = { n: 4, m: 2 }, sound = t
     { key: "a", f: a, len: lenA, y: BACK, back: true },
     { key: "b", f: b, len: lenB, y: FRONT, back: false },
   ];
+  const title = won ? (correct === "same" ? "Same length. They are equal!" : "It holds! You read the length, not the number.")
+    : failed ? (s.chosen === "same" ? "Not the same. Look again at the lengths, then retry." : "Too short! That plank cracked. Try the other one.")
+    : orderText ?? "Which plank reaches further? Tap it. (or Same length)";
   return (
-    <GorgeFrame title={done ? (correct === "same" ? "Same length. They're equal!" : "Nice! You read the length, not the number.") : orderText ?? "Which plank reaches further? (or Same?)"} tone={done ? "ok" : "ink"}>
+    <GorgeFrame title={title} tone={won ? "ok" : "ink"}>
       {/* number-line bed = the whole (0 → 1) both lanes are measured against */}
-      <Characters mood={done ? "win" : s.wrong ? "wrong" : "idle"} />
+      <Characters mood={won ? "win" : failed ? "wrong" : "idle"} />
       <NumberLine den={2} ticks={false} />
       {/* left anchor post both lanes lie against */}
       <div style={abs({ left: X0 - 10, top: BACK - 8, width: 12, height: FRONT - BACK + PLANK_H + 12, borderRadius: 4, background: C.woodDk, zIndex: 3 })} />
       {rows.map((r) => {
-        const w = GAPW * r.len, hit = done ? undefined : () => pick(r.key), win = done && (correct === r.key || correct === "same");
+        const w = GAPW * r.len, win = won && (correct === r.key || correct === "same");
+        const cracked = failed && s.chosen === r.key;
         const ph = r.back ? PLANK_H - 6 : PLANK_H;
         return (
-          <div key={r.key} onPointerDown={hit ? (e) => { e.stopPropagation(); hit(); } : undefined} style={abs({ left: X0, top: sameWin ? FRONT : r.y, zIndex: r.back ? 3 : 4, cursor: done ? "default" : "pointer", transition: "top .5s cubic-bezier(.3,1.4,.5,1)", opacity: s.wrong === r.key ? .5 : 1, filter: win ? "drop-shadow(0 0 10px rgba(130,186,92,.9))" : r.back ? "brightness(.9)" : undefined, animation: s.wrong === r.key ? "bg-shake .5s" : undefined })}>
-            <Plank x={0} y={0} w={w} h={ph} tone={win ? "green" : "wood"} label={`${r.f.m ?? 1}/${r.f.n}`} />
+          <div key={r.key} onPointerDown={s.phase === "ask" ? (e) => { e.stopPropagation(); pick(r.key); } : undefined}
+            style={abs({ left: X0, top: sameWin ? FRONT : r.y, zIndex: r.back ? 3 : 4, cursor: s.phase === "ask" ? "pointer" : "default",
+              transition: "top .5s cubic-bezier(.3,1.4,.5,1)",
+              filter: win ? "drop-shadow(0 0 10px rgba(130,186,92,.9))" : r.back ? "brightness(.92)" : undefined,
+              animation: cracked ? "bg-fall .8s ease-in forwards" : s.phase === "ask" ? `bg-bob ${r.back ? 3.6 : 3.1}s ease-in-out infinite` : undefined })}>
+            <Plank x={0} y={0} w={w} h={ph} tone={win ? "green" : "wood"} />
             {/* division ticks (each 1/n of the whole) along the plank */}
             {Array.from({ length: r.f.n - 1 }).map((_, i) => <div key={i} style={abs({ left: (GAPW / r.f.n) * (i + 1) - 1, top: 2, width: 2, height: ph - 4, background: "rgba(124,74,30,.4)" })} />)}
+            {/* fraction label as a pill OVER the ticks, so a tick never splits the slash */}
+            <div style={abs({ inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" })}>
+              <span style={{ background: "rgba(58,35,18,.62)", color: "#fff8ec", fontWeight: 900, fontSize: 15, lineHeight: "18px", padding: "0 8px", borderRadius: 8 }}>{r.f.m ?? 1}/{r.f.n}</span>
+            </div>
           </div>
         );
       })}
-      {done && correct === "same" && <Confetti />}
-      {!done && (
-        <div style={abs({ left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center" })}>
-          <button type="button" onPointerDown={(e) => { e.stopPropagation(); pick("same"); }} style={{ border: "none", padding: "14px 38px", borderRadius: 999, background: s.wrong === "same" ? "#c0392b" : C.gold, color: "#4a3708", fontSize: 28, fontWeight: 800, boxShadow: "0 6px 0 #c4820c", cursor: "pointer", animation: s.wrong === "same" ? "bg-shake .5s" : "bg-bob 2.6s ease-in-out infinite" }}>Same length</button>
+      {won && <Confetti />}
+      {s.phase === "ask" && (
+        <div style={abs({ left: 0, right: 0, bottom: 24, display: "flex", justifyContent: "center" })}>
+          <button type="button" onPointerDown={(e) => { e.stopPropagation(); pick("same"); }} style={{ border: "none", padding: "13px 34px", borderRadius: 999, background: C.gold, color: "#4a3708", fontSize: 24, fontWeight: 800, boxShadow: "0 5px 0 #c4820c", cursor: "pointer", animation: "bg-bob 2.6s ease-in-out infinite" }}>Same length</button>
         </div>
       )}
     </GorgeFrame>
@@ -476,7 +516,7 @@ export function CompareScene({ a = { n: 2, m: 1 }, b = { n: 4, m: 2 }, sound = t
 /** Calm, non-interactive backdrop (mission / predict beats). */
 function AmbientScene({ orderText }: { orderText?: string }) {
   return (
-    <GorgeFrame title={orderText ?? "The Bridge Crew — span every gap with fractions"} tone="ink">
+    <GorgeFrame title={orderText ?? "The Bridge Crew: span every gap with fractions"} tone="ink">
       <NumberLine den={4} ticks={false} />
     </GorgeFrame>
   );
@@ -514,5 +554,6 @@ const KEYFRAMES = `
 @keyframes bg-shock {0%{opacity:.95;transform:scaleX(.2) scaleY(1)}100%{opacity:0;transform:scaleX(1.1) scaleY(2.6)}}
 @keyframes bg-plus {0%{opacity:0;transform:translateY(12px) scale(.7)}22%{opacity:1;transform:translateY(-2px) scale(1.06)}78%{opacity:1}100%{opacity:0;transform:translateY(-60px) scale(1)}}
 @keyframes bg-shake {0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bg-fall {0%{transform:translateY(0) rotate(0);opacity:1}14%{transform:translateY(-8px) rotate(-4deg)}100%{transform:translateY(210px) rotate(24deg);opacity:0}}
 @keyframes bg-conf {0%{opacity:1;transform:translateY(-16px) rotate(0)}100%{opacity:0;transform:translateY(230px) rotate(340deg)}}
 `;
