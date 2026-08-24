@@ -1880,7 +1880,9 @@ export function ProjectWorkspacePage() {
                     ) : bottomTab === "tips" ? (
                       <TipsPanel
                         stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
-                        tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string }[]).map((b) => b.teacherNote).filter((x): x is string => !!x)}
+                        tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
+                          .map((b) => ({ say: b.say, note: b.teacherNote }))
+                          .filter((t) => t.say || t.note)}
                       />
                     ) : (
                       <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
@@ -2238,7 +2240,7 @@ export function ProjectWorkspacePage() {
 // Teacher-only tips for the CURRENT step, one line per slide in the order she
 // teaches them. Plain, short, live-lesson guidance — never shown to a student
 // (the tab that mounts this is gated on focusTeacherAllowed).
-function TipsPanel({ tips, stepTitle }: { tips: string[]; stepTitle?: string }) {
+function TipsPanel({ tips, stepTitle }: { tips: { say?: string; note?: string }[]; stepTitle?: string }) {
   return (
     <div className="h-full overflow-y-auto px-4 py-3.5" style={{ background: "#fffdf7" }}>
       <div className="text-[11px] font-extrabold uppercase mb-2.5" style={{ color: "#b0864a", letterSpacing: "0.05em" }}>
@@ -2249,7 +2251,26 @@ function TipsPanel({ tips, stepTitle }: { tips: string[]; stepTitle?: string }) 
           {tips.map((tip, i) => (
             <li key={i} className="flex gap-2.5 items-start">
               <span className="shrink-0 inline-grid place-items-center rounded-full font-extrabold tabular-nums" style={{ width: 20, height: 20, fontSize: 11, background: "#f4e2bf", color: "#8a6a2f" }}>{i + 1}</span>
-              <span className="text-[13.5px] leading-relaxed" style={{ color: "#3a3320" }}>{tip}</span>
+              <span className="min-w-0">
+                {/* The beat's `say` is the READ-ALOUD script. On a stepFocus lesson
+                 *  it is rendered nowhere else (showNarration is codeLab-only and
+                 *  voice.speak is a no-op), so it was authored and then lost — 4.4k
+                 *  characters in the candy lesson alone. It belongs to the teacher,
+                 *  so it belongs here, beside the guidance rather than instead of it:
+                 *  `say` is what to READ, teacherNote is what to DO. */}
+                {tip.say ? (
+                  <span className="block text-[13.5px] leading-relaxed" style={{ color: "#3a3320" }}>
+                    <span className="font-extrabold" style={{ color: "#b0864a" }}>Read aloud · </span>
+                    <span style={{ fontStyle: "italic" }}>“{tip.say}”</span>
+                  </span>
+                ) : null}
+                {tip.note ? (
+                  <span className={`block text-[13px] leading-relaxed${tip.say ? " mt-1" : ""}`} style={{ color: tip.say ? "#6b6350" : "#3a3320" }}>
+                    {tip.say ? <span className="font-extrabold" style={{ color: "#b0864a" }}>Then · </span> : null}
+                    {tip.note}
+                  </span>
+                ) : null}
+              </span>
             </li>
           ))}
         </ol>

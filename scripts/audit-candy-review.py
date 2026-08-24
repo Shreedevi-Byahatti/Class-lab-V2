@@ -77,6 +77,10 @@ chk(41,"minor","recap sentence does not repeat 'learned' after the heading", 'Yo
 # teacherNote (the Tips tab next to Notes/Console) or on the slide itself.
 chk("all","structural","lesson is stepFocus -> `say` is not a rendered surface", J.get('sidebarMode')=='stepFocus' and J.get('showNarration') is not True,"lesson json")
 chk("all","structural","every beat carries a teacherNote for the Tips tab", all((b.get('teacherNote') or '').strip() for t in T for b in (t.get('theory') or {}).get('beats') or []),"all beats")
+PW=open('client/src/pages/ProjectWorkspacePage.tsx').read()
+chk("all","structural","no authored text is stranded — `say` is surfaced in the Tips tab", 'Read aloud · ' in PW and '.map((b) => ({ say: b.say, note: b.teacherNote }))' in PW,"TipsPanel")
+AS=open('api/_scripts/gen-candy-art.mjs').read()
+chk("8,12","structural","new story art is generated with a caption safe-zone", 'COMPOSITION RULE for wide story scenes' in AS,"gen-candy-art.mjs STYLE")
 
 # ── terminology sweep: "jar" must mean the manipulative only ──────────────
 chk("13-33","minor","'jar' never names a prize or a whole", 'jar for your wall' not in CS and not any('jar' in (b.get('say','') or '').lower() for t in T for b in (t.get('theory') or {}).get('beats') or []),"copy sweep")

@@ -113,8 +113,16 @@ function App() {
             {beats.map((b: any, i: number) => (
               <li key={i} style={{ display: "grid", gridTemplateColumns: "22px 1fr", gap: 10, alignItems: "start" }}>
                 <span style={{ width: 20, height: 20, borderRadius: 999, background: "#f4e2bf", color: "#8a6a2f", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800 }}>{i + 1}</span>
-                <span style={{ fontSize: 13.5, lineHeight: 1.55, color: b.teacherNote ? "#3a3320" : "#c0392b" }}>
-                  {b.teacherNote || "⚠ no teacherNote — this slide gives the teacher nothing"}
+                <span style={{ minWidth: 0 }}>
+                  {b.say ? (
+                    <span style={{ display: "block", fontSize: 13.5, lineHeight: 1.55, color: "#3a3320" }}>
+                      <b style={{ color: "#b0864a" }}>Read aloud · </b>
+                      <i>“{b.say}”</i>
+                    </span>
+                  ) : null}
+                  <span style={{ display: "block", marginTop: b.say ? 4 : 0, fontSize: 13, lineHeight: 1.55, color: b.teacherNote ? (b.say ? "#6b6350" : "#3a3320") : "#c0392b" }}>
+                    {b.teacherNote ? <>{b.say ? <b style={{ color: "#b0864a" }}>Then · </b> : null}{b.teacherNote}</> : "⚠ no teacherNote"}
+                  </span>
                 </span>
               </li>
             ))}

@@ -23,6 +23,8 @@ const onlyTask = params.get("task");
 const LESSONS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower };
 const lessonId = params.get("lesson") ?? "pizza-fractions";
 const project = LESSONS[lessonId] ?? pizza;
+/* ProjectWorkspacePage.tsx:1477 */
+const NARRATION = project.sidebarMode === "codeLab" || project.showNarration === true;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Beat = any;
@@ -74,7 +76,9 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
     body = <LearnBoard variant={beat.figure.variant} />;
   } else if (beat.figure) {
     kind = "concept";
-    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={beat.say} />;
+    // derive narration the way production does, or this harness shows text the
+    // lesson never renders AND shrinks the figure slot that depends on it
+    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={NARRATION ? beat.say : undefined} />;
   } else {
     kind = "caption";
     body = (
