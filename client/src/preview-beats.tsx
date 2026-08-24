@@ -11,11 +11,20 @@ import "./fonts-noto-emoji.css";
 import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ExplainerSlide, QuestionPanel, ImageSlide } from "@/components/concepts/ConceptBeats";
-import project from "@/data/projects/pizza-fractions.json";
+import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
+import { LearnBoard } from "@/components/concepts/LearnBoard";
+import pizza from "@/data/projects/pizza-fractions.json";
+import candy from "@/data/projects/candy-shop-combos.json";
+import tower from "@/data/projects/maya-tower-crew.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+const LESSONS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower };
+const lessonId = params.get("lesson") ?? "pizza-fractions";
+const project = LESSONS[lessonId] ?? pizza;
+/* ProjectWorkspacePage.tsx:1477 */
+const NARRATION = project.sidebarMode === "codeLab" || project.showNarration === true;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Beat = any;
@@ -62,6 +71,14 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
   } else if (beat.explainer) {
     kind = "concept";
     body = <ExplainerSlide {...beat.explainer} />;
+  } else if (beat.figure?.kind === "learnBoard") {
+    kind = "concept";
+    body = <LearnBoard variant={beat.figure.variant} />;
+  } else if (beat.figure) {
+    kind = "concept";
+    // derive narration the way production does, or this harness shows text the
+    // lesson never renders AND shrinks the figure slot that depends on it
+    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={NARRATION ? beat.say : undefined} />;
   } else {
     kind = "caption";
     body = (
@@ -72,12 +89,12 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
   }
   return (
     <div style={{ marginBottom: 26 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: "#b6bcc6", marginBottom: 6, textTransform: "uppercase", letterSpacing: ".04em" }}>
+      <div style={{ fontSize: 12, fontWeight: 800, color: "#64748b", marginBottom: 6, textTransform: "uppercase", letterSpacing: ".04em" }}>
         {taskId} · beat {i} · {beat.type ?? kind}
       </div>
       <Frame>{body}</Frame>
-      {kind !== "question" && kind !== "image" && beat.caption ? (
-        <div style={{ maxWidth: 820, margin: "8px auto 0", textAlign: "center", fontSize: 17, fontWeight: 800, color: "#e6e6e6" }}>
+      {kind !== "question" && kind !== "image" && kind !== "concept" && beat.caption ? (
+        <div style={{ maxWidth: 820, margin: "8px auto 0", textAlign: "center", fontSize: 17, fontWeight: 800, color: "#0f172a" }}>
           {beat.caption}
         </div>
       ) : null}
@@ -89,18 +106,18 @@ function App() {
   const tasks: Task[] = (project as Task).tasks.filter((t: Task) => !onlyTask || t.id === onlyTask);
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
-      <h1 style={{ fontSize: 18 }}>Fraction Pizzeria — every slide in the production card frame (maxHeight 420, overflow hidden)</h1>
-      <p className="sub" style={{ color: "#8a8f98", fontSize: 13 }}>If content is cut off at the bottom of a card, it clips for the child too.</p>
+      <h1 style={{ fontSize: 18 }}>{(project as Task).title} — every slide in the production card frame (maxHeight 420, overflow hidden)</h1>
+      <p className="sub" style={{ color: "#64748b", fontSize: 13 }}>If content is cut off at the bottom of a card, it clips for the child too.</p>
       {tasks.map((t) => (
         <section key={t.id} style={{ marginBottom: 34 }}>
-          <h2 style={{ fontSize: 15, color: "#e6e6e6", borderTop: "1px solid #2a2f3a", paddingTop: 12 }}>
+          <h2 style={{ fontSize: 15, color: "#0f172a", borderTop: "1px solid #cbd5e1", paddingTop: 12 }}>
             {t.id} — “{t.title}” · {t.stepType}/{t.stageType} · {t.estimatedMinutes}m
           </h2>
           {(t.theory?.beats ?? []).map((b: Beat, i: number) => (
             <BeatCard key={i} beat={b} i={i} taskId={t.id} />
           ))}
           {t.stageConfig ? (
-            <div style={{ fontSize: 12, color: "#8a8f98", marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "#475569", marginTop: 4 }}>
               ▶ playable scene: {t.stageConfig.scene} — “{t.stageConfig.orderText ?? ""}”
             </div>
           ) : null}

@@ -839,7 +839,7 @@ const TheoryFigure = z.union([
   // Number-bond figures (Tiny's Candy Shop): a ten-frame, a part-part-whole
   // "cherry", and a staircase of a number's whole bond family (for the prove-it
   // completeness visual). `a`/`b` are the two parts; `filled` rungs are revealed.
-  z.object({ kind: z.literal("tenFrame"), frame: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative().optional() }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
+  z.object({ kind: z.literal("tenFrame"), frame: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative().optional(), extra: z.number().int().nonnegative().max(9).optional(), extraFilled: z.number().int().nonnegative().max(9).optional() }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
   z.object({ kind: z.literal("bondCherry"), whole: z.number().int().nonnegative(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative() }).refine((f) => f.a + f.b === f.whole, { message: "bondCherry: a + b must equal whole" }),
   z.object({ kind: z.literal("bondStaircase"), whole: z.number().int().positive(), filled: z.number().int().nonnegative().optional() }),
   // A cohesive candy-shop worked example: a candy ten-frame + the bond cherry +
@@ -859,6 +859,10 @@ const TheoryFigure = z.union([
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
+  /** Move the caption band to the TOP of this beat's art. The band is bounded
+   *  and translucent, but art whose subject sits low still reads better with the
+   *  caption in the (usually empty) sky. Default "bottom". */
+  captionPlacement: z.enum(["bottom", "top"]).optional(),
   /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG
    *  is still a placeholder. */
@@ -898,7 +902,7 @@ const TheoryBeat = z.object({
     .object({
       term: z.string().optional(),
       image: z.string().optional(),
-      /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
+  /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
        *  place-value house style): flat SVG drawn from the shared primitives,
        *  shown in the explainer's visual slot. Free-form key (a bad key renders
        *  nothing rather than crashing a live classroom). */

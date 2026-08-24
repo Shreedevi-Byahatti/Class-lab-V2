@@ -8,7 +8,7 @@
  * art (onboard-flavors / onboard-help) generated to keep Tiny consistent — see
  * api/_scripts/gen-candy-art.mjs. No apron-handoff beat (that is Nonna's Pizzeria).
  *
- * Arc: festival night -> the whole forest lines up -> the secret is TWO flavours
+ * Arc: festival night -> the whole forest lines up -> the secret is TWO PARTS
  * in every box (a number bond) -> one tiny mouse, a mountain of orders -> help
  * Tiny fill every box and start the party.
  */
@@ -32,7 +32,7 @@ export const CANDY_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/candy/onboard-flavors.jpg",
-    caption: "Every box mixes two flavors into one whole!",
+    caption: "Two parts come together to make one whole!",
     narration: "",
     emoji: "🍬",
     bg: "linear-gradient(180deg, #0e1430 0%, #3b2a6a 45%, #5b8def 100%)",

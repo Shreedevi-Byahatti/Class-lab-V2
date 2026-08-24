@@ -15,7 +15,7 @@ if (!FAL_KEY) { console.error("no FAL_KEY in api/.env"); process.exit(1); }
 fal.config({ credentials: FAL_KEY });
 
 const STYLE =
-  "A high-quality, warm, smooth rounded 3D cartoon illustration in the style of a modern animated children's movie — soft global illumination, gentle depth of field, cinematic warm lighting with a soft rim light and a golden glow, glossy friendly shading, cozy and inviting, rich detailed background, a wide 16:9 scene for a 7-year-old child; VERY IMPORTANT: absolutely NO text, NO letters, NO numbers, NO words, NO signage, NO watermark anywhere.";
+  "A high-quality, warm, smooth rounded 3D cartoon illustration in the style of a modern animated children's movie — soft global illumination, gentle depth of field, cinematic warm lighting with a soft rim light and a golden glow, glossy friendly shading, cozy and inviting, rich detailed background, a wide 16:9 scene for a 7-year-old child; VERY IMPORTANT: absolutely NO text, NO letters, NO numbers, NO words, NO signage, NO watermark anywhere. COMPOSITION RULE for wide story scenes: keep every face, character and important object clear of the BOTTOM 20% of the frame — a caption band is drawn over that strip in the product. Put ground, floor, table or plain background there instead.";
 const MAYA = "Maya, a cheerful young girl construction-site engineer with warm brown skin, big friendly eyes and dark hair in two neat braids, wearing a bright yellow hard hat, an orange hi-vis safety vest over a teal t-shirt and blue denim dungarees";
 const SAM = "Sam, a friendly young boy building inspector with light tan skin and short curly black hair, wearing a clean white hard hat and a teal inspector vest, holding a small wooden clipboard";
 
