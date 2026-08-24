@@ -59,7 +59,7 @@
             "say": "Here's your mission, chef. Take one WHOLE pizza and cut it into EQUAL parts: first halves, then fourths. Then learn to NAME each part, like one half. Ready? Tie on your apron!",
             "explainer": {
               "term": "Today you will learn",
-              "text": "Take a **whole** pizza and cut it into **equal parts** — parts exactly the same size. That is what makes it fair.\\nThen name each part: **1/2** (one half) or **1/4** (one fourth)."
+              "text": "Take a **whole** pizza and cut it into **equal parts** — parts exactly the same size. That is what makes it fair.\nThen name each part: **1/2** (one half) or **1/4** (one fourth)."
             },
             "teacherNote": "Read this objective aloud and leave it up for a beat, it is the lesson's 'I can…' statement. You'll circle back to it in the final celebration."
           },
@@ -253,7 +253,7 @@
             "type": "concept",
             "explainer": {
               "term": "Fourths (quarters) 🍕🍕🍕🍕",
-              "text": "4 people sharing **one** pizza equally means **4 equal parts**, and each part is **1/4 (one fourth)**.\\nThe **bottom** number (denominator) says how many equal parts the whole is cut into — here, **4**.\\nThe **top** number says how many parts we take — here, **1**.\\n**1/4** is one of 4 equal steps from 0 to 1, so it sits at the **first mark**.",
+              "text": "4 people sharing **one** pizza equally means **4 equal parts**, and each part is **1/4 (one fourth)**.\nThe **bottom** number (denominator) says how many equal parts the whole is cut into — here, **4**.\nThe **top** number says how many parts we take — here, **1**.\n**1/4** is one of 4 equal steps from 0 to 1, so it sits at the **first mark**.",
               "model": {
                 "n": 4,
                 "m": 1
@@ -328,7 +328,7 @@
             "type": "concept",
             "explainer": {
               "term": "More cuts = smaller pieces 🍕",
-              "text": "Both pizzas are the **same size**. When you cut the same pizza into **more** pieces, each piece gets **smaller**.\\nSo **1/4 is bigger than 1/8**, even though 8 is a bigger number than 4.\\nOn the number line, **1/4** is farther from 0 than **1/8**.",
+              "text": "Both pizzas are the **same size**. When you cut the same pizza into **more** pieces, each piece gets **smaller**.\nSo **1/4 is bigger than 1/8**, even though 8 is a bigger number than 4.\nOn the number line, **1/4** is farther from 0 than **1/8**.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -407,11 +407,11 @@
             "type": "concept",
             "explainer": {
               "term": "**1/4** of the pizza 🍕",
-              "text": "The pizza is cut into **4 equal slices**. **1/4** means **1** of those **4** slices.\\nThe bottom number says how many equal slices the whole is cut into. The top number says how many we take.",
+              "text": "The pizza is cut into **4 equal slices**. **1/4** means **1** of those **4** slices.\nThe bottom number says how many equal slices the whole is cut into. The top number says how many we take.",
               "model": {
                 "n": 4,
                 "m": 1,
-                "word": "one fourth"
+                "topping": "olive"
               }
             },
             "teacherNote": "Name both numbers: bottom = how many equal slices the whole has (4), top = how many we take (1). Point at the one slice."
@@ -448,11 +448,12 @@
             "say": "Here's the other number in a fraction. The BOTTOM number says how many equal parts the whole is cut into. The TOP number, called the numerator, says how many of those parts you are counting. Cut into 4, count 3 of them: that's 3/4.",
             "explainer": {
               "term": "The numerator: how many parts you took",
-              "text": "A fraction has two numbers. The **bottom** (denominator) = how many equal parts in the whole.\\nThe **top** (numerator) = how many of those parts we count.\\n1 slice out of 4 is left, so **1/4** is left — and **3/4** was eaten.",
+              "text": "A fraction has two numbers. The **bottom** (denominator) = how many equal parts in the whole.\nThe **top** (numerator) = how many of those parts we count.\n1 slice out of 4 is left, so **1/4** is left — and **3/4** was eaten.",
               "model": {
                 "n": 4,
-                "m": 3,
-                "word": "three fourths"
+                "m": 1,
+                "eaten": 3,
+                "word": "one fourth"
               },
               "numberLine": {
                 "ticks": 4,
@@ -541,10 +542,11 @@
             "type": "concept",
             "explainer": {
               "term": "A fair fourth for each kid 🍕",
-              "text": "4 kids sharing **one whole** pizza equally means we cut it into **4 equal parts**, and each kid gets one part: **1/4**.\\nAll four parts together are **4/4** — and **4/4 is one whole pizza**.",
+              "text": "4 kids sharing **one whole** pizza equally means we cut it into **4 equal parts**, and each kid gets one part: **1/4**.\nAll four parts together are **4/4** — and **4/4 is one whole pizza**.",
               "model": {
                 "n": 4,
-                "m": 1
+                "m": 4,
+                "word": "four fourths"
               }
             },
             "teacherNote": "PHASE 5: SEE IT: number of sharers = the denominator. Four 1/4 shares rebuild the whole (1/4 + 1/4 + 1/4 + 1/4 = 1). No thirds, halves/fourths only."
@@ -621,7 +623,7 @@
           {
             "type": "concept",
             "explainer": {
-              "text": "One pizza, **4 equal slices**. Pepperoni takes **2** of them — and 2 of 4 slices IS **one half**.\\nMushroom takes **1/4**, olive takes **1/4**.\\n**1/2 + 1/4 + 1/4 = 1 whole pizza.**",
+              "text": "One pizza, **4 equal slices**. Pepperoni takes **2** of them — and 2 of 4 slices IS **one half**.\nMushroom takes **1/4**, olive takes **1/4**.\n**1/2 + 1/4 + 1/4 = 1 whole pizza.**",
               "example": {
                 "title": "1/2 + 1/4 + 1/4 = 1 whole",
                 "steps": [
@@ -827,7 +829,7 @@
             "say": "Rewind to the very start. SliceBot bragged that the pizza cut into 8 gives the bigger slice. Back then, you took a guess. Now you KNOW: 1/4 is bigger than 1/8, because more cuts make smaller pieces, and 1/4 sits farther from 0 on the number line. You don't just guess anymore, you can PROVE it.",
             "explainer": {
               "term": "You beat SliceBot's trick 🏆",
-              "text": "At the **start** you guessed. Now you can **prove** it: **1/4 is bigger than 1/8**.\\nWhen the whole is the same, cutting it into **more equal parts** makes each part **smaller**.",
+              "text": "At the **start** you guessed. Now you can **prove** it: **1/4 is bigger than 1/8**.\nWhen the whole is the same, cutting it into **more equal parts** makes each part **smaller**.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [

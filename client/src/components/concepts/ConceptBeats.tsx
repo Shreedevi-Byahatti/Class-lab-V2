@@ -1220,7 +1220,7 @@ export function ExplainerSlide({
   image?: string;
   /** A Blockly serialization rendered as the REAL palette block(s). */
   blocks?: unknown;
-  model?: { n: number; m?: number; word?: string };
+  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni" };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
   counter?: { label: string; n?: number };
@@ -1237,8 +1237,12 @@ export function ExplainerSlide({
           <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
+      {/* pre-line: an authored line break becomes a real one. The review asked
+          repeatedly for explanation text to be broken one step per line — Grade
+          2/3 readers lose their place in a solid block — and without this the
+          break rendered as a literal backslash-n in front of the child. */}
       {text ? (
-        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)", textWrap: "balance" }}>{renderCaption(text)}</p>
+        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
       ) : null}
 
       {image ? (
@@ -1267,12 +1271,12 @@ export function ExplainerSlide({
           · numberLine only      → the number line alone (e.g. the 1/4-vs-1/8 compare). */}
       {model && numberLine ? (
         <div className="flex items-center justify-center gap-5 flex-wrap">
-          <EqualPartsPizza n={model.n} shaded={mm} size={104} labelParts />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={104} labelParts />
           <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
         </div>
       ) : model ? (
         <div className="flex items-center justify-center gap-5">
-          <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={108} labelParts />
           <div className="flex flex-col items-start gap-1.5">
             <div className="flex items-baseline gap-2">
               <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>

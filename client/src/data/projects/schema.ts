@@ -886,7 +886,7 @@ const TheoryBeat = z.object({
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
-      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional(), eaten: z.number().int().nonnegative().optional(), topping: z.enum(["olive","mushroom","pepperoni"]).optional() }).optional(),
       /** A 0—1 NUMBER LINE: a fraction shown as a NUMBER with a home on the line
        *  (Grade-3 3.NF.A.2). `ticks` sets the equal intervals; up to two `marks`
        *  plot dots (e.g. 1/4 and 1/8 on ONE line, so 1/4 is visibly farther). */
