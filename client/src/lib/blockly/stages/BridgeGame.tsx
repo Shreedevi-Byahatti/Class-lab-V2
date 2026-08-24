@@ -237,7 +237,7 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
  *  loop; an inner img carries a one-shot REACT hop that replays on each interaction
  *  (bump `reactKey`). Splitting them keeps the sprite seated on its ledge either way. */
 function Characters({ mood = "idle", reactKey = 0, hideBuilder = false }: { mood?: "idle" | "work" | "win" | "wrong"; reactKey?: number; hideBuilder?: boolean }) {
-  const builder = mood === "win" ? "builder-cheer.png" : "builder-idle.png";
+  const builder = mood === "win" ? "builder-cheer.png" : mood === "work" ? "builder-work.png" : "builder-idle.png";
   const bAnim =
     mood === "win" ? "bg-cheer .55s ease-in-out infinite" :
     mood === "wrong" ? "bg-shake .5s ease-in-out both" :
@@ -355,7 +355,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
         <div style={abs({ left: goalX - 25, top: DECK_Y - PLANK_H - 58, width: 50, height: 24, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, color: "#4a3708", zIndex: 5, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
       </>}
       {/* PAYOFF: the builder walks the finished span to the goal flag */}
-      {s.walk && <img src={SPR + "builder-cheer.png"} alt="" draggable={false} style={abs({ left: s.crossed ? goalX - 34 : 96, top: DECK_Y - PLANK_H - 100, height: 104, zIndex: 10, transition: "left 1.35s ease-in-out", animation: "bg-bob .5s ease-in-out infinite", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.35))" })} />}
+      {s.walk && <img src={SPR + "builder-jump.png"} alt="" draggable={false} style={abs({ left: s.crossed ? goalX - 34 : 96, top: DECK_Y - PLANK_H - 100, height: 104, zIndex: 10, transition: "left 1.35s ease-in-out", animation: "bg-bob .5s ease-in-out infinite", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.35))" })} />}
       {reached && <Confetti />}
       {target != null && <Counter over={s.over != null} text={counterText} />}
       {/* pick mode: choose the target first */}
