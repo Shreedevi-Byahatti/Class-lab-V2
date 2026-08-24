@@ -128,7 +128,7 @@
     },
     {
       "id": "bellas-order",
-      "title": "Bella's box",
+      "title": "Bella's candy order",
       "stepType": "guided",
       "stageType": "candy",
       "track": "core",
@@ -181,7 +181,7 @@
           {
             "type": "concept",
             "caption": "One number, **MANY** ways! 🌈",
-            "say": "A number has lots of ways to make it! For 5: an empty tray and 5, or 1 and 4, or 2 and 3. And what about 3 and 2? That's the SAME two friends, just swapped seats, so it isn't a NEW way. A new way needs a different PAIR.",
+            "say": "A number has many ways to make it! For 5: an empty tray and 5, or 1 and 4, or 2 and 3. And what about 3 and 2? That is the SAME pair as 2 and 3, just swapped, so it is not a NEW way. A new way needs a different PAIR.",
             "figure": {
               "kind": "bondStaircase",
               "whole": 5,
@@ -249,7 +249,7 @@
           {
             "type": "concept",
             "caption": "🎵 The **friends of ten**!",
-            "say": "Ten has special friends. Sing them like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5! Knowing the friends of ten helps you build every big number tonight.",
+            "say": "Ten has special friends. Sing them like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5! See the pattern? One part goes up by 1 and the other goes down by 1. And 6 and 4 is the SAME pair as 4 and 6, just swapped, so it is not a new way. Knowing the friends of ten helps you build every big number tonight.",
             "figure": {
               "kind": "bondStaircase",
               "whole": 10,
@@ -259,8 +259,8 @@
           },
           {
             "type": "question",
-            "caption": "**6** candies are in. How many **more** make **10**?",
-            "say": "Remy's tray shows 6. Count the empty boxes. How many more?",
+            "caption": "How many **more** do you need to make **10**?",
+            "say": "Remy's tray shows 6. Count the empty boxes. How many more do you need to make 10?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
@@ -323,8 +323,8 @@
           },
           {
             "type": "question",
-            "caption": "Finn has **7**. How many more make **10**? Count on!",
-            "say": "One part is already here, 7. The whole box needs 10. Don't start again, count ON from 7: 8, 9, 10. How many more does Finn need?",
+            "caption": "Finn has **7**. Find the **missing part** — how many more make **10**?",
+            "say": "One part is already here, 7. The whole box needs 10. The other part is missing! Don't start again, count ON from 7: 8, 9, 10. How many more does Finn need?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
@@ -334,18 +334,18 @@
               {
                 "label": "3 more",
                 "correct": true,
-                "feedback": "Yes! 7 and 3 make 10. Count on: 8, 9, 10."
+                "feedback": "Yes! 7 + 3 = 10."
               },
               {
                 "label": "7 more",
                 "correct": false,
-                "feedback": "Don't start again. Count ON from 7: 8, 9, 10. That is 3 more.",
+                "feedback": "Start at 7 and count on: 8, 9, 10. That's 3 more!",
                 "misconception": "counts all from 1 or repeats the known part"
               },
               {
                 "label": "4 more",
                 "correct": false,
-                "feedback": "Count ON from 7: 8, 9, 10. That is 3 more, not 4.",
+                "feedback": "Start at 7 and count on: 8, 9, 10. That's 3 more!",
                 "misconception": "off by one when counting on to ten"
               }
             ],
@@ -441,7 +441,8 @@
         "customer": "poppy",
         "target": 13,
         "phases": 1,
-        "frame": 20
+        "frame": 20,
+        "doneText": "13! That is a whole ten and 3 more. 10 + 3 = 13."
       },
       "conceptIds": [
         "number-bonds",
@@ -472,7 +473,7 @@
           {
             "type": "concept",
             "caption": "Find **every pair** — go in order! 🏆",
-            "say": "A number's family is EVERY way to make it. Even an empty tray counts, an empty tray and 5 still makes 5! Go IN ORDER so you know you found them all: 0 and 5, 1 and 4, 2 and 3. When your wall is full, you win!",
+            "say": "A number's family is EVERY pair of parts that makes it. Even an empty tray counts, an empty tray and 5 still makes 5! Go IN ORDER so you know you found them all: 0 and 5, 1 and 4, 2 and 3. Remember, 3 and 2 is the SAME pair as 2 and 3. When your wall is full, you win!",
             "figure": {
               "kind": "bondStaircase",
               "whole": 5,
@@ -595,8 +596,8 @@
           },
           {
             "type": "question",
-            "caption": "A full **ten** and **2 more**. What number?",
-            "say": "The ten-frame is full, that is 10. Two more candies sit below. What number is that?",
+            "caption": "What number is **10** and **2 more**?",
+            "say": "What number is ten and 2 more?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,

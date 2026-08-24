@@ -639,12 +639,16 @@ function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number })
 function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
   const rungs = Math.floor(whole / 2) + 1;
   const W = 480;
-  const rowH = 30, top = 40;
-  const H = top + rungs * rowH + 42; // room for two caption lines
+  // The figure slot in a concept slide caps at 250px (FigureSlide), so the taller
+  // staircases must shrink rather than clip: tiles slim down past 4 rungs, and the
+  // gutter stays a constant 10px so the +1 / -1 markers always have room.
+  const tileH = rungs > 4 ? 20 : 24;
+  const rowH = tileH + 10, top = 40;
+  const H = top + rungs * rowH + 24;
   const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
     <g>
-      <rect x={x} y={y} width={30} height={24} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
-      <text x={x + 15} y={y + 17} textAnchor="middle" fontSize={14} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+      <rect x={x} y={y} width={30} height={tileH} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + 15} y={y + tileH / 2 + 5} textAnchor="middle" fontSize={tileH > 22 ? 14 : 12.5} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
     </g>
   );
   return (
@@ -658,17 +662,31 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
           return (
             <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
               <Tile x={x0} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
-              <text x={x0 + 46} y={y + 17} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
+              <text x={x0 + 46} y={y + tileH / 2 + 4} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
               <Tile x={x0 + 62} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
-              {lit && <text x={x0 + 104} y={y + 17} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+              {lit && <text x={x0 + 104} y={y + tileH / 2 + 4.5} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
             </g>
           );
         })}
-        {/* Names the relationship (part + part = whole) instead of only instructing
-            the child to hunt, and settles the question the staircase raises but never
-            answered: a swapped pair is the SAME pair, which is why 5 has 3 rungs. */}
-        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 25} text="One whole, many pairs of parts: part + part = whole." /></g>
-        <g style={fx("ld-rise", 0.26 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text={`${whole - 1} and 1 is the same pair as 1 and ${whole - 1} — not a new way.`} /></g>
+        {/* The +1 / -1 pattern between consecutive rungs — the structure BEHIND the
+            list. Going down the staircase one part grows by 1 while the other shrinks
+            by 1, which is why the pairs come in this order and why the list is
+            complete. Drawn only between two revealed rungs. */}
+        {Array.from({ length: Math.max(0, Math.min(filled, rungs) - 1) }, (_, k) => {
+          const x0 = W / 2 - 96 + k * 7;
+          const yGap = top + k * rowH + tileH + (rowH - tileH) / 2 + 3.5;
+          return (
+            <g key={`d${k}`} style={fx("ld-pop", 0.3 + k * 0.09)}>
+              <text x={x0 + 18} y={yGap} textAnchor="middle" fontSize={10} fontWeight="900" fill={CF.pink}>+1</text>
+              <text x={x0 + 80} y={yGap} textAnchor="middle" fontSize={10} fontWeight="900" fill={CF.blue}>−1</text>
+            </g>
+          );
+        })}
+        {/* Names the relationship the picture shows, instead of only instructing the
+            child to hunt. The "a swapped pair is the same pair" point lives in each
+            beat's read-aloud — the figure's height budget is 250px and prose here
+            clips the staircase instead. */}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 8} text="One whole, many pairs of parts: part + part = whole." /></g>
       </svg>
     </Frame>
   );
@@ -800,7 +818,7 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
  *  a short caption below (the teacher reads `say` aloud). Keeps the learning
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
  *  so it isn't scaled up. */
-function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
+export function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
   // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
   // centered, fills the board (inset-0), NO background/box of its own, title + say in
   // --ctp- design tokens, and a MODEST supporting figure that never dominates.

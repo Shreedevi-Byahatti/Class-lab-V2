@@ -60,9 +60,9 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
   // Each goal names its MATHEMATICS, not just its topic: "Number bonds" alone tells a
   // teacher scanning this board nothing about what the child will be able to do.
   const CONCEPTS = [
-    { label: "Number bonds", sub: "Two parts make a whole", accent: G, Diag: Bond },
-    { label: "Friends of ten", sub: "Two parts that make 10", accent: B, Diag: Ten },
-    { label: "Missing part", sub: "Find the part that is missing", accent: P, Diag: Missing },
+    { label: "Number bonds", sub: "Find two parts that make a whole", accent: G, Diag: Bond },
+    { label: "Friends of ten", sub: "Find two parts that make 10", accent: B, Diag: Ten },
+    { label: "Missing part", sub: "Find the missing part", accent: P, Diag: Missing },
   ];
   // Tiles FLEX-SHRINK (flex:1 1 0, minWidth:0) so the 3-tile row fits any panel
   // width — the slide's design width scales with panel aspect ratio, so a fixed
