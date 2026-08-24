@@ -26,6 +26,10 @@ export type BridgeConfig = {
   pick?: boolean;
   orderText?: string;
   sound?: boolean;
+  /** Guided-practice sequence: run these puzzles back-to-back in ONE step. The
+   *  child advances to the next on each win; the step completes after the last.
+   *  When present, the top-level scene fields are ignored. */
+  puzzles?: Omit<BridgeConfig, "puzzles">[];
 };
 
 const NOOP: StageHandlers = {
@@ -38,13 +42,34 @@ export const BridgeStage = forwardRef<MazeStageRef, { config: BridgeConfig; onWi
   function BridgeStage({ config, onWin }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
+    const [idx, setIdx] = useState(0);
+    const seq = config.puzzles && config.puzzles.length ? config.puzzles : null;
     const solve = useCallback(() => { if (wonRef.current) return; wonRef.current = true; onWin?.(); }, [onWin]);
-    const reset = useCallback(() => { wonRef.current = false; setResetKey((k) => k + 1); }, []);
+    const reset = useCallback(() => { wonRef.current = false; setIdx(0); setResetKey((k) => k + 1); }, []);
     useImperativeHandle(ref, () => ({ handlers: NOOP, reset, getResult: () => (wonRef.current ? "win" : "running") }), [reset]);
 
+    // Single puzzle (unchanged behaviour).
+    if (!seq) {
+      return (
+        <div className="relative w-full h-full overflow-hidden">
+          <BridgeGameScene key={resetKey} {...config} onWin={solve} />
+        </div>
+      );
+    }
+
+    // Guided-practice: 3 puzzles back-to-back in one step. Winning a puzzle
+    // advances to the next; the step completes (solve) after the last.
+    const cur = seq[Math.min(idx, seq.length - 1)];
+    const advance = () => { if (idx < seq.length - 1) setIdx((i) => i + 1); else solve(); };
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <BridgeGameScene key={resetKey} {...config} onWin={solve} />
+        <BridgeGameScene key={`${resetKey}-${idx}`} {...cur} onWin={advance} />
+        {/* progress dots: done (green) · current (amber) · to-do (faint) */}
+        <div className="absolute left-1/2 flex items-center gap-1.5" style={{ top: 10, transform: "translateX(-50%)", zIndex: 30 }}>
+          {seq.map((_, i) => (
+            <span key={i} style={{ width: 10, height: 10, borderRadius: 999, background: i < idx ? "#82ba5c" : i === idx ? "#f2a33c" : "rgba(120,110,90,.35)", boxShadow: "0 1px 2px rgba(0,0,0,.25)", transition: "background .3s" }} />
+          ))}
+        </div>
       </div>
     );
   },

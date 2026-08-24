@@ -1,7 +1,7 @@
 import "./index.css";
 import { createRoot } from "react-dom/client";
 import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
-import { BridgeGameScene } from "@/lib/blockly/stages/BridgeGame";
+import { BridgeStage } from "@/lib/blockly/stages/BridgeStage";
 import L2 from "@/data/projects/bridge-builder.json";
 
 /* Local, DB-free walkthrough of the Grade-4 lesson. Each task renders the REAL
@@ -38,9 +38,9 @@ function TaskCard({ pid, task, i }: { pid: string; task: any; i: number }) {
       </div>
       {isBridge && (
         <div style={{ padding: 10, borderTop: "1px dashed #cbd5e1" }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#059669", marginBottom: 5 }}>▶ interactive · scene: {task.stageConfig.scene} {JSON.stringify(task.stageConfig).replace(/[{}"]/g, "").replace("scene:" + task.stageConfig.scene, "").replace(/,+/g, " ").trim()}</div>
+          <div style={{ fontSize: 11, fontWeight: 800, color: "#059669", marginBottom: 5 }}>▶ interactive · {task.stageConfig.puzzles ? `${task.stageConfig.puzzles.length} puzzles in one step` : `scene: ${task.stageConfig.scene}`}</div>
           <div style={{ width: "100%", aspectRatio: "1200 / 726", borderRadius: 10, overflow: "hidden", boxShadow: "0 4px 14px rgba(0,0,0,.2)" }}>
-            <BridgeGameScene {...(task.stageConfig as any)} sound={false} />
+            <BridgeStage config={{ ...task.stageConfig, sound: false } as any} />
           </div>
         </div>
       )}

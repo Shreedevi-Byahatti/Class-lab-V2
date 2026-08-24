@@ -106,21 +106,10 @@
         ]
       },
       {
-        "id": "cut-plank",
+        "id": "s1-puzzles",
         "conceptIds": [
           "equal-parts",
-          "fractions"
-        ]
-      },
-      {
-        "id": "match-half",
-        "conceptIds": [
-          "equivalent-fractions"
-        ]
-      },
-      {
-        "id": "match-chain",
-        "conceptIds": [
+          "fractions",
           "equivalent-fractions"
         ]
       },
@@ -144,19 +133,7 @@
         ]
       },
       {
-        "id": "longer-numerator",
-        "conceptIds": [
-          "compare-fractions"
-        ]
-      },
-      {
-        "id": "longer-denominator",
-        "conceptIds": [
-          "compare-fractions"
-        ]
-      },
-      {
-        "id": "benchmark-half",
+        "id": "s2-puzzles",
         "conceptIds": [
           "compare-fractions"
         ]
@@ -180,21 +157,10 @@
         ]
       },
       {
-        "id": "span-five-eighths",
+        "id": "s3-puzzles",
         "conceptIds": [
-          "add-like-fractions"
-        ]
-      },
-      {
-        "id": "how-much-more",
-        "conceptIds": [
+          "add-like-fractions",
           "subtract-like-fractions"
-        ]
-      },
-      {
-        "id": "build-your-own",
-        "conceptIds": [
-          "add-like-fractions"
         ]
       },
       {
