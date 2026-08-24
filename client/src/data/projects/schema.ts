@@ -553,6 +553,28 @@ const TowerConfig = z
 /** stageConfig for a "bridge" task — Grade-4 fractions ("Bridge-Builder").
  *  Kept in lockstep with `BridgeConfig` in lib/blockly/stages/BridgeStage.tsx. */
 const BridgeFrac = z.object({ n: z.number().int().min(1).max(20), m: z.number().int().min(0).max(20).optional() }).strict();
+
+/** One bridge puzzle (a single scene). Also the element type of a guided-practice
+ *  `puzzles[]` sequence, so each puzzle's scene requirements are validated. */
+const BridgePuzzle = z
+  .object({
+    scene: z.enum(["ambient", "cut", "compare", "span"]).optional(),
+    parts: z.number().int().min(2).max(12).optional(),
+    a: BridgeFrac.optional(),
+    b: BridgeFrac.optional(),
+    num: z.number().int().min(1).max(20).optional(),
+    den: z.number().int().min(2).max(20).optional(),
+    start: z.number().int().min(0).max(20).optional(),
+    pick: z.boolean().optional(),
+    orderText: z.string().max(120).optional(),
+  })
+  .strict()
+  .refine((d) => d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
+  .refine((d) => d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
+  .refine((d) => d.scene !== "span" || d.den != null, { message: "bridge span needs den" })
+  .refine((d) => d.scene !== "span" || d.pick === true || (d.num != null && d.num <= (d.den ?? 0)), { message: "bridge span needs num<=den (unless pick mode)" })
+  .refine((d) => d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
+
 const BridgeConfig = z
   .object({
     scene: z.enum(["ambient", "cut", "compare", "span"]).optional(),
@@ -569,15 +591,20 @@ const BridgeConfig = z
      *  goal, then span to it. In pick mode `num` is not required (the child picks). */
     pick: z.boolean().optional(),
     orderText: z.string().max(120).optional(),
+    /** GUIDED-PRACTICE sequence: run these puzzles back-to-back in ONE step, the
+     *  child advancing on each win; the step completes after the last. When set,
+     *  the top-level scene fields are ignored (each puzzle carries its own). */
+    puzzles: z.array(BridgePuzzle).min(2).max(6).optional(),
   })
   .strict()
-  .refine((d) => d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
-  .refine((d) => d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
-  .refine((d) => d.scene !== "span" || d.den != null, { message: "bridge span needs den" })
+  .refine((d) => d.puzzles != null || d.scene != null, { message: "bridge needs a scene, or a puzzles[] sequence" })
+  .refine((d) => d.puzzles != null || d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
+  .refine((d) => d.puzzles != null || d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
+  .refine((d) => d.puzzles != null || d.scene !== "span" || d.den != null, { message: "bridge span needs den" })
   // A normal or subtraction span needs num<=den; pick mode lets the child choose num, so only den is required.
-  .refine((d) => d.scene !== "span" || d.pick === true || (d.num != null && d.num <= (d.den ?? 0)), { message: "bridge span needs num<=den (unless pick mode)" })
+  .refine((d) => d.puzzles != null || d.scene !== "span" || d.pick === true || (d.num != null && d.num <= (d.den ?? 0)), { message: "bridge span needs num<=den (unless pick mode)" })
   // start is the subtraction prefill: it needs an explicit num and must sit below it (0 <= start < num).
-  .refine((d) => d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
+  .refine((d) => d.puzzles != null || d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
 
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
