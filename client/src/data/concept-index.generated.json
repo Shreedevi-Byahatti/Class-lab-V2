@@ -93,10 +93,15 @@
     "id": "bridge-builder",
     "tasks": [
       {
-        "id": "equal-and-equivalent",
+        "id": "what-is-a-fraction",
         "conceptIds": [
           "equal-parts",
-          "fractions",
+          "fractions"
+        ]
+      },
+      {
+        "id": "equivalent-planks",
+        "conceptIds": [
           "equivalent-fractions"
         ]
       },
@@ -127,7 +132,13 @@
         ]
       },
       {
-        "id": "compare-planks",
+        "id": "compare-numerator-teach",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "benchmark-teach",
         "conceptIds": [
           "compare-fractions"
         ]
@@ -157,9 +168,14 @@
         ]
       },
       {
-        "id": "add-subtract",
+        "id": "add-teach",
         "conceptIds": [
-          "add-like-fractions",
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "subtract-teach",
+        "conceptIds": [
           "subtract-like-fractions"
         ]
       },
