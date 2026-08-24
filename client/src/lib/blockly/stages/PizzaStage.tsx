@@ -708,10 +708,24 @@ export function SlicingScene({
   const [flash, setFlash] = useState(0);
   const isCorrect = count === target;
 
-  // Cap adding at the target: the child can't over-cut into a confusing "too many"
-  // state, and + Piece greys out exactly as Serve lights up. − Piece still steps back.
-  const addPiece = () => { if (won || count >= target) return; setCount((c) => Math.min(target, c + 1)); setFlash((f) => f + 1); playSlice(); pingRail("fairCut"); };
-  const removePiece = () => { if (won || count <= 1) return; setCount((c) => Math.max(1, c - 1)); playSlice(); };
+  // Each tap HALVES what is there — 1 -> 2 -> 4 -> 8 — which is how a pizza is
+  // actually cut and, more importantly, keeps every state a real partition of the
+  // whole. Stepping +1 re-divided the pizza into n equal parts on every tap, so on
+  // the way to fourths it passed through THIRDS: a child who stopped there, or
+  // simply looked, took away a wrong picture of a fourth. It also labelled that
+  // state "3/4" in the counter, which is a different fraction again.
+  // Odd targets keep the old +1 step; nothing in this lesson uses one.
+  const halving = target % 2 === 0 && Number.isInteger(Math.log2(target));
+  const addPiece = () => {
+    if (won || count >= target) return;
+    setCount((c) => Math.min(target, halving ? c * 2 : c + 1));
+    setFlash((f) => f + 1); playSlice(); pingRail("fairCut");
+  };
+  const removePiece = () => {
+    if (won || count <= 1) return;
+    setCount((c) => Math.max(1, halving ? Math.floor(c / 2) : c - 1));
+    playSlice();
+  };
 
   // one exactly-equal FLAT wedge: a gap between slices + a tiny centre hole give
   // the clean Duolingo "separated slices" look; equal BY CONSTRUCTION (TAU/n each).
@@ -738,7 +752,6 @@ export function SlicingScene({
       // denominator (e.g. "3/2") before the child taps − Piece.
       progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target }}
       orderText={config.orderText}
-      fraction={{ num: 1, den: target }}
       confirmLabel="Serve it!"
       confirmReady={isCorrect && !won}
       onConfirm={onSolved}
@@ -747,9 +760,9 @@ export function SlicingScene({
         won ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Fair share! Each slice is 1/{target} ({fractionWord(target)})</div>
         ) : isCorrect ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Tap Serve ✅</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Each one is 1/{target}.</div>
         ) : count > 1 ? (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>{count} pieces so far, keep going to <b>{target}</b>.</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Pieces: <b>{count}</b> of <b>{target}</b> — cut each piece in half again.</div>
         ) : (
           <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Tap <b>+ Piece</b> to cut it into <b>{target}</b> equal slices 🍕</div>
         )
@@ -1239,7 +1252,10 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
 
   const confirm = () => {
     if (equal || picked === bigger) onSolved();
-    else { setTries((t) => t + 1); pingRail("mistake"); }
+    // Clear the wrong choice on a miss. It used to stay ringed while the confirm
+    // button sat lit beside it, which reads as the wrong answer being approved —
+    // the reviewer saw exactly that and read it as feedback firing before submit.
+    else { setTries((t) => t + 1); setPicked(null); pingRail("mistake"); }
   };
 
   const Option = ({ k, n, m }: { k: "A" | "B"; n: number; m: number }) => {
@@ -1263,7 +1279,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
     <StageShell
       progress={{ done: won ? 1 : 0, total: 1 }}
       orderText={config.orderText}
-      confirmLabel={won ? "Correct ✓" : "Bigger!"}
+      confirmLabel={won ? "Correct ✓" : "That\u2019s my answer"}
       confirmReady={picked !== null && !won}
       onConfirm={confirm}
       celebrating={won}
@@ -1276,7 +1292,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
         ) : wrong ? (
           <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{bothUnit ? "More cuts make smaller pieces, look at the bars again!" : "Look at the shaded lengths, pick the longer one!"}</div>
         ) : (
-          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap the <b>bigger</b> slice, then press the button.</div>
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Both pizzas are the <b>same size</b>. Tap the <b>bigger</b> slice, then confirm.</div>
         )
       }
     >
