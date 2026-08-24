@@ -106,14 +106,6 @@
         ]
       },
       {
-        "id": "s1-puzzles",
-        "conceptIds": [
-          "equal-parts",
-          "fractions",
-          "equivalent-fractions"
-        ]
-      },
-      {
         "id": "planks-check",
         "conceptIds": [
           "equal-parts",
@@ -133,12 +125,6 @@
         ]
       },
       {
-        "id": "s2-puzzles",
-        "conceptIds": [
-          "compare-fractions"
-        ]
-      },
-      {
         "id": "sort-check",
         "conceptIds": [
           "compare-fractions"
@@ -153,13 +139,6 @@
       {
         "id": "subtract-teach",
         "conceptIds": [
-          "subtract-like-fractions"
-        ]
-      },
-      {
-        "id": "s3-puzzles",
-        "conceptIds": [
-          "add-like-fractions",
           "subtract-like-fractions"
         ]
       },
