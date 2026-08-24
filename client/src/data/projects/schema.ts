@@ -809,7 +809,7 @@ const TheoryFigure = z.union([
   // Number-bond figures (Tiny's Candy Shop): a ten-frame, a part-part-whole
   // "cherry", and a staircase of a number's whole bond family (for the prove-it
   // completeness visual). `a`/`b` are the two parts; `filled` rungs are revealed.
-  z.object({ kind: z.literal("tenFrame"), frame: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative().optional() }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
+  z.object({ kind: z.literal("tenFrame"), frame: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative().optional(), extra: z.number().int().nonnegative().max(9).optional(), extraFilled: z.number().int().nonnegative().max(9).optional() }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
   z.object({ kind: z.literal("bondCherry"), whole: z.number().int().nonnegative(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative() }).refine((f) => f.a + f.b === f.whole, { message: "bondCherry: a + b must equal whole" }),
   z.object({ kind: z.literal("bondStaircase"), whole: z.number().int().positive(), filled: z.number().int().nonnegative().optional() }),
   // A cohesive candy-shop worked example: a candy ten-frame + the bond cherry +

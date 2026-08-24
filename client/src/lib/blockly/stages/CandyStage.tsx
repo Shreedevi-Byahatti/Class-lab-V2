@@ -505,13 +505,22 @@ export const CandyStage = forwardRef<MazeStageRef, { config: CandyConfig; onWin?
 /** The interactive board — split into its own component so every hook below runs
  *  unconditionally (the ambient early-return happens in the parent). */
 function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: () => void; fwdRef: ForwardedRef<MazeStageRef> }) {
-  const maxPerTray = config.maxPerTray ?? 16;
   const cust = config.customer ? CUSTOMERS[config.customer] : undefined;
   const isCreate = config.mode === "create";
 
   // ── state ──────────────────────────────────────────────────────────────
   const [chosen, setChosen] = useState<number | null>(isCreate ? null : (config.target ?? null));
   const target = isCreate ? chosen : (config.target ?? null);
+  // Overshoot stays POSSIBLE on purpose — "fix a total that is too small or too big"
+  // is a declared outcome of this lesson, so the child must be able to overfill and
+  // correct it. What was wrong was the MAGNITUDE: a flat 16-per-jar cap let a target
+  // of 5 reach 32, so a child spent 27 taps undoing a UI accident instead of
+  // practising number bonds. Bound it: a jar holds at most the whole (0+5 and 5+0
+  // are real bonds), and the total stops OVERSHOOT past the target — far enough to
+  // make the "too many" mistake, close enough that fixing it is a few taps.
+  const OVERSHOOT = 3;
+  const maxPerTray = config.maxPerTray ?? (target ?? 10);
+  const maxTotal = target != null ? target + OVERSHOOT : Infinity;
   // Frame size tiers to the whole: 5-frame, ten-frame, or a DOUBLE ten-frame for
   // within-20 (so make-a-ten bridging is visible). Task can override via config.frame.
   const frameFor = (n: number) => (n <= 5 ? 5 : n <= 10 ? 10 : 20);
@@ -593,6 +602,13 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const add = (tray: 1 | 2) => {
     if (won) return;
     if ((tray === 1 ? t1 : t2) >= maxPerTray) return;
+    // At the ceiling, say WHY rather than swallowing the tap — a refusal with no
+    // reason teaches nothing, and this one names the number the child is aiming at.
+    if (total >= maxTotal) {
+      setWiggle(t1 >= t2 ? 1 : 2);
+      setFb({ tone: "coach", msg: `That's already more than ${target}! Tap a − button to take some out.` });
+      return;
+    }
     setFb(null); setCoachShort(false); setWiggle(null); setAuthored(false);
     if (tray === 1) setT1((n) => Math.min(maxPerTray, n + 1));
     else setT2((n) => Math.min(maxPerTray, n + 1));
@@ -683,7 +699,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
 
   // ── order line ───────────────────────────────────────────────────────────
   const orderLine = useMemo(() => {
-    if (isCreate) return chosen == null ? "Pick YOUR lucky number, then show me every way to make it!" : `Show me the ways to make ${chosen}!`;
+    if (isCreate) return chosen == null ? "Pick a number, then find every pair of parts that makes it!" : `Find every pair of parts that makes ${chosen}!`;
     if (phase === 2) return config.extOrderText ?? (cust ? cust.ext(target ?? 0) : `Make ${target} a different way!`);
     return config.orderText ?? (cust ? cust.order(target ?? 0) : `I need exactly ${target} candies!`);
   }, [isCreate, chosen, phase, config.extOrderText, config.orderText, cust, target]);
@@ -757,7 +773,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const cap1 = config.prefill?.tray === 1 && (config.prefill?.count ?? 0) > 0;
   const cap2 = config.prefill?.tray === 2 && (config.prefill?.count ?? 0) > 0;
   const showPicker = isCreate && chosen == null;
-  const maxT = config.maxPerTray ?? 16;
+  const maxT = maxPerTray;
 
   const first = cust ? cust.name.split(" ")[0] : "";
   const dotsShown = Math.min(target ?? 5, 10);
@@ -796,7 +812,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
 
           {showPicker ? (
             <>
-              <div className="absolute left-0 right-0 text-center" style={{ top: 104, fontWeight: 900, color: "#7a3b12", fontSize: 30, zIndex: 8 }}>Pick your lucky number 🍬</div>
+              <div className="absolute left-0 right-0 text-center" style={{ top: 104, fontWeight: 900, color: "#7a3b12", fontSize: 30, zIndex: 8 }}>Pick a number to find its number bonds 🍬</div>
               <div className="absolute inset-0 flex flex-wrap items-center justify-center" style={{ gap: 22, padding: 130 }}>
                 {pickN.map((n) => (
                   <button key={n} onClick={() => setChosen(n)} style={{ fontSize: 44, fontWeight: 900, borderRadius: 22, padding: "22px 34px", background: GOLD, color: "#4a2f22", boxShadow: "0 6px 0 #cf9a2f", border: "none", cursor: "pointer" }}>{n}</button>
@@ -958,7 +974,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                 // ONE button — each valid way lights a jar on the wall; the LAST way auto-wins.
                 <button onClick={ship} style={{ height: 62, padding: "0 34px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 24, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>Add this way ➕</button>
               ) : (
-                <button onClick={ship} style={{ height: 62, padding: "0 36px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: complete ? "0 3px 0 #d9a441, 0 0 0 5px rgba(244,185,66,.4)" : "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 26, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${first} her box` : "Give the box 🎁"}</button>
+                <button onClick={ship} style={{ height: 62, padding: "0 36px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: complete ? "0 3px 0 #d9a441, 0 0 0 5px rgba(244,185,66,.4)" : "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 26, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${first} the box` : "Give the box 🎁"}</button>
               )}
             </div>
           )}

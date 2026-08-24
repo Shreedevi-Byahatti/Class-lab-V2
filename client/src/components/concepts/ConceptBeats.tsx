@@ -578,18 +578,37 @@ const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede"
 /** A clean, outlined TEN-FRAME teaching diagram (coding-diagram house style): a
  *  crisp ink-bordered frame; filled counters are flat pink/blue with one soft
  *  highlight; empty cells are pale with a light outline (the "missing part"). */
-function TenFrameFig({ frame, a, b }: { frame: number; a: number; b: number }) {
+/** `extra` = candies that do NOT fit the frame, drawn loose beside it. Without it a
+ *  "a full ten and 2 more" card shows a full frame and nothing else, so the "2 more"
+ *  — the whole point of the question — is invisible and the child answers from the
+ *  words alone. Loose candies make ten-and-some-more countable, which is exactly the
+ *  make-a-ten picture the within-20 work rests on. */
+function TenFrameFig({ frame, a, b, extra = 0, extraFilled }: { frame: number; a: number; b: number; extra?: number; extraFilled?: number }) {
+  const lit = extraFilled ?? extra; // default: the loose candies are ones the child HAS
   const rows = frame > 5 ? 2 : 1;
   const cols = Math.ceil(frame / rows);
   const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
   const px = 34;
+  const Cell = ({ c, loose }: { c: "p" | "b" | "e"; loose?: boolean }) => (
+    // dashed = an EMPTY place waiting to be filled; a real candy keeps a solid
+    // outline whether it sits in the frame or loose beside it.
+    <div style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px ${loose && c === "e" ? "dashed" : "solid"} ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
+      {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+    </div>
+  );
   return (
-    <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
-      {cells.map((c, i) => (
-        <div key={i} style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px solid ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
-          {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
-        </div>
-      ))}
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+      <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
+        {cells.map((c, i) => <Cell key={i} c={c} />)}
+      </div>
+      {extra > 0 ? (
+        <>
+          <span aria-hidden style={{ fontSize: 22, fontWeight: 900, color: "#7a8296" }}>+</span>
+          <div style={{ display: "inline-flex", gap: 7 }}>
+            {Array.from({ length: extra }, (_, i) => <Cell key={i} c={i < lit ? "b" : "e"} loose />)}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -621,7 +640,7 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
   const rungs = Math.floor(whole / 2) + 1;
   const W = 480;
   const rowH = 30, top = 40;
-  const H = top + rungs * rowH + 24;
+  const H = top + rungs * rowH + 42; // room for two caption lines
   const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
     <g>
       <rect x={x} y={y} width={30} height={24} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
@@ -645,7 +664,11 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
             </g>
           );
         })}
-        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text="One whole — many pairs of parts. Find them in order!" /></g>
+        {/* Names the relationship (part + part = whole) instead of only instructing
+            the child to hunt, and settles the question the staircase raises but never
+            answered: a swapped pair is the SAME pair, which is why 5 has 3 rungs. */}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 25} text="One whole, many pairs of parts: part + part = whole." /></g>
+        <g style={fx("ld-rise", 0.26 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text={`${whole - 1} and 1 is the same pair as 1 and ${whole - 1} — not a new way.`} /></g>
       </svg>
     </Frame>
   );
@@ -758,8 +781,10 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
         <g style={fx("ld-pop", 0.32)}><MiniHand n={a} tint="#ffc7dc" cx={150} baseY={156} /></g>
         <g style={fx("ld-pop", 0.42)}><MiniHand n={b} tint="#c9e0ff" cx={310} baseY={156} flip /></g>
         {/* PART labels */}
-        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART ${a}`} color={CF.pink} /></g>
-        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART ${b}`} color={CF.blue} /></g>
+        {/* "PART: 2" not "PART 2" — without the colon a child reads it as "the second
+            part" rather than "a part worth 2", which is the quantity being taught. */}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART: ${a}`} color={CF.pink} /></g>
+        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART: ${b}`} color={CF.blue} /></g>
         {/* the number sentence + caption */}
         <g style={fx("ld-rise", 0.72)}>
           <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
@@ -845,8 +870,8 @@ function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: numbe
   );
 }
 
-function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
-  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
+export function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
+  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} />;
   if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
   if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} />;
   // In a QUESTION the card must fit stem + figure + 3 options, so bondScene renders as
