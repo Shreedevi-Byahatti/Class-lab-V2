@@ -171,8 +171,22 @@ function GorgeFrame({ title, tone = "ink", children }: { title: string; tone?: "
   return (
     <div ref={wrapRef} style={{ width: "100%", height: "100%", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#f6c98d", touchAction: "none", userSelect: "none" }}>
       <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden" }}>
-        {/* generated scene backdrop — the whole world + the builder + cub live here */}
-        <img src="/tiny/bridge/gorge-scene.jpg" alt="" draggable={false} style={abs({ inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" })} />
+        {/* CODED flat-vector scene (one consistent style, like Tower/Candy/Pizza) */}
+        <div style={abs({ inset: 0, background: "linear-gradient(180deg,#ffd79a 0%,#ffe7bd 34%,#ffcf8c 70%,#f6ab63 100%)" })} />
+        <div style={abs({ left: 452, top: 44, width: 156, height: 156, borderRadius: 78, background: "#fff2c4", opacity: .5, filter: "blur(3px)" })} />
+        <div style={abs({ left: 484, top: 76, width: 92, height: 92, borderRadius: 46, background: "#fff4cf", boxShadow: "0 0 44px rgba(255,224,138,.9)" })} />
+        <Mountain x={-40} y={244} w={600} h={150} color={C.mtn1} />
+        <Mountain x={560} y={256} w={680} h={138} color={C.mtn2} />
+        {[{ x: 150, y: 70, w: 150, s: 30 }, { x: 780, y: 96, w: 128, s: 34 }].map((c, i) => <div key={"cl" + i} style={abs({ left: c.x, top: c.y, width: c.w, height: c.w * 0.22, borderRadius: c.w, background: "#fff7ec", opacity: .7, animation: `bg-drift ${c.s}s ease-in-out infinite alternate${i % 2 ? "-reverse" : ""}` })} />)}
+        {/* gorge interior — the deck line lives above it */}
+        <div style={abs({ left: X0, top: DECK_Y - 6, width: GAPW, bottom: 0, overflow: "hidden" })}>
+          <div style={abs({ inset: 0, background: `linear-gradient(180deg,${C.rockSh} 0%,${C.rockDk} 46%,${C.rockDeep} 84%,#38230f 100%)` })} />
+          <div style={abs({ inset: 0, background: C.rockDk, opacity: .55, ...poly([[0, 0], [9, 0], [46, 100], [0, 100]]) })} />
+          <div style={abs({ inset: 0, background: C.rockDeep, opacity: .6, ...poly([[91, 0], [100, 0], [100, 100], [58, 100]]) })} />
+          <div style={abs({ left: "42%", bottom: 0, width: "16%", height: "11%", background: `linear-gradient(180deg,${C.riverLt},${C.riverDk})`, borderRadius: "40% 40% 0 0", opacity: .75 })} />
+        </div>
+        <Cliff side="left" />
+        <Cliff side="right" />
 
         {children}
 
@@ -236,28 +250,18 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
  *  activity, win cheers, wrong shakes/saddens. A positioned WRAPPER carries the mood
  *  loop; an inner img carries a one-shot REACT hop that replays on each interaction
  *  (bump `reactKey`). Splitting them keeps the sprite seated on its ledge either way. */
-function Characters({ mood = "idle", reactKey = 0, hideBuilder = false }: { mood?: "idle" | "work" | "win" | "wrong"; reactKey?: number; hideBuilder?: boolean }) {
-  const builder = mood === "win" ? "builder-cheer.png" : mood === "work" ? "builder-work.png" : "builder-idle.png";
-  const bAnim =
-    mood === "win" ? "bg-cheer .55s ease-in-out infinite" :
-    mood === "wrong" ? "bg-shake .5s ease-in-out both" :
-    mood === "work" ? "bg-work 1.05s ease-in-out infinite" :
-    "bg-bob 3s ease-in-out infinite";
-  const cub = mood === "win" ? "cub-happy.png" : mood === "wrong" ? "cub-sad.png" : "cub-idle.png";
-  const cAnim =
-    mood === "win" ? "bg-cheer .62s ease-in-out infinite" :
-    mood === "wrong" ? "bg-shake .5s ease-in-out both" :
-    mood === "work" ? "bg-watch .9s ease-in-out infinite" :
-    "bg-bob 3.4s ease-in-out infinite";
-  // one-shot pulse: bumping reactKey remounts the inner sprite (same cached src, no
-  // reload) so bg-react replays from 0 on top of whatever mood loop is running.
-  const react = reactKey > 0 ? "bg-react .32s cubic-bezier(.3,1.5,.5,1) both" : undefined;
+function Characters({ mood = "idle", hideBuilder = false }: { mood?: "idle" | "work" | "win" | "wrong"; hideBuilder?: boolean }) {
+  const win = mood === "win";
+  // CODED, in-place: the builder waits, leans in while working, and calmly cheers
+  // on his own ledge when done. No walking across, no random hops.
   return <>
-    {!hideBuilder && <div style={abs({ left: 92, top: DECK_Y - 142, height: 156, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.3))", animation: bAnim })}>
-      <img key={reactKey} src={SPR + builder} alt="" draggable={false} style={{ display: "block", height: "100%", transformOrigin: "bottom center", animation: react }} />
-    </div>}
-    <div style={abs({ left: X0 + GAPW + 22, top: DECK_Y - 92, height: 104, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 5px 4px rgba(40,25,10,.3))", animation: cAnim })}>
-      <img key={reactKey} src={SPR + cub} alt="" draggable={false} style={{ display: "block", height: "100%", transformOrigin: "bottom center", animation: react }} />
+    {!hideBuilder && (
+      <div style={abs({ left: 150, top: DECK_Y - 126, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 5px 4px rgba(40,25,10,.32))" })}>
+        <Builder H={126} cheer={win} saw={mood === "work"} />
+      </div>
+    )}
+    <div style={abs({ left: X0 + GAPW + 44, top: DECK_Y - 78, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 4px 3px rgba(40,25,10,.3))" })}>
+      <Cub H={78} />
     </div>
   </>;
 }
@@ -329,7 +333,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
   let off = effStart;
   return (
     <GorgeFrame title={title} tone={reached ? "ok" : "ink"}>
-      <Characters mood={reached ? "win" : s.over != null ? "wrong" : s.pieces.length ? "work" : "idle"} reactKey={s.beat} hideBuilder={s.walk} />
+      <Characters mood={reached ? "win" : s.over != null ? "wrong" : s.pieces.length ? "work" : "idle"} hideBuilder={s.walk} />
       {/* THE NUMBER LINE (hero) — cream 0→1 bed; gold tick on the chosen goal */}
       <NumberLine den={den} goalNum={target ?? undefined} />
       {/* pre-laid section (subtraction) — reads as already-built */}
@@ -355,7 +359,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, sound = t
         <div style={abs({ left: goalX - 25, top: DECK_Y - PLANK_H - 58, width: 50, height: 24, borderRadius: 8, background: C.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, color: "#4a3708", zIndex: 5, boxShadow: "0 3px 0 #c4820c" })}>{target}/{den}</div>
       </>}
       {/* PAYOFF: the builder walks the finished span to the goal flag */}
-      {s.walk && <img src={SPR + "builder-jump.png"} alt="" draggable={false} style={abs({ left: s.crossed ? goalX - 34 : 96, top: DECK_Y - PLANK_H - 100, height: 104, zIndex: 10, transition: "left 1.35s ease-in-out", animation: "bg-bob .5s ease-in-out infinite", filter: "drop-shadow(0 6px 5px rgba(40,25,10,.35))" })} />}
+      {s.walk && <div style={abs({ left: s.crossed ? goalX - 44 : 120, top: DECK_Y - PLANK_H - 116, zIndex: 10, transition: "left 1.35s ease-in-out" })}><Builder H={112} cheer /></div>}
       {reached && <Confetti />}
       {target != null && <Counter over={s.over != null} text={counterText} />}
       {/* pick mode: choose the target first */}
@@ -400,7 +404,7 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
   return (
     <GorgeFrame title={done ? `${target} equal parts. Each one is 1/${target}!` : orderText ?? `Tap the plank to cut it into ${target} equal parts`} tone={done ? "ok" : "ink"}>
       {/* number-line bed = the whole plank (1), divided as it is cut */}
-      <Characters mood={done ? "win" : s.parts > 1 ? "work" : "idle"} reactKey={s.beat} />
+      <Characters mood={done ? "win" : s.parts > 1 ? "work" : "idle"} />
       <NumberLine den={s.parts} ticks={s.parts > 1} />
       {/* the WHOLE plank (=1); tap to cut into distinct 1/N pieces that sit on the bed */}
       <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DECK_Y - PLANK_H, width: GAPW, height: PLANK_H, zIndex: 3, cursor: done ? "default" : "pointer", animation: done ? "bg-glow 1.4s ease-in-out infinite" : undefined })}>
