@@ -64,10 +64,12 @@ export const BridgeStage = forwardRef<MazeStageRef, { config: BridgeConfig; onWi
     return (
       <div className="relative w-full h-full overflow-hidden">
         <BridgeGameScene key={`${resetKey}-${idx}`} {...cur} onWin={advance} />
-        {/* progress dots: done (green) · current (amber) · to-do (faint) */}
-        <div className="absolute left-1/2 flex items-center gap-1.5" style={{ top: 10, transform: "translateX(-50%)", zIndex: 30 }}>
+        {/* progress dots: done (green) · current (amber) · to-do (faint). Pinned to
+            the top-RIGHT corner (not center) so they never collide with the
+            centered game title on short/wide rails. */}
+        <div className="absolute flex items-center gap-1.5" style={{ top: 10, right: 12, zIndex: 30, background: "rgba(20,20,30,.28)", padding: "5px 8px", borderRadius: 999 }}>
           {seq.map((_, i) => (
-            <span key={i} style={{ width: 10, height: 10, borderRadius: 999, background: i < idx ? "#82ba5c" : i === idx ? "#f2a33c" : "rgba(120,110,90,.35)", boxShadow: "0 1px 2px rgba(0,0,0,.25)", transition: "background .3s" }} />
+            <span key={i} style={{ width: 10, height: 10, borderRadius: 999, background: i < idx ? "#82ba5c" : i === idx ? "#f2a33c" : "rgba(230,225,215,.45)", boxShadow: "0 1px 2px rgba(0,0,0,.25)", transition: "background .3s" }} />
           ))}
         </div>
       </div>
