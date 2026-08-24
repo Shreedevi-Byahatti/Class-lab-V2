@@ -132,7 +132,7 @@
       "stageConfig": {
         "scene": "cut",
         "parts": 4,
-        "orderText": "Now your turn: tap the plank to cut it into 4 equal parts"
+        "orderText": "Your turn: cut the plank so every piece is 1/4, then Use them"
       },
       "conceptIds": [ "equal-parts", "fractions" ],
       "introducesConcept": "equal-parts"
@@ -633,8 +633,8 @@
       },
       "stageConfig": {
         "puzzles": [
-          { "scene": "span", "num": 5, "den": 8, "orderText": "Now your turn: tap planks to reach 5/8" },
-          { "scene": "span", "pick": true, "den": 8, "orderText": "Build your own: pick a target, then tap planks to reach it" }
+          { "scene": "span", "num": 5, "den": 8, "orderText": "Your turn: build 5/8 from the planks, then Send the Builder" },
+          { "scene": "span", "pick": true, "den": 8, "orderText": "Build your own: pick a target, build it, then Send the Builder" }
         ]
       },
       "conceptIds": [ "add-like-fractions" ],
@@ -691,7 +691,7 @@
         "start": 6,
         "num": 9,
         "den": 10,
-        "orderText": "Now your turn: 6/10 is down, tap planks to reach 9/10"
+        "orderText": "Your turn: 6/10 is down. Add planks to reach 9/10, then Send the Builder"
       },
       "conceptIds": [ "subtract-like-fractions" ],
       "introducesConcept": "subtract-like-fractions"
