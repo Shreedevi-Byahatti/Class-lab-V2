@@ -185,9 +185,12 @@
             "explainer": {
               "term": "Fold your own planks 📄",
               "text": "Try it with your hands. Take a paper strip. That is one whole plank. Fold it in half to make two 1/2 pieces. Fold it again to make four 1/4 pieces.",
-              "model": {
-                "n": 4,
-                "m": 1
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
+                  { "n": 4, "m": 1, "label": "1/4", "tone": "b" }
+                ]
               }
             },
             "teacherNote": "MATERIALS: one paper strip per child (or the printable). The classic fraction-strips activity (4.NF.A.1). Fold, then label each piece: halves, fourths."
@@ -241,7 +244,13 @@
             "explainer": {
               "term": "Same length, cut differently",
               "text": "Cut a 1/2 plank into two pieces and you get 2/4. But the length did not change. Same length means equal. We call these equivalent.",
-              "diagram": "equiv-recut"
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
+                  { "n": 4, "m": 2, "label": "2/4", "tone": "b" }
+                ]
+              }
             },
             "teacherNote": "Equivalence = same spot on the line. Re-cutting a plank makes more, smaller pieces but the same total length."
           },
@@ -288,26 +297,7 @@
             "explainer": {
               "term": "1/2 = 2/4 = 4/8",
               "text": "Cut the plank again and you get 4/8. Still the same length. So 1/2 = 2/4 = 4/8. More cuts make more pieces, but the plank is just as long.",
-              "example": {
-                "title": "Same length, cut three ways",
-                "steps": [
-                  {
-                    "n": 2,
-                    "shaded": 1,
-                    "label": "1/2"
-                  },
-                  {
-                    "n": 4,
-                    "shaded": 2,
-                    "label": "2/4"
-                  },
-                  {
-                    "n": 8,
-                    "shaded": 4,
-                    "label": "4/8"
-                  }
-                ]
-              }
+              "diagram": "equiv-recut"
             },
             "teacherNote": "Three stacked bars show the same length cut into 2, 4, and 8. The chain 1/2 = 2/4 = 4/8 is the equivalence pattern."
           },
@@ -571,17 +561,12 @@
             "caption": "Which is **greater**, **3/4** or **3/8** (the longer plank)?",
             "say": "Both planks are cut from the same whole and both have 3 on top. Which fraction is greater, the longer plank?",
             "figure": {
-              "kind": "comparePizzas",
-              "a": {
-                "n": 4,
-                "shaded": 3,
-                "label": "3/4"
-              },
-              "b": {
-                "n": 8,
-                "shaded": 3,
-                "label": "3/8"
-              }
+              "kind": "numberLine",
+              "ticks": 8,
+              "marks": [
+                { "n": 4, "m": 3, "label": "3/4", "tone": "a" },
+                { "n": 8, "m": 3, "label": "3/8", "tone": "b" }
+              ]
             },
             "options": [
               {

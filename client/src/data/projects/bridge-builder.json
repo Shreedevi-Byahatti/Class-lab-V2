@@ -121,9 +121,11 @@
             "explainer": {
               "term": "A fraction is a count of parts 🧱",
               "text": "3/8 means three 1/8 planks in a row. The top number is the numerator. It counts how many parts you have.",
-              "model": {
-                "n": 8,
-                "m": 3
+              "numberLine": {
+                "ticks": 8,
+                "marks": [
+                  { "n": 8, "m": 3, "label": "3/8", "tone": "a" }
+                ]
               }
             },
             "teacherNote": "The hinge for adding: a fraction is n copies of a unit part. It makes the next step click."
