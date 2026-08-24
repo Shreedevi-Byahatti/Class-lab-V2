@@ -910,68 +910,103 @@ function pvPlaceIcon(place: "hundreds" | "tens" | "ones", cx: number, topY: numb
  *  above chip above card gave every place a bottle-with-a-cap silhouette and
  *  pushed the cards into the bottom half of an otherwise empty frame.
  */
-// One vertical rhythm for the whole expanded-form figure.
-const PV_BOX_Y = 16, PV_BOX_H = 140, PV_BOX_W = 136;
-const PV_META_Y = PV_BOX_Y + PV_BOX_H + 34;   // digit chip + unit icon
-const PV_LABEL_Y = PV_META_Y + 40;            // place name, story word under it
+/* ── Place-value chart + expanded form ──────────────────────────────────────
+ *  Rebuilt around what a Grade-2 classroom actually uses, rather than a bespoke
+ *  row of cards. Two standard artefacts, kept as two separate things:
+ *
+ *    1. THE PLACE-VALUE CHART — columns headed Hundreds | Tens | Ones with the
+ *       digit sitting in its column, and base-ten style blocks above it so the
+ *       quantity is countable. This is the chart a teacher draws on the board.
+ *    2. THE EXPANDED FORM — written underneath as a number sentence,
+ *       200 + 30 + 4 = 234, which is what 2.NBT.A.3 actually asks for.
+ *
+ *  The earlier version fused the two: value cards joined by + and = with digit
+ *  chips stuck on them. That is not a form any classroom uses, and fusing them is
+ *  exactly what let the original bug happen — a row of DIGITS joined by + and =
+ *  reads as "2 + 3 + 4 = 234". Separated, a digit sits in a column (where digits
+ *  belong) and the values appear only in the sentence (where values belong), so
+ *  the wrong reading has nowhere to form.
+ */
+const PVC = { headH: 46, blockH: 74, digitH: 62, colW: 150, pad: 14 };
 
-function PvPlaceBox({ cx, digit, place, color, stroke, value, ph }: { cx: number; digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }) {
-  const story = place === "hundreds" ? "towers" : place === "tens" ? "floors" : "rooms";
-  const icon = place === "hundreds" ? pvTower(cx + 12, PV_META_Y - 16, 17, 31)
-             : place === "tens" ? pvFloor(cx + 6, PV_META_Y - 7, 38, 15)
-             : pvUnit(cx + 12, PV_META_Y - 9, 19);
-  return (
-    <g>
-      <rect x={cx - PV_BOX_W / 2} y={PV_BOX_Y} width={PV_BOX_W} height={PV_BOX_H} rx={16} fill={ph ? "#fdecec" : "#fbf3da"} stroke={ph ? COVER_RED : stroke} strokeWidth={2.8} strokeDasharray={ph ? "7 5" : undefined} />
-      <text x={cx} y={PV_BOX_Y + PV_BOX_H / 2 + 23} textAnchor="middle" fontSize={value.length > 2 ? 58 : 66} fontWeight={900} fill={ph ? COVER_RED : INK}>{value}</text>
-      {/* provenance: the digit you WRITE, and the unit it stands for */}
-      <g style={fx("ld-rise", 0.2)}>
-        <rect x={cx - 38} y={PV_META_Y - 16} width={34} height={30} rx={10} fill="#fff" stroke={stroke} strokeWidth={2.2} />
-        <text x={cx - 21} y={PV_META_Y + 6} textAnchor="middle" fontSize={20} fontWeight={900} fill={ph ? COVER_RED : INK}>{digit}</text>
-        {icon}
-      </g>
-      <Caption cx={cx} y={PV_LABEL_Y} text={place} />
-      <Caption cx={cx} y={PV_LABEL_Y + 15} text={`(${story})`} />
-    </g>
-  );
+/** The blocks for one place, drawn as `n` countable units — scaled DOWN if that
+ *  many will not fit the cell, never up. Tall units (a tower is 1:3) wrap to a
+ *  second row past three, and at natural size two rows overflowed the band into
+ *  the column header. Fit first, then draw. */
+function pvPlaceBlocks(place: "hundreds" | "tens" | "ones", n: number, cx: number, cy: number) {
+  if (n === 0) return null;
+  const nat = place === "hundreds" ? { w: 15, h: 46, per: 5 }
+            : place === "tens" ? { w: 34, h: 13, per: 5 }
+            : { w: 15, h: 15, per: 5 };
+  const gap = 4, bandH = PVC.blockH - 6, bandW = PVC.colW - 22;
+  const per = Math.min(n, nat.per);
+  const rows = Math.ceil(n / per), cols = per;
+  // shrink to whichever of height or width is the tighter constraint
+  const fitH = (bandH - (rows - 1) * gap) / rows / nat.h;
+  const fitW = (bandW - (cols - 1) * gap) / cols / nat.w;
+  const k = Math.min(1, fitH, fitW);
+  const w = nat.w * k, h = nat.h * k;
+  const totalW = cols * w + (cols - 1) * gap;
+  const totalH = rows * h + (rows - 1) * gap;
+  const x0 = cx - totalW / 2, y0 = cy - totalH / 2;
+  return <>{Array.from({ length: n }, (_, i) => {
+    const c = i % per, r = Math.floor(i / per);
+    const x = x0 + c * (w + gap), y = y0 + r * (h + gap);
+    return place === "hundreds" ? pvTower(x, y, w, h, i)
+         : place === "tens" ? pvFloor(x, y, w, h, i)
+         : pvUnit(x, y, w, PV_O, PV_O_S, i);
+  })}</>;
 }
 
-/** A number broken into its places: colour-coded digit boxes joined by a neutral
- *  "+", equals the whole. `zero` marks a 0 place as a red placeholder. */
 function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: boolean }) {
-  const cells: { digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: string; ph?: boolean }[] = [];
-  if (h > 0) cells.push({ digit: h, place: "hundreds", color: PV_H, stroke: PV_H_S, value: `${h * 100}` });
-  cells.push({ digit: t, place: "tens", color: PV_T, stroke: PV_T_S, value: `${t * 10}`, ph: zero && t === 0 });
-  cells.push({ digit: o, place: "ones", color: PV_O, stroke: PV_O_S, value: `${o}` });
+  const cells: { digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: number; ph?: boolean }[] = [];
+  if (h > 0) cells.push({ digit: h, place: "hundreds", color: PV_H, stroke: PV_H_S, value: h * 100 });
+  cells.push({ digit: t, place: "tens", color: PV_T, stroke: PV_T_S, value: t * 10, ph: zero && t === 0 });
+  cells.push({ digit: o, place: "ones", color: PV_O, stroke: PV_O_S, value: o });
   const total = h * 100 + t * 10 + o;
-  const items: ({ kind: "box"; c: (typeof cells)[number] } | { kind: "plus" } | { kind: "eq" } | { kind: "total" })[] = [];
-  cells.forEach((c, i) => { if (i > 0) items.push({ kind: "plus" }); items.push({ kind: "box", c }); });
-  items.push({ kind: "eq" }, { kind: "total" });
-  const W: Record<string, number> = { box: PV_BOX_W, plus: 40, eq: 40, total: PV_BOX_W + 10 };
-  const gap = 10;
-  const totalW = items.reduce((s2, it) => s2 + W[it.kind], 0) + gap * (items.length - 1);
-  // Frame sized to the row rather than a fixed 512, so two- and three-place
-  // numbers both sit centred with equal air either side.
-  const FW = Math.max(totalW + 28, 480);
-  const FH = PV_LABEL_Y + 26;
-  let acc = (FW - totalW) / 2;
-  const opY = PV_BOX_Y + PV_BOX_H / 2 + 12;
+  const story: Record<string, string> = { hundreds: "towers", tens: "floors", ones: "rooms" };
+
+  const chartW = cells.length * PVC.colW;
+  const chartH = PVC.headH + PVC.blockH + PVC.digitH;
+  const FW = Math.max(chartW + 2 * PVC.pad, 420);
+  const FH = chartH + 74;                       // chart + the expanded-form sentence
+  const x0 = (FW - chartW) / 2, y0 = 8;
+
   return (
     <Frame w={FW} h={FH}>
       <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
-        {items.map((it, i) => {
-          const w = W[it.kind]; const cx = acc + w / 2; acc += w + gap;
-          if (it.kind === "box") return <PvPlaceBox key={i} cx={cx} {...it.c} />;
-          if (it.kind === "plus") return <text key={i} x={cx} y={opY} textAnchor="middle" fontSize={44} fontWeight={900} fill={PV_ARROW}>+</text>;
-          if (it.kind === "eq") return <text key={i} x={cx} y={opY} textAnchor="middle" fontSize={44} fontWeight={900} fill={INK}>=</text>;
+        <rect x={x0} y={y0} width={chartW} height={chartH} rx={14} fill="#fff" stroke={INK} strokeWidth={2.6} />
+        {cells.map((c, i) => {
+          const cx = x0 + i * PVC.colW + PVC.colW / 2;
+          const headY = y0 + PVC.headH;
           return (
-            <g key={i} style={fx("ld-pop", 0.55)}>
-              <rect x={cx - (PV_BOX_W + 10) / 2} y={PV_BOX_Y} width={PV_BOX_W + 10} height={PV_BOX_H} rx={16} fill="#edf0f7" stroke={INK} strokeWidth={2.8} />
-              <text x={cx} y={PV_BOX_Y + PV_BOX_H / 2 + 23} textAnchor="middle" fontSize={66} fontWeight={900} fill={INK}>{total}</text>
-              <Caption cx={cx} y={PV_LABEL_Y} text="the number" />
+            <g key={i} style={fx("ld-rise", 0.08 + i * 0.08)}>
+              {/* column header — the maths word, with the lesson's word under it */}
+              <rect x={x0 + i * PVC.colW} y={y0} width={PVC.colW} height={PVC.headH}
+                    fill={c.ph ? "#fdecec" : `${c.color}1a`} rx={0}
+                    style={{ clipPath: i === 0 ? "inset(0 0 0 0)" : undefined }} />
+              <text x={cx} y={y0 + 22} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing={0.6} fill={c.ph ? COVER_RED : c.color}>{c.place.toUpperCase()}</text>
+              <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#7a8296">({story[c.place]})</text>
+              {/* countable blocks: as many as the digit says */}
+              <g style={fx("ld-pop", 0.2 + i * 0.08)}>{pvPlaceBlocks(c.place, c.digit, cx, headY + PVC.blockH / 2)}</g>
+              {c.ph ? <text x={cx} y={headY + PVC.blockH / 2 + 6} textAnchor="middle" fontSize={13} fontWeight={800} fill={COVER_RED}>none</text> : null}
+              {/* the DIGIT, in its column — this is the numeral you write */}
+              <text x={cx} y={headY + PVC.blockH + 46} textAnchor="middle" fontSize={46} fontWeight={900} fill={c.ph ? COVER_RED : INK}>{c.digit}</text>
+              {i > 0 ? <line x1={x0 + i * PVC.colW} y1={y0} x2={x0 + i * PVC.colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} /> : null}
             </g>
           );
         })}
+        <line x1={x0} y1={y0 + PVC.headH} x2={x0 + chartW} y2={y0 + PVC.headH} stroke={INK} strokeWidth={2} opacity={0.85} />
+        {/* the expanded form, as a written number sentence */}
+        <g style={fx("ld-rise", 0.5)}>
+          <text x={FW / 2} y={y0 + chartH + 50} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>
+            {cells.map((c, i) => (
+              <tspan key={i} fill={c.ph ? COVER_RED : c.color}>{c.value}{i < cells.length - 1 ? <tspan fill="#7a8296">{"  +  "}</tspan> : null}</tspan>
+            ))}
+            <tspan fill="#7a8296">{"  =  "}</tspan>
+            <tspan fill={INK}>{total}</tspan>
+          </text>
+        </g>
       </svg>
     </Frame>
   );

@@ -35,17 +35,18 @@ chk(8,"major","'Every number is made of...' (false for 7) corrected", "Every num
 chk(8,"major","the grouping rules are stated on the same screen", "10 ones make 1 ten, and 10 tens make 1 hundred" in BLOB,"t0b1")
 chk(9,"major","prompt names the BUTTON, not an action it lacks", "Tap <b>+ Add a room</b> to fill the floor." in LI,"LessonInteractions")
 chk(10,"major","the ten returns to 14 instead of reading as finished", "Now 4 more rooms to finish 14" in BLOB,"t1b1")
-# Behaviour, not source text: the value must be set larger than the digit, so a
-# redesign is re-verified rather than silently un-asserted (this pair broke once
-# already when the figure was recomposed, while both findings still held).
-_val = re.search(r'>\{value\}</text>', LD)
-_valsize = re.search(r'fontSize=\{value\.length > 2 \? (\d+) : (\d+)\}', LD)
-_digsize = re.search(r'fontSize=\{(\d+)\} fontWeight=\{900\} fill=\{ph \? COVER_RED : INK\}>\{digit\}', LD)
-chk("11,16,26,31,42","major","the card's LARGEST type carries the VALUE, not the digit",
-    bool(_val and _valsize and _digsize) and min(int(_valsize.group(1)), int(_valsize.group(2))) >= 2 * int(_digsize.group(1)),
-    f"value {_valsize.groups() if _valsize else '?'}px vs digit {_digsize.group(1) if _digsize else '?'}px")
-chk("11,16,26,31,42","major","place labels name the maths word AND the story word",
-    'text={place}' in LD and 'text={`(${story})`}' in LD,"PvPlaceBox")
+# The original finding was that a row of DIGITS joined by + and = reads
+# "2 + 3 + 4 = 234". The figure is a place-value CHART now, the artefact a
+# classroom actually uses, so the finding is answered structurally rather than by
+# type size: digits sit in chart columns (where digits belong) and the values
+# appear only in the written expanded form (where values belong). There is no
+# row of digits joined by operators for the wrong reading to form in.
+chk("11,16,26,31,42","major","digits live in chart columns; the expanded form is written with VALUES",
+    '{c.value}' in LD and 'PvPlaceBox' not in LD and 'THE PLACE-VALUE CHART' in LD,"PvNumber")
+chk("11,16,26,31,42","major","column headers name the maths word AND the story word",
+    'c.place.toUpperCase()' in LD and '({story[c.place]})' in LD,"PvNumber")
+chk("11,16,26,31,42","major","each column's blocks are countable and match its digit",
+    'countable units — scaled DOWN if that' in LD and 'pvPlaceBlocks(c.place, c.digit' in LD,"pvPlaceBlocks")
 noact(13,"hand-off")
 chk(14,"major","game hint names the maths word first", 'HUNDREDS (towers)' in TG and 'ONES (rooms)' in TG,"TowerCrewGame hintText")
 chk(15,"minor","distractor is a real Grade-2 error (wrong digit)", any(o['label']=='No, 2 tens' for o in opts(2,0)) and not any(o['label']=='No, 3 hundreds' for o in opts(2,0)),"t2b0")
