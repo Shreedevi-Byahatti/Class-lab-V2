@@ -46,7 +46,7 @@ def _stair_h(whole):
     if not m: return None
     tileH,gutter,top=(int(g) for g in m.groups())
     rungs=whole//2+1
-    return top + rungs*(tileH+gutter) + 26
+    return top + rungs*(tileH+gutter) + 32
 _BUDGET=320  # FigureSlide maxHeight when the slide has no narration
 chk("15,19,31","minor","staircase fits the figure slot at every whole used", all((_stair_h(w) or 9e9) <= _BUDGET for w in (5,6,7,10)),f"computed vs {_BUDGET}px budget")
 chk("15,19,31","minor","the figure slot gives back the space a narration-less slide is not using", 'maxHeight: say ? 250 : 320' in CB,"FigureSlide")

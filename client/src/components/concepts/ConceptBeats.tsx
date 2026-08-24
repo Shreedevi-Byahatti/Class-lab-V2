@@ -644,7 +644,7 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
   // fought what this figure is for: seeing the left column climb 0,1,2 while the
   // right falls 5,4,3. Aligned, each column is a sequence you can read down.
   const tileH = 26, gutter = 12, rowH = tileH + gutter, top = 44;
-  const H = top + rungs * rowH + 26;
+  const H = top + rungs * rowH + 32;   // bottom allowance clears the caption descenders
   const xp = 162, xb = xp + 74, tw = 34;   // pink tile, blue tile, tile width
   const yMid = (k: number) => top + k * rowH + tileH / 2;
   const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
@@ -657,19 +657,20 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
    *  It was five stacked "+1"/"-1" chips wedged into the row gaps — the gaps are
    *  the tightest space on the figure and the rule is the same every time, so
    *  repeating it just made it unreadable. The empty margins either side are the
-   *  right home for it: one arrow, one label, full height of the column. */
-  const Rule = ({ cx, label, col, dir }: { cx: number; label: string; col: string; dir: 1 | -1 }) => {
+   *  right home for it. The direction word lives INSIDE the chip: as a separate
+   *  label above the arrow it sat in the tile row and clipped the tiles. */
+  const Rule = ({ cx, label, word, col }: { cx: number; label: string; word: string; col: string }) => {
     const yA = yMid(0), yB = yMid(Math.min(filled, rungs) - 1);
-    const head = yB - 7;
+    const head = yB - 7, mid = (yA + yB) / 2;
     return (
       <g style={fx("ld-rise", 0.5)}>
-        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.2} strokeLinecap="round" opacity={0.55} />
-        <path d={`M ${cx - 5} ${head} L ${cx} ${head + 7} L ${cx + 5} ${head} Z`} fill={col} opacity={0.55} />
-        <g transform={`translate(${cx} ${(yA + yB) / 2})`}>
-          <rect x={-19} y={-11} width={38} height={22} rx={11} fill="#fff" stroke={col} strokeWidth={1.8} />
-          <text x={0} y={5} textAnchor="middle" fontSize={13} fontWeight="900" fill={col}>{label}</text>
+        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.2} strokeLinecap="round" opacity={0.5} />
+        <path d={`M ${cx - 5} ${head} L ${cx} ${head + 7} L ${cx + 5} ${head} Z`} fill={col} opacity={0.5} />
+        <g transform={`translate(${cx} ${mid})`}>
+          <rect x={-26} y={-18} width={52} height={36} rx={12} fill="#fff" stroke={col} strokeWidth={1.8} />
+          <text x={0} y={-1} textAnchor="middle" fontSize={13.5} fontWeight="900" fill={col}>{label}</text>
+          <text x={0} y={11} textAnchor="middle" fontSize={8.5} fontWeight="800" fill={col} opacity={0.9}>{word}</text>
         </g>
-        <text x={cx} y={yA - 12} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={col} opacity={0.85}>{dir > 0 ? "goes up" : "goes down"}</text>
       </g>
     );
   };
@@ -685,13 +686,13 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
               <Tile x={xp} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
               <text x={xp + 54} y={y + tileH / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#475069">and</text>
               <Tile x={xb} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
-              {lit && <text x={xb + tw + 54} y={y + tileH / 2 + 5.5} fontSize={14} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+              {lit && <text x={xb + tw + 78} y={y + tileH / 2 + 5.5} fontSize={14} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
             </g>
           );
         })}
-        {filled > 1 ? <Rule cx={xp - 32} label="+1" col={CF.pink} dir={1} /> : null}
-        {filled > 1 ? <Rule cx={xb + tw + 22} label="−1" col={CF.blue} dir={-1} /> : null}
-        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 8} text="One whole, many pairs of parts: part + part = whole." /></g>
+        {filled > 1 ? <Rule cx={xp - 40} label="+1" word="goes up" col={CF.pink} /> : null}
+        {filled > 1 ? <Rule cx={xb + tw + 32} label="−1" word="goes down" col={CF.blue} /> : null}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 13} text="One whole, many pairs of parts: part + part = whole." /></g>
       </svg>
     </Frame>
   );
@@ -812,7 +813,7 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
         <g style={fx("ld-rise", 0.72)}>
           <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
         </g>
-        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={206} text="Two parts join to make one whole — a number bond." /></g>
+        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={201} text="Two parts join to make one whole — a number bond." /></g>
       </svg>
     </Frame>
   );

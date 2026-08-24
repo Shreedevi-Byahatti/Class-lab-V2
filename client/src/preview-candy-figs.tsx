@@ -8,6 +8,7 @@ import "./fonts-self-hosted.css";
 import "./fonts-noto-emoji.css";
 import "./index.css";
 import { createRoot } from "react-dom/client";
+import { useEffect, useState } from "react";
 import { QuestionFigure } from "@/components/concepts/ConceptBeats";
 import { LearnBoard } from "@/components/concepts/LearnBoard";
 
@@ -24,6 +25,50 @@ function Case({ title, note, figure }: { title: string; note: string; figure: an
   );
 }
 
+/** Layout self-check. I claimed a figure "reads cleanly" from a downscaled
+ *  screenshot and shipped a label clipping a tile by 6px. Eyeballing a scaled
+ *  image does not catch a few px, so the harness measures it: every text box
+ *  against every tile (a tile's own centred numeral excepted), and everything
+ *  against the frame bounds. Red banner = do not ship. */
+function LayoutCheck() {
+  const [bad, setBad] = useState<string[] | null>(null);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const issues: string[] = [];
+      document.querySelectorAll("svg[viewBox]").forEach((svg) => {
+        const sb = box(svg);
+        if (!sb.width) return;
+        const tiles = [...svg.querySelectorAll("rect")].filter((r) => r.getAttribute("rx") === "7");
+        [...svg.querySelectorAll("text")].forEach((t) => {
+          const tb = box(t);
+          const cx = (tb.left + tb.right) / 2, cy = (tb.top + tb.bottom) / 2;
+          tiles.forEach((q) => {
+            const qb = box(q);
+            const ox = Math.min(tb.right, qb.right) - Math.max(tb.left, qb.left);
+            const oy = Math.min(tb.bottom, qb.bottom) - Math.max(tb.top, qb.top);
+            const own = cx >= qb.left && cx <= qb.right && cy >= qb.top && cy <= qb.bottom;
+            if (ox > 0 && oy > 0 && !own) issues.push(`"${t.textContent}" overlaps a tile by ${Math.round(ox)}px`);
+          });
+          const dy = Math.max(0, sb.top - tb.top, tb.bottom - sb.bottom);
+          const dx = Math.max(0, sb.left - tb.left, tb.right - sb.right);
+          if (dx > 1 || dy > 1) issues.push(`"${t.textContent}" spills outside the frame (${Math.round(dx)}x${Math.round(dy)}px)`);
+        });
+      });
+      setBad([...new Set(issues)]);
+    }, 700);
+    return () => clearTimeout(id);
+  }, []);
+  if (bad === null) return <div style={{ font: "700 12px ui-rounded,system-ui", color: "#64748b", margin: "0 0 16px" }}>measuring layout…</div>;
+  const ok = bad.length === 0;
+  return (
+    <div style={{ margin: "0 0 20px", padding: "10px 14px", borderRadius: 10, border: `1.5px solid ${ok ? "#86c9a4" : "#e07a6f"}`, background: ok ? "#eef8f2" : "#fdeeec", color: ok ? "#1b6a4e" : "#a33226", font: "800 13px ui-rounded,system-ui" }}>
+      {ok ? "✓ layout check: no text overlaps a tile, nothing spills the frame" : `✗ layout check: ${bad.length} problem(s)`}
+      {ok ? null : <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontWeight: 600 }}>{bad.map((b, i) => <li key={i}>{b}</li>)}</ul>}
+    </div>
+  );
+}
+
 function App() {
   return (
     <div style={{ padding: 26, background: "#eef1f6", minHeight: "100vh", fontFamily: "ui-rounded,system-ui" }}>
@@ -32,6 +77,7 @@ function App() {
         Every one of these was a reviewer finding. Each caption says what to look for.
       </p>
 
+      <LayoutCheck />
       <h2 style={{ fontSize: 14, color: "#41506a" }}>1 · ten-frame with loose candies (new <code>extra</code> / <code>extraFilled</code>)</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(330px,1fr))", gap: 16, margin: "10px 0 26px" }}>
         <Case title="t6b1 — MAKE A TEN (was a flat 8+5 bond)" note="8 pink fill, 2 blue complete the ten, 3 loose = 13. The strategy is now VISIBLE." figure={{ kind: "tenFrame", frame: 10, a: 8, b: 2, extra: 3, extraFilled: 3 }} />
