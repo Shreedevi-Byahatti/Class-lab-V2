@@ -78,62 +78,148 @@
     },
 
     {
-      "id": "equal-and-equivalent",
-      "title": "Ready the Planks",
-      "stepType": "teach",
+      "id": "planks-arrive",
+      "title": "The planks arrive",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
-      "instructions": "Learn what a fraction is, and how planks can be the same length with different names.",
+      "estimatedMinutes": 1,
+      "instructions": "The mill's planks arrive, all jumbled. First we must understand them.",
       "theory": {
-        "title": "Equal parts and equivalent planks",
-        "body": "Understand each plank before we build.",
+        "title": "Fresh planks from the mill",
+        "body": "The planks arrive, ready to understand.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/bridge/plank-fractions.jpg",
             "imageDescription": "A young builder in a hard hat beside a cart of fresh wooden planks cut into different fraction lengths.",
             "caption": "Fresh planks from the mill 🪵",
-            "say": "The mill sent a cart of planks, already cut into fraction lengths, but all jumbled up. Before we build, we must understand each plank: how it is cut into equal parts, and which planks are secretly the same length.",
-            "teacherNote": "Spotlight 1 opener. Frame the two ideas coming up: equal parts, and equivalent (same-length) planks."
-          },
+            "say": "The mill sent a whole cart of planks, already cut into fraction lengths, but all jumbled up. Before we build anything, we must understand each plank: how it is cut into equal parts, and which planks are secretly the same length.",
+            "teacherNote": "Spotlight 1 opener. Frame the two ideas coming up over the next two steps: equal parts, then equivalent (same-length) planks."
+          }
+        ]
+      },
+      "conceptIds": []
+    },
+
+    {
+      "id": "what-is-a-fraction",
+      "title": "What is a fraction?",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "See how a plank is cut into equal parts, and meet the unit fraction.",
+      "theory": {
+        "title": "Equal parts and the unit fraction",
+        "body": "A fraction is equal parts of one whole.",
+        "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "Equal parts make a fraction 🪚",
-              "text": "The bottom number, the denominator, tells how many EQUAL parts the plank is cut into. One equal part is a unit fraction, like 1/4. The top number, the numerator, counts how many parts you take. So if you saw one plank into 4 equal pieces, each piece is 1/4 of the plank.",
-              "numberLine": {
-                "ticks": 4,
-                "marks": [ { "n": 4, "m": 1, "label": "1/4" } ]
-              },
-              "points": [
-                "Parts must be EQUAL to make a fraction",
-                "1/4 is one equal part, a unit fraction",
-                "The top number counts the parts",
-                "⚠️ More pieces does NOT mean bigger, it means each piece is smaller"
-              ]
+              "text": "The bottom number is the denominator. It tells how many EQUAL parts the whole plank is cut into. This plank is cut into 4, so each part is one fourth.",
+              "diagram": "unit-fraction"
             },
-            "teacherNote": "Concept A. Name the parts: denominator = how many equal parts, numerator = how many we take. The last point is the misconception alert, say it out loud."
+            "teacherNote": "Concept A, slide 1. Point to the bar filling one part at a time. Denominator = how many equal parts."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Same length, different name 🟰",
-              "text": "Some planks look different but are exactly the same length. Cut a 1/2 plank into two and you get 2/4, the length did not change. Cut again and you get 4/8. So 1/2 = 2/4 = 4/8. Fractions with different names but the same length are called equivalent.",
-              "diagram": "equiv-recut",
+              "term": "The unit fraction 1/4 🔢",
+              "text": "One single part is called a unit fraction: 1/4. The top number, the numerator, counts how many of those parts you take. Two parts is 2/4, three parts is 3/4.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [ { "n": 4, "m": 3, "label": "3/4" } ]
+              },
               "points": [
-                "Re-cutting a plank keeps its length",
-                "Equivalent fractions land on the same spot",
-                "More cuts make more, smaller pieces",
-                "⚠️ 2/4 is NOT longer than 1/2 just because the numbers are bigger"
+                "1/4 is one equal part, a unit fraction",
+                "The top number counts the parts you take"
               ]
             },
-            "teacherNote": "Concept B. Name the word 'equivalent'. The equiv-recut diagram shows one length cut into 2, 4, 8. Point to it as you say the chain 1/2 = 2/4 = 4/8."
+            "teacherNote": "Concept A, slide 2. Name numerator vs denominator. 3/4 = three 1/4 parts."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The parts must be equal ⚠️",
+              "text": "A fraction only works when every part is the SAME size. The top bar is cut into fair fourths. The bottom bar's pieces are all different sizes, so they are NOT fourths, even though there are four of them.",
+              "diagram": "equal-vs-unequal",
+              "points": [
+                "Equal pieces make a real fraction",
+                "⚠️ More pieces does NOT mean bigger, each piece is just smaller"
+              ]
+            },
+            "teacherNote": "Concept A, slide 3, the misconception. Ask: are the bottom pieces really fourths? (No, they are unequal.)"
           }
         ]
       },
-      "conceptIds": [ "equal-parts", "fractions", "equivalent-fractions" ],
+      "conceptIds": [ "equal-parts", "fractions" ],
       "introducesConcept": "equal-parts"
+    },
+
+    {
+      "id": "equivalent-planks",
+      "title": "Same length, different name",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "See how one length can have different names: 1/2 = 2/4 = 4/8.",
+      "theory": {
+        "title": "Equivalent planks",
+        "body": "Different names, the same length.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Cut again, same length 🟰",
+              "text": "Some planks look different but are exactly the same length. Cut a 1/2 plank into two and you get 2/4. Cut again and you get 4/8. Watch the filled length: it never changes. So 1/2 = 2/4 = 4/8.",
+              "diagram": "equiv-recut"
+            },
+            "teacherNote": "Concept B, slide 1. The filled length stays the same while the cut changes. Say the chain out loud."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "This is called equivalent",
+              "text": "Fractions with different names but the same length are called EQUIVALENT. On the line, 1/2 and 4/8 land on the exact same spot.",
+              "numberLine": {
+                "ticks": 8,
+                "marks": [
+                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
+                  { "n": 8, "m": 4, "label": "4/8", "tone": "b" }
+                ]
+              },
+              "points": [
+                "Equivalent = same length, different name",
+                "They sit on the same spot on the line"
+              ]
+            },
+            "teacherNote": "Concept B, slide 2. Name the word 'equivalent'. Both marks land together."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Bigger numbers are not longer ⚠️",
+              "text": "It is easy to think 2/4 must be longer than 1/2 because 2 and 4 are bigger numbers. But look, they are the same length. More pieces, but the plank is just as long.",
+              "numberLine": {
+                "ticks": 4,
+                "marks": [
+                  { "n": 2, "m": 1, "label": "1/2", "tone": "a" },
+                  { "n": 4, "m": 2, "label": "2/4", "tone": "b" }
+                ]
+              },
+              "points": [
+                "⚠️ 2/4 is NOT longer than 1/2, it is equal"
+              ]
+            },
+            "teacherNote": "Concept B, slide 3, the misconception. This pays off the opening predict."
+          }
+        ]
+      },
+      "conceptIds": [ "equivalent-fractions" ],
+      "introducesConcept": "equivalent-fractions"
     },
 
     {
@@ -325,30 +411,56 @@
     },
 
     {
-      "id": "compare-planks",
-      "title": "Sort the Planks",
-      "stepType": "teach",
+      "id": "gaps-to-cross",
+      "title": "Which plank fits the gap?",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
-      "instructions": "Learn to compare planks by length, and use one half as a yardstick.",
+      "estimatedMinutes": 1,
+      "instructions": "The gaps are different widths. Each needs exactly the right plank.",
       "theory": {
-        "title": "Compare by length",
-        "body": "Each gap needs the right length, so we compare.",
+        "title": "Which plank fits the gap?",
+        "body": "Sort the planks before we build.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/bridge/gorge-chasm.jpg",
             "imageDescription": "A deep rocky gorge with gaps of different widths, planks of many lengths stacked at the edge.",
             "caption": "Which plank fits the gap? 📏",
-            "say": "The cub drags over planks of many lengths. Each gap needs exactly the right length, too short and we fall in, too long and it won't sit. Before we build, let's compare and sort the planks.",
-            "teacherNote": "Spotlight 2 opener. The two ideas coming up: compare with the same top number, and compare with the same bottom number using one half as a benchmark."
-          },
+            "say": "The cub drags over planks of many lengths. Each gap needs exactly the right length, too short and we fall in, too long and it won't sit. Before we build, let's learn to compare and sort the planks.",
+            "teacherNote": "Spotlight 2 opener. Two ideas over the next two steps: compare with the same top number, then compare with the same bottom number using one half as a benchmark."
+          }
+        ]
+      },
+      "conceptIds": []
+    },
+
+    {
+      "id": "compare-numerator-teach",
+      "title": "More parts, smaller pieces",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "See why 2/3 is longer than 2/5 even though both have 2 on top.",
+      "theory": {
+        "title": "Same top, more parts is shorter",
+        "body": "More parts means smaller pieces.",
+        "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "More parts, smaller pieces 🔎",
-              "text": "2/3 and 2/5 both have 2 on top, and both are cut from the same whole plank. But fifths are smaller pieces than thirds, so each 2/5 part is shorter. That makes 2/3 the longer plank: 2/3 is greater than 2/5.",
+              "text": "2/3 and 2/5 both have 2 on top, and both come from the same whole plank. But fifths are smaller pieces than thirds, so each 2/5 part is shorter. That makes 2/3 the longer plank.",
+              "diagram": "compare-parts"
+            },
+            "teacherNote": "Concept A, slide 1. Point to 2/3 reaching past the dashed line that 2/5 falls short of."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Read the length, not the number",
+              "text": "So 2/3 is greater than 2/5. A bigger bottom number makes smaller parts, so read how far each plank reaches, not just the numbers.",
               "numberLine": {
                 "ticks": 5,
                 "marks": [
@@ -359,17 +471,34 @@
               "points": [
                 "Same top number, compare the part size",
                 "A bigger bottom number makes smaller parts",
-                "Read the length, not just the number",
                 "⚠️ 2/5 is NOT bigger just because 5 is bigger than 3"
               ]
             },
-            "teacherNote": "Concept A. Same numerator, bigger denominator means smaller parts. Point to 2/3 reaching farther than 2/5 on the line."
-          },
+            "teacherNote": "Concept A, slide 2, the misconception. Both marks on one line; 2/3 sits farther right."
+          }
+        ]
+      },
+      "conceptIds": [ "compare-fractions" ],
+      "introducesConcept": "compare-fractions"
+    },
+
+    {
+      "id": "benchmark-teach",
+      "title": "Same bottom, and the half yardstick",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Same bottom number? Just count. And use one half as a yardstick.",
+      "theory": {
+        "title": "Same bottom, just count",
+        "body": "Count the parts, and use one half.",
+        "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "Same bottom, just count 📏",
-              "text": "When two planks have the same bottom number, the parts are the same size, so you just count them: 5/8 is longer than 3/8. A handy trick is to check against one half. 3/8 is less than 1/2, and 5/8 is more than 1/2.",
+              "text": "When two planks have the same bottom number, the parts are the same size, so you just count them: 5/8 has more eighths than 3/8, so 5/8 is the longer plank.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -379,17 +508,28 @@
               },
               "points": [
                 "Same bottom number, compare the tops",
-                "One half is a handy yardstick",
-                "Ask: is it under or over half?",
-                "⚠️ Don't compare different-size parts by the top number alone"
+                "More same-size parts is longer"
               ]
             },
-            "teacherNote": "Concept B. Same denominator means just count the parts; then use 1/2 as a benchmark. Sets up the compare puzzles."
+            "teacherNote": "Concept B, slide 1. Same denominator means just count the tops."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Use one half as a yardstick",
+              "text": "A handy trick is to check against one half. On this bar, 3/8 stops under the half line, and 5/8 passes over it. That tells you at a glance which is bigger.",
+              "diagram": "benchmark-half",
+              "points": [
+                "One half is a handy yardstick",
+                "Ask: is it under or over half?",
+                "⚠️ Don't compare different-size parts by the top alone"
+              ]
+            },
+            "teacherNote": "Concept B, slide 2. The dashed half-line: 3/8 under, 5/8 over. Sets up the benchmark puzzle."
           }
         ]
       },
-      "conceptIds": [ "compare-fractions" ],
-      "introducesConcept": "compare-fractions"
+      "conceptIds": [ "compare-fractions" ]
     },
 
     {
@@ -599,16 +739,16 @@
     },
 
     {
-      "id": "add-subtract",
-      "title": "Build the Bridge",
-      "stepType": "teach",
+      "id": "span-the-gap",
+      "title": "Span the gap!",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
-      "instructions": "Learn to add like fractions, and to subtract to find how much more.",
+      "estimatedMinutes": 1,
+      "instructions": "Now we build. Join planks to span each gap, and watch the rival crew.",
       "theory": {
-        "title": "Add and subtract like planks",
-        "body": "Join planks to span the gaps.",
+        "title": "Span the gap!",
+        "body": "Join planks to cross.",
         "beats": [
           {
             "type": "story",
@@ -616,36 +756,80 @@
             "imageDescription": "A wooden plank bridge starting to span a rocky gorge, a rival crew building on the next gap across the river.",
             "caption": "Span the gap! 🏗️",
             "say": "The crew reaches the first gap, and across the gorge a rival crew is racing to span the next one. Grab the 1/8 planks and lay them end to end to reach the far ledge. Count as you go!",
-            "teacherNote": "Spotlight 3 opener. Introduce the rival crew now; their mistake is the WOW at the end. The two ideas coming up: add like parts, and subtract to find how much more."
+            "teacherNote": "Spotlight 3 opener. Introduce the rival crew now; their mistake is the WOW at the end. Two ideas over the next two steps: add like parts, and subtract to find how much more."
+          }
+        ]
+      },
+      "conceptIds": []
+    },
+
+    {
+      "id": "add-teach",
+      "title": "Add by counting parts",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "A fraction is a count of parts. Add like fractions by counting.",
+      "theory": {
+        "title": "Add by counting parts",
+        "body": "Count the parts, keep the bottom.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A fraction is a count 🧱",
+              "text": "A fraction is just a count of equal parts. 3/8 means three 1/8 planks in a row. The top number counts the planks.",
+              "diagram": "count-parts"
+            },
+            "teacherNote": "Concept A, slide 1. The hinge for adding: a fraction is n copies of a unit part."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Add by counting parts ➕",
-              "text": "A fraction is just a count of equal parts. All these planks are 1/8, the same size, so you have like denominators. To add them you count the parts: 3/8 and 2/8 more make 5/8. Add the top numbers and keep the bottom the same, because the parts are still that size.",
+              "text": "All these planks are 1/8, the same size, so they have like denominators. To add, count the parts: 3/8 and 2/8 more make 5/8. Add the top numbers and keep the bottom the same.",
               "diagram": "add-combine",
-              "numberLine": {
-                "ticks": 8,
-                "marks": [
-                  { "n": 8, "m": 3, "label": "3/8", "tone": "a" },
-                  { "n": 8, "m": 5, "label": "5/8", "tone": "b" }
-                ]
-              },
               "points": [
                 "Like denominators means same-size parts",
-                "Add the top numbers",
-                "Keep the bottom number the same",
+                "Add the tops, keep the bottom",
                 "⚠️ Never add the bottoms: 3/8 + 2/8 is 5/8, not 5/16"
               ]
             },
-            "teacherNote": "Concept A. Name the rule: add the tops, keep the bottom. The last point pre-loads the WOW misconception."
-          },
+            "teacherNote": "Concept A, slide 2. Name the rule. The last point pre-loads the WOW misconception."
+          }
+        ]
+      },
+      "conceptIds": [ "add-like-fractions" ],
+      "introducesConcept": "add-like-fractions"
+    },
+
+    {
+      "id": "subtract-teach",
+      "title": "How much more?",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Subtract like fractions to find how much more is needed.",
+      "theory": {
+        "title": "How much more?",
+        "body": "Take away to find what is left.",
+        "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "How much more? ➖",
-              "text": "The gap needs 9/10 and six 1/10 planks are already down, that is 6/10. To find how much MORE, take away what is already there: 9/10 minus 6/10. Both are tenths, so count only the new planks and keep the bottom the same: 9/10 minus 6/10 is 3/10.",
-              "diagram": "sub-takeaway",
+              "text": "The gap needs 9/10 and six 1/10 planks are already down, that is 6/10. To find how much MORE, take away what is there: 9/10 minus 6/10 is 3/10.",
+              "diagram": "sub-takeaway"
+            },
+            "teacherNote": "Concept B, slide 1. Subtract as 'how much more'. The six that are down slide away, leaving what is still needed."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Keep the bottom the same",
+              "text": "Both are tenths, the same-size parts, so count only the NEW planks you lay and keep the bottom the same. 9/10 take away 6/10 leaves 3/10.",
               "numberLine": {
                 "ticks": 10,
                 "marks": [
@@ -655,17 +839,16 @@
               },
               "points": [
                 "Subtract to find how much more",
-                "Take away the parts already there",
                 "Keep the bottom number the same",
                 "⚠️ Don't subtract the bottoms, they stay the same"
               ]
             },
-            "teacherNote": "Concept B. Subtract as 'how much more', same part size so subtract the tops and keep the bottom."
+            "teacherNote": "Concept B, slide 2. From 6/10 to 9/10 is the gap = 3/10."
           }
         ]
       },
-      "conceptIds": [ "add-like-fractions", "subtract-like-fractions" ],
-      "introducesConcept": "add-like-fractions"
+      "conceptIds": [ "subtract-like-fractions" ],
+      "introducesConcept": "subtract-like-fractions"
     },
 
     {
