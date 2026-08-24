@@ -1157,9 +1157,9 @@ function SubTakeawayDiagram() {
       <style>{FRAC_KEYFRAMES}</style>
       <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
         <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
-        {/* the 3/6 that stay */}
+        {/* the 3/10 that stay */}
         <rect x={FB_X} y={FB_Y} width={stayW} height={FB_H} fill={NL_COLORS.set} />
-        {/* the 2/6 taken away — slide right and fade out */}
+        {/* the 6/10 taken away — slide right and fade out */}
         <rect x={goStart} y={FB_Y} width={goW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "sub-go 5s ease-in-out infinite", ...CENTER_ORIGIN }} />
         <FracDividers n={n} />
         <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />

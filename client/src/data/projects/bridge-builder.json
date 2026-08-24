@@ -117,7 +117,7 @@
     {
       "id": "what-is-a-fraction",
       "title": "What is a fraction?",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -142,7 +142,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example — fair fourths",
+              "term": "Example: fair fourths",
               "text": "Cut a plank into 4 equal parts and each is 1/4. The top bar shows fair fourths. The bottom bar's pieces are all different sizes, so they are NOT fourths, even though there are four of them.",
               "diagram": "equal-vs-unequal",
               "points": [
@@ -161,7 +161,7 @@
     {
       "id": "equivalent-planks",
       "title": "Same length, different name",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -186,7 +186,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example — 1/2 and 4/8",
+              "term": "Example: 1/2 and 4/8",
               "text": "On the line, 1/2 and 4/8 land on the exact same spot. Different names, but the same length.",
               "numberLine": {
                 "ticks": 8,
@@ -269,9 +269,9 @@
               "marks": [ { "n": 2, "m": 1, "label": "1/2", "tone": "a" } ]
             },
             "options": [
-              { "label": "4/8", "correct": true, "feedback": "Yes! 4/8 lands right on 1/2. Half of eight parts is four parts." },
               { "label": "3/8", "correct": false, "feedback": "3/8 is a little short of a half. The match for 1/2 is 4/8.", "misconception": "picks a fraction shorter than a half" },
-              { "label": "5/8", "correct": false, "feedback": "5/8 is a little past a half. The match for 1/2 is 4/8.", "misconception": "picks a fraction longer than a half" }
+              { "label": "5/8", "correct": false, "feedback": "5/8 is a little past a half. The match for 1/2 is 4/8.", "misconception": "picks a fraction longer than a half" },
+              { "label": "4/8", "correct": true, "feedback": "Yes! 4/8 lands right on 1/2. Half of eight parts is four parts." }
             ]
           },
           {
@@ -301,8 +301,8 @@
               "marks": [ { "n": 4, "m": 1, "label": "1/4" } ]
             },
             "options": [
-              { "label": "2", "correct": false, "feedback": "Two 1/4 planks only reach 2/4, which is a half. You need 4.", "misconception": "stops at a half" },
               { "label": "4", "correct": true, "feedback": "Yes! Four 1/4 planks make one whole plank." },
+              { "label": "2", "correct": false, "feedback": "Two 1/4 planks only reach 2/4, which is a half. You need 4.", "misconception": "stops at a half" },
               { "label": "1", "correct": false, "feedback": "One 1/4 is a single part. Four of them make a whole.", "misconception": "reads the unit as the whole" }
             ]
           },
@@ -377,7 +377,7 @@
     {
       "id": "compare-numerator-teach",
       "title": "More parts, smaller pieces",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -402,7 +402,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example — 2/3 and 2/5",
+              "term": "Example: 2/3 and 2/5",
               "text": "2/3 and 2/5 both have 2 on top, from the same whole. Thirds are bigger than fifths, so 2/3 reaches farther. So 2/3 is greater than 2/5.",
               "numberLine": {
                 "ticks": 5,
@@ -427,7 +427,7 @@
     {
       "id": "benchmark-teach",
       "title": "Same bottom, and the half yardstick",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -458,7 +458,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example — the half yardstick",
+              "term": "Example: the half yardstick",
               "text": "A handy trick is to check against one half. On this bar, 3/8 stops under the half line, and 5/8 passes over it. That tells you at a glance which is bigger.",
               "diagram": "benchmark-half",
               "points": [
@@ -659,7 +659,7 @@
     {
       "id": "add-teach",
       "title": "Add by counting parts",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -683,7 +683,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example — 3/8 + 2/8",
+              "term": "Example: 3/8 + 2/8",
               "text": "All these planks are 1/8, the same size (like denominators). Count them: 3/8 and 2/8 more make 5/8. Add the top numbers and keep the bottom the same.",
               "diagram": "add-combine",
               "points": [
@@ -702,7 +702,7 @@
     {
       "id": "subtract-teach",
       "title": "How much more?",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -726,7 +726,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example — 9/10 − 6/10",
+              "term": "Example: 9/10 − 6/10",
               "text": "Both are tenths, the same-size parts. Count only the NEW planks from 6/10 up to 9/10: that is 3/10. Keep the bottom the same.",
               "numberLine": {
                 "ticks": 10,
