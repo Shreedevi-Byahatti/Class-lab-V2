@@ -880,7 +880,7 @@ function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryB
     );
   }
   if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} size={132} />;
-  if (figure.kind === "numberLine") return <NumberLineFigure ticks={figure.ticks} marks={figure.marks} width={300} />;
+  if (figure.kind === "numberLine") return <NumberLineFigure ticks={figure.ticks} marks={figure.marks} width={compact ? 208 : 300} />;
   return null;
 }
 
