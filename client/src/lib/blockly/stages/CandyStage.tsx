@@ -67,6 +67,12 @@ export type CandyConfig = {
    *  whole lesson. (0 and 5 is still a legitimate bond, and the create board still
    *  celebrates it -- but a customer asking for a MIX is where two parts are taught.) */
   requireBothParts?: boolean;
+  /** The COMPOSITION the order asks for, not just the total. Give BOTH parts for a
+   *  worked example (the child's first bond), or ONE part to leave the other to be
+   *  derived -- which is what a number bond actually is, and what Finn's prefilled
+   *  jar already does. Stating only the total let a child mash one jar and finish
+   *  the lesson without ever making two parts. */
+  orderSplit?: { pink?: number; blue?: number };
   /** Make-a-ten: one jar must hold exactly ten before the rest goes in the other,
    *  so the child performs the strategy the step exists to teach. */
   requireTenPart?: boolean;
@@ -641,10 +647,15 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
    *  finishes the bond, so "you cannot add more" is never a dead tap. */
   /** The second line under the order: the COMPOSITION the order asks for. Stating
    *  only the total let a child satisfy every customer by tapping one jar. */
-  const orderHint = config.orderHint ?? (
-    config.requireTenPart ? "Fill a whole TEN in one jar, then add the rest."
-      : config.requireBothParts ? "Use BOTH jars: some pink and some blue."
-        : null);
+  const orderHint = config.orderHint ?? (() => {
+    const sp = config.orderSplit;
+    if (sp?.pink != null && sp?.blue != null) return `Make it with ${sp.pink} pink and ${sp.blue} blue.`;
+    if (sp?.pink != null) return `Put ${sp.pink} in the pink jar. How many blue?`;
+    if (sp?.blue != null) return `Put ${sp.blue} in the blue jar. How many pink?`;
+    if (config.requireTenPart) return "Fill a whole TEN in one jar, then add the rest.";
+    if (config.requireBothParts) return "Use BOTH jars: some pink and some blue.";
+    return null;
+  })();
   const fullBoxMsg = () =>
     isCreate
       ? `That's ${target}! Tap "Add this way" to put it on your wall.`
@@ -710,6 +721,17 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     if (config.requireBothParts && (t1 === 0 || t2 === 0)) {
       setWiggle(t1 === 0 ? 1 : 2);
       setFb({ tone: "coach", msg: `${first || "This order"} wants a MIX. Put some in the pink jar AND some in the blue jar.` });
+      return;
+    }
+    const sp = config.orderSplit;
+    if (sp?.pink != null && t1 !== sp.pink) {
+      setWiggle(1);
+      setFb({ tone: "coach", msg: `The order asks for ${sp.pink} pink. You have ${t1}. Fix the pink jar first.` });
+      return;
+    }
+    if (sp?.blue != null && t2 !== sp.blue) {
+      setWiggle(2);
+      setFb({ tone: "coach", msg: `The order asks for ${sp.blue} blue. You have ${t2}. Fix the blue jar first.` });
       return;
     }
     if (config.requireTenPart && t1 !== 10 && t2 !== 10) {

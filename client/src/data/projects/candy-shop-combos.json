@@ -134,7 +134,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Bella wants a box of 5. Put some in the pink jar AND some in the blue jar.",
+      "instructions": "Bella wants 2 pink and 3 blue. Fill her box and see the total.",
       "theory": {
         "title": "Bella's Candy Order",
         "body": "The first order of the festival.",
@@ -142,7 +142,7 @@
           {
             "type": "story",
             "caption": "🔔 First friend: **Bella Bear** wants 5!",
-            "say": "Ding! The bell rings and in walks Bella Bear, first in line! Bella wants a festival box of exactly 5 candies. Mix pink and blue to fill her box. Want a different mix? Take one back with the minus button, then add. You never start over!",
+            "say": "Ding! The bell rings and in walks Bella Bear, first in line! Bella wants a festival box of exactly 5 candies: 2 pink and 3 blue. Fill her box and count the whole. Want a different mix? Take one back with the minus button, then add. You never start over!",
             "image": "/tiny/candy/bella-order.jpg",
             "teacherNote": "This is the first order. Bella wants a box of exactly 5 candies. Let one child tap the jars while the class counts out loud. If there are too many, take one out. If there are too few, add one. They do not start again.",
             "imageDescription": "Bella Bear at the counter, paws up and excited, ordering her party-bag box; on the counter a gift box holding 5 candies (a pink-and-blue mix) as Tiny scoops from the jars."
@@ -154,7 +154,10 @@
         "target": 5,
         "phases": 1,
         "frame": 5,
-        "requireBothParts": true
+        "orderSplit": {
+          "pink": 2,
+          "blue": 3
+        }
       },
       "conceptIds": [
         "number-bonds"
@@ -245,7 +248,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Remy's whole family needs 10! Mix pink and blue to make 10.",
+      "instructions": "Remy wants 6 pink. How many blue make 10?",
       "theory": {
         "title": "Remy's family",
         "body": "The most important bonds of all.",
@@ -253,7 +256,7 @@
           {
             "type": "story",
             "caption": "🐰 **Remy Rabbit's** family needs 10!",
-            "say": "Hop hop hop! Remy Rabbit bounces in with his whole family, and they need 10 candies for their festival blanket. Now the BIG one, ten! Fill their box with pink candies and blue candies.",
+            "say": "Hop hop hop! Remy Rabbit bounces in with his whole family, and they need 10 candies for their festival blanket. Now the BIG one, ten! Put 6 in the pink jar, then work out how many blue finish the ten.",
             "image": "/tiny/candy/remy-ten.jpg",
             "teacherNote": "Remy's family needs 10 candies, the most important number to learn. Let one child fill the box to exactly 10, and watch the ten-frame fill right up.",
             "imageDescription": "Remy Rabbit and his family of little rabbits hopping up to the counter with a big box that needs 10 candies; Tiny holds a ten-frame candy box ready to fill."
@@ -308,7 +311,9 @@
         "target": 10,
         "phases": 1,
         "frame": 10,
-        "requireBothParts": true
+        "orderSplit": {
+          "pink": 6
+        }
       },
       "conceptIds": [
         "number-bonds",
@@ -392,7 +397,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Poppy needs 13! Fill a whole ten in one jar, then put the rest in the other.",
+      "instructions": "Poppy wants a whole ten in pink. How many blue make 13?",
       "theory": {
         "title": "Poppy's big order",
         "body": "Numbers bigger than ten: make a ten first.",
@@ -462,7 +467,9 @@
         "frame": 20,
         "doneText": "13! That is a whole ten and 3 more. 10 + 3 = 13.",
         "tenOnly": true,
-        "requireTenPart": true
+        "orderSplit": {
+          "pink": 10
+        }
       },
       "conceptIds": [
         "number-bonds",
