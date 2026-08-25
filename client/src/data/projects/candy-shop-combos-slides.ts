@@ -45,7 +45,12 @@ export const CANDY_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #241207 0%, #7c3a12 50%, #f4b942 115%)",
   },
   {
-    image: "/tiny/candy/famous-finale.jpg",
+    // The finale art was ALSO this deck's closing slide, so the child met the
+    // celebration before doing any work and again at the end -- spending the reward
+    // early and blunting the ending. (Same fix already made on tower and pizza;
+    // this lesson was missed.) tiny-apron is the LAUNCH image: Tiny in the apron,
+    // scoop in hand, about to start. Already in the repo, no new art.
+    image: "/tiny/candy/tiny-apron.jpg",
     caption: "Help Tiny fill every box and start the party!",
     narration: "",
     emoji: "🌟",
