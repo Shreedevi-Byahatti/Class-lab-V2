@@ -1255,7 +1255,10 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
                 <svg viewBox="0 0 34 34" width="26" height="26"><ToppingIcon x={17} y={17} kind={o.topping} r={13} /></svg>
                 <span style={{ color: "#ffe9c9", fontWeight: 800, fontSize: 14 }}>
                   {o.num}/{o.den} {TOPPINGS[o.topping]?.label ?? o.topping}
-                  <span style={{ opacity: 0.75, fontWeight: 700 }}>{"  "}{have} of {need} slices</span>
+                  {/* the target is withheld until the child has placed something, so the task
+                      cannot be finished by matching numbers instead of reading the order.
+                      After the first placement it becomes ordinary progress feedback. */}
+                  {topped > 0 ? <span style={{ opacity: 0.75, fontWeight: 700 }}>{"  "}{have} of {need} slices</span> : null}
                 </span>
               </button>
             );

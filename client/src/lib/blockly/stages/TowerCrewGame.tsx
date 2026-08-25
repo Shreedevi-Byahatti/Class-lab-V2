@@ -427,7 +427,11 @@ export function TowerCrewGame({
   // is the whole idea on 406. (100 with earnTopOut is the exception: the child
   // stacks 10 floors by hand there, so the tens box is very much in use.)
   const dashTens = tt === 0 && target_ >= 100 && !(earnTopOut && target_ % 100 === 0);
-  const dashOnes = to === 0 && target_ >= 10;
+  // Same exclusion the tens card already carries. On an earnTopOut build the child
+  // stacks the whole number by hand from ROOMS up (stepFrom returns 1 first), so the
+  // ones box is their main control — dashing it is both unexplained (zero-as-a-place
+  // is not taught until build-406, two tasks later) and simply false.
+  const dashOnes = to === 0 && target_ >= 10 && !(earnTopOut && target_ % 10 === 0);
   const showCount = count > 0;
   const showHintNow = live && (showHint ?? true) && !s.touched && !s.won;
   // the hint points at the exact PLACE box to tap next, so a child always knows what to do.

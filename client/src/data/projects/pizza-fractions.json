@@ -850,19 +850,6 @@
             "type": "question",
             "caption": "Two pizzas are the **same size**. One is cut into **2** equal slices, the other into **4**. Which slice is bigger?",
             "say": "Two pizzas are exactly the same size. One is cut into two equal slices, the other into four. Which slice is bigger?",
-            "figure": {
-              "kind": "comparePizzas",
-              "a": {
-                "n": 2,
-                "shaded": 1,
-                "label": "Cut into 2"
-              },
-              "b": {
-                "n": 4,
-                "shaded": 1,
-                "label": "Cut into 4"
-              }
-            },
             "options": [
               {
                 "label": "1/2",
@@ -888,19 +875,6 @@
             "type": "question",
             "caption": "Two pizzas are the **same size**. Which slice is bigger, **1/4** or **1/8**?",
             "say": "Two pizzas are exactly the same size. One is cut into four slices, the other into eight. Which slice is bigger?",
-            "figure": {
-              "kind": "comparePizzas",
-              "a": {
-                "n": 4,
-                "shaded": 1,
-                "label": "Cut into 4"
-              },
-              "b": {
-                "n": 8,
-                "shaded": 1,
-                "label": "Cut into 8"
-              }
-            },
             "options": [
               {
                 "label": "1/4",

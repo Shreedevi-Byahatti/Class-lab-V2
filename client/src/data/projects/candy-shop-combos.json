@@ -667,7 +667,8 @@
               "kind": "tenFrame",
               "frame": 7,
               "a": 5,
-              "b": 2
+              "b": 2,
+              "token": "🐦"
             },
             "reveal": "7 birds. It is the same number bond as the candies: 5 and 2 make 7, whatever you are counting."
           }

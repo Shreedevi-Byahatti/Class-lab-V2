@@ -938,7 +938,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                         <BoxFrame cells={cells} frame={frame} complete={complete} filledIdx={filledIdx} coachShort={coachShort} />
                         <div style={{ marginTop: 12, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
                           <span key={total} className="tabular-nums" style={{ fontSize: 40, fontWeight: 900, lineHeight: 1, color: complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: "cd-bump .3s ease" }}>{total}</span>
-                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? ", full!" : ""}</span>
+                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? " ✓" : ""}</span>
                         </div>
                       </div>
                     </div>

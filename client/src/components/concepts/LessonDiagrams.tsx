@@ -1106,34 +1106,51 @@ function PvCompare({ a, b }: { a: number; b: number }) {
 }
 
 function PvRecap({ top }: { top: "ten" | "hundred" }) {
-  // shifted left of the old [110,270,430]: the labels are now a full line
-  // ("hundred (tower) = 100"), and centred on 430 the last one ran within 6px of
-  // the 512 viewBox edge, where an <svg> clips rather than overflows.
-  const cxs = top === "hundred" ? [104, 262, 420] : [180, 345];
+  // The review made this a Major TWICE: countability was fixed (a floor really does
+  // draw ten rooms, a tower ten floors) but the DRAWN SIZES did not grow x10, so the
+  // ladder said "x 10" over a floor that was ~1.5x a room's area and a tower ~4x a
+  // floor's. The whole point of the ladder is that the growth is visible without
+  // counting, so the units are now built from one shared module: a room is u, a floor
+  // is 10 rooms wide, a tower is 10 floors. 1 : 10 : 100 by construction.
+  const U = 13;                       // one room
+  const W10 = U * 10;                 // a floor: ten rooms across
+  const Y_BASE = 158;                 // every unit sits on the same ground line
+  const geo = {
+    one:     { w: U,   h: U   },
+    ten:     { w: W10, h: U   },
+    hundred: { w: W10, h: W10 },
+  } as const;
+  // centres chosen so the widest LABEL ("hundred (tower) = 100", ~96px) still clears
+  // the 512 viewBox, which clips rather than overflows.
+  const cxs = top === "hundred" ? [56, 200, 400] : [150, 340];
   const kinds = top === "hundred" ? (["one", "ten", "hundred"] as const) : (["one", "ten"] as const);
-  // one label per unit, on ONE line, maths word first: "ten (floor) = 10". It was a
-  // bare value over a bare story-free word ("= 10" above "ten"), so the ladder never
-  // paired the term with the model the child had just built.
+  // one label per unit, on ONE line, maths word first: "ten (floor) = 10".
   const label = (cx: number, math: string, story: string, val: string, c: string) => (
-    <text x={cx} y={170} textAnchor="middle" fontSize={12} fontWeight={800} fill={SUB}>
+    <text x={cx} y={182} textAnchor="middle" fontSize={12} fontWeight={800} fill={SUB}>
       <tspan fontWeight={900} fill={c}>{math}</tspan>{` (${story}) = `}<tspan fontWeight={900} fill={c}>{val}</tspan>
     </text>
   );
   const draw = (k: "one" | "ten" | "hundred", cx: number) => {
-    if (k === "one") return <>{pvUnit(cx - 12, 112, 24)}{label(cx, "one", "room", "1", PV_O)}</>;
-    if (k === "ten") return <>{pvFloor(cx - 24, 118, 48, 18)}{label(cx, "ten", "floor", "10", PV_T)}</>;
-    return <>{pvTower(cx - 18, 40, 36, 96)}{label(cx, "hundred", "tower", "100", PV_H)}</>;
+    const { w, h } = geo[k];
+    const x = cx - w / 2, y = Y_BASE - h;
+    if (k === "one") return <>{pvUnit(x, y, w)}{label(cx, "one", "room", "1", PV_O)}</>;
+    if (k === "ten") return <>{pvFloor(x, y, w, h)}{label(cx, "ten", "floor", "10", PV_T)}</>;
+    return <>{pvTower(x, y, w, h)}{label(cx, "hundred", "tower", "100", PV_H)}</>;
   };
   return (
     <Frame w={512} h={198}>
       <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
         {kinds.map((k, i) => <g key={i} style={fx("ld-pop", i * 0.15)}>{draw(k, cxs[i])}</g>)}
         {cxs.slice(1).map((cx, i) => {
-          const mid = (cxs[i] + cx) / 2;
+          const prev = cxs[i];
+          // anchor the arrow to each unit's real edge, since they are now very
+          // different widths; the pill rides just above it, clear of both.
+          const x1 = prev + geo[kinds[i]].w / 2 + 8;
+          const x2 = cx - geo[kinds[i + 1]].w / 2 - 8;
           return (
             <g key={`a${i}`} style={fx("ld-rise", 0.25 + i * 0.15)}>
-              <TagPill cx={mid} y={74} label="× 10" color={PV_ARROW} />
-              <HArrow x1={cxs[i] + 38} x2={cx - 38} y={104} color={PV_ARROW} />
+              <TagPill cx={(x1 + x2) / 2} y={122} label="× 10" color={PV_ARROW} />
+              <HArrow x1={x1} x2={x2} y={151} color={PV_ARROW} />
             </g>
           );
         })}
