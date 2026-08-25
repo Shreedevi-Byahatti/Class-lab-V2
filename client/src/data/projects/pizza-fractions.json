@@ -713,7 +713,7 @@
           {
             "type": "concept",
             "explainer": {
-              "text": "One pizza, **4 equal slices**. Pepperoni takes **2** of them, and 2 of 4 slices IS **one half**.\nMushroom takes **1/4**, olive takes **1/4**.",
+              "text": "One pizza, **4 equal slices**. Pepperoni takes **2** of them, and 2 of 4 slices is **one half**.\nMushroom takes **1/4**, olive takes **1/4**.",
               "share": {
                 "n": 4,
                 "parts": [
@@ -796,7 +796,7 @@
               {
                 "label": "Only if all 4 pieces are the same size",
                 "correct": false,
-                "feedback": "That is the right test, and SliceBot's pieces are different sizes, so they are not fourths."
+                "feedback": "The pieces do have to be the same size. Now look at SliceBot's pizza again: are his 4 pieces the same size?"
               }
             ],
             "reveal": "Fourths means the whole is cut into 4 parts of exactly the same size. SliceBot's pieces are different sizes, so they are not fourths.",

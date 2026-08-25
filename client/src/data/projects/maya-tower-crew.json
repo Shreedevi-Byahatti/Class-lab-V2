@@ -146,7 +146,7 @@
                 "misconception": "confuses the tens place with the hundreds place"
               },
               {
-                "label": "Yes, 3 tens!",
+                "label": "Yes, 3 tens",
                 "correct": true,
                 "feedback": "You checked Bo. Right! The 3 is in the tens place: 3 tens (3 floors) = 30."
               }
@@ -314,7 +314,7 @@
       "instructions": "Predict first, then build 406. What goes in the tens place (floors)?",
       "theory": {
         "title": "The tricky one: 406",
-        "body": "Zero holds the tens place. 406 is not forty-six.",
+        "body": "Zero shows there are no tens. 406 is not forty-six.",
         "beats": [
           {
             "type": "question",
@@ -399,13 +399,13 @@
               {
                 "label": "Yes, 3 ones",
                 "correct": false,
-                "feedback": "The ones place is the last digit, which is 0. The 3 is in the hundreds place, so it means 300.",
+                "feedback": "The ones place is the last digit. In 340 that is 0, not 3. Look again at where the 3 sits.",
                 "misconception": "reads the digit without its place"
               },
               {
                 "label": "No, it means 3 tens",
                 "correct": false,
-                "feedback": "Close! In 340 the 3 is in the hundreds place, so it means 3 hundreds, or 300.",
+                "feedback": "Close. The tens are the middle digit, which is 4 here. Look again at where the 3 sits.",
                 "misconception": "off by one place, tens instead of hundreds"
               },
               {

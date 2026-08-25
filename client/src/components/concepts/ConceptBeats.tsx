@@ -1176,12 +1176,14 @@ export function QuestionPanel({
         </p>
       ) : chosenOpt ? (
         <p
-          className="text-center font-bold text-[14px] px-3"
-          style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c" }}
+          className="text-center font-bold text-[14px] px-3 max-w-[560px]"
+          // same treatment as the reveal <p> above: authored line breaks and **bold**
+          // were silently collapsing here, so step-by-step feedback ran together.
+          style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c", whiteSpace: "pre-line", lineHeight: 1.45 }}
         >
           {chosenOpt.correct
-            ? (chosenOpt.feedback ?? "Correct!")
-            : `${chosenOpt.feedback ?? "Not quite."} One more try 💪`}
+            ? renderCaption(chosenOpt.feedback ?? "Correct!")
+            : renderCaption(`${chosenOpt.feedback ?? "Not quite."} One more try 💪`)}
         </p>
       ) : null}
       </div>
