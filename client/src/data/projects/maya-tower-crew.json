@@ -484,7 +484,7 @@
       "estimatedMinutes": 2,
       "instructions": "Read both numbers. Which one is greater?",
       "theory": {
-        "title": "Compare from the greatest place",
+        "title": "Compare the greatest place",
         "body": "Start with the greatest place, the towers.",
         "beats": [
           {

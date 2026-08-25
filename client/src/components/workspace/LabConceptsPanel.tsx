@@ -239,12 +239,7 @@ function ActivityIntro({
             >
               {T.icon}
             </span>
-            <h2
-              className="hero-text text-2xl leading-tight"
-              // `truncate` clipped this to one line: the review photographed
-              // "Compare from the greatest pla...". Two lines, then ellipsis.
-              style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
-            >{title}</h2>
+            <h2 className="hero-text text-2xl leading-tight truncate">{title}</h2>
           </div>
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
