@@ -52,9 +52,16 @@ export type CandyConfig = {
   orderText?: string;
   extOrderText?: string;
   doneText?: string;
+  /** doneText names a make-a-ten result, so only show it when one part IS ten. */
+  tenOnly?: boolean;
   /** 2 = after the first win, ask for the same total a DIFFERENT way. */
   phases?: 1 | 2;
   requireDistinctSplits?: boolean;
+  /** Bonds the STORY says are already used, e.g. Bella's first box. Seeds
+   *  `usedCombos`, so a "make it a different way" step actually rejects them.
+   *  Without this a single-phase step has no memory of the step before it and
+   *  the child can rebuild the exact pair the lesson just marked wrong. */
+  usedAlready?: number[][];
   /** Scaffold: child taps the total to finish "a + b = ?" before giving (predict + author). */
   askTotal?: boolean;
   maxPerTray?: number;
@@ -542,7 +549,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const [t1, setT1] = useState(config.prefill?.tray === 1 ? config.prefill.count : 0);
   const [t2, setT2] = useState(config.prefill?.tray === 2 ? config.prefill.count : 0);
   const [phase, setPhase] = useState<1 | 2>(1);
-  const [usedCombos, setUsedCombos] = useState<string[]>([]);
+  const [usedCombos, setUsedCombos] = useState<string[]>(() => (config.usedAlready ?? []).map(([a, b]) => bondKey(a, b)));
   const [family, setFamily] = useState<string[]>([]);
   const [fb, setFb] = useState<{ tone: "coach" | "win"; msg: string } | null>(null);
 
@@ -683,9 +690,14 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     const flip = bondKey(t2, t1);
     // Default distinctness ON in the "different way" phase + create mode, so the
     // second bond must genuinely differ even if a task forgets requireDistinctSplits.
-    const needDistinct = (isCreate || (config.phases === 2 && phase === 2)) && (config.requireDistinctSplits ?? true);
+    const needDistinct = (isCreate || (config.phases === 2 && phase === 2) || !!config.usedAlready?.length) && (config.requireDistinctSplits ?? true);
     if (needDistinct && (usedCombos.includes(key) || usedCombos.includes(flip))) {
-      setFb({ tone: "coach", msg: `You already made ${target} with ${t1} and ${t2}. Find a new way, two different parts!` });
+      // A pair seeded by `usedAlready` came from the STORY, not from this child —
+      // "you already made it" would be false for a child who never built it.
+      const fromStory = (config.usedAlready ?? []).some(([a, b]) => bondKey(a, b) === key || bondKey(b, a) === key);
+      setFb({ tone: "coach", msg: fromStory
+        ? `${t1} and ${t2} is the box ${cust ? cust.name.split(" ")[0] : "she"} already has. Find a new way, two different parts!`
+        : `You already made ${target} with ${t1} and ${t2}. Find a new way, two different parts!` });
       return;
     }
 
@@ -728,7 +740,16 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     combineParts.current = { a: t1, b: t2, whole: target };
     setCombining(true);
     window.setTimeout(() => setCombining(false), 1300);
-    setFb({ tone: "win", msg: config.doneText ?? (cust ? cust.done : `${t1} + ${t2} = ${target}. Order complete!`) });
+    // doneText names the make-a-ten payoff, so it may only be shown when the
+    // child ACTUALLY made a ten. Building 6 and 7 and being told "10 + 3 = 13"
+    // is the words contradicting what the child just did.
+    const madeATen = t1 === 10 || t2 === 10;
+    const winMsg = config.doneText && (!config.tenOnly || madeATen)
+      ? config.doneText
+      : madeATen || !config.tenOnly
+        ? (cust ? cust.done : `${t1} + ${t2} = ${target}. Order complete!`)
+        : `${t1} + ${t2} = ${target}. That works too! Filling a whole ten first is the quick way.`;
+    setFb({ tone: "win", msg: winMsg });
     solve();
   };
 

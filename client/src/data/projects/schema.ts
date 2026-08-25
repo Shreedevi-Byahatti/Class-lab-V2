@@ -494,6 +494,8 @@ const CandyConfig = z
     /** 2 = after the first win, ask for the same total a DIFFERENT way. */
     phases: z.union([z.literal(1), z.literal(2)]).optional(),
     requireDistinctSplits: z.boolean().optional(),
+    usedAlready: z.array(z.array(z.number().int().nonnegative()).length(2)).optional(),
+    tenOnly: z.boolean().optional(),
     /** Scaffold: child must TAP the total to finish "a + b = ?" before giving (predict + author). */
     askTotal: z.boolean().optional(),
     maxPerTray: z.number().int().positive().optional(),

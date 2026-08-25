@@ -134,7 +134,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Bella wants a box of 5. Mix two flavors to make exactly 5.",
+      "instructions": "Bella wants a box of 5. Use two parts to make exactly 5.",
       "theory": {
         "title": "Bella's Candy Order",
         "body": "The first order of the festival.",
@@ -166,7 +166,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Bella's back for her little brother! Help her make 5 a different way.",
+      "instructions": "Bella's back for her little brother! Make 5 with a different pair of parts.",
       "theory": {
         "title": "A different way!",
         "body": "One number, many boxes.",
@@ -193,8 +193,8 @@
           },
           {
             "type": "question",
-            "caption": "You made 5 with **2 and 3**. Which pair is a **new way** to make 5?",
-            "say": "Which of these is a brand new way to make 5?",
+            "caption": "Bella's first box was **2 and 3**. Which pair is a **new way** to make 5?",
+            "say": "Bella's first box was 2 and 3. Which of these is a brand new way to make 5?",
             "options": [
               {
                 "label": "1 and 4",
@@ -210,7 +210,7 @@
               {
                 "label": "2 and 3",
                 "correct": false,
-                "feedback": "You already used 2 and 3! Try new friends, like 1 and 4.",
+                "feedback": "That is Bella's first box again. Try new friends, like 1 and 4.",
                 "misconception": "repeats the same bond rather than finding a new pair"
               }
             ],
@@ -223,7 +223,13 @@
         "customer": "bella",
         "target": 5,
         "phases": 1,
-        "frame": 5
+        "frame": 5,
+        "usedAlready": [
+          [
+            2,
+            3
+          ]
+        ]
       },
       "conceptIds": [
         "number-bonds"
@@ -279,13 +285,13 @@
               {
                 "label": "6 more",
                 "correct": false,
-                "feedback": "Count on from 6: 7, 8, 9, 10. That is 4 more.",
+                "feedback": "6 is what the jar already has. Count the EMPTY boxes, not the full ones.",
                 "misconception": "doubles the known part instead of finding the complement to ten"
               },
               {
                 "label": "5 more",
                 "correct": false,
-                "feedback": "So close! Count the empty boxes again: 7, 8, 9, 10. That is 4 more.",
+                "feedback": "So close. Count the empty boxes again, one at a time.",
                 "misconception": "off by one when counting the complement to ten"
               }
             ],
@@ -430,13 +436,13 @@
               {
                 "label": "13 more",
                 "correct": false,
-                "feedback": "You already have a whole ten! Just 3 more makes 13.",
+                "feedback": "You already filled a whole ten. Count only the loose candies outside the frame.",
                 "misconception": "adds the whole again instead of the extra past ten"
               },
               {
                 "label": "23 more",
                 "correct": false,
-                "feedback": "Ten and 3 more is 13, not 23. Just 3 more.",
+                "feedback": "Do not stick the numbers together. Count the loose candies beside the full frame.",
                 "misconception": "misreads the teen number as a bigger number"
               }
             ],
@@ -450,7 +456,8 @@
         "target": 13,
         "phases": 1,
         "frame": 20,
-        "doneText": "13! That is a whole ten and 3 more. 10 + 3 = 13."
+        "doneText": "13! That is a whole ten and 3 more. 10 + 3 = 13.",
+        "tenOnly": true
       },
       "conceptIds": [
         "number-bonds",
@@ -536,13 +543,13 @@
               {
                 "label": "4",
                 "correct": false,
-                "feedback": "That is only **one** jar. Join **both** jars: 4 and 2 make 6.",
+                "feedback": "That is only the pink jar. Count the blue ones on as well.",
                 "misconception": "counts only one group"
               },
               {
                 "label": "42",
                 "correct": false,
-                "feedback": "Do not stick them together. 4 and 2 make 6.",
+                "feedback": "Do not stick them together. Count them all as one group.",
                 "misconception": "concatenates the digits instead of combining the parts"
               }
             ],
@@ -593,13 +600,13 @@
               {
                 "label": "9",
                 "correct": false,
-                "feedback": "9 is already there. Count on. Just 1 more makes 10.",
+                "feedback": "9 is what is already there. Count the empty boxes.",
                 "misconception": "repeats the known part"
               },
               {
                 "label": "2",
                 "correct": false,
-                "feedback": "Count the empty box: only 1 more makes 10.",
+                "feedback": "Count the empty boxes again, carefully.",
                 "misconception": "off by one when counting the complement to ten"
               }
             ],
@@ -626,13 +633,13 @@
               {
                 "label": "2",
                 "correct": false,
-                "feedback": "You have a whole ten too! Ten and 2 more is 12.",
+                "feedback": "That is only the loose ones. The full frame is a whole ten as well.",
                 "misconception": "forgets the full ten already there"
               },
               {
                 "label": "102",
                 "correct": false,
-                "feedback": "Do not stick them together. Ten and 2 more is 12.",
+                "feedback": "Do not stick them together. A ten and some more makes a teen number.",
                 "misconception": "concatenates instead of reading the teen number"
               }
             ],
@@ -652,13 +659,13 @@
               {
                 "label": "5 birds",
                 "correct": false,
-                "feedback": "That is only the first group. Join both: 5 and 2 more make 7.",
+                "feedback": "That is only the birds already on the branch. Count the ones that land too.",
                 "misconception": "ignores the second addend in a join word problem"
               },
               {
                 "label": "52 birds",
                 "correct": false,
-                "feedback": "Don't stick them together! 5 and 2 join to make 7.",
+                "feedback": "Do not stick them together. Count all the birds as one group.",
                 "misconception": "concatenates the digits instead of combining the groups"
               }
             ],
