@@ -1157,7 +1157,15 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
   useEffect(() => { setPaint(Array(slices).fill(null)); }, [slices]);
 
   const countOf = (t: string) => paint.filter((p) => p === t).length;
-  const done = orders.every((o) => countOf(o.topping) === needFor(o)) && paint.every(Boolean);
+  // The order is the win condition — NOT "every slice has something on it".
+  // `paint.every(Boolean)` made a partial order (olives on 1/4 of a 4-slice pizza)
+  // unsatisfiable: the order wants 1 olive slice, that test wants all 4 topped, and
+  // olive is the only topping in the palette. Serve stayed grey forever and the
+  // lesson dead-ended at step 6 of 11. The palette only offers order toppings, so
+  // matching every order exactly already implies `topped === needTotal`.
+  const needTotal = orders.reduce((n, o) => n + needFor(o), 0);
+  const wholePizza = needTotal === slices; // the capstone: the orders tile the whole
+  const done = orders.every((o) => countOf(o.topping) === needFor(o));
   const topped = paint.filter(Boolean).length;
 
   const tap = (i: number) => {
@@ -1183,7 +1191,7 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
     <StageShell
       // a plain count, not "2/4" — fraction notation on a progress readout was
       // being read as the fraction the task is about
-      progress={{ done: topped, total: slices }}
+      progress={{ done: topped, total: needTotal }}
       orderText={config.orderText}
       confirmLabel="Serve it!"
       confirmReady={done && !won}
@@ -1191,12 +1199,14 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 {orders.map((o) => `${o.num}/${o.den} ${o.topping}`).join(" + ")} = one whole pizza!</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>
+            🎉 {orders.map((o) => `${o.num}/${o.den} ${o.topping}`).join(" + ")}{wholePizza ? " = one whole pizza!" : " — order served!"}
+          </div>
         ) : done ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>Every slice topped! Tap Serve ✅</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{wholePizza ? "Every slice topped!" : "That is the order!"} Tap Serve ✅</div>
         ) : (
           <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>
-            Slices topped: <b>{topped}</b> of <b>{slices}</b> — pick a topping, then tap a slice.
+            Slices topped: <b>{topped}</b> of <b>{needTotal}</b> — pick a topping, then tap a slice.
           </div>
         )
       }

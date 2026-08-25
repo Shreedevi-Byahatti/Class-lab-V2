@@ -291,7 +291,7 @@ function CastAnim({ name, blinkDur }: { name: string; blinkDur?: number }) {
  *  (board + rail) can co-exist. Coordinates are verbatim in the 1280x720 space. */
 /** A glass source JAR that IS the +1 control — the candy pile height is the count.
  *  Tap the jar body to add one; a big − paddle removes one. Missing-part = capped. */
-function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFilled, disabled }: { tray: 1 | 2; count: number; col: string; onAdd: () => void; onRemove: () => void; capped: boolean; wiggle: boolean; lastFilled: boolean; disabled: boolean }) {
+function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFilled, disabled, addDisabled }: { tray: 1 | 2; count: number; col: string; onAdd: () => void; onRemove: () => void; capped: boolean; wiggle: boolean; lastFilled: boolean; disabled: boolean; addDisabled?: boolean }) {
   return (
     <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", animation: wiggle ? "cd-shake .4s ease" : "cd-bob 3.6s ease-in-out infinite" }}>
       <div style={{ fontSize: 13, fontWeight: 800, color: col, opacity: capped ? 0 : count === 0 ? 1 : 0.5, marginBottom: 2 }}>{capped ? "" : "tap ▾"}</div>
@@ -299,7 +299,7 @@ function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFil
       {/* a tray-coloured ribbon under the lid so the PINK jar and the BLUE jar are
           told apart at a glance, even before any candy is dropped in. */}
       <div aria-hidden style={{ width: 90, height: 10, marginTop: -3, borderRadius: 4, background: col, boxShadow: `inset 0 -2px 0 rgba(0,0,0,.14)`, opacity: capped ? 0.4 : 1, zIndex: 3 }} />
-      <button onClick={() => { if (!capped) onAdd(); }} disabled={capped || disabled} title={capped ? "started for you" : "add one candy"} style={{ position: "relative", width: 112, height: 132, marginTop: -3, borderRadius: "11px 11px 30px 30px", border: `3px solid ${col}66`, background: `linear-gradient(160deg,rgba(255,255,255,.62) 0 12%,${col}24 42%,${col}3d)`, boxShadow: `0 8px 9px rgba(90,45,15,.26), inset -8px 0 10px -5px ${col}55, inset 0 -6px 8px -3px ${col}55`, cursor: capped || disabled ? "default" : "pointer", overflow: "hidden", display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 3, padding: 9 }}>
+      <button onClick={() => { if (!capped) onAdd(); }} disabled={capped || disabled || addDisabled} title={capped ? "started for you" : "add one candy"} style={{ position: "relative", width: 112, height: 132, marginTop: -3, borderRadius: "11px 11px 30px 30px", border: `3px solid ${col}66`, background: `linear-gradient(160deg,rgba(255,255,255,.62) 0 12%,${col}24 42%,${col}3d)`, boxShadow: `0 8px 9px rgba(90,45,15,.26), inset -8px 0 10px -5px ${col}55, inset 0 -6px 8px -3px ${col}55`, cursor: capped || disabled || addDisabled ? "default" : "pointer", overflow: "hidden", display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 3, padding: 9 }}>
         <span aria-hidden style={{ position: "absolute", left: 15, top: 13, width: 12, height: 90, borderRadius: 8, background: "linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))", transform: "rotate(6deg)", pointerEvents: "none" }} />
         {Array.from({ length: count }, (_, i) => (
           <span key={i} aria-hidden style={{ width: 22, height: 22, borderRadius: "50%", background: tray === 1 ? "radial-gradient(circle at 7px 5px,#ffd0e0,#ff5f8d 72%)" : "radial-gradient(circle at 7px 5px,#cdeeff,#22b5f5 72%)", boxShadow: "inset 0 -3px 0 rgba(0,0,0,.12)", animation: i === count - 1 && lastFilled ? "cd-jarfly .4s cubic-bezier(.34,1.56,.64,1)" : undefined }} />
@@ -773,6 +773,11 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const cap1 = config.prefill?.tray === 1 && (config.prefill?.count ?? 0) > 0;
   const cap2 = config.prefill?.tray === 2 && (config.prefill?.count ?? 0) > 0;
   const showPicker = isCreate && chosen == null;
+  // Passed as `addDisabled`, NOT `disabled`. Wiring the per-tray cap to the whole
+  // JarControl also greyed out the − paddle, so a child who tapped one jar up to the
+  // target could no longer take one back — against the read-aloud on that very step
+  // ("Too many? Take one back... You never start over!"). The only escape was ↺,
+  // which in Olive's create step wipes every pair already earned on the wall.
   const maxT = maxPerTray;
 
   const first = cust ? cust.name.split(" ")[0] : "";
@@ -878,7 +883,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                     <TagPill label="part" bg={PINK} fg="#fff" shadow="#d33a70" />
                     <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
                       <div style={{ transform: "scale(1.06)", transformOrigin: "bottom center" }}>
-                        <JarControl tray={1} count={t1} col={PINK} onAdd={() => add(1)} onRemove={() => remove(1)} capped={cap1} wiggle={wiggle === 1} lastFilled={lastTray === 1} disabled={won || t1 >= maxT} />
+                        <JarControl tray={1} count={t1} col={PINK} onAdd={() => add(1)} onRemove={() => remove(1)} capped={cap1} wiggle={wiggle === 1} lastFilled={lastTray === 1} disabled={won} addDisabled={t1 >= maxT} />
                       </div>
                     </div>
                   </div>
@@ -888,7 +893,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                     <TagPill label="part" bg={BLUE} fg="#fff" shadow="#3a6cc9" />
                     <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
                       <div style={{ transform: "scale(1.06)", transformOrigin: "bottom center" }}>
-                        <JarControl tray={2} count={t2} col={BLUE} onAdd={() => add(2)} onRemove={() => remove(2)} capped={cap2} wiggle={wiggle === 2} lastFilled={lastTray === 2} disabled={won || t2 >= maxT} />
+                        <JarControl tray={2} count={t2} col={BLUE} onAdd={() => add(2)} onRemove={() => remove(2)} capped={cap2} wiggle={wiggle === 2} lastFilled={lastTray === 2} disabled={won} addDisabled={t2 >= maxT} />
                       </div>
                     </div>
                   </div>

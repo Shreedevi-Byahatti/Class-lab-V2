@@ -470,7 +470,10 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: 6, borderRadius: 10, background: PV_PURPLE, border: `3px solid ${PV_PURPLED}` }}>
             {Array.from({ length: 10 }, (_, i) => (
               <span key={i} style={{ display: "flex", gap: 3 }}>
-                {Array.from({ length: 5 }, (_, w) => <span key={w} style={{ width: 11, height: 6, borderRadius: 1, background: PV_GLOW }} />)}
+                {/* TEN per row, not five: this block is captioned "A tower is 1 hundred,
+                    worth 100!" directly under a stack the child just watched build as
+                    10 floors of 10 rooms. Drawing 50 here contradicts the payoff. */}
+                {Array.from({ length: 10 }, (_, w) => <span key={w} style={{ width: 11, height: 6, borderRadius: 1, background: PV_GLOW }} />)}
               </span>
             ))}
           </div>

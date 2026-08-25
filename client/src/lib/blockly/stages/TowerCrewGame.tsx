@@ -252,11 +252,18 @@ export function TowerCrewGame({
       const digitFor = (p2: Place) => (p2 === "hundreds" ? Math.floor(need / 100) : p2 === "tens" ? Math.floor(need / 10) % 10 : need % 10);
       const unitPlural = (p2: Place, n: number) => `${n} ${p2 === "hundreds" ? "tower" : p2 === "tens" ? "floor" : "room"}${n === 1 ? "" : "s"}`;
       const d = digitFor(place);
+      // "that box is full" must be checked against what is BUILT, not against the
+      // target's digit. Rooms are built first to EARN a floor, so a child can tap
+      // HUNDREDS on 234 while the towers box still reads 0 — and be told it is full.
+      const cur = curCount();
+      const built = place === "hundreds" ? Math.floor(cur / 100) : place === "tens" ? Math.floor(cur / 10) % 10 : cur % 10;
       const wantPlace: Place = want >= 100 ? "hundreds" : want >= 10 ? "tens" : "ones";
       const wantCap = wantPlace === "hundreds" ? "HUNDREDS (towers)" : wantPlace === "tens" ? "TENS (floors)" : "ONES (rooms)";
       const why = d === 0
         ? `${need} has 0 ${place === "hundreds" ? "towers" : place === "tens" ? "floors" : "rooms"}, so that box stays empty.`
-        : `${need} needs only ${unitPlural(place, d)} — that box is full.`;
+        : built >= d
+          ? `${need} needs only ${unitPlural(place, d)}, and that box is already full.`
+          : `${need} does need ${unitPlural(place, d)} — but not yet.`;
       set({ wrongPlace: place, toast: `${why} Tap the ${wantCap} box.`, touched: true });
       after(550, () => set((p) => (p.wrongPlace === place ? { wrongPlace: null } : {})));
       after(2600, () => set((p) => (p.toast === `${why} Tap the ${wantCap} box.` ? { toast: "" } : {})));

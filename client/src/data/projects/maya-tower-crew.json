@@ -142,7 +142,7 @@
               {
                 "label": "No, 2 tens",
                 "correct": false,
-                "feedback": "2 is the last digit, the ones. The 3 is in the tens place, so 32 has 3 tens. One more try.",
+                "feedback": "2 is the last digit, the ones. The 3 is in the tens place, so 32 has 3 tens.",
                 "misconception": "confuses the tens place with the hundreds place"
               },
               {
@@ -322,7 +322,7 @@
               {
                 "label": "Yes, it becomes 46",
                 "correct": false,
-                "feedback": "The 0 keeps the 4 in the hundreds place. Take it away and the 4 becomes 4 tens. One more try.",
+                "feedback": "The 0 keeps the 4 in the hundreds place. Take it away and the 4 becomes 4 tens.",
                 "misconception": "treats an empty place as nothing"
               },
               {
@@ -333,7 +333,7 @@
               {
                 "label": "Yes, it becomes 40",
                 "correct": false,
-                "feedback": "The 6 rooms are still there. 406 has 4 hundreds, 0 tens and 6 ones. One more try.",
+                "feedback": "The 6 rooms are still there. 406 has 4 hundreds, 0 tens and 6 ones.",
                 "misconception": "drops the zero and loses the hundreds"
               }
             ],
@@ -396,13 +396,13 @@
               {
                 "label": "Yes, 3 ones",
                 "correct": false,
-                "feedback": "The ones place is the last digit, which is 0. The 3 is in the hundreds place, so it means 300. One more try.",
+                "feedback": "The ones place is the last digit, which is 0. The 3 is in the hundreds place, so it means 300.",
                 "misconception": "reads the digit without its place"
               },
               {
                 "label": "No, it means 3 tens",
                 "correct": false,
-                "feedback": "Close! In 340 the 3 is in the hundreds place, so it means 3 hundreds, or 300. One more try.",
+                "feedback": "Close! In 340 the 3 is in the hundreds place, so it means 3 hundreds, or 300.",
                 "misconception": "off by one place, tens instead of hundreds"
               },
               {
@@ -421,7 +421,7 @@
               {
                 "label": "No, 5 ones",
                 "correct": false,
-                "feedback": "The ones are the last digit, which is 7 here. Look again at where the 5 sits. One more try.",
+                "feedback": "The ones are the last digit, which is 7 here. Look again at where the 5 sits.",
                 "misconception": "reads the first digit as the ones"
               },
               {
@@ -432,7 +432,7 @@
               {
                 "label": "No, 5 tens",
                 "correct": false,
-                "feedback": "The tens are the middle digit, which is 0 here. Look again at where the 5 sits. One more try.",
+                "feedback": "The tens are the middle digit, which is 0 here. Look again at where the 5 sits.",
                 "misconception": "off by one place, tens instead of hundreds"
               }
             ],
@@ -506,7 +506,7 @@
               {
                 "label": "260",
                 "correct": false,
-                "feedback": "Both have 2 hundreds, so the hundreds cannot decide it. Look at the tens. One more try.",
+                "feedback": "Both have 2 hundreds, so the hundreds cannot decide it. Look at the tens.",
                 "misconception": "picks the first number without comparing the tens"
               },
               {
@@ -517,7 +517,7 @@
               {
                 "label": "They are the same",
                 "correct": false,
-                "feedback": "Look at the tens place in each number. They are not the same. One more try.",
+                "feedback": "Look at the tens place in each number. They are not the same.",
                 "misconception": "stops at the hundreds place and ignores the tens"
               }
             ],
@@ -606,13 +606,13 @@
               {
                 "label": "9 rooms",
                 "correct": false,
-                "feedback": "Nearly — a floor needs one more room than that. Remember making a floor? One more try.",
+                "feedback": "Nearly — a floor needs one more room than that. Remember making a floor?",
                 "misconception": "forgot the group-of-ten"
               },
               {
                 "label": "100 rooms",
                 "correct": false,
-                "feedback": "That is a whole tower. A floor is smaller — think about what you stacked to make one. One more try.",
+                "feedback": "That is a whole tower. A floor is smaller — think about what you stacked to make one.",
                 "misconception": "half the group size"
               },
               {
@@ -631,7 +631,7 @@
               {
                 "label": "4 + 2 + 5",
                 "correct": false,
-                "feedback": "Those are the digits, not their values. Look at what each digit is worth. One more try.",
+                "feedback": "Those are the digits, not their values. Look at what each digit is worth.",
                 "misconception": "ignores place value in expanded form"
               },
               {
@@ -642,7 +642,7 @@
               {
                 "label": "400 + 200 + 5",
                 "correct": false,
-                "feedback": "The 2 is in the tens place (floors), so it is 20, not 200. So 400 + 20 + 5. One more try.",
+                "feedback": "The 2 is in the tens place (floors), so it is 20, not 200. So 400 + 20 + 5.",
                 "misconception": "reads the tens digit as hundreds"
               }
             ],
@@ -661,13 +661,13 @@
               {
                 "label": "35",
                 "correct": false,
-                "feedback": "Do not drop the hundreds. 3 towers is 300, and 5 rooms makes 305. One more try.",
+                "feedback": "Do not drop the hundreds. 3 towers is 300, and 5 rooms makes 305.",
                 "misconception": "loses the hundreds place outside the tower context"
               },
               {
                 "label": "350",
                 "correct": false,
-                "feedback": "The 5 is rooms, the ones. So 3 hundreds, 0 tens, 5 ones — 305. One more try.",
+                "feedback": "The 5 is rooms, the ones. So 3 hundreds, 0 tens, 5 ones — 305.",
                 "misconception": "puts the ones in the tens place"
               }
             ],
@@ -681,13 +681,13 @@
               {
                 "label": "198",
                 "correct": false,
-                "feedback": "198 has bigger digits in the tens and ones, but start with the hundreds. One more try.",
+                "feedback": "198 has bigger digits in the tens and ones, but start with the hundreds.",
                 "misconception": "compares the small places instead of the biggest place"
               },
               {
                 "label": "They are the same",
                 "correct": false,
-                "feedback": "Look at the hundreds place in each number. They are not the same. One more try.",
+                "feedback": "Look at the hundreds place in each number. They are not the same.",
                 "misconception": "does not compare by place"
               },
               {
