@@ -17,6 +17,7 @@ export const TOWER_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/tower/maya-hello.jpg",
     caption: "It's opening day at Maya's building site!",
+    cta: "Next →",
     narration: "",
     emoji: "🏗️",
     bg: "linear-gradient(180deg, #0e2a24 0%, #1f6f5f 46%, #7fd3c8 92%, #d3ecdd 120%)",
@@ -24,6 +25,7 @@ export const TOWER_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/tower/catch-mistake-bo.jpg",
     caption: "Meet Bo, the crane-pup. He's learning numbers too!",
+    cta: "Say hi to Bo →",
     narration: "",
     emoji: "🐶",
     bg: "linear-gradient(180deg, #2a1607 0%, #7c3a12 50%, #f4b942 115%)",
@@ -31,6 +33,7 @@ export const TOWER_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/tower/trade-floor.jpg",
     caption: "The big rule: 10 rooms make a floor, 10 floors make a tower.",
+    cta: "Got it! →",
     narration: "",
     emoji: "🏢",
     bg: "linear-gradient(180deg, #2a0f07 0%, #a5361a 48%, #e8512a 100%)",
@@ -38,6 +41,7 @@ export const TOWER_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/tower/build-tall.jpg",
     caption: "Today the crew builds a whole street of numbers!",
+    cta: "Next →",
     narration: "",
     emoji: "🏙️",
     bg: "linear-gradient(180deg, #10241f 0%, #1f6f5f 45%, #f5a623 115%)",

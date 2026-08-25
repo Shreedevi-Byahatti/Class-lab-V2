@@ -20,6 +20,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/pizza/nonna-cut.jpg",
     caption: "Nonna's Pizzeria.",
+    cta: "Next →",
     narration:
       "Meet Nonna. For fifty years she has baked the best pizza in town. The whole street smells like home.",
     emoji: "👵",
@@ -28,6 +29,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/pizza/slicebot-crooked.jpg",
     caption: "A cold robot moved in!",
+    cta: "Help Nonna! →",
     narration:
       "Uh oh. Across the street a robot buzzes to life: SliceBot 3000. Its slices come out fast, cold, and crooked. Some are huge, some are tiny. One by one, Nonna's customers wander off.",
     emoji: "🤖",
@@ -36,6 +38,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/pizza/nonna-secret.jpg",
     caption: "Nonna knows a secret.",
+    cta: "Next →",
     narration:
       "She cuts every pizza into equal parts, parts exactly the same size. That is what makes it fair.",
     emoji: "✨",
@@ -44,6 +47,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/pizza/twins-order.jpg",
     caption: "Can equal slices win them back?",
+    cta: "Next →",
     narration:
       "Equal slices for everyone, no fighting, no frowns. But Nonna cannot cut them all alone. Will you help?",
     emoji: "🎉",
@@ -52,6 +56,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/pizza/nonna-apron.jpg",
     caption: "Nonna hands you the apron.",
+    cta: "I'll take it! →",
     narration:
       "Now Nonna needs a hero. She holds out her flour-dusted apron for you. From today, you are the chef, and every equal slice is up to you.",
     emoji: "🧑‍🍳",
