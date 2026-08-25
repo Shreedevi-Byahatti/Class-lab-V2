@@ -57,7 +57,7 @@
             "type": "concept",
             "explainer": {
               "term": "What you'll learn 🎯",
-              "text": "The mill's planks arrive all jumbled up, so first we understand them.",
+              "text": "The planks in the cart are all jumbled up, so first we understand them.",
               "points": [
                 "Cut a plank into equal parts (a fraction)",
                 "Find planks that are the same length (equivalent)"
@@ -196,7 +196,7 @@
 
     {
       "id": "planks-check",
-      "title": "Inspector Check · Certify the planks",
+      "title": "Inspector Check · Pass the planks",
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
@@ -204,14 +204,14 @@
       "instructions": "Answer 5 quick checks about equal parts and equivalent planks.",
       "theory": {
         "title": "Inspector Check",
-        "body": "Five quick checks to certify the planks.",
+        "body": "Five quick checks to pass the planks.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/bridge/meet-crew.jpg",
             "imageDescription": "The bridge inspector arrives with a clipboard to check the crew's planks.",
             "caption": "🔍 Inspector Check!",
-            "say": "The Inspector is here to test your planks. Answer 5 quick checks to certify them!",
+            "say": "The Inspector is here to test your planks. Answer 5 quick checks to pass them!",
             "teacherNote": "GLOBAL quiz-entry standard. Same herald before every quiz so the quiz never appears suddenly."
           },
           {
@@ -319,7 +319,7 @@
               "text": "In this section you sort the planks by length.",
               "points": [
                 "Compare planks to see which is longer",
-                "Use one half as a quick yardstick"
+                "Use one half as a quick check"
               ]
             },
             "teacherNote": "Section 2 learning objective."
@@ -387,7 +387,7 @@
 
     {
       "id": "benchmark-teach",
-      "title": "Same bottom, and the half yardstick",
+      "title": "Same bottom, and the half check",
       "stepType": "teach",
       "stageType": "bridge",
       "track": "core",
@@ -419,11 +419,11 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example: the half yardstick",
+              "term": "Example: the half check",
               "text": "A handy trick is to check against one half. On this bar, 3/8 stops under the half line, and 5/8 passes over it. That tells you at a glance which is bigger.",
               "diagram": "benchmark-half",
               "points": [
-                "One half is a handy yardstick",
+                "One half is a handy check",
                 "Ask: is it under or over half?"
               ]
             },
@@ -457,7 +457,7 @@
             "image": "/tiny/bridge/meet-crew.jpg",
             "imageDescription": "The bridge inspector arrives with a clipboard to check the sorted planks.",
             "caption": "🔍 Inspector Check!",
-            "say": "The Inspector is back to check your sorting. Answer 5 quick checks to certify them!",
+            "say": "The Inspector is back to check your sorting. Answer 5 quick checks to pass them!",
             "teacherNote": "GLOBAL quiz-entry standard, same herald as every quiz."
           },
           {
@@ -515,7 +515,7 @@
           },
           {
             "type": "question",
-            "caption": "One plank is **3/5**, another is **3/8**. Which is longer?",
+            "caption": "One ribbon is **3/5**, another is **3/8**. Which is longer?",
             "say": "Two ribbons, 3/5 and 3/8. Whose is longer?",
             "figure": {
               "kind": "numberLine",
@@ -534,8 +534,8 @@
           },
           {
             "type": "question",
-            "caption": "Which is the **shortest** plank: 1/8, 3/8 or 5/8?",
-            "say": "Which one is shortest?",
+            "caption": "Which is the **shorter** plank: 1/8 or 5/8?",
+            "say": "Which one is shorter?",
             "figure": {
               "kind": "numberLine",
               "ticks": 8,
@@ -545,9 +545,9 @@
               ]
             },
             "options": [
-              { "label": "1/8", "correct": true, "feedback": "Yes! One eighth is the fewest parts, so it is shortest." },
-              { "label": "3/8", "correct": false, "feedback": "3/8 is longer than 1/8. The shortest is 1/8.", "misconception": "misreads the count" },
-              { "label": "5/8", "correct": false, "feedback": "5/8 is the longest, not the shortest.", "misconception": "picks the longest" }
+              { "label": "1/8", "correct": true, "feedback": "Yes! One eighth is the fewest parts, so it is shorter." },
+              { "label": "5/8", "correct": false, "feedback": "5/8 is five parts, so it is longer. 1/8 is shorter." },
+              { "label": "Same length", "correct": false, "feedback": "They land on different spots. 1/8 is much shorter.", "misconception": "matches by the bottom number" }
             ]
           }
         ]
@@ -699,7 +699,7 @@
 
     {
       "id": "inspector-check",
-      "title": "Inspector Check · Add, subtract & diagnose",
+      "title": "Inspector Check · Add, subtract & spot the mistake",
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
@@ -707,7 +707,7 @@
       "instructions": "Answer 5 checks on adding and subtracting, and catch the rival's mistake.",
       "theory": {
         "title": "Inspector Check",
-        "body": "Five checks, and the rival crew's blunder.",
+        "body": "Five checks, and the rival crew's mistake.",
         "beats": [
           {
             "type": "story",
@@ -793,11 +793,11 @@
           },
           {
             "type": "question",
-            "caption": "**When you add like fractions, the bottom number stays the same.**",
+            "caption": "**3/8 + 2/8 = 5/16.** True or false?",
             "say": "True or false?",
             "options": [
-              { "label": "True", "correct": true, "feedback": "Yes! The bottom names the part size, so it stays the same. Only the tops add." },
-              { "label": "False", "correct": false, "feedback": "It does stay the same, only the tops add. 3/8 + 2/8 = 5/8.", "misconception": "thinks the denominator changes" }
+              { "label": "True", "correct": false, "feedback": "No. Keep the bottom the same and add the tops: 3/8 + 2/8 = 5/8, not 5/16.", "misconception": "adds the bottoms too" },
+              { "label": "False", "correct": true, "feedback": "Right! Keep the bottom the same and add the tops: 3/8 + 2/8 = 5/8." }
             ]
           }
         ]

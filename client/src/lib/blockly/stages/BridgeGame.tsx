@@ -11,12 +11,9 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-// Design frame matches the generated scene backdrop (16:9). X0/GAPW/DECK_Y are
-// tuned to the gorge GAP in /tiny/bridge/gorge-scene.jpg so the coded number-line
-// + planks lay exactly across the empty gap between the two ledges.
+// Design frame (16:9). X0/GAPW/DECK_Y define the gorge GAP the coded deck spans.
 const DESIGN_W = 1024, DESIGN_H = 576;
 const X0 = 322, GAPW = 372, DECK_Y = 280, PLANK_H = 28;
-const SPR = "/tiny/bridge/";
 
 const C = {
   ink: "#3a2318",
@@ -234,11 +231,6 @@ function Deck({ den, goalNum, showTicks = true, children }: { den: number; goalN
   </>;
 }
 
-/** The builder (left ledge) + cub (right ledge) as sprites over the scene. mood
- *  drives pose + motion: idle waits (gentle bob), work leans in / bounces with the
- *  activity, win cheers, wrong shakes/saddens. A positioned WRAPPER carries the mood
- *  loop; an inner img carries a one-shot REACT hop that replays on each interaction
- *  (bump `reactKey`). Splitting them keeps the sprite seated on its ledge either way. */
 // One placed character: feet anchored on the ledge (bottom = DECK_Y), body
 // centered on a fixed ground point (translateX -50%), so swapping poses
 // (idle ↔ arms-up cheer ↔ oops) never drifts. A static shadow ellipse grounds
@@ -253,7 +245,7 @@ function Figure({ src, h, groundX, anim, shadowW }: { src: string; h: number; gr
     </div>
   </>;
 }
-function Characters({ mood = "idle", hideBuilder = false }: { mood?: "idle" | "work" | "win" | "wrong"; hideBuilder?: boolean }) {
+function Characters({ mood = "idle" }: { mood?: "idle" | "win" | "wrong" }) {
   const win = mood === "win", wrong = mood === "wrong";
   // Generated flat-vector art, one PNG per reaction: win → cheer/happy,
   // wrong → oops/sad, else idle. Raised-arm poses are taller, so each pose gets
@@ -265,7 +257,7 @@ function Characters({ mood = "idle", hideBuilder = false }: { mood?: "idle" | "w
   const cH = win ? 128 : wrong ? 106 : 98;
   const cAnim = win ? "bg-cheer .55s ease-in-out infinite" : "bg-bob 3.2s ease-in-out infinite";
   return <>
-    {!hideBuilder && <Figure src={bSrc} h={bH} groundX={186} anim={bAnim} shadowW={58} />}
+    <Figure src={bSrc} h={bH} groundX={186} anim={bAnim} shadowW={58} />
     <Figure src={cSrc} h={cH} groundX={X0 + GAPW + 80} anim={cAnim} shadowW={60} />
   </>;
 }
@@ -306,7 +298,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, inv, soun
   const targets = pick ? spanTargets(den) : [];
   const effStart = pick ? 0 : Math.min(Math.max(Math.floor(start), 0), Math.max(num - 1, 0));
   const sub = effStart > 0;
-  const { s, set, after } = useGame({ used: [] as number[], goal: (pick ? null : num) as number | null, phase: "build" as "build" | "win" | "fail", why: "" as "long" | "short" | "", beat: 0 });
+  const { s, set, after } = useGame({ used: [] as number[], goal: (pick ? null : num) as number | null, phase: "build" as "build" | "win" | "fail", why: "" as "long" | "short" | "" });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
   const unit = GAPW / den;
@@ -318,7 +310,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, inv, soun
   const won = s.phase === "win", failed = s.phase === "fail";
 
   const choose = (g: number) => { if (s.phase !== "build" || s.goal !== null) return; set({ goal: g }); sfx("ding"); };
-  const place = (i: number) => { if (s.phase !== "build" || target == null || s.used.includes(i)) return; sfx("thunk"); set({ used: [...s.used, i], beat: s.beat + 1 }); };
+  const place = (i: number) => { if (s.phase !== "build" || target == null || s.used.includes(i)) return; sfx("thunk"); set({ used: [...s.used, i] }); };
   const undo = () => { if (s.phase !== "build" || !s.used.length) return; set({ used: s.used.slice(0, -1) }); sfx("cut"); };
   const sendBuilder = () => {
     if (s.phase !== "build" || target == null || !s.used.length) return;
@@ -337,7 +329,7 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, inv, soun
   let off = effStart;
   return (
     <GorgeFrame title={title} tone={won ? "ok" : "ink"}>
-      <Characters mood={won ? "win" : failed ? "wrong" : s.used.length ? "work" : "idle"} />
+      <Characters mood={won ? "win" : failed ? "wrong" : "idle"} />
       {target != null && <Deck den={den} goalNum={target}>
         {/* pre-laid section (subtraction) — a settled, already-built span */}
         {effStart > 0 && (
@@ -387,13 +379,13 @@ export function SpanScene({ num = 5, den = 8, start = 0, pick = false, inv, soun
 
 // ── CUT ───────────────────────────────────────────────────────────────────
 export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: { parts?: number; sound?: boolean; orderText?: string; onWin?: () => void }) {
-  const { s, set, after } = useGame({ parts: 1, phase: "build" as "build" | "win" | "fail", why: "" as "few" | "many" | "", dust: false, beat: 0 });
+  const { s, set, after } = useGame({ parts: 1, phase: "build" as "build" | "win" | "fail", why: "" as "few" | "many" | "", dust: false });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
   const won = s.phase === "win", failed = s.phase === "fail";
   const MAXP = target + 3;                          // can over-cut (and then fail) — a real choice
   const cbtn = (bg: string, fg: string, primary = false): React.CSSProperties => ({ border: "none", padding: primary ? "12px 26px" : "11px 18px", borderRadius: 13, background: bg, color: fg, fontSize: primary ? 21 : 18, fontWeight: 900, boxShadow: primary ? "0 4px 0 #c4820c" : "0 3px 0 rgba(80,50,20,.28)", cursor: "pointer" });
-  const cut = () => { if (s.phase !== "build") return; if (s.parts >= MAXP) { sfx("nope"); return; } sfx("cut"); set({ parts: s.parts + 1, dust: true, beat: s.beat + 1 }); after(320, () => set({ dust: false })); };
+  const cut = () => { if (s.phase !== "build") return; if (s.parts >= MAXP) { sfx("nope"); return; } sfx("cut"); set({ parts: s.parts + 1, dust: true }); after(320, () => set({ dust: false })); };
   const uncut = () => { if (s.phase !== "build" || s.parts <= 1) return; sfx("cut"); set({ parts: s.parts - 1 }); };
   const commit = () => {
     if (s.phase !== "build") return;
@@ -409,9 +401,9 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
     <GorgeFrame title={title} tone={won ? "ok" : "ink"}>
       {/* the deck IS the plank being cut: one whole plank in the channel, split
           into equal 1/N pieces as it is cut, measured by the top-rail notches */}
-      <Characters mood={won ? "win" : failed ? "wrong" : s.parts > 1 ? "work" : "idle"} />
+      <Characters mood={won ? "win" : failed ? "wrong" : "idle"} />
       <Deck den={s.parts} showTicks={s.parts > 1}>
-        <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DTOP, width: GAPW, height: DKH, zIndex: 3, cursor: won || failed ? "default" : "pointer", animation: won ? "bg-glow 1.4s ease-in-out infinite" : undefined })}>
+        <div onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={abs({ left: X0, top: DTOP, width: GAPW, height: DKH, zIndex: 3, cursor: won || failed ? "default" : "pointer" })}>
           {s.parts === 1 ? (
             <Plank x={0} y={0} w={GAPW} h={DKH} tone="wood" label="1 whole" />
           ) : (
@@ -445,7 +437,7 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
 export function CompareScene({ a = { n: 2, m: 1 }, b = { n: 4, m: 2 }, sound = true, orderText, onWin }: { a?: { n: number; m?: number }; b?: { n: number; m?: number }; sound?: boolean; orderText?: string; onWin?: () => void }) {
   const lenA = (a.m ?? 1) / a.n, lenB = (b.m ?? 1) / b.n;
   const correct: "a" | "b" | "same" = Math.abs(lenA - lenB) < 1e-9 ? "same" : lenA > lenB ? "a" : "b";
-  const { s, set, after } = useGame({ phase: "ask" as "ask" | "win" | "fail", chosen: null as "a" | "b" | "same" | null, beat: 0 });
+  const { s, set, after } = useGame({ phase: "ask" as "ask" | "win" | "fail", chosen: null as "a" | "b" | "same" | null });
   const sfx = useSfx(sound !== false);
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
   const won = s.phase === "win", failed = s.phase === "fail";
@@ -532,24 +524,9 @@ export const BridgeSpanGame = SpanScene;
 
 const KEYFRAMES = `
 @keyframes bg-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes bg-cheer {0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
-@keyframes bg-work {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
-@keyframes bg-watch {0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-11px) scale(1.05)}62%{transform:translateY(-2px) scale(1)}}
-@keyframes bg-react {0%{transform:translateY(0) scale(1)}38%{transform:translateY(-13px) scale(1.13)}100%{transform:translateY(0) scale(1)}}
-@keyframes bg-drift {from{transform:translateX(-40px)}to{transform:translateX(40px)}}
-@keyframes bg-fly {0%{transform:translateX(0) translateY(0)}50%{transform:translateX(120px) translateY(-14px)}100%{transform:translateX(240px) translateY(0)}}
-@keyframes bg-shimmer {0%,100%{opacity:.35}50%{opacity:.85}}
-@keyframes bg-wave {0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}
-@keyframes bg-sway {0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes bg-saw {0%,100%{transform:rotate(-46deg)}50%{transform:rotate(-30deg)}}
-@keyframes bg-slam {0%{transform:translateY(-70px);opacity:.4}62%{transform:translateY(4px) scaleY(.84)}100%{transform:none}}
-@keyframes bg-pop {0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
-@keyframes bg-glow {0%,100%{filter:drop-shadow(0 0 0 rgba(46,158,91,0))}50%{filter:drop-shadow(0 0 8px rgba(46,158,91,.8))}}
-@keyframes bg-dustA {0%{opacity:.85;transform:scale(.4)}100%{opacity:0;transform:scale(1.7) translateY(-18px)}}
-@keyframes bg-dustB {0%{opacity:.85;transform:scale(.4)}100%{opacity:0;transform:scale(1.7) translateY(-18px)}}
-@keyframes bg-shock {0%{opacity:.95;transform:scaleX(.2) scaleY(1)}100%{opacity:0;transform:scaleX(1.1) scaleY(2.6)}}
-@keyframes bg-plus {0%{opacity:0;transform:translateY(12px) scale(.7)}22%{opacity:1;transform:translateY(-2px) scale(1.06)}78%{opacity:1}100%{opacity:0;transform:translateY(-60px) scale(1)}}
-@keyframes bg-shake {0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bg-cheer {0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}@keyframes bg-drift {from{transform:translateX(-40px)}to{transform:translateX(40px)}}@keyframes bg-wave {0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}
+@keyframes bg-sway {0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}@keyframes bg-slam {0%{transform:translateY(-70px);opacity:.4}62%{transform:translateY(4px) scaleY(.84)}100%{transform:none}}
+@keyframes bg-pop {0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}@keyframes bg-dustA {0%{opacity:.85;transform:scale(.4)}100%{opacity:0;transform:scale(1.7) translateY(-18px)}}@keyframes bg-shake {0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 @keyframes bg-fall {0%{transform:translateY(0) rotate(0);opacity:1}14%{transform:translateY(-8px) rotate(-4deg)}100%{transform:translateY(210px) rotate(24deg);opacity:0}}
 @keyframes bg-conf {0%{opacity:1;transform:translateY(-16px) rotate(0)}100%{opacity:0;transform:translateY(230px) rotate(340deg)}}
 `;
