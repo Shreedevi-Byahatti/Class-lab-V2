@@ -46,17 +46,19 @@ export const BRIDGE_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/bridge/mission-sunset.jpg",
-    caption: "Reconnect the town before nightfall. Ready, crew? Let's build!",
+    caption: "Join the town back before dark. Ready, crew? Let's build!",
     narration: "",
     emoji: "🌟",
     bg: "linear-gradient(180deg, #201033 0%, #7c4a1e 45%, #f5a623 110%)",
   },
 ];
 
-/** "What you'll learn" chips for the intro card — the lesson's three core ideas,
- *  the same three shown on the recap journey + outcomes.concepts. */
+/** "What you'll learn" chips for the intro card — the lesson's five taught ideas,
+ *  matching outcomes.concepts and the recap journey. */
 export const BRIDGE_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🪚", label: "Equal parts" },
   { icon: "🟰", label: "Equal fractions" },
+  { icon: "📏", label: "Compare lengths" },
   { icon: "➕", label: "Add fractions" },
+  { icon: "➖", label: "Subtract fractions" },
 ];

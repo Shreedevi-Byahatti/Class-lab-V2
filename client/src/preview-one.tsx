@@ -7,6 +7,7 @@ const cfg: any = { scene: q.get("scene") || "span", sound: false };
 for (const k of ["num", "den", "parts", "start"]) if (q.get(k)) cfg[k] = Number(q.get(k));
 if (q.get("an")) cfg.a = { n: Number(q.get("an")), m: q.get("am") ? Number(q.get("am")) : undefined };
 if (q.get("bn")) cfg.b = { n: Number(q.get("bn")), m: q.get("bm") ? Number(q.get("bm")) : undefined };
+if (q.get("pick")) cfg.pick = q.get("pick") === "true";
 function App() {
   useEffect(() => {
     if (q.get("auto") !== "win") return;
