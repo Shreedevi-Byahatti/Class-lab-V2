@@ -552,7 +552,7 @@
             "type": "concept",
             "explainer": {
               "term": "Say it, then build it! 🏙️",
-              "text": "Maya picked 253.\nShe says: \"2 hundreds, 5 tens, 3 ones.\"\nThat is 2 towers, 5 floors, 3 rooms.\nNow you try!",
+              "text": "Maya picked 253.\nShe says: \"2 hundreds, 5 tens, 3 ones.\"\nThat is 2 towers, 5 floors, 3 rooms.",
               "diagram": "pv-num-253"
             },
             "teacherNote": "SCAFFOLD for the create step. Model 'say it in towers, floors, rooms' with 253 (which is one of the choices) before releasing the child. Have them say their own number the same way before they build."

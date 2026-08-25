@@ -27,10 +27,14 @@ import { playPlaceTopping, playDing, playOrderComplete, preloadPuzzleSfx } from 
  * Characters are the fal-painted cast (webp cutouts under /tiny/candy/cast) via
  * CastArt / CastAnim (idle blink), NOT inline SVG.
  *
- * Feedback is NEVER punitive — a short order gently pulses the empty ten-frame
- * boxes and coaches ("you need 2 more"); an over-full one wiggles the fuller tray
- * and the ten-frame grows red overflow cells so it can never lie; candies are always
- * KEPT so the child adjusts, never restarts. The forcing moves: exact-target win with
+ * Feedback is NEVER punitive: a short order gently pulses the empty ten-frame boxes
+ * and coaches ("you need 2 more"), and a jar that would take the total past the whole
+ * simply refuses the tap and says why. Candies are always KEPT so the child adjusts,
+ * never restarts, and the minus paddle stays live at every count.
+ *
+ * NOTE: overfilling used to be POSSIBLE (bounded to target + 3) and is now impossible;
+ * the reviewer asked for the hard stop. The red-overflow cells, the over-full wiggle and
+ * the "N too many" branch are therefore unreachable for every shipped stageConfig. The forcing moves: exact-target win with
  * a difference scaffold, and the "make it a DIFFERENT way" phase that rejects a
  * repeated bond or its flip. Create mode builds a whole bond FAMILY, with ghost
  * slots showing the ways still hidden so "found them all" is something the child sees.

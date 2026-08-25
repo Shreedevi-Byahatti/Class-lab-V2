@@ -86,6 +86,7 @@
           {
             "type": "question",
             "caption": "Take a guess. Both pizzas are the same size. Which **red slice** is bigger?",
+            "reveal": "It is the slice from the pizza cut into 4. Both pizzas are the same size, so cutting one into MORE pieces makes each piece smaller. You will prove this yourself by the end of the lesson.",
             "say": "Here are two pizzas that are exactly the same size. The first is cut into 4 slices. The second is cut into 8 slices. Each pizza has one red slice. Which red slice do you think is bigger? Take your best guess, it is okay if you are not sure yet.",
             "figure": {
               "kind": "comparePizzas",
@@ -416,7 +417,7 @@
           "n": 8,
           "m": 1
         },
-        "orderText": "Sam's is 1/4, Ava's is 1/8. Tap who ate more."
+        "orderText": "Both pizzas are the same size. Sam's slice is 1/4, Ava's is 1/8. Tap the bigger slice."
       },
       "conceptIds": [
         "compare-fractions"
