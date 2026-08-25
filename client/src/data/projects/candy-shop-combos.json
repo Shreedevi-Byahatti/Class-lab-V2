@@ -2,7 +2,7 @@
   "id": "candy-shop-combos",
   "title": "Tiny's Candy Shop",
   "subtitle": "Fill candy boxes with two parts to learn number bonds, and find pairs that make 10.",
-  "ageBand": "K-1",
+  "ageBand": "1",
   "estimatedMinutes": 30,
   "stage": "candy",
   "sidebarMode": "stepFocus",
@@ -16,7 +16,7 @@
       "Make the numbers that add to ten (friends of ten)",
       "Find the missing part to reach the whole",
       "Make a ten to add past ten (numbers within 20)",
-      "Fix a total that is too small or too big"
+      "Adjust a part until the total is exactly the whole"
     ],
     "concepts": [
       "Number bonds",
@@ -54,7 +54,7 @@
             "say": "Here is the festival secret. Every candy box is made of TWO parts, some pink candies and some blue candies. Two parts join together to make one whole box. The sun is going down, so let's get mixing!",
             "image": "/tiny/candy/onboard-flavors.jpg",
             "teacherNote": "Show the pink jar and the blue jar. Say that every box has two flavors: some pink and some blue. Do not use numbers yet.",
-            "imageDescription": "Tiny holds one open gift candy box split down the middle, strawberry-pink candies on the left and blueberry-blue on the right, with a jar of pink candies on one side and a jar of blue on the other and a soft golden glow linking each jar to the box — two parts joining into one whole."
+            "imageDescription": "Tiny holds one open gift candy box split down the middle, strawberry-pink candies on the left and blueberry-blue on the right, with a jar of pink candies on one side and a jar of blue on the other and a soft golden glow linking each jar to the box, two parts joining into one whole."
           },
           {
             "type": "concept",
@@ -68,13 +68,13 @@
           },
           {
             "type": "question",
-            "caption": "A friend wants **5** candies. One way, or MANY?",
+            "caption": "A friend wants **5** candies. One way, or **many**?",
             "say": "Before the rush, a quick guess! If a friend asks for a box of 5, can you fill it more than ONE way? It is okay to be unsure, you will find out tonight!",
             "options": [
               {
                 "label": "Many ways!",
                 "correct": true,
-                "feedback": "Great thinking! By the end of the night you will PROVE it."
+                "feedback": "Great thinking! By the end of the night you will **prove** it."
               },
               {
                 "label": "Only one way",
@@ -89,14 +89,15 @@
                 "misconception": "does not yet see a number as built from smaller parts"
               }
             ],
-            "teacherNote": "Ask the class to guess: can we make 5 in more than one way? It is only a guess. Tell them they will find the answer during the lesson."
+            "teacherNote": "Ask the class to guess: can we make 5 in more than one way? It is only a guess. Tell them they will find the answer during the lesson.",
+            "reveal": "Many ways. 5 can be split as 1 and 4, 2 and 3, 3 and 2, 4 and 1, or 0 and 5, so one whole has many pairs of parts."
           }
         ]
       },
       "conceptIds": []
     },
     {
-      "id": "be-the-trays",
+      "id": "be-the-jars",
       "title": "Warm up your hands!",
       "stepType": "unplugged",
       "stageType": "teach",
@@ -110,7 +111,7 @@
           {
             "type": "concept",
             "caption": "Your two **hands** are the two parts! ✋ ✋",
-            "say": "Before the first friend arrives, let's warm up! Your two hands are just like the two flavor trays. Put some fingers up on your left hand, and some up on your right hand, then count them ALL. Two parts join to make one whole. We call that a NUMBER BOND!",
+            "say": "Before the first friend arrives, let's warm up! Your two hands are just like the two flavor jars. Put some fingers up on your left hand, and some up on your right hand, then count them ALL. Two parts join to make one whole. We call that a NUMBER BOND!",
             "figure": {
               "kind": "handBond",
               "whole": 5,
@@ -128,20 +129,20 @@
     },
     {
       "id": "bellas-order",
-      "title": "Bella's candy order",
+      "title": "Bella's Candy Order",
       "stepType": "guided",
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
       "instructions": "Bella wants a box of 5. Mix two flavors to make exactly 5.",
       "theory": {
-        "title": "Bella's box",
+        "title": "Bella's Candy Order",
         "body": "The first order of the festival.",
         "beats": [
           {
             "type": "story",
             "caption": "🔔 First friend: **Bella Bear** wants 5!",
-            "say": "Ding! The bell rings and in walks Bella Bear, first in line! Bella wants a festival box of exactly 5 candies. Mix pink and blue to fill her box. Too many? Take one back. Too few? Add one. You never start over!",
+            "say": "Ding! The bell rings and in walks Bella Bear, first in line! Bella wants a festival box of exactly 5 candies. Mix pink and blue to fill her box. Want a different mix? Take one back with the minus button, then add. You never start over!",
             "image": "/tiny/candy/bella-order.jpg",
             "teacherNote": "This is the first order. Bella wants a box of exactly 5 candies. Let one child tap the jars while the class counts out loud. If there are too many, take one out. If there are too few, add one. They do not start again.",
             "imageDescription": "Bella Bear at the counter, paws up and excited, ordering her party-bag box; on the counter a gift box holding 5 candies (a pink-and-blue mix) as Tiny scoops from the jars."
@@ -180,12 +181,13 @@
           },
           {
             "type": "concept",
-            "caption": "One number, **MANY** ways! 🌈",
-            "say": "A number has many ways to make it! For 5: an empty tray and 5, or 1 and 4, or 2 and 3. And what about 3 and 2? That is the SAME pair as 2 and 3, just swapped, so it is not a NEW way. A new way needs a different PAIR.",
+            "caption": "One number, **many** ways! 🌈",
+            "say": "A number has many ways to make it! For 5: an empty jar and 5, or 1 and 4, or 2 and 3. And what about 3 and 2? That is the SAME pair as 2 and 3, just swapped, so it is not a NEW way. A new way needs a different PAIR.",
             "figure": {
               "kind": "bondStaircase",
               "whole": 5,
-              "filled": 3
+              "filled": 3,
+              "caption": "One whole, many pairs of parts: part + part = whole.\n3 and 2 is the same pair as 2 and 3."
             },
             "teacherNote": "Explain that one number can be made in many ways. If a child says '3 and 2' is a new way after '2 and 3', tell them it is the same two parts in a different order, so it is not new."
           },
@@ -202,7 +204,7 @@
               {
                 "label": "3 and 2",
                 "correct": false,
-                "feedback": "3 and 2 also makes 5, but it's the same two parts just swapped. Not a NEW way.",
+                "feedback": "3 and 2 also makes 5, but it's the same two parts just swapped. Not a **new** way.",
                 "misconception": "treats a flipped bond as a new decomposition"
               },
               {
@@ -212,7 +214,8 @@
                 "misconception": "repeats the same bond rather than finding a new pair"
               }
             ],
-            "teacherNote": "A quick check. '3 and 2' is the same as '2 and 3', so it is not a new way. A new way must use two different numbers."
+            "teacherNote": "A quick check. '3 and 2' is the same as '2 and 3', so it is not a new way. A new way must use two different numbers.",
+            "reveal": "1 and 4. It makes 5 like 2 and 3 does, but the two parts are different numbers, so it is a new pair."
           }
         ]
       },
@@ -253,14 +256,15 @@
             "figure": {
               "kind": "bondStaircase",
               "whole": 10,
-              "filled": 6
+              "filled": 6,
+              "caption": "One whole, many pairs of parts: part + part = whole.\n4 and 6 is the same pair as 6 and 4."
             },
-            "teacherNote": "Teach the friends of ten. Say them together like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Point at the +1 / -1 marks on the staircase: one part goes UP by one while the other goes DOWN by one — that is why the list is complete. If a child offers 6 and 4 after 4 and 6, say it is the same pair swapped, not a new one."
+            "teacherNote": "Teach the friends of ten. Say them together like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Point at the +1 / -1 marks on the staircase: one part goes UP by one while the other goes DOWN by one. That is why the list is complete. If a child offers 6 and 4 after 4 and 6, say it is the same pair swapped, not a new one."
           },
           {
             "type": "question",
             "caption": "How many **more** do you need to make **10**?",
-            "say": "Remy's tray shows 6. Count the empty boxes. How many more do you need to make 10?",
+            "say": "Remy's jar shows 6. Count the empty boxes. How many more do you need to make 10?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
@@ -285,7 +289,8 @@
                 "misconception": "off by one when counting the complement to ten"
               }
             ],
-            "teacherNote": "The tray shows 6. Ask how many more make 10. Tell them to count on: 7, 8, 9, 10, so it is 4 more. Count the empty boxes, do not start from 1."
+            "teacherNote": "The jar shows 6. Ask how many more make 10. Tell them to count on: 7, 8, 9, 10, so it is 4 more. Count the empty boxes, do not start from 1.",
+            "reveal": "4 more. The frame holds 10 and 6 are filled, so count the empty boxes: 6 and 4 make 10."
           }
         ]
       },
@@ -308,7 +313,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Finn's tray already has 7. Add candies to make 10.",
+      "instructions": "Finn's jar already has 7. Add candies to make 10.",
       "theory": {
         "title": "Finn already grabbed 7!",
         "body": "Find the part that is missing.",
@@ -323,7 +328,7 @@
           },
           {
             "type": "question",
-            "caption": "Finn has **7**. Find the **missing part** — how many more make **10**?",
+            "caption": "Finn has **7**. Find the **missing part**. How many more make **10**?",
             "say": "One part is already here, 7. The whole box needs 10. The other part is missing! Don't start again, count ON from 7: 8, 9, 10. How many more does Finn need?",
             "figure": {
               "kind": "tenFrame",
@@ -339,17 +344,18 @@
               {
                 "label": "7 more",
                 "correct": false,
-                "feedback": "Start at 7 and count on: 8, 9, 10. That's 3 more!",
+                "feedback": "7 is what Finn already **has**. Look at the empty boxes, not the full ones.",
                 "misconception": "counts all from 1 or repeats the known part"
               },
               {
                 "label": "4 more",
                 "correct": false,
-                "feedback": "Start at 7 and count on: 8, 9, 10. That's 3 more!",
+                "feedback": "Close. Count the empty boxes again, one at a time.",
                 "misconception": "off by one when counting on to ten"
               }
             ],
-            "teacherNote": "Ask how many more make 10 when Finn has 7. Count ON from 7: 8, 9, 10 — tell them not to start again from 1. The answer is 3."
+            "teacherNote": "Ask how many more make 10 when Finn has 7. Count ON from 7: 8, 9, 10. Tell them not to start again from 1. The answer is 3.",
+            "reveal": "3 more. Finn has 7, and there are 3 empty boxes left in the ten-frame: 7 and 3 make 10."
           }
         ]
       },
@@ -371,19 +377,19 @@
     },
     {
       "id": "poppys-thirteen",
-      "title": "Poppy's HUGE order",
+      "title": "Poppy's big order",
       "stepType": "practice",
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
       "instructions": "Poppy needs 13! Fill a ten, then a few more makes it easy.",
       "theory": {
-        "title": "Poppy's HUGE order",
+        "title": "Poppy's big order",
         "body": "Numbers bigger than ten: make a ten first.",
         "beats": [
           {
             "type": "story",
-            "caption": "🐼 **Poppy Panda** is SO hungry, she wants 13!",
+            "caption": "🐼 **Poppy Panda** wants **13**, more than ten! Can we make a **ten** and add the rest?",
             "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT box of 13, and 13 is more than ten! Here is the trick: you already know your friends of ten. Fill a whole ten first, then count the few left over.",
             "image": "/tiny/candy/poppy-order.jpg",
             "teacherNote": "Poppy wants 13, more than ten. The easy way is to fill a full ten first, then add a few more. The candy box grows to hold all 13 candies.",
@@ -401,11 +407,11 @@
               "extra": 3,
               "extraFilled": 3
             },
-            "teacherNote": "Teach the make-a-ten trick. The frame shows 8 pink, then 2 blue finishing the ten — say those 2 came out of Poppy's 5. That leaves 3 loose beside the frame. A full ten and 3 more makes 13."
+            "teacherNote": "Teach the make-a-ten trick. The frame shows 8 pink, then 2 blue finishing the ten. Say those 2 came out of Poppy's 5. That leaves 3 loose beside the frame. A full ten and 3 more makes 13."
           },
           {
             "type": "question",
-            "caption": "You filled a whole **ten**. How many MORE make **13**?",
+            "caption": "You filled a whole **ten**. How many **more** make **13**?",
             "say": "The ten-frame is full: 8 pink and 2 blue make 10. Now count the empty boxes. How many more candies reach 13?",
             "figure": {
               "kind": "tenFrame",
@@ -434,7 +440,8 @@
                 "misconception": "misreads the teen number as a bigger number"
               }
             ],
-            "teacherNote": "One whole ten is filled. Ask how many more make 13. It is just 3 more. Remind them a teen number is a ten and some more."
+            "teacherNote": "One whole ten is filled. Ask how many more make 13. It is just 3 more. Remind them a teen number is a ten and some more.",
+            "reveal": "3 more. The ten-frame is full, which is 10, and 3 loose candies sit outside it: 10 and 3 make 13."
           }
         ]
       },
@@ -458,14 +465,14 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Win Olive's prize: pick a number and find EVERY way to make it!",
+      "instructions": "Win Olive's prize: pick a number and find every pair that makes it!",
       "theory": {
         "title": "Olive's festival game",
-        "body": "Find every way to win the golden prize.",
+        "body": "Find every pair to win the golden prize.",
         "beats": [
           {
             "type": "story",
-            "caption": "🦉 **Olive Owl's** prize game!",
+            "caption": "🦉 **Olive Owl's** prize game! Can you use your **number bonds** to win a prize?",
             "say": "The wise old owl, Olive, runs the festival's big PRIZE GAME! Pick a number, then find EVERY pair of parts that makes it. Find them ALL and you win the golden prize! Each new pair goes up on your wall.",
             "image": "/tiny/candy/olive-box.jpg",
             "teacherNote": "Olive runs a prize game. The class picks a number, then finds every way to make it. Finding all the ways wins the prize. Each new way fills a jar on the wall.",
@@ -473,14 +480,15 @@
           },
           {
             "type": "concept",
-            "caption": "Find **every pair** — go in order! 🏆",
-            "say": "A number's family is EVERY pair of parts that makes it. Even an empty tray counts, an empty tray and 5 still makes 5! Go IN ORDER so you know you found them all: 0 and 5, 1 and 4, 2 and 3. Remember, 3 and 2 is the SAME pair as 2 and 3. When your wall is full, you win!",
+            "caption": "Find **all the pairs** that make your number! 🏆",
+            "say": "A number's family is EVERY pair of parts that makes it. Even an empty jar counts, an empty jar and 5 still makes 5! Go IN ORDER so you know you found them all: 0 and 5, 1 and 4, 2 and 3. Remember, 3 and 2 is the SAME pair as 2 and 3. When your wall is full, you win!",
             "figure": {
               "kind": "bondStaircase",
               "whole": 5,
-              "filled": 3
+              "filled": 3,
+              "caption": "One whole, many pairs of parts: part + part = whole.\n3 and 2 is the same pair as 2 and 3."
             },
-            "teacherNote": "Teach them to find the ways in order so none are missed: 0 and 5, 1 and 4, 2 and 3. Remind them an empty tray counts as a way, and that swapping the two parts (3 and 2 after 2 and 3) is the same pair, not a new one. When the wall is full, they win."
+            "teacherNote": "Teach them to find the ways in order so none are missed: 0 and 5, 1 and 4, 2 and 3. Remind them an empty jar counts as a way, and that swapping the two parts (3 and 2 after 2 and 3) is the same pair, not a new one. When the wall is full, they win."
           }
         ]
       },
@@ -512,7 +520,7 @@
           {
             "type": "question",
             "caption": "**4 and 2** make ___",
-            "say": "Tray one shows 4, tray two shows 2. Join both trays. How many in all?",
+            "say": "Jar one shows 4, jar two shows 2. Join both jars. How many in all?",
             "figure": {
               "kind": "tenFrame",
               "frame": 6,
@@ -528,7 +536,7 @@
               {
                 "label": "4",
                 "correct": false,
-                "feedback": "That is only tray ONE. Join BOTH trays: 4 and 2 make 6.",
+                "feedback": "That is only **one** jar. Join **both** jars: 4 and 2 make 6.",
                 "misconception": "counts only one group"
               },
               {
@@ -538,11 +546,12 @@
                 "misconception": "concatenates the digits instead of combining the parts"
               }
             ],
-            "teacherNote": "Number bond on NEW numbers, not the ones they built. The answer is 6. If a child says 4, they counted only one tray, so join both."
+            "teacherNote": "Number bond on NEW numbers, not the ones they built. The answer is 6. If a child says 4, they counted only one jar, so join both.",
+            "reveal": "6. Count the 4 pink and then the 2 blue together: 4 and 2 make 6."
           },
           {
             "type": "question",
-            "caption": "You made 6 with **4 and 2**. Which is a NEW way?",
+            "caption": "You made 6 with **4 and 2**. Which is a **new** way?",
             "say": "You already made 6 with 4 and 2. Which of these is a brand NEW way to make 6?",
             "options": [
               {
@@ -553,7 +562,7 @@
               {
                 "label": "2 and 4",
                 "correct": false,
-                "feedback": "That is 4 and 2 swapped, the same two parts. Not a NEW way.",
+                "feedback": "That is 4 and 2 swapped, the same two parts. Not a **new** way.",
                 "misconception": "treats a flipped bond as a new decomposition"
               },
               {
@@ -563,12 +572,13 @@
                 "misconception": "does not check the two parts add to the whole"
               }
             ],
-            "teacherNote": "The new-way rule on a fresh whole (6). The answer is 5 and 1. '2 and 4' is 4 and 2 swapped; 6 and 1 makes 7."
+            "teacherNote": "The new-way rule on a fresh whole (6). The answer is 5 and 1. '2 and 4' is 4 and 2 swapped; 6 and 1 makes 7.",
+            "reveal": "5 and 1. It still makes 6, but the parts are different numbers from 4 and 2, so it is a new pair."
           },
           {
             "type": "question",
             "caption": "**9** and ___ make **10**",
-            "say": "A tray shows 9. Count the empty box. How many more make 10?",
+            "say": "A jar shows 9. Count the empty box. How many more make 10?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
@@ -593,7 +603,8 @@
                 "misconception": "off by one when counting the complement to ten"
               }
             ],
-            "teacherNote": "Missing part to ten on a new number. The answer is 1. Count on from 9: 10."
+            "teacherNote": "Missing part to ten on a new number. The answer is 1. Count on from 9: 10.",
+            "reveal": "1. Nine boxes are filled and one is empty, so 9 and 1 make 10."
           },
           {
             "type": "question",
@@ -625,7 +636,8 @@
                 "misconception": "concatenates instead of reading the teen number"
               }
             ],
-            "teacherNote": "Make-a-ten on a NEW teen number (12, not the 13 they built). The answer is 12. A teen number is a ten and some more."
+            "teacherNote": "Make-a-ten on a NEW teen number (12, not the 13 they built). The answer is 12. A teen number is a ten and some more.",
+            "reveal": "12. A full ten-frame is 10, and 2 more sit beside it: 10 and 2 make 12."
           },
           {
             "type": "question",
@@ -655,8 +667,10 @@
               "kind": "tenFrame",
               "frame": 7,
               "a": 5,
-              "b": 2
-            }
+              "b": 2,
+              "token": "🐦"
+            },
+            "reveal": "7 birds. It is the same number bond as the candies: 5 and 2 make 7, whatever you are counting."
           }
         ]
       },
@@ -692,7 +706,7 @@
           },
           {
             "type": "recap",
-            "caption": "Remember your **guess**? You PROVED it! 🏆",
+            "caption": "Remember your **guess**? You **proved** it! 🏆",
             "say": "At the very start, you guessed, does a number have one way or MANY? Tonight you PROVED it: a number has MANY ways! Two parts make a whole, one number has many bonds, and you can even find the missing part. You did it!",
             "figure": {
               "kind": "bondStaircase",

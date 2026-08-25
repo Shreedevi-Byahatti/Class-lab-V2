@@ -23,7 +23,7 @@ export const TOWER_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/tower/catch-mistake-bo.jpg",
-    caption: "Meet Bo, the crane-pup. He's learning numbers, just like you!",
+    caption: "Meet Bo, the crane-pup. He's learning numbers too!",
     narration: "",
     emoji: "🐶",
     bg: "linear-gradient(180deg, #2a1607 0%, #7c3a12 50%, #f4b942 115%)",
@@ -58,7 +58,14 @@ export const TOWER_SLIDES: RoboSlide[] = [
 /** "What you'll learn" chips for the intro card — the lesson's THREE core ideas,
  *  the same three shown on the objective/recap journey + outcomes.concepts. */
 export const TOWER_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🧱", label: "Rooms, floors, towers" },
-  { icon: "🔟", label: "Trade 10 up" },
-  { icon: "0️⃣", label: "Zero holds a place" },
+  // Each objective carries its MATHS term, with the story anchor in brackets — a
+  // teacher scanning this screen saw only metaphor before, and "Zero holds a
+  // place" has no referent a 7-year-old can point at. `OnboardingChip` is
+  // {icon,label} only (RoboOnboardingOverlay.tsx:7), so the story words fold into
+  // the label rather than a second line. "Trade 10 up" is GONE: that is
+  // regrouping (2.NBT.B.7), which this lesson deliberately defers to the
+  // cliffhanger, so promising it here and never teaching it was a false objective.
+  { icon: "🧱", label: "Ones, Tens, Hundreds (rooms, floors, towers)" },
+  { icon: "🔟", label: "10 ones make 1 ten" },
+  { icon: "0️⃣", label: "Zero shows an empty place" },
 ];

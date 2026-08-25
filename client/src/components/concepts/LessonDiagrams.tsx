@@ -875,26 +875,50 @@ function pvTower(x: number, y: number, w = 18, h = 34, key?: number) {
   );
 }
 
-/** 10 small units group into 1 bigger unit (make a ten / make a hundred). */
-function PvGroup({ unit }: { unit: "ten" | "hundred" }) {
+/** 10 small units group into 1 bigger unit (make a ten / make a hundred).
+ *
+ *  BOTH sides carry their value. The left used to read a bare "10 tens" against a
+ *  right reading "1 hundred = 100", so the two amounts were never SHOWN to be
+ *  equal — the child had to work the equivalence out, which is the thing the
+ *  picture exists to demonstrate.
+ *
+ *  `leftover` draws N clay rooms beside the finished floor. The make-a-ten beat is
+ *  captioned "Now 4 more rooms to finish 14" and those 4 rooms appeared nowhere,
+ *  so the screen still closed on the ten and never came back to the order. */
+function PvGroup({ unit, leftover = 0 }: { unit: "ten" | "hundred"; leftover?: number }) {
   const isTen = unit === "ten";
   const yC = 82;                  // shared vertical centre: input, arrow and output line up
   const capY = isTen ? 138 : 158; // captions sit a fixed gap under each (short floor vs tall tower)
+  const lo = isTen ? leftover : 0;
+  // with a leftover group the row has a fourth item, so the first three slide left
+  const W = lo > 0 ? 580 : 512;
+  const inCx = lo > 0 ? 94 : 104;
+  const arrX1 = lo > 0 ? 186 : 200, arrX2 = lo > 0 ? 292 : 314;
+  const outX = lo > 0 ? 336 : 378;   // left edge of the finished floor / tower
+  const outCx = outX + 33;           // both units are drawn 66 wide about this centre
+  const loCx = 500;
   return (
-    <Frame w={512} h={198}>
-      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={W} h={198}>
+      <svg viewBox={`0 0 ${W} 198`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0)}>
-          {isTen ? pvUnitsGrid(10, 104, yC - 21, 5, 18, 5) : pvFloorsStack(10, 104, yC + 48, 34, 8)}
-          <Caption cx={104} y={capY} text={isTen ? "10 ones" : "10 tens"} />
+          {isTen ? pvUnitsGrid(10, inCx, yC - 21, 5, 18, 5) : pvFloorsStack(10, inCx, yC + 48, 34, 8)}
+          <Caption cx={inCx} y={capY} text={isTen ? "10 ones (10 rooms) = 10" : "10 tens (10 floors) = 100"} />
         </g>
         <g style={fx("ld-rise", 0.35)}>
-          <TagPill cx={256} y={yC - 34} label="group 10" color={PV_ARROW} />
-          <HArrow x1={200} x2={314} y={yC} color={PV_ARROW} />
+          <TagPill cx={(arrX1 + arrX2) / 2} y={yC - 34} label="group 10" color={PV_ARROW} />
+          <HArrow x1={arrX1} x2={arrX2} y={yC} color={PV_ARROW} />
         </g>
         <g style={fx("ld-pop", 0.55)}>
-          {isTen ? pvFloor(378, yC - 11, 66, 22) : pvTower(393, yC - 49, 36, 98)}
-          <Caption cx={411} y={capY} text={isTen ? "1 ten = 10" : "1 hundred = 100"} />
+          {isTen ? pvFloor(outX, yC - 11, 66, 22) : pvTower(outX + 15, yC - 49, 36, 98)}
+          <Caption cx={outCx} y={capY} text={isTen ? "1 ten (1 floor) = 10" : "1 hundred (1 tower) = 100"} />
         </g>
+        {lo > 0 ? (
+          <g style={fx("ld-pop", 0.75)}>
+            <text x={loCx - 62} y={yC + 9} textAnchor="middle" fontSize={26} fontWeight={900} fill={SUB}>+</text>
+            {pvUnitsGrid(lo, loCx, yC - 9, lo, 18, 5)}
+            <Caption cx={loCx} y={capY} text={`${lo} more rooms`} />
+          </g>
+        ) : null}
       </svg>
     </Frame>
   );
@@ -993,7 +1017,14 @@ function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: b
               <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#7a8296">({story[c.place]})</text>
               {/* countable blocks: as many as the digit says */}
               <g style={fx("ld-pop", 0.2 + i * 0.08)}>{pvPlaceBlocks(c.place, c.digit, cx, headY + PVC.blockH / 2)}</g>
-              {c.ph ? <text x={cx} y={headY + PVC.blockH / 2 + 6} textAnchor="middle" fontSize={13} fontWeight={800} fill={COVER_RED}>none</text> : null}
+              {/* the empty place carries a NUMBER like every other column ("0 floors",
+                  not the word "none"), inside a dashed outline so the child sees a
+                  place that EXISTS and is empty rather than a place that is absent. */}
+              {c.ph ? <>
+                <rect x={x0 + i * PVC.colW + 3} y={y0 + 3} width={PVC.colW - 6} height={chartH - 6} rx={9}
+                      fill="none" stroke={COVER_RED} strokeWidth={2.2} strokeDasharray="8 5" opacity={0.85} />
+                <text x={cx} y={headY + PVC.blockH / 2 + 6} textAnchor="middle" fontSize={14} fontWeight={900} fill={COVER_RED}>0 {story[c.place]}</text>
+              </> : null}
               {/* the DIGIT, in its column — this is the numeral you write */}
               <text x={cx} y={headY + PVC.blockH + 46} textAnchor="middle" fontSize={46} fontWeight={900} fill={c.ph ? COVER_RED : INK}>{c.digit}</text>
               {i > 0 ? <line x1={x0 + i * PVC.colW} y1={y0} x2={x0 + i * PVC.colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} /> : null}
@@ -1075,23 +1106,51 @@ function PvCompare({ a, b }: { a: number; b: number }) {
 }
 
 function PvRecap({ top }: { top: "ten" | "hundred" }) {
-  const cxs = top === "hundred" ? [110, 270, 430] : [180, 345];
+  // The review made this a Major TWICE: countability was fixed (a floor really does
+  // draw ten rooms, a tower ten floors) but the DRAWN SIZES did not grow x10, so the
+  // ladder said "x 10" over a floor that was ~1.5x a room's area and a tower ~4x a
+  // floor's. The whole point of the ladder is that the growth is visible without
+  // counting, so the units are now built from one shared module: a room is u, a floor
+  // is 10 rooms wide, a tower is 10 floors. 1 : 10 : 100 by construction.
+  const U = 13;                       // one room
+  const W10 = U * 10;                 // a floor: ten rooms across
+  const Y_BASE = 158;                 // every unit sits on the same ground line
+  const geo = {
+    one:     { w: U,   h: U   },
+    ten:     { w: W10, h: U   },
+    hundred: { w: W10, h: W10 },
+  } as const;
+  // centres chosen so the widest LABEL ("hundred (tower) = 100", ~96px) still clears
+  // the 512 viewBox, which clips rather than overflows.
+  const cxs = top === "hundred" ? [56, 200, 400] : [150, 340];
   const kinds = top === "hundred" ? (["one", "ten", "hundred"] as const) : (["one", "ten"] as const);
+  // one label per unit, on ONE line, maths word first: "ten (floor) = 10".
+  const label = (cx: number, math: string, story: string, val: string, c: string) => (
+    <text x={cx} y={182} textAnchor="middle" fontSize={12} fontWeight={800} fill={SUB}>
+      <tspan fontWeight={900} fill={c}>{math}</tspan>{` (${story}) = `}<tspan fontWeight={900} fill={c}>{val}</tspan>
+    </text>
+  );
   const draw = (k: "one" | "ten" | "hundred", cx: number) => {
-    if (k === "one") return <>{pvUnit(cx - 12, 112, 24)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_O}>= 1</text><Caption cx={cx} y={183} text="one" /></>;
-    if (k === "ten") return <>{pvFloor(cx - 24, 118, 48, 18)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_T}>= 10</text><Caption cx={cx} y={183} text="ten" /></>;
-    return <>{pvTower(cx - 18, 40, 36, 96)}<text x={cx} y={164} textAnchor="middle" fontSize={17} fontWeight={900} fill={PV_H}>= 100</text><Caption cx={cx} y={183} text="hundred" /></>;
+    const { w, h } = geo[k];
+    const x = cx - w / 2, y = Y_BASE - h;
+    if (k === "one") return <>{pvUnit(x, y, w)}{label(cx, "one", "room", "1", PV_O)}</>;
+    if (k === "ten") return <>{pvFloor(x, y, w, h)}{label(cx, "ten", "floor", "10", PV_T)}</>;
+    return <>{pvTower(x, y, w, h)}{label(cx, "hundred", "tower", "100", PV_H)}</>;
   };
   return (
     <Frame w={512} h={198}>
       <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
         {kinds.map((k, i) => <g key={i} style={fx("ld-pop", i * 0.15)}>{draw(k, cxs[i])}</g>)}
         {cxs.slice(1).map((cx, i) => {
-          const mid = (cxs[i] + cx) / 2;
+          const prev = cxs[i];
+          // anchor the arrow to each unit's real edge, since they are now very
+          // different widths; the pill rides just above it, clear of both.
+          const x1 = prev + geo[kinds[i]].w / 2 + 8;
+          const x2 = cx - geo[kinds[i + 1]].w / 2 - 8;
           return (
             <g key={`a${i}`} style={fx("ld-rise", 0.25 + i * 0.15)}>
-              <TagPill cx={mid} y={74} label="× 10" color={PV_ARROW} />
-              <HArrow x1={cxs[i] + 38} x2={cx - 38} y={104} color={PV_ARROW} />
+              <TagPill cx={(x1 + x2) / 2} y={122} label="× 10" color={PV_ARROW} />
+              <HArrow x1={x1} x2={x2} y={151} color={PV_ARROW} />
             </g>
           );
         })}
@@ -1472,6 +1531,9 @@ export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
   "sub-takeaway": SubTakeawayDiagram,
   "pv-places": () => <PvPlaces />,
   "pv-make-a-ten": () => <PvGroup unit="ten" />,
+  // the build-14 beat: 10 rooms make the floor, and the 4 rooms still owed are
+  // drawn beside it, so the screen comes back to the order it opened with.
+  "pv-make-a-ten-14": () => <PvGroup unit="ten" leftover={4} />,
   "pv-make-a-hundred": () => <PvGroup unit="hundred" />,
   "pv-num-14": () => <PvNumber h={0} t={1} o={4} />,
   "pv-num-23": () => <PvNumber h={0} t={2} o={3} />,

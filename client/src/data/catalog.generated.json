@@ -591,7 +591,7 @@
     {
       "id": "pizza-fractions",
       "title": "Fraction Pizzeria",
-      "subtitle": "Slice pizzas into equal parts to learn fractions — then find which slice of the same pizza is bigger.",
+      "subtitle": "Slice pizzas into equal parts to learn fractions, then find which slice of the same pizza is bigger.",
       "ageBand": "3",
       "estimatedMinutes": 40,
       "thumbnail": "/tiny/pizza/nonna-apron.webp",
@@ -619,7 +619,7 @@
       "id": "candy-shop-combos",
       "title": "Tiny's Candy Shop",
       "subtitle": "Fill candy boxes with two parts to learn number bonds, and find pairs that make 10.",
-      "ageBand": "K-1",
+      "ageBand": "1",
       "estimatedMinutes": 30,
       "thumbnail": "/tiny/candy/grand-opening.webp",
       "stage": "candy",

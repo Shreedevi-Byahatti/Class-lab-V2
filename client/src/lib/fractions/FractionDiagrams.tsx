@@ -38,6 +38,15 @@ const START = -Math.PI / 2; // wedge 0 starts at the top
  *    eaten   — the LAST `eaten` slices are gone: an empty dashed wedge where a
  *              slice used to be, so "3 eaten, 1 left" is countable
  *    topping — what sits on the highlighted slices (olive / mushroom / pepperoni)
+ *
+ *  labelParts writes "1/n" INSIDE a wedge. It used to write it inside EVERY
+ *  wedge, so a pizza teaching "one half" showed 1/2 twice and a pizza teaching
+ *  "one fourth" showed 1/4 four times — which a G3 child reads as several
+ *  different fractions rather than one fraction named once (flagged on the
+ *  halves, fourths and birthday screens of the Fraction Pizzeria review). When
+ *  the diagram NAMES a part (`shaded >= 1`) only that part is labelled. When
+ *  nothing is shaded the diagram is showing the partition itself ("here are 4
+ *  equal parts, each is 1/4"), so every wedge keeps its label.
  */
 export function EqualPartsPizza({
   n,
@@ -109,7 +118,7 @@ export function EqualPartsPizza({
                         r={(R * 0.085).toFixed(1)} fill={topCol} stroke={FD.pepLine} strokeWidth="0.4" />
               ))}
               {!isShaded && !isEaten && n <= 12 && pep(CX + pr * Math.cos(a), CY + pr * Math.sin(a), R * 0.1, `p${i}`)}
-              {labelParts && !isEaten && (
+              {labelParts && !isEaten && (shaded < 1 || isShaded) && (
                 <text x={(CX + R * 0.55 * Math.cos(a)).toFixed(1)} y={(CY + R * 0.55 * Math.sin(a)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="900" fill={FD.ink} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2.5 }}>
                   1/{n}
                 </text>

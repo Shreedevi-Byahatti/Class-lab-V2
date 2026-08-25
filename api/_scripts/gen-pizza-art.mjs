@@ -52,7 +52,7 @@ const JOBS = {
   // pictured; the old art showed only a glowing dotted line where a cut would go.
   "nonna-secret": {
     refKey: "nonna-apron",
-    scene: `${NONNA}, smiling proudly and gesturing down at a wooden board on her counter where a whole round pizza has ALREADY BEEN CUT cleanly down the middle into two matching half-moon pieces of exactly the same size, the straight cut running right through the centre and the two halves pulled very slightly apart so the single clean cut is obvious. Beside it on the same counter, clearly smaller and messier, sits a second pizza chopped into wildly uneven ragged pieces for contrast. Cozy warm pizzeria, amber oven glow behind.`,
+    scene: `THE MOST IMPORTANT THING IN THIS PICTURE: on a wooden board in the centre sits one round pizza that has been cut by ONE SINGLE PERFECTLY STRAIGHT CUT running right through the middle, edge to edge, splitting it into TWO identical half-moon pieces of exactly the same size. The two halves are pulled a finger's width apart so the one straight cut line is unmistakable. There is only ONE cut. No other cut lines, no wedges, no triangular slices. ${NONNA} stands behind the board smiling proudly with one open hand gesturing down at the two matching halves. Cozy warm pizzeria, amber oven glow behind, plain uncluttered counter. Nothing else on the board.`,
   },
 
   // ── s7 · anticipation before the work, not celebration ────────────────────
@@ -63,19 +63,27 @@ const JOBS = {
     scene: `${CHEF}, standing at a clean wooden prep bench tying the apron strings with a determined excited grin, sleeves pushed up, ready to start. On the bench in front of them: one whole uncut round pizza waiting, a shiny pizza cutter resting beside it, and small bowls of pepperoni, mushrooms and olives lined up ready. The stone oven glows warm amber behind. Quiet, expectant, about-to-begin — nobody is cheering yet.`,
   },
 
+  // ── s13 / onboarding slide 4 · there must be exactly ONE pizza ────────────
+  // The old art had three whole uncut pizzas in shot (counter, back counter, oven)
+  // under copy reading "there is only ONE pizza", so the screen argued against itself.
+  "twins-order": {
+    refKey: "nonna-apron",
+    scene: `THE MOST IMPORTANT THING IN THIS PICTURE: there is EXACTLY ONE pizza in the whole scene. It is a single whole uncut round pizza sitting on a wooden board on the front counter. There are NO other pizzas anywhere: none on the shelves, none on the back counter, none in the oven, none in anyone's hands, none in boxes. The oven is empty and dark inside. The shelves hold only jars, tomatoes and basil. \n\n${NONNA} stands behind the counter with two eager children, twins in matching outfits, looking up at that single pizza and waiting. Cozy warm pizzeria, amber light, plain uncluttered surfaces, every sign and board a blank plain shape with no writing.`,
+  },
+
   // ── s25 · the olives task is now a fraction of ONE CUT PIZZA ──────────────
   // The old art showed a pizza base with eight scattered empty topping circles,
   // which is the fraction-of-a-SET model that has been removed as off-grade.
   "quarter-olives": {
     refKey: "nonna-apron",
-    scene: `A warm overhead-angled view of one whole round pizza on a wooden board, already cut into four matching quarter slices by two clean straight cuts crossing at the centre, the four quarters clearly the same size. ONE of the four quarters is generously covered in shiny black olives; the other three quarters are plain cheese and completely bare. A small bowl of olives sits beside the board and ${NONNA}'s hand points at the single olive-covered quarter. Cozy pizzeria counter, warm light.`,
+    scene: `THE MOST IMPORTANT THING IN THIS PICTURE: one round pizza seen from almost directly overhead on a wooden board, cut by EXACTLY TWO perfectly straight cuts that cross each other at right angles through the very centre, forming a PLUS SIGN. Those two cuts, and no others, divide the pizza into FOUR identical quarter wedges. Do not draw any further cut lines. Do not draw eight pieces. Exactly ONE of those four quarters is generously covered in shiny black olives. The other three quarters are plain melted cheese, completely bare, with nothing on them at all. A small bowl of black olives sits on the counter beside the board. Cozy warm pizzeria counter, soft amber light, plain uncluttered background.`,
   },
 
   // ── s28 · the leftover box needs COUNTABLE quarter positions ──────────────
   // The question asks how much is left, over art with no cut lines and no slice
   // outlines — the child could not count what was there or what was gone.
   "box-eaten": {
-    scene: `A warm close overhead view of an open cardboard pizza box on a table at night. Inside, the greasy circular mark on the box floor is divided by EXACTLY TWO straight cut lines that cross each other at right angles in the middle, like a plus sign or a cross — one line running straight up-down and one running straight left-right, and NO other lines at all. Those two crossing cuts divide the circle into four equal quarter wedges. Exactly ONE single unbroken quarter wedge of real pizza still sits in its quarter; it is one solid piece with two straight edges meeting at the centre and one curved crust edge, with no split across it. The other three quarters are empty, each outlined by faint sauce smears and a few crumbs. The walls behind are plain and completely bare — no menu boards, no chalkboards, no posters, no writing of any kind. Quiet dim shop, a soft warm lamp above.`,
+    scene: `THE MOST IMPORTANT THING IN THIS PICTURE: an open cardboard pizza box seen from almost directly overhead at night. On the box floor, the greasy circular mark left by the pizza is divided by EXACTLY TWO perfectly straight lines crossing at right angles through the centre, forming a PLUS SIGN, dividing that circle into FOUR equal quarter spaces. Exactly ONE single unbroken quarter wedge of real pizza still sits in its quarter space: one solid piece with two straight edges meeting at the centre and one curved crust edge. The other THREE quarter spaces are empty, each clearly outlined by faint sauce smears and a few crumbs so you can see exactly where a wedge used to be. The walls behind are plain and completely bare, no menu boards, no posters, no writing. Quiet dim shop, one soft warm lamp above.`,
   },
 
   // ── s33 · exactly ONE pizza must be accounted for ─────────────────────────
@@ -83,13 +91,13 @@ const JOBS = {
   // already holding — more than one whole — which breaks the 4/4 = 1 idea the
   // whole section exists to prove.
   "birthday-order": {
-    scene: `A festive children's birthday scene at a cozy pizzeria table. In the very centre of the table sits ONE round pizza on a board, cut into four matching quarter slices still arranged together as a complete circle — none of them lifted, nobody holding any food, no other pizza anywhere in the picture and no extra plates of food. Four happy children sit around the table looking at it with excited anticipation, the birthday girl wearing a paper party hat. Balloons and a plain blank paper banner with no writing, warm party light.`,
+    scene: `THE MOST IMPORTANT THING IN THIS PICTURE: there is EXACTLY ONE pizza in the entire scene and it is untouched. It sits in the very centre of a party table on a wooden board, cut by exactly two straight cuts crossing at right angles into four identical quarter wedges, all four still pushed together as one complete circle. NOBODY is holding food. There are no slices on plates, no second pizza, no pizza boxes, no other food anywhere in the picture. Four happy children sit around the table with empty hands resting on the table, leaning in and looking at that one pizza with excited anticipation, the birthday girl in a paper party hat. Balloons and a plain blank paper banner with no writing, warm party light.`,
   },
 
   // ── s39 · anticipation, not a reward spent before the work ────────────────
   "signature-pizza": {
     refKey: "nonna-apron",
-    scene: `${CHEF}, at the prep bench with sleeves rolled up and an eager focused smile, both hands resting either side of ONE whole round pizza base that has been cut into four matching quarter slices, ready to be topped. Small bowls of pepperoni, sliced mushrooms and black olives are lined up within reach. ${NONNA} watches warmly from a little further back. Nobody is clapping and there is no crowd — the work is about to begin.`,
+    scene: `${CHEF} at a clean wooden prep bench, sleeves rolled up, eager and focused, both hands resting either side of ONE round pizza base that has been cut by exactly two straight cuts crossing at right angles into four identical quarter wedges, still pushed together as a complete circle and completely BARE with no toppings on it yet. Three small bowls of toppings are lined up within reach: red pepperoni slices, sliced mushrooms, black olives. ${NONNA} watches warmly from a little further back. This is the quiet moment BEFORE the work: nobody is clapping, there is no crowd, no audience, no confetti and no celebration. Cozy pizzeria, warm amber light.`,
   },
 };
 
