@@ -113,118 +113,9 @@ function Plank({ x, y, w, h, tone = "wood", label, drop }: { x: number; y: numbe
     </div>
   );
 }
-// Builder — a friendly hard-hat kid, coded as clean flat-vector SVG (CandyStage
-// house style: flat fills, a soft brown outline, a small white eye highlight).
-// Poses: idle · saw (leans in, forearm rocks) · cheer (both arms up) · oops.
-function Builder({ H, cheer, saw, oops }: { H: number; cheer?: boolean; saw?: boolean; oops?: boolean }) {
-  const skin = "#f6c48f", hat = "#f4b528", hatD = "#d1900f", vest = "#f07f2b", vestD = "#c05a15",
-    shirt = "#2f9e97", shirtD = "#20635d", denim = "#40708f", boot = "#553a26", stripe = "#fff2c4", ln = "rgba(60,38,16,.22)";
-  const W = (H * 68) / 104;
-  const armDown = (x: number, rot: number) => (
-    <g transform={`rotate(${rot} ${x + 4.5} 48)`}>
-      <rect x={x} y="46" width="9" height="20" rx="4.5" fill={shirt} stroke={ln} strokeWidth="1.2" />
-      <circle cx={x + 4.5} cy="67" r="4.2" fill={skin} stroke={ln} strokeWidth="1.2" />
-    </g>
-  );
-  const armUp = (x: number, rot: number) => (
-    <g transform={`rotate(${rot} ${x + 4} 47)`}>
-      <rect x={x} y="26" width="8.5" height="22" rx="4.2" fill={shirt} stroke={ln} strokeWidth="1.2" />
-      <circle cx={x + 4} cy="26" r="4.2" fill={skin} stroke={ln} strokeWidth="1.2" />
-    </g>
-  );
-  return (
-    <div style={{ width: W, height: H, animation: cheer ? "bg-cheer .5s ease-in-out infinite" : "bg-bob 2.8s ease-in-out infinite" }}>
-      <svg viewBox="0 0 68 104" width={W} height={H} style={{ overflow: "visible", display: "block" }}>
-        <ellipse cx="34" cy="98" rx="22" ry="4.5" fill="rgba(40,25,10,.16)" />{/* flat ground shadow (no CSS filter → no halo) */}
-        {!cheer && armDown(9, 12)}{/* far arm, behind torso */}
-        <g stroke={ln} strokeWidth="1.3">
-          <rect x="24" y="68" width="9" height="21" rx="4.5" fill={denim} />
-          <rect x="35" y="68" width="9" height="21" rx="4.5" fill={denim} />
-          <rect x="19" y="86" width="17" height="11" rx="5" fill={boot} />
-          <rect x="32" y="86" width="17" height="11" rx="5" fill={boot} />
-        </g>
-        {/* torso: teal shirt, then hi-vis vest with two reflective stripes */}
-        <rect x="17" y="40" width="34" height="33" rx="13" fill={shirt} stroke={ln} strokeWidth="1.3" />
-        <path d="M28 42 L34 50 L40 42 Z" fill={shirtD} />
-        <rect x="21" y="45" width="26" height="28" rx="9" fill={vest} stroke={ln} strokeWidth="1.3" />
-        <path d="M21 66 q13 6 26 0 v3 q0 4 -4 4 h-18 q-4 0 -4 -4 Z" fill={vestD} />
-        <rect x="26" y="47" width="4.5" height="25" rx="2.2" fill={stripe} />
-        <rect x="37.5" y="47" width="4.5" height="25" rx="2.2" fill={stripe} />
-        {/* near arm / pose */}
-        {cheer ? (<>{armUp(9, 20)}{armUp(51, -20)}</>)
-          : saw ? (
-            <g style={{ transformBox: "fill-box", transformOrigin: "12% 45%", animation: "bg-saw 1.1s ease-in-out infinite" }}>
-              <rect x="46" y="49" width="20" height="8.5" rx="4.2" fill={shirt} stroke={ln} strokeWidth="1.2" />
-              <circle cx="65" cy="53.2" r="4.2" fill={skin} stroke={ln} strokeWidth="1.2" />
-              <path d="M67 50.5 h6.5 l-1 5.5 h-5.5 Z" fill="#dcd5c6" stroke={ln} strokeWidth="1" />
-            </g>
-          ) : armDown(51, -12)}
-        {/* neck + head */}
-        <rect x="30" y="36" width="8" height="7" rx="3" fill={skin} stroke={ln} strokeWidth="1" />
-        <circle cx="18.5" cy="27" r="3.6" fill={skin} stroke={ln} strokeWidth="1.2" />
-        <circle cx="49.5" cy="27" r="3.6" fill={skin} stroke={ln} strokeWidth="1.2" />
-        <circle cx="34" cy="26" r="16" fill={skin} stroke={ln} strokeWidth="1.3" />
-        <circle cx="25" cy="30.5" r="3" fill="#ff9e9e" opacity="0.5" />
-        <circle cx="43" cy="30.5" r="3" fill="#ff9e9e" opacity="0.5" />
-        <circle cx="28.5" cy="25.5" r="2.5" fill="#3a2a1a" />
-        <circle cx="39.5" cy="25.5" r="2.5" fill="#3a2a1a" />
-        <circle cx="29.4" cy="24.6" r="0.9" fill="#fff" />
-        <circle cx="40.4" cy="24.6" r="0.9" fill="#fff" />
-        {oops
-          ? <ellipse cx="34" cy="32.5" rx="2.4" ry="2.8" fill="#9c5230" />
-          : cheer
-            ? <path d="M28 31 Q34 39 40 31 Z" fill="#9c5230" />
-            : <path d="M29 31.5 Q34 36 39 31.5" fill="none" stroke="#9c5230" strokeWidth="1.9" strokeLinecap="round" />}
-        {/* hard hat: dome, front ridge, brim */}
-        <path d="M17 15 Q17 -3 34 -3 Q51 -3 51 15 Z" fill={hat} stroke={hatD} strokeWidth="1.4" />
-        <rect x="30.5" y="-2.5" width="7" height="7" rx="3" fill={hatD} opacity="0.45" />
-        <ellipse cx="34" cy="15" rx="25" ry="5.5" fill={hat} stroke={hatD} strokeWidth="1.4" />
-        <path d="M11 14.5 h46" stroke={hatD} strokeWidth="1" opacity="0.45" strokeLinecap="round" />
-      </svg>
-    </div>
-  );
-}
-// Cub — the builder's bear helper, same flat-vector SVG language. Reacts:
-// happy (win) · sad (a wrong build) · idle.
-function Cub({ H, mood = "idle" }: { H: number; mood?: "idle" | "happy" | "sad" }) {
-  const fur = "#b57f4d", furD = "#976635", furL = "#ecd2a8", nose = "#4a3323", ln = "rgba(60,38,16,.22)";
-  const W = (H * 56) / 50;
-  return (
-    <div style={{ width: W, height: H, animation: "bg-bob 3.2s ease-in-out infinite" }}>
-      <svg viewBox="0 0 56 50" width={W} height={H} style={{ overflow: "visible", display: "block" }}>
-        <ellipse cx="28" cy="49" rx="19" ry="4" fill="rgba(40,25,10,.16)" />{/* flat ground shadow (no CSS filter → no halo) */}
-        {/* sitting body + belly + front paws */}
-        <ellipse cx="28" cy="37" rx="19" ry="12" fill={fur} stroke={ln} strokeWidth="1.3" />
-        <ellipse cx="28" cy="39" rx="11" ry="8" fill={furL} opacity="0.85" />
-        <ellipse cx="18" cy="46" rx="6" ry="4" fill={furD} stroke={ln} strokeWidth="1.2" />
-        <ellipse cx="38" cy="46" rx="6" ry="4" fill={furD} stroke={ln} strokeWidth="1.2" />
-        {/* ears */}
-        <circle cx="16" cy="9" r="6.5" fill={fur} stroke={ln} strokeWidth="1.3" />
-        <circle cx="40" cy="9" r="6.5" fill={fur} stroke={ln} strokeWidth="1.3" />
-        <circle cx="16" cy="9.5" r="3" fill={furD} />
-        <circle cx="40" cy="9.5" r="3" fill={furD} />
-        {/* head + muzzle */}
-        <circle cx="28" cy="18" r="15" fill={fur} stroke={ln} strokeWidth="1.3" />
-        <ellipse cx="28" cy="23" rx="9.5" ry="7.5" fill={furL} />
-        {/* eyes */}
-        {mood === "happy"
-          ? (<><path d="M19 15.5 q3 -3.5 6 0" fill="none" stroke="#3a2a1a" strokeWidth="2" strokeLinecap="round" /><path d="M31 15.5 q3 -3.5 6 0" fill="none" stroke="#3a2a1a" strokeWidth="2" strokeLinecap="round" /></>)
-          : (<>
-            <circle cx="22" cy="15" r="2.4" fill="#3a2a1a" /><circle cx="34" cy="15" r="2.4" fill="#3a2a1a" />
-            <circle cx="22.8" cy="14.2" r="0.8" fill="#fff" /><circle cx="34.8" cy="14.2" r="0.8" fill="#fff" />
-            {mood === "sad" && <><path d="M18.5 12 q3 -1 5 0.5" stroke="#3a2a1a" strokeWidth="1.4" fill="none" strokeLinecap="round" /><path d="M37.5 12 q-3 -1 -5 0.5" stroke="#3a2a1a" strokeWidth="1.4" fill="none" strokeLinecap="round" /><path d="M19.5 18 q-1.5 3 0 5 q1.5 -2 0 -5 Z" fill="#8fd0e8" /></>}
-          </>)}
-        {/* nose + mouth */}
-        <ellipse cx="28" cy="20" rx="3" ry="2.2" fill={nose} />
-        {mood === "sad"
-          ? <path d="M24 27 q4 -3 8 0" fill="none" stroke={nose} strokeWidth="1.6" strokeLinecap="round" />
-          : mood === "happy"
-            ? <path d="M22 24 q6 6 12 0" fill="none" stroke={nose} strokeWidth="1.8" strokeLinecap="round" />
-            : <path d="M28 22 v2.5 M28 24.5 q-3.5 2.5 -6 0.8 M28 24.5 q3.5 2.5 6 0.8" fill="none" stroke={nose} strokeWidth="1.5" strokeLinecap="round" />}
-      </svg>
-    </div>
-  );
-}
+// Builder + Cub are now GENERATED flat-vector art (transparent PNGs under
+// client/public/bridge/, cut from a Nano-Banana sheet). Placed as <img> in
+// Characters below; no coded character components anymore.
 
 // ── the shared gorge frame (sky → cliffs → foreground) + work-board ─────────
 function GorgeFrame({ title, tone = "ink", children }: { title: string; tone?: "ink" | "ok"; children: ReactNode }) {
@@ -319,17 +210,19 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
  *  (bump `reactKey`). Splitting them keeps the sprite seated on its ledge either way. */
 function Characters({ mood = "idle", hideBuilder = false }: { mood?: "idle" | "work" | "win" | "wrong"; hideBuilder?: boolean }) {
   const win = mood === "win", wrong = mood === "wrong";
-  // CODED, in-place: the builder waits, leans in while working, and calmly cheers
-  // on his own ledge when done. No walking across, no random hops.
+  // Generated flat-vector art placed in-world. Reactions are CSS (a happy bob on
+  // a win, a shake on a wrong build) — a real ground-shadow div grounds each one
+  // (a static ellipse, NOT a CSS drop-shadow filter, which haloed at Retina).
+  const anim = (bob: string) => (win ? "bg-cheer .5s ease-in-out infinite" : wrong ? "bg-shake .5s" : bob);
+  const shadow = (left: number, w: number): React.CSSProperties =>
+    abs({ left, top: DECK_Y - 7, width: w, height: 12, borderRadius: "50%", background: "rgba(40,25,10,.18)", zIndex: 5 });
   return <>
-    {!hideBuilder && (
-      <div style={abs({ left: 150, top: DECK_Y - 126, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center" })}>
-        <Builder H={126} cheer={win} saw={mood === "work"} oops={wrong} />
-      </div>
-    )}
-    <div style={abs({ left: X0 + GAPW + 44, top: DECK_Y - 78, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center" })}>
-      <Cub H={78} mood={win ? "happy" : wrong ? "sad" : "idle"} />
-    </div>
+    {!hideBuilder && <>
+      <div style={shadow(158, 58)} />
+      <img src="/bridge/builder-idle.png" alt="" style={abs({ left: 150, top: DECK_Y - 152, height: 152, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", animation: anim("bg-bob 2.8s ease-in-out infinite") })} />
+    </>}
+    <div style={shadow(X0 + GAPW + 46, 60)} />
+    <img src="/bridge/cub-idle.png" alt="" style={abs({ left: X0 + GAPW + 40, top: DECK_Y - 98, height: 98, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", animation: anim("bg-bob 3.2s ease-in-out infinite") })} />
   </>;
 }
 
