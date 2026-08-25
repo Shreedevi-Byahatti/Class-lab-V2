@@ -208,21 +208,34 @@ function NumberLine({ den, goalNum, ticks = true }: { den: number; goalNum?: num
  *  activity, win cheers, wrong shakes/saddens. A positioned WRAPPER carries the mood
  *  loop; an inner img carries a one-shot REACT hop that replays on each interaction
  *  (bump `reactKey`). Splitting them keeps the sprite seated on its ledge either way. */
+// One placed character: feet anchored on the ledge (bottom = DECK_Y), body
+// centered on a fixed ground point (translateX -50%), so swapping poses
+// (idle ↔ arms-up cheer ↔ oops) never drifts. A static shadow ellipse grounds
+// it — NOT a CSS drop-shadow filter, which haloed at Retina. The img carries the
+// bob/cheer/shake animation; the centering transform lives on its wrapper so the
+// two never fight.
+function Figure({ src, h, groundX, anim, shadowW }: { src: string; h: number; groundX: number; anim: string; shadowW: number }) {
+  return <>
+    <div style={abs({ left: groundX - shadowW / 2, top: DECK_Y - 6, width: shadowW, height: 12, borderRadius: "50%", background: "rgba(40,25,10,.18)", zIndex: 5 })} />
+    <div style={abs({ left: groundX, top: DECK_Y - h, height: h, zIndex: 6, pointerEvents: "none", transform: "translateX(-50%)" })}>
+      <img src={`/bridge/${src}.png`} alt="" style={{ display: "block", height: h, transformOrigin: "bottom center", animation: anim }} />
+    </div>
+  </>;
+}
 function Characters({ mood = "idle", hideBuilder = false }: { mood?: "idle" | "work" | "win" | "wrong"; hideBuilder?: boolean }) {
   const win = mood === "win", wrong = mood === "wrong";
-  // Generated flat-vector art placed in-world. Reactions are CSS (a happy bob on
-  // a win, a shake on a wrong build) — a real ground-shadow div grounds each one
-  // (a static ellipse, NOT a CSS drop-shadow filter, which haloed at Retina).
-  const anim = (bob: string) => (win ? "bg-cheer .5s ease-in-out infinite" : wrong ? "bg-shake .5s" : bob);
-  const shadow = (left: number, w: number): React.CSSProperties =>
-    abs({ left, top: DECK_Y - 7, width: w, height: 12, borderRadius: "50%", background: "rgba(40,25,10,.18)", zIndex: 5 });
+  // Generated flat-vector art, one PNG per reaction: win → cheer/happy,
+  // wrong → oops/sad, else idle. Raised-arm poses are taller, so each pose gets
+  // its own height to keep the BODY a consistent size while feet stay planted.
+  const bSrc = win ? "builder-cheer" : wrong ? "builder-oops" : "builder-idle";
+  const bH = win ? 196 : wrong ? 162 : 152;
+  const bAnim = win ? "bg-cheer .5s ease-in-out infinite" : wrong ? "bg-shake .5s" : "bg-bob 2.8s ease-in-out infinite";
+  const cSrc = win ? "cub-happy" : wrong ? "cub-sad" : "cub-idle";
+  const cH = win ? 128 : wrong ? 106 : 98;
+  const cAnim = win ? "bg-cheer .55s ease-in-out infinite" : "bg-bob 3.2s ease-in-out infinite";
   return <>
-    {!hideBuilder && <>
-      <div style={shadow(158, 58)} />
-      <img src="/bridge/builder-idle.png" alt="" style={abs({ left: 150, top: DECK_Y - 152, height: 152, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", animation: anim("bg-bob 2.8s ease-in-out infinite") })} />
-    </>}
-    <div style={shadow(X0 + GAPW + 46, 60)} />
-    <img src="/bridge/cub-idle.png" alt="" style={abs({ left: X0 + GAPW + 40, top: DECK_Y - 98, height: 98, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", animation: anim("bg-bob 3.2s ease-in-out infinite") })} />
+    {!hideBuilder && <Figure src={bSrc} h={bH} groundX={186} anim={bAnim} shadowW={58} />}
+    <Figure src={cSrc} h={cH} groundX={X0 + GAPW + 80} anim={cAnim} shadowW={60} />
   </>;
 }
 
