@@ -68,8 +68,8 @@
           },
           {
             "type": "question",
-            "caption": "A friend wants **5** candies. One way, or **many**?",
-            "say": "Before the rush, a quick guess! If a friend asks for a box of 5, can you fill it more than ONE way? It is okay to be unsure, you will find out tonight!",
+            "caption": "A friend wants **5** candies. **How many ways** can you make 5?",
+            "say": "Before the rush, a quick guess! How many different ways do you think you can make a box of 5?",
             "options": [
               {
                 "label": "Many ways!",
@@ -87,6 +87,12 @@
                 "correct": false,
                 "feedback": "You can! We'll find out how many ways there are.",
                 "misconception": "does not yet see a number as built from smaller parts"
+              },
+              {
+                "label": "Just two ways",
+                "correct": false,
+                "feedback": "More than two! Try listing them on your fingers.",
+                "misconception": "assumes a fixed small number of decompositions"
               }
             ],
             "teacherNote": "Ask the class to guess: can we make 5 in more than one way? It is only a guess. Tell them they will find the answer during the lesson.",
@@ -216,6 +222,12 @@
                 "correct": false,
                 "feedback": "That is Bella's first box again. Try new friends, like 1 and 4.",
                 "misconception": "repeats the same bond rather than finding a new pair"
+              },
+              {
+                "label": "2 and 4",
+                "correct": false,
+                "feedback": "Add those two parts up. Do they make 5?",
+                "misconception": "does not check the two parts add to the whole"
               }
             ],
             "teacherNote": "A quick check. '3 and 2' is the same as '2 and 3', so it is not a new way. A new way must use two different numbers.",
@@ -299,6 +311,12 @@
                 "correct": false,
                 "feedback": "So close. Count the empty boxes again, one at a time.",
                 "misconception": "off by one when counting the complement to ten"
+              },
+              {
+                "label": "10 more",
+                "correct": false,
+                "feedback": "10 is the WHOLE box, not the missing part. Count the empty boxes.",
+                "misconception": "names the whole instead of the missing part"
               }
             ],
             "teacherNote": "The jar shows 6. Ask how many more make 10. Tell them to count on: 7, 8, 9, 10, so it is 4 more. Count the empty boxes, do not start from 1.",
@@ -367,6 +385,12 @@
                 "correct": false,
                 "feedback": "Close. Count the empty boxes again, one at a time.",
                 "misconception": "off by one when counting on to ten"
+              },
+              {
+                "label": "10 more",
+                "correct": false,
+                "feedback": "10 is the whole box. Count only the EMPTY boxes.",
+                "misconception": "names the whole instead of the missing part"
               }
             ],
             "teacherNote": "Ask how many more make 10 when Finn has 7. Count ON from 7: 8, 9, 10. Tell them not to start again from 1. The answer is 3.",
@@ -453,6 +477,12 @@
                 "correct": false,
                 "feedback": "Do not stick the numbers together. Count the loose candies beside the full frame.",
                 "misconception": "misreads the teen number as a bigger number"
+              },
+              {
+                "label": "10 more",
+                "correct": false,
+                "feedback": "The ten is already filled. Count only the loose candies beside it.",
+                "misconception": "repeats the ten already made"
               }
             ],
             "teacherNote": "One whole ten is filled. Ask how many more make 13. It is just 3 more. Remind them a teen number is a ten and some more.",
@@ -563,6 +593,12 @@
                 "correct": false,
                 "feedback": "Do not stick them together. Count them all as one group.",
                 "misconception": "concatenates the digits instead of combining the parts"
+              },
+              {
+                "label": "2",
+                "correct": false,
+                "feedback": "That is only the blue jar. Count the pink ones on as well.",
+                "misconception": "counts only one group"
               }
             ],
             "teacherNote": "Number bond on NEW numbers, not the ones they built. The answer is 6. If a child says 4, they counted only one jar, so join both.",
@@ -589,6 +625,12 @@
                 "correct": false,
                 "feedback": "6 and 1 makes 7, not 6! A way to make 6 needs two parts that add to 6.",
                 "misconception": "does not check the two parts add to the whole"
+              },
+              {
+                "label": "4 and 2",
+                "correct": false,
+                "feedback": "That is the pair you already used. A new way needs different parts.",
+                "misconception": "repeats the same bond rather than finding a new pair"
               }
             ],
             "teacherNote": "The new-way rule on a fresh whole (6). The answer is 5 and 1. '2 and 4' is 4 and 2 swapped; 6 and 1 makes 7.",
@@ -620,6 +662,12 @@
                 "correct": false,
                 "feedback": "Count the empty boxes again, carefully.",
                 "misconception": "off by one when counting the complement to ten"
+              },
+              {
+                "label": "10",
+                "correct": false,
+                "feedback": "10 is the whole. Count the empty boxes.",
+                "misconception": "names the whole instead of the missing part"
               }
             ],
             "teacherNote": "Missing part to ten on a new number. The answer is 1. Count on from 9: 10.",
@@ -653,6 +701,12 @@
                 "correct": false,
                 "feedback": "Do not stick them together. A ten and some more makes a teen number.",
                 "misconception": "concatenates instead of reading the teen number"
+              },
+              {
+                "label": "20",
+                "correct": false,
+                "feedback": "Two whole tens would be 20. Here there is ONE ten and some loose ones.",
+                "misconception": "confuses a teen number with the matching multiple of ten"
               }
             ],
             "teacherNote": "Make-a-ten on a NEW teen number (12, not the 13 they built). The answer is 12. A teen number is a ten and some more.",
@@ -679,6 +733,12 @@
                 "correct": false,
                 "feedback": "Do not stick them together. Count all the birds as one group.",
                 "misconception": "concatenates the digits instead of combining the groups"
+              },
+              {
+                "label": "2 birds",
+                "correct": false,
+                "feedback": "That is only the birds that landed. Count the ones already on the branch too.",
+                "misconception": "counts only the second addend"
               }
             ],
             "teacherNote": "TRANSFER: the same joining idea, but with birds and new numbers. The answer is 7. The skill works everywhere, not just candy.",
