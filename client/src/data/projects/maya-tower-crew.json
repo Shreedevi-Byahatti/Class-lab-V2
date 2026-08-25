@@ -149,6 +149,12 @@
                 "label": "Yes, 3 tens",
                 "correct": true,
                 "feedback": "You checked Bo. Right! The 3 is in the tens place: 3 tens (3 floors) = 30."
+              },
+              {
+                "label": "Yes, and 3 ones as well",
+                "correct": false,
+                "feedback": "A digit sits in ONE place at a time. Where is the 3?",
+                "misconception": "counts the same digit in two places at once"
               }
             ],
             "reveal": "Bo is right. In 32 the 3 is in the tens place, so it means 3 tens, or 30.",
@@ -281,6 +287,12 @@
                 "correct": false,
                 "feedback": "2 is the last digit, the ones. Look again at the first digit.",
                 "misconception": "reads the ones digit as the hundreds"
+              },
+              {
+                "label": "462 hundreds",
+                "correct": false,
+                "feedback": "That is the whole number, not the hundreds digit. Which digit sits in the hundreds place?",
+                "misconception": "reads the whole number as the count for one place"
               }
             ],
             "reveal": "In 462 the 4 is in the hundreds place, so 462 has 4 hundreds, or 400.",
@@ -337,6 +349,12 @@
                 "correct": false,
                 "feedback": "The 6 rooms did not go anywhere. Look again at what the 0 is holding open.",
                 "misconception": "drops the zero and loses the hundreds"
+              },
+              {
+                "label": "No, it becomes 4006",
+                "correct": false,
+                "feedback": "The zero holds a place, it does not add one. Count the places in 406.",
+                "misconception": "thinks a zero adds a place instead of holding one"
               }
             ],
             "reveal": "406 stays 406. The 0 shows there are 0 tens, and it keeps the 4 in the hundreds place.",
@@ -412,6 +430,12 @@
                 "label": "No, it means 3 hundreds",
                 "correct": true,
                 "feedback": "You caught it! In 340 the 3 is in the hundreds place: 3 hundreds (3 towers) = 300."
+              },
+              {
+                "label": "No, it means 3 thousands",
+                "correct": false,
+                "feedback": "340 has only three digits. Count the places from the right.",
+                "misconception": "overshoots the place value"
               }
             ],
             "reveal": "Bo is wrong. In 340 the 3 means 3 hundreds, or 300. That is 3 towers.",
@@ -438,6 +462,12 @@
                 "correct": false,
                 "feedback": "The tens are the middle digit, which is 0 here. Look again at where the 5 sits.",
                 "misconception": "off by one place, tens instead of hundreds"
+              },
+              {
+                "label": "Yes, 5 tens",
+                "correct": false,
+                "feedback": "Agreeing with Bo means naming the same place he did. Which place is the 5 in?",
+                "misconception": "agrees with the claim but names the wrong place"
               }
             ],
             "reveal": "Bo is right. In 507 the 5 is in the hundreds place, so it means 500. The 0 shows there are 0 tens.",
@@ -464,6 +494,12 @@
                 "correct": false,
                 "feedback": "Look again at WHERE each 3 sits. Which one is further to the left?",
                 "misconception": "ignores which place is bigger"
+              },
+              {
+                "label": "Yes, both are 3 tens",
+                "correct": false,
+                "feedback": "Only one of them is in the tens place. Check where each 3 sits.",
+                "misconception": "assumes the same digit always sits in the same place"
               }
             ],
             "reveal": "The 3 in 340 is 3 hundreds, worth 300. The 3 in 130 is 3 tens, worth 30. The place decides what a digit is worth.",
@@ -626,6 +662,12 @@
                 "label": "10 rooms",
                 "correct": true,
                 "feedback": "Yes! 10 ones make 1 ten. 10 rooms make 1 floor. And 10 tens make 1 hundred."
+              },
+              {
+                "label": "1 room",
+                "correct": false,
+                "feedback": "That is one room, not a whole floor. How many fill a floor?",
+                "misconception": "confuses the unit with how many make the next one"
               }
             ],
             "reveal": "10 rooms make 1 floor. That is why a floor is 1 ten, worth 10.",
@@ -652,6 +694,12 @@
                 "correct": false,
                 "feedback": "The 2 is in the tens place (floors), so it is 20, not 200. So 400 + 20 + 5.",
                 "misconception": "reads the tens digit as hundreds"
+              },
+              {
+                "label": "40 + 20 + 5",
+                "correct": false,
+                "feedback": "Check the FIRST digit. Is the 4 worth 40 or 400?",
+                "misconception": "reads the hundreds digit as tens"
               }
             ],
             "reveal": "425 = 400 + 20 + 5. That is 4 hundreds, 2 tens and 5 ones.",
@@ -678,6 +726,12 @@
                 "correct": false,
                 "feedback": "The 5 is rooms, so it belongs in the ones, not the tens.",
                 "misconception": "puts the ones in the tens place"
+              },
+              {
+                "label": "8",
+                "correct": false,
+                "feedback": "That adds the three digits together. Each place is worth a different amount.",
+                "misconception": "adds the digits instead of using place value"
               }
             ],
             "reveal": "3 towers is 300, 0 floors is 0, and 5 rooms is 5. That makes 305.",

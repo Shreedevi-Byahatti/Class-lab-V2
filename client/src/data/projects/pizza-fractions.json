@@ -110,12 +110,14 @@
               {
                 "label": "The red slice on the pizza cut into 8",
                 "correct": false,
-                "feedback": "That is what SliceBot wants you to think! Hold that thought, by the end you will know for sure."
+                "feedback": "That is what SliceBot wants you to think! Hold that thought, by the end you will know for sure.",
+                "misconception": "assumes more slices means a bigger slice"
               },
               {
                 "label": "They are the same size",
                 "correct": false,
-                "feedback": "Look again, one red slice really is bigger. We will find out which one by the end."
+                "feedback": "Look again, one red slice really is bigger. We will find out which one by the end.",
+                "misconception": "treats slices of the same whole as equal regardless of the cut"
               }
             ],
             "teacherNote": "PROVE-IT BASELINE (the 'before'): a low-stakes PREDICTION of the core whole-number-bias trap (1/4 vs 1/8), asked BEFORE any teaching. Most kids pick the '8' slice. It is mirrored at the end (cup-test Q5 + the grand-review callback) so the child FEELS the before→after; the proof is in their own answering, not a score. A wrong guess here is celebrated as curiosity, never marked as failure."
@@ -160,12 +162,20 @@
               {
                 "label": "One big piece, one small piece",
                 "correct": false,
-                "feedback": "The pieces are different sizes, so one twin gets more. Halves must be exactly the same size."
+                "feedback": "The pieces are different sizes, so one twin gets more. Halves must be exactly the same size.",
+                "misconception": "shares without requiring the parts to be equal"
               },
               {
                 "label": "Give each twin their own whole pizza",
                 "correct": false,
-                "feedback": "That would be fair, but Nonna has only one pizza. How can one pizza become two equal shares?"
+                "feedback": "That would be fair, but Nonna has only one pizza. How can one pizza become two equal shares?",
+                "misconception": "avoids partitioning by adding more wholes"
+              },
+              {
+                "label": "Cut it into 4 pieces",
+                "correct": false,
+                "feedback": "Count the twins. How many equal pieces do TWO people need?",
+                "misconception": "cuts more parts than there are sharers"
               }
             ],
             "reveal": "One pizza, two twins. One cut through the middle makes 2 equal parts, and each twin gets one half: 1/2.",
@@ -207,11 +217,19 @@
               },
               {
                 "label": "One big piece and one small piece",
-                "feedback": "Two pieces, but not the same size. Halves must be exactly equal."
+                "feedback": "Two pieces, but not the same size. Halves must be exactly equal.",
+                "misconception": "counts two pieces without checking they are equal"
               },
               {
                 "label": "Four pieces",
-                "feedback": "That pizza has 4 equal parts, so each one is a fourth. Halves means only 2 equal parts."
+                "feedback": "That pizza has 4 equal parts, so each one is a fourth. Halves means only 2 equal parts.",
+                "misconception": "confuses halves with fourths"
+              },
+              {
+                "label": "Three equal pieces",
+                "correct": false,
+                "feedback": "Halves come from cutting into how many parts?",
+                "misconception": "confuses halves with another equal-parts split"
               }
             ],
             "reveal": "Halves means 2 pieces of exactly the same size. One cut through the middle makes each piece one half.",
@@ -314,11 +332,19 @@
               },
               {
                 "label": "4",
-                "feedback": "4 is how many parts we cut, not how much each person gets. Each person gets one of those 4 parts."
+                "feedback": "4 is how many parts we cut, not how much each person gets. Each person gets one of those 4 parts.",
+                "misconception": "gives the number of sharers instead of the share"
               },
               {
                 "label": "1/2",
-                "feedback": "Halves means 2 equal parts, but 4 people are sharing. How many parts do we need?"
+                "feedback": "Halves means 2 equal parts, but 4 people are sharing. How many parts do we need?",
+                "misconception": "names a familiar fraction rather than counting the sharers"
+              },
+              {
+                "label": "4/1",
+                "correct": false,
+                "feedback": "Check which number goes on top. Is it the parts you took, or the parts in all?",
+                "misconception": "inverts the numerator and denominator"
               }
             ],
             "reveal": "4 people need 4 equal parts. Each person takes 1 of those 4 parts, which we write as 1/4.",
@@ -536,11 +562,19 @@
               },
               {
                 "label": "1/4",
-                "feedback": "1/4 is what is left over, not what you ate. You ate 3 slices, not 1."
+                "feedback": "1/4 is what is left over, not what you ate. You ate 3 slices, not 1.",
+                "misconception": "names the leftover instead of the amount taken"
               },
               {
                 "label": "3",
-                "feedback": "3 is how many slices you ate, but we need to say how much of the pizza that is. 3 out of how many?"
+                "feedback": "3 is how many slices you ate, but we need to say how much of the pizza that is. 3 out of how many?",
+                "misconception": "counts slices without naming them as parts of the whole"
+              },
+              {
+                "label": "4/3",
+                "correct": false,
+                "feedback": "Check which number goes on top. Is it the slices you ate, or the slices in all?",
+                "misconception": "inverts the numerator and denominator"
               }
             ],
             "reveal": "The pizza has 4 equal slices and you ate 3 of them. The bottom number is 4 and the top number is 3, so you ate 3/4.",
@@ -558,11 +592,19 @@
               },
               {
                 "label": "3/4",
-                "feedback": "3/4 is how much was eaten, not how much is left. Count the slices still in the box."
+                "feedback": "3/4 is how much was eaten, not how much is left. Count the slices still in the box.",
+                "misconception": "repeats the amount eaten instead of what remains"
               },
               {
                 "label": "4/4",
-                "feedback": "4/4 would mean the whole pizza is still there, but 3 slices were eaten. How many are left?"
+                "feedback": "4/4 would mean the whole pizza is still there, but 3 slices were eaten. How many are left?",
+                "misconception": "names the whole instead of the remaining part"
+              },
+              {
+                "label": "0",
+                "correct": false,
+                "feedback": "Look at the box again. Is it completely empty?",
+                "misconception": "assumes eating some means eating all"
               }
             ],
             "reveal": "The pizza had 4 equal slices and 3 were eaten, so 1 is left. That is 1/4. And 3/4 eaten plus 1/4 left makes one whole pizza.",
@@ -647,11 +689,19 @@
               },
               {
                 "label": "1/2",
-                "feedback": "1/2 is a fair share when 2 people are sharing. Here there are 4 kids. How many equal parts do we need?"
+                "feedback": "1/2 is a fair share when 2 people are sharing. Here there are 4 kids. How many equal parts do we need?",
+                "misconception": "names a familiar fraction rather than counting the sharers"
               },
               {
                 "label": "4",
-                "feedback": "4 is how many kids are sharing, not how much each one gets. Each kid gets one of the 4 parts."
+                "feedback": "4 is how many kids are sharing, not how much each one gets. Each kid gets one of the 4 parts.",
+                "misconception": "gives the number of sharers instead of the share"
+              },
+              {
+                "label": "1/3",
+                "correct": false,
+                "feedback": "Count the kids sharing, including Mia.",
+                "misconception": "miscounts the sharers"
               }
             ],
             "reveal": "4 kids need 4 equal parts. Each kid takes 1 of those 4 parts, which we write as 1/4.",
@@ -674,11 +724,19 @@
               },
               {
                 "label": "1/4",
-                "feedback": "1/4 is what one kid gets. But all 4 kids took a share. How many fourths is that altogether?"
+                "feedback": "1/4 is what one kid gets. But all 4 kids took a share. How many fourths is that altogether?",
+                "misconception": "names the leftover instead of the amount taken"
               },
               {
                 "label": "8/4",
-                "feedback": "The bottom number stays 4, because the pizza is still cut into 4 parts. Only count how many parts we have: 1, 2, 3, 4."
+                "feedback": "The bottom number stays 4, because the pizza is still cut into 4 parts. Only count how many parts we have: 1, 2, 3, 4.",
+                "misconception": "adds the denominators as well as the numerators"
+              },
+              {
+                "label": "1/16",
+                "correct": false,
+                "feedback": "The four shares JOIN back together. They do not get smaller.",
+                "misconception": "multiplies the denominators instead of joining the parts"
               }
             ],
             "reveal": "Each kid has 1/4, and there are 4 kids. That is 4 parts out of 4, written 4/4, the whole pizza.",
@@ -797,7 +855,14 @@
               {
                 "label": "Only if all 4 pieces are the same size",
                 "correct": false,
-                "feedback": "The pieces do have to be the same size. Now look at SliceBot's pizza again: are his 4 pieces the same size?"
+                "feedback": "The pieces do have to be the same size. Now look at SliceBot's pizza again: are his 4 pieces the same size?",
+                "misconception": "states the rule instead of applying it to the pizza shown"
+              },
+              {
+                "label": "No, there must be 8 pieces",
+                "correct": false,
+                "feedback": "Fourths is about how many EQUAL parts, not about a bigger number of them.",
+                "misconception": "confuses fourths with a different number of parts"
               }
             ],
             "reveal": "Fourths means the whole is cut into 4 parts of exactly the same size. SliceBot's pieces are different sizes, so they are not fourths.",
@@ -815,11 +880,19 @@
               },
               {
                 "label": "2",
-                "feedback": "2 is how many parts there are, not how much each part is. Each part is 1 of the 2."
+                "feedback": "2 is how many parts there are, not how much each part is. Each part is 1 of the 2.",
+                "misconception": "gives the number of parts instead of naming one part"
               },
               {
                 "label": "1/4",
-                "feedback": "1/4 means the pizza is cut into 4 equal parts. This one is cut into 2."
+                "feedback": "1/4 means the pizza is cut into 4 equal parts. This one is cut into 2.",
+                "misconception": "names the leftover instead of the amount taken"
+              },
+              {
+                "label": "2/1",
+                "correct": false,
+                "feedback": "Check which number goes on top: the parts you took, or the parts in all.",
+                "misconception": "inverts the numerator and denominator"
               }
             ],
             "reveal": "The pizza is cut into 2 equal parts, so the bottom number is 2. Each part is 1 of those 2, which we write as 1/2.",
@@ -837,11 +910,19 @@
               },
               {
                 "label": "1/4",
-                "feedback": "1/4 is one slice. You ate 3 slices, so the top number is not 1."
+                "feedback": "1/4 is one slice. You ate 3 slices, so the top number is not 1.",
+                "misconception": "names the leftover instead of the amount taken"
               },
               {
                 "label": "3/3",
-                "feedback": "The bottom number says how many parts the whole pizza has, and that is 4. Only the top number changes."
+                "feedback": "The bottom number says how many parts the whole pizza has, and that is 4. Only the top number changes.",
+                "misconception": "uses the numerator for both numbers"
+              },
+              {
+                "label": "1/3",
+                "correct": false,
+                "feedback": "Count both numbers again: how many you ate, and how many the pizza was cut into.",
+                "misconception": "miscounts the parts of the whole"
               }
             ],
             "reveal": "The pizza has 4 equal slices, so the bottom number is 4. You ate 3 of them, so the top number is 3. That is 3/4.",
@@ -866,7 +947,8 @@
               {
                 "label": "They are the same size",
                 "correct": false,
-                "feedback": "Both pizzas are the same size, but they are cut differently. Which one has fewer, bigger slices?"
+                "feedback": "Both pizzas are the same size, but they are cut differently. Which one has fewer, bigger slices?",
+                "misconception": "treats slices of the same whole as equal regardless of the cut"
               }
             ],
             "reveal": "Both pizzas are the same size. The one cut into 4 has smaller slices, because more cuts make smaller pieces. So 1/2 is bigger than 1/4.",
@@ -884,11 +966,13 @@
               },
               {
                 "label": "1/8",
-                "feedback": "8 is a bigger number than 4, but the pizza is cut into more pieces, so each piece is smaller."
+                "feedback": "8 is a bigger number than 4, but the pizza is cut into more pieces, so each piece is smaller.",
+                "misconception": "assumes a bigger denominator means a bigger part"
               },
               {
                 "label": "They're equal",
-                "feedback": "Both pizzas are the same size, so more slices means smaller slices. Which pizza has fewer slices?"
+                "feedback": "Both pizzas are the same size, so more slices means smaller slices. Which pizza has fewer slices?",
+                "misconception": "treats slices of the same whole as equal regardless of the cut"
               }
             ],
             "reveal": "Both pizzas are the same size. The one cut into 8 has smaller slices, because more cuts make smaller pieces. So 1/4 is bigger than 1/8.",
