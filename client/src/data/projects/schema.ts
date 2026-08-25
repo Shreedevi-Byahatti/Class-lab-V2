@@ -496,6 +496,7 @@ const CandyConfig = z
     requireDistinctSplits: z.boolean().optional(),
     usedAlready: z.array(z.array(z.number().int().nonnegative()).length(2)).optional(),
     requireBothParts: z.boolean().optional(),
+    orderSplit: z.object({ pink: z.number().int().nonnegative().optional(), blue: z.number().int().nonnegative().optional() }).optional(),
     requireTenPart: z.boolean().optional(),
     orderHint: z.string().optional(),
     tenOnly: z.boolean().optional(),
