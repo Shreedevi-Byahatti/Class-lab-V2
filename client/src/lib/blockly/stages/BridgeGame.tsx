@@ -148,10 +148,10 @@ function GorgeFrame({ title, tone = "ink", children }: { title: string; tone?: "
 
         {children}
 
-        {/* work-board */}
-        <div style={abs({ left: 0, right: 0, top: 22, display: "flex", justifyContent: "center", pointerEvents: "none" })}>
-          <div style={{ padding: 7, borderRadius: 18, background: C.teal, boxShadow: "0 6px 0 rgba(9,63,58,.5)" }}>
-            <div style={{ border: "3px dashed rgba(255,255,255,.5)", borderRadius: 12, padding: "8px 30px", fontSize: 27, fontWeight: 800, color: tone === "ok" ? "#c8ffe0" : "#eafcf6", textAlign: "center", maxWidth: 820 }}>{title}</div>
+        {/* instruction ribbon — kept compact so the GAME is the hero, not the text */}
+        <div style={abs({ left: 0, right: 0, top: 16, display: "flex", justifyContent: "center", pointerEvents: "none" })}>
+          <div style={{ padding: 4, borderRadius: 13, background: C.teal, boxShadow: "0 4px 0 rgba(9,63,58,.5)" }}>
+            <div style={{ border: "2px dashed rgba(255,255,255,.45)", borderRadius: 9, padding: "5px 18px", fontSize: 20, lineHeight: 1.18, fontWeight: 800, color: tone === "ok" ? "#c8ffe0" : "#eafcf6", textAlign: "center", maxWidth: 560 }}>{title}</div>
           </div>
         </div>
       </div>
@@ -170,10 +170,12 @@ const useGame = <T extends object>(init: T) => {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   return { s: st.current, set, after };
 };
+// A small live readout, tucked just under the ruler so it reads as the game's
+// status (not a banner floating in the empty gorge).
 function Counter({ text, over }: { text: string; over?: boolean }) {
   return (
-    <div style={abs({ left: 0, right: 0, top: DECK_Y + 86, display: "flex", justifyContent: "center", pointerEvents: "none" })}>
-      <div style={{ padding: "6px 20px", borderRadius: 999, background: "rgba(255,252,244,.92)", fontSize: 25, fontWeight: 900, color: over ? "#c0392b" : "#5a3a18", boxShadow: "0 3px 8px rgba(60,35,10,.22)" }}>{text}</div>
+    <div style={abs({ left: 0, right: 0, top: DECK_Y + 22, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 7 })}>
+      <div style={{ padding: "3px 13px", borderRadius: 999, background: "rgba(255,252,244,.94)", fontSize: 17, fontWeight: 800, color: over ? "#c0392b" : "#6a4a24", boxShadow: "0 2px 5px rgba(60,35,10,.18)" }}>{text}</div>
     </div>
   );
 }
@@ -378,7 +380,7 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
   const onWinRef = useRef(onWin); onWinRef.current = onWin;
   const won = s.phase === "win", failed = s.phase === "fail";
   const MAXP = target + 3;                          // can over-cut (and then fail) — a real choice
-  const cbtn = (bg: string, fg: string): React.CSSProperties => ({ border: "none", padding: "11px 22px", borderRadius: 14, background: bg, color: fg, fontSize: 20, fontWeight: 900, boxShadow: "0 4px 0 rgba(80,50,20,.35)", cursor: "pointer" });
+  const cbtn = (bg: string, fg: string, primary = false): React.CSSProperties => ({ border: "none", padding: primary ? "12px 26px" : "11px 18px", borderRadius: 13, background: bg, color: fg, fontSize: primary ? 21 : 18, fontWeight: 900, boxShadow: primary ? "0 4px 0 #c4820c" : "0 3px 0 rgba(80,50,20,.28)", cursor: "pointer" });
   const cut = () => { if (s.phase !== "build") return; if (s.parts >= MAXP) { sfx("nope"); return; } sfx("cut"); set({ parts: s.parts + 1, dust: true, beat: s.beat + 1 }); after(320, () => set({ dust: false })); };
   const uncut = () => { if (s.phase !== "build" || s.parts <= 1) return; sfx("cut"); set({ parts: s.parts - 1 }); };
   const commit = () => {
@@ -412,12 +414,15 @@ export function CutScene({ parts: target = 4, sound = true, orderText, onWin }: 
       {!won && !failed && <div style={abs({ left: X0 + GAPW / target - 1.5, top: DECK_Y - PLANK_H - 26, width: 3, height: 26, background: C.gold, zIndex: 4 })} />}
       {s.dust && !failed && Array.from({ length: 4 }).map((_, i) => <div key={"d" + i} style={abs({ left: X0 + seg * (s.parts - 1) - 12 + i * 8, top: DECK_Y - PLANK_H - 12, width: 8, height: 8, borderRadius: "50%", background: C.woodLt, pointerEvents: "none", animation: "bg-dustA .34s ease-out forwards" })} />)}
       {won && <Confetti />}
-      <Counter over={failed} text={counter} />
-      {/* controls: cut, undo a cut, commit — the real decision is WHEN to stop */}
-      {!won && !failed && <div style={abs({ left: 0, right: 0, bottom: 16, zIndex: 8, display: "flex", gap: 12, justifyContent: "center", alignItems: "center" })}>
-        <button type="button" onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={{ ...cbtn(C.teal, "#eafcf6"), animation: "bg-bob 3s ease-in-out infinite" }}>✂ Cut</button>
-        {s.parts > 1 && <button type="button" onPointerDown={(e) => { e.stopPropagation(); uncut(); }} style={cbtn("rgba(255,252,244,.92)", "#a8461e")}>↩</button>}
-        <button type="button" onPointerDown={(e) => { e.stopPropagation(); commit(); }} style={{ ...cbtn(C.gold, "#4a3708"), boxShadow: "0 4px 0 #c4820c" }}>Use these pieces!</button>
+      {/* readout only on win/fail — during play the labelled 1/N planks + the goal
+          in the title already say it, so no redundant "each piece" line */}
+      {(won || failed) && <Counter over={failed} text={counter} />}
+      {/* controls: Cut / undo on the left, the primary "Use these pieces!" on the
+          right. One clean row, clear primary → secondary weight (no bobbing). */}
+      {!won && !failed && <div style={abs({ left: 0, right: 0, bottom: 20, zIndex: 8, display: "flex", gap: 10, justifyContent: "center", alignItems: "center" })}>
+        <button type="button" onPointerDown={(e) => { e.stopPropagation(); cut(); }} style={cbtn(C.teal, "#eafcf6")}>✂ Cut</button>
+        {s.parts > 1 && <button type="button" aria-label="undo one cut" onPointerDown={(e) => { e.stopPropagation(); uncut(); }} style={{ ...cbtn("rgba(255,252,244,.9)", "#a8461e"), padding: "11px 15px" }}>↩</button>}
+        <button type="button" onPointerDown={(e) => { e.stopPropagation(); commit(); }} style={cbtn(C.gold, "#4a3708", true)}>Use these pieces!</button>
       </div>}
     </GorgeFrame>
   );
