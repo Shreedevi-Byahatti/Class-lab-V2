@@ -102,7 +102,7 @@ export type LessonTaskTheory = {
       | { kind: "pizza"; n: number; shaded?: number }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
       | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
-      | { kind: "tenFrame"; frame: number; a: number; b?: number }
+      | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
       | { kind: "bondCherry"; whole: number; a: number; b: number }
       | { kind: "bondStaircase"; whole: number; filled?: number }
       | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
@@ -114,13 +114,19 @@ export type LessonTaskTheory = {
 };
 
 export type LessonTheoryBeat = {
+  /** Move this beat's caption band to the top of the art (low-subject art). */
+  captionPlacement?: "bottom" | "top";
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
   /** Facilitation note for the teacher: what to say / watch for on this beat.
-   *  DATA-ONLY for now: authored in lesson JSON but not rendered anywhere
-   *  (the Teacher-tips UI was removed pending a proper design; never show
-   *  these to students when a surface returns). */
+   *  RENDERED, teacher-only: ProjectWorkspacePage collects every beat's
+   *  teacherNote for the current step into the 💡 Tips tab (beside Notes and
+   *  Console), one numbered line per slide, gated on focusTeacherAllowed.
+   *  This is the surface for facilitation prose — the slide caption stays
+   *  short because students read it too, and on a stepFocus lesson `say` is
+   *  never rendered at all (voice is a no-op; showNarration is codeLab-only),
+   *  so anything a teacher must SAY belongs here, not in `say`. */
   teacherNote?: string;
   /** Full-bleed story image (public path), when set, the beat renders the
    *  image (object-cover) with the caption overlaid, like the onboarding
@@ -157,7 +163,7 @@ export type LessonTheoryBeat = {
     | { kind: "pizza"; n: number; shaded?: number }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
     | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
-    | { kind: "tenFrame"; frame: number; a: number; b?: number }
+    | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
     | { kind: "bondCherry"; whole: number; a: number; b: number }
     | { kind: "bondStaircase"; whole: number; filled?: number }
     | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }

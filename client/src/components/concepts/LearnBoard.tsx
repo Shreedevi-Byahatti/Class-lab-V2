@@ -57,10 +57,12 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
       <text x={97} y={52} textAnchor="middle" fontSize={18} fontWeight={900} fill={INK}>?</text>
     </svg>
   );
+  // Each goal names its MATHEMATICS, not just its topic: "Number bonds" alone tells a
+  // teacher scanning this board nothing about what the child will be able to do.
   const CONCEPTS = [
-    { label: "Number bonds", accent: G, Diag: Bond },
-    { label: "Friends of ten", accent: B, Diag: Ten },
-    { label: "Missing part", accent: P, Diag: Missing },
+    { label: "Number bonds", sub: "Find two parts that make a whole", accent: G, Diag: Bond },
+    { label: "Friends of ten", sub: "Find two parts that make 10", accent: B, Diag: Ten },
+    { label: "Missing part", sub: "Find the missing part", accent: P, Diag: Missing },
   ];
   // Tiles FLEX-SHRINK (flex:1 1 0, minWidth:0) so the 3-tile row fits any panel
   // width — the slide's design width scales with panel aspect ratio, so a fixed
@@ -69,9 +71,12 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
     <div style={{ position: "relative", flex: "1 1 0", minWidth: 0, maxWidth: 200, background: "#fff", border: `1.8px solid ${recap ? "#bfe3c6" : "#e4e7f0"}`, borderRadius: 18, boxShadow: "0 5px 12px rgba(43,51,80,.09)", padding: "15px 12px 13px", display: "flex", flexDirection: "column", alignItems: "center", gap: 9, ...fx("ld-rise", 0.14 + i * 0.11) }}>
       <div style={{ position: "absolute", top: 10, left: 10, width: 23, height: 23, borderRadius: "50%", background: recap ? OPEN_GREEN : "#f1f3f9", color: recap ? "#fff" : SUB, display: "grid", placeItems: "center", fontWeight: 900, fontSize: 12.5, ...(recap ? fx("ld-stamp", 0.5 + i * 0.12) : {}) }}>{recap ? "✓" : i + 1}</div>
       <div style={{ width: "100%", maxWidth: 126, aspectRatio: "130 / 92" }}><c.Diag /></div>
-      <div style={{ display: "flex", alignItems: "center", gap: 7, maxWidth: "100%" }}>
-        <span style={{ flexShrink: 0, width: 10, height: 10, borderRadius: "50%", background: c.accent }} />
-        <span style={{ fontWeight: 800, fontSize: 15.5, color: INK, textAlign: "center", lineHeight: 1.1 }}>{c.label}</span>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, maxWidth: "100%" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, maxWidth: "100%" }}>
+          <span style={{ flexShrink: 0, width: 10, height: 10, borderRadius: "50%", background: c.accent }} />
+          <span style={{ fontWeight: 800, fontSize: 15.5, color: INK, textAlign: "center", lineHeight: 1.1 }}>{c.label}</span>
+        </div>
+        <span style={{ fontWeight: 600, fontSize: 12.5, color: SUB, textAlign: "center", lineHeight: 1.15 }}>{c.sub}</span>
       </div>
     </div>
   );
@@ -87,7 +92,7 @@ export function LearnBoard({ variant }: { variant: "objective" | "recap" }) {
       <div style={{ display: "flex", justifyContent: "center", gap: 14, width: "100%", maxWidth: 660, margin: "0 auto" }}>
         {CONCEPTS.map((c, i) => <Tile key={c.label} c={c} i={i} />)}
       </div>
-      <div style={{ textAlign: "center", fontWeight: 600, fontSize: 15, color: SUB, ...fx("ld-rise", 0.5) }}>{recap ? "You made number bonds, learned the friends of ten, and found the missing part!" : "A number is made of two parts. That is a number bond."}</div>
+      <div style={{ textAlign: "center", fontWeight: 600, fontSize: 15, color: SUB, ...fx("ld-rise", 0.5) }}>{recap ? "You made number bonds, found friends of ten, and found missing parts!" : "A number can be split into two parts. That is a number bond."}</div>
     </div>
   );
 }

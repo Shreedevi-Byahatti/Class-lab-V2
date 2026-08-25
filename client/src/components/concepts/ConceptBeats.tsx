@@ -8,6 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
+import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
@@ -356,7 +357,7 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} />
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
@@ -587,18 +588,37 @@ const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede"
 /** A clean, outlined TEN-FRAME teaching diagram (coding-diagram house style): a
  *  crisp ink-bordered frame; filled counters are flat pink/blue with one soft
  *  highlight; empty cells are pale with a light outline (the "missing part"). */
-function TenFrameFig({ frame, a, b }: { frame: number; a: number; b: number }) {
+/** `extra` = candies that do NOT fit the frame, drawn loose beside it. Without it a
+ *  "a full ten and 2 more" card shows a full frame and nothing else, so the "2 more"
+ *  — the whole point of the question — is invisible and the child answers from the
+ *  words alone. Loose candies make ten-and-some-more countable, which is exactly the
+ *  make-a-ten picture the within-20 work rests on. */
+function TenFrameFig({ frame, a, b, extra = 0, extraFilled }: { frame: number; a: number; b: number; extra?: number; extraFilled?: number }) {
+  const lit = extraFilled ?? extra; // default: the loose candies are ones the child HAS
   const rows = frame > 5 ? 2 : 1;
   const cols = Math.ceil(frame / rows);
   const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
   const px = 34;
+  const Cell = ({ c, loose }: { c: "p" | "b" | "e"; loose?: boolean }) => (
+    // dashed = an EMPTY place waiting to be filled; a real candy keeps a solid
+    // outline whether it sits in the frame or loose beside it.
+    <div style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px ${loose && c === "e" ? "dashed" : "solid"} ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
+      {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+    </div>
+  );
   return (
-    <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
-      {cells.map((c, i) => (
-        <div key={i} style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px solid ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
-          {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
-        </div>
-      ))}
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+      <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
+        {cells.map((c, i) => <Cell key={i} c={c} />)}
+      </div>
+      {extra > 0 ? (
+        <>
+          <span aria-hidden style={{ fontSize: 22, fontWeight: 900, color: "#7a8296" }}>+</span>
+          <div style={{ display: "inline-flex", gap: 7 }}>
+            {Array.from({ length: extra }, (_, i) => <Cell key={i} c={i < lit ? "b" : "e"} loose />)}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -629,14 +649,39 @@ function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number })
 function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
   const rungs = Math.floor(whole / 2) + 1;
   const W = 480;
-  const rowH = 30, top = 40;
-  const H = top + rungs * rowH + 24;
+  // Columns are ALIGNED (no per-row stagger). The stagger read as a staircase but
+  // fought what this figure is for: seeing the left column climb 0,1,2 while the
+  // right falls 5,4,3. Aligned, each column is a sequence you can read down.
+  const tileH = 26, gutter = 12, rowH = tileH + gutter, top = 44;
+  const H = top + rungs * rowH + 32;   // bottom allowance clears the caption descenders
+  const xp = 162, xb = xp + 74, tw = 34;   // pink tile, blue tile, tile width
+  const yMid = (k: number) => top + k * rowH + tileH / 2;
   const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
     <g>
-      <rect x={x} y={y} width={30} height={24} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
-      <text x={x + 15} y={y + 17} textAnchor="middle" fontSize={14} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+      <rect x={x} y={y} width={tw} height={tileH} rx={7} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + tw / 2} y={y + tileH / 2 + 6} textAnchor="middle" fontSize={16} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
     </g>
   );
+  /** The pattern stated ONCE per column, as an arrow running down beside it.
+   *  It was five stacked "+1"/"-1" chips wedged into the row gaps — the gaps are
+   *  the tightest space on the figure and the rule is the same every time, so
+   *  repeating it just made it unreadable. The empty margins either side are the
+   *  right home for it. Just the number: the arrow already carries the direction,
+   *  so a "goes up"/"goes down" label only added words too small to read. */
+  const Rule = ({ cx, label, col }: { cx: number; label: string; col: string }) => {
+    const yA = yMid(0), yB = yMid(Math.min(filled, rungs) - 1);
+    const head = yB - 7, mid = (yA + yB) / 2;
+    return (
+      <g style={fx("ld-rise", 0.5)}>
+        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
+        <path d={`M ${cx - 5.5} ${head} L ${cx} ${head + 7.5} L ${cx + 5.5} ${head} Z`} fill={col} opacity={0.55} />
+        <g transform={`translate(${cx} ${mid})`}>
+          <rect x={-21} y={-14} width={42} height={28} rx={14} fill="#fff" stroke={col} strokeWidth={2} />
+          <text x={0} y={6} textAnchor="middle" fontSize={16} fontWeight="900" fill={col}>{label}</text>
+        </g>
+      </g>
+    );
+  };
   return (
     <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
@@ -644,17 +689,18 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
         {Array.from({ length: rungs }, (_, k) => {
           const lit = k < filled;
           const y = top + k * rowH;
-          const x0 = W / 2 - 96 + k * 7; // gentle staircase so order is felt
           return (
             <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
-              <Tile x={x0} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
-              <text x={x0 + 46} y={y + 17} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
-              <Tile x={x0 + 62} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
-              {lit && <text x={x0 + 104} y={y + 17} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+              <Tile x={xp} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
+              <text x={xp + 54} y={y + tileH / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#475069">and</text>
+              <Tile x={xb} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
+              {lit && <text x={xb + tw + 78} y={y + tileH / 2 + 5.5} fontSize={14} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
             </g>
           );
         })}
-        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text="One whole — many pairs of parts. Find them in order!" /></g>
+        {filled > 1 ? <Rule cx={xp - 40} label="+1" col={CF.pink} /> : null}
+        {filled > 1 ? <Rule cx={xb + tw + 32} label="−1" col={CF.blue} /> : null}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 13} text="One whole, many pairs of parts: part + part = whole." /></g>
       </svg>
     </Frame>
   );
@@ -767,13 +813,15 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
         <g style={fx("ld-pop", 0.32)}><MiniHand n={a} tint="#ffc7dc" cx={150} baseY={156} /></g>
         <g style={fx("ld-pop", 0.42)}><MiniHand n={b} tint="#c9e0ff" cx={310} baseY={156} flip /></g>
         {/* PART labels */}
-        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART ${a}`} color={CF.pink} /></g>
-        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART ${b}`} color={CF.blue} /></g>
+        {/* "PART: 2" not "PART 2" — without the colon a child reads it as "the second
+            part" rather than "a part worth 2", which is the quantity being taught. */}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART: ${a}`} color={CF.pink} /></g>
+        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART: ${b}`} color={CF.blue} /></g>
         {/* the number sentence + caption */}
         <g style={fx("ld-rise", 0.72)}>
           <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
         </g>
-        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={206} text="Two parts join to make one whole — a number bond." /></g>
+        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={201} text="Two parts join to make one whole — a number bond." /></g>
       </svg>
     </Frame>
   );
@@ -784,7 +832,7 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
  *  a short caption below (the teacher reads `say` aloud). Keeps the learning
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
  *  so it isn't scaled up. */
-function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
+export function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
   // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
   // centered, fills the board (inset-0), NO background/box of its own, title + say in
   // --ctp- design tokens, and a MODEST supporting figure that never dominates.
@@ -793,7 +841,11 @@ function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheor
       {caption ? (
         <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
       ) : null}
-      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: 250 }}>
+      {/* 250 was a single budget for every figure, but a slide WITHOUT narration
+          has that room going spare — and squeezing a tall figure into 250 is what
+          forced the bond staircase into a 10px gutter. Give the space back when
+          there is no `say` under it. */}
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: say ? 250 : 320 }}>
         <QuestionFigure figure={figure} />
       </div>
       {say ? (
@@ -854,8 +906,8 @@ function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: numbe
   );
 }
 
-function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
-  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
+export function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
+  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} />;
   if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
   if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} />;
   // In a QUESTION the card must fit stem + figure + 3 options, so bondScene renders as
@@ -1213,7 +1265,7 @@ export function ExplainerSlide({
   image?: string;
   /** A Blockly serialization rendered as the REAL palette block(s). */
   blocks?: unknown;
-  model?: { n: number; m?: number; word?: string };
+  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni" };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
   counter?: { label: string; n?: number };
@@ -1230,8 +1282,12 @@ export function ExplainerSlide({
           <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
+      {/* pre-line: an authored line break becomes a real one. The review asked
+          repeatedly for explanation text to be broken one step per line — Grade
+          2/3 readers lose their place in a solid block — and without this the
+          break rendered as a literal backslash-n in front of the child. */}
       {text ? (
-        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)", textWrap: "balance" }}>{renderCaption(text)}</p>
+        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
       ) : null}
 
       {image ? (
@@ -1260,12 +1316,12 @@ export function ExplainerSlide({
           · numberLine only      → the number line alone (e.g. the 1/4-vs-1/8 compare). */}
       {model && numberLine ? (
         <div className="flex items-center justify-center gap-5 flex-wrap">
-          <EqualPartsPizza n={model.n} shaded={mm} size={104} labelParts />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={104} labelParts />
           <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
         </div>
       ) : model ? (
         <div className="flex items-center justify-center gap-5">
-          <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={108} labelParts />
           <div className="flex flex-col items-start gap-1.5">
             <div className="flex items-baseline gap-2">
               <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
@@ -1403,7 +1459,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say }: { src: string; caption?: string; say?: string }) {
+export function ImageSlide({ src, caption, say, placement }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top" }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -1439,17 +1495,7 @@ export function ImageSlide({ src, caption, say }: { src: string; caption?: strin
         <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
-        <div className={`absolute left-1/2 -translate-x-1/2 bottom-3 px-4 py-2 rounded-xl backdrop-blur-md text-center ${say ? "w-[min(96%,620px)]" : "max-w-[98%]"}`} style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
-          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight" style={{ textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(caption)}</div>
-          {say && (
-            <p
-              className="mt-1 text-[12.5px] font-medium leading-snug"
-              style={{ color: "rgba(255,255,255,0.9)", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}
-            >
-              {say}
-            </p>
-          )}
-        </div>
+        <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />
       )}
     </div>
   );

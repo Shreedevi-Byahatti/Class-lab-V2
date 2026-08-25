@@ -52,7 +52,7 @@
             "type": "concept",
             "explainer": {
               "term": "What you'll learn: ONES, TENS, HUNDREDS 🔢",
-              "text": "Every number is made of ones, tens and hundreds. A room is a ONE, a floor is a TEN, a tower is a HUNDRED!",
+              "text": "Numbers can be made of ones, tens and hundreds. A room is a ONE, a floor is a TEN, a tower is a HUNDRED. 10 ones make 1 ten, and 10 tens make 1 hundred.",
               "diagram": "pv-places"
             },
             "teacherNote": "The 'what you'll learn' in the app's ExplainerSlide style: a place-value chart that NAMES the three places (ones/tens/hundreds) and maps each to its crane-game model (room/floor/tower) and worth. This is the maths-vocabulary anchor the whole lesson leans on, so name ones/tens/hundreds out loud here."
@@ -75,18 +75,18 @@
         "beats": [
           {
             "type": "concept",
-            "say": "The first plan says 14. First, make a ten: tap 10 rooms and watch them group into 1 floor!",
+            "say": "The first plan says 14. First, make a ten: tap 10 rooms and watch them make 1 floor!",
             "interaction": "pv-fill-floor",
-            "teacherNote": "HANDS-ON foundation (discovery #1): the child drops 10 rooms one by one and watches them group into 1 teal floor. Next stays LOCKED until they make the floor."
+            "teacherNote": "HANDS-ON foundation (discovery #1): the child drops 10 rooms one by one and watches them make 1 teal floor. Next stays LOCKED until they make the floor."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "10 ones = 1 **ten** 🎉",
-              "text": "You made a ten! 10 rooms group into 1 floor. A floor is 1 ten, worth 10.",
+              "text": "You made a ten! 10 rooms make 1 floor. A floor is 1 ten, worth 10. Now 4 more rooms to finish 14.",
               "diagram": "pv-make-a-ten"
             },
-            "teacherNote": "Name it: 10 ones = 1 ten. The 10 clay rooms group into 1 teal floor. A floor is a ten because of what it is made of."
+            "teacherNote": "Name it: 10 ones = 1 ten. The 10 clay rooms make 1 teal floor. A floor is a ten because of what it is made of."
           },
           {
             "type": "concept",
@@ -140,9 +140,9 @@
                 "misconception": "reads digits without place value"
               },
               {
-                "label": "No, 3 hundreds",
+                "label": "No, 2 tens",
                 "correct": false,
-                "feedback": "Hundreds come with 3-digit numbers. 32 has only tens and ones, so the 3 is tens.",
+                "feedback": "2 is the last digit, the ones. The 3 is in the tens place, so 32 has 3 tens.",
                 "misconception": "confuses the tens place with the hundreds place"
               },
               {
@@ -157,7 +157,7 @@
             "type": "concept",
             "explainer": {
               "term": "**32** is 3 tens and 2 ones",
-              "text": "30 + 2 = 32. The first digit, 3, is the tens (3 floors). The 2 is the ones (2 rooms).",
+              "text": "30 + 2 = 32. The 3 is in the tens place, so it is 3 tens (3 floors), or 30. The 2 is in the ones place, so it is 2 ones (2 rooms).",
               "diagram": "pv-num-32"
             },
             "teacherNote": "The tens digit = number of floors. ASK before building: how many floors will 32 need? (3)"
@@ -197,22 +197,22 @@
             "type": "concept",
             "say": "Now the biggest yet! Stack 10 floors together. 10 tens make 1 hundred, a whole tower!",
             "interaction": "pv-fill-tower",
-            "teacherNote": "THE Grade-2 star (discovery #2), one level up from make-a-ten. The child stacks 10 teal floors and they group into 1 purple tower (worth 100). Say it as they tap: ten tens make ONE hundred. Next stays locked until they make the tower."
+            "teacherNote": "THE Grade-2 star (discovery #2), one level up from make-a-ten. The child stacks 10 teal floors and they make 1 purple tower (worth 100). Say it as they tap: ten tens make ONE hundred. Next stays locked until they make the tower."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "10 tens = 1 **hundred** 🎉",
-              "text": "You made a hundred! 10 floors group into 1 tower. A tower is 1 hundred, worth 100.",
+              "text": "You made a hundred! 10 floors make 1 tower. A tower is 1 hundred, worth 100.",
               "diagram": "pv-make-a-hundred"
             },
-            "teacherNote": "Name it: 10 tens = 1 hundred. The 10 teal floors group into 1 purple tower. Same trick as making a ten, one step up."
+            "teacherNote": "Name it: 10 tens = 1 hundred. The 10 teal floors make 1 purple tower. Same trick as making a ten, one step up."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "See the pattern! 🪜",
-              "text": "A one is 1 room. A ten is 1 floor. A hundred is 1 tower. Each one is 10 times bigger!",
+              "text": "A one is 1 room. A ten is 1 floor. A hundred is 1 tower. Each place is 10 times as many as the one before it.",
               "diagram": "pv-recap-hundreds"
             },
             "teacherNote": "CONSOLIDATION, now that the child has made a ten AND a hundred: the 1 → 10 → 100 ladder shows the times-ten pattern the whole number system runs on. This is where the abstract ladder belongs (earned), not at the cold open of step 1."
@@ -223,7 +223,7 @@
             "say": "Your turn on the crane! Add floors, that's tens. The 10th floor makes a whole tower, a whole hundred!",
             "imageDescription": "A tall finished orange tower of ten floors with families waving from the windows, a crane hook above, sparkles.",
             "image": "/tiny/tower/tall-tower.jpg",
-            "teacherNote": "HERO BUILD (earnTopOut): the child hand-stacks 10 floors on the crane and watches the 10th regroup into a tower, making their first hundred in the real game (not just the side panel). POINT at the plate as it flips 9 floors to 1 tower."
+            "teacherNote": "HERO BUILD (earnTopOut): the child hand-stacks 10 floors on the crane and watches the 10th remake a tower, making their first hundred in the real game (not just the side panel). POINT at the plate as it flips 9 floors to 1 tower."
           }
         ]
       },
@@ -240,7 +240,7 @@
     },
     {
       "id": "build-234",
-      "title": "Build a 3-digit number: 234",
+      "title": "Build a 3-digit number",
       "stepType": "guided",
       "stageType": "tower",
       "track": "core",
@@ -254,14 +254,14 @@
             "type": "concept",
             "explainer": {
               "term": "**234** is 2 hundreds, 3 tens, 4 ones",
-              "text": "200 + 30 + 4 = 234. That's 2 towers, 3 floors, 4 rooms. The first digit is now the hundreds.",
+              "text": "200 + 30 + 4 = 234. That's 2 towers, 3 floors, 4 rooms. The first digit is in the hundreds place.",
               "diagram": "pv-num-234"
             },
             "teacherNote": "Read a 3-digit number by place: 2 hundreds (200) + 3 tens (30) + 4 ones (4). The FIRST digit is now hundreds (towers)."
           },
           {
             "type": "question",
-            "caption": "Now a NEW number: in **462**, how many **hundreds**?",
+            "caption": "In **462**, how many **hundreds**?",
             "say": "New number! In 462, the first digit is the hundreds. How many hundreds (towers)?",
             "options": [
               {
@@ -309,20 +309,20 @@
       "stageType": "tower",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Predict first, then build 406. What goes in the floors place?",
+      "instructions": "Predict first, then build 406. What goes in the tens place (floors)?",
       "theory": {
         "title": "The tricky one: 406",
         "body": "Zero holds the tens place. 406 is not forty-six.",
         "beats": [
           {
             "type": "question",
-            "caption": "**406** has no tens. Does it shrink to **46**?",
+            "caption": "**406** has **0 tens**. Does it shrink to **46**?",
             "say": "406 is 4 hundreds, 0 tens, 6 ones (4 towers, no floors, 6 rooms). Skip the empty tens? Guess first!",
             "options": [
               {
                 "label": "Yes, it becomes 46",
                 "correct": false,
-                "feedback": "Watch what happens. If the tens place just vanishes, the 4 hundreds fall down. A zero must hold the place.",
+                "feedback": "The 0 keeps the 4 in the hundreds place. Take it away and the 4 becomes 4 tens.",
                 "misconception": "treats an empty place as nothing"
               },
               {
@@ -331,9 +331,9 @@
                 "feedback": "Right! The empty tens place still counts. A zero holds it, so the 4 hundreds (4 towers) stay. It stays 406."
               },
               {
-                "label": "Yes, drop the empty part",
+                "label": "Yes, it becomes 40",
                 "correct": false,
-                "feedback": "You cannot drop the tens place. A zero holds it, so 406 keeps all 4 hundreds.",
+                "feedback": "The 6 rooms are still there. 406 has 4 hundreds, 0 tens and 6 ones.",
                 "misconception": "drops the zero and loses the hundreds"
               }
             ],
@@ -342,8 +342,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "The zero **holds the place** 0️⃣",
-              "text": "4 hundreds, ZERO tens, 6 ones. The zero holds the tens place, so 406 is not 46. (4 towers, no floors, 6 rooms.)",
+              "term": "The zero shows **0 tens** 0️⃣",
+              "text": "4 hundreds, 0 tens, 6 ones. The 0 shows there are 0 tens. It keeps the 4 in the hundreds place, so 406 is not 46. (4 towers, 0 floors, 6 rooms.)",
               "diagram": "pv-num-406"
             },
             "teacherNote": "Zero placeholder + expanded form. Point at the EMPTY (red dashed) floors box: zero is a real place. 400 + 0 + 6 = 406. Read it: four hundred and six."
@@ -396,13 +396,13 @@
               {
                 "label": "Yes, 3 ones",
                 "correct": false,
-                "feedback": "Ones are the LAST digit. The 3 is first: 3 hundreds (3 towers), not 3 ones.",
+                "feedback": "The ones place is the last digit, which is 0. The 3 is in the hundreds place, so it means 300.",
                 "misconception": "reads the digit without its place"
               },
               {
                 "label": "No, it means 3 tens",
                 "correct": false,
-                "feedback": "Close! But the 3 is in the FIRST place of a 3-digit number, so it is hundreds, not tens.",
+                "feedback": "Close! In 340 the 3 is in the hundreds place, so it means 3 hundreds, or 300.",
                 "misconception": "off by one place, tens instead of hundreds"
               },
               {
@@ -421,18 +421,18 @@
               {
                 "label": "No, 5 ones",
                 "correct": false,
-                "feedback": "The 5 is the FIRST digit, so it is hundreds, not ones. Bo is right this time.",
+                "feedback": "The ones are the last digit, which is 7 here. Look again at where the 5 sits.",
                 "misconception": "reads the first digit as the ones"
               },
               {
-                "label": "Yes, 5 hundreds!",
+                "label": "Yes, 5 hundreds",
                 "correct": true,
                 "feedback": "Yes! In 507 the 5 is first, in the hundreds place. 5 hundreds (5 towers) = 500. Bo got it right!"
               },
               {
                 "label": "No, 5 tens",
                 "correct": false,
-                "feedback": "The tens are the middle digit, 0 here. The 5 is hundreds. Bo is right this time.",
+                "feedback": "The tens are the middle digit, which is 0 here. Look again at where the 5 sits.",
                 "misconception": "off by one place, tens instead of hundreds"
               }
             ],
@@ -444,7 +444,7 @@
             "say": "Same digit, 3, in two numbers. Are they really worth the same?",
             "options": [
               {
-                "label": "No, the 3 in 340 is bigger",
+                "label": "No, the 3 in 340 has greater value",
                 "correct": true,
                 "feedback": "Right! In 340 the 3 is 3 hundreds, worth 300. In 130 the 3 is 3 tens, worth 30. The PLACE decides!"
               },
@@ -455,7 +455,7 @@
                 "misconception": "thinks a digit's value never changes"
               },
               {
-                "label": "No, the 3 in 130 is bigger",
+                "label": "No, the 3 in 130 has greater value",
                 "correct": false,
                 "feedback": "Look again. In 340 the 3 is hundreds, worth 300. In 130 the 3 is tens, worth 30.",
                 "misconception": "ignores which place is bigger"
@@ -476,7 +476,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "Read both numbers. Which one is more?",
+      "instructions": "Read both numbers. Which one is greater?",
       "theory": {
         "title": "Compare from the biggest place",
         "body": "Start with the biggest place, the towers.",
@@ -484,8 +484,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Compare from the **biggest place**",
-              "text": "Start with the biggest place, the hundreds. More hundreds wins! 340 and 380 both have 3 hundreds, so check the tens: 8 beats 4, so 380 is more.",
+              "term": "Compare from the **greatest place**",
+              "text": "Start with the greatest place, the hundreds.\n340 and 380 both have 3 hundreds.\nSo check the tens: 8 tens is greater than 4 tens.\n380 is greater.",
               "diagram": "pv-compare-340-380"
             },
             "teacherNote": "WORKED EXAMPLE on 340 vs 380 (biggest place first). The quick check below uses a fresh pair."
@@ -500,24 +500,24 @@
           },
           {
             "type": "question",
-            "caption": "Which is **more**: **260** or **290**?",
+            "caption": "Which is **greater**: **260** or **290**?",
             "say": "Both have 2 hundreds. Check the tens. Which is more?",
             "options": [
               {
                 "label": "260",
                 "correct": false,
-                "feedback": "Same hundreds, so check the tens: 290 has 9 tens, 260 has 6. 290 is more.",
+                "feedback": "Both have 2 hundreds, so the hundreds cannot decide it. Look at the tens.",
                 "misconception": "picks the first number without comparing the tens"
               },
               {
                 "label": "290",
                 "correct": true,
-                "feedback": "Yes! Same 2 hundreds, so the tens decide: 9 tens beats 6 tens. 290 is more."
+                "feedback": "Yes. Both have 2 hundreds — 2 towers.\nSo check the tens: 9 floors is greater than 6 floors.\n290 is greater."
               },
               {
                 "label": "They are the same",
                 "correct": false,
-                "feedback": "They both have 2 hundreds, but the tens are different, so 290 is more.",
+                "feedback": "Look at the tens place in each number. They are not the same.",
                 "misconception": "stops at the hundreds place and ignores the tens"
               }
             ],
@@ -593,10 +593,10 @@
             "type": "concept",
             "explainer": {
               "term": "Inspector's test 🔍",
-              "text": "Use your places every time: hundreds, then tens, then ones (towers, floors, rooms).",
+              "text": "10 rooms make 1 floor. 10 floors make 1 tower.\nA room is 1 one. A floor is 1 ten. A tower is 1 hundred.",
               "diagram": "pv-recap-hundreds"
             },
-            "teacherNote": "A visual anchor for the checkpoint (the units ladder), with no answers given away. The four questions below all use NEW numbers."
+            "teacherNote": "Recap before the test. Read it in the order the picture runs: room, floor, tower — smallest to largest. Then remind them that when they READ a number they start from the greatest place."
           },
           {
             "type": "question",
@@ -604,15 +604,15 @@
             "say": "Quick one! How many ones make 1 ten?",
             "options": [
               {
-                "label": "2 rooms",
+                "label": "9 rooms",
                 "correct": false,
-                "feedback": "Remember making a floor? It takes a full 10 rooms.",
+                "feedback": "Nearly — a floor needs one more room than that. Remember making a floor?",
                 "misconception": "forgot the group-of-ten"
               },
               {
-                "label": "5 rooms",
+                "label": "100 rooms",
                 "correct": false,
-                "feedback": "A floor needs all 10 rooms, not 5.",
+                "feedback": "That is a whole tower. A floor is smaller — think about what you stacked to make one.",
                 "misconception": "half the group size"
               },
               {
@@ -625,13 +625,13 @@
           },
           {
             "type": "question",
-            "caption": "**425** is the same as which?",
+            "caption": "Which expression is the same as **425**?",
             "say": "425 has 4 hundreds, 2 tens, 5 ones. Which is the same as 425?",
             "options": [
               {
                 "label": "4 + 2 + 5",
                 "correct": false,
-                "feedback": "Do not forget the places! The 4 is 400 and the 2 is 20, not just 4 and 2.",
+                "feedback": "Those are the digits, not their values. Look at what each digit is worth.",
                 "misconception": "ignores place value in expanded form"
               },
               {
@@ -642,7 +642,7 @@
               {
                 "label": "400 + 200 + 5",
                 "correct": false,
-                "feedback": "The 2 is in the floors place, so it is 20, not 200. So 400 + 20 + 5.",
+                "feedback": "The 2 is in the tens place (floors), so it is 20, not 200. So 400 + 20 + 5.",
                 "misconception": "reads the tens digit as hundreds"
               }
             ],
@@ -650,50 +650,50 @@
           },
           {
             "type": "question",
-            "caption": "Priya has 3 jars of 100 marbles, no bags of 10, and 5 single marbles.",
-            "say": "3 jars of a hundred. No bags of ten. 5 single marbles. How many marbles?",
+            "caption": "Priya's building has **3 towers**, **0 floors** and **5 rooms**. How many rooms in all?",
+            "say": "Priya's building has 3 towers, no floors, and 5 rooms. How many rooms is that in all?",
             "options": [
               {
-                "label": "305 marbles",
+                "label": "305",
                 "correct": true,
-                "feedback": "Yes! 3 hundreds, 0 tens, 5 ones. Marbles work just like towers, floors and rooms!"
+                "feedback": "Yes! 3 hundreds, 0 tens, 5 ones — that is 305."
               },
               {
-                "label": "35 marbles",
+                "label": "35",
                 "correct": false,
-                "feedback": "Do not drop the hundreds! 3 jars of 100 is 300. With 5 more, that is 305.",
+                "feedback": "Do not drop the hundreds. 3 towers is 300, and 5 rooms makes 305.",
                 "misconception": "loses the hundreds place outside the tower context"
               },
               {
-                "label": "350 marbles",
+                "label": "350",
                 "correct": false,
-                "feedback": "The 5 is single marbles, the ones. So 3 hundreds, 0 tens, 5 ones, which is 305.",
+                "feedback": "The 5 is rooms, the ones. So 3 hundreds, 0 tens, 5 ones — 305.",
                 "misconception": "puts the ones in the tens place"
               }
             ],
-            "teacherNote": "TRANSFER item, same place-value idea but NOT towers. Hundreds/tens/ones as jars/bags/single marbles. This proves the idea travels."
+            "teacherNote": "Assessment item in the lesson's own model: 3 towers, 0 floors, 5 rooms. Ask what each part is worth (300, 0, 5) and add them: 305. Watch for children who drop the hundreds and answer 35."
           },
           {
             "type": "question",
-            "caption": "Which is **more**: **198** or **210**?",
+            "caption": "Which is **greater**: **198** or **210**?",
             "say": "Start with the biggest place, the hundreds. Which is more?",
             "options": [
               {
                 "label": "198",
                 "correct": false,
-                "feedback": "198 has bigger tens and ones, but only 1 hundred. 210 has 2 hundreds. Hundreds come first!",
+                "feedback": "198 has bigger digits in the tens and ones, but start with the hundreds.",
                 "misconception": "compares the small places instead of the biggest place"
               },
               {
                 "label": "They are the same",
                 "correct": false,
-                "feedback": "They are different. 210 has 2 hundreds, 198 has 1. So 210 is more.",
+                "feedback": "Look at the hundreds place in each number. They are not the same.",
                 "misconception": "does not compare by place"
               },
               {
                 "label": "210",
                 "correct": true,
-                "feedback": "Yes! 210 has 2 hundreds. 198 has only 1 hundred. More hundreds wins, even if 198's other digits look big."
+                "feedback": "Yes! 210 has 2 hundreds and 198 has only 1 hundred. The greatest place decides, even when the other digits look bigger."
               }
             ],
             "teacherNote": "Compare decided at the HUNDREDS place, where the lower digits mislead. This is where 'biggest place first' really matters."
@@ -740,7 +740,7 @@
             "type": "recap",
             "explainer": {
               "term": "Look what you can do now! 🏆",
-              "text": "You built a whole city of numbers. Say each power out loud, like a real Tower Crew engineer!",
+              "text": "You built a whole city of numbers. Say each one out loud, like a real Tower Crew engineer!",
               "points": [
                 "🧱 You made tens: 10 ones make 1 ten",
                 "🏢 You made hundreds: 10 tens make 1 hundred",

@@ -185,13 +185,13 @@ export function TowerCrewGame({
     }
     if (towerEarn) {
       earnedFloor.current = true; earnedTower.current = true;
-      set({ count: next, falling: false, fall: null, merging: "building", toast: "10 floors make a tower!" });
+      set({ count: next, falling: false, fall: null, merging: "building", toast: "10 floors make 1 tower! A tower is 1 hundred, worth 100." });
       chime("building");
       after(950, () => set({ merging: null }));
       after(1900, () => set({ toast: "" }));
     } else if (floorEarn) {
       earnedFloor.current = true;
-      set({ count: next, falling: false, fall: null, merging: "floor", toast: "10 rooms make a floor!" });
+      set({ count: next, falling: false, fall: null, merging: "floor", toast: "10 rooms make 1 floor! A floor is 1 ten, worth 10." });
       chime("floor");
       after(720, () => set({ merging: null }));
       after(1700, () => set({ toast: "" }));
@@ -244,9 +244,29 @@ export function TowerCrewGame({
     if (PLACE_STEP[place] === want) {
       doDrop(want);
     } else {
-      set({ wrongPlace: place, toast: `Not that box! Add a ${unitName(want)} now.`, touched: true });
+      // Say WHY the box is closed, in the number's own terms — on 406 the reason
+      // IS the lesson (0 tens), and on every other build it is "that place is
+      // already full". A bare "Not that box!" spends the child's best guess and
+      // teaches nothing back.
+      const need = tgt();
+      const digitFor = (p2: Place) => (p2 === "hundreds" ? Math.floor(need / 100) : p2 === "tens" ? Math.floor(need / 10) % 10 : need % 10);
+      const unitPlural = (p2: Place, n: number) => `${n} ${p2 === "hundreds" ? "tower" : p2 === "tens" ? "floor" : "room"}${n === 1 ? "" : "s"}`;
+      const d = digitFor(place);
+      // "that box is full" must be checked against what is BUILT, not against the
+      // target's digit. Rooms are built first to EARN a floor, so a child can tap
+      // HUNDREDS on 234 while the towers box still reads 0 — and be told it is full.
+      const cur = curCount();
+      const built = place === "hundreds" ? Math.floor(cur / 100) : place === "tens" ? Math.floor(cur / 10) % 10 : cur % 10;
+      const wantPlace: Place = want >= 100 ? "hundreds" : want >= 10 ? "tens" : "ones";
+      const wantCap = wantPlace === "hundreds" ? "HUNDREDS (towers)" : wantPlace === "tens" ? "TENS (floors)" : "ONES (rooms)";
+      const why = d === 0
+        ? `${need} has 0 ${place === "hundreds" ? "towers" : place === "tens" ? "floors" : "rooms"}, so that box stays empty.`
+        : built >= d
+          ? `${need} needs only ${unitPlural(place, d)}, and that box is already full.`
+          : `${need} does need ${unitPlural(place, d)} — but not yet.`;
+      set({ wrongPlace: place, toast: `${why} Tap the ${wantCap} box.`, touched: true });
       after(550, () => set((p) => (p.wrongPlace === place ? { wrongPlace: null } : {})));
-      after(1700, () => set((p) => (p.toast.startsWith("Not that box") ? { toast: "" } : {})));
+      after(2600, () => set((p) => (p.toast === `${why} Tap the ${wantCap} box.` ? { toast: "" } : {})));
     }
   };
 
@@ -309,7 +329,10 @@ export function TowerCrewGame({
   // the hint points at the exact PLACE box to tap next, so a child always knows what to do.
   const firstStep = live ? nextStep() : 1;
   const nextPlace: Place = firstStep >= 100 ? "hundreds" : firstStep >= 10 ? "tens" : "ones";
-  const hintText = `Tap the ${firstStep >= 100 ? "TOWERS" : firstStep >= 10 ? "FLOORS" : "ROOMS"} box! 👇`;
+  // The cards read HUNDREDS / TENS / ONES with the story word underneath, so an
+  // instruction that says "Tap the TOWERS box" names the word the child is NOT
+  // looking at. Name both, maths word first.
+  const hintText = `Tap the ${firstStep >= 100 ? "HUNDREDS (towers)" : firstStep >= 10 ? "TENS (floors)" : "ONES (rooms)"} box 👇`;
   const canTap = live && !falling && !merging && !s.won && curCount() < target_;
   const toastText = s.toast || toastProp || "";
   const wonNow = s.won || (!live && flag(wonProp));
@@ -492,7 +515,7 @@ export function TowerCrewGame({
               <span style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{target_}</span>
             </div>
             {showCount && (
-              <div style={{ marginTop: 6, textAlign: "center", fontSize: 18, fontWeight: 800, letterSpacing: ".04em", color: "#9fd6cb" }}>so far: {count}</div>
+              <div style={{ marginTop: 6, textAlign: "center", fontSize: 18, fontWeight: 800, letterSpacing: ".04em", color: "#9fd6cb" }}>built so far: {count}</div>
             )}
           </div>
         </div>
