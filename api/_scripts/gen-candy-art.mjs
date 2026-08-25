@@ -40,7 +40,7 @@ const JOBS = {
   "bella-order": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "A soft honey-brown bear cub with a cream muzzle and a tiny pink bow standing excitedly at Tiny's candy counter holding an empty party bag, Tiny (the grey apron mouse from the reference) behind the counter reaching for a jar, warm lamplit shop, glass candy jars of pink and blue candies behind them.",
+      "THE MOST IMPORTANT THING IN THIS PICTURE: the bear cub holds an open rectangular GIFT BOX with a hinged lid, carried flat on both upturned palms like a tray, and the box is EMPTY inside. It is a BOX, not a bag, not a sack, not a pouch, not a paper cone. A soft honey-brown bear cub with a cream muzzle and a tiny pink bow standing excitedly at Tiny's candy counter, Tiny (the grey apron mouse from the reference) behind the counter reaching for a jar, warm lamplit shop, glass candy jars of pink and blue candies behind them.",
   },
   "different-way": {
     aspect: "16:9", refKey: "tiny-apron",

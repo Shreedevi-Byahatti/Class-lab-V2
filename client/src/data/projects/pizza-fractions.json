@@ -47,7 +47,7 @@
           },
           {
             "type": "story",
-            "caption": "Nonna's secret: she cuts **equal parts**. 🍕",
+            "caption": "**Two equal parts.** Each one is exactly the same size. 🍕",
             "say": "Nonna leans in close. 'Our secret? Fair slices, every single time. SliceBot's come out cold and crooked. Ours come out just right. Serve fair, chef, and the whole town comes back.'",
             "imageDescription": "Close warm shot: Nonna's hands holding a whole pizza, a glowing dotted line showing where one fair cut down the middle will go, two equal halves implied.",
             "image": "/tiny/pizza/nonna-secret.jpg",
@@ -450,7 +450,7 @@
             "type": "story",
             "caption": "Nonna wants olives on **one fourth** 🫒",
             "say": "Nonna is finishing an order. She wants olives on one fourth of the pizza. The pizza is cut into 4 equal slices, so how many slices get olives?",
-            "imageDescription": "NEEDS REGENERATION. The file on disk still shows the pizza divided into EIGHT sections with eight empty topping spots (the old fraction-of-a-set art), which contradicts this screen's copy. Target: a pizza cut into 4 equal slices, a bowl of black olives beside it, one of the four slices generously covered.",
+            "imageDescription": "One pizza on a wooden board, cut by two straight cuts crossing at the centre into four equal quarter slices. Exactly one quarter is covered in black olives; the other three are bare cheese. A bowl of olives beside the board, Nonna behind the counter.",
             "image": "/tiny/pizza/quarter-olives.jpg",
             "teacherNote": "One fourth of the pizza means 1 of its 4 equal slices. Ask which slice they will choose, then let them tap it."
           },
@@ -487,7 +487,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "A customer's box at closing time. **Some slices are gone.** 🍕",
+            "caption": "This box was cut into **4 equal slices**. How many are gone? 🍕",
             "say": "A customer took their pizza to go. It was cut into 4 equal slices. They opened the box later and 3 slices were already eaten. Let's work out the fractions.",
             "imageDescription": "An open pizza box on a table, a pizza that was cut into 4 equal slices with 3 slices gone and 1 slice remaining.",
             "image": "/tiny/pizza/box-eaten.jpg",
