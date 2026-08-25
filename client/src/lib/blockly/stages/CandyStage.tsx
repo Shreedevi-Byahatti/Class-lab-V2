@@ -323,9 +323,10 @@ function BoxCell({ c, i, over, filledIdx, coachShort, px }: { c: "p" | "b" | "e"
 }
 
 /** The candy-box frame. For a whole ≤ 10 it's one 5- or 10-frame. For within-20
- *  it becomes a DOUBLE ten-frame split by a bold "10" line, so "make a ten, then
- *  a few more" (bridging through ten) is visible: the top ten fills, then the
- *  extras spill into the bottom row. */
+ *  it becomes a DOUBLE ten-frame split by a bold TEN-LINE drawn after the tenth
+ *  box, so "make a ten, then a few more" (bridging through ten) is visible: the
+ *  top row IS the ten, the extras spill below the line. Without the line 13
+ *  candies read as one 20-box with 13 in it, not as 10 + 3. */
 function BoxFrame({ cells, frame, complete, filledIdx, coachShort }: { cells: ("p" | "b" | "e")[]; frame: number; complete: boolean; filledIdx: number; coachShort: boolean }) {
   // ONE candy box that GROWS with the number (matching the shop reference): a
   // 5-wide grid for small wholes, a 10-wide grid for within-20 — cell size shrinks
@@ -333,9 +334,16 @@ function BoxFrame({ cells, frame, complete, filledIdx, coachShort }: { cells: ("
   const cols = frame <= 5 ? frame : frame <= 10 ? 5 : 10;
   const px = cols >= 10 ? 38 : 50;
   const gap = cols >= 10 ? 6 : 8;
+  const pad = cols >= 10 ? 8 : 10;
   return (
-    <div style={{ position: "relative", display: "grid", gap, padding: cols >= 10 ? 8 : 10, borderRadius: cols >= 10 ? 13 : 14, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border: `4px solid ${GOLD}`, boxShadow: "0 0 0 5px rgba(244,185,66,.32)", overflow: "hidden" }}>
+    <div style={{ position: "relative", display: "grid", gap, padding: pad, borderRadius: cols >= 10 ? 13 : 14, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border: `4px solid ${GOLD}`, boxShadow: "0 0 0 5px rgba(244,185,66,.32)", overflow: "hidden" }}>
       {cells.map((c, i) => <BoxCell key={i} c={c} i={i} over={i >= frame} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
+      {/* the TEN line: a within-20 box (cols === 10) puts boxes 1-10 on the top row,
+          so a rule centred in the first row-gap separates the whole ten from the
+          few more. Sits inside the frame's own overflow, so it can never escape. */}
+      {frame > 10 && (
+        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: pad + px + gap / 2 - 1.5, height: 3, background: "#c98f52", boxShadow: "0 1px 0 rgba(255,255,255,.75)" }} />
+      )}
       {complete && <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, width: "40%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)", animation: "cd-shimmer .7s ease-out" }} />}
     </div>
   );
@@ -511,16 +519,16 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   // ── state ──────────────────────────────────────────────────────────────
   const [chosen, setChosen] = useState<number | null>(isCreate ? null : (config.target ?? null));
   const target = isCreate ? chosen : (config.target ?? null);
-  // Overshoot stays POSSIBLE on purpose — "fix a total that is too small or too big"
-  // is a declared outcome of this lesson, so the child must be able to overfill and
-  // correct it. What was wrong was the MAGNITUDE: a flat 16-per-jar cap let a target
-  // of 5 reach 32, so a child spent 27 taps undoing a UI accident instead of
-  // practising number bonds. Bound it: a jar holds at most the whole (0+5 and 5+0
-  // are real bonds), and the total stops OVERSHOOT past the target — far enough to
-  // make the "too many" mistake, close enough that fixing it is a few taps.
-  const OVERSHOOT = 3;
+  // The WHOLE is a HARD ceiling: the box fills, then it stops taking candy.
+  // Overshoot used to be deliberate ("fix a total that is too small or too big"),
+  // first at a flat 16 per jar (a target of 5 could reach 32) and then bounded to
+  // target + 3. The curriculum review rejected both, on every make-a-box screen:
+  // at 16/5 or 16/13 the child is no longer practising number bonds, they are
+  // undoing a UI accident. So the tap at the whole is refused, the total is named,
+  // and the child is pointed at the button that ships the bond. Too FEW is still
+  // reachable and still coached on Give, which is where "fix a total" now lives.
   const maxPerTray = config.maxPerTray ?? (target ?? 10);
-  const maxTotal = target != null ? target + OVERSHOOT : Infinity;
+  const maxTotal = target ?? Infinity;
   // Frame size tiers to the whole: 5-frame, ten-frame, or a DOUBLE ten-frame for
   // within-20 (so make-a-ten bridging is visible). Task can override via config.frame.
   const frameFor = (n: number) => (n <= 5 ? 5 : n <= 10 ? 10 : 20);
@@ -537,6 +545,12 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const [won, setWon] = useState(false);
   const wonRef = useRef(false);
   const total = t1 + t2;
+  // `total` is THIS render's value, and two taps can land before the re-render, so
+  // a ceiling guarded on it is not a hard ceiling (mash both jars and the box goes
+  // one past the whole). The live count is mirrored in a ref that add() advances
+  // synchronously; every commit re-syncs it, so it can never drift.
+  const totalRef = useRef(total);
+  useEffect(() => { totalRef.current = t1 + t2; }, [t1, t2]);
 
   // ── animation / juice state ──────────────────────────────────────────────
   const [lastTray, setLastTray] = useState<1 | 2 | null>(null);
@@ -599,17 +613,34 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   }, [onWin]);
 
   // ── candy add / remove (the felt loop) ───────────────────────────────────
+  /** The box is exactly full. Name the total and point at the button that
+   *  finishes the bond, so "you cannot add more" is never a dead tap. */
+  const fullBoxMsg = () =>
+    isCreate
+      ? `That's ${target}! Tap "Add this way" to put it on your wall.`
+      : cust
+        ? `That's ${target}! Give ${cust.name.split(" ")[0]} the box.`
+        : `That's ${target}! Give the box.`;
   const add = (tray: 1 | 2) => {
     if (won) return;
     if ((tray === 1 ? t1 : t2) >= maxPerTray) return;
+    const live = totalRef.current;
     // At the ceiling, say WHY rather than swallowing the tap — a refusal with no
-    // reason teaches nothing, and this one names the number the child is aiming at.
-    if (total >= maxTotal) {
-      setWiggle(t1 >= t2 ? 1 : 2);
-      setFb({ tone: "coach", msg: `That's already more than ${target}! Tap a − button to take some out.` });
+    // reason teaches nothing. At exactly the whole the true thing to say is not
+    // "too many", it is "that is it, now give the box".
+    if (live >= maxTotal) {
+      if (target != null && live === target) setFb({ tone: "coach", msg: fullBoxMsg() });
+      else {
+        setWiggle(t1 >= t2 ? 1 : 2);
+        setFb({ tone: "coach", msg: `That's already more than ${target}! Tap a − button to take some out.` });
+      }
       return;
     }
-    setFb(null); setCoachShort(false); setWiggle(null); setAuthored(false);
+    totalRef.current = live + 1;
+    setCoachShort(false); setWiggle(null); setAuthored(false);
+    // the tap that FILLS the box says so, and names the next move (unless askTotal
+    // is on, where the sentence-tiles above are the next move).
+    setFb(target != null && live + 1 === target && !config.askTotal ? { tone: "coach", msg: fullBoxMsg() } : null);
     if (tray === 1) setT1((n) => Math.min(maxPerTray, n + 1));
     else setT2((n) => Math.min(maxPerTray, n + 1));
     setLastTray(tray);
@@ -907,7 +938,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                         <BoxFrame cells={cells} frame={frame} complete={complete} filledIdx={filledIdx} coachShort={coachShort} />
                         <div style={{ marginTop: 12, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
                           <span key={total} className="tabular-nums" style={{ fontSize: 40, fontWeight: 900, lineHeight: 1, color: complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: "cd-bump .3s ease" }}>{total}</span>
-                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? " — full!" : ""}</span>
+                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? ", full!" : ""}</span>
                         </div>
                       </div>
                     </div>

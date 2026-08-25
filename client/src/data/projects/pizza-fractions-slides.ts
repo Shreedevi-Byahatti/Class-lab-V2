@@ -5,8 +5,13 @@
  * so it ships today with real images (not just the gradient fallback).
  *
  * Story arc (hero + villain + the kid's role, per the studio voice recipe):
- * meet Nonna -> a cold robot rival steals the town -> Nonna's fair-share secret
- * (fractions!) -> it wins the town back -> she hands YOU the apron -> let's go.
+ * meet Nonna -> a cold robot rival steals the town -> Nonna's equal-parts secret
+ * (fractions!) -> a PROMISE, not a win -> she hands you the apron -> let's go.
+ *
+ * The last slide deliberately does NOT reuse /tiny/pizza/town-saved.jpg: that is
+ * the image the LESSON closes on, and spending the celebration before the child
+ * has cut a single pizza empties the ending. It opens on the anticipation shot
+ * (/tiny/pizza/ready-to-cut.jpg) instead.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
@@ -14,9 +19,9 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const PIZZA_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/pizza/nonna-cut.jpg",
-    caption: "Meet Nonna's Pizzeria.",
+    caption: "Nonna's Pizzeria.",
     narration:
-      "Meet Nonna. For fifty warm years, she has baked the coziest pizza in town. The oven crackles. The cheese bubbles. The whole street smells like home.",
+      "Meet Nonna. For fifty years she has baked the best pizza in town. The whole street smells like home.",
     emoji: "👵",
     bg: "linear-gradient(180deg, #2a1608 0%, #7c3a12 45%, #d97706 90%, #fbbf24 120%)",
   },
@@ -32,41 +37,43 @@ export const PIZZA_SLIDES: RoboSlide[] = [
     image: "/tiny/pizza/nonna-secret.jpg",
     caption: "Nonna knows a secret.",
     narration:
-      "But wait. Nonna just smiles, because she knows a secret the robot never learned. She cuts every pizza into fair, equal parts, so everyone gets exactly the same share.",
+      "She cuts every pizza into equal parts, parts exactly the same size. That is what makes it fair.",
     emoji: "✨",
     bg: "linear-gradient(180deg, #1f1206 0%, #7c3a12 40%, #f59e0b 85%, #fde68a 120%)",
   },
   {
     image: "/tiny/pizza/twins-order.jpg",
-    caption: "Fair slices win them back!",
+    caption: "Can equal slices win them back?",
     narration:
-      "Word spreads far across town! Equal slices for everyone, no fighting, no frowns. The twins race back. The whole town lines up. This is how Nonna wins them home.",
+      "Equal slices for everyone, no fighting, no frowns. But Nonna cannot cut them all alone. Will you help?",
     emoji: "🎉",
     bg: "linear-gradient(180deg, #3b1508 0%, #9a3412 45%, #ea580c 100%)",
   },
   {
     image: "/tiny/pizza/nonna-apron.jpg",
-    caption: "Nonna hands YOU the apron.",
+    caption: "Nonna hands you the apron.",
     narration:
-      "Now Nonna needs a hero. She holds out her flour-dusted apron for YOU. From today, you are the chef, and every fair slice is up to you.",
+      "Now Nonna needs a hero. She holds out her flour-dusted apron for you. From today, you are the chef, and every equal slice is up to you.",
     emoji: "🧑‍🍳",
     bg: "linear-gradient(180deg, #241207 0%, #7c3a12 50%, #d97706 110%)",
   },
   {
-    image: "/tiny/pizza/town-saved.jpg",
+    image: "/tiny/pizza/ready-to-cut.jpg",
     caption: "Ready to save the day?",
-    narration:
-      "Picture it. The whole town cheering, every friend holding a fair, equal slice, and SliceBot left out in the cold. You're the chef now. Ready to cut it fair? Let's go!",
+    narration: "You're the chef now. Ready to cut it fair? Let's go!",
     emoji: "🍕",
     bg: "linear-gradient(180deg, #4a1d0a 0%, #b45309 45%, #f59e0b 100%)",
   },
 ];
 
-/** "What you'll learn" chips for the intro card, mirror the lesson's core ideas
- *  (equal parts, halves, fourths, fair share). */
+/** "What you'll learn" chips for the intro card. Stated as ACTIONS ("I can…"),
+ *  not topic labels: a topic label tells a child what the lesson is about, an
+ *  action tells them what success looks like. "Fair share" is gone — it was
+ *  story motivation duplicating "Equal parts", and it cost the chip the NUMBER
+ *  LINE, which the lesson actually teaches on four screens. */
 export const PIZZA_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🍕", label: "Equal parts" },
-  { icon: "🌗", label: "Halves" },
-  { icon: "🍕", label: "Fourths" },
-  { icon: "⚖️", label: "Fair share" },
+  { icon: "🍕", label: "I can cut a whole into equal parts" },
+  { icon: "🌗", label: "I can find one half, and show it on a number line" },
+  { icon: "🍰", label: "I can find one fourth, and show it on a number line" },
+  { icon: "⚖️", label: "I can tell which share is bigger" },
 ];

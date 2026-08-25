@@ -54,9 +54,15 @@ export const CANDY_SLIDES: RoboSlide[] = [
 ];
 
 /** "What you'll learn" chips for the intro card — the lesson's THREE core concepts,
- *  the same three shown on the illustrated learn board + outcomes.concepts. */
+ *  the same three shown on the illustrated learn board + outcomes.concepts.
+ *  Each chip names its MATHEMATICS, not just its topic: "Number bonds" on its own
+ *  tells the child (or the grown-up reading it out) nothing about what they will be
+ *  able to DO. The goal and its maths share one string because the overlay's chip
+ *  renders `label` and nothing else (OnboardingChip, RoboOnboardingOverlay.tsx:7);
+ *  the illustrated learn board carries the same three as label + sub
+ *  (LearnBoard.tsx:62-66). */
 export const CANDY_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🍬", label: "Number bonds" },
-  { icon: "🔟", label: "Friends of ten" },
-  { icon: "🦊", label: "Missing part" },
+  { icon: "🍬", label: "Number bonds: find two parts that make a whole" },
+  { icon: "🔟", label: "Friends of ten: find two parts that make 10" },
+  { icon: "🦊", label: "Missing part: find the missing part" },
 ];

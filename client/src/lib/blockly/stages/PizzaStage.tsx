@@ -462,6 +462,11 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
 
 const FRACTION_WORD: Record<number, string> = { 2: "one half", 3: "one third", 4: "one fourth", 6: "one sixth", 8: "one eighth" };
 const fractionWord = (n: number) => FRACTION_WORD[n] ?? `one ${n}th`;
+/** The PLURAL name of the parts, so a finished cut is named in the lesson's own
+ *  vocabulary ("2 equal halves", "4 equal fourths") instead of the generic
+ *  "slices" — the review counted three words for the same thing on one board. */
+const PARTS_WORD: Record<number, string> = { 2: "halves", 3: "thirds", 4: "fourths", 6: "sixths", 8: "eighths" };
+const partsWord = (n: number) => PARTS_WORD[n] ?? "slices";
 
 const CX = 200;
 const CY = 200;
@@ -478,9 +483,16 @@ const VB_SPAN = 520;
 /* ── The game-stage shell: warm card + a DOT progress counter + a single-line
  *  order ticket + a green confirm button. Every scene renders inside it. ── */
 
-/** Order-progress dots, "3 / 6 done": one dot per unit of the task, filled as
- *  the child progresses. Replaces the old station icon. */
-function DotCounter({ done, total }: { done: number; total: number }) {
+/** Order-progress dots, "3 of 6": one dot per unit of the task, filled as the
+ *  child progresses.
+ *
+ *  The numeral used to read "3/6". On a FRACTIONS board that is the one notation
+ *  the child is being taught to read as a quantity, so a progress readout wrote
+ *  "3/4" beside a pizza that was not three quarters, and "0/1" beside a single
+ *  compare question. It is a count, so it says so in words. `label` names what
+ *  is being counted ("Pieces: 0 of 2"); `text` replaces the readout outright for
+ *  a board where nothing is being counted at all ("Question 1"). */
+function DotCounter({ done, total, label, text }: { done: number; total: number; label?: string; text?: string }) {
   const shown = Math.min(total, 12);
   const filled = Math.max(0, Math.min(done, shown));
   return (
@@ -509,7 +521,9 @@ function DotCounter({ done, total }: { done: number; total: number }) {
           );
         })}
       </div>
-      <span className="text-[13px] font-extrabold" style={{ color: "#fff2da" }}>{done}/{total}</span>
+      <span className="text-[13px] font-extrabold" style={{ color: "#fff2da" }}>
+        {text ?? `${label ? `${label}: ` : ""}${done} of ${total}`}
+      </span>
       <style>{`@keyframes pz-dotpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.32); } }`}</style>
     </div>
   );
@@ -581,7 +595,7 @@ function StageShell({
   onConfirm,
   celebrating,
 }: {
-  progress?: { done: number; total: number };
+  progress?: { done: number; total: number; label?: string; text?: string };
   orderText?: string;
   fraction?: { num: number; den: number };
   children: React.ReactNode;
@@ -598,7 +612,7 @@ function StageShell({
       <div className="relative z-10 w-full h-full flex flex-col items-center px-3 pt-2 pb-3 gap-2">
         {progress && (
           <div className="shrink-0">
-            <DotCounter done={progress.done} total={progress.total} />
+            <DotCounter done={progress.done} total={progress.total} label={progress.label} text={progress.text} />
           </div>
         )}
         {orderText && (
@@ -750,21 +764,26 @@ export function SlicingScene({
       // a whole (uncut) pie shows 0 pieces made; each + Piece adds one equal slice.
       // clamp at target so an overshoot never reads as a numerator above the
       // denominator (e.g. "3/2") before the child taps − Piece.
-      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target }}
+      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target, label: "Pieces" }}
       orderText={config.orderText}
       confirmLabel="Serve it!"
       confirmReady={isCorrect && !won}
       onConfirm={onSolved}
       celebrating={won}
+      // The bottom bar reports STATE, it does not repeat the order. The banner
+      // above already carries the instruction ("Cut ONE pizza into 2 equal
+      // halves"); printing a second, differently-worded copy of it down here was
+      // the same task told twice on one screen. "Fair share" is gone too — the
+      // condition being taught is EQUAL, and fair is the story word for it.
       readout={
         won ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Fair share! Each slice is 1/{target} ({fractionWord(target)})</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Equal share! Each slice is 1/{target} ({fractionWord(target)})</div>
         ) : isCorrect ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Each one is 1/{target}.</div>
         ) : count > 1 ? (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Pieces: <b>{count}</b> of <b>{target}</b> — cut each piece in half again.</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Slices: <b>{count}</b> of <b>{target}</b>, cut each one in half again.</div>
         ) : (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Tap <b>+ Piece</b> to cut it into <b>{target}</b> equal slices 🍕</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>One whole pizza. Tap <b>+ Piece</b> to cut it. 🍕</div>
         )
       }
     >
@@ -1191,7 +1210,7 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
     <StageShell
       // a plain count, not "2/4" — fraction notation on a progress readout was
       // being read as the fraction the task is about
-      progress={{ done: topped, total: needTotal }}
+      progress={{ done: topped, total: needTotal, label: "Slices topped" }}
       orderText={config.orderText}
       confirmLabel="Serve it!"
       confirmReady={done && !won}
@@ -1200,13 +1219,13 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
       readout={
         won ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>
-            🎉 {orders.map((o) => `${o.num}/${o.den} ${o.topping}`).join(" + ")}{wholePizza ? " = one whole pizza!" : " — order served!"}
+            🎉 {orders.map((o) => `${o.num}/${o.den} ${o.topping}`).join(" + ")}{wholePizza ? " = one whole pizza!" : ", order served!"}
           </div>
         ) : done ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{wholePizza ? "Every slice topped!" : "That is the order!"} Tap Serve ✅</div>
         ) : (
           <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>
-            Slices topped: <b>{topped}</b> of <b>{needTotal}</b> — pick a topping, then tap a slice.
+            Slices topped: <b>{topped}</b> of <b>{needTotal}</b>.
           </div>
         )
       }
@@ -1236,7 +1255,7 @@ function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won
                 <svg viewBox="0 0 34 34" width="26" height="26"><ToppingIcon x={17} y={17} kind={o.topping} r={13} /></svg>
                 <span style={{ color: "#ffe9c9", fontWeight: 800, fontSize: 14 }}>
                   {o.num}/{o.den} {TOPPINGS[o.topping]?.label ?? o.topping}
-                  <span style={{ opacity: 0.75, fontWeight: 700 }}>{"  "}{have}/{need} slices</span>
+                  <span style={{ opacity: 0.75, fontWeight: 700 }}>{"  "}{have} of {need} slices</span>
                 </span>
               </button>
             );
@@ -1287,7 +1306,8 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
 
   return (
     <StageShell
-      progress={{ done: won ? 1 : 0, total: 1 }}
+      // one question, not a quantity: "0/1" printed fraction notation as a score
+      progress={{ done: won ? 1 : 0, total: 1, text: "Question 1" }}
       orderText={config.orderText}
       confirmLabel={won ? "Correct ✓" : "That\u2019s my answer"}
       confirmReady={picked !== null && !won}
