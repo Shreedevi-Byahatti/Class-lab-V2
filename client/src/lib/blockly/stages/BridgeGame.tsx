@@ -135,6 +135,7 @@ function Builder({ H, cheer, saw, oops }: { H: number; cheer?: boolean; saw?: bo
   return (
     <div style={{ width: W, height: H, animation: cheer ? "bg-cheer .5s ease-in-out infinite" : "bg-bob 2.8s ease-in-out infinite" }}>
       <svg viewBox="0 0 68 104" width={W} height={H} style={{ overflow: "visible", display: "block" }}>
+        <ellipse cx="34" cy="98" rx="22" ry="4.5" fill="rgba(40,25,10,.16)" />{/* flat ground shadow (no CSS filter → no halo) */}
         {!cheer && armDown(9, 12)}{/* far arm, behind torso */}
         <g stroke={ln} strokeWidth="1.3">
           <rect x="24" y="68" width="9" height="21" rx="4.5" fill={denim} />
@@ -191,6 +192,7 @@ function Cub({ H, mood = "idle" }: { H: number; mood?: "idle" | "happy" | "sad" 
   return (
     <div style={{ width: W, height: H, animation: "bg-bob 3.2s ease-in-out infinite" }}>
       <svg viewBox="0 0 56 50" width={W} height={H} style={{ overflow: "visible", display: "block" }}>
+        <ellipse cx="28" cy="49" rx="19" ry="4" fill="rgba(40,25,10,.16)" />{/* flat ground shadow (no CSS filter → no halo) */}
         {/* sitting body + belly + front paws */}
         <ellipse cx="28" cy="37" rx="19" ry="12" fill={fur} stroke={ln} strokeWidth="1.3" />
         <ellipse cx="28" cy="39" rx="11" ry="8" fill={furL} opacity="0.85" />
@@ -321,11 +323,11 @@ function Characters({ mood = "idle", hideBuilder = false }: { mood?: "idle" | "w
   // on his own ledge when done. No walking across, no random hops.
   return <>
     {!hideBuilder && (
-      <div style={abs({ left: 150, top: DECK_Y - 126, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 5px 4px rgba(40,25,10,.32))" })}>
+      <div style={abs({ left: 150, top: DECK_Y - 126, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center" })}>
         <Builder H={126} cheer={win} saw={mood === "work"} oops={wrong} />
       </div>
     )}
-    <div style={abs({ left: X0 + GAPW + 44, top: DECK_Y - 78, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center", filter: "drop-shadow(0 4px 3px rgba(40,25,10,.3))" })}>
+    <div style={abs({ left: X0 + GAPW + 44, top: DECK_Y - 78, zIndex: 6, pointerEvents: "none", transformOrigin: "bottom center" })}>
       <Cub H={78} mood={win ? "happy" : wrong ? "sad" : "idle"} />
     </div>
   </>;
