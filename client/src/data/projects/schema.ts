@@ -495,6 +495,9 @@ const CandyConfig = z
     phases: z.union([z.literal(1), z.literal(2)]).optional(),
     requireDistinctSplits: z.boolean().optional(),
     usedAlready: z.array(z.array(z.number().int().nonnegative()).length(2)).optional(),
+    requireBothParts: z.boolean().optional(),
+    requireTenPart: z.boolean().optional(),
+    orderHint: z.string().optional(),
     tenOnly: z.boolean().optional(),
     /** Scaffold: child must TAP the total to finish "a + b = ?" before giving (predict + author). */
     askTotal: z.boolean().optional(),
