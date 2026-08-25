@@ -73,7 +73,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
  *  LINE, which the lesson actually teaches on four screens. */
 export const PIZZA_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🍕", label: "I can cut a whole into equal parts" },
-  { icon: "🌗", label: "I can find one half, and show it on a number line" },
-  { icon: "🍰", label: "I can find one fourth, and show it on a number line" },
+  { icon: "🌗", label: "I can name one half and one fourth" },
+  { icon: "📏", label: "I can show a fraction on a number line" },
   { icon: "⚖️", label: "I can tell which share is bigger" },
 ];

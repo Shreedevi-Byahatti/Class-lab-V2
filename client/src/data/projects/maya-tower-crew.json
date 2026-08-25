@@ -494,7 +494,7 @@
               "text": "Start with the greatest place, the hundreds.\n340 and 380 both have 3 hundreds.\nSo check the tens: 8 tens is greater than 4 tens.\n380 is greater.",
               "diagram": "pv-compare-340-380"
             },
-            "teacherNote": "WORKED EXAMPLE on 340 vs 380 (biggest place first). The quick check below uses a fresh pair."
+            "teacherNote": "WORKED EXAMPLE on 340 vs 380 (greatest place first). The quick check below uses a fresh pair."
           },
           {
             "type": "story",
@@ -502,7 +502,7 @@
             "say": "Inspector Sam built 260 and 290. Both have 2 hundreds (2 towers). Which is greater?",
             "imageDescription": "Sam the boy inspector in a white hard hat pointing between two tall orange buildings of almost the same height.",
             "image": "/tiny/tower/compare-two.jpg",
-            "teacherNote": "A quick teacher-with-child moment: read both numbers and start at the biggest place. Same towers, so the floors decide."
+            "teacherNote": "A quick teacher-with-child moment: read both numbers and start at the greatest place. Same towers, so the floors decide."
           },
           {
             "type": "question",
@@ -692,7 +692,7 @@
                 "label": "198",
                 "correct": false,
                 "feedback": "198 has bigger digits in the tens and ones, but start with the hundreds.",
-                "misconception": "compares the small places instead of the biggest place"
+                "misconception": "compares the small places instead of the greatest place"
               },
               {
                 "label": "They are the same",
