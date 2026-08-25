@@ -249,7 +249,7 @@
       "stageConfig": {
         "scene": "slicing",
         "slices": 2,
-        "orderText": "Cut **one** pizza into 2 equal halves 🍕"
+        "orderText": "Cut just one pizza into 2 equal halves 🍕"
       },
       "conceptIds": [
         "fractions",
