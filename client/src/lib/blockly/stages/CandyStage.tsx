@@ -62,6 +62,16 @@ export type CandyConfig = {
    *  Without this a single-phase step has no memory of the step before it and
    *  the child can rebuild the exact pair the lesson just marked wrong. */
   usedAlready?: number[][];
+  /** The order must be a REAL bond: something in BOTH jars. Without this a child
+   *  can mash one jar to the total and never make two parts at all, which is the
+   *  whole lesson. (0 and 5 is still a legitimate bond, and the create board still
+   *  celebrates it -- but a customer asking for a MIX is where two parts are taught.) */
+  requireBothParts?: boolean;
+  /** Make-a-ten: one jar must hold exactly ten before the rest goes in the other,
+   *  so the child performs the strategy the step exists to teach. */
+  requireTenPart?: boolean;
+  /** Overrides the derived second line under the order. */
+  orderHint?: string;
   /** Scaffold: child taps the total to finish "a + b = ?" before giving (predict + author). */
   askTotal?: boolean;
   maxPerTray?: number;
@@ -629,6 +639,12 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   // ── candy add / remove (the felt loop) ───────────────────────────────────
   /** The box is exactly full. Name the total and point at the button that
    *  finishes the bond, so "you cannot add more" is never a dead tap. */
+  /** The second line under the order: the COMPOSITION the order asks for. Stating
+   *  only the total let a child satisfy every customer by tapping one jar. */
+  const orderHint = config.orderHint ?? (
+    config.requireTenPart ? "Fill a whole TEN in one jar, then add the rest."
+      : config.requireBothParts ? "Use BOTH jars: some pink and some blue."
+        : null);
   const fullBoxMsg = () =>
     isCreate
       ? `That's ${target}! Tap "Add this way" to put it on your wall.`
@@ -687,6 +703,18 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     // finish "a + b = ?" before the box can be given.
     if (config.askTotal && !authored) {
       setFb({ tone: "coach", msg: `Finish the sentence! What do ${t1} and ${t2} make? Tap it above.` });
+      return;
+    }
+    // The composition the order asked for. Checked BEFORE the bond is banked, so a
+    // one-jar total is refused with the reason rather than quietly accepted.
+    if (config.requireBothParts && (t1 === 0 || t2 === 0)) {
+      setWiggle(t1 === 0 ? 1 : 2);
+      setFb({ tone: "coach", msg: `${first || "This order"} wants a MIX. Put some in the pink jar AND some in the blue jar.` });
+      return;
+    }
+    if (config.requireTenPart && t1 !== 10 && t2 !== 10) {
+      setWiggle(t1 >= t2 ? 1 : 2);
+      setFb({ tone: "coach", msg: `Fill a whole TEN in one jar first, then put the rest in the other jar.` });
       return;
     }
     const key = bondKey(t1, t2);
@@ -903,7 +931,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
               {/* ── order banner ── */}
               {target != null && (
                 <div className="absolute left-0 right-0 flex justify-center" style={{ top: 104, zIndex: 8, padding: "0 20px" }}>
-                  <div style={{ padding: "9px 26px", borderRadius: 999, background: "rgba(255,247,230,.94)", boxShadow: "0 3px 9px rgba(90,45,15,.24)", whiteSpace: "nowrap", maxWidth: "100%" }}>
+                  <div style={{ padding: "9px 26px", borderRadius: 999, background: "rgba(255,247,230,.94)", boxShadow: "0 3px 9px rgba(90,45,15,.24)", whiteSpace: "nowrap", maxWidth: "100%", textAlign: "center" }}>
                     <span style={{ fontSize: 25, fontWeight: 800, color: "#7a3b12" }}>
                       {isCreate
                         ? <>Show me the ways to make <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span>!</>
@@ -913,6 +941,9 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                             ? <>🔔 {first} needs exactly <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> candies</>
                             : <>🎯 Make exactly <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> candies</>}
                     </span>
+                    {orderHint && !isCreate && (
+                      <div style={{ fontSize: 16, fontWeight: 800, color: "#a8703a", marginTop: 1, textAlign: "center" }}>{orderHint}</div>
+                    )}
                   </div>
                 </div>
               )}

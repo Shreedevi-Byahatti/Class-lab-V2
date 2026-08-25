@@ -134,7 +134,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Bella wants a box of 5. Use two parts to make exactly 5.",
+      "instructions": "Bella wants a box of 5. Put some in the pink jar AND some in the blue jar.",
       "theory": {
         "title": "Bella's Candy Order",
         "body": "The first order of the festival.",
@@ -153,7 +153,8 @@
         "customer": "bella",
         "target": 5,
         "phases": 1,
-        "frame": 5
+        "frame": 5,
+        "requireBothParts": true
       },
       "conceptIds": [
         "number-bonds"
@@ -166,7 +167,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Bella's back for her little brother! Make 5 with a different pair of parts.",
+      "instructions": "Bella's back for her little brother! Make 5 a different way, using both jars.",
       "theory": {
         "title": "A different way!",
         "body": "One number, many boxes.",
@@ -230,7 +231,8 @@
             3
           ]
         ],
-        "doneText": "My brother will love his box! Thank you, Tiny!"
+        "doneText": "My brother will love his box! Thank you, Tiny!",
+        "requireBothParts": true
       },
       "conceptIds": [
         "number-bonds"
@@ -305,7 +307,8 @@
         "customer": "remy",
         "target": 10,
         "phases": 1,
-        "frame": 10
+        "frame": 10,
+        "requireBothParts": true
       },
       "conceptIds": [
         "number-bonds",
@@ -389,7 +392,7 @@
       "stageType": "candy",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Poppy needs 13! Fill a ten, then a few more makes it easy.",
+      "instructions": "Poppy needs 13! Fill a whole ten in one jar, then put the rest in the other.",
       "theory": {
         "title": "Poppy's big order",
         "body": "Numbers bigger than ten: make a ten first.",
@@ -458,7 +461,8 @@
         "phases": 1,
         "frame": 20,
         "doneText": "13! That is a whole ten and 3 more. 10 + 3 = 13.",
-        "tenOnly": true
+        "tenOnly": true,
+        "requireTenPart": true
       },
       "conceptIds": [
         "number-bonds",
