@@ -131,7 +131,7 @@ function ShopFrame({ title, tone = "ink", children }: { title: string; tone?: "i
           <div style={abs({ left: 24, top: 60, width: 46, height: 46, borderRadius: 46, background: "#fff4cf", opacity: .8 })} />
         </div>
         <div style={abs({ left: 690, top: 30, width: 260, height: 92, borderRadius: 14, background: "#fff6e6", boxShadow: "0 8px 0 rgba(150,90,40,.3), inset 0 0 0 5px #e0a86a", display: "grid", placeItems: "center" })}>
-          <div style={{ fontFamily: "ui-rounded,system-ui", fontWeight: 900, fontSize: 34, color: C.coral }}>🛍️ Tiny Mart</div>
+          <div style={{ fontFamily: "ui-rounded,system-ui", fontWeight: 900, fontSize: 30, color: C.coral }}>🛍️ Corner Store</div>
         </div>
         {/* shelves of stock */}
         {[74, 128].map((ty) => (
