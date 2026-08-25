@@ -38,7 +38,7 @@ export const BRIDGE_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #2a1a07 0%, #a5631a 50%, #e9a94e 115%)",
   },
   {
-    image: "/tiny/bridge/span-goal.jpg",
+    image: "/tiny/bridge/span-reach.jpg",
     caption: "Every gap is a different size. Use the right fractions to reach across!",
     narration: "",
     emoji: "🌉",
