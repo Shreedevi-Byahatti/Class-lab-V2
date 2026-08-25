@@ -133,7 +133,7 @@ export function ConceptBeatsPlayer({
   // house title clashed with the tomato/amber fraction figures. Derived from the
   // beats (no per-project hardcoding); coding lessons keep the mauve title.
   const fractionThemed = beats.some(
-    (b) => b?.explainer?.model || b?.explainer?.numberLine || ["numberLine", "pizza", "comparePizzas"].includes((b?.figure as { kind?: string })?.kind ?? ""),
+    (b) => b?.explainer?.model || b?.explainer?.numberLine || (b?.explainer as { grid?: unknown })?.grid || ["numberLine", "pizza", "comparePizzas", "decimalGrid"].includes((b?.figure as { kind?: string })?.kind ?? ""),
   );
   const titleAccent = fractionThemed ? "#b45309" : undefined;
 
@@ -244,10 +244,10 @@ export function ConceptBeatsPlayer({
   // Text-only beats (no image/scene/model/diagram/example/counter/points) must NOT
   // upscale into a huge block floating in an empty card — cap them near 1.0. Beats
   // with a visual anchor still grow to fill the board.
-  const _ex = beat?.explainer as (typeof beat)["explainer"] & { model?: unknown; diagram?: unknown; numberLine?: unknown; example?: unknown; counter?: unknown; points?: unknown[] } | undefined;
+  const _ex = beat?.explainer as (typeof beat)["explainer"] & { model?: unknown; diagram?: unknown; numberLine?: unknown; grid?: unknown; example?: unknown; counter?: unknown; points?: unknown[] } | undefined;
   const beatHasVisual = !!(
     beat?.image || beat?.scene || beat?.figure || beat?.recipe || beat?.options || beat?.interaction ||
-    _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.example || _ex?.counter || (_ex?.points?.length)
+    _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.grid || _ex?.example || _ex?.counter || (_ex?.points?.length)
   );
   const maxScale = beatHasVisual ? 1.6 : 1.2;
   const contentScale = classicFit && fitBox
@@ -854,7 +854,43 @@ function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: numbe
   );
 }
 
+/** One hundredths grid (Shop Counter · Grade-5 decimals) — the teaching figure.
+ *  One whole = 100 squares; a full COLUMN is a tenth (teal), a single square a
+ *  hundredth (coral). `value` is the shaded amount in hundredths (0.45 → 45).
+ *  Our warm shop palette, not the reference's blue. Fills column-major so a
+ *  tenth always reads as a whole column. */
+function OneDecimalGrid({ value, size = 140, showLabel = true }: { value: number; size?: number; showLabel?: boolean }) {
+  const v = Math.max(0, Math.min(100, value));
+  const tenths = Math.floor(v / 10), rem = v % 10;
+  const cell = Math.round((size - 6) / 10);
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(10, ${cell}px)`, gridAutoRows: `${cell}px`, gap: 1, background: "#caa877", padding: 3, borderRadius: 8, boxShadow: "0 5px 0 rgba(120,70,30,.22)" }}>
+        {Array.from({ length: 100 }).map((_, i) => {
+          const col = i % 10, row = Math.floor(i / 10);
+          const isTenth = col < tenths, isHund = col === tenths && row < rem;
+          return <div key={i} style={{ background: isTenth ? "#1f9e86" : isHund ? "#f0603c" : "#fff8ee" }} />;
+        })}
+      </div>
+      {showLabel ? <div className="font-extrabold tabular-nums" style={{ fontSize: 20, color: "#cf4322", lineHeight: 1 }}>{(v / 100).toFixed(2)}</div> : null}
+    </div>
+  );
+}
+/** The decimal-grid figure: one grid, or two side by side (0.5 vs 0.45, 0.6 vs
+ *  0.06) so the values are told apart by shaded area, the way the reference set
+ *  teaches "compare by area, not by digit count." */
+function DecimalGridFig({ value, compare, size = 140, showLabel = true }: { value: number; compare?: number; size?: number; showLabel?: boolean }) {
+  if (compare == null) return <OneDecimalGrid value={value} size={size} showLabel={showLabel} />;
+  return (
+    <div className="flex items-start justify-center gap-6">
+      <OneDecimalGrid value={value} size={size} showLabel={showLabel} />
+      <OneDecimalGrid value={compare} size={size} showLabel={showLabel} />
+    </div>
+  );
+}
+
 function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
+  if (figure.kind === "decimalGrid") return <DecimalGridFig value={figure.value} compare={figure.compare} size={compact ? 118 : 140} showLabel={figure.showLabel !== false} />;
   if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
   if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
   if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} />;
@@ -1194,6 +1230,7 @@ export function ExplainerSlide({
   blocks,
   model,
   numberLine,
+  grid,
   example,
   counter,
   accent,
@@ -1215,6 +1252,7 @@ export function ExplainerSlide({
   blocks?: unknown;
   model?: { n: number; m?: number; word?: string };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+  grid?: { value: number; compare?: number };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
   counter?: { label: string; n?: number };
 }) {
@@ -1277,6 +1315,14 @@ export function ExplainerSlide({
       ) : numberLine ? (
         <div className="flex justify-center w-full">
           <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={280} />
+        </div>
+      ) : null}
+
+      {/* the hundredths grid (Shop Counter decimals): the shaded figure that makes
+          "a decimal is a fraction of a hundred" visible before the game. */}
+      {grid ? (
+        <div className="flex justify-center w-full">
+          <DecimalGridFig value={grid.value} compare={grid.compare} size={grid.compare != null ? 132 : 152} />
         </div>
       ) : null}
 

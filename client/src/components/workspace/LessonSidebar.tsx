@@ -109,6 +109,7 @@ export type LessonTaskTheory = {
       | { kind: "handBond"; whole: number; a: number; b: number }
       | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
       | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
+      | { kind: "decimalGrid"; value: number; compare?: number; showLabel?: boolean }
       | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
   };
 };
@@ -139,6 +140,9 @@ export type LessonTheoryBeat = {
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
     numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+    /** A hundredths grid (Shop Counter decimals): shade `value`/100; optional
+     *  `compare` draws a second grid beside it (0.5 vs 0.45). */
+    grid?: { value: number; compare?: number };
     example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
     counter?: { label: string; n?: number };
   };
@@ -164,6 +168,7 @@ export type LessonTheoryBeat = {
     | { kind: "handBond"; whole: number; a: number; b: number }
     | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
     | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
+    | { kind: "decimalGrid"; value: number; compare?: number; showLabel?: boolean }
     | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose

@@ -112,6 +112,7 @@
             "type": "concept",
             "explainer": {
               "term": "Example: 0.3 = 3/10",
+              "grid": { "value": 30 },
               "text": "To show 0.3, shade 3 whole columns. That is 3 tenths, or 3/10 of the grid. In money it is $0.30, which is 3 dimes. Same amount, three ways to say it.",
               "points": [
                 "Shade 3 columns = 3 tenths = 3/10",
@@ -158,6 +159,7 @@
             "type": "concept",
             "explainer": {
               "term": "Example: 0.45 = 45/100",
+              "grid": { "value": 45 },
               "text": "0.45 is 4 tenths and 5 hundredths. Shade 4 whole columns, then 5 more single squares. That is 45 squares out of 100, the fraction 45/100. In money it is $0.45: 4 dimes and 5 pennies.",
               "points": [
                 "4 columns + 5 squares = 45 squares",
@@ -192,6 +194,7 @@
             "type": "concept",
             "explainer": {
               "term": "0.5 is one half ½",
+              "grid": { "value": 50 },
               "text": "Shade 5 of the 10 columns and you have shaded exactly half the grid. So 0.5 is 5 tenths, which is 5/10, which is one half. This is why 0.50 of a dollar is 50 cents, half a dollar.",
               "points": [
                 "0.5 = 5 tenths = 5/10 = 1/2",
@@ -245,6 +248,7 @@
             "type": "question",
             "caption": "What fraction is **0.7**?",
             "say": "0.7 means 7 tenths. What fraction is that?",
+            "figure": { "kind": "decimalGrid", "value": 70 },
             "options": [
               { "label": "7/10", "correct": true, "feedback": "Yes! 0.7 is 7 tenths, which is 7/10. Seven columns of the grid." },
               { "label": "7/100", "correct": false, "feedback": "7/100 would be just 7 single squares, that is 0.07. 0.7 is 7 whole columns, 7/10.", "misconception": "confuses tenths with hundredths" },
@@ -255,6 +259,7 @@
             "type": "question",
             "caption": "Which is MORE: **0.5** or **0.45**?",
             "say": "Think about the grid. Which one shades more?",
+            "figure": { "kind": "decimalGrid", "value": 50, "compare": 45 },
             "options": [
               { "label": "0.45 is more", "correct": false, "feedback": "0.45 has more digits, but it only shades 4 columns and a bit. 0.5 shades 5 whole columns, so 0.5 is more.", "misconception": "thinks more digits means more" },
               { "label": "0.5 is more", "correct": true, "feedback": "Yes! 0.5 shades 5 whole columns, 0.45 shades 4 columns and 5 squares. 0.5 is more. This is the trap from the start, and you got it." },
@@ -265,6 +270,7 @@
             "type": "question",
             "caption": "**0.3 and 0.30 are the same.**",
             "say": "True or false? Think about the grid.",
+            "figure": { "kind": "decimalGrid", "value": 30, "compare": 30 },
             "options": [
               { "label": "True", "correct": true, "feedback": "Yes! Both shade the same 3 columns. The 0 on the end of 0.30 adds no hundredths, so 0.3 = 0.30." },
               { "label": "False", "correct": false, "feedback": "They shade the exact same 3 columns. A zero on the very end adds nothing, so 0.3 = 0.30.", "misconception": "thinks a longer decimal must be different" }
@@ -274,6 +280,7 @@
             "type": "question",
             "caption": "The grid has **50 squares shaded**. What decimal is that?",
             "say": "50 out of 100 squares.",
+            "figure": { "kind": "decimalGrid", "value": 50, "showLabel": false },
             "options": [
               { "label": "0.50", "correct": true, "feedback": "Yes! 50 out of 100 is 50 hundredths, which is 0.50, and that is one half." },
               { "label": "0.05", "correct": false, "feedback": "0.05 is only 5 squares. 50 squares is half the grid, 0.50.", "misconception": "misplaces the digits after the point" },

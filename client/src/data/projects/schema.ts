@@ -907,6 +907,11 @@ const TheoryFigure = z.union([
   // An illustrated, animated objective / recap board (Tiny's Candy Shop bookends):
   // the night's ideas as pictured rows — a graphical replacement for the flat
   // "Today you'll learn / learned" text slides.
+  // A 10×10 hundredths grid (Shop Counter decimals): `value` shaded of 100
+  // (0.45 → 45); optional `compare` draws a second grid (0.5 vs 0.45). Tenths are
+  // whole columns, hundredths single squares. `showLabel:false` hides the numeral
+  // (used when the value IS the answer to the question).
+  z.object({ kind: z.literal("decimalGrid"), value: z.number().int().min(0).max(100), compare: z.number().int().min(0).max(100).optional(), showLabel: z.boolean().optional() }),
   z.object({ kind: z.literal("placeValue"), hundreds: z.number().int().min(0).max(9), tens: z.number().int().min(0).max(9), ones: z.number().int().min(0).max(9) }),
   z.object({ kind: z.literal("placeChart"), hundreds: z.number().int().min(0).max(9).optional(), tens: z.number().int().min(0).max(9).optional(), ones: z.number().int().min(0).max(9).optional(), worth: z.boolean().optional() }),
   z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]), board: z.enum(["candy", "tower"]).optional() }),
@@ -981,6 +986,9 @@ const TheoryBeat = z.object({
             .max(2),
         })
         .optional(),
+      /** A hundredths grid teaching figure (Shop Counter decimals): shade
+       *  `value`/100; optional `compare` draws a second grid (0.5 vs 0.45). */
+      grid: z.object({ value: z.number().int().min(0).max(100), compare: z.number().int().min(0).max(100).optional() }).strict().optional(),
       example: z
         .object({
           title: z.string().optional(),
