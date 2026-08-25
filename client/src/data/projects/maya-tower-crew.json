@@ -335,7 +335,7 @@
               {
                 "label": "Yes, it becomes 40",
                 "correct": false,
-                "feedback": "The 6 rooms are still there. 406 has 4 hundreds, 0 tens and 6 ones.",
+                "feedback": "The 6 rooms did not go anywhere. Look again at what the 0 is holding open.",
                 "misconception": "drops the zero and loses the hundreds"
               }
             ],
@@ -462,7 +462,7 @@
               {
                 "label": "No, the 3 in 130 has greater value",
                 "correct": false,
-                "feedback": "Look again. In 340 the 3 is hundreds, worth 300. In 130 the 3 is tens, worth 30.",
+                "feedback": "Look again at WHERE each 3 sits. Which one is further to the left?",
                 "misconception": "ignores which place is bigger"
               }
             ],
