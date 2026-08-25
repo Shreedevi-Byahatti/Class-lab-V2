@@ -180,13 +180,13 @@
             "caption": "Bella's back with a box for her **little brother**! 🐻",
             "say": "Bella loved her box so much, she's back, this time for her little brother! He wants 5 candies too, but a brand NEW way so his box feels special. Help Bella make 5 a different way.",
             "image": "/tiny/candy/different-way.jpg",
-            "teacherNote": "Bella is ordering a second box, now for her little brother, made a different way. There is no wrong split, but encourage a NEW mix: if they made 2 and 3 before, try 4 and 1. One box to fill this time.",
+            "teacherNote": "Bella is ordering a second box, now for her little brother, made a different way. Her first box was 2 and 3, so that pair is closed: they need a NEW pair with some in each jar, like 1 and 4. One box to fill this time.",
             "imageDescription": "Bella Bear's little brother pouting and pointing at his own empty candy box beside Bella's full one, wanting his OWN box of 5 made a different way; Tiny reassures him with a smile."
           },
           {
             "type": "concept",
             "caption": "One number, **many** ways! 🌈",
-            "say": "A number has many ways to make it! For 5: an empty jar and 5, or 1 and 4, or 2 and 3. And what about 3 and 2? That is the SAME pair as 2 and 3, just swapped, so it is not a NEW way. A new way needs a different PAIR.",
+            "say": "A number has many ways to make it! For 5: 1 and 4, or 2 and 3. And what about 3 and 2? That is the SAME pair as 2 and 3, just swapped, so it is not a NEW way. A new way needs a different PAIR.",
             "figure": {
               "kind": "bondStaircase",
               "whole": 5,
@@ -264,14 +264,14 @@
           {
             "type": "concept",
             "caption": "🎵 The **friends of ten**!",
-            "say": "Ten has special friends. Sing them like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5! See the pattern? One part goes up by 1 and the other goes down by 1. And 6 and 4 is the SAME pair as 4 and 6, just swapped, so it is not a new way. Knowing the friends of ten helps you build every big number tonight.",
+            "say": "Ten has special friends. Sing them like a song: 0 and 10, 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5! See the pattern? One part goes up by 1 and the other goes down by 1. And 6 and 4 is the SAME pair as 4 and 6, just swapped, so it is not a new way. Knowing the friends of ten helps you build every big number tonight.",
             "figure": {
               "kind": "bondStaircase",
               "whole": 10,
               "filled": 6,
               "caption": "One whole, many pairs of parts: part + part = whole.\n4 and 6 is the same pair as 6 and 4."
             },
-            "teacherNote": "Teach the friends of ten. Say them together like a song: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. Point at the +1 / -1 marks on the staircase: one part goes UP by one while the other goes DOWN by one. That is why the list is complete. If a child offers 6 and 4 after 4 and 6, say it is the same pair swapped, not a new one."
+            "teacherNote": "Teach the friends of ten. Say them together like a song, starting at the top rung: 0 and 10, 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5. That is every rung on the staircase. Point at the +1 / -1 marks on the staircase: one part goes UP by one while the other goes DOWN by one. That is why the list is complete. If a child offers 6 and 4 after 4 and 6, say it is the same pair swapped, not a new one."
           },
           {
             "type": "question",
@@ -500,14 +500,14 @@
           {
             "type": "concept",
             "caption": "Find **all the pairs** that make your number! 🏆",
-            "say": "A number's family is EVERY pair of parts that makes it. Even an empty jar counts, an empty jar and 5 still makes 5! Go IN ORDER so you know you found them all: 0 and 5, 1 and 4, 2 and 3. Remember, 3 and 2 is the SAME pair as 2 and 3. When your wall is full, you win!",
+            "say": "A number's family is EVERY pair of parts that makes it. Even an empty jar counts, an empty jar and 5 still makes 5! Go IN ORDER so you know you found them all. If you pick 5, that is 0 and 5, then 1 and 4, then 2 and 3. Remember, 3 and 2 is the SAME pair as 2 and 3. When your wall is full, you win!",
             "figure": {
               "kind": "bondStaircase",
               "whole": 5,
               "filled": 3,
               "caption": "One whole, many pairs of parts: part + part = whole.\n3 and 2 is the same pair as 2 and 3."
             },
-            "teacherNote": "Teach them to find the ways in order so none are missed: 0 and 5, 1 and 4, 2 and 3. Remind them an empty jar counts as a way, and that swapping the two parts (3 and 2 after 2 and 3) is the same pair, not a new one. When the wall is full, they win."
+            "teacherNote": "Teach them to find the ways in order so none are missed. For 5 that is 0 and 5, 1 and 4, 2 and 3; for 6 add 3 and 3; for 7 it is 0 and 7 up to 3 and 4. Remind them an empty jar counts as a way, and that swapping the two parts (3 and 2 after 2 and 3) is the same pair, not a new one. When the wall is full, they win."
           }
         ]
       },
