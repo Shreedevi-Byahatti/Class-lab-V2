@@ -220,7 +220,7 @@
           },
           {
             "type": "story",
-            "caption": "Now run the crane and build **100**: 10 floors! 🏗️",
+            "caption": "Now run the crane and build **100**! 🏗️",
             "say": "Your turn on the crane! Add floors, that's tens. The 10th floor makes a whole tower, a whole hundred!",
             "imageDescription": "A tall finished orange tower of ten floors with families waving from the windows, a crane hook above, sparkles.",
             "image": "/tiny/tower/tall-tower.jpg",
