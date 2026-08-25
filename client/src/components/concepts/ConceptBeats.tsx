@@ -15,7 +15,7 @@ import { TowerLearnBoard } from "./TowerLearnBoard";
 import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { OptImage } from "@/components/shared/OptImage";
-import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
+import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
@@ -128,6 +128,15 @@ export function ConceptBeatsPlayer({
   const pickedStriker = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.strikerSheet : undefined));
   // Bump this when a question is answered so the panel re-reads durable state.
   const [, forceSync] = useState(0);
+
+  // A fraction lesson (any beat uses a fraction figure) gets a WARM title accent
+  // on its explainer slides so the whole card reads in one palette — the purple
+  // house title clashed with the tomato/amber fraction figures. Derived from the
+  // beats (no per-project hardcoding); coding lessons keep the mauve title.
+  const fractionThemed = beats.some(
+    (b) => b?.explainer?.model || b?.explainer?.numberLine || ["numberLine", "pizza", "comparePizzas"].includes((b?.figure as { kind?: string })?.kind ?? ""),
+  );
+  const titleAccent = fractionThemed ? "#b45309" : undefined;
 
   // One MCQ pick. Persist the selection to telemetry (student sessions only ,
   // a teacher reviewing in sandbox shouldn't pollute the kid's data), record
@@ -362,7 +371,7 @@ export function ConceptBeatsPlayer({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
-            <ExplainerSlide {...beat.explainer} />
+            <ExplainerSlide {...beat.explainer} accent={titleAccent} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -923,8 +932,33 @@ export function QuestionFigure({ figure, compact }: { figure: NonNullable<Lesson
     );
   }
   if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} size={132} />;
-  if (figure.kind === "numberLine") return <NumberLine ticks={figure.ticks} marks={figure.marks} width={300} />;
+  if (figure.kind === "numberLine") return <NumberLineFigure ticks={figure.ticks} marks={figure.marks} width={compact ? 208 : 300} />;
   return null;
+}
+
+/** Renders a `numberLine` figure in the chunky filled style (NumberLineFill).
+ *  One mark → a single bar; two-or-more marks → stacked bars sharing a 0→1 axis
+ *  (equivalence reads as equal-length bars, comparison as different lengths) —
+ *  the Duolingo pattern-row layout, in our warm fraction palette. */
+function NumberLineFigure({ ticks, marks, width = 300 }: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[]; width?: number }) {
+  // Numerals live ABOVE the track (0/1 + the value over its marker), so no
+  // right-side labels: one line per mark, stacked. Two marks stack as two lines
+  // (equivalence reads as equal-length fills, comparison as different lengths).
+  if (!marks || marks.length <= 1) {
+    const mk = marks?.[0];
+    return (
+      <div className="flex justify-center" style={{ width, maxWidth: "100%" }}>
+        <NumberLineFill n={mk?.n ?? ticks} m={mk?.m ?? 0} label={mk?.label} state={mk ? "set" : "empty"} width={width} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 items-center" style={{ width, maxWidth: "100%" }}>
+      {marks.map((mk, i) => (
+        <NumberLineFill key={i} n={mk.n} m={mk.m} label={mk.label} state="set" width={width} />
+      ))}
+    </div>
+  );
 }
 
 export function QuestionPanel({
@@ -979,8 +1013,12 @@ export function QuestionPanel({
   const chosenOpt = chosen != null ? opts[chosen] : null;
   const gotItRight = !!chosenOpt?.correct;
   const locked = gotItRight || revealed;
-  // ≤3 options → a single vertical column; 4 → a 2×2 grid.
-  const twoCol = opts.length >= 4;
+  // Layout: text-only questions keep a single vertical column. Questions WITH a
+  // figure/image pack the options into 2 columns (AB / CD, or AB / C with the
+  // odd one spanning) so a tall figure + 3-4 options still fit the card without
+  // pushing the last option off the bottom. 4+ options are always a 2-col grid.
+  const hasVisual = !!(beat.figure || beat.blocks || beat.image);
+  const twoCol = opts.length >= 4 || (hasVisual && opts.length >= 3);
 
   const pick = (i: number) => {
     if (locked) return;
@@ -1037,7 +1075,7 @@ export function QuestionPanel({
           question inside the fit-box formula; Learn beats keep the full size. */}
       {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
-        {order.map((i) => {
+        {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
           const o = opts[i];
@@ -1046,13 +1084,16 @@ export function QuestionPanel({
           const showState = chosen === i || (revealed && o.correct);
           const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
           const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          // In a 2-col grid with an odd count, the last option spans both columns
+          // (AB / C) so it stays centered and balanced instead of half-empty.
+          const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
           return (
             <button
               key={i}
               type="button"
               disabled={locked}
               onClick={() => pick(i)}
-              className="rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default"
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
               style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
             >
               <span className="flex items-start gap-2">
@@ -1207,9 +1248,13 @@ export function ExplainerSlide({
   numberLine,
   example,
   counter,
+  accent,
 }: {
   term?: string;
   text: string;
+  /** Title colour override (fraction lessons pass a warm accent so the title
+   *  matches the figures; undefined keeps the mauve house colour). */
+  accent?: string;
   points?: string[];
   /** "journey" renders points as a horizontal road strip (World Cup recap). */
   pointsLayout?: string;
@@ -1234,7 +1279,7 @@ export function ExplainerSlide({
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {/* pre-line: an authored line break becomes a real one. The review asked
@@ -1272,7 +1317,7 @@ export function ExplainerSlide({
       {model && numberLine ? (
         <div className="flex items-center justify-center gap-5 flex-wrap">
           <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={104} labelParts />
-          <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+          <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
         </div>
       ) : model ? (
         <div className="flex items-center justify-center gap-5">
@@ -1282,12 +1327,12 @@ export function ExplainerSlide({
               <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
               {word ? <span className="font-bold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
             </div>
-            <FractionBar n={model.n} m={mm} showEnds width={210} />
+            <FractionBar n={model.n} m={mm} showLabel={false} width={210} />
           </div>
         </div>
       ) : numberLine ? (
         <div className="flex justify-center w-full">
-          <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={280} />
+          <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={280} />
         </div>
       ) : null}
 

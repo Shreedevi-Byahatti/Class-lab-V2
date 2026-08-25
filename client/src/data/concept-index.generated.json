@@ -90,6 +90,68 @@
     ]
   },
   {
+    "id": "bridge-builder",
+    "tasks": [
+      {
+        "id": "what-is-a-fraction",
+        "conceptIds": [
+          "equal-parts",
+          "fractions"
+        ]
+      },
+      {
+        "id": "equivalent-planks",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "planks-check",
+        "conceptIds": [
+          "equal-parts",
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "compare-numerator-teach",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "benchmark-teach",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "sort-check",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "add-teach",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "subtract-teach",
+        "conceptIds": [
+          "subtract-like-fractions"
+        ]
+      },
+      {
+        "id": "inspector-check",
+        "conceptIds": [
+          "add-like-fractions",
+          "subtract-like-fractions"
+        ]
+      }
+    ]
+  },
+  {
     "id": "candy-shop-combos",
     "tasks": [
       {

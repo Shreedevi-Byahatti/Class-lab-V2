@@ -21,6 +21,7 @@
  */
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+import { FD, NL_COLORS } from "@/lib/fractions/FractionDiagrams";
 import { useStore } from "@/store";
 
 export const INK = "#2b3350";
@@ -1145,9 +1146,330 @@ function PvPlaces() {
   );
 }
 
+/* ─── fraction operations (G4) — animated 0..1 bars in the number-line kit ────
+ *  Three looping teaching bars for equivalence / add / subtract. They reuse the
+ *  fraction kit's palette (NL_COLORS: cream track, tomato fill, green "correct",
+ *  red "incorrect") so a child sees the SAME colours here as on every number
+ *  line and puzzle board. Modest single-bar figures (~340px) that sit in a
+ *  text-forward ExplainerSlide slot — the motion carries the idea, so each is a
+ *  clean 0..1 bar, not a dense scene. CSS-only loops (no reduced-motion guard,
+ *  house policy — the motion IS the lesson). */
+
+// shared bar geometry (design space; the whole 340px Frame renders at natural
+// size in the centred card). One bar spans FB_X → FB_X+FB_W.
+const FB_X = 30, FB_W = 280, FB_Y = 60, FB_H = 40;
+
+/** The n-1 equal cut lines across the whole bar, drawn ON TOP of any fill so a
+ *  filled length visibly reads as `n` equal pieces (the teaching point of every
+ *  one of these). */
+function FracDividers({ n }: { n: number }) {
+  const cw = FB_W / n;
+  return (
+    <>
+      {Array.from({ length: n - 1 }, (_, i) => {
+        const px = FB_X + cw * (i + 1);
+        return <line key={i} x1={px} y1={FB_Y} x2={px} y2={FB_Y + FB_H} stroke={FD.ink} strokeWidth={1.4} opacity={0.5} />;
+      })}
+    </>
+  );
+}
+
+/** The 0 and 1 endpoint numerals under the bar. */
+function FracEnds() {
+  return (
+    <g textAnchor="middle" fontSize={12} fontWeight={800} fill={FD.ink}>
+      <text x={FB_X} y={FB_Y + FB_H + 20}>0</text>
+      <text x={FB_X + FB_W} y={FB_Y + FB_H + 20}>1</text>
+    </g>
+  );
+}
+
+/** Keyframes for the three fraction bars. Cross-fades and grows/slides that
+ *  loop cleanly (each cycle ends back at its own start). Injected per-diagram
+ *  via a local <style> (one mounts at a time, so duplicate tags are harmless). */
+const FRAC_KEYFRAMES = `
+@keyframes eq-p1 { 0%,26% { opacity:1 } 34%,92% { opacity:0 } 100% { opacity:1 } }
+@keyframes eq-p2 { 0%,26% { opacity:0 } 34%,59% { opacity:1 } 67%,100% { opacity:0 } }
+@keyframes eq-p3 { 0%,59% { opacity:0 } 67%,92% { opacity:1 } 100% { opacity:0 } }
+@keyframes add-a { 0% { transform:scaleX(0) } 8% { transform:scaleX(1) } 94% { transform:scaleX(1) } 100% { transform:scaleX(0) } }
+@keyframes add-b { 0%,34% { transform:scaleX(0) } 44% { transform:scaleX(1) } 94% { transform:scaleX(1) } 100% { transform:scaleX(0) } }
+@keyframes add-l1 { 0% { opacity:0 } 8%,34% { opacity:1 } 42%,100% { opacity:0 } }
+@keyframes add-l2 { 0%,40% { opacity:0 } 46%,92% { opacity:1 } 98%,100% { opacity:0 } }
+@keyframes add-plus { 0%,40% { opacity:0 } 48%,92% { opacity:1 } 98%,100% { opacity:0 } }
+@keyframes sub-go { 0%,38% { opacity:1; transform:translateX(0) } 52% { opacity:0; transform:translateX(26px) } 88% { opacity:0; transform:translateX(26px) } 94% { opacity:0; transform:translateX(0) } 100% { opacity:1; transform:translateX(0) } }
+@keyframes sub-l1 { 0%,38% { opacity:1 } 48%,92% { opacity:0 } 100% { opacity:1 } }
+@keyframes sub-l2 { 0%,46% { opacity:0 } 54%,86% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes sub-tag { 0%,38% { opacity:0; transform:scale(.5) } 46% { opacity:1; transform:scale(1.12) } 52%,84% { opacity:1; transform:scale(1) } 92% { opacity:0; transform:scale(.9) } 100% { opacity:0; transform:scale(.5) } }
+`;
+
+const FILL_ORIGIN: CSSProperties = { transformBox: "fill-box", transformOrigin: "left" };
+const CENTER_ORIGIN: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
+
+/** EQUIVALENCE: one bar, the SAME filled length (left half, tomato) held constant
+ *  while the cut re-slices 1/2 → 2/4 → 4/8. More dividers, identical fill — the
+ *  three fractions are the same amount. Loops ~4.5s. */
+function EquivRecutDiagram() {
+  const halfW = FB_W / 2;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the constant filled length — never changes, only the cut does */}
+        <rect x={FB_X} y={FB_Y} width={halfW} height={FB_H} fill={NL_COLORS.set} />
+        <g style={{ animation: "eq-p1 4.5s ease-in-out infinite" }}><FracDividers n={2} /></g>
+        <g style={{ animation: "eq-p2 4.5s ease-in-out infinite" }}><FracDividers n={4} /></g>
+        <g style={{ animation: "eq-p3 4.5s ease-in-out infinite" }}><FracDividers n={8} /></g>
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* current fraction (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "eq-p1 4.5s ease-in-out infinite" }}>1/2</text>
+          <text x={170} y={35} style={{ animation: "eq-p2 4.5s ease-in-out infinite" }}>2/4</text>
+          <text x={170} y={35} style={{ animation: "eq-p3 4.5s ease-in-out infinite" }}>4/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>Same length. More pieces.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** ADD: a 0..1 bar in eighths. 3 pieces fill (3/8, tomato), pause, then 2 more
+ *  fill on (green, +2/8) to land on 5/8. The bottom number (8) never changes —
+ *  only the top counts up. Loops ~5s. */
+function AddCombineDiagram() {
+  const n = 8, cw = FB_W / n;
+  const threeW = cw * 3, twoW = cw * 2, twoStart = FB_X + threeW;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the first 3/8 grow in */}
+        <rect x={FB_X} y={FB_Y} width={threeW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "add-a 5s ease-in-out infinite", ...FILL_ORIGIN }} />
+        {/* the added 2/8 grow in after a pause */}
+        <rect x={twoStart} y={FB_Y} width={twoW} height={FB_H} fill={NL_COLORS.correct} style={{ animation: "add-b 5s ease-in-out infinite", ...FILL_ORIGIN }} />
+        <text x={twoStart + twoW / 2} y={FB_Y + FB_H / 2 + 4} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#fff" style={{ animation: "add-plus 5s ease-in-out infinite" }}>+2/8</text>
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* running total (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25}>
+          <text x={170} y={35} fill={NL_COLORS.set} style={{ animation: "add-l1 5s ease-in-out infinite" }}>3/8</text>
+          <text x={170} y={35} fill={FD.ink} style={{ animation: "add-l2 5s ease-in-out infinite" }}>5/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>The bottom stays 8.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** SUBTRACT ("how much more"): a 0..1 bar in TENTHS filled to 9/10 (tomato). The
+ *  6/10 already there slide out and fade, leaving 3/10 — i.e. 9/10 take away 6/10
+ *  is 3/10, the amount still needed. Matches the step (9/10 − 6/10). Loops ~5s. */
+function SubTakeawayDiagram() {
+  const n = 10, cw = FB_W / n;
+  const stayW = cw * 3, goW = cw * 6, goStart = FB_X + stayW;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the 3/10 that stay */}
+        <rect x={FB_X} y={FB_Y} width={stayW} height={FB_H} fill={NL_COLORS.set} />
+        {/* the 6/10 taken away — slide right and fade out */}
+        <rect x={goStart} y={FB_Y} width={goW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "sub-go 5s ease-in-out infinite", ...CENTER_ORIGIN }} />
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* the take-away amount pops as the pieces leave */}
+        <g style={{ animation: "sub-tag 5s ease-in-out infinite", ...CENTER_ORIGIN }}>
+          <TagPill cx={goStart + goW / 2} y={44} label="− 6/10" color={NL_COLORS.incorrect} fs={11} />
+        </g>
+        {/* current value (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={24}>
+          <text x={96} y={35} fill={NL_COLORS.set} style={{ animation: "sub-l1 5s ease-in-out infinite" }}>9/10</text>
+          <text x={96} y={35} fill={FD.ink} style={{ animation: "sub-l2 5s ease-in-out infinite" }}>3/10</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>9/10 take away 6/10 leaves 3/10.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** UNIT FRACTION: a bar in fourths where the four 1/4 pieces light up one by
+ *  one (tomato), the running count crossfading 1/4 → 2/4 → 3/4 → 4/4. Teaches
+ *  "one part is 1/4 (a unit fraction), the top number counts the parts". ~5.5s. */
+function UnitFractionDiagram() {
+  const n = 4, cw = FB_W / n;
+  return (
+    <Frame w={340} h={152}>
+      <style>{`
+        @keyframes uf-q1 {0%,3%{opacity:0}9%,100%{opacity:1}}
+        @keyframes uf-q2 {0%,27%{opacity:0}33%,100%{opacity:1}}
+        @keyframes uf-q3 {0%,51%{opacity:0}57%,100%{opacity:1}}
+        @keyframes uf-q4 {0%,75%{opacity:0}81%,100%{opacity:1}}
+        @keyframes uf-l1 {0%,3%{opacity:0}9%,26%{opacity:1}32%,100%{opacity:0}}
+        @keyframes uf-l2 {0%,27%{opacity:0}33%,50%{opacity:1}56%,100%{opacity:0}}
+        @keyframes uf-l3 {0%,51%{opacity:0}57%,74%{opacity:1}80%,100%{opacity:0}}
+        @keyframes uf-l4 {0%,75%{opacity:0}81%,97%{opacity:1}100%{opacity:0}}
+      `}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q1 5.5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q2 5.5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw * 2} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q3 5.5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw * 3} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q4 5.5s ease-in-out infinite" }} />
+        <text x={FB_X + cw / 2} y={FB_Y + FB_H / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={900} fill="#fff">1/4</text>
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "uf-l1 5.5s ease-in-out infinite" }}>1/4</text>
+          <text x={170} y={35} style={{ animation: "uf-l2 5.5s ease-in-out infinite" }}>2/4</text>
+          <text x={170} y={35} style={{ animation: "uf-l3 5.5s ease-in-out infinite" }}>3/4</text>
+          <text x={170} y={35} style={{ animation: "uf-l4 5.5s ease-in-out infinite" }}>4/4</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>One part is 1/4. The top counts the parts.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** EQUAL vs UNEQUAL (the misconception): two stacked bars. The top is cut into
+ *  fair fourths (✓); the bottom into ragged, unequal pieces (✗) — a fraction only
+ *  works when the parts are EQUAL. Static (the contrast is the teaching). */
+function EqualVsUnequalDiagram() {
+  const n = 4, cw = FB_W / n;
+  const topY = 34, botY = 92, h = 32;
+  const segs = [0.16, 0.42, 0.13, 0.29];
+  const uDiv: number[] = [];
+  let acc = 0;
+  for (let i = 0; i < segs.length - 1; i++) { acc += segs[i]; uDiv.push(FB_X + FB_W * acc); }
+  return (
+    <Frame w={340} h={152}>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        {/* equal fourths */}
+        <text x={FB_X} y={topY - 7} fontSize={11.5} fontWeight={800} fill={NL_COLORS.correct} textAnchor="start">Equal parts = real fourths</text>
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill={NL_COLORS.set} opacity={0.9} />
+        {Array.from({ length: n - 1 }, (_, i) => <line key={i} x1={FB_X + cw * (i + 1)} y1={topY} x2={FB_X + cw * (i + 1)} y2={topY + h} stroke="#fff" strokeWidth={2} />)}
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + FB_W + 11} y={topY + h / 2 + 6} fontSize={17} fontWeight={900} fill={NL_COLORS.correct}>✓</text>
+        {/* ragged, unequal pieces */}
+        <text x={FB_X} y={botY - 7} fontSize={11.5} fontWeight={800} fill={NL_COLORS.incorrect} textAnchor="start">Unequal pieces = NOT fourths</text>
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill={NL_COLORS.incorrect} opacity={0.28} />
+        {uDiv.map((x, i) => <line key={i} x1={x} y1={botY} x2={x} y2={botY + h} stroke={NL_COLORS.incorrect} strokeWidth={2} opacity={0.7} />)}
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + FB_W + 11} y={botY + h / 2 + 6} fontSize={17} fontWeight={900} fill={NL_COLORS.incorrect}>✗</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** COMPARE (same numerator): two stacked bars from the SAME whole — 2/3 (thirds,
+ *  tomato) above 2/5 (fifths, faded). Same 2 on top, but fifths are smaller, so
+ *  2/5 falls short of the dashed line dropped from 2/3's end. ~ static. */
+function ComparePartsDiagram() {
+  const topY = 42, botY = 94, h = 30;
+  const w3 = FB_W / 3, w5 = FB_W / 5;
+  const fillA = w3 * 2, fillB = w5 * 2;
+  return (
+    <Frame w={340} h={152}>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <text x={170} y={24} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={FD.ink} opacity={0.75}>Same top number — 2/3 reaches farther</text>
+        {/* 2/3 (longer) */}
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={topY} width={fillA} height={h} fill={NL_COLORS.set} />
+        {Array.from({ length: 2 }, (_, i) => <line key={i} x1={FB_X + w3 * (i + 1)} y1={topY} x2={FB_X + w3 * (i + 1)} y2={topY + h} stroke="#fff" strokeWidth={2} />)}
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + fillA + 8} y={topY + h / 2 + 5} fontSize={16} fontWeight={900} fill={NL_COLORS.set}>2/3</text>
+        {/* 2/5 (shorter) */}
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={botY} width={fillB} height={h} fill={NL_COLORS.set} opacity={0.5} />
+        {Array.from({ length: 4 }, (_, i) => <line key={i} x1={FB_X + w5 * (i + 1)} y1={botY} x2={FB_X + w5 * (i + 1)} y2={botY + h} stroke="#fff" strokeWidth={2} />)}
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + fillB + 8} y={botY + h / 2 + 5} fontSize={16} fontWeight={900} fill={FD.ink} opacity={0.65}>2/5</text>
+        {/* dashed guide from 2/3's end: 2/5 falls short of it */}
+        <line x1={FB_X + fillA} y1={topY} x2={FB_X + fillA} y2={botY + h} stroke={NL_COLORS.set} strokeWidth={1.5} strokeDasharray="3 3" opacity={0.55} />
+      </svg>
+    </Frame>
+  );
+}
+
+/** BENCHMARK 1/2: one bar in eighths with a dashed half-line. It crossfades
+ *  3/8 (tomato, stops UNDER the line) ↔ 5/8 (green, passes OVER it) — one half as
+ *  a yardstick for comparing. ~5s. */
+function BenchmarkHalfDiagram() {
+  const n = 8, cw = FB_W / n, mid = FB_X + FB_W / 2;
+  return (
+    <Frame w={340} h={152}>
+      <style>{`
+        @keyframes bh-a {0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
+        @keyframes bh-b {0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}
+      `}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={FB_Y} width={cw * 3} height={FB_H} fill={NL_COLORS.set} style={{ animation: "bh-a 5s ease-in-out infinite" }} />
+        <rect x={FB_X} y={FB_Y} width={cw * 5} height={FB_H} fill={NL_COLORS.correct} style={{ animation: "bh-b 5s ease-in-out infinite" }} />
+        <FracDividers n={n} />
+        <line x1={mid} y1={FB_Y - 12} x2={mid} y2={FB_Y + FB_H + 6} stroke={FD.ink} strokeWidth={2} strokeDasharray="4 3" />
+        <text x={mid} y={FB_Y - 16} textAnchor="middle" fontSize={12} fontWeight={900} fill={FD.ink}>1/2</text>
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        <g textAnchor="middle" fontWeight={900} fontSize={16}>
+          <text x={170} y={138} fill={NL_COLORS.set} style={{ animation: "bh-a 5s ease-in-out infinite" }}>3/8 is under 1/2</text>
+          <text x={170} y={138} fill={NL_COLORS.correct} style={{ animation: "bh-b 5s ease-in-out infinite" }}>5/8 is over 1/2</text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/** COUNT PARTS: a bar in eighths where three 1/8 pieces light up one at a time,
+ *  the count crossfading 1/8 → 2/8 → 3/8 — a fraction is a COUNT of unit parts
+ *  (the hinge for adding). ~5s. */
+function CountPartsDiagram() {
+  const n = 8, cw = FB_W / n;
+  return (
+    <Frame w={340} h={152}>
+      <style>{`
+        @keyframes cp-1 {0%,6%{opacity:0}14%,100%{opacity:1}}
+        @keyframes cp-2 {0%,34%{opacity:0}42%,100%{opacity:1}}
+        @keyframes cp-3 {0%,62%{opacity:0}70%,100%{opacity:1}}
+        @keyframes cp-l1 {0%,6%{opacity:0}14%,33%{opacity:1}41%,100%{opacity:0}}
+        @keyframes cp-l2 {0%,34%{opacity:0}42%,61%{opacity:1}69%,100%{opacity:0}}
+        @keyframes cp-l3 {0%,62%{opacity:0}70%,96%{opacity:1}100%{opacity:0}}
+      `}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "cp-1 5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "cp-2 5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw * 2} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "cp-3 5s ease-in-out infinite" }} />
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "cp-l1 5s ease-in-out infinite" }}>1/8</text>
+          <text x={170} y={35} style={{ animation: "cp-l2 5s ease-in-out infinite" }}>2/8</text>
+          <text x={170} y={35} style={{ animation: "cp-l3 5s ease-in-out infinite" }}>3/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>3/8 is three 1/8 planks.</text>
+      </svg>
+    </Frame>
+  );
+}
+
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "equiv-recut": EquivRecutDiagram,
+  "unit-fraction": UnitFractionDiagram,
+  "equal-vs-unequal": EqualVsUnequalDiagram,
+  "compare-parts": ComparePartsDiagram,
+  "benchmark-half": BenchmarkHalfDiagram,
+  "count-parts": CountPartsDiagram,
+  "add-combine": AddCombineDiagram,
+  "sub-takeaway": SubTakeawayDiagram,
   "pv-places": () => <PvPlaces />,
   "pv-make-a-ten": () => <PvGroup unit="ten" />,
   "pv-make-a-hundred": () => <PvGroup unit="hundred" />,

@@ -20,7 +20,8 @@
       "curriculumIds": [
         "math-g1-demo",
         "math-g2-demo",
-        "math-g3-demo"
+        "math-g3-demo",
+        "math-g4-demo"
       ]
     }
   ],
@@ -123,6 +124,16 @@
       "title": "Math · Grade 3 (Demo)",
       "moduleIds": [
         "fractions"
+      ]
+    },
+    {
+      "id": "math-g4-demo",
+      "course": "math",
+      "gradeBand": "4",
+      "audience": "demo",
+      "title": "Math · Grade 4 (Demo)",
+      "moduleIds": [
+        "fraction-operations"
       ]
     }
   ],
@@ -245,6 +256,17 @@
       "title": "Fractions",
       "lessonIds": [
         "pizza-fractions"
+      ]
+    },
+    {
+      "id": "fraction-operations",
+      "curriculum": "math-g4-demo",
+      "course": "math",
+      "gradeBand": "4",
+      "audience": "demo",
+      "title": "Grade 4 Fractions",
+      "lessonIds": [
+        "bridge-builder"
       ]
     }
   ],
@@ -648,6 +670,36 @@
       ]
     },
     {
+      "id": "bridge-builder",
+      "title": "Bridge-Builder",
+      "subtitle": "Build a bridge from fraction planks to learn equal parts, equal lengths, and adding fractions.",
+      "ageBand": "4",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/bridge/bridge-build-hero.webp",
+      "stage": "bridge",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 13,
+      "concepts": [
+        "add-like-fractions",
+        "compare-fractions",
+        "equal-parts",
+        "equivalent-fractions",
+        "fractions",
+        "subtract-like-fractions"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g4-demo",
+          "module": "fraction-operations",
+          "audience": "demo",
+          "gradeBand": "4",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
       "subtitle": "Code every kick to learn variables, loops and if-decisions, then debug your way to the cup.",
@@ -803,6 +855,11 @@
     }
   ],
   "conceptsUsed": {
+    "add-like-fractions": {
+      "title": "Adding Like Fractions",
+      "category": "math",
+      "level": "intermediate"
+    },
     "ai-as-tool": {
       "title": "AI is a Tool",
       "category": "gen-ai",
@@ -877,6 +934,11 @@
       "title": "Equal Parts",
       "category": "math",
       "level": "basic"
+    },
+    "equivalent-fractions": {
+      "title": "Equivalent Fractions",
+      "category": "math",
+      "level": "intermediate"
     },
     "events": {
       "title": "Events",
@@ -976,6 +1038,11 @@
     "shipping-mindset": {
       "title": "Shipping Mindset",
       "category": "engineering",
+      "level": "intermediate"
+    },
+    "subtract-like-fractions": {
+      "title": "Subtracting Like Fractions",
+      "category": "math",
       "level": "intermediate"
     },
     "typography": {
