@@ -654,6 +654,67 @@
     ]
   },
   {
+    "id": "shop-counter",
+    "tasks": [
+      {
+        "id": "read-the-tag",
+        "conceptIds": [
+          "decimals",
+          "decimal-place-value"
+        ]
+      },
+      {
+        "id": "hidden-zero",
+        "conceptIds": [
+          "decimal-place-value",
+          "decimals"
+        ]
+      },
+      {
+        "id": "tag-check",
+        "conceptIds": [
+          "compare-decimals",
+          "decimal-place-value"
+        ]
+      },
+      {
+        "id": "line-up-add",
+        "conceptIds": [
+          "add-decimals",
+          "decimal-place-value"
+        ]
+      },
+      {
+        "id": "add-again",
+        "conceptIds": [
+          "add-decimals"
+        ]
+      },
+      {
+        "id": "catch-the-slip",
+        "conceptIds": [
+          "add-decimals",
+          "decimal-place-value"
+        ]
+      },
+      {
+        "id": "make-change",
+        "conceptIds": [
+          "subtract-decimals",
+          "decimal-place-value"
+        ]
+      },
+      {
+        "id": "counter-check",
+        "conceptIds": [
+          "add-decimals",
+          "subtract-decimals",
+          "compare-decimals"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tiny-l1-signal",
     "tasks": [
       {

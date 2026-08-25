@@ -74,5 +74,11 @@
     "curriculum": "math-g4-demo",
     "title": "Grade 4 Fractions",
     "lessonIds": ["bridge-builder"]
+  },
+  {
+    "id": "decimal-money",
+    "curriculum": "math-g5-demo",
+    "title": "Grade 5 Decimals",
+    "lessonIds": ["shop-counter"]
   }
 ]

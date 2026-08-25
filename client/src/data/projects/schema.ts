@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shop", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -606,6 +606,31 @@ const BridgeConfig = z
   // start is the subtraction prefill: it needs an explicit num and must sit below it (0 <= start < num).
   .refine((d) => d.puzzles != null || d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
 
+/** stageConfig for a "shop" task — Grade-5 decimals ("Shop Counter"). Prices are
+ *  integer paise (₹12.50 = 1250) so no float rounding ever reaches the child.
+ *  Kept in lockstep with `ShopConfig` in lib/blockly/stages/ShopStage.tsx. One
+ *  engine, three scenes: build (read a spoken price), register (line up the point
+ *  then add two prices `a`+`b`), change (subtract `price` from `paid`). */
+const ShopScene = z.enum(["build", "register", "change"]);
+const ShopPaise = z.number().int().nonnegative().max(999999);
+const ShopPuzzle = z
+  .object({
+    scene: ShopScene.optional(),
+    a: ShopPaise.optional(),
+    b: ShopPaise.optional(),
+    price: ShopPaise.optional(),
+    paid: ShopPaise.optional(),
+    orderText: z.string().optional(),
+    sound: z.boolean().optional(),
+  })
+  .strict();
+const ShopConfig = ShopPuzzle.extend({ puzzles: z.array(ShopPuzzle).optional() })
+  .strict()
+  .refine((d) => d.puzzles != null || d.scene != null, { message: "shop needs a scene, or a puzzles[] sequence" })
+  .refine((d) => d.puzzles != null || d.scene !== "register" || (d.a != null && d.b != null), { message: "shop register needs a and b" })
+  .refine((d) => d.puzzles != null || d.scene !== "build" || d.price != null, { message: "shop build needs price" })
+  .refine((d) => d.puzzles != null || d.scene !== "change" || (d.price != null && d.paid != null && d.paid >= d.price), { message: "shop change needs paid >= price" });
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -830,6 +855,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   candy: CandyConfig,
   tower: TowerConfig,
   bridge: BridgeConfig,
+  shop: ShopConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };

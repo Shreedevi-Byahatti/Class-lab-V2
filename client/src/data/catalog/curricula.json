@@ -86,5 +86,13 @@
     "audience": "demo",
     "title": "Math · Grade 4 (Demo)",
     "moduleIds": ["fraction-operations"]
+  },
+  {
+    "id": "math-g5-demo",
+    "course": "math",
+    "gradeBand": "5",
+    "audience": "demo",
+    "title": "Math · Grade 5 (Demo)",
+    "moduleIds": ["decimal-money"]
   }
 ]

@@ -21,7 +21,8 @@
         "math-g1-demo",
         "math-g2-demo",
         "math-g3-demo",
-        "math-g4-demo"
+        "math-g4-demo",
+        "math-g5-demo"
       ]
     }
   ],
@@ -134,6 +135,16 @@
       "title": "Math · Grade 4 (Demo)",
       "moduleIds": [
         "fraction-operations"
+      ]
+    },
+    {
+      "id": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Math · Grade 5 (Demo)",
+      "moduleIds": [
+        "decimal-money"
       ]
     }
   ],
@@ -267,6 +278,17 @@
       "title": "Grade 4 Fractions",
       "lessonIds": [
         "bridge-builder"
+      ]
+    },
+    {
+      "id": "decimal-money",
+      "curriculum": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Grade 5 Decimals",
+      "lessonIds": [
+        "shop-counter"
       ]
     }
   ],
@@ -700,6 +722,35 @@
       ]
     },
     {
+      "id": "shop-counter",
+      "title": "Ravi's Shop Counter",
+      "subtitle": "Read prices, ring up totals, and make change with decimals",
+      "ageBand": "10-11",
+      "estimatedMinutes": 38,
+      "thumbnail": "/tiny/shop/shop-open.jpg",
+      "stage": "shop",
+      "sidebarMode": "lab",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "add-decimals",
+        "compare-decimals",
+        "decimal-place-value",
+        "decimals",
+        "subtract-decimals"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g5-demo",
+          "module": "decimal-money",
+          "audience": "demo",
+          "gradeBand": "5",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
       "subtitle": "Code every kick to learn variables, loops and if-decisions, then debug your way to the cup.",
@@ -855,6 +906,11 @@
     }
   ],
   "conceptsUsed": {
+    "add-decimals": {
+      "title": "Add Decimals",
+      "category": "math",
+      "level": "intermediate"
+    },
     "add-like-fractions": {
       "title": "Adding Like Fractions",
       "category": "math",
@@ -890,6 +946,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "compare-decimals": {
+      "title": "Compare Decimals",
+      "category": "math",
+      "level": "basic"
+    },
     "compare-fractions": {
       "title": "Comparing Fractions",
       "category": "math",
@@ -913,6 +974,16 @@
     "debugging": {
       "title": "Debugging",
       "category": "engineering",
+      "level": "basic"
+    },
+    "decimal-place-value": {
+      "title": "Tenths and Hundredths",
+      "category": "math",
+      "level": "basic"
+    },
+    "decimals": {
+      "title": "Decimals",
+      "category": "math",
       "level": "basic"
     },
     "decisions": {
@@ -1038,6 +1109,11 @@
     "shipping-mindset": {
       "title": "Shipping Mindset",
       "category": "engineering",
+      "level": "intermediate"
+    },
+    "subtract-decimals": {
+      "title": "Subtract Decimals",
+      "category": "math",
       "level": "intermediate"
     },
     "subtract-like-fractions": {

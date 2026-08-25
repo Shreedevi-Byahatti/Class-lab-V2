@@ -1,0 +1,566 @@
+{
+  "id": "shop-counter",
+  "title": "Ravi's Shop Counter",
+  "subtitle": "Read prices, ring up totals, and make change with decimals",
+  "ageBand": "10-11",
+  "estimatedMinutes": 38,
+  "stage": "shop",
+  "sidebarMode": "lab",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "published",
+  "outcomes": {
+    "skills": [
+      "Read a price as rupees and paise using the decimal point",
+      "Name the tenths and hundredths places after the point",
+      "Compare two decimals by lining up the point and reading place by place",
+      "Add two prices by lining up the decimal point",
+      "Catch the 'line up the last digit' mistake",
+      "Subtract to make change, lining up the point"
+    ],
+    "concepts": ["Decimals", "Tenths and hundredths", "Compare decimals", "Add decimals", "Subtract decimals"],
+    "tools": ["Shop Counter"]
+  },
+  "tasks": [
+    {
+      "id": "shop-open",
+      "title": "Section 1 · Read the Tags",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Meet Ravi's shop, see what this section covers, and take a first guess.",
+      "theory": {
+        "title": "Section 1 · Read the Tags",
+        "body": "You are the new helper at Ravi's shop. First, learn to read the price tags.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/shop/shop-open.jpg",
+            "imageDescription": "A warm little Indian corner shop, Tiny Mart, with shelves of snacks and price tags, the shopkeeper Ravi waving from behind the counter.",
+            "caption": "Welcome to Ravi's shop! 🛍️",
+            "say": "This is Ravi's little shop. It is your first day helping at the counter. Every snack has a price tag like twelve rupees and fifty paise, written 12.50. That small dot is the decimal point. Today you learn to read the tags, ring up totals, and hand back the right change. Let's open the shop!",
+            "teacherNote": "Cold-open AND Section 1 framing. Set the whole arc: read tags, then add, then make change. Read the objective on the next slide."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn 🎯",
+              "text": "A price tag has two parts joined by a decimal point: rupees on the left, paise on the right.",
+              "points": [
+                "Read a price like 4.75 (four rupees and seventy-five paise)",
+                "Find which price is more by lining up the point"
+              ]
+            },
+            "teacherNote": "Section 1's learning objective. Read it aloud so the class knows the goal for this section."
+          },
+          {
+            "type": "question",
+            "caption": "Quick guess: which is MORE money, **0.5** or **0.45**?",
+            "say": "Before we start, a guess. One tag says 0.5 of a rupee and another says 0.45 of a rupee. Which is more money? Look at the line.",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 10,
+              "marks": [
+                { "n": 10, "m": 5, "label": "0.5", "tone": "a" },
+                { "n": 100, "m": 45, "label": "0.45", "tone": "b" }
+              ]
+            },
+            "options": [
+              {
+                "label": "0.5 is more",
+                "correct": true,
+                "feedback": "Great guess! 0.5 is five tenths, which is more than 0.45. A longer string of digits does not mean more money. You will prove it soon."
+              },
+              {
+                "label": "0.45 is more",
+                "correct": false,
+                "feedback": "Look again soon. 0.45 has more digits, but 0.5 lands further along the line. 0.5 is five tenths, 0.45 is between four and five tenths.",
+                "misconception": "thinks more digits means a bigger number"
+              },
+              {
+                "label": "They are the same",
+                "correct": false,
+                "feedback": "They are not the same. 0.5 is five tenths and 0.45 is a little less. Lining up the point shows it.",
+                "misconception": "reads the digits without place value"
+              }
+            ],
+            "teacherNote": "PREDICT baseline, the 'before' of before-after. The classic decimals trap (0.45 looks bigger). Paid off at the compare checkpoint and again at the finale."
+          }
+        ]
+      },
+      "conceptIds": []
+    },
+    {
+      "id": "read-the-tag",
+      "title": "Read a price tag",
+      "stepType": "teach",
+      "stageType": "shop",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Learn what the decimal point means, then ring a price onto the till.",
+      "theory": {
+        "title": "Rupees, a point, and paise",
+        "body": "The decimal point splits rupees from paise.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The point splits the money 🪙",
+              "text": "In 4.75 the point splits the number. On the left, 4 is four whole rupees. On the right, 75 is paise, which are pieces of one rupee. The first place after the point is tenths and the next is hundredths.",
+              "points": [
+                "Left of the point = whole rupees",
+                "First place after = tenths, next = hundredths"
+              ]
+            },
+            "teacherNote": "TEACH slide. Point to each place. Name the tenths and hundredths places aloud."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Example: read 4.75",
+              "text": "4.75 is four rupees, seven tenths, and five hundredths. On the till, one digit goes in each place: 4 in ones, 7 in tenths, 5 in hundredths. The point never moves.",
+              "points": [
+                "Each place holds one digit",
+                "Ones, then the point, then tenths, then hundredths"
+              ]
+            },
+            "teacherNote": "EXAMPLE slide. Model one digit per place. The child does the same on the till next."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "build",
+        "price": 475,
+        "orderText": "Ring up 4.75 — put one digit in each place"
+      },
+      "conceptIds": ["decimals", "decimal-place-value"],
+      "introducesConcept": "decimals"
+    },
+    {
+      "id": "hidden-zero",
+      "title": "The zero that matters",
+      "stepType": "teach",
+      "stageType": "shop",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "See why 12.05 is not 12.5, then ring it up.",
+      "theory": {
+        "title": "A zero holds a place",
+        "body": "The tenths place needs a digit, even if it is zero.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "12.05 is not 12.5 ⚠️",
+              "text": "In 12.05 the tenths place is 0 and the hundredths place is 5, so it is five paise. In 12.5 the tenths place is 5, so it is fifty paise. The zero holds the tenths place so the 5 stays in hundredths.",
+              "points": [
+                "0 holds an empty place",
+                "12.05 is five paise, 12.5 is fifty paise"
+              ]
+            },
+            "teacherNote": "TEACH the placeholder zero. Compare 12.05 and 12.5 out loud so the gap is heard, not just seen."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Example: read 12.05",
+              "text": "12.05 is twelve rupees and five paise. On the till: 1 in tens, 2 in ones, 0 in tenths, 5 in hundredths. Do not skip the tenths place, put the zero in.",
+              "points": [
+                "Tens, ones, point, tenths, hundredths",
+                "Put the 0 in tenths so 5 stays in hundredths"
+              ]
+            },
+            "teacherNote": "EXAMPLE slide. Watch for children who leave the tenths blank, that turns 12.05 into 12.5."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "build",
+        "price": 1205,
+        "orderText": "Ring up 12.05 — remember the zero in tenths"
+      },
+      "conceptIds": ["decimal-place-value", "decimals"]
+    },
+    {
+      "id": "tag-check",
+      "title": "Tag Check · Read and compare",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Answer 4 quick checks about reading and comparing prices.",
+      "theory": {
+        "title": "Tag Check",
+        "body": "Four quick checks before we ring up totals.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/shop/tag-check.jpg",
+            "imageDescription": "A stack of price tags on the shop counter waiting to be checked, a clipboard beside them.",
+            "caption": "🔖 Tag Check!",
+            "say": "A pile of tags needs checking before the rush. Answer 4 quick checks to pass them.",
+            "teacherNote": "Quiz-entry herald. Same friendly herald before every quiz so the quiz never appears suddenly."
+          },
+          {
+            "type": "question",
+            "caption": "How do you read **4.75**?",
+            "say": "Read the price the right way.",
+            "options": [
+              { "label": "Four rupees and seventy-five paise", "correct": true, "feedback": "Yes! 4 rupees on the left, 75 paise on the right of the point." },
+              { "label": "Forty-seven rupees and five paise", "correct": false, "feedback": "Look at the point. 4 is on the left (rupees), 75 is on the right (paise).", "misconception": "ignores the decimal point" },
+              { "label": "Four hundred and seventy-five rupees", "correct": false, "feedback": "That is 475 with no point. The point makes 75 into paise.", "misconception": "reads the digits as one whole number" }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Which is MORE: **6.30** or **6.3**?",
+            "say": "Line up the point and compare.",
+            "options": [
+              { "label": "They are equal", "correct": true, "feedback": "Yes! 6.30 and 6.3 are the same. The tenths place is 3 in both, and the extra 0 in hundredths adds nothing." },
+              { "label": "6.30 is more", "correct": false, "feedback": "The extra 0 is in hundredths, so it adds nothing. 6.30 equals 6.3.", "misconception": "thinks more digits means more money" },
+              { "label": "6.3 is more", "correct": false, "feedback": "They are equal. 6.3 is three tenths, and 6.30 is three tenths and no hundredths.", "misconception": "thinks a shorter decimal is smaller" }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "In **8.09**, what is the **0**?",
+            "say": "Which place is the zero holding?",
+            "figure": {
+              "kind": "numberLine",
+              "ticks": 10,
+              "marks": [{ "n": 100, "m": 9, "label": "0.09", "tone": "b" }]
+            },
+            "options": [
+              { "label": "Zero tenths", "correct": true, "feedback": "Yes! The 0 holds the tenths place, so the 9 is nine hundredths (nine paise)." },
+              { "label": "Zero rupees", "correct": false, "feedback": "The rupees are the 8 on the left. The 0 is the first place after the point, tenths.", "misconception": "confuses the whole part with the tenths place" },
+              { "label": "Zero hundredths", "correct": false, "feedback": "The 9 is in hundredths. The 0 sits before it, in tenths.", "misconception": "swaps tenths and hundredths" }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Which tag is the **cheapest**?",
+            "say": "Compare the tenths place first.",
+            "options": [
+              { "label": "3.40", "correct": false, "feedback": "3.40 has 4 tenths. 3.09 has 0 tenths, so 3.09 is cheaper.", "misconception": "compares hundredths before tenths" },
+              { "label": "3.09", "correct": true, "feedback": "Yes! 3.09 has 0 tenths, the others have more. Compare the biggest place after the point first." },
+              { "label": "3.4", "correct": false, "feedback": "3.4 is the same as 3.40, four tenths. 3.09 has zero tenths, so it is cheaper.", "misconception": "thinks fewer digits means cheaper" }
+            ]
+          }
+        ]
+      },
+      "conceptIds": ["compare-decimals", "decimal-place-value"]
+    },
+    {
+      "id": "s2-intro",
+      "title": "Section 2 · Ring It Up",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "The shop gets busy. Time to add prices and make change.",
+      "theory": {
+        "title": "Section 2 · Ring It Up",
+        "body": "Now add two prices and hand back change.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/shop/busy-counter.jpg",
+            "imageDescription": "A busy shop counter with a short queue of customers, baskets of two or three snacks each, Ravi at the till.",
+            "caption": "The counter is busy! 🧾",
+            "say": "The shop is busy now. Customers buy two things at once, so you add the prices. Then they pay with a note, so you hand back the change. Both use the same trick, line up the decimal point.",
+            "teacherNote": "Section 2 framing. The big idea for this whole section: line up the point for both adding and change."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn 🎯",
+              "text": "Two more counter skills, both built on lining up the point.",
+              "points": [
+                "Add two prices to get the total",
+                "Subtract to give the right change"
+              ]
+            },
+            "teacherNote": "Section 2 objective. Read aloud."
+          }
+        ]
+      },
+      "conceptIds": []
+    },
+    {
+      "id": "line-up-add",
+      "title": "Line up the point and add",
+      "stepType": "teach",
+      "stageType": "shop",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Learn to add prices by lining up the point, then ring up a total.",
+      "theory": {
+        "title": "Add by lining up the point",
+        "body": "Tenths under tenths, hundredths under hundredths.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Line up the point first 🧾",
+              "text": "To add two prices, line up the decimal points so the same places sit above each other: rupees under rupees, tenths under tenths, hundredths under hundredths. Then add each column from the right, just like whole numbers.",
+              "points": [
+                "Line up the point, not the last digit",
+                "Add each column, right to left"
+              ]
+            },
+            "teacherNote": "TEACH the core rule. The point is the anchor, not the end of the number."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Example: 12.50 + 8.75",
+              "text": "Line up the points. Add hundredths (0 + 5 = 5), then tenths (5 + 7 = 12, write 2 carry 1), then ones (2 + 8 + 1 = 11, write 1 carry 1), then tens (1 + 1 = 2). The total is 21.25, and the point stays in line.",
+              "points": [
+                "Carry a full ten to the next place",
+                "The point in the answer lines up too"
+              ]
+            },
+            "teacherNote": "EXAMPLE with one carry across the point. The child rings up this total on the till next."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "register",
+        "a": 1250,
+        "b": 875,
+        "orderText": "Line up the point, then add: 12.50 + 8.75"
+      },
+      "conceptIds": ["add-decimals", "decimal-place-value"],
+      "introducesConcept": "add-decimals"
+    },
+    {
+      "id": "add-again",
+      "title": "Add another total",
+      "stepType": "teach",
+      "stageType": "shop",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Ring up one more total to make the rule stick.",
+      "theory": {
+        "title": "Same rule, new prices",
+        "body": "Line up the point and add.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Try 7.60 + 5.85",
+              "text": "Same rule. Line up the points, then add each column from the right. Watch the carries: hundredths 0 + 5 = 5, tenths 6 + 8 = 14 (write 4 carry 1), ones 7 + 5 + 1 = 13 (write 3 carry 1), tens 0 + 0 + 1 = 1. The total is 13.45.",
+              "points": [
+                "Carry across the point the same way",
+                "Keep the point lined up in the answer"
+              ]
+            },
+            "teacherNote": "Second worked add so the rule sticks. Then the child rings it up."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "register",
+        "a": 760,
+        "b": 585,
+        "orderText": "Line up the point, then add: 7.60 + 5.85"
+      },
+      "conceptIds": ["add-decimals"]
+    },
+    {
+      "id": "catch-the-slip",
+      "title": "Catch the mistake",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "A new helper adds wrong. Spot why.",
+      "theory": {
+        "title": "The lined-up-wrong mistake",
+        "body": "Lining up the last digit instead of the point breaks the total.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/shop/slip-up.jpg",
+            "imageDescription": "A worried new helper at the till showing a wrong total on the receipt, the customer looking puzzled.",
+            "caption": "😬 That total looks wrong!",
+            "say": "A new helper added 12.5 and 0.75. But instead of lining up the point, they lined up the last digits. They got a strange total. Why did it go wrong?",
+            "teacherNote": "Set up the misconception. This is the parent-WOW: the most common decimal mistake, shown as a real counter slip."
+          },
+          {
+            "type": "question",
+            "caption": "The helper added **12.5 + 0.75** and lined up the **last digits**. Why is the total wrong?",
+            "say": "Think about which places got added together.",
+            "options": [
+              { "label": "They lined up the last digit, so tenths got added to hundredths", "correct": true, "feedback": "Exactly! Lining up the last digit puts the 5 tenths above the 5 hundredths. You must line up the POINT so tenths sit over tenths." },
+              { "label": "You cannot add a short price to a long one", "correct": false, "feedback": "You can add them. 12.5 is fine, just write it as 12.50. The real problem is lining up the point, not the last digit.", "misconception": "thinks decimals need equal digits to add" },
+              { "label": "They forgot to carry a ten", "correct": false, "feedback": "The carry is not the problem here. The places were lined up wrong before any adding, tenths over hundredths.", "misconception": "blames the carry instead of the alignment" },
+              { "label": "12.5 should be 12.05", "correct": false, "feedback": "12.5 is twelve rupees and fifty paise, that is correct. The mistake is lining up the last digit instead of the point.", "misconception": "confuses 12.5 with 12.05" }
+            ],
+            "teacherNote": "The WOW question. Diagnose the misconception in the child's own words. Backed by the receipt image."
+          }
+        ]
+      },
+      "conceptIds": ["add-decimals", "decimal-place-value"]
+    },
+    {
+      "id": "make-change",
+      "title": "Make the change",
+      "stepType": "teach",
+      "stageType": "shop",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "A customer pays with a note. Subtract to give the change.",
+      "theory": {
+        "title": "Change is subtraction",
+        "body": "Line up the point and subtract.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Change means take away 🪙",
+              "text": "When a customer pays more than the price, the change is what is left over: the money paid take away the price. Line up the decimal points and subtract each place, borrowing from the place on the left when you need to.",
+              "points": [
+                "Change = money paid − price",
+                "Line up the point, then subtract each place"
+              ]
+            },
+            "teacherNote": "TEACH change as subtraction. Same anchor: line up the point."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Example: pay 50 for a 36.50 snack",
+              "text": "Write 50.00 above 36.50 with the points lined up. Subtract: hundredths 0 − 0 = 0, tenths 0 − 5 needs a borrow, ones and tens borrow down the line. The change is 13.50.",
+              "points": [
+                "Write the note as 50.00 so every place is filled",
+                "Borrow across the point just like whole numbers"
+              ]
+            },
+            "teacherNote": "EXAMPLE with borrowing. The child gives this change on the till next."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "change",
+        "price": 3650,
+        "paid": 5000,
+        "orderText": "They pay 50.00 for a 36.50 snack. Give the change."
+      },
+      "conceptIds": ["subtract-decimals", "decimal-place-value"],
+      "introducesConcept": "subtract-decimals"
+    },
+    {
+      "id": "counter-check",
+      "title": "Counter Check · Add, change, compare",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Answer 4 checks on totals, change, and a real shop problem.",
+      "theory": {
+        "title": "Counter Check",
+        "body": "Four checks before you close up.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/shop/counter-check.jpg",
+            "imageDescription": "The shop counter near closing time, the day's receipts on a spike, Ravi smiling.",
+            "caption": "🧾 Counter Check!",
+            "say": "Nearly closing time. Four last checks on totals and change.",
+            "teacherNote": "Quiz-entry herald."
+          },
+          {
+            "type": "question",
+            "caption": "What is **2.30 + 1.40**?",
+            "say": "Line up the point and add.",
+            "options": [
+              { "label": "3.70", "correct": true, "feedback": "Yes! 30 paise + 40 paise = 70 paise, and 2 + 1 = 3 rupees. Total 3.70." },
+              { "label": "3.07", "correct": false, "feedback": "The paise add to 70, not 07. Line up the point: 30 + 40 = 70. Total 3.70.", "misconception": "misplaces the paise digits" },
+              { "label": "36.0", "correct": false, "feedback": "That looks like you lined up the last digits. Line up the point: 2.30 + 1.40 = 3.70.", "misconception": "lines up the last digit not the point" },
+              { "label": "3.7", "correct": false, "feedback": "So close! 3.7 is the same value as 3.70, but the paise total is 70, so 3.70 is the clearest answer here.", "misconception": "drops the hundredths place" }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "You pay **20.00** for a **14.50** book. What is the change?",
+            "say": "Change is money paid take away the price.",
+            "options": [
+              { "label": "5.50", "correct": true, "feedback": "Yes! 20.00 − 14.50 = 5.50. Line up the point and subtract." },
+              { "label": "6.50", "correct": false, "feedback": "Check the rupees: 20 − 14 = 6, but you borrow for the paise, so it is 5.50, not 6.50.", "misconception": "forgets to borrow across the point" },
+              { "label": "5.05", "correct": false, "feedback": "The paise change is 50, not 05. 20.00 − 14.50 = 5.50.", "misconception": "misplaces the paise" },
+              { "label": "34.50", "correct": false, "feedback": "That is adding, not subtracting. Change is paid take away price: 20.00 − 14.50 = 5.50.", "misconception": "adds instead of subtracting" }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Which is MORE: **9.9** or **9.85**?",
+            "say": "Compare the tenths place first.",
+            "options": [
+              { "label": "9.9", "correct": true, "feedback": "Yes! 9.9 has 9 tenths, 9.85 has only 8 tenths. Compare the tenths first, so 9.9 is more." },
+              { "label": "9.85", "correct": false, "feedback": "9.85 has more digits, but 8 tenths is less than 9 tenths. 9.9 is more.", "misconception": "thinks more digits means more" },
+              { "label": "They are equal", "correct": false, "feedback": "They are not equal. 9.9 is nine tenths, 9.85 is eight tenths and five hundredths. 9.9 is more.", "misconception": "ignores the tenths comparison" }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "A pen is **12.75** and an eraser is **3.50**. What do they cost **together**?",
+            "say": "A real shop total. Line up the point and add.",
+            "options": [
+              { "label": "16.25", "correct": true, "feedback": "Yes! 75 paise + 50 paise = 125 paise = 1.25, so 12 + 3 + 1 = 16 rupees and 25 paise. Total 16.25." },
+              { "label": "15.25", "correct": false, "feedback": "The paise add to 125, which carries a whole rupee. 12 + 3 + 1 carried = 16, so 16.25.", "misconception": "forgets the carry from paise to rupees" },
+              { "label": "16.125", "correct": false, "feedback": "Money has only two places after the point. 125 paise is 1 rupee and 25 paise, so the answer is 16.25.", "misconception": "writes more than two decimal places for money" },
+              { "label": "48.75", "correct": false, "feedback": "That looks lined up wrong. Line up the point: 12.75 + 3.50 = 16.25.", "misconception": "lines up the last digit not the point" }
+            ],
+            "teacherNote": "Transfer item: a real two-item shop total with a carry from paise to rupees."
+          }
+        ]
+      },
+      "conceptIds": ["add-decimals", "subtract-decimals", "compare-decimals"]
+    },
+    {
+      "id": "shop-closed",
+      "title": "Shop's closed!",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "cta": { "action": "visit-portfolio" },
+      "instructions": "See what you can do at the counter!",
+      "theory": {
+        "title": "Shop's closed!",
+        "body": "You ran the counter all day.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "image": "/tiny/shop/shop-closed.jpg",
+            "imageDescription": "The shop at dusk with the shutter half down, Ravi giving a thumbs up to the young helper who is holding the day's tally.",
+            "caption": "🎉 A full day at the counter!",
+            "say": "The shop is closing. Remember your first guess, that 0.5 is more than 0.45? You were right. Today you read every tag, rang up totals, caught the tricky mistake, and handed back the right change. Ravi says you are a natural at the counter!",
+            "teacherNote": "Celebrate the day and pay off the opening predict (0.5 > 0.45)."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Look what you can do! 🏆",
+              "text": "You read prices, compared them, added totals, and made change, all by lining up the decimal point.",
+              "points": [
+                "🪙 The point splits rupees from paise",
+                "🔢 Tenths first, then hundredths",
+                "⚖️ Compare place by place, not by length",
+                "➕ Add: line up the point, then each column",
+                "➖ Change: money paid take away the price",
+                "🧾 Always line up the point, never the last digit"
+              ],
+              "pointsLayout": "journey"
+            },
+            "teacherNote": "Recap all the counter skills. Final beat of the lesson (ends on the recap, like Pizza/Candy/Bridge)."
+          }
+        ]
+      },
+      "conceptIds": []
+    }
+  ],
+  "thumbnail": "/tiny/shop/shop-open.jpg"
+}
