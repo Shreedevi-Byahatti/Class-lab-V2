@@ -80,11 +80,14 @@ export type CandyConfig = {
   reaction?: "idle" | "cheer";
 };
 
+/** NOTE: `order` and `ext` are DEAD — the render site voids orderBubble (see the
+ *  `void orderBubble` line) and the board draws its own "N needs exactly X candies".
+ *  Only `done` reaches a child, at the win. */
 const CUSTOMERS: Record<CustomerId, { name: string; order: (n: number) => string; ext: (n: number) => string; done: string }> = {
-  bella: { name: "Bella Bear", order: (n) => `It's my sister's birthday! I need exactly ${n} candies for her party bag.`, ext: (n) => `She wants to share! Make ${n} a different way.`, done: "Best birthday ever! Thank you, Tiny!" },
-  remy: { name: "Remy Rabbit", order: (n) => `Picnic by the stream! ${n} candies please.`, ext: (n) => `My cousins hopped in too! Make ${n} a different way.`, done: "Hop hop hooray! See you at the stream!" },
-  finn: { name: "Finn Fox", order: (n) => `Share day at Forest School! I need exactly ${n} candies.`, ext: (n) => `Teacher wants a second plate! Make ${n} a different way.`, done: "I'll get a gold star for sure!" },
-  poppy: { name: "Poppy Panda", order: (n) => `Movie night in the bamboo grove! ${n} candies for the bowl.`, ext: (n) => `Double feature! Make ${n} a different way.`, done: "Popcorn AND candy? Dream night!" },
+  bella: { name: "Bella Bear", order: (n) => `It's my sister's birthday! I need exactly ${n} candies for her party bag.`, ext: (n) => `She wants to share! Make ${n} a different way.`, done: "My festival box is perfect! Thank you, Tiny!" },
+  remy: { name: "Remy Rabbit", order: (n) => `Picnic by the stream! ${n} candies please.`, ext: (n) => `My cousins hopped in too! Make ${n} a different way.`, done: "Hop hop hooray! Our festival blanket is ready!" },
+  finn: { name: "Finn Fox", order: (n) => `Share day at Forest School! I need exactly ${n} candies.`, ext: (n) => `Teacher wants a second plate! Make ${n} a different way.`, done: "My festival box is full! Thank you, Tiny!" },
+  poppy: { name: "Poppy Panda", order: (n) => `Movie night in the bamboo grove! ${n} candies for the bowl.`, ext: (n) => `Double feature! Make ${n} a different way.`, done: "A giant festival box! Thank you, Tiny!" },
   kip: { name: "Kip Koala", order: (n) => `I need ${n} candies to stay awake for the star parade.`, ext: (n) => `One more pouch! Make ${n} a different way.`, done: "Zzz... I mean, THANK YOU!" },
   olive: { name: "Olive Owl", order: (n) => `My book club reads better with ${n} candies!`, ext: (n) => `Chapter two! Make ${n} a different way.`, done: "Whoo-hoo! See you at midnight!" },
 };
