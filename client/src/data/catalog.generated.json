@@ -672,7 +672,7 @@
     {
       "id": "bridge-builder",
       "title": "Bridge-Builder",
-      "subtitle": "Ready the fraction planks, then join them to span every gap. Cut equal parts, match equal lengths, compare, then add and subtract like fractions to open the bridge.",
+      "subtitle": "Build a bridge from fraction planks to learn equal parts, equal lengths, and adding fractions.",
       "ageBand": "4",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/bridge/bridge-build-hero.webp",
