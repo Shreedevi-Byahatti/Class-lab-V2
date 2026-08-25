@@ -849,15 +849,7 @@
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "Recap all three sections: ready the planks, sort the planks, build the bridge."
-          },
-          {
-            "type": "story",
-            "image": "/tiny/bridge/meet-crew.jpg",
-            "imageDescription": "The builder and helper cub at the gorge, looking at a new gap that needs two different plank sizes.",
-            "caption": "One more gap! 🤔",
-            "say": "Wait, one gap is still open! This one needs a 1/2 plank and a 1/4 plank, two different sizes. Can you span a gap when the planks are not the same size? Hmm...",
-            "teacherNote": "Open in-world hook toward unlike denominators (a Grade-5 idea). Pose the puzzle and leave it unsolved; the child-facing copy never names a grade."
+            "teacherNote": "Recap all three sections: ready the planks, sort the planks, build the bridge. Final beat of the lesson (ends on the recap, like Pizza/Candy)."
           }
         ]
       },
