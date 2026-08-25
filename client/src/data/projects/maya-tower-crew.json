@@ -491,7 +491,7 @@
             "type": "concept",
             "explainer": {
               "term": "Compare from the **greatest place**",
-              "text": "Start with the greatest place, the hundreds.\n340 and 380 both have 3 hundreds.\nSo check the tens: 8 tens is greater than 4 tens.\n380 is greater.",
+              "text": "Both have 3 hundreds, so the tens decide.\n8 tens is greater than 4 tens, so 380 is greater.",
               "diagram": "pv-compare-340-380"
             },
             "teacherNote": "WORKED EXAMPLE on 340 vs 380 (greatest place first). The quick check below uses a fresh pair."
