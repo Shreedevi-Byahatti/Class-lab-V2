@@ -1989,33 +1989,33 @@
     },
     {
       "id": "decimals",
-      "ccss": ["5.NBT.A.3"],
+      "ccss": ["5.NBT.A.3", "4.NF.C.6"],
       "title": "Decimals",
       "category": "math",
       "level": "basic",
       "icon": "🔟",
-      "summary": "A decimal writes parts of a whole using a point: ₹12.50 is twelve rupees and fifty paise.",
-      "body": "A decimal point splits a number into a whole part and a part smaller than one. To the left of the point are ones, tens and hundreds; to the right are the pieces of one whole. Money is a decimal you use every day: ₹12.50 means twelve whole rupees and fifty paise, which is fifty of a hundred pieces of a rupee."
+      "summary": "A decimal is a fraction of ten or a hundred written with a point: 0.3 = 3/10.",
+      "body": "A decimal is another way to write a fraction whose bottom number is ten or a hundred. The digits after the point are the pieces of one whole: 0.3 means three tenths, or 3/10, and 0.45 means forty-five hundredths, or 45/100. On a hundredths grid, one whole square split into a hundred pieces, 0.3 shades three of the ten columns. Money is a decimal you use every day: $0.30 is three dimes, three tenths of a dollar."
     },
     {
       "id": "decimal-place-value",
-      "ccss": ["5.NBT.A.3"],
+      "ccss": ["5.NBT.A.1", "5.NBT.A.3"],
       "title": "Tenths and Hundredths",
       "category": "math",
       "level": "basic",
       "icon": "🔢",
       "summary": "The first place after the point is tenths, the next is hundredths — each ten times smaller.",
-      "body": "Just like ones, tens and hundreds, the places after the decimal point each get ten times smaller. The first place is tenths (one of ten equal pieces of a whole), the next is hundredths (one of a hundred). In ₹4.75 the 7 is seven tenths of a rupee and the 5 is five hundredths. Where a digit sits after the point tells exactly what it is worth."
+      "body": "Just like ones, tens and hundreds, the places after the decimal point each get ten times smaller. The first place is tenths (one of ten equal pieces of a whole), the next is hundredths (one of a hundred). In 4.75 the 7 is seven tenths and the 5 is five hundredths. A tenth is ten times a hundredth, the same ten-times pattern as the whole-number places. Where a digit sits after the point tells exactly what it is worth."
     },
     {
       "id": "compare-decimals",
-      "ccss": ["5.NBT.A.3"],
+      "ccss": ["5.NBT.A.3", "4.NF.C.7"],
       "title": "Compare Decimals",
       "category": "math",
       "level": "basic",
       "icon": "⚖️",
-      "summary": "Compare decimals by lining up the point and reading place by place, biggest place first.",
-      "body": "To tell which decimal is bigger, line up the decimal points and compare one place at a time, starting from the biggest place. ₹4.50 beats ₹4.05 because the tenths place is 5 against 0. A longer string of digits does not mean a bigger number: 0.5 is bigger than 0.45. Compare by place, not by length."
+      "summary": "Compare decimals by place value, biggest place first — not by how many digits.",
+      "body": "To tell which decimal is bigger, compare one place at a time, starting from the biggest place after the point. 4.50 beats 4.05 because the tenths place is 5 against 0. A longer string of digits does not mean a bigger number: 0.5 is bigger than 0.45, because five tenths is more than four tenths. On a hundredths grid you can see it: 0.5 shades five columns, 0.45 shades four columns and a bit. Compare by place, not by length."
     },
     {
       "id": "add-decimals",
@@ -2025,7 +2025,7 @@
       "level": "intermediate",
       "icon": "➕",
       "summary": "Line up the decimal points, then add each place just like whole numbers.",
-      "body": "Adding decimals is the same as adding whole numbers, with one rule that carries everything: line up the decimal points so tenths sit under tenths and hundredths under hundredths. Then add each column from the right, carrying a full ten to the next place. ₹12.50 + ₹8.75 works because the points are lined up first; the point in the answer sits straight below the others."
+      "body": "Adding decimals is the same as adding whole numbers, with one rule that carries everything: line up the decimal points so tenths sit under tenths and hundredths under hundredths. Then add each column from the right, carrying a full ten to the next place. $12.50 + $8.75 works because the points are lined up first; the point in the answer sits straight below the others."
     },
     {
       "id": "subtract-decimals",
@@ -2035,7 +2035,7 @@
       "level": "intermediate",
       "icon": "➖",
       "summary": "Line up the point and subtract place by place — how making change really works.",
-      "body": "To subtract decimals, line up the decimal points and take away one place at a time, borrowing from the place to the left when you need to. Making change is subtraction: if a snack costs ₹36.50 and you pay ₹50, the change is ₹50.00 − ₹36.50 = ₹13.50. Lining up the point keeps rupees under rupees and paise under paise."
+      "body": "To subtract decimals, line up the decimal points and take away one place at a time, borrowing from the place to the left when you need to. Making change is subtraction: if a snack costs $36.50 and you pay $50, the change is $50.00 − $36.50 = $13.50. Lining up the point keeps dollars under dollars and cents under cents."
     }
   ]
 }

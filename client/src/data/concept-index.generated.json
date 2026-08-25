@@ -657,24 +657,32 @@
     "id": "shop-counter",
     "tasks": [
       {
-        "id": "read-the-tag",
+        "id": "what-is-a-decimal",
         "conceptIds": [
           "decimals",
-          "decimal-place-value"
+          "fractions"
         ]
       },
       {
-        "id": "hidden-zero",
+        "id": "tenths-and-hundredths",
         "conceptIds": [
           "decimal-place-value",
           "decimals"
         ]
       },
       {
-        "id": "tag-check",
+        "id": "half-and-equivalence",
+        "conceptIds": [
+          "decimals",
+          "compare-decimals"
+        ]
+      },
+      {
+        "id": "grid-check",
         "conceptIds": [
           "compare-decimals",
-          "decimal-place-value"
+          "decimal-place-value",
+          "decimals"
         ]
       },
       {
@@ -682,12 +690,6 @@
         "conceptIds": [
           "add-decimals",
           "decimal-place-value"
-        ]
-      },
-      {
-        "id": "add-again",
-        "conceptIds": [
-          "add-decimals"
         ]
       },
       {

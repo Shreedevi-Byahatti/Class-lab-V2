@@ -12,13 +12,15 @@ import { ShopGameScene } from "./ShopGame";
  * See ShopGame.tsx for the art system.
  */
 export type ShopConfig = {
-  scene?: "build" | "register" | "change";
-  /** register: the two prices to add, in paise (e.g. 1250 = ₹12.50). */
+  scene?: "grid" | "build" | "register" | "change";
+  /** register: the two prices to add, in cents (e.g. 1250 = $12.50). */
   a?: number;
   b?: number;
-  /** build: the spoken price to place, in paise. change: paid & cost, in paise. */
+  /** build: the price to place, in cents. change: paid & cost, in cents. */
   price?: number;
   paid?: number;
+  /** grid: the decimal to shade, in hundredths (0.45 = 45). */
+  target?: number;
   orderText?: string;
   sound?: boolean;
   /** Guided-practice sequence: run these back-to-back in ONE step. The child

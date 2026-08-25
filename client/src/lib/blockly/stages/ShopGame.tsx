@@ -22,7 +22,7 @@ const C = {
 };
 const abs = (x: CSSProperties): CSSProperties => ({ position: "absolute", ...x });
 const poly = (pts: [number, number][]): CSSProperties => ({ clipPath: `polygon(${pts.map(([x, y]) => `${x}% ${y}%`).join(",")})` });
-const fmt = (p: number) => "₹" + (p / 100).toFixed(2);
+const fmt = (p: number) => "$" + (p / 100).toFixed(2);
 const digs = (p: number) => { const s = (p / 100).toFixed(2), [a, b] = s.split("."); return { tens: a.length > 1 ? a[0] : "", ones: a.slice(-1), tenths: b[0], hun: b[1] }; };
 
 /* ── tiny state hook (same shape as BridgeGame) ───────────────────────────── */
@@ -392,9 +392,71 @@ function ChangeScene({ price = 3650, paid = 5000, sound = true, orderText, onWin
   );
 }
 
+/* ── GRID scene — shade a 10×10 hundredths grid (a decimal IS a fraction) ──── */
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+function GridScene({ target = 45, sound = true, orderText, onWin }: { target?: number; sound?: boolean; orderText?: string; onWin?: () => void }) {
+  const { s, set, after } = useGame({ f: 0, fail: false, win: false });
+  const sfx = useSfx(sound !== false);
+  const onWinRef = useRef(onWin); onWinRef.current = onWin;
+  const f = s.f, tenths = Math.floor(f / 10), hund = f % 10;
+  const dec = (f / 100).toFixed(2), tDec = (target / 100).toFixed(2);
+  const won = s.win;
+  const bump = (n: number) => { if (won) return; sfx("tap"); set({ f: Math.max(0, Math.min(100, f + n)) }); };
+  const check = () => { if (f === target) { sfx("win"); set({ win: true }); after(1500, () => onWinRef.current?.()); } else { sfx("no"); set({ fail: true }); after(600, () => set({ fail: false })); } };
+  // reduced fraction of the target, e.g. 50/100 -> 1/2 (the fraction bridge)
+  const g = gcd(target, 100), rn = target / g, rd = 100 / g;
+  const title = won ? `That's ${tDec} — and ${tDec} = ${target}/100${rd !== 100 ? ` = ${rn}/${rd}` : ""}!` : s.fail ? `You shaded ${dec}. Make ${tDec}.` : (orderText ?? `Shade the grid to show ${tDec}`);
+  const CELL = 21;
+  const line = (a: string, b: string, big?: boolean) => (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontFamily: "ui-rounded,system-ui", padding: "3px 0" }}>
+      <span style={{ fontSize: 13, fontWeight: 700, color: C.ink2 }}>{a}</span><span style={{ fontSize: big ? 26 : 17, fontWeight: 800, color: big ? C.coral : C.ink }}>{b}</span>
+    </div>
+  );
+  return (
+    <ShopFrame title={title} tone={won ? "ok" : "ink"}>
+      <div style={abs({ left: 66, top: 300, zIndex: 4 })}><Shopkeeper mood={won ? "win" : s.fail ? "no" : "idle"} /></div>
+      <div style={abs({ left: 862, top: 316, zIndex: 4, transform: "scaleX(-1)" })}><Customer mood={won ? "happy" : "idle"} /></div>
+      {/* the hundredths grid */}
+      <div style={abs({ left: 300, top: 180, zIndex: 6 })}>
+        <div style={{ textAlign: "center", fontFamily: "ui-rounded,system-ui", fontWeight: 800, fontSize: 13, color: C.ink2, marginBottom: 6 }}>1 whole = $1.00 = 100 squares</div>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(10, ${CELL}px)`, gridAutoRows: `${CELL}px`, gap: 1, background: "#caa877", padding: 3, borderRadius: 8, boxShadow: "0 8px 0 rgba(120,70,30,.3)" }}>
+          {Array.from({ length: 100 }).map((_, i) => {
+            const col = i % 10, row = Math.floor(i / 10);
+            const isTenth = col < tenths, isHund = col === tenths && row < hund;
+            return <div key={i} style={{ background: isTenth ? C.teal : isHund ? C.coral : "#fff8ee", transition: ".08s" }} />;
+          })}
+        </div>
+        <div style={{ textAlign: "center", fontFamily: "ui-rounded,system-ui", fontWeight: 700, fontSize: 12, color: C.ink2, marginTop: 5 }}>
+          <span style={{ color: C.tealDk }}>■ each column = 1 tenth (a dime)</span> &nbsp; <span style={{ color: C.coralDk }}>■ each square = 1 hundredth (a penny)</span>
+        </div>
+      </div>
+      {/* the readout: decimal = fraction = money */}
+      <div style={abs({ left: 596, top: 196, width: 250, background: C.paper, borderRadius: 16, padding: "12px 16px", boxShadow: "0 10px 0 rgba(120,70,30,.3), inset 0 0 0 3px #ffe6bd", zIndex: 6 })}>
+        <div style={{ textAlign: "center", fontFamily: "ui-rounded,system-ui", fontWeight: 900, fontSize: 40, color: C.coral, lineHeight: 1 }}>{dec}</div>
+        <div style={{ height: 1, background: "#e6d3ac", margin: "8px 0" }} />
+        {line("shaded", `${tenths} tenths + ${hund} hund`)}
+        {line("as a fraction", `${f}/100`, false)}
+        {line("as money", `$${dec}`)}
+      </div>
+      {/* controls */}
+      {!won && <div style={abs({ left: 288, top: 452, width: 284, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, zIndex: 8 })}>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button type="button" data-btn="minus" onPointerDown={(e) => { e.stopPropagation(); bump(-1); }} style={ctrl("#fff", C.woodDk)}>−</button>
+          <button type="button" data-btn="tenth" onPointerDown={(e) => { e.stopPropagation(); bump(10); }} style={ctrl(C.tealLt, C.tealDk)}>+ tenth</button>
+          <button type="button" data-btn="hund" onPointerDown={(e) => { e.stopPropagation(); bump(1); }} style={ctrl("#ffe0d6", C.coralDk)}>+ hundredth</button>
+        </div>
+        <button type="button" data-btn="check" onPointerDown={(e) => { e.stopPropagation(); check(); }} style={ctrl(C.gold, "#5a3f08", true)}>Check ✓</button>
+      </div>}
+      {won && <div style={abs({ left: 0, right: 0, top: 470, display: "flex", justifyContent: "center", zIndex: 8 })}><div style={{ background: C.teal, color: "#fff", fontFamily: "ui-rounded,system-ui", fontWeight: 800, fontSize: 24, padding: "8px 22px", borderRadius: 14, boxShadow: "0 6px 0 " + C.tealDk }}>{tDec} = {rn}/{rd === 100 ? 100 : rd} ✓</div></div>}
+      {won && <Confetti />}
+    </ShopFrame>
+  );
+}
+
 /* route */
-export function ShopGameScene(props: { scene?: string; a?: number; b?: number; price?: number; paid?: number; sound?: boolean; orderText?: string; onWin?: () => void }) {
+export function ShopGameScene(props: { scene?: string; a?: number; b?: number; price?: number; paid?: number; target?: number; sound?: boolean; orderText?: string; onWin?: () => void }) {
   const { scene = "register" } = props;
+  if (scene === "grid") return <GridScene target={props.target} sound={props.sound} orderText={props.orderText} onWin={props.onWin} />;
   if (scene === "build") return <BuildScene price={props.price} sound={props.sound} orderText={props.orderText} onWin={props.onWin} />;
   if (scene === "change") return <ChangeScene price={props.price} paid={props.paid} sound={props.sound} orderText={props.orderText} onWin={props.onWin} />;
   return <RegisterScene a={props.a} b={props.b} sound={props.sound} orderText={props.orderText} onWin={props.onWin} />;

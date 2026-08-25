@@ -723,10 +723,10 @@
     },
     {
       "id": "shop-counter",
-      "title": "Ravi's Shop Counter",
-      "subtitle": "Read prices, ring up totals, and make change with decimals",
+      "title": "Ravi's Corner Store",
+      "subtitle": "See decimals on the grid, then read prices, add totals, and make change",
       "ageBand": "10-11",
-      "estimatedMinutes": 38,
+      "estimatedMinutes": 40,
       "thumbnail": "/tiny/shop/shop-open.jpg",
       "stage": "shop",
       "sidebarMode": "lab",
@@ -737,6 +737,7 @@
         "compare-decimals",
         "decimal-place-value",
         "decimals",
+        "fractions",
         "subtract-decimals"
       ],
       "memberships": [

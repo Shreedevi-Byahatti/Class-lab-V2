@@ -19,16 +19,16 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const SHOP_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/shop/shop-open.jpg",
-    caption: "It's your first day helping at Ravi's shop. Welcome to the counter!",
+    caption: "It's your first day helping at Ravi's corner store. Welcome to the counter!",
     narration: "",
     emoji: "🛍️",
     bg: "linear-gradient(180deg, #2a1607 0%, #a5631a 50%, #f3c17a 115%)",
   },
   {
     image: "/tiny/shop/price-tags.jpg",
-    caption: "Every snack has a price tag, like 12.50. That little dot is the decimal point.",
+    caption: "First, see what a decimal really is. One grid, cut into a hundred squares.",
     narration: "",
-    emoji: "🏷️",
+    emoji: "🔟",
     bg: "linear-gradient(180deg, #201a33 0%, #6b4a8f 48%, #e9b04e 115%)",
   },
   {
@@ -40,14 +40,14 @@ export const SHOP_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/shop/make-change.jpg",
-    caption: "Customers pay with a note. Line up the point and hand back the change.",
+    caption: "Customers pay with a bill. Line up the point and hand back the change.",
     narration: "",
     emoji: "🪙",
     bg: "linear-gradient(180deg, #12241f 0%, #1f9e86 52%, #f4b52a 118%)",
   },
   {
     image: "/tiny/shop/shop-closed.jpg",
-    caption: "Ready to run the counter? Let's open the shop!",
+    caption: "Ready to run the counter? Let's open the store!",
     narration: "",
     emoji: "🌟",
     bg: "linear-gradient(180deg, #201033 0%, #7c4a1e 45%, #f5a623 110%)",
@@ -57,7 +57,7 @@ export const SHOP_SLIDES: RoboSlide[] = [
 /** "What you'll learn" chips for the intro card, the lesson's taught ideas,
  *  matching outcomes.concepts and the recap journey. */
 export const SHOP_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🪙", label: "Read prices" },
+  { icon: "🔟", label: "See on a grid" },
   { icon: "🔢", label: "Tenths & hundredths" },
   { icon: "⚖️", label: "Compare decimals" },
   { icon: "➕", label: "Add totals" },

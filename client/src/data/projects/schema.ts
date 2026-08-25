@@ -611,15 +611,17 @@ const BridgeConfig = z
  *  Kept in lockstep with `ShopConfig` in lib/blockly/stages/ShopStage.tsx. One
  *  engine, three scenes: build (read a spoken price), register (line up the point
  *  then add two prices `a`+`b`), change (subtract `price` from `paid`). */
-const ShopScene = z.enum(["build", "register", "change"]);
-const ShopPaise = z.number().int().nonnegative().max(999999);
+const ShopScene = z.enum(["grid", "build", "register", "change"]);
+const ShopCents = z.number().int().nonnegative().max(999999);
 const ShopPuzzle = z
   .object({
     scene: ShopScene.optional(),
-    a: ShopPaise.optional(),
-    b: ShopPaise.optional(),
-    price: ShopPaise.optional(),
-    paid: ShopPaise.optional(),
+    a: ShopCents.optional(),
+    b: ShopCents.optional(),
+    price: ShopCents.optional(),
+    paid: ShopCents.optional(),
+    /** grid: the decimal to shade, in hundredths (0.45 = 45). 1..100. */
+    target: z.number().int().min(1).max(100).optional(),
     orderText: z.string().optional(),
     sound: z.boolean().optional(),
   })
@@ -627,6 +629,7 @@ const ShopPuzzle = z
 const ShopConfig = ShopPuzzle.extend({ puzzles: z.array(ShopPuzzle).optional() })
   .strict()
   .refine((d) => d.puzzles != null || d.scene != null, { message: "shop needs a scene, or a puzzles[] sequence" })
+  .refine((d) => d.puzzles != null || d.scene !== "grid" || d.target != null, { message: "shop grid needs target" })
   .refine((d) => d.puzzles != null || d.scene !== "register" || (d.a != null && d.b != null), { message: "shop register needs a and b" })
   .refine((d) => d.puzzles != null || d.scene !== "build" || d.price != null, { message: "shop build needs price" })
   .refine((d) => d.puzzles != null || d.scene !== "change" || (d.price != null && d.paid != null && d.paid >= d.price), { message: "shop change needs paid >= price" });
