@@ -839,7 +839,7 @@
           {
             "type": "question",
             "caption": "SliceBot cuts a pizza into 4 pieces of **different sizes** and calls them fourths. Is that right?",
-            "say": "SliceBot serves four pieces of different sizes and calls them fourths. Is that fair?",
+            "say": "SliceBot serves four pieces of different sizes and calls them fourths. Is that right?",
             "options": [
               {
                 "label": "No, fourths must be 4 equal parts",
@@ -1008,7 +1008,7 @@
           {
             "type": "concept",
             "caption": "Remember SliceBot's very first challenge? 🤖",
-            "say": "Rewind to the very start. SliceBot bragged that the pizza cut into 8 gives the bigger slice. Back then, you took a guess. Now you KNOW: 1/4 is bigger than 1/8, because more cuts make smaller pieces, and 1/4 sits farther from 0 on the number line. You don't just guess anymore, you can PROVE it.",
+            "say": "Rewind to the very start. SliceBot bragged that the pizza cut into 8 gives the bigger slice. Back then, you took a guess. Now you KNOW: when the pizzas are the same size, 1/4 is bigger than 1/8, because more cuts make smaller pieces, and 1/4 sits farther from 0 on the number line. You don't just guess anymore, you can PROVE it.",
             "explainer": {
               "term": "You beat SliceBot's trick 🏆",
               "text": "At the **start** you guessed. Now you can **prove** it: **1/4 is bigger than 1/8**.\nWhen the whole is the same, cutting it into **more equal parts** makes each part **smaller**.",
