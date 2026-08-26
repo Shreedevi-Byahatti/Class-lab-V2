@@ -984,7 +984,10 @@ export function QuestionFigure({ figure, compact }: { figure: NonNullable<Lesson
       </div>
     );
   }
-  if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} size={132} />;
+  // `eaten` draws the gone slices as dashed empty wedges, so "3 eaten, 1 left" is
+  // COUNTABLE from the picture. It was accepted by the schema-less figure path and
+  // silently dropped, which rendered a whole pizza under "how much did you eat?".
+  if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} eaten={figure.eaten ?? 0} size={132} />;
   if (figure.kind === "numberLine") return <NumberLineFigure ticks={figure.ticks} marks={figure.marks} width={compact ? 208 : 300} />;
   return null;
 }

@@ -490,7 +490,7 @@ const VB_SPAN = 520;
  *  the child is being taught to read as a quantity, so a progress readout wrote
  *  "3/4" beside a pizza that was not three quarters, and "0/1" beside a single
  *  compare question. It is a count, so it says so in words. `label` names what
- *  is being counted ("Pieces: 0 of 2"); `text` replaces the readout outright for
+ *  is being counted ("Slices: 0 of 2"); `text` replaces the readout outright for
  *  a board where nothing is being counted at all ("Question 1"). */
 function DotCounter({ done, total, label, text }: { done: number; total: number; label?: string; text?: string }) {
   const shown = Math.min(total, 12);
@@ -694,7 +694,7 @@ function PieceButton({ kind, onClick, disabled }: { kind: "plus" | "minus"; onCl
       <span className="inline-flex items-center justify-center rounded-full" style={{ width: 24, height: 24, background: "rgba(255,255,255,0.32)", fontSize: 20, lineHeight: 1, paddingBottom: 2 }} aria-hidden>
         {kind === "plus" ? "+" : "−"}
       </span>
-      Piece
+      Slice
     </button>
   );
 }
@@ -761,10 +761,13 @@ export function SlicingScene({
 
   return (
     <StageShell
-      // a whole (uncut) pie shows 0 pieces made; each + Piece adds one equal slice.
+      // a whole (uncut) pie shows 0 slices made; each + Slice adds one equal slice.
+      // ONE TERM across the lesson: the review asked us to "settle on one term", and
+      // the content says "slice" 136 times to "piece" 44 — every fraction sentence is
+      // built on it ("1 of the 4 equal slices", "which slice is bigger").
       // clamp at target so an overshoot never reads as a numerator above the
-      // denominator (e.g. "3/2") before the child taps − Piece.
-      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target, label: "Pieces" }}
+      // denominator (e.g. "3/2") before the child taps − Slice.
+      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target, label: "Slices" }}
       orderText={config.orderText}
       confirmLabel="Serve it!"
       confirmReady={isCorrect && !won}
@@ -783,7 +786,7 @@ export function SlicingScene({
         ) : count > 1 ? (
           <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Slices: <b>{count}</b> of <b>{target}</b>, cut each one in half again.</div>
         ) : (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>One whole pizza. Tap <b>+ Piece</b> to cut it. 🍕</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>One whole pizza. Tap <b>+ Slice</b> to cut it. 🍕</div>
         )
       }
     >

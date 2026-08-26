@@ -858,7 +858,7 @@ const TheoryOption = z.object({
 /** A CODED diagram shown above a question's options, shared by `beats` and the
  *  learning-page end check. Reuses the shared fraction diagram kit. */
 const TheoryFigure = z.union([
-  z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional() }),
+  z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), eaten: z.number().int().nonnegative().optional() }),
   z.object({
     kind: z.literal("comparePizzas"),
     a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
