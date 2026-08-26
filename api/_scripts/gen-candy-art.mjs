@@ -16,7 +16,7 @@ fal.config({ credentials: FAL_KEY });
 
 // One style line, prepended to EVERY prompt (from the creative-director vision).
 const STYLE =
-  "Warm storybook cartoon illustration, soft hand-painted gouache texture, cozy golden-hour lighting, thick friendly rounded brown outlines, plump squishy huggable shapes, glossy 2-highlight eyes, candy-pastel palette (strawberry pink #ff6fa5, blueberry blue #38c4ff, honey gold #ffb300, warm cream #fff8e6, cozy wood brown), a Berry Woods candy shop world, gentle soft drop shadows; VERY IMPORTANT: absolutely NO text, NO letters, NO words, NO numbers, NO speech bubbles, NO logos anywhere in the image.";
+  "Warm storybook cartoon illustration, soft hand-painted gouache texture, cozy golden-hour lighting, thick friendly rounded brown outlines, plump squishy huggable shapes, glossy 2-highlight eyes, candy-pastel palette (strawberry pink #ff6fa5, blueberry blue #38c4ff, honey gold #ffb300, warm cream #fff8e6, cozy wood brown), a Berry Woods candy shop world, gentle soft drop shadows; VERY IMPORTANT: absolutely NO text, NO letters, NO words, NO numbers, NO speech bubbles, NO logos anywhere in the image. COMPOSITION RULE for wide story scenes: keep every face, character and important object clear of the BOTTOM 20% of the frame — a caption band is drawn over that strip in the product. Put ground, floor, table or plain background there instead.";
 
 // key -> { aspect, refKey?(string|string[]), png?(keep png, don't jpg-convert), scene }
 const JOBS = {
@@ -40,7 +40,7 @@ const JOBS = {
   "bella-order": {
     aspect: "16:9", refKey: "tiny-apron",
     scene:
-      "A soft honey-brown bear cub with a cream muzzle and a tiny pink bow standing excitedly at Tiny's candy counter holding an empty party bag, Tiny (the grey apron mouse from the reference) behind the counter reaching for a jar, warm lamplit shop, glass candy jars of pink and blue candies behind them.",
+      "THE MOST IMPORTANT THING IN THIS PICTURE: the bear cub holds an open rectangular GIFT BOX with a hinged lid, carried flat on both upturned palms like a tray, and the box is EMPTY inside. It is a BOX, not a bag, not a sack, not a pouch, not a paper cone. A soft honey-brown bear cub with a cream muzzle and a tiny pink bow standing excitedly at Tiny's candy counter, Tiny (the grey apron mouse from the reference) behind the counter reaching for a jar, warm lamplit shop, glass candy jars of pink and blue candies behind them.",
   },
   "different-way": {
     aspect: "16:9", refKey: "tiny-apron",

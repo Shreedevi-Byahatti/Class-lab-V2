@@ -27,10 +27,14 @@ import { playPlaceTopping, playDing, playOrderComplete, preloadPuzzleSfx } from 
  * Characters are the fal-painted cast (webp cutouts under /tiny/candy/cast) via
  * CastArt / CastAnim (idle blink), NOT inline SVG.
  *
- * Feedback is NEVER punitive — a short order gently pulses the empty ten-frame
- * boxes and coaches ("you need 2 more"); an over-full one wiggles the fuller tray
- * and the ten-frame grows red overflow cells so it can never lie; candies are always
- * KEPT so the child adjusts, never restarts. The forcing moves: exact-target win with
+ * Feedback is NEVER punitive: a short order gently pulses the empty ten-frame boxes
+ * and coaches ("you need 2 more"), and a jar that would take the total past the whole
+ * simply refuses the tap and says why. Candies are always KEPT so the child adjusts,
+ * never restarts, and the minus paddle stays live at every count.
+ *
+ * NOTE: overfilling used to be POSSIBLE (bounded to target + 3) and is now impossible;
+ * the reviewer asked for the hard stop. The red-overflow cells, the over-full wiggle and
+ * the "N too many" branch are therefore unreachable for every shipped stageConfig. The forcing moves: exact-target win with
  * a difference scaffold, and the "make it a DIFFERENT way" phase that rejects a
  * repeated bond or its flip. Create mode builds a whole bond FAMILY, with ghost
  * slots showing the ways still hidden so "found them all" is something the child sees.
@@ -48,9 +52,32 @@ export type CandyConfig = {
   orderText?: string;
   extOrderText?: string;
   doneText?: string;
+  /** doneText names a make-a-ten result, so only show it when one part IS ten. */
+  tenOnly?: boolean;
   /** 2 = after the first win, ask for the same total a DIFFERENT way. */
   phases?: 1 | 2;
   requireDistinctSplits?: boolean;
+  /** Bonds the STORY says are already used, e.g. Bella's first box. Seeds
+   *  `usedCombos`, so a "make it a different way" step actually rejects them.
+   *  Without this a single-phase step has no memory of the step before it and
+   *  the child can rebuild the exact pair the lesson just marked wrong. */
+  usedAlready?: number[][];
+  /** The order must be a REAL bond: something in BOTH jars. Without this a child
+   *  can mash one jar to the total and never make two parts at all, which is the
+   *  whole lesson. (0 and 5 is still a legitimate bond, and the create board still
+   *  celebrates it -- but a customer asking for a MIX is where two parts are taught.) */
+  requireBothParts?: boolean;
+  /** The COMPOSITION the order asks for, not just the total. Give BOTH parts for a
+   *  worked example (the child's first bond), or ONE part to leave the other to be
+   *  derived -- which is what a number bond actually is, and what Finn's prefilled
+   *  jar already does. Stating only the total let a child mash one jar and finish
+   *  the lesson without ever making two parts. */
+  orderSplit?: { pink?: number; blue?: number };
+  /** Make-a-ten: one jar must hold exactly ten before the rest goes in the other,
+   *  so the child performs the strategy the step exists to teach. */
+  requireTenPart?: boolean;
+  /** Overrides the derived second line under the order. */
+  orderHint?: string;
   /** Scaffold: child taps the total to finish "a + b = ?" before giving (predict + author). */
   askTotal?: boolean;
   maxPerTray?: number;
@@ -69,11 +96,14 @@ export type CandyConfig = {
   reaction?: "idle" | "cheer";
 };
 
+/** NOTE: `order` and `ext` are DEAD — the render site voids orderBubble (see the
+ *  `void orderBubble` line) and the board draws its own "N needs exactly X candies".
+ *  Only `done` reaches a child, at the win. */
 const CUSTOMERS: Record<CustomerId, { name: string; order: (n: number) => string; ext: (n: number) => string; done: string }> = {
-  bella: { name: "Bella Bear", order: (n) => `It's my sister's birthday! I need exactly ${n} candies for her party bag.`, ext: (n) => `She wants to share! Make ${n} a different way.`, done: "Best birthday ever! Thank you, Tiny!" },
-  remy: { name: "Remy Rabbit", order: (n) => `Picnic by the stream! ${n} candies please.`, ext: (n) => `My cousins hopped in too! Make ${n} a different way.`, done: "Hop hop hooray! See you at the stream!" },
-  finn: { name: "Finn Fox", order: (n) => `Share day at Forest School! I need exactly ${n} candies.`, ext: (n) => `Teacher wants a second plate! Make ${n} a different way.`, done: "I'll get a gold star for sure!" },
-  poppy: { name: "Poppy Panda", order: (n) => `Movie night in the bamboo grove! ${n} candies for the bowl.`, ext: (n) => `Double feature! Make ${n} a different way.`, done: "Popcorn AND candy? Dream night!" },
+  bella: { name: "Bella Bear", order: (n) => `It's my sister's birthday! I need exactly ${n} candies for her party bag.`, ext: (n) => `She wants to share! Make ${n} a different way.`, done: "My festival box is perfect! Thank you, Tiny!" },
+  remy: { name: "Remy Rabbit", order: (n) => `Picnic by the stream! ${n} candies please.`, ext: (n) => `My cousins hopped in too! Make ${n} a different way.`, done: "Hop hop hooray! Our festival blanket is ready!" },
+  finn: { name: "Finn Fox", order: (n) => `Share day at Forest School! I need exactly ${n} candies.`, ext: (n) => `Teacher wants a second plate! Make ${n} a different way.`, done: "My festival box is full! Thank you, Tiny!" },
+  poppy: { name: "Poppy Panda", order: (n) => `Movie night in the bamboo grove! ${n} candies for the bowl.`, ext: (n) => `Double feature! Make ${n} a different way.`, done: "A giant festival box! Thank you, Tiny!" },
   kip: { name: "Kip Koala", order: (n) => `I need ${n} candies to stay awake for the star parade.`, ext: (n) => `One more pouch! Make ${n} a different way.`, done: "Zzz... I mean, THANK YOU!" },
   olive: { name: "Olive Owl", order: (n) => `My book club reads better with ${n} candies!`, ext: (n) => `Chapter two! Make ${n} a different way.`, done: "Whoo-hoo! See you at midnight!" },
 };
@@ -291,7 +321,7 @@ function CastAnim({ name, blinkDur }: { name: string; blinkDur?: number }) {
  *  (board + rail) can co-exist. Coordinates are verbatim in the 1280x720 space. */
 /** A glass source JAR that IS the +1 control — the candy pile height is the count.
  *  Tap the jar body to add one; a big − paddle removes one. Missing-part = capped. */
-function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFilled, disabled }: { tray: 1 | 2; count: number; col: string; onAdd: () => void; onRemove: () => void; capped: boolean; wiggle: boolean; lastFilled: boolean; disabled: boolean }) {
+function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFilled, disabled, addDisabled }: { tray: 1 | 2; count: number; col: string; onAdd: () => void; onRemove: () => void; capped: boolean; wiggle: boolean; lastFilled: boolean; disabled: boolean; addDisabled?: boolean }) {
   return (
     <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", animation: wiggle ? "cd-shake .4s ease" : "cd-bob 3.6s ease-in-out infinite" }}>
       <div style={{ fontSize: 13, fontWeight: 800, color: col, opacity: capped ? 0 : count === 0 ? 1 : 0.5, marginBottom: 2 }}>{capped ? "" : "tap ▾"}</div>
@@ -299,7 +329,7 @@ function JarControl({ tray, count, col, onAdd, onRemove, capped, wiggle, lastFil
       {/* a tray-coloured ribbon under the lid so the PINK jar and the BLUE jar are
           told apart at a glance, even before any candy is dropped in. */}
       <div aria-hidden style={{ width: 90, height: 10, marginTop: -3, borderRadius: 4, background: col, boxShadow: `inset 0 -2px 0 rgba(0,0,0,.14)`, opacity: capped ? 0.4 : 1, zIndex: 3 }} />
-      <button onClick={() => { if (!capped) onAdd(); }} disabled={capped || disabled} title={capped ? "started for you" : "add one candy"} style={{ position: "relative", width: 112, height: 132, marginTop: -3, borderRadius: "11px 11px 30px 30px", border: `3px solid ${col}66`, background: `linear-gradient(160deg,rgba(255,255,255,.62) 0 12%,${col}24 42%,${col}3d)`, boxShadow: `0 8px 9px rgba(90,45,15,.26), inset -8px 0 10px -5px ${col}55, inset 0 -6px 8px -3px ${col}55`, cursor: capped || disabled ? "default" : "pointer", overflow: "hidden", display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 3, padding: 9 }}>
+      <button onClick={() => { if (!capped) onAdd(); }} disabled={capped || disabled || addDisabled} title={capped ? "started for you" : "add one candy"} style={{ position: "relative", width: 112, height: 132, marginTop: -3, borderRadius: "11px 11px 30px 30px", border: `3px solid ${col}66`, background: `linear-gradient(160deg,rgba(255,255,255,.62) 0 12%,${col}24 42%,${col}3d)`, boxShadow: `0 8px 9px rgba(90,45,15,.26), inset -8px 0 10px -5px ${col}55, inset 0 -6px 8px -3px ${col}55`, cursor: capped || disabled || addDisabled ? "default" : "pointer", overflow: "hidden", display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 3, padding: 9 }}>
         <span aria-hidden style={{ position: "absolute", left: 15, top: 13, width: 12, height: 90, borderRadius: 8, background: "linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))", transform: "rotate(6deg)", pointerEvents: "none" }} />
         {Array.from({ length: count }, (_, i) => (
           <span key={i} aria-hidden style={{ width: 22, height: 22, borderRadius: "50%", background: tray === 1 ? "radial-gradient(circle at 7px 5px,#ffd0e0,#ff5f8d 72%)" : "radial-gradient(circle at 7px 5px,#cdeeff,#22b5f5 72%)", boxShadow: "inset 0 -3px 0 rgba(0,0,0,.12)", animation: i === count - 1 && lastFilled ? "cd-jarfly .4s cubic-bezier(.34,1.56,.64,1)" : undefined }} />
@@ -323,9 +353,10 @@ function BoxCell({ c, i, over, filledIdx, coachShort, px }: { c: "p" | "b" | "e"
 }
 
 /** The candy-box frame. For a whole ≤ 10 it's one 5- or 10-frame. For within-20
- *  it becomes a DOUBLE ten-frame split by a bold "10" line, so "make a ten, then
- *  a few more" (bridging through ten) is visible: the top ten fills, then the
- *  extras spill into the bottom row. */
+ *  it becomes a DOUBLE ten-frame split by a bold TEN-LINE drawn after the tenth
+ *  box, so "make a ten, then a few more" (bridging through ten) is visible: the
+ *  top row IS the ten, the extras spill below the line. Without the line 13
+ *  candies read as one 20-box with 13 in it, not as 10 + 3. */
 function BoxFrame({ cells, frame, complete, filledIdx, coachShort }: { cells: ("p" | "b" | "e")[]; frame: number; complete: boolean; filledIdx: number; coachShort: boolean }) {
   // ONE candy box that GROWS with the number (matching the shop reference): a
   // 5-wide grid for small wholes, a 10-wide grid for within-20 — cell size shrinks
@@ -333,9 +364,16 @@ function BoxFrame({ cells, frame, complete, filledIdx, coachShort }: { cells: ("
   const cols = frame <= 5 ? frame : frame <= 10 ? 5 : 10;
   const px = cols >= 10 ? 38 : 50;
   const gap = cols >= 10 ? 6 : 8;
+  const pad = cols >= 10 ? 8 : 10;
   return (
-    <div style={{ position: "relative", display: "grid", gap, padding: cols >= 10 ? 8 : 10, borderRadius: cols >= 10 ? 13 : 14, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border: `4px solid ${GOLD}`, boxShadow: "0 0 0 5px rgba(244,185,66,.32)", overflow: "hidden" }}>
+    <div style={{ position: "relative", display: "grid", gap, padding: pad, borderRadius: cols >= 10 ? 13 : 14, background: "#fff", gridTemplateColumns: `repeat(${cols},1fr)`, border: `4px solid ${GOLD}`, boxShadow: "0 0 0 5px rgba(244,185,66,.32)", overflow: "hidden" }}>
       {cells.map((c, i) => <BoxCell key={i} c={c} i={i} over={i >= frame} filledIdx={filledIdx} coachShort={coachShort} px={px} />)}
+      {/* the TEN line: a within-20 box (cols === 10) puts boxes 1-10 on the top row,
+          so a rule centred in the first row-gap separates the whole ten from the
+          few more. Sits inside the frame's own overflow, so it can never escape. */}
+      {frame > 10 && (
+        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: pad + px + gap / 2 - 1.5, height: 3, background: "#c98f52", boxShadow: "0 1px 0 rgba(255,255,255,.75)" }} />
+      )}
       {complete && <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, width: "40%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)", animation: "cd-shimmer .7s ease-out" }} />}
     </div>
   );
@@ -505,13 +543,22 @@ export const CandyStage = forwardRef<MazeStageRef, { config: CandyConfig; onWin?
 /** The interactive board — split into its own component so every hook below runs
  *  unconditionally (the ambient early-return happens in the parent). */
 function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: () => void; fwdRef: ForwardedRef<MazeStageRef> }) {
-  const maxPerTray = config.maxPerTray ?? 16;
   const cust = config.customer ? CUSTOMERS[config.customer] : undefined;
   const isCreate = config.mode === "create";
 
   // ── state ──────────────────────────────────────────────────────────────
   const [chosen, setChosen] = useState<number | null>(isCreate ? null : (config.target ?? null));
   const target = isCreate ? chosen : (config.target ?? null);
+  // The WHOLE is a HARD ceiling: the box fills, then it stops taking candy.
+  // Overshoot used to be deliberate ("fix a total that is too small or too big"),
+  // first at a flat 16 per jar (a target of 5 could reach 32) and then bounded to
+  // target + 3. The curriculum review rejected both, on every make-a-box screen:
+  // at 16/5 or 16/13 the child is no longer practising number bonds, they are
+  // undoing a UI accident. So the tap at the whole is refused, the total is named,
+  // and the child is pointed at the button that ships the bond. Too FEW is still
+  // reachable and still coached on Give, which is where "fix a total" now lives.
+  const maxPerTray = config.maxPerTray ?? (target ?? 10);
+  const maxTotal = target ?? Infinity;
   // Frame size tiers to the whole: 5-frame, ten-frame, or a DOUBLE ten-frame for
   // within-20 (so make-a-ten bridging is visible). Task can override via config.frame.
   const frameFor = (n: number) => (n <= 5 ? 5 : n <= 10 ? 10 : 20);
@@ -521,13 +568,19 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const [t1, setT1] = useState(config.prefill?.tray === 1 ? config.prefill.count : 0);
   const [t2, setT2] = useState(config.prefill?.tray === 2 ? config.prefill.count : 0);
   const [phase, setPhase] = useState<1 | 2>(1);
-  const [usedCombos, setUsedCombos] = useState<string[]>([]);
+  const [usedCombos, setUsedCombos] = useState<string[]>(() => (config.usedAlready ?? []).map(([a, b]) => bondKey(a, b)));
   const [family, setFamily] = useState<string[]>([]);
   const [fb, setFb] = useState<{ tone: "coach" | "win"; msg: string } | null>(null);
 
   const [won, setWon] = useState(false);
   const wonRef = useRef(false);
   const total = t1 + t2;
+  // `total` is THIS render's value, and two taps can land before the re-render, so
+  // a ceiling guarded on it is not a hard ceiling (mash both jars and the box goes
+  // one past the whole). The live count is mirrored in a ref that add() advances
+  // synchronously; every commit re-syncs it, so it can never drift.
+  const totalRef = useRef(total);
+  useEffect(() => { totalRef.current = t1 + t2; }, [t1, t2]);
 
   // ── animation / juice state ──────────────────────────────────────────────
   const [lastTray, setLastTray] = useState<1 | 2 | null>(null);
@@ -590,10 +643,45 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   }, [onWin]);
 
   // ── candy add / remove (the felt loop) ───────────────────────────────────
+  /** The box is exactly full. Name the total and point at the button that
+   *  finishes the bond, so "you cannot add more" is never a dead tap. */
+  /** The second line under the order: the COMPOSITION the order asks for. Stating
+   *  only the total let a child satisfy every customer by tapping one jar. */
+  const orderHint = config.orderHint ?? (() => {
+    const sp = config.orderSplit;
+    if (sp?.pink != null && sp?.blue != null) return `Make it with ${sp.pink} pink and ${sp.blue} blue.`;
+    if (sp?.pink != null) return `Put ${sp.pink} in the pink jar. How many blue?`;
+    if (sp?.blue != null) return `Put ${sp.blue} in the blue jar. How many pink?`;
+    if (config.requireTenPart) return "Fill a whole TEN in one jar, then add the rest.";
+    if (config.requireBothParts) return "Use BOTH jars: some pink and some blue.";
+    return null;
+  })();
+  const fullBoxMsg = () =>
+    isCreate
+      ? `That's ${target}! Tap "Add this way" to put it on your wall.`
+      : cust
+        ? `That's ${target}! Give ${cust.name.split(" ")[0]} the box.`
+        : `That's ${target}! Give the box.`;
   const add = (tray: 1 | 2) => {
     if (won) return;
     if ((tray === 1 ? t1 : t2) >= maxPerTray) return;
-    setFb(null); setCoachShort(false); setWiggle(null); setAuthored(false);
+    const live = totalRef.current;
+    // At the ceiling, say WHY rather than swallowing the tap — a refusal with no
+    // reason teaches nothing. At exactly the whole the true thing to say is not
+    // "too many", it is "that is it, now give the box".
+    if (live >= maxTotal) {
+      if (target != null && live === target) setFb({ tone: "coach", msg: fullBoxMsg() });
+      else {
+        setWiggle(t1 >= t2 ? 1 : 2);
+        setFb({ tone: "coach", msg: `That's already more than ${target}! Tap a − button to take some out.` });
+      }
+      return;
+    }
+    totalRef.current = live + 1;
+    setCoachShort(false); setWiggle(null); setAuthored(false);
+    // the tap that FILLS the box says so, and names the next move (unless askTotal
+    // is on, where the sentence-tiles above are the next move).
+    setFb(target != null && live + 1 === target && !config.askTotal ? { tone: "coach", msg: fullBoxMsg() } : null);
     if (tray === 1) setT1((n) => Math.min(maxPerTray, n + 1));
     else setT2((n) => Math.min(maxPerTray, n + 1));
     setLastTray(tray);
@@ -628,13 +716,41 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
       setFb({ tone: "coach", msg: `Finish the sentence! What do ${t1} and ${t2} make? Tap it above.` });
       return;
     }
+    // The composition the order asked for. Checked BEFORE the bond is banked, so a
+    // one-jar total is refused with the reason rather than quietly accepted.
+    if (config.requireBothParts && (t1 === 0 || t2 === 0)) {
+      setWiggle(t1 === 0 ? 1 : 2);
+      setFb({ tone: "coach", msg: `${first || "This order"} wants a MIX. Put some in the pink jar AND some in the blue jar.` });
+      return;
+    }
+    const sp = config.orderSplit;
+    if (sp?.pink != null && t1 !== sp.pink) {
+      setWiggle(1);
+      setFb({ tone: "coach", msg: `The order asks for ${sp.pink} pink. You have ${t1}. Fix the pink jar first.` });
+      return;
+    }
+    if (sp?.blue != null && t2 !== sp.blue) {
+      setWiggle(2);
+      setFb({ tone: "coach", msg: `The order asks for ${sp.blue} blue. You have ${t2}. Fix the blue jar first.` });
+      return;
+    }
+    if (config.requireTenPart && t1 !== 10 && t2 !== 10) {
+      setWiggle(t1 >= t2 ? 1 : 2);
+      setFb({ tone: "coach", msg: `Fill a whole TEN in one jar first, then put the rest in the other jar.` });
+      return;
+    }
     const key = bondKey(t1, t2);
     const flip = bondKey(t2, t1);
     // Default distinctness ON in the "different way" phase + create mode, so the
     // second bond must genuinely differ even if a task forgets requireDistinctSplits.
-    const needDistinct = (isCreate || (config.phases === 2 && phase === 2)) && (config.requireDistinctSplits ?? true);
+    const needDistinct = (isCreate || (config.phases === 2 && phase === 2) || !!config.usedAlready?.length) && (config.requireDistinctSplits ?? true);
     if (needDistinct && (usedCombos.includes(key) || usedCombos.includes(flip))) {
-      setFb({ tone: "coach", msg: `You already made ${target} with ${t1} and ${t2}. Find a new way, two different parts!` });
+      // A pair seeded by `usedAlready` came from the STORY, not from this child —
+      // "you already made it" would be false for a child who never built it.
+      const fromStory = (config.usedAlready ?? []).some(([a, b]) => bondKey(a, b) === key || bondKey(b, a) === key);
+      setFb({ tone: "coach", msg: fromStory
+        ? `${t1} and ${t2} is the box ${cust ? cust.name.split(" ")[0] : "she"} already has. Find a new way, two different parts!`
+        : `You already made ${target} with ${t1} and ${t2}. Find a new way, two different parts!` });
       return;
     }
 
@@ -660,7 +776,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
         solve();
         return;
       }
-      setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. A new jar for your wall! Find another way.` });
+      setFb({ tone: "win", msg: `${t1} + ${t2} = ${target}. A new way on your wall! Find another way.` });
       setT1(0); setT2(0);
       return;
     }
@@ -677,13 +793,22 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
     combineParts.current = { a: t1, b: t2, whole: target };
     setCombining(true);
     window.setTimeout(() => setCombining(false), 1300);
-    setFb({ tone: "win", msg: config.doneText ?? (cust ? cust.done : `${t1} + ${t2} = ${target}. Order complete!`) });
+    // doneText names the make-a-ten payoff, so it may only be shown when the
+    // child ACTUALLY made a ten. Building 6 and 7 and being told "10 + 3 = 13"
+    // is the words contradicting what the child just did.
+    const madeATen = t1 === 10 || t2 === 10;
+    const winMsg = config.doneText && (!config.tenOnly || madeATen)
+      ? config.doneText
+      : madeATen || !config.tenOnly
+        ? (cust ? cust.done : `${t1} + ${t2} = ${target}. Order complete!`)
+        : `${t1} + ${t2} = ${target}. That works too! Filling a whole ten first is the quick way.`;
+    setFb({ tone: "win", msg: winMsg });
     solve();
   };
 
   // ── order line ───────────────────────────────────────────────────────────
   const orderLine = useMemo(() => {
-    if (isCreate) return chosen == null ? "Pick YOUR lucky number, then show me every way to make it!" : `Show me the ways to make ${chosen}!`;
+    if (isCreate) return chosen == null ? "Pick a number, then find every pair of parts that makes it!" : `Find every pair of parts that makes ${chosen}!`;
     if (phase === 2) return config.extOrderText ?? (cust ? cust.ext(target ?? 0) : `Make ${target} a different way!`);
     return config.orderText ?? (cust ? cust.order(target ?? 0) : `I need exactly ${target} candies!`);
   }, [isCreate, chosen, phase, config.extOrderText, config.orderText, cust, target]);
@@ -757,7 +882,12 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
   const cap1 = config.prefill?.tray === 1 && (config.prefill?.count ?? 0) > 0;
   const cap2 = config.prefill?.tray === 2 && (config.prefill?.count ?? 0) > 0;
   const showPicker = isCreate && chosen == null;
-  const maxT = config.maxPerTray ?? 16;
+  // Passed as `addDisabled`, NOT `disabled`. Wiring the per-tray cap to the whole
+  // JarControl also greyed out the − paddle, so a child who tapped one jar up to the
+  // target could no longer take one back — against the read-aloud on that very step
+  // ("Too many? Take one back... You never start over!"). The only escape was ↺,
+  // which in Olive's create step wipes every pair already earned on the wall.
+  const maxT = maxPerTray;
 
   const first = cust ? cust.name.split(" ")[0] : "";
   const dotsShown = Math.min(target ?? 5, 10);
@@ -796,7 +926,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
 
           {showPicker ? (
             <>
-              <div className="absolute left-0 right-0 text-center" style={{ top: 104, fontWeight: 900, color: "#7a3b12", fontSize: 30, zIndex: 8 }}>Pick your lucky number 🍬</div>
+              <div className="absolute left-0 right-0 text-center" style={{ top: 104, fontWeight: 900, color: "#7a3b12", fontSize: 30, zIndex: 8 }}>Pick a number to find its number bonds 🍬</div>
               <div className="absolute inset-0 flex flex-wrap items-center justify-center" style={{ gap: 22, padding: 130 }}>
                 {pickN.map((n) => (
                   <button key={n} onClick={() => setChosen(n)} style={{ fontSize: 44, fontWeight: 900, borderRadius: 22, padding: "22px 34px", background: GOLD, color: "#4a2f22", boxShadow: "0 6px 0 #cf9a2f", border: "none", cursor: "pointer" }}>{n}</button>
@@ -823,7 +953,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
               {/* ── order banner ── */}
               {target != null && (
                 <div className="absolute left-0 right-0 flex justify-center" style={{ top: 104, zIndex: 8, padding: "0 20px" }}>
-                  <div style={{ padding: "9px 26px", borderRadius: 999, background: "rgba(255,247,230,.94)", boxShadow: "0 3px 9px rgba(90,45,15,.24)", whiteSpace: "nowrap", maxWidth: "100%" }}>
+                  <div style={{ padding: "9px 26px", borderRadius: 999, background: "rgba(255,247,230,.94)", boxShadow: "0 3px 9px rgba(90,45,15,.24)", whiteSpace: "nowrap", maxWidth: "100%", textAlign: "center" }}>
                     <span style={{ fontSize: 25, fontWeight: 800, color: "#7a3b12" }}>
                       {isCreate
                         ? <>Show me the ways to make <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span>!</>
@@ -833,6 +963,9 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                             ? <>🔔 {first} needs exactly <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> candies</>
                             : <>🎯 Make exactly <span style={{ fontWeight: 900, color: "#c26a2b" }}>{target}</span> candies</>}
                     </span>
+                    {orderHint && !isCreate && (
+                      <div style={{ fontSize: 16, fontWeight: 800, color: "#a8703a", marginTop: 1, textAlign: "center" }}>{orderHint}</div>
+                    )}
                   </div>
                 </div>
               )}
@@ -862,7 +995,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                     <TagPill label="part" bg={PINK} fg="#fff" shadow="#d33a70" />
                     <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
                       <div style={{ transform: "scale(1.06)", transformOrigin: "bottom center" }}>
-                        <JarControl tray={1} count={t1} col={PINK} onAdd={() => add(1)} onRemove={() => remove(1)} capped={cap1} wiggle={wiggle === 1} lastFilled={lastTray === 1} disabled={won || t1 >= maxT} />
+                        <JarControl tray={1} count={t1} col={PINK} onAdd={() => add(1)} onRemove={() => remove(1)} capped={cap1} wiggle={wiggle === 1} lastFilled={lastTray === 1} disabled={won} addDisabled={t1 >= maxT} />
                       </div>
                     </div>
                   </div>
@@ -872,7 +1005,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                     <TagPill label="part" bg={BLUE} fg="#fff" shadow="#3a6cc9" />
                     <div style={{ flex: 1, marginTop: 15, display: "flex", alignItems: "flex-end" }}>
                       <div style={{ transform: "scale(1.06)", transformOrigin: "bottom center" }}>
-                        <JarControl tray={2} count={t2} col={BLUE} onAdd={() => add(2)} onRemove={() => remove(2)} capped={cap2} wiggle={wiggle === 2} lastFilled={lastTray === 2} disabled={won || t2 >= maxT} />
+                        <JarControl tray={2} count={t2} col={BLUE} onAdd={() => add(2)} onRemove={() => remove(2)} capped={cap2} wiggle={wiggle === 2} lastFilled={lastTray === 2} disabled={won} addDisabled={t2 >= maxT} />
                       </div>
                     </div>
                   </div>
@@ -886,7 +1019,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                         <BoxFrame cells={cells} frame={frame} complete={complete} filledIdx={filledIdx} coachShort={coachShort} />
                         <div style={{ marginTop: 12, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
                           <span key={total} className="tabular-nums" style={{ fontSize: 40, fontWeight: 900, lineHeight: 1, color: complete ? "#3a9d3a" : "#a3702a", display: "inline-block", animation: "cd-bump .3s ease" }}>{total}</span>
-                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? " — full!" : ""}</span>
+                          <span style={{ fontSize: 20, fontWeight: 800, color: "#8a5a3a" }}>of {target}{complete ? " ✓" : ""}</span>
                         </div>
                       </div>
                     </div>
@@ -958,7 +1091,7 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                 // ONE button — each valid way lights a jar on the wall; the LAST way auto-wins.
                 <button onClick={ship} style={{ height: 62, padding: "0 34px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 24, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>Add this way ➕</button>
               ) : (
-                <button onClick={ship} style={{ height: 62, padding: "0 36px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: complete ? "0 3px 0 #d9a441, 0 0 0 5px rgba(244,185,66,.4)" : "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 26, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${first} her box` : "Give the box 🎁"}</button>
+                <button onClick={ship} style={{ height: 62, padding: "0 36px", borderRadius: 18, background: complete ? GOLD : "#f7e2b8", border: "2px solid #d9a441", boxShadow: complete ? "0 3px 0 #d9a441, 0 0 0 5px rgba(244,185,66,.4)" : "0 3px 0 #d9a441", color: "#7a4a1c", fontSize: 26, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", animation: complete && !won ? "cd-bump .7s ease infinite" : undefined }}>{cust ? `Give ${first} the box` : "Give the box 🎁"}</button>
               )}
             </div>
           )}

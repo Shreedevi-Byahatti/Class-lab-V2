@@ -494,6 +494,12 @@ const CandyConfig = z
     /** 2 = after the first win, ask for the same total a DIFFERENT way. */
     phases: z.union([z.literal(1), z.literal(2)]).optional(),
     requireDistinctSplits: z.boolean().optional(),
+    usedAlready: z.array(z.array(z.number().int().nonnegative()).length(2)).optional(),
+    requireBothParts: z.boolean().optional(),
+    orderSplit: z.object({ pink: z.number().int().nonnegative().optional(), blue: z.number().int().nonnegative().optional() }).optional(),
+    requireTenPart: z.boolean().optional(),
+    orderHint: z.string().optional(),
+    tenOnly: z.boolean().optional(),
     /** Scaffold: child must TAP the total to finish "a + b = ?" before giving (predict + author). */
     askTotal: z.boolean().optional(),
     maxPerTray: z.number().int().positive().optional(),
@@ -866,9 +872,40 @@ const TheoryFigure = z.union([
   // Number-bond figures (Tiny's Candy Shop): a ten-frame, a part-part-whole
   // "cherry", and a staircase of a number's whole bond family (for the prove-it
   // completeness visual). `a`/`b` are the two parts; `filled` rungs are revealed.
-  z.object({ kind: z.literal("tenFrame"), frame: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative().optional() }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
+  z.object({
+    kind: z.literal("tenFrame"),
+    frame: z.number().int().positive(),
+    a: z.number().int().nonnegative(),
+    b: z.number().int().nonnegative().optional(),
+    extra: z.number().int().nonnegative().max(9).optional(),
+    extraFilled: z.number().int().nonnegative().max(9).optional(),
+    /** The NUMBER SENTENCE under the frame, so a make-a-ten picture says its own
+     *  maths instead of leaving the reason in `say` (never rendered on a
+     *  stepFocus lesson) or in the teacher's Tips tab. On a CONCEPT beat, omit it
+     *  on a make-ten figure (`a + b === frame` with `extra` loose and lit) and the
+     *  frame derives "8 + 2 = 10, and 3 more = 13" with each number in its own
+     *  counter colour. Set it to override that wording; set it to "" to draw no
+     *  sentence. On a QUESTION beat nothing is ever derived (a figure must not
+     *  answer its own question) — the sentence appears only if you author it. */
+    sentence: z.string().optional(),
+    /** ONE emoji drawn on each filled cell, for a transfer question that is
+     *  deliberately NOT about candy ("5 birds on a branch, 2 more fly in") —
+     *  the 5-and-2 structure stays, the candy context goes. Omit for candy. */
+    token: z.string().optional(),
+  }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
   z.object({ kind: z.literal("bondCherry"), whole: z.number().int().nonnegative(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative() }).refine((f) => f.a + f.b === f.whole, { message: "bondCherry: a + b must equal whole" }),
-  z.object({ kind: z.literal("bondStaircase"), whole: z.number().int().positive(), filled: z.number().int().nonnegative().optional() }),
+  z.object({
+    kind: z.literal("bondStaircase"),
+    whole: z.number().int().positive(),
+    filled: z.number().int().nonnegative().optional(),
+    /** The line the CHILD reads under the staircase. Defaults to "One whole,
+     *  many pairs of parts: part + part = whole." Override it when this screen
+     *  must also state the swapped-pair rule ("3 and 2 is the same pair as 2 and
+     *  3") — that rule is otherwise only in `say`/`teacherNote`, neither of which
+     *  a student on this lesson ever sees. Drawn as SVG text (no wrapping): keep
+     *  each line under ~70 characters and use "\n" for a second line. */
+    caption: z.string().optional(),
+  }),
   // A cohesive candy-shop worked example: a candy ten-frame + the bond cherry +
   // the number sentence + the customer, so a concept slide looks like the stage
   // (the order IS the number bond), not an abstract diagram.
@@ -886,6 +923,10 @@ const TheoryFigure = z.union([
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
+  /** Move the caption band to the TOP of this beat's art. The band is bounded
+   *  and translucent, but art whose subject sits low still reads better with the
+   *  caption in the (usually empty) sky. Default "bottom". */
+  captionPlacement: z.enum(["bottom", "top"]).optional(),
   /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG
    *  is still a placeholder. */
@@ -896,6 +937,17 @@ const TheoryBeat = z.object({
    *  renders in the LabConcepts slide, not a popup). The kid taps an answer,
    *  sees feedback, and can only advance once the correct option is chosen. */
   options: z.array(TheoryOption).optional(),
+  /** QUESTION beats: what the child READS once the retry is spent and the right
+   *  answer is highlighted for them. Without it the panel falls back to "The
+   *  answer is highlighted above 👆" — a POINTER, not a reason, at the one moment
+   *  the child has proved they need the reason (named on ~16 screens across the
+   *  tower + pizza reviews). Write the explanation, not the answer: state what is
+   *  true and WHY, in the lesson's own words, e.g.
+   *    "406 stays 406. The 0 shows there are 0 tens, and it keeps the 4 in the
+   *     hundreds place."
+   *  Student-facing (rendered under the options), so keep it to 1–2 short
+   *  sentences; "\n" becomes a real line break. Supports **bold**. */
+  reveal: z.string().optional(),
   /** An optional CODED diagram shown ABOVE a question's options, so a word
    *  problem is CONCRETE (the child SEES the pizzas / number line being asked
    *  about) instead of floating text. Reuses the shared fraction diagram kit. */
@@ -925,7 +977,7 @@ const TheoryBeat = z.object({
     .object({
       term: z.string().optional(),
       image: z.string().optional(),
-      /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
+  /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
        *  place-value house style): flat SVG drawn from the shared primitives,
        *  shown in the explainer's visual slot. Free-form key (a bad key renders
        *  nothing rather than crashing a live classroom). */
@@ -939,7 +991,7 @@ const TheoryBeat = z.object({
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
-      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional(), eaten: z.number().int().nonnegative().optional(), topping: z.enum(["olive","mushroom","pepperoni"]).optional() }).optional(),
       /** A 0—1 NUMBER LINE: a fraction shown as a NUMBER with a home on the line
        *  (Grade-3 3.NF.A.2). `ticks` sets the equal intervals; up to two `marks`
        *  plot dots (e.g. 1/4 and 1/8 on ONE line, so 1/4 is visibly farther). */
@@ -955,7 +1007,60 @@ const TheoryBeat = z.object({
       example: z
         .object({
           title: z.string().optional(),
-          steps: z.array(z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string() })).min(1),
+          /** What is drawn BETWEEN the step pizzas. Default "arrow" (→), which
+           *  states a sequence — right for "watch me do it", WRONG for a set of
+           *  things that are simply true side by side. "1/2 → 1/4" reads as a
+           *  transformation that never happens. Use:
+           *    "arrow" — step 1 THEN step 2 (a worked method, the default)
+           *    "plus"  — the parts are ADDED (1/4 + 1/4 + 1/4 + 1/4 = 4/4)
+           *    "none"  — a gallery of examples the child can just read */
+          sep: z.enum(["arrow", "plus", "none"]).optional(),
+          steps: z
+            .array(
+              z.object({
+                n: z.number().int().positive(),
+                shaded: z.number().int().nonnegative().optional(),
+                label: z.string(),
+                /** Colour of THIS step's shaded slices. Omit and the shared
+                 *  pizza kit's default tomato shade is used (unchanged). Give
+                 *  two steps the same tone to show they are the same thing. */
+                tone: z.enum(["tomato", "pepperoni", "mushroom", "olive", "cheese"]).optional(),
+              }),
+            )
+            .min(1),
+        })
+        .optional(),
+      /** ONE WHOLE shared between several fractions — the composition picture:
+       *  a single pizza whose slices are grouped into named, coloured regions
+       *  (2 adjacent quarters of one colour ARE a half, and the child can see
+       *  it), the number sentence at full size, and an optional 0→1 bar in the
+       *  same colours so the area and linear models tell one story. Use this
+       *  instead of `example` whenever the fractions share one whole: three
+       *  separate step-circles show three pizzas where the text says one. */
+      share: z
+        .object({
+          /** Equal slices the whole is cut into (every part is a whole number of these). */
+          n: z.number().int().positive().max(12),
+          parts: z
+            .array(
+              z.object({
+                /** How many of the `n` slices this part covers (contiguous, in order). */
+                slices: z.number().int().positive(),
+                /** e.g. "1/2 pepperoni" — the fraction AND what it is. */
+                label: z.string(),
+                tone: z.enum(["tomato", "pepperoni", "mushroom", "olive", "cheese"]),
+              }),
+            )
+            .min(1)
+            .max(4),
+          /** The point of the screen, set at full size, e.g.
+           *  "1/2 + 1/4 + 1/4 = 1 whole pizza". */
+          equation: z.string().optional(),
+          /** Draw the same parts as a 0→1 bar under the pizza (default false). */
+          bar: z.boolean().optional(),
+        })
+        .refine((s) => s.parts.reduce((t, p) => t + p.slices, 0) <= s.n, {
+          message: "share: the parts' slices must not exceed n (they share ONE whole)",
         })
         .optional(),
       counter: z.object({ label: z.string(), n: z.number().int().positive().optional() }).optional(),
