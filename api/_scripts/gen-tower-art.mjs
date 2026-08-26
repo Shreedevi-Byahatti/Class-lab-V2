@@ -31,7 +31,14 @@ const JOBS = {
   // finished tower), and no pointing-up pose.
   "build-order":    { refKey: ["maya-hello", "catch-mistake-bo"], scene: `A CLOSE, warm, waist-up hand-over moment framed straight at the viewer, NOT a wide establishing shot: ${MAYA} steps toward the viewer holding out a chunky yellow crane CONTROL LEVER BOX with both hands, offering it to you with an excited encouraging grin and raised eyebrows, as if to say your turn; beside her at knee height sits Bo, the same cute fluffy golden-tan puppy in a little yellow hard hat, looking up eagerly with a wagging tail and bright hopeful eyes. Directly behind them is a COMPLETELY EMPTY, flat, freshly swept construction plot of pale gravel with nothing built on it yet, just neat stacks of clay-orange room-blocks waiting at the edges and a big friendly yellow tower crane standing idle with an EMPTY hook. No finished towers, no half-built building, no tall skyline. Warm bright morning light, wide open sky, a feeling of about-to-begin.` },
   "trade-floor":    { scene: `Ten small glowing clay-orange room-blocks arranged in two neat rows of five, magically merging and stacking together into ONE solid clay-orange apartment floor slab with ten warm glowing windows, a tower crane hook above, gentle golden sparkles, soft light; ${STYLE.includes("no") ? "" : ""}no people needed.` },
-  "tall-tower":     { refKey: "maya-hello", scene: `${MAYA}, cheering happily with both arms up beside a tall finished clay-orange apartment tower made of ten stacked floors of warm glowing windows, a few happy little human families waving from the windows, a friendly yellow crane to the side, warm afternoon sky.` },
+  // Beat 4 of "Make your first hundred!" — the tower MUST read as exactly TEN floors,
+  // because ten floors IS the hundred. The old art had ELEVEN (ten window rows plus a
+  // ground floor), was in a flat pastel toy style unlike every other scene, and the
+  // child in it was not even Maya (short brown hair, no braids). Diffusion cannot
+  // count, so the floor count now comes from a CODED geometry reference — exactly ten
+  // bands drawn in PIL — and the model is asked to restyle it, not to invent it.
+  // maya-hello is passed alongside so the character and the cinematic style hold.
+  "tall-tower":     { refKey: ["maya-hello", "file:/private/tmp/claude-501/-Users-suneetjagdev-class-lab--claude-worktrees-math-lessons-feedback-review-eaaf3b/cd8fc44d-f749-44dc-bfdf-b64e4a930f72/scratchpad/tower10.png"], scene: `${MAYA}, standing at the LEFT and cheering happily with both arms raised, beside ONE tall finished clay-orange apartment tower. CRITICAL: the tower must have EXACTLY TEN stacked floors and no more — copy the floor count and the stacked banding from the second reference image EXACTLY: ten clearly separated horizontal floor bands from the ground up to the flat roof, each band one row of warm glowing windows, with NO extra ground floor, NO attic, NO penthouse and NO door level below the first band. Little families wave from a few of the windows. A friendly yellow tower crane stands to the RIGHT, and a soft city skyline sits far behind. Warm late-afternoon light, golden rim light, gentle depth of field, rich detailed cinematic 3D — the same look as the first reference image.` },
   "zero-floor":     { scene: `A tall clay-orange apartment tower whose MIDDLE floor is a completely EMPTY open teal steel-girder frame with NO windows and no rooms — clearly hollow — held in place between full glowing floors above and below it; a soft warm spotlight beam highlights the empty middle girder floor; warm construction-site light, gentle depth of field.` },
   "compare-two":    { scene: `${SAM}, standing between TWO clay-orange apartment towers of clearly different heights and pointing up at the taller one, comparing them; warm friendly construction site, soft city skyline behind, gentle golden light.` },
   "skyline-finale": { refKey: "maya-hello", scene: `A joyful evening city skyline full of finished glowing clay-orange apartment towers under a deep blue starry sky with a soft moon, golden fireworks and confetti in the air, and ${MAYA} cheering happily in the foreground, warm celebratory glow.` },
@@ -62,7 +69,17 @@ const OUT = new URL("../../client/public/tiny/tower/", import.meta.url);
 mkdirSync(OUT, { recursive: true });
 const urls = {};
 
+// A ref may be a JOBS key (resolves to that scene's .jpg on disk) or a literal
+// "file:<path>" — used to pass a CODED GEOMETRY reference. Diffusion models cannot
+// count: asking for "ten floors" reliably yields 8, 9 or 11. Drawing the exact
+// geometry and asking the model to RESTYLE it fixes the count in pixels.
 async function refFor(key) {
+  if (typeof key === "string" && key.startsWith("file:")) {
+    const path = key.slice("file:".length);
+    const url = await fal.storage.upload(new Blob([readFileSync(path)], { type: "image/png" }));
+    console.log(`  (uploaded geometry reference ${path})`);
+    return url;
+  }
   if (urls[key]) return urls[key];
   for (const ext of ["jpg", "png"]) {
     const path = new URL(`${key}.${ext}`, OUT);

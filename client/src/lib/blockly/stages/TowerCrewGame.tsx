@@ -692,9 +692,14 @@ function PlateCard({ value, cap, sub, color, capColor, anim, onTap, active, wron
       }}
     >
       <div style={{ fontFamily: "'Baloo 2', Inter, ui-rounded, system-ui, sans-serif", fontSize: 48, fontWeight: 800, color: "#2f3b36", lineHeight: 1 }}>{value}</div>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 4, whiteSpace: "nowrap" }}>
-        <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: ".04em", color: capColor }}>{cap}</span>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: "#9a8f7e" }}>({sub})</span>
+      {/* Stacked, not inline. Inline, "HUNDREDS (towers)" measures 144px in Baloo 2
+       *  against an inner width of exactly 144 (152 card - 4px border each side), so it
+       *  sat flush on the border and any font-metric rounding pushed it outside the
+       *  card. TENS and ONES are short enough to have hidden it. Stacking keeps the
+       *  type size (HUNDREDS alone is 89px) and cannot overflow whatever the metrics. */}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.05, maxWidth: "100%", padding: "0 6px" }}>
+        <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: ".04em", color: capColor, whiteSpace: "nowrap" }}>{cap}</span>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: "#9a8f7e", whiteSpace: "nowrap" }}>({sub})</span>
       </div>
     </div>
   );
