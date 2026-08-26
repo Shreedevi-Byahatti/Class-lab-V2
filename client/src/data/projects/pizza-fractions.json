@@ -288,7 +288,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "A family of **4** shares **1** pizza. How many equal parts do we need? 🍕",
+            "caption": "A family of **4** wants to share **1** pizza. How many equal parts do we need? 🍕",
             "say": "The Chen family piles in, 4 of them, and they order ONE pizza to share. Everyone must get an EQUAL slice. So into how many equal parts should you cut it, and what is each person's equal share?",
             "imageDescription": "A cheerful family of four (two grown-ups, two kids) at a big table, one whole pizza, empty plates ready.",
             "image": "/tiny/pizza/family-four.jpg",
@@ -530,6 +530,7 @@
               "model": {
                 "n": 4,
                 "m": 1,
+                "eaten": 3,
                 "word": "one fourth"
               },
               "numberLine": {
@@ -547,12 +548,12 @@
           },
           {
             "type": "question",
-            "caption": "A pizza is cut into **4 equal slices**. You eat **3**. How much did you eat?",
+            "caption": "The pizza was cut into **4 equal slices**. How much of it did you eat?",
             "say": "The pizza was cut into 4 equal slices and you ate 3 of them. How much of the pizza did you eat?",
             "figure": {
               "kind": "pizza",
               "n": 4,
-              "shaded": 3
+              "eaten": 3
             },
             "options": [
               {

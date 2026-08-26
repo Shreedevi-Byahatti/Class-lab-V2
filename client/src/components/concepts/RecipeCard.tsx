@@ -7,7 +7,7 @@
 import { EqualPartsPizza, FractionBar, CompareRow, FD } from "@/lib/fractions/FractionDiagrams";
 
 export type RecipeDiagram =
-  | { kind: "pizza"; n: number; shaded?: number }
+  | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
   | { kind: "bar"; n: number; m: number }
   | { kind: "compare"; a: { n: number; m?: number }; b: { n: number; m?: number } };
 
