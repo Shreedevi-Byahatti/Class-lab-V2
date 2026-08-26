@@ -44,7 +44,7 @@ function PickLanePanel({ onDone }: { onDone: () => void }) {
     onDone();
   };
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
         Your turn: Kova guards the CENTRE, so tap the open side!
@@ -107,7 +107,7 @@ function WhistlePanel({ onDone }: { onDone: () => void }) {
     if (n >= 2) onDone();
   };
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
         YOU are the ref. Blow the whistle and your rule does the rest!
@@ -187,7 +187,7 @@ function ReadJumpPanel({ onDone }: { onDone: () => void }) {
     onDone();
   };
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
         Read the keeper, then aim AWAY from her.
@@ -309,7 +309,7 @@ function BuildClubPanel({ onDone, projectId }: { onDone: () => void; projectId?:
     maybeDone(undefined, key);
   };
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 16, color: "#1e293b" }}>
         Build your club! 🧤🏟️
@@ -395,24 +395,24 @@ function PvFillFloorPanel({ onDone }: { onDone: () => void }) {
     if (n >= 10) { setMade(true); setTimeout(onDone, 500); }
   };
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 px-6">
       <style>{LI_KEYFRAMES}</style>
       {!made ? (
         <>
-          <div className="text-center font-extrabold" style={{ fontSize: 15, color: PV_INK }}>
-            Tap to drop rooms. Fill 10 to make a floor!
+          <div className="text-center font-extrabold" style={{ fontSize: 14, color: PV_INK }}>
+            Tap <b>+ Add a room</b> to fill the floor.
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 44px)", gridTemplateRows: "repeat(2, 44px)", gap: 8, padding: 12, borderRadius: 16, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 36px)", gridTemplateRows: "repeat(2, 36px)", gap: 6, padding: 6, borderRadius: 12, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
             {Array.from({ length: 10 }, (_, i) => (
               <div key={i} style={{ borderRadius: 8, background: i < rooms ? PV_CLAY : "#eef1f7", border: i < rooms ? `2px solid ${PV_CLAYD}` : "2px dashed #c3cadb", display: "grid", placeItems: "center", animation: i === rooms - 1 ? "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" : undefined }}>
-                {i < rooms ? <span style={{ width: 16, height: 16, borderRadius: 3, background: PV_GLOW }} /> : null}
+                {i < rooms ? <span style={{ width: 14, height: 14, borderRadius: 3, background: PV_GLOW }} /> : null}
               </div>
             ))}
           </div>
-          <div style={{ fontWeight: 900, fontSize: 20, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
-            {rooms} <span style={{ color: PV_TEAL }}>/ 10 rooms</span>
+          <div style={{ fontWeight: 900, fontSize: 17, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
+            {rooms} <span style={{ color: PV_TEAL }}>/ 10 rooms (ones)</span>
           </div>
-          <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_CLAY, color: "#fff", padding: "12px 26px", fontSize: 17, boxShadow: `0 5px 0 ${PV_CLAYD}`, border: 0, cursor: "pointer" }}>
+          <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_CLAY, color: "#fff", padding: "7px 20px", fontSize: 16, boxShadow: `0 5px 0 ${PV_CLAYD}`, border: 0, cursor: "pointer" }}>
             + Add a room
           </button>
         </>
@@ -422,7 +422,7 @@ function PvFillFloorPanel({ onDone }: { onDone: () => void }) {
             {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ width: 18, height: 28, borderRadius: 3, background: PV_GLOW }} />)}
           </div>
           <div className="text-center font-extrabold" style={{ fontSize: 18, color: PV_TEAL }}>
-            10 rooms made 1 FLOOR, worth <span style={{ color: PV_TEAL }}>10</span>! 🎉
+            10 rooms make 1 floor. A floor is 1 ten, worth <span style={{ color: PV_TEAL }}>10</span>! 🎉
           </div>
         </div>
       )}
@@ -444,24 +444,24 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
     if (n >= 10) { setMade(true); setTimeout(onDone, 500); }
   };
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 px-6">
       <style>{LI_KEYFRAMES}</style>
       {!made ? (
         <>
-          <div className="text-center font-extrabold" style={{ fontSize: 15, color: PV_INK }}>
-            Tap to stack floors. Fill 10 to make a tower!
+          <div className="text-center font-extrabold" style={{ fontSize: 14, color: PV_INK }}>
+            Tap <b>+ Add a floor</b> to build the tower.
           </div>
-          <div style={{ display: "flex", flexDirection: "column-reverse", gap: 4, padding: 10, borderRadius: 14, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
+          <div style={{ display: "flex", flexDirection: "column-reverse", gap: 2, padding: 5, borderRadius: 10, border: `3px dashed ${PV_TEAL}`, background: "#fbfcfe" }}>
             {Array.from({ length: 10 }, (_, i) => (
-              <div key={i} style={{ width: 156, height: 18, borderRadius: 5, background: i < floors ? PV_TEAL : "#eef1f7", border: i < floors ? `2px solid ${PV_TEALD}` : "2px dashed #c3cadb", display: "flex", gap: 4, alignItems: "center", justifyContent: "center", animation: i === floors - 1 ? "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" : undefined }}>
-                {i < floors ? Array.from({ length: 5 }, (_, w) => <span key={w} style={{ width: 9, height: 9, borderRadius: 2, background: PV_GLOW }} />) : null}
+              <div key={i} style={{ width: 156, height: 12, borderRadius: 3, background: i < floors ? PV_TEAL : "#eef1f7", border: i < floors ? `2px solid ${PV_TEALD}` : "2px dashed #c3cadb", display: "flex", gap: 4, alignItems: "center", justifyContent: "center", animation: i === floors - 1 ? "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" : undefined }}>
+                {i < floors ? Array.from({ length: 10 }, (_, w) => <span key={w} style={{ width: 6, height: 6, borderRadius: 1, background: PV_GLOW }} />) : null}
               </div>
             ))}
           </div>
-          <div style={{ fontWeight: 900, fontSize: 20, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
-            {floors} <span style={{ color: PV_TEAL }}>/ 10 floors</span>
+          <div style={{ fontWeight: 900, fontSize: 17, color: PV_INK, fontVariantNumeric: "tabular-nums" }}>
+            {floors} <span style={{ color: PV_TEAL }}>/ 10 floors (tens)</span>
           </div>
-          <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_TEAL, color: "#fff", padding: "12px 26px", fontSize: 17, boxShadow: `0 5px 0 ${PV_TEALD}`, border: 0, cursor: "pointer" }}>
+          <button onClick={add} className="rounded-2xl font-extrabold press-bounce" style={{ background: PV_TEAL, color: "#fff", padding: "7px 20px", fontSize: 16, boxShadow: `0 5px 0 ${PV_TEALD}`, border: 0, cursor: "pointer" }}>
             + Add a floor
           </button>
         </>
@@ -470,12 +470,15 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: 6, borderRadius: 10, background: PV_PURPLE, border: `3px solid ${PV_PURPLED}` }}>
             {Array.from({ length: 10 }, (_, i) => (
               <span key={i} style={{ display: "flex", gap: 3 }}>
-                {Array.from({ length: 5 }, (_, w) => <span key={w} style={{ width: 11, height: 6, borderRadius: 1, background: PV_GLOW }} />)}
+                {/* TEN per row, not five: this block is captioned "A tower is 1 hundred,
+                    worth 100!" directly under a stack the child just watched build as
+                    10 floors of 10 rooms. Drawing 50 here contradicts the payoff. */}
+                {Array.from({ length: 10 }, (_, w) => <span key={w} style={{ width: 11, height: 6, borderRadius: 1, background: PV_GLOW }} />)}
               </span>
             ))}
           </div>
           <div className="text-center font-extrabold" style={{ fontSize: 18, color: PV_PURPLE }}>
-            10 floors made 1 TOWER, worth <span style={{ color: PV_PURPLE }}>100</span>! 🎉
+            10 floors make 1 tower. A tower is 1 hundred, worth <span style={{ color: PV_PURPLE }}>100</span>! 🎉
           </div>
         </div>
       )}

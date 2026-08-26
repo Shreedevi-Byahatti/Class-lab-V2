@@ -163,13 +163,13 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         {scene === "slicing" ? (
           <SlicingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "topping" ? (
-          <AssembleScene key={resetKey} config={config} won={won} onSolved={solve} />
+          <SliceToppingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "compare" ? (
           <CompareScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "serving" ? (
           <ServeScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "capstone" ? (
-          <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
+          <SliceToppingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "array" ? (
           <ArrayScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "groups" ? (
@@ -462,6 +462,11 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
 
 const FRACTION_WORD: Record<number, string> = { 2: "one half", 3: "one third", 4: "one fourth", 6: "one sixth", 8: "one eighth" };
 const fractionWord = (n: number) => FRACTION_WORD[n] ?? `one ${n}th`;
+/** The PLURAL name of the parts, so a finished cut is named in the lesson's own
+ *  vocabulary ("2 equal halves", "4 equal fourths") instead of the generic
+ *  "slices" — the review counted three words for the same thing on one board. */
+const PARTS_WORD: Record<number, string> = { 2: "halves", 3: "thirds", 4: "fourths", 6: "sixths", 8: "eighths" };
+const partsWord = (n: number) => PARTS_WORD[n] ?? "slices";
 
 const CX = 200;
 const CY = 200;
@@ -478,9 +483,16 @@ const VB_SPAN = 520;
 /* ── The game-stage shell: warm card + a DOT progress counter + a single-line
  *  order ticket + a green confirm button. Every scene renders inside it. ── */
 
-/** Order-progress dots, "3 / 6 done": one dot per unit of the task, filled as
- *  the child progresses. Replaces the old station icon. */
-function DotCounter({ done, total }: { done: number; total: number }) {
+/** Order-progress dots, "3 of 6": one dot per unit of the task, filled as the
+ *  child progresses.
+ *
+ *  The numeral used to read "3/6". On a FRACTIONS board that is the one notation
+ *  the child is being taught to read as a quantity, so a progress readout wrote
+ *  "3/4" beside a pizza that was not three quarters, and "0/1" beside a single
+ *  compare question. It is a count, so it says so in words. `label` names what
+ *  is being counted ("Pieces: 0 of 2"); `text` replaces the readout outright for
+ *  a board where nothing is being counted at all ("Question 1"). */
+function DotCounter({ done, total, label, text }: { done: number; total: number; label?: string; text?: string }) {
   const shown = Math.min(total, 12);
   const filled = Math.max(0, Math.min(done, shown));
   return (
@@ -509,7 +521,9 @@ function DotCounter({ done, total }: { done: number; total: number }) {
           );
         })}
       </div>
-      <span className="text-[13px] font-extrabold" style={{ color: "#fff2da" }}>{done}/{total}</span>
+      <span className="text-[13px] font-extrabold" style={{ color: "#fff2da" }}>
+        {text ?? `${label ? `${label}: ` : ""}${done} of ${total}`}
+      </span>
       <style>{`@keyframes pz-dotpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.32); } }`}</style>
     </div>
   );
@@ -581,7 +595,7 @@ function StageShell({
   onConfirm,
   celebrating,
 }: {
-  progress?: { done: number; total: number };
+  progress?: { done: number; total: number; label?: string; text?: string };
   orderText?: string;
   fraction?: { num: number; den: number };
   children: React.ReactNode;
@@ -598,7 +612,7 @@ function StageShell({
       <div className="relative z-10 w-full h-full flex flex-col items-center px-3 pt-2 pb-3 gap-2">
         {progress && (
           <div className="shrink-0">
-            <DotCounter done={progress.done} total={progress.total} />
+            <DotCounter done={progress.done} total={progress.total} label={progress.label} text={progress.text} />
           </div>
         )}
         {orderText && (
@@ -708,10 +722,24 @@ export function SlicingScene({
   const [flash, setFlash] = useState(0);
   const isCorrect = count === target;
 
-  // Cap adding at the target: the child can't over-cut into a confusing "too many"
-  // state, and + Piece greys out exactly as Serve lights up. − Piece still steps back.
-  const addPiece = () => { if (won || count >= target) return; setCount((c) => Math.min(target, c + 1)); setFlash((f) => f + 1); playSlice(); pingRail("fairCut"); };
-  const removePiece = () => { if (won || count <= 1) return; setCount((c) => Math.max(1, c - 1)); playSlice(); };
+  // Each tap HALVES what is there — 1 -> 2 -> 4 -> 8 — which is how a pizza is
+  // actually cut and, more importantly, keeps every state a real partition of the
+  // whole. Stepping +1 re-divided the pizza into n equal parts on every tap, so on
+  // the way to fourths it passed through THIRDS: a child who stopped there, or
+  // simply looked, took away a wrong picture of a fourth. It also labelled that
+  // state "3/4" in the counter, which is a different fraction again.
+  // Odd targets keep the old +1 step; nothing in this lesson uses one.
+  const halving = target % 2 === 0 && Number.isInteger(Math.log2(target));
+  const addPiece = () => {
+    if (won || count >= target) return;
+    setCount((c) => Math.min(target, halving ? c * 2 : c + 1));
+    setFlash((f) => f + 1); playSlice(); pingRail("fairCut");
+  };
+  const removePiece = () => {
+    if (won || count <= 1) return;
+    setCount((c) => Math.max(1, halving ? Math.floor(c / 2) : c - 1));
+    playSlice();
+  };
 
   // one exactly-equal FLAT wedge: a gap between slices + a tiny centre hole give
   // the clean Duolingo "separated slices" look; equal BY CONSTRUCTION (TAU/n each).
@@ -736,22 +764,26 @@ export function SlicingScene({
       // a whole (uncut) pie shows 0 pieces made; each + Piece adds one equal slice.
       // clamp at target so an overshoot never reads as a numerator above the
       // denominator (e.g. "3/2") before the child taps − Piece.
-      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target }}
+      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target, label: "Pieces" }}
       orderText={config.orderText}
-      fraction={{ num: 1, den: target }}
       confirmLabel="Serve it!"
       confirmReady={isCorrect && !won}
       onConfirm={onSolved}
       celebrating={won}
+      // The bottom bar reports STATE, it does not repeat the order. The banner
+      // above already carries the instruction ("Cut ONE pizza into 2 equal
+      // halves"); printing a second, differently-worded copy of it down here was
+      // the same task told twice on one screen. "Fair share" is gone too — the
+      // condition being taught is EQUAL, and fair is the story word for it.
       readout={
         won ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Fair share! Each slice is 1/{target} ({fractionWord(target)})</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Equal share! Each slice is 1/{target} ({fractionWord(target)})</div>
         ) : isCorrect ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Tap Serve ✅</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Each one is 1/{target}.</div>
         ) : count > 1 ? (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>{count} pieces so far, keep going to <b>{target}</b>.</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Slices: <b>{count}</b> of <b>{target}</b>, cut each one in half again.</div>
         ) : (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Tap <b>+ Piece</b> to cut it into <b>{target}</b> equal slices 🍕</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>One whole pizza. Tap <b>+ Piece</b> to cut it. 🍕</div>
         )
       }
     >
@@ -1122,6 +1154,121 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
  *  Two fractions shown as a pizza wedge AND a bar; the child taps the bigger and
  *  confirms. Correct → "fewer cuts = bigger pieces". The number-line/area pairing
  *  is exactly what the research (Siegler) says builds fraction magnitude. */
+/* ── Slice-topping: assign a topping to each SLICE of one cut pizza ─────────
+ *  Replaces the two off-grade "spots" scenes. Those defined the whole as a SET of
+ *  8 discrete spots, so "1/2 pepperoni" meant 4 of 8 — fraction-of-a-set, which is
+ *  4.NF/5.NF, not Grade 3. Worse, the pizza was drawn UNCUT, so no fraction of a
+ *  whole ever appeared and the task could be completed by counting to a target.
+ *
+ *  Here the whole is ONE pizza cut into equal slices, which is 3.NF.A.1. Each
+ *  order is a number of those slices: 1/2 pepperoni on a pizza cut in 4 is two
+ *  adjacent slices, so the child SEES that two fourths make a half rather than
+ *  being told. Finishing produces a pizza where 1/2, 1/4 and 1/4 are visible as
+ *  regions, which is what the order actually said.
+ */
+function SliceToppingScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const orders = useMemo(() => (config.orders ?? [{ topping: "olive", num: 1, den: 4 }]), [config.orders]);
+  // slices = the common denominator the order is written in
+  const slices = Math.max(2, config.slices ?? Math.max(...orders.map((o) => o.den ?? 4)));
+  const needFor = (o: { num?: number; den?: number }) => Math.round(((o.num ?? 1) / (o.den ?? slices)) * slices);
+  const [paint, setPaint] = useState<(string | null)[]>(() => Array(slices).fill(null));
+  const [active, setActive] = useState<string>(orders[0]?.topping ?? "olive");
+  useEffect(() => { setPaint(Array(slices).fill(null)); }, [slices]);
+
+  const countOf = (t: string) => paint.filter((p) => p === t).length;
+  // The order is the win condition — NOT "every slice has something on it".
+  // `paint.every(Boolean)` made a partial order (olives on 1/4 of a 4-slice pizza)
+  // unsatisfiable: the order wants 1 olive slice, that test wants all 4 topped, and
+  // olive is the only topping in the palette. Serve stayed grey forever and the
+  // lesson dead-ended at step 6 of 11. The palette only offers order toppings, so
+  // matching every order exactly already implies `topped === needTotal`.
+  const needTotal = orders.reduce((n, o) => n + needFor(o), 0);
+  const wholePizza = needTotal === slices; // the capstone: the orders tile the whole
+  const done = orders.every((o) => countOf(o.topping) === needFor(o));
+  const topped = paint.filter(Boolean).length;
+
+  const tap = (i: number) => {
+    if (won) return;
+    setPaint((p) => p.map((v, k) => (k === i ? (v === active ? null : active) : v)));
+    playPlaceTopping(); pingRail("place");
+  };
+
+  const RIN = R * 0.055;
+  const wedge = (i: number) => {
+    const step = TAU / slices, g = Math.min(0.05, step * 0.22);
+    const a0 = START + i * step + g / 2, a1 = START + (i + 1) * step - g / 2;
+    const ox0 = CX + R * Math.cos(a0), oy0 = CY + R * Math.sin(a0);
+    const ox1 = CX + R * Math.cos(a1), oy1 = CY + R * Math.sin(a1);
+    const ix0 = CX + RIN * Math.cos(a0), iy0 = CY + RIN * Math.sin(a0);
+    const ix1 = CX + RIN * Math.cos(a1), iy1 = CY + RIN * Math.sin(a1);
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    return `M ${ix0.toFixed(1)} ${iy0.toFixed(1)} L ${ox0.toFixed(1)} ${oy0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${ox1.toFixed(1)} ${oy1.toFixed(1)} L ${ix1.toFixed(1)} ${iy1.toFixed(1)} A ${RIN} ${RIN} 0 ${large} 0 ${ix0.toFixed(1)} ${iy0.toFixed(1)} Z`;
+  };
+  const mid = (i: number) => START + (i + 0.5) * (TAU / slices);
+
+  return (
+    <StageShell
+      // a plain count, not "2/4" — fraction notation on a progress readout was
+      // being read as the fraction the task is about
+      progress={{ done: topped, total: needTotal, label: "Slices topped" }}
+      orderText={config.orderText}
+      confirmLabel="Serve it!"
+      confirmReady={done && !won}
+      onConfirm={onSolved}
+      celebrating={won}
+      readout={
+        won ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>
+            🎉 {orders.map((o) => `${o.num}/${o.den} ${o.topping}`).join(" + ")}{wholePizza ? " = one whole pizza!" : ", order served!"}
+          </div>
+        ) : done ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{wholePizza ? "Every slice topped!" : "That is the order!"} Tap Serve ✅</div>
+        ) : (
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>
+            Slices topped: <b>{topped}</b> of <b>{needTotal}</b>.
+          </div>
+        )
+      }
+    >
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3">
+        <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "62%", maxWidth: "100%" }}>
+          <CuttingBoard />
+          <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+          <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+          {Array.from({ length: slices }, (_, i) => {
+            const t = paint[i];
+            return (
+              <g key={i} onClick={() => tap(i)} style={{ cursor: won ? "default" : "pointer" }}>
+                <path d={wedge(i)} fill={t ? "#f0b842" : "#F6C445"} stroke="#E0982E" strokeWidth="3" strokeLinejoin="round" />
+                {t ? <ToppingIcon x={CX + R * 0.55 * Math.cos(mid(i))} y={CY + R * 0.55 * Math.sin(mid(i))} kind={t} r={15} /> : null}
+              </g>
+            );
+          })}
+        </svg>
+        <div className="flex items-center justify-center gap-2 flex-wrap px-2">
+          {orders.map((o) => {
+            const need = needFor(o), have = countOf(o.topping), on = active === o.topping;
+            return (
+              <button key={o.topping} type="button" onClick={() => setActive(o.topping)} disabled={won}
+                className="flex items-center gap-2 rounded-2xl px-3 py-2 press-bounce transition-all"
+                style={{ background: on ? "rgba(255,217,138,0.22)" : "rgba(0,0,0,0.14)", boxShadow: on ? "0 0 0 3px #ffd98a" : "0 0 0 2px rgba(255,255,255,0.14)", cursor: won ? "default" : "pointer" }}>
+                <svg viewBox="0 0 34 34" width="26" height="26"><ToppingIcon x={17} y={17} kind={o.topping} r={13} /></svg>
+                <span style={{ color: "#ffe9c9", fontWeight: 800, fontSize: 14 }}>
+                  {o.num}/{o.den} {TOPPINGS[o.topping]?.label ?? o.topping}
+                  {/* the target is withheld until the child has placed something, so the task
+                      cannot be finished by matching numbers instead of reading the order.
+                      After the first placement it becomes ordinary progress feedback. */}
+                  {topped > 0 ? <span style={{ opacity: 0.75, fontWeight: 700 }}>{"  "}{have} of {need} slices</span> : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </StageShell>
+  );
+}
+
 function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
   const A = config.compareA ?? { n: 4, m: 1 };
   const B = config.compareB ?? { n: 8, m: 1 };
@@ -1137,7 +1284,10 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
 
   const confirm = () => {
     if (equal || picked === bigger) onSolved();
-    else { setTries((t) => t + 1); pingRail("mistake"); }
+    // Clear the wrong choice on a miss. It used to stay ringed while the confirm
+    // button sat lit beside it, which reads as the wrong answer being approved —
+    // the reviewer saw exactly that and read it as feedback firing before submit.
+    else { setTries((t) => t + 1); setPicked(null); pingRail("mistake"); }
   };
 
   const Option = ({ k, n, m }: { k: "A" | "B"; n: number; m: number }) => {
@@ -1159,9 +1309,10 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
 
   return (
     <StageShell
-      progress={{ done: won ? 1 : 0, total: 1 }}
+      // one question, not a quantity: "0/1" printed fraction notation as a score
+      progress={{ done: won ? 1 : 0, total: 1, text: "Question 1" }}
       orderText={config.orderText}
-      confirmLabel={won ? "Correct ✓" : "Bigger!"}
+      confirmLabel={won ? "Correct ✓" : "That\u2019s my answer"}
       confirmReady={picked !== null && !won}
       onConfirm={confirm}
       celebrating={won}
@@ -1174,7 +1325,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
         ) : wrong ? (
           <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{bothUnit ? "More cuts make smaller pieces, look at the bars again!" : "Look at the shaded lengths, pick the longer one!"}</div>
         ) : (
-          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap the <b>bigger</b> slice, then press the button.</div>
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Both pizzas are the <b>same size</b>. Tap the <b>bigger</b> slice, then confirm.</div>
         )
       }
     >

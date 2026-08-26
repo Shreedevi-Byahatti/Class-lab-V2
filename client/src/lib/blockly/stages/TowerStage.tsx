@@ -63,7 +63,8 @@ function TowerPicker({ options, onPick, builderName }: { options: number[]; onPi
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(180deg,#c8e6d5 0%,#d3ecdd 46%)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "clamp(14px,3vh,28px)", userSelect: "none" }}>
       <div style={{ fontFamily: "'Baloo 2', Inter, ui-rounded, system-ui, sans-serif", fontSize: "clamp(20px,3.4vw,30px)", fontWeight: 900, color: INK }}>
-        🏗️ Build {builderName ? `${builderName}'s` : "YOUR"} number!
+        {/* "YOUR" in capitals reads as shouting and is slower for a Grade-2 reader. */}
+        🏗️ Build {builderName ? `${builderName}'s` : "your own"} number!
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(10px,1.8vw,18px)", justifyContent: "center", maxWidth: "90%" }}>
         {options.map((n) => (

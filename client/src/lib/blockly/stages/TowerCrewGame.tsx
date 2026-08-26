@@ -90,6 +90,10 @@ export function TowerCrewGame({
   const acRef = useRef<AudioContext | null>(null);
   const onWinRef = useRef(onWin);
   onWinRef.current = onWin;
+  // the build is FINISHED but onWin has not fired yet (the closing line is on
+  // screen). Flushed on unmount so leaving mid-line never loses the completion.
+  const winPending = useRef(false);
+  const flushWin = () => { if (winPending.current) { winPending.current = false; onWinRef.current?.(); } };
 
   // ── payload escalation (ported 1:1 from the old towerEngine `nextPayload`): tap a
   //    single room until the first floor is EARNED by hand, then taps auto-deploy whole
@@ -114,6 +118,7 @@ export function TowerCrewGame({
   // ── reset when the lesson advances to a new build (also covers first mount) ──
   useEffect(() => {
     clearTimers();
+    winPending.current = false;
     st.current = { ...INITIAL };
     // a 3-digit build pre-earns bundling + top-out (never 100+ single taps); a 1–2 digit
     // build starts fresh so the child hand-taps 10 rooms to EARN the first floor.
@@ -126,7 +131,7 @@ export function TowerCrewGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, initialCount, interactive]);
 
-  useEffect(() => () => { clearTimers(); acRef.current?.close().catch(() => {}); }, []);
+  useEffect(() => () => { clearTimers(); flushWin(); acRef.current?.close().catch(() => {}); }, []);
 
   const soundOn = sound !== false && live;
   const chime = (kind: "drop" | "floor" | "building") => {
@@ -154,8 +159,8 @@ export function TowerCrewGame({
   // what a single tap deposits right now: +1 room, +10 (a whole floor), or +100 (a whole
   // tower). Mirrors the old engine's payload sequencer — fill the biggest EARNED unit that
   // still fits, settle ones before bundling, so the build lands exactly on target.
-  const nextStep = (): number => {
-    const cur = curCount(), t = tgt(), rem = t - cur;
+  const stepFrom = (cur: number): number => {
+    const t = tgt(), rem = t - cur;
     if (rem <= 0) return 0;
     const [hD, tD] = digitsOf(t);
     const curH = Math.floor(cur / 100), curT = Math.floor(cur / 10) % 10, curO = cur % 10;
@@ -166,6 +171,67 @@ export function TowerCrewGame({
     }
     if (earnedFloor.current && curO === 0 && rem >= 10 && curT < tD) return 10;
     return 1;
+  };
+  const nextStep = (): number => stepFrom(curCount());
+
+  // ── the message script. Every line names the PLACE the child is looking at
+  //    (maths word first, story word in brackets — the cards read the same way),
+  //    and says how much is still owed, so the target lives beside the action
+  //    instead of only in the banner.
+  const PLACE_CAP: Record<Place, string> = { hundreds: "HUNDREDS (towers)", tens: "TENS (floors)", ones: "ONES (rooms)" };
+  const STORY: Record<Place, string> = { hundreds: "towers", tens: "floors", ones: "rooms" };
+  const placeOf = (step: number): Place => (step >= 100 ? "hundreds" : step >= 10 ? "tens" : "ones");
+  const digitAt = (n: number, p: Place) => (p === "hundreds" ? Math.floor(n / 100) : p === "tens" ? Math.floor(n / 10) % 10 : n % 10);
+  const plural = (p: Place, n: number) => `${n} ${STORY[p].slice(0, -1)}${n === 1 ? "" : "s"}`;
+  /** "Now 4 more rooms to finish 14." Below a full ten the units are still rooms;
+   *  above it the crane bundles floors, so the count is left unitless (the review's
+   *  own wording: "Now 22 more to finish 32"). */
+  const remainderLine = (built: number) => {
+    const rem = tgt() - built;
+    if (rem <= 0) return "";
+    return rem < 10 ? ` Now ${rem} more room${rem === 1 ? "" : "s"} to finish ${tgt()}.` : ` Now ${rem} more to finish ${tgt()}.`;
+  };
+  /** Said the moment a place is finished: what was just built, what it is worth,
+   *  the place that is SKIPPED when the next digit along is 0 (this is the whole
+   *  lesson on 406), and the box to tap next. */
+  const placedLine = (built: number, justPlaced: Place): string => {
+    const wantNext = stepFrom(built);
+    if (wantNext <= 0) return "";
+    const nextP = placeOf(wantNext);
+    // mid-place (room 4 of 14) the next tap is the SAME box, and "tap the ones box"
+    // said back at a child already tapping it is noise. Only speak on a handover.
+    if (nextP === justPlaced) return "";
+    const order: Place[] = ["hundreds", "tens", "ones"];
+    const skipped = order.slice(order.indexOf(justPlaced) + 1, order.indexOf(nextP))
+      .filter((p) => digitAt(tgt(), p) === 0);
+    const skip = skipped.length
+      ? ` Now, ${tgt()} has 0 ${STORY[skipped[0]]}, so we skip the ${STORY[skipped[0]]} box.`
+      : "";
+    return `${plural(justPlaced, digitAt(built, justPlaced))}, that is ${built}!${skip} Tap the ${PLACE_CAP[nextP]} box.`;
+  };
+  /** The closing line: the build is named in its parts before the splash lands.
+   *  Trailing empty places are dropped (100 is "1 tower", not "1 tower, 0 floors
+   *  and 0 rooms") but an INTERIOR zero is kept and called out, because that zero
+   *  is the whole point of 406. */
+  const winLine = (): string => {
+    const t = tgt();
+    const [hD, tD, oD] = digitsOf(t);
+    const order: Place[] = ["hundreds", "tens", "ones"];
+    const dig: Record<Place, number> = { hundreds: hD, tens: tD, ones: oD };
+    const first = order.findIndex((p) => dig[p] > 0);
+    const last = 2 - [...order].reverse().findIndex((p) => dig[p] > 0);
+    const named = order.filter((_, i) => i >= first && i <= last);
+    const bits = named.map((p) => plural(p, dig[p]));
+    if (bits.length === 1 && named[0] === "hundreds") {
+      return `You built ${t}! That is ${bits[0]}, ${hD} hundred${hD === 1 ? "" : "s"}.`;
+    }
+    const listed = bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits[0];
+    const interior = named.find((p) => dig[p] === 0);
+    // a 2-digit build closes on the maths words as well, where there is room for them
+    const maths = t < 100 && tD > 0
+      ? ` ${tD} ten${tD === 1 ? "" : "s"} and ${oD} one${oD === 1 ? "" : "s"} make ${t}.`
+      : "";
+    return `You built ${t}! That is ${listed}.${interior ? ` The 0 shows there are 0 ${interior}.` : maths}`;
   };
 
   // resolve a landed deposit: fire the right merge/chime, latch the earned flags, and
@@ -183,25 +249,46 @@ export function TowerCrewGame({
       set((p) => ({ puff: { left: SLOT_X + (cur % 10) * (SLOT + SLOT_GAP) - 12, top: landing + 20 }, beat: p.beat + 1 }));
       after(620, () => set({ puff: null }));
     }
+    const done = next === tgt();
     if (towerEarn) {
       earnedFloor.current = true; earnedTower.current = true;
-      set({ count: next, falling: false, fall: null, merging: "building", toast: "10 floors make a tower!" });
+      set({ count: next, falling: false, fall: null, merging: "building", toast: `10 floors make 1 tower! A tower is 1 hundred, worth 100.${remainderLine(next)}` });
       chime("building");
       after(950, () => set({ merging: null }));
-      after(1900, () => set({ toast: "" }));
+      // guarded, like every other clear timer here: an unguarded blank erased whatever
+      // toast was on screen 2400ms later — including a wrong-tap explanation the child
+      // had only just triggered, leaving it readable for ~100ms.
+      const towerLine = `10 floors make 1 tower! A tower is 1 hundred, worth 100.${remainderLine(next)}`;
+      if (!done) after(2400, () => set((p) => (p.toast === towerLine ? { toast: "" } : {})));
     } else if (floorEarn) {
       earnedFloor.current = true;
-      set({ count: next, falling: false, fall: null, merging: "floor", toast: "10 rooms make a floor!" });
+      set({ count: next, falling: false, fall: null, merging: "floor", toast: `10 rooms make 1 floor! A floor is 1 ten, worth 10.${remainderLine(next)}` });
       chime("floor");
       after(720, () => set({ merging: null }));
-      after(1700, () => set({ toast: "" }));
+      const floorLine = `10 rooms make 1 floor! A floor is 1 ten, worth 10.${remainderLine(next)}`;
+      if (!done) after(2400, () => set((p) => (p.toast === floorLine ? { toast: "" } : {})));
     } else {
       // a direct place of an already-coloured floor/tower/room (no rebuild-from-rooms)
       if (step === 100) { earnedFloor.current = true; earnedTower.current = true; chime("building"); }
       else if (step === 10) { earnedFloor.current = true; chime("floor"); }
-      set({ count: next, falling: false, fall: null });
+      // A finished PLACE used to pass in silence, so on 406 the child completed
+      // 4 towers and was then refused at the floors box with no warning. Say it
+      // BEFORE they can get it wrong: what they built, what it is worth, and
+      // which box is next (naming the skipped place when the digit is 0).
+      const justPlaced = placeOf(step);
+      const line = !done && digitAt(next, justPlaced) === digitAt(tgt(), justPlaced) ? placedLine(next, justPlaced) : "";
+      set({ count: next, falling: false, fall: null, toast: line || st.current.toast });
+      if (line) after(3200, () => set((p) => (p.toast === line ? { toast: "" } : {})));
     }
-    if (next === tgt()) after(floorEarn || towerEarn ? 1100 : 320, () => { set({ won: true, toast: "" }); onWinRef.current?.(); });
+    if (done) {
+      const hold = floorEarn || towerEarn ? 1100 : 320;
+      // The lesson runs with showWinModal off, so ClassLab's splash owns the
+      // celebration — and it says only "You did it!". Name the parts here, in the
+      // game, while the finished build is still on screen, then hand over.
+      winPending.current = true;
+      after(hold, () => set({ won: true, toast: winLine() }));
+      after(hold + 2300, () => { set({ toast: "" }); flushWin(); });
+    }
   };
 
   const PLACE_STEP: Record<Place, number> = { ones: 1, tens: 10, hundreds: 100 };
@@ -244,9 +331,40 @@ export function TowerCrewGame({
     if (PLACE_STEP[place] === want) {
       doDrop(want);
     } else {
-      set({ wrongPlace: place, toast: `Not that box! Add a ${unitName(want)} now.`, touched: true });
+      // Say WHY the box is closed, in the number's own terms — on 406 the reason
+      // IS the lesson (0 tens), and on every other build it is "that place is
+      // already full". A bare "Not that box!" spends the child's best guess and
+      // teaches nothing back.
+      const need = tgt();
+      const d = digitAt(need, place);
+      // "that box is full" must be checked against what is BUILT, not against the
+      // target's digit. Rooms are built first to EARN a floor, so a child can tap
+      // HUNDREDS on 234 while the towers box still reads 0 — and be told it is full.
+      const cur = curCount();
+      const built = digitAt(cur, place);
+      const wantPlace: Place = placeOf(want);
+      // A COUNT is only honest once that place deposits WHOLE units per tap. While a
+      // floor is still being earned from rooms, the taps owed are 10-to-the-floor, not
+      // the target's ones digit — quoting the digit there told a child building 14 to
+      // "add 4 rooms" when they owed 10. Ones are exact only once the tens are done.
+      const exact = wantPlace === "hundreds" ? earnedTower.current
+                  : wantPlace === "tens" ? earnedFloor.current
+                  : digitAt(cur, "tens") === digitAt(need, "tens");
+      const owed = exact ? digitAt(need, wantPlace) - digitAt(cur, wantPlace) : 0;
+      const go = owed > 0 ? `Tap the ${PLACE_CAP[wantPlace]} box and add ${plural(wantPlace, owed)}.` : `Tap the ${PLACE_CAP[wantPlace]} box.`;
+      // On a place whose digit is 0 the refusal IS the lesson: say that the box
+      // stays empty AND what the 0 is doing there, instead of only redirecting.
+      const keeps = place === "tens" && Math.floor(need / 100) > 0
+        ? ` That 0 keeps the ${Math.floor(need / 100)} in the hundreds place.`
+        : "";
+      const why = d === 0
+        ? `${need} has 0 ${STORY[place]}, so the ${STORY[place]} box stays empty.${keeps}`
+        : built >= d
+          ? `${need} needs only ${plural(place, d)}, and that box is already full.`
+          : `${need} does need ${plural(place, d)}, but not yet.`;
+      set({ wrongPlace: place, toast: `${why} ${go}`, touched: true });
       after(550, () => set((p) => (p.wrongPlace === place ? { wrongPlace: null } : {})));
-      after(1700, () => set((p) => (p.toast.startsWith("Not that box") ? { toast: "" } : {})));
+      after(3200, () => set((p) => (p.toast === `${why} ${go}` ? { toast: "" } : {})));
     }
   };
 
@@ -304,12 +422,26 @@ export function TowerCrewGame({
     : [];
 
   const showHundreds = hundreds > 0 || target_ >= 100;
+  // a place the BUILD never touches: its target digit is 0 and the crane never
+  // deposits into it, so the card is dashed — the place is there and empty, which
+  // is the whole idea on 406. (100 with earnTopOut is the exception: the child
+  // stacks 10 floors by hand there, so the tens box is very much in use.)
+  const dashTens = tt === 0 && target_ >= 100 && !(earnTopOut && target_ % 100 === 0);
+  // A place whose target digit is 0 AND which the build never deposits into. On 100
+  // (earnTopOut) `earnedFloor` is pre-set for t >= 100, so the child stacks FLOORS the
+  // whole way and the ones box is genuinely never used — dashing it is correct, and
+  // mirrors 406 dashing the tens. (An earlier "fix" here excluded 100 on the false
+  // premise that the child builds it from rooms up; they do not.)
+  const dashOnes = to === 0 && target_ >= 10;
   const showCount = count > 0;
   const showHintNow = live && (showHint ?? true) && !s.touched && !s.won;
   // the hint points at the exact PLACE box to tap next, so a child always knows what to do.
   const firstStep = live ? nextStep() : 1;
-  const nextPlace: Place = firstStep >= 100 ? "hundreds" : firstStep >= 10 ? "tens" : "ones";
-  const hintText = `Tap the ${firstStep >= 100 ? "TOWERS" : firstStep >= 10 ? "FLOORS" : "ROOMS"} box! 👇`;
+  const nextPlace: Place = placeOf(firstStep);
+  // The cards read HUNDREDS (towers) etc. on ONE line, so an instruction that says
+  // "Tap the TOWERS box" names the word the child is NOT looking at. Name both,
+  // maths word first, and say what the tap DOES.
+  const hintText = `Tap the ${PLACE_CAP[nextPlace]} box to add a ${STORY[nextPlace].slice(0, -1)} 👇`;
   const canTap = live && !falling && !merging && !s.won && curCount() < target_;
   const toastText = s.toast || toastProp || "";
   const wonNow = s.won || (!live && flag(wonProp));
@@ -492,7 +624,7 @@ export function TowerCrewGame({
               <span style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{target_}</span>
             </div>
             {showCount && (
-              <div style={{ marginTop: 6, textAlign: "center", fontSize: 18, fontWeight: 800, letterSpacing: ".04em", color: "#9fd6cb" }}>so far: {count}</div>
+              <div style={{ marginTop: 6, textAlign: "center", fontSize: 18, fontWeight: 800, letterSpacing: ".04em", color: "#9fd6cb" }}>built so far: {count}</div>
             )}
           </div>
         </div>
@@ -500,7 +632,7 @@ export function TowerCrewGame({
         {/* toast */}
         {toastText && (
           <div style={abs({ left: 0, right: 0, top: 232, display: "flex", justifyContent: "center", pointerEvents: "none" })}>
-            <div style={{ padding: "13px 30px", borderRadius: 999, background: "#fff", boxShadow: "0 10px 24px rgba(15,40,35,.18)", fontSize: 26, fontWeight: 800, color: "#2f3b36", textAlign: "center", animation: "tc-pop .34s cubic-bezier(.34,1.56,.64,1) both" }}>{toastText}</div>
+            <div style={{ padding: "13px 30px", borderRadius: 28, maxWidth: 1000, background: "#fff", boxShadow: "0 10px 24px rgba(15,40,35,.18)", fontSize: toastText.length > 64 ? 21 : 26, lineHeight: 1.28, fontWeight: 800, color: "#2f3b36", textAlign: "center", animation: "tc-pop .34s cubic-bezier(.34,1.56,.64,1) both" }}>{toastText}</div>
           </div>
         )}
 
@@ -514,10 +646,10 @@ export function TowerCrewGame({
         {/* PLATE — place-value readout AND the controls: tap a box to place that unit */}
         <div style={abs({ left: 0, right: 0, bottom: 18, display: "flex", justifyContent: "center", gap: 16 })}>
           {showHundreds && (
-            <PlateCard value={hundreds} cap="HUNDREDS" sub="TOWERS" color="#7a4fb5" capColor="#7a4fb5" anim={hundredsAnim} onTap={live ? () => tapPlace("hundreds") : undefined} active={canTap && nextPlace === "hundreds"} wrong={s.wrongPlace === "hundreds"} />
+            <PlateCard value={hundreds} cap="HUNDREDS" sub="towers" color="#7a4fb5" capColor="#7a4fb5" anim={hundredsAnim} onTap={live ? () => tapPlace("hundreds") : undefined} active={canTap && nextPlace === "hundreds"} wrong={s.wrongPlace === "hundreds"} />
           )}
-          <PlateCard value={tens} cap="TENS" sub="FLOORS" color="#0f8c85" capColor="#0f8c85" anim={tensAnim} onTap={live ? () => tapPlace("tens") : undefined} active={canTap && nextPlace === "tens"} wrong={s.wrongPlace === "tens"} />
-          <PlateCard value={ones} cap="ONES" sub="ROOMS" color="#e8512a" capColor="#c2451c" anim={onesAnim} onTap={live ? () => tapPlace("ones") : undefined} active={canTap && nextPlace === "ones"} wrong={s.wrongPlace === "ones"} />
+          <PlateCard value={tens} cap="TENS" sub="floors" color="#0f8c85" capColor="#0f8c85" anim={tensAnim} onTap={live ? () => tapPlace("tens") : undefined} active={canTap && nextPlace === "tens"} wrong={s.wrongPlace === "tens"} empty={dashTens} />
+          <PlateCard value={ones} cap="ONES" sub="rooms" color="#e8512a" capColor="#c2451c" anim={onesAnim} onTap={live ? () => tapPlace("ones") : undefined} active={canTap && nextPlace === "ones"} wrong={s.wrongPlace === "ones"} empty={dashOnes} />
         </div>
 
         {/* WIN modal — standalone only (integrated, ClassLab's splash celebrates) */}
@@ -537,14 +669,19 @@ export function TowerCrewGame({
   );
 }
 
-function PlateCard({ value, cap, sub, color, capColor, anim, onTap, active, wrong }: { value: number; cap: string; sub: string; color: string; capColor: string; anim: string; onTap?: () => void; active?: boolean; wrong?: boolean }) {
+/** One place box. The label is ONE line, maths word first and the story word in
+ *  brackets — TENS above FLOORS made the child read twice to find one box, and
+ *  every instruction in the lesson names the maths word. `empty` dashes the border
+ *  for a place the target never uses (406's floors), so the place reads as present
+ *  and empty rather than missing. */
+function PlateCard({ value, cap, sub, color, capColor, anim, onTap, active, wrong, empty }: { value: number; cap: string; sub: string; color: string; capColor: string; anim: string; onTap?: () => void; active?: boolean; wrong?: boolean; empty?: boolean }) {
   const clickable = !!onTap;
   return (
     <div
       onPointerDown={onTap ? (e) => { e.stopPropagation(); onTap(); } : undefined}
       style={{
-        width: 126, borderRadius: 14, background: active ? "#fffdf3" : "#fdf6e8",
-        border: `${active ? 5 : 4}px solid ${color}`,
+        width: 152, borderRadius: 14, background: active ? "#fffdf3" : "#fdf6e8",
+        border: `${active ? 5 : 4}px ${empty && !active ? "dashed" : "solid"} ${color}`,
         boxShadow: active ? `0 5px 0 rgba(0,0,0,.14), 0 0 0 5px ${color}40` : "0 5px 0 rgba(0,0,0,.14)",
         padding: "5px 0 9px", display: "flex", flexDirection: "column", alignItems: "center",
         cursor: clickable ? "pointer" : "default",
@@ -555,8 +692,10 @@ function PlateCard({ value, cap, sub, color, capColor, anim, onTap, active, wron
       }}
     >
       <div style={{ fontFamily: "'Baloo 2', Inter, ui-rounded, system-ui, sans-serif", fontSize: 48, fontWeight: 800, color: "#2f3b36", lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: ".1em", color: capColor }}>{cap}</div>
-      <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: ".08em", color: "#9a8f7e" }}>{sub}</div>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 4, whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: ".04em", color: capColor }}>{cap}</span>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: "#9a8f7e" }}>({sub})</span>
+      </div>
     </div>
   );
 }
