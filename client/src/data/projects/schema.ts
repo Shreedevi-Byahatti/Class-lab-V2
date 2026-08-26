@@ -859,6 +859,17 @@ const TheoryOption = z.object({
  *  learning-page end check. Reuses the shared fraction diagram kit. */
 const TheoryFigure = z.union([
   z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), eaten: z.number().int().nonnegative().optional() }),
+  /* A ROW of labelled pizzas, so a "which one shows halves?" check can be answered
+     from the PICTURES instead of from four sentences. `uneven` draws the non-example
+     (one big piece + one small piece from an off-centre cut). */
+  z.object({
+    kind: z.literal("pizzaChoices"),
+    items: z.array(z.object({
+      label: z.string().min(1).max(3),
+      n: z.number().int().positive().optional(),
+      uneven: z.boolean().optional(),
+    })).min(2).max(4),
+  }),
   z.object({
     kind: z.literal("comparePizzas"),
     a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),

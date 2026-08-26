@@ -5,6 +5,8 @@
   "ageBand": "3",
   "estimatedMinutes": 40,
   "stage": "pizza",
+  "focusMode": true,
+  "railCollapsible": true,
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
@@ -207,33 +209,44 @@
           },
           {
             "type": "question",
-            "caption": "Quick check: which one shows **halves**?",
-            "say": "Before you try it yourself, which pizza is cut into halves?",
+            "caption": "Quick check: which pizza shows **halves**?",
+            "say": "Look at the three pizzas. Which one is cut into halves? Remember, halves means two pieces of exactly the same size.",
             "options": [
               {
-                "label": "Two equal pieces",
-                "correct": true,
-                "feedback": "Yes! Two equal pieces, and each one is a half (1/2)."
-              },
-              {
-                "label": "One big piece and one small piece",
-                "feedback": "Two pieces, but not the same size. Halves must be exactly equal.",
-                "misconception": "counts two pieces without checking they are equal"
-              },
-              {
-                "label": "Four pieces",
-                "feedback": "That pizza has 4 equal parts, so each one is a fourth. Halves means only 2 equal parts.",
+                "label": "Pizza A",
+                "feedback": "A is cut into 4 equal parts, so each one is a fourth. Halves means 2 equal parts. Look for the pizza with just one cut.",
                 "misconception": "confuses halves with fourths"
               },
               {
-                "label": "Three equal pieces",
-                "correct": false,
-                "feedback": "Halves come from cutting into how many parts?",
-                "misconception": "confuses halves with another equal-parts split"
+                "label": "Pizza B",
+                "feedback": "B does have 2 pieces, but look again, one is much bigger. Halves must be exactly the same size.",
+                "misconception": "counts two pieces without checking they are equal"
+              },
+              {
+                "label": "Pizza C",
+                "correct": true,
+                "feedback": "Yes! C has one cut through the middle, so both pieces are the same size. Each one is a half (1/2)."
               }
             ],
-            "reveal": "Halves means 2 pieces of exactly the same size. One cut through the middle makes each piece one half.",
-            "teacherNote": "PHASE 2: we-do check-for-understanding before the hands-on cut. The 'big + small' distractor keeps the 'not equal' idea alive."
+            "reveal": "C shows halves. One cut through the middle makes 2 pieces of exactly the same size, and each one is a half (1/2). A has 4 equal parts (fourths), and B's two pieces are not the same size.",
+            "teacherNote": "PHASE 2: we-do check before the hands-on cut. The child now compares PICTURES, not four sentences describing pizzas they cannot see. Point at B and ask why 2 pieces is not enough.",
+            "figure": {
+              "kind": "pizzaChoices",
+              "items": [
+                {
+                  "label": "A",
+                  "n": 4
+                },
+                {
+                  "label": "B",
+                  "uneven": true
+                },
+                {
+                  "label": "C",
+                  "n": 2
+                }
+              ]
+            }
           }
         ]
       },

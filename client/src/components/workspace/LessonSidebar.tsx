@@ -100,6 +100,7 @@ export type LessonTaskTheory = {
     options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
     figure?:
       | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
+      | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
       | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
       | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
@@ -161,6 +162,7 @@ export type LessonTheoryBeat = {
    *  concrete: two pizzas to compare, a number line, or one pizza. */
   figure?:
     | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
+      | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
     | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
     | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
