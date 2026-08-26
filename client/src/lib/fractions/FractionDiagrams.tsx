@@ -30,15 +30,37 @@ const START = -Math.PI / 2; // wedge 0 starts at the top
 
 /** A pizza cut into exactly `n` equal wedges; the first `shaded` wedges are
  *  filled (e.g. the part eaten / topped). Optionally label each wedge 1/n. */
+/** A pizza in `n` equal slices — exact by construction, which is the point.
+ *  The story art cannot be trusted with a count (an image model asked for four
+ *  quarters returns six, and asked for ten floors returns nine), so anywhere the
+ *  maths depends on HOW MANY, the picture is drawn here instead.
+ *    shaded  — the first `shaded` slices are highlighted (the fraction taken)
+ *    eaten   — the LAST `eaten` slices are gone: an empty dashed wedge where a
+ *              slice used to be, so "3 eaten, 1 left" is countable
+ *    topping — what sits on the highlighted slices (olive / mushroom / pepperoni)
+ *
+ *  labelParts writes "1/n" INSIDE a wedge. It used to write it inside EVERY
+ *  wedge, so a pizza teaching "one half" showed 1/2 twice and a pizza teaching
+ *  "one fourth" showed 1/4 four times — which a G3 child reads as several
+ *  different fractions rather than one fraction named once (flagged on the
+ *  halves, fourths and birthday screens of the Fraction Pizzeria review). When
+ *  the diagram NAMES a part (`shaded >= 1`) only that part is labelled. When
+ *  nothing is shaded the diagram is showing the partition itself ("here are 4
+ *  equal parts, each is 1/4"), so every wedge keeps its label.
+ */
 export function EqualPartsPizza({
   n,
   shaded = 0,
+  eaten = 0,
+  topping,
   size = 150,
   labelParts = false,
   gap = 0.03,
 }: {
   n: number;
   shaded?: number;
+  eaten?: number;
+  topping?: "olive" | "mushroom" | "pepperoni";
   size?: number;
   labelParts?: boolean;
   gap?: number;
@@ -75,15 +97,28 @@ export function EqualPartsPizza({
         </>
       ) : (
         Array.from({ length: n }).map((_, i) => {
-          const isShaded = i < shaded;
+          const isEaten = i >= n - eaten;
+          const isShaded = !isEaten && i < shaded;
           const a = mid(i);
           const pr = R * (labelParts ? 0.8 : 0.62);
+          const topCol = topping === "olive" ? "#3a3550" : topping === "mushroom" ? "#e8ddc8" : FD.pep;
           return (
             <g key={i}>
-              <path d={wedgePath(i)} fill={isShaded ? FD.shade : FD.cheese} stroke={FD.line} strokeWidth="1.4" strokeLinejoin="round" />
-              {/* a pepperoni on each cheese slice (shaded slices stay clean so the fraction reads) */}
-              {!isShaded && n <= 12 && pep(CX + pr * Math.cos(a), CY + pr * Math.sin(a), R * 0.1, `p${i}`)}
-              {labelParts && (
+              {/* an eaten slice is an EMPTY place, not an absence: the wedge outline
+                  stays so the child can count what is gone as well as what is left */}
+              {/* fill:none is NOT empty here — the crust and rim discs are drawn
+                  behind the wedges, so an unfilled slice still reads as cheese.
+                  Paint the gap explicitly in the pale board colour. */}
+              <path d={wedgePath(i)} fill={isEaten ? FD.barEmpty : isShaded ? FD.shade : FD.cheese}
+                    stroke={isEaten ? "#c2a985" : FD.line} strokeWidth={isEaten ? 1.1 : 1.4}
+                    strokeDasharray={isEaten ? "3 2.5" : undefined} strokeLinejoin="round" />
+              {/* topping sits on the slices the fraction names, so 1/4 olive READS as 1/4 */}
+              {isShaded && topping && n <= 12 && [-0.42, 0, 0.42].map((off, k) => (
+                <circle key={`t${i}-${k}`} cx={(CX + pr * 0.86 * Math.cos(a + off * 0.34)).toFixed(1)} cy={(CY + pr * 0.86 * Math.sin(a + off * 0.34)).toFixed(1)}
+                        r={(R * 0.085).toFixed(1)} fill={topCol} stroke={FD.pepLine} strokeWidth="0.4" />
+              ))}
+              {!isShaded && !isEaten && n <= 12 && pep(CX + pr * Math.cos(a), CY + pr * Math.sin(a), R * 0.1, `p${i}`)}
+              {labelParts && !isEaten && (shaded < 1 || isShaded) && (
                 <text x={(CX + R * 0.55 * Math.cos(a)).toFixed(1)} y={(CY + R * 0.55 * Math.sin(a)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="900" fill={FD.ink} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2.5 }}>
                   1/{n}
                 </text>
@@ -162,6 +197,9 @@ export function NumberLine({
   const tone = (t?: "a" | "b") => (t === "b" ? "#2563eb" : FD.shade);
   return (
     <div style={{ width, maxWidth: "100%" }}>
+      {/* viewBox starts above 0: the top row of mark labels sits at y=4 with a
+          ~5.6 ascender, so it drew above the frame and spilled onto whatever sat
+          above the line. overflow:visible hid the fault instead of clipping it. */}
       <svg width="100%" viewBox="0 -8 100 40" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
         <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.line} strokeWidth="1.4" strokeLinecap="round" />
         {Array.from({ length: ticks + 1 }).map((_, i) => {

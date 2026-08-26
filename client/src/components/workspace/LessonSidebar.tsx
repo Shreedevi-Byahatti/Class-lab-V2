@@ -99,7 +99,8 @@ export type LessonTaskTheory = {
     question: string;
     options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
     figure?:
-      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
+      | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
       | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
       | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
@@ -114,14 +115,19 @@ export type LessonTaskTheory = {
 };
 
 export type LessonTheoryBeat = {
+  /** Move this beat's caption band to the top of the art (low-subject art). */
+  captionPlacement?: "bottom" | "top";
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
   /** Facilitation note for the teacher: what to say / watch for on this beat.
    *  RENDERED, teacher-only: ProjectWorkspacePage collects every beat's
    *  teacherNote for the current step into the 💡 Tips tab (beside Notes and
-   *  Console), one numbered line per slide, gated on focusTeacherAllowed. Each
-   *  lesson shows its OWN notes; nothing is shared between lessons. */
+   *  Console), one numbered line per slide, gated on focusTeacherAllowed.
+   *  This is the surface for facilitation prose — the slide caption stays
+   *  short because students read it too, and on a stepFocus lesson `say` is
+   *  never rendered at all (voice is a no-op; showNarration is codeLab-only),
+   *  so anything a teacher must SAY belongs here, not in `say`. */
   teacherNote?: string;
   /** Full-bleed story image (public path), when set, the beat renders the
    *  image (object-cover) with the caption overlaid, like the onboarding
@@ -155,7 +161,8 @@ export type LessonTheoryBeat = {
   /** Optional coded diagram shown ABOVE a question's options so a word problem is
    *  concrete: two pizzas to compare, a number line, or one pizza. */
   figure?:
-    | { kind: "pizza"; n: number; shaded?: number }
+    | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
+      | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
     | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
     | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
@@ -184,7 +191,7 @@ export type LessonTheoryBeat = {
     word?: string;
     symbol?: string;
     diagram?:
-      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
       | { kind: "bar"; n: number; m: number }
       | { kind: "compare"; a: { n: number; m?: number }; b: { n: number; m?: number } };
   };
