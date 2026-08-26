@@ -81,6 +81,10 @@ const GIRL_VARIANT_IMAGES: Record<string, string> = {
   "/tiny/football/kit-studio.png": "/tiny/football/kit-studio-girl.png",
 };
 
+/** Fields the hand-written mirror type in LessonSidebar.tsx does not carry;
+ *  client/src/data/projects/schema.ts is the contract. */
+type BeatExtras = { reveal?: string };
+
 export function ConceptBeatsPlayer({
   beats,
   projectId,
@@ -587,18 +591,55 @@ const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede"
 /** A clean, outlined TEN-FRAME teaching diagram (coding-diagram house style): a
  *  crisp ink-bordered frame; filled counters are flat pink/blue with one soft
  *  highlight; empty cells are pale with a light outline (the "missing part"). */
-function TenFrameFig({ frame, a, b }: { frame: number; a: number; b: number }) {
+function TenFrameFig({ frame, a, b, extra = 0, extraFilled, sentence, token, inQuestion }: { frame: number; a: number; b: number; extra?: number; extraFilled?: number; sentence?: string; token?: string; inQuestion?: boolean }) {
+  const lit = extraFilled ?? extra; // default: the loose candies are ones the child HAS
   const rows = frame > 5 ? 2 : 1;
   const cols = Math.ceil(frame / rows);
   const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
   const px = 34;
+  const Cell = ({ c, loose }: { c: "p" | "b" | "g" | "e"; loose?: boolean }) => (
+    // dashed = an EMPTY place waiting to be filled; a real candy keeps a solid
+    // outline whether it sits in the frame or loose beside it.
+    <div style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px ${loose && c === "e" ? "dashed" : "solid"} ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : c === "g" ? CF.gold : "#f6f8fc", display: "grid", placeItems: "center" }}>
+      {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+      {/* a transfer question ("5 birds, 2 more fly in") keeps the 5-and-2
+          structure but must NOT show candy — one emoji per filled cell. */}
+      {c !== "e" && token ? <span aria-hidden style={{ fontSize: px * 0.58, lineHeight: 1 }}>{token}</span> : null}
+    </div>
+  );
+  // The number sentence the picture is making. Derived (and colour-coded to the
+  // counters) for the make-a-ten case — a + b fills the frame exactly and the
+  // rest sit loose — so "why was the 5 broken up?" is answered ON the slide
+  // instead of in `say`, which a stepFocus lesson never renders.
+  // NEVER derived on a question figure: "What number is 10 and 2 more?" is a real
+  // beat in the candy lesson (candy-shop-combos.json), and a figure that answers
+  // its own question is worse than one that says nothing. A question that WANTS a
+  // sentence authors `sentence` explicitly.
+  const isMakeTen = !inQuestion && extra > 0 && b > 0 && a + b === frame && lit === extra;
+  const Num = ({ v, col }: { v: number; col: string }) => <span style={{ color: col }}>{v}</span>;
+  const line = sentence !== undefined
+    ? (sentence ? <span>{sentence}</span> : null)
+    : isMakeTen
+      ? <span><Num v={a} col={CF.pink} /> + <Num v={b} col={CF.blue} /> = {frame}, and <Num v={extra} col="#b8860b" /> more = {frame + extra}</span>
+      : null;
   return (
-    <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
-      {cells.map((c, i) => (
-        <div key={i} style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px solid ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : "#f6f8fc" }}>
-          {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+    <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
+          {cells.map((c, i) => <Cell key={i} c={c} />)}
         </div>
-      ))}
+        {extra > 0 ? (
+          <>
+            <span aria-hidden style={{ fontSize: 22, fontWeight: 900, color: "#7a8296" }}>+</span>
+            <div style={{ display: "inline-flex", gap: 7 }}>
+              {Array.from({ length: extra }, (_, i) => <Cell key={i} c={i < lit ? "g" : "e"} loose />)}
+            </div>
+          </>
+        ) : null}
+      </div>
+      {line ? (
+        <div className="font-extrabold tabular-nums" style={{ fontSize: 17, color: "#3d4663", letterSpacing: "0.01em" }}>{line}</div>
+      ) : null}
     </div>
   );
 }
@@ -626,17 +667,48 @@ function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number })
  *  through: the whole is named once, then every part-pair IN ORDER (0+n, 1+…),
  *  each an ink-outlined pink + blue tile summing to the whole. Unfound pairs are
  *  dashed "?" tiles, so "have we found them ALL?" is visible. Coding-diagram style. */
-function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
+function BondStaircaseFig({ whole, filled, caption }: { whole: number; filled: number; caption?: string }) {
   const rungs = Math.floor(whole / 2) + 1;
   const W = 480;
-  const rowH = 30, top = 40;
-  const H = top + rungs * rowH + 24;
+  // The line the CHILD reads. Authorable because the rule this screen also has
+  // to state — a swapped pair is the SAME pair — otherwise lives only in `say`
+  // (never rendered on a stepFocus lesson) and `teacherNote` (Tips tab). SVG
+  // text does not wrap, so "\n" is an explicit line break and the frame grows.
+  const capLines = (caption ?? "One whole, many pairs of parts: part + part = whole.").split("\n").filter(Boolean);
+  // Columns are ALIGNED (no per-row stagger). The stagger read as a staircase but
+  // fought what this figure is for: seeing the left column climb 0,1,2 while the
+  // right falls 5,4,3. Aligned, each column is a sequence you can read down.
+  const tileH = 26, gutter = 12, rowH = tileH + gutter, top = 44;
+  // bottom allowance clears the caption descenders, +15 per extra caption line
+  const H = top + rungs * rowH + 32 + (capLines.length - 1) * 15;
+  const xp = 162, xb = xp + 74, tw = 34;   // pink tile, blue tile, tile width
+  const yMid = (k: number) => top + k * rowH + tileH / 2;
   const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
     <g>
-      <rect x={x} y={y} width={30} height={24} rx={6} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
-      <text x={x + 15} y={y + 17} textAnchor="middle" fontSize={14} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+      <rect x={x} y={y} width={tw} height={tileH} rx={7} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + tw / 2} y={y + tileH / 2 + 6} textAnchor="middle" fontSize={16} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
     </g>
   );
+  /** The pattern stated ONCE per column, as an arrow running down beside it.
+   *  It was five stacked "+1"/"-1" chips wedged into the row gaps — the gaps are
+   *  the tightest space on the figure and the rule is the same every time, so
+   *  repeating it just made it unreadable. The empty margins either side are the
+   *  right home for it. Just the number: the arrow already carries the direction,
+   *  so a "goes up"/"goes down" label only added words too small to read. */
+  const Rule = ({ cx, label, col }: { cx: number; label: string; col: string }) => {
+    const yA = yMid(0), yB = yMid(Math.min(filled, rungs) - 1);
+    const head = yB - 7, mid = (yA + yB) / 2;
+    return (
+      <g style={fx("ld-rise", 0.5)}>
+        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
+        <path d={`M ${cx - 5.5} ${head} L ${cx} ${head + 7.5} L ${cx + 5.5} ${head} Z`} fill={col} opacity={0.55} />
+        <g transform={`translate(${cx} ${mid})`}>
+          <rect x={-21} y={-14} width={42} height={28} rx={14} fill="#fff" stroke={col} strokeWidth={2} />
+          <text x={0} y={6} textAnchor="middle" fontSize={16} fontWeight="900" fill={col}>{label}</text>
+        </g>
+      </g>
+    );
+  };
   return (
     <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
@@ -644,17 +716,22 @@ function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) 
         {Array.from({ length: rungs }, (_, k) => {
           const lit = k < filled;
           const y = top + k * rowH;
-          const x0 = W / 2 - 96 + k * 7; // gentle staircase so order is felt
           return (
             <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
-              <Tile x={x0} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
-              <text x={x0 + 46} y={y + 17} textAnchor="middle" fontSize={12} fontWeight="800" fill="#475069">and</text>
-              <Tile x={x0 + 62} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
-              {lit && <text x={x0 + 104} y={y + 17} fontSize={13} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+              <Tile x={xp} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
+              <text x={xp + 54} y={y + tileH / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#475069">and</text>
+              <Tile x={xb} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
+              {lit && <text x={xb + tw + 78} y={y + tileH / 2 + 5.5} fontSize={14} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
             </g>
           );
         })}
-        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}><Caption cx={W / 2} y={H - 7} text="One whole — many pairs of parts. Find them in order!" /></g>
+        {filled > 1 ? <Rule cx={xp - 40} label="+1" col={CF.pink} /> : null}
+        {filled > 1 ? <Rule cx={xb + tw + 32} label="−1" col={CF.blue} /> : null}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}>
+          {capLines.map((ln, i) => (
+            <Caption key={i} cx={W / 2} y={H - 13 - (capLines.length - 1 - i) * 15} text={ln} />
+          ))}
+        </g>
       </svg>
     </Frame>
   );
@@ -767,13 +844,15 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
         <g style={fx("ld-pop", 0.32)}><MiniHand n={a} tint="#ffc7dc" cx={150} baseY={156} /></g>
         <g style={fx("ld-pop", 0.42)}><MiniHand n={b} tint="#c9e0ff" cx={310} baseY={156} flip /></g>
         {/* PART labels */}
-        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART ${a}`} color={CF.pink} /></g>
-        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART ${b}`} color={CF.blue} /></g>
+        {/* "PART: 2" not "PART 2" — without the colon a child reads it as "the second
+            part" rather than "a part worth 2", which is the quantity being taught. */}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART: ${a}`} color={CF.pink} /></g>
+        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART: ${b}`} color={CF.blue} /></g>
         {/* the number sentence + caption */}
         <g style={fx("ld-rise", 0.72)}>
           <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
         </g>
-        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={206} text="Two parts join to make one whole — a number bond." /></g>
+        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={201} text="Two parts join to make one whole — a number bond." /></g>
       </svg>
     </Frame>
   );
@@ -793,7 +872,11 @@ function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheor
       {caption ? (
         <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
       ) : null}
-      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: 250 }}>
+      {/* 250 was a single budget for every figure, but a slide WITHOUT narration
+          has that room going spare — and squeezing a tall figure into 250 is what
+          forced the bond staircase into a 10px gutter. Give the space back when
+          there is no `say` under it. */}
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: say ? 250 : 320 }}>
         <QuestionFigure figure={figure} />
       </div>
       {say ? (
@@ -932,6 +1015,11 @@ export function QuestionPanel({
   const [revealed, setRevealed] = useState(!!saved?.revealed);
 
   const opts = beat.options ?? [];
+  // The EXPLANATION the child reads once the retry is spent (schema.ts: beat
+  // `reveal`). Read through a cast because the hand-written mirror type in
+  // LessonSidebar.tsx does not carry it; client/src/data/projects/schema.ts is
+  // the contract and the lesson JSON reaches this renderer unparsed.
+  const revealText = (beat as LessonTheoryBeat & BeatExtras).reveal;
   // Deterministic per-question display order so the correct answer isn't always
   // first, every checkpoint key is authored at index 0, so without this a kid
   // taps the top option and passes every Quiz Check. Seeded by the question
@@ -1053,10 +1141,21 @@ export function QuestionPanel({
         })}
       </div>
       {/* Feedback: green on success; on a first wrong try nudge a retry; once
-       *  the retry is spent, point at the revealed answer. */}
+       *  the retry is spent, EXPLAIN the answer (beat `reveal`). A child who has
+       *  used both tries is the child who most needs the reasoning, and "the
+       *  answer is highlighted above" is a pointer, not a reason — it stays only
+       *  as the fallback for a question that authored no `reveal`. */}
       {revealed && !gotItRight ? (
-        <p className="text-center font-bold text-[14px] px-3" style={{ color: "#b45309" }}>
-          The answer is highlighted above 👆
+        <p
+          // An authored `reveal` is a sentence and wants a measure + line-height; the
+          // bare fallback is four words and must render EXACTLY as production does,
+          // so a lesson that authored no reveal is byte-identical here.
+          className={`text-center font-bold text-[14px] px-3${revealText ? " max-w-[560px]" : ""}`}
+          style={revealText
+            ? { color: "#b45309", lineHeight: 1.45, whiteSpace: "pre-line" }
+            : { color: "#b45309" }}
+        >
+          {revealText ? renderCaption(revealText) : "The answer is highlighted above 👆"}
         </p>
       ) : chosenOpt ? (
         <p
@@ -1064,8 +1163,8 @@ export function QuestionPanel({
           style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c" }}
         >
           {chosenOpt.correct
-            ? (chosenOpt.feedback ?? "Correct!")
-            : `${chosenOpt.feedback ?? "Not quite."} One more try 💪`}
+            ? renderCaption(chosenOpt.feedback ?? "Correct!")
+            : renderCaption(`${chosenOpt.feedback ?? "Not quite."} One more try 💪`)}
         </p>
       ) : null}
       </div>

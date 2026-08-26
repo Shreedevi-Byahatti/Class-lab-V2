@@ -463,6 +463,10 @@ function StoryCard({
   onClose: () => void;
 }) {
   const slide = slides[idx];
+  // A slide that declares its own `cta` ADVANCES the story; the last slide (and any
+  // deck that declares none) starts the lesson, exactly as before. Only the candy
+  // deck declares one, so every other deck is untouched.
+  const advances = !!slide.cta && idx < total - 1;
   return (
     <div>
       {/* Header row with skip back to BlockLab */}
@@ -594,7 +598,7 @@ function StoryCard({
 
       <div className="flex justify-center">
         <button
-          onClick={onStart}
+          onClick={advances ? () => onJump(idx + 1) : onStart}
           className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse"
           style={{
             background: "linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b)",
@@ -602,9 +606,9 @@ function StoryCard({
             boxShadow:
               "0 10px 26px rgba(124,58,237,0.5), 0 0 0 2px rgba(0,0,0,0.35)",
           }}
-          aria-label="Start the game"
+          aria-label={advances ? "Next part of the story" : "Start the game"}
         >
-          <span>{ctaLabel}</span>
+          <span>{advances ? slide.cta : ctaLabel}</span>
         </button>
       </div>
     </div>

@@ -28,6 +28,13 @@ export type RoboSlide = {
   /** Background gradient for placeholder mode (and the soft glow under
    *  real images). */
   bg: string;
+  /** OPT-IN per-slide button label. When set (and this is not the last slide) the
+   *  button ADVANCES the story with this label instead of starting the lesson, so
+   *  the deck's single call to action stays tied to one moment. A reviewer flagged
+   *  the alternative: "Put on the apron!" four screens running with no action in
+   *  between, by which point it has stopped working. Decks that set nothing behave
+   *  exactly as before — every slide starts the lesson. */
+  cta?: string;
 };
 
 export const ROBO_SLIDES: RoboSlide[] = [
