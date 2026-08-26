@@ -263,6 +263,55 @@
     ]
   },
   {
+    "id": "coord-city-g5",
+    "tasks": [
+      {
+        "id": "two-number-lines",
+        "conceptIds": [
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "origin-and-first-point",
+        "conceptIds": [
+          "coordinate-plane",
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "read-it-back",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "catch-the-mistake",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "finish-the-park",
+        "conceptIds": [
+          "ordered-pairs",
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "delivery-run",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "your-own-stop",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      }
+    ]
+  },
+  {
     "id": "hero-comic-studio",
     "tasks": [
       {

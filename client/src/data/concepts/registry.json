@@ -1875,7 +1875,9 @@
     },
     {
       "id": "fractions",
-      "ccss": ["3.NF.A.1"],
+      "ccss": [
+        "3.NF.A.1"
+      ],
       "title": "Fractions",
       "category": "math",
       "level": "basic",
@@ -1885,7 +1887,9 @@
     },
     {
       "id": "equal-parts",
-      "ccss": ["3.NF.A.1"],
+      "ccss": [
+        "3.NF.A.1"
+      ],
       "title": "Equal Parts",
       "category": "math",
       "level": "basic",
@@ -1895,7 +1899,9 @@
     },
     {
       "id": "compare-fractions",
-      "ccss": ["4.NF.A.2"],
+      "ccss": [
+        "4.NF.A.2"
+      ],
       "title": "Comparing Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1905,7 +1911,9 @@
     },
     {
       "id": "equivalent-fractions",
-      "ccss": ["4.NF.A.1"],
+      "ccss": [
+        "4.NF.A.1"
+      ],
       "title": "Equivalent Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1915,7 +1923,11 @@
     },
     {
       "id": "add-like-fractions",
-      "ccss": ["4.NF.B.3a","4.NF.B.3b","4.NF.B.3d"],
+      "ccss": [
+        "4.NF.B.3a",
+        "4.NF.B.3b",
+        "4.NF.B.3d"
+      ],
       "title": "Adding Like Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1925,7 +1937,10 @@
     },
     {
       "id": "subtract-like-fractions",
-      "ccss": ["4.NF.B.3a","4.NF.B.3d"],
+      "ccss": [
+        "4.NF.B.3a",
+        "4.NF.B.3d"
+      ],
       "title": "Subtracting Like Fractions",
       "category": "math",
       "level": "intermediate",
@@ -1986,6 +2001,30 @@
       "icon": "0️⃣",
       "summary": "Zero shows there are none in that place, so the other digits keep their value: 406 is not 46.",
       "body": "Zero is not just nothing. In 406 the zero says there are no tens, and that is what keeps the 4 in the hundreds place. Without it, 406 would slump into 46. Showing an empty place is why we read four hundred and six, not forty-six."
+    },
+    {
+      "id": "coordinate-plane",
+      "title": "The Coordinate Plane",
+      "category": "math",
+      "level": "basic",
+      "icon": "🗺️",
+      "summary": "Two number lines that cross, so every point on a map has its own pair of numbers.",
+      "body": "A **coordinate plane** is two number lines that cross. One runs **across** (the **x-axis**), one runs **up** (the **y-axis**). They meet at the **origin**, written **(0, 0)**, and every reference counts from there.",
+      "ccss": [
+        "3.NF.A.1"
+      ]
+    },
+    {
+      "id": "ordered-pairs",
+      "title": "Ordered Pairs (x, y)",
+      "category": "math",
+      "level": "basic",
+      "icon": "📍",
+      "summary": "Two numbers that name one exact point — across first, then up.",
+      "body": "An **ordered pair** is written **(x, y)**. The first number says how far **across**, the second how far **up**. The order is part of the answer: **(5, 3)** and **(3, 5)** are two different places.",
+      "ccss": [
+        "3.NF.A.1"
+      ]
     }
   ]
 }

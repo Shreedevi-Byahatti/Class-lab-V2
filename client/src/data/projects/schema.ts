@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -821,6 +821,23 @@ const ArcheryConfig = z
     path: ["duel"],
   });
 
+/** The "coord" stage (city-map coordinate plane, G5-G6). `quadrants` is the whole
+ *  G5→G6 switch: 1 = first quadrant only (CCSS 5.G.A.2), 4 = all four (6.NS.C.6b/8). */
+const CoordConfigSchema = z.object({
+  mode: z.enum(["solve", "create"]),
+  quadrants: z.union([z.literal(1), z.literal(4)]).optional(),
+  targets: z.array(z.object({
+    x: z.number().int(),
+    y: z.number().int(),
+    key: z.string().optional(),
+    clue: z.string().optional(),
+  })).optional(),
+  count: z.number().int().positive().max(6).optional(),
+  helperLines: z.boolean().optional(),
+  simpleClues: z.boolean().optional(),
+  finale: z.boolean().optional(),
+}).strict();
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -836,6 +853,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   candy: CandyConfig,
   tower: TowerConfig,
   bridge: BridgeConfig,
+  coord: CoordConfigSchema,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };

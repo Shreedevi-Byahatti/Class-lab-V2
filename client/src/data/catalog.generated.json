@@ -135,6 +135,16 @@
       "moduleIds": [
         "fraction-operations"
       ]
+    },
+    {
+      "id": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Math · Grade 5 (Demo)",
+      "moduleIds": [
+        "coordinate-plane"
+      ]
     }
   ],
   "modules": [
@@ -267,6 +277,17 @@
       "title": "Grade 4 Fractions",
       "lessonIds": [
         "bridge-builder"
+      ]
+    },
+    {
+      "id": "coordinate-plane",
+      "curriculum": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "The Coordinate Plane",
+      "lessonIds": [
+        "coord-city-g5"
       ]
     }
   ],
@@ -852,6 +873,32 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "coord-city-g5",
+      "title": "Meet Me Here",
+      "subtitle": "Use a grid to say exactly where a place is, then plot, read and use points on a city map.",
+      "ageBand": "5",
+      "estimatedMinutes": 30,
+      "thumbnail": null,
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-plane",
+        "ordered-pairs"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g5-demo",
+          "module": "coordinate-plane",
+          "audience": "demo",
+          "gradeBand": "5",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -898,6 +945,11 @@
     "conditionals": {
       "title": "Conditionals",
       "category": "engineering",
+      "level": "basic"
+    },
+    "coordinate-plane": {
+      "title": "The Coordinate Plane",
+      "category": "math",
       "level": "basic"
     },
     "counting": {
@@ -997,6 +1049,11 @@
     },
     "number-bonds": {
       "title": "Number Bonds",
+      "category": "math",
+      "level": "basic"
+    },
+    "ordered-pairs": {
+      "title": "Ordered Pairs (x, y)",
       "category": "math",
       "level": "basic"
     },
