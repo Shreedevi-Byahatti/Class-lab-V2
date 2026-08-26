@@ -83,6 +83,11 @@ const JOBS = {
     scene:
       "Tiny the little grey apron mouse (from the reference) stands small behind the candy counter looking up toward the viewer with big hopeful pleading eyes and both paws pressed together, asking for help. Around and in front of him is a tall wobbly stack of empty open gift candy boxes waiting to be filled, and a long curling paper order-scroll spilling off the edge of the counter. In the soft-blurred background a long eager line of forest animals (a bear cub, a fox, a rabbit, a panda) waits at the shop door. Cozy lamplit candy shop with glass jars of pink and blue candies on the shelves. The tiny mouse looks a little overwhelmed but hopeful. Absolutely no text, letters, numbers or writing anywhere.",
   },
+  "onboard-launch": {
+    aspect: "16:9", refKey: "tiny-apron",
+    scene:
+      "Warm, inviting LAUNCH scene, the moment before the work begins: Tiny the little grey apron mouse (from the reference) stands behind his candy counter with his wooden candy scoop raised in one paw and a bright determined ready-to-go smile, sleeves up, apron straightened. In front of him on the counter sits one open empty gift candy box waiting, and on either side of it a big glass jar of strawberry-pink candies and a big glass jar of blueberry-blue candies, both full and gleaming. Behind him wooden shelves of glass candy jars, and through the shop window the Berry Woods festival glows with warm paper lanterns and a purple evening sky. Cozy, golden, hopeful, full of let\'s-do-this energy. Absolutely no text, letters, numbers or writing anywhere.",
+  },
   // ---- LIVING-RAIL BACKDROP (3:4, no characters; sprites composite on top) ----
   "shop-interior": {
     aspect: "9:16", png: true,
