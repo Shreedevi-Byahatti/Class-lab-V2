@@ -49,8 +49,12 @@ export const TOWER_SLIDES: RoboSlide[] = [
   {
     // The finale art was ALSO the onboarding's closing slide, so the child met the
     // fireworks before doing any work and again after — spending the reward early
-    // and blunting the ending. build-order is the crane-and-site image: a launch,
-    // which is what this beat is. Same asset already in the lesson, no new art.
+    // and blunting the ending. build-order is the launch image, which is what this
+    // beat is. It was REDRAWN: the old one was Maya pointing up at a crane on a
+    // wide site -- almost the same picture as slide 1 and slide 4, three near-twins
+    // in a five-slide deck. It is now the HAND-OVER the caption promises: a close
+    // shot, the crane controls held out to the viewer, Bo back from slide 2, and an
+    // empty plot with an idle crane behind (about to begin, nothing built yet).
     image: "/tiny/tower/build-order.jpg",
     caption: "You drive the crane. Ready, crew? Let's build!",
     narration: "",
