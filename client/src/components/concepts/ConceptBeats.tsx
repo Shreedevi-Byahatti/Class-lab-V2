@@ -988,6 +988,21 @@ export function QuestionFigure({ figure, compact }: { figure: NonNullable<Lesson
   // COUNTABLE from the picture. It was accepted by the schema-less figure path and
   // silently dropped, which rendered a whole pizza under "how much did you eat?".
   if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} eaten={figure.eaten ?? 0} size={132} />;
+  // A row of labelled pizzas: the child compares PICTURES rather than reading four
+  // sentences that each describe a pizza they cannot see. `uneven` is the non-example.
+  if (figure.kind === "pizzaChoices") {
+    const sz = figure.items.length >= 3 ? 104 : 124;
+    return (
+      <div className="flex items-start justify-center gap-4 flex-wrap">
+        {figure.items.map((it, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            {it.uneven ? <UnequalPizza size={sz} /> : <EqualPartsPizza n={it.n ?? 2} size={sz} />}
+            <span className="font-extrabold" style={{ fontSize: 16, color: "var(--ctp-subtext1)" }}>{it.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (figure.kind === "numberLine") return <NumberLineFigure ticks={figure.ticks} marks={figure.marks} width={compact ? 208 : 300} />;
   return null;
 }
@@ -1536,20 +1551,28 @@ export function ExplainerSlide({
           {example.title ? (
             <span className="font-bold uppercase" style={{ fontSize: 11, letterSpacing: "0.07em", color: "var(--ctp-subtext0)" }}>{example.title}</span>
           ) : null}
+          {/* The pizzas were a fixed 56px, a size chosen for the recap's four-in-a-row.
+              The 1/4-vs-1/8 comparison shows only TWO, and SEEING that the fourth is the
+              bigger piece IS that screen's lesson, so it now scales with the count:
+              fewer pizzas, bigger pizzas. Used by this lesson only (3 beats). */}
           <div className="flex items-center justify-center gap-1 flex-wrap">
             {example.steps.map((s, i) => {
+              const n = example.steps.length;
+              const pieSize = n <= 2 ? 108 : n === 3 ? 86 : 60;
+              const colW = pieSize + 20;
+              const labelSize = n <= 2 ? 15 : n === 3 ? 13 : 11;
               const sep = example.sep ?? "arrow";
               const join = sep === "arrow" ? "→" : sep === "plus" ? "+" : "";
               return (
                 <div key={i} className={`flex items-center ${sep === "none" ? "gap-2" : "gap-1"}`}>
                   {i > 0 && join ? <span aria-hidden style={{ fontSize: 18, color: "var(--ctp-overlay1)", fontWeight: 900 }}>{join}</span> : null}
-                  <div className="flex flex-col items-center gap-0.5" style={{ width: 74 }}>
+                  <div className="flex flex-col items-center gap-1" style={{ width: colW }}>
                     {/* a step with its own `tone` is drawn by the per-slice kit, so two
                         steps can be the SAME colour when they are the same thing */}
                     {s.tone
-                      ? <SlicePizza n={s.n} parts={[{ slices: s.shaded ?? 0, tone: s.tone }]} size={56} />
-                      : <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={56} />}
-                    <span className="text-center font-bold" style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
+                      ? <SlicePizza n={s.n} parts={[{ slices: s.shaded ?? 0, tone: s.tone }]} size={pieSize} />
+                      : <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={pieSize} />}
+                    <span className="text-center font-bold" style={{ fontSize: labelSize, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
                   </div>
                 </div>
               );
