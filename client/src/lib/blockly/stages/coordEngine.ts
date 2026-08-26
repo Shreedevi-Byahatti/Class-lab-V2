@@ -1,5 +1,5 @@
 /* ============================================================
-   coordEngine.ts — a self-contained 2D coordinate-plane treasure
+   coordEngine.ts — a self-contained 2D coordinate-plane city-map
    game (all four quadrants). Ported verbatim from the verified
    standalone prototype (scratchpad/coordinate-lesson.html), with:
      - the lesson-shell chrome removed (topbar / phase-spine /
@@ -20,15 +20,15 @@ export type CoordConfig = {
    *  This changes the VIEW only: gx/gy and every hit test are untouched, so the
    *  interaction and the misconception nudges behave identically in both modes. */
   quadrants?: 1 | 4;
-  /** solve: the ordered list of treasures to dig up, in order */
+  /** solve: the ordered list of destinations to find, in order */
   targets?: CoordTarget[];
-  /** create: how many treasures the child buries (default 4) */
+  /** create: how many destinations the child places (default 4) */
   count?: number;
   /** show the dashed across-then-up helper lines on hover (default true) */
   helperLines?: boolean;
-  /** force the plainest "Dig at (x, y)" clue for every target (guided teaching) */
+  /** force the plainest "Find the X at (x, y)" clue for every target (guided teaching) */
   simpleClues?: boolean;
-  /** draw the torn treasure-map finale on completion (default: solve=false, create=true) */
+  /** draw the folded city-map finale on completion (default: solve=false, create=true) */
   finale?: boolean;
 };
 
@@ -194,13 +194,49 @@ const XMIN = -12, XMAX = 12, YMIN = -7, YMAX = 7;
 const gx = (x: number) => x * U;
 const gy = (y: number) => -y * U;
 
+/* ---------- city destinations -------------------------------------------
+   Six buildings on one parameterised isometric box, rather than six bespoke
+   sprites. `box()` already gives roof, parapet and per-face decorators, so a
+   destination is a body colour, a roof colour, and a sign. ---------------- */
+const CITY = {
+  cafe:    { body: "#D9744A", dark: "#B85B36", roof: "#8C4526", sign: "#F6D186" },
+  library: { body: "#3F6FA8", dark: "#31578420", roof: "#274C74", sign: "#CBE1F7" },
+  school:  { body: "#C0504A", dark: "#9C3B36", roof: "#7E2E2A", sign: "#F3D9C9" },
+  post:    { body: "#2F8F86", dark: "#24726B", roof: "#1B564F", sign: "#CFF0EA" },
+  museum:  { body: "#D8CDB4", dark: "#B9AC91", roof: "#9A8E75", sign: "#F5EEDD" },
+  depot:   { body: "#7A8794", dark: "#5F6B77", roof: "#48525C", sign: "#D6DEE6" },
+} as Record<string, Record<string, string>>;
+
+/** windows on a face: two rows of lit panes */
+const panes = (wide: number, ht: number, col: string) => {
+  let o = "";
+  const cols = Math.max(2, Math.round(wide / 0.3));
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < cols; c++) {
+      const x = 0.1 + c * ((wide - 0.2) / cols), y = ht * (r === 0 ? 0.22 : 0.55);
+      o += `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${((wide - 0.2) / cols * 0.55).toFixed(3)}" height="${(ht * 0.2).toFixed(3)}" fill="${col}" ${OL}/>`;
+    }
+  return o;
+};
+
+/** one destination building; `tall` stretches it so the skyline varies */
+const building = (k: string, tall = 1) => () => {
+  const c = CITY[k];
+  const w = 0.95, d = 0.8, h = 0.62 * tall;
+  return box(w, d, h, {
+    left: c.body, right: c.dark, top: c.roof, inner: c.roof, inset: 0.12,
+    L: (ww: number, hh: number) => panes(ww, hh, c.sign),
+    R: (dd: number, hh: number) => panes(dd, hh, c.sign),
+  });
+};
+
 const SPRITE: Record<string, { fn: () => string; anc: number[]; s: number; label: string }> = {
-  coins: { fn: B.coins, anc: [0, 0], s: 1.15, label: "Gold Coins" },
-  gem: { fn: B.gem, anc: [0, 0], s: 1.15, label: "Ruby Gem" },
-  key: { fn: B.key, anc: [0, 0], s: 1.1, label: "Golden Key" },
-  compass: { fn: B.compass, anc: [0, 0], s: 1.1, label: "Compass" },
-  crown: { fn: B.crown, anc: [0, 0], s: 1.1, label: "Crown" },
-  chest: { fn: B.chest, anc: [0.575, 0.4], s: 0.85, label: "Treasure Chest" },
+  coins: { fn: building("cafe", 1.0), anc: [0, 0], s: 1.0, label: "Café" },
+  gem: { fn: building("library", 1.35), anc: [0, 0], s: 1.0, label: "Library" },
+  key: { fn: building("school", 1.1), anc: [0, 0], s: 1.0, label: "School" },
+  compass: { fn: building("post", 1.0), anc: [0, 0], s: 1.0, label: "Post Office" },
+  crown: { fn: building("museum", 1.2), anc: [0, 0], s: 1.0, label: "Museum" },
+  chest: { fn: building("depot", 0.85), anc: [0, 0], s: 1.0, label: "Delivery Depot" },
 };
 const ORDER = ["coins", "gem", "key", "compass", "crown", "chest"];
 const GS = 62;
@@ -249,7 +285,7 @@ function roundPoly(pts: number[][], r: number) {
   }
   return d + "Z";
 }
-function islandPath(cx: [number, number], ry: [number, number]) {
+function blockPath(cx: [number, number], ry: [number, number]) {
   const [x0, x1] = cx, [y0, y1] = ry, sh = (x1 - x0) * SKEW;
   const pts = [[x0, y0], [x1, y0 + sh], [x1, y1 + sh], [x0, y1]].map((p) => [gx(p[0]), gy(p[1])]);
   return roundPoly(pts, 46);
@@ -310,15 +346,15 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   /* ---------- board build ---------- */
   function buildGround() {
     const g = q("#cgGround")!; g.innerHTML = "";
-    g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#8fd6cf" }));
+    g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#7d8794" }));
     for (let i = 0; i < 70; i++) {
       const x = -700 + ((i * 331) % 1400), y = -420 + ((i * 197) % 840);
-      g.appendChild(el("path", { d: `M${x} ${y}q9 -6 18 0t18 0`, fill: "none", stroke: "#aee4dd", "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0.75 }));
+      g.appendChild(el("path", { d: `M${x} ${y}q9 -6 18 0t18 0`, fill: "none", stroke: "#8d97a3", "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0.75 }));
     }
     const road = el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, class: "cg-roadway", id: "cgRoadbase" });
     g.appendChild(road);
     for (const c of COLS) for (const r of ROWS) {
-      const d = islandPath(c, r);
+      const d = blockPath(c, r);
       g.appendChild(el("path", { d, fill: "#fbefc9", opacity: 0.55, transform: "scale(1.012)" }));
       g.appendChild(el("path", { d, class: "cg-plot" }));
     }
@@ -408,16 +444,16 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
     if (custom) return custom;
     const name = SPRITE[key].label, x = t[0], y = t[1];
     const ew = x < 0 ? "west" : "east", ns = y < 0 ? "south" : "north";
-    if (config.simpleClues || i < 2) return `Dig at (${x}, ${y}) to uncover the ${name}.`;
+    if (config.simpleClues || i < 2) return `Find the ${name} at (${x}, ${y}).`;
     if (i < 4) {
       return i % 2
-        ? `The ${name} lies where x = ${x} and y = ${y}. X marks the spot!`
-        : `Find the ${name}: ${Math.abs(x)} steps ${ew} of the origin, then ${Math.abs(y)} ${ns}.`;
+        ? `The ${name} is where x = ${x} and y = ${y}.`
+        : `The ${name} is ${Math.abs(x)} blocks ${ew} of the centre, then ${Math.abs(y)} ${ns}.`;
     }
     const r = [
-      `Riddle: x is half of ${2 * x}, and y sits ${Math.abs(y)} squares ${ns} of the x-axis. Dig up the ${name}.`,
-      `Riddle: x is ${x - 3} plus 3; y is the opposite of ${-y}. The ${name} waits there.`,
-      `Riddle: the ${name} hides ${Math.abs(x)} paces ${ew} and ${Math.abs(y)} paces ${ns} of where the axes cross.`,
+      `Clue: x is half of ${2 * x}, and y sits ${Math.abs(y)} blocks ${ns} of the x-axis. Find the ${name}.`,
+      `Clue: x is ${x - 3} plus 3; y is the opposite of ${-y}. That is the ${name}.`,
+      `Clue: the ${name} is ${Math.abs(x)} blocks ${ew} and ${Math.abs(y)} blocks ${ns} of where the axes cross.`,
     ];
     return r[i % 3];
   }
@@ -466,7 +502,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
     q("#cgFx")!.appendChild(c);
     c.animate([{ r: 8, opacity: 0.9 }, { r: 46, opacity: 0 }], { duration: 620, easing: "ease-out" }).onfinish = () => c.remove();
   }
-  const PRAISE = ["Treasure!", "Got it!", "Dug it up!", "Sparkling!", "Nice digging!", "The last piece!"];
+  const PRAISE = ["Found it!", "Got it!", "That is the one!", "Spot on!", "Nice reading!", "Last stop!"];
   function sparkle(x: number, y: number) {
     const g = el("g", { transform: `translate(${gx(x)},${gy(y)})` });
     for (let i = 0; i < 10; i++) {
@@ -478,7 +514,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
     q("#cgFx")!.appendChild(g);
     setTimeout(() => g.remove(), 700);
   }
-  function digHole(x: number, y: number) {
+  function dropPin(x: number, y: number) {
     const g = el("g", { class: "hole", transform: `translate(${gx(x)},${gy(y)}) scale(46)` });
     g.innerHTML = scenerySVG("hole", 1);
     q("#cgCity")!.appendChild(g);
@@ -498,20 +534,20 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
       if (last) { last.classList.remove("active"); last.classList.add("done"); }
       if (G.placed.length === G.targets.length) {
         toast("All found!");
-        say(doFinale ? "You found every prize! Watch the map come together." : "You found every prize! Great reading of the map.");
+        say(doFinale ? "Every stop found! Watch the route come together." : "Every stop found! Great reading of the map.");
         if (doFinale) setTimeout(finish, 1200);
         else setTimeout(complete, 900);
       } else setTimeout(() => setRound(G.round + 1), 800);
     } else {
-      G.misses++; sBad(); digHole(x, y); ripple(x, y, "#c74e2f");
+      G.misses++; sBad(); dropPin(x, y); ripple(x, y, "#c74e2f");
       board.classList.remove("shake"); void (board as any).offsetWidth; board.classList.add("shake");
       const dx = x - t[0], dy = y - t[1], far = Math.max(Math.abs(dx), Math.abs(dy));
-      const lead = far <= 1 ? "Sand and pebbles - you are one square away!" : far <= 3 ? "Warm! Something glints nearby." : "Nothing but sand here.";
+      const lead = far <= 1 ? "So close - you are one block away!" : far <= 3 ? "Close - it is nearby." : "Nothing at that corner.";
       let nudge: string;
       if (x === t[1] && y === t[0] && x !== y) nudge = "You swapped them! x (across) comes FIRST, then y (up).";
       else if (dx === 0) nudge = dy > 0 ? "Right x - try a smaller y." : "Right x - try a bigger y.";
       else if (dy === 0) nudge = dx > 0 ? "Right y - move left along the x-axis." : "Right y - move right along the x-axis.";
-      else nudge = `You dug (${x}, ${y}). Count x along the horizontal axis first, then y.`;
+      else nudge = `You went to (${x}, ${y}). Count x along the horizontal axis first, then y.`;
       say(lead + " " + nudge, "flash-bad");
       if (G.hints && G.misses >= 2) showHint();
       setTimeout(() => { if (G.phase === "play" && G.mode === "solve") say(clue(G.round, key, t)); }, 2600);
@@ -526,7 +562,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
       const item = G.placed[i];
       const c = document.createElement("div");
       if (item) { c.className = "cg-chip"; c.innerHTML = `${SPRITE[ORDER[i]].label}: <b>(${item.x}, ${item.y})</b>`; }
-      else { c.className = "cg-chip empty"; c.textContent = "bury " + SPRITE[ORDER[i]].label + "..."; }
+      else { c.className = "cg-chip empty"; c.textContent = "place " + SPRITE[ORDER[i]].label + "..."; }
       p.appendChild(c);
     }
     if (G.placed.length >= createCount) {
@@ -536,14 +572,14 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   }
   function createPlace(x: number, y: number) {
     if (G.placed.length >= createCount) return;
-    if (G.placed.some((item) => item.x === x && item.y === y)) { toast("Already buried there!"); sBad(); return; }
+    if (G.placed.some((item) => item.x === x && item.y === y)) { toast("There is already a stop there!"); sBad(); return; }
     const key = ORDER[G.placed.length];
     const n = addBuilding(key, x, y, GS); popIn(n);
     ripple(x, y, "#F2C14E"); sparkle(x, y); sGood();
     G.placed.push({ key, x, y });
     renderCreatePanel();
-    if (G.placed.length >= createCount) say("Nice map! Every treasure has its own (x, y). Tap 'Draw my map'!");
-    else say(`Buried at (${x}, ${y}). ${createCount - G.placed.length} more to bury.`);
+    if (G.placed.length >= createCount) say("Nice map! Every stop has its own (x, y). Tap 'Draw my map'!");
+    else say(`Placed at (${x}, ${y}). ${createCount - G.placed.length} more to place.`);
   }
 
   /* ---------- pointer / snapping ---------- */
@@ -575,7 +611,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   on(board, "pointerleave", (() => showHover(null)) as EventListener);
   on(board, "pointerdown", ((e: PointerEvent) => { if (G.phase !== "play") return; const s = snap(e); if (s) tryPlace(s[0], s[1]); }) as EventListener);
 
-  /* drag a tray treasure onto the board */
+  /* drag a tray destination onto the board */
   let drag: { key: string; slot: HTMLElement } | null = null;
   const tray = q<HTMLElement>("#cgTray")!;
   on(tray, "pointerdown", ((e: PointerEvent) => {
@@ -656,7 +692,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
     const ttl = el("text", { x: 0, y: Y0 + 116, "text-anchor": "middle", "font-size": 56, "font-weight": 900, fill: "#5B3B1E", "letter-spacing": 6 }); ttl.textContent = "TREASURE MAP";
     wrap.appendChild(ttl);
     const sub = el("text", { x: 0, y: Y0 + 158, "text-anchor": "middle", "font-size": 25, "font-weight": 800, fill: "#8A5A2E" });
-    sub.textContent = G.mode === "create" ? "Your map - solve the (x, y) clues" : "Every piece recovered";
+    sub.textContent = G.mode === "create" ? "Your map - solve the (x, y) clues" : "Every stop found";
     wrap.appendChild(sub);
     wrap.appendChild(compassRose(X1 - 92, Y1 - 84, 40));
     c.appendChild(wrap);
@@ -678,7 +714,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
     if (G.phase === "reveal") return;
     G.phase = "reveal"; sWin(); showHover(null); clearHint();
     q("#cgCreate")!.classList.remove("show");
-    say(G.mode === "create" ? "Your treasure map is ready - every X is an (x, y)!" : "Every piece recovered - your map is complete!");
+    say(G.mode === "create" ? "Your map is ready - every stop is an (x, y)!" : "Every stop found - your map is complete!");
     (q("#cgTray") as HTMLElement).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, delay: 300, fill: "forwards" });
     setTimeout(() => {
       board.setAttribute("preserveAspectRatio", "xMidYMid slice");
@@ -734,7 +770,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
       (q("#cgTray") as HTMLElement).style.display = "none";
       q("#cgCreate")!.classList.add("show");
       renderCreatePanel();
-      say(`Your turn! Tap ${createCount} spots on the grid to bury treasure. I'll write the clue for each.`);
+      say(`Your turn! Tap ${createCount} spots on the grid to place your stops. I'll write the clue for each.`);
     } else {
       G.mode = "solve";
       (q("#cgTray") as HTMLElement).style.display = "";
@@ -742,7 +778,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
       buildTray();
       G.targets = resolveTargets();
       setRound(0);
-      say("Read the clue, then dig at the right (x, y). " + clue(0, solveKeys()[0], G.targets[0]));
+      say("Read the clue, then tap the right (x, y). " + clue(0, solveKeys()[0], G.targets[0]));
     }
   }
 
@@ -760,7 +796,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
 }
 
 /* ============================================================
-   mountCoordAmbient — a calm, non-interactive treasure-islands
+   mountCoordAmbient — a calm, non-interactive city-map
    scene for the story rail (mirrors bridge's `scene:"ambient"`).
    ============================================================ */
 export function mountCoordAmbient(root: HTMLElement): CoordHandle {
@@ -776,13 +812,13 @@ export function mountCoordAmbient(root: HTMLElement): CoordHandle {
     </div>`;
   const q = (s: string) => root.querySelector(s)!;
   const g = q("#cgGround");
-  g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#8fd6cf" }));
+  g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#7d8794" }));
   for (let i = 0; i < 70; i++) {
     const x = -700 + ((i * 331) % 1400), y = -420 + ((i * 197) % 840);
-    g.appendChild(el("path", { d: `M${x} ${y}q9 -6 18 0t18 0`, fill: "none", stroke: "#aee4dd", "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0.75 }));
+    g.appendChild(el("path", { d: `M${x} ${y}q9 -6 18 0t18 0`, fill: "none", stroke: "#8d97a3", "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0.75 }));
   }
   for (const c of COLS) for (const r of ROWS) {
-    const d = islandPath(c, r);
+    const d = blockPath(c, r);
     g.appendChild(el("path", { d, fill: "#fbefc9", opacity: 0.55, transform: "scale(1.012)" }));
     g.appendChild(el("path", { d, class: "cg-plot" }));
   }
@@ -845,7 +881,7 @@ const MARKUP = `
     </svg>
   </div>
 </div>
-<div class="cg-create" id="cgCreate"><span class="hd">Treasures you buried:</span></div>
+<div class="cg-create" id="cgCreate"><span class="hd">Stops you placed:</span></div>
 <div class="cg-toast" id="cgToast"></div>
 <div class="cg-ghost" id="cgGhost"></div>
 `;
@@ -890,8 +926,8 @@ const STYLE = `<style>
 .cg-root .cg-axis{stroke:#2e2116;stroke-width:4.5;stroke-linecap:round}
 .cg-root .cg-axlabel{font-weight:800;font-size:22px;fill:#2e2116;text-anchor:middle;dominant-baseline:middle}
 .cg-root #cgHover{fill:none;stroke:#8A5A2E;stroke-width:3.5;opacity:0;transition:opacity .12s}
-.cg-root .cg-plot{fill:#f3e0b6;opacity:1;stroke:#dcc38c;stroke-width:5}
-.cg-root .cg-roadway{fill:#4FB4BE;opacity:0}
+.cg-root .cg-plot{fill:#e7e2d6;opacity:1;stroke:#c9c2b2;stroke-width:5}
+.cg-root .cg-roadway{fill:#9aa4b0;opacity:0}
 .cg-root .cg-ghost{position:fixed;z-index:200;pointer-events:none;width:120px;height:120px;display:none;transform:translate(-50%,-62%)}
 .cg-root .cg-ghost svg{width:100%;height:100%;overflow:visible}
 .cg-root .cg-toast{position:absolute;left:50%;top:24%;transform:translate(-50%,0) scale(.6);z-index:70;font-weight:900;font-size:clamp(22px,3vw,42px);color:#fff;-webkit-text-stroke:3px #2e2116;paint-order:stroke fill;opacity:0;pointer-events:none;}
