@@ -76,9 +76,18 @@ export const PIZZA_SLIDES: RoboSlide[] = [
  *  action tells them what success looks like. "Fair share" is gone — it was
  *  story motivation duplicating "Equal parts", and it cost the chip the NUMBER
  *  LINE, which the lesson actually teaches on four screens. */
+/*  VOICE: these chips sit under a hardcoded header, "🎯 What you'll learn today",
+ *  and they are read out by the TEACHER to the class. They were phrased "I can
+ *  cut a whole into equal parts", which left nobody with a line to say: the
+ *  teacher cannot say "I can" about herself, and the child has not learnt it yet.
+ *  The review's requirement is that a chip "state ... an action" rather than a
+ *  topic; "I can" was its example wording, not the requirement. Dropping the
+ *  prefix keeps the action, agrees with the header, and matches the other 18
+ *  decks. The "I can" self-check now lives on the RECAP, where the child has
+ *  actually done the work and can answer it. */
 export const PIZZA_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🍕", label: "I can cut a whole into equal parts" },
-  { icon: "🌗", label: "I can name one half and one fourth" },
-  { icon: "📏", label: "I can show a fraction on a number line" },
-  { icon: "⚖️", label: "I can tell which share is bigger" },
+  { icon: "🍕", label: "Cut a whole into equal parts" },
+  { icon: "🌗", label: "Name one half and one fourth" },
+  { icon: "📏", label: "Show a fraction on a number line" },
+  { icon: "⚖️", label: "Tell which share is bigger" },
 ];
