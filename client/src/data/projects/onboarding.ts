@@ -22,6 +22,7 @@ import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { PLANNER_SLIDES, PLANNER_CONCEPT_CHIPS } from "./planner-app-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
+import { PROB_SLIDES, PROB_CONCEPT_CHIPS } from "./probability-claims-g7-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -210,6 +211,15 @@ const BRIDGE: Onboarding = {
   ctaLabel: "Start building! 🌉",
 };
 
+const PROB: Onboarding = {
+  slides: PROB_SLIDES,
+  chips: PROB_CONCEPT_CHIPS,
+  titleEmoji: "🪙",
+  kicker: "Put a number on something that has not happened yet",
+  storyLabel: "Is This Coin Lying to You?",
+  ctaLabel: "Make the call 🪙",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "maya-tower-crew") return TOWER;
@@ -231,5 +241,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "planner-app") return PLANNER;
+  if (projectId === "probability-claims-g7") return PROB;
   return null;
 }
