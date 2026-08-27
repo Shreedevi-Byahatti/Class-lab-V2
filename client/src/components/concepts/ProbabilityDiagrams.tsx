@@ -1,0 +1,693 @@
+/**
+ * Coded concept diagrams for the G7 probability lesson.
+ *
+ * Why this file exists: the lesson shipped seventeen explainer slides and not
+ * one of them carried a diagram. Seventeen screens of paragraph-and-bullets in a
+ * row is the reason it read as a worksheet. Every maths lesson in this repo
+ * teaches through a picture — the place-value chart, the fraction bars, the
+ * number line — and this one was teaching through prose.
+ *
+ * House grammar, copied from LessonDiagrams so the whole product speaks one
+ * language: a `Frame` at natural size, white cards with a 2.6 ink stroke,
+ * accent-tinted headers at 10% alpha, big numerals, a staggered `ld-rise`
+ * entrance, and ONE takeaway sentence in ink along the bottom.
+ *
+ * Colour is load-bearing and consistent across every diagram AND every board:
+ *   BLUE   = the outcome we are counting / hoping for
+ *   SLATE  = everything else
+ *   AMBER  = the truth: the theoretical value, the claim, the reference line
+ *   GREEN  = supported by evidence · RED = not supported
+ * A child is asked to compare a diagram against a board twenty minutes later, so
+ * a hue that drifts between them is a bug in the teaching, not just the styling.
+ */
+import { Frame, fx, INK, OPEN_GREEN, COVER_RED } from "@/components/concepts/LessonDiagrams";
+
+const BLUE = "#3b82f6";
+const SLATE = "#cbd5e1";
+const AMBER = "#d97706";
+const SUB = "#475069";
+const GRID = "#e2e8f0";
+
+/** The lesson's takeaway line: one sentence, ink, along the bottom of the card. */
+function Takeaway({ cx, y, children }: { cx: number; y: number; children: React.ReactNode }) {
+  return (
+    <text x={cx} y={y} textAnchor="middle" fontSize={14.5} fontWeight={800} fill={INK}>
+      {children}
+    </text>
+  );
+}
+
+/** A pie of `n` equal sectors with the first `hit` tinted. Used everywhere a
+ *  spinner appears so the same object always looks like the same object. */
+function Pie({ cx, cy, r, n, hit, hitColor = BLUE }: { cx: number; cy: number; r: number; n: number; hit: number; hitColor?: string }) {
+  const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const seg = 360 / n;
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r + 2.5} fill={INK} />
+      {Array.from({ length: n }, (_, i) => {
+        const a = i * seg, b = (i + 1) * seg;
+        const large = b - a > 180 ? 1 : 0;
+        const d = `M ${cx} ${cy} L ${cx + r * Math.cos(rad(a))} ${cy + r * Math.sin(rad(a))} A ${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(rad(b))} ${cy + r * Math.sin(rad(b))} Z`;
+        return <path key={i} d={d} fill={i < hit ? hitColor : "#f8fafc"} stroke={INK} strokeWidth={1.4} />;
+      })}
+    </g>
+  );
+}
+
+/* ─── 1 · the 0-to-1 scale ───────────────────────────────────────────────── */
+/** Where a probability can live. Only the two ENDS are inked, because only the
+ *  two ends have fixed meanings — the visual has to say what the caption says. */
+export function ProbScaleDiagram() {
+  const W = 460, H = 150, X0 = 46, X1 = W - 46, Y = 66;
+  const px = (v: number) => X0 + v * (X1 - X0);
+  const marks = [
+    { at: 0, word: "Impossible", fixed: true },
+    { at: 0.25, word: "Unlikely", fixed: false },
+    { at: 0.5, word: "Even chance", fixed: false },
+    { at: 0.75, word: "Likely", fixed: false },
+    { at: 1, word: "Certain", fixed: true },
+  ];
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <defs>
+          <linearGradient id="pd-scale" x1="0" x2="1">
+            <stop offset="0%" stopColor="#e2e8f0" />
+            <stop offset="100%" stopColor={BLUE} />
+          </linearGradient>
+        </defs>
+        <g style={fx("ld-rise", 0.05)}>
+          <rect x={X0} y={Y - 11} width={X1 - X0} height={22} rx={11} fill="url(#pd-scale)" stroke={INK} strokeWidth={2.2} />
+        </g>
+        {marks.map((m, i) => (
+          <g key={m.at} style={fx("ld-rise", 0.15 + i * 0.07)}>
+            <line x1={px(m.at)} y1={Y - (m.fixed ? 20 : 14)} x2={px(m.at)} y2={Y + (m.fixed ? 20 : 14)} stroke={m.fixed ? INK : "#94a3b8"} strokeWidth={m.fixed ? 3.4 : 2} strokeLinecap="round" />
+            <text x={px(m.at)} y={Y - 27} textAnchor="middle" fontSize={m.fixed ? 17 : 13} fontWeight={900} fill={m.fixed ? INK : "#94a3b8"}>
+              {m.at === 0 || m.at === 1 ? m.at : String(m.at).replace("0.", ".")}
+            </text>
+            <text x={px(m.at)} y={Y + 38} textAnchor="middle" fontSize={11} fontWeight={800} fill={m.fixed ? INK : "#94a3b8"}>{m.word}</text>
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.6)}>
+          <Takeaway cx={W / 2} y={H - 12}>Never below 0. Never above 1.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 2 · count, count, divide ───────────────────────────────────────────── */
+/** The counting rule made physical: count the blues, count the sectors, and the
+ *  two counts drop into the two halves of one fraction. */
+export function CountDivideDiagram() {
+  const W = 420, H = 210;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-pop", 0.05)}><Pie cx={92} cy={92} r={62} n={8} hit={3} /></g>
+        <g style={fx("ld-rise", 0.35)}>
+          <text x={214} y={54} fontSize={13.5} fontWeight={800} fill={BLUE}>results you WANT</text>
+          <path d="M198 60 C 236 60 236 76 262 76" stroke={BLUE} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          <text x={300} y={84} textAnchor="middle" fontSize={40} fontWeight={900} fill={BLUE}>3</text>
+        </g>
+        <g style={fx("ld-rise", 0.5)}>
+          <line x1={266} y1={98} x2={334} y2={98} stroke={INK} strokeWidth={3.4} strokeLinecap="round" />
+        </g>
+        <g style={fx("ld-rise", 0.65)}>
+          <text x={214} y={148} fontSize={13.5} fontWeight={800} fill={SUB}>results POSSIBLE</text>
+          <path d="M198 142 C 236 142 236 124 262 124" stroke={SUB} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          <text x={300} y={136} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>8</text>
+        </g>
+        <g style={fx("ld-rise", 0.85)}>
+          <Takeaway cx={W / 2} y={H - 14}>Only when every result has an equal chance.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 3 · trial · outcome · event ────────────────────────────────────────── */
+/** The three words on one die, so they are told apart by picture rather than by
+ *  definition: one roll, one face, and the set of faces you are watching for. */
+export function VocabDiagram() {
+  const W = 450, H = 176;
+  const die = (x: number, pips: number[][], tint: string) => (
+    <g>
+      <rect x={x} y={54} width={54} height={54} rx={11} fill={tint} stroke={INK} strokeWidth={2.4} />
+      {pips.map(([px, py], i) => <circle key={i} cx={x + px} cy={54 + py} r={4.6} fill={INK} />)}
+    </g>
+  );
+  const P = { one: [[27, 27]], four: [[16, 16], [38, 16], [16, 38], [38, 38]], two: [[16, 16], [38, 38]], six: [[16, 14], [38, 14], [16, 27], [38, 27], [16, 40], [38, 40]] };
+  const cols = [
+    { x: 24, label: "TRIAL", sub: "one roll", c: INK, body: die(24, P.four, "#ffffff") },
+    { x: 176, label: "OUTCOME", sub: "one result", c: BLUE, body: die(176, P.four, "#dbeafe") },
+    { x: 328, label: "EVENT", sub: "the ones you want", c: OPEN_GREEN, body: die(328, P.two, "#dcfce7") },
+  ];
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {cols.map((c, i) => (
+          <g key={c.label} style={fx("ld-rise", 0.08 + i * 0.14)}>
+            <text x={c.x + 27} y={26} textAnchor="middle" fontSize={13} fontWeight={900} letterSpacing={0.5} fill={c.c}>{c.label}</text>
+            <text x={c.x + 27} y={43} textAnchor="middle" fontSize={11} fontWeight={700} fill="#7a8296">{c.sub}</text>
+            {c.body}
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.55)}>
+          <text x={355} y={130} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={OPEN_GREEN}>“an even number”</text>
+          <Takeaway cx={W / 2} y={H - 12}>One go. One result. The results you are watching for.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 4 · two outcomes is not 50-50 ──────────────────────────────────────── */
+/** The pivot of the whole lesson in one picture: a coin you may divide by two
+ *  because it is symmetric, beside a cap you may not because it is not. The two
+ *  objects are drawn at the same size so the ONLY difference on screen is the
+ *  thing that matters — the symmetry, and where the numbers came from. */
+export function SymmetryDiagram() {
+  const W = 470, H = 214;
+  const panel = (x: number, ok: boolean) => (
+    <rect x={x} y={20} width={206} height={140} rx={14} fill={ok ? "#f0fdf4" : "#fef2f2"} stroke={ok ? OPEN_GREEN : COVER_RED} strokeWidth={2.4} />
+  );
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {/* the coin — symmetric, so counting is allowed */}
+        <g style={fx("ld-rise", 0.06)}>
+          {panel(14, true)}
+          <text x={117} y={42} textAnchor="middle" fontSize={12.5} fontWeight={900} fill={OPEN_GREEN}>SYMMETRIC</text>
+          <circle cx={117} cy={84} r={26} fill="#f0c96b" stroke="#b98d24" strokeWidth={2.4} />
+          <line x1={117} y1={54} x2={117} y2={114} stroke={OPEN_GREEN} strokeWidth={2} strokeDasharray="4 4" />
+          <text x={117} y={134} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>1/2 and 1/2</text>
+          <text x={117} y={150} textAnchor="middle" fontSize={10.5} fontWeight={800} fill={SUB}>counted from the shape</text>
+        </g>
+        {/* the cap — not symmetric, so it has to be measured */}
+        <g style={fx("ld-rise", 0.22)}>
+          {panel(250, false)}
+          <text x={353} y={42} textAnchor="middle" fontSize={12.5} fontWeight={900} fill={COVER_RED}>NOT SYMMETRIC</text>
+          <ellipse cx={353} cy={94} rx={27} ry={9} fill="#7c2d12" />
+          <path d="M326 94 L326 82 Q353 70 380 82 L380 94 Z" fill="#c2410c" />
+          <ellipse cx={353} cy={82} rx={27} ry={9} fill="#9a3412" />
+          <ellipse cx={353} cy={83} rx={20} ry={6} fill="#431407" />
+          <text x={353} y={134} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>0.35 and 0.65</text>
+          <text x={353} y={150} textAnchor="middle" fontSize={10.5} fontWeight={800} fill={SUB}>measured from 40 drops</text>
+        </g>
+        <g style={fx("ld-rise", 0.45)}>
+          <Takeaway cx={W / 2} y={H - 18}>Two outcomes does not mean two EQUAL outcomes.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 5 · probability × tries ────────────────────────────────────────────── */
+/** Expected frequency as a centre, not a promise: the arithmetic on top, and
+ *  underneath it the spread of results an honest 15% app actually produces —
+ *  which is the half most lessons leave out and every misconception lives in. */
+export function ExpectedDiagram() {
+  const W = 440, H = 196, CX = W / 2;
+  const chip = (x: number, label: string, tint: string, tc: string) => (
+    <g>
+      <rect x={x} y={26} width={92} height={46} rx={11} fill={tint} stroke={tc} strokeWidth={2.2} />
+      <text x={x + 46} y={55} textAnchor="middle" fontSize={19} fontWeight={900} fill={tc}>{label}</text>
+    </g>
+  );
+  const X0 = 60, X1 = W - 60, Y = 126;
+  const at = (v: number) => X0 + ((v - 20) / 20) * (X1 - X0); // 20..40 wins
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0.05)}>{chip(28, "0.15", "#dbeafe", BLUE)}</g>
+        <g style={fx("ld-rise", 0.14)}><text x={140} y={57} textAnchor="middle" fontSize={20} fontWeight={900} fill={SUB}>×</text></g>
+        <g style={fx("ld-rise", 0.22)}>{chip(158, "200", "#f1f5f9", INK)}</g>
+        <g style={fx("ld-rise", 0.3)}><text x={270} y={57} textAnchor="middle" fontSize={20} fontWeight={900} fill={SUB}>=</text></g>
+        <g style={fx("ld-rise", 0.38)}>{chip(290, "30", "#fef3c7", AMBER)}</g>
+        {/* the spread: where honest runs actually land */}
+        <g style={fx("ld-rise", 0.55)}>
+          <line x1={X0} y1={Y} x2={X1} y2={Y} stroke={GRID} strokeWidth={7} strokeLinecap="round" />
+          {[24, 26, 27, 29, 30, 31, 32, 34, 36].map((v, i) => (
+            <circle key={i} cx={at(v)} cy={Y} r={5.5} fill={BLUE} opacity={0.55} />
+          ))}
+          <line x1={at(30)} y1={Y - 20} x2={at(30)} y2={Y + 20} stroke={AMBER} strokeWidth={3} strokeDasharray="5 4" />
+          <text x={at(30)} y={Y - 26} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={AMBER}>30</text>
+          <text x={X0} y={Y + 30} fontSize={10.5} fontWeight={800} fill="#94a3b8">fewer</text>
+          <text x={X1} y={Y + 30} textAnchor="end" fontSize={10.5} fontWeight={800} fill="#94a3b8">more</text>
+        </g>
+        <g style={fx("ld-rise", 0.75)}>
+          <Takeaway cx={CX} y={H - 12}>A centre, not a promise. Real runs land around it.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 6 · the ruler: three honest runs ───────────────────────────────────── */
+/** The yardstick the Final Challenge spends: three runs of a spinner we KNOW is
+ *  honest, and how far each one missed. The miss sizes are the point, so they
+ *  are the only numbers drawn large. */
+export function RulerDiagram() {
+  const W = 440, H = 190;
+  const runs = [{ got: 12, off: 2 }, { got: 16, off: 2 }, { got: 13, off: 1 }];
+  const X0 = 70, X1 = W - 40, Y = 74;
+  const at = (v: number) => X0 + ((v - 8) / 12) * (X1 - X0); // 8..20 blues
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0.05)}>
+          <line x1={X0} y1={Y} x2={X1} y2={Y} stroke={GRID} strokeWidth={7} strokeLinecap="round" />
+          <line x1={at(14)} y1={Y - 30} x2={at(14)} y2={Y + 30} stroke={AMBER} strokeWidth={3} strokeDasharray="5 4" />
+          <text x={at(14)} y={Y - 37} textAnchor="middle" fontSize={12} fontWeight={900} fill={AMBER}>expected 14</text>
+        </g>
+        {runs.map((r, i) => (
+          <g key={i} style={fx("ld-pop", 0.2 + i * 0.14)}>
+            <circle cx={at(r.got)} cy={Y} r={13} fill={BLUE} stroke="#ffffff" strokeWidth={2.4} />
+            <text x={at(r.got)} y={Y + 4.5} textAnchor="middle" fontSize={12} fontWeight={900} fill="#ffffff">{r.got}</text>
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.7)}>
+          <text x={X0 - 12} y={Y + 5} textAnchor="end" fontSize={11.5} fontWeight={800} fill={SUB}>3 honest runs</text>
+          <rect x={W / 2 - 118} y={Y + 34} width={236} height={40} rx={11} fill="#fff7ed" stroke={AMBER} strokeWidth={2.2} />
+          <text x={W / 2} y={Y + 60} textAnchor="middle" fontSize={14.5} fontWeight={900} fill={AMBER}>
+            missed by 2, 2 and 1
+          </text>
+        </g>
+        <g style={fx("ld-rise", 0.88)}>
+          <Takeaway cx={W / 2} y={H - 10}>A couple of spins. Not ten. That is an ordinary miss.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 7 · count error up, percentage error down ──────────────────────────── */
+/** The lesson's signature idea, and the one a table cannot make land: two
+ *  quantities moving in opposite directions across the same five runs. Drawn as
+ *  two arrows so the contradiction is visible before it is explained. */
+export function TwoErrorsDiagram() {
+  const W = 512, H = 210;
+  const rows = [
+    { n: "20", cnt: 1.67, pct: 8.33 },
+    { n: "100", cnt: 4, pct: 4.0 },
+    { n: "1,000", cnt: 7, pct: 0.7 },
+  ];
+  const colX = [166, 300, 434];
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <text x={22} y={30} fontSize={11.5} fontWeight={900} fill="#94a3b8">SPINS</text>
+        {rows.map((r, i) => (
+          <g key={r.n} style={fx("ld-rise", 0.08 + i * 0.12)}>
+            <text x={colX[i]} y={30} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{r.n}</text>
+            <rect x={colX[i] - 34} y={48} width={68} height={44} rx={10} fill="#fee2e2" stroke={COVER_RED} strokeWidth={2} />
+            <text x={colX[i]} y={77} textAnchor="middle" fontSize={18} fontWeight={900} fill={COVER_RED}>{r.cnt}</text>
+            <rect x={colX[i] - 34} y={116} width={68} height={44} rx={10} fill="#dcfce7" stroke={OPEN_GREEN} strokeWidth={2} />
+            <text x={colX[i]} y={145} textAnchor="middle" fontSize={18} fontWeight={900} fill={OPEN_GREEN}>{r.pct}</text>
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.5)}>
+          <text x={22} y={64} fontSize={10.5} fontWeight={900} fill={COVER_RED}>MISS BY</text>
+          <text x={22} y={77} fontSize={10.5} fontWeight={900} fill={COVER_RED}>(count)</text>
+          <path d="M124 88 L 470 60" stroke={COVER_RED} strokeWidth={2.6} strokeDasharray="6 5" markerEnd="url(#pd-up)" opacity={0.7} />
+          <text x={22} y={132} fontSize={10.5} fontWeight={900} fill={OPEN_GREEN}>MISS BY</text>
+          <text x={22} y={145} fontSize={10.5} fontWeight={900} fill={OPEN_GREEN}>(points)</text>
+          <path d="M124 120 L 470 154" stroke={OPEN_GREEN} strokeWidth={2.6} strokeDasharray="6 5" markerEnd="url(#pd-dn)" opacity={0.7} />
+        </g>
+        <defs>
+          <marker id="pd-up" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill={COVER_RED} /></marker>
+          <marker id="pd-dn" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill={OPEN_GREEN} /></marker>
+        </defs>
+        <g style={fx("ld-rise", 0.8)}>
+          <Takeaway cx={W / 2} y={H - 12}>Further away in count. Closer in percentage.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 8 · settling on the line ───────────────────────────────────────────── */
+/** The Law of Large Numbers as a shape: an estimate thrashing early and flat by
+ *  the end, against the value we already knew. Randomness does not leave — it
+ *  stops mattering, and only a curve says that. */
+export function ConvergeDiagram() {
+  const W = 440, H = 178;
+  const PAD = { l: 44, r: 18, t: 26, b: 44 };
+  const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+  const y = (v: number) => PAD.t + ih - (v / 100) * ih;
+  // A hand-shaped run: wild, then damping onto 70. Fixed, so the picture the
+  // child sees here is the picture they meet on the Lab board later.
+  const pts = [0, 100, 50, 66, 60, 80, 65, 71, 66, 73, 68, 71.5, 69, 70.5, 69.3, 70.2, 69.6, 70, 69.8, 70];
+  const path = pts.map((v, i) => `${i ? "L" : "M"} ${PAD.l + (i / (pts.length - 1)) * iw} ${y(v)}`).join(" ");
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <rect x={PAD.l} y={PAD.t} width={iw} height={ih} rx={8} fill="#ffffff" stroke={GRID} strokeWidth={1.6} />
+        {[0, 50, 100].map((g) => (
+          <g key={g}>
+            <line x1={PAD.l} y1={y(g)} x2={PAD.l + iw} y2={y(g)} stroke="#f1f5f9" />
+            <text x={PAD.l - 8} y={y(g) + 4} textAnchor="end" fontSize={10} fontWeight={800} fill="#94a3b8">{g}%</text>
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.1)}>
+          <line x1={PAD.l} y1={y(70)} x2={PAD.l + iw} y2={y(70)} stroke={AMBER} strokeWidth={2.6} strokeDasharray="6 5" />
+          <text x={PAD.l + iw} y={y(70) - 7} textAnchor="end" fontSize={11} fontWeight={900} fill={AMBER}>the true 70%</text>
+        </g>
+        <g style={fx("ld-flow", 0.25, 1.1)}>
+          <path d={path} fill="none" stroke={BLUE} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+        </g>
+        <g style={fx("ld-rise", 0.9)}>
+          <text x={PAD.l + 6} y={H - 26} fontSize={10.5} fontWeight={800} fill="#94a3b8">few spins</text>
+          <text x={PAD.l + iw} y={H - 26} textAnchor="end" fontSize={10.5} fontWeight={800} fill="#94a3b8">many spins</text>
+          <Takeaway cx={W / 2} y={H - 8}>It stops bouncing. It never stops wobbling.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 9 · the booth's money chain ────────────────────────────────────────── */
+/** Probability turned into a consequence, in the only four steps the lesson
+ *  allows: your slice, the wins it predicts, what those wins cost, what is left.
+ *  Deliberately stops there — solving backwards from a target profit is a
+ *  Grade 11 idea and a diagram that invited it would teach the wrong lesson. */
+export function BoothMathDiagram() {
+  const W = 470, H = 168;
+  const steps = [
+    { label: "your slice", val: "20%", tint: "#dbeafe", c: BLUE },
+    { label: "wins in 1,000", val: "200", tint: "#f1f5f9", c: INK },
+    { label: "prizes cost", val: "$1,000", tint: "#fee2e2", c: COVER_RED },
+    { label: "you took", val: "$1,000", tint: "#dcfce7", c: OPEN_GREEN },
+  ];
+  const w = 96, gap = 26, x0 = (W - (steps.length * w + (steps.length - 1) * gap)) / 2;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {steps.map((s, i) => {
+          const x = x0 + i * (w + gap);
+          return (
+            <g key={s.label} style={fx("ld-rise", 0.06 + i * 0.13)}>
+              <rect x={x} y={34} width={w} height={62} rx={12} fill={s.tint} stroke={s.c} strokeWidth={2.2} />
+              <text x={x + w / 2} y={70} textAnchor="middle" fontSize={20} fontWeight={900} fill={s.c}>{s.val}</text>
+              <text x={x + w / 2} y={112} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB}>{s.label}</text>
+              {i < steps.length - 1 ? (
+                <path d={`M${x + w + 5} 65 L${x + w + gap - 7} 65`} stroke="#94a3b8" strokeWidth={2.4} markerEnd="url(#pd-arr)" />
+              ) : null}
+            </g>
+          );
+        })}
+        <defs><marker id="pd-arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8" /></marker></defs>
+        <g style={fx("ld-rise", 0.65)}>
+          <Takeaway cx={W / 2} y={H - 14}>Break even on paper. Today will not land exactly there.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 10 · the cliffhanger ───────────────────────────────────────────────── */
+/** Two probabilities the child owns, and the wrong way to join them disproved on
+ *  screen. The question has to leave a HOLE, not a vague sense of more to come,
+ *  so addition is shown being ruled out rather than merely not mentioned. */
+export function CombineDiagram() {
+  const W = 440, H = 186;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0.05)}>
+          <circle cx={92} cy={58} r={30} fill="#f0c96b" stroke="#b98d24" strokeWidth={2.4} />
+          <text x={92} y={65} textAnchor="middle" fontSize={22} fontWeight={900} fill="#5c440d">H</text>
+          <text x={92} y={106} textAnchor="middle" fontSize={16} fontWeight={900} fill={INK}>1/2</text>
+        </g>
+        <g style={fx("ld-rise", 0.18)}><text x={168} y={68} textAnchor="middle" fontSize={24} fontWeight={900} fill={SUB}>and</text></g>
+        <g style={fx("ld-rise", 0.3)}>
+          <rect x={218} y={28} width={60} height={60} rx={13} fill="#ffffff" stroke={INK} strokeWidth={2.4} />
+          {[[16, 15], [44, 15], [16, 30], [44, 30], [16, 45], [44, 45]].map(([px, py], i) => (
+            <circle key={i} cx={218 + px} cy={28 + py} r={4.6} fill={INK} />
+          ))}
+          <text x={248} y={106} textAnchor="middle" fontSize={16} fontWeight={900} fill={INK}>1/6</text>
+        </g>
+        <g style={fx("ld-rise", 0.45)}>
+          <text x={334} y={68} textAnchor="middle" fontSize={24} fontWeight={900} fill={SUB}>=</text>
+          <text x={392} y={70} textAnchor="middle" fontSize={26} fontWeight={900} fill="#94a3b8">?</text>
+        </g>
+        <g style={fx("ld-rise", 0.62)}>
+          <rect x={82} y={124} width={276} height={34} rx={10} fill="#fef2f2" stroke={COVER_RED} strokeWidth={2.2} />
+          <text x={220} y={146} textAnchor="middle" fontSize={14} fontWeight={900} fill={COVER_RED}>1/2 + 1/6 = 2/3</text>
+          <line x1={96} y1={141} x2={344} y2={141} stroke={COVER_RED} strokeWidth={2.6} />
+        </g>
+        <g style={fx("ld-rise", 0.8)}>
+          <Takeaway cx={W / 2} y={H - 8}>More often than heads alone? It cannot be addition.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 11 · what should happen vs what does ───────────────────────────────── */
+/** The whole lesson's arc as one picture, shown at the start so the child knows
+ *  where they are going and again implicitly every time the gap reappears. */
+export function TheGapDiagram() {
+  const W = 460, H = 162;
+  const box = (x: number, title: string, sub: string, tint: string, c: string) => (
+    <g>
+      <rect x={x} y={34} width={150} height={66} rx={13} fill={tint} stroke={c} strokeWidth={2.4} />
+      <text x={x + 75} y={62} textAnchor="middle" fontSize={14} fontWeight={900} fill={c}>{title}</text>
+      <text x={x + 75} y={82} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB}>{sub}</text>
+    </g>
+  );
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0.06)}>{box(24, "SHOULD happen", "count it out", "#fef3c7", AMBER)}</g>
+        <g style={fx("ld-rise", 0.24)}>{box(286, "DOES happen", "run it and see", "#dbeafe", BLUE)}</g>
+        <g style={fx("ld-rise", 0.42)}>
+          <path d="M182 67 L272 67" stroke="#94a3b8" strokeWidth={2.6} markerEnd="url(#pd-arr2)" />
+          <text x={230} y={54} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#94a3b8">the gap</text>
+        </g>
+        <defs><marker id="pd-arr2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8" /></marker></defs>
+        <g style={fx("ld-rise", 0.6)}>
+          <Takeaway cx={W / 2} y={H - 26}>That gap is today&apos;s whole lesson.</Takeaway>
+          <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={SUB}>
+            Too big a gap, and somebody&apos;s number is not telling the truth.
+          </text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+
+/* ─── 12 · the eight-sector spinner ──────────────────────────────────────── */
+/** The spinner the whole of step 4 asks about. It had NO picture: three
+ *  questions in a row asked a child to count sectors they could not see, which
+ *  is the exact word-problem-as-floating-text the fraction lessons were pulled
+ *  up for. The count is drawn, and the colour tally is spelled out beside it so
+ *  "eight sectors, four colours" is settled before the misconception arrives. */
+const SPIN8 = [
+  { c: BLUE, n: 3, label: "blue" },
+  { c: COVER_RED, n: 2, label: "red" },
+  { c: OPEN_GREEN, n: 2, label: "green" },
+  { c: "#eab308", n: 1, label: "yellow" },
+];
+export function Spinner8({ compact = false }: { compact?: boolean }) {
+  const W = compact ? 250 : 430, H = compact ? 150 : 196;
+  const cx = compact ? 74 : 108, cy = compact ? 74 : 96, r = compact ? 54 : 70;
+  const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const seg = 360 / 8;
+  const fills = SPIN8.flatMap((s) => Array.from({ length: s.n }, () => s.c));
+  const lx = compact ? 148 : 218;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-pop", 0.05)}>
+          <circle cx={cx} cy={cy} r={r + 3} fill={INK} />
+          {fills.map((f, i) => {
+            const a = i * seg, b = (i + 1) * seg, large = b - a > 180 ? 1 : 0;
+            return <path key={i} d={`M ${cx} ${cy} L ${cx + r * Math.cos(rad(a))} ${cy + r * Math.sin(rad(a))} A ${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(rad(b))} ${cy + r * Math.sin(rad(b))} Z`} fill={f} stroke="#ffffff" strokeWidth={2} />;
+          })}
+          <circle cx={cx} cy={cy} r={7} fill={INK} />
+        </g>
+        {SPIN8.map((s, i) => (
+          <g key={s.label} style={fx("ld-rise", 0.2 + i * 0.09)}>
+            <rect x={lx} y={(compact ? 18 : 30) + i * (compact ? 30 : 34)} width={18} height={18} rx={5} fill={s.c} stroke={INK} strokeWidth={1.6} />
+            <text x={lx + 27} y={(compact ? 32 : 44) + i * (compact ? 30 : 34)} fontSize={compact ? 12 : 14} fontWeight={800} fill={INK}>
+              {s.n} {s.label}
+            </text>
+          </g>
+        ))}
+        {!compact ? (
+          <g style={fx("ld-rise", 0.65)}>
+            <Takeaway cx={W / 2} y={H - 12}>Eight equal sectors. Four colours. Count the sectors.</Takeaway>
+          </g>
+        ) : null}
+      </svg>
+    </Frame>
+  );
+}
+
+
+/* ─── 13 · the four objectives, opening and closing ──────────────────────── */
+/** One board used twice: as the promise at the start and the report card at the
+ *  end, so the lesson visibly closes the loop it opened. `done` swaps the empty
+ *  markers for ticks — the child sees the SAME four rows fill in. */
+export function SkillsBoard({ done = false }: { done?: boolean }) {
+  const W = 466, H = 206;
+  const rows = [
+    { icon: "🎯", c: BLUE, text: "Work out a probability by counting" },
+    { icon: "⚖️", c: COVER_RED, text: "Know when counting is not allowed" },
+    { icon: "🔢", c: AMBER, text: "Predict how many times in N tries" },
+    { icon: "🔍", c: OPEN_GREEN, text: "Judge a claim against its data" },
+  ];
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {rows.map((r, i) => {
+          const y = 14 + i * 46;
+          return (
+            <g key={r.text} style={fx("ld-rise", 0.06 + i * 0.11)}>
+              <rect x={16} y={y} width={W - 32} height={38} rx={11} fill={done ? `${r.c}14` : "#f8fafc"} stroke={done ? r.c : "#e2e8f0"} strokeWidth={2.2} />
+              <text x={38} y={y + 26} textAnchor="middle" fontSize={17}>{r.icon}</text>
+              <text x={60} y={y + 25} fontSize={13.5} fontWeight={800} fill={INK}>{r.text}</text>
+              {done ? (
+                <g style={fx("ld-stamp", 0.5 + i * 0.11)}>
+                  <circle cx={W - 40} cy={y + 19} r={12} fill={OPEN_GREEN} />
+                  <path d={`M${W - 46} ${y + 19} l4 4 l8 -9`} stroke="#fff" strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+              ) : (
+                <circle cx={W - 40} cy={y + 19} r={11} fill="none" stroke="#cbd5e1" strokeWidth={2.2} strokeDasharray="4 4" />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 14 · only the ends are fixed ───────────────────────────────────────── */
+/** Why the words in the middle are not mathematics: the two ends are locked and
+ *  inked, the three middle labels sit on dashed posts that could slide. The
+ *  picture argues the point the caption only asserts. */
+export function LooseWordsDiagram() {
+  const W = 460, H = 166, X0 = 52, X1 = W - 52, Y = 62;
+  const px = (v: number) => X0 + v * (X1 - X0);
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0.05)}>
+          <rect x={X0} y={Y - 9} width={X1 - X0} height={18} rx={9} fill="#eef2f7" stroke={INK} strokeWidth={2.2} />
+        </g>
+        {[0, 1].map((v) => (
+          <g key={v} style={fx("ld-pop", 0.15 + v * 0.1)}>
+            <line x1={px(v)} y1={Y - 20} x2={px(v)} y2={Y + 20} stroke={INK} strokeWidth={3.6} strokeLinecap="round" />
+            <text x={px(v)} y={Y - 27} textAnchor="middle" fontSize={17} fontWeight={900} fill={INK}>{v}</text>
+            <text x={px(v)} y={Y + 36} textAnchor="middle" fontSize={11} fontWeight={900} fill={INK}>{v ? "CERTAIN" : "IMPOSSIBLE"}</text>
+            <text x={px(v)} y={Y + 50} textAnchor="middle" fontSize={10} fontWeight={800} fill={OPEN_GREEN}>fixed 🔒</text>
+          </g>
+        ))}
+        {[{ v: 0.25, w: "unlikely" }, { v: 0.5, w: "even" }, { v: 0.75, w: "likely" }].map((m, i) => (
+          <g key={m.v} style={fx("ld-rise", 0.35 + i * 0.09)}>
+            <line x1={px(m.v)} y1={Y - 13} x2={px(m.v)} y2={Y + 13} stroke="#94a3b8" strokeWidth={2} strokeDasharray="3 3" />
+            <text x={px(m.v)} y={Y + 36} textAnchor="middle" fontSize={11} fontWeight={800} fill="#94a3b8">{m.w}</text>
+            <path d={`M${px(m.v) - 15} ${Y + 44} h30`} stroke="#cbd5e1" strokeWidth={1.6} strokeDasharray="3 3" />
+            <path d={`M${px(m.v) - 20} ${Y + 44} l4 -4 m-4 4 l4 4`} stroke="#cbd5e1" strokeWidth={1.6} fill="none" />
+            <path d={`M${px(m.v) + 20} ${Y + 44} l-4 -4 m4 4 l-4 4`} stroke="#cbd5e1" strokeWidth={1.6} fill="none" />
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.7)}>
+          <Takeaway cx={W / 2} y={H - 10}>The number is the maths. The word is just how people talk.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 15 · a feeling becomes a measurement ───────────────────────────────── */
+/** The hinge between the worked examples and the Lab. The child has just
+ *  refused to call something cheating on instinct; this names the instinct as
+ *  correct-but-unmeasured, which is exactly what the Lab then fixes. */
+export function FeelingDiagram() {
+  const W = 440, H = 158;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0.06)}>
+          <path d="M40 62 q-16 0 -16 -16 q0 -15 15 -16 q3 -16 20 -16 q14 0 19 12 q6 -5 13 -5 q16 0 17 17 q13 2 13 15 q0 16 -17 16 z"
+                fill="#f1f5f9" stroke="#94a3b8" strokeWidth={2.2} strokeDasharray="5 4" />
+          <text x={82} y={94} textAnchor="middle" fontSize={13} fontWeight={900} fill="#94a3b8">A FEELING</text>
+          <text x={82} y={112} textAnchor="middle" fontSize={11} fontWeight={700} fill="#94a3b8">“that doesn’t seem</text>
+          <text x={82} y={126} textAnchor="middle" fontSize={11} fontWeight={700} fill="#94a3b8">like enough spins”</text>
+        </g>
+        <g style={fx("ld-rise", 0.3)}>
+          <path d="M176 62 L246 62" stroke="#94a3b8" strokeWidth={2.6} markerEnd="url(#pd-arr3)" />
+          <text x={211} y={50} textAnchor="middle" fontSize={11} fontWeight={900} fill="#94a3b8">measure it</text>
+        </g>
+        <defs><marker id="pd-arr3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8" /></marker></defs>
+        <g style={fx("ld-rise", 0.5)}>
+          <rect x={266} y={30} width={140} height={64} rx={13} fill="#dbeafe" stroke={BLUE} strokeWidth={2.4} />
+          <text x={336} y={58} textAnchor="middle" fontSize={13} fontWeight={900} fill={BLUE}>A NUMBER</text>
+          <text x={336} y={78} textAnchor="middle" fontSize={12} fontWeight={800} fill={INK}>“off by 2, not 100”</text>
+          <text x={336} y={112} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB}>you can argue with this</text>
+        </g>
+        <g style={fx("ld-rise", 0.72)}>
+          <Takeaway cx={W / 2} y={H - 8}>Your instinct was right. Now give it a size.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── 16 · a spinner whose setting we already know ───────────────────────── */
+/** The Lab's premise. Everything so far hid the truth and asked for a
+ *  prediction; here the truth is on the dial, which is the only way the
+ *  experiment's wobble can be MEASURED rather than guessed at. */
+export function KnownDialDiagram() {
+  const W = 440, H = 186;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-pop", 0.05)}>
+          <Pie cx={100} cy={92} r={62} n={10} hit={7} />
+          <circle cx={100} cy={92} r={9} fill={INK} />
+        </g>
+        <g style={fx("ld-rise", 0.3)}>
+          <rect x={196} y={36} width={106} height={40} rx={10} fill="#dbeafe" stroke={BLUE} strokeWidth={2.2} />
+          <text x={249} y={62} textAnchor="middle" fontSize={17} fontWeight={900} fill={BLUE}>70% blue</text>
+          <rect x={314} y={36} width={106} height={40} rx={10} fill="#f1f5f9" stroke="#94a3b8" strokeWidth={2.2} />
+          <text x={367} y={62} textAnchor="middle" fontSize={17} fontWeight={900} fill={SUB}>30% white</text>
+          <text x={308} y={96} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={OPEN_GREEN}>nothing is hidden — we set it 🔓</text>
+        </g>
+        <g style={fx("ld-rise", 0.55)}>
+          <rect x={196} y={110} width={224} height={40} rx={10} fill="#fef3c7" stroke={AMBER} strokeWidth={2.2} />
+          <text x={308} y={136} textAnchor="middle" fontSize={14.5} fontWeight={900} fill={AMBER}>so 20 spins should give about 14</text>
+        </g>
+        <g style={fx("ld-rise", 0.78)}>
+          <Takeaway cx={W / 2} y={H - 8}>Know the answer first, and you can measure the wobble.</Takeaway>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+export const PROBABILITY_DIAGRAMS = {
+  "prob-scale": ProbScaleDiagram,
+  "prob-count-divide": CountDivideDiagram,
+  "prob-vocab": VocabDiagram,
+  "prob-symmetry": SymmetryDiagram,
+  "prob-expected": ExpectedDiagram,
+  "prob-ruler": RulerDiagram,
+  "prob-two-errors": TwoErrorsDiagram,
+  "prob-converge": ConvergeDiagram,
+  "prob-booth-math": BoothMathDiagram,
+  "prob-combine": CombineDiagram,
+  "prob-the-gap": TheGapDiagram,
+  "prob-spinner-8": () => <Spinner8 />,
+  "prob-objectives": () => <SkillsBoard />,
+  "prob-recap": () => <SkillsBoard done />,
+  "prob-loose-words": LooseWordsDiagram,
+  "prob-feeling": FeelingDiagram,
+  "prob-known-dial": KnownDialDiagram,
+};
