@@ -261,7 +261,9 @@
           {
             "type": "story",
             "caption": "🔍 Map Check!",
-            "say": "Four quick questions about reading the grid."
+            "say": "Four quick questions about reading the grid.",
+            "image": "/coord/g5-onb-2.jpg",
+            "imageDescription": "Nia over the sunny grid city — the whole map to read."
           },
           {
             "type": "question",
@@ -639,7 +641,9 @@
           {
             "type": "story",
             "caption": "🚚 Route Check!",
-            "say": "Four questions on plotting and reading."
+            "say": "Four questions on plotting and reading.",
+            "image": "/coord/g5-onb-5.jpg",
+            "imageDescription": "Nia rides off into the grid city, parcels in her satchel, ready to run the route."
           },
           {
             "type": "question",

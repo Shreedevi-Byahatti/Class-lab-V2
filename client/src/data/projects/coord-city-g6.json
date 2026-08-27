@@ -265,7 +265,9 @@
           {
             "type": "story",
             "caption": "🧭 Quadrant Check!",
-            "say": "Four quick questions on negatives and the four regions."
+            "say": "Four quick questions on negatives and the four regions.",
+            "image": "/coord/g6-onb-3.jpg",
+            "imageDescription": "The city centre with its four colourful neighborhoods spreading out in every direction."
           },
           {
             "type": "question",
@@ -623,7 +625,9 @@
           {
             "type": "story",
             "caption": "📏 Distance Check!",
-            "say": "Four questions on mirrors and blocks between."
+            "say": "Four questions on mirrors and blocks between.",
+            "image": "/coord/g6-mirror-streets.jpg",
+            "imageDescription": "Nia on the footbridge over the canal that mirrors the houses on both banks."
           },
           {
             "type": "question",
