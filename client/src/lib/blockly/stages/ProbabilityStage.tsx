@@ -457,27 +457,48 @@ function LabScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: (
 
 /* ── scene: designer ───────────────────────────────────────────────────────── */
 
-/** The carnival booth. The child sets the winning slice and lives with it.
+/** The carnival booth — an actual booth.
  *
- *  Scope guard, deliberately enforced in the UI and not just in the guidance:
- *  the only quantity computed here is expected wins = probability x plays. The
- *  phrase "expected value" never appears, and there is no control that solves
- *  backwards from a target profit — that is a Grade 11 idea and putting a box
- *  for it on screen would invite exactly the formalisation this lesson avoids.
- *  Money is the context that makes the model matter, never a second objective. */
+ *  It used to be an HTML range input beside two stat boxes, sitting under a
+ *  beautiful illustration of a stall. The picture promised a place and the
+ *  interaction delivered a form, which is the gap this whole lesson kept
+ *  falling into.
+ *
+ *  So the wheel IS the control: the child drags on it to grow or shrink the
+ *  winning wedge, which means the thing they manipulate and the thing the
+ *  probability MEANS are the same object. A slider abstracts that away — you
+ *  set "20%" and trust it maps to something. Here 20% is visibly a fifth of
+ *  the wheel, and making it bigger visibly costs you prizes.
+ *
+ *  Scope guard, unchanged and enforced by what is on screen: expected wins =
+ *  probability x plays is the only quantity computed. There is no control that
+ *  solves backwards from a target profit — a Grade 11 idea, and a box for it
+ *  would invite exactly the formalisation the source material rules out.
+ */
+const BOOTH_PRIZES = ["#ef7d7d", "#f2c14e", "#7dc4a5", "#9c8adf", "#f0946a"];
+
 function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
   const price = config.price ?? 1;
   const prize = config.prize ?? 5;
   const plays = config.plays ?? 1000;
   const max = config.sliderMax ?? 0.5;
+
   const [win, setWin] = useState(0.2);
-  const [result, setResult] = useState<{ wins: number; profit: number } | null>(null);
+  const [played, setPlayed] = useState(0);
+  const [wins, setWins] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const raf = useRef<number | null>(null);
   const guard = useRef<number | null>(null);
-  useEffect(() => () => { if (guard.current) window.clearTimeout(guard.current); }, []);
+  const wheelRef = useRef<SVGSVGElement | null>(null);
+  useEffect(() => () => {
+    if (raf.current) cancelAnimationFrame(raf.current);
+    if (guard.current) window.clearTimeout(guard.current);
+  }, []);
 
   const expWins = Math.round(win * plays);
   const expProfit = plays * price - expWins * prize;
+  const takings = played * price - wins * prize;
   const frac = (() => {
     const d = Math.round(win * 100);
     const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
@@ -485,82 +506,222 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
     return `${d / k}/${100 / k}`;
   })();
 
-  const run = () => {
-    if (busy) return;
-    setBusy(true);
-    // Scripted around the model, not rolled: the child must land NEAR the
-    // expectation and not ON it, because "today is not the model" is the entire
-    // lesson of this scene. A live roll could hand them exactly break-even and
-    // teach the opposite.
-    const seq = scriptedSequence(plays, expWins, hashSeed(`booth:${win}:${plays}`));
-    const drift = (hashSeed(`drift:${win}`) % 21) - 10; // -10..+10 wins
-    const wins = Math.max(0, Math.min(plays, seq.filter(Boolean).length + drift));
-    guard.current = window.setTimeout(() => {
-      setResult({ wins, profit: plays * price - wins * prize });
-      setBusy(false);
-      playOrderComplete();
-      onSolved();
-    }, 1200);
+  /* the wheel is the control ------------------------------------------------ */
+  const WC = { x: 168, y: 132, r: 66 };
+  const setFromPointer = (e: React.PointerEvent) => {
+    if (busy || done) return;
+    const svg = wheelRef.current; if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    // pointer -> viewBox coords (the svg scales, so map through its own box)
+    const vx = ((e.clientX - r.left) / r.width) * 460;
+    const vy = ((e.clientY - r.top) / r.height) * 300;
+    const ang = (Math.atan2(vy - WC.y, vx - WC.x) * 180) / Math.PI + 90;
+    const norm = ((ang % 360) + 360) % 360;
+    setWin(Math.max(0.02, Math.min(max, norm / 360)));
   };
 
-  const Stat = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
-    <div className="flex flex-col items-center rounded-xl px-3 py-1.5" style={{ background: PB.card, border: `2px solid ${PB.line}`, minWidth: 92 }}>
-      <span style={{ fontSize: 9.5, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: PB.sub, whiteSpace: "nowrap" }}>{label}</span>
-      <span style={{ fontSize: 17, fontWeight: 900, color: tone ?? PB.ink, fontVariantNumeric: "tabular-nums" }}>{value}</span>
-    </div>
+  const run = () => {
+    if (busy || done) return;
+    setBusy(true); setPlayed(0); setWins(0);
+    // Scripted around the model plus a fixed drift: the day must land NEAR the
+    // expectation and never ON it, because "today is not the model" is the only
+    // thing this scene teaches. A live roll could hand them exact break-even.
+    const drift = ((hashSeed(`booth:${Math.round(win * 100)}`) % 21) - 10);
+    const target = Math.max(0, Math.min(plays, expWins + drift));
+    const seq = scriptedSequence(plays, target, hashSeed(`day:${Math.round(win * 100)}`));
+    const dur = 2600, t0 = performance.now();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (raf.current) cancelAnimationFrame(raf.current);
+      if (guard.current) window.clearTimeout(guard.current);
+      setPlayed(plays); setWins(target); setBusy(false); setDone(true);
+      playOrderComplete(); onSolved();
+    };
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const n = Math.max(1, Math.round(k * plays));
+      setPlayed(n); setWins(seq.slice(0, n).filter(Boolean).length);
+      if (k < 1) { raf.current = requestAnimationFrame(tick); return; }
+      finish();
+    };
+    raf.current = requestAnimationFrame(tick);
+    guard.current = window.setTimeout(finish, dur + 400); // rAF stops in a hidden tab
+  };
+
+  /* the wheel's wedges ------------------------------------------------------ */
+  const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const sweep = win * 360;
+  const arc = (from: number, to: number) => {
+    const large = to - from > 180 ? 1 : 0;
+    return `M ${WC.x} ${WC.y} L ${WC.x + WC.r * Math.cos(rad(from))} ${WC.y + WC.r * Math.sin(rad(from))} A ${WC.r} ${WC.r} 0 ${large} 1 ${WC.x + WC.r * Math.cos(rad(to))} ${WC.y + WC.r * Math.sin(rad(to))} Z`;
+  };
+  const handleAng = rad(sweep);
+  // takings drive the tin's fill, clamped so a bad day still shows something
+  const tinFill = Math.max(0, Math.min(1, 0.5 + takings / (plays * price)));
+
+  const actions = (
+    <>
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
+        style={{ background: PB.blue, color: "#ffffff", padding: "11px 26px", fontSize: 15, border: "none" }}
+      >
+        {busy ? "The carnival is open…" : done ? "Run the day again" : `Open the booth · ${plays.toLocaleString()} plays`}
+      </button>
+      {done ? (
+        <button
+          type="button"
+          onClick={() => { setDone(false); setPlayed(0); setWins(0); }}
+          className="rounded-2xl font-extrabold press-bounce"
+          style={{ background: PB.card, color: PB.ink, padding: "11px 20px", fontSize: 14, border: `3px solid ${PB.line}` }}
+        >
+          Change my slice
+        </button>
+      ) : null}
+    </>
   );
 
   return (
-    <SceneShell
-      orderText={config.orderText}
-      actions={
-        <button
-          type="button"
-          onClick={run}
-          disabled={busy}
-          className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
-          style={{ background: PB.blue, color: "#ffffff", padding: "11px 26px", fontSize: 15, border: "none" }}
-        >
-          {busy ? "Running the day…" : result ? `Run ${plays.toLocaleString()} more plays` : `Run ${plays.toLocaleString()} plays`}
-        </button>
-      }
-    >
-      <div className="flex items-center gap-4 flex-wrap justify-center shrink-0">
-        <Spinner p={win} angle={0} spinning={false} size={92} />
-        <div className="flex flex-col items-center gap-2">
-          <input
-            type="range"
-            min={1}
-            max={Math.round(max * 100)}
-            value={Math.round(win * 100)}
-            onChange={(e) => { setWin(Number(e.target.value) / 100); setResult(null); }}
-            style={{ width: 190, accentColor: PB.blue }}
-            aria-label="winning slice, percent"
-          />
-          <div className="flex items-center gap-1.5 flex-wrap justify-center">
-            <Stat label="P(win)" value={`${frac} · ${win.toFixed(2)} · ${Math.round(win * 100)}%`} tone={PB.blue} />
-          </div>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 flex-wrap justify-center shrink-0">
-        <Stat label={`Expected wins / ${plays.toLocaleString()}`} value={`${expWins}`} />
-        <Stat label="Expected profit" value={`${expProfit < 0 ? "-" : ""}$${Math.abs(expProfit).toLocaleString()}`} tone={expProfit < 0 ? PB.bad : expProfit > 0 ? PB.good : PB.ink} />
-      </div>
-      {result ? (
-        <div className="rounded-2xl px-5 py-2.5 flex flex-col items-center shrink-0" style={{ background: PB.card, border: `3px solid ${PB.warn}` }}>
-          <span style={{ fontSize: 10, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.warn }}>What actually happened today</span>
-          <span style={{ fontSize: 20, fontWeight: 900, color: PB.ink, fontVariantNumeric: "tabular-nums" }}>
-            {result.wins} wins · {result.profit < 0 ? "-" : "+"}${Math.abs(result.profit).toLocaleString()}
+    <SceneShell orderText={config.orderText} actions={actions}>
+      <svg
+        ref={wheelRef}
+        viewBox="0 0 460 300"
+        width="100%"
+        style={{ maxWidth: 460, touchAction: "none", cursor: busy || done ? "default" : "grab" }}
+        onPointerDown={(e) => { (e.currentTarget as unknown as HTMLElement).setPointerCapture?.(e.pointerId); setFromPointer(e); }}
+        onPointerMove={(e) => { if (e.buttons) setFromPointer(e); }}
+        role="img"
+        aria-label="your carnival booth"
+      >
+        {/* ── canopy ─────────────────────────────────────────────────────── */}
+        <g>
+          {Array.from({ length: 10 }, (_, i) => (
+            <rect key={i} x={8 + i * 44.4} y={6} width={44.4} height={26} fill={i % 2 ? "#e2574c" : "#f6f1e4"} />
+          ))}
+          <path d={`M8 32 ${Array.from({ length: 10 }, (_, i) => `q 11.1 14 22.2 0`).join(" ")}`} fill="#e2574c" opacity={0.9} />
+          <rect x={8} y={2} width={444} height={8} rx={4} fill="#8a5a3a" />
+        </g>
+        {/* string lights */}
+        {Array.from({ length: 12 }, (_, i) => (
+          <circle key={i} cx={26 + i * 37} cy={48} r={3.6} fill={i % 3 === 0 ? "#ffd166" : i % 3 === 1 ? "#fca5a5" : "#a7f3d0"} opacity={0.95} />
+        ))}
+        <path d="M8 44 Q230 58 452 44" stroke="#8a5a3a" strokeWidth={1.6} fill="none" />
+
+        {/* ── prize shelf ────────────────────────────────────────────────── */}
+        <rect x={10} y={72} width={78} height={120} rx={6} fill="#c99b6a" />
+        <rect x={14} y={76} width={70} height={112} rx={4} fill="#e8cba4" />
+        {[0, 1, 2].map((row) => (
+          <g key={row}>
+            <rect x={14} y={112 + row * 38} width={70} height={4} fill="#c99b6a" />
+            {[0, 1].map((c) => (
+              <g key={c}>
+                <circle cx={31 + c * 36} cy={100 + row * 38} r={11} fill={BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length]} />
+                <circle cx={26 + c * 36} cy={92 + row * 38} r={4.5} fill={BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length]} />
+                <circle cx={36 + c * 36} cy={92 + row * 38} r={4.5} fill={BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length]} />
+              </g>
+            ))}
+          </g>
+        ))}
+
+        {/* ── THE WHEEL — the control ────────────────────────────────────── */}
+        <g>
+          <circle cx={WC.x} cy={WC.y} r={WC.r + 7} fill="#8a5a3a" />
+          <circle cx={WC.x} cy={WC.y} r={WC.r + 3} fill="#f6f1e4" />
+          <path d={arc(0, sweep)} fill={PB.blue} />
+          <path d={arc(sweep, 360)} fill="#e9edf3" />
+          {/* spokes, so the wedge reads as a slice of a wheel and not a pie chart */}
+          {Array.from({ length: 12 }, (_, i) => (
+            <line key={i} x1={WC.x} y1={WC.y}
+                  x2={WC.x + WC.r * Math.cos(rad(i * 30))} y2={WC.y + WC.r * Math.sin(rad(i * 30))}
+                  stroke="#ffffff" strokeWidth={1.2} opacity={0.55} />
+          ))}
+          <circle cx={WC.x} cy={WC.y} r={WC.r} fill="none" stroke={PB.ink} strokeWidth={2.4} />
+          {/* the draggable handle sits on the wedge's edge */}
+          <g style={{ cursor: busy || done ? "default" : "grab" }}>
+            <line x1={WC.x} y1={WC.y} x2={WC.x + WC.r * Math.cos(handleAng)} y2={WC.y + WC.r * Math.sin(handleAng)} stroke={PB.ink} strokeWidth={3} />
+            <circle cx={WC.x + WC.r * Math.cos(handleAng)} cy={WC.y + WC.r * Math.sin(handleAng)} r={11} fill="#ffffff" stroke={PB.blue} strokeWidth={4} />
+          </g>
+          <circle cx={WC.x} cy={WC.y} r={9} fill={PB.ink} />
+          {/* pointer at the top */}
+          <path d={`M${WC.x} ${WC.y - WC.r - 12} l-7 12 l14 0 z`} fill={PB.ink} />
+
+        </g>
+
+        {/* ── the sign: the model, written where a booth would write it ──── */}
+        <g>
+          <rect x={258} y={70} width={190} height={96} rx={8} fill="#2f4f4a" stroke="#8a5a3a" strokeWidth={5} />
+          <text x={353} y={92} textAnchor="middle" fontSize={12.5} fontWeight={900} fill="#f6f1e4" letterSpacing="0.06em">SPIN TO WIN</text>
+          <text x={353} y={122} textAnchor="middle" fontSize={26} fontWeight={900} fill="#ffd166" style={{ fontVariantNumeric: "tabular-nums" }}>
+            {Math.round(win * 100)}%
+          </text>
+          <text x={353} y={140} textAnchor="middle" fontSize={11.5} fontWeight={800} fill="#cfe3df">{frac} · {win.toFixed(2)}</text>
+          <text x={353} y={157} textAnchor="middle" fontSize={11} fontWeight={800} fill="#cfe3df">${price} a spin · ${prize} a prize</text>
+        </g>
+
+        {/* ── the counter ────────────────────────────────────────────────── */}
+        <rect x={8} y={200} width={444} height={14} rx={4} fill="#a9713f" />
+        <rect x={8} y={214} width={444} height={36} fill="#c08a52" />
+        {Array.from({ length: 14 }, (_, i) => (
+          <line key={i} x1={16 + i * 32} y1={214} x2={16 + i * 32} y2={250} stroke="#a9713f" strokeWidth={1.5} />
+        ))}
+
+        {/* ── the cash tin, filling as the day runs ──────────────────────── */}
+        <g>
+          <rect x={356} y={170} width={78} height={38} rx={5} fill="#8f9aa8" stroke={PB.ink} strokeWidth={2} />
+          <rect x={360} y={174 + (30 - 30 * tinFill)} width={70} height={30 * tinFill} fill={takings < 0 ? "#fca5a5" : "#ffd166"} />
+          <rect x={356} y={170} width={78} height={11} rx={5} fill="#6b7684" />
+          <text x={395} y={201} textAnchor="middle" fontSize={13} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+            {takings < 0 ? "-" : ""}${Math.abs(takings).toLocaleString()}
+          </text>
+        </g>
+
+        {/* ── the readouts, ON the counter face where a stallholder writes ── */}
+        {played === 0 ? (
+          <g>
+            <rect x={16} y={220} width={214} height={24} rx={7} fill="#ffffff" stroke={PB.blue} strokeWidth={2} />
+            <text x={123} y={237} textAnchor="middle" fontSize={12} fontWeight={900} fill={PB.blue}>drag the handle to size your slice</text>
+          </g>
+        ) : (
+          <g>
+            <rect x={16} y={220} width={214} height={24} rx={7} fill="#ffffff" stroke={PB.line} strokeWidth={2} />
+            <text x={123} y={237} textAnchor="middle" fontSize={12.5} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+              {played.toLocaleString()} plays · {wins.toLocaleString()} wins
+            </text>
+          </g>
+        )}
+        <g>
+          <rect x={244} y={220} width={200} height={24} rx={7} fill="#fff7ed" stroke={PB.warn} strokeWidth={2} />
+          <text x={344} y={237} textAnchor="middle" fontSize={12} fontWeight={900} fill={PB.warn} style={{ fontVariantNumeric: "tabular-nums" }}>
+            model: {expWins} wins · {expProfit < 0 ? "-" : "+"}${Math.abs(expProfit).toLocaleString()}
+          </text>
+        </g>
+
+        {/* ── the queue, in its OWN band in front of the stall ───────────── */}
+        {Array.from({ length: 8 }, (_, i) => {
+          const shown = played > 0 ? Math.min(8, Math.ceil((played / plays) * 8)) : 0;
+          if (i >= shown) return null;
+          const x = 42 + i * 48;
+          return (
+            <g key={i}>
+              <path d={`M${x - 13} 300 q0 -30 13 -30 q13 0 13 30 z`} fill={["#5b8dd9", "#5fae86", "#d97e6a", "#8a7ad9"][i % 4]} />
+              <circle cx={x} cy={266} r={10} fill={["#f6d0b0", "#d8a37a", "#b97c4f", "#f0c8a0"][i % 4]} />
+            </g>
+          );
+        })}
+      </svg>
+
+      {done ? (
+        <div className="rounded-2xl px-5 py-2 flex flex-col items-center shrink-0" style={{ background: PB.card, border: `3px solid ${PB.warn}`, marginTop: -4 }}>
+          <span style={{ fontSize: 13.5, fontWeight: 900, color: PB.ink }}>
+            Your model said {expProfit < 0 ? "-" : "+"}${Math.abs(expProfit).toLocaleString()}. Today you took {takings < 0 ? "-" : "+"}${Math.abs(takings).toLocaleString()}.
           </span>
-          <span style={{ fontSize: 11.5, fontWeight: 800, color: PB.sub, textAlign: "center", maxWidth: 300 }}>
-            Your model said {expProfit < 0 ? "-" : expProfit > 0 ? "+" : ""}${Math.abs(expProfit).toLocaleString()}. Today is not the model.
-          </span>
+          <span style={{ fontSize: 11.5, fontWeight: 800, color: PB.sub }}>Today is not the model.</span>
         </div>
-      ) : (
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: PB.sub, textAlign: "center", maxWidth: 320 }}>
-          Players pay ${price} a spin. A prize costs you ${prize}. Too big a slice and you shut down; too small and nobody plays.
-        </div>
-      )}
+      ) : null}
     </SceneShell>
   );
 }
