@@ -18,12 +18,16 @@ import { ConceptBeatsPlayer, QuestionFigure } from "@/components/concepts/Concep
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// ?board=<scene> renders ONE board on its own. Six boards on a page means the one
+// you actually want to look at is always somewhere off-screen.
+const ONLY = new URLSearchParams(location.search).get("board");
 const PROJECT = "prob-preview";
 const TASK = "commit-demo";
 
 function Board({ title, config }: { title: string; config: ProbabilityConfig }) {
   const ref = useRef(null);
   const [won, setWon] = useState(false);
+  if (ONLY && ONLY !== config.scene) return null;
   return (
     <div>
       <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", margin: "0 0 6px" }}>
@@ -65,6 +69,7 @@ const BEATS: any[] = [
 ];
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  if (ONLY && ONLY !== "beats") return null;
   return (
     <div>
       <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", margin: "0 0 6px" }}>{title}</div>
@@ -102,6 +107,25 @@ function App() {
         <Board
           title="lab (step 8) — startAt 3, so rounds 1-3 stay on screen"
           config={{ scene: "lab", pBlue: 0.7, startAt: 3, rounds: [{ n: 20, blue: 12 }, { n: 20, blue: 16 }, { n: 20, blue: 13 }, { n: 100, blue: 66 }, { n: 1000, blue: 693 }], orderText: "Now 100 spins. Then 1,000." }}
+        />
+        <Board
+          title="designer — set the slice, run 1,000 plays, live with it"
+          config={{ scene: "designer", price: 1, prize: 5, plays: 1000, sliderMax: 0.5, orderText: "Set your winning slice, then run 1,000 plays." }}
+        />
+        <Board
+          title="sealedBox — 500 spins from a setting you cannot see"
+          config={{ scene: "sealedBox", hidden: 0.8, trials: 500, blue: 404, orderText: "Spin the sealed box 500 times." }}
+        />
+        <Board
+          title="twoCompanies — row at a time, smallest sample first"
+          config={{
+            scene: "twoCompanies", claim: 0.4, calibration: [409, 386, 397],
+            orderText: "Both companies claim 40%. Look at the evidence.",
+            companies: [
+              { name: "GemSpin", rows: [{ plays: 20, wins: 7 }, { plays: 100, wins: 38 }, { plays: 1000, wins: 412 }] },
+              { name: "LuckyDrop", rows: [{ plays: 20, wins: 7 }, { plays: 100, wins: 31 }, { plays: 1000, wins: 287 }] },
+            ],
+          }}
         />
         <Card title="commit beat → commitRecall (play beat 2, then advance to beat 3)">
           {/* fill mode stretches to the PARENT's height, so the parent has to be a
