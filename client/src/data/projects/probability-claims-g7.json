@@ -644,7 +644,7 @@
       "stageType": "probability",
       "track": "core",
       "estimatedMinutes": 6,
-      "instructions": "Count every way two dice make 7, then roll 30 times — three times over.",
+      "instructions": "Count every way two dice make 7, back a sum, then race it three times.",
       "theory": {
         "title": "Same dice, three answers",
         "body": "Nothing changes between the runs. The answers change anyway.",
@@ -776,7 +776,7 @@
             "blue": 6
           }
         ],
-        "orderText": "Tap every way to make 7. Then roll 30 times."
+        "orderText": "Count every way to make 7. Then back a sum and race."
       },
       "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100.",
       "conceptIds": [
@@ -921,7 +921,7 @@
             "blue": 208
           }
         ],
-        "orderText": "Now 120 rolls. Then 1,200."
+        "orderText": "Same race, longer. 120 rolls, then 1,200."
       },
       "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost.",
       "conceptIds": [
