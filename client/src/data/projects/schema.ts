@@ -1054,7 +1054,7 @@ const TheoryFigure = z.union([
      counting and a diffusion model cannot count. */
   z.object({
     kind: z.literal("probObject"),
-    object: z.enum(["cap", "sealedBox", "twoClaims", "coinAndDie"]),
+    object: z.enum(["cap", "sealedBox", "twoClaims", "coinAndDie", "spinner8"]),
     label: z.string().max(60).optional(),
   }),
   z.object({

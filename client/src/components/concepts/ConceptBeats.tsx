@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
@@ -9,6 +10,7 @@ import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/q
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
+import { Spinner8, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
@@ -21,6 +23,14 @@ import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
+
+/** Every coded concept diagram, from both kits. Merged HERE rather than inside
+ *  LessonDiagrams because ProbabilityDiagrams imports its primitives (Frame, fx,
+ *  INK) from LessonDiagrams — so LessonDiagrams importing the probability set
+ *  back closed a cycle, and the spread evaluated before that module had
+ *  initialised. Every probability diagram silently became undefined and the page
+ *  went white. Typecheck passed on it. */
+const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -1119,8 +1129,11 @@ function DataTableFig({ cols, rows, caption, highlight }: { cols: string[]; rows
  *  Grade-7 one about judging corporate claims. Drawn rather than generated, for
  *  the same reason everything else in this lesson is: the subject is counting,
  *  and a diffusion model cannot count. */
-function ProbObjectFig({ object, label }: { object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie"; label?: string }) {
+function ProbObjectFig({ object, label }: { object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie" | "spinner8"; label?: string }) {
   const art = (() => {
+    // The spinner three questions in a row ask about. Compact variant: legend
+    // only, no takeaway line, so it fits above a question's options.
+    if (object === "spinner8") return <Spinner8 compact />;
     if (object === "cap") {
       // Asymmetric on purpose and visibly so: the child is about to be asked why
       // it is not 50-50, and "look at the shape" has to be an available answer.
@@ -1781,7 +1794,7 @@ export function ExplainerSlide({
 }) {
   const mm = model ? model.m ?? 1 : 1;
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
-  const DiagramCmp = diagram ? LESSON_DIAGRAMS[diagram] : undefined;
+  const DiagramCmp = diagram ? ALL_DIAGRAMS[diagram] : undefined;
   const journey = pointsLayout === "journey" && !!points?.length;
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
