@@ -16,3 +16,9 @@ build
 storyboard-l4-l5.html
 math_games/
 .env.staging
+
+# env backups — .env.*.local did not catch `.env.local.preview-bak`, which held
+# real Supabase keys untracked in the tree, one `git add -A` from being pushed.
+.env.local*
+.env*.bak
+*.env-bak
