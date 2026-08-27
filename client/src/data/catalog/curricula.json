@@ -5,7 +5,9 @@
     "gradeBand": "K-2",
     "audience": "demo",
     "title": "Coding · Grades K-2 (Demo)",
-    "moduleIds": ["robo-adventures"]
+    "moduleIds": [
+      "robo-adventures"
+    ]
   },
   {
     "id": "coding-g1-2-demo",
@@ -13,7 +15,9 @@
     "gradeBand": "1-2",
     "audience": "demo",
     "title": "Coding · Grades 1-2 (Demo)",
-    "moduleIds": ["coding-taster"]
+    "moduleIds": [
+      "coding-taster"
+    ]
   },
   {
     "id": "coding-g1-2-paid",
@@ -21,7 +25,9 @@
     "gradeBand": "1-2",
     "audience": "paid",
     "title": "Coding Fundamentals · Grades 1-2",
-    "moduleIds": ["coding-fundamentals"]
+    "moduleIds": [
+      "coding-fundamentals"
+    ]
   },
   {
     "id": "coding-g3-5-demo",
@@ -29,7 +35,9 @@
     "gradeBand": "3-5",
     "audience": "demo",
     "title": "Coding · Grades 3-5 (Demo)",
-    "moduleIds": ["game-makers"]
+    "moduleIds": [
+      "game-makers"
+    ]
   },
   {
     "id": "coding-g5-6-demo",
@@ -37,7 +45,9 @@
     "gradeBand": "5-6",
     "audience": "demo",
     "title": "Coding · Grades 5-6 (Demo)",
-    "moduleIds": ["hero-arcade"]
+    "moduleIds": [
+      "hero-arcade"
+    ]
   },
   {
     "id": "coding-g7-8-demo",
@@ -45,7 +55,9 @@
     "gradeBand": "7-8",
     "audience": "demo",
     "title": "Coding · Grades 7-8 (Demo)",
-    "moduleIds": ["python-studio"]
+    "moduleIds": [
+      "python-studio"
+    ]
   },
   {
     "id": "coding-g5-7-demo",
@@ -53,7 +65,9 @@
     "gradeBand": "5-7",
     "audience": "demo",
     "title": "Coding · Grades 5-7 (Demo)",
-    "moduleIds": ["web-builders"]
+    "moduleIds": [
+      "web-builders"
+    ]
   },
   {
     "id": "math-g1-demo",
@@ -61,7 +75,9 @@
     "gradeBand": "1",
     "audience": "demo",
     "title": "Math · Grade 1 (Demo)",
-    "moduleIds": ["number-bonds"]
+    "moduleIds": [
+      "number-bonds"
+    ]
   },
   {
     "id": "math-g2-demo",
@@ -69,7 +85,9 @@
     "gradeBand": "2",
     "audience": "demo",
     "title": "Math · Grade 2 (Demo)",
-    "moduleIds": ["place-value"]
+    "moduleIds": [
+      "place-value"
+    ]
   },
   {
     "id": "math-g3-demo",
@@ -77,7 +95,9 @@
     "gradeBand": "3",
     "audience": "demo",
     "title": "Math · Grade 3 (Demo)",
-    "moduleIds": ["fractions"]
+    "moduleIds": [
+      "fractions"
+    ]
   },
   {
     "id": "math-g4-demo",
@@ -85,6 +105,18 @@
     "gradeBand": "4",
     "audience": "demo",
     "title": "Math · Grade 4 (Demo)",
-    "moduleIds": ["fraction-operations"]
+    "moduleIds": [
+      "fraction-operations"
+    ]
+  },
+  {
+    "id": "math-g7-demo",
+    "course": "math",
+    "gradeBand": "7",
+    "audience": "demo",
+    "title": "Maths · Grade 7 (Demo)",
+    "moduleIds": [
+      "probability-simple-events"
+    ]
   }
 ]

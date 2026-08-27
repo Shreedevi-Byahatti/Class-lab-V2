@@ -16,15 +16,17 @@ import { LearnBoard } from "@/components/concepts/LearnBoard";
 import pizza from "@/data/projects/pizza-fractions.json";
 import candy from "@/data/projects/candy-shop-combos.json";
 import tower from "@/data/projects/maya-tower-crew.json";
+import prob from "@/data/projects/probability-claims-g7.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-const LESSONS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower };
+const LESSONS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower, "probability-claims-g7": prob };
 const lessonId = params.get("lesson") ?? "pizza-fractions";
 const project = LESSONS[lessonId] ?? pizza;
 /* ProjectWorkspacePage.tsx:1477 */
 const NARRATION = project.sidebarMode === "codeLab" || project.showNarration === true;
+const PROJECT_ID: string = project.id;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Beat = any;
@@ -64,7 +66,7 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
   let kind = "story";
   if (beat.options) {
     kind = "question";
-    body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} />;
+    body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} projectId={PROJECT_ID} />;
   } else if (beat.image) {
     kind = "image";
     body = <ImageSlide src={beat.image} caption={beat.caption} />;
@@ -78,7 +80,7 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
     kind = "concept";
     // derive narration the way production does, or this harness shows text the
     // lesson never renders AND shrinks the figure slot that depends on it
-    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={NARRATION ? beat.say : undefined} />;
+    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={NARRATION ? beat.say : undefined} projectId={PROJECT_ID} />;
   } else {
     kind = "caption";
     body = (
