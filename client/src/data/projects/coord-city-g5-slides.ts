@@ -18,7 +18,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const COORD_G5_SLIDES: RoboSlide[] = [
   {
     image: "/coord/g5-onb-1.jpg",
-    caption: "A parcel to deliver, and one line of instructions to find the door.",
+    caption: "Nia has a parcel to deliver, and one line of instructions to the door.",
     narration: "",
     emoji: "📦",
     bg: "linear-gradient(180deg, #86c5e0 0%, #f0d6a0 58%, #e78d55 116%)",

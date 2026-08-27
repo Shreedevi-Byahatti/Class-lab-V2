@@ -67,7 +67,7 @@
               },
               {
                 "label": "4",
-                "feedback": "That is east — the same number cannot mean both ways.",
+                "feedback": "That is east, the same number cannot mean both ways.",
                 "misconception": "ignores that direction reverses the sign"
               },
               {
@@ -96,7 +96,7 @@
       "stageType": "coord",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Plot the shop at (−4, 2) — 4 blocks west, then 2 up.",
+      "instructions": "Plot the shop at (−4, 2), 4 blocks west, then 2 up.",
       "stageConfig": {
         "mode": "solve",
         "quadrants": 4,
@@ -106,7 +106,7 @@
             "x": -4,
             "y": 2,
             "key": "coins",
-            "clue": "Plot the shop at (−4, 2): go 4 blocks WEST of the centre (negative across), then 2 blocks up."
+            "clue": "Plot the Café at (−4, 2): go 4 blocks WEST of the centre (negative across), then 2 blocks up."
           }
         ]
       },
@@ -121,7 +121,7 @@
             "type": "concept",
             "explainer": {
               "term": "Zero has two sides ↔️",
-              "text": "Right of zero the across line reads 1, 2, 3. Left of zero it reads −1, −2, −3. They are **opposites** — the same distance, on the other side.",
+              "text": "Right of zero: 1, 2, 3. Left of zero: −1, −2, −3. **Opposites**: same distance, other side.",
               "points": [
                 "−4 and 4 are both 4 blocks from the centre",
                 "The opposite of −4 is 4"
@@ -133,7 +133,7 @@
             "type": "concept",
             "explainer": {
               "term": "−4 is not \"smaller\" 📏",
-              "text": "−4 is not less distance than 4. It is the **same** distance, measured the other way — west instead of east.",
+              "text": "−4 is not smaller than 4. It is the **same** distance, just measured the other way: west, not east.",
               "points": [
                 "Sign = direction, not size of the step",
                 "West of the centre → negative across number"
@@ -183,7 +183,7 @@
             "type": "concept",
             "explainer": {
               "term": "Both axes run both ways 🧭",
-              "text": "Extend the up line below zero and the map splits into **four quadrants**. Which side of each line you are on names the region.",
+              "text": "Extend the up line below zero and the map splits into **four quadrants**. Your side of each line names it.",
               "points": [
                 "The across line splits east from west",
                 "The up line splits north from south"
@@ -195,7 +195,7 @@
             "type": "concept",
             "explainer": {
               "term": "The signs tell you which region",
-              "text": "You know the quadrant from the two signs alone — before you count a single block.",
+              "text": "You know the quadrant from the two signs alone, before you count a single block.",
               "points": [
                 "(+, +) → top right · (−, +) → top left",
                 "(−, −) → bottom left · (+, −) → bottom right"
@@ -215,7 +215,7 @@
       "stageType": "coord",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Find the depot at (−5, −3) — read the signs first.",
+      "instructions": "Find the depot at (−5, −3), read the signs first.",
       "stageConfig": {
         "mode": "solve",
         "quadrants": 4,
@@ -232,14 +232,14 @@
       "conceptIds": [
         "four-quadrants"
       ],
-      "teacherNote": "ANSWER: (−5, −3). Ask which region BEFORE they tap — both signs negative means bottom-left, no counting needed.",
+      "teacherNote": "ANSWER: (−5, −3). Ask which region BEFORE they tap, both signs negative means bottom-left, no counting needed.",
       "theory": {
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "Signs first, counting second 🔎",
-              "text": "Both numbers negative means the bottom-left region — you know that from the signs, before you count a single block.",
+              "text": "Both numbers negative? That is the **bottom-left** region. You know it from the signs, before counting a block.",
               "points": [
                 "Read the two signs → the quadrant",
                 "Then count to reach the exact corner"
@@ -284,7 +284,7 @@
               },
               {
                 "label": "0",
-                "feedback": "0 is the centre, halfway — not the opposite.",
+                "feedback": "0 is the centre, halfway, not the opposite.",
                 "misconception": "confuses the centre with the opposite"
               },
               {
@@ -312,7 +312,7 @@
               },
               {
                 "label": "(−4, −3)",
-                "feedback": "That is west and south — north should be positive.",
+                "feedback": "That is west and south, north should be positive.",
                 "misconception": "makes north negative"
               },
               {
@@ -331,21 +331,21 @@
               {
                 "label": "(−2, −5)",
                 "correct": true,
-                "feedback": "Both negative — bottom left."
+                "feedback": "Both negative, bottom left."
               },
               {
                 "label": "(2, 5)",
-                "feedback": "Both positive — that is top right.",
+                "feedback": "Both positive, that is top right.",
                 "misconception": "reads the signs as top-right"
               },
               {
                 "label": "(−2, 5)",
-                "feedback": "Negative across, positive up — that is top left.",
+                "feedback": "Negative across, positive up, that is top left.",
                 "misconception": "confuses top-left with bottom-left"
               },
               {
                 "label": "(2, −5)",
-                "feedback": "Positive across, negative up — that is bottom right.",
+                "feedback": "Positive across, negative up, that is bottom right.",
                 "misconception": "confuses bottom-right with bottom-left"
               }
             ],
@@ -353,11 +353,11 @@
           },
           {
             "type": "question",
-            "caption": "**(0, −6)** — which quadrant is it in?",
+            "caption": "**(0, −6)**, which quadrant is it in?",
             "say": "Across zero. Does it cross into a region?",
             "options": [
               {
-                "label": "None — it sits on the y-axis",
+                "label": "None, it sits on the y-axis",
                 "correct": true,
                 "feedback": "Points on an axis belong to no quadrant."
               },
@@ -368,7 +368,7 @@
               },
               {
                 "label": "Bottom right",
-                "feedback": "Not right of the up line either — across is exactly 0.",
+                "feedback": "Not right of the up line either, across is exactly 0.",
                 "misconception": "assigns an on-axis point to a quadrant"
               },
               {
@@ -410,7 +410,7 @@
                 "Across the up line → the across number flips",
                 "Across the across line → the up number flips"
               ],
-              "diagram": "coord-reflect"
+              "diagram": "coord-reflect-x"
             }
           }
         ],
@@ -450,12 +450,12 @@
             "type": "concept",
             "explainer": {
               "term": "A mirror flips one number 🪞",
-              "text": "Reflecting across the **across line (x-axis)**, the across number stays the same and the **up** number flips its sign.",
+              "text": "Reflect across the **x-axis**: the across number stays, the **up** number flips its sign.",
               "points": [
                 "(3, 4) → (3, −4)",
                 "Same street, other side of the across line"
               ],
-              "diagram": "coord-reflect"
+              "diagram": "coord-reflect-x"
             }
           }
         ],
@@ -487,7 +487,7 @@
       "conceptIds": [
         "reflections"
       ],
-      "teacherNote": "ANSWER: (−3, −4). With (3, 4), (3, −4) and (−3, 4), the four points make a rectangle — a good place to ask for a side length.",
+      "teacherNote": "ANSWER: (−3, −4). With (3, 4), (3, −4) and (−3, 4), the four points make a rectangle, a good place to ask for a side length.",
       "theory": {
         "beats": [
           {
@@ -499,25 +499,25 @@
                 "Across the y-axis: (3, 4) → (−3, 4)",
                 "Across both: (3, 4) → (−3, −4)"
               ],
-              "diagram": "coord-reflect"
+              "diagram": "coord-reflect-y"
             }
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Four points make a rectangle 🟦",
-              "text": "A point and its three mirrors sit at the four corners of a rectangle. Two corners that share an up number give you a side you can count.",
+              "text": "A point and its three mirrors make a **rectangle**. Two corners sharing an up number give a side you can count.",
               "points": [
                 "(3, 4), (−3, 4), (3, −4), (−3, −4)",
                 "Top side: from (−3, 4) to (3, 4) is 6 blocks"
               ],
-              "diagram": "coord-reflect"
+              "diagram": "coord-reflect-both"
             }
           },
           {
             "type": "question",
             "caption": "**(6, −2)** mirrored across the **up line (y-axis)** lands where?",
-            "say": "Across the y-axis — which number flips?",
+            "say": "Across the y-axis, which number flips?",
             "options": [
               {
                 "label": "(−6, −2)",
@@ -531,7 +531,7 @@
               },
               {
                 "label": "(−6, 2)",
-                "feedback": "That flips both — a mirror across both lines.",
+                "feedback": "That flips both, a mirror across both lines.",
                 "misconception": "flips both signs"
               },
               {
@@ -570,7 +570,7 @@
             "x": 5,
             "y": 3,
             "key": "crown",
-            "clue": "Other end: (5, 3). Five blocks east, three up. Both are level — same up number."
+            "clue": "Other end: (5, 3). Five blocks east, three up. Both are level, same up number."
           }
         ]
       },
@@ -585,7 +585,7 @@
             "type": "concept",
             "explainer": {
               "term": "Distance from zero has a name 📏",
-              "text": "How far a number sits from zero — ignoring which side — is its **absolute value**, written |−4| = 4.",
+              "text": "How far a number sits from zero, ignoring which side, is its **absolute value**, written |−4| = 4.",
               "points": [
                 "|−4| = 4",
                 "|5| = 5"
@@ -628,7 +628,7 @@
           {
             "type": "question",
             "caption": "**(2, 7)** mirrored across the **across line (x-axis)** lands where?",
-            "say": "Across the x-axis — which number flips?",
+            "say": "Across the x-axis, which number flips?",
             "options": [
               {
                 "label": "(2, −7)",
@@ -656,7 +656,7 @@
           {
             "type": "question",
             "caption": "How many blocks from **(3, −2)** to **(3, 6)**?",
-            "say": "Same across number — so count only up, across the centre.",
+            "say": "Same across number, so count only up, across the centre.",
             "options": [
               {
                 "label": "8",
@@ -683,7 +683,7 @@
           },
           {
             "type": "question",
-            "caption": "**(−5, 1)** and **(5, 1)** — what is true?",
+            "caption": "**(−5, 1)** and **(5, 1)**, what is true?",
             "say": "They differ in one number's sign. Which line mirrors them?",
             "options": [
               {
@@ -707,7 +707,7 @@
                 "misconception": "reads a negative as nearer or further"
               }
             ],
-            "reveal": "Differing only by the sign of the across number makes them mirrors across the up line (y-axis) — and both are 5 blocks from the centre."
+            "reveal": "Differing only by the sign of the across number makes them mirrors across the up line (y-axis), and both are 5 blocks from the centre."
           },
           {
             "type": "question",
@@ -749,7 +749,7 @@
       "stageType": "coord",
       "track": "core",
       "estimatedMinutes": 5,
-      "instructions": "Choose four stops — one in each quadrant — then read back their coordinates.",
+      "instructions": "Choose four stops, one in each quadrant, then read back their coordinates.",
       "stageConfig": {
         "mode": "create",
         "quadrants": 4,
@@ -767,7 +767,7 @@
             "type": "concept",
             "explainer": {
               "term": "One route, four quadrants 🚚",
-              "text": "Pick a stop in each region. Every leg that crosses a line changes a sign — watch which one.",
+              "text": "Pick a stop in each region. Every leg that crosses a line changes a sign, watch which one.",
               "points": [
                 "One stop in each of the four quadrants",
                 "Read each stop back: signs first, then the numbers"

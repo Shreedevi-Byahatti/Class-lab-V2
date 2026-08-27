@@ -17,7 +17,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const COORD_G6_SLIDES: RoboSlide[] = [
   {
     image: "/coord/g6-onb-1.jpg",
-    caption: "Back downtown, where the two main streets cross. This is the centre: zero.",
+    caption: "Nia's back downtown, where the two main streets cross. This is the centre: zero.",
     narration: "",
     emoji: "🎯",
     bg: "linear-gradient(180deg, #8fcbe6 0%, #f2dca6 55%, #d98a52 115%)",

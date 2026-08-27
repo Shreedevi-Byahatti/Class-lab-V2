@@ -38,7 +38,7 @@
           {
             "type": "story",
             "caption": "Somebody has to find this address. 📍",
-            "say": "A driver has a parcel and one line of instructions. Wrong instructions, wrong door.",
+            "say": "Nia the courier has a parcel and one line of instructions. Wrong instructions, wrong door.",
             "image": "/coord/g5-finding-a-place.jpg",
             "imageDescription": "Nia the courier holds a parcel and one line of instructions, working out which door on a sunny grid street."
           },
@@ -60,13 +60,13 @@
             "say": "Read the message. Is there enough there to walk to one exact place?",
             "options": [
               {
-                "label": "No — \"3\" could mean 3 across or 3 up",
+                "label": "No, \"3\" could mean 3 across or 3 up",
                 "correct": true,
                 "feedback": "Exactly. One number cannot say a place."
               },
               {
                 "label": "Yes, walk 3 blocks east",
-                "feedback": "East is a guess — nothing in the message says east.",
+                "feedback": "East is a guess, nothing in the message says east.",
                 "misconception": "assumes a direction the message never gives"
               },
               {
@@ -106,7 +106,7 @@
             "x": 4,
             "y": 0,
             "key": "compass",
-            "clue": "Warm-up: tap the corner 4 blocks along the bottom road, still on the across line — that is (4, 0)."
+            "clue": "Warm-up: tap the corner 4 blocks along the bottom road, still on the across line, that is (4, 0)."
           }
         ]
       },
@@ -114,7 +114,7 @@
         "coordinate-plane"
       ],
       "introducesConcept": "coordinate-plane",
-      "teacherNote": "ANSWER: (4, 0). The point sits ON the x-axis, which is the idea — one number has fixed how far across, and up is still zero.",
+      "teacherNote": "ANSWER: (4, 0). The point sits ON the x-axis, which is the idea, one number has fixed how far across, and up is still zero.",
       "theory": {
         "beats": [
           {
@@ -122,7 +122,7 @@
             "explainer": {
               "term": "A map is two number lines 📏",
               "diagram": "coord-axes",
-              "text": "One number line runs **across** the bottom — the **across line (x-axis)**. Another runs **up** the side — the **up line (y-axis)**.",
+              "text": "One line runs **across** the bottom: the **x-axis**. One runs **up** the side: the **y-axis**.",
               "points": [
                 "Across line = **x-axis**",
                 "Up line = **y-axis**"
@@ -134,7 +134,7 @@
             "explainer": {
               "term": "One number names a whole line 📐",
               "diagram": "coord-line",
-              "text": "Say only \"4\" and you have named a whole street running up the map — every corner along it. To pick ONE corner you still need the second number.",
+              "text": "Say only \"4\" and you name a whole street. To pick ONE corner you still need the second number.",
               "points": [
                 "\"4\" alone = a whole line",
                 "(4, 0) = one exact corner on it"
@@ -153,7 +153,7 @@
       "stageType": "coord",
       "track": "core",
       "estimatedMinutes": 5,
-      "instructions": "Plot the café at (3, 2) — across 3, then up 2.",
+      "instructions": "Plot the café at (3, 2), across 3, then up 2.",
       "stageConfig": {
         "mode": "solve",
         "quadrants": 1,
@@ -172,14 +172,14 @@
         "ordered-pairs"
       ],
       "introducesConcept": "ordered-pairs",
-      "teacherNote": "ANSWER: (3, 2). If a child taps (2, 3) the board says so by name — that swap is the error this whole lesson is built around.",
+      "teacherNote": "ANSWER: (3, 2). If a child taps (2, 3) the board says so by name, that swap is the error this whole lesson is built around.",
       "theory": {
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "Where they cross is **(0, 0)** 🎯",
-              "diagram": "coord-axes",
+              "diagram": "coord-origin",
               "text": "The x-axis and the y-axis meet at the **origin**. Every reference counts from there.",
               "points": [
                 "The origin is written **(0, 0)**",
@@ -192,7 +192,7 @@
             "explainer": {
               "term": "Example: the café at (3, 2)",
               "diagram": "coord-plot",
-              "text": "Go **across 3** on the x-axis, then **up 2** on the y-axis. The two numbers together are an **ordered pair**, written (3, 2).",
+              "text": "Go **across 3**, then **up 2**. Together they make an **ordered pair**: (3, 2).",
               "points": [
                 "First number = across (**x**)",
                 "Second number = up (**y**)"
@@ -201,7 +201,7 @@
           }
         ],
         "title": "Where the lines cross",
-        "body": "Across first, then up — that pair is an address."
+        "body": "Across first, then up, that pair is an address."
       }
     },
     {
@@ -228,7 +228,7 @@
       "conceptIds": [
         "ordered-pairs"
       ],
-      "teacherNote": "ANSWER: (6, 4). Ask a child to say aloud how they counted — across first, then up — before they tap.",
+      "teacherNote": "ANSWER: (6, 4). Ask a child to say aloud how they counted, across first, then up, before they tap.",
       "theory": {
         "beats": [
           {
@@ -236,7 +236,7 @@
             "explainer": {
               "term": "Reading a point 🔎",
               "diagram": "coord-read",
-              "text": "Drop straight **down** from the point to the x-axis for the first number. Go straight **across** to the y-axis for the second.",
+              "text": "Drop **down** to the x-axis for the first number. Slide **across** to the y-axis for the second.",
               "points": [
                 "Down to the x-axis → the across number",
                 "Across to the y-axis → the up number"
@@ -275,7 +275,7 @@
               },
               {
                 "label": "(1, 1)",
-                "feedback": "That is one across and one up — you have already moved.",
+                "feedback": "That is one across and one up, you have already moved.",
                 "misconception": "counts from one instead of zero"
               },
               {
@@ -299,7 +299,7 @@
               {
                 "label": "The up line",
                 "correct": true,
-                "feedback": "Yes — y for the up line."
+                "feedback": "Yes, y for the up line."
               },
               {
                 "label": "The across line",
@@ -331,7 +331,7 @@
               },
               {
                 "label": "(7, 2)",
-                "feedback": "That is 7 across and 2 up — a different corner.",
+                "feedback": "That is 7 across and 2 up, a different corner.",
                 "misconception": "reverses the ordered pair"
               },
               {
@@ -341,7 +341,7 @@
               },
               {
                 "label": "(2 + 7)",
-                "feedback": "They are not added — they are two separate directions.",
+                "feedback": "They are not added, they are two separate directions.",
                 "misconception": "adds the coordinates"
               }
             ],
@@ -355,7 +355,7 @@
               {
                 "label": "How far **across**",
                 "correct": true,
-                "feedback": "Yes — the first number is always the x-coordinate."
+                "feedback": "Yes, the first number is always the x-coordinate."
               },
               {
                 "label": "How far **up**",
@@ -373,7 +373,7 @@
                 "misconception": "reads coordinates as a measurement of size"
               }
             ],
-            "reveal": "The first number is always the across number — the x-coordinate."
+            "reveal": "The first number is always the across number, the x-coordinate."
           }
         ],
         "title": "Map Check · Read the grid",
@@ -431,7 +431,7 @@
           {
             "type": "story",
             "caption": "😬 Address (5, 3). Delivered to (3, 5).",
-            "say": "The driver read the second number first. Look at where each one lands.",
+            "say": "Nia read the second number first. Look at where each one lands.",
             "image": "/coord/g5-catch-the-mistake.jpg",
             "imageDescription": "Nia crouches over her city map, tracing across then up, double-checking the two numbers before she knocks."
           },
@@ -455,7 +455,7 @@
               {
                 "label": "The two numbers were read in the wrong order",
                 "correct": true,
-                "feedback": "Yes — order is part of the address."
+                "feedback": "Yes, order is part of the address."
               },
               {
                 "label": "The numbers were too big",
@@ -464,7 +464,7 @@
               },
               {
                 "label": "The map was upside down",
-                "feedback": "The map was fine — the reading was not.",
+                "feedback": "The map was fine, the reading was not.",
                 "misconception": "blames the map"
               },
               {
@@ -511,14 +511,14 @@
         "ordered-pairs",
         "coordinate-plane"
       ],
-      "teacherNote": "ANSWERS: (6, 2) then (2, 5). The coordinates are NOT given — each missing corner reuses one across number and one up number from the two that are.",
+      "teacherNote": "ANSWERS: (6, 2) then (2, 5). The coordinates are NOT given, each missing corner reuses one across number and one up number from the two that are.",
       "theory": {
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "A rectangle's corners share numbers 🟩",
-              "text": "Opposite corners already contain every number you need. Each missing corner takes its **across** number from one and its **up** number from the other.",
+              "text": "Opposite corners hold every number you need. Each missing corner takes its **across** from one, its **up** from the other.",
               "points": [
                 "(2, 2) and (6, 5) are given",
                 "The others must be (6, 2) and (2, 5)"
@@ -548,19 +548,19 @@
             "x": 1,
             "y": 1,
             "key": "chest",
-            "clue": "Stop 1 — the depot at (1, 1)."
+            "clue": "Stop 1, the depot at (1, 1)."
           },
           {
             "x": 1,
             "y": 4,
             "key": "compass",
-            "clue": "Stop 2 — the school at (1, 4)."
+            "clue": "Stop 2, the Post Office at (1, 4)."
           },
           {
             "x": 5,
             "y": 4,
             "key": "gem",
-            "clue": "Stop 3 — the clinic at (5, 4)."
+            "clue": "Stop 3, the Library at (5, 4)."
           }
         ]
       },
@@ -585,7 +585,7 @@
             "type": "concept",
             "explainer": {
               "term": "Reading the route",
-              "text": "From (1, 1) to (1, 4) the **across** number never changes — so that leg runs straight up the same street.",
+              "text": "From (1, 1) to (1, 4) the **across** number never changes, so that leg runs straight up the same street.",
               "points": [
                 "Same first number = a street running up",
                 "Same second number = a street running across"
@@ -644,7 +644,7 @@
           {
             "type": "question",
             "caption": "Which point is **3 across, 0 up**?",
-            "say": "Up zero — so where does it sit?",
+            "say": "Up zero, so where does it sit?",
             "options": [
               {
                 "label": "(3, 0)",
@@ -653,7 +653,7 @@
               },
               {
                 "label": "(0, 3)",
-                "feedback": "That is 0 across and 3 up — on the y-axis.",
+                "feedback": "That is 0 across and 3 up, on the y-axis.",
                 "misconception": "reverses the ordered pair"
               },
               {
@@ -667,7 +667,7 @@
                 "misconception": "ignores the across number"
               }
             ],
-            "reveal": "Across 3, up 0 — it sits on the x-axis at 3. A point on an axis is still a point."
+            "reveal": "Across 3, up 0, it sits on the x-axis at 3. A point on an axis is still a point."
           },
           {
             "type": "question",
@@ -703,7 +703,7 @@
             "say": "Compare what the driver did with what the address says.",
             "options": [
               {
-                "label": "No — that is (4, 5), a different corner",
+                "label": "No, that is (4, 5), a different corner",
                 "correct": true,
                 "feedback": "Order matters."
               },
@@ -782,7 +782,7 @@
             "type": "concept",
             "explainer": {
               "term": "Your turn to write an address 📍",
-              "text": "Pick any corner. The map writes the pair for you — check it says what you expected: across first, then up.",
+              "text": "Pick any corner. Check the pair it makes: across first, then up.",
               "points": [
                 "Every corner you pick has its own (x, y)"
               ],
