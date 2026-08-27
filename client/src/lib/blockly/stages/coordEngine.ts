@@ -278,7 +278,7 @@ function lotPoints() {
  * street gaps; building-footprint lots (body + shadow + highlight + roofline +
  * rooftop unit) and green parks with trees. The coordinate grid + axes + plot
  * markers draw ON TOP and stay legible. `minX/minY` clip to the visible quadrant(s). */
-const CM_PAVE = "#d9c8a4";
+const CM_PAVE = "#ffffff";
 const CM_GRASS = "#a6c47e", CM_GRASS_D = "#88a862", CM_TREE = "#5f9247", CM_TREE_L = "#7fb862";
 const CM_INK = "#2e2116";
 /** each roof = [body, shadow, highlight] — warm palette, three tones each */
@@ -292,10 +292,6 @@ const cmHash = (a: number, b: number) => { const s = Math.sin((a + 41.3) * 12.98
 function drawCityLots(g: Element, minX = XMIN, minY = YMIN) {
   const add = (t: string, a: Record<string, unknown>) => g.appendChild(el(t, a as Record<string, unknown>));
   add("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: CM_PAVE });
-  const dash = (x1: number, y1: number, x2: number, y2: number) =>
-    add("line", { x1, y1, x2, y2, stroke: "#f2e8cf", "stroke-width": 3, "stroke-dasharray": "16 13", "stroke-linecap": "round", opacity: 0.7 });
-  for (let sx = minX + 2; sx <= XMAX - 1; sx += 3) { const cx = gx(sx + 0.5); dash(cx, gy(YMAX), cx, gy(minY)); }
-  for (let sy = minY + 2; sy <= YMAX - 1; sy += 3) { const cy = gy(sy + 0.5); dash(gx(minX), cy, gx(XMAX), cy); }
   for (let bx = minX; bx <= XMAX - 1; bx += 3)
     for (let by = minY; by <= YMAX - 1; by += 3) {
       const ex = Math.min(bx + 2, XMAX), ey = Math.min(by + 2, YMAX);
@@ -904,7 +900,7 @@ const MARKUP = `
 `;
 
 const STYLE = `<style>
-.cg-root{position:absolute;inset:0;width:100%;height:100%;background:#e3d3ad;overflow:hidden;box-sizing:border-box;
+.cg-root{position:absolute;inset:0;width:100%;height:100%;background:#ffffff;overflow:hidden;box-sizing:border-box;
   display:flex;flex-direction:column;padding:1.4% 1.6%;gap:1%;
   font-family:'Nunito',ui-rounded,'Segoe UI Rounded','Hiragino Maru Gothic ProN',system-ui,-apple-system,sans-serif;
   color:#2e2116;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased;}
@@ -938,8 +934,8 @@ const STYLE = `<style>
 .cg-root .cg-boardWrap{flex:1;position:relative;min-width:0;min-height:0}
 .cg-root .cg-board{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;cursor:crosshair}
 .cg-root .cg-board.shake{animation:cgShakeX .4s}
-.cg-root .cg-gridline{stroke:#6f5a38;stroke-width:1.8;opacity:.62}
-.cg-root .cg-gridline.minor{stroke:#6f5a38;stroke-width:1;opacity:.22}
+.cg-root .cg-gridline{stroke:#d3d3d3;stroke-width:1.4;opacity:1}
+.cg-root .cg-gridline.minor{stroke:#eaeaea;stroke-width:1;opacity:1}
 .cg-root .cg-axis{stroke:#2e2116;stroke-width:4.5;stroke-linecap:round}
 .cg-root .cg-axlabel{font-weight:800;font-size:22px;fill:#2e2116;text-anchor:middle;dominant-baseline:middle}
 .cg-root #cgHover{fill:none;stroke:#8A5A2E;stroke-width:3.5;opacity:0;transition:opacity .12s}

@@ -55,7 +55,7 @@ export function CoordGameScene(props: { config: CoordSceneConfig; onWin?: () => 
   return (
     <div
       ref={outerRef}
-      style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", touchAction: "none", userSelect: "none", background: "#e3d3ad" }}
+      style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", touchAction: "none", userSelect: "none", background: "#ffffff" }}
     >
       <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden" }}>
         <div ref={hostRef} style={{ position: "absolute", inset: 0 }} />
