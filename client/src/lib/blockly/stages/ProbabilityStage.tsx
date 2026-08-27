@@ -420,40 +420,112 @@ function LabScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: (
     </>
   );
 
+  /* ── the bench, as one scene ─────────────────────────────────────────────
+   *  It was a 104px spinner, two number cards and a 330x110 chart — a dashboard
+   *  for the ten minutes that carry the whole lesson. One SVG now, so the
+   *  spinner is the size of the thing you are actually watching, the estimate
+   *  is the biggest number on screen, and every finished round stays pinned to
+   *  a rail (Appendix D: the discovery IS the comparison across rounds, so a
+   *  child who cannot see round 1 while looking at round 5 cannot make it).   */
+  const VB = { w: 470, h: 300 };
+  const SP = { x: 92, y: 124, r: 62 };
+  const CH = { x: 180, y: 34, w: 274, h: 122 };
+  const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const sweep = p * 360;
+  const arc = (from: number, to: number) => {
+    const large = to - from > 180 ? 1 : 0;
+    return `M ${SP.x} ${SP.y} L ${SP.x + SP.r * Math.cos(rad(from))} ${SP.y + SP.r * Math.sin(rad(from))} A ${SP.r} ${SP.r} 0 ${large} 1 ${SP.x + SP.r * Math.cos(rad(to))} ${SP.y + SP.r * Math.sin(rad(to))} Z`;
+  };
+  const cy = (v: number) => CH.y + CH.h - (v / 100) * CH.h;
+  const linePts = (series: number[], upTo: number) => {
+    const cut = series.slice(0, Math.max(1, upTo));
+    const maxI = Math.max(1, cut.length - 1);
+    return thin(cut).map((q) => `${CH.x + (q.i / maxI) * CH.w},${cy(q.v)}`).join(" ");
+  };
+  const shownPct = shown ? pct(shownBlue, shown) : "—";
+  const cards = done.slice(-5);
+
   return (
     <SceneShell orderText={config.orderText} actions={actions}>
-        <div className="flex items-start gap-4 flex-wrap justify-center shrink-0">
-          <div className="flex flex-col items-center gap-1">
-            <Spinner p={p} angle={angle} spinning={busy} size={104} />
-            <div className="font-extrabold" style={{ fontSize: 12.5, color: PB.sub }}>
-              {Math.round(p * 100)}% blue · {Math.round((1 - p) * 100)}% white
-            </div>
-          </div>
-          <div className="flex flex-col items-center gap-1.5">
-            <div className="flex items-center gap-2">
-              <TallyCard label="Blue so far" n={shownBlue} tone={PB.blue} />
-              <div className="flex flex-col items-center rounded-2xl px-4 py-2" style={{ background: PB.card, border: `3px solid ${PB.line}`, minWidth: 96 }}>
-                <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>Of</span>
-                <span style={{ fontSize: 30, fontWeight: 900, color: PB.ink, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
-              </div>
-            </div>
-            <div className="font-extrabold" style={{ fontSize: 20, color: shown ? PB.blue : PB.line, fontVariantNumeric: "tabular-nums" }}>
-              {shown ? pct(shownBlue, shown) : "—"}
-            </div>
-          </div>
-        </div>
-        <div className="shrink-0">
-          <ConvergenceChart p={p} rounds={done.filter((r) => r !== current)} current={current} shown={shown} w={330} h={110} />
-        </div>
-        {done.length ? (
-          <div className="flex items-center gap-2 flex-wrap justify-center">
-            {done.map((r, i) => <RoundChip key={i} r={r} p={p} i={i} />)}
-          </div>
+      <svg viewBox={`0 0 ${VB.w} ${VB.h}`} width="100%" style={{ maxWidth: 470 }} role="img" aria-label="the probability lab bench">
+        {/* ── the spinner, on a stand ─────────────────────────────────────── */}
+        <text x={SP.x} y={40} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={PB.sub}>
+          SET TO {Math.round(p * 100)}% BLUE
+        </text>
+        <rect x={SP.x - 26} y={SP.y + SP.r + 14} width={52} height={9} rx={4} fill="#94a3b8" />
+        <rect x={SP.x - 5} y={SP.y + SP.r - 2} width={10} height={20} fill="#94a3b8" />
+        <circle cx={SP.x} cy={SP.y} r={SP.r + 6} fill={PB.ink} />
+        {p >= 1 ? <circle cx={SP.x} cy={SP.y} r={SP.r} fill={PB.blue} />
+          : p <= 0 ? <circle cx={SP.x} cy={SP.y} r={SP.r} fill={PB.white} />
+          : <><path d={arc(0, sweep)} fill={PB.blue} /><path d={arc(sweep, 360)} fill={PB.white} /></>}
+        <circle cx={SP.x} cy={SP.y} r={SP.r} fill="none" stroke="#ffffff" strokeWidth={1.5} />
+        <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${SP.x}px ${SP.y}px`, transition: busy ? "transform .07s linear" : "transform .3s cubic-bezier(.34,1.4,.64,1)" }}>
+          <path d={`M ${SP.x} ${SP.y - SP.r + 5} L ${SP.x - 6} ${SP.y - 9} L ${SP.x + 6} ${SP.y - 9} Z`} fill={PB.ink} />
+        </g>
+        <circle cx={SP.x} cy={SP.y} r={8} fill={PB.ink} />
+        <circle cx={SP.x} cy={SP.y} r={3} fill="#ffffff" />
+
+
+        {/* ── the live estimate: the biggest number on the bench ──────────── */}
+        <rect x={16} y={212} width={152} height={76} rx={12} fill={PB.card} stroke={shown ? PB.blue : PB.line} strokeWidth={3} />
+        <text x={92} y={231} textAnchor="middle" fontSize={10.5} fontWeight={900} letterSpacing=".06em" fill={PB.sub}>THIS RUN</text>
+        <text x={92} y={264} textAnchor="middle" fontSize={32} fontWeight={900} fill={shown ? PB.blue : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>{shownPct}</text>
+        <text x={92} y={281} textAnchor="middle" fontSize={12} fontWeight={800} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+          {shownBlue} blue of {shown}
+        </text>
+
+        {/* ── the chart ───────────────────────────────────────────────────── */}
+        <rect x={CH.x} y={CH.y} width={CH.w} height={CH.h} rx={8} fill="#ffffff" stroke={PB.line} strokeWidth={1.8} />
+        {[0, 50, 100].map((g) => (
+          <g key={g}>
+            <line x1={CH.x} y1={cy(g)} x2={CH.x + CH.w} y2={cy(g)} stroke="#f1f5f9" />
+            <text x={CH.x + 5} y={cy(g) - 3} fontSize={9} fontWeight={800} fill="#94a3b8">{g}%</text>
+          </g>
+        ))}
+        {/* the theoretical value, pinned — "how close are we?" must be answerable
+            at a glance and never from memory */}
+        <line x1={CH.x} y1={cy(p * 100)} x2={CH.x + CH.w} y2={cy(p * 100)} stroke={PB.warn} strokeWidth={2.4} strokeDasharray="6 4" />
+        <text x={CH.x + CH.w - 4} y={cy(p * 100) - 6} textAnchor="end" fontSize={10.5} fontWeight={900} fill={PB.warn}>
+          {Math.round(p * 100)}% — the true setting
+        </text>
+        {done.filter((r) => r !== current).map((r, i) => (
+          <polyline key={i} points={linePts(runningPct(r.seq), r.seq.length)} fill="none" stroke="#cbd5e1" strokeWidth={1.6} />
+        ))}
+        {current && shown > 0 ? (
+          <polyline points={linePts(runningPct(current.seq), shown)} fill="none" stroke={PB.blue} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
         ) : null}
+        <text x={CH.x + 4} y={CH.y + CH.h + 13} fontSize={9.5} fontWeight={800} fill="#94a3b8">few spins</text>
+        <text x={CH.x + CH.w - 4} y={CH.y + CH.h + 13} textAnchor="end" fontSize={9.5} fontWeight={800} fill="#94a3b8">many spins</text>
+
+        {/* ── the results rail: every finished round stays up ─────────────── */}
+        <line x1={CH.x} y1={184} x2={CH.x + CH.w} y2={184} stroke="#cbd5e1" strokeWidth={3} strokeLinecap="round" />
+        {cards.map((r, i) => {
+          const w = 48, gap = 5;
+          const x = CH.x + i * (w + gap);
+          const off = Math.abs(r.blue - Math.round(r.n * p));
+          return (
+            <g key={i}>
+              <line x1={x + w / 2} y1={184} x2={x + w / 2} y2={192} stroke="#94a3b8" strokeWidth={2} />
+              <rect x={x} y={192} width={w} height={74} rx={7} fill={PB.card} stroke={r.live ? PB.good : PB.line} strokeWidth={2} />
+              <text x={x + w / 2} y={205} textAnchor="middle" fontSize={8} fontWeight={900} letterSpacing=".03em" fill={r.live ? PB.good : PB.sub}>
+                {r.live ? "YOURS" : `RUN ${i + 1}`}
+              </text>
+              <text x={x + w / 2} y={224} textAnchor="middle" fontSize={17} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>{r.blue}</text>
+              <text x={x + w / 2} y={236} textAnchor="middle" fontSize={8.5} fontWeight={800} fill={PB.sub}>of {r.n.toLocaleString()}</text>
+              <text x={x + w / 2} y={249} textAnchor="middle" fontSize={9.5} fontWeight={900} fill={PB.blue} style={{ fontVariantNumeric: "tabular-nums" }}>{pct(r.blue, r.n)}</text>
+              <text x={x + w / 2} y={261} textAnchor="middle" fontSize={9.5} fontWeight={900} fill={PB.warn}>off {off}</text>
+            </g>
+          );
+        })}
+        {!done.length ? (
+          <text x={CH.x + CH.w / 2} y={224} textAnchor="middle" fontSize={11.5} fontWeight={800} fill="#94a3b8">
+            finished runs get pinned here
+          </text>
+        ) : null}
+      </svg>
     </SceneShell>
   );
 }
-
 
 /* ── scene: designer ───────────────────────────────────────────────────────── */
 
