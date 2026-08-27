@@ -2,6 +2,7 @@
   "id": "coord-city-g5",
   "title": "Meet Me Here",
   "subtitle": "Use a grid to say exactly where a place is, then plot, read and use points on a city map.",
+  "thumbnail": "/coord/g5-hero.jpg",
   "ageBand": "5",
   "stage": "coord",
   "sidebarMode": "stepFocus",
@@ -37,7 +38,9 @@
           {
             "type": "story",
             "caption": "Somebody has to find this address. 📍",
-            "say": "A driver has a parcel and one line of instructions. Wrong instructions, wrong door."
+            "say": "A driver has a parcel and one line of instructions. Wrong instructions, wrong door.",
+            "image": "/coord/g5-finding-a-place.jpg",
+            "imageDescription": "Nia the courier holds a parcel and one line of instructions, working out which door on a sunny grid street."
           },
           {
             "type": "concept",
@@ -390,7 +393,9 @@
           {
             "type": "story",
             "caption": "The parcel went to the wrong house. 📦",
-            "say": "Same city, same grid, one wrong delivery. The address was right. The reading was not."
+            "say": "Same city, same grid, one wrong delivery. The address was right. The reading was not.",
+            "image": "/coord/g5-getting-it-wrong.jpg",
+            "imageDescription": "Nia has knocked at the wrong house after swapping the two numbers; the correct house glows a block away."
           },
           {
             "type": "concept",
@@ -426,7 +431,9 @@
           {
             "type": "story",
             "caption": "😬 Address (5, 3). Delivered to (3, 5).",
-            "say": "The driver read the second number first. Look at where each one lands."
+            "say": "The driver read the second number first. Look at where each one lands.",
+            "image": "/coord/g5-catch-the-mistake.jpg",
+            "imageDescription": "Nia crouches over her city map, tracing across then up, double-checking the two numbers before she knocks."
           },
           {
             "type": "concept",
@@ -800,7 +807,9 @@
         "beats": [
           {
             "type": "celebrate",
-            "caption": "🎉 Every corner in this city has a name now."
+            "caption": "🎉 Every corner in this city has a name now.",
+            "image": "/coord/g5-celebrate.jpg",
+            "imageDescription": "Nia on a rise over the whole grid city at golden sunset, arms up in triumph, every corner delivered."
           },
           {
             "type": "recap",

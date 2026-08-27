@@ -2,6 +2,7 @@
   "id": "coord-city-g6",
   "title": "Every Direction",
   "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+  "thumbnail": "/coord/g6-hero.jpg",
   "ageBand": "6",
   "stage": "coord",
   "sidebarMode": "stepFocus",
@@ -38,7 +39,9 @@
           {
             "type": "story",
             "caption": "The shop is west of the centre. 🧭",
-            "say": "Four blocks west. But four blocks east is 4. So what is four blocks west?"
+            "say": "Four blocks west. But four blocks east is 4. So what is four blocks west?",
+            "image": "/coord/g6-going-the-other-way.jpg",
+            "imageDescription": "Nia rides past the central fountain and keeps going the other way, into a neighborhood on the far side of zero."
           },
           {
             "type": "concept",
@@ -394,7 +397,9 @@
           {
             "type": "story",
             "caption": "The city was built as a mirror. 🪞",
-            "say": "Every address has a twin the same distance away on the other side of a line."
+            "say": "Every address has a twin the same distance away on the other side of a line.",
+            "image": "/coord/g6-mirror-streets.jpg",
+            "imageDescription": "Nia on a footbridge over a canal that mirrors the houses on both banks, matching homes across the line."
           },
           {
             "type": "concept",
@@ -788,7 +793,9 @@
         "beats": [
           {
             "type": "celebrate",
-            "caption": "🎉 Every corner, in every direction."
+            "caption": "🎉 Every corner, in every direction.",
+            "image": "/coord/g6-celebrate.jpg",
+            "imageDescription": "Nia high over the whole four-neighborhood city glowing in every direction at sunset, all deliveries done."
           },
           {
             "type": "recap",
