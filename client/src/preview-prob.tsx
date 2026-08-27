@@ -42,6 +42,12 @@ function Board({ title, config }: { title: string; config: ProbabilityConfig }) 
 
 /** Beats 0-1 are a commit; beat 2 quotes it back. Exactly the shape the lesson
  *  uses at the bottle cap and again at the minute-44 callback. */
+// the two hands-on beats, playable in isolation — an interaction that cannot be
+// completed soft-locks its step, so it has to be driven, not just rendered
+// one card each, so a panel can be driven without playing through the one before it
+const SCALE_BEAT: any[] = [{ type: "unplugged", interaction: "prob-scale-drag", say: "Drag the marker, then press Place it." }];
+const SECTOR_BEAT: any[] = [{ type: "unplugged", interaction: "prob-count-sectors", say: "Tap every blue sector." }];
+
 const BEATS: any[] = [
   {
     caption: "Somebody tossed this coin 8 times.",
@@ -133,6 +139,16 @@ function App() {
               mounts it. Without this the canvas collapses to the button row. */}
           <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
             <ConceptBeatsPlayer beats={BEATS} projectId={PROJECT} taskId={TASK} fill showNarration className="flex-1 min-h-0" />
+          </div>
+        </Card>
+        <Card title="interaction · drag the 0-to-1 scale">
+          <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
+            <ConceptBeatsPlayer beats={SCALE_BEAT} projectId={PROJECT} taskId="i-scale" fill showNarration className="flex-1 min-h-0" />
+          </div>
+        </Card>
+        <Card title="interaction · count the winning sectors">
+          <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
+            <ConceptBeatsPlayer beats={SECTOR_BEAT} projectId={PROJECT} taskId="i-sectors" fill showNarration className="flex-1 min-h-0" />
           </div>
         </Card>
         <Card title="figures: probScale / dataTable">

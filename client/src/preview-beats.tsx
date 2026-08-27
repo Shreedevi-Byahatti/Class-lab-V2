@@ -12,6 +12,10 @@ import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
+import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
+import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+
+const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
 import pizzaProject from "@/data/projects/pizza-fractions.json";
 import probProject from "@/data/projects/probability-claims-g7.json";
 
@@ -63,7 +67,15 @@ function Frame({ children }: { children: ReactNode }) {
 function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }) {
   let body: ReactNode;
   let kind = "story";
-  if (beat.options) {
+  if (beat.interaction) {
+    // Production routes these through the LESSON_INTERACTIONS registry; without
+    // a branch here they fell through to the caption fallback and — since an
+    // interaction beat carries `say` and no caption — rendered as an empty card,
+    // which a blank-slide sweep would report as a content bug.
+    kind = "interaction";
+    const P = ALL_I[beat.interaction as string];
+    body = P ? <P onDone={() => {}} projectId={PROJECT_ID} /> : <div className="h-full grid place-items-center text-sm">unregistered interaction: {beat.interaction}</div>;
+  } else if (beat.options) {
     kind = "question";
     body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} projectId={PROJECT_ID} />;
   } else if (beat.figure) {
