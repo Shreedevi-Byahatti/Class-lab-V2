@@ -18,6 +18,7 @@ import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
@@ -1590,16 +1591,24 @@ export function ProjectWorkspacePage() {
   const isCandyStage = lesson.stage === "candy";
   const isTowerStage = lesson.stage === "tower";
   const isBridgeStage = lesson.stage === "bridge";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage;
+  const isProbStage = lesson.stage === "probability";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isProbStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "probability") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isProbStage ? "#f1f5f9" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isBridgeStage ? (
+        isProbStage ? (
+          <ProbabilityStage
+            key={mathBoardTask?.id ?? "prob-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as ProbabilityConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isBridgeStage ? (
           <BridgeStage
             key={mathBoardTask?.id ?? "bridge-board"}
             ref={mazeStageRef}
@@ -1644,6 +1653,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#3a5a4a", lineHeight: 1.5 }}>
             Read Maya's story on the left. When an order comes in, tap{" "}
             <b style={{ color: "#0E7C7B" }}>Let's try! →</b> to run the crane and build the number.
+          </div>
+        </div>
+      ) : isProbStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🎲</div>
+          <div className="text-lg font-extrabold" style={{ color: "#1e293b" }}>Nothing to run on this step</div>
+          <div className="text-sm max-w-xs" style={{ color: "#64748b", lineHeight: 1.5 }}>
+            Work through the panel on the left. When there is something to test, tap{" "}
+            <b style={{ color: "#3b82f6" }}>Let's try! →</b> and the experiment opens here.
           </div>
         </div>
       ) : isBridgeStage ? (

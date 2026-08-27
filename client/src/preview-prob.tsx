@@ -1,0 +1,129 @@
+/**
+ * Standalone LOCAL preview for the G7 probability work. No auth, no DB, no API.
+ *   open /preview-prob.html
+ *
+ * Exists to answer the three questions typecheck cannot:
+ *   1. does the capDrop board actually PLAY to a win?
+ *   2. does a `commit` beat record a pick and unlock Next WITHOUT marking it?
+ *   3. does `commitRecall` read that pick back on a LATER beat?
+ * (3) is the one that needs a real harness: it crosses a persistence boundary,
+ * so a component test that stubs the store would pass on a broken feature.
+ */
+import "./fonts-self-hosted.css";
+import "./index.css";
+import { useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import { ConceptBeatsPlayer, QuestionFigure } from "@/components/concepts/ConceptBeats";
+import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const PROJECT = "prob-preview";
+const TASK = "commit-demo";
+
+function Board({ title, config }: { title: string; config: ProbabilityConfig }) {
+  const ref = useRef(null);
+  const [won, setWon] = useState(false);
+  return (
+    <div>
+      <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", margin: "0 0 6px" }}>
+        {title} {won ? <span style={{ color: "#16a34a" }}>· WIN ✓</span> : null}
+      </div>
+      <div style={{ width: 560, height: 430, borderRadius: 14, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,41,59,.18)" }}>
+        <ProbabilityStage ref={ref} config={config} onWin={() => setWon(true)} />
+      </div>
+    </div>
+  );
+}
+
+/** Beats 0-1 are a commit; beat 2 quotes it back. Exactly the shape the lesson
+ *  uses at the bottle cap and again at the minute-44 callback. */
+const BEATS: any[] = [
+  {
+    caption: "Somebody tossed this coin 8 times.",
+    say: "Seven heads. One tail.",
+    figure: { kind: "coinRow", results: [true, true, true, true, false, true, true, true] },
+  },
+  {
+    caption: "Would you tell your captain to use this coin?",
+    commit: true,
+    options: [
+      { label: "Don't use it — this coin is not fair." },
+      { label: "Use it — 8 tosses tells us nothing." },
+      { label: "I need more information before I decide." },
+    ],
+  },
+  {
+    caption: "At the start you said that. What would you say now?",
+    figure: { kind: "commitRecall", fromTask: TASK, fromBeat: 1 },
+    options: [
+      { label: "8 tosses is nowhere near enough to judge a coin.", correct: true, feedback: "Right." },
+      { label: "Still don't use it — 7 heads is too many.", feedback: "Unusual, but how big is an ordinary miss in 8 tosses?" },
+    ],
+    reveal: "To judge a coin you would want hundreds of tosses, not eight.",
+  },
+];
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div style={{ fontSize: 12, fontWeight: 800, color: "#334155", margin: "0 0 6px" }}>{title}</div>
+      <div style={{ width: 560, background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 16, padding: 14 }}>{children}</div>
+    </div>
+  );
+}
+
+function App() {
+  const [, bump] = useState(0);
+  const saved = getQuizAnswer(quizKey(PROJECT, TASK, 1));
+  return (
+    <div style={{ padding: 22, fontFamily: "Inter, system-ui, sans-serif" }}>
+      <h1 style={{ fontSize: 18, color: "#1e293b" }}>G7 probability — stage + commit beat</h1>
+      <p style={{ fontSize: 13, color: "#475569", maxWidth: 760, lineHeight: 1.5 }}>
+        Durable record for the commit beat right now:{" "}
+        <code style={{ background: "#e2e8f0", padding: "2px 6px", borderRadius: 4 }}>
+          {saved ? JSON.stringify(saved) : "null (nothing committed yet)"}
+        </code>{" "}
+        <button type="button" onClick={() => bump((n) => n + 1)} style={{ marginLeft: 8 }}>refresh</button>
+        <button
+          type="button"
+          onClick={() => { localStorage.removeItem("classlab.quiz.v1"); bump((n) => n + 1); }}
+          style={{ marginLeft: 6 }}
+        >
+          clear
+        </button>
+      </p>
+      <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
+        <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Tap the cap to drop it. Ten drops — watch the tally." }} />
+        <Card title="commit beat → commitRecall (play beat 2, then advance to beat 3)">
+          {/* fill mode stretches to the PARENT's height, so the parent has to be a
+              flex column with a real height — exactly how ProjectWorkspacePage
+              mounts it. Without this the canvas collapses to the button row. */}
+          <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
+            <ConceptBeatsPlayer beats={BEATS} projectId={PROJECT} taskId={TASK} fill showNarration className="flex-1 min-h-0" />
+          </div>
+        </Card>
+        <Card title="figures: probScale / dataTable">
+          <div style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center" }}>
+            <QuestionFigure figure={{ kind: "probScale", mark: { at: 0.03, label: "Snow in Miami" } } as any} />
+            <QuestionFigure
+              figure={{
+                kind: "dataTable",
+                cols: ["Spins", "Expected", "Got", "Off by (count)", "Off by (pts)"],
+                rows: [
+                  ["20 (round 1)", "14", "12", "2", "10.0"],
+                  ["20 (round 2)", "14", "16", "2", "10.0"],
+                  ["20 (round 3)", "14", "13", "1", "5.0"],
+                  ["100", "70", "66", "4", "4.0"],
+                  ["1,000", "700", "693", "7", "0.7"],
+                ],
+                highlight: 4,
+              } as any}
+            />
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
