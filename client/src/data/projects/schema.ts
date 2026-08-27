@@ -1047,6 +1047,16 @@ const TheoryFigure = z.union([
      Reads the durable answer for `fromTask`/`fromBeat` out of the quizProgress
      bucket. Renders NOTHING if that beat was never answered — a child who
      skipped the commit must never hit a crash or an empty quote. */
+  /* One coded prop for a story beat that would otherwise have no visual. A beat
+     with only a caption falls through ConceptBeats' whole branch chain to the
+     floating-dragon placeholder, which is charming in a Grade-1 lesson and
+     nonsense in a Grade-7 one. Drawn, never generated: the lesson is about
+     counting and a diffusion model cannot count. */
+  z.object({
+    kind: z.literal("probObject"),
+    object: z.enum(["cap", "sealedBox", "twoClaims", "coinAndDie"]),
+    label: z.string().max(60).optional(),
+  }),
   z.object({
     kind: z.literal("commitRecall"),
     fromTask: z.string().min(1),

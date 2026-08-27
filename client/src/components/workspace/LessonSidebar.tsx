@@ -181,6 +181,7 @@ export type LessonTheoryBeat = {
     | { kind: "coinRow"; results: boolean[] }
     | { kind: "probScale"; mark?: { at: number; label: string } }
     | { kind: "dataTable"; cols: string[]; rows: string[][]; caption?: string; highlight?: number }
+    | { kind: "probObject"; object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie"; label?: string }
     | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
