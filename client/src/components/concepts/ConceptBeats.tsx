@@ -32,8 +32,9 @@ import { ROBO_JR_SCENES } from "./roboJrScenes";
  *    reveal   — the explanation shown when a question's retry is spent
  *    sentence — the number sentence under a ten-frame
  *    token    — one emoji drawn on each filled ten-frame cell (birds, not candy)
- *    caption  — the line under the bond staircase (overrides the default) */
-type BeatExtras = { reveal?: string };
+ *    caption  — the line under the bond staircase (overrides the default)
+ *    commit   — a PREDICTION beat: locked in, never marked, Next unlocks at once */
+type BeatExtras = { reveal?: string; commit?: boolean };
 type FigureExtras = { sentence?: string; token?: string; caption?: string };
 
 /**
@@ -166,6 +167,11 @@ export function ConceptBeatsPlayer({
     const opts = beats[beatIndex]?.options ?? [];
     const opt = opts[optionIndex];
     const correctIndex = opts.findIndex((o) => o?.correct);
+    // A COMMIT beat is a prediction, not a question. It has no right answer, so
+    // it must never reach the teacher's quiz report as a wrong answer -- a
+    // report showing four red crosses against a child who did exactly what the
+    // lesson asked is worse than no report.
+    const isCommitBeat = !!(beats[beatIndex] as (typeof beats)[number] & BeatExtras)?.commit;
     if (isStudentSession()) {
       // Full, self-describing record of the submission so the teacher review
       // has everything: which question, what the child picked, what the right
@@ -182,6 +188,7 @@ export function ConceptBeatsPlayer({
         correctLabel: correctIndex >= 0 ? (opts[correctIndex]?.label ?? "") : "",
         attempt,
         revealed,
+        commit: isCommitBeat,
       }).catch(() => {});
     }
     const key = quizKey(projectId, taskId, beatIndex);
@@ -195,6 +202,7 @@ export function ConceptBeatsPlayer({
       attempts: attempt,
       revealed,
       awarded: alreadyAwarded || payNow,
+      label: opt?.label ?? "",
     });
     forceSync((n) => n + 1);
   };
@@ -215,7 +223,11 @@ export function ConceptBeatsPlayer({
   // unlocked, so paging back and forth doesn't trap the child.
   useEffect(() => {
     const saved = isQuestion ? getQuizAnswer(quizKey(projectId, taskId, safeIdx)) : null;
-    setSolved(!!saved && (saved.correct || saved.revealed));
+    // A commit beat unlocks on ANY recorded pick -- there is no correct answer to
+    // wait for, and re-locking it on revisit would trap the child behind a gate
+    // whose key does not exist.
+    const isCommitBeat = !!(beats[safeIdx] as (typeof beats)[number] & BeatExtras)?.commit;
+    setSolved(!!saved && (isCommitBeat || saved.correct || saved.revealed));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [safeIdx, beats, isQuestion, projectId, taskId]);
 
@@ -365,6 +377,7 @@ export function ConceptBeatsPlayer({
               saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx))}
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
+              projectId={projectId}
             />
           ) : beat.recipe ? (
             <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
@@ -383,7 +396,7 @@ export function ConceptBeatsPlayer({
             // its own header), not a capped figure — fills the slide.
             <PlaceChart hundreds={beat.figure.hundreds} tens={beat.figure.tens} ones={beat.figure.ones} worth={beat.figure.worth} />
           ) : beat.figure ? (
-            <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+            <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} projectId={projectId} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} accent={titleAccent} />
           ) : Scene ? (
@@ -883,7 +896,7 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
  *  a short caption below (the teacher reads `say` aloud). Keeps the learning
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
  *  so it isn't scaled up. */
-export function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
+export function FigureSlide({ figure, caption, say, projectId }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string; projectId?: string }) {
   // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
   // centered, fills the board (inset-0), NO background/box of its own, title + say in
   // --ctp- design tokens, and a MODEST supporting figure that never dominates.
@@ -897,7 +910,7 @@ export function FigureSlide({ figure, caption, say }: { figure: NonNullable<Less
           forced the bond staircase into a 10px gutter. Give the space back when
           there is no `say` under it. */}
       <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: say ? 250 : 320 }}>
-        <QuestionFigure figure={figure} />
+        <QuestionFigure figure={figure} projectId={projectId} />
       </div>
       {say ? (
         <p className="font-semibold" style={{ fontSize: 14, lineHeight: 1.45, color: "var(--ctp-subtext1)", maxWidth: 560, textWrap: "balance" }}>{say}</p>
@@ -957,7 +970,183 @@ function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: numbe
   );
 }
 
-export function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
+/* ── Probability kit (G7) ─────────────────────────────────────────────────────
+ *  Every one of these is CODED, never art. The lesson is entirely about counting
+ *  things accurately, and a diffusion model cannot count: the tower shipped a
+ *  12-floor tower under "ten floors make a hundred" and pizza a 6-slice pizza
+ *  under "4 kids share 1 pizza". A miscounted spinner here would teach the
+ *  opposite of the lesson. */
+
+const PROB_FX = `
+@keyframes cb-coin-in { 0% { opacity:0; transform:translateY(-8px) scale(.6) } 70% { opacity:1; transform:translateY(0) scale(1.1) } 100% { opacity:1; transform:none } }
+`;
+
+const COIN_HEADS = { face: "#f0c96b", edge: "#b98d24", ink: "#5c440d" };
+const COIN_TAILS = { face: "#d3dae4", edge: "#9aa6b6", ink: "#3e4756" };
+
+/** The opening hook: one coin, tossed N times, results in a row. Heads and tails
+ *  are tinted differently so "7 heads, 1 tail" reads in a single glance , that
+ *  lopsidedness IS the hook. They pop in one at a time (a stagger, not a timer),
+ *  because a row that simply appears has no suspense in it. */
+function CoinRowFig({ results }: { results: boolean[] }) {
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <style>{PROB_FX}</style>
+      <div className="flex items-center justify-center gap-1.5 flex-wrap">
+        {results.map((h, i) => {
+          const c = h ? COIN_HEADS : COIN_TAILS;
+          return (
+            <svg
+              key={i}
+              width={44}
+              height={44}
+              viewBox="0 0 44 44"
+              role="img"
+              aria-label={h ? "heads" : "tails"}
+              style={{ animation: `cb-coin-in .34s cubic-bezier(.34,1.56,.64,1) both`, animationDelay: `${i * 0.16}s` }}
+            >
+              <circle cx={22} cy={22} r={19} fill={c.edge} />
+              <circle cx={22} cy={22} r={16} fill={c.face} />
+              <text x={22} y={23} textAnchor="middle" dominantBaseline="middle" fontSize={17} fontWeight={900} fill={c.ink}>
+                {h ? "H" : "T"}
+              </text>
+            </svg>
+          );
+        })}
+      </div>
+      <div className="font-extrabold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>
+        {results.filter(Boolean).length} heads · {results.filter((r) => !r).length} {results.filter((r) => !r).length === 1 ? "tail" : "tails"}
+      </div>
+    </div>
+  );
+}
+
+const PROB_ANCHORS: Array<{ at: number; word: string; eg: string }> = [
+  { at: 0, word: "Impossible", eg: "Rolling a 7 on a normal die" },
+  { at: 0.25, word: "Unlikely", eg: "Drawing a spade from a deck" },
+  { at: 0.5, word: "Even chance", eg: "Heads on one fair coin toss" },
+  { at: 0.75, word: "Likely", eg: "NOT drawing a spade" },
+  { at: 1, word: "Certain", eg: "Rolling less than 7" },
+];
+
+/** The 0-to-1 line with its five word anchors. Only 0 and 1 have fixed meanings,
+ *  so the ends are inked and the middle three are drawn lighter , the visual says
+ *  what the caption says. */
+function ProbScaleFig({ mark }: { mark?: { at: number; label: string } }) {
+  const W = 520, H = 108, X0 = 42, X1 = W - 42, Y = 52;
+  const px = (v: number) => X0 + v * (X1 - X0);
+  return (
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img" aria-label="probability scale from 0 to 1">
+      <line x1={X0} y1={Y} x2={X1} y2={Y} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+      {PROB_ANCHORS.map((a) => {
+        const fixed = a.at === 0 || a.at === 1;
+        return (
+          <g key={a.at}>
+            <line x1={px(a.at)} y1={Y - (fixed ? 11 : 7)} x2={px(a.at)} y2={Y + (fixed ? 11 : 7)} stroke={fixed ? INK : "#94a3b8"} strokeWidth={fixed ? 3 : 2} strokeLinecap="round" />
+            <text x={px(a.at)} y={Y - 18} textAnchor="middle" fontSize={13} fontWeight={900} fill={fixed ? INK : "#64748b"} style={{ fontVariantNumeric: "tabular-nums" }}>
+              {a.at === 0 || a.at === 1 ? a.at : a.at.toString().replace("0.", ".")}
+            </text>
+            <text x={px(a.at)} y={Y + 26} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={fixed ? "#475569" : "#94a3b8"}>
+              {a.word}
+            </text>
+          </g>
+        );
+      })}
+      {mark ? (
+        <g>
+          <circle cx={px(mark.at)} cy={Y} r={7} fill={OPEN_GREEN} stroke="#ffffff" strokeWidth={2.5} />
+          <text x={px(mark.at)} y={Y + 46} textAnchor="middle" fontSize={12} fontWeight={800} fill="#15803d">{mark.label}</text>
+        </g>
+      ) : null}
+    </svg>
+  );
+}
+
+/** A results table (the Lab's rounds, a company's plays, the honest calibration
+ *  runs). Deliberately generic , cells arrive pre-formatted as strings, so one
+ *  renderer serves every table in the lesson.
+ *
+ *  It scrolls INSIDE its own container: a five-column table on a phone must not
+ *  make the whole board scroll sideways. Digits are tabular so the columns the
+ *  child is asked to COMPARE actually line up , that comparison is the lesson. */
+function DataTableFig({ cols, rows, caption, highlight }: { cols: string[]; rows: string[][]; caption?: string; highlight?: number }) {
+  return (
+    <div className="flex flex-col items-center gap-2 w-full">
+      {caption ? <div className="font-extrabold" style={{ fontSize: 13.5, color: "var(--ctp-subtext1)" }}>{caption}</div> : null}
+      <div className="overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
+        <table style={{ borderCollapse: "collapse", fontVariantNumeric: "tabular-nums" }}>
+          <thead>
+            <tr>
+              {cols.map((c, i) => (
+                <th key={i} style={{ padding: "6px 12px", fontSize: 12, fontWeight: 900, color: "#64748b", textAlign: i === 0 ? "left" : "right", borderBottom: `2px solid ${INK}`, whiteSpace: "nowrap" }}>
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, ri) => (
+              <tr key={ri} style={highlight === ri ? { background: "#fef3c7" } : undefined}>
+                {r.map((cell, ci) => (
+                  <td
+                    key={ci}
+                    style={{
+                      padding: "6px 12px",
+                      fontSize: 13.5,
+                      fontWeight: ci === 0 || highlight === ri ? 900 : 700,
+                      color: ci === 0 ? "#334155" : "#1f2937",
+                      textAlign: ci === 0 ? "left" : "right",
+                      borderBottom: "1px solid #e2e8f0",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Quotes the child's own locked-in prediction back at them.
+ *
+ *  This exists because the lesson's teaching moments are all prediction-then-
+ *  evidence, and in the source material a tutor closes each one by hand ("you
+ *  said one half; we got 14 out of 40"). With no tutor in the room, the lesson
+ *  has to say it, and it has to say THEIR answer , a generic "you may have
+ *  guessed 1/2" is not the same beat at all.
+ *
+ *  Renders NOTHING when the source beat was never answered. A child who somehow
+ *  reached this beat without committing gets a slightly emptier slide, never a
+ *  crash and never an empty speech bubble. */
+function CommitRecallFig({ projectId, fromTask, fromBeat, prefix }: { projectId?: string; fromTask: string; fromBeat: number; prefix?: string }) {
+  const saved = getQuizAnswer(quizKey(projectId, fromTask, fromBeat));
+  const label = saved?.label;
+  if (!label) return null;
+  return (
+    <div
+      className="flex flex-col items-center gap-1 rounded-2xl px-5 py-3"
+      style={{ background: "#eef2ff", border: "2px solid #c7d2fe", maxWidth: 520 }}
+    >
+      <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".06em", textTransform: "uppercase", color: "#6366f1" }}>
+        {prefix ?? "You said"}
+      </span>
+      <span className="text-center" style={{ fontSize: 15, fontWeight: 800, color: "#312e81", lineHeight: 1.35 }}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
+export function QuestionFigure({ figure, compact, projectId }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean; projectId?: string }) {
+  if (figure.kind === "coinRow") return <CoinRowFig results={figure.results} />;
+  if (figure.kind === "probScale") return <ProbScaleFig mark={figure.mark} />;
+  if (figure.kind === "dataTable") return <DataTableFig cols={figure.cols} rows={figure.rows} caption={figure.caption} highlight={figure.highlight} />;
+  if (figure.kind === "commitRecall") return <CommitRecallFig projectId={projectId} fromTask={figure.fromTask} fromBeat={figure.fromBeat} prefix={figure.prefix} />;
   // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
   const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;
   if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} sentence={ex.sentence} token={ex.token} inQuestion={compact} />;
@@ -1038,6 +1227,7 @@ export function QuestionPanel({
   saved,
   onAnswer,
   onResolved,
+  projectId,
 }: {
   beat: LessonTheoryBeat;
   beatIndex: number;
@@ -1045,6 +1235,9 @@ export function QuestionPanel({
   saved: QuizAnswer | null;
   onAnswer: (beatIndex: number, optionIndex: number, correct: boolean, attempt: number, revealed: boolean) => void;
   onResolved: () => void;
+  /** Needed only so a `commitRecall` figure can look up the child's own earlier
+   *  answer in the durable quiz bucket. */
+  projectId?: string;
 }) {
   // Seed from durable state so a revisited question shows the prior answer
   // (locked) instead of resetting, the panel remounts per beat (canvas is
@@ -1060,6 +1253,8 @@ export function QuestionPanel({
   // LessonSidebar.tsx does not carry it; client/src/data/projects/schema.ts is
   // the contract and the lesson JSON reaches this renderer unparsed.
   const revealText = (beat as LessonTheoryBeat & BeatExtras).reveal;
+  // COMMIT: a locked-in prediction, never marked. See schema.ts `commit`.
+  const isCommit = !!(beat as LessonTheoryBeat & BeatExtras).commit;
   // Deterministic per-question display order so the correct answer isn't always
   // first, every checkpoint key is authored at index 0, so without this a kid
   // taps the top option and passes every Quiz Check. Seeded by the question
@@ -1076,6 +1271,11 @@ export function QuestionPanel({
   const order = useMemo(() => {
     const n = opts.length;
     const arr = Array.from({ length: n }, (_, i) => i);
+    // Commit beats keep their AUTHORED order. The shuffle exists to stop a child
+    // learning that "the answer is always A"; with no correct answer there is
+    // nothing to hide, and a prediction ladder ("1/2 · more than half · less
+    // than half") reads as nonsense out of order.
+    if (isCommit) return arr;
     const q = `${beat.caption ?? ""}#${beatIndex}`;
     let seed = 2166136261;
     for (let k = 0; k < q.length; k++) seed = Math.imul(seed ^ q.charCodeAt(k), 16777619) >>> 0;
@@ -1085,10 +1285,11 @@ export function QuestionPanel({
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
-  }, [beat.caption, beatIndex, opts.length]);
+  }, [beat.caption, beatIndex, opts.length, isCommit]);
   const chosenOpt = chosen != null ? opts[chosen] : null;
   const gotItRight = !!chosenOpt?.correct;
-  const locked = gotItRight || revealed;
+  // A commit locks on the pick itself: one tap, recorded, move on.
+  const locked = isCommit ? chosen != null : gotItRight || revealed;
   // Layout: text-only questions keep a single vertical column. Questions WITH a
   // figure/image pack the options into 2 columns (AB / CD, or AB / C with the
   // odd one spanning) so a tall figure + 3-4 options still fit the card without
@@ -1098,6 +1299,15 @@ export function QuestionPanel({
 
   const pick = (i: number) => {
     if (locked) return;
+    if (isCommit) {
+      // Recorded, never judged, never retried. Unlocking immediately is the whole
+      // point: the evidence that settles this arrives a beat or two later, and
+      // correcting the child here would destroy it before it lands.
+      setChosen(i);
+      onAnswer(beatIndex, i, false, 1, false);
+      onResolved();
+      return;
+    }
     const correct = !!opts[i]?.correct;
     const attempt = wrongCount + 1; // 1-based: 1 = first try, 2 = the retry
     setChosen(i);
@@ -1140,7 +1350,7 @@ export function QuestionPanel({
           number line), never floating text. */}
       {beat.figure ? (
         <div className="w-full flex justify-center overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
-          <QuestionFigure figure={beat.figure} compact />
+          <QuestionFigure figure={beat.figure} compact projectId={projectId} />
         </div>
       ) : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
@@ -1158,8 +1368,11 @@ export function QuestionPanel({
           // After the retry is spent, highlight the correct answer even if the
           // child never tapped it, so they see what the answer was.
           const showState = chosen === i || (revealed && o.correct);
-          const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
-          const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          // Commit: the pick is acknowledged (indigo, the same colour the recall
+          // card uses later) but never graded. No green, no red, no tick, no cross.
+          const picked = isCommit && chosen === i;
+          const bg = picked ? "#eef2ff" : !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
+          const border = picked ? "#6366f1" : !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
           // In a 2-col grid with an odd count, the last option spans both columns
           // (AB / C) so it stays centered and balanced instead of half-empty.
           const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
@@ -1173,7 +1386,7 @@ export function QuestionPanel({
               style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
             >
               <span className="flex items-start gap-2">
-                <span aria-hidden style={{ flexShrink: 0 }}>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
+                <span aria-hidden style={{ flexShrink: 0 }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : "○"}</span>
                 <span className="min-w-0">{o.label}</span>
               </span>
             </button>
@@ -1185,7 +1398,16 @@ export function QuestionPanel({
        *  used both tries is the child who most needs the reasoning, and "the
        *  answer is highlighted above" is a pointer, not a reason — it stays only
        *  as the fallback for a question that authored no `reveal`. */}
-      {revealed && !gotItRight ? (
+      {isCommit ? (
+        chosenOpt ? (
+          <p
+            className="text-center font-bold px-3 max-w-[560px]"
+            style={{ color: "#4f46e5", fontSize: 14, lineHeight: 1.45, whiteSpace: "pre-line" }}
+          >
+            {renderCaption(chosenOpt.feedback ?? "Locked in. 🔒")}
+          </p>
+        ) : null
+      ) : revealed && !gotItRight ? (
         <p
           className="text-center font-bold px-3 max-w-[560px]"
           style={{ color: "#b45309", fontSize: 14, lineHeight: 1.45, whiteSpace: "pre-line" }}

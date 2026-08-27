@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "archery", "probability"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -821,6 +821,95 @@ const ArcheryConfig = z
     path: ["duel"],
   });
 
+/** Probability (G7) , five direct-manipulation scenes behind one router.
+ *
+ *  Every trial count in here is SCRIPTED, not rolled live: an unlucky live run
+ *  teaches the exact opposite of the intended concept, in front of a class, with
+ *  no recovery. The one exception is `freeRun`, which IS genuinely random , it
+ *  exists so the lesson's central claim ("results vary") is something the child
+ *  can verify for themselves rather than take on trust. */
+const ProbRound = z.object({
+  /** Number of spins in this round. */
+  n: z.number().int().positive().max(10000),
+  /** How many of them come up blue. Scripted; must not exceed `n`. */
+  blue: z.number().int().nonnegative().max(10000),
+}).refine((r) => r.blue <= r.n, { message: "round: blue cannot exceed n" });
+
+const ProbabilityConfig = z
+  .object({
+    scene: z.enum(["capDrop", "lab", "designer", "sealedBox", "twoCompanies"]),
+    orderText: z.string().max(140).optional(),
+
+    /* capDrop , the bottle cap. The child taps to drop; `drops` is how many taps,
+       and `revealSet` is the pre-run larger sample shown afterwards. */
+    drops: z.number().int().min(1).max(20).optional(),
+    revealSet: z.object({
+      trials: z.number().int().positive().max(1000),
+      up: z.number().int().nonnegative().max(1000),
+    }).refine((r) => r.up <= r.trials, { message: "revealSet: up cannot exceed trials" }).optional(),
+
+    /* lab , the adjustable spinner. */
+    pBlue: z.number().min(0).max(1).optional(),
+    rounds: z.array(ProbRound).min(1).max(6).optional(),
+    /** Keep the PREVIOUS step's rounds on screen beside this step's. The whole
+     *  discovery is a comparison across rounds, so a child who cannot see round 1
+     *  while looking at round 5 cannot make it. */
+    carryRounds: z.boolean().optional(),
+    /** Offer a genuinely random "run it again" after the scripted rounds. */
+    freeRun: z.boolean().optional(),
+
+    /* designer , the carnival booth. */
+    price: z.number().positive().max(100).optional(),
+    prize: z.number().positive().max(1000).optional(),
+    plays: z.number().int().positive().max(100000).optional(),
+    sliderMax: z.number().min(0.01).max(1).optional(),
+
+    /* sealedBox , infer the model from the data. */
+    hidden: z.number().min(0).max(1).optional(),
+    trials: z.number().int().positive().max(10000).optional(),
+    blue: z.number().int().nonnegative().max(10000).optional(),
+
+    /* twoCompanies , the final challenge. */
+    claim: z.number().min(0).max(1).optional(),
+    companies: z.array(z.object({
+      name: z.string().min(1).max(24),
+      rows: z.array(z.object({
+        plays: z.number().int().positive().max(100000),
+        wins: z.number().int().nonnegative().max(100000),
+      })).min(1).max(5),
+    })).min(2).max(2).optional(),
+    /** Honest runs at the CLAIMED rate, so the child compares against variation
+     *  measured at the right setting instead of transferring a feel for it from
+     *  a different one. */
+    calibration: z.array(z.number().int().nonnegative().max(100000)).min(1).max(5).optional(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const need = (cond: boolean, message: string, path: string) => {
+      if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    };
+    if (c.scene === "capDrop") need(!!c.revealSet, "capDrop needs a revealSet, or the pivot never lands", "revealSet");
+    if (c.scene === "lab") {
+      need(c.pBlue !== undefined, "lab needs pBlue , the child is told the true setting up front", "pBlue");
+      need(!!c.rounds?.length, "lab needs at least one scripted round", "rounds");
+    }
+    if (c.scene === "sealedBox") {
+      need(c.trials !== undefined && c.blue !== undefined, "sealedBox needs trials + blue", "trials");
+      if (c.trials !== undefined && c.blue !== undefined) {
+        need(c.blue <= c.trials, "sealedBox: blue cannot exceed trials", "blue");
+      }
+    }
+    if (c.scene === "twoCompanies") {
+      need(c.claim !== undefined, "twoCompanies needs the claim both companies make", "claim");
+      need(!!c.companies, "twoCompanies needs exactly two companies", "companies");
+      for (const co of c.companies ?? []) {
+        for (const r of co.rows) {
+          need(r.wins <= r.plays, `${co.name}: wins cannot exceed plays`, "companies");
+        }
+      }
+    }
+  });
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -838,6 +927,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   bridge: BridgeConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
+  probability: ProbabilityConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -929,6 +1019,37 @@ const TheoryFigure = z.union([
   z.object({ kind: z.literal("placeValue"), hundreds: z.number().int().min(0).max(9), tens: z.number().int().min(0).max(9), ones: z.number().int().min(0).max(9) }),
   z.object({ kind: z.literal("placeChart"), hundreds: z.number().int().min(0).max(9).optional(), tens: z.number().int().min(0).max(9).optional(), ones: z.number().int().min(0).max(9).optional(), worth: z.boolean().optional() }),
   z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]), board: z.enum(["candy", "tower"]).optional() }),
+  /* ── Probability kit (G7) ──────────────────────────────────────────────── */
+  /* A row of coin results revealed one at a time. `heads` is the sequence as
+     booleans, true = heads. */
+  z.object({ kind: z.literal("coinRow"), results: z.array(z.boolean()).min(1).max(12) }),
+  /* The 0-to-1 probability line with its five word anchors. `mark` drops a
+     labelled marker at one value, for "where does this belong?" beats. */
+  z.object({
+    kind: z.literal("probScale"),
+    mark: z.object({ at: z.number().min(0).max(1), label: z.string() }).optional(),
+  }),
+  /* A results table (the Lab's five rounds, a company's three rows, the honest
+     calibration runs). Generic on purpose: `cols` are headers, `rows` are the
+     cells already formatted as strings, and `highlight` bolds one row. Scrolls
+     inside its own container so a wide table never scrolls the page. */
+  z.object({
+    kind: z.literal("dataTable"),
+    cols: z.array(z.string()).min(2).max(6),
+    rows: z.array(z.array(z.string())).min(1).max(8),
+    caption: z.string().optional(),
+    highlight: z.number().int().nonnegative().optional(),
+  }),
+  /* Quotes the child's own locked-in prediction back at them ("You said: ...").
+     Reads the durable answer for `fromTask`/`fromBeat` out of the quizProgress
+     bucket. Renders NOTHING if that beat was never answered — a child who
+     skipped the commit must never hit a crash or an empty quote. */
+  z.object({
+    kind: z.literal("commitRecall"),
+    fromTask: z.string().min(1),
+    fromBeat: z.number().int().nonnegative(),
+    prefix: z.string().optional(),
+  }),
 ]);
 
 const TheoryBeat = z.object({
@@ -948,6 +1069,18 @@ const TheoryBeat = z.object({
    *  renders in the LabConcepts slide, not a popup). The kid taps an answer,
    *  sees feedback, and can only advance once the correct option is chosen. */
   options: z.array(TheoryOption).optional(),
+  /** COMMITMENT beat: the child locks in a PREDICTION and is NOT marked on it.
+   *  No option carries `correct`, nothing turns green or red, no XP is paid, and
+   *  Next unlocks the moment they choose. The pick is still persisted (same
+   *  quizProgress bucket), so a later beat can quote it back with a
+   *  `commitRecall` figure.
+   *
+   *  This exists because some ideas can only be taught by letting the child be
+   *  WRONG first and disproving it with evidence a beat later ("two outcomes, so
+   *  it must be 50-50" → drop the cap 40 times). The normal question gate
+   *  corrects a wrong pick on the spot, which destroys the moment before the
+   *  evidence arrives. Use it ONLY where the wrong answer is the lesson. */
+  commit: z.boolean().optional(),
   /** QUESTION beats: what the child READS once the retry is spent and the right
    *  answer is highlighted for them. Without it the panel falls back to "The
    *  answer is highlighted above 👆" — a POINTER, not a reason, at the one moment
@@ -1110,7 +1243,42 @@ const TheoryBeat = z.object({
   type: z
     .enum(["story", "concept", "example", "unplugged", "demo", "question", "recap", "celebrate", "cliffhanger"])
     .optional(),
-});
+})
+  /* MCQ correctness is structural, and until now nothing checked it. `correct` is
+   * optional on an option, so a question authored with NO correct answer -- or
+   * with two -- validated clean and then broke on screen: correctIndex resolves
+   * to -1, the reveal highlights nothing, and the child is trapped behind a gate
+   * that can never open. Static-green on a dead screen is the failure mode this
+   * repo keeps paying for (pizza shipped `eaten: 3` past typecheck, validate AND
+   * build while rendering an untouched pizza). Both directions are checked here. */
+  .superRefine((b, ctx) => {
+    const opts = b.options ?? [];
+    if (!opts.length) {
+      if (b.commit) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "commit beat has no options to commit to", path: ["options"] });
+      }
+      return;
+    }
+    const correct = opts.filter((o) => o.correct).length;
+    if (b.commit) {
+      if (correct > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `commit beat must have NO correct option (found ${correct}) -- a commitment is a prediction, not a question, and marking it destroys the beat it sets up`,
+          path: ["options"],
+        });
+      }
+    } else if (correct !== 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          correct === 0
+            ? "question beat has no correct option -- the child can never satisfy the gate (set `commit: true` if this is a prediction, not a question)"
+            : `question beat has ${correct} correct options; exactly one is required`,
+        path: ["options"],
+      });
+    }
+  });
 
 const Theory = z
   .object({
