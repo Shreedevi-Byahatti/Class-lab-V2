@@ -273,16 +273,59 @@ function lotPoints() {
     }
   return out;
 }
-/** Tidy ClassLab city: a warm ground with axis-aligned cream lots on a 3-unit
- *  pitch (2-unit block + 1-unit street), so the streets run STRAIGHT along the
- *  grid instead of the old diagonal islands. The coordinate grid + axes draw on
- *  top; the destination buildings sit on their corners. */
+/* Illustrated top-down ClassLab city map (CCGS art-bible: warm palette, ≥3 tones
+ * per object, depth-by-overlap). Pavement base with road centre-lines down the
+ * street gaps; building-footprint lots (body + shadow + highlight + roofline +
+ * rooftop unit) and green parks with trees. The coordinate grid + axes + plot
+ * markers draw ON TOP and stay legible. `minX/minY` clip to the visible quadrant(s). */
+const CM_PAVE = "#d9c8a4";
+const CM_GRASS = "#a6c47e", CM_GRASS_D = "#88a862", CM_TREE = "#5f9247", CM_TREE_L = "#7fb862";
+const CM_INK = "#2e2116";
+/** each roof = [body, shadow, highlight] — warm palette, three tones each */
+const CM_ROOFS: [string, string, string][] = [
+  ["#cd7a5a", "#a85f42", "#e39a7e"], ["#d6b982", "#b99a63", "#eed3a0"],
+  ["#c88a7c", "#a56a5c", "#ddaa9c"], ["#94ab86", "#77906a", "#b0c4a2"],
+  ["#a98fa6", "#856a82", "#c4aec2"], ["#8aa39c", "#6b857d", "#a9c0b9"],
+];
+const cmHash = (a: number, b: number) => { const s = Math.sin((a + 41.3) * 12.9898 + (b + 7.7) * 78.233) * 43758.5453; return s - Math.floor(s); };
+
 function drawCityLots(g: Element, minX = XMIN, minY = YMIN) {
-  g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#e3d3ad" }));
+  const add = (t: string, a: Record<string, unknown>) => g.appendChild(el(t, a as Record<string, unknown>));
+  add("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: CM_PAVE });
+  const dash = (x1: number, y1: number, x2: number, y2: number) =>
+    add("line", { x1, y1, x2, y2, stroke: "#f2e8cf", "stroke-width": 3, "stroke-dasharray": "16 13", "stroke-linecap": "round", opacity: 0.7 });
+  for (let sx = minX + 2; sx <= XMAX - 1; sx += 3) { const cx = gx(sx + 0.5); dash(cx, gy(YMAX), cx, gy(minY)); }
+  for (let sy = minY + 2; sy <= YMAX - 1; sy += 3) { const cy = gy(sy + 0.5); dash(gx(minX), cy, gx(XMAX), cy); }
   for (let bx = minX; bx <= XMAX - 1; bx += 3)
     for (let by = minY; by <= YMAX - 1; by += 3) {
       const ex = Math.min(bx + 2, XMAX), ey = Math.min(by + 2, YMAX);
-      g.appendChild(el("rect", { x: gx(bx), y: gy(ey), width: gx(ex) - gx(bx), height: gy(by) - gy(ey), rx: 9, class: "cg-plot" }));
+      const x = gx(bx), y = gy(ey), w = gx(ex) - gx(bx), h = gy(by) - gy(ey);
+      if (cmHash(bx, by) < 0.28) {
+        add("rect", { x: x + 5, y: y + 5, width: w - 10, height: h - 10, rx: 13, fill: CM_GRASS, stroke: CM_GRASS_D, "stroke-width": 3 });
+        const nT = 2 + Math.floor(cmHash(bx + 9, by) * 3);
+        for (let i = 0; i < nT; i++) {
+          const tx = x + 16 + cmHash(bx + i * 3, by + i) * (w - 34);
+          const ty = y + 16 + cmHash(bx, by + i * 5) * (h - 34);
+          const tr = 8 + cmHash(bx + i, by + i) * 5;
+          add("circle", { cx: tx + 2, cy: ty + 3, r: tr, fill: "#0000001a" });
+          add("circle", { cx: tx, cy: ty, r: tr, fill: CM_TREE, stroke: CM_INK, "stroke-width": 2 });
+          add("circle", { cx: tx - tr * 0.32, cy: ty - tr * 0.32, r: tr * 0.5, fill: CM_TREE_L });
+        }
+      } else {
+        const nB = cmHash(bx, by + 4) < 0.55 ? 1 : 2;
+        const pad = 12;
+        const bw = nB === 1 ? w - 2 * pad : (w - 3 * pad) / 2;
+        const bh = h - 2 * pad;
+        for (let i = 0; i < nB; i++) {
+          const roof = CM_ROOFS[Math.floor(cmHash(bx + i * 7, by + i * 3) * CM_ROOFS.length) % CM_ROOFS.length];
+          const bx0 = x + pad + i * (bw + pad), by0 = y + pad;
+          add("rect", { x: bx0 + 4, y: by0 + 5, width: bw, height: bh, rx: 8, fill: "#00000022" });
+          add("rect", { x: bx0, y: by0, width: bw, height: bh, rx: 8, fill: roof[0], stroke: CM_INK, "stroke-width": 2.5 });
+          add("rect", { x: bx0 + 3, y: by0 + 3, width: bw - 6, height: (bh - 6) * 0.4, rx: 5, fill: roof[2], opacity: 0.5 });
+          add("rect", { x: bx0 + 8, y: by0 + 8, width: bw - 16, height: bh - 16, rx: 5, fill: "none", stroke: roof[1], "stroke-width": 2, opacity: 0.65 });
+          add("rect", { x: bx0 + bw * 0.32, y: by0 + bh * 0.56, width: 10, height: 10, rx: 2, fill: roof[1], stroke: CM_INK, "stroke-width": 1.5 });
+        }
+      }
     }
 }
 
@@ -895,8 +938,8 @@ const STYLE = `<style>
 .cg-root .cg-boardWrap{flex:1;position:relative;min-width:0;min-height:0}
 .cg-root .cg-board{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;cursor:crosshair}
 .cg-root .cg-board.shake{animation:cgShakeX .4s}
-.cg-root .cg-gridline{stroke:#b79a6c;stroke-width:1.6;opacity:.5}
-.cg-root .cg-gridline.minor{stroke-width:1;opacity:.17}
+.cg-root .cg-gridline{stroke:#6f5a38;stroke-width:1.8;opacity:.62}
+.cg-root .cg-gridline.minor{stroke:#6f5a38;stroke-width:1;opacity:.22}
 .cg-root .cg-axis{stroke:#2e2116;stroke-width:4.5;stroke-linecap:round}
 .cg-root .cg-axlabel{font-weight:800;font-size:22px;fill:#2e2116;text-anchor:middle;dominant-baseline:middle}
 .cg-root #cgHover{fill:none;stroke:#8A5A2E;stroke-width:3.5;opacity:0;transition:opacity .12s}
