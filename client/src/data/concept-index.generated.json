@@ -524,6 +524,100 @@
     ]
   },
   {
+    "id": "probability-claims-g7",
+    "tasks": [
+      {
+        "id": "the-coin",
+        "conceptIds": [
+          "independence",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "counting",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
+        "id": "the-scale",
+        "conceptIds": [
+          "theoretical-probability"
+        ]
+      },
+      {
+        "id": "the-spinner",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
+        "id": "the-cap",
+        "conceptIds": [
+          "equally-likely",
+          "experimental-probability"
+        ]
+      },
+      {
+        "id": "predicting",
+        "conceptIds": [
+          "expected-frequency",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "lab-vary",
+        "conceptIds": [
+          "law-of-large-numbers"
+        ]
+      },
+      {
+        "id": "lab-converge",
+        "conceptIds": [
+          "law-of-large-numbers"
+        ]
+      },
+      {
+        "id": "the-booth",
+        "conceptIds": [
+          "expected-frequency"
+        ]
+      },
+      {
+        "id": "sealed-box",
+        "conceptIds": [
+          "experimental-probability",
+          "evaluating-claims",
+          "law-of-large-numbers"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "theoretical-probability",
+          "experimental-probability",
+          "expected-frequency",
+          "independence"
+        ]
+      },
+      {
+        "id": "two-companies",
+        "conceptIds": [
+          "evaluating-claims",
+          "experimental-probability"
+        ]
+      },
+      {
+        "id": "report-card",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {

@@ -1,0 +1,1749 @@
+{
+  "id": "probability-claims-g7",
+  "title": "Is This Coin Lying to You?",
+  "subtitle": "Work out what should happen, run the experiment to see what actually happens, then use the gap to judge whether a company's claim is telling the truth.",
+  "ageBand": "7",
+  "estimatedMinutes": 50,
+  "stage": "probability",
+  "focusMode": true,
+  "railCollapsible": true,
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Work out a probability by counting favourable and possible outcomes",
+      "Tell when the counting rule does not apply, and measure from data instead",
+      "Predict how many times something should happen in N tries",
+      "Explain why identical experiments give different results",
+      "Explain why more trials give a steadier estimate",
+      "Judge whether a claim is supported by its data"
+    ],
+    "concepts": [
+      "Theoretical probability",
+      "Experimental probability",
+      "Expected frequency",
+      "Law of large numbers"
+    ],
+    "tools": [
+      "Probability Lab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-coin",
+      "title": "Would you use this coin?",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Somebody tossed a coin 8 times. Decide whether your team should use it.",
+      "theory": {
+        "title": "Would you use this coin?",
+        "body": "One coin, eight tosses, and a decision you have to make before you know anything.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**One coin. Eight tosses.**",
+            "say": "Somebody tossed it eight times and wrote down what happened.",
+            "figure": {
+              "kind": "coinRow",
+              "results": [
+                true,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "Tomorrow your captain calls the toss with this coin. What do you tell them?",
+            "options": [
+              {
+                "label": "Don't use it — this coin is not fair."
+              },
+              {
+                "label": "Use it — 8 tosses tells us nothing."
+              },
+              {
+                "label": "I need more information before I decide."
+              }
+            ],
+            "say": "Locked in. We come back to this at the very end."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn today 🎯",
+              "text": "Probability is how we put a number on something that has not happened yet — and how we check whether somebody else's number is telling the truth.",
+              "points": [
+                "Work out a probability by counting",
+                "Know when counting is **not** allowed",
+                "Predict how many times in N tries",
+                "Judge a claim against its data"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "An announcer says: \"They've lost the toss four games in a row — they're **due** tonight.\" Does the coin remember the last four games?",
+            "options": [
+              {
+                "label": "No — a coin has no memory.",
+                "correct": true,
+                "feedback": "Right. Nothing about the coin changed between games."
+              },
+              {
+                "label": "Yes — it evens out over time.",
+                "feedback": "That would mean the coin can count. It can't."
+              },
+              {
+                "label": "Only if it's the same coin.",
+                "feedback": "Even the same coin remembers nothing."
+              },
+              {
+                "label": "Yes, four in a row is too many.",
+                "feedback": "Unusual, yes. But the next toss doesn't know that."
+              }
+            ],
+            "reveal": "A coin has no memory. Four losses in a row is unusual, and it changes **nothing** about the next toss.",
+            "concept": "independence",
+            "level": "reason",
+            "objective": "Recognise that past results do not change the next one"
+          },
+          {
+            "type": "question",
+            "caption": "A game says \"40% chance to win a gem on every spin.\" You spin 10 times and win twice. Did the company lie?",
+            "options": [
+              {
+                "label": "You can't tell yet — 10 spins is not much.",
+                "correct": true,
+                "feedback": "Exactly. Hold onto that feeling — it is the whole lesson."
+              },
+              {
+                "label": "Yes — 2 out of 10 is not 40%.",
+                "feedback": "It isn't 40%. But is 10 spins enough to accuse anyone?"
+              },
+              {
+                "label": "No — they promised 40%, so it's fine.",
+                "feedback": "A promise isn't evidence either way."
+              },
+              {
+                "label": "Yes, because they want your money.",
+                "feedback": "That's a motive, not a measurement."
+              }
+            ],
+            "reveal": "Two out of ten is not 40%. But ten spins is a very small amount of evidence.\nNot knowing **yet** is the right answer — today you learn how to find out.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Recognise when there is not enough evidence to decide"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Today's question ❓",
+              "text": "How can a number describe something that has not happened yet — and how would you ever check whether that number is telling the truth?",
+              "points": [
+                "First: work out what **should** happen",
+                "Then: run it and see what **actually** happens",
+                "The gap between those two is the lesson"
+              ]
+            }
+          }
+        ]
+      },
+      "teacherNote": "Do not react to their coin choice — no hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows.",
+      "conceptIds": [
+        "independence",
+        "evaluating-claims"
+      ],
+      "teacherKey": {
+        "teaches": "Eight tosses is far too little evidence to judge a coin."
+      }
+    },
+    {
+      "id": "counting",
+      "title": "Probability is careful counting",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Learn what a probability is, and the one condition the counting rule needs.",
+      "theory": {
+        "title": "Probability is careful counting",
+        "body": "A number from 0 to 1, worked out by counting.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A number for how likely 📊",
+              "text": "Probability measures how likely something is, on a scale from **0 to 1**. 0 means it never happens. 1 means it always happens. Everything uncertain lives in between.",
+              "points": [
+                "0 = impossible",
+                "1 = certain",
+                "Everything else is somewhere between"
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Count, count, divide ➗",
+              "text": "Count the results you **want**. Count the results that are **possible**. Divide.",
+              "points": [
+                "P(event) = favourable ÷ total",
+                "P(not event) = 1 − P(event)",
+                "**As long as every result has an equal chance**"
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Five words you'll need 📖",
+              "text": "**Trial** — one go. **Outcome** — one thing that could happen. **Event** — the result you are watching for. **Equally likely** — no result is favoured over another. **Favourable outcome** — an outcome that counts as a yes.",
+              "points": [
+                "Rolling the die once is a **trial**",
+                "Rolling a 4 is an **outcome**",
+                "\"Rolling an even number\" is an **event**: 2, 4 or 6"
+              ]
+            }
+          }
+        ]
+      },
+      "teacherNote": "Say the condition out loud twice — \"as long as every result has an equal chance\" — and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise.",
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ]
+    },
+    {
+      "id": "the-scale",
+      "title": "The 0-to-1 scale",
+      "stepType": "guided",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Place events on the probability scale, then work out three probabilities.",
+      "theory": {
+        "title": "The 0-to-1 scale",
+        "body": "Where things sit between impossible and certain.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Every probability sits somewhere on this line.",
+            "figure": {
+              "kind": "probScale"
+            },
+            "say": "Only the two ends have fixed meanings. The words in between are just how people talk."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Careful with the words ⚠️",
+              "text": "Only **0** and **1** have fixed meanings. 0 always means impossible; 1 always means certain. The words in between are labels we chose — there is no law that says 0.75 is \"likely\" and 0.7 is not.",
+              "points": [
+                "The number is the mathematics",
+                "The word is just how humans talk about it",
+                "A weather app might call 0.6 \"likely\"; a doctor might call 0.05 \"dangerously likely\""
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "A bag has 4 red balls and 4 blue balls. You pick one without looking. What is P(red)?",
+            "options": [
+              {
+                "label": "1/2",
+                "correct": true,
+                "feedback": "4 favourable out of 8 possible."
+              },
+              {
+                "label": "1/4",
+                "feedback": "4 is the number of reds, not the number of balls."
+              },
+              {
+                "label": "4",
+                "feedback": "A probability can never be bigger than 1."
+              },
+              {
+                "label": "1/8",
+                "feedback": "That is one ball out of eight, not four."
+              }
+            ],
+            "reveal": "4 favourable out of 8 possible. 4/8 = **1/2**.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Work out a probability by counting"
+          },
+          {
+            "type": "question",
+            "caption": "Same bag — 4 red, 4 blue. What is P(green)?",
+            "options": [
+              {
+                "label": "0",
+                "correct": true,
+                "feedback": "No green balls, so 0 out of 8."
+              },
+              {
+                "label": "1",
+                "feedback": "1 means certain — there is not a single green ball."
+              },
+              {
+                "label": "1/8",
+                "feedback": "That would mean one green ball exists."
+              },
+              {
+                "label": "It can't be worked out.",
+                "feedback": "It can: count the greens."
+              }
+            ],
+            "reveal": "There are no green balls, so 0 out of 8. **P = 0**, and 0 means impossible.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Recognise an impossible event"
+          },
+          {
+            "type": "question",
+            "caption": "Someone says the probability their team wins is **7/5**. What is wrong with that?",
+            "options": [
+              {
+                "label": "A probability can never be more than 1.",
+                "correct": true,
+                "feedback": "The top can never beat the bottom."
+              },
+              {
+                "label": "They should have written 5/7.",
+                "feedback": "Flipping it hides the problem instead of naming it."
+              },
+              {
+                "label": "Nothing — they're just confident.",
+                "feedback": "Confidence isn't a probability."
+              },
+              {
+                "label": "You can't use fractions for teams.",
+                "feedback": "Fractions are fine. The size is the problem."
+              }
+            ],
+            "reveal": "The favourable outcomes are always **part of** the total, so the top can never beat the bottom.\nAbove 1 would mean something happens more often than always.",
+            "concept": "theoretical-probability",
+            "level": "reason",
+            "objective": "Know the bounds of a probability"
+          }
+        ]
+      },
+      "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask — do not correct. That distinction is the first genuinely sophisticated idea of the day.",
+      "conceptIds": [
+        "theoretical-probability"
+      ],
+      "teacherKey": {
+        "teaches": "Every probability sits between 0 and 1; only the two ends have fixed meanings."
+      }
+    },
+    {
+      "id": "the-spinner",
+      "title": "The spinner",
+      "stepType": "guided",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Eight equal sectors. Work out three probabilities from them.",
+      "theory": {
+        "title": "The spinner",
+        "body": "When every outcome really is equally likely, counting works.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Eight equal sectors 🎯",
+              "text": "A spinner is divided into **8 equal sectors**: 3 blue, 2 red, 2 green, 1 yellow. Every sector is the same size, so every sector is equally likely — which means the counting rule is allowed here.",
+              "points": [
+                "8 sectors altogether",
+                "3 of them are blue",
+                "All the same size, so all equally likely"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "What is P(blue)?",
+            "options": [
+              {
+                "label": "3/8",
+                "correct": true,
+                "feedback": "Three sectors out of eight."
+              },
+              {
+                "label": "3/4",
+                "feedback": "That counts the four **colours**. Show me the four things you are dividing by."
+              },
+              {
+                "label": "1/3",
+                "feedback": "That compares blue with the other colours, not with the sectors."
+              },
+              {
+                "label": "3",
+                "feedback": "A probability can't be more than 1."
+              }
+            ],
+            "reveal": "The bottom of the fraction is always the number of **equally likely outcomes** — 8 sectors — never the number of categories.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Work out a probability by counting"
+          },
+          {
+            "type": "question",
+            "caption": "What is P(not blue)?",
+            "options": [
+              {
+                "label": "5/8",
+                "correct": true,
+                "feedback": "Count red + green + yellow, or just do 1 − 3/8."
+              },
+              {
+                "label": "3/8",
+                "feedback": "That is blue itself."
+              },
+              {
+                "label": "1/8",
+                "feedback": "That is yellow alone."
+              },
+              {
+                "label": "5",
+                "feedback": "Five out of how many?"
+              }
+            ],
+            "reveal": "Blue and not-blue together cover every possibility, so they add to 1.\nThat is why **1 − 3/8 = 5/8** works — and it keeps working for the rest of your life in mathematics.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Use the complement rule"
+          },
+          {
+            "type": "question",
+            "caption": "What is P(yellow or red)?",
+            "options": [
+              {
+                "label": "3/8",
+                "correct": true,
+                "feedback": "1 yellow + 2 red = 3 favourable sectors."
+              },
+              {
+                "label": "2/8",
+                "feedback": "That is red on its own."
+              },
+              {
+                "label": "1/8",
+                "feedback": "That is yellow on its own."
+              },
+              {
+                "label": "3/4",
+                "feedback": "Sectors, not colours."
+              }
+            ],
+            "reveal": "1 yellow + 2 red = 3 favourable sectors out of 8.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Combine favourable outcomes"
+          }
+        ]
+      },
+      "teacherNote": "The error to watch for is 3/4 — counting the four colours instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\".",
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ],
+      "teacherKey": {
+        "teaches": "Divide by the number of equal sectors, never by the number of colours."
+      }
+    },
+    {
+      "id": "the-cap",
+      "title": "The bottle cap",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Predict how a bottle cap lands, then drop it and find out.",
+      "theory": {
+        "title": "The bottle cap",
+        "body": "Two outcomes. That does not make them equally likely.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Drop it. It lands **open-side up**, or **open-side down**. Two outcomes.",
+            "say": "Before we drop it — what do you think?"
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "What is the probability it lands **open-side up**?",
+            "options": [
+              {
+                "label": "1/2"
+              },
+              {
+                "label": "More than half"
+              },
+              {
+                "label": "Less than half"
+              },
+              {
+                "label": "There is no way to know yet"
+              }
+            ],
+            "say": "Locked in. Now let's drop it."
+          },
+          {
+            "type": "question",
+            "caption": "You said that. The cap gave **14 up out of 40**. So what went wrong — the cap, or our reasoning?",
+            "options": [
+              {
+                "label": "Our reasoning — the two sides aren't equally likely.",
+                "correct": true,
+                "feedback": "Yes. We were never allowed to divide by 2."
+              },
+              {
+                "label": "Nothing — 40 drops is too few.",
+                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
+              },
+              {
+                "label": "The cap is faulty.",
+                "feedback": "It is an ordinary cap. That is the point."
+              },
+              {
+                "label": "The maths is wrong.",
+                "feedback": "The formula is fine. It just did not apply here."
+              }
+            ],
+            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is **not** — so we had no reason to think its two sides were equally likely, and no way to work the split out from its shape.",
+            "concept": "equally-likely",
+            "level": "reason",
+            "objective": "Know when the counting rule does not apply",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-cap",
+              "fromBeat": 1
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Two outcomes does not mean 50–50 ⚖️",
+              "text": "When outcomes are not known to be equally likely, we **measure** instead of counting: P(experimental) = times it happened ÷ times we tried. For the cap, 14 ÷ 40 = **0.35**.",
+              "points": [
+                "Experimental probability is not a weaker version",
+                "For an object like this, it is how the probability gets known **at all**"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "A thumbtack is dropped 50 times and lands point-up 18 times. Estimate P(point-up).",
+            "options": [
+              {
+                "label": "0.36",
+                "correct": true,
+                "feedback": "18 ÷ 50 = 0.36."
+              },
+              {
+                "label": "1/2",
+                "feedback": "Two outcomes again — but is a thumbtack symmetric?"
+              },
+              {
+                "label": "0.18",
+                "feedback": "That is 18 out of 100, not out of 50."
+              },
+              {
+                "label": "0.64",
+                "feedback": "That is point-down."
+              }
+            ],
+            "reveal": "18 ÷ 50 = **0.36**. Same lesson as the cap: not symmetric, so measure it.",
+            "concept": "experimental-probability",
+            "level": "apply",
+            "objective": "Compute an experimental probability from data"
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "capDrop",
+        "drops": 10,
+        "revealSet": {
+          "trials": 40,
+          "up": 14
+        },
+        "orderText": "Tap the cap to drop it. Ten drops — watch the tally."
+      },
+      "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%.",
+      "conceptIds": [
+        "equally-likely",
+        "experimental-probability"
+      ],
+      "teacherKey": {
+        "teaches": "Ten drops give 4 up, forty give 14. Two outcomes are not automatically equal."
+      }
+    },
+    {
+      "id": "predicting",
+      "title": "Predicting how many",
+      "stepType": "practice",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Use a probability to predict how many times something should happen.",
+      "theory": {
+        "title": "Predicting how many",
+        "body": "Probability times tries gives you a centre, not a promise.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Probability × tries 🎯",
+              "text": "Probability says nothing about one single spin. Over many spins it tells you roughly what fraction to expect — so **expected number = probability × number of tries**.",
+              "points": [
+                "It is a **centre**, not a promise",
+                "Nothing guarantees you land on it"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "An app claims you win on 15% of spins. Marcus spins 200 times. About how many wins should he expect?",
+            "options": [
+              {
+                "label": "About 30",
+                "correct": true,
+                "feedback": "0.15 × 200 = 30."
+              },
+              {
+                "label": "Exactly 30",
+                "feedback": "Close — but probability never promises an exact count."
+              },
+              {
+                "label": "15",
+                "feedback": "That is the percentage, not the number of wins."
+              },
+              {
+                "label": "About 15",
+                "feedback": "15% of 200, not 15."
+              }
+            ],
+            "reveal": "0.15 × 200 = **30**. \"About 30\" — never exactly 30.",
+            "concept": "expected-frequency",
+            "level": "apply",
+            "objective": "Predict how many times in N tries"
+          },
+          {
+            "type": "question",
+            "caption": "He actually gets **24** wins. Did the app lie?",
+            "options": [
+              {
+                "label": "There is not enough evidence to say.",
+                "correct": true,
+                "feedback": "Right — and being able to say that is the skill."
+              },
+              {
+                "label": "Yes, 24 is less than 30.",
+                "feedback": "How far off is 24 from 30, compared with 200 spins?"
+              },
+              {
+                "label": "No, apps don't lie.",
+                "feedback": "That is trust, not evidence."
+              },
+              {
+                "label": "Yes, 12% is nowhere near 15%.",
+                "feedback": "It is 3 percentage points over 200 spins. Is that a big miss?"
+              }
+            ],
+            "reveal": "24/200 = 12%, against a claim of 15% — a gap of **3 percentage points** over 200 spins.\nOrdinary randomness could easily do that. We cannot accuse anyone yet.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Judge whether a gap is big enough to matter"
+          },
+          {
+            "type": "question",
+            "caption": "A spinner has P(green) = 1/4. In 320 spins, about how many greens?",
+            "options": [
+              {
+                "label": "About 80",
+                "correct": true,
+                "feedback": "1/4 × 320 = 80."
+              },
+              {
+                "label": "About 4",
+                "feedback": "1/4 is the probability, not the count."
+              },
+              {
+                "label": "About 320",
+                "feedback": "That is every spin."
+              },
+              {
+                "label": "About 40",
+                "feedback": "That is an eighth."
+              }
+            ],
+            "reveal": "1/4 × 320 = **80**.",
+            "concept": "expected-frequency",
+            "level": "apply",
+            "objective": "Predict how many times in N tries"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "That feeling is correct 🔍",
+              "text": "You just refused to call it cheating — because 200 spins did not feel like enough. That feeling is right. But right now it is **only a feeling**.",
+              "points": [
+                "Next: turn it into mathematics",
+                "Build a spinner where we already KNOW the truth",
+                "Then watch how far an honest experiment strays"
+              ]
+            }
+          }
+        ]
+      },
+      "teacherNote": "Do not resolve \"did the app lie?\". The discomfort is the transition into the Lab. If they say yes, ask how far off 24 is from 30 compared with how many spins were done.",
+      "conceptIds": [
+        "expected-frequency",
+        "evaluating-claims"
+      ],
+      "teacherKey": {
+        "teaches": "Expected wins equals probability times tries, and it is a centre, not a promise."
+      }
+    },
+    {
+      "id": "lab-vary",
+      "title": "Same spinner, three answers",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "Predict 20 spins of a 70% spinner, then run it three times.",
+      "theory": {
+        "title": "Same spinner, three answers",
+        "body": "Nothing changes between the runs. The answers change anyway.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "This time we know the truth 🎛️",
+              "text": "This spinner is **70% blue**. Nothing is hidden — you can see the setting on the dial. If we already know the answer, we can watch exactly how far the experiment strays from it.",
+              "points": [
+                "70 out of every 100 spins, in the long run",
+                "So in 20 spins, expect about 14"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "20 spins. How many blues?",
+            "options": [
+              {
+                "label": "Exactly 14"
+              },
+              {
+                "label": "Between 12 and 16"
+              },
+              {
+                "label": "Between 8 and 20 — it could be almost anything"
+              },
+              {
+                "label": "10, because spinners are random"
+              }
+            ],
+            "say": "Locked in, and staying on screen."
+          },
+          {
+            "type": "question",
+            "caption": "We expected about 14. The first round gave 12. What is wrong?",
+            "options": [
+              {
+                "label": "Nothing is wrong.",
+                "correct": true,
+                "feedback": "Correct. 20 is a small number, and small numbers wobble."
+              },
+              {
+                "label": "The spinner.",
+                "feedback": "We set it ourselves — it is exactly 70%."
+              },
+              {
+                "label": "Your prediction.",
+                "feedback": "14 was the best prediction available. It just did not have to come true."
+              },
+              {
+                "label": "The maths.",
+                "feedback": "0.7 × 20 = 14 is right. It is a centre, not a promise."
+              }
+            ],
+            "reveal": "Nothing is wrong. 12 is close to 14, and 20 spins is a small experiment.",
+            "concept": "law-of-large-numbers",
+            "level": "reason",
+            "objective": "Separate a good prediction from a matching result",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "lab-vary",
+              "fromBeat": 1,
+              "prefix": "You predicted"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Same spinner. Same setting. Same 20 spins. **12, 16, 13.** Nothing changed between them. So why three different answers?",
+            "options": [
+              {
+                "label": "Each spin is separate, so each set of 20 comes out differently.",
+                "correct": true,
+                "feedback": "That is what randomness is."
+              },
+              {
+                "label": "The spinner wears out.",
+                "feedback": "Nothing about it changed."
+              },
+              {
+                "label": "We spun it differently.",
+                "feedback": "Same spinner, same 20 spins."
+              },
+              {
+                "label": "One of the runs must be wrong.",
+                "feedback": "All three are real results."
+              }
+            ],
+            "reveal": "The spinner never changed. Results just **vary**. That is not a fault — it is what randomness is.",
+            "concept": "law-of-large-numbers",
+            "level": "reason",
+            "objective": "Explain why identical experiments differ"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Now you have a ruler 📏",
+              "text": "This spinner tells the truth, and three honest runs gave 12, 16 and 13. That is not a rule and it is not the range — run it again and you would get three other numbers. But it shows how big an **ordinary miss** is: a couple of spins, not ten.",
+              "points": [
+                "From now on, not \"is it exactly right?\"",
+                "But: **is this the size of miss an honest claim makes?**"
+              ]
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "lab",
+        "pBlue": 0.7,
+        "freeRun": true,
+        "rounds": [
+          {
+            "n": 20,
+            "blue": 12
+          },
+          {
+            "n": 20,
+            "blue": 16
+          },
+          {
+            "n": 20,
+            "blue": 13
+          }
+        ],
+        "orderText": "Spin it 20 times. Watch the count AND the percentage."
+      },
+      "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100.",
+      "conceptIds": [
+        "law-of-large-numbers"
+      ],
+      "teacherKey": {
+        "teaches": "Fixed rounds of 12, 16 and 13 show identical experiments giving different answers."
+      }
+    },
+    {
+      "id": "lab-converge",
+      "title": "Further away and closer at the same time",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Run the same spinner 100 times, then 1,000, and compare all five rounds.",
+      "theory": {
+        "title": "Further away and closer at the same time",
+        "body": "The count error grows. The percentage error shrinks. Both are true.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Something odd 🤔",
+              "text": "In every 20-spin round we were off by 1 or 2. At 100 spins we were off by **4** — further from the expected count. But the percentages were 60%, 80% and 65%, and 100 spins gave **66%** — closer to 70%, and it had stopped bouncing.",
+              "points": [
+                "Further away in count",
+                "Closer in percentage",
+                "Both at once"
+              ]
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Expected 700. Got 693. Off by 7 — the biggest miss all day. And 69.3% is sitting on the line.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Spins",
+                "Expected",
+                "Got",
+                "Off by (count)",
+                "Off by (points)"
+              ],
+              "rows": [
+                [
+                  "20 (round 1)",
+                  "14",
+                  "12",
+                  "2",
+                  "10.0"
+                ],
+                [
+                  "20 (round 2)",
+                  "14",
+                  "16",
+                  "2",
+                  "10.0"
+                ],
+                [
+                  "20 (round 3)",
+                  "14",
+                  "13",
+                  "1",
+                  "5.0"
+                ],
+                [
+                  "100",
+                  "70",
+                  "66",
+                  "4",
+                  "4.0"
+                ],
+                [
+                  "1,000",
+                  "700",
+                  "693",
+                  "7",
+                  "0.7"
+                ]
+              ],
+              "highlight": 4
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Across the three 20-spin rounds we missed by **1.67 on average**; at 100 spins by 4; at 1,000 by 7. But the percentage miss went **8.33 → 4.0 → 0.7**. How can both be true?",
+            "options": [
+              {
+                "label": "The count grew, but the number of tries grew much faster.",
+                "correct": true,
+                "feedback": "That is exactly it."
+              },
+              {
+                "label": "The later runs were luckier.",
+                "feedback": "Luck does not have a direction."
+              },
+              {
+                "label": "The spinner got more accurate.",
+                "feedback": "Same spinner all day."
+              },
+              {
+                "label": "One of the two must be wrong.",
+                "feedback": "Check the table — both are right."
+              }
+            ],
+            "reveal": "Being off by 7 out of 1,000 matters far less than being off by 2 out of 20.\nRandomness does not **go away** — it stops **mattering**.",
+            "concept": "law-of-large-numbers",
+            "level": "reason",
+            "objective": "Explain why more trials give a steadier estimate"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The idea, precisely 📌",
+              "text": "A small experiment can look very different from the theoretical probability. As the number of trials grows, the experimental probability tends to settle near the theoretical one.",
+              "points": [
+                "Mathematicians call it the **Law of Large Numbers**",
+                "You do not need the name. You need the idea.",
+                "Off by 100 never happened today. Not once."
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "And that is why it matters 💡",
+              "text": "Because we now know how much a **truthful** spinner wobbles, we can recognise a result that is wobbling too much to be honest.",
+              "points": [
+                "A truthful claim misses by a knowable amount",
+                "That amount is now our measuring stick"
+              ]
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "lab",
+        "pBlue": 0.7,
+        "startAt": 3,
+        "rounds": [
+          {
+            "n": 20,
+            "blue": 12
+          },
+          {
+            "n": 20,
+            "blue": 16
+          },
+          {
+            "n": 20,
+            "blue": 13
+          },
+          {
+            "n": 100,
+            "blue": 66
+          },
+          {
+            "n": 1000,
+            "blue": 693
+          }
+        ],
+        "orderText": "Now 100 spins. Then 1,000."
+      },
+      "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost.",
+      "conceptIds": [
+        "law-of-large-numbers"
+      ],
+      "teacherKey": {
+        "teaches": "At 100 and 1,000 spins the count error grows while the percentage error shrinks."
+      }
+    },
+    {
+      "id": "the-booth",
+      "title": "Design your own carnival game",
+      "stepType": "create",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Set the winning slice on your own booth, then run a thousand plays.",
+      "theory": {
+        "title": "Design your own carnival game",
+        "body": "You choose the probability. Then you live with what it does.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your booth, your number 🎡",
+              "text": "Players pay **$1** to spin. If they land on your winning colour they get a prize that costs you **$5**. You decide how much of the wheel wins.",
+              "points": [
+                "Slice too big → you lose money and shut down",
+                "Slice too small → nobody plays",
+                "Expected wins = your probability × 1,000 plays"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Your model says you break even. Today you made $35. If you ran this booth every day for a year, would you get rich?",
+            "options": [
+              {
+                "label": "No — today's $35 is noise; the model is what the booth really is.",
+                "correct": true,
+                "feedback": "Run it again and it could be −$45."
+              },
+              {
+                "label": "Yes — $35 a day adds up.",
+                "feedback": "Today's result is not the booth. Run it again and it could be a loss."
+              },
+              {
+                "label": "Yes, if you keep the same slice.",
+                "feedback": "That slice is exactly what gives you $0 in the long run."
+              },
+              {
+                "label": "You can't tell.",
+                "feedback": "You can — you set the model yourself."
+              }
+            ],
+            "reveal": "Change the probability and you do not change what happens **next**. You change what happens **in the long run** — and that is the thing you actually control.",
+            "concept": "expected-frequency",
+            "level": "reason",
+            "objective": "Separate the long-run model from one day's result"
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "designer",
+        "price": 1,
+        "prize": 5,
+        "plays": 1000,
+        "sliderMax": 0.5,
+        "orderText": "Set your winning slice, then run 1,000 plays."
+      },
+      "teacherNote": "If they set it at 50%, let them run it and lose the money — that teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective.",
+      "conceptIds": [
+        "expected-frequency"
+      ]
+    },
+    {
+      "id": "sealed-box",
+      "title": "The Sealed Box",
+      "stepType": "checkpoint",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Spin a hidden spinner 500 times and work out what is inside.",
+      "theory": {
+        "title": "The Sealed Box",
+        "body": "Now the results are visible and the model is hidden. That is statistics.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Why does 1,000 trials give a steadier estimate than 10?",
+            "options": [
+              {
+                "label": "In 10 trials one odd result shifts the percentage by 10 whole points; in 1,000 it shifts it by 0.1.",
+                "correct": true,
+                "feedback": "That is the mechanism."
+              },
+              {
+                "label": "Because more is always better.",
+                "feedback": "True but empty — say **why** more is better."
+              },
+              {
+                "label": "Because the spinner settles down.",
+                "feedback": "The spinner never changes."
+              },
+              {
+                "label": "Because the errors cancel out.",
+                "feedback": "They do not cancel — they get diluted."
+              }
+            ],
+            "reveal": "Each single trial has less power over the total. That is the whole mechanism.",
+            "concept": "law-of-large-numbers",
+            "level": "reason",
+            "objective": "Explain why more trials give a steadier estimate"
+          },
+          {
+            "type": "story",
+            "caption": "Now we run it backwards. 🔒",
+            "say": "Until now I told you the spinner and you predicted the results. This time the spinner is in a sealed box."
+          },
+          {
+            "type": "question",
+            "caption": "You spun the sealed box 500 times and got 404 blue. What would you guess the hidden setting is?",
+            "options": [
+              {
+                "label": "About 80% blue",
+                "correct": true,
+                "feedback": "404 out of 500 is about 80%."
+              },
+              {
+                "label": "About 50% blue",
+                "feedback": "50% of 500 is 250. We got 404."
+              },
+              {
+                "label": "About 40% blue",
+                "feedback": "That is fewer than half — we got far more."
+              },
+              {
+                "label": "There is no way to guess.",
+                "feedback": "There is now. You have 500 spins of evidence."
+              }
+            ],
+            "reveal": "404/500 ≈ **0.81**. Data first, model second — that is what statistics actually is.",
+            "concept": "experimental-probability",
+            "level": "reason",
+            "objective": "Infer a model from data"
+          },
+          {
+            "type": "question",
+            "caption": "Jenna says the spinner is 50% blue. Devon says 80%. **Same evidence.** Which model explains it better?",
+            "options": [
+              {
+                "label": "Devon — 50% predicts about 250, and we got 404.",
+                "correct": true,
+                "feedback": "Off by 4 versus off by more than 150."
+              },
+              {
+                "label": "Devon — 404 is nearer to 400.",
+                "feedback": "Correct, but thin. Nearer by **how much**, compared with what?"
+              },
+              {
+                "label": "Jenna — 50% is the safe guess.",
+                "feedback": "Safe is not the same as supported."
+              },
+              {
+                "label": "Both work equally well.",
+                "feedback": "One is off by 4, the other by 154."
+              }
+            ],
+            "reveal": "Devon's model misses by **4**. Jenna's misses by **154**.\nNothing we watched all day wobbled anything like that far.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Choose between two models using evidence"
+          },
+          {
+            "type": "question",
+            "caption": "Would you make that guess after only **5** spins?",
+            "options": [
+              {
+                "label": "No — 5 spins can only give 0%, 20%, 40%, 60%, 80% or 100%.",
+                "correct": true,
+                "feedback": "The tool is too blunt to detect anything."
+              },
+              {
+                "label": "Yes, if you got 4 out of 5.",
+                "feedback": "A 50% spinner does that fairly often."
+              },
+              {
+                "label": "Yes — a guess is a guess.",
+                "feedback": "How much evidence you have is part of the answer."
+              },
+              {
+                "label": "Only for a fair spinner.",
+                "feedback": "It is about the amount of data, not the setting."
+              }
+            ],
+            "reveal": "**How much evidence you have is part of the answer**, not a detail.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Judge whether there is enough evidence"
+          },
+          {
+            "type": "question",
+            "caption": "The booth you built takes money in the long run. Is it **fair**? And is it **dishonest**?",
+            "options": [
+              {
+                "label": "Not fair, but not dishonest — as long as the stated chance is true.",
+                "correct": true,
+                "feedback": "Fairness and honesty are two different questions."
+              },
+              {
+                "label": "Fair, because players choose to play.",
+                "feedback": "Choosing to play does not make the long-run outcome even."
+              },
+              {
+                "label": "Dishonest, because the booth always wins.",
+                "feedback": "Winning in the long run is unfair, not a lie."
+              },
+              {
+                "label": "Fair and honest — it's just a game.",
+                "feedback": "The long run really does favour you. That is worth naming."
+              }
+            ],
+            "reveal": "Not fair in the mathematical sense — the long run favours the booth. But not dishonest either, **provided the sign tells the truth**.\nThe moment the sign says 40% and the wheel is really 28%, it stops being a game and becomes a lie.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Separate an unfair game from a dishonest one"
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "sealedBox",
+        "hidden": 0.8,
+        "trials": 500,
+        "blue": 404,
+        "orderText": "Spin the sealed box 500 times."
+      },
+      "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab.",
+      "conceptIds": [
+        "experimental-probability",
+        "evaluating-claims",
+        "law-of-large-numbers"
+      ],
+      "teacherKey": {
+        "teaches": "The hidden setting is 80 percent; 404 blue out of 500 reveals it."
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick check",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Five questions to see which parts are solid before the real thing.",
+      "theory": {
+        "title": "Quick check",
+        "body": "A fast check, not a teaching moment.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Which of these events has a probability closest to 1?",
+            "options": [
+              {
+                "label": "Rolling a number less than 6 on a fair six-sided die",
+                "correct": true,
+                "feedback": "5/6 ≈ 0.83."
+              },
+              {
+                "label": "A fair coin lands heads",
+                "feedback": "0.5 — familiar is not the same as certain."
+              },
+              {
+                "label": "Rolling a 7 on a fair six-sided die",
+                "feedback": "That is 0 — impossible."
+              },
+              {
+                "label": "It snows in Miami tomorrow",
+                "feedback": "Very close to 0."
+              }
+            ],
+            "reveal": "Closest to 1 means **most likely**: 5/6 ≈ 0.83.",
+            "concept": "theoretical-probability",
+            "level": "recognize",
+            "objective": "Read probability as position on the 0–1 scale"
+          },
+          {
+            "type": "question",
+            "caption": "A bag has 3 red, 5 blue and 2 green marbles. One is drawn without looking. What is P(not blue)?",
+            "options": [
+              {
+                "label": "5/10",
+                "correct": true,
+                "feedback": "3 red + 2 green = 5, out of 10."
+              },
+              {
+                "label": "3/10",
+                "feedback": "That is red only — green counts too."
+              },
+              {
+                "label": "7/10",
+                "feedback": "That is more marbles than there are non-blue ones."
+              },
+              {
+                "label": "2/10",
+                "feedback": "That is green only."
+              }
+            ],
+            "reveal": "Not blue = 3 red + 2 green = 5, out of 10. Or 1 − 5/10 = **5/10**.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Work out a probability by counting"
+          },
+          {
+            "type": "question",
+            "caption": "A thumbtack is dropped 50 times. It lands point-up 18 times. What is the experimental probability of point-up?",
+            "options": [
+              {
+                "label": "0.36",
+                "correct": true,
+                "feedback": "18 ÷ 50 = 0.36."
+              },
+              {
+                "label": "1/2",
+                "feedback": "Two outcomes — but a thumbtack is not symmetric."
+              },
+              {
+                "label": "0.18",
+                "feedback": "Out of 50, not out of 100."
+              },
+              {
+                "label": "0.64",
+                "feedback": "That is point-down."
+              }
+            ],
+            "reveal": "18/50 = **0.36**. Two outcomes, but not equally likely — so use the data.",
+            "concept": "experimental-probability",
+            "level": "apply",
+            "objective": "Know when counting is not allowed"
+          },
+          {
+            "type": "question",
+            "caption": "A helmet factory finds 1 in every 25 helmets fails its safety test. If they test 800 helmets this week, about how many should they expect to fail?",
+            "options": [
+              {
+                "label": "About 32",
+                "correct": true,
+                "feedback": "1/25 × 800 = 32, and \"about\" is the honest word."
+              },
+              {
+                "label": "Exactly 32",
+                "feedback": "Probability predicts the centre, not an exact count."
+              },
+              {
+                "label": "About 25",
+                "feedback": "25 is from the problem, not the answer."
+              },
+              {
+                "label": "Impossible to say",
+                "feedback": "Randomness does not mean we can say nothing."
+              }
+            ],
+            "reveal": "1/25 × 800 = 32, so **about 32**. Not exactly 32.",
+            "concept": "expected-frequency",
+            "level": "apply",
+            "objective": "Predict how many times in N tries"
+          },
+          {
+            "type": "question",
+            "caption": "Maya flips a fair coin 6 times and gets 6 heads. What is the probability the 7th flip is heads?",
+            "options": [
+              {
+                "label": "Exactly 1/2",
+                "correct": true,
+                "feedback": "The coin has no memory."
+              },
+              {
+                "label": "Less than 1/2 — a tail is due",
+                "feedback": "How would the coin know?"
+              },
+              {
+                "label": "More than 1/2 — this coin likes heads",
+                "feedback": "The coin is fair. It has no preference."
+              },
+              {
+                "label": "1/7",
+                "feedback": "Nothing here divides by 7."
+              }
+            ],
+            "reveal": "The coin has no memory. Six heads in a row is unusual — about once in every 64 sets of six — but it changes **nothing** about the next flip.",
+            "concept": "independence",
+            "level": "reason",
+            "objective": "Resist the gambler's fallacy"
+          }
+        ]
+      },
+      "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life.",
+      "conceptIds": [
+        "theoretical-probability",
+        "experimental-probability",
+        "expected-frequency",
+        "independence"
+      ],
+      "teacherKey": {
+        "teaches": "A fast check of all four objectives before the final challenge."
+      }
+    },
+    {
+      "id": "two-companies",
+      "title": "Two Companies",
+      "stepType": "practice",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Two companies make the same claim. Only one of them matches its data.",
+      "theory": {
+        "title": "Two Companies",
+        "body": "The job the whole lesson has been building to.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Two companies. The same claim: **40% chance to win a gem, every spin.**",
+            "say": "A consumer group tested both. The evidence comes out a row at a time, smallest sample first."
+          },
+          {
+            "type": "question",
+            "caption": "After 20 plays, can you tell them apart?",
+            "options": [
+              {
+                "label": "No — both are 7 out of 20.",
+                "correct": true,
+                "feedback": "At this much data they are indistinguishable."
+              },
+              {
+                "label": "Yes, GemSpin looks better.",
+                "feedback": "They are the same number."
+              },
+              {
+                "label": "Yes, LuckyDrop looks worse.",
+                "feedback": "Also the same number."
+              },
+              {
+                "label": "GemSpin is closer to 40%.",
+                "feedback": "Both are 35%."
+              }
+            ],
+            "reveal": "Both are **7/20 = 35%**. At this much data there is nothing to tell them apart.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Recognise when there is not enough evidence"
+          },
+          {
+            "type": "question",
+            "caption": "After 1,000 plays, what is each company's experimental probability?",
+            "options": [
+              {
+                "label": "GemSpin 0.412 · LuckyDrop 0.287",
+                "correct": true,
+                "feedback": "412/1000 and 287/1000."
+              },
+              {
+                "label": "GemSpin 0.38 · LuckyDrop 0.31",
+                "feedback": "Those are the 100-play rows."
+              },
+              {
+                "label": "GemSpin 0.35 · LuckyDrop 0.35",
+                "feedback": "Those are the 20-play rows."
+              },
+              {
+                "label": "Both 0.40",
+                "feedback": "That is the claim, not the result."
+              }
+            ],
+            "reveal": "412/1000 = **0.412**. 287/1000 = **0.287**.",
+            "concept": "experimental-probability",
+            "level": "apply",
+            "objective": "Compute an experimental probability from data"
+          },
+          {
+            "type": "question",
+            "caption": "Both claimed 0.40. How far off is each one?",
+            "options": [
+              {
+                "label": "GemSpin by 0.012 · LuckyDrop by 0.113",
+                "correct": true,
+                "feedback": "LuckyDrop is nearly ten times further out."
+              },
+              {
+                "label": "GemSpin by 0.12 · LuckyDrop by 0.13",
+                "feedback": "Check the decimal places."
+              },
+              {
+                "label": "Both about the same",
+                "feedback": "One misses by 12 wins, the other by 113."
+              },
+              {
+                "label": "GemSpin by 0.412 · LuckyDrop by 0.287",
+                "feedback": "Those are the results, not the gaps."
+              }
+            ],
+            "reveal": "GemSpin is off by **1.2** percentage points. LuckyDrop is off by **11.3** — nearly ten times as far.",
+            "concept": "evaluating-claims",
+            "level": "apply",
+            "objective": "Measure the gap between a claim and its data"
+          },
+          {
+            "type": "question",
+            "caption": "Honest 40% spinners missed by 9, 14 and 3 in 1,000 plays. Which result would be **surprising** if the claim were true?",
+            "options": [
+              {
+                "label": "Only LuckyDrop's.",
+                "correct": true,
+                "feedback": "GemSpin's miss of 12 is the size of an honest one. LuckyDrop's is 113."
+              },
+              {
+                "label": "Only GemSpin's.",
+                "feedback": "12 is an ordinary miss."
+              },
+              {
+                "label": "Both of them.",
+                "feedback": "Then what was the ruler for?"
+              },
+              {
+                "label": "Neither of them.",
+                "feedback": "Nothing we saw all day missed by 113."
+              }
+            ],
+            "reveal": "GemSpin missed by **12** — the size of an honest miss. LuckyDrop missed by **113** — nothing we watched today, at any number of trials, wobbled that far.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Judge a claim against measured variation"
+          },
+          {
+            "type": "question",
+            "caption": "Your younger cousin has $20 for one of these games. Which do you tell them to play — and would you have said the same after only 20 plays?",
+            "options": [
+              {
+                "label": "GemSpin — and no, after 20 plays I could not have told.",
+                "correct": true,
+                "feedback": "The data that separated them did not exist yet."
+              },
+              {
+                "label": "GemSpin — and yes, I would have known straight away.",
+                "feedback": "After 20 plays both showed 7 wins."
+              },
+              {
+                "label": "LuckyDrop — it's due a good run.",
+                "feedback": "The game has no memory."
+              },
+              {
+                "label": "Neither — it's all random.",
+                "feedback": "You have measured what honest looks like. Use it."
+              }
+            ],
+            "reveal": "GemSpin. And after 20 plays the honest answer was **\"I don't know yet\"** — the data that separated them did not exist.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Judge a claim against measured variation"
+          },
+          {
+            "type": "question",
+            "caption": "Which sentence could you say to LuckyDrop that a manager could not wave away?",
+            "options": [
+              {
+                "label": "\"Across 1,000 plays your game won 287 times. A 40% claim predicts about 400, and honest 40% spinners we tested missed by 9, 14 and 3. Being off by 113 is far more than chance explains, so the data don't support your claim.\"",
+                "correct": true,
+                "feedback": "A number, the trial count, and a comparison. That is evidence."
+              },
+              {
+                "label": "\"Your game is cheating.\"",
+                "feedback": "Where is your number? That is an opinion."
+              },
+              {
+                "label": "\"LuckyDrop is lying about its win rate.\"",
+                "feedback": "You cannot prove they are lying — only that the data do not support the claim."
+              },
+              {
+                "label": "\"287 is less than 400, so the claim is wrong.\"",
+                "feedback": "True numbers, but no sense of how big an ordinary miss is."
+              }
+            ],
+            "reveal": "Evidence can show a claim **is not supported**. It cannot prove somebody lied.\nThat is not being soft — it is what the evidence actually lets you say, and it is the stronger sentence.",
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "State a conclusion the evidence supports"
+          },
+          {
+            "type": "question",
+            "caption": "At the very start you decided about your captain's coin. What would you say **now**?",
+            "options": [
+              {
+                "label": "8 tosses is nowhere near enough to judge a coin.",
+                "correct": true,
+                "feedback": "And now you can say how much would be."
+              },
+              {
+                "label": "Still don't use it — 7 heads is too many.",
+                "feedback": "Unusual, yes. But how big is an ordinary miss in 8 tosses?"
+              },
+              {
+                "label": "Use it — coins are always fair.",
+                "feedback": "Some coins are not. You just cannot tell from 8 tosses."
+              },
+              {
+                "label": "Toss it 8 more times.",
+                "feedback": "Better. But is 16 enough?"
+              }
+            ],
+            "reveal": "7 heads in 8 tosses from a fair coin is unusual, and nowhere near impossible. To judge a coin you would want **hundreds** of tosses.\nAt the start, the strongest answer was \"I need more information\" — and now you can say **how much** information, and **why**.",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-coin",
+              "fromBeat": 1
+            },
+            "concept": "evaluating-claims",
+            "level": "reason",
+            "objective": "Revise an opening belief using evidence"
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "twoCompanies",
+        "claim": 0.4,
+        "calibration": [
+          409,
+          386,
+          397
+        ],
+        "orderText": "Both companies claim 40%. Reveal the evidence a row at a time.",
+        "companies": [
+          {
+            "name": "GemSpin",
+            "rows": [
+              {
+                "plays": 20,
+                "wins": 7
+              },
+              {
+                "plays": 100,
+                "wins": 38
+              },
+              {
+                "plays": 1000,
+                "wins": 412
+              }
+            ]
+          },
+          {
+            "name": "LuckyDrop",
+            "rows": [
+              {
+                "plays": 20,
+                "wins": 7
+              },
+              {
+                "plays": 100,
+                "wins": 31
+              },
+              {
+                "plays": 1000,
+                "wins": 287
+              }
+            ]
+          }
+        ]
+      },
+      "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold.",
+      "conceptIds": [
+        "evaluating-claims",
+        "experimental-probability"
+      ],
+      "teacherKey": {
+        "teaches": "GemSpin misses by 12, LuckyDrop by 113, against honest misses of 9, 14 and 3."
+      }
+    },
+    {
+      "id": "report-card",
+      "title": "What you can do now",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Your report card — and one question you cannot answer yet.",
+      "theory": {
+        "title": "What you can do now",
+        "body": "Four things you can do, and one you cannot.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "🎉 You judged a company's claim using data."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Report Card 📋",
+              "text": "Today you learned to work out a probability by counting, to spot when counting is not allowed, to predict how many times something should happen, and to judge a claim against its data.",
+              "points": [
+                "I can work out a probability by counting",
+                "I can tell when counting is not allowed, and use data instead",
+                "I can predict how many times something should happen",
+                "I can judge whether a claim matches the data"
+              ]
+            }
+          },
+          {
+            "type": "story",
+            "caption": "One last thing before you go.",
+            "say": "I flip a coin and roll a die at the same time. What is the chance of heads AND a 6?"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You know both halves 🎲",
+              "text": "P(heads) = 1/2. P(6) = 1/6. So is there a way to combine two probabilities into one?",
+              "points": [
+                "Would you **add** them? 1/2 + 1/6 = 2/3",
+                "That would happen more often than a coin lands heads",
+                "So it cannot be addition. It is something else."
+              ]
+            }
+          },
+          {
+            "type": "cliffhanger",
+            "caption": "Remember GemSpin? 40% per spin. What is the chance your cousin wins **twice in a row**?",
+            "say": "That question is worth real money — and right now, you cannot answer it. Next time, you will."
+          }
+        ]
+      },
+      "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop — do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\".",
+      "conceptIds": [
+        "evaluating-claims"
+      ]
+    }
+  ]
+}

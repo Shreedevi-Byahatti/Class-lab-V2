@@ -11,11 +11,18 @@ import "./fonts-noto-emoji.css";
 import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ExplainerSlide, QuestionPanel, ImageSlide } from "@/components/concepts/ConceptBeats";
-import project from "@/data/projects/pizza-fractions.json";
+import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
+import pizzaProject from "@/data/projects/pizza-fractions.json";
+import probProject from "@/data/projects/probability-claims-g7.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
+// ?lesson=prob walks the G7 probability lesson instead of the pizza one. Every
+// beat rendered in the REAL card frame is the only way to catch a figure that
+// validates clean and draws nothing — which is exactly how pizza shipped an
+// `eaten: 3` whole pizza past typecheck, validate AND build.
+const project = params.get("lesson") === "prob" ? probProject : pizzaProject;
+const PROJECT_ID = (project as { id: string }).id;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Beat = any;
@@ -55,7 +62,14 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
   let kind = "story";
   if (beat.options) {
     kind = "question";
-    body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} />;
+    body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} projectId={PROJECT_ID} />;
+  } else if (beat.figure) {
+    // Production routes a figure beat to FigureSlide (ConceptBeats' branch order
+    // is interaction → question → recipe → image → learnBoard → placeChart →
+    // FIGURE → explainer). The harness used to fall through to a bare caption,
+    // which meant a figure that renders NOTHING looked fine here.
+    kind = "figure";
+    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={beat.say} projectId={PROJECT_ID} />;
   } else if (beat.image) {
     kind = "image";
     body = <ImageSlide src={beat.image} caption={beat.caption} />;
@@ -76,7 +90,7 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
         {taskId} · beat {i} · {beat.type ?? kind}
       </div>
       <Frame>{body}</Frame>
-      {kind !== "question" && kind !== "image" && beat.caption ? (
+      {kind !== "question" && kind !== "image" && kind !== "figure" && beat.caption ? (
         <div style={{ maxWidth: 820, margin: "8px auto 0", textAlign: "center", fontSize: 17, fontWeight: 800, color: "#e6e6e6" }}>
           {beat.caption}
         </div>

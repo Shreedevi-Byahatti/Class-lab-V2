@@ -21,7 +21,8 @@
         "math-g1-demo",
         "math-g2-demo",
         "math-g3-demo",
-        "math-g4-demo"
+        "math-g4-demo",
+        "math-g7-demo"
       ]
     }
   ],
@@ -134,6 +135,16 @@
       "title": "Math · Grade 4 (Demo)",
       "moduleIds": [
         "fraction-operations"
+      ]
+    },
+    {
+      "id": "math-g7-demo",
+      "course": "math",
+      "gradeBand": "7",
+      "audience": "demo",
+      "title": "Maths · Grade 7 (Demo)",
+      "moduleIds": [
+        "probability-simple-events"
       ]
     }
   ],
@@ -267,6 +278,17 @@
       "title": "Grade 4 Fractions",
       "lessonIds": [
         "bridge-builder"
+      ]
+    },
+    {
+      "id": "probability-simple-events",
+      "curriculum": "math-g7-demo",
+      "course": "math",
+      "gradeBand": "7",
+      "audience": "demo",
+      "title": "Probability of Simple Events",
+      "lessonIds": [
+        "probability-claims-g7"
       ]
     }
   ],
@@ -852,6 +874,37 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "probability-claims-g7",
+      "title": "Is This Coin Lying to You?",
+      "subtitle": "Work out what should happen, run the experiment to see what actually happens, then use the gap to judge whether a company's claim is telling the truth.",
+      "ageBand": "7",
+      "estimatedMinutes": 50,
+      "thumbnail": null,
+      "stage": "probability",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 13,
+      "concepts": [
+        "equally-likely",
+        "evaluating-claims",
+        "expected-frequency",
+        "experimental-probability",
+        "independence",
+        "law-of-large-numbers",
+        "theoretical-probability"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g7-demo",
+          "module": "probability-simple-events",
+          "audience": "demo",
+          "gradeBand": "7",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -935,15 +988,35 @@
       "category": "math",
       "level": "basic"
     },
+    "equally-likely": {
+      "title": "Equally Likely Outcomes",
+      "category": "math",
+      "level": "intermediate"
+    },
     "equivalent-fractions": {
       "title": "Equivalent Fractions",
       "category": "math",
       "level": "intermediate"
     },
+    "evaluating-claims": {
+      "title": "Judging a Claim with Data",
+      "category": "math",
+      "level": "advanced"
+    },
     "events": {
       "title": "Events",
       "category": "engineering",
       "level": "basic"
+    },
+    "expected-frequency": {
+      "title": "Expected Frequency",
+      "category": "math",
+      "level": "intermediate"
+    },
+    "experimental-probability": {
+      "title": "Experimental Probability",
+      "category": "math",
+      "level": "intermediate"
     },
     "export-formats": {
       "title": "Export Formats",
@@ -965,10 +1038,20 @@
       "category": "engineering",
       "level": "basic"
     },
+    "independence": {
+      "title": "Independent Events",
+      "category": "math",
+      "level": "intermediate"
+    },
     "input-vs-output": {
       "title": "Input vs. Output",
       "category": "engineering",
       "level": "basic"
+    },
+    "law-of-large-numbers": {
+      "title": "Law of Large Numbers",
+      "category": "math",
+      "level": "advanced"
     },
     "loops": {
       "title": "Loops",
@@ -1042,6 +1125,11 @@
     },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",
+      "category": "math",
+      "level": "intermediate"
+    },
+    "theoretical-probability": {
+      "title": "Theoretical Probability",
       "category": "math",
       "level": "intermediate"
     },
