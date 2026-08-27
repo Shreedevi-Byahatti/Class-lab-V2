@@ -475,7 +475,12 @@
           {
             "type": "story",
             "caption": "Drop it. It lands **open-side up**, or **open-side down**. Two outcomes.",
-            "say": "Before we drop it — what do you think?"
+            "say": "Before we drop it — what do you think?",
+            "figure": {
+              "kind": "probObject",
+              "object": "cap",
+              "label": "Two ways it can land."
+            }
           },
           {
             "type": "question",
@@ -1130,7 +1135,12 @@
           {
             "type": "story",
             "caption": "Now we run it backwards. 🔒",
-            "say": "Until now I told you the spinner and you predicted the results. This time the spinner is in a sealed box."
+            "say": "Until now I told you the spinner and you predicted the results. This time the spinner is in a sealed box.",
+            "figure": {
+              "kind": "probObject",
+              "object": "sealedBox",
+              "label": "The setting is inside. You do not get to see it."
+            }
           },
           {
             "type": "question",
@@ -1434,7 +1444,11 @@
           {
             "type": "story",
             "caption": "Two companies. The same claim: **40% chance to win a gem, every spin.**",
-            "say": "A consumer group tested both. The evidence comes out a row at a time, smallest sample first."
+            "say": "A consumer group tested both. The evidence comes out a row at a time, smallest sample first.",
+            "figure": {
+              "kind": "probObject",
+              "object": "twoClaims"
+            }
           },
           {
             "type": "question",
@@ -1701,7 +1715,31 @@
         "beats": [
           {
             "type": "celebrate",
-            "caption": "🎉 You judged a company's claim using data."
+            "caption": "🎉 You judged a company's claim using data.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Company",
+                "Claimed",
+                "Got (1,000 plays)",
+                "Off by"
+              ],
+              "rows": [
+                [
+                  "GemSpin",
+                  "40%",
+                  "41.2%",
+                  "12 wins"
+                ],
+                [
+                  "LuckyDrop",
+                  "40%",
+                  "28.7%",
+                  "113 wins"
+                ]
+              ],
+              "caption": "The evidence you read"
+            }
           },
           {
             "type": "recap",
@@ -1719,7 +1757,11 @@
           {
             "type": "story",
             "caption": "One last thing before you go.",
-            "say": "I flip a coin and roll a die at the same time. What is the chance of heads AND a 6?"
+            "say": "I flip a coin and roll a die at the same time. What is the chance of heads AND a 6?",
+            "figure": {
+              "kind": "probObject",
+              "object": "coinAndDie"
+            }
           },
           {
             "type": "concept",
@@ -1736,7 +1778,12 @@
           {
             "type": "cliffhanger",
             "caption": "Remember GemSpin? 40% per spin. What is the chance your cousin wins **twice in a row**?",
-            "say": "That question is worth real money — and right now, you cannot answer it. Next time, you will."
+            "say": "That question is worth real money — and right now, you cannot answer it. Next time, you will.",
+            "figure": {
+              "kind": "probObject",
+              "object": "coinAndDie",
+              "label": "Heads AND a 6. What are the chances?"
+            }
           }
         ]
       },

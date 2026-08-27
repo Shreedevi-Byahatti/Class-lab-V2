@@ -1112,6 +1112,91 @@ function DataTableFig({ cols, rows, caption, highlight }: { cols: string[]; rows
   );
 }
 
+/** One coded prop for a story beat that has no art.
+ *
+ *  Without it these beats fall through ConceptBeats' entire branch chain to the
+ *  floating-dragon placeholder — fine in a Grade-1 lesson, nonsense in a
+ *  Grade-7 one about judging corporate claims. Drawn rather than generated, for
+ *  the same reason everything else in this lesson is: the subject is counting,
+ *  and a diffusion model cannot count. */
+function ProbObjectFig({ object, label }: { object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie"; label?: string }) {
+  const art = (() => {
+    if (object === "cap") {
+      // Asymmetric on purpose and visibly so: the child is about to be asked why
+      // it is not 50-50, and "look at the shape" has to be an available answer.
+      return (
+        <svg width={190} height={130} viewBox="0 0 190 130" role="img" aria-label="a bottle cap, open side up and open side down">
+          <g transform="translate(8,18)">
+            <ellipse cx={38} cy={62} rx={34} ry={12} fill="#9a3412" />
+            <path d="M4 62 L4 48 Q38 34 72 48 L72 62 Z" fill="#c2410c" />
+            <ellipse cx={38} cy={48} rx={34} ry={12} fill="#7c2d12" />
+            <ellipse cx={38} cy={49} rx={27} ry={8.5} fill="#431407" />
+            <text x={38} y={100} textAnchor="middle" fontSize={11} fontWeight={900} fill="#64748b">open side UP</text>
+          </g>
+          <g transform="translate(104,18)">
+            <ellipse cx={38} cy={64} rx={34} ry={11} fill="#7c2d12" />
+            <path d="M4 64 L4 54 Q38 30 72 54 L72 64 Z" fill="#ea580c" />
+            <path d="M10 56 Q38 36 66 56" stroke="#fb923c" strokeWidth={3} fill="none" strokeLinecap="round" />
+            <text x={38} y={100} textAnchor="middle" fontSize={11} fontWeight={900} fill="#64748b">open side DOWN</text>
+          </g>
+        </svg>
+      );
+    }
+    if (object === "sealedBox") {
+      return (
+        <svg width={150} height={126} viewBox="0 0 120 100" role="img" aria-label="a sealed box">
+          <rect x={16} y={30} width={88} height={58} rx={6} fill="#94a3b8" />
+          <rect x={16} y={30} width={88} height={14} rx={5} fill="#64748b" />
+          <path d="M16 44 h88" stroke="#475569" strokeWidth={2} />
+          <rect x={52} y={26} width={16} height={22} rx={3} fill="#334155" />
+          <text x={60} y={72} textAnchor="middle" fontSize={26} fontWeight={900} fill="#f8fafc">?</text>
+        </svg>
+      );
+    }
+    if (object === "twoClaims") {
+      // Two identical badges. The identical-ness IS the point: nothing about the
+      // claims tells them apart, so only the data can.
+      return (
+        <svg width={300} height={112} viewBox="0 0 300 112" role="img" aria-label="two companies making the same 40 percent claim">
+          {[0, 156].map((x, i) => (
+            <g key={i} transform={`translate(${x},10)`}>
+              <rect x={0} y={0} width={144} height={78} rx={12} fill="#ffffff" stroke="#1e293b" strokeWidth={2.5} />
+              <rect x={0} y={0} width={144} height={22} rx={11} fill="#1e293b" />
+              <text x={72} y={15.5} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#f8fafc">
+                {i ? "LuckyDrop" : "GemSpin"}
+              </text>
+              <text x={72} y={52} textAnchor="middle" fontSize={24} fontWeight={900} fill="#3b82f6">40%</text>
+              <text x={72} y={68} textAnchor="middle" fontSize={10} fontWeight={800} fill="#64748b">chance to win</text>
+            </g>
+          ))}
+        </svg>
+      );
+    }
+    return (
+      <svg width={200} height={116} viewBox="0 0 200 116" role="img" aria-label="a coin and a die">
+        <g transform="translate(24,22)">
+          <circle cx={34} cy={34} r={32} fill="#b98d24" />
+          <circle cx={34} cy={34} r={27} fill="#f0c96b" />
+          <text x={34} y={35} textAnchor="middle" dominantBaseline="middle" fontSize={26} fontWeight={900} fill="#5c440d">H</text>
+        </g>
+        <text x={100} y={62} textAnchor="middle" fontSize={22} fontWeight={900} fill="#64748b">+</text>
+        <g transform="translate(120,22)">
+          <rect x={0} y={0} width={64} height={64} rx={12} fill="#ffffff" stroke="#1e293b" strokeWidth={2.5} />
+          {[[18, 18], [46, 18], [18, 32], [46, 32], [18, 46], [46, 46]].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r={5} fill="#1e293b" />
+          ))}
+        </g>
+      </svg>
+    );
+  })();
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      {art}
+      {label ? <span className="font-extrabold" style={{ fontSize: 13, color: "var(--ctp-subtext1)" }}>{label}</span> : null}
+    </div>
+  );
+}
+
 /** Quotes the child's own locked-in prediction back at them.
  *
  *  This exists because the lesson's teaching moments are all prediction-then-
@@ -1146,6 +1231,7 @@ export function QuestionFigure({ figure, compact, projectId }: { figure: NonNull
   if (figure.kind === "coinRow") return <CoinRowFig results={figure.results} />;
   if (figure.kind === "probScale") return <ProbScaleFig mark={figure.mark} />;
   if (figure.kind === "dataTable") return <DataTableFig cols={figure.cols} rows={figure.rows} caption={figure.caption} highlight={figure.highlight} />;
+  if (figure.kind === "probObject") return <ProbObjectFig object={figure.object} label={figure.label} />;
   if (figure.kind === "commitRecall") return <CommitRecallFig projectId={projectId} fromTask={figure.fromTask} fromBeat={figure.fromBeat} prefix={figure.prefix} />;
   // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
   const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;
