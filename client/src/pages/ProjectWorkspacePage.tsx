@@ -19,6 +19,7 @@ import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
+import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -1274,7 +1275,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge") markTaskComplete(projectId, tid);
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord") markTaskComplete(projectId, tid);
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 
@@ -1590,20 +1591,28 @@ export function ProjectWorkspacePage() {
   const isCandyStage = lesson.stage === "candy";
   const isTowerStage = lesson.stage === "tower";
   const isBridgeStage = lesson.stage === "bridge";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage;
+  const isCoordStage = lesson.stage === "coord";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : "#2a1a12" }}>
       {isMathPuzzle ? (
         isBridgeStage ? (
           <BridgeStage
             key={mathBoardTask?.id ?? "bridge-board"}
             ref={mazeStageRef}
             config={mathBoardTask?.stageConfig as unknown as BridgeConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isCoordStage ? (
+          <CoordStage
+            key={mathBoardTask?.id ?? "coord-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as CoordConfig}
             onWin={handleMazeWin}
           />
         ) : isCandyStage ? (
@@ -1653,6 +1662,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#3a6a8a", lineHeight: 1.5 }}>
             Read the story on the left. When there's a gap to span, tap{" "}
             <b style={{ color: "#3d7dca" }}>Let's try! →</b> to cut planks and build the bridge.
+          </div>
+        </div>
+      ) : isCoordStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🗺️</div>
+          <div className="text-lg font-extrabold" style={{ color: "#1e5a4e" }}>The map is waiting</div>
+          <div className="text-sm max-w-xs" style={{ color: "#2f7a68", lineHeight: 1.5 }}>
+            Read the story on the left. When there's a place to find, tap{" "}
+            <b style={{ color: "#1f9e86" }}>Let's try! →</b> to read the grid and plot the point.
           </div>
         </div>
       ) : (
@@ -1827,7 +1845,9 @@ export function ProjectWorkspacePage() {
                       ? { label: "🏗️ Maya's Tower Crew", text: "Tower Crew", tint: "#0E7C7B" }
                       : isBridgeStage
                         ? { label: "🌉 Bridge-Builder", text: "Bridge", tint: "#3d7dca" }
-                        : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                        : isCoordStage
+                          ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
+                          : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
@@ -2243,7 +2263,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,
