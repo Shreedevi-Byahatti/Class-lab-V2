@@ -48,7 +48,8 @@
               "points": [
                 "West and south need a minus sign",
                 "The map has four regions, not one"
-              ]
+              ],
+              "diagram": "coord-quadrants"
             }
           },
           {
@@ -121,7 +122,8 @@
               "points": [
                 "−4 and 4 are both 4 blocks from the centre",
                 "The opposite of −4 is 4"
-              ]
+              ],
+              "diagram": "coord-negative"
             }
           },
           {
@@ -132,7 +134,8 @@
               "points": [
                 "Sign = direction, not size of the step",
                 "West of the centre → negative across number"
-              ]
+              ],
+              "diagram": "coord-negative"
             }
           }
         ],
@@ -181,7 +184,8 @@
               "points": [
                 "The across line splits east from west",
                 "The up line splits north from south"
-              ]
+              ],
+              "diagram": "coord-quadrants"
             }
           },
           {
@@ -192,7 +196,8 @@
               "points": [
                 "(+, +) → top right · (−, +) → top left",
                 "(−, −) → bottom left · (+, −) → bottom right"
-              ]
+              ],
+              "diagram": "coord-quadrants"
             }
           }
         ],
@@ -235,7 +240,8 @@
               "points": [
                 "Read the two signs → the quadrant",
                 "Then count to reach the exact corner"
-              ]
+              ],
+              "diagram": "coord-quadrants"
             }
           }
         ],
@@ -398,7 +404,8 @@
               "points": [
                 "Across the up line → the across number flips",
                 "Across the across line → the up number flips"
-              ]
+              ],
+              "diagram": "coord-reflect"
             }
           }
         ],
@@ -442,7 +449,8 @@
               "points": [
                 "(3, 4) → (3, −4)",
                 "Same street, other side of the across line"
-              ]
+              ],
+              "diagram": "coord-reflect"
             }
           }
         ],
@@ -485,7 +493,8 @@
               "points": [
                 "Across the y-axis: (3, 4) → (−3, 4)",
                 "Across both: (3, 4) → (−3, −4)"
-              ]
+              ],
+              "diagram": "coord-reflect"
             }
           },
           {
@@ -496,7 +505,8 @@
               "points": [
                 "(3, 4), (−3, 4), (3, −4), (−3, −4)",
                 "Top side: from (−3, 4) to (3, 4) is 6 blocks"
-              ]
+              ],
+              "diagram": "coord-reflect"
             }
           },
           {
@@ -574,7 +584,8 @@
               "points": [
                 "|−4| = 4",
                 "|5| = 5"
-              ]
+              ],
+              "diagram": "coord-distance"
             }
           },
           {
@@ -585,7 +596,8 @@
               "points": [
                 "|−4| + |5| = 4 + 5 = 9 blocks",
                 "On the same side instead? Subtract."
-              ]
+              ],
+              "diagram": "coord-distance"
             }
           }
         ],
@@ -754,7 +766,8 @@
               "points": [
                 "One stop in each of the four quadrants",
                 "Read each stop back: signs first, then the numbers"
-              ]
+              ],
+              "diagram": "coord-quadrants"
             }
           }
         ],

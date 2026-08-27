@@ -400,7 +400,8 @@
               "points": [
                 "(5, 3) and (3, 5) are two different places",
                 "Order is part of the address"
-              ]
+              ],
+              "diagram": "coord-order"
             }
           }
         ],
@@ -514,7 +515,8 @@
               "points": [
                 "(2, 2) and (6, 5) are given",
                 "The others must be (6, 2) and (2, 5)"
-              ]
+              ],
+              "diagram": "coord-rect"
             }
           }
         ],
@@ -568,7 +570,8 @@
               "text": "Each stop is one ordered pair. Plot them in order and the route draws itself.",
               "points": [
                 "Three stops = three ordered pairs"
-              ]
+              ],
+              "diagram": "coord-route"
             }
           },
           {
@@ -579,7 +582,8 @@
               "points": [
                 "Same first number = a street running up",
                 "Same second number = a street running across"
-              ]
+              ],
+              "diagram": "coord-route"
             }
           },
           {
@@ -774,7 +778,8 @@
               "text": "Pick any corner. The map writes the pair for you — check it says what you expected: across first, then up.",
               "points": [
                 "Every corner you pick has its own (x, y)"
-              ]
+              ],
+              "diagram": "coord-read"
             }
           }
         ],

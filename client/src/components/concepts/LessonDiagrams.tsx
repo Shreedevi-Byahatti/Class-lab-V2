@@ -1523,90 +1523,136 @@ function CountPartsDiagram() {
  *  beat SHOWS across-then-up instead of describing it. One component, five
  *  variants: the two axes, plotting (3,2), reading a point back, order-matters
  *  (5,3)≠(3,5), and "one number names a whole line". */
-const CG_INK = "#2e2116", CG_TEAL = "#1f9e86", CG_CORAL = "#e0603c", CG_GOLD = "#f0b429", CG_GOLDD = "#b0801f", CG_GRID = "#cbb994";
-const CGC = 22, CGX0 = 52, CGY0 = 156, CGNX = 8, CGNY = 6;
-const cg = (x: number, y: number): [number, number] => [CGX0 + x * CGC, CGY0 - y * CGC];
+const CG_INK = "#2e2116", CG_TEAL = "#0e8f79", CG_CORAL = "#e0603c", CG_GOLD = "#e0a01a", CG_GOLDD = "#9c7517";
+const CG_GRID = "#e6d8ba", CG_PANEL = "#fdf7ea", CG_PANELB = "#d3c09a", CG_NUM = "#94815e";
 
-/** the bare grid + labelled, arrow-headed axes shared by every coord diagram.
- *  Kept compact (viewBox 300×180, house-norm height) so the concept card never
- *  overflows the LabConcepts board. */
-function CgGrid({ across, up }: { across?: boolean; up?: boolean }) {
-  const els: ReactNode[] = [];
-  for (let x = 1; x <= CGNX; x++) els.push(<line key={`v${x}`} x1={cg(x, 0)[0]} y1={cg(0, 0)[1]} x2={cg(x, 0)[0]} y2={cg(0, CGNY)[1]} stroke={CG_GRID} strokeWidth={1} opacity={0.45} />);
-  for (let y = 1; y <= CGNY; y++) els.push(<line key={`h${y}`} x1={cg(0, 0)[0]} y1={cg(0, y)[1]} x2={cg(CGNX, 0)[0]} y2={cg(0, y)[1]} stroke={CG_GRID} strokeWidth={1} opacity={0.45} />);
-  const o = cg(0, 0), xr = cg(CGNX, 0), yt = cg(0, CGNY);
-  els.push(<line key="ax" x1={o[0]} y1={o[1]} x2={xr[0] + 12} y2={o[1]} stroke={CG_INK} strokeWidth={2.6} strokeLinecap="round" />);
-  els.push(<polygon key="axh" points={`${xr[0] + 20},${o[1]} ${xr[0] + 10},${o[1] - 5} ${xr[0] + 10},${o[1] + 5}`} fill={CG_INK} />);
-  els.push(<line key="ay" x1={o[0]} y1={o[1]} x2={o[0]} y2={yt[1] - 10} stroke={CG_INK} strokeWidth={2.6} strokeLinecap="round" />);
-  els.push(<polygon key="ayh" points={`${o[0]},${yt[1] - 18} ${o[0] - 5},${yt[1] - 8} ${o[0] + 5},${yt[1] - 8}`} fill={CG_INK} />);
-  for (let x = 1; x <= CGNX; x++) els.push(<text key={`vx${x}`} x={cg(x, 0)[0]} y={o[1] + 15} textAnchor="middle" fontSize={10} fontWeight={700} fill={SUB}>{x}</text>);
-  for (let y = 1; y <= CGNY; y++) els.push(<text key={`vy${y}`} x={o[0] - 11} y={cg(0, y)[1] + 3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill={SUB}>{y}</text>);
-  els.push(<text key="o0" x={o[0] - 11} y={o[1] + 15} textAnchor="middle" fontSize={11} fontWeight={800} fill={CG_INK}>0</text>);
-  if (across) els.push(<text key="axl" x={xr[0] + 14} y={o[1] + 4} textAnchor="start" fontSize={12} fontWeight={800} fill={CG_INK}>x-axis</text>);
-  if (up) els.push(<text key="ayl" x={o[0] + 8} y={yt[1] - 2} textAnchor="start" fontSize={12} fontWeight={800} fill={CG_INK}>y-axis</text>);
-  return <g>{els}</g>;
-}
+/** Duolingo-style coordinate PLANE, ClassLab-warm: a distinct cream panel with a
+ *  crisp grid, bold ink axes + arrowheads, numerals OUTSIDE the live area, teal
+ *  disc points with a white halo, and across-then-up guides. One component drives
+ *  every coordinate teaching slide — Q1 (0–6) for G5, all-four-quadrants for G6.
+ *  Rendered at the house w=500 footprint so the plane is the star of the card. */
+type CgVariant = "axes" | "origin" | "plot" | "read" | "order" | "line" | "rect" | "route"
+  | "quadrants" | "negative" | "reflect" | "distance";
 
-function CgPin({ x, y, color = CG_TEAL, label, delay = 0 }: { x: number; y: number; color?: string; label?: string; delay?: number }) {
-  const [px, py] = cg(x, y);
-  return (
-    <g style={fx("ld-pop", delay)}>
-      <circle cx={px} cy={py} r={6.5} fill={color} stroke={CG_INK} strokeWidth={2} />
-      <circle cx={px} cy={py} r={2.3} fill="#fff" />
-      {label && <text x={px + 10} y={py - 8} fontSize={12} fontWeight={800} fill={CG_INK} fontFamily="ui-monospace, monospace">{label}</text>}
-    </g>
-  );
-}
+function CoordDiagram({ variant }: { variant: CgVariant }) {
+  // Frame sized so the plane FILLS it (little wasted margin) while the rendered
+  // height stays ≤ ~240 — the explainer stacks term+text+diagram+points into a
+  // ~420px budget and clips the overflow, so a taller diagram loses its numerals.
+  const W = 360, H = 226;
+  const q4 = variant === "quadrants" || variant === "negative" || variant === "reflect" || variant === "distance";
+  const xmin = q4 ? -6 : 0, xmax = 6, ymin = q4 ? -4 : 0, ymax = q4 ? 4 : 6;
+  const CELL = q4 ? 22 : 29;
+  const gw = (xmax - xmin) * CELL, gh = (ymax - ymin) * CELL;
+  const padL = 40, padR = 22, padT = 16, padB = 30;
+  const panelW = gw + padL + padR, panelH = gh + padT + padB;
+  const panelX = (W - panelW) / 2, panelY = (H - panelH) / 2;
+  const OX = panelX + padL - xmin * CELL, OY = panelY + padT + ymax * CELL;
+  const P = (x: number, y: number): [number, number] => [OX + x * CELL, OY - y * CELL];
+  const el: ReactNode[] = [];
 
-function CoordDiagram({ variant }: { variant: "axes" | "plot" | "read" | "order" | "line" }) {
-  const H = 180, W = 300;
-  const o = cg(0, 0);
+  // panel — the coordinate system reads as its own crisp surface
+  el.push(<rect key="panel" x={panelX} y={panelY} width={panelW} height={panelH} rx={14} fill={CG_PANEL} stroke={CG_PANELB} strokeWidth={2} />);
+  // grid
+  for (let x = xmin; x <= xmax; x++) el.push(<line key={`gv${x}`} x1={P(x, ymin)[0]} y1={P(x, ymin)[1]} x2={P(x, ymax)[0]} y2={P(x, ymax)[1]} stroke={CG_GRID} strokeWidth={x === 0 ? 0 : 1.2} />);
+  for (let y = ymin; y <= ymax; y++) el.push(<line key={`gh${y}`} x1={P(xmin, y)[0]} y1={P(xmin, y)[1]} x2={P(xmax, y)[0]} y2={P(xmax, y)[1]} stroke={CG_GRID} strokeWidth={y === 0 ? 0 : 1.2} />);
+  // axes (bold) + arrowheads
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => {
+    el.push(<line key={`ax${x1}${y1}${x2}${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={CG_INK} strokeWidth={2.6} strokeLinecap="round" />);
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
+    el.push(<polygon key={`ah${x1}${y1}${x2}${y2}`} points={`${x2},${y2} ${x2 - ux * 9 + px * 5},${y2 - uy * 9 + py * 5} ${x2 - ux * 9 - px * 5},${y2 - uy * 9 - py * 5}`} fill={CG_INK} />);
+  };
+  arrow(P(xmin, 0)[0] - (q4 ? 8 : 0), P(0, 0)[1], P(xmax, 0)[0] + 12, P(0, 0)[1]);   // x-axis →
+  arrow(P(0, ymin)[0], P(0, ymin)[1] + (q4 ? 8 : 0), P(0, 0)[0], P(0, ymax)[1] - 12); // y-axis ↑
+  if (q4) { arrow(P(0, 0)[0], P(0, 0)[1], P(xmin, 0)[0] - 12, P(0, 0)[1]); arrow(P(0, 0)[0], P(0, 0)[1], P(0, 0)[0], P(0, ymax)[1]); } // negatives get the reverse arrows drawn under
+  // numerals — OUTSIDE the plane
+  const step = q4 ? 2 : 1;
+  for (let x = xmin; x <= xmax; x += 1) { if (x === 0 || (q4 && x % step !== 0)) continue; el.push(<text key={`nx${x}`} x={P(x, 0)[0]} y={P(x, ymin)[1] + 16} textAnchor="middle" fontSize={11} fontWeight={700} fill={CG_NUM}>{x}</text>); }
+  for (let y = ymin; y <= ymax; y += 1) { if (y === 0 || (q4 && y % step !== 0)) continue; el.push(<text key={`ny${y}`} x={P(xmin, 0)[0] - 12} y={P(0, y)[1] + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill={CG_NUM}>{y}</text>); }
+  el.push(<text key="o0" x={P(0, 0)[0] - 12} y={P(0, ymin)[1] + 16} textAnchor="middle" fontSize={11} fontWeight={800} fill={CG_INK}>0</text>);
+  el.push(<text key="xl" x={P(xmax, 0)[0] + 16} y={P(0, 0)[1] + 4} textAnchor="start" fontSize={13} fontWeight={800} fontStyle="italic" fill={CG_INK}>x</text>);
+  el.push(<text key="yl" x={P(0, ymax)[0] + 6} y={P(0, ymax)[1] - 8} textAnchor="middle" fontSize={13} fontWeight={800} fontStyle="italic" fill={CG_INK}>y</text>);
+
+  const dash = (a: [number, number], b: [number, number], c: string, key: string, delay = 0) =>
+    el.push(<g key={key} style={fx("ld-flow", delay)}><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth={3.5} strokeDasharray="6 5" strokeLinecap="round" /></g>);
+  const pin = (x: number, y: number, c: string, label: string | undefined, delay: number, key: string) => {
+    const [px, py] = P(x, y);
+    el.push(<g key={key} style={fx("ld-pop", delay)}>
+      <circle cx={px} cy={py} r={9} fill="#fff" />
+      <circle cx={px} cy={py} r={6.5} fill={c} stroke={CG_INK} strokeWidth={2} />
+      {label && <text x={px + 11} y={py - 9} textAnchor="start" fontSize={13} fontWeight={800} fill={c} fontFamily="ui-monospace, monospace">{label}</text>}
+    </g>);
+  };
+  const lab = (x: number, y: number, t: string, c: string, key: string, delay = 0.5, anchor: "start" | "middle" | "end" = "middle") =>
+    el.push(<text key={key} x={x} y={y} textAnchor={anchor} fontSize={12} fontWeight={800} fill={c} style={fx("ld-rise", delay)}>{t}</text>);
+
+  if (variant === "axes") { pin(0, 0, CG_INK, "(0, 0)", 0.3, "o"); lab((P(xmax, 0)[0] + P(0, 0)[0]) / 2, P(xmax, 0)[1] + 28, "across  →  the x-axis", CG_INK, "cx", 0.5); }
+  if (variant === "origin") { pin(0, 0, CG_TEAL, "origin (0, 0)", 0.3, "o"); }
+  if (variant === "plot") {
+    dash(P(0, 0), P(3, 0), CG_TEAL, "d1", 0.15); lab((P(0, 0)[0] + P(3, 0)[0]) / 2, P(3, 0)[1] - 8, "3 across", CG_TEAL, "l1", 0.5);
+    dash(P(3, 0), P(3, 2), CG_TEAL, "d2", 0.45); lab(P(3, 1)[0] + 34, P(3, 1)[1] + 4, "then 2 up", CG_TEAL, "l2", 0.7, "start");
+    pin(3, 2, CG_TEAL, "(3, 2)", 0.9, "p");
+  }
+  if (variant === "read") {
+    dash(P(5, 4), P(5, 0), CG_CORAL, "d1", 0.25); dash(P(5, 4), P(0, 4), CG_CORAL, "d2", 0.45);
+    el.push(<circle key="hx" cx={P(5, 0)[0]} cy={P(5, 0)[1] + 12} r={10} fill="none" stroke={CG_CORAL} strokeWidth={2} style={fx("ld-pop", 0.6)} />);
+    el.push(<circle key="hy" cx={P(0, 0)[0] - 12} cy={P(0, 4)[1]} r={10} fill="none" stroke={CG_CORAL} strokeWidth={2} style={fx("ld-pop", 0.7)} />);
+    pin(5, 4, CG_GOLD, undefined, 0.1, "p");
+    el.push(<text key="q" x={P(5, 4)[0]} y={P(5, 4)[1] - 13} textAnchor="middle" fontSize={15} fontWeight={900} fill={CG_GOLDD} style={fx("ld-pop", 0.2)}>?</text>);
+  }
+  if (variant === "order") {
+    pin(5, 3, CG_TEAL, "(5, 3)", 0.2, "a"); pin(3, 5, CG_CORAL, "(3, 5)", 0.45, "b");
+    el.push(<text key="ne" x={P(1, 5)[0]} y={P(1, 5)[1]} textAnchor="middle" fontSize={22} fontWeight={900} fill={CG_INK} style={fx("ld-pop", 0.75)}>≠</text>);
+  }
+  if (variant === "line") {
+    const [tx, ty] = P(4, ymax), [bx, by] = P(4, 0);
+    el.push(<g key="band" style={fx("ld-rise", 0.15)}><rect x={bx - 12} y={ty} width={24} height={by - ty} rx={7} fill={CG_GOLD} opacity={0.28} /></g>);
+    [1, 2, 3, 4, 5, 6].forEach((y) => pin(4, y, CG_GOLD, undefined, 0.3 + y * 0.05, `d${y}`));
+    lab(bx + 24, P(4, 3)[1] + 4, "x = 4", CG_GOLDD, "l", 0.75, "start");
+    void tx; void by;
+  }
+  if (variant === "rect") {
+    const pts: [number, number][] = [[2, 2], [5, 2], [5, 5]];
+    pts.forEach((c, i) => { const a = P(c[0], c[1]), b = P(pts[(i + 1) % 3][0], pts[(i + 1) % 3][1]); if (i < 2) dash(a, b, CG_TEAL, `e${i}`, 0.2 + i * 0.2); });
+    dash(P(5, 5), P(2, 5), CG_GOLD, "e2", 0.6); dash(P(2, 5), P(2, 2), CG_GOLD, "e3", 0.75);
+    pts.forEach((c, i) => pin(c[0], c[1], CG_TEAL, `(${c[0]}, ${c[1]})`, 0.2 + i * 0.15, `p${i}`));
+    el.push(<circle key="q" cx={P(2, 5)[0]} cy={P(2, 5)[1]} r={8} fill="none" stroke={CG_GOLD} strokeWidth={2.4} strokeDasharray="3 3" style={fx("ld-pop", 0.9)} />);
+  }
+  if (variant === "route") {
+    const stops: [number, number][] = [[1, 1], [1, 4], [5, 4]];
+    stops.forEach((c, i) => { if (i) { const a = P(stops[i - 1][0], stops[i - 1][1]); dash(a, P(c[0], c[1]), CG_TEAL, `r${i}`, 0.2 + i * 0.2); } });
+    stops.forEach((c, i) => pin(c[0], c[1], CG_TEAL, `(${c[0]}, ${c[1]})`, 0.2 + i * 0.15, `p${i}`));
+  }
+  if (variant === "quadrants") {
+    const tint = (x: number, y: number, k: string) => el.push(<rect key={k} x={P(Math.min(x, 0), Math.max(y, 0))[0]} y={P(Math.min(x, 0), Math.max(y, 0))[1]} width={xmax * CELL} height={ymax * CELL} fill={CG_TEAL} opacity={0.05} />);
+    lab(P(3, 2)[0], P(3, 2)[1], "I  (+, +)", CG_INK, "q1", 0.3); lab(P(-3, 2)[0], P(-3, 2)[1], "II  (−, +)", CG_INK, "q2", 0.4);
+    lab(P(-3, -2)[0], P(-3, -2)[1], "III  (−, −)", CG_INK, "q3", 0.5); lab(P(3, -2)[0], P(3, -2)[1], "IV  (+, −)", CG_INK, "q4", 0.6);
+    void tint;
+  }
+  if (variant === "negative") {
+    dash(P(0, 0), P(-4, 0), CG_TEAL, "d1", 0.15); lab((P(0, 0)[0] + P(-4, 0)[0]) / 2, P(-4, 0)[1] + 20, "4 west", CG_TEAL, "l1", 0.5);
+    dash(P(-4, 0), P(-4, 2), CG_TEAL, "d2", 0.45); lab(P(-4, 1)[0] - 8, P(-4, 1)[1] + 4, "2 up", CG_TEAL, "l2", 0.7, "end");
+    pin(-4, 2, CG_TEAL, "(−4, 2)", 0.9, "p");
+  }
+  if (variant === "reflect") {
+    el.push(<line key="mir" x1={P(0, ymax)[0]} y1={P(0, ymax)[1]} x2={P(0, ymin)[0]} y2={P(0, ymin)[1]} stroke={CG_CORAL} strokeWidth={2.5} strokeDasharray="5 4" style={fx("ld-rise", 0.1)} />);
+    dash(P(3, 3), P(-3, 3), CG_CORAL, "d", 0.45);
+    pin(3, 3, CG_TEAL, undefined, 0.3, "a"); pin(-3, 3, CG_CORAL, undefined, 0.6, "b");
+    lab(P(3, 3)[0] + 12, P(3, 3)[1] - 9, "(3, 3)", CG_TEAL, "la", 0.4, "start");
+    lab(P(-3, 3)[0] - 12, P(-3, 3)[1] - 9, "(−3, 3)", CG_CORAL, "lb", 0.7, "end");
+    lab(P(0, ymax)[0] + 4, P(0, ymax)[1] - 4, "mirror", CG_CORAL, "lm", 0.2, "start");
+  }
+  if (variant === "distance") {
+    el.push(<line key="seg" x1={P(-4, 2)[0]} y1={P(-4, 2)[1]} x2={P(5, 2)[0]} y2={P(5, 2)[1]} stroke={CG_TEAL} strokeWidth={3.5} style={fx("ld-flow", 0.2)} />);
+    pin(-4, 2, CG_TEAL, undefined, 0.3, "a"); pin(5, 2, CG_TEAL, undefined, 0.5, "b");
+    lab(P(-4, 2)[0], P(-4, 2)[1] + 20, "(−4, 2)", CG_TEAL, "la", 0.35);
+    lab(P(5, 2)[0], P(5, 2)[1] + 20, "(5, 2)", CG_TEAL, "lb", 0.55);
+    lab(P(0.5, 2)[0], P(0, 2)[1] - 11, "9 blocks", CG_GOLDD, "l", 0.7);
+  }
+
   return (
     <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
-        <g style={fx("ld-rise", 0)}><CgGrid across={variant === "axes"} up={variant === "axes"} /></g>
-        {variant === "axes" && <CgPin x={0} y={0} color={CG_INK} label="(0, 0)" delay={0.35} />}
-        {variant === "plot" && (() => {
-          const a = cg(3, 0), p = cg(3, 2);
-          return (
-            <>
-              <g style={fx("ld-flow", 0.15)}><line x1={o[0]} y1={o[1]} x2={a[0]} y2={a[1]} stroke={CG_TEAL} strokeWidth={3.5} strokeDasharray="6 5" strokeLinecap="round" /></g>
-              <text x={(o[0] + a[0]) / 2} y={o[1] - 7} textAnchor="middle" fontSize={11} fontWeight={800} fill={CG_TEAL} style={fx("ld-rise", 0.5)}>3 across</text>
-              <g style={fx("ld-flow", 0.45)}><line x1={a[0]} y1={a[1]} x2={p[0]} y2={p[1]} stroke={CG_TEAL} strokeWidth={3.5} strokeDasharray="6 5" strokeLinecap="round" /></g>
-              <text x={p[0] + 9} y={(a[1] + p[1]) / 2 + 4} textAnchor="start" fontSize={11} fontWeight={800} fill={CG_TEAL} style={fx("ld-rise", 0.7)}>then 2 up</text>
-              <CgPin x={3} y={2} label="(3, 2)" delay={0.85} />
-            </>
-          );
-        })()}
-        {variant === "read" && (() => {
-          const p = cg(6, 4), xa = cg(6, 0), ya = cg(0, 4);
-          return (
-            <>
-              <g style={fx("ld-flow", 0.2)}><line x1={p[0]} y1={p[1]} x2={xa[0]} y2={xa[1]} stroke={CG_CORAL} strokeWidth={3} strokeDasharray="5 5" /></g>
-              <g style={fx("ld-flow", 0.4)}><line x1={p[0]} y1={p[1]} x2={ya[0]} y2={ya[1]} stroke={CG_CORAL} strokeWidth={3} strokeDasharray="5 5" /></g>
-              <text x={xa[0]} y={xa[1] - 6} textAnchor="middle" fontSize={11} fontWeight={800} fill={CG_CORAL} style={fx("ld-rise", 0.6)}>down → 6</text>
-              <text x={ya[0] + 5} y={ya[1] - 6} textAnchor="start" fontSize={11} fontWeight={800} fill={CG_CORAL} style={fx("ld-rise", 0.72)}>across → 4</text>
-              <CgPin x={6} y={4} color={CG_GOLD} label="?" delay={0.1} />
-            </>
-          );
-        })()}
-        {variant === "order" && (
-          <>
-            <CgPin x={5} y={3} color={CG_TEAL} label="(5, 3)" delay={0.2} />
-            <CgPin x={3} y={5} color={CG_CORAL} label="(3, 5)" delay={0.45} />
-            <text x={cg(7, 4)[0]} y={cg(7, 4)[1] + 7} textAnchor="middle" fontSize={22} fontWeight={900} fill={CG_INK} style={fx("ld-pop", 0.75)}>≠</text>
-          </>
-        )}
-        {variant === "line" && (() => {
-          const top = cg(4, CGNY), bot = cg(4, 0);
-          return (
-            <>
-              <g style={fx("ld-rise", 0.15)}><rect x={bot[0] - 10} y={top[1]} width={20} height={bot[1] - top[1]} rx={6} fill={CG_GOLD} opacity={0.3} /></g>
-              {[1, 2, 3, 4, 5, 6].map((y) => (<circle key={y} cx={cg(4, y)[0]} cy={cg(4, y)[1]} r={3.5} fill={CG_GOLD} stroke={CG_INK} strokeWidth={1.4} style={fx("ld-pop", 0.3 + y * 0.06)} />))}
-              <text x={bot[0]} y={top[1] - 5} textAnchor="middle" fontSize={11} fontWeight={800} fill={CG_GOLDD} style={fx("ld-rise", 0.75)}>"4" = one whole street</text>
-            </>
-          );
-        })()}
+        <g style={fx("ld-rise", 0)}>{el}</g>
       </svg>
     </Frame>
   );
@@ -1616,10 +1662,17 @@ function CoordDiagram({ variant }: { variant: "axes" | "plot" | "read" | "order"
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
   "coord-axes": () => <CoordDiagram variant="axes" />,
+  "coord-origin": () => <CoordDiagram variant="origin" />,
   "coord-plot": () => <CoordDiagram variant="plot" />,
   "coord-read": () => <CoordDiagram variant="read" />,
   "coord-order": () => <CoordDiagram variant="order" />,
   "coord-line": () => <CoordDiagram variant="line" />,
+  "coord-rect": () => <CoordDiagram variant="rect" />,
+  "coord-route": () => <CoordDiagram variant="route" />,
+  "coord-quadrants": () => <CoordDiagram variant="quadrants" />,
+  "coord-negative": () => <CoordDiagram variant="negative" />,
+  "coord-reflect": () => <CoordDiagram variant="reflect" />,
+  "coord-distance": () => <CoordDiagram variant="distance" />,
   "equiv-recut": EquivRecutDiagram,
   "unit-fraction": UnitFractionDiagram,
   "equal-vs-unequal": EqualVsUnequalDiagram,
