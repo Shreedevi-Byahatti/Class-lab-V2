@@ -42,6 +42,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/prob/captain-coin.jpg",
+            "caption": "**Tomorrow your team plays.** Your captain calls the toss with this coin.",
+            "imageDescription": "A twelve-year-old team captain at the centre circle before kick-off, holding a single coin up to camera, uncertain.",
+            "say": "He has to decide whether to trust it. In a moment, so do you."
+          },
+          {
+            "type": "story",
             "caption": "**One coin. Eight tosses.**",
             "say": "Somebody tossed it eight times and wrote down what happened.",
             "figure": {
@@ -282,33 +289,6 @@
           },
           {
             "type": "question",
-            "caption": "Same bag — 4 red, 4 blue. What is P(green)?",
-            "options": [
-              {
-                "label": "0",
-                "correct": true,
-                "feedback": "No green balls, so 0 out of 8."
-              },
-              {
-                "label": "1",
-                "feedback": "1 means certain — there is not a single green ball."
-              },
-              {
-                "label": "1/8",
-                "feedback": "That would mean one green ball exists."
-              },
-              {
-                "label": "It can't be worked out.",
-                "feedback": "It can: count the greens."
-              }
-            ],
-            "reveal": "There are no green balls, so 0 out of 8. **P = 0**, and 0 means impossible.",
-            "concept": "theoretical-probability",
-            "level": "apply",
-            "objective": "Recognise an impossible event"
-          },
-          {
-            "type": "question",
             "caption": "Someone says the probability their team wins is **7/5**. What is wrong with that?",
             "options": [
               {
@@ -421,33 +401,6 @@
             "concept": "theoretical-probability",
             "level": "apply",
             "objective": "Use the complement rule"
-          },
-          {
-            "type": "question",
-            "caption": "What is P(yellow or red)?",
-            "options": [
-              {
-                "label": "3/8",
-                "correct": true,
-                "feedback": "1 yellow + 2 red = 3 favourable sectors."
-              },
-              {
-                "label": "2/8",
-                "feedback": "That is red on its own."
-              },
-              {
-                "label": "1/8",
-                "feedback": "That is yellow on its own."
-              },
-              {
-                "label": "3/4",
-                "feedback": "Sectors, not colours."
-              }
-            ],
-            "reveal": "1 yellow + 2 red = 3 favourable sectors out of 8.",
-            "concept": "theoretical-probability",
-            "level": "apply",
-            "objective": "Combine favourable outcomes"
           }
         ]
       },
@@ -476,11 +429,8 @@
             "type": "story",
             "caption": "Drop it. It lands **open-side up**, or **open-side down**. Two outcomes.",
             "say": "Before we drop it — what do you think?",
-            "figure": {
-              "kind": "probObject",
-              "object": "cap",
-              "label": "Two ways it can land."
-            }
+            "image": "/tiny/prob/cap-table.jpg",
+            "imageDescription": "A bottle cap on a classroom table, a hand just above it having let go, open side up."
           },
           {
             "type": "question",
@@ -616,6 +566,13 @@
             }
           },
           {
+            "type": "story",
+            "image": "/tiny/prob/phone-game.jpg",
+            "caption": "**A game app claims 40%.**",
+            "imageDescription": "A girl looking sceptically at a phone running a spin-to-win game with a 40% CHANCE TO WIN banner.",
+            "say": "Marcus plays one like it. He spins two hundred times."
+          },
+          {
             "type": "question",
             "caption": "An app claims you win on 15% of spins. Marcus spins 200 times. About how many wins should he expect?",
             "options": [
@@ -670,33 +627,6 @@
             "objective": "Judge whether a gap is big enough to matter"
           },
           {
-            "type": "question",
-            "caption": "A spinner has P(green) = 1/4. In 320 spins, about how many greens?",
-            "options": [
-              {
-                "label": "About 80",
-                "correct": true,
-                "feedback": "1/4 × 320 = 80."
-              },
-              {
-                "label": "About 4",
-                "feedback": "1/4 is the probability, not the count."
-              },
-              {
-                "label": "About 320",
-                "feedback": "That is every spin."
-              },
-              {
-                "label": "About 40",
-                "feedback": "That is an eighth."
-              }
-            ],
-            "reveal": "1/4 × 320 = **80**.",
-            "concept": "expected-frequency",
-            "level": "apply",
-            "objective": "Predict how many times in N tries"
-          },
-          {
             "type": "concept",
             "explainer": {
               "term": "That feeling is correct 🔍",
@@ -731,6 +661,13 @@
         "title": "Same spinner, three answers",
         "body": "Nothing changes between the runs. The answers change anyway.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/lab-bench.jpg",
+            "caption": "**This time we know the truth.**",
+            "imageDescription": "Two twelve-year-olds at a school science bench working a freestanding spinner rig, a tally notebook beside it.",
+            "say": "A spinner we set ourselves. If we already know the answer, we can measure how far an honest experiment strays from it."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -974,18 +911,8 @@
               "points": [
                 "Mathematicians call it the **Law of Large Numbers**",
                 "You do not need the name. You need the idea.",
-                "Off by 100 never happened today. Not once."
-              ]
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "And that is why it matters 💡",
-              "text": "Because we now know how much a **truthful** spinner wobbles, we can recognise a result that is wobbling too much to be honest.",
-              "points": [
-                "A truthful claim misses by a knowable amount",
-                "That amount is now our measuring stick"
+                "Off by 100 never happened today. Not once.",
+                "And because we know how much a **truthful** spinner wobbles, we can spot one that wobbles too much to be honest"
               ]
             }
           }
@@ -1039,6 +966,13 @@
         "title": "Design your own carnival game",
         "body": "You choose the probability. Then you live with what it does.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/the-booth.jpg",
+            "caption": "**Your booth. Your number.**",
+            "imageDescription": "A school carnival at dusk: a hand-painted spin-to-win booth with a prize wheel, prize rack, cash tin and a queue of children.",
+            "say": "School carnival. Players pay a dollar to spin your wheel. You decide how much of it wins."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -1136,11 +1070,8 @@
             "type": "story",
             "caption": "Now we run it backwards. 🔒",
             "say": "Until now I told you the spinner and you predicted the results. This time the spinner is in a sealed box.",
-            "figure": {
-              "kind": "probObject",
-              "object": "sealedBox",
-              "label": "The setting is inside. You do not get to see it."
-            }
+            "image": "/tiny/prob/sealed-box.jpg",
+            "imageDescription": "A taped grey box on a classroom desk with a crank on one side, a hand on the crank."
           },
           {
             "type": "question",
@@ -1445,10 +1376,8 @@
             "type": "story",
             "caption": "Two companies. The same claim: **40% chance to win a gem, every spin.**",
             "say": "A consumer group tested both. The evidence comes out a row at a time, smallest sample first.",
-            "figure": {
-              "kind": "probObject",
-              "object": "twoClaims"
-            }
+            "image": "/tiny/prob/two-shops.jpg",
+            "imageDescription": "Two near-identical arcade shopfronts side by side at dusk, GEMSPIN and LUCKYDROP, each with a 40% CHANCE TO WIN poster."
           },
           {
             "type": "question",
@@ -1559,6 +1488,13 @@
             "objective": "Judge a claim against measured variation"
           },
           {
+            "type": "story",
+            "image": "/tiny/prob/cousin-arcade.jpg",
+            "caption": "**Your cousin has $20.**",
+            "imageDescription": "A small boy in an arcade holding out a folded twenty-dollar note in both hands, looking up hopefully.",
+            "say": "He wants to spend it on one of these two games, and he is asking you which."
+          },
+          {
             "type": "question",
             "caption": "Your younger cousin has $20 for one of these games. Which do you tell them to play — and would you have said the same after only 20 plays?",
             "options": [
@@ -1590,7 +1526,7 @@
             "caption": "Which sentence could you say to LuckyDrop that a manager could not wave away?",
             "options": [
               {
-                "label": "\"Across 1,000 plays your game won 287 times. A 40% claim predicts about 400, and honest 40% spinners we tested missed by 9, 14 and 3. Being off by 113 is far more than chance explains, so the data don't support your claim.\"",
+                "label": "\"Across 1,000 plays you won 287 times. Your 40% claim predicts about 400, and honest 40% spinners missed by 9, 14 and 3. Being off by 113 is far more than chance explains.\"",
                 "correct": true,
                 "feedback": "A number, the trial count, and a comparison. That is evidence."
               },
@@ -1758,10 +1694,8 @@
             "type": "story",
             "caption": "One last thing before you go.",
             "say": "I flip a coin and roll a die at the same time. What is the chance of heads AND a 6?",
-            "figure": {
-              "kind": "probObject",
-              "object": "coinAndDie"
-            }
+            "image": "/tiny/prob/coin-and-die.jpg",
+            "imageDescription": "A silver coin and a single die side by side on a dark table, lit dramatically."
           },
           {
             "type": "concept",
