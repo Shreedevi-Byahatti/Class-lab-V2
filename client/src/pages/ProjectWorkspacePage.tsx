@@ -2263,7 +2263,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

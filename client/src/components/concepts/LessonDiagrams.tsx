@@ -1518,9 +1518,106 @@ function CountPartsDiagram() {
   );
 }
 
+/* ─── coordinate geometry (G5 "Meet Me Here"): first-quadrant city grid ──────
+ *  A coded coordinate plane in the warm coord-board palette, so the teaching
+ *  beat SHOWS across-then-up instead of describing it. One component, five
+ *  variants: the two axes, plotting (3,2), reading a point back, order-matters
+ *  (5,3)≠(3,5), and "one number names a whole line". */
+const CG_INK = "#2e2116", CG_TEAL = "#1f9e86", CG_CORAL = "#e0603c", CG_GOLD = "#f0b429", CG_GOLDD = "#b0801f", CG_GRID = "#cbb994";
+const CGC = 30, CGX0 = 60, CGY0 = 202, CGNX = 10, CGNY = 6;
+const cg = (x: number, y: number): [number, number] => [CGX0 + x * CGC, CGY0 - y * CGC];
+
+/** the bare grid + labelled, arrow-headed axes shared by every coord diagram */
+function CgGrid({ across, up }: { across?: boolean; up?: boolean }) {
+  const els: ReactNode[] = [];
+  for (let x = 1; x <= CGNX; x++) els.push(<line key={`v${x}`} x1={cg(x, 0)[0]} y1={cg(0, 0)[1]} x2={cg(x, 0)[0]} y2={cg(0, CGNY)[1]} stroke={CG_GRID} strokeWidth={1} opacity={0.45} />);
+  for (let y = 1; y <= CGNY; y++) els.push(<line key={`h${y}`} x1={cg(0, 0)[0]} y1={cg(0, y)[1]} x2={cg(CGNX, 0)[0]} y2={cg(0, y)[1]} stroke={CG_GRID} strokeWidth={1} opacity={0.45} />);
+  const o = cg(0, 0), xr = cg(CGNX, 0), yt = cg(0, CGNY);
+  els.push(<line key="ax" x1={o[0]} y1={o[1]} x2={xr[0] + 14} y2={o[1]} stroke={CG_INK} strokeWidth={3} strokeLinecap="round" />);
+  els.push(<polygon key="axh" points={`${xr[0] + 24},${o[1]} ${xr[0] + 12},${o[1] - 6} ${xr[0] + 12},${o[1] + 6}`} fill={CG_INK} />);
+  els.push(<line key="ay" x1={o[0]} y1={o[1]} x2={o[0]} y2={yt[1] - 14} stroke={CG_INK} strokeWidth={3} strokeLinecap="round" />);
+  els.push(<polygon key="ayh" points={`${o[0]},${yt[1] - 24} ${o[0] - 6},${yt[1] - 12} ${o[0] + 6},${yt[1] - 12}`} fill={CG_INK} />);
+  for (let x = 1; x <= CGNX; x++) els.push(<text key={`vx${x}`} x={cg(x, 0)[0]} y={o[1] + 18} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={SUB}>{x}</text>);
+  for (let y = 1; y <= CGNY; y++) els.push(<text key={`vy${y}`} x={o[0] - 12} y={cg(0, y)[1] + 4} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={SUB}>{y}</text>);
+  els.push(<text key="o0" x={o[0] - 12} y={o[1] + 18} textAnchor="middle" fontSize={12} fontWeight={800} fill={CG_INK}>0</text>);
+  if (across) els.push(<text key="axl" x={xr[0] + 2} y={o[1] - 12} textAnchor="end" fontSize={13} fontWeight={800} fill={CG_INK}>across (x-axis)</text>);
+  if (up) els.push(<text key="ayl" x={o[0] + 12} y={yt[1] + 2} textAnchor="start" fontSize={13} fontWeight={800} fill={CG_INK}>up (y-axis)</text>);
+  return <g>{els}</g>;
+}
+
+function CgPin({ x, y, color = CG_TEAL, label, delay = 0 }: { x: number; y: number; color?: string; label?: string; delay?: number }) {
+  const [px, py] = cg(x, y);
+  return (
+    <g style={fx("ld-pop", delay)}>
+      <circle cx={px} cy={py} r={7.5} fill={color} stroke={CG_INK} strokeWidth={2} />
+      <circle cx={px} cy={py} r={2.5} fill="#fff" />
+      {label && <text x={px + 11} y={py - 9} fontSize={13} fontWeight={800} fill={CG_INK} fontFamily="ui-monospace, monospace">{label}</text>}
+    </g>
+  );
+}
+
+function CoordDiagram({ variant }: { variant: "axes" | "plot" | "read" | "order" | "line" }) {
+  const H = 240;
+  const o = cg(0, 0);
+  return (
+    <Frame w={500} h={H}>
+      <svg viewBox={`0 0 500 ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}><CgGrid across={variant === "axes"} up={variant === "axes"} /></g>
+        {variant === "axes" && <CgPin x={0} y={0} color={CG_INK} label="(0, 0)" delay={0.35} />}
+        {variant === "plot" && (() => {
+          const a = cg(3, 0), p = cg(3, 2);
+          return (
+            <>
+              <g style={fx("ld-flow", 0.15)}><line x1={o[0]} y1={o[1]} x2={a[0]} y2={a[1]} stroke={CG_TEAL} strokeWidth={4} strokeDasharray="7 6" strokeLinecap="round" /></g>
+              <text x={(o[0] + a[0]) / 2} y={o[1] + 32} textAnchor="middle" fontSize={13} fontWeight={800} fill={CG_TEAL} style={fx("ld-rise", 0.5)}>3 across</text>
+              <g style={fx("ld-flow", 0.45)}><line x1={a[0]} y1={a[1]} x2={p[0]} y2={p[1]} stroke={CG_TEAL} strokeWidth={4} strokeDasharray="7 6" strokeLinecap="round" /></g>
+              <text x={p[0] + 12} y={(a[1] + p[1]) / 2 + 4} textAnchor="start" fontSize={13} fontWeight={800} fill={CG_TEAL} style={fx("ld-rise", 0.7)}>then 2 up</text>
+              <CgPin x={3} y={2} label="(3, 2)" delay={0.85} />
+            </>
+          );
+        })()}
+        {variant === "read" && (() => {
+          const p = cg(6, 4), xa = cg(6, 0), ya = cg(0, 4);
+          return (
+            <>
+              <g style={fx("ld-flow", 0.2)}><line x1={p[0]} y1={p[1]} x2={xa[0]} y2={xa[1]} stroke={CG_CORAL} strokeWidth={3.5} strokeDasharray="6 6" /></g>
+              <g style={fx("ld-flow", 0.4)}><line x1={p[0]} y1={p[1]} x2={ya[0]} y2={ya[1]} stroke={CG_CORAL} strokeWidth={3.5} strokeDasharray="6 6" /></g>
+              <CgPin x={6} y={4} color={CG_GOLD} label="?" delay={0.1} />
+              <text x={xa[0]} y={xa[1] + 32} textAnchor="middle" fontSize={12.5} fontWeight={800} fill={CG_CORAL} style={fx("ld-rise", 0.6)}>down → 6</text>
+              <text x={ya[0] - 8} y={ya[1] - 9} textAnchor="start" fontSize={12.5} fontWeight={800} fill={CG_CORAL} style={fx("ld-rise", 0.72)}>across → 4</text>
+            </>
+          );
+        })()}
+        {variant === "order" && (
+          <>
+            <CgPin x={5} y={3} color={CG_TEAL} label="(5, 3)" delay={0.2} />
+            <CgPin x={3} y={5} color={CG_CORAL} label="(3, 5)" delay={0.45} />
+            <text x={cg(8, 5)[0]} y={cg(8, 5)[1] + 8} textAnchor="middle" fontSize={24} fontWeight={900} fill={CG_INK} style={fx("ld-pop", 0.75)}>≠</text>
+          </>
+        )}
+        {variant === "line" && (() => {
+          const top = cg(4, CGNY), bot = cg(4, 0);
+          return (
+            <>
+              <g style={fx("ld-rise", 0.15)}><rect x={bot[0] - 11} y={top[1]} width={22} height={bot[1] - top[1]} rx={7} fill={CG_GOLD} opacity={0.3} /></g>
+              {[1, 2, 3, 4, 5, 6].map((y) => (<circle key={y} cx={cg(4, y)[0]} cy={cg(4, y)[1]} r={4} fill={CG_GOLD} stroke={CG_INK} strokeWidth={1.5} style={fx("ld-pop", 0.3 + y * 0.06)} />))}
+              <text x={bot[0]} y={bot[1] + 32} textAnchor="middle" fontSize={12.5} fontWeight={800} fill={CG_GOLDD} style={fx("ld-rise", 0.75)}>"4" alone = a whole street</text>
+            </>
+          );
+        })()}
+      </svg>
+    </Frame>
+  );
+}
+
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "coord-axes": () => <CoordDiagram variant="axes" />,
+  "coord-plot": () => <CoordDiagram variant="plot" />,
+  "coord-read": () => <CoordDiagram variant="read" />,
+  "coord-order": () => <CoordDiagram variant="order" />,
+  "coord-line": () => <CoordDiagram variant="line" />,
   "equiv-recut": EquivRecutDiagram,
   "unit-fraction": UnitFractionDiagram,
   "equal-vs-unequal": EqualVsUnequalDiagram,

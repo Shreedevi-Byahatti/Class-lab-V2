@@ -43,6 +43,7 @@
             "type": "concept",
             "explainer": {
               "term": "What you'll learn 🎯",
+              "diagram": "coord-plot",
               "text": "A grid gives every corner on a map its own pair of numbers.",
               "points": [
                 "Across first, then up",
@@ -117,6 +118,7 @@
             "type": "concept",
             "explainer": {
               "term": "A map is two number lines 📏",
+              "diagram": "coord-axes",
               "text": "One number line runs **across** the bottom — the **across line (x-axis)**. Another runs **up** the side — the **up line (y-axis)**.",
               "points": [
                 "Across line = **x-axis**",
@@ -128,6 +130,7 @@
             "type": "concept",
             "explainer": {
               "term": "One number names a whole line 📐",
+              "diagram": "coord-line",
               "text": "Say only \"4\" and you have named a whole street running up the map — every corner along it. To pick ONE corner you still need the second number.",
               "points": [
                 "\"4\" alone = a whole line",
@@ -173,6 +176,7 @@
             "type": "concept",
             "explainer": {
               "term": "Where they cross is **(0, 0)** 🎯",
+              "diagram": "coord-axes",
               "text": "The x-axis and the y-axis meet at the **origin**. Every reference counts from there.",
               "points": [
                 "The origin is written **(0, 0)**",
@@ -184,6 +188,7 @@
             "type": "concept",
             "explainer": {
               "term": "Example: the café at (3, 2)",
+              "diagram": "coord-plot",
               "text": "Go **across 3** on the x-axis, then **up 2** on the y-axis. The two numbers together are an **ordered pair**, written (3, 2).",
               "points": [
                 "First number = across (**x**)",
@@ -227,6 +232,7 @@
             "type": "concept",
             "explainer": {
               "term": "Reading a point 🔎",
+              "diagram": "coord-read",
               "text": "Drop straight **down** from the point to the x-axis for the first number. Go straight **across** to the y-axis for the second.",
               "points": [
                 "Down to the x-axis → the across number",
@@ -425,6 +431,7 @@
             "type": "concept",
             "explainer": {
               "term": "(5, 3) is not (3, 5)",
+              "diagram": "coord-order",
               "text": "(5, 3) is **across 5, up 3**. (3, 5) is **across 3, up 5**. Two different corners of the city.",
               "points": [
                 "Same two digits, different order",
