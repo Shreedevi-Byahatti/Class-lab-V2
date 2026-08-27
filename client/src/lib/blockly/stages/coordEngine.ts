@@ -289,12 +289,12 @@ const CM_ROOFS: [string, string, string][] = [
 ];
 const cmHash = (a: number, b: number) => { const s = Math.sin((a + 41.3) * 12.9898 + (b + 7.7) * 78.233) * 43758.5453; return s - Math.floor(s); };
 
-function drawCityLots(g: Element, minX = XMIN, minY = YMIN) {
+function drawCityLots(g: Element, minX = XMIN, minY = YMIN, maxX = XMAX, maxY = YMAX) {
   const add = (t: string, a: Record<string, unknown>) => g.appendChild(el(t, a as Record<string, unknown>));
   add("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: CM_PAVE });
-  for (let bx = minX; bx <= XMAX - 1; bx += 3)
-    for (let by = minY; by <= YMAX - 1; by += 3) {
-      const ex = Math.min(bx + 2, XMAX), ey = Math.min(by + 2, YMAX);
+  for (let bx = minX; bx <= maxX - 1; bx += 3)
+    for (let by = minY; by <= maxY - 1; by += 3) {
+      const ex = Math.min(bx + 2, maxX), ey = Math.min(by + 2, maxY);
       const x = gx(bx), y = gy(ey), w = gx(ex) - gx(bx), h = gy(by) - gy(ey);
       if (cmHash(bx, by) < 0.28) {
         add("rect", { x: x + 5, y: y + 5, width: w - 10, height: h - 10, rx: 13, fill: CM_GRASS, stroke: CM_GRASS_D, "stroke-width": 3 });
@@ -353,9 +353,15 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   };
 
   const board = q<SVGSVGElement>("#cgBoard")!;
-  // crop the view to the first quadrant for Grade 5 (one unit of margin for the
-  // axis labels, matching the four-quadrant board's own margin)
-  if (Q1) board.setAttribute("viewBox", `${gx(0) - U} ${gy(YMAX) - U} ${(XMAX + 2) * U} ${(YMAX + 2) * U}`);
+  // DISPLAY bounds — draw the grid/axes/numerals/city only over the ACTUALLY-USED
+  // range so the taught numbers fill the board (targets never exceed ~6; showing to
+  // x=12 wasted half the plane). gx/gy and every hit test still use the full
+  // XMIN..XMAX, so interaction + the misconception nudges are unchanged — this is
+  // draw-extent + framing only. `meet` keeps the whole cropped range visible.
+  const VXMIN = Q1 ? 0 : -7, VXMAX = Q1 ? 8 : 7, VYMIN = Q1 ? 0 : -5, VYMAX = Q1 ? 7 : 5;
+  const M = U * 0.75;
+  board.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  board.setAttribute("viewBox", `${gx(VXMIN) - M} ${gy(VYMAX) - M} ${(VXMAX - VXMIN) * U + 2 * M} ${(VYMAX - VYMIN) * U + 2 * M}`);
   const listeners: Array<[EventTarget, string, EventListener]> = [];
   const on = (t: EventTarget, ev: string, fn: EventListener) => { t.addEventListener(ev, fn); listeners.push([t, ev, fn]); };
 
@@ -380,24 +386,20 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   /* ---------- board build ---------- */
   function buildGround() {
     const g = q("#cgGround")!; g.innerHTML = "";
-    drawCityLots(g, Q1 ? 0 : XMIN, Q1 ? 0 : YMIN);
+    drawCityLots(g, VXMIN, VYMIN, VXMAX, VYMAX);
+    // faint underlay — the illustrated city is theme texture UNDER the lattice, so
+    // the crisp grid + axes + plot markers read first.
+    g.setAttribute("opacity", "0.3");
     const road = el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, class: "cg-roadway", id: "cgRoadbase" });
     g.appendChild(road);
   }
-  // In first-quadrant mode the plane is CROPPED, not rescaled: gx/gy and every hit
-  // test stay identical, so interaction and the misconception nudges are unchanged.
-  const QXMIN = Q1 ? 0 : XMIN, QYMIN = Q1 ? 0 : YMIN;
   function buildGrid() {
     const g = q("#cgGrid")!; g.innerHTML = "";
-    const x0 = gx(QXMIN) - U * 0.6, x1 = gx(XMAX) + U * 0.6, y0 = gy(YMAX) - U * 0.6, y1 = gy(QYMIN) + U * 0.6;
-    for (let x = QXMIN - 0.5; x <= XMAX + 0.5; x += 0.5) {
-      const minor = Math.abs(x - Math.round(x)) > 0.01;
-      g.appendChild(el("line", { x1: gx(x), y1: y0, x2: gx(x), y2: y1, class: "cg-gridline" + (minor ? " minor" : "") }));
-    }
-    for (let y = QYMIN - 0.5; y <= YMAX + 0.5; y += 0.5) {
-      const minor = Math.abs(y - Math.round(y)) > 0.01;
-      g.appendChild(el("line", { x1: x0, y1: gy(y), x2: x1, y2: gy(y), class: "cg-gridline" + (minor ? " minor" : "") }));
-    }
+    const x0 = gx(VXMIN) - U * 0.5, x1 = gx(VXMAX) + U * 0.5, y0 = gy(VYMAX) - U * 0.5, y1 = gy(VYMIN) + U * 0.5;
+    // integer gridlines only, over the displayed range — snapping is integer-only,
+    // so the half-unit minors just added clutter.
+    for (let x = VXMIN; x <= VXMAX; x++) g.appendChild(el("line", { x1: gx(x), y1: y0, x2: gx(x), y2: y1, class: "cg-gridline" }));
+    for (let y = VYMIN; y <= VYMAX; y++) g.appendChild(el("line", { x1: x0, y1: gy(y), x2: x1, y2: gy(y), class: "cg-gridline" }));
     const a = q("#cgAxes")!; a.innerHTML = "";
     const arrow = (x1_: number, y1_: number, x2_: number, y2_: number) => {
       a.appendChild(el("line", { x1: x1_, y1: y1_, x2: x2_, y2: y2_, class: "cg-axis" }));
@@ -406,13 +408,15 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
     };
     arrow(0, 0, x1 + 14, 0); arrow(0, 0, 0, y0 - 14);
     if (!Q1) { arrow(0, 0, x0 - 14, 0); arrow(0, 0, 0, y1 + 14); }
-    for (let x = QXMIN; x <= XMAX; x++) {
-      if (x === 0) { const z = el("text", { x: -17, y: -19, class: "cg-axlabel" }); z.textContent = "0"; a.appendChild(z); continue; }
-      const t = el("text", { x: gx(x), y: -19, class: "cg-axlabel" }); t.textContent = String(x); a.appendChild(t);
+    // numerals sit OUTSIDE the plane: x-labels below the x-axis, y-labels left of
+    // the y-axis — a clear margin instead of on top of the city.
+    for (let x = VXMIN; x <= VXMAX; x++) {
+      if (x === 0) { const z = el("text", { x: -20, y: 34, class: "cg-axlabel" }); z.textContent = "0"; a.appendChild(z); continue; }
+      const t = el("text", { x: gx(x), y: 34, class: "cg-axlabel" }); t.textContent = String(x); a.appendChild(t);
     }
-    for (let y = QYMIN; y <= YMAX; y++) {
+    for (let y = VYMIN; y <= VYMAX; y++) {
       if (y === 0) continue;
-      const t = el("text", { x: -19, y: gy(y), class: "cg-axlabel" }); t.textContent = String(y); a.appendChild(t);
+      const t = el("text", { x: -25, y: gy(y), class: "cg-axlabel" }); t.textContent = String(y); a.appendChild(t);
     }
   }
   function buildTray() {
@@ -934,8 +938,9 @@ const STYLE = `<style>
 .cg-root .cg-boardWrap{flex:1;position:relative;min-width:0;min-height:0}
 .cg-root .cg-board{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;cursor:crosshair}
 .cg-root .cg-board.shake{animation:cgShakeX .4s}
-.cg-root .cg-gridline{stroke:#d3d3d3;stroke-width:1.4;opacity:1}
-.cg-root .cg-gridline.minor{stroke:#eaeaea;stroke-width:1;opacity:1}
+.cg-root .cg-gridline{stroke:#c2bcae;stroke-width:1.5;opacity:1}
+.cg-root .cg-gridline.minor{stroke:#e2ddd2;stroke-width:1;opacity:1}
+.cg-root .cg-axlabel{paint-order:stroke;stroke:#fff;stroke-width:3.5px}
 .cg-root .cg-axis{stroke:#2e2116;stroke-width:4.5;stroke-linecap:round}
 .cg-root .cg-axlabel{font-weight:800;font-size:22px;fill:#2e2116;text-anchor:middle;dominant-baseline:middle}
 .cg-root #cgHover{fill:none;stroke:#8A5A2E;stroke-width:3.5;opacity:0;transition:opacity .12s}
