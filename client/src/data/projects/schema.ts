@@ -837,7 +837,7 @@ const ProbRound = z.object({
 
 const ProbabilityConfig = z
   .object({
-    scene: z.enum(["capDrop", "lab", "designer", "sealedBox", "twoCompanies"]),
+    scene: z.enum(["capDrop", "lab", "diceLab", "designer", "sealedBox", "twoCompanies"]),
     orderText: z.string().max(140).optional(),
 
     /* capDrop , the bottle cap. The child taps to drop; `drops` is how many taps,
@@ -847,6 +847,13 @@ const ProbabilityConfig = z
       trials: z.number().int().positive().max(1000),
       up: z.number().int().nonnegative().max(1000),
     }).refine((r) => r.up <= r.trials, { message: "revealSet: up cannot exceed trials" }).optional(),
+
+    /* diceLab , two dice and the 6x6 sample space. `target` is the sum being
+       counted (7 unless a lesson wants otherwise). The child taps the cells that
+       make it BEFORE any rolling, so the theoretical value is derived rather
+       than announced -- unlike the spinner, whose 70% could only be taken on
+       trust. `rounds[].blue` is the scripted number of hits. */
+    target: z.number().int().min(2).max(12).optional(),
 
     /* lab , the adjustable spinner. */
     pBlue: z.number().min(0).max(1).optional(),

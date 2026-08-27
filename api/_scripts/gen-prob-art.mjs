@@ -60,7 +60,7 @@ const JOBS = {
     "MEDIUM CLOSE-UP over a twelve-year-old girl's shoulder as she looks down at a phone held in both hands. On the screen is a colourful spin-to-win mobile game with a bright banner reading '40% CHANCE TO WIN'. Her expression is sceptical, unconvinced. The phone screen is LARGE in frame and readable. Warm indoor light, a blurred bedroom behind." },
 
   "lab-bench": { scene:
-    "A MEDIUM shot of a bright school science-lab bench with a large freestanding spinner rig on it: a wheel on a stand with a pointer, big enough to work with two hands. A twelve-year-old boy and girl lean in on either side, focused, mid-experiment. A notebook of tallies sits beside it, turned away so no numbers are legible. Cool daylight from tall windows." },
+    "A MEDIUM shot of a bright school science-lab bench. In the middle sits a shallow felt-lined wooden tray with TWO large white dice in it, mid-bounce, clearly the subject. A twelve-year-old boy and girl lean in from either side, focused, watching the dice land. An open notebook of tally marks sits beside the tray, angled away so no number is legible. Cool daylight from tall windows." },
 
   "the-booth": { scene:
     "A WIDE shot of a bustling school carnival at dusk: a hand-painted wooden game booth in the foreground with a big colourful prize wheel mounted on it, bunting and string lights overhead, a stuffed-toy prize rack, a small cash tin on the counter, and a short queue of children waiting to play. A twelve-year-old girl stands behind the counter running the booth, pleased with herself. Warm festival light, a lively fairground behind." },

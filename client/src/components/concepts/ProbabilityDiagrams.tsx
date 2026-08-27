@@ -324,16 +324,16 @@ export function ExpectedDiagram() {
  *  are the only numbers drawn large. */
 export function RulerDiagram() {
   const W = 440, H = 190;
-  const runs = [{ got: 12, off: 2 }, { got: 16, off: 2 }, { got: 13, off: 1 }];
+  const runs = [{ got: 3, off: 2 }, { got: 7, off: 2 }, { got: 6, off: 1 }];
   const X0 = 70, X1 = W - 40, Y = 74;
-  const at = (v: number) => X0 + ((v - 8) / 12) * (X1 - X0); // 8..20 blues
+  const at = (v: number) => X0 + ((v - 1) / 10) * (X1 - X0); // 1..11 sevens
   return (
     <Frame w={W * DS} h={H * DS}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.05)}>
           <line x1={X0} y1={Y} x2={X1} y2={Y} stroke={GRID} strokeWidth={7} strokeLinecap="round" />
-          <line x1={at(14)} y1={Y - 30} x2={at(14)} y2={Y + 30} stroke={AMBER} strokeWidth={3} strokeDasharray="5 4" />
-          <text x={at(14)} y={Y - 37} textAnchor="middle" fontSize={12} fontWeight={900} fill={AMBER}>expected 14</text>
+          <line x1={at(5)} y1={Y - 30} x2={at(5)} y2={Y + 30} stroke={AMBER} strokeWidth={3} strokeDasharray="5 4" />
+          <text x={at(5)} y={Y - 37} textAnchor="middle" fontSize={12} fontWeight={900} fill={AMBER}>expected 5</text>
         </g>
         {runs.map((r, i) => (
           <g key={i} style={fx("ld-pop", 0.2 + i * 0.14)}>
@@ -342,14 +342,14 @@ export function RulerDiagram() {
           </g>
         ))}
         <g style={fx("ld-rise", 0.7)}>
-          <text x={14} y={20} fontSize={11.5} fontWeight={900} fill={SUB}>3 honest runs</text>
+          <text x={14} y={20} fontSize={11.5} fontWeight={900} fill={SUB}>3 runs of 30 rolls</text>
           <rect x={W / 2 - 118} y={Y + 34} width={236} height={40} rx={11} fill="#fff7ed" stroke={AMBER} strokeWidth={2.2} />
           <text x={W / 2} y={Y + 60} textAnchor="middle" fontSize={14.5} fontWeight={900} fill={AMBER}>
             missed by 2, 2 and 1
           </text>
         </g>
         <g style={fx("ld-rise", 0.88)}>
-          <Takeaway cx={W / 2} y={H - 10}>A couple of spins. Not ten. That is an ordinary miss.</Takeaway>
+          <Takeaway cx={W / 2} y={H - 10}>A roll or two out. Not ten. That is an ordinary miss.</Takeaway>
         </g>
       </svg>
     </Frame>
@@ -363,15 +363,15 @@ export function RulerDiagram() {
 export function TwoErrorsDiagram() {
   const W = 512, H = 210;
   const rows = [
-    { n: "20", cnt: 1.67, pct: 8.33 },
-    { n: "100", cnt: 4, pct: 4.0 },
-    { n: "1,000", cnt: 7, pct: 0.7 },
+    { n: "30", cnt: 1.67, pct: 5.56 },
+    { n: "120", cnt: 2, pct: 1.67 },
+    { n: "1,200", cnt: 8, pct: 0.67 },
   ];
   const colX = [166, 300, 434];
   return (
     <Frame w={W * DS} h={H * DS}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
-        <text x={22} y={30} fontSize={11.5} fontWeight={900} fill="#94a3b8">SPINS</text>
+        <text x={22} y={30} fontSize={11.5} fontWeight={900} fill="#94a3b8">ROLLS</text>
         {rows.map((r, i) => (
           <g key={r.n} style={fx("ld-rise", 0.08 + i * 0.12)}>
             <text x={colX[i]} y={30} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{r.n}</text>
@@ -409,31 +409,31 @@ export function ConvergeDiagram() {
   const W = 440, H = 178;
   const PAD = { l: 44, r: 18, t: 26, b: 44 };
   const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
-  const y = (v: number) => PAD.t + ih - (v / 100) * ih;
+  const y = (v: number) => PAD.t + ih - (Math.min(v, 50) / 50) * ih; // 1/6 lives low, so the axis stops at 50%
   // A hand-shaped run: wild, then damping onto 70. Fixed, so the picture the
   // child sees here is the picture they meet on the Lab board later.
-  const pts = [0, 100, 50, 66, 60, 80, 65, 71, 66, 73, 68, 71.5, 69, 70.5, 69.3, 70.2, 69.6, 70, 69.8, 70];
+  const pts = [0, 50, 33, 25, 10, 25, 12, 20, 13, 21, 15, 19, 16, 18.5, 16.2, 18, 16.6, 17.6, 17, 17.3];
   const path = pts.map((v, i) => `${i ? "L" : "M"} ${PAD.l + (i / (pts.length - 1)) * iw} ${y(v)}`).join(" ");
   return (
     <Frame w={W * DS} h={H * DS}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <rect x={PAD.l} y={PAD.t} width={iw} height={ih} rx={8} fill="#ffffff" stroke={GRID} strokeWidth={1.6} />
-        {[0, 50, 100].map((g) => (
+        {[0, 25, 50].map((g) => (
           <g key={g}>
             <line x1={PAD.l} y1={y(g)} x2={PAD.l + iw} y2={y(g)} stroke="#f1f5f9" />
             <text x={PAD.l - 8} y={y(g) + 4} textAnchor="end" fontSize={10} fontWeight={800} fill="#94a3b8">{g}%</text>
           </g>
         ))}
         <g style={fx("ld-rise", 0.1)}>
-          <line x1={PAD.l} y1={y(70)} x2={PAD.l + iw} y2={y(70)} stroke={AMBER} strokeWidth={2.6} strokeDasharray="6 5" />
-          <text x={PAD.l + iw} y={y(70) - 7} textAnchor="end" fontSize={11} fontWeight={900} fill={AMBER}>the true 70%</text>
+          <line x1={PAD.l} y1={y(100 / 6)} x2={PAD.l + iw} y2={y(100 / 6)} stroke={AMBER} strokeWidth={2.6} strokeDasharray="6 5" />
+          <text x={PAD.l + iw} y={y(100 / 6) - 7} textAnchor="end" fontSize={11} fontWeight={900} fill={AMBER}>6/36 — what you counted</text>
         </g>
         <g style={fx("ld-flow", 0.25, 1.1)}>
           <path d={path} fill="none" stroke={BLUE} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
         </g>
         <g style={fx("ld-rise", 0.9)}>
-          <text x={PAD.l + 6} y={H - 26} fontSize={10.5} fontWeight={800} fill="#94a3b8">few spins</text>
-          <text x={PAD.l + iw} y={H - 26} textAnchor="end" fontSize={10.5} fontWeight={800} fill="#94a3b8">many spins</text>
+          <text x={PAD.l + 6} y={H - 26} fontSize={10.5} fontWeight={800} fill="#94a3b8">few rolls</text>
+          <text x={PAD.l + iw} y={H - 26} textAnchor="end" fontSize={10.5} fontWeight={800} fill="#94a3b8">many rolls</text>
           <Takeaway cx={W / 2} y={H - 8}>It stops bouncing. It never stops wobbling.</Takeaway>
         </g>
       </svg>
@@ -713,32 +713,53 @@ export function FeelingDiagram() {
   );
 }
 
-/* ─── 16 · a spinner whose setting we already know ───────────────────────── */
-/** The Lab's premise. Everything so far hid the truth and asked for a
- *  prediction; here the truth is on the dial, which is the only way the
- *  experiment's wobble can be MEASURED rather than guessed at. */
-export function KnownDialDiagram() {
-  const W = 440, H = 186;
+/* ─── 16 · the truth you worked out yourself ─────────────────────────────── */
+/** The Lab's premise, and the reason it is dice rather than a dial.
+ *
+ *  A spinner can only ANNOUNCE its setting — "it is 70% blue, I am not hiding
+ *  anything" — and the child has to take that on trust before watching an
+ *  experiment stray from it. Two dice let them COUNT it: the six ordered pairs
+ *  that make seven, out of thirty-six. This slide holds up the six pairs they
+ *  found, because everything the Lab does next is measured against a number
+ *  they produced rather than one they were given. */
+export function CountedTruthDiagram() {
+  const W = 470, H = 196;
+  const pairs: Array<[number, number]> = [[1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1]];
+  const pip = (x: number, y: number, sz: number, n: number) => {
+    const P: Record<number, number[][]> = {
+      1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+      4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+      6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+    };
+    return (
+      <g>
+        <rect x={x} y={y} width={sz} height={sz} rx={sz * 0.2} fill="#ffffff" stroke={INK} strokeWidth={1.9} />
+        {P[n].map(([dx, dy], i) => <circle key={i} cx={x + sz / 2 + dx * sz * 0.26} cy={y + sz / 2 + dy * sz * 0.26} r={sz * 0.088} fill={INK} />)}
+      </g>
+    );
+  };
   return (
     <Frame w={W * DS} h={H * DS}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
-        <g style={fx("ld-pop", 0.05)}>
-          <Pie cx={100} cy={92} r={62} n={10} hit={7} />
-          <circle cx={100} cy={92} r={9} fill={INK} />
+        {pairs.map(([a, b], i) => (
+          <g key={i} style={fx("ld-pop", 0.05 + i * 0.08)}>
+            <rect x={12 + i * 76} y={28} width={68} height={62} rx={10} fill="#dbeafe" stroke={BLUE} strokeWidth={2.2} />
+            {pip(18 + i * 76, 40, 26, a)}
+            {pip(48 + i * 76, 40, 26, b)}
+            <text x={46 + i * 76} y={84} textAnchor="middle" fontSize={10.5} fontWeight={900} fill={BLUE}>{a} + {b}</text>
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.6)}>
+          <text x={W / 2} y={118} textAnchor="middle" fontSize={13} fontWeight={900} fill={SUB}>
+            six ways to make seven, out of thirty-six possible rolls
+          </text>
+          <rect x={W / 2 - 92} y={130} width={184} height={38} rx={11} fill="#fef3c7" stroke={AMBER} strokeWidth={2.4} />
+          <text x={W / 2} y={156} textAnchor="middle" fontSize={19} fontWeight={900} fill={AMBER} style={{ fontVariantNumeric: "tabular-nums" }}>
+            6/36 = 1 in 6
+          </text>
         </g>
-        <g style={fx("ld-rise", 0.3)}>
-          <rect x={196} y={36} width={106} height={40} rx={10} fill="#dbeafe" stroke={BLUE} strokeWidth={2.2} />
-          <text x={249} y={62} textAnchor="middle" fontSize={17} fontWeight={900} fill={BLUE}>70% blue</text>
-          <rect x={314} y={36} width={106} height={40} rx={10} fill="#f1f5f9" stroke="#94a3b8" strokeWidth={2.2} />
-          <text x={367} y={62} textAnchor="middle" fontSize={17} fontWeight={900} fill={SUB}>30% white</text>
-          <text x={308} y={96} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={OPEN_GREEN}>nothing is hidden — we set it 🔓</text>
-        </g>
-        <g style={fx("ld-rise", 0.55)}>
-          <rect x={196} y={110} width={224} height={40} rx={10} fill="#fef3c7" stroke={AMBER} strokeWidth={2.2} />
-          <text x={308} y={136} textAnchor="middle" fontSize={14.5} fontWeight={900} fill={AMBER}>so 20 spins should give about 14</text>
-        </g>
-        <g style={fx("ld-rise", 0.78)}>
-          <Takeaway cx={W / 2} y={H - 8}>Know the answer first, and you can measure the wobble.</Takeaway>
+        <g style={fx("ld-rise", 0.8)}>
+          <Takeaway cx={W / 2} y={H - 6}>Nobody told you that. You counted it.</Takeaway>
         </g>
       </svg>
     </Frame>
@@ -762,5 +783,5 @@ export const PROBABILITY_DIAGRAMS = {
   "prob-recap": () => <SkillsBoard done />,
   "prob-loose-words": LooseWordsDiagram,
   "prob-feeling": FeelingDiagram,
-  "prob-known-dial": KnownDialDiagram,
+  "prob-counted-truth": CountedTruthDiagram,
 };
