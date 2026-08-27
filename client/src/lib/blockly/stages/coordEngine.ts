@@ -277,10 +277,10 @@ function lotPoints() {
  *  pitch (2-unit block + 1-unit street), so the streets run STRAIGHT along the
  *  grid instead of the old diagonal islands. The coordinate grid + axes draw on
  *  top; the destination buildings sit on their corners. */
-function drawCityLots(g: Element) {
+function drawCityLots(g: Element, minX = XMIN, minY = YMIN) {
   g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#e3d3ad" }));
-  for (let bx = XMIN; bx <= XMAX - 2; bx += 3)
-    for (let by = YMIN; by <= YMAX - 2; by += 3) {
+  for (let bx = minX; bx <= XMAX - 1; bx += 3)
+    for (let by = minY; by <= YMAX - 1; by += 3) {
       const ex = Math.min(bx + 2, XMAX), ey = Math.min(by + 2, YMAX);
       g.appendChild(el("rect", { x: gx(bx), y: gy(ey), width: gx(ex) - gx(bx), height: gy(by) - gy(ey), rx: 9, class: "cg-plot" }));
     }
@@ -341,7 +341,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   /* ---------- board build ---------- */
   function buildGround() {
     const g = q("#cgGround")!; g.innerHTML = "";
-    drawCityLots(g);
+    drawCityLots(g, Q1 ? 0 : XMIN, Q1 ? 0 : YMIN);
     const road = el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, class: "cg-roadway", id: "cgRoadbase" });
     g.appendChild(road);
   }
@@ -861,25 +861,25 @@ const MARKUP = `
 `;
 
 const STYLE = `<style>
-.cg-root{position:absolute;inset:0;width:100%;height:100%;background:#e3d3ad;overflow:hidden;
+.cg-root{position:absolute;inset:0;width:100%;height:100%;background:#e3d3ad;overflow:hidden;box-sizing:border-box;
+  display:flex;flex-direction:column;padding:1.4% 1.6%;gap:1%;
   font-family:'Nunito',ui-rounded,'Segoe UI Rounded','Hiragino Maru Gothic ProN',system-ui,-apple-system,sans-serif;
   color:#2e2116;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased;}
-.cg-root .cg-instrWrap{position:absolute;z-index:30;left:1.6%;top:2%;width:79%;height:11%;min-height:52px;display:flex;align-items:center;}
-.cg-root .cg-mascot{width:auto;height:100%;aspect-ratio:1;border-radius:50%;background:#f0b429;border:3px solid #2e2116;
-  display:grid;place-items:center;position:relative;z-index:2;flex:none;overflow:hidden;}
+.cg-root .cg-instrWrap{flex:none;z-index:30;display:flex;align-items:center;gap:0;height:clamp(58px,15%,104px);}
+.cg-root .cg-mascot{flex:none;width:auto;aspect-ratio:1;height:min(100%,72px);border-radius:50%;background:#f0b429;border:3px solid #2e2116;
+  display:grid;place-items:center;position:relative;z-index:2;overflow:hidden;}
 .cg-root .cg-mascot svg{width:88%;height:88%}
-.cg-root .cg-instr{flex:1;height:82%;margin-left:-3.4%;padding-left:9%;padding-right:3%;background:#f4e6cf;border:3px solid #2e2116;border-radius:999px;
-  display:flex;align-items:center;font-weight:800;font-size:clamp(15px,1.9vw,26px);letter-spacing:.1px;}
+.cg-root .cg-instr{flex:1;height:100%;margin-left:-2.4%;padding:6px 20px 6px clamp(42px,3.5%,56px);background:#f4e6cf;border:3px solid #2e2116;border-radius:18px;
+  display:flex;align-items:center;font-weight:800;font-size:clamp(13px,1.35vw,19px);line-height:1.16;letter-spacing:.1px;overflow:hidden;}
 .cg-root .cg-instr.flash-bad{animation:cgShakeX .45s}
 .cg-root .cg-instr.flash-good{color:#1f9e86}
 @keyframes cgShakeX{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}35%{transform:translateX(8px)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
-.cg-root .cg-main{position:absolute;inset:15% 0 1% 0;display:flex;align-items:stretch;gap:1%;padding:0 1.4% 0 2.2%;}
-.cg-root .cg-tray{flex:none;width:21.5%;max-width:300px;background:#f4e6cf;border:5px solid #8a5a2e;border-radius:16px;
-  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;overflow:hidden;align-self:flex-start;height:min(100%,640px);}
-.cg-root .cg-slot{position:relative;display:flex;flex-direction:column;border:2.5px solid #8a5a2e;margin:-1.25px;background:#f4e6cf;min-height:0;}
-.cg-root .cg-slot .cg-pic{flex:1;display:grid;place-items:center;padding:8%;min-height:0;cursor:grab}
+.cg-root .cg-main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;}
+.cg-root .cg-tray{flex:none;display:flex;flex-direction:row;gap:7px;height:clamp(56px,13%,78px);overflow-x:auto;overflow-y:hidden;}
+.cg-root .cg-slot{position:relative;flex:none;width:clamp(54px,7.5vw,74px);height:100%;display:flex;flex-direction:column;border:2.5px solid #8a5a2e;border-radius:12px;background:#f4e6cf;overflow:hidden;min-height:0;}
+.cg-root .cg-slot .cg-pic{flex:1;display:grid;place-items:center;padding:4px;min-height:0;cursor:grab}
 .cg-root .cg-slot .cg-pic svg{width:100%;height:100%;overflow:visible}
-.cg-root .cg-slot .cg-lab{background:#efd9a4;color:#4A3524;text-align:center;font-weight:800;font-size:clamp(10px,1.1vw,17px);padding:5% 2%;line-height:1.15;border-top:2.5px solid #8a5a2e;}
+.cg-root .cg-slot .cg-lab{background:#efd9a4;color:#4A3524;text-align:center;font-weight:800;font-size:clamp(9px,0.95vw,12.5px);padding:2px 3px;line-height:1.1;border-top:2px solid #8a5a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cg-root .cg-slot.locked{border-color:#b7a487}
 .cg-root .cg-slot.locked .cg-lab{background:#dccdb0;color:#7a6a52;border-top-color:#b7a487}
 .cg-root .cg-slot.locked .cg-pic{filter:grayscale(1) opacity(.55);cursor:default}
@@ -892,7 +892,7 @@ const STYLE = `<style>
 .cg-root .cg-slot.active .cg-pic{cursor:grab;animation:cgBob 1.6s ease-in-out infinite}
 .cg-root .cg-slot.dragging .cg-pic{opacity:.25}
 @keyframes cgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
-.cg-root .cg-boardWrap{flex:1;position:relative;min-width:0}
+.cg-root .cg-boardWrap{flex:1;position:relative;min-width:0;min-height:0}
 .cg-root .cg-board{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;cursor:crosshair}
 .cg-root .cg-board.shake{animation:cgShakeX .4s}
 .cg-root .cg-gridline{stroke:#b79a6c;stroke-width:1.6;opacity:.5}
