@@ -241,6 +241,11 @@
             }
           },
           {
+            "type": "unplugged",
+            "interaction": "prob-scale-drag",
+            "say": "Drag the marker to where you think each one belongs, then press Place it."
+          },
+          {
             "type": "question",
             "caption": "A bag has 4 red balls and 4 blue balls. You pick one without looking. What is P(red)?",
             "options": [
@@ -323,6 +328,11 @@
               "text": "Eight sectors, all the same size, so every sector is equally likely.",
               "diagram": "prob-spinner-8"
             }
+          },
+          {
+            "type": "unplugged",
+            "interaction": "prob-count-sectors",
+            "say": "Tap every blue sector, and watch the fraction build itself."
           },
           {
             "type": "question",

@@ -16,6 +16,7 @@ import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
 import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
+import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
@@ -31,6 +32,9 @@ import { ROBO_JR_SCENES } from "./roboJrScenes";
  *  initialised. Every probability diagram silently became undefined and the page
  *  went white. Typecheck passed on it. */
 const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS };
+/** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
+const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
+  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -375,7 +379,7 @@ export function ConceptBeatsPlayer({
             // Registry dispatch: shootout try-its live in LessonInteractions;
             // the built-in panel stays the fallback for any unregistered kind.
             (() => {
-              const Custom = LESSON_INTERACTIONS[beat.interaction as string];
+              const Custom = ALL_INTERACTIONS[beat.interaction as string];
               return Custom
                 ? <Custom onDone={() => setSolved(true)} projectId={projectId} />
                 : <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />;
