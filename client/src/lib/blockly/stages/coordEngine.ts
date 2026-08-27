@@ -273,22 +273,17 @@ function lotPoints() {
     }
   return out;
 }
-function roundPoly(pts: number[][], r: number) {
-  const n = pts.length; let d = "";
-  const unit = (from: number[], to: number[]) => { const dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
-    const u1 = unit(p1, p0), u2 = unit(p1, p2);
-    const A = [p1[0] + u1[0] * r, p1[1] + u1[1] * r], Bq = [p1[0] + u2[0] * r, p1[1] + u2[1] * r];
-    d += i ? `L${A[0].toFixed(1)} ${A[1].toFixed(1)}` : `M${A[0].toFixed(1)} ${A[1].toFixed(1)}`;
-    d += `Q${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${Bq[0].toFixed(1)} ${Bq[1].toFixed(1)}`;
-  }
-  return d + "Z";
-}
-function blockPath(cx: [number, number], ry: [number, number]) {
-  const [x0, x1] = cx, [y0, y1] = ry, sh = (x1 - x0) * SKEW;
-  const pts = [[x0, y0], [x1, y0 + sh], [x1, y1 + sh], [x0, y1]].map((p) => [gx(p[0]), gy(p[1])]);
-  return roundPoly(pts, 46);
+/** Tidy ClassLab city: a warm ground with axis-aligned cream lots on a 3-unit
+ *  pitch (2-unit block + 1-unit street), so the streets run STRAIGHT along the
+ *  grid instead of the old diagonal islands. The coordinate grid + axes draw on
+ *  top; the destination buildings sit on their corners. */
+function drawCityLots(g: Element) {
+  g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#e3d3ad" }));
+  for (let bx = XMIN; bx <= XMAX - 2; bx += 3)
+    for (let by = YMIN; by <= YMAX - 2; by += 3) {
+      const ex = Math.min(bx + 2, XMAX), ey = Math.min(by + 2, YMAX);
+      g.appendChild(el("rect", { x: gx(bx), y: gy(ey), width: gx(ex) - gx(bx), height: gy(by) - gy(ey), rx: 9, class: "cg-plot" }));
+    }
 }
 
 /* ============================================================
@@ -346,18 +341,9 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   /* ---------- board build ---------- */
   function buildGround() {
     const g = q("#cgGround")!; g.innerHTML = "";
-    g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#7d8794" }));
-    for (let i = 0; i < 70; i++) {
-      const x = -700 + ((i * 331) % 1400), y = -420 + ((i * 197) % 840);
-      g.appendChild(el("path", { d: `M${x} ${y}q9 -6 18 0t18 0`, fill: "none", stroke: "#8d97a3", "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0.75 }));
-    }
+    drawCityLots(g);
     const road = el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, class: "cg-roadway", id: "cgRoadbase" });
     g.appendChild(road);
-    for (const c of COLS) for (const r of ROWS) {
-      const d = blockPath(c, r);
-      g.appendChild(el("path", { d, fill: "#fbefc9", opacity: 0.55, transform: "scale(1.012)" }));
-      g.appendChild(el("path", { d, class: "cg-plot" }));
-    }
   }
   // In first-quadrant mode the plane is CROPPED, not rescaled: gx/gy and every hit
   // test stay identical, so interaction and the misconception nudges are unchanged.
@@ -689,7 +675,7 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
       const x = lerp(X0 + 50, X1 - 50, Math.abs(Math.sin(i * 91.7)) % 1), y = lerp(Y0 + 50, Y1 - 50, Math.abs(Math.sin(i * 57.3)) % 1);
       wrap.appendChild(el("ellipse", { cx: x.toFixed(0), cy: y.toFixed(0), rx: (30 + wob(i) * 40).toFixed(0), ry: (22 + wob(i + 9) * 26).toFixed(0), fill: "#DCC28A", opacity: 0.28 }));
     }
-    const ttl = el("text", { x: 0, y: Y0 + 116, "text-anchor": "middle", "font-size": 56, "font-weight": 900, fill: "#5B3B1E", "letter-spacing": 6 }); ttl.textContent = "TREASURE MAP";
+    const ttl = el("text", { x: 0, y: Y0 + 116, "text-anchor": "middle", "font-size": 56, "font-weight": 900, fill: "#5B3B1E", "letter-spacing": 6 }); ttl.textContent = "CITY MAP";
     wrap.appendChild(ttl);
     const sub = el("text", { x: 0, y: Y0 + 158, "text-anchor": "middle", "font-size": 25, "font-weight": 800, fill: "#8A5A2E" });
     sub.textContent = G.mode === "create" ? "Your map - solve the (x, y) clues" : "Every stop found";
@@ -812,16 +798,7 @@ export function mountCoordAmbient(root: HTMLElement): CoordHandle {
     </div>`;
   const q = (s: string) => root.querySelector(s)!;
   const g = q("#cgGround");
-  g.appendChild(el("rect", { x: -1600, y: -1100, width: 3200, height: 2200, fill: "#7d8794" }));
-  for (let i = 0; i < 70; i++) {
-    const x = -700 + ((i * 331) % 1400), y = -420 + ((i * 197) % 840);
-    g.appendChild(el("path", { d: `M${x} ${y}q9 -6 18 0t18 0`, fill: "none", stroke: "#8d97a3", "stroke-width": 3.4, "stroke-linecap": "round", opacity: 0.75 }));
-  }
-  for (const c of COLS) for (const r of ROWS) {
-    const d = blockPath(c, r);
-    g.appendChild(el("path", { d, fill: "#fbefc9", opacity: 0.55, transform: "scale(1.012)" }));
-    g.appendChild(el("path", { d, class: "cg-plot" }));
-  }
+  drawCityLots(g);
   const grid = q("#cgGrid");
   for (let x = XMIN; x <= XMAX; x++) grid.appendChild(el("line", { x1: gx(x), y1: gy(YMAX), x2: gx(x), y2: gy(YMIN), class: "cg-gridline minor" }));
   for (let y = YMIN; y <= YMAX; y++) grid.appendChild(el("line", { x1: gx(XMIN), y1: gy(y), x2: gx(XMAX), y2: gy(y), class: "cg-gridline minor" }));
@@ -853,16 +830,13 @@ const MARKUP = `
 <div class="cg-instrWrap">
   <div class="cg-mascot" id="cgMascot">
     <svg viewBox="0 0 100 100">
-      <ellipse cx="50" cy="96" rx="26" ry="6" fill="#00000018"/>
-      <path d="M30 34c0-13 9-22 21-22s21 9 21 22v34c0 12-9 21-21 21s-21-9-21-21Z" fill="#1f9e86" stroke="#2e2116" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M30 46c-8 2-13 9-13 17s5 15 13 17Z" fill="#178872" stroke="#2e2116" stroke-width="4" stroke-linejoin="round"/>
-      <circle cx="42" cy="42" r="9.5" fill="#fff" stroke="#2e2116" stroke-width="3.5"/>
-      <circle cx="61" cy="42" r="9.5" fill="#fff" stroke="#2e2116" stroke-width="3.5"/>
-      <circle class="pupil" cx="43.5" cy="43.5" r="4.2" fill="#2e2116"/>
-      <circle class="pupil" cx="62.5" cy="43.5" r="4.2" fill="#2e2116"/>
-      <path d="M28 30c4-9 12-14 23-14s19 5 23 14c-8 4-16 6-23 6s-15-2-23-6Z" fill="#e0603c" stroke="#2e2116" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M28 30c-6 2-9 6-10 11 5 1 9-1 12-4Z" fill="#c74e2f" stroke="#2e2116" stroke-width="3.5" stroke-linejoin="round"/>
-      <circle cx="41" cy="24" r="2.6" fill="#F7E3C8"/><circle cx="52" cy="21.5" r="2.6" fill="#F7E3C8"/><circle cx="63" cy="24" r="2.6" fill="#F7E3C8"/>
+      <ellipse cx="50" cy="94" rx="24" ry="5" fill="#00000015"/>
+      <circle cx="50" cy="50" r="36" fill="#fff6e6" stroke="#2e2116" stroke-width="4"/>
+      <circle cx="50" cy="50" r="27" fill="none" stroke="#c9a96b" stroke-width="2.5"/>
+      <polygon points="50,20 57,50 43,50" fill="#e0603c" stroke="#2e2116" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="50,80 57,50 43,50" fill="#f4e6cf" stroke="#2e2116" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="50" r="4" fill="#2e2116"/>
+      <text x="50" y="17" text-anchor="middle" font-size="12" font-weight="900" fill="#2e2116">N</text>
     </svg>
   </div>
   <div class="cg-instr" id="cgInstr">Loading...</div>
@@ -887,7 +861,7 @@ const MARKUP = `
 `;
 
 const STYLE = `<style>
-.cg-root{position:absolute;inset:0;width:100%;height:100%;background:#8fd6cf;overflow:hidden;
+.cg-root{position:absolute;inset:0;width:100%;height:100%;background:#e3d3ad;overflow:hidden;
   font-family:'Nunito',ui-rounded,'Segoe UI Rounded','Hiragino Maru Gothic ProN',system-ui,-apple-system,sans-serif;
   color:#2e2116;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased;}
 .cg-root .cg-instrWrap{position:absolute;z-index:30;left:1.6%;top:2%;width:79%;height:11%;min-height:52px;display:flex;align-items:center;}
@@ -926,8 +900,8 @@ const STYLE = `<style>
 .cg-root .cg-axis{stroke:#2e2116;stroke-width:4.5;stroke-linecap:round}
 .cg-root .cg-axlabel{font-weight:800;font-size:22px;fill:#2e2116;text-anchor:middle;dominant-baseline:middle}
 .cg-root #cgHover{fill:none;stroke:#8A5A2E;stroke-width:3.5;opacity:0;transition:opacity .12s}
-.cg-root .cg-plot{fill:#e7e2d6;opacity:1;stroke:#c9c2b2;stroke-width:5}
-.cg-root .cg-roadway{fill:#9aa4b0;opacity:0}
+.cg-root .cg-plot{fill:#fbf3e0;opacity:1;stroke:#d8bd8a;stroke-width:3}
+.cg-root .cg-roadway{fill:#d9c39c;opacity:0}
 .cg-root .cg-ghost{position:fixed;z-index:200;pointer-events:none;width:120px;height:120px;display:none;transform:translate(-50%,-62%)}
 .cg-root .cg-ghost svg{width:100%;height:100%;overflow:visible}
 .cg-root .cg-toast{position:absolute;left:50%;top:24%;transform:translate(-50%,0) scale(.6);z-index:70;font-weight:900;font-size:clamp(22px,3vw,42px);color:#fff;-webkit-text-stroke:3px #2e2116;paint-order:stroke fill;opacity:0;pointer-events:none;}
