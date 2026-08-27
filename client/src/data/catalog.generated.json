@@ -145,6 +145,16 @@
       "moduleIds": [
         "coordinate-plane"
       ]
+    },
+    {
+      "id": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "Math · Grade 6 (Demo)",
+      "moduleIds": [
+        "four-quadrant-plane"
+      ]
     }
   ],
   "modules": [
@@ -288,6 +298,17 @@
       "title": "The Coordinate Plane",
       "lessonIds": [
         "coord-city-g5"
+      ]
+    },
+    {
+      "id": "four-quadrant-plane",
+      "curriculum": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "The Four-Quadrant Plane",
+      "lessonIds": [
+        "coord-city-g6"
       ]
     }
   ],
@@ -899,6 +920,33 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "coord-city-g6",
+      "title": "Every Direction",
+      "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+      "ageBand": "6",
+      "estimatedMinutes": 30,
+      "thumbnail": null,
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-distance",
+        "four-quadrants",
+        "reflections"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g6-demo",
+          "module": "four-quadrant-plane",
+          "audience": "demo",
+          "gradeBand": "6",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -945,6 +993,11 @@
     "conditionals": {
       "title": "Conditionals",
       "category": "engineering",
+      "level": "basic"
+    },
+    "coordinate-distance": {
+      "title": "Distance on the Grid",
+      "category": "math",
       "level": "basic"
     },
     "coordinate-plane": {
@@ -1006,6 +1059,11 @@
       "title": "File I/O",
       "category": "python",
       "level": "intermediate"
+    },
+    "four-quadrants": {
+      "title": "The Four Quadrants",
+      "category": "math",
+      "level": "basic"
     },
     "fractions": {
       "title": "Fractions",
@@ -1075,6 +1133,11 @@
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
+      "level": "basic"
+    },
+    "reflections": {
+      "title": "Reflecting Across an Axis",
+      "category": "math",
       "level": "basic"
     },
     "regrouping": {

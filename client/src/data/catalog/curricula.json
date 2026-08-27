@@ -118,5 +118,15 @@
     "moduleIds": [
       "coordinate-plane"
     ]
+  },
+  {
+    "id": "math-g6-demo",
+    "course": "math",
+    "gradeBand": "6",
+    "audience": "demo",
+    "title": "Math · Grade 6 (Demo)",
+    "moduleIds": [
+      "four-quadrant-plane"
+    ]
   }
 ]

@@ -312,6 +312,54 @@
     ]
   },
   {
+    "id": "coord-city-g6",
+    "tasks": [
+      {
+        "id": "zero-has-two-sides",
+        "conceptIds": [
+          "four-quadrants"
+        ]
+      },
+      {
+        "id": "four-regions",
+        "conceptIds": [
+          "four-quadrants"
+        ]
+      },
+      {
+        "id": "which-quadrant",
+        "conceptIds": [
+          "four-quadrants"
+        ]
+      },
+      {
+        "id": "one-mirror",
+        "conceptIds": [
+          "reflections"
+        ]
+      },
+      {
+        "id": "both-mirrors",
+        "conceptIds": [
+          "reflections"
+        ]
+      },
+      {
+        "id": "how-many-blocks",
+        "conceptIds": [
+          "coordinate-distance"
+        ]
+      },
+      {
+        "id": "your-own-route",
+        "conceptIds": [
+          "four-quadrants",
+          "coordinate-distance"
+        ]
+      }
+    ]
+  },
+  {
     "id": "hero-comic-studio",
     "tasks": [
       {

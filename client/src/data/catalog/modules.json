@@ -104,5 +104,13 @@
     "lessonIds": [
       "coord-city-g5"
     ]
+  },
+  {
+    "id": "four-quadrant-plane",
+    "curriculum": "math-g6-demo",
+    "title": "The Four-Quadrant Plane",
+    "lessonIds": [
+      "coord-city-g6"
+    ]
   }
 ]

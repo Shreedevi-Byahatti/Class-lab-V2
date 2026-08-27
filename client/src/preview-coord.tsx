@@ -11,9 +11,11 @@ import { useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { CoordStage } from "@/lib/blockly/stages/CoordStage";
 import g5 from "@/data/projects/coord-city-g5.json";
+import g6 from "@/data/projects/coord-city-g6.json";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const boards = (g5 as any).tasks.filter((t: any) => t.stageConfig).map((t: any) => ({ id: t.id, cfg: t.stageConfig }));
+const pick = (p: any, tag: string) => p.tasks.filter((t: any) => t.stageConfig).map((t: any) => ({ id: `${tag} · ${t.id}`, cfg: t.stageConfig }));
+const boards = [...pick(g5 as any, "G5"), ...pick(g6 as any, "G6")];
 
 function Board({ title, config }: { title: string; config: any }) {
   const ref = useRef(null);

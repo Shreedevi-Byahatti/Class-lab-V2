@@ -2011,7 +2011,7 @@
       "summary": "Two number lines that cross, so every point on a map has its own pair of numbers.",
       "body": "A **coordinate plane** is two number lines that cross. One runs **across** (the **x-axis**), one runs **up** (the **y-axis**). They meet at the **origin**, written **(0, 0)**, and every reference counts from there.",
       "ccss": [
-        "3.NF.A.1"
+        "5.G.A.1"
       ]
     },
     {
@@ -2023,7 +2023,47 @@
       "summary": "Two numbers that name one exact point — across first, then up.",
       "body": "An **ordered pair** is written **(x, y)**. The first number says how far **across**, the second how far **up**. The order is part of the answer: **(5, 3)** and **(3, 5)** are two different places.",
       "ccss": [
-        "3.NF.A.1"
+        "5.G.A.1",
+        "5.G.A.2"
+      ]
+    },
+    {
+      "id": "four-quadrants",
+      "title": "The Four Quadrants",
+      "category": "math",
+      "level": "basic",
+      "icon": "🧭",
+      "summary": "Extend both axes past zero and the plane splits into four regions — the signs of a point name which one.",
+      "body": "When both number lines run past zero, the plane splits into **four quadrants**. A **negative** across number means **west** (left of the centre); a **negative** up number means **south** (down). You know the region from the two signs alone: **(+, +)** top right, **(−, +)** top left, **(−, −)** bottom left, **(+, −)** bottom right. A point on an axis is in no quadrant.",
+      "ccss": [
+        "6.NS.C.6b",
+        "6.NS.C.6a"
+      ]
+    },
+    {
+      "id": "reflections",
+      "title": "Reflecting Across an Axis",
+      "category": "math",
+      "level": "basic",
+      "icon": "🪞",
+      "summary": "Mirror a point across an axis by flipping the sign of just one coordinate.",
+      "body": "A **reflection** mirrors a point across a line. Across the **x-axis** (the across line), the across number stays and the **up** number flips sign: **(3, 4) → (3, −4)**. Across the **y-axis** (the up line), the **across** number flips: **(3, 4) → (−3, 4)**. A point with its three mirrors forms a rectangle whose sides you can measure.",
+      "ccss": [
+        "6.NS.C.6b",
+        "6.G.A.3"
+      ]
+    },
+    {
+      "id": "coordinate-distance",
+      "title": "Distance on the Grid",
+      "category": "math",
+      "level": "basic",
+      "icon": "📏",
+      "summary": "Points that share a coordinate lie on one line, so count the blocks between them using absolute value.",
+      "body": "Two points that share their across number (or their up number) sit on the same straight line, so the distance between them is a count of blocks. How far a number sits from zero — ignoring its side — is its **absolute value**: |−4| = 4. When the line crosses the centre, **add** the two absolute values (|−4| + |5| = 9); when both points are on the same side of zero, **subtract**.",
+      "ccss": [
+        "6.NS.C.8",
+        "6.NS.C.7c"
       ]
     }
   ]
