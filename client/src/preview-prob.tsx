@@ -95,6 +95,14 @@ function App() {
       </p>
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
         <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Tap the cap to drop it. Ten drops — watch the tally." }} />
+        <Board
+          title="lab (step 7) — three identical 20-spin rounds + the free live run"
+          config={{ scene: "lab", pBlue: 0.7, rounds: [{ n: 20, blue: 12 }, { n: 20, blue: 16 }, { n: 20, blue: 13 }], freeRun: true, orderText: "Spin it 20 times. Watch the count AND the percentage." }}
+        />
+        <Board
+          title="lab (step 8) — startAt 3, so rounds 1-3 stay on screen"
+          config={{ scene: "lab", pBlue: 0.7, startAt: 3, rounds: [{ n: 20, blue: 12 }, { n: 20, blue: 16 }, { n: 20, blue: 13 }, { n: 100, blue: 66 }, { n: 1000, blue: 693 }], orderText: "Now 100 spins. Then 1,000." }}
+        />
         <Card title="commit beat → commitRecall (play beat 2, then advance to beat 3)">
           {/* fill mode stretches to the PARENT's height, so the parent has to be a
               flex column with a real height — exactly how ProjectWorkspacePage

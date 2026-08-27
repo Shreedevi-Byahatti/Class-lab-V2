@@ -92,3 +92,43 @@ export const PB = {
   board: "#f1f5f9",
   card: "#ffffff",
 } as const;
+
+/** Running percentage after each trial, as a 0-100 array. This is the shape the
+ *  Lab is really teaching: a number thrashing wildly and then flattening against
+ *  a line. A table of end-totals cannot show it, because the child never watches
+ *  the estimate fight its way there. */
+export function runningPct(seq: boolean[]): number[] {
+  const out = new Array<number>(seq.length);
+  let hits = 0;
+  for (let i = 0; i < seq.length; i++) {
+    if (seq[i]) hits++;
+    out[i] = (hits / (i + 1)) * 100;
+  }
+  return out;
+}
+
+/** Thin a series to at most `max` points for drawing. A 1,000-point polyline is
+ *  both slow and unreadable; the shape survives the thinning, and the shape is
+ *  the whole point. The LAST point is always kept, so the line ends exactly on
+ *  the round's real final percentage rather than near it. */
+export function thin(series: number[], max = 240): Array<{ i: number; v: number }> {
+  const n = series.length;
+  if (n <= max) return series.map((v, i) => ({ i, v }));
+  const step = n / max;
+  const out: Array<{ i: number; v: number }> = [];
+  for (let k = 0; k < max; k++) {
+    const i = Math.min(n - 1, Math.floor(k * step));
+    out.push({ i, v: series[i] });
+  }
+  out.push({ i: n - 1, v: series[n - 1] });
+  return out;
+}
+
+/** Where the pointer stops for one spin. Deterministic from the trial index, so
+ *  a replayed round lands the pointer in the same places -- the run is scripted
+ *  and the animation must not quietly disagree with it. */
+export function spinAngle(hit: boolean, p: number, i: number): number {
+  const r = seeded(0x9e3779b9 ^ (i * 2654435761))();
+  const blueArc = p * 360;
+  return hit ? r * blueArc : blueArc + r * (360 - blueArc);
+}

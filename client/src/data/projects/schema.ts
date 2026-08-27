@@ -851,10 +851,13 @@ const ProbabilityConfig = z
     /* lab , the adjustable spinner. */
     pBlue: z.number().min(0).max(1).optional(),
     rounds: z.array(ProbRound).min(1).max(6).optional(),
-    /** Keep the PREVIOUS step's rounds on screen beside this step's. The whole
-     *  discovery is a comparison across rounds, so a child who cannot see round 1
-     *  while looking at round 5 cannot make it. */
-    carryRounds: z.boolean().optional(),
+    /** How many of `rounds` are ALREADY done when this board opens, shown in the
+     *  history rather than re-run. The Lab spans two steps and the board remounts
+     *  between them, so step 8 lists all five rounds with `startAt: 3`: the three
+     *  20-spin rounds stay on screen (Appendix D -- the discovery IS the
+     *  comparison across rounds, and a child who cannot see round 1 while looking
+     *  at round 5 cannot make it) while only 100 and 1,000 are still to run. */
+    startAt: z.number().int().nonnegative().max(6).optional(),
     /** Offer a genuinely random "run it again" after the scripted rounds. */
     freeRun: z.boolean().optional(),
 
