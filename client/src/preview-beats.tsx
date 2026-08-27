@@ -21,7 +21,10 @@ const onlyTask = params.get("task");
 // beat rendered in the REAL card frame is the only way to catch a figure that
 // validates clean and draws nothing — which is exactly how pizza shipped an
 // `eaten: 3` whole pizza past typecheck, validate AND build.
-const project = params.get("lesson") === "prob" ? probProject : pizzaProject;
+// Accepts the lesson id (what staging's richer harness uses) or the short alias,
+// so the same URL works on both branches.
+const wanted = params.get("lesson");
+const project = wanted === "prob" || wanted === "probability-claims-g7" ? probProject : pizzaProject;
 const PROJECT_ID = (project as { id: string }).id;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
