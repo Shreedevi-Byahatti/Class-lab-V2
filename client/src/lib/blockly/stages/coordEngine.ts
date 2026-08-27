@@ -584,14 +584,22 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   }
 
   /* ---------- create mode ---------- */
+  // The address is WITHHELD until the child reads it back (tap the chip to check),
+  // so a create step is active recall, not an auto-printed answer.
+  const revealed = new Set<number>();
+  const quadOf = (x: number, y: number) => (x === 0 || y === 0 ? 0 : (x > 0 ? 1 : 0) + (y > 0 ? 2 : 0) + 1);
   function renderCreatePanel() {
     const p = q("#cgCreate")!;
     [...p.querySelectorAll(".cg-chip")].forEach((n) => n.remove());
     for (let i = 0; i < createCount; i++) {
       const item = G.placed[i];
       const c = document.createElement("div");
-      if (item) { c.className = "cg-chip"; c.innerHTML = `${SPRITE[ORDER[i]].label}: <b>(${item.x}, ${item.y})</b>`; }
-      else { c.className = "cg-chip empty"; c.textContent = "place " + SPRITE[ORDER[i]].label + "..."; }
+      if (item) {
+        const shown = revealed.has(i);
+        c.className = "cg-chip" + (shown ? "" : " ask");
+        c.innerHTML = `${SPRITE[ORDER[i]].label}: <b>${shown ? `(${item.x}, ${item.y})` : "(?, ?)"}</b>`;
+        if (!shown) { c.title = "Read it: across first, then up. Tap to check."; c.onclick = () => { revealed.add(i); sGood(); renderCreatePanel(); }; }
+      } else { c.className = "cg-chip empty"; c.textContent = "place " + SPRITE[ORDER[i]].label + "..."; }
       p.appendChild(c);
     }
     if (G.placed.length >= createCount) {
@@ -602,13 +610,19 @@ export function mountCoord(root: HTMLElement, config: CoordConfig, cb: CoordCall
   function createPlace(x: number, y: number) {
     if (G.placed.length >= createCount) return;
     if (G.placed.some((item) => item.x === x && item.y === y)) { toast("There is already a stop there!"); sBad(); return; }
+    // G6 route: one stop per region — enforce the step's own promise.
+    if (config.quadrants === 4) {
+      const qd = quadOf(x, y);
+      if (qd === 0) { toast("Pick a spot inside a region, not on a line!"); sBad(); return; }
+      if (G.placed.some((it) => quadOf(it.x, it.y) === qd)) { toast("You already have a stop in that region! Try another."); sBad(); return; }
+    }
     const key = ORDER[G.placed.length];
     const n = addBuilding(key, x, y, GS); popIn(n);
     ripple(x, y, "#F2C14E"); sparkle(x, y); sGood();
     G.placed.push({ key, x, y });
     renderCreatePanel();
-    if (G.placed.length >= createCount) say("Nice map! Every stop has its own (x, y). Tap 'Draw my map'!");
-    else say(`Placed at (${x}, ${y}). ${createCount - G.placed.length} more to place.`);
+    if (G.placed.length >= createCount) say("Nice map! Now tap each stop to read its address, then 'Draw my map'.");
+    else say(`Placed the ${SPRITE[key].label}. What is its address? Tap its chip to check. ${createCount - G.placed.length} more to place.`);
   }
 
   /* ---------- pointer / snapping ---------- */
@@ -951,12 +965,14 @@ const STYLE = `<style>
 .cg-root .cg-toast{position:absolute;left:50%;top:24%;transform:translate(-50%,0) scale(.6);z-index:70;font-weight:900;font-size:clamp(22px,3vw,42px);color:#fff;-webkit-text-stroke:3px #2e2116;paint-order:stroke fill;opacity:0;pointer-events:none;}
 .cg-root .cg-toast.pop{animation:cgPop 1s ease-out}
 @keyframes cgPop{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.12)}60%{opacity:1;transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
-.cg-root .cg-create{position:absolute;z-index:55;left:1.6%;bottom:2.5%;width:56%;max-width:760px;background:#f4e6cf;border:4px solid #8a5a2e;border-radius:16px;padding:10px 14px;display:none;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.cg-root .cg-create{position:absolute;z-index:55;left:50%;transform:translateX(-50%);bottom:2%;width:auto;max-width:94%;background:#f4e6cf;border:4px solid #8a5a2e;border-radius:16px;padding:9px 14px;display:none;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;box-shadow:0 8px 0 rgba(0,0,0,.18)}
 .cg-root .cg-create.show{display:flex}
 .cg-root .cg-create .hd{font-weight:900;font-size:15px;margin-right:4px}
 .cg-root .cg-chip{font-family:inherit;font-weight:800;font-size:15px;background:#fff;border:2.5px solid #8a5a2e;border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:6px}
 .cg-root .cg-chip b{font-family:ui-monospace,monospace;color:#6b4420}
 .cg-root .cg-chip.empty{opacity:.5;font-style:italic}
+.cg-root .cg-chip.ask{border-color:#0e8f79;background:#eafaf5;cursor:pointer;animation:cgBob 1.6s ease-in-out infinite}
+.cg-root .cg-chip.ask b{color:#0e8f79}
 .cg-root .cg-btn{font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;background:#f0b429;border:3px solid #2e2116;border-radius:999px;padding:8px 18px;box-shadow:0 4px 0 rgba(0,0,0,.22);}
 .cg-root .cg-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
 .cg-root .cg-btn.go{background:#1f9e86;color:#fff}
