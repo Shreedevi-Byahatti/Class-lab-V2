@@ -148,7 +148,7 @@
             "type": "concept",
             "explainer": {
               "term": "Today's question ❓",
-              "text": "How can a number describe something that has not happened yet — and how would you ever check whether that number is telling the truth?",
+              "text": "Every one of those sentences puts a number on something that has not happened yet.",
               "points": [
                 "First: work out what **should** happen",
                 "Then: run it and see what **actually** happens",
@@ -184,7 +184,7 @@
             "type": "concept",
             "explainer": {
               "term": "A number for how likely 📊",
-              "text": "Probability measures how likely something is, on a scale from **0 to 1**. 0 means it never happens. 1 means it always happens. Everything uncertain lives in between.",
+              "text": "Probability is a number for how likely something is.",
               "points": [
                 "0 = impossible",
                 "1 = certain",
@@ -197,11 +197,9 @@
             "type": "concept",
             "explainer": {
               "term": "Count, count, divide ➗",
-              "text": "Count the results you **want**. Count the results that are **possible**. Divide.",
+              "text": "Count what you want. Count what is possible. Divide.",
               "points": [
-                "P(event) = favourable ÷ total",
-                "P(not event) = 1 − P(event)",
-                "**As long as every result has an equal chance**"
+                "P(not event) = 1 − P(event)"
               ],
               "diagram": "prob-count-divide"
             }
@@ -210,7 +208,7 @@
             "type": "concept",
             "explainer": {
               "term": "Five words you'll need 📖",
-              "text": "**Trial** — one go. **Outcome** — one thing that could happen. **Event** — the result you are watching for. **Equally likely** — no result is favoured over another. **Favourable outcome** — an outcome that counts as a yes.",
+              "text": "Five words you will need today.",
               "diagram": "prob-vocab"
             }
           }
@@ -238,7 +236,7 @@
             "type": "concept",
             "explainer": {
               "term": "Careful with the words ⚠️",
-              "text": "Only **0** and **1** have fixed meanings. 0 always means impossible; 1 always means certain. The words in between are labels we chose — there is no law that says 0.75 is \"likely\" and 0.7 is not.",
+              "text": "Only the two ends are fixed. The words in between are just labels people chose.",
               "diagram": "prob-loose-words"
             }
           },
@@ -322,7 +320,7 @@
             "type": "concept",
             "explainer": {
               "term": "Eight equal sectors 🎯",
-              "text": "A spinner is divided into **8 equal sectors**: 3 blue, 2 red, 2 green, 1 yellow. Every sector is the same size, so every sector is equally likely — which means the counting rule is allowed here.",
+              "text": "Eight sectors, all the same size, so every sector is equally likely.",
               "diagram": "prob-spinner-8"
             }
           },
@@ -474,7 +472,7 @@
             "type": "concept",
             "explainer": {
               "term": "Two outcomes does not mean 50–50 ⚖️",
-              "text": "When outcomes are not known to be equally likely, we **measure** instead of counting: P(experimental) = times it happened ÷ times we tried. For the cap, 14 ÷ 40 = **0.35**.",
+              "text": "The cap is not symmetric, so its probability has to be measured, not counted.",
               "diagram": "prob-symmetry"
             }
           },
@@ -541,7 +539,7 @@
             "type": "concept",
             "explainer": {
               "term": "Probability × tries 🎯",
-              "text": "Probability says nothing about one single spin. Over many spins it tells you roughly what fraction to expect — so **expected number = probability × number of tries**.",
+              "text": "Over many tries, probability tells you roughly how many to expect.",
               "points": [
                 "It is a **centre**, not a promise",
                 "Nothing guarantees you land on it"
@@ -614,7 +612,7 @@
             "type": "concept",
             "explainer": {
               "term": "That feeling is correct 🔍",
-              "text": "You just refused to call it cheating — because 200 spins did not feel like enough. That feeling is right. But right now it is **only a feeling**.",
+              "text": "You refused to call it cheating because 200 spins did not feel like enough.",
               "diagram": "prob-feeling"
             }
           }
@@ -652,7 +650,7 @@
             "type": "concept",
             "explainer": {
               "term": "This time we know the truth 🎛️",
-              "text": "This spinner is **70% blue**. Nothing is hidden — you can see the setting on the dial. If we already know the answer, we can watch exactly how far the experiment strays from it.",
+              "text": "This spinner is 70% blue, and you can see the setting on the dial.",
               "diagram": "prob-known-dial"
             }
           },
@@ -740,7 +738,7 @@
             "type": "concept",
             "explainer": {
               "term": "Now you have a ruler 📏",
-              "text": "This spinner tells the truth, and three honest runs gave 12, 16 and 13. That is not a rule and it is not the range — run it again and you would get three other numbers. But it shows how big an **ordinary miss** is: a couple of spins, not ten.",
+              "text": "Three honest runs of a spinner that is telling the truth.",
               "points": [
                 "From now on, not \"is it exactly right?\"",
                 "But: **is this the size of miss an honest claim makes?**"
@@ -794,7 +792,7 @@
             "type": "concept",
             "explainer": {
               "term": "Something odd 🤔",
-              "text": "In every 20-spin round we were off by 1 or 2. At 100 spins we were off by **4** — further from the expected count. But the percentages were 60%, 80% and 65%, and 100 spins gave **66%** — closer to 70%, and it had stopped bouncing.",
+              "text": "At 100 spins we were further from the expected count, and closer to the expected percentage.",
               "diagram": "prob-two-errors"
             }
           },
@@ -881,7 +879,7 @@
             "type": "concept",
             "explainer": {
               "term": "The idea, precisely 📌",
-              "text": "A small experiment can look very different from the theoretical probability. As the number of trials grows, the experimental probability tends to settle near the theoretical one.",
+              "text": "As the number of trials grows, the experimental probability settles near the theoretical one.",
               "diagram": "prob-converge"
             }
           }
@@ -946,7 +944,7 @@
             "type": "concept",
             "explainer": {
               "term": "Your booth, your number 🎡",
-              "text": "Players pay **$1** to spin. If they land on your winning colour they get a prize that costs you **$5**. You decide how much of the wheel wins.",
+              "text": "Players pay $1 a spin. A prize costs you $5. You choose the winning slice.",
               "points": [
                 "Slice too big → you lose money and shut down",
                 "Slice too small → nobody plays",
@@ -1651,7 +1649,7 @@
             "type": "recap",
             "explainer": {
               "term": "Report Card 📋",
-              "text": "Today you learned to work out a probability by counting, to spot when counting is not allowed, to predict how many times something should happen, and to judge a claim against its data.",
+              "text": "Four things you can do now that you could not do an hour ago.",
               "diagram": "prob-recap"
             }
           },
@@ -1666,7 +1664,7 @@
             "type": "concept",
             "explainer": {
               "term": "You know both halves 🎲",
-              "text": "P(heads) = 1/2. P(6) = 1/6. So is there a way to combine two probabilities into one?",
+              "text": "You know each chance on its own. Joining them is the part you cannot do yet.",
               "diagram": "prob-combine"
             }
           },
