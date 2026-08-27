@@ -586,6 +586,9 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   // phase 1 is skipped on the second board: the child already counted it
   const [counted, setCounted] = useState<string[]>(startAt > 0 ? winners.map((w) => `${w.a}-${w.b}`) : []);
   const [wrongCell, setWrongCell] = useState<{ a: number; b: number; sum: number } | null>(null);
+  // the sum the child is backing. Pre-set on the second board — they chose it on
+  // the first, and re-asking would read as the lesson forgetting.
+  const [picked, setPicked] = useState<number | null>((config.startAt ?? 0) > 0 ? target : null);
   const [shake, setShake] = useState(0);
   const countingDone = counted.length === winners.length;
 
@@ -655,42 +658,59 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     play({ n, blue: seq.filter(Boolean).length, seq, live: true });
   };
 
-  /* ── heat: how many times each cell has come up, across everything run ──── */
-  const heat = new Map<string, number>();
-  let maxHeat = 0;
+  /* ── the race ─────────────────────────────────────────────────────────────
+   *  This board used to be: press "Roll 30 times", watch two numbers change.
+   *  Instrumented, and not a game — no goal, no stake, nothing to lose.
+   *
+   *  Now the child BACKS A SUM before any dice move, and the eleven sums race.
+   *  Every roll advances one bar. Backing 7 is the obvious choice after counting
+   *  the grid, and the first scripted run is deliberately one where 7 does not
+   *  win — which is the entire lesson landing on somebody who has money on it.
+   *
+   *  The ghost outline behind each bar is where the counted odds say it SHOULD
+   *  reach. Solid versus ghost is theoretical versus experimental, in the same
+   *  object, growing in front of them — the line chart said the same thing and
+   *  nobody had anything riding on it. */
+  const SUMS = Array.from({ length: 11 }, (_, i) => i + 2);
+  const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
+
+  const VB = { w: 470, h: 300 };
+  const cell = countingDone ? 17 : 32;
+  const G = { x: countingDone ? 12 : 132, y: countingDone ? 40 : 40, s: cell };
+  const gx = (i: number) => G.x + 20 + i * G.s;
+  const gy = (i: number) => G.y + 20 + i * G.s;
+
+  /* every sum's count so far, across everything run */
+  const tally: Record<number, number> = {};
+  SUMS.forEach((n) => { tally[n] = 0; });
+  let rolledTotal = 0;
   const addRun = (seq: boolean[], upTo: number) => {
     for (let i = 0; i < upTo; i++) {
       const c = cellFor(seq[i], i);
-      const k = `${c.a}-${c.b}`;
-      const v = (heat.get(k) ?? 0) + 1;
-      heat.set(k, v);
-      if (v > maxHeat) maxHeat = v;
+      tally[c.a + c.b] = (tally[c.a + c.b] ?? 0) + 1;
+      rolledTotal++;
     }
   };
   done.forEach((r) => addRun(r.seq, r.seq.length));
   if (current && busy) addRun(current.seq, shown);
 
+  const R = { x: 128, y: 42, w: 330, h: 116 };
+  const barW = R.w / SUMS.length;
+  const peak = Math.max(4, ...SUMS.map((n) => tally[n]), Math.ceil((rolledTotal * 6) / 36));
+  const barH = (v: number) => (v / peak) * R.h;
+
   const lastCell = current && shown > 0 ? cellFor(current.seq[shown - 1], shown - 1) : null;
   const shownHits = current ? current.seq.slice(0, shown).filter(Boolean).length : 0;
-
-  /* ── geometry: the grid shrinks once counting is done and the chart appears ─ */
-  const VB = { w: 470, h: 300 };
-  const cell = countingDone ? 22 : 32;
-  const G = { x: countingDone ? 16 : 132, y: countingDone ? 46 : 40, s: cell };
-  const gx = (i: number) => G.x + 20 + i * G.s;
-  const gy = (i: number) => G.y + 20 + i * G.s;
-  const CH = { x: 196, y: 40, w: 258, h: 108 };
-  const yMax = Math.min(100, Math.max(40, Math.ceil((P * 300) / 10) * 10));
-  const cy = (v: number) => CH.y + CH.h - (Math.min(v, yMax) / yMax) * CH.h;
-  const linePts = (series: number[], upTo: number) => {
-    const cut = series.slice(0, Math.max(1, upTo));
-    const maxI = Math.max(1, cut.length - 1);
-    return thin(cut).map((q) => `${CH.x + (q.i / maxI) * CH.w},${cy(q.v)}`).join(" ");
-  };
+  const leader = SUMS.reduce((a, b) => (tally[b] > tally[a] ? b : a), 2);
+  const myCount = picked ? tally[picked] : 0;
 
   const actions = !countingDone ? (
     <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 440 }}>
       Found {counted.length} of {winners.length} ways to roll {target}.
+    </span>
+  ) : !picked ? (
+    <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.blue, maxWidth: 440 }}>
+      Tap a sum to back it. You counted the odds — now bet on them.
     </span>
   ) : (
     <>
@@ -698,17 +718,17 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         <button type="button" onClick={() => play(nextSpec)} disabled={busy}
           className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
           style={{ background: PB.blue, color: "#fff", padding: "11px 26px", fontSize: 15, border: "none" }}>
-          {busy ? "Rolling…" : `Roll ${nextSpec.n.toLocaleString()} times`}
+          {busy ? "Racing…" : `Race ${nextSpec.n.toLocaleString()} rolls`}
         </button>
       ) : null}
       {config.freeRun && allScriptedDone ? (
         <button type="button" onClick={liveRound} disabled={busy}
           className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
           style={{ background: PB.card, color: PB.good, padding: "11px 22px", fontSize: 14, border: `3px solid ${PB.good}` }}>
-          🎲 Roll 30 more of your own
+          🎲 Race 30 of your own
         </button>
       ) : null}
-      {!nextSpec && !config.freeRun ? <span className="font-extrabold" style={{ fontSize: 13.5, color: PB.good }}>All rounds rolled ✓</span> : null}
+      {!nextSpec && !config.freeRun ? <span className="font-extrabold" style={{ fontSize: 13.5, color: PB.good }}>Every race run ✓</span> : null}
     </>
   );
 
@@ -716,8 +736,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     <SceneShell orderText={config.orderText} actions={actions}>
       <svg viewBox={`0 0 ${VB.w} ${VB.h}`} width="100%" style={{ maxWidth: 470 }} role="img" aria-label="two dice and the 6 by 6 sample space">
         {/* ── the sample space ─────────────────────────────────────────────── */}
-        <g key={`g${shake}`} style={{ animation: shake && !countingDone ? "cap-fall .01s" : undefined }}>
-          {/* headers: the two dice, as faces not numbers */}
+        <g key={`g${shake}`}>
           {Array.from({ length: 6 }, (_, i) => (
             <g key={`h${i}`}>
               <Die x={gx(i) + 2} y={G.y + 16 - (G.s - 5)} size={G.s - 5} n={i + 1} tint="#eef2f7" />
@@ -729,22 +748,17 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               const a = c + 1, b = r + 1, sum = a + b;
               const key = `${a}-${b}`;
               const isWin = sum === target;
-              const picked = counted.includes(key);
-              const h = heat.get(key) ?? 0;
+              const pick = counted.includes(key);
               const lit = lastCell && lastCell.a === a && lastCell.b === b;
-              const shade = maxHeat > 0 ? h / maxHeat : 0;
-              const fill = countingDone
-                ? (isWin ? `rgba(59,130,246,${0.18 + 0.72 * shade})` : `rgba(148,163,184,${0.10 + 0.42 * shade})`)
-                : picked ? PB.blue : "#ffffff";
+              const mine = countingDone && picked === sum;
               return (
                 <g key={key} onClick={() => tapCell(a, b)} style={{ cursor: countingDone ? "default" : "pointer" }}>
-                  <rect x={gx(c)} y={gy(r)} width={G.s - 2} height={G.s - 2} rx={4}
-                        fill={fill}
-                        stroke={lit ? PB.warn : picked && !countingDone ? PB.blue : "#dbe2ea"}
-                        strokeWidth={lit ? 3 : 1.4} />
+                  <rect x={gx(c)} y={gy(r)} width={G.s - 2} height={G.s - 2} rx={3}
+                        fill={countingDone ? (mine ? "rgba(59,130,246,.75)" : isWin ? "rgba(59,130,246,.28)" : "#eef2f7") : pick ? PB.blue : "#ffffff"}
+                        stroke={lit ? PB.warn : "#dbe2ea"} strokeWidth={lit ? 2.6 : 1.2} />
                   {!countingDone ? (
                     <text x={gx(c) + (G.s - 2) / 2} y={gy(r) + (G.s - 2) / 2 + 5} textAnchor="middle"
-                          fontSize={14} fontWeight={900} fill={picked ? "#ffffff" : "#64748b"}>{sum}</text>
+                          fontSize={14} fontWeight={900} fill={pick ? "#ffffff" : "#64748b"}>{sum}</text>
                   ) : null}
                 </g>
               );
@@ -752,7 +766,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
           )}
         </g>
 
-        {/* ── phase 1: the puzzle ──────────────────────────────────────────── */}
+        {/* ── phase 1: the counting puzzle ─────────────────────────────────── */}
         {!countingDone ? (
           <g>
             <text x={VB.w / 2} y={22} textAnchor="middle" fontSize={14.5} fontWeight={900} fill={PB.ink}>
@@ -774,70 +788,91 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
           </g>
         ) : null}
 
-        {/* ── phase 2: the derived truth, the dice, the chart, the record ──── */}
+        {/* ── phase 2+: the race ───────────────────────────────────────────── */}
         {countingDone ? (
           <g>
-            {/* what they counted, kept on screen as the reference */}
-            <rect x={16} y={196} width={152} height={54} rx={10} fill={PB.card} stroke={PB.warn} strokeWidth={2.4} />
-            <text x={92} y={213} textAnchor="middle" fontSize={10} fontWeight={900} letterSpacing=".05em" fill={PB.warn}>YOU COUNTED</text>
-            <text x={92} y={238} textAnchor="middle" fontSize={19} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {winners.length}/36 = 1 in {Math.round(1 / P)}
+            <text x={R.x + R.w / 2} y={26} textAnchor="middle" fontSize={12.5} fontWeight={900} fill={PB.ink}>
+              {!picked ? "Which sum will come up most? Back one." : busy ? "Racing…" : rolledTotal ? `${leader} is out in front` : `You backed ${picked}`}
             </text>
-
-            {/* the two dice actually rolling */}
-            <Die x={188} y={196} size={48} n={lastCell ? lastCell.a : 1} />
-            <Die x={244} y={196} size={48} n={lastCell ? lastCell.b : 6} />
-            <text x={236} y={262} textAnchor="middle" fontSize={12} fontWeight={900} fill={lastCell && lastCell.a + lastCell.b === target ? PB.blue : PB.sub}>
-              {lastCell ? `${lastCell.a} + ${lastCell.b} = ${lastCell.a + lastCell.b}` : `roll two dice`}
-            </text>
-
-            {/* this run */}
-            <rect x={306} y={196} width={148} height={54} rx={10} fill={PB.card} stroke={shown ? PB.blue : PB.line} strokeWidth={2.4} />
-            <text x={380} y={213} textAnchor="middle" fontSize={10} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>THIS RUN</text>
-            <text x={380} y={235} textAnchor="middle" fontSize={20} fontWeight={900} fill={shown ? PB.blue : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {shown ? pct(shownHits, shown) : "—"}
-            </text>
-            <text x={380} y={247} textAnchor="middle" fontSize={10.5} fontWeight={800} fill={PB.sub} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {shown ? `${shownHits} sevens in ${shown.toLocaleString()}` : "not rolled yet"}
-            </text>
-
-            {/* the chart */}
-            <rect x={CH.x} y={CH.y} width={CH.w} height={CH.h} rx={8} fill="#ffffff" stroke={PB.line} strokeWidth={1.8} />
-            {[0, yMax / 2, yMax].map((g) => (
-              <g key={g}>
-                <line x1={CH.x} y1={cy(g)} x2={CH.x + CH.w} y2={cy(g)} stroke="#f1f5f9" />
-                <text x={CH.x + 5} y={cy(g) - 3} fontSize={9} fontWeight={800} fill="#94a3b8">{g}%</text>
-              </g>
-            ))}
-            <line x1={CH.x} y1={cy(P * 100)} x2={CH.x + CH.w} y2={cy(P * 100)} stroke={PB.warn} strokeWidth={2.4} strokeDasharray="6 4" />
-            <text x={CH.x + CH.w - 4} y={cy(P * 100) - 6} textAnchor="end" fontSize={10} fontWeight={900} fill={PB.warn}>
-              {winners.length}/36 — what you counted
-            </text>
-            {done.filter((r) => r !== current).map((r, i) => (
-              <polyline key={i} points={linePts(runningPct(r.seq), r.seq.length)} fill="none" stroke="#cbd5e1" strokeWidth={1.6} />
-            ))}
-            {current && shown > 0 ? (
-              <polyline points={linePts(runningPct(current.seq), shown)} fill="none" stroke={PB.blue} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
-            ) : null}
-
-            {/* the record */}
-            {done.map((r, i) => {
-              const w = 46, gap = 5, x = CH.x + i * (w + gap);
-              const off = Math.abs(r.blue - Math.round(r.n * P));
+            <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={2} />
+            {SUMS.map((n, i) => {
+              const x = R.x + i * barW;
+              const v = tally[n] ?? 0;
+              const ghost = rolledTotal ? (WAYS[n] / 36) * rolledTotal : 0;
+              const mine = picked === n;
               return (
-                <g key={i}>
-                  <rect x={x} y={162} width={w} height={28} rx={6} fill={PB.card} stroke={r.live ? PB.good : PB.line} strokeWidth={1.8} />
-                  <text x={x + w / 2} y={174} textAnchor="middle" fontSize={12} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>{r.blue}/{r.n}</text>
-                  <text x={x + w / 2} y={185} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={PB.warn}>off {off}</text>
+                <g key={n} onClick={() => { if (countingDone && !picked && !busy) setPicked(n); }}
+                   style={{ cursor: !picked && !busy ? "pointer" : "default" }}>
+                  {/* the whole column is the tap target while choosing */}
+                  <rect x={x + 1} y={R.y} width={barW - 2} height={R.h} fill={mine ? "rgba(59,130,246,.10)" : "transparent"} />
+                  {/* where the counted odds say it should reach */}
+                  {ghost > 0 ? (
+                    <rect x={x + 3} y={R.y + R.h - barH(ghost)} width={barW - 6} height={barH(ghost)}
+                          fill="none" stroke={PB.warn} strokeWidth={1.6} strokeDasharray="3 3" />
+                  ) : null}
+                  <rect x={x + 4} y={R.y + R.h - barH(v)} width={barW - 8} height={barH(v)} rx={2}
+                        fill={mine ? PB.blue : n === leader && rolledTotal ? "#93c5fd" : "#cbd5e1"} />
+                  <text x={x + barW / 2} y={R.y + R.h + 13} textAnchor="middle" fontSize={10.5}
+                        fontWeight={900} fill={mine ? PB.blue : PB.sub}>{n}</text>
+                  <text x={x + barW / 2} y={R.y + R.h + 24} textAnchor="middle" fontSize={8}
+                        fontWeight={800} fill="#94a3b8">{WAYS[n]}w</text>
+                  {v > 0 ? (
+                    <text x={x + barW / 2} y={R.y + R.h - barH(v) - 4} textAnchor="middle" fontSize={9}
+                          fontWeight={900} fill={mine ? PB.blue : "#94a3b8"} style={{ fontVariantNumeric: "tabular-nums" }}>{v}</text>
+                  ) : null}
                 </g>
               );
             })}
+            <text x={R.x + R.w} y={R.y - 4} textAnchor="end" fontSize={9} fontWeight={800} fill={PB.warn}>
+              ⌐ ⌐ what the odds predict
+            </text>
+
+            {/* the dice, and how your pick is doing */}
+            <Die x={14} y={192} size={40} n={lastCell ? lastCell.a : 1} />
+            <Die x={60} y={192} size={40} n={lastCell ? lastCell.b : 6} />
+            <text x={60} y={248} textAnchor="middle" fontSize={11.5} fontWeight={900}
+                  fill={lastCell && lastCell.a + lastCell.b === picked ? PB.blue : PB.sub}>
+              {lastCell ? `${lastCell.a} + ${lastCell.b} = ${lastCell.a + lastCell.b}` : "two dice"}
+            </text>
+
+            <rect x={116} y={192} width={150} height={54} rx={10} fill={PB.card} stroke={PB.warn} strokeWidth={2.2} />
+            <text x={191} y={208} textAnchor="middle" fontSize={9.5} fontWeight={900} letterSpacing=".05em" fill={PB.warn}>YOU COUNTED</text>
+            <text x={191} y={232} textAnchor="middle" fontSize={17} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+              {winners.length}/36 = 1 in {Math.round(1 / P)}
+            </text>
+
+            <rect x={276} y={192} width={180} height={54} rx={10} fill={PB.card} stroke={shown ? PB.blue : PB.line} strokeWidth={2.2} />
+            <text x={366} y={208} textAnchor="middle" fontSize={9.5} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>
+              YOUR SUM · {picked ?? "—"}
+            </text>
+            <text x={366} y={232} textAnchor="middle" fontSize={17} fontWeight={900} fill={shown ? PB.blue : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>
+              {rolledTotal ? `${myCount} of ${rolledTotal.toLocaleString()} · ${pct(myCount, rolledTotal)}` : "not raced yet"}
+            </text>
+
+            {/* every race so far */}
+            {done.map((r, i) => {
+              const w = 46, gap = 5, x = 14 + i * (w + gap);
+              const off = Math.abs(r.blue - Math.round(r.n * P));
+              return (
+                <g key={i}>
+                  <rect x={x} y={256} width={w} height={30} rx={6} fill={PB.card} stroke={r.live ? PB.good : PB.line} strokeWidth={1.8} />
+                  <text x={x + w / 2} y={269} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>{r.blue}/{r.n}</text>
+                  <text x={x + w / 2} y={281} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={PB.warn}>off {off}</text>
+                </g>
+              );
+            })}
+            {done.length ? (
+              <text x={14 + done.length * 51 + 6} y={275} fontSize={10} fontWeight={800} fill="#94a3b8">
+                sevens per race
+              </text>
+            ) : null}
           </g>
         ) : null}
       </svg>
     </SceneShell>
   );
 }
+
 
 /* ── scene: designer ───────────────────────────────────────────────────────── */
 
