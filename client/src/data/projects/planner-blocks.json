@@ -423,7 +423,7 @@
       "conceptIds": [
         "css-styling"
       ],
-      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**. Any colour you pick is YOUR look!",
+      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` and set its **background** to **`var(--theme)`**, your theme colour. Press **✓ Check**.",
       "teacherNote": "Answer: a style { } rule in style.css, selector left as .topbar, a declaration set to background : their theme colour; the grey bar turns theirs instantly. The selector picks the bar, the declaration paints it. When 'nothing changed', the declaration is outside the rule or the selector was edited; ask 'WHO does your rule point at?'",
       "estimatedMinutes": 6,
       "blockCanvas": {
@@ -431,9 +431,9 @@
       },
       "hints": [
         "Open the 🎨 CSS drawer. Drag a **style { }** block into the style.css block. Keep the selector as `.topbar`.",
-        "Inside that rule, drop a declaration and set it to **background : your colour**.",
+        "Inside that rule, drop a **declaration** and set **background** to **`var(--theme)`**, your theme colour.",
         "The top bar turns your colour in the phone! Press ✓ Check.",
-        "Want a different look? Just change the **colour** in your style block, try a deep blue for a night look, or a mint green, anything you like!"
+        "Want to change the look? Change your **theme colour** back in the **Design** step, and the top bar follows it!"
       ],
       "validator": "html_contains:id=\"list\" && css_rule:.topbar|background: var(--theme) && preview_ok",
       "solutionBlocks": {
