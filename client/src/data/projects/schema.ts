@@ -1033,12 +1033,6 @@ const TheoryFigure = z.union([
   /* A row of coin results revealed one at a time. `heads` is the sequence as
      booleans, true = heads. */
   z.object({ kind: z.literal("coinRow"), results: z.array(z.boolean()).min(1).max(12) }),
-  /* The 0-to-1 probability line with its five word anchors. `mark` drops a
-     labelled marker at one value, for "where does this belong?" beats. */
-  z.object({
-    kind: z.literal("probScale"),
-    mark: z.object({ at: z.number().min(0).max(1), label: z.string() }).optional(),
-  }),
   /* A results table (the Lab's five rounds, a company's three rows, the honest
      calibration runs). Generic on purpose: `cols` are headers, `rows` are the
      cells already formatted as strings, and `highlight` bolds one row. Scrolls

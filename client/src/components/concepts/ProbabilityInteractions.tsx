@@ -18,10 +18,14 @@
 import { useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
+import { ProbLine, probLabel } from "@/components/concepts/ProbabilityDiagrams";
 
 const BLUE = "#3b82f6";
 const AMBER = "#d97706";
 const SUB = "#475069";
+
+/** ProbLine's design width and track inset — the pointer maps through both. */
+const PL_W = 460, PL_PAD = 30;
 
 const PI_KEYFRAMES = `
 @keyframes pi-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-6px) } 75% { transform:translateX(6px) } }
@@ -62,7 +66,7 @@ const SCALE_ITEMS: ScaleItem[] = [
   },
   {
     text: "It snows in Miami tomorrow",
-    lo: 0.015, hi: 0.15,
+    lo: 0.02, hi: 0.15,
     zeroNote: "That is right at 0 — and 0 means it can NEVER happen. It HAS snowed in Miami, just about never. Nudge it just off the end.",
     hint: (v) => (v > 0.15 ? "Far too likely for snow in Florida. Slide it much closer to 0." : "Almost — but keep it clear of 0 itself."),
     reveal: "Very close to 0, but not 0. Extremely unlikely is not the same as impossible.",
@@ -78,10 +82,17 @@ function ScaleDragPanel({ onDone }: { onDone: () => void }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const item = SCALE_ITEMS[idx];
 
+  // ProbLine draws its track inset by PAD inside a 460-wide viewBox and centres
+  // itself when the container is wider, so the pointer has to be mapped through
+  // BOTH — otherwise the marker lags the finger by the pad at one end and
+  // overshoots at the other.
   const setFromX = (clientX: number) => {
     const el = trackRef.current; if (!el || placed) return;
     const r = el.getBoundingClientRect();
-    setVal(Math.max(0, Math.min(1, (clientX - r.left) / r.width)));
+    const w = Math.min(r.width, PL_W);
+    const left = r.left + (r.width - w) / 2;
+    const pad = (PL_PAD / PL_W) * w;
+    setVal(Math.max(0, Math.min(1, (clientX - left - pad) / (w - pad * 2))));
   };
   const onDown = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -92,7 +103,7 @@ function ScaleDragPanel({ onDone }: { onDone: () => void }) {
   const place = () => {
     if (placed) return;
     const v = val;
-    if (item.zeroNote && v <= 0.015) { setShake((s) => s + 1); setCoach({ tone: "bad", msg: item.zeroNote }); return; }
+    if (item.zeroNote && v <= 0.01) { setShake((s) => s + 1); setCoach({ tone: "bad", msg: item.zeroNote }); return; }
     if (v < item.lo || v > item.hi) { setShake((s) => s + 1); setCoach({ tone: "bad", msg: item.hint(v) }); return; }
     setPlaced(true);
     setCoach({ tone: "good", msg: item.reveal });
@@ -100,7 +111,6 @@ function ScaleDragPanel({ onDone }: { onDone: () => void }) {
   };
   const next = () => { setIdx((i) => i + 1); setVal(0.5); setPlaced(false); setCoach({ tone: "idle", msg: "Drag the marker, then press Place it." }); };
 
-  const pct = `${(val * 100).toFixed(0)}%`;
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-5" style={{ maxWidth: 520, margin: "0 auto" }}>
       <style>{PI_KEYFRAMES}</style>
@@ -115,34 +125,28 @@ function ScaleDragPanel({ onDone }: { onDone: () => void }) {
         “{item.text}”
       </div>
 
-      <div className="w-full" style={{ maxWidth: 460 }} key={`t${shake}`}>
+      {/* The SAME number line the concept slide taught on — house geometry,
+       *  ticks and numerals present. It used to be a bare gradient bar with two
+       *  end posts: no ticks, no numbers, and a "50%" readout under an axis the
+       *  lesson labels in decimals. The child was asked to place a value on a
+       *  line that showed them none. */}
+      <div
+        className="w-full"
+        style={{ maxWidth: 460, animation: shake ? "pi-shake .3s" : undefined }}
+        key={`t${shake}`}
+      >
         <div
           ref={trackRef}
           onPointerDown={onDown}
           onPointerMove={onMove}
           className="relative"
-          style={{ height: 58, cursor: placed ? "default" : "pointer", touchAction: "none", animation: shake ? "pi-shake .3s" : undefined }}
+          style={{ cursor: placed ? "default" : "grab", touchAction: "none", padding: "30px 0 4px" }}
         >
-          {/* the track */}
-          <div className="absolute" style={{ left: 0, right: 0, top: 24, height: 12, borderRadius: 6, background: "linear-gradient(90deg,#e2e8f0,#3b82f6)", border: `2px solid ${INK}` }} />
-          {/* the two fixed ends */}
-          {[0, 1].map((e) => (
-            <div key={e} className="absolute" style={{ left: `${e * 100}%`, top: 16, transform: "translateX(-50%)" }}>
-              <div style={{ width: 3, height: 28, background: INK, borderRadius: 2 }} />
-            </div>
-          ))}
-          {/* the marker */}
-          <div
-            className="absolute"
-            style={{ left: `${val * 100}%`, top: 8, transform: "translateX(-50%)", transition: placed ? "left .25s" : undefined }}
-          >
-            <div style={{ width: 26, height: 26, borderRadius: 999, background: placed ? OPEN_GREEN : BLUE, border: "3px solid #fff", boxShadow: "0 3px 8px rgba(15,23,42,.28)" }} />
-            <div className="text-center font-extrabold" style={{ fontSize: 11.5, color: placed ? OPEN_GREEN : BLUE, marginTop: 2, fontVariantNumeric: "tabular-nums", minWidth: 34, marginLeft: -4 }}>{pct}</div>
-          </div>
-        </div>
-        <div className="flex justify-between" style={{ marginTop: -2 }}>
-          <span className="font-extrabold" style={{ fontSize: 11, color: INK }}>0 · impossible</span>
-          <span className="font-extrabold" style={{ fontSize: 11, color: INK }}>certain · 1</span>
+          <ProbLine
+            value={val}
+            state={placed ? "correct" : "set"}
+            valueLabel={probLabel(Math.round(val * 100) / 100)}
+          />
         </div>
       </div>
 
