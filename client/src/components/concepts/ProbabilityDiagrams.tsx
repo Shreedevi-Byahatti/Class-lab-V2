@@ -30,7 +30,7 @@ const DS = 1.26;
 
 const BLUE = "#3b82f6";
 const SLATE = "#cbd5e1";
-const AMBER = "#d97706";
+const AMBER = "#b45309";
 const SUB = "#475069";
 const GRID = "#e2e8f0";
 
@@ -106,11 +106,11 @@ export function ProbScaleDiagram() {
         </g>
         {marks.map((m, i) => (
           <g key={m.at} style={fx("ld-rise", 0.15 + i * 0.07)}>
-            <line x1={px(m.at)} y1={Y - (m.fixed ? 20 : 14)} x2={px(m.at)} y2={Y + (m.fixed ? 20 : 14)} stroke={m.fixed ? INK : "#94a3b8"} strokeWidth={m.fixed ? 3.4 : 2} strokeLinecap="round" />
-            <text x={px(m.at)} y={Y - 27} textAnchor="middle" fontSize={m.fixed ? 17 : 13} fontWeight={900} fill={m.fixed ? INK : "#94a3b8"}>
+            <line x1={px(m.at)} y1={Y - (m.fixed ? 20 : 14)} x2={px(m.at)} y2={Y + (m.fixed ? 20 : 14)} stroke={m.fixed ? INK : "#64748b"} strokeWidth={m.fixed ? 3.4 : 2} strokeLinecap="round" />
+            <text x={px(m.at)} y={Y - 27} textAnchor="middle" fontSize={m.fixed ? 17 : 13} fontWeight={900} fill={m.fixed ? INK : SUB}>
               {m.at === 0 || m.at === 1 ? m.at : String(m.at).replace("0.", ".")}
             </text>
-            <text x={px(m.at)} y={Y + 38} textAnchor="middle" fontSize={11} fontWeight={800} fill={m.fixed ? INK : "#94a3b8"}>{m.word}</text>
+            <text x={px(m.at)} y={Y + 38} textAnchor="middle" fontSize={11} fontWeight={800} fill={m.fixed ? INK : SUB}>{m.word}</text>
           </g>
         ))}
         <g style={fx("ld-rise", 0.6)}>
@@ -307,8 +307,8 @@ export function ExpectedDiagram() {
           ))}
           <line x1={at(30)} y1={Y - 20} x2={at(30)} y2={Y + 20} stroke={AMBER} strokeWidth={3} strokeDasharray="5 4" />
           <text x={at(30)} y={Y - 26} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={AMBER}>30</text>
-          <text x={X0} y={Y + 30} fontSize={10.5} fontWeight={800} fill="#94a3b8">fewer</text>
-          <text x={X1} y={Y + 30} textAnchor="end" fontSize={10.5} fontWeight={800} fill="#94a3b8">more</text>
+          <text x={X0} y={Y + 30} fontSize={10.5} fontWeight={800} fill={SUB}>fewer</text>
+          <text x={X1} y={Y + 30} textAnchor="end" fontSize={10.5} fontWeight={800} fill={SUB}>more</text>
         </g>
         <g style={fx("ld-rise", 0.75)}>
           <Takeaway cx={CX} y={H - 12}>A centre, not a promise. Real runs land around it.</Takeaway>
@@ -371,7 +371,7 @@ export function TwoErrorsDiagram() {
   return (
     <Frame w={W * DS} h={H * DS}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
-        <text x={22} y={30} fontSize={11.5} fontWeight={900} fill="#94a3b8">ROLLS</text>
+        <text x={22} y={30} fontSize={11.5} fontWeight={900} fill={SUB}>ROLLS</text>
         {rows.map((r, i) => (
           <g key={r.n} style={fx("ld-rise", 0.08 + i * 0.12)}>
             <text x={colX[i]} y={30} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{r.n}</text>
@@ -421,7 +421,7 @@ export function ConvergeDiagram() {
         {[0, 25, 50].map((g) => (
           <g key={g}>
             <line x1={PAD.l} y1={y(g)} x2={PAD.l + iw} y2={y(g)} stroke="#f1f5f9" />
-            <text x={PAD.l - 8} y={y(g) + 4} textAnchor="end" fontSize={10} fontWeight={800} fill="#94a3b8">{g}%</text>
+            <text x={PAD.l - 8} y={y(g) + 4} textAnchor="end" fontSize={10} fontWeight={800} fill={SUB}>{g}%</text>
           </g>
         ))}
         <g style={fx("ld-rise", 0.1)}>
@@ -432,8 +432,8 @@ export function ConvergeDiagram() {
           <path d={path} fill="none" stroke={BLUE} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
         </g>
         <g style={fx("ld-rise", 0.9)}>
-          <text x={PAD.l + 6} y={H - 26} fontSize={10.5} fontWeight={800} fill="#94a3b8">few rolls</text>
-          <text x={PAD.l + iw} y={H - 26} textAnchor="end" fontSize={10.5} fontWeight={800} fill="#94a3b8">many rolls</text>
+          <text x={PAD.l + 6} y={H - 26} fontSize={10.5} fontWeight={800} fill={SUB}>few rolls</text>
+          <text x={PAD.l + iw} y={H - 26} textAnchor="end" fontSize={10.5} fontWeight={800} fill={SUB}>many rolls</text>
           <Takeaway cx={W / 2} y={H - 8}>It stops bouncing. It never stops wobbling.</Takeaway>
         </g>
       </svg>
@@ -466,12 +466,12 @@ export function BoothMathDiagram() {
               <text x={x + w / 2} y={70} textAnchor="middle" fontSize={20} fontWeight={900} fill={s.c}>{s.val}</text>
               <text x={x + w / 2} y={112} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB}>{s.label}</text>
               {i < steps.length - 1 ? (
-                <path d={`M${x + w + 5} 65 L${x + w + gap - 7} 65`} stroke="#94a3b8" strokeWidth={2.4} markerEnd="url(#pd-arr)" />
+                <path d={`M${x + w + 5} 65 L${x + w + gap - 7} 65`} stroke="#64748b" strokeWidth={2.4} markerEnd="url(#pd-arr)" />
               ) : null}
             </g>
           );
         })}
-        <defs><marker id="pd-arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8" /></marker></defs>
+        <defs><marker id="pd-arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#64748b" /></marker></defs>
         <g style={fx("ld-rise", 0.65)}>
           <Takeaway cx={W / 2} y={H - 14}>Break even on paper. Today will not land exactly there.</Takeaway>
         </g>
@@ -504,7 +504,7 @@ export function CombineDiagram() {
         </g>
         <g style={fx("ld-rise", 0.45)}>
           <text x={334} y={68} textAnchor="middle" fontSize={24} fontWeight={900} fill={SUB}>=</text>
-          <text x={392} y={70} textAnchor="middle" fontSize={26} fontWeight={900} fill="#94a3b8">?</text>
+          <text x={392} y={70} textAnchor="middle" fontSize={26} fontWeight={900} fill={SUB}>?</text>
         </g>
         <g style={fx("ld-rise", 0.62)}>
           <rect x={82} y={124} width={276} height={34} rx={10} fill="#fef2f2" stroke={COVER_RED} strokeWidth={2.2} />
@@ -537,10 +537,10 @@ export function TheGapDiagram() {
         <g style={fx("ld-rise", 0.06)}>{box(24, "SHOULD happen", "count it out", "#fef3c7", AMBER)}</g>
         <g style={fx("ld-rise", 0.24)}>{box(286, "DOES happen", "run it and see", "#dbeafe", BLUE)}</g>
         <g style={fx("ld-rise", 0.42)}>
-          <path d="M182 67 L272 67" stroke="#94a3b8" strokeWidth={2.6} markerEnd="url(#pd-arr2)" />
-          <text x={230} y={54} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#94a3b8">the gap</text>
+          <path d="M182 67 L272 67" stroke="#64748b" strokeWidth={2.6} markerEnd="url(#pd-arr2)" />
+          <text x={230} y={54} textAnchor="middle" fontSize={11.5} fontWeight={900} fill={SUB}>the gap</text>
         </g>
-        <defs><marker id="pd-arr2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8" /></marker></defs>
+        <defs><marker id="pd-arr2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#64748b" /></marker></defs>
         <g style={fx("ld-rise", 0.6)}>
           <Takeaway cx={W / 2} y={H - 26}>That gap is today&apos;s whole lesson.</Takeaway>
           <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={SUB}>
@@ -663,8 +663,8 @@ export function LooseWordsDiagram() {
         ))}
         {[{ v: 0.25, w: "unlikely" }, { v: 0.5, w: "even" }, { v: 0.75, w: "likely" }].map((m, i) => (
           <g key={m.v} style={fx("ld-rise", 0.35 + i * 0.09)}>
-            <line x1={px(m.v)} y1={Y - 13} x2={px(m.v)} y2={Y + 13} stroke="#94a3b8" strokeWidth={2} strokeDasharray="3 3" />
-            <text x={px(m.v)} y={Y + 36} textAnchor="middle" fontSize={11} fontWeight={800} fill="#94a3b8">{m.w}</text>
+            <line x1={px(m.v)} y1={Y - 13} x2={px(m.v)} y2={Y + 13} stroke="#64748b" strokeWidth={2} strokeDasharray="3 3" />
+            <text x={px(m.v)} y={Y + 36} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB}>{m.w}</text>
             <path d={`M${px(m.v) - 15} ${Y + 44} h30`} stroke="#cbd5e1" strokeWidth={1.6} strokeDasharray="3 3" />
             <path d={`M${px(m.v) - 20} ${Y + 44} l4 -4 m-4 4 l4 4`} stroke="#cbd5e1" strokeWidth={1.6} fill="none" />
             <path d={`M${px(m.v) + 20} ${Y + 44} l-4 -4 m4 4 l-4 4`} stroke="#cbd5e1" strokeWidth={1.6} fill="none" />
@@ -689,16 +689,16 @@ export function FeelingDiagram() {
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.06)}>
           <path d="M40 62 q-16 0 -16 -16 q0 -15 15 -16 q3 -16 20 -16 q14 0 19 12 q6 -5 13 -5 q16 0 17 17 q13 2 13 15 q0 16 -17 16 z"
-                fill="#f1f5f9" stroke="#94a3b8" strokeWidth={2.2} strokeDasharray="5 4" />
-          <text x={82} y={94} textAnchor="middle" fontSize={13} fontWeight={900} fill="#94a3b8">A FEELING</text>
-          <text x={82} y={112} textAnchor="middle" fontSize={11} fontWeight={700} fill="#94a3b8">“that doesn’t seem</text>
-          <text x={82} y={126} textAnchor="middle" fontSize={11} fontWeight={700} fill="#94a3b8">like enough spins”</text>
+                fill="#f1f5f9" stroke="#64748b" strokeWidth={2.2} strokeDasharray="5 4" />
+          <text x={82} y={94} textAnchor="middle" fontSize={13} fontWeight={900} fill={SUB}>A FEELING</text>
+          <text x={82} y={112} textAnchor="middle" fontSize={11} fontWeight={700} fill={SUB}>“that doesn’t seem</text>
+          <text x={82} y={126} textAnchor="middle" fontSize={11} fontWeight={700} fill={SUB}>like enough spins”</text>
         </g>
         <g style={fx("ld-rise", 0.3)}>
-          <path d="M176 62 L246 62" stroke="#94a3b8" strokeWidth={2.6} markerEnd="url(#pd-arr3)" />
-          <text x={211} y={50} textAnchor="middle" fontSize={11} fontWeight={900} fill="#94a3b8">measure it</text>
+          <path d="M176 62 L246 62" stroke="#64748b" strokeWidth={2.6} markerEnd="url(#pd-arr3)" />
+          <text x={211} y={50} textAnchor="middle" fontSize={11} fontWeight={900} fill={SUB}>measure it</text>
         </g>
-        <defs><marker id="pd-arr3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8" /></marker></defs>
+        <defs><marker id="pd-arr3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#64748b" /></marker></defs>
         <g style={fx("ld-rise", 0.5)}>
           <rect x={266} y={30} width={140} height={64} rx={13} fill="#dbeafe" stroke={BLUE} strokeWidth={2.4} />
           <text x={336} y={58} textAnchor="middle" fontSize={13} fontWeight={900} fill={BLUE}>A NUMBER</text>
