@@ -1420,58 +1420,10 @@
             "reveal": "38% and 31%. The gap has opened — and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**"
           },
           {
-            "type": "question",
-            "caption": "After 1,000 plays, what is each company's experimental probability?",
-            "options": [
-              {
-                "label": "Both 0.40",
-                "feedback": "That is the claim, not the result."
-              },
-              {
-                "label": "GemSpin 0.412 · LuckyDrop 0.287",
-                "correct": true,
-                "feedback": "412/1000 and 287/1000."
-              },
-              {
-                "label": "GemSpin 0.38 · LuckyDrop 0.31",
-                "feedback": "Those are the 100-play rows."
-              },
-              {
-                "label": "GemSpin 0.35 · LuckyDrop 0.35",
-                "feedback": "Those are the 20-play rows."
-              }
-            ],
-            "reveal": "412/1000 = **0.412**. 287/1000 = **0.287**.",
-            "concept": "experimental-probability",
-            "level": "apply",
-            "objective": "Compute an experimental probability from data"
-          },
-          {
-            "type": "question",
-            "caption": "Both claimed 0.40. How far off is each one?",
-            "options": [
-              {
-                "label": "Both about the same",
-                "feedback": "One misses by 12 wins, the other by 113."
-              },
-              {
-                "label": "GemSpin by 0.412 · LuckyDrop by 0.287",
-                "feedback": "Those are the results, not the gaps."
-              },
-              {
-                "label": "GemSpin by 0.012 · LuckyDrop by 0.113",
-                "correct": true,
-                "feedback": "LuckyDrop is nearly ten times further out."
-              },
-              {
-                "label": "GemSpin by 0.12 · LuckyDrop by 0.13",
-                "feedback": "Check the decimal places."
-              }
-            ],
-            "reveal": "GemSpin is off by **1.2** percentage points. LuckyDrop is off by **11.3** — nearly ten times as far.",
-            "concept": "evaluating-claims",
-            "level": "apply",
-            "objective": "Measure the gap between a claim and its data"
+            "type": "unplugged",
+            "interaction": "prob-evidence-line",
+            "say": "Both companies claimed the same thing. Put each one's 1,000 plays on the line, then see where honest 40% spinners actually landed.",
+            "teacherNote": "Do not let them guess the placement off the shape of the line — make them say the fraction out loud first. When the band appears, wait. The picture makes the verdict before you do."
           },
           {
             "type": "question",
