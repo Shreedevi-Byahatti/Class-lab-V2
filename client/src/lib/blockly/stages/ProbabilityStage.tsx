@@ -15,6 +15,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playDing, playOrderComplete, playPlaceTopping, playCrowdAww, preloadPuzzleSfx } from "@/lib/sfx";
+import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
 import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
 
 export type ProbabilityConfig = {
@@ -1106,6 +1107,8 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
   }, []);
 
   const seq = scriptedSequence(trials, blue, hashSeed(`box:${trials}:${blue}`));
+  /* checkpoints for the trail — spaced so the early wild swings are all visible */
+  const CHECKS = [5, 10, 25, 50, 100, 250].filter((c) => c < trials);
   const hits = seq.slice(0, shown).filter(Boolean).length;
   const done = shown >= trials;
 
@@ -1156,13 +1159,15 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
       }
     >
       {/* A sealed box, not a spinner: the setting is the one thing the child does
-          NOT get to see, and showing a dial here would give away the answer. */}
-      <svg width={132} height={112} viewBox="0 0 120 100" role="img" aria-label="a sealed box" className="shrink-0">
-        <rect x={16} y={30} width={88} height={58} rx={6} fill="#94a3b8" />
-        <rect x={16} y={30} width={88} height={14} rx={5} fill="#64748b" />
-        <path d="M16 44 h88" stroke="#475569" strokeWidth={2} />
-        <rect x={52} y={26} width={16} height={22} rx={3} fill="#334155" />
-        <text x={60} y={72} textAnchor="middle" fontSize={26} fontWeight={900} fill="#f8fafc">?</text>
+          NOT get to see, and showing a dial here would give away the answer.
+          The ? was #f8fafc on #94a3b8 — 2.43:1, the least legible mark on the
+          board it is the subject of. */}
+      <svg width={116} height={98} viewBox="0 0 120 100" role="img" aria-label="a sealed box" className="shrink-0">
+        <rect x={16} y={30} width={88} height={58} rx={6} fill="#64748b" />
+        <rect x={16} y={30} width={88} height={14} rx={5} fill="#475569" />
+        <path d="M16 44 h88" stroke="#334155" strokeWidth={2} />
+        <rect x={52} y={26} width={16} height={22} rx={3} fill="#1e293b" />
+        <text x={60} y={73} textAnchor="middle" fontSize={28} fontWeight={900} fill="#ffffff">?</text>
       </svg>
       <div className="flex items-center gap-2 shrink-0">
         <TallyCard label="Blue" n={hits} tone={PB.blue} />
@@ -1171,8 +1176,29 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
           <span style={{ fontSize: 30, fontWeight: 900, color: PB.ink, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
         </div>
       </div>
-      <div className="font-extrabold shrink-0" style={{ fontSize: 22, color: shown ? PB.blue : PB.line, fontVariantNumeric: "tabular-nums" }}>
-        {shown ? pct(hits, shown) : "—"}
+      {/* The one board in the lesson that is ABOUT inference used to show no data
+       *  at all — a static box, two numbers and a percentage. The child was asked
+       *  to name the hidden setting with nothing to read it off.
+       *
+       *  So the estimate lands on the SAME 0-to-1 line they were taught in step 3
+       *  and dragged a marker along in step 4, and the earlier estimates stay as
+       *  a fading trail. The swing is enormous at 10 spins and almost nothing by
+       *  500 — which is the answer to "would you guess after only 5 spins?"
+       *  happening in front of them instead of being asserted at them. */}
+      <div className="w-full shrink-0" style={{ maxWidth: 470 }}>
+        <ProbLine
+          value={shown ? hits / shown : undefined}
+          state={done ? "correct" : shown ? "set" : "empty"}
+          valueLabel={shown ? pct(hits, shown) : undefined}
+          trail={CHECKS.filter((c) => c <= shown).map((c) => seq.slice(0, c).filter(Boolean).length / c)}
+        />
+      </div>
+      <div className="font-extrabold text-center shrink-0" style={{ fontSize: 13, color: PB.sub, maxWidth: 430 }}>
+        {shown === 0
+          ? "The box never opens. All you will get is the spins."
+          : done
+            ? `Every earlier guess is still on the line. At 10 spins it was ${pct(seq.slice(0, 10).filter(Boolean).length, 10)}.`
+            : "watch the estimate stop swinging"}
       </div>
     </SceneShell>
   );
