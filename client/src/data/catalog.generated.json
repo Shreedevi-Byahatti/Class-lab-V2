@@ -18,7 +18,10 @@
       "id": "math",
       "title": "Mathematics",
       "curriculumIds": [
-        "math-g3-demo"
+        "math-g1-demo",
+        "math-g2-demo",
+        "math-g3-demo",
+        "math-g4-demo"
       ]
     }
   ],
@@ -94,6 +97,26 @@
       ]
     },
     {
+      "id": "math-g1-demo",
+      "course": "math",
+      "gradeBand": "1",
+      "audience": "demo",
+      "title": "Math · Grade 1 (Demo)",
+      "moduleIds": [
+        "number-bonds"
+      ]
+    },
+    {
+      "id": "math-g2-demo",
+      "course": "math",
+      "gradeBand": "2",
+      "audience": "demo",
+      "title": "Math · Grade 2 (Demo)",
+      "moduleIds": [
+        "place-value"
+      ]
+    },
+    {
       "id": "math-g3-demo",
       "course": "math",
       "gradeBand": "3",
@@ -101,6 +124,36 @@
       "title": "Math · Grade 3 (Demo)",
       "moduleIds": [
         "fractions"
+      ]
+    },
+    {
+      "id": "math-g4-demo",
+      "course": "math",
+      "gradeBand": "4",
+      "audience": "demo",
+      "title": "Math · Grade 4 (Demo)",
+      "moduleIds": [
+        "fraction-operations"
+      ]
+    },
+    {
+      "id": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Math · Grade 5 (Demo)",
+      "moduleIds": [
+        "coordinate-plane"
+      ]
+    },
+    {
+      "id": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "Math · Grade 6 (Demo)",
+      "moduleIds": [
+        "four-quadrant-plane"
       ]
     }
   ],
@@ -193,6 +246,28 @@
       ]
     },
     {
+      "id": "number-bonds",
+      "curriculum": "math-g1-demo",
+      "course": "math",
+      "gradeBand": "1",
+      "audience": "demo",
+      "title": "Number Bonds",
+      "lessonIds": [
+        "candy-shop-combos"
+      ]
+    },
+    {
+      "id": "place-value",
+      "curriculum": "math-g2-demo",
+      "course": "math",
+      "gradeBand": "2",
+      "audience": "demo",
+      "title": "Place Value",
+      "lessonIds": [
+        "maya-tower-crew"
+      ]
+    },
+    {
       "id": "fractions",
       "curriculum": "math-g3-demo",
       "course": "math",
@@ -202,13 +277,46 @@
       "lessonIds": [
         "pizza-fractions"
       ]
+    },
+    {
+      "id": "fraction-operations",
+      "curriculum": "math-g4-demo",
+      "course": "math",
+      "gradeBand": "4",
+      "audience": "demo",
+      "title": "Grade 4 Fractions",
+      "lessonIds": [
+        "bridge-builder"
+      ]
+    },
+    {
+      "id": "coordinate-plane",
+      "curriculum": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "The Coordinate Plane",
+      "lessonIds": [
+        "coord-city-g5"
+      ]
+    },
+    {
+      "id": "four-quadrant-plane",
+      "curriculum": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "The Four-Quadrant Plane",
+      "lessonIds": [
+        "coord-city-g6"
+      ]
     }
   ],
   "lessons": [
     {
       "id": "robo-big-day-out",
       "title": "Robo's Big Day Out",
-      "subtitle": "Robo is stranded far from home. Code the rocket, gather the crew and blast off together.",
+      "subtitle": "Code Robo's rocket home to learn sequencing, loops and simple decisions.",
       "ageBand": "K-2",
       "estimatedMinutes": 45,
       "thumbnail": "/robo/slide-1.webp",
@@ -238,7 +346,7 @@
     {
       "id": "robo-junior",
       "title": "Fix Robo's Rocket",
-      "subtitle": "Robo's rocket is in pieces on the grass. Hunt down every missing part and put it back together.",
+      "subtitle": "Rebuild Robo's rocket to learn your first code: steps in order, events and loops.",
       "ageBand": "K-1",
       "estimatedMinutes": 30,
       "thumbnail": "/robo/jr2/slide-5.webp",
@@ -525,7 +633,7 @@
     {
       "id": "pizza-fractions",
       "title": "Fraction Pizzeria",
-      "subtitle": "Slice, top and serve, win the town back for Nonna, one fair slice at a time.",
+      "subtitle": "Slice pizzas into equal parts to learn fractions, then find which slice of the same pizza is bigger.",
       "ageBand": "3",
       "estimatedMinutes": 40,
       "thumbnail": "/tiny/pizza/nonna-apron.webp",
@@ -550,9 +658,93 @@
       ]
     },
     {
+      "id": "candy-shop-combos",
+      "title": "Tiny's Candy Shop",
+      "subtitle": "Fill candy boxes with two parts to learn number bonds, and find pairs that make 10.",
+      "ageBand": "1",
+      "estimatedMinutes": 30,
+      "thumbnail": "/tiny/candy/grand-opening.webp",
+      "stage": "candy",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 10,
+      "concepts": [
+        "bonds-of-ten",
+        "missing-part",
+        "number-bonds"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g1-demo",
+          "module": "number-bonds",
+          "audience": "demo",
+          "gradeBand": "1",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "maya-tower-crew",
+      "title": "Maya's Tower Crew",
+      "subtitle": "Build with towers, floors and rooms to learn place value, and how tens and hundreds are made.",
+      "ageBand": "2",
+      "estimatedMinutes": 30,
+      "thumbnail": "/tiny/tower/maya-hello.webp",
+      "stage": "tower",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "place-value",
+        "regrouping",
+        "zero-placeholder"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g2-demo",
+          "module": "place-value",
+          "audience": "demo",
+          "gradeBand": "2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "bridge-builder",
+      "title": "Bridge-Builder",
+      "subtitle": "Build a bridge from fraction planks to learn equal parts, equal lengths, and adding fractions.",
+      "ageBand": "4",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/bridge/bridge-build-hero.webp",
+      "stage": "bridge",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 13,
+      "concepts": [
+        "add-like-fractions",
+        "compare-fractions",
+        "equal-parts",
+        "equivalent-fractions",
+        "fractions",
+        "subtract-like-fractions"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g4-demo",
+          "module": "fraction-operations",
+          "audience": "demo",
+          "gradeBand": "4",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
-      "subtitle": "Code every kick and read the keeper before you shoot. Beat the rival and win the World Cup.",
+      "subtitle": "Code every kick to learn variables, loops and if-decisions, then debug your way to the cup.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/football/first-goal.webp",
@@ -646,7 +838,7 @@
     {
       "id": "archery-game",
       "title": "Hawkeye: One Night to Save the City",
-      "subtitle": "Relight the city's signal lights and beat the Shadow to dawn!",
+      "subtitle": "Relight the city before dawn using coordinates, variables and if-decisions.",
       "ageBand": "5-6",
       "estimatedMinutes": 45,
       "thumbnail": "/demo/archery/onb-5-become.webp",
@@ -703,9 +895,67 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "coord-city-g5",
+      "title": "Meet Me Here",
+      "subtitle": "Use a grid to say exactly where a place is, then plot, read and use points on a city map.",
+      "ageBand": "5",
+      "estimatedMinutes": 30,
+      "thumbnail": "/coord/g5-hero.jpg",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-plane",
+        "ordered-pairs"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g5-demo",
+          "module": "coordinate-plane",
+          "audience": "demo",
+          "gradeBand": "5",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "coord-city-g6",
+      "title": "Every Direction",
+      "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+      "ageBand": "6",
+      "estimatedMinutes": 30,
+      "thumbnail": "/coord/g6-hero.jpg",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-distance",
+        "four-quadrants",
+        "reflections"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g6-demo",
+          "module": "four-quadrant-plane",
+          "audience": "demo",
+          "gradeBand": "6",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
+    "add-like-fractions": {
+      "title": "Adding Like Fractions",
+      "category": "math",
+      "level": "intermediate"
+    },
     "ai-as-tool": {
       "title": "AI is a Tool",
       "category": "gen-ai",
@@ -719,6 +969,11 @@
     "block-programming": {
       "title": "Block Programming",
       "category": "engineering",
+      "level": "basic"
+    },
+    "bonds-of-ten": {
+      "title": "Friends of Ten",
+      "category": "math",
       "level": "basic"
     },
     "broadcasting": {
@@ -739,6 +994,16 @@
     "conditionals": {
       "title": "Conditionals",
       "category": "engineering",
+      "level": "basic"
+    },
+    "coordinate-distance": {
+      "title": "Distance on the Grid",
+      "category": "math",
+      "level": "basic"
+    },
+    "coordinate-plane": {
+      "title": "The Coordinate Plane",
+      "category": "math",
       "level": "basic"
     },
     "counting": {
@@ -776,6 +1041,11 @@
       "category": "math",
       "level": "basic"
     },
+    "equivalent-fractions": {
+      "title": "Equivalent Fractions",
+      "category": "math",
+      "level": "intermediate"
+    },
     "events": {
       "title": "Events",
       "category": "engineering",
@@ -790,6 +1060,11 @@
       "title": "File I/O",
       "category": "python",
       "level": "intermediate"
+    },
+    "four-quadrants": {
+      "title": "The Four Quadrants",
+      "category": "math",
+      "level": "basic"
     },
     "fractions": {
       "title": "Fractions",
@@ -816,6 +1091,11 @@
       "category": "python",
       "level": "basic"
     },
+    "missing-part": {
+      "title": "Missing Part",
+      "category": "math",
+      "level": "basic"
+    },
     "motion": {
       "title": "Motion & Coordinates",
       "category": "engineering",
@@ -826,9 +1106,24 @@
       "category": "engineering",
       "level": "basic"
     },
+    "number-bonds": {
+      "title": "Number Bonds",
+      "category": "math",
+      "level": "basic"
+    },
+    "ordered-pairs": {
+      "title": "Ordered Pairs (x, y)",
+      "category": "math",
+      "level": "basic"
+    },
     "pixel-coords": {
       "title": "Pixel Coordinates",
       "category": "design",
+      "level": "basic"
+    },
+    "place-value": {
+      "title": "Place Value",
+      "category": "math",
       "level": "basic"
     },
     "prompt-anatomy": {
@@ -839,6 +1134,16 @@
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
+      "level": "basic"
+    },
+    "reflections": {
+      "title": "Reflecting Across an Axis",
+      "category": "math",
+      "level": "basic"
+    },
+    "regrouping": {
+      "title": "Regrouping",
+      "category": "math",
       "level": "basic"
     },
     "sequencing": {
@@ -854,6 +1159,11 @@
     "shipping-mindset": {
       "title": "Shipping Mindset",
       "category": "engineering",
+      "level": "intermediate"
+    },
+    "subtract-like-fractions": {
+      "title": "Subtracting Like Fractions",
+      "category": "math",
       "level": "intermediate"
     },
     "typography": {
@@ -879,6 +1189,11 @@
     "web-storage": {
       "title": "Remembering with Storage",
       "category": "engineering",
+      "level": "basic"
+    },
+    "zero-placeholder": {
+      "title": "Zero the Placeholder",
+      "category": "math",
       "level": "basic"
     }
   }

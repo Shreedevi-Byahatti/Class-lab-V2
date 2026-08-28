@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { OptImage } from "@/components/shared/OptImage";
 import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
@@ -463,6 +464,7 @@ function StoryCard({
   onClose: () => void;
 }) {
   const slide = slides[idx];
+  const advances = !!slide.cta && idx < total - 1;
   return (
     <div>
       {/* Header row with skip back to BlockLab */}
@@ -518,41 +520,17 @@ function StoryCard({
 
         <SlideCanvas slide={slide} />
 
-        {/* Caption + STORY line, glass card pinned to the bottom of the
-         *  illustration. The narration used to be voice-only — and voice is
-         *  disabled product-wide — so the actual STORY never reached the
-         *  child or the teacher; the terse caption alone couldn't carry it
-         *  (field feedback). The narration now displays as readable story
-         *  text under the caption: the teacher reads it aloud, the child
-         *  follows along. Clamped to 4 lines as a long-copy safety net.
-         *  A slide may set `sub` to override with a tighter on-screen line. */}
-        <div
-          className="absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[560px] px-5 py-2.5 rounded-xl backdrop-blur-md text-center"
-          style={{
-            background: "rgba(8,8,18,0.72)",
-            color: "white",
-            boxShadow: "0 8px 22px rgba(0,0,0,0.5)",
-          }}
+        {/* Caption + STORY line over the illustration. Shares StoryCaption with
+         *  the lesson story beats: this was a second, drifted copy of the same
+         *  opaque card (0.72 here vs 0.66 there), and an opaque card pinned to
+         *  the bottom hides whatever the art put there. The shared band is a
+         *  bounded gradient instead, so the picture reads through it. */}
+        <StoryCaption
           key={`caption-${idx}`}
-        >
-          <div className="text-[14px] sm:text-[15px] font-extrabold leading-tight">
-            {slide.caption}
-          </div>
-          {(slide.sub ?? slide.narration) ? (
-            <p
-              className="mt-1 text-[12px] sm:text-[12.5px] font-medium leading-snug"
-              style={{
-                color: "rgba(255,255,255,0.88)",
-                display: "-webkit-box",
-                WebkitLineClamp: 4,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
-              }}
-            >
-              {slide.sub ?? slide.narration}
-            </p>
-          ) : null}
-        </div>
+          caption={slide.caption}
+          say={slide.sub ?? slide.narration}
+          compact
+        />
 
         {paused && (
           <div
@@ -593,8 +571,11 @@ function StoryCard({
       </div>
 
       <div className="flex justify-center">
+        {/* A slide that declares its own `cta` ADVANCES the story; the last slide
+         *  (and any deck that declares none) starts the lesson, as before. "Skip →"
+         *  above is still the escape hatch for jumping straight in. */}
         <button
-          onClick={onStart}
+          onClick={advances ? () => onJump(idx + 1) : onStart}
           className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse"
           style={{
             background: "linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b)",
@@ -602,9 +583,9 @@ function StoryCard({
             boxShadow:
               "0 10px 26px rgba(124,58,237,0.5), 0 0 0 2px rgba(0,0,0,0.35)",
           }}
-          aria-label="Start the game"
+          aria-label={advances ? "Next part of the story" : "Start the game"}
         >
-          <span>{ctaLabel}</span>
+          <span>{advances ? slide.cta : ctaLabel}</span>
         </button>
       </div>
     </div>

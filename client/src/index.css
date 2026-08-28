@@ -870,6 +870,59 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   .sprout-rail__chrome { padding-top: 0.3rem; padding-bottom: 0.3rem; }
 }
 
+/* ═══ FOCUS-MODE RAIL (Candy Shop) — iPad collapse to an ICON strip ═══════════
+   Opt-in via lesson.focusMode → the aside carries .focus-rail. Above 1024px it is
+   the normal in-flow step list (strip + overlay hidden). At ≤1024px the rail
+   shrinks to a 66px icon strip; tapping it sets .is-open, sliding the full list
+   out from the right over a scrim. Everything is SCOPED to .focus-rail, so no
+   other stepFocus lesson is touched. */
+.sprout-rail.focus-rail .focus-strip,
+.sprout-rail.focus-rail .focus-scrim,
+.sprout-rail.focus-rail .focus-sheet { display: none; }
+
+.focus-strip { flex-direction: column; align-items: center; flex: 1; min-height: 0; padding: 8px 0; background: #fff; cursor: pointer; }
+.focus-strip__grip { width: 36px; height: 26px; border-radius: 8px; background: #f4f1fb; color: #8839ef; display: grid; place-items: center; font-size: 14px; flex: 0 0 auto; margin-bottom: 9px; }
+.focus-rail:not(.is-open) .focus-strip__grip { animation: focusGrip 1.9s ease-in-out infinite; }
+@keyframes focusGrip { 0%,100% { box-shadow: 0 0 0 0 rgba(136,57,239,.38); } 50% { box-shadow: 0 0 0 6px rgba(136,57,239,0); } }
+/* horizontal padding + overflow-x hidden so the current-step ring is never clipped by the strip edge */
+.focus-strip__icons { display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 4px 10px; flex: 1; min-height: 0; width: 100%; }
+.focus-strip__icons::-webkit-scrollbar { width: 0; }
+.focus-tile { position: relative; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; color: #fff; flex: 0 0 auto; border: none; cursor: pointer; box-shadow: 0 2px 5px rgba(80,50,20,.14); }
+.focus-tile.is-cur { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0ea5e9; }
+.focus-tile.is-lock { filter: grayscale(.7); opacity: .5; box-shadow: none; }
+.focus-tile__badge { position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; }
+.focus-tile__tick { background: #40a02b; color: #fff; font-size: 9px; font-weight: 900; }
+.focus-tile__lk { background: #fff; border-color: #e2e2ea; font-size: 8px; }
+
+.sprout-rail.focus-rail .focus-scrim { position: absolute; top: 0; bottom: 0; right: 0; width: 100vw; background: rgba(25,15,35,.34); opacity: 0; pointer-events: none; transition: opacity .3s ease; z-index: 50; }
+.sprout-rail.focus-rail.is-open .focus-scrim { opacity: 1; pointer-events: auto; }
+.sprout-rail.focus-rail .focus-sheet { position: absolute; top: 0; bottom: 0; right: 0; width: min(330px, 86vw); background: #fff; flex-direction: column; box-shadow: -16px 0 40px rgba(40,25,10,.22); transform: translateX(102%); transition: transform .3s cubic-bezier(.4,0,.2,1); z-index: 51; }
+.sprout-rail.focus-rail.is-open .focus-sheet { transform: translateX(0); }
+.focus-sheet__head { height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; border-bottom: 1px solid #edeaf5; }
+.focus-sheet__head h3 { margin: 0; font-size: 13px; font-weight: 800; color: #3a3f55; }
+.focus-sheet__head h3 span { color: #8839ef; }
+.focus-sheet__close { width: 30px; height: 30px; border-radius: 9px; border: none; background: #f4f1fb; color: #8839ef; font-size: 15px; cursor: pointer; }
+.focus-sheet__list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+
+/* Collapse on any TOUCH device (iPads of every size, incl. iPad Pro at 1366px —
+   width alone can't tell a big tablet from a laptop; `pointer: coarse` = a touch
+   primary pointer) OR any narrow screen. Mouse/trackpad laptops report `fine`
+   and keep the full list. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .sprout-rail.focus-rail { width: 66px; min-width: 66px; overflow: visible; }
+  .sprout-rail.focus-rail .focus-hide-ipad { display: none !important; }
+  .sprout-rail.focus-rail .focus-strip { display: flex; }
+  .sprout-rail.focus-rail .focus-scrim { display: block; }
+  .sprout-rail.focus-rail .focus-sheet { display: flex; }
+}
+/* Manual collapse (railCollapsible flag): the same strip layout FORCED on any
+   device, regardless of the media query — a person clicked the header chevron. */
+.sprout-rail.focus-rail.is-collapsed { width: 66px; min-width: 66px; overflow: visible; }
+.sprout-rail.focus-rail.is-collapsed .focus-hide-ipad { display: none !important; }
+.sprout-rail.focus-rail.is-collapsed .focus-strip { display: flex; }
+.sprout-rail.focus-rail.is-collapsed .focus-scrim { display: block; }
+.sprout-rail.focus-rail.is-collapsed .focus-sheet { display: flex; }
+
 /* WebBlockLab (EduBlocks web-block canvas) — make the category flyout read as a
    proper opaque drawer with a soft shadow + rounded right edge. Scoped to
    .web-block-lab so it never touches the maze/Robo Blockly flyouts. */

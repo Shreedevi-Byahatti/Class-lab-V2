@@ -21,6 +21,7 @@
  */
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+import { FD, NL_COLORS } from "@/lib/fractions/FractionDiagrams";
 import { useStore } from "@/store";
 
 export const INK = "#2b3350";
@@ -181,9 +182,19 @@ export function Caption({ cx, y, text, fs = 11.5 }: { cx: number; y: number; tex
   return <text x={cx} y={y} textAnchor="middle" fontSize={fs} fontWeight="700" fill={SUB}>{text}</text>;
 }
 
+/** A diagram's drawing surface. `w`/`h` are its NATURAL size — the size it wants
+ *  when there is room — not a fixed one. It used to be `shrink-0` with a hard
+ *  pixel width, which is safe only while every figure is narrower than every
+ *  container it can land in; the moment one grew past that it overflowed and drew
+ *  straight over its neighbours instead of scaling down. Capped by max-width and
+ *  held to shape by aspect-ratio, so the SVG's own viewBox does the scaling and a
+ *  narrow or portrait panel gets a smaller figure rather than a broken one. */
 export function Frame({ w, h, children }: { w: number; h: number; children: ReactNode }) {
   return (
-    <div aria-hidden className="relative shrink-0" style={{ width: w, height: h }}>
+    // width:w (a DEFINITE basis) capped by max-width:100%. `width:100%` alone
+    // collapses to 0 inside a shrink-to-fit parent such as `grid place-items-center`,
+    // which is exactly what FigureSlide uses — the figure vanished rather than scaled.
+    <div aria-hidden className="relative" style={{ width: w, maxWidth: "100%", aspectRatio: `${w} / ${h}` }}>
       <style>{LD_KEYFRAMES}</style>
       {children}
     </div>
@@ -785,9 +796,947 @@ export const JOURNEY_ICONS: Record<string, ComponentType<IconProps>> = {
   "🧩": IconPuzzle,
 };
 
+/* ─── place value (Maya's Tower) — one colour per PLACE, so the three are distinct ──
+ *  Each place has its OWN colour (ones = clay, tens = teal, hundreds = grape) — the
+ *  three read apart at a glance. The clay ones match the game's clay rooms; teal and
+ *  grape distinguish the bigger units. Grouping/×10 arrows are NEUTRAL grey (an
+ *  operation, not a place, so they never read as a phantom fourth colour); no green
+ *  anywhere. Block sizes never lie: a rod is ten unit-segments, a flat is ten rods. */
+const PV_O = "#e4572e", PV_O_S = "#a5361a"; // ones — clay
+const PV_T = "#0e7c7b", PV_T_S = "#0a5a58"; // tens — teal
+const PV_H = "#7a4fa3", PV_H_S = "#553475"; // hundreds — grape
+const PV_ARROW = GRAY;                        // neutral grouping / operation marks (no green)
+
+function pvUnit(x: number, y: number, s = 16, fill = PV_O, stroke = PV_O_S, key?: number) {
+  return <rect key={key} x={x} y={y} width={s} height={s} rx={Math.max(2, s * 0.16)} fill={fill} stroke={stroke} strokeWidth={1.3} />;
+}
+function pvUnitsGrid(n: number, cx: number, y: number, cols = 5, s = 16, gap = 4, fill = PV_O, stroke = PV_O_S) {
+  const rowW = Math.min(n, cols) * (s + gap) - gap;
+  const x0 = cx - rowW / 2;
+  return <>{Array.from({ length: n }, (_, i) => pvUnit(x0 + (i % cols) * (s + gap), y + Math.floor(i / cols) * (s + gap), s, fill, stroke, i))}</>;
+}
+function pvRod(x: number, y: number, w = 12, segH = 8.2, key?: number) {
+  const h = segH * 10;
+  return (
+    <g key={key}>
+      <rect x={x} y={y} width={w} height={h} rx={2.5} fill={PV_T} stroke={PV_T_S} strokeWidth={1.3} />
+      {Array.from({ length: 9 }, (_, i) => <line key={i} x1={x} y1={y + (i + 1) * segH} x2={x + w} y2={y + (i + 1) * segH} stroke={PV_T_S} strokeWidth={0.7} opacity={0.6} />)}
+    </g>
+  );
+}
+function pvRodsRow(n: number, cx: number, y: number, w = 11, gap = 4, segH = 8.2) {
+  const rowW = n * (w + gap) - gap;
+  const x0 = cx - rowW / 2;
+  return <>{Array.from({ length: n }, (_, i) => pvRod(x0 + i * (w + gap), y, w, segH, i))}</>;
+}
+function pvFlat(x: number, y: number, size = 88) {
+  const cell = size / 10;
+  return (
+    <g>
+      <rect x={x} y={y} width={size} height={size} rx={4} fill={PV_H} stroke={PV_H_S} strokeWidth={1.6} />
+      {Array.from({ length: 9 }, (_, i) => <line key={`v${i}`} x1={x + (i + 1) * cell} y1={y} x2={x + (i + 1) * cell} y2={y + size} stroke={PV_H_S} strokeWidth={0.6} opacity={0.5} />)}
+      {Array.from({ length: 9 }, (_, i) => <line key={`h${i}`} x1={x} y1={y + (i + 1) * cell} x2={x + size} y2={y + (i + 1) * cell} stroke={PV_H_S} strokeWidth={0.6} opacity={0.5} />)}
+    </g>
+  );
+}
+// A TEN drawn as the crane game draws it: a horizontal teal FLOOR bar with lit windows
+// (not a vertical Dienes rod), so the diagram matches the thing the child builds.
+/** A TEN drawn as a floor of exactly TEN rooms. The segment count used to be
+ *  derived from the WIDTH (round(w / 6.5)), so a floor rendered 5-7 rooms
+ *  depending on how big it was drawn — and the reviewer counted them. At this age
+ *  the picture beats the caption, so a floor that isn't ten rooms teaches against
+ *  the rule the whole lesson rests on. Ten, always. */
+function pvFloor(x: number, y: number, w = 30, h = 11, key?: number) {
+  const segs = 10, pad = 1.8, sw = (w - pad * 2) / segs;
+  return (
+    <g key={key}>
+      <rect x={x} y={y} width={w} height={h} rx={2.4} fill={PV_T} stroke={PV_T_S} strokeWidth={1.2} />
+      {Array.from({ length: segs }, (_, i) => <rect key={i} x={x + pad + i * sw + Math.min(0.7, sw * 0.14)} y={y + pad} width={Math.max(0.8, sw - Math.min(1.4, sw * 0.28))} height={h - pad * 2} rx={0.9} fill="#37b0a5" />)}
+    </g>
+  );
+}
+function pvFloorsStack(n: number, cx: number, yBottom: number, w = 30, fh = 8, gap = 1.6) {
+  return <>{Array.from({ length: n }, (_, i) => pvFloor(cx - w / 2, yBottom - (i + 1) * (fh + gap), w, fh, i))}</>;
+}
+// A HUNDRED drawn as a tall purple TOWER with a window grid (not a square Dienes flat).
+/** A HUNDRED drawn as a tower of exactly TEN floors — and, when there is room to
+ *  draw them, ten rooms per floor, so a child who counts finds 100. The window
+ *  grid used to be 3 columns by however many rows fitted the height, which made a
+ *  hundred countable as roughly a dozen. Rows are always 10; columns become 10
+ *  once the tower is wide enough for them to read as separate rooms. */
+function pvTower(x: number, y: number, w = 18, h = 34, key?: number) {
+  const rows = 10, cols = w >= 30 ? 10 : 3;
+  const pad = 2.4, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows;
+  return (
+    <g key={key}>
+      <rect x={x} y={y} width={w} height={h} rx={2.8} fill={PV_H} stroke={PV_H_S} strokeWidth={1.4} />
+      {Array.from({ length: cols * rows }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return <rect key={i} x={x + pad + c * cw + cw * 0.18} y={y + pad + r * ch + ch * 0.18} width={Math.max(0.7, cw * 0.64)} height={Math.max(0.7, ch * 0.64)} rx={0.6} fill={cols === 10 ? "#ecd9ff" : ((r + c) % 3 ? "#6a41a2" : "#ecd9ff")} />; })}
+    </g>
+  );
+}
+
+/** 10 small units group into 1 bigger unit (make a ten / make a hundred).
+ *
+ *  BOTH sides carry their value. The left used to read a bare "10 tens" against a
+ *  right reading "1 hundred = 100", so the two amounts were never SHOWN to be
+ *  equal — the child had to work the equivalence out, which is the thing the
+ *  picture exists to demonstrate.
+ *
+ *  `leftover` draws N clay rooms beside the finished floor. The make-a-ten beat is
+ *  captioned "Now 4 more rooms to finish 14" and those 4 rooms appeared nowhere,
+ *  so the screen still closed on the ten and never came back to the order. */
+function PvGroup({ unit, leftover = 0 }: { unit: "ten" | "hundred"; leftover?: number }) {
+  const isTen = unit === "ten";
+  const yC = 82;                  // shared vertical centre: input, arrow and output line up
+  const capY = isTen ? 138 : 158; // captions sit a fixed gap under each (short floor vs tall tower)
+  const lo = isTen ? leftover : 0;
+  // with a leftover group the row has a fourth item, so the first three slide left
+  const W = lo > 0 ? 580 : 512;
+  const inCx = lo > 0 ? 94 : 104;
+  const arrX1 = lo > 0 ? 186 : 200, arrX2 = lo > 0 ? 292 : 314;
+  const outX = lo > 0 ? 336 : 378;   // left edge of the finished floor / tower
+  const outCx = outX + 33;           // both units are drawn 66 wide about this centre
+  const loCx = 500;
+  return (
+    <Frame w={W} h={198}>
+      <svg viewBox={`0 0 ${W} 198`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}>
+          {isTen ? pvUnitsGrid(10, inCx, yC - 21, 5, 18, 5) : pvFloorsStack(10, inCx, yC + 48, 34, 8)}
+          <Caption cx={inCx} y={capY} text={isTen ? "10 ones (10 rooms) = 10" : "10 tens (10 floors) = 100"} />
+        </g>
+        <g style={fx("ld-rise", 0.35)}>
+          <TagPill cx={(arrX1 + arrX2) / 2} y={yC - 34} label="group 10" color={PV_ARROW} />
+          <HArrow x1={arrX1} x2={arrX2} y={yC} color={PV_ARROW} />
+        </g>
+        <g style={fx("ld-pop", 0.55)}>
+          {isTen ? pvFloor(outX, yC - 11, 66, 22) : pvTower(outX + 15, yC - 49, 36, 98)}
+          <Caption cx={outCx} y={capY} text={isTen ? "1 ten (1 floor) = 10" : "1 hundred (1 tower) = 100"} />
+        </g>
+        {lo > 0 ? (
+          <g style={fx("ld-pop", 0.75)}>
+            <text x={loCx - 62} y={yC + 9} textAnchor="middle" fontSize={26} fontWeight={900} fill={SUB}>+</text>
+            {pvUnitsGrid(lo, loCx, yC - 9, lo, 18, 5)}
+            <Caption cx={loCx} y={capY} text={`${lo} more rooms`} />
+          </g>
+        ) : null}
+      </svg>
+    </Frame>
+  );
+}
+
+function pvPlaceIcon(place: "hundreds" | "tens" | "ones", cx: number, topY: number) {
+  if (place === "hundreds") return pvTower(cx - 8, topY, 16, 32);
+  if (place === "tens") return pvFloor(cx - 15, topY + 13, 30, 11);
+  return pvUnit(cx - 9, topY + 9, 18);
+}
+
+/** One place of a number. Composition notes, because this took two passes:
+ *  the VALUE is the card — a row of these joined by + and = has to read
+ *  "200 + 30 + 4 = 234" in its largest type, since a Grade-2 child reads the big
+ *  numerals and the operators first. The digit and the unit icon are provenance,
+ *  so they sit UNDER the card as one quiet line, not stacked on top of it: icon
+ *  above chip above card gave every place a bottle-with-a-cap silhouette and
+ *  pushed the cards into the bottom half of an otherwise empty frame.
+ */
+/* ── Place-value chart + expanded form ──────────────────────────────────────
+ *  Rebuilt around what a Grade-2 classroom actually uses, rather than a bespoke
+ *  row of cards. Two standard artefacts, kept as two separate things:
+ *
+ *    1. THE PLACE-VALUE CHART — columns headed Hundreds | Tens | Ones with the
+ *       digit sitting in its column, and base-ten style blocks above it so the
+ *       quantity is countable. This is the chart a teacher draws on the board.
+ *    2. THE EXPANDED FORM — written underneath as a number sentence,
+ *       200 + 30 + 4 = 234, which is what 2.NBT.A.3 actually asks for.
+ *
+ *  The earlier version fused the two: value cards joined by + and = with digit
+ *  chips stuck on them. That is not a form any classroom uses, and fusing them is
+ *  exactly what let the original bug happen — a row of DIGITS joined by + and =
+ *  reads as "2 + 3 + 4 = 234". Separated, a digit sits in a column (where digits
+ *  belong) and the values appear only in the sentence (where values belong), so
+ *  the wrong reading has nowhere to form.
+ */
+const PVC = { headH: 46, blockH: 74, digitH: 62, colW: 150, pad: 14 };
+
+/** The blocks for one place, drawn as `n` countable units — scaled DOWN if that
+ *  many will not fit the cell, never up. Tall units (a tower is 1:3) wrap to a
+ *  second row past three, and at natural size two rows overflowed the band into
+ *  the column header. Fit first, then draw. */
+function pvPlaceBlocks(place: "hundreds" | "tens" | "ones", n: number, cx: number, cy: number) {
+  if (n === 0) return null;
+  const nat = place === "hundreds" ? { w: 15, h: 46, per: 5 }
+            : place === "tens" ? { w: 34, h: 13, per: 5 }
+            : { w: 15, h: 15, per: 5 };
+  const gap = 4, bandH = PVC.blockH - 6, bandW = PVC.colW - 22;
+  const per = Math.min(n, nat.per);
+  const rows = Math.ceil(n / per), cols = per;
+  // shrink to whichever of height or width is the tighter constraint
+  const fitH = (bandH - (rows - 1) * gap) / rows / nat.h;
+  const fitW = (bandW - (cols - 1) * gap) / cols / nat.w;
+  const k = Math.min(1, fitH, fitW);
+  const w = nat.w * k, h = nat.h * k;
+  const totalW = cols * w + (cols - 1) * gap;
+  const totalH = rows * h + (rows - 1) * gap;
+  const x0 = cx - totalW / 2, y0 = cy - totalH / 2;
+  return <>{Array.from({ length: n }, (_, i) => {
+    const c = i % per, r = Math.floor(i / per);
+    const x = x0 + c * (w + gap), y = y0 + r * (h + gap);
+    return place === "hundreds" ? pvTower(x, y, w, h, i)
+         : place === "tens" ? pvFloor(x, y, w, h, i)
+         : pvUnit(x, y, w, PV_O, PV_O_S, i);
+  })}</>;
+}
+
+function PvNumber({ h, t, o, zero }: { h: number; t: number; o: number; zero?: boolean }) {
+  const cells: { digit: number; place: "hundreds" | "tens" | "ones"; color: string; stroke: string; value: number; ph?: boolean }[] = [];
+  if (h > 0) cells.push({ digit: h, place: "hundreds", color: PV_H, stroke: PV_H_S, value: h * 100 });
+  cells.push({ digit: t, place: "tens", color: PV_T, stroke: PV_T_S, value: t * 10, ph: zero && t === 0 });
+  cells.push({ digit: o, place: "ones", color: PV_O, stroke: PV_O_S, value: o });
+  const total = h * 100 + t * 10 + o;
+  const story: Record<string, string> = { hundreds: "towers", tens: "floors", ones: "rooms" };
+
+  const chartW = cells.length * PVC.colW;
+  const chartH = PVC.headH + PVC.blockH + PVC.digitH;
+  const FW = Math.max(chartW + 2 * PVC.pad, 420);
+  const FH = chartH + 74;                       // chart + the expanded-form sentence
+  const x0 = (FW - chartW) / 2, y0 = 8;
+
+  return (
+    <Frame w={FW} h={FH}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
+        <rect x={x0} y={y0} width={chartW} height={chartH} rx={14} fill="#fff" stroke={INK} strokeWidth={2.6} />
+        {cells.map((c, i) => {
+          const cx = x0 + i * PVC.colW + PVC.colW / 2;
+          const headY = y0 + PVC.headH;
+          return (
+            <g key={i} style={fx("ld-rise", 0.08 + i * 0.08)}>
+              {/* column header — the maths word, with the lesson's word under it */}
+              <rect x={x0 + i * PVC.colW} y={y0} width={PVC.colW} height={PVC.headH}
+                    fill={c.ph ? "#fdecec" : `${c.color}1a`} rx={0}
+                    style={{ clipPath: i === 0 ? "inset(0 0 0 0)" : undefined }} />
+              <text x={cx} y={y0 + 22} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing={0.6} fill={c.ph ? COVER_RED : c.color}>{c.place.toUpperCase()}</text>
+              <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#7a8296">({story[c.place]})</text>
+              {/* countable blocks: as many as the digit says */}
+              <g style={fx("ld-pop", 0.2 + i * 0.08)}>{pvPlaceBlocks(c.place, c.digit, cx, headY + PVC.blockH / 2)}</g>
+              {/* the empty place carries a NUMBER like every other column ("0 floors",
+                  not the word "none"), inside a dashed outline so the child sees a
+                  place that EXISTS and is empty rather than a place that is absent. */}
+              {c.ph ? <>
+                <rect x={x0 + i * PVC.colW + 3} y={y0 + 3} width={PVC.colW - 6} height={chartH - 6} rx={9}
+                      fill="none" stroke={COVER_RED} strokeWidth={2.2} strokeDasharray="8 5" opacity={0.85} />
+                <text x={cx} y={headY + PVC.blockH / 2 + 6} textAnchor="middle" fontSize={14} fontWeight={900} fill={COVER_RED}>0 {story[c.place]}</text>
+              </> : null}
+              {/* the DIGIT, in its column — this is the numeral you write */}
+              <text x={cx} y={headY + PVC.blockH + 46} textAnchor="middle" fontSize={46} fontWeight={900} fill={c.ph ? COVER_RED : INK}>{c.digit}</text>
+              {i > 0 ? <line x1={x0 + i * PVC.colW} y1={y0} x2={x0 + i * PVC.colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} /> : null}
+            </g>
+          );
+        })}
+        <line x1={x0} y1={y0 + PVC.headH} x2={x0 + chartW} y2={y0 + PVC.headH} stroke={INK} strokeWidth={2} opacity={0.85} />
+        {/* the expanded form, as a written number sentence */}
+        <g style={fx("ld-rise", 0.5)}>
+          <text x={FW / 2} y={y0 + chartH + 50} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>
+            {cells.map((c, i) => (
+              <tspan key={i} fill={c.ph ? COVER_RED : c.color}>{c.value}{i < cells.length - 1 ? <tspan fill="#7a8296">{"  +  "}</tspan> : null}</tspan>
+            ))}
+            <tspan fill="#7a8296">{"  =  "}</tspan>
+            <tspan fill={INK}>{total}</tspan>
+          </text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/** Two numbers compared by the biggest place first; the first differing place
+ *  is ringed and the larger number is tagged. */
+function PvCompare({ a, b }: { a: number; b: number }) {
+  // Comparison in the SAME chart, two rows deep — which is how it is taught:
+  // line the numbers up by place and walk left to right until a column differs.
+  const dig = (n: number) => [Math.floor(n / 100) % 10, Math.floor(n / 10) % 10, n % 10];
+  const da = dig(a), db = dig(b);
+  const places = ["hundreds", "tens", "ones"] as const;
+  const story = ["towers", "floors", "rooms"];
+  const cc = [PV_H, PV_T, PV_O];
+  const diffIdx = [0, 1, 2].find((i) => da[i] !== db[i]) ?? 2;
+  const numW = 96, colW = 108, headH = PVC.headH, rowH = 62;
+  const chartW = numW + 3 * colW, chartH = headH + 2 * rowH;
+  const FW = chartW + 2 * PVC.pad + 92, FH = chartH + 48;   // +92 for the tag, +48 clears the marker
+  const x0 = PVC.pad, y0 = 8;
+  const rows = [{ d: da, n: a, big: a > b }, { d: db, n: b, big: b > a }];
+  return (
+    <Frame w={FW} h={FH}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
+        {/* the deciding column, marked before the rows so it sits behind them */}
+        <g style={fx("ld-pop", 0.45)}>
+          <rect x={x0 + numW + diffIdx * colW} y={y0} width={colW} height={chartH} fill={PV_ARROW} opacity={0.12} />
+        </g>
+        <rect x={x0} y={y0} width={chartW} height={chartH} rx={14} fill="none" stroke={INK} strokeWidth={2.6} />
+        {places.map((p, i) => {
+          const cx = x0 + numW + i * colW + colW / 2;
+          return (
+            <g key={p} style={fx("ld-rise", 0.08 + i * 0.08)}>
+              <text x={cx} y={y0 + 22} textAnchor="middle" fontSize={14} fontWeight={900} letterSpacing={0.5} fill={cc[i]}>{p.toUpperCase()}</text>
+              <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11} fontWeight={700} fill="#7a8296">({story[i]})</text>
+              <line x1={x0 + numW + i * colW} y1={y0} x2={x0 + numW + i * colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} />
+            </g>
+          );
+        })}
+        <line x1={x0} y1={y0 + headH} x2={x0 + chartW} y2={y0 + headH} stroke={INK} strokeWidth={2} opacity={0.85} />
+        {rows.map((row, r) => {
+          const cy = y0 + headH + r * rowH + rowH / 2;
+          return (
+            <g key={r} style={fx("ld-rise", 0.16 + r * 0.12)}>
+              <text x={x0 + numW / 2} y={cy + 12} textAnchor="middle" fontSize={34} fontWeight={900} fill={INK}>{row.n}</text>
+              {row.d.map((d, i) => (
+                <text key={i} x={x0 + numW + i * colW + colW / 2} y={cy + 11} textAnchor="middle" fontSize={30} fontWeight={900} fill={INK}>{d}</text>
+              ))}
+              {row.big ? <g style={fx("ld-pop", 0.7)}><TagPill cx={x0 + chartW + 46} y={cy - 11} label="greater" color={PV_ARROW} /></g> : null}
+              {r === 0 ? <line x1={x0} y1={y0 + headH + rowH} x2={x0 + chartW} y2={y0 + headH + rowH} stroke={INK} strokeWidth={1.4} opacity={0.5} /> : null}
+            </g>
+          );
+        })}
+        {/* just the column marker — the beat's own text already walks the method,
+            and the two lines were colliding 16px apart at the bottom edge */}
+        <g style={fx("ld-rise", 0.55)}>
+          <Caption cx={x0 + numW + diffIdx * colW + colW / 2} y={y0 + chartH + 24} text="compare here" />
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+function PvRecap({ top }: { top: "ten" | "hundred" }) {
+  // The review made this a Major TWICE: countability was fixed (a floor really does
+  // draw ten rooms, a tower ten floors) but the DRAWN SIZES did not grow x10, so the
+  // ladder said "x 10" over a floor that was ~1.5x a room's area and a tower ~4x a
+  // floor's. The whole point of the ladder is that the growth is visible without
+  // counting, so the units are now built from one shared module: a room is u, a floor
+  // is 10 rooms wide, a tower is 10 floors. 1 : 10 : 100 by construction.
+  const U = 13;                       // one room
+  const W10 = U * 10;                 // a floor: ten rooms across
+  const Y_BASE = 158;                 // every unit sits on the same ground line
+  const geo = {
+    one:     { w: U,   h: U   },
+    ten:     { w: W10, h: U   },
+    hundred: { w: W10, h: W10 },
+  } as const;
+  // centres chosen so the widest LABEL ("hundred (tower) = 100", ~96px) still clears
+  // the 512 viewBox, which clips rather than overflows.
+  const cxs = top === "hundred" ? [56, 200, 400] : [150, 340];
+  const kinds = top === "hundred" ? (["one", "ten", "hundred"] as const) : (["one", "ten"] as const);
+  // one label per unit, on ONE line, maths word first: "ten (floor) = 10".
+  const label = (cx: number, math: string, story: string, val: string, c: string) => (
+    <text x={cx} y={182} textAnchor="middle" fontSize={12} fontWeight={800} fill={SUB}>
+      <tspan fontWeight={900} fill={c}>{math}</tspan>{` (${story}) = `}<tspan fontWeight={900} fill={c}>{val}</tspan>
+    </text>
+  );
+  const draw = (k: "one" | "ten" | "hundred", cx: number) => {
+    const { w, h } = geo[k];
+    const x = cx - w / 2, y = Y_BASE - h;
+    if (k === "one") return <>{pvUnit(x, y, w)}{label(cx, "one", "room", "1", PV_O)}</>;
+    if (k === "ten") return <>{pvFloor(x, y, w, h)}{label(cx, "ten", "floor", "10", PV_T)}</>;
+    return <>{pvTower(x, y, w, h)}{label(cx, "hundred", "tower", "100", PV_H)}</>;
+  };
+  return (
+    <Frame w={512} h={198}>
+      <svg viewBox="0 0 512 198" width="100%" height="100%" className="absolute inset-0">
+        {kinds.map((k, i) => <g key={i} style={fx("ld-pop", i * 0.15)}>{draw(k, cxs[i])}</g>)}
+        {cxs.slice(1).map((cx, i) => {
+          const prev = cxs[i];
+          // anchor the arrow to each unit's real edge, since they are now very
+          // different widths; the pill rides just above it, clear of both.
+          const x1 = prev + geo[kinds[i]].w / 2 + 8;
+          const x2 = cx - geo[kinds[i + 1]].w / 2 - 8;
+          return (
+            <g key={`a${i}`} style={fx("ld-rise", 0.25 + i * 0.15)}>
+              <TagPill cx={(x1 + x2) / 2} y={122} label="× 10" color={PV_ARROW} />
+              <HArrow x1={x1} x2={x2} y={151} color={PV_ARROW} />
+            </g>
+          );
+        })}
+      </svg>
+    </Frame>
+  );
+}
+
+/** Place-value chart: the three PLACES named (HUNDREDS, TENS, ONES) with the
+ *  crane-game model under each (tower, floor, room) and its worth. The
+ *  "what you'll learn" anchor for the maths vocabulary. */
+function PvPlaces() {
+  // The SAME chart the child meets on every later screen, empty of a number:
+  // headers, columns, one unit per place with what it is worth. It used to be
+  // three headings over hairline dividers — chart-like but a different artefact,
+  // so the lesson showed the child two different "charts" and expected them to
+  // connect. One visual language: meet it here, fill it in from now on.
+  const cols = [
+    { place: "hundreds", story: "towers", val: "100", unit: "a tower", c: PV_H, draw: (cx: number, cy: number) => pvTower(cx - 13, cy - 27, 26, 54) },
+    { place: "tens", story: "floors", val: "10", unit: "a floor", c: PV_T, draw: (cx: number, cy: number) => pvFloor(cx - 34, cy - 8, 68, 16) },
+    { place: "ones", story: "rooms", val: "1", unit: "a room", c: PV_O, draw: (cx: number, cy: number) => pvUnit(cx - 12, cy - 12, 24) },
+  ];
+  const colW = PVC.colW, chartW = cols.length * colW, headH = PVC.headH, bodyH = 96;
+  const chartH = headH + bodyH;
+  const FW = chartW + 2 * PVC.pad, FH = chartH + 54;   // clearance for the rule line below
+  const x0 = PVC.pad, y0 = 8;
+  return (
+    <Frame w={FW} h={FH}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} width="100%" height="100%" className="absolute inset-0">
+        <rect x={x0} y={y0} width={chartW} height={chartH} rx={14} fill="#fff" stroke={INK} strokeWidth={2.6} />
+        {cols.map((col, i) => {
+          const cx = x0 + i * colW + colW / 2;
+          return (
+            <g key={i} style={fx("ld-rise", 0.1 + i * 0.1)}>
+              <rect x={x0 + i * colW} y={y0} width={colW} height={headH} fill={`${col.c}1a`} />
+              <text x={cx} y={y0 + 22} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing={0.6} fill={col.c}>{col.place.toUpperCase()}</text>
+              <text x={cx} y={y0 + 38} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#7a8296">({col.story})</text>
+              {col.draw(cx, y0 + headH + 40)}
+              <text x={cx} y={y0 + headH + 82} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={SUB}>{col.unit} = <tspan fontWeight={900} fill={col.c}>{col.val}</tspan></text>
+              {i > 0 ? <line x1={x0 + i * colW} y1={y0} x2={x0 + i * colW} y2={y0 + chartH} stroke={INK} strokeWidth={2} opacity={0.85} /> : null}
+            </g>
+          );
+        })}
+        <line x1={x0} y1={y0 + headH} x2={x0 + chartW} y2={y0 + headH} stroke={INK} strokeWidth={2} opacity={0.85} />
+        <g style={fx("ld-rise", 0.5)}>
+          <text x={FW / 2} y={y0 + chartH + 30} textAnchor="middle" fontSize={15} fontWeight={800} fill={INK}>
+            10 rooms make 1 floor, and 10 floors make 1 tower.
+          </text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── fraction operations (G4) — animated 0..1 bars in the number-line kit ────
+ *  Three looping teaching bars for equivalence / add / subtract. They reuse the
+ *  fraction kit's palette (NL_COLORS: cream track, tomato fill, green "correct",
+ *  red "incorrect") so a child sees the SAME colours here as on every number
+ *  line and puzzle board. Modest single-bar figures (~340px) that sit in a
+ *  text-forward ExplainerSlide slot — the motion carries the idea, so each is a
+ *  clean 0..1 bar, not a dense scene. CSS-only loops (no reduced-motion guard,
+ *  house policy — the motion IS the lesson). */
+
+// shared bar geometry (design space; the whole 340px Frame renders at natural
+// size in the centred card). One bar spans FB_X → FB_X+FB_W.
+const FB_X = 30, FB_W = 280, FB_Y = 60, FB_H = 40;
+
+/** The n-1 equal cut lines across the whole bar, drawn ON TOP of any fill so a
+ *  filled length visibly reads as `n` equal pieces (the teaching point of every
+ *  one of these). */
+function FracDividers({ n }: { n: number }) {
+  const cw = FB_W / n;
+  return (
+    <>
+      {Array.from({ length: n - 1 }, (_, i) => {
+        const px = FB_X + cw * (i + 1);
+        return <line key={i} x1={px} y1={FB_Y} x2={px} y2={FB_Y + FB_H} stroke={FD.ink} strokeWidth={1.4} opacity={0.5} />;
+      })}
+    </>
+  );
+}
+
+/** The 0 and 1 endpoint numerals under the bar. */
+function FracEnds() {
+  return (
+    <g textAnchor="middle" fontSize={12} fontWeight={800} fill={FD.ink}>
+      <text x={FB_X} y={FB_Y + FB_H + 20}>0</text>
+      <text x={FB_X + FB_W} y={FB_Y + FB_H + 20}>1</text>
+    </g>
+  );
+}
+
+/** Keyframes for the three fraction bars. Cross-fades and grows/slides that
+ *  loop cleanly (each cycle ends back at its own start). Injected per-diagram
+ *  via a local <style> (one mounts at a time, so duplicate tags are harmless). */
+const FRAC_KEYFRAMES = `
+@keyframes eq-p1 { 0%,26% { opacity:1 } 34%,92% { opacity:0 } 100% { opacity:1 } }
+@keyframes eq-p2 { 0%,26% { opacity:0 } 34%,59% { opacity:1 } 67%,100% { opacity:0 } }
+@keyframes eq-p3 { 0%,59% { opacity:0 } 67%,92% { opacity:1 } 100% { opacity:0 } }
+@keyframes add-a { 0% { transform:scaleX(0) } 8% { transform:scaleX(1) } 94% { transform:scaleX(1) } 100% { transform:scaleX(0) } }
+@keyframes add-b { 0%,34% { transform:scaleX(0) } 44% { transform:scaleX(1) } 94% { transform:scaleX(1) } 100% { transform:scaleX(0) } }
+@keyframes add-l1 { 0% { opacity:0 } 8%,34% { opacity:1 } 42%,100% { opacity:0 } }
+@keyframes add-l2 { 0%,40% { opacity:0 } 46%,92% { opacity:1 } 98%,100% { opacity:0 } }
+@keyframes add-plus { 0%,40% { opacity:0 } 48%,92% { opacity:1 } 98%,100% { opacity:0 } }
+@keyframes sub-go { 0%,38% { opacity:1; transform:translateX(0) } 52% { opacity:0; transform:translateX(26px) } 88% { opacity:0; transform:translateX(26px) } 94% { opacity:0; transform:translateX(0) } 100% { opacity:1; transform:translateX(0) } }
+@keyframes sub-l1 { 0%,38% { opacity:1 } 48%,92% { opacity:0 } 100% { opacity:1 } }
+@keyframes sub-l2 { 0%,46% { opacity:0 } 54%,86% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes sub-tag { 0%,38% { opacity:0; transform:scale(.5) } 46% { opacity:1; transform:scale(1.12) } 52%,84% { opacity:1; transform:scale(1) } 92% { opacity:0; transform:scale(.9) } 100% { opacity:0; transform:scale(.5) } }
+`;
+
+const FILL_ORIGIN: CSSProperties = { transformBox: "fill-box", transformOrigin: "left" };
+const CENTER_ORIGIN: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
+
+/** EQUIVALENCE: one bar, the SAME filled length (left half, tomato) held constant
+ *  while the cut re-slices 1/2 → 2/4 → 4/8. More dividers, identical fill — the
+ *  three fractions are the same amount. Loops ~4.5s. */
+function EquivRecutDiagram() {
+  const halfW = FB_W / 2;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the constant filled length — never changes, only the cut does */}
+        <rect x={FB_X} y={FB_Y} width={halfW} height={FB_H} fill={NL_COLORS.set} />
+        <g style={{ animation: "eq-p1 4.5s ease-in-out infinite" }}><FracDividers n={2} /></g>
+        <g style={{ animation: "eq-p2 4.5s ease-in-out infinite" }}><FracDividers n={4} /></g>
+        <g style={{ animation: "eq-p3 4.5s ease-in-out infinite" }}><FracDividers n={8} /></g>
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* current fraction (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "eq-p1 4.5s ease-in-out infinite" }}>1/2</text>
+          <text x={170} y={35} style={{ animation: "eq-p2 4.5s ease-in-out infinite" }}>2/4</text>
+          <text x={170} y={35} style={{ animation: "eq-p3 4.5s ease-in-out infinite" }}>4/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>Same length. More pieces.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** ADD: a 0..1 bar in eighths. 3 pieces fill (3/8, tomato), pause, then 2 more
+ *  fill on (green, +2/8) to land on 5/8. The bottom number (8) never changes —
+ *  only the top counts up. Loops ~5s. */
+function AddCombineDiagram() {
+  const n = 8, cw = FB_W / n;
+  const threeW = cw * 3, twoW = cw * 2, twoStart = FB_X + threeW;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the first 3/8 grow in */}
+        <rect x={FB_X} y={FB_Y} width={threeW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "add-a 5s ease-in-out infinite", ...FILL_ORIGIN }} />
+        {/* the added 2/8 grow in after a pause */}
+        <rect x={twoStart} y={FB_Y} width={twoW} height={FB_H} fill={NL_COLORS.correct} style={{ animation: "add-b 5s ease-in-out infinite", ...FILL_ORIGIN }} />
+        <text x={twoStart + twoW / 2} y={FB_Y + FB_H / 2 + 4} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#fff" style={{ animation: "add-plus 5s ease-in-out infinite" }}>+2/8</text>
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* running total (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={25}>
+          <text x={170} y={35} fill={NL_COLORS.set} style={{ animation: "add-l1 5s ease-in-out infinite" }}>3/8</text>
+          <text x={170} y={35} fill={FD.ink} style={{ animation: "add-l2 5s ease-in-out infinite" }}>5/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>The bottom stays 8.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** SUBTRACT ("how much more"): a 0..1 bar in TENTHS filled to 9/10 (tomato). The
+ *  6/10 already there slide out and fade, leaving 3/10 — i.e. 9/10 take away 6/10
+ *  is 3/10, the amount still needed. Matches the step (9/10 − 6/10). Loops ~5s. */
+function SubTakeawayDiagram() {
+  const n = 10, cw = FB_W / n;
+  const stayW = cw * 3, goW = cw * 6, goStart = FB_X + stayW;
+  return (
+    <Frame w={340} h={152}>
+      <style>{FRAC_KEYFRAMES}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        {/* the 3/10 that stay */}
+        <rect x={FB_X} y={FB_Y} width={stayW} height={FB_H} fill={NL_COLORS.set} />
+        {/* the 6/10 taken away — slide right and fade out */}
+        <rect x={goStart} y={FB_Y} width={goW} height={FB_H} fill={NL_COLORS.set} style={{ animation: "sub-go 5s ease-in-out infinite", ...CENTER_ORIGIN }} />
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        {/* the take-away amount pops as the pieces leave */}
+        <g style={{ animation: "sub-tag 5s ease-in-out infinite", ...CENTER_ORIGIN }}>
+          <TagPill cx={goStart + goW / 2} y={44} label="− 6/10" color={NL_COLORS.incorrect} fs={11} />
+        </g>
+        {/* current value (cross-fading) */}
+        <g textAnchor="middle" fontWeight={900} fontSize={24}>
+          <text x={96} y={35} fill={NL_COLORS.set} style={{ animation: "sub-l1 5s ease-in-out infinite" }}>9/10</text>
+          <text x={96} y={35} fill={FD.ink} style={{ animation: "sub-l2 5s ease-in-out infinite" }}>3/10</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>9/10 take away 6/10 leaves 3/10.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** UNIT FRACTION: a bar in fourths where the four 1/4 pieces light up one by
+ *  one (tomato), the running count crossfading 1/4 → 2/4 → 3/4 → 4/4. Teaches
+ *  "one part is 1/4 (a unit fraction), the top number counts the parts". ~5.5s. */
+function UnitFractionDiagram() {
+  const n = 4, cw = FB_W / n;
+  return (
+    <Frame w={340} h={152}>
+      <style>{`
+        @keyframes uf-q1 {0%,3%{opacity:0}9%,100%{opacity:1}}
+        @keyframes uf-q2 {0%,27%{opacity:0}33%,100%{opacity:1}}
+        @keyframes uf-q3 {0%,51%{opacity:0}57%,100%{opacity:1}}
+        @keyframes uf-q4 {0%,75%{opacity:0}81%,100%{opacity:1}}
+        @keyframes uf-l1 {0%,3%{opacity:0}9%,26%{opacity:1}32%,100%{opacity:0}}
+        @keyframes uf-l2 {0%,27%{opacity:0}33%,50%{opacity:1}56%,100%{opacity:0}}
+        @keyframes uf-l3 {0%,51%{opacity:0}57%,74%{opacity:1}80%,100%{opacity:0}}
+        @keyframes uf-l4 {0%,75%{opacity:0}81%,97%{opacity:1}100%{opacity:0}}
+      `}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q1 5.5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q2 5.5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw * 2} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q3 5.5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw * 3} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "uf-q4 5.5s ease-in-out infinite" }} />
+        <text x={FB_X + cw / 2} y={FB_Y + FB_H / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={900} fill="#fff">1/4</text>
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "uf-l1 5.5s ease-in-out infinite" }}>1/4</text>
+          <text x={170} y={35} style={{ animation: "uf-l2 5.5s ease-in-out infinite" }}>2/4</text>
+          <text x={170} y={35} style={{ animation: "uf-l3 5.5s ease-in-out infinite" }}>3/4</text>
+          <text x={170} y={35} style={{ animation: "uf-l4 5.5s ease-in-out infinite" }}>4/4</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>One part is 1/4. The top counts the parts.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** EQUAL vs UNEQUAL (the misconception): two stacked bars. The top is cut into
+ *  fair fourths (✓); the bottom into ragged, unequal pieces (✗) — a fraction only
+ *  works when the parts are EQUAL. Static (the contrast is the teaching). */
+function EqualVsUnequalDiagram() {
+  const n = 4, cw = FB_W / n;
+  const topY = 34, botY = 92, h = 32;
+  const segs = [0.16, 0.42, 0.13, 0.29];
+  const uDiv: number[] = [];
+  let acc = 0;
+  for (let i = 0; i < segs.length - 1; i++) { acc += segs[i]; uDiv.push(FB_X + FB_W * acc); }
+  return (
+    <Frame w={340} h={152}>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        {/* equal fourths */}
+        <text x={FB_X} y={topY - 7} fontSize={11.5} fontWeight={800} fill={NL_COLORS.correct} textAnchor="start">Equal parts = real fourths</text>
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill={NL_COLORS.set} opacity={0.9} />
+        {Array.from({ length: n - 1 }, (_, i) => <line key={i} x1={FB_X + cw * (i + 1)} y1={topY} x2={FB_X + cw * (i + 1)} y2={topY + h} stroke="#fff" strokeWidth={2} />)}
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + FB_W + 11} y={topY + h / 2 + 6} fontSize={17} fontWeight={900} fill={NL_COLORS.correct}>✓</text>
+        {/* ragged, unequal pieces */}
+        <text x={FB_X} y={botY - 7} fontSize={11.5} fontWeight={800} fill={NL_COLORS.incorrect} textAnchor="start">Unequal pieces = NOT fourths</text>
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill={NL_COLORS.incorrect} opacity={0.28} />
+        {uDiv.map((x, i) => <line key={i} x1={x} y1={botY} x2={x} y2={botY + h} stroke={NL_COLORS.incorrect} strokeWidth={2} opacity={0.7} />)}
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + FB_W + 11} y={botY + h / 2 + 6} fontSize={17} fontWeight={900} fill={NL_COLORS.incorrect}>✗</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/** COMPARE (same numerator): two stacked bars from the SAME whole — 2/3 (thirds,
+ *  tomato) above 2/5 (fifths, faded). Same 2 on top, but fifths are smaller, so
+ *  2/5 falls short of the dashed line dropped from 2/3's end. ~ static. */
+function ComparePartsDiagram() {
+  const topY = 42, botY = 94, h = 30;
+  const w3 = FB_W / 3, w5 = FB_W / 5;
+  const fillA = w3 * 2, fillB = w5 * 2;
+  return (
+    <Frame w={340} h={152}>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <text x={170} y={24} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={FD.ink} opacity={0.75}>Same top number — 2/3 reaches farther</text>
+        {/* 2/3 (longer) */}
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={topY} width={fillA} height={h} fill={NL_COLORS.set} />
+        {Array.from({ length: 2 }, (_, i) => <line key={i} x1={FB_X + w3 * (i + 1)} y1={topY} x2={FB_X + w3 * (i + 1)} y2={topY + h} stroke="#fff" strokeWidth={2} />)}
+        <rect x={FB_X} y={topY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + fillA + 8} y={topY + h / 2 + 5} fontSize={16} fontWeight={900} fill={NL_COLORS.set}>2/3</text>
+        {/* 2/5 (shorter) */}
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={botY} width={fillB} height={h} fill={NL_COLORS.set} opacity={0.5} />
+        {Array.from({ length: 4 }, (_, i) => <line key={i} x1={FB_X + w5 * (i + 1)} y1={botY} x2={FB_X + w5 * (i + 1)} y2={botY + h} stroke="#fff" strokeWidth={2} />)}
+        <rect x={FB_X} y={botY} width={FB_W} height={h} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <text x={FB_X + fillB + 8} y={botY + h / 2 + 5} fontSize={16} fontWeight={900} fill={FD.ink} opacity={0.65}>2/5</text>
+        {/* dashed guide from 2/3's end: 2/5 falls short of it */}
+        <line x1={FB_X + fillA} y1={topY} x2={FB_X + fillA} y2={botY + h} stroke={NL_COLORS.set} strokeWidth={1.5} strokeDasharray="3 3" opacity={0.55} />
+      </svg>
+    </Frame>
+  );
+}
+
+/** BENCHMARK 1/2: one bar in eighths with a dashed half-line. It crossfades
+ *  3/8 (tomato, stops UNDER the line) ↔ 5/8 (green, passes OVER it) — one half as
+ *  a yardstick for comparing. ~5s. */
+function BenchmarkHalfDiagram() {
+  const n = 8, cw = FB_W / n, mid = FB_X + FB_W / 2;
+  return (
+    <Frame w={340} h={152}>
+      <style>{`
+        @keyframes bh-a {0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
+        @keyframes bh-b {0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}
+      `}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={FB_Y} width={cw * 3} height={FB_H} fill={NL_COLORS.set} style={{ animation: "bh-a 5s ease-in-out infinite" }} />
+        <rect x={FB_X} y={FB_Y} width={cw * 5} height={FB_H} fill={NL_COLORS.correct} style={{ animation: "bh-b 5s ease-in-out infinite" }} />
+        <FracDividers n={n} />
+        <line x1={mid} y1={FB_Y - 12} x2={mid} y2={FB_Y + FB_H + 6} stroke={FD.ink} strokeWidth={2} strokeDasharray="4 3" />
+        <text x={mid} y={FB_Y - 16} textAnchor="middle" fontSize={12} fontWeight={900} fill={FD.ink}>1/2</text>
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        <g textAnchor="middle" fontWeight={900} fontSize={16}>
+          <text x={170} y={138} fill={NL_COLORS.set} style={{ animation: "bh-a 5s ease-in-out infinite" }}>3/8 is under 1/2</text>
+          <text x={170} y={138} fill={NL_COLORS.correct} style={{ animation: "bh-b 5s ease-in-out infinite" }}>5/8 is over 1/2</text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/** COUNT PARTS: a bar in eighths where three 1/8 pieces light up one at a time,
+ *  the count crossfading 1/8 → 2/8 → 3/8 — a fraction is a COUNT of unit parts
+ *  (the hinge for adding). ~5s. */
+function CountPartsDiagram() {
+  const n = 8, cw = FB_W / n;
+  return (
+    <Frame w={340} h={152}>
+      <style>{`
+        @keyframes cp-1 {0%,6%{opacity:0}14%,100%{opacity:1}}
+        @keyframes cp-2 {0%,34%{opacity:0}42%,100%{opacity:1}}
+        @keyframes cp-3 {0%,62%{opacity:0}70%,100%{opacity:1}}
+        @keyframes cp-l1 {0%,6%{opacity:0}14%,33%{opacity:1}41%,100%{opacity:0}}
+        @keyframes cp-l2 {0%,34%{opacity:0}42%,61%{opacity:1}69%,100%{opacity:0}}
+        @keyframes cp-l3 {0%,62%{opacity:0}70%,96%{opacity:1}100%{opacity:0}}
+      `}</style>
+      <svg viewBox="0 0 340 152" width="100%" height="100%" className="absolute inset-0">
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <rect x={FB_X} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "cp-1 5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "cp-2 5s ease-in-out infinite" }} />
+        <rect x={FB_X + cw * 2} y={FB_Y} width={cw} height={FB_H} fill={NL_COLORS.set} style={{ animation: "cp-3 5s ease-in-out infinite" }} />
+        <FracDividers n={n} />
+        <rect x={FB_X} y={FB_Y} width={FB_W} height={FB_H} fill="none" stroke={NL_COLORS.track} strokeWidth={2.5} />
+        <FracEnds />
+        <g textAnchor="middle" fontWeight={900} fontSize={25} fill={NL_COLORS.set}>
+          <text x={170} y={35} style={{ animation: "cp-l1 5s ease-in-out infinite" }}>1/8</text>
+          <text x={170} y={35} style={{ animation: "cp-l2 5s ease-in-out infinite" }}>2/8</text>
+          <text x={170} y={35} style={{ animation: "cp-l3 5s ease-in-out infinite" }}>3/8</text>
+        </g>
+        <text x={170} y={140} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={FD.ink} opacity={0.72}>3/8 is three 1/8 planks.</text>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── coordinate geometry (G5 "Meet Me Here"): first-quadrant city grid ──────
+ *  A coded coordinate plane in the warm coord-board palette, so the teaching
+ *  beat SHOWS across-then-up instead of describing it. One component, five
+ *  variants: the two axes, plotting (3,2), reading a point back, order-matters
+ *  (5,3)≠(3,5), and "one number names a whole line". */
+const CG_INK = "#2e2116", CG_TEAL = "#0e8f79", CG_CORAL = "#e0603c", CG_GOLD = "#e0a01a", CG_GOLDD = "#9c7517";
+const CG_GRID = "#e6d8ba", CG_PANEL = "#fdf7ea", CG_PANELB = "#d3c09a", CG_NUM = "#94815e";
+
+/** Duolingo-style coordinate PLANE, ClassLab-warm: a distinct cream panel with a
+ *  crisp grid, bold ink axes + arrowheads, numerals OUTSIDE the live area, teal
+ *  disc points with a white halo, and across-then-up guides. One component drives
+ *  every coordinate teaching slide — Q1 (0–6) for G5, all-four-quadrants for G6.
+ *  Rendered at the house w=500 footprint so the plane is the star of the card. */
+type CgVariant = "axes" | "origin" | "plot" | "read" | "order" | "line" | "rect" | "route"
+  | "quadrants" | "negative" | "reflect-x" | "reflect-y" | "reflect-both" | "distance";
+
+function CoordDiagram({ variant }: { variant: CgVariant }) {
+  // Height capped (~190px rendered) so the concept card never clips its term
+  // heading or first line — the explainer stacks term+text+diagram+points into a
+  // ~420px budget; a taller diagram pushes the top of the group off-screen. Keep
+  // the beat `text` to ~2 short lines to stay inside it.
+  const W = 360, H = 176;
+  const q4 = variant === "quadrants" || variant === "negative" || variant.startsWith("reflect") || variant === "distance";
+  const xmin = q4 ? -6 : 0, xmax = 6, ymin = q4 ? -4 : 0, ymax = q4 ? 4 : 6;
+  const CELL = q4 ? 16 : 21;
+  const gw = (xmax - xmin) * CELL, gh = (ymax - ymin) * CELL;
+  const padL = 40, padR = 22, padT = 16, padB = 30;
+  const panelW = gw + padL + padR, panelH = gh + padT + padB;
+  const panelX = (W - panelW) / 2, panelY = (H - panelH) / 2;
+  const OX = panelX + padL - xmin * CELL, OY = panelY + padT + ymax * CELL;
+  const P = (x: number, y: number): [number, number] => [OX + x * CELL, OY - y * CELL];
+  const el: ReactNode[] = [];
+
+  // panel — the coordinate system reads as its own crisp surface
+  el.push(<rect key="panel" x={panelX} y={panelY} width={panelW} height={panelH} rx={14} fill={CG_PANEL} stroke={CG_PANELB} strokeWidth={2} />);
+  // grid
+  for (let x = xmin; x <= xmax; x++) el.push(<line key={`gv${x}`} x1={P(x, ymin)[0]} y1={P(x, ymin)[1]} x2={P(x, ymax)[0]} y2={P(x, ymax)[1]} stroke={CG_GRID} strokeWidth={x === 0 ? 0 : 1.2} />);
+  for (let y = ymin; y <= ymax; y++) el.push(<line key={`gh${y}`} x1={P(xmin, y)[0]} y1={P(xmin, y)[1]} x2={P(xmax, y)[0]} y2={P(xmax, y)[1]} stroke={CG_GRID} strokeWidth={y === 0 ? 0 : 1.2} />);
+  // axes (bold) + arrowheads
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => {
+    el.push(<line key={`ax${x1}${y1}${x2}${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={CG_INK} strokeWidth={2.6} strokeLinecap="round" />);
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
+    el.push(<polygon key={`ah${x1}${y1}${x2}${y2}`} points={`${x2},${y2} ${x2 - ux * 9 + px * 5},${y2 - uy * 9 + py * 5} ${x2 - ux * 9 - px * 5},${y2 - uy * 9 - py * 5}`} fill={CG_INK} />);
+  };
+  arrow(P(xmin, 0)[0] - (q4 ? 8 : 0), P(0, 0)[1], P(xmax, 0)[0] + 12, P(0, 0)[1]);   // x-axis →
+  arrow(P(0, ymin)[0], P(0, ymin)[1] + (q4 ? 8 : 0), P(0, 0)[0], P(0, ymax)[1] - 12); // y-axis ↑
+  if (q4) { arrow(P(0, 0)[0], P(0, 0)[1], P(xmin, 0)[0] - 12, P(0, 0)[1]); arrow(P(0, 0)[0], P(0, 0)[1], P(0, 0)[0], P(0, ymax)[1]); } // negatives get the reverse arrows drawn under
+  // numerals — OUTSIDE the plane
+  const step = q4 ? 2 : 1;
+  for (let x = xmin; x <= xmax; x += 1) { if (x === 0 || (q4 && x % step !== 0)) continue; el.push(<text key={`nx${x}`} x={P(x, 0)[0]} y={P(x, ymin)[1] + 16} textAnchor="middle" fontSize={11} fontWeight={700} fill={CG_NUM}>{x}</text>); }
+  for (let y = ymin; y <= ymax; y += 1) { if (y === 0 || (q4 && y % step !== 0)) continue; el.push(<text key={`ny${y}`} x={P(xmin, 0)[0] - 12} y={P(0, y)[1] + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill={CG_NUM}>{y}</text>); }
+  el.push(<text key="o0" x={P(0, 0)[0] - 12} y={P(0, ymin)[1] + 16} textAnchor="middle" fontSize={11} fontWeight={800} fill={CG_INK}>0</text>);
+  el.push(<text key="xl" x={P(xmax, 0)[0] + 16} y={P(0, 0)[1] + 4} textAnchor="start" fontSize={13} fontWeight={800} fontStyle="italic" fill={CG_INK}>x</text>);
+  el.push(<text key="yl" x={P(0, ymax)[0] + 6} y={P(0, ymax)[1] - 8} textAnchor="middle" fontSize={13} fontWeight={800} fontStyle="italic" fill={CG_INK}>y</text>);
+
+  const dash = (a: [number, number], b: [number, number], c: string, key: string, delay = 0) =>
+    el.push(<g key={key} style={fx("ld-flow", delay)}><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth={3.5} strokeDasharray="6 5" strokeLinecap="round" /></g>);
+  const pin = (x: number, y: number, c: string, label: string | undefined, delay: number, key: string) => {
+    const [px, py] = P(x, y);
+    el.push(<g key={key} style={fx("ld-pop", delay)}>
+      <circle cx={px} cy={py} r={9} fill="#fff" />
+      <circle cx={px} cy={py} r={6.5} fill={c} stroke={CG_INK} strokeWidth={2} />
+      {label && <text x={px + 11} y={py - 9} textAnchor="start" fontSize={13} fontWeight={800} fill={c} fontFamily="ui-monospace, monospace">{label}</text>}
+    </g>);
+  };
+  const lab = (x: number, y: number, t: string, c: string, key: string, delay = 0.5, anchor: "start" | "middle" | "end" = "middle") =>
+    el.push(<text key={key} x={x} y={y} textAnchor={anchor} fontSize={12} fontWeight={800} fill={c} style={fx("ld-rise", delay)}>{t}</text>);
+
+  if (variant === "axes") {
+    pin(0, 0, CG_INK, "(0, 0)", 0.3, "o");
+    lab((P(xmax, 0)[0] + P(0, 0)[0]) / 2, P(xmax, 0)[1] + 28, "across  →  the x-axis", CG_INK, "cx", 0.5);
+    const yx = P(xmin, 0)[0] - 26, yy = P(0, ymax / 2)[1];
+    el.push(<text key="cy" x={yx} y={yy} textAnchor="middle" fontSize={12} fontWeight={800} fill={CG_INK} transform={`rotate(-90 ${yx} ${yy})`} style={fx("ld-rise", 0.6)}>up  →  the y-axis</text>);
+  }
+  if (variant === "origin") { pin(0, 0, CG_TEAL, "origin (0, 0)", 0.3, "o"); }
+  if (variant === "plot") {
+    dash(P(0, 0), P(3, 0), CG_TEAL, "d1", 0.15); lab((P(0, 0)[0] + P(3, 0)[0]) / 2, P(3, 0)[1] - 8, "3 across", CG_TEAL, "l1", 0.5);
+    dash(P(3, 0), P(3, 2), CG_TEAL, "d2", 0.45); lab(P(3, 1)[0] + 34, P(3, 1)[1] + 4, "then 2 up", CG_TEAL, "l2", 0.7, "start");
+    pin(3, 2, CG_TEAL, "(3, 2)", 0.9, "p");
+  }
+  if (variant === "read") {
+    // aligned to read-it-back (target (6,4)): drop down for x, across for y.
+    dash(P(6, 4), P(6, 0), CG_CORAL, "d1", 0.25); dash(P(6, 4), P(0, 4), CG_CORAL, "d2", 0.45);
+    el.push(<circle key="hx" cx={P(6, 0)[0]} cy={P(6, 0)[1] + 12} r={10} fill="none" stroke={CG_CORAL} strokeWidth={2} style={fx("ld-pop", 0.6)} />);
+    el.push(<circle key="hy" cx={P(0, 0)[0] - 12} cy={P(0, 4)[1]} r={10} fill="none" stroke={CG_CORAL} strokeWidth={2} style={fx("ld-pop", 0.7)} />);
+    pin(6, 4, CG_GOLD, undefined, 0.1, "p");
+    el.push(<text key="q" x={P(6, 4)[0] - 4} y={P(6, 4)[1] - 13} textAnchor="middle" fontSize={15} fontWeight={900} fill={CG_GOLDD} style={fx("ld-pop", 0.2)}>?</text>);
+  }
+  if (variant === "order") {
+    pin(5, 3, CG_TEAL, "(5, 3)", 0.2, "a"); pin(3, 5, CG_CORAL, "(3, 5)", 0.45, "b");
+    el.push(<text key="ne" x={P(1, 5)[0]} y={P(1, 5)[1]} textAnchor="middle" fontSize={22} fontWeight={900} fill={CG_INK} style={fx("ld-pop", 0.75)}>≠</text>);
+  }
+  if (variant === "line") {
+    const [tx, ty] = P(4, ymax), [bx, by] = P(4, 0);
+    el.push(<g key="band" style={fx("ld-rise", 0.15)}><rect x={bx - 12} y={ty} width={24} height={by - ty} rx={7} fill={CG_GOLD} opacity={0.28} /></g>);
+    [1, 2, 3, 4, 5, 6].forEach((y) => pin(4, y, CG_GOLD, undefined, 0.3 + y * 0.05, `d${y}`));
+    lab(bx + 24, P(4, 3)[1] + 4, "x = 4", CG_GOLDD, "l", 0.75, "start");
+    void tx; void by;
+  }
+  if (variant === "rect") {
+    // matches finish-the-park: given opposite corners (2,2) & (6,5), find (6,2) & (2,5).
+    const corners: [number, number][] = [[2, 2], [6, 2], [6, 5], [2, 5]];
+    corners.forEach((c, i) => dash(P(...c), P(...corners[(i + 1) % 4]), CG_GOLD, `e${i}`, 0.2 + i * 0.12));
+    pin(2, 2, CG_TEAL, "(2, 2)", 0.5, "a"); pin(6, 5, CG_TEAL, "(6, 5)", 0.65, "b");
+    [[6, 2], [2, 5]].forEach((c, i) => el.push(<g key={`u${i}`} style={fx("ld-pop", 0.8 + i * 0.1)}>
+      <circle cx={P(c[0], c[1])[0]} cy={P(c[0], c[1])[1]} r={8.5} fill="#fff" stroke={CG_GOLD} strokeWidth={2.4} strokeDasharray="3 3" />
+      <text x={P(c[0], c[1])[0]} y={P(c[0], c[1])[1] + 4} textAnchor="middle" fontSize={13} fontWeight={900} fill={CG_GOLDD}>?</text>
+    </g>));
+  }
+  if (variant === "route") {
+    const stops: [number, number][] = [[1, 1], [1, 4], [5, 4]];
+    stops.forEach((c, i) => { if (i) { const a = P(stops[i - 1][0], stops[i - 1][1]); dash(a, P(c[0], c[1]), CG_TEAL, `r${i}`, 0.2 + i * 0.2); } });
+    stops.forEach((c, i) => pin(c[0], c[1], CG_TEAL, `(${c[0]}, ${c[1]})`, 0.2 + i * 0.15, `p${i}`));
+  }
+  if (variant === "quadrants") {
+    // faint region tints for structure; plain-word labels the lesson actually uses
+    // (no unexplained Roman numerals).
+    el.push(<rect key="t1" x={P(0, ymax)[0]} y={P(0, ymax)[1]} width={xmax * CELL} height={ymax * CELL} fill={CG_TEAL} opacity={0.08} />);
+    el.push(<rect key="t2" x={P(xmin, ymax)[0]} y={P(0, ymax)[1]} width={-xmin * CELL} height={ymax * CELL} fill="#8a6fb0" opacity={0.08} />);
+    el.push(<rect key="t3" x={P(xmin, 0)[0]} y={P(0, 0)[1]} width={-xmin * CELL} height={-ymin * CELL} fill={CG_CORAL} opacity={0.08} />);
+    el.push(<rect key="t4" x={P(0, 0)[0]} y={P(0, 0)[1]} width={xmax * CELL} height={-ymin * CELL} fill={CG_GOLD} opacity={0.1} />);
+    const qlab = (x: number, y: number, word: string, signs: string, k: string, d: number) => {
+      lab(P(x, y)[0], P(x, y)[1] - 3, word, CG_INK, k + "w", d);
+      lab(P(x, y)[0], P(x, y)[1] + 13, signs, CG_NUM, k + "s", d + 0.05);
+    };
+    qlab(3, 2, "top-right", "(+, +)", "q1", 0.3); qlab(-3, 2, "top-left", "(−, +)", "q2", 0.4);
+    qlab(-3, -2, "bottom-left", "(−, −)", "q3", 0.5); qlab(3, -2, "bottom-right", "(+, −)", "q4", 0.6);
+  }
+  if (variant === "negative") {
+    dash(P(0, 0), P(-4, 0), CG_TEAL, "d1", 0.15); lab((P(0, 0)[0] + P(-4, 0)[0]) / 2, P(-4, 0)[1] + 20, "4 west", CG_TEAL, "l1", 0.5);
+    dash(P(-4, 0), P(-4, 2), CG_TEAL, "d2", 0.45); lab(P(-4, 1)[0] - 8, P(-4, 1)[1] + 4, "2 up", CG_TEAL, "l2", 0.7, "end");
+    pin(-4, 2, CG_TEAL, "(−4, 2)", 0.9, "p");
+  }
+  if (variant === "reflect-x") {
+    // mirror across the x-axis: across (x) stays, up (y) flips sign. (3,4) → (3,−4).
+    el.push(<line key="mir" x1={P(xmin, 0)[0]} y1={P(0, 0)[1]} x2={P(xmax, 0)[0]} y2={P(0, 0)[1]} stroke={CG_CORAL} strokeWidth={2.5} strokeDasharray="5 4" style={fx("ld-rise", 0.1)} />);
+    dash(P(3, 4), P(3, -4), CG_CORAL, "d", 0.45);
+    pin(3, 4, CG_TEAL, undefined, 0.3, "a"); pin(3, -4, CG_CORAL, undefined, 0.6, "b");
+    lab(P(3, 4)[0] + 12, P(3, 4)[1] + 4, "(3, 4)", CG_TEAL, "la", 0.4, "start");
+    lab(P(3, -4)[0] + 12, P(3, -4)[1] + 4, "(3, −4)", CG_CORAL, "lb", 0.7, "start");
+    lab(P(-4, 0)[0], P(0, 0)[1] - 7, "mirror = x-axis", CG_CORAL, "lm", 0.2, "middle");
+  }
+  if (variant === "reflect-y") {
+    // mirror across the y-axis: up (y) stays, across (x) flips sign. (3,3) → (−3,3).
+    el.push(<line key="mir" x1={P(0, ymax)[0]} y1={P(0, ymax)[1]} x2={P(0, ymin)[0]} y2={P(0, ymin)[1]} stroke={CG_CORAL} strokeWidth={2.5} strokeDasharray="5 4" style={fx("ld-rise", 0.1)} />);
+    dash(P(3, 3), P(-3, 3), CG_CORAL, "d", 0.45);
+    pin(3, 3, CG_TEAL, undefined, 0.3, "a"); pin(-3, 3, CG_CORAL, undefined, 0.6, "b");
+    lab(P(3, 3)[0] + 12, P(3, 3)[1] - 9, "(3, 3)", CG_TEAL, "la", 0.4, "start");
+    lab(P(-3, 3)[0] - 12, P(-3, 3)[1] - 9, "(−3, 3)", CG_CORAL, "lb", 0.7, "end");
+    lab(P(0, ymax)[0] + 6, P(0, ymax)[1] - 4, "mirror = y-axis", CG_CORAL, "lm", 0.2, "start");
+  }
+  if (variant === "reflect-both") {
+    // a point + its three mirrors = the four corners of a rectangle.
+    const cs: [number, number][] = [[3, 4], [-3, 4], [-3, -4], [3, -4]];
+    cs.forEach((c, i) => dash(P(...c), P(...cs[(i + 1) % 4]), CG_TEAL, `e${i}`, 0.2 + i * 0.12));
+    cs.forEach((c, i) => pin(c[0], c[1], i === 0 ? CG_TEAL : CG_CORAL, undefined, 0.4 + i * 0.1, `p${i}`));
+    lab(P(0, 4)[0], P(0, 4)[1] - 7, "6 across", CG_TEAL, "lw", 0.7);
+    lab(P(3, 4)[0] + 11, P(3, 4)[1] + 4, "(3, 4)", CG_TEAL, "la", 0.5, "start");
+    lab(P(-3, -4)[0] - 11, P(-3, -4)[1] + 4, "(−3, −4)", CG_CORAL, "lb", 0.8, "end");
+  }
+  if (variant === "distance") {
+    // aligned to how-many-blocks (y = 3): (−4,3) to (5,3) = 9 blocks across zero.
+    el.push(<line key="seg" x1={P(-4, 3)[0]} y1={P(-4, 3)[1]} x2={P(5, 3)[0]} y2={P(5, 3)[1]} stroke={CG_TEAL} strokeWidth={3.5} style={fx("ld-flow", 0.2)} />);
+    pin(-4, 3, CG_TEAL, undefined, 0.3, "a"); pin(5, 3, CG_TEAL, undefined, 0.5, "b");
+    lab(P(-4, 3)[0], P(-4, 3)[1] + 20, "(−4, 3)", CG_TEAL, "la", 0.35);
+    lab(P(5, 3)[0], P(5, 3)[1] + 20, "(5, 3)", CG_TEAL, "lb", 0.55);
+    el.push(<text key="l" x={P(0.5, 3)[0]} y={P(0, 3)[1] - 11} textAnchor="middle" fontSize={13} fontWeight={900} fill={CG_GOLDD} stroke="#fff" strokeWidth={3.2} paintOrder="stroke" style={fx("ld-rise", 0.7)}>9 blocks</text>);
+  }
+
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}>{el}</g>
+      </svg>
+    </Frame>
+  );
+}
+
 /** Registry: explainer.diagram key → component. Keys are enumerated in the
  *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
 export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "coord-axes": () => <CoordDiagram variant="axes" />,
+  "coord-origin": () => <CoordDiagram variant="origin" />,
+  "coord-plot": () => <CoordDiagram variant="plot" />,
+  "coord-read": () => <CoordDiagram variant="read" />,
+  "coord-order": () => <CoordDiagram variant="order" />,
+  "coord-line": () => <CoordDiagram variant="line" />,
+  "coord-rect": () => <CoordDiagram variant="rect" />,
+  "coord-route": () => <CoordDiagram variant="route" />,
+  "coord-quadrants": () => <CoordDiagram variant="quadrants" />,
+  "coord-negative": () => <CoordDiagram variant="negative" />,
+  "coord-reflect-x": () => <CoordDiagram variant="reflect-x" />,
+  "coord-reflect-y": () => <CoordDiagram variant="reflect-y" />,
+  "coord-reflect-both": () => <CoordDiagram variant="reflect-both" />,
+  "coord-distance": () => <CoordDiagram variant="distance" />,
+  "equiv-recut": EquivRecutDiagram,
+  "unit-fraction": UnitFractionDiagram,
+  "equal-vs-unequal": EqualVsUnequalDiagram,
+  "compare-parts": ComparePartsDiagram,
+  "benchmark-half": BenchmarkHalfDiagram,
+  "count-parts": CountPartsDiagram,
+  "add-combine": AddCombineDiagram,
+  "sub-takeaway": SubTakeawayDiagram,
+  "pv-places": () => <PvPlaces />,
+  "pv-make-a-ten": () => <PvGroup unit="ten" />,
+  // the build-14 beat: 10 rooms make the floor, and the 4 rooms still owed are
+  // drawn beside it, so the screen comes back to the order it opened with.
+  "pv-make-a-ten-14": () => <PvGroup unit="ten" leftover={4} />,
+  "pv-make-a-hundred": () => <PvGroup unit="hundred" />,
+  "pv-num-14": () => <PvNumber h={0} t={1} o={4} />,
+  "pv-num-23": () => <PvNumber h={0} t={2} o={3} />,
+  "pv-num-32": () => <PvNumber h={0} t={3} o={2} />,
+  "pv-num-234": () => <PvNumber h={2} t={3} o={4} />,
+  "pv-num-253": () => <PvNumber h={2} t={5} o={3} />,
+  "pv-num-340": () => <PvNumber h={3} t={4} o={0} />,
+  "pv-num-406": () => <PvNumber h={4} t={0} o={6} zero />,
+  "pv-compare-340-380": () => <PvCompare a={340} b={380} />,
+  "pv-recap-tens": () => <PvRecap top="ten" />,
+  "pv-recap-hundreds": () => <PvRecap top="hundred" />,
   "variable-boxes": VariableBoxesDiagram,
   "set-replace": SetReplaceDiagram,
   "aim-choice": AimChoiceDiagram,

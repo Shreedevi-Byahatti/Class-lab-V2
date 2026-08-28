@@ -99,20 +99,35 @@ export type LessonTaskTheory = {
     question: string;
     options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
     figure?:
-      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
+      | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
+      | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
+      | { kind: "bondCherry"; whole: number; a: number; b: number }
+      | { kind: "bondStaircase"; whole: number; filled?: number }
+      | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
+      | { kind: "handBond"; whole: number; a: number; b: number }
+      | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
+      | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
+      | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
   };
 };
 
 export type LessonTheoryBeat = {
+  /** Move this beat's caption band to the top of the art (low-subject art). */
+  captionPlacement?: "bottom" | "top";
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
   /** Facilitation note for the teacher: what to say / watch for on this beat.
-   *  DATA-ONLY for now: authored in lesson JSON but not rendered anywhere
-   *  (the Teacher-tips UI was removed pending a proper design; never show
-   *  these to students when a surface returns). */
+   *  RENDERED, teacher-only: ProjectWorkspacePage collects every beat's
+   *  teacherNote for the current step into the 💡 Tips tab (beside Notes and
+   *  Console), one numbered line per slide, gated on focusTeacherAllowed.
+   *  This is the surface for facilitation prose — the slide caption stays
+   *  short because students read it too, and on a stepFocus lesson `say` is
+   *  never rendered at all (voice is a no-op; showNarration is codeLab-only),
+   *  so anything a teacher must SAY belongs here, not in `say`. */
   teacherNote?: string;
   /** Full-bleed story image (public path), when set, the beat renders the
    *  image (object-cover) with the caption overlaid, like the onboarding
@@ -146,9 +161,18 @@ export type LessonTheoryBeat = {
   /** Optional coded diagram shown ABOVE a question's options so a word problem is
    *  concrete: two pizzas to compare, a number line, or one pizza. */
   figure?:
-    | { kind: "pizza"; n: number; shaded?: number }
+    | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
+      | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
+    | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
+    | { kind: "bondCherry"; whole: number; a: number; b: number }
+    | { kind: "bondStaircase"; whole: number; filled?: number }
+    | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
+    | { kind: "handBond"; whole: number; a: number; b: number }
+    | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
+    | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
+    | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
@@ -167,7 +191,7 @@ export type LessonTheoryBeat = {
     word?: string;
     symbol?: string;
     diagram?:
-      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
       | { kind: "bar"; n: number; m: number }
       | { kind: "compare"; a: { n: number; m?: number }; b: { n: number; m?: number } };
   };
@@ -220,7 +244,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "shootout" | "archery";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "shootout" | "archery";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -295,7 +319,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "shootout" | "archery";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "shootout" | "archery";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
@@ -313,6 +337,19 @@ export type LessonProject = {
    *  layout: an editor-only center + a right-rail accordion (This Step / Steps
    *  / Console / Files / Concy). Mounts CodeLabSidebar. */
   sidebarMode?: "stepList" | "stepFocus" | "shell" | "codeLab";
+  /** Show each beat's `say` (read-aloud script) ON the beat (subtitle under the
+   *  caption / supporting line under a figure). Default OFF; forced ON for
+   *  codeLab. Opt-in for a stepFocus lesson so a projected teacher + class SEE
+   *  the words, not just one caption line. */
+  showNarration?: boolean;
+  /** Young-learner FOCUS layout (opt-in, one project at a time). For a stepFocus
+   *  lesson: the right rail becomes a pure step-list tracker (no decorative
+   *  ambient stage, no expand/collapse toggle — the list is the only state), so
+   *  the child's whole attention is the center (slides + canvas). On tablets it
+   *  further collapses to a thin status strip. Unset = today's rail behavior for
+   *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
+  focusMode?: boolean;
+  railCollapsible?: boolean;
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

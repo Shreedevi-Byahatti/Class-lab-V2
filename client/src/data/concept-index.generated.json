@@ -90,6 +90,126 @@
     ]
   },
   {
+    "id": "bridge-builder",
+    "tasks": [
+      {
+        "id": "what-is-a-fraction",
+        "conceptIds": [
+          "equal-parts",
+          "fractions"
+        ]
+      },
+      {
+        "id": "equivalent-planks",
+        "conceptIds": [
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "planks-check",
+        "conceptIds": [
+          "equal-parts",
+          "equivalent-fractions"
+        ]
+      },
+      {
+        "id": "compare-numerator-teach",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "benchmark-teach",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "sort-check",
+        "conceptIds": [
+          "compare-fractions"
+        ]
+      },
+      {
+        "id": "add-teach",
+        "conceptIds": [
+          "add-like-fractions"
+        ]
+      },
+      {
+        "id": "subtract-teach",
+        "conceptIds": [
+          "subtract-like-fractions"
+        ]
+      },
+      {
+        "id": "inspector-check",
+        "conceptIds": [
+          "add-like-fractions",
+          "subtract-like-fractions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "candy-shop-combos",
+    "tasks": [
+      {
+        "id": "be-the-jars",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "bellas-order",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "a-different-way",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "remys-ten",
+        "conceptIds": [
+          "number-bonds",
+          "bonds-of-ten"
+        ]
+      },
+      {
+        "id": "finns-missing-part",
+        "conceptIds": [
+          "number-bonds",
+          "missing-part"
+        ]
+      },
+      {
+        "id": "poppys-thirteen",
+        "conceptIds": [
+          "number-bonds",
+          "bonds-of-ten"
+        ]
+      },
+      {
+        "id": "your-bond-family",
+        "conceptIds": [
+          "number-bonds"
+        ]
+      },
+      {
+        "id": "golden-wrapper-test",
+        "conceptIds": [
+          "number-bonds",
+          "bonds-of-ten",
+          "missing-part"
+        ]
+      }
+    ]
+  },
+  {
     "id": "comic-origin",
     "tasks": [
       {
@@ -138,6 +258,103 @@
         "id": "bind-book",
         "conceptIds": [
           "export-formats"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coord-city-g5",
+    "tasks": [
+      {
+        "id": "two-number-lines",
+        "conceptIds": [
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "origin-and-first-point",
+        "conceptIds": [
+          "coordinate-plane",
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "read-it-back",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "catch-the-mistake",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "finish-the-park",
+        "conceptIds": [
+          "ordered-pairs",
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "delivery-run",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "your-own-stop",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coord-city-g6",
+    "tasks": [
+      {
+        "id": "zero-has-two-sides",
+        "conceptIds": [
+          "four-quadrants"
+        ]
+      },
+      {
+        "id": "four-regions",
+        "conceptIds": [
+          "four-quadrants"
+        ]
+      },
+      {
+        "id": "which-quadrant",
+        "conceptIds": [
+          "four-quadrants"
+        ]
+      },
+      {
+        "id": "one-mirror",
+        "conceptIds": [
+          "reflections"
+        ]
+      },
+      {
+        "id": "both-mirrors",
+        "conceptIds": [
+          "reflections"
+        ]
+      },
+      {
+        "id": "how-many-blocks",
+        "conceptIds": [
+          "coordinate-distance"
+        ]
+      },
+      {
+        "id": "your-own-route",
+        "conceptIds": [
+          "four-quadrants",
+          "coordinate-distance"
         ]
       }
     ]
@@ -197,6 +414,70 @@
         "id": "bind-book",
         "conceptIds": [
           "export-formats"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "maya-tower-crew",
+    "tasks": [
+      {
+        "id": "build-14",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "build-32",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "make-a-hundred",
+        "conceptIds": [
+          "place-value",
+          "regrouping"
+        ]
+      },
+      {
+        "id": "build-234",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "build-406",
+        "conceptIds": [
+          "place-value",
+          "zero-placeholder"
+        ]
+      },
+      {
+        "id": "catch-mistake",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "compare-towers",
+        "conceptIds": [
+          "place-value"
+        ]
+      },
+      {
+        "id": "your-tower",
+        "conceptIds": [
+          "place-value",
+          "regrouping",
+          "zero-placeholder"
+        ]
+      },
+      {
+        "id": "skyline-check",
+        "conceptIds": [
+          "place-value",
+          "zero-placeholder"
         ]
       }
     ]

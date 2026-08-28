@@ -8,15 +8,33 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
+import { StoryCaption } from "@/components/concepts/StoryCaption";
+import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
+import { LearnBoard } from "./LearnBoard";
+import { TowerLearnBoard } from "./TowerLearnBoard";
+import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { OptImage } from "@/components/shared/OptImage";
-import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
+import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
+
+/** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
+ *  lesson JSON is validated against) defines but the hand-written mirror type
+ *  `LessonTheoryBeat` in LessonSidebar.tsx does not carry yet. The lesson JSON
+ *  reaches this renderer UNPARSED (ProjectWorkspacePage imports the .json
+ *  directly), so the values are really there at runtime; these read them without
+ *  editing the mirror. Fold them into LessonTheoryBeat when that file is next
+ *  touched and delete these.
+ *    reveal   — the explanation shown when a question's retry is spent
+ *    sentence — the number sentence under a ten-frame
+ *    token    — one emoji drawn on each filled ten-frame cell (birds, not candy)
+ *    caption  — the line under the bond staircase (overrides the default) */
+type BeatExtras = { reveal?: string };
+type FigureExtras = { sentence?: string; token?: string; caption?: string };
 
 /**
  * ConceptBeats, the K-2 "picture story" player for LabConcepts slides.
@@ -124,6 +142,15 @@ export function ConceptBeatsPlayer({
   const pickedStriker = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.strikerSheet : undefined));
   // Bump this when a question is answered so the panel re-reads durable state.
   const [, forceSync] = useState(0);
+
+  // A fraction lesson (any beat uses a fraction figure) gets a WARM title accent
+  // on its explainer slides so the whole card reads in one palette — the purple
+  // house title clashed with the tomato/amber fraction figures. Derived from the
+  // beats (no per-project hardcoding); coding lessons keep the mauve title.
+  const fractionThemed = beats.some(
+    (b) => b?.explainer?.model || b?.explainer?.numberLine || ["numberLine", "pizza", "comparePizzas"].includes((b?.figure as { kind?: string })?.kind ?? ""),
+  );
+  const titleAccent = fractionThemed ? "#b45309" : undefined;
 
   // One MCQ pick. Persist the selection to telemetry (student sessions only ,
   // a teacher reviewing in sandbox shouldn't pollute the kid's data), record
@@ -344,9 +371,21 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} />
+          ) : beat.figure?.kind === "learnBoard" ? (
+            // The learn board is its OWN full slide (2-row panel, its own header),
+            // not a capped figure — so it fills the slide instead of the 250px slot.
+            beat.figure.board === "tower"
+              ? <TowerLearnBoard variant={beat.figure.variant} />
+              : <LearnBoard variant={beat.figure.variant} />
+          ) : beat.figure?.kind === "placeChart" ? (
+            // The place chart is its OWN full teaching slide (labelled columns +
+            // its own header), not a capped figure — fills the slide.
+            <PlaceChart hundreds={beat.figure.hundreds} tens={beat.figure.tens} ones={beat.figure.ones} worth={beat.figure.worth} />
+          ) : beat.figure ? (
+            <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
-            <ExplainerSlide {...beat.explainer} />
+            <ExplainerSlide {...beat.explainer} accent={titleAccent} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -365,7 +404,7 @@ export function ConceptBeatsPlayer({
 
   return (
     <div
-      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
+      className={`select-none relative ${fill ? "flex flex-col items-center" : ""} ${className}`}
     >
       {/* Classic fill mode wraps the card in a measurer (fitRef) so it fits the
           panel; immersive / non-fill render the card directly. */}
@@ -379,7 +418,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !beat.recipe && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.figure && !beat.explainer && !beat.recipe && !beat.interaction && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
@@ -555,7 +594,384 @@ const MAX_TRIES = 2; // first attempt + one retry
 /** A coded diagram above a question's options — reuses the shared fraction kit so a
  *  word problem is CONCRETE (two pizzas to compare, a number line, or one pizza),
  *  never floating text. */
-function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+/** Candy-shop number-bond figure colours (match CandyStage's stage views). */
+const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede", border: "#e7b98d" };
+
+/** A ten-frame: `a` pink boxes, `b` blue, the rest empty, so "how many more"
+ *  is countable on the teach card just like in the stage. */
+/** A clean, outlined TEN-FRAME teaching diagram (coding-diagram house style): a
+ *  crisp ink-bordered frame; filled counters are flat pink/blue with one soft
+ *  highlight; empty cells are pale with a light outline (the "missing part"). */
+/** `extra` = candies that do NOT fit the frame, drawn loose beside it. Without it a
+ *  "a full ten and 2 more" card shows a full frame and nothing else, so the "2 more"
+ *  — the whole point of the question — is invisible and the child answers from the
+ *  words alone. Loose candies make ten-and-some-more countable, which is exactly the
+ *  make-a-ten picture the within-20 work rests on. */
+/** The leftover candies beside a FULL frame are a THIRD quantity, not more of
+ *  the part that completed the ten: on "8 + 5", the 2 that finishes the frame
+ *  and the 3 left over were both blue, so the split of the 5 into 2 + 3 — the
+ *  whole reason the 5 was broken up — was invisible. Gold marks the leftover. */
+function TenFrameFig({ frame, a, b, extra = 0, extraFilled, sentence, token, inQuestion }: { frame: number; a: number; b: number; extra?: number; extraFilled?: number; sentence?: string; token?: string; inQuestion?: boolean }) {
+  const lit = extraFilled ?? extra; // default: the loose candies are ones the child HAS
+  const rows = frame > 5 ? 2 : 1;
+  const cols = Math.ceil(frame / rows);
+  const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
+  const px = 34;
+  const Cell = ({ c, loose }: { c: "p" | "b" | "g" | "e"; loose?: boolean }) => (
+    // dashed = an EMPTY place waiting to be filled; a real candy keeps a solid
+    // outline whether it sits in the frame or loose beside it.
+    <div style={{ position: "relative", width: px, height: px, borderRadius: 9, border: `2px ${loose && c === "e" ? "dashed" : "solid"} ${c === "e" ? "#c7cfe0" : INK}`, background: c === "p" ? CF.pink : c === "b" ? CF.blue : c === "g" ? CF.gold : "#f6f8fc", display: "grid", placeItems: "center" }}>
+      {c !== "e" && <span aria-hidden style={{ position: "absolute", left: 7, top: 6, width: 10, height: 6, borderRadius: 4, background: "rgba(255,255,255,.55)" }} />}
+      {/* a transfer question ("5 birds, 2 more fly in") keeps the 5-and-2
+          structure but must NOT show candy — one emoji per filled cell. */}
+      {c !== "e" && token ? <span aria-hidden style={{ fontSize: px * 0.58, lineHeight: 1 }}>{token}</span> : null}
+    </div>
+  );
+  // The number sentence the picture is making. Derived (and colour-coded to the
+  // counters) for the make-a-ten case — a + b fills the frame exactly and the
+  // rest sit loose — so "why was the 5 broken up?" is answered ON the slide
+  // instead of in `say`, which a stepFocus lesson never renders.
+  // NEVER derived on a question figure: "What number is 10 and 2 more?" is a real
+  // beat in the candy lesson (candy-shop-combos.json), and a figure that answers
+  // its own question is worse than one that says nothing. A question that WANTS a
+  // sentence authors `sentence` explicitly.
+  const isMakeTen = !inQuestion && extra > 0 && b > 0 && a + b === frame && lit === extra;
+  const Num = ({ v, col }: { v: number; col: string }) => <span style={{ color: col }}>{v}</span>;
+  const line = sentence !== undefined
+    ? (sentence ? <span>{sentence}</span> : null)
+    : isMakeTen
+      ? <span><Num v={a} col={CF.pink} /> + <Num v={b} col={CF.blue} /> = {frame}, and <Num v={extra} col="#b8860b" /> more = {frame + extra}</span>
+      : null;
+  return (
+    <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 7, padding: 9, borderRadius: 13, background: "#fff", border: `2.5px solid ${INK}`, boxShadow: "0 4px 10px rgba(43,51,80,.12)" }}>
+          {cells.map((c, i) => <Cell key={i} c={c} />)}
+        </div>
+        {extra > 0 ? (
+          <>
+            <span aria-hidden style={{ fontSize: 22, fontWeight: 900, color: "#7a8296" }}>+</span>
+            <div style={{ display: "inline-flex", gap: 7 }}>
+              {Array.from({ length: extra }, (_, i) => <Cell key={i} c={i < lit ? "g" : "e"} loose />)}
+            </div>
+          </>
+        ) : null}
+      </div>
+      {line ? (
+        <div className="font-extrabold tabular-nums" style={{ fontSize: 17, color: "#3d4663", letterSpacing: "0.01em" }}>{line}</div>
+      ) : null}
+    </div>
+  );
+}
+
+/** A part-part-whole "cherry": whole on top (gold), two parts below. */
+function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  return (
+    <svg width="150" height="112" viewBox="0 0 150 112" aria-label="number bond">
+      <line x1="75" y1="34" x2="36" y2="82" stroke="#c99" strokeWidth="3" />
+      <line x1="75" y1="34" x2="114" y2="82" stroke="#c99" strokeWidth="3" />
+      <circle cx="75" cy="24" r="21" fill={CF.gold} stroke="#c99" strokeWidth="3" />
+      <text x="75" y="31" textAnchor="middle" fontSize="20" fontWeight="800" fill="#4a2f22">{whole}</text>
+      <circle cx="36" cy="88" r="19" fill={CF.pink} stroke="#c99" strokeWidth="3" />
+      <text x="36" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{a}</text>
+      <circle cx="114" cy="88" r="19" fill={CF.blue} stroke="#c99" strokeWidth="3" />
+      <text x="114" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{b}</text>
+    </svg>
+  );
+}
+
+/** A staircase of a number's DISTINCT bonds (0+n, 1+(n-1) …). `filled` rungs are
+ *  revealed with real numbers; the rest are "? and ?" — the prove-it visual for
+ *  "how many ways, and have I found them all?". */
+/** "Ways to make N" — the systematic decomposition a teacher walks the class
+ *  through: the whole is named once, then every part-pair IN ORDER (0+n, 1+…),
+ *  each an ink-outlined pink + blue tile summing to the whole. Unfound pairs are
+ *  dashed "?" tiles, so "have we found them ALL?" is visible. Coding-diagram style. */
+function BondStaircaseFig({ whole, filled, caption }: { whole: number; filled: number; caption?: string }) {
+  const rungs = Math.floor(whole / 2) + 1;
+  const W = 480;
+  // The line the CHILD reads. Authorable because the rule this screen also has
+  // to state — a swapped pair is the SAME pair — otherwise lives only in `say`
+  // (never rendered on a stepFocus lesson) and `teacherNote` (Tips tab). SVG
+  // text does not wrap, so "\n" is an explicit line break and the frame grows.
+  const capLines = (caption ?? "One whole, many pairs of parts: part + part = whole.").split("\n").filter(Boolean);
+  // Columns are ALIGNED (no per-row stagger). The stagger read as a staircase but
+  // fought what this figure is for: seeing the left column climb 0,1,2 while the
+  // right falls 5,4,3. Aligned, each column is a sequence you can read down.
+  const tileH = 26, gutter = 12, rowH = tileH + gutter, top = 44;
+  // bottom allowance clears the caption descenders, +15 per extra caption line
+  const H = top + rungs * rowH + 32 + (capLines.length - 1) * 15;
+  const xp = 162, xb = xp + 74, tw = 34;   // pink tile, blue tile, tile width
+  const yMid = (k: number) => top + k * rowH + tileH / 2;
+  const Tile = ({ x, y, val, col, lit }: { x: number; y: number; val: number | string; col: string; lit: boolean }) => (
+    <g>
+      <rect x={x} y={y} width={tw} height={tileH} rx={7} fill={lit ? col : "#fff"} stroke={lit ? INK : "#b9c2d6"} strokeWidth={1.8} strokeDasharray={lit ? undefined : "3 3"} />
+      <text x={x + tw / 2} y={y + tileH / 2 + 6} textAnchor="middle" fontSize={16} fontWeight="900" fill={lit ? "#fff" : "#aab3c6"}>{val}</text>
+    </g>
+  );
+  /** The pattern stated ONCE per column, as an arrow running down beside it.
+   *  It was five stacked "+1"/"-1" chips wedged into the row gaps — the gaps are
+   *  the tightest space on the figure and the rule is the same every time, so
+   *  repeating it just made it unreadable. The empty margins either side are the
+   *  right home for it. Just the number: the arrow already carries the direction,
+   *  so a "goes up"/"goes down" label only added words too small to read. */
+  const Rule = ({ cx, label, col }: { cx: number; label: string; col: string }) => {
+    const yA = yMid(0), yB = yMid(Math.min(filled, rungs) - 1);
+    const head = yB - 7, mid = (yA + yB) / 2;
+    return (
+      <g style={fx("ld-rise", 0.5)}>
+        <line x1={cx} y1={yA} x2={cx} y2={head} stroke={col} strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
+        <path d={`M ${cx - 5.5} ${head} L ${cx} ${head + 7.5} L ${cx + 5.5} ${head} Z`} fill={col} opacity={0.55} />
+        <g transform={`translate(${cx} ${mid})`}>
+          <rect x={-21} y={-14} width={42} height={28} rx={14} fill="#fff" stroke={col} strokeWidth={2} />
+          <text x={0} y={6} textAnchor="middle" fontSize={16} fontWeight="900" fill={col}>{label}</text>
+        </g>
+      </g>
+    );
+  };
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-pop", 0.04)}><TagPill cx={W / 2} y={4} label={`WAYS TO MAKE ${whole}`} color="#c99a2f" /></g>
+        {Array.from({ length: rungs }, (_, k) => {
+          const lit = k < filled;
+          const y = top + k * rowH;
+          return (
+            <g key={k} style={fx("ld-rise", 0.16 + k * 0.09)}>
+              <Tile x={xp} y={y} val={lit ? k : "?"} col={CF.pink} lit={lit} />
+              <text x={xp + 54} y={y + tileH / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#475069">and</text>
+              <Tile x={xb} y={y} val={lit ? whole - k : "?"} col={CF.blue} lit={lit} />
+              {lit && <text x={xb + tw + 78} y={y + tileH / 2 + 5.5} fontSize={14} fontWeight="900" fill={OPEN_GREEN}>= {whole}</text>}
+            </g>
+          );
+        })}
+        {filled > 1 ? <Rule cx={xp - 40} label="+1" col={CF.pink} /> : null}
+        {filled > 1 ? <Rule cx={xb + tw + 32} label="−1" col={CF.blue} /> : null}
+        <g style={fx("ld-rise", 0.2 + rungs * 0.09)}>
+          {capLines.map((ln, i) => (
+            <Caption key={i} cx={W / 2} y={H - 13 - (capLines.length - 1 - i) * 15} text={ln} />
+          ))}
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/** One candy cell (a glossy pink/blue candy or an empty box) for the candy
+ *  ten-frame, so the concept card reads as the candy shop, not a plain grid. */
+function CandyCell({ kind, px = 30 }: { kind: "p" | "b" | "e"; px?: number }) {
+  const col = kind === "p" ? CF.pink : kind === "b" ? CF.blue : null;
+  return (
+    <div className="rounded-md relative" style={{ width: px, height: px, background: col ?? CF.empty, border: `1px solid ${CF.border}` }}>
+      {col && <span className="absolute rounded-full" aria-hidden style={{ left: px * 0.2, top: px * 0.17, width: px * 0.3, height: px * 0.2, background: "rgba(255,255,255,.6)" }} />}
+    </div>
+  );
+}
+
+/** A cohesive candy-shop worked example: the CUSTOMER + a candy ten-frame + the
+ *  bond cherry + the number sentence, so a concept slide looks like the candy
+ *  shop (the order IS the number bond) instead of a floating diagram. */
+function BondScene({ whole, a, b, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
+  // little candy dots so a "part" is a NUMBER and a QUANTITY at once.
+  const Dots = ({ n, color }: { n: number; color: string }) => (
+    <div className="flex flex-wrap justify-center" style={{ gap: 2, maxWidth: 92 }}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className="rounded-full" aria-hidden style={{ width: 10, height: 10, background: color, border: "1px solid rgba(0,0,0,.12)" }} />
+      ))}
+    </div>
+  );
+  const Node = ({ n, color, label, ink, size, dots }: { n: number; color: string; label: string; ink: string; size: number; dots?: number }) => (
+    <div className="flex flex-col items-center" style={{ gap: 5 }}>
+      <span className="font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: 1, color: "var(--ctp-subtext1)" }}>{label}</span>
+      <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: color, color: ink, fontSize: Math.round(size * 0.46), fontWeight: 900, border: "3px solid rgba(255,255,255,.7)", boxShadow: "0 3px 0 rgba(0,0,0,.1)" }}>{n}</div>
+      {dots != null ? <Dots n={dots} color={color} /> : null}
+    </div>
+  );
+  // Modest, borderless part-part-whole (house scale — supports the title, doesn't
+  // dominate): THE WHOLE, connectors down to two PART circles (number + that many
+  // candies), and the number sentence. Labels use --ctp- tokens; pink/blue/gold are
+  // the lesson's manipulative colours.
+  return (
+    <div className="flex flex-col items-center" style={{ gap: 7 }}>
+      {customer && customer !== "tiny" ? (
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
+      ) : null}
+      <Node n={whole} color={CF.gold} label="the whole" ink="#4a2f22" size={54} />
+      <svg width="140" height="20" viewBox="0 0 140 20" aria-hidden style={{ marginTop: -2, marginBottom: -2 }}>
+        <line x1="70" y1="1" x2="34" y2="19" stroke="var(--ctp-overlay1)" strokeWidth="3" strokeLinecap="round" />
+        <line x1="70" y1="1" x2="106" y2="19" stroke="var(--ctp-overlay1)" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+      <div className="flex items-start justify-center" style={{ gap: 20 }}>
+        <Node n={a} color={CF.pink} label="part" ink="#fff" size={46} dots={a} />
+        <span className="font-black" style={{ fontSize: 24, color: "var(--ctp-overlay1)", marginTop: 20 }}>+</span>
+        <Node n={b} color={CF.blue} label="part" ink="#fff" size={46} dots={b} />
+      </div>
+      <div className="font-extrabold tabular-nums" style={{ fontSize: 22, lineHeight: 1, marginTop: 3 }}>
+        <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Two HANDS making a bond: the left hand shows `a` fingers up (pink), the right
+ *  shows `b` up (blue) — the embodied "you be the two parts" step. Fingers not
+ *  raised sit down and grey, so the count is unmistakable. */
+/** A clean, flat OUTLINED hand (coding-diagram style): palm + four fingers + a
+ *  thumb, all ink-stroked and tinted. `n` fingers stand up; the rest fold to
+ *  short nubs, so the count is unmistakable. baseY = the palm's bottom edge. */
+function MiniHand({ n, tint, cx, baseY, flip }: { n: number; tint: string; cx: number; baseY: number; flip?: boolean }) {
+  const heights = [22, 27, 24, 18]; // index → pinky raised heights
+  const upCount = Math.min(n, 4);
+  const palmTop = baseY - 26;
+  return (
+    <g transform={flip ? `translate(${2 * cx} 0) scale(-1 1)` : undefined}>
+      {/* fingers (drawn first; the palm hides their roots) */}
+      {heights.map((h, i) => {
+        const fh = i < upCount ? h : 7;
+        const fxx = cx - 18 + i * 12;
+        return <rect key={i} x={fxx - 5} y={palmTop - fh} width={10} height={fh + 12} rx={5} fill={tint} stroke={INK} strokeWidth={1.6} />;
+      })}
+      {/* thumb (the 5th finger) angled out to the side */}
+      <rect x={cx + 17} y={baseY - 18} width={10} height={n >= 5 ? 22 : 12} rx={5} fill={tint} stroke={INK} strokeWidth={1.6} transform={`rotate(36 ${cx + 22} ${baseY - 7})`} />
+      {/* palm on top */}
+      <rect x={cx - 25} y={palmTop} width={50} height={30} rx={12} fill={tint} stroke={INK} strokeWidth={1.8} />
+    </g>
+  );
+}
+
+/** A part-part-whole NUMBER-BOND teaching diagram: the WHOLE on top, connectors
+ *  down to the two PARTS — drawn as two hands (a fingers + b fingers), the
+ *  concrete anchor for the unplugged "your two hands are the parts" step. Built
+ *  in the coding-diagram house style (ink outlines, TagPill labels, staged
+ *  reveal + a Caption a teacher reads), so it EXPLAINS rather than decorates. */
+function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  const W = 460, H = 216;
+  return (
+    <Frame w={W} h={H}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
+        {/* WHOLE */}
+        <g style={fx("ld-pop", 0.05)}>
+          <TagPill cx={W / 2} y={2} label="WHOLE" color="#c99a2f" />
+          <circle cx={W / 2} cy={50} r={25} fill={CF.gold} stroke={INK} strokeWidth={2.2} />
+          <text x={W / 2} y={58} textAnchor="middle" fontSize={25} fontWeight="900" fill="#4a2f22">{whole}</text>
+        </g>
+        {/* connectors down to the two hands (the parts) */}
+        <g style={fx("ld-rise", 0.2)}>
+          <line x1={W / 2 - 15} y1={72} x2={162} y2={100} stroke="#64748b" strokeWidth={2.5} strokeLinecap="round" />
+          <line x1={W / 2 + 15} y1={72} x2={298} y2={100} stroke="#64748b" strokeWidth={2.5} strokeLinecap="round" />
+        </g>
+        {/* the two HANDS = the two parts */}
+        <g style={fx("ld-pop", 0.32)}><MiniHand n={a} tint="#ffc7dc" cx={150} baseY={156} /></g>
+        <g style={fx("ld-pop", 0.42)}><MiniHand n={b} tint="#c9e0ff" cx={310} baseY={156} flip /></g>
+        {/* PART labels */}
+        {/* "PART: 2" not "PART 2" — without the colon a child reads it as "the second
+            part" rather than "a part worth 2", which is the quantity being taught. */}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={150} y={166} label={`PART: ${a}`} color={CF.pink} /></g>
+        <g style={fx("ld-rise", 0.6)}><TagPill cx={310} y={166} label={`PART: ${b}`} color={CF.blue} /></g>
+        {/* the number sentence + caption */}
+        <g style={fx("ld-rise", 0.72)}>
+          <text x={W / 2} y={172} textAnchor="middle" fontSize={19} fontWeight="900" fill="#3a3f55">{a} + {b} = {whole}</text>
+        </g>
+        <g style={fx("ld-rise", 0.82)}><Caption cx={W / 2} y={201} text="Two parts join to make one whole — a number bond." /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+
+/** A CONCEPT slide that is graphics-first: one big coded number-bond figure and
+ *  a short caption below (the teacher reads `say` aloud). Keeps the learning
+ *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
+ *  so it isn't scaled up. */
+export function FigureSlide({ figure, caption, say }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string }) {
+  // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
+  // centered, fills the board (inset-0), NO background/box of its own, title + say in
+  // --ctp- design tokens, and a MODEST supporting figure that never dominates.
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
+      {caption ? (
+        <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
+      ) : null}
+      {/* 250 was a single budget for every figure, but a slide WITHOUT narration
+          has that room going spare — and squeezing a tall figure into 250 is what
+          forced the bond staircase into a 10px gutter. Give the space back when
+          there is no `say` under it. */}
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: say ? 250 : 320 }}>
+        <QuestionFigure figure={figure} />
+      </div>
+      {say ? (
+        <p className="font-semibold" style={{ fontSize: 14, lineHeight: 1.45, color: "var(--ctp-subtext1)", maxWidth: 560, textWrap: "balance" }}>{say}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** One base-10 unit for the place-value figure: a TOWER (ten floors), a FLOOR
+ *  (ten rooms) or a single ROOM — the tower lesson's manipulative, drawn small. */
+function PVUnit({ kind }: { kind: "tower" | "floor" | "room" }) {
+  const clay = "#E4572E", clayD = "#BC3F1B", glow = "#FFCB4D";
+  if (kind === "tower") return (
+    <div style={{ width: 16, height: 40, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", gridTemplateRows: "repeat(5,1fr)", gap: 1, padding: 1.5 }}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ background: glow, borderRadius: 0.5 }} />)}
+    </div>
+  );
+  if (kind === "floor") return (
+    <div style={{ width: 40, height: 10, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 1.5, padding: 1.5 }}>
+      {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ background: glow }} />)}
+    </div>
+  );
+  return <div style={{ width: 12, height: 12, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", placeItems: "center" }}><span style={{ width: 5, height: 5, background: glow }} /></div>;
+}
+function PVGroup({ count, cap, sub, kind }: { count: number; cap: string; sub: string; kind: "tower" | "floor" | "room" }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-wrap items-end justify-center gap-1" style={{ maxWidth: 108, minHeight: 42 }}>
+        {count === 0
+          ? <span className="grid place-items-center" style={{ width: 40, height: 40, border: "2px dashed #c99a64", borderRadius: 6, color: "#b07a4e", fontWeight: 900 }}>0</span>
+          : Array.from({ length: count }, (_, i) => <PVUnit key={i} kind={kind} />)}
+      </div>
+      <div style={{ fontSize: 24, fontWeight: 900, lineHeight: 1, color: "#E4572E" }}>{count}</div>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1, color: "#0E7C7B" }}>{cap}</div>
+      <div style={{ fontSize: 9, fontWeight: 700, color: "#8a5a3a" }}>{sub}</div>
+    </div>
+  );
+}
+/** Place-value figure (Maya's Tower Crew): the number as base-10 towers/floors/
+ *  rooms + its expanded form, so a concept beat SHOWS the number (like bondScene
+ *  shows a bond). An empty (0) group teaches the zero placeholder. */
+function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: number; ones: number }) {
+  const n = hundreds * 100 + tens * 10 + ones;
+  const three = hundreds > 0 || n >= 100;
+  return (
+    <div className="flex flex-col items-center gap-3 px-5 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#eaf6f0,#d6ede2)", border: "3px solid #b6d8c9", boxShadow: "0 4px 0 #b6d8c9" }}>
+      <div className="flex items-end justify-center gap-4 flex-wrap">
+        {three && <PVGroup count={hundreds} cap="HUNDREDS" sub="TOWERS" kind="tower" />}
+        <PVGroup count={tens} cap="TENS" sub="FLOORS" kind="floor" />
+        <PVGroup count={ones} cap="ONES" sub="ROOMS" kind="room" />
+      </div>
+      <div className="text-[22px] font-extrabold tabular-nums" style={{ color: "#2B2118", lineHeight: 1 }}>
+        {three ? <><span style={{ color: "#0E7C7B" }}>{hundreds * 100}</span> + </> : null}
+        <span style={{ color: "#0E7C7B" }}>{tens * 10}</span> + <span style={{ color: "#0E7C7B" }}>{ones}</span> = <span style={{ color: "#E4572E" }}>{n}</span>
+      </div>
+    </div>
+  );
+}
+
+export function QuestionFigure({ figure, compact }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean }) {
+  // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
+  const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;
+  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} sentence={ex.sentence} token={ex.token} inQuestion={compact} />;
+  if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
+  if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} caption={ex.caption} />;
+  // In a QUESTION the card must fit stem + figure + 3 options, so bondScene renders as
+  // the small bond CHERRY (compact); the full part-part-whole is for concept slides.
+  if (figure.kind === "bondScene") return compact
+    ? <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />
+    : <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
+  if (figure.kind === "handBond") return <HandBondFig whole={figure.whole} a={figure.a} b={figure.b} />;
+  if (figure.kind === "learnBoard") return figure.board === "tower" ? <TowerLearnBoard variant={figure.variant} /> : <LearnBoard variant={figure.variant} />;
+  if (figure.kind === "placeValue") return <PlaceValueFig hundreds={figure.hundreds} tens={figure.tens} ones={figure.ones} />;
+  if (figure.kind === "placeChart") return <PlaceChart hundreds={figure.hundreds} tens={figure.tens} ones={figure.ones} worth={figure.worth} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">
@@ -568,9 +984,52 @@ function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figu
       </div>
     );
   }
-  if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} size={132} />;
-  if (figure.kind === "numberLine") return <NumberLine ticks={figure.ticks} marks={figure.marks} width={300} />;
+  // `eaten` draws the gone slices as dashed empty wedges, so "3 eaten, 1 left" is
+  // COUNTABLE from the picture. It was accepted by the schema-less figure path and
+  // silently dropped, which rendered a whole pizza under "how much did you eat?".
+  if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} eaten={figure.eaten ?? 0} size={132} />;
+  // A row of labelled pizzas: the child compares PICTURES rather than reading four
+  // sentences that each describe a pizza they cannot see. `uneven` is the non-example.
+  if (figure.kind === "pizzaChoices") {
+    const sz = figure.items.length >= 3 ? 104 : 124;
+    return (
+      <div className="flex items-start justify-center gap-4 flex-wrap">
+        {figure.items.map((it, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            {it.uneven ? <UnequalPizza size={sz} /> : <EqualPartsPizza n={it.n ?? 2} size={sz} />}
+            <span className="font-extrabold" style={{ fontSize: 16, color: "var(--ctp-subtext1)" }}>{it.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (figure.kind === "numberLine") return <NumberLineFigure ticks={figure.ticks} marks={figure.marks} width={compact ? 208 : 300} />;
   return null;
+}
+
+/** Renders a `numberLine` figure in the chunky filled style (NumberLineFill).
+ *  One mark → a single bar; two-or-more marks → stacked bars sharing a 0→1 axis
+ *  (equivalence reads as equal-length bars, comparison as different lengths) —
+ *  the Duolingo pattern-row layout, in our warm fraction palette. */
+function NumberLineFigure({ ticks, marks, width = 300 }: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[]; width?: number }) {
+  // Numerals live ABOVE the track (0/1 + the value over its marker), so no
+  // right-side labels: one line per mark, stacked. Two marks stack as two lines
+  // (equivalence reads as equal-length fills, comparison as different lengths).
+  if (!marks || marks.length <= 1) {
+    const mk = marks?.[0];
+    return (
+      <div className="flex justify-center" style={{ width, maxWidth: "100%" }}>
+        <NumberLineFill n={mk?.n ?? ticks} m={mk?.m ?? 0} label={mk?.label} state={mk ? "set" : "empty"} width={width} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 items-center" style={{ width, maxWidth: "100%" }}>
+      {marks.map((mk, i) => (
+        <NumberLineFill key={i} n={mk.n} m={mk.m} label={mk.label} state="set" width={width} />
+      ))}
+    </div>
+  );
 }
 
 export function QuestionPanel({
@@ -596,6 +1055,11 @@ export function QuestionPanel({
   const [revealed, setRevealed] = useState(!!saved?.revealed);
 
   const opts = beat.options ?? [];
+  // The EXPLANATION the child reads once the retry is spent (schema.ts: beat
+  // `reveal`). Read through a cast because the hand-written mirror type in
+  // LessonSidebar.tsx does not carry it; client/src/data/projects/schema.ts is
+  // the contract and the lesson JSON reaches this renderer unparsed.
+  const revealText = (beat as LessonTheoryBeat & BeatExtras).reveal;
   // Deterministic per-question display order so the correct answer isn't always
   // first, every checkpoint key is authored at index 0, so without this a kid
   // taps the top option and passes every Quiz Check. Seeded by the question
@@ -625,8 +1089,12 @@ export function QuestionPanel({
   const chosenOpt = chosen != null ? opts[chosen] : null;
   const gotItRight = !!chosenOpt?.correct;
   const locked = gotItRight || revealed;
-  // ≤3 options → a single vertical column; 4 → a 2×2 grid.
-  const twoCol = opts.length >= 4;
+  // Layout: text-only questions keep a single vertical column. Questions WITH a
+  // figure/image pack the options into 2 columns (AB / CD, or AB / C with the
+  // odd one spanning) so a tall figure + 3-4 options still fit the card without
+  // pushing the last option off the bottom. 4+ options are always a 2-col grid.
+  const hasVisual = !!(beat.figure || beat.blocks || beat.image);
+  const twoCol = opts.length >= 4 || (hasVisual && opts.length >= 3);
 
   const pick = (i: number) => {
     if (locked) return;
@@ -670,7 +1138,11 @@ export function QuestionPanel({
       ) : null}
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
           number line), never floating text. */}
-      {beat.figure ? <QuestionFigure figure={beat.figure} /> : null}
+      {beat.figure ? (
+        <div className="w-full flex justify-center overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
+          <QuestionFigure figure={beat.figure} compact />
+        </div>
+      ) : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
           question asks about, rendered by Blockly — loose stacks shown loose. */}
       {/* Question beats share the 420-design-unit card with a stem + 3 options
@@ -679,7 +1151,7 @@ export function QuestionPanel({
           question inside the fit-box formula; Learn beats keep the full size. */}
       {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
-        {order.map((i) => {
+        {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
           const o = opts[i];
@@ -688,13 +1160,16 @@ export function QuestionPanel({
           const showState = chosen === i || (revealed && o.correct);
           const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
           const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          // In a 2-col grid with an odd count, the last option spans both columns
+          // (AB / C) so it stays centered and balanced instead of half-empty.
+          const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
           return (
             <button
               key={i}
               type="button"
               disabled={locked}
               onClick={() => pick(i)}
-              className="rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default"
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
               style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
             >
               <span className="flex items-start gap-2">
@@ -706,19 +1181,27 @@ export function QuestionPanel({
         })}
       </div>
       {/* Feedback: green on success; on a first wrong try nudge a retry; once
-       *  the retry is spent, point at the revealed answer. */}
+       *  the retry is spent, EXPLAIN the answer (beat `reveal`). A child who has
+       *  used both tries is the child who most needs the reasoning, and "the
+       *  answer is highlighted above" is a pointer, not a reason — it stays only
+       *  as the fallback for a question that authored no `reveal`. */}
       {revealed && !gotItRight ? (
-        <p className="text-center font-bold text-[14px] px-3" style={{ color: "#b45309" }}>
-          The answer is highlighted above 👆
+        <p
+          className="text-center font-bold px-3 max-w-[560px]"
+          style={{ color: "#b45309", fontSize: 14, lineHeight: 1.45, whiteSpace: "pre-line" }}
+        >
+          {revealText ? renderCaption(revealText) : "The answer is highlighted above 👆"}
         </p>
       ) : chosenOpt ? (
         <p
-          className="text-center font-bold text-[14px] px-3"
-          style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c" }}
+          className="text-center font-bold text-[14px] px-3 max-w-[560px]"
+          // same treatment as the reveal <p> above: authored line breaks and **bold**
+          // were silently collapsing here, so step-by-step feedback ran together.
+          style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c", whiteSpace: "pre-line", lineHeight: 1.45 }}
         >
           {chosenOpt.correct
-            ? (chosenOpt.feedback ?? "Correct!")
-            : `${chosenOpt.feedback ?? "Not quite."} One more try 💪`}
+            ? renderCaption(chosenOpt.feedback ?? "Correct!")
+            : renderCaption(`${chosenOpt.feedback ?? "Not quite."} One more try 💪`)}
         </p>
       ) : null}
       </div>
@@ -740,6 +1223,120 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
       <circle cx={C} cy={C} r={Ru} fill={FD.cheese1} stroke={FD.line} strokeWidth="1.2" />
       <line x1={cutX} y1={C - half} x2={cutX} y2={C + half} stroke="#8e2a20" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
+  );
+}
+
+/** Topping colours for a pizza whose parts are DIFFERENT fractions of one whole.
+ *  `fill` tints the wedge, `dot` is the topping on it, `edge` outlines the whole
+ *  region. The shared kit (FractionDiagrams) paints every shaded slice the same
+ *  tomato, which is right for "1/4 of this pizza" and wrong the moment two
+ *  fractions must be told apart on ONE pizza. */
+const SHARE_TONES = {
+  tomato: { fill: "#f8c0ae", dot: FD.shade, edge: "#c1442a" },
+  pepperoni: { fill: "#f6b3a2", dot: FD.pep, edge: "#9e2a1e" },
+  mushroom: { fill: "#efe3cc", dot: "#8a7a5c", edge: "#7a6a4c" },
+  olive: { fill: "#c3bed6", dot: "#3a3550", edge: "#2e2a42" },
+  cheese: { fill: FD.cheese, dot: "#e0a92c", edge: "#c08a1c" },
+} as const;
+export type ShareTone = keyof typeof SHARE_TONES;
+
+/** A pizza in `n` equal slices where CONSECUTIVE RUNS of slices belong to
+ *  different parts — the composition picture. Each part is filled in its own
+ *  colour, carries its own topping, and is outlined as ONE region: two adjacent
+ *  quarters of the same colour then READ as a half (the equivalence is visible,
+ *  not asserted), which three separate step-circles can never show. Exact by
+ *  construction — every wedge is 360/n, drawn in code, never by an image model. */
+function SlicePizza({ n, parts, size = 132 }: { n: number; parts: { slices: number; tone: ShareTone }[]; size?: number }) {
+  const CX = 50, CY = 50, R = 44, TAU = Math.PI * 2, START = -Math.PI / 2;
+  const step = TAU / n;
+  const xy = (ang: number, r: number): [number, number] => [CX + r * Math.cos(ang), CY + r * Math.sin(ang)];
+  const pt = (ang: number, r: number) => { const [x, y] = xy(ang, r); return `${x.toFixed(2)} ${y.toFixed(2)}`; };
+  /** the pie sector covering slices [from, to) — one path, so a run of slices is one region */
+  const sector = (from: number, to: number) => {
+    const a0 = START + from * step, a1 = START + to * step;
+    if (to - from >= n) return `M ${pt(a0, R)} A ${R} ${R} 0 1 1 ${pt(a0 + Math.PI, R)} A ${R} ${R} 0 1 1 ${pt(a0, R)} Z`;
+    const large = (to - from) * step > Math.PI ? 1 : 0;
+    return `M ${CX} ${CY} L ${pt(a0, R)} A ${R} ${R} 0 ${large} 1 ${pt(a1, R)} Z`;
+  };
+  // assign each slice to a part, in order; anything left over stays plain cheese
+  const runs: { from: number; to: number; tone: ShareTone }[] = [];
+  let at = 0;
+  for (const p of parts) {
+    const to = Math.min(n, at + p.slices);
+    if (to > at) runs.push({ from: at, to, tone: p.tone });
+    at = to;
+  }
+  const toneOf = (i: number) => runs.find((r) => i >= r.from && i < r.to)?.tone;
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`one pizza in ${n} equal parts`}>
+      <circle cx={CX} cy={CY} r={R + 4.5} fill={FD.crust} />
+      <circle cx={CX} cy={CY} r={R + 1.5} fill={FD.rim} />
+      {/* every slice: its part's tint (or cheese), thin cut lines between them */}
+      {Array.from({ length: n }, (_, i) => {
+        const tone = toneOf(i);
+        return <path key={`s${i}`} d={sector(i, i + 1)} fill={tone ? SHARE_TONES[tone].fill : FD.cheese} stroke={FD.line} strokeWidth={0.9} strokeLinejoin="round" />;
+      })}
+      {/* toppings, so the colour is a REASON (pepperoni) and not just a tint.
+          A slice NO part claims stays bare cheese: the shared kit sprinkles
+          pepperoni on unshaded slices, which is fine on a one-fraction pizza and
+          actively misleading here — "1/2 pepperoni" cannot be true while the
+          other half also carries pepperoni. */}
+      {Array.from({ length: n }, (_, i) => {
+        const tone = toneOf(i);
+        if (!tone) return null;
+        const a = START + (i + 0.5) * step;
+        const col = SHARE_TONES[tone].dot;
+        const pr = R * 0.6;
+        return [-0.3, 0.3].map((off, k) => {
+          const [tx, ty] = xy(a + off * 0.34, pr);
+          return (
+            <circle key={`t${i}-${k}`} cx={tx.toFixed(2)} cy={ty.toFixed(2)}
+                    r={(R * 0.088).toFixed(1)} fill={col} stroke={tone === "mushroom" ? "#6b5c42" : FD.pepLine} strokeWidth="0.4" />
+          );
+        });
+      })}
+      {/* the REGION outline: a run of slices reads as one part (2/4 = one half) */}
+      {runs.map((r, i) => (
+        <path key={`r${i}`} d={sector(r.from, r.to)} fill="none" stroke={SHARE_TONES[r.tone].edge} strokeWidth={2.4} strokeLinejoin="round" />
+      ))}
+    </svg>
+  );
+}
+
+/** ONE whole shared between several fractions: the pizza with a coloured region
+ *  per part, a legend, the number sentence at FULL size (it is the point of the
+ *  screen, not a footnote), and an optional 0→1 bar in the same colours so the
+ *  area and linear models tell one story. */
+function ShareWholeFig({ n, parts, equation, bar }: { n: number; parts: { slices: number; label: string; tone: ShareTone }[]; equation?: string; bar?: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex items-center justify-center gap-4 flex-wrap">
+        <SlicePizza n={n} parts={parts} size={132} />
+        <div className="flex flex-col items-start gap-1.5">
+          {parts.map((p, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span aria-hidden style={{ width: 15, height: 15, borderRadius: 4, background: SHARE_TONES[p.tone].fill, border: `2px solid ${SHARE_TONES[p.tone].edge}` }} />
+              <span className="font-bold" style={{ fontSize: 13.5, color: "var(--ctp-subtext1)" }}>{p.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      {bar ? (
+        <div className="flex flex-col items-center gap-0.5" style={{ width: 250, maxWidth: "100%" }}>
+          <div className="flex w-full" style={{ height: 22, borderRadius: 7, overflow: "hidden", border: `2px solid ${FD.ink}` }}>
+            {Array.from({ length: n }, (_, i) => {
+              let seen = 0, tone: ShareTone | undefined;
+              for (const p of parts) { if (i >= seen && i < seen + p.slices) { tone = p.tone; break; } seen += p.slices; }
+              return <span key={i} style={{ flex: 1, background: tone ? SHARE_TONES[tone].fill : FD.barEmpty, borderRight: i < n - 1 ? `1px solid ${FD.line}` : undefined }} />;
+            })}
+          </div>
+          <div className="flex w-full justify-between font-extrabold" style={{ fontSize: 12, color: FD.ink }}><span>0</span><span>1</span></div>
+        </div>
+      ) : null}
+      {equation ? (
+        <div className="font-extrabold text-center" style={{ fontSize: 22, lineHeight: 1.2, color: "#b45309" }}>{equation}</div>
+      ) : null}
+    </div>
   );
 }
 
@@ -848,10 +1445,15 @@ export function ExplainerSlide({
   model,
   numberLine,
   example,
+  share,
   counter,
+  accent,
 }: {
   term?: string;
   text: string;
+  /** Title colour override (fraction lessons pass a warm accent so the title
+   *  matches the figures; undefined keeps the mauve house colour). */
+  accent?: string;
   points?: string[];
   /** "journey" renders points as a horizontal road strip (World Cup recap). */
   pointsLayout?: string;
@@ -862,9 +1464,11 @@ export function ExplainerSlide({
   image?: string;
   /** A Blockly serialization rendered as the REAL palette block(s). */
   blocks?: unknown;
-  model?: { n: number; m?: number; word?: string };
+  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni" };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
-  example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
+  example?: { title?: string; sep?: "arrow" | "plus" | "none"; steps: { n: number; shaded?: number; label: string; tone?: ShareTone }[] };
+  /** ONE whole shared between several fractions (see ShareWholeFig). */
+  share?: { n: number; parts: { slices: number; label: string; tone: ShareTone }[]; equation?: string; bar?: boolean };
   counter?: { label: string; n?: number };
 }) {
   const mm = model ? model.m ?? 1 : 1;
@@ -876,11 +1480,15 @@ export function ExplainerSlide({
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
+      {/* pre-line: an authored line break becomes a real one. The review asked
+          repeatedly for explanation text to be broken one step per line — Grade
+          2/3 readers lose their place in a solid block — and without this the
+          break rendered as a literal backslash-n in front of the child. */}
       {text ? (
-        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)", textWrap: "balance" }}>{renderCaption(text)}</p>
+        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
       ) : null}
 
       {image ? (
@@ -909,42 +1517,66 @@ export function ExplainerSlide({
           · numberLine only      → the number line alone (e.g. the 1/4-vs-1/8 compare). */}
       {model && numberLine ? (
         <div className="flex items-center justify-center gap-5 flex-wrap">
-          <EqualPartsPizza n={model.n} shaded={mm} size={104} labelParts />
-          <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={104} labelParts />
+          <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
         </div>
       ) : model ? (
         <div className="flex items-center justify-center gap-5">
-          <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={108} labelParts />
           <div className="flex flex-col items-start gap-1.5">
             <div className="flex items-baseline gap-2">
               <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
               {word ? <span className="font-bold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
             </div>
-            <FractionBar n={model.n} m={mm} showEnds width={210} />
+            <FractionBar n={model.n} m={mm} showLabel={false} width={210} />
           </div>
         </div>
       ) : numberLine ? (
         <div className="flex justify-center w-full">
-          <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={280} />
+          <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={280} />
         </div>
       ) : null}
 
-      {/* a short worked example, step by step (no box) */}
+      {/* ONE pizza shared between several fractions (composition), not several
+          pizzas side by side — see ShareWholeFig. */}
+      {share ? <ShareWholeFig n={share.n} parts={share.parts} equation={share.equation} bar={share.bar} /> : null}
+
+      {/* a short worked example, step by step (no box). The join between steps is
+          AUTHORED: "→" states a sequence, which is right for a worked method and
+          wrong for a gallery of examples ("1/2 → 1/4" reads as a transformation
+          that never happens) or for parts being ADDED. Default stays "arrow" so
+          nothing already authored changes. */}
       {example && example.steps.length ? (
         <div className="flex flex-col items-center gap-1.5">
           {example.title ? (
             <span className="font-bold uppercase" style={{ fontSize: 11, letterSpacing: "0.07em", color: "var(--ctp-subtext0)" }}>{example.title}</span>
           ) : null}
+          {/* The pizzas were a fixed 56px, a size chosen for the recap's four-in-a-row.
+              The 1/4-vs-1/8 comparison shows only TWO, and SEEING that the fourth is the
+              bigger piece IS that screen's lesson, so it now scales with the count:
+              fewer pizzas, bigger pizzas. Used by this lesson only (3 beats). */}
           <div className="flex items-center justify-center gap-1 flex-wrap">
-            {example.steps.map((s, i) => (
-              <div key={i} className="flex items-center gap-1">
-                {i > 0 ? <span aria-hidden style={{ fontSize: 18, color: "var(--ctp-overlay1)", fontWeight: 900 }}>→</span> : null}
-                <div className="flex flex-col items-center gap-0.5" style={{ width: 74 }}>
-                  <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={56} />
-                  <span className="text-center font-bold" style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
+            {example.steps.map((s, i) => {
+              const n = example.steps.length;
+              const pieSize = n <= 2 ? 108 : n === 3 ? 86 : 60;
+              const colW = pieSize + 20;
+              const labelSize = n <= 2 ? 15 : n === 3 ? 13 : 11;
+              const sep = example.sep ?? "arrow";
+              const join = sep === "arrow" ? "→" : sep === "plus" ? "+" : "";
+              return (
+                <div key={i} className={`flex items-center ${sep === "none" ? "gap-2" : "gap-1"}`}>
+                  {i > 0 && join ? <span aria-hidden style={{ fontSize: 18, color: "var(--ctp-overlay1)", fontWeight: 900 }}>{join}</span> : null}
+                  <div className="flex flex-col items-center gap-1" style={{ width: colW }}>
+                    {/* a step with its own `tone` is drawn by the per-slice kit, so two
+                        steps can be the SAME colour when they are the same thing */}
+                    {s.tone
+                      ? <SlicePizza n={s.n} parts={[{ slices: s.shaded ?? 0, tone: s.tone }]} size={pieSize} />
+                      : <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={pieSize} />}
+                    <span className="text-center font-bold" style={{ fontSize: labelSize, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       ) : null}
@@ -1052,7 +1684,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say }: { src: string; caption?: string; say?: string }) {
+export function ImageSlide({ src, caption, say, placement }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top" }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -1088,17 +1720,7 @@ export function ImageSlide({ src, caption, say }: { src: string; caption?: strin
         <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
-        <div className={`absolute left-1/2 -translate-x-1/2 bottom-3 px-4 py-2 rounded-xl backdrop-blur-md text-center ${say ? "w-[min(96%,620px)]" : "max-w-[98%]"}`} style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
-          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight" style={{ textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(caption)}</div>
-          {say && (
-            <p
-              className="mt-1 text-[12.5px] font-medium leading-snug"
-              style={{ color: "rgba(255,255,255,0.9)", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}
-            >
-              {say}
-            </p>
-          )}
-        </div>
+        <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />
       )}
     </div>
   );

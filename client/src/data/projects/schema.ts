@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -472,6 +472,146 @@ const PizzaConfig = z
     { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
   );
 
+/** The "candy" stage ("Tiny's Candy Shop", NUMBER BONDS, G1). A tap manipulative
+ *  in the PizzaStage family (the kid taps two jars to fill two trays; no blocks).
+ *  Teaches part-part-whole: tray1 + tray2 = target, with a live ten-frame + bond
+ *  cherry + equation. Two forcing moves: exact-target win (difference scaffold),
+ *  and a "make it a DIFFERENT way" phase that rejects a repeated bond or its flip.
+ *  Kept in lockstep with `CandyConfig` in lib/blockly/stages/CandyStage.tsx. */
+const CandyConfig = z
+  .object({
+    /** The whole to make (omit for mode:"create", where the child picks it). */
+    target: z.number().int().positive().optional(),
+    /** Pre-fill one tray so the child finds the MISSING part (counting-on). */
+    prefill: z
+      .object({ tray: z.union([z.literal(1), z.literal(2)]), count: z.number().int().nonnegative() })
+      .strict()
+      .optional(),
+    customer: z.enum(["bella", "remy", "finn", "poppy", "kip", "olive"]).optional(),
+    orderText: z.string().optional(),
+    extOrderText: z.string().optional(),
+    doneText: z.string().optional(),
+    /** 2 = after the first win, ask for the same total a DIFFERENT way. */
+    phases: z.union([z.literal(1), z.literal(2)]).optional(),
+    requireDistinctSplits: z.boolean().optional(),
+    usedAlready: z.array(z.array(z.number().int().nonnegative()).length(2)).optional(),
+    requireBothParts: z.boolean().optional(),
+    orderSplit: z.object({ pink: z.number().int().nonnegative().optional(), blue: z.number().int().nonnegative().optional() }).optional(),
+    requireTenPart: z.boolean().optional(),
+    orderHint: z.string().optional(),
+    tenOnly: z.boolean().optional(),
+    /** Scaffold: child must TAP the total to finish "a + b = ?" before giving (predict + author). */
+    askTotal: z.boolean().optional(),
+    maxPerTray: z.number().int().positive().optional(),
+    /** Ten-frame size (defaults to 5 for targets ≤5, else 10). */
+    frame: z.number().int().positive().optional(),
+    /** "create" = the child taps a number, then builds its whole bond family. */
+    mode: z.enum(["make", "create"]).optional(),
+    chooseFrom: z.array(z.number().int().positive()).optional(),
+  })
+  .strict()
+  // make-mode needs a target ≥ 2 so at least two distinct bonds exist.
+  .refine((d) => d.mode === "create" || (d.target ?? 0) >= 2, {
+    message: "candy make-mode needs `target` ≥ 2", path: ["target"],
+  })
+  // the target must be reachable within the two trays.
+  .refine((d) => (d.target ?? 2) <= 2 * (d.maxPerTray ?? 16), {
+    message: "candy `target` must be ≤ 2 × maxPerTray", path: ["target"],
+  })
+  // a prefill can't already meet/exceed the target (soft-lock / pre-win).
+  .refine((d) => !d.prefill || (d.target ?? 0) > d.prefill.count, {
+    message: "candy `prefill.count` must be less than `target`", path: ["prefill"],
+  })
+  // the ten-frame must be at least as big as the target.
+  .refine((d) => d.mode === "create" || (d.frame ?? 10) >= (d.target ?? 0), {
+    message: "candy `frame` must be ≥ `target`", path: ["frame"],
+  })
+  // create-mode's number picker must offer at least one valid number (≥ 2), or the
+  // child is stranded on an empty picker with no way forward.
+  .refine(
+    (d) => d.mode !== "create" || (Array.isArray(d.chooseFrom) && d.chooseFrom.length > 0 && d.chooseFrom.every((n) => n >= 2)),
+    { message: "candy create-mode needs `chooseFrom` with ≥ 1 number, each ≥ 2", path: ["chooseFrom"] },
+  );
+
+/** stageConfig for a "tower" task — Grade-2 place value ("Maya's Tower Crew").
+ *  Kept in lockstep with `TowerConfig` in lib/blockly/stages/TowerStage.tsx. */
+const TowerConfig = z
+  .object({
+    mode: z.enum(["build", "compare", "create"]).optional(),
+    target: z.number().int().min(1).max(999).optional(),
+    preload: z.number().int().min(0).max(9).optional(),
+    twoDigit: z.boolean().optional(),
+    holdTopOut: z.boolean().optional(),
+    compareA: z.number().int().min(1).max(999).optional(),
+    compareB: z.number().int().min(1).max(999).optional(),
+    chooseFrom: z.array(z.number().int().min(1).max(999)).optional(),
+    builderName: z.string().max(24).optional(),
+    ambient: z.boolean().optional(),
+    earnTopOut: z.boolean().optional(),
+  })
+  .strict()
+  .refine((d) => d.mode === "compare" || d.mode === "create" || d.target != null, { message: "tower build mode needs a target" })
+  .refine((d) => d.mode !== "create" || (Array.isArray(d.chooseFrom) && d.chooseFrom.length > 0), { message: "tower create mode needs a non-empty chooseFrom" })
+  .refine((d) => d.mode === "compare" || d.preload == null || (d.target ?? 0) > d.preload, { message: "tower preload must be less than target (else the build soft-locks)" })
+  .refine((d) => d.mode !== "compare" || (d.compareA != null && d.compareB != null), { message: "tower compare mode needs compareA and compareB" })
+  .refine((d) => d.mode !== "compare" || d.compareA !== d.compareB, { message: "tower compare needs two different numbers" });
+
+/** stageConfig for a "bridge" task — Grade-4 fractions ("Bridge-Builder").
+ *  Kept in lockstep with `BridgeConfig` in lib/blockly/stages/BridgeStage.tsx. */
+const BridgeFrac = z.object({ n: z.number().int().min(1).max(20), m: z.number().int().min(0).max(20).optional() }).strict();
+
+/** One bridge puzzle (a single scene). Also the element type of a guided-practice
+ *  `puzzles[]` sequence, so each puzzle's scene requirements are validated. */
+const BridgePuzzle = z
+  .object({
+    scene: z.enum(["ambient", "cut", "compare", "span"]).optional(),
+    parts: z.number().int().min(2).max(12).optional(),
+    a: BridgeFrac.optional(),
+    b: BridgeFrac.optional(),
+    num: z.number().int().min(1).max(20).optional(),
+    den: z.number().int().min(2).max(20).optional(),
+    start: z.number().int().min(0).max(20).optional(),
+    pick: z.boolean().optional(),
+    orderText: z.string().max(120).optional(),
+  })
+  .strict()
+  .refine((d) => d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
+  .refine((d) => d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
+  .refine((d) => d.scene !== "span" || d.den != null, { message: "bridge span needs den" })
+  .refine((d) => d.scene !== "span" || d.pick === true || (d.num != null && d.num <= (d.den ?? 0)), { message: "bridge span needs num<=den (unless pick mode)" })
+  .refine((d) => d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
+
+const BridgeConfig = z
+  .object({
+    scene: z.enum(["ambient", "cut", "compare", "span"]).optional(),
+    parts: z.number().int().min(2).max(12).optional(),
+    a: BridgeFrac.optional(),
+    b: BridgeFrac.optional(),
+    num: z.number().int().min(1).max(20).optional(),
+    den: z.number().int().min(2).max(20).optional(),
+    /** SPAN prefill (subtraction): planks 0..start are pre-laid; the child lays
+     *  only the remaining num-start, and the readout frames it as num/den minus
+     *  start/den. Requires num; 0 <= start < num. */
+    start: z.number().int().min(0).max(20).optional(),
+    /** SPAN "build your own" (create): 2-3 target buttons let the child pick the
+     *  goal, then span to it. In pick mode `num` is not required (the child picks). */
+    pick: z.boolean().optional(),
+    orderText: z.string().max(120).optional(),
+    /** GUIDED-PRACTICE sequence: run these puzzles back-to-back in ONE step, the
+     *  child advancing on each win; the step completes after the last. When set,
+     *  the top-level scene fields are ignored (each puzzle carries its own). */
+    puzzles: z.array(BridgePuzzle).min(2).max(6).optional(),
+  })
+  .strict()
+  .refine((d) => d.puzzles != null || d.scene != null, { message: "bridge needs a scene, or a puzzles[] sequence" })
+  .refine((d) => d.puzzles != null || d.scene !== "cut" || d.parts != null, { message: "bridge cut needs parts" })
+  .refine((d) => d.puzzles != null || d.scene !== "compare" || (!!d.a && !!d.b), { message: "bridge compare needs a and b" })
+  .refine((d) => d.puzzles != null || d.scene !== "span" || d.den != null, { message: "bridge span needs den" })
+  // A normal or subtraction span needs num<=den; pick mode lets the child choose num, so only den is required.
+  .refine((d) => d.puzzles != null || d.scene !== "span" || d.pick === true || (d.num != null && d.num <= (d.den ?? 0)), { message: "bridge span needs num<=den (unless pick mode)" })
+  // start is the subtraction prefill: it needs an explicit num and must sit below it (0 <= start < num).
+  .refine((d) => d.puzzles != null || d.start == null || (d.num != null && d.start >= 0 && d.start < d.num), { message: "bridge span start must be 0<=start<num" });
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -681,6 +821,23 @@ const ArcheryConfig = z
     path: ["duel"],
   });
 
+/** The "coord" stage (city-map coordinate plane, G5-G6). `quadrants` is the whole
+ *  G5→G6 switch: 1 = first quadrant only (CCSS 5.G.A.2), 4 = all four (6.NS.C.6b/8). */
+const CoordConfigSchema = z.object({
+  mode: z.enum(["solve", "create"]),
+  quadrants: z.union([z.literal(1), z.literal(4)]).optional(),
+  targets: z.array(z.object({
+    x: z.number().int(),
+    y: z.number().int(),
+    key: z.string().optional(),
+    clue: z.string().optional(),
+  })).optional(),
+  count: z.number().int().positive().max(6).optional(),
+  helperLines: z.boolean().optional(),
+  simpleClues: z.boolean().optional(),
+  finale: z.boolean().optional(),
+}).strict();
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -693,6 +850,10 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   turtle: TurtleConfig,
   sink: SinkConfig,
   pizza: PizzaConfig,
+  candy: CandyConfig,
+  tower: TowerConfig,
+  bridge: BridgeConfig,
+  coord: CoordConfigSchema,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };
@@ -715,7 +876,18 @@ const TheoryOption = z.object({
 /** A CODED diagram shown above a question's options, shared by `beats` and the
  *  learning-page end check. Reuses the shared fraction diagram kit. */
 const TheoryFigure = z.union([
-  z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional() }),
+  z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), eaten: z.number().int().nonnegative().optional() }),
+  /* A ROW of labelled pizzas, so a "which one shows halves?" check can be answered
+     from the PICTURES instead of from four sentences. `uneven` draws the non-example
+     (one big piece + one small piece from an off-centre cut). */
+  z.object({
+    kind: z.literal("pizzaChoices"),
+    items: z.array(z.object({
+      label: z.string().min(1).max(3),
+      n: z.number().int().positive().optional(),
+      uneven: z.boolean().optional(),
+    })).min(2).max(4),
+  }),
   z.object({
     kind: z.literal("comparePizzas"),
     a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
@@ -726,11 +898,64 @@ const TheoryFigure = z.union([
     ticks: z.number().int().positive(),
     marks: z.array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" })).min(1).max(2),
   }),
+  // Number-bond figures (Tiny's Candy Shop): a ten-frame, a part-part-whole
+  // "cherry", and a staircase of a number's whole bond family (for the prove-it
+  // completeness visual). `a`/`b` are the two parts; `filled` rungs are revealed.
+  z.object({
+    kind: z.literal("tenFrame"),
+    frame: z.number().int().positive(),
+    a: z.number().int().nonnegative(),
+    b: z.number().int().nonnegative().optional(),
+    extra: z.number().int().nonnegative().max(9).optional(),
+    extraFilled: z.number().int().nonnegative().max(9).optional(),
+    /** The NUMBER SENTENCE under the frame, so a make-a-ten picture says its own
+     *  maths instead of leaving the reason in `say` (never rendered on a
+     *  stepFocus lesson) or in the teacher's Tips tab. On a CONCEPT beat, omit it
+     *  on a make-ten figure (`a + b === frame` with `extra` loose and lit) and the
+     *  frame derives "8 + 2 = 10, and 3 more = 13" with each number in its own
+     *  counter colour. Set it to override that wording; set it to "" to draw no
+     *  sentence. On a QUESTION beat nothing is ever derived (a figure must not
+     *  answer its own question) — the sentence appears only if you author it. */
+    sentence: z.string().optional(),
+    /** ONE emoji drawn on each filled cell, for a transfer question that is
+     *  deliberately NOT about candy ("5 birds on a branch, 2 more fly in") —
+     *  the 5-and-2 structure stays, the candy context goes. Omit for candy. */
+    token: z.string().optional(),
+  }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
+  z.object({ kind: z.literal("bondCherry"), whole: z.number().int().nonnegative(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative() }).refine((f) => f.a + f.b === f.whole, { message: "bondCherry: a + b must equal whole" }),
+  z.object({
+    kind: z.literal("bondStaircase"),
+    whole: z.number().int().positive(),
+    filled: z.number().int().nonnegative().optional(),
+    /** The line the CHILD reads under the staircase. Defaults to "One whole,
+     *  many pairs of parts: part + part = whole." Override it when this screen
+     *  must also state the swapped-pair rule ("3 and 2 is the same pair as 2 and
+     *  3") — that rule is otherwise only in `say`/`teacherNote`, neither of which
+     *  a student on this lesson ever sees. Drawn as SVG text (no wrapping): keep
+     *  each line under ~70 characters and use "\n" for a second line. */
+    caption: z.string().optional(),
+  }),
+  // A cohesive candy-shop worked example: a candy ten-frame + the bond cherry +
+  // the number sentence + the customer, so a concept slide looks like the stage
+  // (the order IS the number bond), not an abstract diagram.
+  z.object({ kind: z.literal("bondScene"), whole: z.number().int().positive(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative(), frame: z.number().int().positive().optional(), customer: z.enum(["bella", "remy", "finn", "poppy", "kip", "olive", "tiny"]).optional() }).refine((f) => f.a + f.b === f.whole, { message: "bondScene: a + b must equal whole" }),
+  // Two HANDS making a bond (the embodied "you be the two parts" step): a fingers up + b fingers up.
+  z.object({ kind: z.literal("handBond"), whole: z.number().int().positive().max(5), a: z.number().int().min(0).max(5), b: z.number().int().min(0).max(5) }).refine((f) => f.a + f.b === f.whole, { message: "handBond: a + b must equal whole (≤5 per hand)" }),
+  // An illustrated, animated objective / recap board (Tiny's Candy Shop bookends):
+  // the night's ideas as pictured rows — a graphical replacement for the flat
+  // "Today you'll learn / learned" text slides.
+  z.object({ kind: z.literal("placeValue"), hundreds: z.number().int().min(0).max(9), tens: z.number().int().min(0).max(9), ones: z.number().int().min(0).max(9) }),
+  z.object({ kind: z.literal("placeChart"), hundreds: z.number().int().min(0).max(9).optional(), tens: z.number().int().min(0).max(9).optional(), ones: z.number().int().min(0).max(9).optional(), worth: z.boolean().optional() }),
+  z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]), board: z.enum(["candy", "tower"]).optional() }),
 ]);
 
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
+  /** Move the caption band to the TOP of this beat's art. The band is bounded
+   *  and translucent, but art whose subject sits low still reads better with the
+   *  caption in the (usually empty) sky. Default "bottom". */
+  captionPlacement: z.enum(["bottom", "top"]).optional(),
   /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG
    *  is still a placeholder. */
@@ -741,6 +966,17 @@ const TheoryBeat = z.object({
    *  renders in the LabConcepts slide, not a popup). The kid taps an answer,
    *  sees feedback, and can only advance once the correct option is chosen. */
   options: z.array(TheoryOption).optional(),
+  /** QUESTION beats: what the child READS once the retry is spent and the right
+   *  answer is highlighted for them. Without it the panel falls back to "The
+   *  answer is highlighted above 👆" — a POINTER, not a reason, at the one moment
+   *  the child has proved they need the reason (named on ~16 screens across the
+   *  tower + pizza reviews). Write the explanation, not the answer: state what is
+   *  true and WHY, in the lesson's own words, e.g.
+   *    "406 stays 406. The 0 shows there are 0 tens, and it keeps the 4 in the
+   *     hundreds place."
+   *  Student-facing (rendered under the options), so keep it to 1–2 short
+   *  sentences; "\n" becomes a real line break. Supports **bold**. */
+  reveal: z.string().optional(),
   /** An optional CODED diagram shown ABOVE a question's options, so a word
    *  problem is CONCRETE (the child SEES the pizzas / number line being asked
    *  about) instead of floating text. Reuses the shared fraction diagram kit. */
@@ -770,6 +1006,11 @@ const TheoryBeat = z.object({
     .object({
       term: z.string().optional(),
       image: z.string().optional(),
+  /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
+       *  place-value house style): flat SVG drawn from the shared primitives,
+       *  shown in the explainer's visual slot. Free-form key (a bad key renders
+       *  nothing rather than crashing a live classroom). */
+      diagram: z.string().optional(),
       /** Real Blockly render: a workspace serialization (same shape as
        *  solutionBlocks) shown as the ACTUAL palette block(s), not stylized art —
        *  rendered offscreen to an inline SVG in the explainer's visual slot. */
@@ -779,7 +1020,7 @@ const TheoryBeat = z.object({
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
-      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional(), eaten: z.number().int().nonnegative().optional(), topping: z.enum(["olive","mushroom","pepperoni"]).optional() }).optional(),
       /** A 0—1 NUMBER LINE: a fraction shown as a NUMBER with a home on the line
        *  (Grade-3 3.NF.A.2). `ticks` sets the equal intervals; up to two `marks`
        *  plot dots (e.g. 1/4 and 1/8 on ONE line, so 1/4 is visibly farther). */
@@ -795,7 +1036,60 @@ const TheoryBeat = z.object({
       example: z
         .object({
           title: z.string().optional(),
-          steps: z.array(z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string() })).min(1),
+          /** What is drawn BETWEEN the step pizzas. Default "arrow" (→), which
+           *  states a sequence — right for "watch me do it", WRONG for a set of
+           *  things that are simply true side by side. "1/2 → 1/4" reads as a
+           *  transformation that never happens. Use:
+           *    "arrow" — step 1 THEN step 2 (a worked method, the default)
+           *    "plus"  — the parts are ADDED (1/4 + 1/4 + 1/4 + 1/4 = 4/4)
+           *    "none"  — a gallery of examples the child can just read */
+          sep: z.enum(["arrow", "plus", "none"]).optional(),
+          steps: z
+            .array(
+              z.object({
+                n: z.number().int().positive(),
+                shaded: z.number().int().nonnegative().optional(),
+                label: z.string(),
+                /** Colour of THIS step's shaded slices. Omit and the shared
+                 *  pizza kit's default tomato shade is used (unchanged). Give
+                 *  two steps the same tone to show they are the same thing. */
+                tone: z.enum(["tomato", "pepperoni", "mushroom", "olive", "cheese"]).optional(),
+              }),
+            )
+            .min(1),
+        })
+        .optional(),
+      /** ONE WHOLE shared between several fractions — the composition picture:
+       *  a single pizza whose slices are grouped into named, coloured regions
+       *  (2 adjacent quarters of one colour ARE a half, and the child can see
+       *  it), the number sentence at full size, and an optional 0→1 bar in the
+       *  same colours so the area and linear models tell one story. Use this
+       *  instead of `example` whenever the fractions share one whole: three
+       *  separate step-circles show three pizzas where the text says one. */
+      share: z
+        .object({
+          /** Equal slices the whole is cut into (every part is a whole number of these). */
+          n: z.number().int().positive().max(12),
+          parts: z
+            .array(
+              z.object({
+                /** How many of the `n` slices this part covers (contiguous, in order). */
+                slices: z.number().int().positive(),
+                /** e.g. "1/2 pepperoni" — the fraction AND what it is. */
+                label: z.string(),
+                tone: z.enum(["tomato", "pepperoni", "mushroom", "olive", "cheese"]),
+              }),
+            )
+            .min(1)
+            .max(4),
+          /** The point of the screen, set at full size, e.g.
+           *  "1/2 + 1/4 + 1/4 = 1 whole pizza". */
+          equation: z.string().optional(),
+          /** Draw the same parts as a 0→1 bar under the pizza (default false). */
+          bar: z.boolean().optional(),
+        })
+        .refine((s) => s.parts.reduce((t, p) => t + p.slices, 0) <= s.n, {
+          message: "share: the parts' slices must not exceed n (they share ONE whole)",
         })
         .optional(),
       counter: z.object({ label: z.string(), n: z.number().int().positive().optional() }).optional(),
@@ -1131,6 +1425,21 @@ export const ProjectSchema = z.object({
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),
+  /** Show each beat's `say` (the read-aloud script) ON the beat — a subtitle
+   *  under the caption on story slides, a supporting line under concept figures.
+   *  Default OFF (the app is silent by design; teachers lead the read-aloud), and
+   *  ON only for `codeLab` lessons via the sidebar. Opt-in here for a `stepFocus`
+   *  lesson so a projected teacher (and the class) SEE the words, not just one
+   *  caption line — the biggest gap surfaced in the Candy demo walkthroughs. */
+  showNarration: z.boolean().optional(),
+  /** Young-learner FOCUS layout (opt-in, one project). stepFocus: the right rail
+   *  becomes a pure step-list tracker (no ambient stage, no collapse toggle), so
+   *  the child's attention is the center (slides + canvas); tablets collapse it
+   *  to a thin status strip. Unset = today's rail for every other lesson. */
+  focusMode: z.boolean().optional(),
+  /** focusMode only: show a header chevron that manually collapses the step list
+   *  to the icon strip on any device (the iPad auto-collapse still applies too). */
+  railCollapsible: z.boolean().optional(),
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child

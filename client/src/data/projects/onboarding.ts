@@ -14,11 +14,16 @@ import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
 import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
+import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { PLANNER_SLIDES, PLANNER_CONCEPT_CHIPS } from "./planner-app-slides";
+import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
+import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
+import { COORD_G5_SLIDES, COORD_G5_CONCEPT_CHIPS } from "./coord-city-g5-slides";
+import { COORD_G6_SLIDES, COORD_G6_CONCEPT_CHIPS } from "./coord-city-g6-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -135,6 +140,15 @@ const PIZZA: Onboarding = {
   ctaLabel: "Put on the apron! 🧑‍🍳",
 };
 
+const CANDY: Onboarding = {
+  slides: CANDY_SLIDES,
+  chips: CANDY_CONCEPT_CHIPS,
+  titleEmoji: "🍬",
+  kicker: "A sweet number-bond adventure",
+  storyLabel: "Tiny's Candy Festival",
+  ctaLabel: "Open the shop! 🍬",
+};
+
 const WORLDCUP: Onboarding = {
   slides: WORLDCUP_SLIDES,
   chips: WORLDCUP_CONCEPT_CHIPS,
@@ -180,8 +194,48 @@ const PLANNER: Onboarding = {
   ctaLabel: "Build my planner →",
 };
 
+const TOWER: Onboarding = {
+  slides: TOWER_SLIDES,
+  chips: TOWER_CONCEPT_CHIPS,
+  titleEmoji: "🏗️",
+  kicker: "Opening day at the building site",
+  storyLabel: "Maya's Tower Crew",
+  ctaLabel: "Start the crane! 🏗️",
+};
+
+const BRIDGE: Onboarding = {
+  slides: BRIDGE_SLIDES,
+  chips: BRIDGE_CONCEPT_CHIPS,
+  titleEmoji: "🌉",
+  kicker: "The bridge is out",
+  storyLabel: "Bridge-Builder",
+  ctaLabel: "Start building! 🌉",
+};
+
+const COORD_G5: Onboarding = {
+  slides: COORD_G5_SLIDES,
+  chips: COORD_G5_CONCEPT_CHIPS,
+  titleEmoji: "🗺️",
+  kicker: "A parcel to deliver",
+  storyLabel: "Meet Me Here",
+  ctaLabel: "Let's find it! 🛵",
+};
+
+const COORD_G6: Onboarding = {
+  slides: COORD_G6_SLIDES,
+  chips: COORD_G6_CONCEPT_CHIPS,
+  titleEmoji: "🧭",
+  kicker: "Every direction now",
+  storyLabel: "Every Direction",
+  ctaLabel: "Let's explore! 🧭",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
+  if (projectId === "maya-tower-crew") return TOWER;
+  if (projectId === "bridge-builder") return BRIDGE;
+  if (projectId === "coord-city-g5") return COORD_G5;
+  if (projectId === "coord-city-g6") return COORD_G6;
   if (projectId === "robo-junior") return ROBO_JR;
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
   if (projectId === "tiny-l1-signal") return TINY;
@@ -194,6 +248,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "tiny-l8-combine") return TINY_L8;
   if (projectId === "tiny-l9-synthesis") return TINY_L9;
   if (projectId === "pizza-fractions") return PIZZA;
+  if (projectId === "candy-shop-combos") return CANDY;
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;

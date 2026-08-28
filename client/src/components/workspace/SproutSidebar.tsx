@@ -10,6 +10,10 @@ import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
+import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
+import { TowerRail, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import { BridgeStage } from "@/lib/blockly/stages/BridgeStage";
+import { CoordStage } from "@/lib/blockly/stages/CoordStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
@@ -95,6 +99,24 @@ function railSeatsFor(tasks: LessonTask[], wonSet: Set<string>): number {
   }).length;
 }
 
+/** Candy shop: total interactive orders + how many the child has served, so the
+ *  living rail warms + fills with stars as the lesson progresses (warmth-as-score). */
+function candyOrdersTotal(tasks: LessonTask[]): number {
+  return tasks.filter((t) => t.stageType === "candy" && !!t.stageConfig).length;
+}
+function candyServed(tasks: LessonTask[], wonSet: Set<string>): number {
+  return tasks.filter((t) => t.stageType === "candy" && !!t.stageConfig && wonSet.has(t.id)).length;
+}
+
+/** Tower crew: total interactive apartment orders + how many the child has built, so
+ *  the living site rail's city grows + Maya cheers as the lesson progresses. */
+function towerOrdersTotal(tasks: LessonTask[]): number {
+  return tasks.filter((t) => t.stageType === "tower" && !!t.stageConfig).length;
+}
+function towerServed(tasks: LessonTask[], wonSet: Set<string>): number {
+  return tasks.filter((t) => t.stageType === "tower" && !!t.stageConfig && wonSet.has(t.id)).length;
+}
+
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
  * next arrows. Replaces LessonSidebar in projects that declare
@@ -164,6 +186,23 @@ export function SproutSidebar({
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
+  // FOCUS layout (opt-in per project, e.g. Candy Shop): the rail is a PURE
+  // step-list tracker — no decorative ambient stage, no expand/collapse toggle
+  // (the list is the only state). The child's whole attention is the center
+  // (slides + canvas). Every other lesson leaves this false → unchanged.
+  const focusList = !!lesson.focusMode;
+  // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
+  // slides the full step list out as an overlay. Desktop keeps the list in-flow,
+  // so this stays false there (the strip/overlay are display:none above 1024px).
+  const [railExpanded, setRailExpanded] = useState(false);
+  // Optional MANUAL collapse (opt-in via lesson.railCollapsible): a chevron in the
+  // rail header collapses the full list to the icon strip on ANY device — even a
+  // mouse desktop, where the auto pointer:coarse rule never fires. The strip's grip
+  // expands it back. Tapping the strip expands when manually collapsed, or peeks
+  // the slide-out sheet when the strip is forced by the iPad media rule.
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const collapsible = focusList && !!lesson.railCollapsible;
+  const openStrip = () => { if (railCollapsed) setRailCollapsed(false); else setRailExpanded(true); };
   const isDone = currentTask ? completed.has(currentTask.id) : false;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
@@ -353,12 +392,51 @@ export function SproutSidebar({
 
   return (
     <aside
-      className="sprout-rail shrink-0 flex flex-col relative"
+      className={`sprout-rail shrink-0 flex flex-col relative${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
       style={{
         backgroundColor: "#ffffff",
         borderLeft: "1px solid #e4e2ee",
       }}
     >
+      {/* ── iPad ICON STRIP (focus lessons; CSS shows it only ≤1024px). Tapping
+       *  the strip — or any icon — slides the full list out as an overlay. ── */}
+      {focusList && (
+        <div
+          className="focus-strip"
+          role="button"
+          tabIndex={0}
+          aria-label="Show all steps"
+          onClick={openStrip}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStrip(); } }}
+        >
+          <div className="focus-strip__grip" aria-hidden>{railCollapsed ? "‹" : "☰"}</div>
+          <div className="focus-strip__icons">
+            {lesson.tasks.map((t, i) => {
+              const st = (t as { stepType?: string }).stepType;
+              const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
+              const done = completed.has(t.id);
+              const cur = i === currentIdx;
+              const locked = !done && !cur;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  title={`Step ${i + 1}: ${t.title}`}
+                  aria-current={cur ? "step" : undefined}
+                  onClick={(e) => { e.stopPropagation(); openStrip(); }}
+                  className={`focus-tile${cur ? " is-cur" : ""}${locked ? " is-lock" : ""}`}
+                  style={{ background: locked ? "#c9ccd6" : m.color }}
+                >
+                  <span aria-hidden>{st ? m.emoji : i + 1}</span>
+                  {done && <span className="focus-tile__badge focus-tile__tick" aria-hidden>✓</span>}
+                  {locked && <span className="focus-tile__badge focus-tile__lk" aria-hidden>🔒</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* ── Header: project title + progress dots + timeline toggle ─────
        *  The title + chevron region toggles the full step drawer. Each
        *  progress DOT is its own button: hovering shows a hover state +
@@ -366,7 +444,7 @@ export function SproutSidebar({
        *  (Earlier the whole row was one button and the dots were inert
        *  spans, clicking a dot just opened the drawer.) */}
       <div
-        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full"
+        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full focus-hide-ipad"
         style={{
           borderBottom: "1px solid #edeaf5",
           background: "#ffffff",
@@ -410,6 +488,11 @@ export function SproutSidebar({
               );
             })}
           </div>
+          {/* Manual collapse → icon strip (opt-in via railCollapsible). The strip's
+              grip expands it back. Hidden once collapsed (the header hides with it). */}
+          {collapsible && (
+            <button type="button" onClick={() => setRailCollapsed(true)} title="Collapse the steps" aria-label="Collapse the steps" className="rounded-lg press-bounce shrink-0" style={{ width: 26, height: 26, display: "grid", placeItems: "center", background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef", fontSize: 15, lineHeight: 1, cursor: "pointer" }}>›</button>
+          )}
           {/* Separate arrow CTA, opens/closes the whole-lesson list in the body. */}
           <button
             type="button"
@@ -418,7 +501,7 @@ export function SproutSidebar({
             aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
             title={timelineOpen ? "Hide all steps" : "Show all steps"}
             className="w-8 h-8 rounded-lg flex items-center justify-center press-bounce transition-colors"
-            style={{ background: timelineOpen ? "#ede9fe" : "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
+            style={{ background: timelineOpen ? "#ede9fe" : "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef", display: focusList ? "none" : undefined }}
           >
             <svg
               width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -439,7 +522,7 @@ export function SproutSidebar({
        *  in the centre already shows the title + order ticket + its own Learn
        *  tab, so this rail header just duplicated it. Every other project keeps
        *  it (the rail IS their activity surface). */}
-      {currentTask && !isTeach && !timelineOpen && lesson.stage !== "pizza" && (
+      {currentTask && !isTeach && !timelineOpen && !focusList && lesson.stage !== "pizza" && (
         <div
           className="px-4 py-3 shrink-0"
           style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
@@ -473,7 +556,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -481,6 +564,17 @@ export function SproutSidebar({
           // share the same imperative ref shape (MazeStageRef), so the
           // parent's mazeStageRef wires either one for AppLabRun handlers.
           const activeStageType = currentTask?.stageType ?? lesson.stage;
+          // FOCUS layout: the rail is ALWAYS the step list. No ambient stage,
+          // no per-step scene — the child's attention is the center (slides +
+          // canvas). This short-circuits every stage branch below for the
+          // opted-in project only.
+          if (focusList) {
+            return (
+              <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
+                {tocItems()}
+              </div>
+            );
+          }
           // Arrow-CTA open → the whole rail body shows the full step list (the
           // SAME list as a theory step), so it's one layout, not a dropdown.
           if (timelineOpen) {
@@ -502,6 +596,22 @@ export function SproutSidebar({
               // rail = story scene only; the centre board owns mazeStageRef.
               // The rail gently zooms toward this step's focus + day→night + cast.
               return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won), railCustomer: railCustomerFor(currentTask) }} />;
+            }
+            // Tiny's Candy Shop: keep the calm shop alive in the rail on teach steps.
+            if (lesson.stage === "candy") {
+              return <CandyStage config={{ ambient: true, customer: (currentTask.stageConfig as CandyConfig | undefined)?.customer, target: (currentTask.stageConfig as CandyConfig | undefined)?.target, served: candyServed(lesson.tasks, won), totalOrders: candyOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle" }} />;
+            }
+            // Maya's Tower Crew: keep the living construction site alive in the rail on teach steps.
+            if (lesson.stage === "tower") {
+              return <TowerRail config={{ target: (currentTask.stageConfig as TowerStageConfig | undefined)?.target, served: towerServed(lesson.tasks, won), totalOrders: towerOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle", builderName: (currentTask.stageConfig as TowerStageConfig | undefined)?.builderName }} />;
+            }
+            // Bridge-Builder: keep the calm gorge alive in the rail on teach steps.
+            if (lesson.stage === "bridge") {
+              return <BridgeStage config={{ scene: "ambient" }} />;
+            }
+            // Coordinate city map: keep the calm map alive in the rail on teach steps.
+            if (lesson.stage === "coord") {
+              return <CoordStage config={{ scene: "ambient" }} />;
             }
             // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -599,6 +709,26 @@ export function SproutSidebar({
               />
             );
           }
+          if (activeStageType === "candy") {
+            // Tiny's Candy Shop: the interactive trays live on the big CENTRE
+            // stage (ProjectWorkspacePage); the rail runs the calm shop alongside.
+            return <CandyStage key={`story-${currentTask.id}`} config={{ ambient: true, customer: (currentTask.stageConfig as CandyConfig | undefined)?.customer, target: (currentTask.stageConfig as CandyConfig | undefined)?.target, served: candyServed(lesson.tasks, won), totalOrders: candyOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle" }} />;
+          }
+          if (activeStageType === "tower") {
+            // Maya's Tower Crew: the interactive crane lives on the big CENTRE
+            // stage (ProjectWorkspacePage); the rail runs the living site alongside.
+            return <TowerRail key={`story-${currentTask.id}`} config={{ target: (currentTask.stageConfig as TowerStageConfig | undefined)?.target, served: towerServed(lesson.tasks, won), totalOrders: towerOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle", builderName: (currentTask.stageConfig as TowerStageConfig | undefined)?.builderName }} />;
+          }
+          if (activeStageType === "bridge") {
+            // Bridge-Builder: the interactive plank board lives on the big CENTRE
+            // stage (ProjectWorkspacePage); the rail runs the calm gorge alongside.
+            return <BridgeStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
+          }
+          if (activeStageType === "coord") {
+            // Coordinate city map: the interactive grid lives on the big CENTRE
+            // stage (ProjectWorkspacePage); the rail runs the calm map alongside.
+            return <CoordStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
+          }
           if (activeStageType === "maze") {
             // SPIKE: the test copy renders the pixel-world maze so it can be
             // compared against live Robo's emoji maze. Same MazeConfig + ref
@@ -660,7 +790,7 @@ export function SproutSidebar({
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
-          className="sprout-rail__chrome px-4 py-5 flex items-center gap-2 shrink-0"
+          className="sprout-rail__chrome px-4 py-5 flex items-center gap-2 shrink-0 focus-hide-ipad"
           style={{
             borderTop: "1px solid #edeaf5",
             background: "#fff",
@@ -789,6 +919,24 @@ export function SproutSidebar({
             →
           </button>
         </div>
+      )}
+
+      {/* ── iPad overlay: the full step list slides out from the right over a
+       *  scrim (focus lessons; CSS shows it only ≤1024px, when .is-open). Tap a
+       *  step, the ✕, or the scrim to tuck it back to the strip. ── */}
+      {focusList && (
+        <>
+          <div className="focus-scrim" aria-hidden onClick={() => setRailExpanded(false)} />
+          <div className="focus-sheet" role="dialog" aria-label="All steps" aria-modal="true">
+            <div className="focus-sheet__head">
+              <h3>Step {currentIdx + 1} <span>of {lesson.tasks.length}</span></h3>
+              <button type="button" className="focus-sheet__close" aria-label="Close steps" onClick={() => setRailExpanded(false)}>✕</button>
+            </div>
+            <div className="focus-sheet__list">
+              {tocItems(() => setRailExpanded(false))}
+            </div>
+          </div>
+        </>
       )}
 
     </aside>

@@ -30,15 +30,37 @@ const START = -Math.PI / 2; // wedge 0 starts at the top
 
 /** A pizza cut into exactly `n` equal wedges; the first `shaded` wedges are
  *  filled (e.g. the part eaten / topped). Optionally label each wedge 1/n. */
+/** A pizza in `n` equal slices — exact by construction, which is the point.
+ *  The story art cannot be trusted with a count (an image model asked for four
+ *  quarters returns six, and asked for ten floors returns nine), so anywhere the
+ *  maths depends on HOW MANY, the picture is drawn here instead.
+ *    shaded  — the first `shaded` slices are highlighted (the fraction taken)
+ *    eaten   — the LAST `eaten` slices are gone: an empty dashed wedge where a
+ *              slice used to be, so "3 eaten, 1 left" is countable
+ *    topping — what sits on the highlighted slices (olive / mushroom / pepperoni)
+ *
+ *  labelParts writes "1/n" INSIDE a wedge. It used to write it inside EVERY
+ *  wedge, so a pizza teaching "one half" showed 1/2 twice and a pizza teaching
+ *  "one fourth" showed 1/4 four times — which a G3 child reads as several
+ *  different fractions rather than one fraction named once (flagged on the
+ *  halves, fourths and birthday screens of the Fraction Pizzeria review). When
+ *  the diagram NAMES a part (`shaded >= 1`) only that part is labelled. When
+ *  nothing is shaded the diagram is showing the partition itself ("here are 4
+ *  equal parts, each is 1/4"), so every wedge keeps its label.
+ */
 export function EqualPartsPizza({
   n,
   shaded = 0,
+  eaten = 0,
+  topping,
   size = 150,
   labelParts = false,
   gap = 0.03,
 }: {
   n: number;
   shaded?: number;
+  eaten?: number;
+  topping?: "olive" | "mushroom" | "pepperoni";
   size?: number;
   labelParts?: boolean;
   gap?: number;
@@ -75,15 +97,28 @@ export function EqualPartsPizza({
         </>
       ) : (
         Array.from({ length: n }).map((_, i) => {
-          const isShaded = i < shaded;
+          const isEaten = i >= n - eaten;
+          const isShaded = !isEaten && i < shaded;
           const a = mid(i);
           const pr = R * (labelParts ? 0.8 : 0.62);
+          const topCol = topping === "olive" ? "#3a3550" : topping === "mushroom" ? "#e8ddc8" : FD.pep;
           return (
             <g key={i}>
-              <path d={wedgePath(i)} fill={isShaded ? FD.shade : FD.cheese} stroke={FD.line} strokeWidth="1.4" strokeLinejoin="round" />
-              {/* a pepperoni on each cheese slice (shaded slices stay clean so the fraction reads) */}
-              {!isShaded && n <= 12 && pep(CX + pr * Math.cos(a), CY + pr * Math.sin(a), R * 0.1, `p${i}`)}
-              {labelParts && (
+              {/* an eaten slice is an EMPTY place, not an absence: the wedge outline
+                  stays so the child can count what is gone as well as what is left */}
+              {/* fill:none is NOT empty here — the crust and rim discs are drawn
+                  behind the wedges, so an unfilled slice still reads as cheese.
+                  Paint the gap explicitly in the pale board colour. */}
+              <path d={wedgePath(i)} fill={isEaten ? FD.barEmpty : isShaded ? FD.shade : FD.cheese}
+                    stroke={isEaten ? "#c2a985" : FD.line} strokeWidth={isEaten ? 1.1 : 1.4}
+                    strokeDasharray={isEaten ? "3 2.5" : undefined} strokeLinejoin="round" />
+              {/* topping sits on the slices the fraction names, so 1/4 olive READS as 1/4 */}
+              {isShaded && topping && n <= 12 && [-0.42, 0, 0.42].map((off, k) => (
+                <circle key={`t${i}-${k}`} cx={(CX + pr * 0.86 * Math.cos(a + off * 0.34)).toFixed(1)} cy={(CY + pr * 0.86 * Math.sin(a + off * 0.34)).toFixed(1)}
+                        r={(R * 0.085).toFixed(1)} fill={topCol} stroke={FD.pepLine} strokeWidth="0.4" />
+              ))}
+              {!isShaded && !isEaten && n <= 12 && pep(CX + pr * Math.cos(a), CY + pr * Math.sin(a), R * 0.1, `p${i}`)}
+              {labelParts && !isEaten && (shaded < 1 || isShaded) && (
                 <text x={(CX + R * 0.55 * Math.cos(a)).toFixed(1)} y={(CY + R * 0.55 * Math.sin(a)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="900" fill={FD.ink} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2.5 }}>
                   1/{n}
                 </text>
@@ -96,38 +131,43 @@ export function EqualPartsPizza({
   );
 }
 
-/** A 0→1 bar partitioned into `n` equal segments with the first `m` shaded ,
- *  the linear / number-line model (fraction as a length/magnitude). */
+/** A 0→1 BAR partitioned into `n` equal cells with the first `m` filled — the
+ *  linear / area model in the Duolingo state-catalogue style: thin light
+ *  structure (a hairline outline + dividers), a fill painted OVER the dividers
+ *  it crosses (no per-cell strokes, no white gaps), and an optional numeral
+ *  BELOW in the state's colour. ClassLab palette; `state` recolours the fill. */
 export function FractionBar({
   n,
   m,
   width = 240,
-  showEnds = true,
   showLabel = true,
-  fill = FD.barFill,
+  state = "set",
 }: {
   n: number;
   m: number;
   width?: number;
-  showEnds?: boolean;
   showLabel?: boolean;
-  fill?: string;
+  state?: "empty" | "set" | "correct" | "incorrect";
 }) {
-  const segW = 100 / n;
+  const fill = state === "correct" ? NL_COLORS.correct : state === "incorrect" ? NL_COLORS.incorrect : NL_COLORS.set;
+  const filled = state === "empty" ? 0 : Math.max(0, Math.min(n, m));
+  const X = 4, Y = 12, W = 152, H = 36, cw = W / n;
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 16" preserveAspectRatio="none" role="img" aria-label={`${m} of ${n}`} style={{ display: "block" }}>
-        <rect x="0" y="2" width="100" height="12" rx="1.5" fill={FD.barEmpty} stroke={FD.line} strokeWidth="0.7" />
-        {Array.from({ length: n }).map((_, i) => (
-          <rect key={i} x={(i * segW).toFixed(3)} y="2" width={segW.toFixed(3)} height="12" fill={i < m ? fill : "transparent"} stroke={FD.line} strokeWidth="0.5" />
-        ))}
+      <svg width="100%" viewBox="0 0 160 60" role="img" aria-label={`${m} of ${n}`} style={{ display: "block" }}>
+        {/* structure: white cells + thin dividers */}
+        <rect x={X} y={Y} width={W} height={H} fill="#fff" stroke={NL_COLORS.track} strokeWidth={2} />
+        {Array.from({ length: n - 1 }).map((_, i) => {
+          const px = X + cw * (i + 1);
+          return <line key={i} x1={px} y1={Y} x2={px} y2={Y + H} stroke={NL_COLORS.track} strokeWidth={2} />;
+        })}
+        {/* the fill paints over the structure it covers */}
+        {filled > 0 && <rect x={X} y={Y} width={cw * filled} height={H} fill={fill} />}
+        {/* redraw the outline so the fill can't eat the left edge */}
+        <rect x={X} y={Y} width={W} height={H} fill="none" stroke={NL_COLORS.track} strokeWidth={2} />
       </svg>
-      {(showEnds || showLabel) && (
-        <div className="flex items-center justify-between mt-0.5" style={{ fontSize: 11, fontWeight: 800, color: FD.ink }}>
-          {showEnds ? <span>0</span> : <span />}
-          {showLabel && <span style={{ color: "#b45309" }}>{m}/{n}</span>}
-          {showEnds ? <span>1</span> : <span />}
-        </div>
+      {showLabel && (
+        <div style={{ textAlign: "center", fontWeight: 900, fontSize: 15, marginTop: 4, color: filled > 0 ? fill : NL_COLORS.tick }}>{m}/{n}</div>
       )}
     </div>
   );
@@ -157,7 +197,10 @@ export function NumberLine({
   const tone = (t?: "a" | "b") => (t === "b" ? "#2563eb" : FD.shade);
   return (
     <div style={{ width, maxWidth: "100%" }}>
-      <svg width="100%" viewBox="0 0 100 30" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
+      {/* viewBox starts above 0: the top row of mark labels sits at y=4 with a
+          ~5.6 ascender, so it drew above the frame and spilled onto whatever sat
+          above the line. overflow:visible hid the fault instead of clipping it. */}
+      <svg width="100%" viewBox="0 -8 100 40" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
         <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.line} strokeWidth="1.4" strokeLinecap="round" />
         {Array.from({ length: ticks + 1 }).map((_, i) => {
           const px = at(i / ticks);
@@ -166,20 +209,107 @@ export function NumberLine({
         })}
         <text x={at(0)} y={28} textAnchor="middle" fontSize="6" fontWeight="800" fill={FD.ink}>0</text>
         <text x={at(1)} y={28} textAnchor="middle" fontSize="6" fontWeight="800" fill={FD.ink}>1</text>
-        {marks.map((mk, i) => {
-          const px = at(mk.m / mk.n);
-          const col = tone(mk.tone);
-          // Stagger two rows so labels of nearby marks (e.g. 1/8 next to 1/4)
-          // never collide: even mark → higher row, odd mark → lower row.
-          const labelY = 4 + (i % 2) * 6.5;
-          return (
-            <g key={i}>
-              <line x1={px} y1={Y} x2={px} y2={labelY + 2} stroke={col} strokeWidth="1.1" strokeDasharray="1.5 1.5" />
-              <circle cx={px} cy={Y} r="2.6" fill={col} stroke="#fff7e6" strokeWidth="1" />
-              <text x={px} y={labelY} textAnchor="middle" fontSize="7" fontWeight="900" fill={col} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2 }}>{mk.label ?? `${mk.m}/${mk.n}`}</text>
-            </g>
-          );
+        {(() => {
+          // Group marks that land on the SAME point — two EQUIVALENT fractions
+          // (e.g. 1/2 and 4/8) sit at the identical spot, so one dot with a merged
+          // "1/2 = 4/8" label reads cleanly instead of two dots + labels stacking
+          // on top of each other. Non-coincident marks stay separate.
+          const groups: { pos: number; labels: string[]; tone?: "a" | "b" }[] = [];
+          marks.forEach((mk) => {
+            const pos = Math.max(0, Math.min(1, mk.m / mk.n));
+            const label = mk.label ?? `${mk.m}/${mk.n}`;
+            const g = groups.find((gr) => Math.abs(gr.pos - pos) < 0.001);
+            if (g) g.labels.push(label);
+            else groups.push({ pos, labels: [label], tone: mk.tone });
+          });
+          return groups.map((g, i) => {
+            const px = at(g.pos);
+            const col = tone(g.tone);
+            // Stagger two rows so labels of nearby (not coincident) marks never
+            // collide: even → higher row, odd → lower row.
+            const labelY = 4 + (i % 2) * 6.5;
+            return (
+              <g key={i}>
+                <line x1={px} y1={Y} x2={px} y2={labelY + 2} stroke={col} strokeWidth="1.1" strokeDasharray="1.5 1.5" />
+                <circle cx={px} cy={Y} r="2.6" fill={col} stroke="#fff7e6" strokeWidth="1" />
+                <text x={px} y={labelY} textAnchor="middle" fontSize="7" fontWeight="900" fill={col} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2 }}>{g.labels.join(" = ")}</text>
+              </g>
+            );
+          });
+        })()}
+      </svg>
+    </div>
+  );
+}
+
+/** Palette for the number-line state model. Mirrors the Duolingo fraction
+ *  state-catalogue ROLES (structure / set / correct / incorrect) but in
+ *  ClassLab's warm fraction colours instead of the Duo blue-green-red. */
+export const NL_COLORS = {
+  track: "#eae3d5", // structure — the light 5px track (their #E5E5E5)
+  tick: "#bcac90", // ticks + unreached numerals (their #AFAFAF)
+  set: FD.shade, // tomato — a committed value (their #1CB0F6 Macaw)
+  correct: "#5ab13f", // a graded-correct value (their #58CC02)
+  incorrect: "#cf4033", // a graded-wrong value (their #FF4B4B)
+} as const;
+
+/** A 0→1 NUMBER LINE in the Duolingo state-catalogue geometry, ClassLab palette.
+ *  Structure is a light 5px track with thin ticks (endpoints tall + always grey,
+ *  interior short). A same-weight COLOUR fill is drawn OVER the track from 0 to
+ *  the value, the interior passed ticks recolour, a pentagon marker sits BELOW
+ *  the value, and the numerals live ABOVE the track (0/1 at the ends, the value
+ *  over its marker) in the state's colour. No white dividers, no outline on the
+ *  fill — fill paints over structure. `state` recolours the whole figure. */
+export function NumberLineFill({
+  n,
+  m,
+  from = 0,
+  width = 300,
+  state = "set",
+  showValue = true,
+  label,
+}: {
+  n: number;
+  m: number;
+  from?: number;
+  width?: number;
+  state?: "empty" | "set" | "correct" | "incorrect";
+  showValue?: boolean;
+  label?: string;
+}) {
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  const at = (frac: number) => 12 + clamp(frac) * 276; // track x: 12 → 288, PAD 12
+  const Y = 26;
+  const fill = state === "correct" ? NL_COLORS.correct : state === "incorrect" ? NL_COLORS.incorrect : NL_COLORS.set;
+  const startF = clamp(from / n);
+  const endF = clamp((from + m) / n);
+  const hasFill = state !== "empty" && endF > startF;
+  const valLabel = label ?? `${from + m}/${n}`;
+  const marker = (cx: number) => `M${cx} 34 L${cx + 10} 44 L${cx + 10} 54 L${cx - 10} 54 L${cx - 10} 44 Z`;
+  return (
+    <div style={{ width, maxWidth: "100%" }}>
+      <svg width="100%" viewBox="0 -26 300 92" role="img" aria-label={`${m} of ${n} on a number line`} style={{ display: "block", overflow: "visible" }}>
+        {/* track (structure) */}
+        <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={NL_COLORS.track} strokeWidth={5} strokeLinecap="round" />
+        {/* colour fill over the track */}
+        {hasFill && <line x1={at(startF)} y1={Y} x2={at(endF)} y2={Y} stroke={fill} strokeWidth={5} strokeLinecap="round" />}
+        {/* ticks: endpoints tall + always grey; interior short, passed = fill */}
+        {Array.from({ length: n + 1 }).map((_, i) => {
+          const f = i / n;
+          const px = at(f);
+          const end = i === 0 || i === n;
+          const passed = hasFill && !end && f > startF - 1e-9 && f < endF + 1e-9;
+          const h = end ? 10 : 7;
+          return <line key={i} x1={px} y1={Y - h} x2={px} y2={Y + h} stroke={passed ? fill : NL_COLORS.tick} strokeWidth={4} strokeLinecap="round" />;
         })}
+        {/* pentagon marker below the value */}
+        {hasFill && <path d={marker(at(endF))} fill={fill} />}
+        {/* numerals above the track */}
+        <g fontSize={15} fontWeight={800} textAnchor="middle">
+          {(!hasFill || endF > 0.07) && <text x={at(0)} y={-8} fill={hasFill && startF < 0.001 ? fill : NL_COLORS.tick}>0</text>}
+          {(!hasFill || endF < 0.93) && <text x={at(1)} y={-8} fill={hasFill && endF > 0.999 ? fill : NL_COLORS.tick}>1</text>}
+          {hasFill && showValue && <text x={at(endF)} y={-8} fill={fill}>{valLabel}</text>}
+        </g>
       </svg>
     </div>
   );
@@ -190,12 +320,12 @@ export function NumberLine({
 export function CompareRow({ a, b, width = 240 }: { a: { n: number; m?: number }; b: { n: number; m?: number }; width?: number }) {
   const rows = [a, b];
   return (
-    <div className="flex flex-col gap-2" style={{ width, maxWidth: "100%" }}>
+    <div className="flex flex-col gap-2.5" style={{ width, maxWidth: "100%" }}>
       {rows.map((f, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <span style={{ fontSize: 15, fontWeight: 900, color: "#b45309", minWidth: 34, textAlign: "right" }}>{f.m ?? 1}/{f.n}</span>
+        <div key={i} className="flex items-center gap-2.5">
+          <span style={{ fontSize: 15, fontWeight: 900, color: NL_COLORS.set, minWidth: 34, textAlign: "right" }}>{f.m ?? 1}/{f.n}</span>
           <div className="flex-1 min-w-0">
-            <FractionBar n={f.n} m={f.m ?? 1} showEnds={false} showLabel={false} />
+            <FractionBar n={f.n} m={f.m ?? 1} showLabel={false} />
           </div>
         </div>
       ))}
