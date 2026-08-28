@@ -495,13 +495,19 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
      extra design space costs nothing on screen and buys back the type: what were
      8-10px labels are now 13-15px, above the readable floor rather than under
      it, and the grid never has to shrink to make room. */
-  const VB = { w: 640, h: 380 };
-  const GS = countingDone ? 24 : 34;               // never halves itself now
-  const G = { x: countingDone ? 22 : 190, y: countingDone ? 56 : 62, s: GS };
-  const gx = (i: number) => G.x + 26 + i * G.s;
-  const gy = (i: number) => G.y + 26 + i * G.s;
+  /* 1200x720 — the CandyStage/TowerCrewGame design space (`CandyStage.tsx:115`,
+     `TowerCrewGame.tsx:22`). At 640 wide the board scaled up 1.59x on a 1440
+     screen and 2.17x on a 1920 one, because nothing capped it: authored 32px
+     landed at 51 and then 69. Per unit of board width G7's body type was 2.34%
+     against the house 1.17-1.25%. Widening the space is what fixes that, and it
+     is also what buys the room for a scene. */
+  const VB = { w: 1200, h: 720 };
+  const GS = countingDone ? 45 : 64;               // never halves itself now
+  const G = { x: countingDone ? 52 : 356, y: countingDone ? 196 : 150, s: GS };
+  const gx = (i: number) => G.x + 49 + i * G.s;
+  const gy = (i: number) => G.y + 49 + i * G.s;
 
-  const R = { x: 250, y: 66, w: 372, h: 162 };
+  const R = { x: 470, y: 186, w: 690, h: 300 };
   const barW = R.w / SUMS.length;
   const barH = (v: number) => Math.min(R.h, (v / peak) * R.h);
   const lineY = R.y + R.h - barH(line);
@@ -568,8 +574,8 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         >
           {Array.from({ length: 6 }, (_, i) => (
             <g key={`h${i}`}>
-              <Die x={gx(i) + 2} y={G.y + 22 - (G.s - 5)} size={G.s - 5} n={i + 1} tint="#eef2f7" />
-              <Die x={G.x + 22 - (G.s - 5)} y={gy(i) + 2} size={G.s - 5} n={i + 1} tint="#eef2f7" />
+              <Die x={gx(i) + 4} y={G.y + 41 - (G.s - 9)} size={G.s - 9} n={i + 1} tint="#eef2f7" />
+              <Die x={G.x + 41 - (G.s - 9)} y={gy(i) + 4} size={G.s - 9} n={i + 1} tint="#eef2f7" />
             </g>
           ))}
           {Array.from({ length: 6 }, (_, r) =>
@@ -587,7 +593,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               return (
                 <g key={key} onClick={() => tapCell(a, b)} style={{ cursor: countingDone ? "default" : "pointer" }}>
                   <rect
-                    x={gx(c)} y={gy(r)} width={G.s - 2} height={G.s - 2} rx={3}
+                    x={gx(c)} y={gy(r)} width={G.s - 4} height={G.s - 4} rx={5}
                     fill={
                       !countingDone
                         ? pick ? PB.blue : "#ffffff"
@@ -599,8 +605,8 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                     strokeWidth={lit ? 2.8 : mine ? 2.6 : 1.1}
                   />
                   {!countingDone ? (
-                    <text x={gx(c) + (G.s - 2) / 2} y={gy(r) + (G.s - 2) / 2 + 5} textAnchor="middle"
-                          fontSize={15} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
+                    <text x={gx(c) + (G.s - 4) / 2} y={gy(r) + (G.s - 4) / 2 + 8} textAnchor="middle"
+                          fontSize={22} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
                   ) : null}
                 </g>
               );
@@ -611,25 +617,25 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── phase 1: the counting puzzle ─────────────────────────────────── */}
         {!countingDone ? (
           <g>
-            <text x={VB.w / 2} y={30} textAnchor="middle" fontSize={17} fontWeight={900} fill={PB.ink}>
+            <text x={VB.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill={PB.ink}>
               Tap every way two dice can make {target}.
             </text>
-            <text x={92} y={176} textAnchor="middle" fontSize={14} fontWeight={800} fill={PB.sub}>every</text>
-            <text x={92} y={194} textAnchor="middle" fontSize={14} fontWeight={800} fill={PB.sub}>possible</text>
-            <text x={92} y={212} textAnchor="middle" fontSize={14} fontWeight={800} fill={PB.sub}>roll</text>
-            <text x={92} y={246} textAnchor="middle" fontSize={32} fontWeight={900} fill={PB.ink}>36</text>
+            <text x={172} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
+            <text x={172} y={364} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>possible</text>
+            <text x={172} y={398} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>roll</text>
+            <text x={172} y={462} textAnchor="middle" fontSize={44} fontWeight={900} fill={PB.ink}>36</text>
             {wrongCell ? (
-              <text x={VB.w / 2} y={352} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.warn}>
+              <text x={VB.w / 2} y={660} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.warn}>
                 {wrongCell.a} and {wrongCell.b} makes {wrongCell.sum}, not {target}.
               </text>
             ) : counted.length === 3 ? (
               /* split across two lines: as one string at 12.5px this was 525px
                  of text in a 470px viewBox, clipped at BOTH ends at every metric */
               <g>
-                <text x={VB.w / 2} y={342} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
+                <text x={VB.w / 2} y={638} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
                   Three so far. Careful —
                 </text>
-                <text x={VB.w / 2} y={362} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
+                <text x={VB.w / 2} y={676} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
                   rolling a 2 then a 5 is a different roll from a 5 then a 2.
                 </text>
               </g>
@@ -640,11 +646,11 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── phase 2: the race ────────────────────────────────────────────── */}
         {countingDone ? (
           <g>
-            <text x={R.x + R.w / 2} y={30} textAnchor="middle" fontSize={15.5} fontWeight={900}
+            <text x={R.x + R.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900}
                   fill={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.ink}>
               {headline}
             </text>
-            <text x={G.x + 4} y={30} fontSize={12.5} fontWeight={900} fill={PB.sub} letterSpacing=".04em">
+            <text x={G.x + 8} y={56} fontSize={15} fontWeight={900} fill={PB.sub} letterSpacing=".04em">
               EVERY ROLL, RECORDED
             </text>
             {/* The heat is deliberately NOT a "the seven-diagonal darkens" picture,
@@ -653,17 +659,17 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
              *  heat does show is the cells starting uneven and evening out as the
              *  rolls pile up — the law of large numbers, in the object the child
              *  counted on. */}
-            <text x={G.x + 4} y={G.y + 26 + 6 * G.s + 18} fontSize={12.5} fontWeight={800} fill={PB.sub}>
+            <text x={G.x + 8} y={G.y + 49 + 6 * G.s + 34} fontSize={15} fontWeight={800} fill={PB.sub}>
               {heatTotal.toLocaleString()} rolls · all 36 land about equally
             </text>
             {picked ? (
-              <text x={G.x + 4} y={G.y + 26 + 6 * G.s + 33} fontSize={12.5} fontWeight={900} fill="#2563eb">
+              <text x={G.x + 8} y={G.y + 49 + 6 * G.s + 62} fontSize={15} fontWeight={900} fill="#2563eb">
                 sum {picked} owns {WAYS[picked]} of them
               </text>
             ) : null}
 
             {/* the plot floor */}
-            <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={2} />
+            <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={4} />
 
             {SUMS.map((n, i) => {
               const x = R.x + i * barW;
@@ -673,9 +679,9 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               return (
                 <g key={n} onClick={() => { if (countingDone && !picked && !busy) { setPicked(n); playPlaceTopping(); } }}
                    style={{ cursor: !picked && !busy ? "pointer" : "default" }}>
-                  <rect x={x + 1} y={R.y} width={barW - 2} height={R.h} fill={mine ? "rgba(37,99,235,.07)" : "transparent"} />
+                  <rect x={x + 2} y={R.y} width={barW - 4} height={R.h} fill={mine ? "rgba(37,99,235,.07)" : "transparent"} />
                   <rect
-                    x={x + 4} y={R.y + R.h - barH(v)} width={barW - 8} height={barH(v)} rx={2}
+                    x={x + 8} y={R.y + R.h - barH(v)} width={barW - 16} height={barH(v)} rx={4}
                     fill={mine ? "#2563eb" : "#e2e8f0"}
                     stroke={!mine && n === crowned ? PB.ink : "none"}
                     strokeWidth={2}
@@ -684,12 +690,12 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                   {/* the leader gets a SHAPE, not a tint — #93c5fd against #cbd5e1
                       was a 1.21:1 difference, invisible on a classroom projector */}
                   {!mine && n === crowned ? (
-                    <path d={`M${x + barW / 2 - 6} ${R.y + R.h - barH(v) - 8} L${x + barW / 2} ${R.y + R.h - barH(v) - 17} L${x + barW / 2 + 6} ${R.y + R.h - barH(v) - 8} Z`} fill={PB.ink} />
+                    <path d={`M${x + barW / 2 - 11} ${R.y + R.h - barH(v) - 15} L${x + barW / 2} ${R.y + R.h - barH(v) - 32} L${x + barW / 2 + 11} ${R.y + R.h - barH(v) - 15} Z`} fill={PB.ink} />
                   ) : null}
-                  <text x={x + barW / 2} y={R.y + R.h + 18} textAnchor="middle" fontSize={13.5}
+                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={17}
                         fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{n}</text>
                   {v > 0 ? (
-                    <text x={x + barW / 2} y={R.y + R.h - barH(v) - (!mine && n === crowned ? 21 : 6)} textAnchor="middle" fontSize={12}
+                    <text x={x + barW / 2} y={R.y + R.h - barH(v) - (!mine && n === crowned ? 39 : 11)} textAnchor="middle" fontSize={15}
                           fontWeight={900} fill={mine ? "#2563eb" : PB.sub} style={{ fontVariantNumeric: "tabular-nums" }}>{v}</text>
                   ) : null}
                 </g>
@@ -700,11 +706,11 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                 maximum WAS the leader's count, so the leading bar never moved. */}
             {line > 0 ? (
               <g style={{ animation: "pb-rise .4s ease both" }}>
-                <line x1={R.x - 6} y1={lineY} x2={R.x + R.w} y2={lineY}
-                      stroke="#b45309" strokeWidth={3} strokeDasharray="9 6" strokeLinecap="round" />
-                <line x1={R.x + R.w - 168} y1={R.y - 14} x2={R.x + R.w - 148} y2={R.y - 14}
-                      stroke="#b45309" strokeWidth={3} strokeDasharray="6 4" strokeLinecap="round" />
-                <text x={R.x + R.w} y={R.y - 10} textAnchor="end" fontSize={12.5} fontWeight={900} fill="#b45309">
+                <line x1={R.x - 11} y1={lineY} x2={R.x + R.w} y2={lineY}
+                      stroke="#b45309" strokeWidth={5} strokeDasharray="17 11" strokeLinecap="round" />
+                <line x1={R.x + R.w - 300} y1={R.y - 26} x2={R.x + R.w - 262} y2={R.y - 26}
+                      stroke="#b45309" strokeWidth={5} strokeDasharray="11 7" strokeLinecap="round" />
+                <text x={R.x + R.w} y={R.y - 19} textAnchor="end" fontSize={15} fontWeight={900} fill="#b45309">
                   the odds predict {Math.round(line)} for {shownSum}
                 </text>
               </g>
@@ -712,33 +718,33 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
 
             {/* the dice, the chips, and how the backed sum is doing */}
             <g key={`d${dieCell ? `${dieCell.a}${dieCell.b}` : "x"}`} style={{ animation: "pb-tumble .13s cubic-bezier(.34,1.4,.64,1)", transformBox: "fill-box", transformOrigin: "center" }}>
-              <Die x={22} y={272} size={46} n={dieCell ? dieCell.a : 1} />
-              <Die x={76} y={272} size={46} n={dieCell ? dieCell.b : 6} />
+              <Die x={44} y={512} size={86} n={dieCell ? dieCell.a : 1} />
+              <Die x={146} y={512} size={86} n={dieCell ? dieCell.b : 6} />
             </g>
-            <text x={72} y={338} textAnchor="middle" fontSize={13.5} fontWeight={900}
+            <text x={137} y={634} textAnchor="middle" fontSize={17} fontWeight={900}
                   fill={dieCell && dieCell.a + dieCell.b === shownSum ? "#2563eb" : PB.sub}>
               {dieCell ? `${dieCell.a} + ${dieCell.b} = ${dieCell.a + dieCell.b}` : "two dice"}
             </text>
 
-            <rect x={146} y={272} width={166} height={62} rx={11} fill={PB.card} stroke="#b45309" strokeWidth={2.2} />
-            <text x={229} y={292} textAnchor="middle" fontSize={12} fontWeight={900} letterSpacing=".05em" fill="#b45309">YOU COUNTED</text>
-            <text x={229} y={320} textAnchor="middle" fontSize={20} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+            <rect x={274} y={512} width={311} height={116} rx={20} fill={PB.card} stroke="#b45309" strokeWidth={4} />
+            <text x={430} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill="#b45309">YOU COUNTED</text>
+            <text x={430} y={602} textAnchor="middle" fontSize={26} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
               {winners.length}/36 = 1 in {Math.round(1 / P)}
             </text>
 
-            <rect x={324} y={272} width={150} height={62} rx={11} fill={PB.card} stroke={raceUpTo ? "#2563eb" : PB.line} strokeWidth={2.2} />
-            <text x={399} y={292} textAnchor="middle" fontSize={12} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>
+            <rect x={608} y={512} width={281} height={116} rx={20} fill={PB.card} stroke={raceUpTo ? "#2563eb" : PB.line} strokeWidth={4} />
+            <text x={748} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>
               SUM {picked ?? "—"} THIS RACE
             </text>
-            <text x={399} y={320} textAnchor="middle" fontSize={20} fontWeight={900} fill={raceUpTo ? "#2563eb" : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>
+            <text x={748} y={602} textAnchor="middle" fontSize={26} fontWeight={900} fill={raceUpTo ? "#2563eb" : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>
               {raceUpTo ? `${myCount} of ${raceUpTo.toLocaleString()}` : "not raced yet"}
             </text>
 
-            <rect x={486} y={272} width={132} height={62} rx={11} fill={PB.card}
-                  stroke={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.line} strokeWidth={2.2} />
-            <text x={552} y={292} textAnchor="middle" fontSize={12} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>CHIPS</text>
+            <rect x={911} y={512} width={248} height={116} rx={20} fill={PB.card}
+                  stroke={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.line} strokeWidth={4} />
+            <text x={1035} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>CHIPS</text>
             <g key={`c${chips}`} style={{ animation: "pb-cross .45s ease", transformBox: "fill-box", transformOrigin: "center" }}>
-              <text x={552} y={320} textAnchor="middle" fontSize={22} fontWeight={900}
+              <text x={1035} y={604} textAnchor="middle" fontSize={30} fontWeight={900}
                     fill={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
                 {chips}
               </text>
@@ -747,12 +753,12 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
             {/* every race so far — last six, so the rail cannot walk off the canvas */}
             {done.slice(-6).map((r, i) => {
               const absolute = done.length - Math.min(6, done.length) + i;
-              const w = 62, gap = 7, x = 22 + i * (w + gap);
+              const w = 116, gap = 13, x = 44 + i * (w + gap);
               const ok = paid(r, absolute);
               return (
                 <g key={absolute} style={{ animation: "pb-pop .3s cubic-bezier(.34,1.56,.64,1) both", transformBox: "fill-box", transformOrigin: "center" }}>
-                  <rect x={x} y={342} width={w} height={30} rx={7} fill={PB.card} stroke={ok ? PB.good : PB.bad} strokeWidth={2} />
-                  <text x={x + w / 2} y={362} textAnchor="middle" fontSize={13.5} fontWeight={900}
+                  <rect x={x} y={646} width={w} height={56} rx={13} fill={PB.card} stroke={ok ? PB.good : PB.bad} strokeWidth={4} />
+                  <text x={x + w / 2} y={682} textAnchor="middle" fontSize={17} fontWeight={900}
                         fill={ok ? PB.good : PB.bad} style={{ fontVariantNumeric: "tabular-nums" }}>
                     {ok ? "+" : "−"}{STAKE} · {r.n}
                   </text>
