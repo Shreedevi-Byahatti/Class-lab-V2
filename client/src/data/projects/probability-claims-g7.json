@@ -456,21 +456,21 @@
             "caption": "You said that. The cap gave **14 up out of 40**. So what went wrong — the cap, or our reasoning?",
             "options": [
               {
-                "label": "Our reasoning — the two sides aren't equally likely.",
-                "correct": true,
-                "feedback": "Yes. We were never allowed to divide by 2."
-              },
-              {
-                "label": "Nothing — 40 drops is too few.",
+                "label": "Nothing — 40 drops is far too few to judge anything.",
                 "feedback": "Fair challenge. But look at the cap: is it symmetric?"
               },
               {
-                "label": "The cap is faulty.",
-                "feedback": "It is an ordinary cap. That is the point."
+                "label": "Our reasoning — the two sides aren't equally likely.",
+                "correct": true,
+                "feedback": "Yes. We were never allowed to divide by 2 in the first place."
               },
               {
-                "label": "The math is wrong.",
-                "feedback": "The formula is fine. It just did not apply here."
+                "label": "The cap is faulty and lands unevenly because it is bent.",
+                "feedback": "It is an ordinary cap. Every cap does this."
+              },
+              {
+                "label": "The math is wrong — 14 out of 40 does not equal 0.35.",
+                "feedback": "14 ÷ 40 is 0.35. The formula was fine; it just did not apply."
               }
             ],
             "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is **not** — so we had no reason to think its two sides were equally likely, and no way to work the split out from its shape.",
@@ -728,21 +728,21 @@
             "caption": "Same dice. Same 30 rolls. **3, 7, 6.** Nothing changed between them. So why three different answers?",
             "options": [
               {
-                "label": "Each roll is separate, so each set of 30 comes out differently",
+                "label": "The dice landed differently because we shook them differently each time.",
+                "feedback": "Same dice, same 30 rolls, same everything. Nothing outside the dice changed."
+              },
+              {
+                "label": "Each roll is separate, so each set of 30 comes out differently.",
                 "correct": true,
-                "feedback": "That is what randomness is."
+                "feedback": "Nothing is broken. Results just vary — that is what randomness is."
               },
               {
-                "label": "The dice wear out",
-                "feedback": "Nothing about it changed."
+                "label": "Thirty rolls is not enough for the dice to show their true pattern.",
+                "feedback": "Closer — but the pattern was there all along. It is the counting that wobbles."
               },
               {
-                "label": "We rolled them differently",
-                "feedback": "Same dice, same 30 rolls."
-              },
-              {
-                "label": "One of the runs must be wrong",
-                "feedback": "All three are real results."
+                "label": "One of the three runs must have been counted wrong somewhere.",
+                "feedback": "All three counts are real. That is the uncomfortable part."
               }
             ],
             "reveal": "The dice never changed. Results just **vary**. That is not a fault — it is what randomness is.",
@@ -871,21 +871,21 @@
             "caption": "Across the three 30-roll runs we missed by **1.67 on average**. At 120 rolls, by 2. At 1,200, by 8. But the percentage miss went **5.56 → 1.67 → 0.67**. How can both be true?",
             "options": [
               {
+                "label": "The later runs happened to be luckier than the early ones.",
+                "feedback": "Luck has no direction. It did not decide to help later on."
+              },
+              {
+                "label": "One of the two measurements must have been worked out wrong.",
+                "feedback": "Check the table — both are right. That is what makes it worth explaining."
+              },
+              {
                 "label": "The count grew, but the number of tries grew much faster.",
                 "correct": true,
-                "feedback": "That is exactly it."
+                "feedback": "Exactly. Off by 8 in 1,200 matters far less than off by 2 in 30."
               },
               {
-                "label": "The later runs were luckier.",
-                "feedback": "Luck does not have a direction."
-              },
-              {
-                "label": "The dice got more accurate.",
-                "feedback": "Same dice all day."
-              },
-              {
-                "label": "One of the two must be wrong.",
-                "feedback": "Check the table — both are right."
+                "label": "The dice became more accurate as they were rolled more.",
+                "feedback": "Same dice all day. They cannot get better at being dice."
               }
             ],
             "reveal": "Being off by 8 out of 1,200 matters far less than being off by 2 out of 30.\nRandomness does not **go away** — it stops **mattering**.",
@@ -979,19 +979,19 @@
               {
                 "label": "No — today's $35 is noise; the model is what the booth really is.",
                 "correct": true,
-                "feedback": "Run it again and it could be −$45."
+                "feedback": "Right. Run it again tomorrow and it could be −$40."
               },
               {
-                "label": "Yes — $35 a day adds up.",
-                "feedback": "Today's result is not the booth. Run it again and it could be a loss."
+                "label": "Yes — you made $35 today, so a year of days like today is about $12,775 in profit.",
+                "feedback": "The arithmetic is fine. But today's result is not the booth — it is one sample of it."
               },
               {
-                "label": "Yes, if you keep the same slice.",
-                "feedback": "That slice is exactly what gives you $0 in the long run."
+                "label": "Yes, as long as you never change the size of the winning slice.",
+                "feedback": "The slice is exactly what gives you $0 in the long run. Keeping it does not help."
               },
               {
-                "label": "You can't tell.",
-                "feedback": "You can — you set the model yourself."
+                "label": "No — a booth that breaks even can never make money on any single day.",
+                "feedback": "It made $35 today. Single days swing both ways; the long run is what is pinned."
               }
             ],
             "reveal": "Change the probability and you do not change what happens **next**. You change what happens **in the long run** — and that is the thing you actually control.",
@@ -1031,21 +1031,21 @@
             "caption": "Why does 1,000 trials give a steadier estimate than 10?",
             "options": [
               {
+                "label": "Because more data is always better, and 1,000 is a hundred times more data than 10.",
+                "feedback": "True but empty — say *why* more is better. What does the extra data actually do?"
+              },
+              {
                 "label": "In 10 trials one odd result shifts the percentage by 10 whole points; in 1,000 it shifts it by 0.1.",
                 "correct": true,
-                "feedback": "That is the mechanism."
+                "feedback": "Each single trial has less power over the total. That is the whole mechanism."
               },
               {
-                "label": "Because more is always better.",
-                "feedback": "True but empty — say **why** more is better."
+                "label": "Because the high results and the low results cancel each other out, so what is left is the true setting.",
+                "feedback": "They do not cancel — nothing subtracts them. They get diluted by everything else."
               },
               {
-                "label": "Because the spinner settles down.",
-                "feedback": "The spinner never changes."
-              },
-              {
-                "label": "Because the errors cancel out.",
-                "feedback": "They do not cancel — they get diluted."
+                "label": "Because the spinner settles into its true setting once it has been spun enough times.",
+                "feedback": "The spinner never changes. It was the same on spin 1 as on spin 1,000."
               }
             ],
             "reveal": "Each single trial has less power over the total. That is the whole mechanism.",
@@ -1120,21 +1120,21 @@
             "caption": "Would you make that guess after only **5** spins?",
             "options": [
               {
+                "label": "Yes — if 4 of the 5 came up blue, that is 80% and matches.",
+                "feedback": "A 50% spinner gives 4-out-of-5 fairly often. You would be fooled regularly."
+              },
+              {
+                "label": "No — 5 spins is too few for the spinner to settle down properly.",
+                "feedback": "The spinner does not settle. Your *estimate* is what is too coarse."
+              },
+              {
                 "label": "No — 5 spins can only give 0%, 20%, 40%, 60%, 80% or 100%.",
                 "correct": true,
-                "feedback": "The tool is too blunt to detect anything."
+                "feedback": "The tool is too blunt. How much evidence you have is part of the answer."
               },
               {
-                "label": "Yes, if you got 4 out of 5.",
-                "feedback": "A 50% spinner does that fairly often."
-              },
-              {
-                "label": "Yes — a guess is a guess.",
-                "feedback": "How much evidence you have is part of the answer."
-              },
-              {
-                "label": "Only for a fair spinner.",
-                "feedback": "It is about the amount of data, not the setting."
+                "label": "Yes — a guess is a guess, and 5 spins is still evidence.",
+                "feedback": "It is evidence. It is just nowhere near enough of it to name a setting."
               }
             ],
             "reveal": "**How much evidence you have is part of the answer**, not a detail.",
@@ -1147,21 +1147,21 @@
             "caption": "The booth you built takes money in the long run. Is it **fair**? And is it **dishonest**?",
             "options": [
               {
-                "label": "Not fair, but not dishonest — as long as the stated chance is true.",
-                "correct": true,
-                "feedback": "Fairness and honesty are two different questions."
-              },
-              {
-                "label": "Fair, because players choose to play.",
+                "label": "Fair, because every player chooses to hand over their own dollar.",
                 "feedback": "Choosing to play does not make the long-run outcome even."
               },
               {
-                "label": "Dishonest, because the booth always wins.",
-                "feedback": "Winning in the long run is unfair, not a lie."
+                "label": "Dishonest, because a booth that always wins in the end is a trick.",
+                "feedback": "Winning in the long run is unfair, not a lie. Those are different charges."
               },
               {
-                "label": "Fair and honest — it's just a game.",
-                "feedback": "The long run really does favour you. That is worth naming."
+                "label": "Not fair, but not dishonest — as long as the stated chance is true.",
+                "correct": true,
+                "feedback": "Both halves matter. The moment the sign lies, it stops being a game."
+              },
+              {
+                "label": "Fair and honest — it is a game, and games are allowed to be hard.",
+                "feedback": "The long run does favour the booth. That is worth naming out loud."
               }
             ],
             "reveal": "Not fair in the mathematical sense — the long run favours the booth. But not dishonest either, **provided the sign tells the truth**.\nThe moment the sign says 40% and the wheel is really 28%, it stops being a game and becomes a lie.",
@@ -1205,20 +1205,20 @@
             "caption": "Which of these events has a probability closest to 1?",
             "options": [
               {
-                "label": "Rolling a number less than 6 on a fair six-sided die",
-                "correct": true,
-                "feedback": "5/6 ≈ 0.83."
+                "label": "Rolling a 7 on a fair six-sided die at your first try",
+                "feedback": "That is 0 — impossible. Closest to 0, not to 1."
               },
               {
-                "label": "A fair coin lands heads",
+                "label": "Getting heads when you flip an ordinary fair coin",
                 "feedback": "0.5 — familiar is not the same as certain."
               },
               {
-                "label": "Rolling a 7 on a fair six-sided die",
-                "feedback": "That is 0 — impossible."
+                "label": "Rolling a number less than 6 on a fair six-sided die",
+                "correct": true,
+                "feedback": "5 out of 6 ≈ 0.83."
               },
               {
-                "label": "It snows in Miami tomorrow",
+                "label": "Snow falling in Miami, Florida, tomorrow afternoon",
                 "feedback": "Very close to 0."
               }
             ],
@@ -1515,21 +1515,21 @@
             "caption": "Which sentence could you say to LuckyDrop that a manager could not wave away?",
             "options": [
               {
-                "label": "\"Across 1,000 plays you won 287 times. Your 40% claim predicts about 400, and honest 40% spinners missed by 9, 14 and 3. Being off by 113 is far more than chance explains.\"",
+                "label": "Across 1,000 plays you won 287 times, not the 400 a 40% claim predicts. That is 113 short of what you advertise, which proves you rigged the game.",
+                "feedback": "Strong numbers — but \"proves you rigged it\" is more than the data can carry. You can show the claim is unsupported, not that someone cheated."
+              },
+              {
+                "label": "Across 1,000 plays you won 287 times. A 40% claim predicts 400, and honest 40% spinners missed by 9, 14 and 3 — so 113 is far more than chance explains.",
                 "correct": true,
-                "feedback": "A number, the trial count, and a comparison. That is evidence."
+                "feedback": "That is the one. A number, what the claim predicted, and how big an honest miss looks."
               },
               {
-                "label": "\"Your game is cheating.\"",
-                "feedback": "Where is your number? That is an opinion."
+                "label": "Across 1,000 plays you won 287 times, so your real win rate is 28.7%. Your sign says 40%, so the sign is false and you have to take it down.",
+                "feedback": "True arithmetic, but no sense of scale. A manager will ask how close 28.7% has to be, and you have no answer ready."
               },
               {
-                "label": "\"LuckyDrop is lying about its win rate.\"",
-                "feedback": "You cannot prove they are lying — only that the data do not support the claim."
-              },
-              {
-                "label": "\"287 is less than 400, so the claim is wrong.\"",
-                "feedback": "True numbers, but no sense of how big an ordinary miss is."
+                "label": "Honest 40% spinners missed by 9, 14 and 3. You missed by 113, so any game missing by more than 14 is impossible for an honest company.",
+                "feedback": "You used the ruler — but three runs do not set a limit. 113 is far beyond them; that does not make 15 impossible."
               }
             ],
             "reveal": "Evidence can show a claim **is not supported**. It cannot prove somebody lied.\nThat is not being soft — it is what the evidence actually lets you say, and it is the stronger sentence.",
