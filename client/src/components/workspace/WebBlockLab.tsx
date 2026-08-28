@@ -103,6 +103,22 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
   // dismiss it. childBlocks = everything beyond the 3 seed file hats.
   const [childBlocks, setChildBlocks] = useState(0);
   const [tipDismissed, setTipDismissed] = useState(false);
+  const [restoreAsk, setRestoreAsk] = useState(false);
+  // Bring the step's STARTER code back (the file hats / page title a child can
+  // delete and, until now, could never recover — only the nuclear "reset whole
+  // project" existed). Clears + reloads the starter; the change listener persists
+  // it. Gated behind a Reset? confirm because it replaces the current canvas.
+  const restoreStarter = useCallback(() => {
+    const ws = wsRef.current;
+    if (!ws || !starterBlocks) return;
+    ws.clear();
+    try {
+      Blockly.serialization.workspaces.load(starterBlocks as object, ws);
+    } catch (e) {
+      console.warn("[WebBlockLab] restore starter failed:", e);
+    }
+    setRestoreAsk(false);
+  }, [starterBlocks]);
 
   const cb = useRef({ onSource, onSaveBlocks });
   cb.current = { onSource, onSaveBlocks };
@@ -404,6 +420,26 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
             >
               Fit
             </button>
+            {/* Restore starter — recover the default code (e.g. a deleted page title)
+                without the nuclear project reset. Confirm-gated: it replaces the canvas. */}
+            {starterBlocks ? (
+              restoreAsk ? (
+                <div className="flex items-center border-l border-slate-200">
+                  <span className="text-[11px] font-semibold px-2 text-slate-500">Reset?</span>
+                  <button onClick={restoreStarter} title="Replace this with the starter code" className="text-[11px] font-extrabold px-2 h-8 text-rose-600 hover:bg-rose-50">Yes</button>
+                  <button onClick={() => setRestoreAsk(false)} className="text-[11px] font-bold px-2 h-8 text-slate-500 hover:bg-slate-100 border-l border-slate-200">No</button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setRestoreAsk(true)}
+                  title="Bring back the starter code"
+                  aria-label="Bring back the starter code"
+                  className="text-[13px] w-8 h-8 leading-none text-slate-600 hover:bg-slate-100 border-l border-slate-200"
+                >
+                  ↺
+                </button>
+              )
+            ) : null}
           </div>
         {/* One-time canvas onboarding: teach the drawer→drag mechanic that the
             lessons never show. Auto-hides once the first block is placed. */}
