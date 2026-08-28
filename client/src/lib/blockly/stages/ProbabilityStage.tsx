@@ -789,6 +789,26 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
  */
 const BOOTH_PRIZES = ["#ef7d7d", "#f2c14e", "#7dc4a5", "#9c8adf", "#f0946a"];
 
+/** Ambient life for the midway. G7 shipped SEVEN keyframes and every one was a
+ *  one-shot reaction — nothing on any board drifted, idled, spun or twinkled,
+ *  against 4-6 always-on loops in every other world (Tower even turns its
+ *  cement-mixer wheels, `TowerCrewGame.tsx:615`). A still board reads as a
+ *  diagram however well it is drawn. */
+const BOOTH_KEYFRAMES = `
+@keyframes bo-twinkle { 0%,100% { opacity:.35 } 50% { opacity:1 } }
+@keyframes bo-sway    { 0%,100% { transform:rotate(-.5deg) } 50% { transform:rotate(.5deg) } }
+@keyframes bo-ferris  { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
+@keyframes bo-bob     { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-5px) } }
+`;
+
+/** A fixed starfield — seeded by hand so it never reshuffles between renders. */
+const STARS = [
+  { x: 60, y: 40, r: 2 }, { x: 210, y: 26, r: 1.6 }, { x: 350, y: 62, r: 2.2 },
+  { x: 500, y: 30, r: 1.7 }, { x: 640, y: 70, r: 2 }, { x: 780, y: 36, r: 1.5 },
+  { x: 910, y: 64, r: 2.1 }, { x: 1050, y: 28, r: 1.8 }, { x: 1160, y: 74, r: 2 },
+  { x: 420, y: 108, r: 1.5 }, { x: 700, y: 120, r: 1.7 }, { x: 990, y: 130, r: 1.6 },
+];
+
 function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
   const price = config.price ?? 1;
   const prize = config.prize ?? 5;
@@ -820,14 +840,14 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   })();
 
   /* the wheel is the control ------------------------------------------------ */
-  const WC = { x: 168, y: 118, r: 66 };
+  const WC = { x: 420, y: 390, r: 126 };
   const setFromPointer = (e: React.PointerEvent) => {
     if (busy || done) return;
     const svg = wheelRef.current; if (!svg) return;
     const r = svg.getBoundingClientRect();
     // pointer -> viewBox coords (the svg scales, so map through its own box)
-    const vx = ((e.clientX - r.left) / r.width) * 460;
-    const vy = ((e.clientY - r.top) / r.height) * 300;
+    const vx = ((e.clientX - r.left) / r.width) * 1200;
+    const vy = ((e.clientY - r.top) / r.height) * 720;
     const ang = (Math.atan2(vy - WC.y, vx - WC.x) * 180) / Math.PI + 90;
     const norm = ((ang % 360) + 360) % 360;
     /* `Math.min(max, norm/360)` looks harmless and is not. With max = 0.5 every
@@ -919,156 +939,211 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
       <div className="flex-1 min-h-0 w-full flex items-center justify-center">
       <svg
         ref={wheelRef}
-        viewBox="0 0 460 300"
+        viewBox="0 0 1200 720"
         width="100%"
         height="100%"
         preserveAspectRatio="xMidYMid meet"
         style={{ display: "block", touchAction: "none" }}
         role="img"
-        aria-label="your carnival booth"
+        aria-label="your carnival booth on the midway"
       >
-        {/* ── canopy ─────────────────────────────────────────────────────── */}
-        <g>
-          {Array.from({ length: 10 }, (_, i) => (
-            <rect key={i} x={8 + i * 44.4} y={6} width={44.4} height={26} fill={i % 2 ? "#e2574c" : "#f6f1e4"} />
-          ))}
-          <path d={`M8 32 ${Array.from({ length: 10 }, () => "q 22.2 14 44.4 0").join(" ")}`} fill="#e2574c" opacity={0.9} />
-          <rect x={8} y={2} width={444} height={8} rx={4} fill="#8a5a3a" />
-        </g>
-        {/* string lights */}
-        <path d="M8 44 Q230 58 452 44" stroke="#8a5a3a" strokeWidth={1.6} fill="none" />
-        {Array.from({ length: 12 }, (_, i) => {
-          const t = (i + 0.5) / 12;
-          const u = 1 - t;
-          const bx = u * u * 8 + 2 * u * t * 230 + t * t * 452;
-          const by = u * u * 44 + 2 * u * t * 58 + t * t * 44;
-          return (
-            <g key={i}>
-              <line x1={bx} y1={by} x2={bx} y2={by + 3.4} stroke="#8a5a3a" strokeWidth={1.2} />
-              <circle cx={bx} cy={by + 7} r={3.6} fill={i % 3 === 0 ? "#ffd166" : i % 3 === 1 ? "#fca5a5" : "#a7f3d0"} opacity={0.95} />
-            </g>
-          );
-        })}
+        <style>{BOOTH_KEYFRAMES}</style>
+        <defs>
+          <linearGradient id="bo-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2b2a5e" />
+            <stop offset="55%" stopColor="#7b4a72" />
+            <stop offset="100%" stopColor="#e2825c" />
+          </linearGradient>
+          <linearGradient id="bo-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4a3b52" />
+            <stop offset="100%" stopColor="#2e2536" />
+          </linearGradient>
+          <radialGradient id="bo-glow" cx="50%" cy="50%">
+            <stop offset="0%" stopColor="#ffd166" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#ffd166" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        {/* ── prize shelf ────────────────────────────────────────────────── */}
-        <rect x={10} y={72} width={78} height={120} rx={6} fill="#c99b6a" />
-        <rect x={14} y={76} width={70} height={112} rx={4} fill="#e8cba4" />
+        {/* ── 1 · dusk sky ─────────────────────────────────────────────────── */}
+        <rect x={0} y={0} width={1200} height={230} fill="url(#bo-sky)" />
+        {STARS.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff6e0"
+                  style={{ animation: `bo-twinkle ${2.4 + (i % 5) * 0.7}s ease-in-out ${i * 0.3}s infinite` }} />
+        ))}
+
+        {/* ── 2 · the midway behind: a ferris wheel that actually turns ───── */}
+        <g opacity={0.5}>
+          <g style={{ animation: "bo-ferris 34s linear infinite", transformOrigin: "150px 110px", transformBox: "fill-box" }}>
+            <circle cx={150} cy={110} r={68} fill="none" stroke="#f0c8a0" strokeWidth={3} />
+            {Array.from({ length: 10 }, (_, i) => (
+              <line key={i} x1={150} y1={110}
+                    x2={150 + 68 * Math.cos((i * 36 * Math.PI) / 180)}
+                    y2={110 + 68 * Math.sin((i * 36 * Math.PI) / 180)}
+                    stroke="#f0c8a0" strokeWidth={2} />
+            ))}
+          </g>
+          <path d="M150 178 L120 232 M150 178 L180 232" stroke="#f0c8a0" strokeWidth={4} />
+          {/* a couple of distant tents */}
+          <path d="M900 232 L960 118 L1020 232 Z" fill="#f0c8a0" />
+          <path d="M1020 232 L1074 136 L1128 232 Z" fill="#e2b489" />
+        </g>
+
+        {/* ── 3 · the ground the midway stands on ──────────────────────────── */}
+        <rect x={0} y={230} width={1200} height={490} fill="url(#bo-ground)" />
+        <rect x={0} y={610} width={1200} height={110} fill="#241d2b" opacity={0.55} />
+
+        {/* ── 4 · the booth: canopy, posts, back wall ──────────────────────── */}
+        <rect x={40} y={212} width={1120} height={328} fill="#3a2f45" />
+        <rect x={40} y={212} width={1120} height={328} fill="#000" opacity={0.18} />
+        <g>
+          {Array.from({ length: 12 }, (_, i) => (
+            <rect key={i} x={20 + i * 96.7} y={150} width={96.7} height={62} fill={i % 2 ? "#e2574c" : "#f6f1e4"} />
+          ))}
+          <path d={`M20 212 ${Array.from({ length: 12 }, () => "q 48.3 32 96.7 0").join(" ")}`} fill="#e2574c" opacity={0.92} />
+          <rect x={20} y={140} width={1160} height={18} rx={9} fill="#8a5a3a" />
+        </g>
+        {/* posts */}
+        <rect x={40} y={212} width={16} height={328} fill="#8a5a3a" />
+        <rect x={1144} y={212} width={16} height={328} fill="#8a5a3a" />
+
+        {/* ── 5 · string lights, hung and swaying ──────────────────────────── */}
+        <g style={{ animation: "bo-sway 6.5s ease-in-out infinite", transformOrigin: "600px 76px", transformBox: "fill-box" }}>
+          <path d="M20 70 Q600 104 1180 70" stroke="#8a5a3a" strokeWidth={3} fill="none" />
+          {Array.from({ length: 16 }, (_, i) => {
+            const t = (i + 0.5) / 16, u = 1 - t;
+            const bx = u * u * 20 + 2 * u * t * 600 + t * t * 1180;
+            const by = u * u * 70 + 2 * u * t * 104 + t * t * 70;
+            const c = ["#ffd166", "#fca5a5", "#a7f3d0"][i % 3];
+            return (
+              <g key={i}>
+                <line x1={bx} y1={by} x2={bx} y2={by + 9} stroke="#8a5a3a" strokeWidth={2} />
+                <circle cx={bx} cy={by + 18} r={9} fill="url(#bo-glow)" />
+                <circle cx={bx} cy={by + 18} r={5} fill={c}
+                        style={{ animation: `bo-twinkle ${2.8 + (i % 4) * 0.6}s ease-in-out ${i * 0.22}s infinite` }} />
+              </g>
+            );
+          })}
+        </g>
+
+        {/* ── 6 · prize shelf ──────────────────────────────────────────────── */}
+        <rect x={70} y={250} width={190} height={250} rx={10} fill="#c99b6a" />
+        <rect x={80} y={260} width={170} height={230} rx={8} fill="#e8cba4" />
         {[0, 1, 2].map((row) => (
           <g key={row}>
-            <rect x={14} y={112 + row * 38} width={70} height={4} fill="#c99b6a" />
-            {[0, 1].map((c) => (
-              <g key={c}>
-                <circle cx={31 + c * 36} cy={100 + row * 38} r={11} fill={BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length]} />
-                <circle cx={26 + c * 36} cy={92 + row * 38} r={4.5} fill={BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length]} />
-                <circle cx={36 + c * 36} cy={92 + row * 38} r={4.5} fill={BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length]} />
-              </g>
-            ))}
+            <rect x={80} y={332 + row * 76} width={170} height={9} fill="#c99b6a" />
+            {[0, 1].map((c) => {
+              const px = 122 + c * 86, py = 306 + row * 76;
+              const col = BOOTH_PRIZES[(row * 2 + c) % BOOTH_PRIZES.length];
+              return (
+                <g key={c} style={{ animation: `bo-bob ${3.2 + ((row + c) % 3) * 0.5}s ease-in-out ${(row + c) * 0.4}s infinite`, transformBox: "fill-box", transformOrigin: "center" }}>
+                  <circle cx={px} cy={py} r={19} fill={col} />
+                  <circle cx={px - 13} cy={py - 15} r={8} fill={col} />
+                  <circle cx={px + 13} cy={py - 15} r={8} fill={col} />
+                  <circle cx={px - 6} cy={py + 2} r={2.6} fill="#3a2f45" />
+                  <circle cx={px + 6} cy={py + 2} r={2.6} fill="#3a2f45" />
+                </g>
+              );
+            })}
           </g>
         ))}
 
-        {/* ── THE WHEEL — the control ────────────────────────────────────── */}
+        {/* ── 7 · THE WHEEL — the control ──────────────────────────────────── */}
         <g>
-          <circle cx={WC.x} cy={WC.y} r={WC.r + 7} fill="#8a5a3a" />
-          <circle cx={WC.x} cy={WC.y} r={WC.r + 3} fill="#f6f1e4" />
+          <circle cx={WC.x} cy={WC.y} r={WC.r + 18} fill="#8a5a3a" />
+          <circle cx={WC.x} cy={WC.y} r={WC.r + 8} fill="#f6f1e4" />
           <path d={arc(0, sweep)} fill={PB.blue} />
           <path d={arc(sweep, 360)} fill="#e9edf3" />
-          {/* spokes, so the wedge reads as a slice of a wheel and not a pie chart */}
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1={WC.x} y1={WC.y}
                   x2={WC.x + WC.r * Math.cos(rad(i * 30))} y2={WC.y + WC.r * Math.sin(rad(i * 30))}
-                  stroke="#ffffff" strokeWidth={1.2} opacity={0.55} />
+                  stroke="#ffffff" strokeWidth={3} opacity={0.55} />
           ))}
-          <circle cx={WC.x} cy={WC.y} r={WC.r} fill="none" stroke={PB.ink} strokeWidth={2.4} />
+          <circle cx={WC.x} cy={WC.y} r={WC.r} fill="none" stroke={PB.ink} strokeWidth={6} />
           {/* THE control surface. These handlers used to live on the root <svg>,
-           *  which made the entire 460x300 booth a radial slider: tapping the
-           *  prize shelf, the price sign or the takings readout re-sized the
-           *  winning wedge, with `cursor: grab` over all of it. Worked example —
-           *  a tap on the sign at (353,122) set win to 0.24; a tap on a prize at
-           *  (49,134) set it to 0.50, the worst booth available. It is a ring on
-           *  the wheel now, and nothing else on the board is draggable. */}
+           *  which made the entire booth a radial slider: tapping the prize
+           *  shelf, the sign or the takings readout re-sized the winning wedge.
+           *  It is a ring on the wheel now, and nothing else is draggable. */}
           <circle
-            cx={WC.x} cy={WC.y} r={WC.r + 16}
+            cx={WC.x} cy={WC.y} r={WC.r + 28}
             fill="transparent"
             style={{ cursor: busy ? "default" : "grab", pointerEvents: busy ? "none" : "auto" }}
             onPointerDown={(e) => { (e.currentTarget as unknown as HTMLElement).setPointerCapture?.(e.pointerId); setFromPointer(e); }}
             onPointerMove={(e) => { if (e.buttons) setFromPointer(e); }}
           />
-          {/* the draggable handle sits on the wedge's edge */}
           <g style={{ pointerEvents: "none" }}>
-            <line x1={WC.x} y1={WC.y} x2={WC.x + WC.r * Math.cos(handleAng)} y2={WC.y + WC.r * Math.sin(handleAng)} stroke={PB.ink} strokeWidth={3} />
-            <circle cx={WC.x + WC.r * Math.cos(handleAng)} cy={WC.y + WC.r * Math.sin(handleAng)} r={11} fill="#ffffff" stroke={PB.blue} strokeWidth={4} />
+            <line x1={WC.x} y1={WC.y} x2={WC.x + WC.r * Math.cos(handleAng)} y2={WC.y + WC.r * Math.sin(handleAng)} stroke={PB.ink} strokeWidth={7} />
+            <circle cx={WC.x + WC.r * Math.cos(handleAng)} cy={WC.y + WC.r * Math.sin(handleAng)} r={26} fill="#ffffff" stroke={PB.blue} strokeWidth={9} />
           </g>
-          <circle cx={WC.x} cy={WC.y} r={9} fill={PB.ink} />
-          {/* pointer at the top */}
-          <path d={`M${WC.x} ${WC.y - WC.r - 12} l-7 12 l14 0 z`} fill={PB.ink} />
-
+          <circle cx={WC.x} cy={WC.y} r={22} fill={PB.ink} />
+          <path d={`M${WC.x} ${WC.y - WC.r - 30} l-16 30 l32 0 z`} fill={PB.ink} />
         </g>
 
-        {/* ── the sign: the model, written where a booth would write it ──── */}
+        {/* ── 8 · the sign: the model, written where a booth writes it ─────── */}
         <g>
-          <rect x={258} y={70} width={190} height={96} rx={8} fill="#2f4f4a" stroke="#8a5a3a" strokeWidth={5} />
-          <text x={353} y={92} textAnchor="middle" fontSize={12.5} fontWeight={900} fill="#f6f1e4" letterSpacing="0.06em">SPIN TO WIN</text>
-          <text x={353} y={122} textAnchor="middle" fontSize={26} fontWeight={900} fill="#ffd166" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <rect x={676} y={268} width={396} height={184} rx={16} fill="#2f4f4a" stroke="#8a5a3a" strokeWidth={11} />
+          <text x={874} y={312} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f6f1e4" letterSpacing="0.06em">SPIN TO WIN</text>
+          <text x={874} y={378} textAnchor="middle" fontSize={46} fontWeight={900} fill="#ffd166" style={{ fontVariantNumeric: "tabular-nums" }}>
             {Math.round(win * 100)}%
           </text>
-          <text x={353} y={140} textAnchor="middle" fontSize={11.5} fontWeight={800} fill="#cfe3df">{frac} · {win.toFixed(2)}</text>
-          <text x={353} y={157} textAnchor="middle" fontSize={11} fontWeight={800} fill="#cfe3df">${price} a spin · ${prize} a prize</text>
+          <text x={874} y={412} textAnchor="middle" fontSize={15} fontWeight={800} fill="#cfe3df">{frac} · {win.toFixed(2)}</text>
+          <text x={874} y={440} textAnchor="middle" fontSize={15} fontWeight={800} fill="#cfe3df">${price} a spin · ${prize} a prize</text>
         </g>
 
-        {/* ── the counter ────────────────────────────────────────────────── */}
-        <rect x={8} y={200} width={444} height={14} rx={4} fill="#a9713f" />
-        <rect x={8} y={214} width={444} height={36} fill="#c08a52" />
-        {Array.from({ length: 14 }, (_, i) => (
-          <line key={i} x1={16 + i * 32} y1={214} x2={16 + i * 32} y2={250} stroke="#a9713f" strokeWidth={1.5} />
-        ))}
-
-        {/* ── the cash tin, filling as the day runs ──────────────────────── */}
+        {/* ── 9 · the cash tin, filling as the day runs ────────────────────── */}
         <g>
-          <rect x={356} y={170} width={78} height={38} rx={5} fill="#8f9aa8" stroke={PB.ink} strokeWidth={2} />
-          <rect x={360} y={174 + (30 - 30 * tinFill)} width={70} height={30 * tinFill} fill={takings < 0 ? "#fca5a5" : "#ffd166"} />
-          <rect x={356} y={170} width={78} height={11} rx={5} fill="#6b7684" />
-          <text x={395} y={201} textAnchor="middle" fontSize={13} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+          <rect x={912} y={462} width={186} height={78} rx={9} fill="#8f9aa8" stroke={PB.ink} strokeWidth={4} />
+          <rect x={922} y={472 + (60 - 60 * tinFill)} width={166} height={60 * tinFill} fill={takings < 0 ? "#fca5a5" : "#ffd166"} />
+          <rect x={912} y={462} width={186} height={24} rx={9} fill="#6b7684" />
+          <text x={1005} y={524} textAnchor="middle" fontSize={20} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
             {takings < 0 ? "-" : ""}${Math.abs(takings).toLocaleString()}
           </text>
         </g>
 
-        {/* ── the readouts, ON the counter face where a stallholder writes ── */}
+        {/* ── 10 · the counter ─────────────────────────────────────────────── */}
+        <rect x={20} y={540} width={1160} height={18} rx={6} fill="#a9713f" />
+        <rect x={20} y={558} width={1160} height={52} fill="#c08a52" />
+        {Array.from({ length: 15 }, (_, i) => (
+          <line key={i} x1={40 + i * 78} y1={558} x2={40 + i * 78} y2={610} stroke="#a9713f" strokeWidth={2.5} />
+        ))}
+
+        {/* ── 11 · the readouts, ON the counter face ───────────────────────── */}
         {played === 0 ? (
           <g>
-            <rect x={16} y={220} width={214} height={24} rx={7} fill="#ffffff" stroke={PB.blue} strokeWidth={2} />
-            <text x={123} y={237} textAnchor="middle" fontSize={12} fontWeight={900} fill={PB.blue}>drag the handle to size your slice</text>
+            <rect x={44} y={562} width={520} height={40} rx={12} fill="#ffffff" stroke={PB.blue} strokeWidth={4} />
+            <text x={304} y={589} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>drag the handle to size your slice</text>
           </g>
         ) : (
           <g>
-            <rect x={16} y={220} width={214} height={24} rx={7} fill="#ffffff" stroke={PB.line} strokeWidth={2} />
-            <text x={123} y={237} textAnchor="middle" fontSize={12.5} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
+            <rect x={44} y={562} width={520} height={40} rx={12} fill="#ffffff" stroke={PB.line} strokeWidth={4} />
+            <text x={304} y={589} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
               {played.toLocaleString()} plays · {wins.toLocaleString()} wins
             </text>
           </g>
         )}
         <g>
-          <rect x={244} y={220} width={200} height={24} rx={7} fill="#fff7ed" stroke={PB.warn} strokeWidth={2} />
-          <text x={344} y={237} textAnchor="middle" fontSize={12} fontWeight={900} fill={PB.warn} style={{ fontVariantNumeric: "tabular-nums" }}>
+          <rect x={620} y={562} width={536} height={40} rx={12} fill="#fff7ed" stroke={PB.warn} strokeWidth={4} />
+          <text x={888} y={589} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.warn} style={{ fontVariantNumeric: "tabular-nums" }}>
             model: {expWins} wins · {expProfit < 0 ? "-" : "+"}${Math.abs(expProfit).toLocaleString()}
           </text>
         </g>
 
-        {/* ── the queue, in its OWN band in front of the stall ───────────── */}
-        {Array.from({ length: 8 }, (_, i) => {
-          /* The queue was a progress bar wearing people: `ceil(played/plays * 8)`
-             filled the same eight customers whatever the booth offered, so a 2%
-             booth drew exactly the crowd a 50% booth drew. It answers to the
-             OFFER as well as the progress now — a stingy slice visibly empties
-             the midway, which is the counter-pressure that makes "shrink the
-             slice" a real trade instead of a free win. */
+        {/* ── 12 · the queue — the scene element bound to the DATA ──────────
+         *  The crowd answers to the OFFER as well as the progress, so a stingy
+         *  slice visibly empties the midway. That is the counter-pressure that
+         *  makes "shrink the slice" a real trade instead of a free win, and it
+         *  is the background doing a job no lesson 1-6 background does. */}
+        {Array.from({ length: 10 }, (_, i) => {
           const draw = Math.max(0.15, Math.min(1, 0.25 + 1.6 * win));
-          const shown = played > 0 ? Math.round(8 * draw * (played / plays)) : 0;
+          const shown = played > 0 ? Math.round(10 * draw * (played / plays)) : 0;
           if (i >= shown) return null;
-          const x = 42 + i * 48;
+          const x = 96 + i * 108;
+          const body = ["#5b8dd9", "#5fae86", "#d97e6a", "#8a7ad9"][i % 4];
+          const skin = ["#f6d0b0", "#d8a37a", "#b97c4f", "#f0c8a0"][i % 4];
           return (
-            <g key={i}>
-              <path d={`M${x - 13} 300 q0 -30 13 -30 q13 0 13 30 z`} fill={["#5b8dd9", "#5fae86", "#d97e6a", "#8a7ad9"][i % 4]} />
-              <circle cx={x} cy={266} r={10} fill={["#f6d0b0", "#d8a37a", "#b97c4f", "#f0c8a0"][i % 4]} />
+            <g key={i} style={{ animation: `bo-bob ${2.6 + (i % 4) * 0.45}s ease-in-out ${i * 0.3}s infinite`, transformBox: "fill-box", transformOrigin: "center bottom" }}>
+              <ellipse cx={x} cy={716} rx={26} ry={6} fill="#000" opacity={0.28} />
+              <path d={`M${x - 27} 716 q0 -46 27 -46 q27 0 27 46 z`} fill={body} />
+              <circle cx={x} cy={654} r={21} fill={skin} />
             </g>
           );
         })}
