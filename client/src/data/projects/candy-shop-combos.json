@@ -435,9 +435,42 @@
             "imageDescription": "Poppy Panda, very hungry, holding a HUGE order slip for 13 candies; on the counter a full ten-box plus a few extra candies starting a second row, the make-a-ten idea."
           },
           {
+            "type": "question",
+            "caption": "Poppy puts **8** in the pink jar. She wants **13**. How many **blue** does she need?",
+            "say": "Count on from 8 up to 13, or count the blue boxes waiting: how many make 13?",
+            "figure": {
+              "kind": "tenFrame",
+              "frame": 10,
+              "a": 8,
+              "b": 0,
+              "extra": 5,
+              "extraFilled": 0
+            },
+            "options": [
+              {
+                "label": "5 blue",
+                "correct": true,
+                "feedback": "Yes! 8 pink and 5 blue make 13. That is 8 + 5."
+              },
+              {
+                "label": "3 blue",
+                "feedback": "Count on from 8: 9, 10, 11, 12, 13. That is 5 more, not 3."
+              },
+              {
+                "label": "13 blue",
+                "feedback": "13 is the whole box. She already has 8 pink, so she needs fewer."
+              },
+              {
+                "label": "2 blue",
+                "feedback": "2 only fills the ten. She needs enough to reach 13."
+              }
+            ],
+            "teacherNote": "ANSWER: 5. Whole 13, one part 8, so the missing part is 13 - 8 = 5. Let them count on or count the 5 waiting boxes. Next beat turns those 5 into a make-a-ten (2 finish the ten, 3 left)."
+          },
+          {
             "type": "concept",
             "caption": "**Make a ten**, then a few more! 🔟",
-            "say": "Here is the big-number trick for 8 + 5. First fill a whole TEN: 8 pink, then 2 blue finishes the ten (that is 2 of the 5 more). That makes 10! The other 3 of the 5 are left over. A ten and 3 more is 13.",
+            "say": "You found it: 5 blue! But adding 5 in your head is tricky. Here is the trick: slide 2 of the 5 blue into the frame to make a whole TEN. That makes 10, and 3 blue are left. 10 and 3 more is 13.",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
