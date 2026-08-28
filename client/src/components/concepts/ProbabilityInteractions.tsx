@@ -245,7 +245,136 @@ function CountSectorsPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
+/* ── 3 · put each company's evidence on the line ─────────────────────────── */
+
+/** The verdict, made spatial.
+ *
+ *  Two of the beats this replaces were arithmetic on the same two numbers —
+ *  "what is each experimental probability?" then "how far off is each?" — asked
+ *  as multiple choice, back to back, in the middle of a run of nine questions.
+ *  The child could reach the right answer by elimination without ever forming a
+ *  picture of how far off is far.
+ *
+ *  Here they work out each company's result and PLACE it, then the honest band
+ *  appears: where three spinners we set to a truthful 40% actually landed. One
+ *  company sits inside it and one is nowhere near, and the child sees that
+ *  rather than being told it. It is also the fourth appearance of the same 0-to-1
+ *  line — taught, dragged, used to read a sealed box, now used to judge a claim. */
+const COMPANIES = [
+  { name: "GemSpin", wins: 412, plays: 1000, lo: 0.385, hi: 0.44,
+    hint: (v: number) => (v > 0.44 ? "Too far right. 412 out of 1,000 is just over four in ten." : "Too far left. 412 out of 1,000 is a little MORE than 0.40.") },
+  { name: "LuckyDrop", wins: 287, plays: 1000, lo: 0.26, hi: 0.315,
+    hint: (v: number) => (v > 0.315 ? "Too far right. 287 out of 1,000 is well under three in ten." : "Too far left. 287 out of 1,000 is a bit under 0.29.") },
+];
+
+/** Three spinners we set to a truthful 40%, run 1,000 plays each: 409, 386, 397. */
+const HONEST: [number, number] = [0.386, 0.409];
+
+function EvidenceLinePanel({ onDone }: { onDone: () => void }) {
+  const [idx, setIdx] = useState(0);
+  const [val, setVal] = useState(0.5);
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [shake, setShake] = useState(0);
+  const [coach, setCoach] = useState<{ tone: "good" | "bad" | "idle"; msg: string }>(
+    { tone: "idle", msg: "Work out the fraction, then drag the marker there." },
+  );
+  const trackRef = useRef<HTMLDivElement>(null);
+  const co = COMPANIES[idx];
+  const finished = placed.length === COMPANIES.length;
+
+  const setFromX = (clientX: number) => {
+    const el = trackRef.current; if (!el || finished) return;
+    const r = el.getBoundingClientRect();
+    const w = Math.min(r.width, PL_W);
+    const left = r.left + (r.width - w) / 2;
+    const pad = (PL_PAD / PL_W) * w;
+    setVal(Math.max(0, Math.min(1, (clientX - left - pad) / (w - pad * 2))));
+  };
+
+  const place = () => {
+    if (finished) return;
+    if (val < co.lo || val > co.hi) {
+      setShake((s) => s + 1);
+      setCoach({ tone: "bad", msg: co.hint(val) });
+      return;
+    }
+    const next = [...placed, val];
+    setPlaced(next);
+    if (next.length === COMPANIES.length) {
+      setCoach({
+        tone: "good",
+        msg: "Both claimed 0.40. Honest 40% spinners landed in the shaded band. One of these is inside it. One is nowhere near.",
+      });
+      onDone();
+    } else {
+      setCoach({ tone: "good", msg: `${co.name} lands there. Now the other one.` });
+      setIdx((i) => i + 1);
+      setVal(0.5);
+    }
+  };
+
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-5" style={{ maxWidth: 520, margin: "0 auto" }}>
+      <style>{PI_KEYFRAMES}</style>
+      <div className="text-center font-extrabold" style={{ fontSize: 15, color: INK, maxWidth: 450, lineHeight: 1.35 }}>
+        {finished ? "Same claim. Same 1,000 plays." : `${co.name} won ${co.wins} of its ${co.plays.toLocaleString()} plays.`}
+      </div>
+      {!finished ? (
+        <div
+          key={idx}
+          className="rounded-2xl px-4 py-2 text-center font-extrabold"
+          style={{ background: "#eef2ff", border: "2px solid #c7d2fe", color: "#312e81", fontSize: 14.5, animation: "pi-pop .3s cubic-bezier(.34,1.56,.64,1) both" }}
+        >
+          Where does {co.wins} out of {co.plays.toLocaleString()} belong?
+        </div>
+      ) : null}
+
+      <div className="w-full" style={{ maxWidth: 460, animation: shake ? "pi-shake .3s" : undefined }} key={`t${shake}`}>
+        <div
+          ref={trackRef}
+          onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setFromX(e.clientX); }}
+          onPointerMove={(e) => { if (e.buttons) setFromX(e.clientX); }}
+          className="relative"
+          style={{ cursor: finished ? "default" : "grab", touchAction: "none", padding: "30px 0 4px" }}
+        >
+          <ProbLine
+            value={finished ? undefined : val}
+            state={finished ? "empty" : "set"}
+            valueLabel={probLabel(Math.round(val * 100) / 100)}
+            trail={finished ? undefined : placed}
+            claim={0.4}
+            band={finished ? HONEST : undefined}
+            marks={
+              finished
+                ? COMPANIES.map((c, i) => ({
+                    at: c.wins / c.plays,
+                    label: `${c.name} ${probLabel(c.wins / c.plays)}`,
+                    tone: (c.wins / c.plays >= HONEST[0] - 0.03 && c.wins / c.plays <= HONEST[1] + 0.03
+                      ? "good"
+                      : "bad") as "good" | "bad",
+                  }))
+                : undefined
+            }
+          />
+        </div>
+      </div>
+
+      <Coach tone={coach.tone}>{coach.msg}</Coach>
+
+      {!finished ? (
+        <button type="button" onClick={place} className="rounded-2xl font-extrabold press-bounce"
+          style={{ background: BLUE, color: "#fff", padding: "9px 24px", fontSize: 14.5, border: "none" }}>
+          Place {co.name}
+        </button>
+      ) : (
+        <span className="font-extrabold" style={{ fontSize: 13.5, color: OPEN_GREEN }}>Both placed ✓</span>
+      )}
+    </div>
+  );
+}
+
 export const PROBABILITY_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> = {
   "prob-scale-drag": ScaleDragPanel,
   "prob-count-sectors": CountSectorsPanel,
+  "prob-evidence-line": EvidenceLinePanel,
 };

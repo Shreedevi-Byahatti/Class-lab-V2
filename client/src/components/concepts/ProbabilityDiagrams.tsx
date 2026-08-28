@@ -145,6 +145,9 @@ export function ProbLine({
   loose = false,
   valueLabel,
   trail,
+  band,
+  claim,
+  marks,
   width = 460,
 }: {
   value?: number;
@@ -162,11 +165,20 @@ export function ProbLine({
    *  hollow ticks so a child can SEE an estimate swing early and settle late —
    *  which is the whole of "how much evidence you have is part of the answer". */
   trail?: number[];
+  /** An honest-variation band: where results from a TRUTHFUL source actually
+   *  landed. Turns "is this far off?" from a feeling into a comparison. */
+  band?: [number, number];
+  /** The claimed value, marked separately from the measured one. */
+  claim?: number;
+  /** Named results to compare on one line, each with its own marker and label.
+   *  Labels alternate above/below their pentagon so two nearby marks never print
+   *  through each other. */
+  marks?: { at: number; label: string; tone?: "good" | "bad" }[];
   width?: number;
 }) {
   const W = 460, PAD = 30, Y = 30;
   const showWords = words || loose;
-  const H = loose ? 150 : showWords ? 132 : 104;
+  const H = loose ? 150 : marks?.length ? 148 : showWords ? 132 : 104;
   const at = (v: number) => PAD + Math.max(0, Math.min(1, v)) * (W - PAD * 2);
   const col = state === "correct" ? PL.correct : state === "incorrect" ? PL.incorrect : PL.set;
   const has = state !== "empty" && value != null;
@@ -180,7 +192,27 @@ export function ProbLine({
       role="img"
       aria-label={has ? `probability scale, marker at ${probLabel(value!)}` : "probability scale from 0 to 1"}
     >
+      {/* The honest band is NARROW on purpose — that is the finding — so at 16%
+       *  opacity it was an 8px sliver nobody could see under a caption calling it
+       *  "the shaded band". It needs a fill you can find and an edge. */}
+      {band ? (
+        <g>
+          <rect x={at(band[0])} y={Y - 17} width={Math.max(5, at(band[1]) - at(band[0]))} height={34} rx={4}
+                fill="#f59e0b" opacity={0.34} stroke="#b45309" strokeWidth={1.6} />
+          <text x={at((band[0] + band[1]) / 2)} y={Y - 24} textAnchor="middle" fontSize={10.5} fontWeight={900} fill="#b45309">
+            honest 40%
+          </text>
+        </g>
+      ) : null}
       <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={PL.track} strokeWidth={6} strokeLinecap="round" />
+      {claim != null ? (
+        <g>
+          <line x1={at(claim)} y1={Y - 20} x2={at(claim)} y2={Y + 20} stroke="#b45309" strokeWidth={3.5} strokeLinecap="round" />
+          {!band ? (
+            <text x={at(claim)} y={Y + 36} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#b45309">claimed</text>
+          ) : null}
+        </g>
+      ) : null}
       {has && value! > 0 && (
         <line x1={at(0)} y1={Y} x2={at(value!)} y2={Y} stroke={col} strokeWidth={6} strokeLinecap="round" />
       )}
@@ -245,7 +277,21 @@ export function ProbLine({
           ))}
         </g>
       ) : null}
-      {has && (
+      {marks?.map((m, i) => {
+        const c = m.tone === "bad" ? PL.incorrect : m.tone === "good" ? PL.correct : PL.set;
+        const ly = i % 2 === 0 ? 80 : 100;
+        return (
+          <g key={m.label}>
+            <path d={marker(at(m.at))} fill={c} />
+            <line x1={at(m.at)} y1={64} x2={at(m.at)} y2={ly - 11} stroke={c} strokeWidth={1.6} strokeDasharray="2.5 2.5" />
+            <text x={at(m.at)} y={ly} textAnchor="middle" fontSize={13} fontWeight={900} fill={c}
+                  style={{ paintOrder: "stroke", stroke: "#ffffff", strokeWidth: 4 }}>
+              {m.label}
+            </text>
+          </g>
+        );
+      })}
+      {has && !marks?.length && (
         <g>
           <path d={marker(at(value!))} fill={col} />
           <text
