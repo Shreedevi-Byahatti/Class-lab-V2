@@ -109,12 +109,31 @@ function BoardFrame({ w, h, label, children }: { w: number; h: number; label: st
   );
 }
 
-function SceneShell({ orderText, actions, children }: { orderText?: string; actions?: React.ReactNode; children: React.ReactNode }) {
+/** `scene` paints a coded backdrop behind the board's own content.
+ *
+ *  capDrop, sealedBox and twoCompanies are HTML layouts, not SVG, so they cannot
+ *  simply move into the 1200x720 design space the way diceLab and the booth did.
+ *  They do not need to: their type never scaled, so it never grew. What they
+ *  lacked was a PLACE — three of the four blank `#f1f5f9` boards were these.
+ *  A backdrop layer gives them one without touching their layout, and the
+ *  content keeps its own light surface so every existing contrast holds. */
+function SceneShell({ orderText, actions, scene, children }: { orderText?: string; actions?: React.ReactNode; scene?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="w-full h-full flex flex-col" style={{ background: PB.board }}>
       <OrderStrip text={orderText} />
-      <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-2.5 px-4 py-3 overflow-y-auto thin-scroll">
-        {children}
+      <div className="flex-1 min-h-0 w-full relative flex flex-col items-center justify-center gap-2.5 px-4 py-3 overflow-y-auto thin-scroll">
+        {scene ? <div aria-hidden className="absolute inset-0" style={{ pointerEvents: "none" }}>{scene}</div> : null}
+        <div
+          className="relative z-10 flex flex-col items-center justify-center gap-2.5"
+          style={
+            scene
+              ? { background: "rgba(248,250,252,.92)", borderRadius: 22, padding: "16px 22px",
+                  boxShadow: "0 10px 34px rgba(15,23,42,.34)", maxWidth: "min(100%, 760px)" }
+              : { width: "100%" }
+          }
+        >
+          {children}
+        </div>
       </div>
       {actions ? (
         <div className="shrink-0 w-full flex items-center justify-center gap-2 flex-wrap px-4 py-3" style={{ borderTop: `1px solid ${PB.line}`, background: PB.card }}>
@@ -122,6 +141,131 @@ function SceneShell({ orderText, actions, children }: { orderText?: string; acti
         </div>
       ) : null}
     </div>
+  );
+}
+
+/* ── the three coded backdrops ───────────────────────────────────────────────
+ *  Each one is a place, and each has at least one thing moving at rest — G7
+ *  shipped ZERO ambient loops against 4-6 in every other world, which is why a
+ *  well-drawn board still read as a diagram. */
+
+const BACKDROP_KEYFRAMES = `
+@keyframes bd-flicker { 0%,100%{ opacity:.85 } 43%{ opacity:.62 } 47%{ opacity:.9 } }
+@keyframes bd-drift   { 0%{ transform:translateX(-4%) } 100%{ transform:translateX(4%) } }
+@keyframes bd-swing   { 0%,100%{ transform:rotate(-1.2deg) } 50%{ transform:rotate(1.2deg) } }
+@keyframes bd-dust    { 0%,100%{ transform:translate(0,0); opacity:.2 } 50%{ transform:translate(10px,-16px); opacity:.55 } }
+`;
+
+/** A school lunch table by a window — where somebody would actually drop a cap. */
+function CapDropScenery() {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
+      <style>{BACKDROP_KEYFRAMES}</style>
+      <defs>
+        <linearGradient id="cd-win" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#cfe3f5" /><stop offset="100%" stopColor="#eef4fb" />
+        </linearGradient>
+      </defs>
+      <rect x={0} y={0} width={1200} height={470} fill="#e7e2d8" />
+      {/* window + the light it throws on the table */}
+      <rect x={760} y={60} width={360} height={300} rx={10} fill="url(#cd-win)" stroke="#b7ae9d" strokeWidth={10} />
+      <line x1={940} y1={60} x2={940} y2={360} stroke="#b7ae9d" strokeWidth={8} />
+      <line x1={760} y1={210} x2={1120} y2={210} stroke="#b7ae9d" strokeWidth={8} />
+      <path d="M760 360 L1120 360 L1200 470 L680 470 Z" fill="#fdf6e3" opacity={0.55}
+            style={{ animation: "bd-flicker 9s ease-in-out infinite" }} />
+      {/* table */}
+      <rect x={0} y={462} width={1200} height={26} fill="#b98a52" />
+      <rect x={0} y={488} width={1200} height={232} fill="#d8a86a" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <line key={i} x1={0} y1={520 + i * 30} x2={1200} y2={520 + i * 30} stroke="#c9975c" strokeWidth={3} />
+      ))}
+      {/* a tray and a carton, so it is somebody's table */}
+      <rect x={60} y={498} width={230} height={120} rx={14} fill="#9fb8c9" opacity={0.85} />
+      <rect x={74} y={510} width={202} height={96} rx={10} fill="#b9cedb" opacity={0.9} />
+      <rect x={330} y={470} width={74} height={130} rx={7} fill="#f2f0e6" stroke="#c9c3b2" strokeWidth={4} />
+      <path d="M330 470 L367 440 L404 470 Z" fill="#e6e2d4" />
+    </svg>
+  );
+}
+
+/** The back room where the prizes live — the box comes from somewhere. */
+function SealedBoxScenery() {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
+      <style>{BACKDROP_KEYFRAMES}</style>
+      <defs>
+        <radialGradient id="sb-lamp" cx="50%" cy="50%">
+          <stop offset="0%" stopColor="#ffe6b0" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffe6b0" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x={0} y={0} width={1200} height={720} fill="#3a3340" />
+      {/* shelving in shadow, stacked with crates */}
+      {[0, 1, 2].map((r) => (
+        <g key={r} opacity={0.5}>
+          <rect x={40} y={120 + r * 150} width={330} height={12} fill="#241f29" />
+          {[0, 1, 2].map((c) => (
+            <rect key={c} x={60 + c * 105} y={60 + r * 150} width={84} height={60} rx={5} fill="#4d4455" />
+          ))}
+        </g>
+      ))}
+      {[0, 1, 2].map((r) => (
+        <g key={r} opacity={0.5}>
+          <rect x={830} y={120 + r * 150} width={330} height={12} fill="#241f29" />
+          {[0, 1, 2].map((c) => (
+            <rect key={c} x={850 + c * 105} y={60 + r * 150} width={84} height={60} rx={5} fill="#4d4455" />
+          ))}
+        </g>
+      ))}
+      {/* the lamp over the bench */}
+      <g style={{ animation: "bd-swing 8s ease-in-out infinite", transformOrigin: "600px 0px", transformBox: "fill-box" }}>
+        <line x1={600} y1={0} x2={600} y2={46} stroke="#241f29" strokeWidth={5} />
+        <path d="M548 92 L600 46 L652 92 Z" fill="#524a5c" />
+        <ellipse cx={600} cy={92} rx={52} ry={10} fill="#ffe6b0" opacity={0.9}
+                 style={{ animation: "bd-flicker 6s ease-in-out infinite" }} />
+      </g>
+      <ellipse cx={600} cy={400} rx={480} ry={300} fill="url(#sb-lamp)" />
+      {/* the bench it stands on */}
+      <rect x={0} y={596} width={1200} height={20} fill="#6b4423" />
+      <rect x={0} y={616} width={1200} height={104} fill="#7d5230" />
+    </svg>
+  );
+}
+
+/** Two lit shopfronts on a street at night — the claim is on the signs. */
+function TwoCompaniesScenery() {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
+      <style>{BACKDROP_KEYFRAMES}</style>
+      <defs>
+        <linearGradient id="tc-night" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1d1b33" /><stop offset="100%" stopColor="#3b2f4e" />
+        </linearGradient>
+      </defs>
+      <rect x={0} y={0} width={1200} height={720} fill="url(#tc-night)" />
+      {[110, 300, 520, 760, 1010].map((x, i) => (
+        <circle key={i} cx={x} cy={40 + (i % 3) * 26} r={2} fill="#fff6e0" opacity={0.7}
+                style={{ animation: `bd-flicker ${5 + i}s ease-in-out ${i * 0.6}s infinite` }} />
+      ))}
+      {/* two facades, warm on the left, cooler on the right */}
+      {[{ x: 40, c: "#7a5230", g: "#ffd166" }, { x: 640, c: "#4a4468", g: "#a5b4fc" }].map((f, i) => (
+        <g key={i}>
+          <rect x={f.x} y={110} width={520} height={470} fill={f.c} opacity={0.55} />
+          <rect x={f.x + 30} y={150} width={460} height={80} rx={10} fill="#241f29" />
+          <rect x={f.x + 44} y={164} width={432} height={52} rx={6} fill={f.g} opacity={0.32}
+                style={{ animation: `bd-flicker ${7 + i * 2}s ease-in-out infinite` }} />
+          {[0, 1, 2].map((w) => (
+            <rect key={w} x={f.x + 46 + w * 156} y={276} width={116} height={150} rx={8} fill={f.g} opacity={0.22} />
+          ))}
+        </g>
+      ))}
+      {/* pavement */}
+      <rect x={0} y={580} width={1200} height={140} fill="#2a2436" />
+      <rect x={0} y={580} width={1200} height={10} fill="#3d3550" />
+      <g style={{ animation: "bd-drift 26s ease-in-out infinite alternate" }} opacity={0.16}>
+        <ellipse cx={600} cy={640} rx={520} ry={54} fill="#c9b8e8" />
+      </g>
+    </svg>
   );
 }
 
@@ -210,7 +354,7 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   );
 
   return (
-    <SceneShell orderText={config.orderText} actions={actions}>
+    <SceneShell scene={<CapDropScenery />} orderText={config.orderText} actions={actions}>
         <style>{`@keyframes cap-fall { 0% { transform: translateY(-60px) rotate(0deg); opacity:.35 } 70% { transform: translateY(6px) rotate(190deg) } 100% { transform: none } }`}</style>
         <div style={{ animation: falling ? "cap-fall .42s cubic-bezier(.34,1.4,.64,1) both" : undefined }}>
           <Cap up={done > 0 && !falling ? current : false} size={showBig ? 62 : 110} />
@@ -1273,6 +1417,7 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
 
   return (
     <SceneShell
+      scene={<SealedBoxScenery />}
       orderText={config.orderText}
       actions={
         done ? (
@@ -1366,6 +1511,7 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
 
   return (
     <SceneShell
+      scene={<TwoCompaniesScenery />}
       orderText={config.orderText}
       actions={
         allOut ? (
