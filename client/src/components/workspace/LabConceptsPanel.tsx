@@ -230,58 +230,66 @@ function ActivityIntro({
 }) {
   const T = ACTIVITY_TEMPLATES[activityType];
   return (
+    // FULL-BLEED activity intro (design system, "Activity intro"): strip ·
+    // top bar · the activity's own soft-gradient stage, edge to edge · band
+    // with the ghost Back and the activity-gradient CTA in the right slot.
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
       {/* Beat strip, activity case: one full-width segment in the activity's
        *  own tint (an activity step has a single beat). */}
       <div className="h-1 shrink-0" style={{ background: T.tint }} aria-hidden />
-      <div className="flex-1 min-h-0 w-full max-w-[1100px] mx-auto px-6 py-4 flex flex-col">
-        {/* Same header shape as the beats slides: title left, nav right. */}
-        <div className="shrink-0 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span
-              className="w-9 h-9 rounded-full grid place-items-center text-[18px] shrink-0"
-              style={{ background: T.bg, border: `1px solid ${T.ring}` }}
-              aria-hidden
-            >
-              {T.icon}
-            </span>
-            <h2 className="hero-text text-2xl leading-tight truncate">{title}</h2>
-          </div>
-          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
-        </div>
-
-        {/* The board, branded template card, same footprint as a beat canvas. */}
-        <div
-          className="relative rounded-2xl border overflow-hidden w-full flex-1 min-h-0 mt-3 grid place-items-center"
-          style={{ background: T.bg, borderColor: T.ring, minHeight: 260, boxShadow: "inset 0 2px 4px rgba(15,23,42,0.04)" }}
+      {/* 48px top bar — same shape as the beats slides. */}
+      <div
+        className="h-12 shrink-0 flex items-center gap-3 px-5"
+        style={{ background: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}
+      >
+        <span
+          className="rounded-full grid place-items-center text-[14px] shrink-0"
+          style={{ width: 30, height: 30, background: T.bg, border: `1px solid ${T.ring}` }}
+          aria-hidden
         >
-          <div className="text-center px-6">
-            <div style={{ fontSize: 72, animation: "ai-bob 1.8s ease-in-out infinite", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.12))" }} aria-hidden>{T.icon}</div>
-            <div
-              className="mt-2 font-black tracking-tight"
-              style={{ fontSize: 30, background: T.grad, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
-            >
-              {T.label}
-            </div>
-            {instructions && (
-              <p className="mt-2 text-[15px] font-semibold max-w-[440px] mx-auto" style={{ color: "#475569" }}>{instructions}</p>
-            )}
-          </div>
-          <style>{`@keyframes ai-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
-        </div>
+          {T.icon}
+        </span>
+        <h2 className="hero-text text-[20px] leading-tight truncate min-w-0">{title}</h2>
+        <span className="flex-1" />
+        <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+      </div>
 
-        {/* CTA band, mirrors the beat player's button row height. */}
-        <div className="mt-2 h-14 shrink-0 flex items-center justify-center">
-          <button
-            type="button"
-            onClick={onLetsTry}
-            className="px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse inline-flex items-center gap-2"
-            style={{ background: T.grad, color: "white", boxShadow: `0 8px 22px ${T.ring}` }}
+      {/* The stage — the activity's branded ground, edge to edge. */}
+      <div className="relative overflow-hidden w-full flex-1 min-h-0 grid place-items-center" style={{ background: T.bg, minHeight: 260 }}>
+        <div className="text-center px-6">
+          <div style={{ fontSize: 72, animation: "ai-bob 1.8s ease-in-out infinite", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.12))" }} aria-hidden>{T.icon}</div>
+          <div
+            className="mt-2 font-black tracking-tight"
+            style={{ fontSize: 30, background: T.grad, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
           >
-            <span aria-hidden>{activityType === "create" ? "🖌️" : activityType === "draw" ? "✏️" : "▶️"}</span>
-            <span>{finishLabel ?? "Let's try! →"}</span>
-          </button>
+            {T.label}
+          </div>
+          {instructions && (
+            <p className="mt-2 text-[15px] font-semibold max-w-[440px] mx-auto" style={{ color: "#475569" }}>{instructions}</p>
+          )}
         </div>
+        <style>{`@keyframes ai-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
+      </div>
+
+      {/* The band — ghost Back held at 30% (single beat, so the band keeps
+       *  its shape) and the activity CTA in the right slot. */}
+      <div
+        className="h-14 shrink-0 relative w-full flex items-center gap-3 px-5"
+        style={{ background: "var(--ctp-mantle)", borderTop: "1px solid var(--ctp-surface0)" }}
+      >
+        <span className="shrink-0 font-semibold text-[13px]" style={{ color: "var(--ctp-subtext0)", opacity: 0.3 }} aria-hidden>
+          ‹ Back
+        </span>
+        <span className="flex-1" />
+        <button
+          type="button"
+          onClick={onLetsTry}
+          className="shrink-0 px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse inline-flex items-center gap-2 whitespace-nowrap"
+          style={{ background: T.grad, color: "white", boxShadow: `0 8px 22px ${T.ring}` }}
+        >
+          <span aria-hidden>{activityType === "create" ? "🖌️" : activityType === "draw" ? "✏️" : "▶️"}</span>
+          <span>{finishLabel ?? "Let's try! →"}</span>
+        </button>
       </div>
     </div>
   );
@@ -562,10 +570,6 @@ function TheoryBody({
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
-  // Fitted board width, reported by the beats player — the header chrome
-  // (medallion / title / nav) clamps to it so it stays aligned with the
-  // board's left and right edges at every panel size.
-  const [boardW, setBoardW] = useState<number | null>(null);
   // Beat position + per-beat states, reported by the player — drives the 4px
   // beat strip at the panel's top edge and the "N correct" score in the
   // header. Staleness across step swaps is the PLAYER's job (it re-reports on
@@ -753,62 +757,60 @@ function TheoryBody({
           }
         : null;
     return (
+      // FULL-BLEED five-zone layout (design system, Anatomy): every zone
+      // spans the panel edge-to-edge — no floating board card, no capped
+      // column, no dead margins. strip · top bar · stage · (feedback) · band.
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
         {/* Beat strip — 4px, one tappable segment per beat, in the slot the
          *  decorative gradient stripe used to hold. States come from the
          *  player (seen/current/gated/ahead/activity). */}
         <BeatStripBar progress={beatsProgress} />
-        {/* Immersive drops the 820px cap so the beat content uses the full
-         *  canvas width; title / nav / dots keep their classic positions. */}
-        {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
-            wide screens get a genuinely bigger board instead of dead margins. */}
-        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
-          {/* Header clamps to the FITTED board width (reported by the player)
-              so the cluster/title and ‹ › nav sit on the board's edges. */}
-          <div className="shrink-0 flex items-center justify-between gap-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <div className="flex items-center gap-3 min-w-0">
-              {/* Concept cluster — earned medallions (22px at 75%, −6px
-               *  overlap, at most three then a +n disc) stack LEFT of the
-               *  current concept, in learning order, all tappable. */}
-              <span className="flex items-center shrink-0">
-                <EarnedTrail
-                  ids={(earnedConceptIds ?? []).filter((id) => id !== primaryConceptId)}
-                  onPick={setOpenConceptId}
-                />
-                {primaryConcept && (
-                  <ConceptMedallion
-                    concept={primaryConcept}
-                    isNew={!!introducesConcept}
-                    onPick={() => setOpenConceptId(primaryConcept.id)}
-                  />
-                )}
-              </span>
-              <h2 className="hero-text text-[20px] leading-tight truncate">{theory.title}</h2>
-            </div>
-            <NavStrip
-              position={position}
-              onPrev={onPrev}
-              onNext={onNext}
-              // The running score replaces the step position inside a check
-              // step (two or more question beats). Solo questions keep "N of M".
-              score={
-                beatsProgress && beatsProgress.questionCount >= 2
-                  ? `${beatsProgress.solvedQuestions} correct`
-                  : undefined
-              }
+        {/* 48px top bar — cluster · gradient title · position/score · arrows. */}
+        <div
+          className="h-12 shrink-0 flex items-center gap-3 px-5"
+          style={{ background: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}
+        >
+          {/* Concept cluster — earned medallions (22px at 75%, −6px overlap,
+           *  at most three then a +n disc) stack LEFT of the current concept,
+           *  in learning order, all tappable. */}
+          <span className="flex items-center shrink-0">
+            <EarnedTrail
+              ids={(earnedConceptIds ?? []).filter((id) => id !== primaryConceptId)}
+              onPick={setOpenConceptId}
             />
-          </div>
-          {/* The board, with the 🗝️ teacher key floated in its top-right
-           *  corner (below the ‹ › nav, inset from the board edges). A check
-           *  step's answers belong where its questions are. */}
-          <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} onProgress={setBeatsProgress} unlockMoment={unlockMoment} />
-            {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
-              <div className="absolute z-30" style={{ top: 14, right: 14 }}>
-                <TeacherKeyButton teacherKey={teacherKey} />
-              </div>
+            {primaryConcept && (
+              <ConceptMedallion
+                concept={primaryConcept}
+                isNew={!!introducesConcept}
+                onPick={() => setOpenConceptId(primaryConcept.id)}
+              />
             )}
-          </div>
+          </span>
+          <h2 className="hero-text text-[20px] leading-tight truncate min-w-0">{theory.title}</h2>
+          <span className="flex-1" />
+          <NavStrip
+            position={position}
+            onPrev={onPrev}
+            onNext={onNext}
+            // The running score replaces the step position inside a check
+            // step (two or more question beats). Solo questions keep "N of M".
+            score={
+              beatsProgress && beatsProgress.questionCount >= 2
+                ? `${beatsProgress.solvedQuestions} correct`
+                : undefined
+            }
+          />
+        </div>
+        {/* Stage + band — the player fills the rest of the panel, edge to
+         *  edge. The 🗝️ teacher key floats in the stage's top-right corner:
+         *  a check step's answers belong where its questions are. */}
+        <div className="relative flex-1 min-h-0 flex flex-col">
+          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} unlockMoment={unlockMoment} />
+          {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
+            <div className="absolute z-30" style={{ top: 14, right: 14 }}>
+              <TeacherKeyButton teacherKey={teacherKey} />
+            </div>
+          )}
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

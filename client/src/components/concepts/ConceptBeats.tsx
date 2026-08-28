@@ -386,22 +386,48 @@ export function ConceptBeatsPlayer({
   // Stage, key on idx so the scene unmounts/remounts and its CSS animations
   // restart from zero every time the beat opens. Classic-fill mode measures +
   // fits the card to the panel; immersive fills the canvas; non-fill is capped.
+  // Subtle "tap an answer" nudge, top-centre OF THE STAGE, only while a
+  // question is still unanswered, quiet by design (the answers below are the
+  // focus). In classic-fill (full-bleed) mode it belongs to the stage
+  // surface, not the fitted content box.
+  const nudge = isQuestion && gated ? (
+    <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+      <span
+        className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+        style={{ background: "rgba(148,163,184,0.14)", color: "var(--ctp-subtext0)", letterSpacing: "0.02em" }}
+      >
+        tap an answer
+      </span>
+    </div>
+  ) : null;
+  // The faint grid the beat art sits on — drawn across the whole stage
+  // surface in full-bleed mode, inside the capped card otherwise.
+  const gridOverlay = (
+    <div
+      aria-hidden
+      className="absolute inset-0 pointer-events-none"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+          "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+        backgroundSize: "24px 24px",
+      }}
+    />
+  );
+
   const stage = (
       <div
         key={safeIdx}
-        className={`relative overflow-hidden ${classicFit ? "" : "w-full"} ${immersive ? "" : "rounded-2xl border"} ${fill && !classicFit ? "flex-1 min-h-0" : ""}`}
+        className={`relative overflow-hidden ${classicFit ? "" : "w-full"} ${immersive || classicFit ? "" : "rounded-2xl border"} ${fill && !classicFit ? "flex-1 min-h-0" : ""}`}
         style={immersive ? {
           background: "transparent",
           minHeight: 260,
         } : classicFit ? {
-          // The measured largest 16:9-to-4:3 card that FITS the panel — scales
-          // up on big screens (no dead band below) and down on small ones (no
-          // overflow). ABSOLUTE inside the measurer so the card can never prop
-          // its own container open (the shrink feedback loop).
-          background: "#F8FAFC",
-          borderColor: "#E2E8F0",
-          boxShadow:
-            "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+          // FULL-BLEED stage: the surface is painted by the measurer, which
+          // spans the panel; this fitted box only sizes + centres the
+          // authored content (no card chrome — no bg, border, or shadow).
+          // ABSOLUTE inside the measurer so the box can never prop its own
+          // container open (the shrink feedback loop).
           position: "absolute",
           left: "50%",
           top: 0,
@@ -418,30 +444,8 @@ export function ConceptBeatsPlayer({
           maxWidth: 820,
         }}
       >
-        {!immersive && (
-          <div
-            aria-hidden
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
-                "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          />
-        )}
-        {/* Subtle "tap an answer" nudge, top-centre, only while a question is
-         *  still unanswered, quiet by design (the answers below are the focus). */}
-        {isQuestion && gated && (
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-            <span
-              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-              style={{ background: "rgba(148,163,184,0.14)", color: "var(--ctp-subtext0)", letterSpacing: "0.02em" }}
-            >
-              tap an answer
-            </span>
-          </div>
-        )}
+        {!immersive && !classicFit && gridOverlay}
+        {!classicFit && nudge}
         {/* CONTENT SCALE — the fitted card grows with the panel, but slides are
             authored at a ~420px design size; scale a wrapper sized inversely so
             layout stays exact and everything grows together (transform, NOT css
@@ -517,10 +521,13 @@ export function ConceptBeatsPlayer({
     <div
       className={`select-none relative ${fill ? "flex flex-col items-center" : ""} ${className}`}
     >
-      {/* Classic fill mode wraps the card in a measurer (fitRef) so it fits the
-          panel; immersive / non-fill render the card directly. */}
+      {/* Classic fill mode: the measurer IS the full-bleed stage surface —
+          it paints the light board ground edge-to-edge and sizes the fitted
+          content box (fitRef). Immersive / non-fill render the card directly. */}
       {classicFit ? (
-        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden">
+        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden" style={{ background: "#F8FAFC" }}>
+          {gridOverlay}
+          {nudge}
           {stage}
         </div>
       ) : stage}
@@ -598,7 +605,10 @@ export function ConceptBeatsPlayer({
        *  flex-spaced — so a wide CTA never drags them off axis. The CTA holds
        *  the right slot; a gated question has NO CTA at all (the gate is shown
        *  by absence + the stage nudge, never a greyed button). */}
-      <div className="mt-2 h-14 shrink-0 relative w-full flex items-center gap-3 px-3">
+      <div
+        className="h-14 shrink-0 relative w-full flex items-center gap-3 px-5"
+        style={{ background: "var(--ctp-mantle)", borderTop: "1px solid var(--ctp-surface0)" }}
+      >
         <button
           type="button"
           onClick={safeIdx > 0 ? () => setIdx(safeIdx - 1) : undefined}
