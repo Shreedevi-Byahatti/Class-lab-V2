@@ -594,15 +594,6 @@
         ]
       },
       {
-        "id": "quick-check",
-        "conceptIds": [
-          "theoretical-probability",
-          "experimental-probability",
-          "expected-frequency",
-          "independence"
-        ]
-      },
-      {
         "id": "two-companies",
         "conceptIds": [
           "evaluating-claims",

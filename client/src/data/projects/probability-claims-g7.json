@@ -71,37 +71,37 @@
             "caption": "Tomorrow your captain calls the toss with this coin. What do you tell them?",
             "options": [
               {
-                "label": "Don't use it — this coin is not fair."
+                "label": "Don't use it. This coin is not fair."
               },
               {
-                "label": "Use it — 8 tosses tells us nothing."
+                "label": "Use it. 8 tosses tells us nothing."
               },
               {
                 "label": "I need more information before I decide."
               }
             ],
             "say": "Locked in. We come back to this at the very end.",
-            "teacherNote": "Do not react to their coin choice — no hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
+            "teacherNote": "Do not react to their coin choice. No hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "What you'll learn today 🎯",
-              "text": "Probability is how we put a number on something that has not happened yet — and how we check whether somebody else's number is telling the truth.",
+              "text": "Probability is how we put a number on something that has not happened yet, and how we check whether somebody else's number is telling the truth.",
               "diagram": "prob-objectives"
             }
           },
           {
             "type": "question",
-            "caption": "An announcer says: \"They've lost the toss four games in a row — they're **due** tonight.\" Does the coin remember the last four games?",
+            "caption": "An announcer says the team is **due** a win after four lost tosses. Is the coin listening?",
             "options": [
               {
-                "label": "No — a coin has no memory.",
+                "label": "No. A coin has no memory.",
                 "correct": true,
                 "feedback": "Right. Nothing about the coin changed between games."
               },
               {
-                "label": "Yes — it evens out over time.",
+                "label": "Yes. It evens out over time.",
                 "feedback": "That would mean the coin can count. It can't."
               },
               {
@@ -129,27 +129,27 @@
           },
           {
             "type": "question",
-            "caption": "A game says \"40% chance to win a gem on every spin.\" You spin 10 times and win twice. Did the company lie?",
+            "caption": "A game claims **40% every spin**. You spin 10 and win twice. Did they lie?",
             "options": [
               {
                 "label": "Yes, because they want your money.",
                 "feedback": "That's a motive, not a measurement."
               },
               {
-                "label": "You can't tell yet — 10 spins is not much.",
+                "label": "You can't tell yet. 10 spins is not much.",
                 "correct": true,
-                "feedback": "Exactly. Hold onto that feeling — it is the whole lesson."
+                "feedback": "Exactly. Hold onto that feeling. It is the whole lesson."
               },
               {
-                "label": "Yes — 2 out of 10 is not 40%.",
+                "label": "Yes. 2 out of 10 is not 40%.",
                 "feedback": "It isn't 40%. But is 10 spins enough to accuse anyone?"
               },
               {
-                "label": "No — they promised 40%, so it's fine.",
+                "label": "No. They promised 40%, so it's fine.",
                 "feedback": "A promise isn't evidence either way."
               }
             ],
-            "reveal": "Two out of ten is not 40%. But ten spins is a very small amount of evidence.\nNot knowing **yet** is the right answer — today you learn how to find out.",
+            "reveal": "Two out of ten is not 40%. But ten spins is a very small amount of evidence.\nNot knowing **yet** is the right answer. Today you learn how to find out.",
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Recognise when there is not enough evidence to decide",
@@ -158,19 +158,6 @@
               "claim": 0.4,
               "value": 0.2,
               "valueLabel": "2 of 10"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Today's question ❓",
-              "text": "Every one of those sentences puts a number on something that has not happened yet.",
-              "points": [
-                "First: work out what **should** happen",
-                "Then: run it and see what **actually** happens",
-                "The gap between those two is the lesson"
-              ],
-              "diagram": "prob-the-gap"
             }
           }
         ]
@@ -182,12 +169,12 @@
       "teacherKey": {
         "teaches": "Eight tosses is far too little evidence to judge a coin."
       },
-      "teacherNote": "Do not react to their coin choice — no hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
+      "teacherNote": "Do not react to their coin choice. No hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
     },
     {
       "id": "counting",
       "title": "Probability is careful counting",
-      "stepType": "teach",
+      "stepType": "story",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -219,15 +206,7 @@
               ],
               "diagram": "prob-count-divide"
             },
-            "teacherNote": "Say the condition out loud twice — \"as long as every result has an equal chance\" — and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Five words you'll need 📖",
-              "text": "Five words you will need today.",
-              "diagram": "prob-vocab"
-            }
+            "teacherNote": "Say the condition out loud twice. \"as long as every result has an equal chance\", and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
           }
         ]
       },
@@ -235,12 +214,12 @@
         "theoretical-probability",
         "equally-likely"
       ],
-      "teacherNote": "Say the condition out loud twice — \"as long as every result has an equal chance\" — and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
+      "teacherNote": "Say the condition out loud twice. \"as long as every result has an equal chance\", and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
     },
     {
       "id": "the-scale",
       "title": "The 0-to-1 scale",
-      "stepType": "guided",
+      "stepType": "unplugged",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
@@ -261,7 +240,7 @@
             "type": "unplugged",
             "interaction": "prob-scale-drag",
             "say": "Drag the marker to where you think each one belongs, then press Place it.",
-            "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask — do not correct. That distinction is the first genuinely sophisticated idea of the day."
+            "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask. Do not correct. That distinction is the first genuinely sophisticated idea of the day."
           },
           {
             "type": "question",
@@ -313,7 +292,7 @@
                 "feedback": "Flipping it hides the problem instead of naming it."
               },
               {
-                "label": "Nothing — they're just confident.",
+                "label": "Nothing. They're just confident.",
                 "feedback": "Confidence isn't a probability."
               },
               {
@@ -343,12 +322,12 @@
       "teacherKey": {
         "teaches": "Every probability sits between 0 and 1; only the two ends have fixed meanings."
       },
-      "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask — do not correct. That distinction is the first genuinely sophisticated idea of the day."
+      "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask. Do not correct. That distinction is the first genuinely sophisticated idea of the day."
     },
     {
       "id": "the-spinner",
       "title": "The spinner",
-      "stepType": "guided",
+      "stepType": "unplugged",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -392,7 +371,7 @@
                 "feedback": "A probability can't be more than 1."
               }
             ],
-            "reveal": "The bottom of the fraction is always the number of **equally likely outcomes** — 8 sectors — never the number of categories.",
+            "reveal": "The bottom of the fraction is always the number of **equally likely outcomes**: 8 sectors, never the number of colours.",
             "concept": "theoretical-probability",
             "level": "apply",
             "objective": "Work out a probability by counting",
@@ -400,38 +379,7 @@
               "kind": "probObject",
               "object": "spinner8"
             },
-            "teacherNote": "The error to watch for is 3/4 — counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
-          },
-          {
-            "type": "question",
-            "caption": "What is P(not blue)?",
-            "options": [
-              {
-                "label": "5",
-                "feedback": "Five out of how many?"
-              },
-              {
-                "label": "5/8",
-                "correct": true,
-                "feedback": "Count red + green + yellow, or just do 1 − 3/8."
-              },
-              {
-                "label": "3/8",
-                "feedback": "That is blue itself."
-              },
-              {
-                "label": "1/8",
-                "feedback": "That is yellow alone."
-              }
-            ],
-            "reveal": "Blue and not-blue together cover every possibility, so they add to 1.\nThat is why **1 − 3/8 = 5/8** works — and it keeps working for the rest of your life in mathematics.",
-            "concept": "theoretical-probability",
-            "level": "apply",
-            "objective": "Use the complement rule",
-            "figure": {
-              "kind": "probObject",
-              "object": "spinner8"
-            }
+            "teacherNote": "The error to watch for is 3/4. Counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
           }
         ]
       },
@@ -442,7 +390,7 @@
       "teacherKey": {
         "teaches": "Divide by the number of equal sectors, never by the number of colors."
       },
-      "teacherNote": "The error to watch for is 3/4 — counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
+      "teacherNote": "The error to watch for is 3/4. Counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
     },
     {
       "id": "the-cap",
@@ -459,7 +407,7 @@
           {
             "type": "story",
             "caption": "Drop it. It lands **open-side up**, or **open-side down**. Two outcomes.",
-            "say": "Before we drop it — what do you think?",
+            "say": "Before we drop it, what do you think?",
             "image": "/tiny/prob/cap-table.jpg",
             "imageDescription": "A bottle cap on a classroom table, a hand just above it having let go, open side up."
           },
@@ -486,18 +434,18 @@
           },
           {
             "type": "question",
-            "caption": "You said that. The cap gave **14 up out of 40**. So what went wrong — the cap, or our reasoning?",
+            "caption": "You said that. The cap gave **14 up out of 40**. So what went wrong: the cap, or our reasoning?",
             "options": [
               {
-                "label": "The math is wrong — 14 out of 40 does not equal 0.35.",
+                "label": "The math is wrong. 14 out of 40 does not equal 0.35.",
                 "feedback": "14 ÷ 40 is 0.35. The formula was fine; it just did not apply."
               },
               {
-                "label": "Nothing — 40 drops is far too few to judge anything.",
+                "label": "Nothing. 40 drops is far too few to judge anything.",
                 "feedback": "Fair challenge. But look at the cap: is it symmetric?"
               },
               {
-                "label": "Our reasoning — the two sides aren't equally likely.",
+                "label": "Our reasoning. The two sides aren't equally likely.",
                 "correct": true,
                 "feedback": "Yes. We were never allowed to divide by 2 in the first place."
               },
@@ -506,7 +454,7 @@
                 "feedback": "It is an ordinary cap. Every cap does this."
               }
             ],
-            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is **not** — so we had no reason to think its two sides were equally likely, and no way to work the split out from its shape.",
+            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is **not**, so we had no reason to think its two sides were equally likely, and no way to work the split out from its shape.",
             "concept": "equally-likely",
             "level": "reason",
             "objective": "Know when the counting rule does not apply",
@@ -538,7 +486,7 @@
               },
               {
                 "label": "1/2",
-                "feedback": "Two outcomes again — but is a bottle symmetric end to end?"
+                "feedback": "Two outcomes again, but is a bottle symmetric end to end?"
               },
               {
                 "label": "0.15",
@@ -546,7 +494,7 @@
                 "feedback": "12 out of 80. Same move as the cap."
               }
             ],
-            "reveal": "12 ÷ 80 = **0.15**. A bottle is nothing like symmetric, so there was never a reason to guess 1/2 — you have to flip it and count.",
+            "reveal": "12 ÷ 80 = **0.15**. A bottle is nothing like symmetric, so there was never a reason to guess 1/2. You have to flip it and count.",
             "concept": "experimental-probability",
             "level": "apply",
             "objective": "Compute an experimental probability from data",
@@ -565,7 +513,7 @@
           "trials": 40,
           "up": 14
         },
-        "orderText": "Tap the cap to drop it. Ten drops — watch the tally."
+        "orderText": "Tap the cap to drop it. Ten drops, watch the tally."
       },
       "conceptIds": [
         "equally-likely",
@@ -579,7 +527,7 @@
     {
       "id": "predicting",
       "title": "Predicting how many",
-      "stepType": "practice",
+      "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -601,13 +549,6 @@
             }
           },
           {
-            "type": "story",
-            "image": "/tiny/prob/phone-game.jpg",
-            "caption": "**A game app claims 40%.**",
-            "imageDescription": "A girl looking sceptically at a phone running a spin-to-win game with a 40% CHANCE TO WIN banner.",
-            "say": "Marcus plays one like it. He spins two hundred times."
-          },
-          {
             "type": "question",
             "caption": "An app claims you win on 15% of spins. Marcus spins 200 times. About how many wins should he expect?",
             "options": [
@@ -618,7 +559,7 @@
               },
               {
                 "label": "Exactly 30",
-                "feedback": "Close — but probability never promises an exact count."
+                "feedback": "Close, but probability never promises an exact count."
               },
               {
                 "label": "15",
@@ -629,7 +570,7 @@
                 "feedback": "15% of 200, not 15."
               }
             ],
-            "reveal": "0.15 × 200 = **30**. \"About 30\" — never exactly 30.",
+            "reveal": "0.15 × 200 = **30**. \"About 30\". Never exactly 30.",
             "concept": "expected-frequency",
             "level": "apply",
             "objective": "Predict how many times in N tries",
@@ -649,7 +590,7 @@
               {
                 "label": "There is not enough evidence to say.",
                 "correct": true,
-                "feedback": "Right — and being able to say that is the skill."
+                "feedback": "Right, and being able to say that is the skill."
               },
               {
                 "label": "Yes, 24 is less than 30.",
@@ -660,7 +601,7 @@
                 "feedback": "That is trust, not evidence."
               }
             ],
-            "reveal": "24/200 = 12%, against a claim of 15% — a gap of **3 percentage points** over 200 spins.\nOrdinary randomness could easily do that. We cannot accuse anyone yet.",
+            "reveal": "24/200 = 12%, against a claim of 15%. A gap of **3 percentage points** over 200 spins.\nOrdinary randomness could easily do that. We cannot accuse anyone yet.",
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Judge whether a gap is big enough to matter",
@@ -711,14 +652,6 @@
             "say": "Two dice, and a chance you worked out yourself. If we already know the answer, we can measure how far an honest experiment strays from it."
           },
           {
-            "type": "concept",
-            "explainer": {
-              "term": "You already know this one 🎲",
-              "text": "Seven is the most common roll in Monopoly, and this is why.",
-              "diagram": "prob-counted-truth"
-            }
-          },
-          {
             "type": "question",
             "commit": true,
             "caption": "30 rolls of two dice. How many 7s?",
@@ -730,7 +663,7 @@
                 "label": "Between 3 and 7"
               },
               {
-                "label": "Between 0 and 15 — it could be almost anything"
+                "label": "Between 0 and 15. It could be almost anything"
               },
               {
                 "label": "6, because dice are random"
@@ -757,7 +690,7 @@
               },
               {
                 "label": "The dice.",
-                "feedback": "You counted it yourself — 6 ways out of 36."
+                "feedback": "You counted it yourself. 6 ways out of 36."
               }
             ],
             "reveal": "Nothing is wrong. 3 is close to 5, and 30 rolls is a small experiment.",
@@ -767,7 +700,7 @@
             "figure": {
               "kind": "commitRecall",
               "fromTask": "lab-vary",
-              "fromBeat": 2,
+              "fromBeat": 1,
               "prefix": "You predicted"
             }
           },
@@ -776,24 +709,24 @@
             "caption": "Same dice. Same 30 rolls. **3, 7, 6.** Nothing changed between them. So why three different answers?",
             "options": [
               {
-                "label": "Thirty rolls is not enough for the dice to show their true pattern.",
-                "feedback": "Closer — but the pattern was there all along. It is the counting that wobbles."
+                "label": "30 rolls is too few to show the pattern",
+                "feedback": "Closer, but the pattern was there all along. It is the counting that wobbles."
               },
               {
-                "label": "One of the three runs must have been counted wrong somewhere.",
+                "label": "Each roll is separate",
+                "correct": true,
+                "feedback": "Nothing is broken. Results just vary. That is what randomness is."
+              },
+              {
+                "label": "One of the runs was counted wrong",
                 "feedback": "All three counts are real. That is the uncomfortable part."
               },
               {
-                "label": "The dice landed differently because we shook them differently each time.",
-                "feedback": "Same dice, same 30 rolls, same everything. Nothing outside the dice changed."
-              },
-              {
-                "label": "Each roll is separate, so each set of 30 comes out differently.",
-                "correct": true,
-                "feedback": "Nothing is broken. Results just vary — that is what randomness is."
+                "label": "We shook the dice differently",
+                "feedback": "Same dice, same 30 rolls. Nothing outside the dice changed."
               }
             ],
-            "reveal": "The dice never changed. Results just **vary**. That is not a fault — it is what randomness is.",
+            "reveal": "The dice never changed. Results just **vary**. That is not a fault. It is what randomness is.",
             "concept": "law-of-large-numbers",
             "level": "reason",
             "objective": "Explain why identical experiments differ",
@@ -834,7 +767,7 @@
               ],
               "diagram": "prob-ruler"
             },
-            "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100."
+            "teacherNote": "Do not let them write the range down as a rule. It is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100."
           }
         ]
       },
@@ -864,7 +797,7 @@
       "teacherKey": {
         "teaches": "Six ordered pairs make seven, so 30 rolls should give about five."
       },
-      "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100."
+      "teacherNote": "Do not let them write the range down as a rule. It is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100."
     },
     {
       "id": "lab-converge",
@@ -879,16 +812,8 @@
         "body": "The count error grows. The percentage error shrinks. Both are true.",
         "beats": [
           {
-            "type": "concept",
-            "explainer": {
-              "term": "Something odd 🤔",
-              "text": "At 120 rolls we were further from the expected count than in any 30-roll run, and closer to the expected percentage than any of them.",
-              "diagram": "prob-two-errors"
-            }
-          },
-          {
             "type": "story",
-            "caption": "Expected 200. Got 208. Off by 8 — the biggest miss all day. And 17.3% is sitting on the line.",
+            "caption": "Expected 200. Got 208. Off by 8, the biggest miss all day, and 17.3% is sitting right on the line.",
             "figure": {
               "kind": "dataTable",
               "cols": [
@@ -937,31 +862,31 @@
               ],
               "highlight": 4
             },
-            "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost."
+            "teacherNote": "Put the table up and stay quiet for five seconds. The highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost."
           },
           {
             "type": "question",
-            "caption": "Across the three 30-roll runs we missed by **1.67 on average**. At 120 rolls, by 3. At 1,200, by 8. But the percentage miss went **5.56 → 2.50 → 0.67**. How can both be true?",
+            "caption": "The count missed by MORE each time. The percentage missed by LESS. How can both be true?",
             "options": [
               {
-                "label": "The count grew, but the number of tries grew much faster.",
+                "label": "The later runs were luckier",
+                "feedback": "Luck has no direction. It did not decide to help later on."
+              },
+              {
+                "label": "The dice got more accurate",
+                "feedback": "Same dice all day. They cannot get better at being dice."
+              },
+              {
+                "label": "The tries grew faster than the misses",
                 "correct": true,
                 "feedback": "Exactly. Off by 8 in 1,200 matters far less than off by 2 in 30."
               },
               {
-                "label": "The dice became more accurate as they were rolled more.",
-                "feedback": "Same dice all day. They cannot get better at being dice."
-              },
-              {
-                "label": "The later runs happened to be luckier than the early ones.",
-                "feedback": "Luck has no direction. It did not decide to help later on."
-              },
-              {
-                "label": "One of the two measurements must have been worked out wrong.",
-                "feedback": "Check the table — both are right. That is what makes it worth explaining."
+                "label": "One measurement must be wrong",
+                "feedback": "Check the table. Both are right, which is what makes it worth explaining."
               }
             ],
-            "reveal": "Being off by 8 out of 1,200 matters far less than being off by 2 out of 30.\nRandomness does not **go away** — it stops **mattering**.",
+            "reveal": "Being off by 8 out of 1,200 matters far less than being off by 2 out of 30.\nRandomness does not **go away**. It stops **mattering**.",
             "concept": "law-of-large-numbers",
             "level": "reason",
             "objective": "Explain why more trials give a steadier estimate",
@@ -1035,7 +960,7 @@
       "teacherKey": {
         "teaches": "At 120 and 1,200 rolls the count error grows while the percentage error shrinks."
       },
-      "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost."
+      "teacherNote": "Put the table up and stay quiet for five seconds. The highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost."
     },
     {
       "id": "the-booth",
@@ -1050,13 +975,6 @@
         "body": "You choose the probability. Then you live with what it does.",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/prob/the-booth.jpg",
-            "caption": "**Your booth. Your number.**",
-            "imageDescription": "A school carnival at dusk: a hand-painted spin-to-win booth with a prize wheel, prize rack, cash tin and a queue of children.",
-            "say": "School carnival. Players pay a dollar to spin your wheel. You decide how much of it wins."
-          },
-          {
             "type": "concept",
             "explainer": {
               "term": "Your booth, your number 🎡",
@@ -1068,31 +986,31 @@
               ],
               "diagram": "prob-booth-math"
             },
-            "teacherNote": "If they set it at 50%, let them run it and lose the money — that teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective."
+            "teacherNote": "If they set it at 50%, let them run it and lose the money. That teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective."
           },
           {
             "type": "question",
-            "caption": "Your booth's model says it breaks even. Today's takings were not $0 — they never are. Run it every day for a year: **which number tells you what really happens?**",
+            "caption": "Your model said break even. Today did not. Which number is the booth?",
             "options": [
               {
-                "label": "Today's takings. That is real money that actually changed hands.",
-                "feedback": "It is real. It is also one day — run it again tomorrow and it lands somewhere else."
+                "label": "Today's takings. Real money moved.",
+                "feedback": "It is real. It is also one day. Run it again and it lands somewhere else."
               },
               {
-                "label": "Neither — a carnival booth is far too random to predict at all.",
-                "feedback": "You predicted it yourself. The model is what you set when you sized the slice."
-              },
-              {
-                "label": "The model. One day's takings are noise; the model is what the booth IS.",
+                "label": "The model. One day is just noise.",
                 "correct": true,
-                "feedback": "Right. You cannot control today. You set the long run, and that is the thing you own."
+                "feedback": "Right. You cannot control today. You set the long run, and that you own."
               },
               {
-                "label": "Today's takings, as long as you never change the size of the winning slice.",
-                "feedback": "Keeping the slice keeps the MODEL. It does nothing to steady one day's takings."
+                "label": "Neither. A booth is too random.",
+                "feedback": "You predicted it yourself when you sized the slice."
+              },
+              {
+                "label": "Today's takings, if the slice stays",
+                "feedback": "Keeping the slice keeps the MODEL. It does nothing to steady one day."
               }
             ],
-            "reveal": "Changing the probability does not change what happens **next**. It changes what happens **in the long run** — and that is the only part of a booth you actually control.",
+            "reveal": "Changing the probability does not change what happens **next**. It changes what happens **in the long run**, and that is the only part of a booth you actually control.",
             "concept": "expected-frequency",
             "level": "reason",
             "objective": "Separate the long-run model from one day's result",
@@ -1131,7 +1049,7 @@
       "conceptIds": [
         "expected-frequency"
       ],
-      "teacherNote": "If they set it at 50%, let them run it and lose the money — that teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective."
+      "teacherNote": "If they set it at 50%, let them run it and lose the money. That teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective."
     },
     {
       "id": "sealed-box",
@@ -1150,21 +1068,21 @@
             "caption": "Why does 1,000 trials give a steadier estimate than 10?",
             "options": [
               {
-                "label": "Because the spinner settles into its true setting once it has been spun enough times.",
-                "feedback": "The spinner never changes. It was the same on spin 1 as on spin 1,000."
+                "label": "More data is always better",
+                "feedback": "True but empty. Say WHY more is better."
               },
               {
-                "label": "Because more data is always better, and 1,000 is a hundred times more data than 10.",
-                "feedback": "True but empty — say *why* more is better. What does the extra data actually do?"
-              },
-              {
-                "label": "In 10 trials one odd result shifts the percentage by 10 whole points; in 1,000 it shifts it by 0.1.",
+                "label": "One odd result moves 10 far more",
                 "correct": true,
-                "feedback": "Each single trial has less power over the total. That is the whole mechanism."
+                "feedback": "In 10 spins it shifts the percentage by 10 points. In 1,000, by 0.1."
               },
               {
-                "label": "Because the high results and the low results cancel each other out, so what is left is the true setting.",
-                "feedback": "They do not cancel — nothing subtracts them. They get diluted by everything else."
+                "label": "The highs and lows cancel out",
+                "feedback": "They do not cancel. Nothing subtracts them. They get diluted."
+              },
+              {
+                "label": "The spinner settles down",
+                "feedback": "The spinner never changes. It was the same on spin 1 as on spin 1,000."
               }
             ],
             "reveal": "Each single trial has less power over the total. That is the whole mechanism.",
@@ -1185,13 +1103,6 @@
             }
           },
           {
-            "type": "story",
-            "caption": "Now we run it backwards. 🔒",
-            "say": "Until now I told you the spinner and you predicted the results. This time the spinner is in a sealed box.",
-            "image": "/tiny/prob/sealed-box.jpg",
-            "imageDescription": "A taped grey box on a classroom desk with a crank on one side, a hand on the crank."
-          },
-          {
             "type": "question",
             "caption": "You spun the sealed box 500 times and got 404 blue. What would you guess the hidden setting is?",
             "options": [
@@ -1201,7 +1112,7 @@
               },
               {
                 "label": "About 40% blue",
-                "feedback": "That is fewer than half — we got far more."
+                "feedback": "That is fewer than half. We got far more."
               },
               {
                 "label": "There is no way to guess.",
@@ -1213,7 +1124,7 @@
                 "feedback": "404 out of 500 is about 80%."
               }
             ],
-            "reveal": "404/500 ≈ **0.81**. Data first, model second — that is what statistics actually is.",
+            "reveal": "404/500 ≈ **0.81**. Data first, model second. That is what statistics actually is.",
             "concept": "experimental-probability",
             "level": "reason",
             "objective": "Infer a model from data",
@@ -1225,24 +1136,24 @@
           },
           {
             "type": "question",
-            "caption": "Jenna says the spinner is 50% blue. Devon says 80%. **Same evidence.** Which model explains it better?",
+            "caption": "Jenna says 50% blue. Devon says 80%. **Same evidence.** Whose model fits it better?",
             "options": [
               {
-                "label": "Devon — 50% predicts about 250, and we got 404.",
-                "correct": true,
-                "feedback": "Off by 4 versus off by more than 150."
+                "label": "Devon. 404 is nearer to 400.",
+                "feedback": "Correct, but thin. Nearer by how much, compared with what?"
               },
               {
-                "label": "Devon — 404 is nearer to 400.",
-                "feedback": "Correct, but thin. Nearer by **how much**, compared with what?"
-              },
-              {
-                "label": "Jenna — 50% is the safe guess.",
+                "label": "Jenna. 50% is the safe guess.",
                 "feedback": "Safe is not the same as supported."
               },
               {
+                "label": "Devon. 50% predicts 250; we got 404.",
+                "correct": true,
+                "feedback": "Off by 4 against off by 154. Nothing wobbled that far all day."
+              },
+              {
                 "label": "Both work equally well.",
-                "feedback": "One is off by 4, the other by 154."
+                "feedback": "One misses by 4, the other by 154."
               }
             ],
             "reveal": "Devon's model misses by **4**. Jenna's misses by **154**.\nNothing we watched all day wobbled anything like that far.",
@@ -1265,76 +1176,6 @@
                 }
               ]
             }
-          },
-          {
-            "type": "question",
-            "caption": "Would you make that guess after only **5** spins?",
-            "options": [
-              {
-                "label": "No — 5 spins is too few for the spinner to settle down properly.",
-                "feedback": "The spinner does not settle. Your *estimate* is what is too coarse."
-              },
-              {
-                "label": "No — 5 spins can only give 0%, 20%, 40%, 60%, 80% or 100%.",
-                "correct": true,
-                "feedback": "The tool is too blunt. How much evidence you have is part of the answer."
-              },
-              {
-                "label": "Yes — a guess is a guess, and 5 spins is still evidence.",
-                "feedback": "It is evidence. It is just nowhere near enough of it to name a setting."
-              },
-              {
-                "label": "Yes — if 4 of the 5 came up blue, that is 80% and matches.",
-                "feedback": "A 50% spinner gives 4-out-of-5 fairly often. You would be fooled regularly."
-              }
-            ],
-            "reveal": "**How much evidence you have is part of the answer**, not a detail.",
-            "concept": "evaluating-claims",
-            "level": "reason",
-            "objective": "Judge whether there is enough evidence",
-            "figure": {
-              "kind": "probLine",
-              "trail": [
-                0,
-                0.2,
-                0.4,
-                0.6,
-                0.8,
-                1
-              ],
-              "words": false
-            }
-          },
-          {
-            "type": "question",
-            "caption": "The booth you built takes money in the long run. Is it **fair**? And is it **dishonest**?",
-            "options": [
-              {
-                "label": "Fair, because every player chooses to hand over their own dollar.",
-                "feedback": "Choosing to play does not make the long-run outcome even."
-              },
-              {
-                "label": "Dishonest, because a booth that always wins in the end is a trick.",
-                "feedback": "Winning in the long run is unfair, not a lie. Those are different charges."
-              },
-              {
-                "label": "Not fair, but not dishonest — as long as the stated chance is true.",
-                "correct": true,
-                "feedback": "Both halves matter. The moment the sign lies, it stops being a game."
-              },
-              {
-                "label": "Fair and honest — it is a game, and games are allowed to be hard.",
-                "feedback": "The long run does favour the booth. That is worth naming out loud."
-              }
-            ],
-            "reveal": "Not fair in the mathematical sense — the long run favours the booth. But not dishonest either, **provided the sign tells the truth**.\nThe moment the sign says 40% and the wheel is really 28%, it stops being a game and becomes a lie.",
-            "concept": "evaluating-claims",
-            "level": "reason",
-            "objective": "Separate an unfair game from a dishonest one",
-            "figure": {
-              "kind": "probObject",
-              "object": "twoClaims"
-            }
           }
         ]
       },
@@ -1354,210 +1195,6 @@
         "teaches": "The hidden setting is 80 percent; 404 blue out of 500 reveals it."
       },
       "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab."
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick check",
-      "stepType": "checkpoint",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 4,
-      "instructions": "Five questions to see which parts are solid before the real thing.",
-      "theory": {
-        "title": "Quick check",
-        "body": "A fast check, not a teaching moment.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Which of these events has a probability closest to 1?",
-            "options": [
-              {
-                "label": "Snow falling in Miami, Florida, tomorrow afternoon",
-                "feedback": "Very close to 0."
-              },
-              {
-                "label": "Rolling a 7 on a fair six-sided die at your first try",
-                "feedback": "That is 0 — impossible. Closest to 0, not to 1."
-              },
-              {
-                "label": "Getting heads when you flip an ordinary fair coin",
-                "feedback": "0.5 — familiar is not the same as certain."
-              },
-              {
-                "label": "Rolling a number less than 6 on a fair six-sided die",
-                "correct": true,
-                "feedback": "5 out of 6 ≈ 0.83."
-              }
-            ],
-            "reveal": "Closest to 1 means **most likely**: 5/6 ≈ 0.83.",
-            "concept": "theoretical-probability",
-            "level": "recognize",
-            "objective": "Read probability as position on the 0–1 scale",
-            "figure": {
-              "kind": "probLine",
-              "words": true
-            }
-          },
-          {
-            "type": "question",
-            "caption": "A bag has 3 red, 5 blue and 2 green marbles. One is drawn without looking. What is P(not blue)?",
-            "options": [
-              {
-                "label": "5/10",
-                "correct": true,
-                "feedback": "3 red + 2 green = 5, out of 10."
-              },
-              {
-                "label": "3/10",
-                "feedback": "That is red only — green counts too."
-              },
-              {
-                "label": "7/10",
-                "feedback": "That is more marbles than there are non-blue ones."
-              },
-              {
-                "label": "2/10",
-                "feedback": "That is green only."
-              }
-            ],
-            "reveal": "Not blue = 3 red + 2 green = 5, out of 10. Or 1 − 5/10 = **5/10**.",
-            "concept": "theoretical-probability",
-            "level": "apply",
-            "objective": "Work out a probability by counting",
-            "figure": {
-              "kind": "countBag",
-              "balls": [
-                {
-                  "color": "red",
-                  "n": 3
-                },
-                {
-                  "color": "blue",
-                  "n": 5
-                },
-                {
-                  "color": "green",
-                  "n": 2
-                }
-              ],
-              "caption": "3 red · 5 blue · 2 green"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "A thumbtack is dropped 50 times. It lands point-up 18 times. What is the experimental probability of point-up?",
-            "options": [
-              {
-                "label": "0.64",
-                "feedback": "That is point-down."
-              },
-              {
-                "label": "0.36",
-                "correct": true,
-                "feedback": "18 ÷ 50 = 0.36."
-              },
-              {
-                "label": "1/2",
-                "feedback": "Two outcomes — but a thumbtack is not symmetric."
-              },
-              {
-                "label": "0.18",
-                "feedback": "Out of 50, not out of 100."
-              }
-            ],
-            "reveal": "18/50 = **0.36**. Two outcomes, but not equally likely — so use the data.",
-            "concept": "experimental-probability",
-            "level": "apply",
-            "objective": "Know when counting is not allowed",
-            "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life.",
-            "figure": {
-              "kind": "probLine",
-              "claim": 0.5,
-              "words": false
-            }
-          },
-          {
-            "type": "question",
-            "caption": "A helmet factory finds 1 in every 25 helmets fails its safety test. If they test 800 helmets this week, about how many should they expect to fail?",
-            "options": [
-              {
-                "label": "About 25",
-                "feedback": "25 is from the problem, not the answer."
-              },
-              {
-                "label": "Impossible to say",
-                "feedback": "Randomness does not mean we can say nothing."
-              },
-              {
-                "label": "About 32",
-                "correct": true,
-                "feedback": "1/25 × 800 = 32, and \"about\" is the honest word."
-              },
-              {
-                "label": "Exactly 32",
-                "feedback": "Probability predicts the center, not an exact count."
-              }
-            ],
-            "reveal": "1/25 × 800 = 32, so **about 32**. Not exactly 32.",
-            "concept": "expected-frequency",
-            "level": "apply",
-            "objective": "Predict how many times in N tries",
-            "figure": {
-              "kind": "probLine",
-              "claim": 0.04,
-              "valueLabel": "1 in 25"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "Maya flips a fair coin 6 times and gets 6 heads. What is the probability the 7th flip is heads?",
-            "options": [
-              {
-                "label": "Less than 1/2 — a tail is due",
-                "feedback": "How would the coin know?"
-              },
-              {
-                "label": "More than 1/2 — this coin likes heads",
-                "feedback": "The coin is fair. It has no preference."
-              },
-              {
-                "label": "1/7",
-                "feedback": "Nothing here divides by 7."
-              },
-              {
-                "label": "Exactly 1/2",
-                "correct": true,
-                "feedback": "The coin has no memory."
-              }
-            ],
-            "reveal": "The coin has no memory. Six heads in a row is unusual — about once in every 64 sets of six — but it changes **nothing** about the next flip.",
-            "concept": "independence",
-            "level": "reason",
-            "objective": "Resist the gambler's fallacy",
-            "figure": {
-              "kind": "coinRow",
-              "results": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-              ]
-            }
-          }
-        ]
-      },
-      "conceptIds": [
-        "theoretical-probability",
-        "experimental-probability",
-        "expected-frequency",
-        "independence"
-      ],
-      "teacherKey": {
-        "teaches": "A fast check of all four objectives before the final challenge."
-      },
-      "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life."
     },
     {
       "id": "two-companies",
@@ -1583,7 +1220,7 @@
             "caption": "After 20 plays, can you tell them apart?",
             "options": [
               {
-                "label": "No — both are 7 out of 20.",
+                "label": "No. Both are 7 out of 20.",
                 "correct": true,
                 "feedback": "At this much data they are indistinguishable."
               },
@@ -1630,24 +1267,24 @@
             "caption": "After 100 plays: GemSpin 38, LuckyDrop 31. **Now** can you tell them apart?",
             "options": [
               {
-                "label": "Yes — LuckyDrop is 31 against GemSpin's 38, so LuckyDrop is the one breaking its promise.",
-                "feedback": "This is the moment most people call it. Hold on — how big is a wobble of 7 in 100 plays?"
-              },
-              {
-                "label": "No — and running more plays will not separate them either, because it is all random.",
-                "feedback": "More plays is exactly what separates them. Randomness stops mattering as the count grows."
-              },
-              {
-                "label": "Not yet — a gap of 7 wins in 100 plays is about the size of an ordinary wobble.",
+                "label": "Not yet. 7 wins is an ordinary wobble.",
                 "correct": true,
                 "feedback": "Right. The gap has opened, but not far enough to mean anything yet."
               },
               {
-                "label": "Yes — GemSpin is at 38%, which is close enough to 40% to call it honest already.",
-                "feedback": "38% is close. But close on its own is not evidence until you know how close honest gets."
+                "label": "Yes. LuckyDrop is clearly worse.",
+                "feedback": "This is the moment most people call it, and they are guessing."
+              },
+              {
+                "label": "Yes. GemSpin is close enough to 40%.",
+                "feedback": "Close is not evidence until you know how close honest gets."
+              },
+              {
+                "label": "No. More plays will not separate them.",
+                "feedback": "More plays is exactly what separates them."
               }
             ],
-            "reveal": "38% and 31%. The gap has opened — and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**",
+            "reveal": "38% and 31%. The gap has opened, and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**",
             "figure": {
               "kind": "dataTable",
               "cols": [
@@ -1673,124 +1310,35 @@
             "type": "unplugged",
             "interaction": "prob-evidence-line",
             "say": "Both companies claimed the same thing. Put each one's 1,000 plays on the line, then see where honest 40% spinners actually landed.",
-            "teacherNote": "Do not let them guess the placement off the shape of the line — make them say the fraction out loud first. When the band appears, wait. The picture makes the verdict before you do."
+            "teacherNote": "Do not let them guess the placement off the shape of the line. Make them say the fraction out loud first. When the band appears, wait. The picture makes the verdict before you do."
           },
           {
             "type": "question",
-            "caption": "Honest 40% spinners missed by 9, 14 and 3 in 1,000 plays. Which result would be **surprising** if the claim were true?",
+            "caption": "You won 287 of 1,000. Which sentence can a manager NOT wave away?",
             "options": [
               {
-                "label": "Only GemSpin's.",
-                "feedback": "12 is an ordinary miss."
+                "label": "Your game is rigged.",
+                "feedback": "Where is your number? That is an opinion."
               },
               {
-                "label": "Both of them.",
-                "feedback": "Then what was the ruler for?"
+                "label": "287 is under 400, so you lied.",
+                "feedback": "True numbers, but no sense of how big an ordinary miss is."
               },
               {
-                "label": "Neither of them.",
-                "feedback": "Nothing we saw all day missed by 113."
-              },
-              {
-                "label": "Only LuckyDrop's.",
+                "label": "Honest misses were 9, 14, 3. Yours: 113.",
                 "correct": true,
-                "feedback": "GemSpin's miss of 12 is the size of an honest one. LuckyDrop's is 113."
+                "feedback": "A number, what the claim predicted, and how big an honest miss looks."
+              },
+              {
+                "label": "Missing by over 14 is impossible.",
+                "feedback": "You used the ruler, but three runs do not set a limit."
               }
             ],
-            "reveal": "GemSpin missed by **12** — the size of an honest miss. LuckyDrop missed by **113** — nothing we watched today, at any number of trials, wobbled that far.",
-            "concept": "evaluating-claims",
-            "level": "reason",
-            "objective": "Judge a claim against measured variation",
-            "figure": {
-              "kind": "probLine",
-              "claim": 0.4,
-              "band": [
-                0.386,
-                0.409
-              ]
-            }
-          },
-          {
-            "type": "story",
-            "image": "/tiny/prob/cousin-arcade.jpg",
-            "caption": "**Your cousin has $20.**",
-            "imageDescription": "A small boy in an arcade holding out a folded twenty-dollar note in both hands, looking up hopefully.",
-            "say": "He wants to spend it on one of these two games, and he is asking you which."
-          },
-          {
-            "type": "question",
-            "caption": "Your younger cousin has $20 for one of these games. Which do you tell them to play — and would you have said the same after only 20 plays?",
-            "options": [
-              {
-                "label": "GemSpin — and no, after 20 plays I could not have told.",
-                "correct": true,
-                "feedback": "The data that separated them did not exist yet."
-              },
-              {
-                "label": "GemSpin — and yes, I would have known straight away.",
-                "feedback": "After 20 plays both showed 7 wins."
-              },
-              {
-                "label": "LuckyDrop — it's due a good run.",
-                "feedback": "The game has no memory."
-              },
-              {
-                "label": "Neither — it's all random.",
-                "feedback": "You have measured what honest looks like. Use it."
-              }
-            ],
-            "reveal": "GemSpin. And after 20 plays the honest answer was **\"I don't know yet\"** — the data that separated them did not exist.",
-            "concept": "evaluating-claims",
-            "level": "reason",
-            "objective": "Judge a claim against measured variation",
-            "figure": {
-              "kind": "probLine",
-              "claim": 0.4,
-              "band": [
-                0.386,
-                0.409
-              ],
-              "marks": [
-                {
-                  "at": 0.412,
-                  "label": "GemSpin",
-                  "tone": "good"
-                },
-                {
-                  "at": 0.287,
-                  "label": "LuckyDrop",
-                  "tone": "bad"
-                }
-              ]
-            }
-          },
-          {
-            "type": "question",
-            "caption": "Which sentence could you say to LuckyDrop that a manager could not wave away?",
-            "options": [
-              {
-                "label": "Across 1,000 plays you won 287 times, not the 400 a 40% claim predicts. That is 113 short of what you advertise, which proves you rigged the game.",
-                "feedback": "Strong numbers — but \"proves you rigged it\" is more than the data can carry. You can show the claim is unsupported, not that someone cheated."
-              },
-              {
-                "label": "Across 1,000 plays you won 287 times. A 40% claim predicts 400, and honest 40% spinners missed by 9, 14 and 3 — so 113 is far more than chance explains.",
-                "correct": true,
-                "feedback": "That is the one. A number, what the claim predicted, and how big an honest miss looks."
-              },
-              {
-                "label": "Across 1,000 plays you won 287 times, so your real win rate is 28.7%. Your sign says 40%, so the sign is false and you have to take it down.",
-                "feedback": "True arithmetic, but no sense of scale. A manager will ask how close 28.7% has to be, and you have no answer ready."
-              },
-              {
-                "label": "Honest 40% spinners missed by 9, 14 and 3. You missed by 113, so any game missing by more than 14 is impossible for an honest company.",
-                "feedback": "You used the ruler — but three runs do not set a limit. 113 is far beyond them; that does not make 15 impossible."
-              }
-            ],
-            "reveal": "Evidence can show a claim **is not supported**. It cannot prove somebody lied.\nThat is not being soft — it is what the evidence actually lets you say, and it is the stronger sentence.",
+            "reveal": "Evidence can show a claim **is not supported**. It cannot prove somebody lied.\nThat is not being soft. It is what the evidence actually lets you say, and it is the stronger sentence.",
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "State a conclusion the evidence supports",
-            "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold.",
+            "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\". Never upgrade it to \"significant\", and never give a threshold.",
             "figure": {
               "kind": "probLine",
               "claim": 0.4,
@@ -1812,7 +1360,7 @@
             "caption": "At the very start you decided about your captain's coin. What would you say **now**?",
             "options": [
               {
-                "label": "Use it — coins are always fair.",
+                "label": "Use it. Coins are always fair.",
                 "feedback": "Some coins are not. You just cannot tell from 8 tosses."
               },
               {
@@ -1825,11 +1373,11 @@
                 "feedback": "And now you can say how much would be."
               },
               {
-                "label": "Still don't use it — 7 heads is too many.",
+                "label": "Still don't use it. 7 heads is too many.",
                 "feedback": "Unusual, yes. But how big is an ordinary miss in 8 tosses?"
               }
             ],
-            "reveal": "7 heads in 8 tosses from a fair coin is unusual, and nowhere near impossible. To judge a coin you would want **hundreds** of tosses.\nAt the start, the strongest answer was \"I need more information\" — and now you can say **how much** information, and **why**.",
+            "reveal": "7 heads in 8 tosses from a fair coin is unusual, and nowhere near impossible. To judge a coin you would want **hundreds** of tosses.\nAt the start, the strongest answer was \"I need more information\", and now you can say **how much** information, and **why**.",
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-coin",
@@ -1894,7 +1442,7 @@
       "teacherKey": {
         "teaches": "GemSpin misses by 12, LuckyDrop by 113, against honest misses of 9, 14 and 3."
       },
-      "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold."
+      "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\". Never upgrade it to \"significant\", and never give a threshold."
     },
     {
       "id": "report-card",
@@ -1903,7 +1451,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "Your report card — and one question you cannot answer yet.",
+      "instructions": "Your report card, and one question you cannot answer yet.",
       "theory": {
         "title": "What you can do now",
         "body": "Four things you can do, and one you cannot.",
@@ -1943,27 +1491,12 @@
               "text": "Four things you can do now that you could not do an hour ago.",
               "diagram": "prob-recap"
             },
-            "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop — do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
-          },
-          {
-            "type": "story",
-            "caption": "One last thing before you go.",
-            "say": "I flip a coin and roll a die at the same time. What is the chance of heads AND a 6?",
-            "image": "/tiny/prob/coin-and-die.jpg",
-            "imageDescription": "A silver coin and a single die side by side on a dark table, lit dramatically."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "You know both halves 🎲",
-              "text": "You know each chance on its own. Joining them is the part you cannot do yet.",
-              "diagram": "prob-combine"
-            }
+            "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop. Do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
           },
           {
             "type": "cliffhanger",
             "caption": "Remember GemSpin? 40% per spin. What is the chance your cousin wins **twice in a row**?",
-            "say": "That question is worth real money — and right now, you cannot answer it. Next time, you will.",
+            "say": "That question is worth real money, and right now, you cannot answer it. Next time, you will.",
             "figure": {
               "kind": "probObject",
               "object": "coinAndDie",
@@ -1975,7 +1508,7 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop — do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
+      "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop. Do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
     }
   ]
 }

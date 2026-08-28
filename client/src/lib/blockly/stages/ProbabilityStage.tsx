@@ -349,7 +349,7 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     </button>
   ) : (
     <span className="font-extrabold" style={{ fontSize: 14, color: PB.ink }}>
-      {up} up out of {total} — that is {pct(up, total)}. Two outcomes, and not a 50–50 split.
+      {up} up out of {total}, that is {pct(up, total)}. Two outcomes, and not a 50-50 split.
     </span>
   );
 
@@ -682,7 +682,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   const headline = !picked
     ? "Which sum will come up most? Back one."
     : busy
-      ? raceUpTo < 25 ? `${raceUpTo} rolls in — too early to call` : crowned ? `${crowned} is out in front` : "too close to call"
+      ? raceUpTo < 25 ? `${raceUpTo} rolls in, too early to call` : crowned ? `${crowned} is out in front` : "too close to call"
       : lastPaid === null
         ? `You backed ${picked}`
         : lastPaid
@@ -695,7 +695,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     </span>
   ) : !picked ? (
     <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.blue, maxWidth: 440 }}>
-      Tap a sum to back it. You counted the odds — now bet on them.
+      Tap a sum to back it. You counted the odds, now bet on them.
     </span>
   ) : (
     <>
@@ -830,7 +830,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                  of text in a 470px viewBox, clipped at BOTH ends at every metric */
               <g>
                 <text x={VB.w / 2} y={638} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
-                  Three so far. Careful —
+                  Three so far. Careful:
                 </text>
                 <text x={VB.w / 2} y={676} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
                   rolling a 2 then a 5 is a different roll from a 5 then a 2.
@@ -931,7 +931,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
 
             <rect x={608} y={512} width={281} height={116} rx={20} fill={PB.card} stroke={raceUpTo ? "#2563eb" : PB.line} strokeWidth={4} />
             <text x={748} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>
-              SUM {picked ?? "—"} THIS RACE
+              SUM {picked ?? "?"} THIS RACE
             </text>
             <text x={748} y={602} textAnchor="middle" fontSize={26} fontWeight={900} fill={raceUpTo ? "#2563eb" : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>
               {raceUpTo ? `${myCount} of ${raceUpTo.toLocaleString()}` : "not raced yet"}
@@ -1422,7 +1422,7 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
       actions={
         done ? (
           <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 420 }}>
-            {blue} blue out of {trials}. The box never opens — what do you think is inside?
+            {blue} blue out of {trials}. The box never opens. What do you think is inside?
           </span>
         ) : (
           <button
@@ -1593,7 +1593,7 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
               </div>
             ))}
           </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: PB.sub }}>Not zero — and not a hundred.</span>
+          <span style={{ fontSize: 11, fontWeight: 800, color: PB.sub }}>Not zero, and not a hundred.</span>
         </div>
       ) : null}
     </SceneShell>
