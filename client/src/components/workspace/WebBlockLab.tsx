@@ -146,7 +146,18 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
       toolbox: resolveWebToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       trashcan: true,
       grid: { spacing: 26, length: 2, colour: "rgba(124,77,255,0.14)", snap: true },
-      zoom: { controls: false, wheel: false, pinch: false, startScale: 1, minScale: 1, maxScale: 1 },
+      // Zoom is REAL here (unlike the K-2 AppLab canvas, which stays locked at 1):
+      // by step 11 the program is three hats wide and taller than the canvas, so a
+      // child on a laptop cannot see their own code. pinch = trackpad, ctrl/cmd+wheel
+      // zooms while a plain wheel still scrolls (move.wheel stays true). Floor 0.4 fits
+      // the finished planner; ceiling 1.3 so a mis-pinch cannot blow a block up past
+      // the drop targets.
+      // controls stays FALSE deliberately: Blockly's own +/-/centre pad is drawn from
+      // sprites.png on blockly-demo.appspot.com (no `media` path is set anywhere in
+      // this app), so those buttons render INVISIBLE offline / behind a school
+      // firewall. The header's − ＋ ⤢ buttons below are app-styled, always visible,
+      // and drive the same API.
+      zoom: { controls: false, wheel: true, pinch: true, startScale: 1, minScale: 0.4, maxScale: 1.3, scaleSpeed: 1.15 },
       move: { scrollbars: true, drag: true, wheel: true },
       sounds: false,
     });
@@ -292,7 +303,7 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
         {checkMsg ? (
           <span className={"text-xs font-semibold " + (checkMsg.ok ? "text-emerald-600" : "text-amber-600")}>{checkMsg.text}</span>
         ) : (
-          <span className="text-xs text-slate-400">drag blocks — the real code writes itself</span>
+          <span className="text-xs text-slate-400 min-w-0 truncate">drag blocks — the real code writes itself</span>
         )}
         <div className="ml-auto flex items-center gap-2">
           {teacherKeyAllowed && (teacherSolutionBlocks || teacherKey?.teaches) && (
@@ -361,7 +372,39 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
         </div>
       </div>
       <div className="flex-1 min-h-0 flex relative">
-        <div ref={containerRef} className="flex-1 min-w-0" />
+        <div className="flex-1 min-w-0 relative">
+          <div ref={containerRef} className="w-full h-full" />
+          {/* Zoom pad, floated over the canvas top-right (NOT in the header strip):
+              it belongs to the thing it acts on, and the strip is already full at
+              laptop widths. Blockly's own controls stay off — they are drawn from
+              sprites.png on blockly-demo.appspot.com, so they render invisible
+              offline / behind a school firewall. */}
+          <div className="absolute top-2 right-2 z-20 flex items-center rounded-lg overflow-hidden bg-white/95 border border-slate-200 shadow-sm">
+            <button
+              onClick={() => wsRef.current?.zoomCenter(-1)}
+              title="Zoom out"
+              aria-label="Zoom out"
+              className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100"
+            >
+              −
+            </button>
+            <button
+              onClick={() => wsRef.current?.zoomCenter(1)}
+              title="Zoom in"
+              aria-label="Zoom in"
+              className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100 border-l border-slate-200"
+            >
+              +
+            </button>
+            <button
+              onClick={() => wsRef.current?.zoomToFit()}
+              title="Fit all your blocks on screen"
+              aria-label="Fit all your blocks on screen"
+              className="text-[11px] font-bold px-2.5 h-8 text-slate-600 hover:bg-slate-100 border-l border-slate-200"
+            >
+              Fit
+            </button>
+          </div>
         {/* One-time canvas onboarding: teach the drawer→drag mechanic that the
             lessons never show. Auto-hides once the first block is placed. */}
         {childBlocks === 0 && !tipDismissed && (
@@ -371,6 +414,7 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
             <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2 py-0.5 rounded-md" style={{ color: "#7e22ce", background: "#f3e8ff" }}>Got it</button>
           </div>
         )}
+        </div>
         {showCode && (
           <div ref={codeScrollRef} className="w-80 shrink-0 border-l border-slate-200 overflow-auto bg-[#1e1e2e] text-[11px] leading-[1.55] font-mono py-2">
             {codeFiles.map((f) => (

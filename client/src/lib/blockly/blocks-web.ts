@@ -105,8 +105,13 @@ webGenerator.forBlock["web_page"] = (b: Blk) => {
 
 container("web_add_form", "📝  add-a-task form", COLOR_HTML, (inner) => `<form id="add-form" class="add-row">\n${inner}</form>\n`);
 stmt(
+  // The editable field on this block is the PLACEHOLDER, i.e. the grey hint that
+  // disappears when you type. Labelled "text box to type in", children read the
+  // field as the box's CONTENT and put their own first task there — so the
+  // shipped app opens looking pre-filled while the list is empty, and pressing
+  // Add (correctly) does nothing. Naming the field fixes the misread.
   "web_text_box",
-  "⌨️  text box to type in",
+  "⌨️  text box, grey hint says",
   COLOR_HTML,
   (b) => `<input id="new-item" placeholder="${esc((b.getFieldValue("PH") as string) || "Add something to do…")}" autocomplete="off" />\n`,
   { name: "PH", def: "Add something to do…" },
@@ -124,6 +129,39 @@ stmt("web_task_list", "📋  empty task list", COLOR_HTML, () => `<ul id="list">
 // The script hat pre-declares the three handles the child's blocks use, then
 // nests their behavior. De-indent one level so the top-level handler sits flush
 // while the event body stays indented.
+/** The helper `web_remember` calls. Emitted into the script prelude ONLY when
+ *  that block is on the canvas, so a planner without it ships zero dead code.
+ *  Lives in the prelude (like the list/form/box handles) because it is plumbing
+ *  the child does not author: their block is the one honest line, `remember();`.
+ *  Format is JSON, matching what the `web-storage` concept card teaches, and the
+ *  key carries the planner title so two shipped planners cannot collide (every
+ *  file:// page shares ONE storage bucket). try/catch because a browser opening
+ *  a local file may refuse storage outright (Safari does): the planner then runs
+ *  exactly as before, it just cannot remember. In the phone preview the sandbox
+ *  has no allow-same-origin, so this catch is what keeps `preview_ok` green. */
+const REMEMBER_HELPER =
+  `// remember(): save the list in this browser, and put it back next time.\n` +
+  `// Storage holds text only, so the list travels as JSON.\n` +
+  `function remember() {\n` +
+  `  const KEY = "planner:{planner_title}";\n` +
+  `  try {\n` +
+  `    JSON.parse(localStorage.getItem(KEY) || "[]").forEach(function (task) {\n` +
+  `      const li = document.createElement("li");\n` +
+  `      li.textContent = task.text;\n` +
+  `      if (task.done) li.className = "done";\n` +
+  `      list.appendChild(li);\n` +
+  `    });\n` +
+  `    new MutationObserver(function () {\n` +
+  `      const tasks = Array.from(list.children).map(function (li) {\n` +
+  `        return { text: li.textContent, done: li.classList.contains("done") };\n` +
+  `      });\n` +
+  `      localStorage.setItem(KEY, JSON.stringify(tasks));\n` +
+  `    }).observe(list, { childList: true, subtree: true, attributes: true });\n` +
+  `  } catch (e) {\n` +
+  `    // this browser will not let a local file save. The planner still works.\n` +
+  `  }\n` +
+  `}\n\n`;
+
 Blockly.Blocks["web_script"] = {
   init(this: Blk) {
     this.appendDummyInput().appendField("🧠  script.js");
@@ -133,10 +171,12 @@ Blockly.Blocks["web_script"] = {
 };
 webGenerator.forBlock["web_script"] = (b: Blk) => {
   const body = webGenerator.statementToCode(b, "BODY").replace(/^ {2}/gm, "");
+  const remembers = b.getDescendants(false).some((d) => d.type === "web_remember");
   return (
     `const list = document.getElementById("list");\n` +
     `const form = document.getElementById("add-form");\n` +
     `const box = document.getElementById("new-item");\n\n` +
+    (remembers ? REMEMBER_HELPER : "") +
     body
   );
 };
@@ -144,6 +184,11 @@ webGenerator.forBlock["web_script"] = (b: Blk) => {
 container("web_on_add", "▶  when the Add form is sent", COLOR_JS, (inner) => `form.addEventListener("submit", function (e) {\n${inner}});\n`);
 stmt("web_stop_reload", "🚫  stop the page reloading", COLOR_JS, () => `e.preventDefault();\n`);
 stmt("web_get_typed", "📥  get what they typed", COLOR_JS, () => `const text = box.value;\n`);
+// A guard clause. Without it, pressing Add on an empty box appends a BLANK row
+// — and because the text box carries a placeholder, the box LOOKS filled, so a
+// blank row is the very first thing a child (and a teacher) sees. `return`
+// leaves the handler early, so nothing after it runs.
+stmt("web_skip_empty", "🙈  if the box is empty, stop", COLOR_JS, () => `if (text === "") return;\n`);
 stmt("web_make_row", "🆕  make a new task row", COLOR_JS, () => `const li = document.createElement("li");\n`);
 stmt("web_put_words", "✍️  put the words in the row", COLOR_JS, () => `li.textContent = text;\n`);
 stmt("web_add_to_list", "➕  add the row to the list", COLOR_JS, () => `list.appendChild(li);\n`);
@@ -151,6 +196,10 @@ stmt("web_clear_box", "🧹  clear the box", COLOR_JS, () => `box.value = "";\n`
 // Cross-off via EVENT DELEGATION on the list, so it works for both the rows the
 // student adds later AND any row already on the page. Goes at the top level of
 // script.js (a sibling of the Add handler).
+// The ship-it payoff: without this, a planner forgets every task the moment it
+// is closed, so the app a child downloads is a demo, not a planner. One line,
+// because the prelude carries the helper (see REMEMBER_HELPER).
+stmt("web_remember", "💾  remember my tasks after I close it", COLOR_JS, () => `remember();\n`);
 stmt(
   "web_cross_off",
   "☑️  let a tap cross off a task",
@@ -294,11 +343,13 @@ const CAT_JS = {
     { kind: "block", type: "web_on_add" },
     { kind: "block", type: "web_stop_reload" },
     { kind: "block", type: "web_get_typed" },
+    { kind: "block", type: "web_skip_empty" },
     { kind: "block", type: "web_make_row" },
     { kind: "block", type: "web_put_words" },
     { kind: "block", type: "web_add_to_list" },
     { kind: "block", type: "web_clear_box" },
     { kind: "block", type: "web_cross_off" },
+    { kind: "block", type: "web_remember" },
   ],
 };
 

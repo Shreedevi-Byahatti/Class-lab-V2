@@ -332,6 +332,12 @@
         ]
       },
       {
+        "id": "remember-tasks",
+        "conceptIds": [
+          "web-storage"
+        ]
+      },
+      {
         "id": "ship-it",
         "conceptIds": [
           "shipping-an-app"

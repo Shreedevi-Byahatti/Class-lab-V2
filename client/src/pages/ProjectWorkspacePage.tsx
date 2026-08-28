@@ -884,7 +884,11 @@ export function ProjectWorkspacePage() {
           language: f.language,
           text: project?.codeBuffers[f.name] ?? "",
         }));
-        const doc = assembleDoc(webFiles);
+        // shim:false — a shipped app is the CHILD's code, not an instrumented
+        // preview. With it, every downloaded planner carried ClassLab's
+        // postMessage shim and a monkey-patched console, dead weight the moment
+        // the file is opened outside the iframe.
+        const doc = assembleDoc(webFiles, { shim: false });
         const blob = new Blob([doc], { type: "text/html" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");

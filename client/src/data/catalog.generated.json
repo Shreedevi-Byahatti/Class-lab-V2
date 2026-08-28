@@ -679,18 +679,19 @@
       "title": "Build Your Planner 🧩",
       "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No code to write.",
       "ageBand": "5-7",
-      "estimatedMinutes": 50,
+      "estimatedMinutes": 60,
       "thumbnail": "/demo/planner/ob-one-planner.webp",
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 13,
       "concepts": [
         "css-styling",
         "dom-events",
         "html-structure",
         "shipping-an-app",
-        "web-app-anatomy"
+        "web-app-anatomy",
+        "web-storage"
       ],
       "memberships": [
         {
@@ -872,6 +873,11 @@
     },
     "web-app-anatomy": {
       "title": "What an App Is Made Of",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "web-storage": {
+      "title": "Remembering with Storage",
       "category": "engineering",
       "level": "basic"
     }
