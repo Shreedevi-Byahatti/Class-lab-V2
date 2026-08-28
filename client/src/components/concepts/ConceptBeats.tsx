@@ -10,7 +10,7 @@ import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/q
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
-import { Spinner8, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
+import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
@@ -31,6 +31,8 @@ import { ROBO_JR_SCENES } from "./roboJrScenes";
  *  back closed a cycle, and the spread evaluated before that module had
  *  initialised. Every probability diagram silently became undefined and the page
  *  went white. Typecheck passed on it. */
+const SUB = "#475069";
+
 const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
@@ -1096,6 +1098,40 @@ function DataTableFig({ cols, rows, caption, highlight }: { cols: string[]; rows
  *  Grade-7 one about judging corporate claims. Drawn rather than generated, for
  *  the same reason everything else in this lesson is: the subject is counting,
  *  and a diffusion model cannot count. */
+/** A bag of countable objects. The question asks HOW MANY, so the picture has to
+ *  be countable — the same rule that makes the pizza get cut in code rather than
+ *  illustrated (`FractionDiagrams.tsx:51`). An image model asked for four reds
+ *  returns six. */
+function CountBagFig({ balls, caption }: { balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }) {
+  const FILL = { red: "#dc2626", blue: "#2563eb", green: "#15803d", yellow: "#d9a012" } as const;
+  const flat = balls.flatMap((b) => Array.from({ length: b.n }, () => b.color));
+  const cols = Math.min(6, Math.max(5, Math.ceil(flat.length / 2)));
+  const R = 16, GAP = 9;
+  const rows = Math.ceil(flat.length / cols);
+  const W = cols * (R * 2 + GAP) + GAP + 30;
+  const H = rows * (R * 2 + GAP) + GAP + 40 + (caption ? 20 : 0);
+  return (
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W, display: "block", margin: "0 auto" }}
+         role="img" aria-label={balls.map((b) => `${b.n} ${b.color}`).join(", ")}>
+      <rect x={5} y={13} width={W - 10} height={H - (caption ? 36 : 16) - 13} rx={20} fill="#f6f2e8" stroke="#b08a5a" strokeWidth={3} />
+      <path d={`M${W / 2 - 34} 15 q34 -17 68 0`} fill="none" stroke="#b08a5a" strokeWidth={3} />
+      {flat.map((c, i) => {
+        const cx = 15 + GAP + R + (i % cols) * (R * 2 + GAP);
+        const cy = 30 + GAP + R + Math.floor(i / cols) * (R * 2 + GAP);
+        return (
+          <g key={i}>
+            <circle cx={cx} cy={cy} r={R} fill={FILL[c]} />
+            <circle cx={cx - R * 0.34} cy={cy - R * 0.36} r={R * 0.26} fill="#ffffff" opacity={0.42} />
+          </g>
+        );
+      })}
+      {caption ? (
+        <text x={W / 2} y={H - 6} textAnchor="middle" fontSize={12.5} fontWeight={800} fill={SUB}>{caption}</text>
+      ) : null}
+    </svg>
+  );
+}
+
 function ProbObjectFig({ object, label }: { object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie" | "spinner8"; label?: string }) {
   const art = (() => {
     // The spinner three questions in a row ask about. Compact variant: legend
@@ -1211,6 +1247,23 @@ export function QuestionFigure({ figure, compact, projectId }: { figure: NonNull
   if (figure.kind === "coinRow") return <CoinRowFig results={figure.results} />;
   if (figure.kind === "dataTable") return <DataTableFig cols={figure.cols} rows={figure.rows} caption={figure.caption} highlight={figure.highlight} />;
   if (figure.kind === "probObject") return <ProbObjectFig object={figure.object} label={figure.label} />;
+  if (figure.kind === "probLine") {
+    return (
+      <div style={{ width: "100%", maxWidth: 470, margin: "0 auto" }}>
+        <ProbLine
+          value={figure.value}
+          valueLabel={figure.valueLabel}
+          claim={figure.claim}
+          band={figure.band}
+          trail={figure.trail}
+          marks={figure.marks}
+          words={figure.words}
+          state={figure.value != null ? "set" : "empty"}
+        />
+      </div>
+    );
+  }
+  if (figure.kind === "countBag") return <CountBagFig balls={figure.balls} caption={figure.caption} />;
   if (figure.kind === "commitRecall") return <CommitRecallFig projectId={projectId} fromTask={figure.fromTask} fromBeat={figure.fromBeat} prefix={figure.prefix} />;
   // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
   const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;

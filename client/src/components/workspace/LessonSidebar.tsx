@@ -179,7 +179,8 @@ export type LessonTheoryBeat = {
     | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" }
     /* Probability kit (G7) — schema.ts is the contract these mirror. */
     | { kind: "coinRow"; results: boolean[] }
-    | { kind: "probScale"; mark?: { at: number; label: string } }
+    | { kind: "probLine"; value?: number; valueLabel?: string; claim?: number; band?: [number, number]; trail?: number[]; marks?: { at: number; label: string; tone?: "good" | "bad" }[]; words?: boolean }
+    | { kind: "countBag"; balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }
     | { kind: "dataTable"; cols: string[]; rows: string[][]; caption?: string; highlight?: number }
     | { kind: "probObject"; object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie" | "spinner8"; label?: string }
     | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string };

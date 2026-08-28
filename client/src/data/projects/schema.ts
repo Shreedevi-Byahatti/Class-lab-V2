@@ -1054,6 +1054,34 @@ const TheoryFigure = z.union([
     object: z.enum(["cap", "sealedBox", "twoClaims", "coinAndDie", "spinner8"]),
     label: z.string().max(60).optional(),
   }),
+  /* The lesson's 0-to-1 line, above a question. It shows the CLAIM or the
+     EVIDENCE — never the answer, or the figure does the question's job for it.
+     `band` is an honest-variation range; `marks` compares named results. */
+  z.object({
+    kind: z.literal("probLine"),
+    value: z.number().min(0).max(1).optional(),
+    valueLabel: z.string().max(24).optional(),
+    claim: z.number().min(0).max(1).optional(),
+    band: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional(),
+    trail: z.array(z.number().min(0).max(1)).max(8).optional(),
+    marks: z.array(z.object({
+      at: z.number().min(0).max(1),
+      label: z.string().max(28),
+      tone: z.enum(["good", "bad"]).optional(),
+    })).max(4).optional(),
+    words: z.boolean().optional(),
+  }),
+  /* Countable objects in a bag. The maths depends on HOW MANY, so the picture is
+     drawn from the counts rather than described — the same reason the pizza is
+     cut in code (`FractionDiagrams.tsx`). */
+  z.object({
+    kind: z.literal("countBag"),
+    balls: z.array(z.object({
+      color: z.enum(["red", "blue", "green", "yellow"]),
+      n: z.number().int().min(0).max(12),
+    })).min(1).max(4),
+    caption: z.string().max(60).optional(),
+  }),
   z.object({
     kind: z.literal("commitRecall"),
     fromTask: z.string().min(1),

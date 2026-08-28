@@ -116,7 +116,16 @@
             "reveal": "A coin has no memory. Four losses in a row is unusual, and it changes **nothing** about the next toss.",
             "concept": "independence",
             "level": "reason",
-            "objective": "Recognise that past results do not change the next one"
+            "objective": "Recognise that past results do not change the next one",
+            "figure": {
+              "kind": "coinRow",
+              "results": [
+                false,
+                false,
+                false,
+                false
+              ]
+            }
           },
           {
             "type": "question",
@@ -143,7 +152,13 @@
             "reveal": "Two out of ten is not 40%. But ten spins is a very small amount of evidence.\nNot knowing **yet** is the right answer — today you learn how to find out.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Recognise when there is not enough evidence to decide"
+            "objective": "Recognise when there is not enough evidence to decide",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.4,
+              "value": 0.2,
+              "valueLabel": "2 of 10"
+            }
           },
           {
             "type": "concept",
@@ -273,7 +288,21 @@
             "reveal": "4 favorable out of 8 possible. 4/8 = **1/2**.",
             "concept": "theoretical-probability",
             "level": "apply",
-            "objective": "Work out a probability by counting"
+            "objective": "Work out a probability by counting",
+            "figure": {
+              "kind": "countBag",
+              "balls": [
+                {
+                  "color": "red",
+                  "n": 4
+                },
+                {
+                  "color": "blue",
+                  "n": 4
+                }
+              ],
+              "caption": "4 red · 4 blue"
+            }
           },
           {
             "type": "question",
@@ -300,7 +329,11 @@
             "reveal": "The favorable outcomes are always **part of** the total, so the top can never beat the bottom.\nAbove 1 would mean something happens more often than always.",
             "concept": "theoretical-probability",
             "level": "reason",
-            "objective": "Know the bounds of a probability"
+            "objective": "Know the bounds of a probability",
+            "figure": {
+              "kind": "probLine",
+              "words": true
+            }
           }
         ]
       },
@@ -516,7 +549,12 @@
             "reveal": "12 ÷ 80 = **0.15**. A bottle is nothing like symmetric, so there was never a reason to guess 1/2 — you have to flip it and count.",
             "concept": "experimental-probability",
             "level": "apply",
-            "objective": "Compute an experimental probability from data"
+            "objective": "Compute an experimental probability from data",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.5,
+              "words": false
+            }
           }
         ]
       },
@@ -594,7 +632,11 @@
             "reveal": "0.15 × 200 = **30**. \"About 30\" — never exactly 30.",
             "concept": "expected-frequency",
             "level": "apply",
-            "objective": "Predict how many times in N tries"
+            "objective": "Predict how many times in N tries",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.15
+            }
           },
           {
             "type": "question",
@@ -622,7 +664,13 @@
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Judge whether a gap is big enough to matter",
-            "teacherNote": "Do not resolve \"did the app lie?\". The discomfort is the transition into the Lab. If they say yes, ask how far off 24 is from 30 compared with how many spins were done."
+            "teacherNote": "Do not resolve \"did the app lie?\". The discomfort is the transition into the Lab. If they say yes, ask how far off 24 is from 30 compared with how many spins were done.",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.15,
+              "value": 0.12,
+              "valueLabel": "24 of 200"
+            }
           },
           {
             "type": "concept",
@@ -748,7 +796,32 @@
             "reveal": "The dice never changed. Results just **vary**. That is not a fault — it is what randomness is.",
             "concept": "law-of-large-numbers",
             "level": "reason",
-            "objective": "Explain why identical experiments differ"
+            "objective": "Explain why identical experiments differ",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Run",
+                "Rolls",
+                "7s"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "30",
+                  "3"
+                ],
+                [
+                  "2",
+                  "30",
+                  "7"
+                ],
+                [
+                  "3",
+                  "30",
+                  "6"
+                ]
+              ]
+            }
           },
           {
             "type": "concept",
@@ -891,7 +964,32 @@
             "reveal": "Being off by 8 out of 1,200 matters far less than being off by 2 out of 30.\nRandomness does not **go away** — it stops **mattering**.",
             "concept": "law-of-large-numbers",
             "level": "reason",
-            "objective": "Explain why more trials give a steadier estimate"
+            "objective": "Explain why more trials give a steadier estimate",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Rolls",
+                "Off by (count)",
+                "Off by (pts)"
+              ],
+              "rows": [
+                [
+                  "30 ×3 avg",
+                  "1.67",
+                  "5.56"
+                ],
+                [
+                  "120",
+                  "3",
+                  "2.50"
+                ],
+                [
+                  "1,200",
+                  "8",
+                  "0.67"
+                ]
+              ]
+            }
           },
           {
             "type": "concept",
@@ -997,7 +1095,28 @@
             "reveal": "Changing the probability does not change what happens **next**. It changes what happens **in the long run** — and that is the only part of a booth you actually control.",
             "concept": "expected-frequency",
             "level": "reason",
-            "objective": "Separate the long-run model from one day's result"
+            "objective": "Separate the long-run model from one day's result",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "",
+                "The model",
+                "Today"
+              ],
+              "rows": [
+                [
+                  "Wins",
+                  "200",
+                  "—"
+                ],
+                [
+                  "Takings",
+                  "$0",
+                  "not $0"
+                ]
+              ],
+              "caption": "one of these is the booth"
+            }
           }
         ]
       },
@@ -1051,7 +1170,19 @@
             "reveal": "Each single trial has less power over the total. That is the whole mechanism.",
             "concept": "law-of-large-numbers",
             "level": "reason",
-            "objective": "Explain why more trials give a steadier estimate"
+            "objective": "Explain why more trials give a steadier estimate",
+            "figure": {
+              "kind": "probLine",
+              "trail": [
+                1,
+                1,
+                0.82,
+                0.82,
+                0.8
+              ],
+              "value": 0.808,
+              "valueLabel": "500 spins"
+            }
           },
           {
             "type": "story",
@@ -1085,7 +1216,12 @@
             "reveal": "404/500 ≈ **0.81**. Data first, model second — that is what statistics actually is.",
             "concept": "experimental-probability",
             "level": "reason",
-            "objective": "Infer a model from data"
+            "objective": "Infer a model from data",
+            "figure": {
+              "kind": "probObject",
+              "object": "sealedBox",
+              "label": "404 blue out of 500"
+            }
           },
           {
             "type": "question",
@@ -1113,7 +1249,22 @@
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Choose between two models using evidence",
-            "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab."
+            "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab.",
+            "figure": {
+              "kind": "probLine",
+              "value": 0.808,
+              "valueLabel": "the evidence",
+              "marks": [
+                {
+                  "at": 0.5,
+                  "label": "Jenna .50"
+                },
+                {
+                  "at": 0.8,
+                  "label": "Devon .80"
+                }
+              ]
+            }
           },
           {
             "type": "question",
@@ -1140,7 +1291,19 @@
             "reveal": "**How much evidence you have is part of the answer**, not a detail.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Judge whether there is enough evidence"
+            "objective": "Judge whether there is enough evidence",
+            "figure": {
+              "kind": "probLine",
+              "trail": [
+                0,
+                0.2,
+                0.4,
+                0.6,
+                0.8,
+                1
+              ],
+              "words": false
+            }
           },
           {
             "type": "question",
@@ -1167,7 +1330,11 @@
             "reveal": "Not fair in the mathematical sense — the long run favours the booth. But not dishonest either, **provided the sign tells the truth**.\nThe moment the sign says 40% and the wheel is really 28%, it stops being a game and becomes a lie.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Separate an unfair game from a dishonest one"
+            "objective": "Separate an unfair game from a dishonest one",
+            "figure": {
+              "kind": "probObject",
+              "object": "twoClaims"
+            }
           }
         ]
       },
@@ -1225,7 +1392,11 @@
             "reveal": "Closest to 1 means **most likely**: 5/6 ≈ 0.83.",
             "concept": "theoretical-probability",
             "level": "recognize",
-            "objective": "Read probability as position on the 0–1 scale"
+            "objective": "Read probability as position on the 0–1 scale",
+            "figure": {
+              "kind": "probLine",
+              "words": true
+            }
           },
           {
             "type": "question",
@@ -1252,7 +1423,25 @@
             "reveal": "Not blue = 3 red + 2 green = 5, out of 10. Or 1 − 5/10 = **5/10**.",
             "concept": "theoretical-probability",
             "level": "apply",
-            "objective": "Work out a probability by counting"
+            "objective": "Work out a probability by counting",
+            "figure": {
+              "kind": "countBag",
+              "balls": [
+                {
+                  "color": "red",
+                  "n": 3
+                },
+                {
+                  "color": "blue",
+                  "n": 5
+                },
+                {
+                  "color": "green",
+                  "n": 2
+                }
+              ],
+              "caption": "3 red · 5 blue · 2 green"
+            }
           },
           {
             "type": "question",
@@ -1280,7 +1469,12 @@
             "concept": "experimental-probability",
             "level": "apply",
             "objective": "Know when counting is not allowed",
-            "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life."
+            "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life.",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.5,
+              "words": false
+            }
           },
           {
             "type": "question",
@@ -1307,7 +1501,12 @@
             "reveal": "1/25 × 800 = 32, so **about 32**. Not exactly 32.",
             "concept": "expected-frequency",
             "level": "apply",
-            "objective": "Predict how many times in N tries"
+            "objective": "Predict how many times in N tries",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.04,
+              "valueLabel": "1 in 25"
+            }
           },
           {
             "type": "question",
@@ -1334,7 +1533,18 @@
             "reveal": "The coin has no memory. Six heads in a row is unusual — about once in every 64 sets of six — but it changes **nothing** about the next flip.",
             "concept": "independence",
             "level": "reason",
-            "objective": "Resist the gambler's fallacy"
+            "objective": "Resist the gambler's fallacy",
+            "figure": {
+              "kind": "coinRow",
+              "results": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
           }
         ]
       },
@@ -1393,7 +1603,27 @@
             "reveal": "Both are **7/20 = 35%**. At this much data there is nothing to tell them apart.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Recognise when there is not enough evidence"
+            "objective": "Recognise when there is not enough evidence",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "",
+                "Plays",
+                "Wins"
+              ],
+              "rows": [
+                [
+                  "GemSpin",
+                  "20",
+                  "7"
+                ],
+                [
+                  "LuckyDrop",
+                  "20",
+                  "7"
+                ]
+              ]
+            }
           },
           {
             "type": "question",
@@ -1417,7 +1647,27 @@
                 "feedback": "38% is close. But close on its own is not evidence until you know how close honest gets."
               }
             ],
-            "reveal": "38% and 31%. The gap has opened — and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**"
+            "reveal": "38% and 31%. The gap has opened — and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "",
+                "Plays",
+                "Wins"
+              ],
+              "rows": [
+                [
+                  "GemSpin",
+                  "100",
+                  "38"
+                ],
+                [
+                  "LuckyDrop",
+                  "100",
+                  "31"
+                ]
+              ]
+            }
           },
           {
             "type": "unplugged",
@@ -1450,7 +1700,15 @@
             "reveal": "GemSpin missed by **12** — the size of an honest miss. LuckyDrop missed by **113** — nothing we watched today, at any number of trials, wobbled that far.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Judge a claim against measured variation"
+            "objective": "Judge a claim against measured variation",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.4,
+              "band": [
+                0.386,
+                0.409
+              ]
+            }
           },
           {
             "type": "story",
@@ -1484,7 +1742,27 @@
             "reveal": "GemSpin. And after 20 plays the honest answer was **\"I don't know yet\"** — the data that separated them did not exist.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Judge a claim against measured variation"
+            "objective": "Judge a claim against measured variation",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.4,
+              "band": [
+                0.386,
+                0.409
+              ],
+              "marks": [
+                {
+                  "at": 0.412,
+                  "label": "GemSpin",
+                  "tone": "good"
+                },
+                {
+                  "at": 0.287,
+                  "label": "LuckyDrop",
+                  "tone": "bad"
+                }
+              ]
+            }
           },
           {
             "type": "question",
@@ -1512,7 +1790,22 @@
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "State a conclusion the evidence supports",
-            "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold."
+            "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold.",
+            "figure": {
+              "kind": "probLine",
+              "claim": 0.4,
+              "band": [
+                0.386,
+                0.409
+              ],
+              "marks": [
+                {
+                  "at": 0.287,
+                  "label": "LuckyDrop .29",
+                  "tone": "bad"
+                }
+              ]
+            }
           },
           {
             "type": "question",
