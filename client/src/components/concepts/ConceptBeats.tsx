@@ -96,6 +96,31 @@ const GIRL_VARIANT_IMAGES: Record<string, string> = {
   "/tiny/football/kit-studio.png": "/tiny/football/kit-studio-girl.png",
 };
 
+/** Beat-strip segment states (design system: "Beat strip segment"). */
+export type BeatSegmentState = "seen" | "current" | "gated" | "ahead" | "activity";
+/** What the player reports upward so the panel can draw the 4px beat strip
+ *  and the running score in its top bar. `jump` pages the player. */
+export type BeatsProgress = {
+  idx: number;
+  count: number;
+  states: BeatSegmentState[];
+  /** Correctly-answered question beats (the "N correct" score). */
+  solvedQuestions: number;
+  questionCount: number;
+  jump: (i: number) => void;
+};
+/** One verdict for the feedback strip clamped above the band. */
+type BeatFeedback = { tone: "correct" | "wrong" | "revealed" | "unlock"; text: string; icon?: React.ReactNode };
+
+// Semantic pairs are intentionally absolute — the fill/border/ink trio reads
+// the same in every theme (design system: "Latte never carries meaning").
+const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
+  correct:  { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✅" },
+  wrong:    { bg: "#fee2e2", border: "#ef4444", ink: "#b91c1c", icon: "❌" },
+  revealed: { bg: "#fef3c7", border: "#f59e0b", ink: "#b45309", icon: "👆" },
+  unlock:   { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✨" },
+};
+
 export function ConceptBeatsPlayer({
   beats,
   projectId,
@@ -107,6 +132,8 @@ export function ConceptBeatsPlayer({
   onFinish,
   finishLabel = "Let's try! →",
   onBoardWidth,
+  onProgress,
+  unlockMoment,
 }: {
   beats: LessonTheoryBeat[];
   /** Immersive layout: the board fills the panel and the caption + dots +
@@ -133,15 +160,31 @@ export function ConceptBeatsPlayer({
   /** Reports the fitted board width (fill mode) so the panel chrome can clamp
    *  to the board's edges. */
   onBoardWidth?: (w: number) => void;
+  /** Reports beat position + per-beat states so the panel can render the 4px
+   *  beat strip (in the slot the decorative gradient stripe held) and the
+   *  quiz score. Also hands back a jump() for strip taps. */
+  onProgress?: (p: BeatsProgress) => void;
+  /** The concept-unlock MOMENT: shown once in the feedback strip when the
+   *  step opens (the medallion holds the state from then on). */
+  unlockMoment?: { text: string; icon?: React.ReactNode } | null;
 }) {
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
+  // Furthest beat reached — drives the strip's seen/ahead split.
+  const [maxSeen, setMaxSeen] = useState(0);
+  // The one verdict strip clamped above the band (design: one at a time,
+  // never auto-dismisses, clears on beat change). The unlock MOMENT seeds it
+  // once per step open — via the pending ref below, because the player is
+  // REUSED across steps (beats swap, no remount).
+  const [feedback, setFeedback] = useState<BeatFeedback | null>(null);
+  const unlockRef = useRef(unlockMoment);
+  unlockRef.current = unlockMoment;
   const awardXp = useStore((s) => s.awardXp);
   // A girl-picker sees the girl variant of the "this is YOU" story frames.
   const pickedStriker = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.strikerSheet : undefined));
   // Bump this when a question is answered so the panel re-reads durable state.
-  const [, forceSync] = useState(0);
+  const [syncTick, forceSync] = useState(0);
 
   // A fraction lesson (any beat uses a fraction figure) gets a WARM title accent
   // on its explainer slides so the whole card reads in one palette — the purple
@@ -201,9 +244,40 @@ export function ConceptBeatsPlayer({
   // Reset to the first beat when the source array changes, otherwise
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
-  useEffect(() => { setIdx(0); }, [beats]);
+  const pendingMomentRef = useRef(true);
+  // Progress-report dedupe (see the onProgress effect below).
+  const lastProgressKey = useRef("");
+  useEffect(() => {
+    setIdx(0);
+    setMaxSeen(0);
+    // A fresh step gets its unlock moment (seeded below once idx settles),
+    // and the progress dedupe key resets so the new step always re-reports.
+    pendingMomentRef.current = true;
+    lastProgressKey.current = "";
+  }, [beats]);
 
   const safeIdx = Math.min(idx, beats.length - 1);
+  // Track the furthest beat reached; clear the verdict strip on beat change —
+  // EXCEPT the settle-to-beat-0 pass right after a step swap, where the
+  // pending unlock moment ("«Concept» unlocked") seeds the strip instead.
+  const prevIdxRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (pendingMomentRef.current) {
+      // Mid-swap pass: safeIdx still carries the OLD step's clamp — bumping
+      // maxSeen here would paint the new step's early beats "seen". Wait for
+      // the settle-to-0 pass, then seed the unlock moment.
+      prevIdxRef.current = safeIdx;
+      if (safeIdx === 0 || beats.length === 1) {
+        pendingMomentRef.current = false;
+        const um = unlockRef.current;
+        setFeedback(um ? { tone: "unlock", text: um.text, icon: um.icon } : null);
+      }
+      return;
+    }
+    setMaxSeen((m) => Math.max(m, safeIdx));
+    if (prevIdxRef.current !== null && prevIdxRef.current !== safeIdx) setFeedback(null);
+    prevIdxRef.current = safeIdx;
+  }, [safeIdx, beats]);
   const beat = beats[safeIdx];
   const isLast = safeIdx === beats.length - 1;
   const isQuestion = !!beat?.options?.length;
@@ -218,6 +292,38 @@ export function ConceptBeatsPlayer({
     setSolved(!!saved && (saved.correct || saved.revealed));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [safeIdx, beats, isQuestion, projectId, taskId]);
+
+  // Report position + per-beat strip states upward. Keyed dedupe so a parent
+  // that stores the payload in state can't loop us (its rerender recreates
+  // onProgress, the effect refires, and without the key we'd call again).
+  useEffect(() => {
+    if (!onProgress) return;
+    // Mid-swap (pending moment): idx/maxSeen still carry the OLD step's
+    // values this commit — skip; the settle pass reports the fresh step.
+    if (pendingMomentRef.current) return;
+    const states: BeatSegmentState[] = beats.map((b, i) => {
+      const isQ = !!b?.options?.length;
+      const isInt = !!b?.interaction;
+      if (i === safeIdx) {
+        if ((isQ || isInt) && !solved) return "gated";
+        return isInt ? "activity" : "current";
+      }
+      return i <= maxSeen ? "seen" : "ahead";
+    });
+    const qIdx = beats.map((b, i) => (b?.options?.length ? i : -1)).filter((i) => i >= 0);
+    const solvedQuestions = qIdx.filter((i) => !!getQuizAnswer(quizKey(projectId, taskId, i))?.correct).length;
+    const key = `${safeIdx}|${states.join(",")}|${solvedQuestions}|${qIdx.length}`;
+    if (lastProgressKey.current === key) return;
+    lastProgressKey.current = key;
+    onProgress({
+      idx: safeIdx,
+      count: beats.length,
+      states,
+      solvedQuestions,
+      questionCount: qIdx.length,
+      jump: (i: number) => setIdx(Math.max(0, Math.min(i, beats.length - 1))),
+    });
+  }, [safeIdx, solved, maxSeen, beats, syncTick, projectId, taskId, onProgress]);
 
   // Tell the bug-report capture which beat is open (for content reports).
   useEffect(() => {
@@ -353,10 +459,14 @@ export function ConceptBeatsPlayer({
             // Registry dispatch: shootout try-its live in LessonInteractions;
             // the built-in panel stays the fallback for any unregistered kind.
             (() => {
+              const done = () => {
+                setSolved(true);
+                setFeedback({ tone: "correct", text: "You did it! 🎉" });
+              };
               const Custom = LESSON_INTERACTIONS[beat.interaction as string];
               return Custom
-                ? <Custom onDone={() => setSolved(true)} projectId={projectId} />
-                : <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />;
+                ? <Custom onDone={done} projectId={projectId} />
+                : <InteractionPanel kind={beat.interaction as string} onDone={done} />;
             })()
           ) : isQuestion ? (
             <QuestionPanel
@@ -365,6 +475,7 @@ export function ConceptBeatsPlayer({
               saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx))}
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
+              onFeedback={setFeedback}
             />
           ) : beat.recipe ? (
             <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
@@ -451,66 +562,125 @@ export function ConceptBeatsPlayer({
       </div>
       ) : null}
 
-      {/* Dots + Next / Let's try. Fixed-height band so the canvas never
-       *  resizes when the button swaps. On the last beat, Next becomes
-       *  "Let's try!" and hands the kid over to BlockLab via onFinish.
-       *  Dots hidden for a single-slide step (nothing to page through). */}
-      <div className="mt-2 h-14 shrink-0 flex items-center justify-center gap-4">
-        {beats.length > 1 && (isQuestion ? (
-          /* QUESTION pagination, numbered, tappable pills (a real tap target,
-           *  not a 9px dot) with an answered ✓ state, so jumping between
-           *  questions is easy and legible for a 6-year-old. */
-          <div className="flex items-center gap-1.5">
-            {beats.map((_, i) => {
-              const ans = getQuizAnswer(quizKey(projectId, taskId, i));
-              const done = !!ans && (ans.correct || ans.revealed);
-              const cur = i === safeIdx;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Question ${i + 1}${done ? " (answered)" : ""}`}
-                  onClick={() => setIdx(i)}
-                  className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
-                  style={{
-                    width: 28, height: 28, fontSize: 12,
-                    background: cur
-                      ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
-                      : done ? "var(--ctp-green)" : "var(--ctp-surface1)",
-                    color: cur || done ? "#11111b" : "var(--ctp-subtext0)",
-                    boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none",
-                  }}
-                >
-                  {done && !cur ? "✓" : i + 1}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            {beats.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Part ${i + 1}`}
-                onClick={() => setIdx(i)}
-                className="rounded-full transition-all press-bounce"
-                style={{
-                  width: i === safeIdx ? 22 : 9,
-                  height: 9,
-                  background: i === safeIdx
-                    ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
-                    : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
-                }}
-              />
-            ))}
-          </div>
-        ))}
+      {/* Feedback strip — the ONE fixed place for every verdict, clamped above
+       *  the band inside a zero-height anchor so it overlays the stage's foot:
+       *  the stage never shrinks and the options never re-centre. It slides up
+       *  140ms, never auto-dismisses, and clears on beat change (the effect
+       *  above). It replaced the floating sentence under the options that
+       *  moved with the content and vanished on tall beats. */}
+      <div className="w-full shrink-0 relative z-20" style={{ height: 0 }} aria-live="polite">
+        {feedback && (() => {
+          const tone = FEEDBACK_TONE[feedback.tone];
+          return (
+            <div
+              role="status"
+              className="absolute bottom-0 left-0 right-0 flex items-center gap-2.5 px-5 py-1.5"
+              style={{
+                minHeight: 40,
+                background: tone.bg,
+                borderTop: `2px solid ${tone.border}`,
+                animation: "slide-up 0.14s ease both",
+              }}
+            >
+              {feedback.icon ?? <span className="text-[15px]" aria-hidden>{tone.icon}</span>}
+              <span className="text-[14px] font-bold leading-snug min-w-0" style={{ color: tone.ink, whiteSpace: "pre-line" }}>
+                {renderCaption(feedback.text)}
+              </span>
+            </div>
+          );
+        })()}
+      </div>
+
+      {/* The band — three slots. Back is a ghost (no fill, no shadow) so the
+       *  band holds exactly ONE thing that looks pressable; 30% on the first
+       *  beat rather than hidden, so the band never changes shape mid-step.
+       *  Markers sit at the band's TRUE centre — absolutely positioned, not
+       *  flex-spaced — so a wide CTA never drags them off axis. The CTA holds
+       *  the right slot; a gated question has NO CTA at all (the gate is shown
+       *  by absence + the stage nudge, never a greyed button). */}
+      <div className="mt-2 h-14 shrink-0 relative w-full flex items-center gap-3 px-3">
+        <button
+          type="button"
+          onClick={safeIdx > 0 ? () => setIdx(safeIdx - 1) : undefined}
+          className="shrink-0 font-semibold text-[13px] transition-colors"
+          style={{
+            color: "var(--ctp-subtext0)",
+            opacity: safeIdx > 0 ? 1 : 0.3,
+            cursor: safeIdx > 0 ? "pointer" : "default",
+            background: "none", border: "none", padding: "6px 4px",
+          }}
+          onMouseEnter={(e) => { if (safeIdx > 0) e.currentTarget.style.color = "var(--ctp-text)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+          aria-label="Back one part"
+          aria-disabled={safeIdx === 0}
+        >
+          ‹ Back
+        </button>
+        {beats.length > 1 && (
+          <span className="absolute left-1/2 -translate-x-1/2 flex items-center">
+            {isQuestion ? (
+              /* QUESTION pagination, numbered, tappable pills (a real tap target,
+               *  not a 9px dot) with an answered ✓ state, so jumping between
+               *  questions is easy and legible for a 6-year-old. */
+              <span className="flex items-center gap-1.5">
+                {beats.map((_, i) => {
+                  const ans = getQuizAnswer(quizKey(projectId, taskId, i));
+                  const done = !!ans && (ans.correct || ans.revealed);
+                  const cur = i === safeIdx;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-label={`Question ${i + 1}${done ? " (answered)" : ""}`}
+                      onClick={() => setIdx(i)}
+                      className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
+                      style={{
+                        width: 28, height: 28, fontSize: 12,
+                        background: cur
+                          ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
+                          : done ? "var(--ctp-green)" : "var(--ctp-surface1)",
+                        color: cur || done ? "#11111b" : "var(--ctp-subtext0)",
+                        boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none",
+                      }}
+                    >
+                      {done && !cur ? "✓" : i + 1}
+                    </button>
+                  );
+                })}
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                {beats.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Part ${i + 1}`}
+                    onClick={() => setIdx(i)}
+                    className="flex items-center justify-center press-bounce"
+                    style={{ width: 28, height: 28 }}
+                  >
+                    <span
+                      className="rounded-full transition-all"
+                      style={{
+                        width: i === safeIdx ? 22 : 9,
+                        height: 9,
+                        background: i === safeIdx
+                          ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
+                          : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
+                      }}
+                    />
+                  </button>
+                ))}
+              </span>
+            )}
+          </span>
+        )}
+        <span className="flex-1" />
         {gated ? (
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
-           *  the bottom band clean. Hands-on beats still show their hint. */
+           *  the band's right slot empty. Hands-on beats still show their hint. */
           isQuestion ? null : (
-            <span className="font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+            <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
               Give it a try ↑
             </span>
           )
@@ -518,7 +688,7 @@ export function ConceptBeatsPlayer({
           <button
             type="button"
             onClick={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
-            className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap"
             style={{
               background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
               color: "#11111b",
@@ -531,7 +701,7 @@ export function ConceptBeatsPlayer({
           <button
             type="button"
             onClick={onFinish}
-            className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap"
             style={{
               background: "linear-gradient(135deg, #22C55E, #A3E635)",
               color: "#11111b",
@@ -1038,6 +1208,7 @@ export function QuestionPanel({
   saved,
   onAnswer,
   onResolved,
+  onFeedback,
 }: {
   beat: LessonTheoryBeat;
   beatIndex: number;
@@ -1045,6 +1216,10 @@ export function QuestionPanel({
   saved: QuizAnswer | null;
   onAnswer: (beatIndex: number, optionIndex: number, correct: boolean, attempt: number, revealed: boolean) => void;
   onResolved: () => void;
+  /** When provided, verdicts are DELIVERED to the host's feedback strip
+   *  (clamped above the band) instead of rendering the floating sentence
+   *  under the options. Call sites without a strip keep the inline text. */
+  onFeedback?: (f: { tone: "correct" | "wrong" | "revealed"; text: string } | null) => void;
 }) {
   // Seed from durable state so a revisited question shows the prior answer
   // (locked) instead of resetting, the panel remounts per beat (canvas is
@@ -1107,6 +1282,18 @@ export function QuestionPanel({
     const tries = opts.length <= 2 ? 1 : MAX_TRIES;
     const willReveal = !correct && attempt >= tries;
     onAnswer(beatIndex, i, correct, attempt, willReveal);
+    // Feedback is PER OPTION — the strip delivers the author's sentence
+    // verbatim (same copy the inline fallback renders below).
+    if (onFeedback) {
+      const fb = opts[i]?.feedback;
+      if (correct) {
+        onFeedback({ tone: "correct", text: fb ?? "Correct!" });
+      } else if (willReveal) {
+        onFeedback({ tone: "revealed", text: revealText ?? "The answer is highlighted above 👆" });
+      } else {
+        onFeedback({ tone: "wrong", text: `${fb ?? "Not quite."} One more try 💪` });
+      }
+    }
     if (correct) {
       onResolved();
     } else {
@@ -1158,6 +1345,9 @@ export function QuestionPanel({
           // After the retry is spent, highlight the correct answer even if the
           // child never tapped it, so they see what the answer was.
           const showState = chosen === i || (revealed && o.correct);
+          // Once the question is closed, the options that carry no verdict
+          // fade to 55% — settled, still readable (design: option row).
+          const settled = locked && !showState;
           const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
           const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
           // In a 2-col grid with an odd count, the last option spans both columns
@@ -1170,7 +1360,7 @@ export function QuestionPanel({
               disabled={locked}
               onClick={() => pick(i)}
               className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
-              style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
+              style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
             >
               <span className="flex items-start gap-2">
                 <span aria-hidden style={{ flexShrink: 0 }}>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
@@ -1184,8 +1374,11 @@ export function QuestionPanel({
        *  the retry is spent, EXPLAIN the answer (beat `reveal`). A child who has
        *  used both tries is the child who most needs the reasoning, and "the
        *  answer is highlighted above" is a pointer, not a reason — it stays only
-       *  as the fallback for a question that authored no `reveal`. */}
-      {revealed && !gotItRight ? (
+       *  as the fallback for a question that authored no `reveal`.
+       *  When the host provides a feedback STRIP (onFeedback), the verdict
+       *  renders there instead — one fixed place, clamped above the band —
+       *  and this inline fallback stays out of the stage. */}
+      {onFeedback ? null : revealed && !gotItRight ? (
         <p
           className="text-center font-bold px-3 max-w-[560px]"
           style={{ color: "#b45309", fontSize: 14, lineHeight: 1.45, whiteSpace: "pre-line" }}

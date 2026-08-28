@@ -10,7 +10,7 @@ import {
   LoopsGraphic,
   DecisionsGraphic,
 } from "@/components/concepts/ConceptGraphic";
-import { ConceptBeatsPlayer, QuestionPanel } from "@/components/concepts/ConceptBeats";
+import { ConceptBeatsPlayer, QuestionPanel, type BeatsProgress, type BeatSegmentState } from "@/components/concepts/ConceptBeats";
 import { TeacherKeyCard, TeacherKeyQuizAnswer, IconKey } from "@/components/workspace/TeacherKeyCard";
 // Learning-page (scrollable elder-kid doc) pieces: the fence-capable doc
 // renderer, the inline animated scene registry, the shared caption context,
@@ -142,6 +142,7 @@ export function LabConceptsPanel({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  earnedConceptIds,
 }: {
   content: LabConceptsContent;
   /** Facilitator-only key for THIS step: the quiz answers (derived from the
@@ -171,12 +172,15 @@ export function LabConceptsPanel({
   showFinish?: boolean;
   /** codeLab only: beats display their `say` narration as on-screen story text. */
   showNarration?: boolean;
+  /** Concept ids earned in EARLIER completed steps of this lesson — the 22px
+   *  medallion trail stacking left of the current concept (beats mode). */
+  earnedConceptIds?: string[];
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} earnedConceptIds={earnedConceptIds} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -227,7 +231,9 @@ function ActivityIntro({
   const T = ACTIVITY_TEMPLATES[activityType];
   return (
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-      <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+      {/* Beat strip, activity case: one full-width segment in the activity's
+       *  own tint (an activity step has a single beat). */}
+      <div className="h-1 shrink-0" style={{ background: T.tint }} aria-hidden />
       <div className="flex-1 min-h-0 w-full max-w-[1100px] mx-auto px-6 py-4 flex flex-col">
         {/* Same header shape as the beats slides: title left, nav right. */}
         <div className="shrink-0 flex items-center justify-between gap-3">
@@ -417,21 +423,30 @@ function NavStrip({
   position,
   onPrev,
   onNext,
+  score,
 }: {
   position?: { index: number; total: number };
   onPrev?: () => void;
   onNext?: () => void;
+  /** When set, the running quiz score ("1 correct") REPLACES the passive
+   *  "N of M" position caption; the arrows keep using position for their
+   *  enabled state. */
+  score?: string;
 }) {
   if (!onPrev && !onNext) return null;
   const canPrev = !!onPrev && (position ? position.index > 0 : true);
   const canNext = !!onNext && (position ? position.index < position.total - 1 : true);
   return (
     <div className="flex items-center gap-2 shrink-0">
-      {position && (
+      {score ? (
+        <span className="text-[11px] font-bold tabular-nums" style={{ color: "var(--ctp-green)" }}>
+          {score}
+        </span>
+      ) : position ? (
         <span className="text-[11px] tabular-nums" style={{ color: "var(--ctp-overlay1)" }}>
           {position.index + 1} of {position.total}
         </span>
-      )}
+      ) : null}
       <NavArrow direction="prev" onClick={onPrev} disabled={!canPrev} />
       <NavArrow direction="next" onClick={onNext} disabled={!canNext} />
     </div>
@@ -507,6 +522,7 @@ function TheoryBody({
   buildStep = false,
   goal,
   onBuild,
+  earnedConceptIds,
 }: {
   theory: LessonTaskTheory;
   teacherKey?: TeacherKeyContent;
@@ -540,6 +556,8 @@ function TheoryBody({
   showFinish?: boolean;
   /** codeLab: beats show their narration as on-screen story text. */
   showNarration?: boolean;
+  /** Earned-concept medallion trail (see LabConceptsPanel). */
+  earnedConceptIds?: string[];
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
@@ -548,6 +566,12 @@ function TheoryBody({
   // (medallion / title / nav) clamps to it so it stays aligned with the
   // board's left and right edges at every panel size.
   const [boardW, setBoardW] = useState<number | null>(null);
+  // Beat position + per-beat states, reported by the player — drives the 4px
+  // beat strip at the panel's top edge and the "N correct" score in the
+  // header. Staleness across step swaps is the PLAYER's job (it re-reports on
+  // its beats-reset); a parent-side wipe here would race the child's report
+  // (child effects run first) and deadlock against its dedupe key.
+  const [beatsProgress, setBeatsProgress] = useState<BeatsProgress | null>(null);
 
   // The reader is REUSED across steps (not remounted per step), so its scroll
   // position sticks — advancing left you mid-page with the step title off-screen.
@@ -709,34 +733,76 @@ function TheoryBody({
     const primaryConceptId =
       introducesConcept ?? (conceptIds && conceptIds.length > 0 ? conceptIds[0] : undefined);
     const primaryConcept = primaryConceptId ? getConcept(primaryConceptId) : undefined;
+    // The unlock MOMENT (feedback strip, once) — only while the introducing
+    // step is still incomplete, so revisits don't re-announce. The medallion's
+    // ring holds the state from then on.
+    const introMeta = primaryConcept && introducesConcept ? categoryMeta(primaryConcept.category) : null;
+    const unlockMoment =
+      primaryConcept && introducesConcept && !completedTaskIds.has(`${projectId}::${taskId}`)
+        ? {
+            text: `${primaryConcept.title} unlocked`,
+            icon: (
+              <span
+                className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-[11px] shrink-0"
+                style={{ background: `linear-gradient(135deg, ${introMeta?.tint ?? "var(--ctp-mauve)"}, var(--ctp-surface1))` }}
+                aria-hidden
+              >
+                {primaryConcept.icon}
+              </span>
+            ),
+          }
+        : null;
     return (
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-        <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+        {/* Beat strip — 4px, one tappable segment per beat, in the slot the
+         *  decorative gradient stripe used to hold. States come from the
+         *  player (seen/current/gated/ahead/activity). */}
+        <BeatStripBar progress={beatsProgress} />
         {/* Immersive drops the 820px cap so the beat content uses the full
          *  canvas width; title / nav / dots keep their classic positions. */}
         {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
             wide screens get a genuinely bigger board instead of dead margins. */}
         <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
           {/* Header clamps to the FITTED board width (reported by the player)
-              so the medallion/title and ‹ › nav sit on the board's edges. */}
+              so the cluster/title and ‹ › nav sit on the board's edges. */}
           <div className="shrink-0 flex items-center justify-between gap-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
             <div className="flex items-center gap-3 min-w-0">
-              {primaryConcept && (
-                <ConceptMedallion
-                  concept={primaryConcept}
-                  isNew={!!introducesConcept}
-                  onPick={() => setOpenConceptId(primaryConcept.id)}
+              {/* Concept cluster — earned medallions (22px at 75%, −6px
+               *  overlap, at most three then a +n disc) stack LEFT of the
+               *  current concept, in learning order, all tappable. */}
+              <span className="flex items-center shrink-0">
+                <EarnedTrail
+                  ids={(earnedConceptIds ?? []).filter((id) => id !== primaryConceptId)}
+                  onPick={setOpenConceptId}
                 />
-              )}
-              <h2 className="hero-text text-2xl leading-tight truncate">{theory.title}</h2>
+                {primaryConcept && (
+                  <ConceptMedallion
+                    concept={primaryConcept}
+                    isNew={!!introducesConcept}
+                    onPick={() => setOpenConceptId(primaryConcept.id)}
+                  />
+                )}
+              </span>
+              <h2 className="hero-text text-[20px] leading-tight truncate">{theory.title}</h2>
             </div>
-            <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+            <NavStrip
+              position={position}
+              onPrev={onPrev}
+              onNext={onNext}
+              // The running score replaces the step position inside a check
+              // step (two or more question beats). Solo questions keep "N of M".
+              score={
+                beatsProgress && beatsProgress.questionCount >= 2
+                  ? `${beatsProgress.solvedQuestions} correct`
+                  : undefined
+              }
+            />
           </div>
           {/* The board, with the 🗝️ teacher key floated in its top-right
            *  corner (below the ‹ › nav, inset from the board edges). A check
            *  step's answers belong where its questions are. */}
           <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} onProgress={setBeatsProgress} unlockMoment={unlockMoment} />
             {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
               <div className="absolute z-30" style={{ top: 14, right: 14 }}>
                 <TeacherKeyButton teacherKey={teacherKey} />
@@ -972,8 +1038,10 @@ function TheoryBody({
 /* ─────────────────────────────────────────────────────────────────
  *  Concept medallion, the beats-mode header badge. A tinted circle
  *  with the concept's icon, sitting left of the slide title. Tapping
- *  peeks the ConceptDetail drawer. Wears a NEW pip only on the slide
- *  that INTRODUCES the concept; recap slides get the plain medallion.
+ *  peeks the ConceptDetail drawer. A NEW concept is marked by its
+ *  4px tint ring alone — no word beside it: a label next to a badge
+ *  that is already lit is one signal too many. Recap slides get the
+ *  plain hairline medallion.
  * ───────────────────────────────────────────────────────────────── */
 function ConceptMedallion({
   concept,
@@ -994,11 +1062,12 @@ function ConceptMedallion({
       className="relative shrink-0 press-bounce"
     >
       <span
-        className="w-11 h-11 rounded-full flex items-center justify-center text-[20px]"
+        className="rounded-full flex items-center justify-center text-[14px]"
         style={{
+          width: 30, height: 30,
           background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))`,
           boxShadow: isNew
-            ? `0 0 0 2px var(--ctp-base), 0 0 0 4px ${meta.tint}, 0 6px 16px ${meta.tint}66`
+            ? `0 0 0 2px var(--ctp-base), 0 0 0 4px ${meta.tint}`
             : `0 0 0 1px var(--ctp-surface0)`,
           display: "flex",
         }}
@@ -1006,19 +1075,124 @@ function ConceptMedallion({
       >
         {concept.icon}
       </span>
-      {isNew && (
-        <span
-          className="absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded-full text-[8px] font-extrabold uppercase tracking-wider"
-          style={{
-            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-            color: "#11111b",
-            boxShadow: "0 2px 8px rgba(255,45,135,0.5)",
-          }}
-        >
-          New
-        </span>
-      )}
     </button>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ *  Beat strip — 4px, one segment per beat, tappable jump targets, in
+ *  the slot the decorative gradient stripe used to hold. Fed by the
+ *  player via onProgress; renders a bare crust bed until it reports.
+ * ───────────────────────────────────────────────────────────────── */
+const SEGMENT_COLOR: Record<BeatSegmentState, string> = {
+  seen:     "var(--ctp-green)",
+  current:  "var(--ctp-mauve)",
+  gated:    "var(--ctp-mauve)",
+  ahead:    "var(--ctp-surface1)",
+  activity: "var(--ctp-blue)",
+};
+
+function BeatStripBar({ progress }: { progress: BeatsProgress | null }) {
+  return (
+    <div className="h-1 shrink-0 flex gap-0.5" style={{ background: "var(--ctp-crust)" }} aria-hidden>
+      {(progress?.states ?? []).map((s, i) => (
+        <span
+          key={i}
+          onClick={() => progress?.jump(i)}
+          className="flex-1"
+          style={{
+            background: SEGMENT_COLOR[s],
+            opacity: s === "gated" ? 0.45 : 1,
+            cursor: "pointer",
+            transition: "background-color 240ms ease, opacity 240ms ease, box-shadow 120ms ease",
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 0 0 2px color-mix(in srgb, ${SEGMENT_COLOR[s]} 25%, transparent)`; }}
+          onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ *  Earned-concept trail — medallions from EARLIER completed steps,
+ *  22px at 75% overlapping −6px, in learning order, tappable. Past
+ *  three earned, a +n disc opens the list.
+ * ───────────────────────────────────────────────────────────────── */
+function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
+  const [listOpen, setListOpen] = useState(false);
+  const resolved = ids
+    .map(getConcept)
+    .filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
+  if (resolved.length === 0) return null;
+  const shown = resolved.slice(-3);
+  const overflow = resolved.length - shown.length;
+  return (
+    // −6px right margin so the CURRENT medallion (rendered after this trail)
+    // overlaps the last earned one, same as the trail overlaps itself.
+    <span className="relative flex items-center" style={{ marginRight: -6 }}>
+      {overflow > 0 && (
+        <button
+          type="button"
+          onClick={() => setListOpen((o) => !o)}
+          className="rounded-full flex items-center justify-center font-extrabold shrink-0 press-bounce"
+          style={{ width: 22, height: 22, fontSize: 10, background: "var(--ctp-surface0)", color: "var(--ctp-text)", zIndex: 1 }}
+          title={`${overflow} more concept${overflow > 1 ? "s" : ""} earned`}
+          aria-label={`${overflow} more concepts earned, open the list`}
+          aria-expanded={listOpen}
+        >
+          +{overflow}
+        </button>
+      )}
+      {shown.map((c, i) => {
+        const meta = categoryMeta(c.category);
+        return (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onPick(c.id)}
+            className="rounded-full flex items-center justify-center shrink-0 press-bounce"
+            style={{
+              width: 22, height: 22, fontSize: 11, opacity: 0.75,
+              marginLeft: overflow > 0 || i > 0 ? -6 : 0,
+              background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))`,
+            }}
+            title={c.title}
+            aria-label={`Earned concept: ${c.title}`}
+          >
+            {c.icon}
+          </button>
+        );
+      })}
+      {listOpen && (
+        <div
+          className="absolute top-8 left-0 z-30 rounded-lg py-1 min-w-[180px] animate-fade-in"
+          style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", boxShadow: "0 12px 32px rgba(0,0,0,0.25)" }}
+        >
+          {resolved.map((c) => {
+            const meta = categoryMeta(c.category);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => { setListOpen(false); onPick(c.id); }}
+                className="w-full text-left flex items-center gap-2 px-3 py-1.5 transition-colors"
+                style={{ color: "var(--ctp-text)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+              >
+                <span className="rounded-full flex items-center justify-center shrink-0"
+                      style={{ width: 22, height: 22, fontSize: 11, background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
+                      aria-hidden>
+                  {c.icon}
+                </span>
+                <span className="text-[12px] font-bold truncate">{c.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </span>
   );
 }
 

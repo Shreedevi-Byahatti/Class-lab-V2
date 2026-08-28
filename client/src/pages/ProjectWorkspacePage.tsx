@@ -1400,6 +1400,16 @@ export function ProjectWorkspacePage() {
     const currentConceptIdx = labConcepts
       ? navigable.findIndex((n) => n.task.id === labConcepts.taskId)
       : -1;
+    // Concepts EARNED in earlier completed steps of this lesson — the 22px
+    // medallion trail stacking left of the current concept in the beats
+    // header, in learning order.
+    const earnedConceptIds = currentConceptIdx > 0
+      ? [...new Set(
+          navigable.slice(0, currentConceptIdx)
+            .filter((n) => (project?.completedTaskIds ?? []).includes(n.task.id))
+            .flatMap((n) => n.task.conceptIds ?? []),
+        )]
+      : [];
     const loadAt = (idx: number) => {
       const n = navigable[idx];
       if (!n) return;
@@ -1465,6 +1475,7 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        earnedConceptIds={earnedConceptIds}
         teacherKeyAllowed={teacherKeyAllowed}
         // The teaching/check screen's own key: this step's quiz answers
         // (derived from its question beats) + the one-line idea.
