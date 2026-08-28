@@ -10,7 +10,7 @@
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
-      "Work out a probability by counting favourable and possible outcomes",
+      "Work out a probability by counting favorable and possible outcomes",
       "Tell when the counting rule does not apply, and measure from data instead",
       "Predict how many times something should happen in N tries",
       "Explain why identical experiments give different results",
@@ -44,7 +44,7 @@
             "type": "story",
             "image": "/tiny/prob/captain-coin.jpg",
             "caption": "**Tomorrow your team plays.** Your captain calls the toss with this coin.",
-            "imageDescription": "A twelve-year-old team captain at the centre circle before kick-off, holding a single coin up to camera, uncertain.",
+            "imageDescription": "A twelve-year-old team captain at the center circle before kick-off, holding a single coin up to camera, uncertain.",
             "say": "He has to decide whether to trust it. In a moment, so do you."
           },
           {
@@ -80,7 +80,8 @@
                 "label": "I need more information before I decide."
               }
             ],
-            "say": "Locked in. We come back to this at the very end."
+            "say": "Locked in. We come back to this at the very end.",
+            "teacherNote": "Do not react to their coin choice — no hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
           },
           {
             "type": "concept",
@@ -159,14 +160,14 @@
           }
         ]
       },
-      "teacherNote": "Do not react to their coin choice — no hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows.",
       "conceptIds": [
         "independence",
         "evaluating-claims"
       ],
       "teacherKey": {
         "teaches": "Eight tosses is far too little evidence to judge a coin."
-      }
+      },
+      "teacherNote": "Do not react to their coin choice — no hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
     },
     {
       "id": "counting",
@@ -202,7 +203,8 @@
                 "P(not event) = 1 − P(event)"
               ],
               "diagram": "prob-count-divide"
-            }
+            },
+            "teacherNote": "Say the condition out loud twice — \"as long as every result has an equal chance\" — and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
           },
           {
             "type": "concept",
@@ -214,11 +216,11 @@
           }
         ]
       },
-      "teacherNote": "Say the condition out loud twice — \"as long as every result has an equal chance\" — and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise.",
       "conceptIds": [
         "theoretical-probability",
         "equally-likely"
-      ]
+      ],
+      "teacherNote": "Say the condition out loud twice — \"as long as every result has an equal chance\" — and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
     },
     {
       "id": "the-scale",
@@ -243,7 +245,8 @@
           {
             "type": "unplugged",
             "interaction": "prob-scale-drag",
-            "say": "Drag the marker to where you think each one belongs, then press Place it."
+            "say": "Drag the marker to where you think each one belongs, then press Place it.",
+            "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask — do not correct. That distinction is the first genuinely sophisticated idea of the day."
           },
           {
             "type": "question",
@@ -252,7 +255,7 @@
               {
                 "label": "1/2",
                 "correct": true,
-                "feedback": "4 favourable out of 8 possible."
+                "feedback": "4 favorable out of 8 possible."
               },
               {
                 "label": "1/4",
@@ -267,7 +270,7 @@
                 "feedback": "That is one ball out of eight, not four."
               }
             ],
-            "reveal": "4 favourable out of 8 possible. 4/8 = **1/2**.",
+            "reveal": "4 favorable out of 8 possible. 4/8 = **1/2**.",
             "concept": "theoretical-probability",
             "level": "apply",
             "objective": "Work out a probability by counting"
@@ -294,20 +297,20 @@
                 "feedback": "Fractions are fine. The size is the problem."
               }
             ],
-            "reveal": "The favourable outcomes are always **part of** the total, so the top can never beat the bottom.\nAbove 1 would mean something happens more often than always.",
+            "reveal": "The favorable outcomes are always **part of** the total, so the top can never beat the bottom.\nAbove 1 would mean something happens more often than always.",
             "concept": "theoretical-probability",
             "level": "reason",
             "objective": "Know the bounds of a probability"
           }
         ]
       },
-      "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask — do not correct. That distinction is the first genuinely sophisticated idea of the day.",
       "conceptIds": [
         "theoretical-probability"
       ],
       "teacherKey": {
         "teaches": "Every probability sits between 0 and 1; only the two ends have fixed meanings."
-      }
+      },
+      "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask — do not correct. That distinction is the first genuinely sophisticated idea of the day."
     },
     {
       "id": "the-spinner",
@@ -345,11 +348,11 @@
               },
               {
                 "label": "3/4",
-                "feedback": "That counts the four **colours**. Show me the four things you are dividing by."
+                "feedback": "That counts the four **colors**. Show me the four things you are dividing by."
               },
               {
                 "label": "1/3",
-                "feedback": "That compares blue with the other colours, not with the sectors."
+                "feedback": "That compares blue with the other colors, not with the sectors."
               },
               {
                 "label": "3",
@@ -363,7 +366,8 @@
             "figure": {
               "kind": "probObject",
               "object": "spinner8"
-            }
+            },
+            "teacherNote": "The error to watch for is 3/4 — counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
           },
           {
             "type": "question",
@@ -398,14 +402,14 @@
           }
         ]
       },
-      "teacherNote": "The error to watch for is 3/4 — counting the four colours instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\".",
       "conceptIds": [
         "theoretical-probability",
         "equally-likely"
       ],
       "teacherKey": {
-        "teaches": "Divide by the number of equal sectors, never by the number of colours."
-      }
+        "teaches": "Divide by the number of equal sectors, never by the number of colors."
+      },
+      "teacherNote": "The error to watch for is 3/4 — counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
     },
     {
       "id": "the-cap",
@@ -444,7 +448,8 @@
                 "label": "There is no way to know yet"
               }
             ],
-            "say": "Locked in. Now let's drop it."
+            "say": "Locked in. Now let's drop it.",
+            "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
           },
           {
             "type": "question",
@@ -464,7 +469,7 @@
                 "feedback": "It is an ordinary cap. That is the point."
               },
               {
-                "label": "The maths is wrong.",
+                "label": "The math is wrong.",
                 "feedback": "The formula is fine. It just did not apply here."
               }
             ],
@@ -488,27 +493,27 @@
           },
           {
             "type": "question",
-            "caption": "A thumbtack is dropped 50 times and lands point-up 18 times. Estimate P(point-up).",
+            "caption": "A water bottle is flipped 80 times. It lands upright 12 times. Estimate P(upright).",
             "options": [
               {
-                "label": "0.36",
-                "correct": true,
-                "feedback": "18 ÷ 50 = 0.36."
-              },
-              {
                 "label": "1/2",
-                "feedback": "Two outcomes again — but is a thumbtack symmetric?"
+                "feedback": "Two outcomes again — but is a bottle symmetric end to end?"
               },
               {
-                "label": "0.18",
-                "feedback": "That is 18 out of 100, not out of 50."
+                "label": "0.15",
+                "correct": true,
+                "feedback": "12 out of 80. Same move as the cap."
               },
               {
-                "label": "0.64",
-                "feedback": "That is point-down."
+                "label": "0.12",
+                "feedback": "That would be 12 out of 100. It was flipped 80 times."
+              },
+              {
+                "label": "0.85",
+                "feedback": "That is the chance it does NOT land upright."
               }
             ],
-            "reveal": "18 ÷ 50 = **0.36**. Same lesson as the cap: not symmetric, so measure it.",
+            "reveal": "12 ÷ 80 = **0.15**. A bottle is nothing like symmetric, so there was never a reason to guess 1/2 — you have to flip it and count.",
             "concept": "experimental-probability",
             "level": "apply",
             "objective": "Compute an experimental probability from data"
@@ -524,14 +529,14 @@
         },
         "orderText": "Tap the cap to drop it. Ten drops — watch the tally."
       },
-      "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%.",
       "conceptIds": [
         "equally-likely",
         "experimental-probability"
       ],
       "teacherKey": {
         "teaches": "Ten drops give 4 up, forty give 14. Two outcomes are not automatically equal."
-      }
+      },
+      "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
     },
     {
       "id": "predicting",
@@ -543,7 +548,7 @@
       "instructions": "Use a probability to predict how many times something should happen.",
       "theory": {
         "title": "Predicting how many",
-        "body": "Probability times tries gives you a centre, not a promise.",
+        "body": "Probability times tries gives you a center, not a promise.",
         "beats": [
           {
             "type": "concept",
@@ -551,7 +556,7 @@
               "term": "Probability × tries 🎯",
               "text": "Over many tries, probability tells you roughly how many to expect.",
               "points": [
-                "It is a **centre**, not a promise",
+                "It is a **center**, not a promise",
                 "Nothing guarantees you land on it"
               ],
               "diagram": "prob-expected"
@@ -616,7 +621,8 @@
             "reveal": "24/200 = 12%, against a claim of 15% — a gap of **3 percentage points** over 200 spins.\nOrdinary randomness could easily do that. We cannot accuse anyone yet.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Judge whether a gap is big enough to matter"
+            "objective": "Judge whether a gap is big enough to matter",
+            "teacherNote": "Do not resolve \"did the app lie?\". The discomfort is the transition into the Lab. If they say yes, ask how far off 24 is from 30 compared with how many spins were done."
           },
           {
             "type": "concept",
@@ -628,14 +634,14 @@
           }
         ]
       },
-      "teacherNote": "Do not resolve \"did the app lie?\". The discomfort is the transition into the Lab. If they say yes, ask how far off 24 is from 30 compared with how many spins were done.",
       "conceptIds": [
         "expected-frequency",
         "evaluating-claims"
       ],
       "teacherKey": {
-        "teaches": "Expected wins equals probability times tries, and it is a centre, not a promise."
-      }
+        "teaches": "Expected wins equals probability times tries, and it is a center, not a promise."
+      },
+      "teacherNote": "Do not resolve \"did the app lie?\". The discomfort is the transition into the Lab. If they say yes, ask how far off 24 is from 30 compared with how many spins were done."
     },
     {
       "id": "lab-vary",
@@ -702,8 +708,8 @@
                 "feedback": "5 was the best prediction available. It just did not have to come true."
               },
               {
-                "label": "The maths.",
-                "feedback": "6/36 of 30 is 5. It is a centre, not a promise."
+                "label": "The math.",
+                "feedback": "6/36 of 30 is 5. It is a center, not a promise."
               }
             ],
             "reveal": "Nothing is wrong. 3 is close to 5, and 30 rolls is a small experiment.",
@@ -713,7 +719,7 @@
             "figure": {
               "kind": "commitRecall",
               "fromTask": "lab-vary",
-              "fromBeat": 1,
+              "fromBeat": 2,
               "prefix": "You predicted"
             }
           },
@@ -754,7 +760,8 @@
                 "But: **is this the size of miss an honest claim makes?**"
               ],
               "diagram": "prob-ruler"
-            }
+            },
+            "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100."
           }
         ]
       },
@@ -778,13 +785,13 @@
         ],
         "orderText": "Count every way to make 7. Then back a sum and race."
       },
-      "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100.",
       "conceptIds": [
         "law-of-large-numbers"
       ],
       "teacherKey": {
         "teaches": "Six ordered pairs make seven, so 30 rolls should give about five."
-      }
+      },
+      "teacherNote": "Do not let them write the range down as a rule — it is a felt sense of scale, not a formula. If they ask for the exact range, say honestly that there is not a clean one at this level, but they can now tell missing by 2 from missing by 100."
     },
     {
       "id": "lab-converge",
@@ -856,7 +863,8 @@
                 ]
               ],
               "highlight": 4
-            }
+            },
+            "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost."
           },
           {
             "type": "question",
@@ -923,13 +931,13 @@
         ],
         "orderText": "Same race, longer. 120 rolls, then 1,200."
       },
-      "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost.",
       "conceptIds": [
         "law-of-large-numbers"
       ],
       "teacherKey": {
         "teaches": "At 120 and 1,200 rolls the count error grows while the percentage error shrinks."
-      }
+      },
+      "teacherNote": "Put the table up and stay quiet for five seconds — the highest-value pause in the lesson. Never test the name \"Law of Large Numbers\"; if they never say it again, nothing is lost."
     },
     {
       "id": "the-booth",
@@ -961,7 +969,8 @@
                 "Expected wins = your probability × 1,000 plays"
               ],
               "diagram": "prob-booth-math"
-            }
+            },
+            "teacherNote": "If they set it at 50%, let them run it and lose the money — that teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective."
           },
           {
             "type": "question",
@@ -1000,10 +1009,10 @@
         "sliderMax": 0.5,
         "orderText": "Set your winning slice, then run 1,000 plays."
       },
-      "teacherNote": "If they set it at 50%, let them run it and lose the money — that teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective.",
       "conceptIds": [
         "expected-frequency"
-      ]
+      ],
+      "teacherNote": "If they set it at 50%, let them run it and lose the money — that teaches better than stopping them. Never ask them to find the percentage that hits a target profit; that is a Grade 11 idea. Money is context here, not a second objective."
     },
     {
       "id": "sealed-box",
@@ -1103,7 +1112,8 @@
             "reveal": "Devon's model misses by **4**. Jenna's misses by **154**.\nNothing we watched all day wobbled anything like that far.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "Choose between two models using evidence"
+            "objective": "Choose between two models using evidence",
+            "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab."
           },
           {
             "type": "question",
@@ -1168,7 +1178,6 @@
         "blue": 404,
         "orderText": "Spin the sealed box 500 times."
       },
-      "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab.",
       "conceptIds": [
         "experimental-probability",
         "evaluating-claims",
@@ -1176,7 +1185,8 @@
       ],
       "teacherKey": {
         "teaches": "The hidden setting is 80 percent; 404 blue out of 500 reveals it."
-      }
+      },
+      "teacherNote": "On Jenna vs Devon, \"Devon, because 404 is closer to 400\" is correct but thin. Push once: \"closer by how much, and compared to what?\" You are asking them to use the ruler they built in the Lab."
     },
     {
       "id": "quick-check",
@@ -1269,7 +1279,8 @@
             "reveal": "18/50 = **0.36**. Two outcomes, but not equally likely — so use the data.",
             "concept": "experimental-probability",
             "level": "apply",
-            "objective": "Know when counting is not allowed"
+            "objective": "Know when counting is not allowed",
+            "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life."
           },
           {
             "type": "question",
@@ -1282,7 +1293,7 @@
               },
               {
                 "label": "Exactly 32",
-                "feedback": "Probability predicts the centre, not an exact count."
+                "feedback": "Probability predicts the center, not an exact count."
               },
               {
                 "label": "About 25",
@@ -1327,7 +1338,6 @@
           }
         ]
       },
-      "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life.",
       "conceptIds": [
         "theoretical-probability",
         "experimental-probability",
@@ -1336,7 +1346,8 @@
       ],
       "teacherKey": {
         "teaches": "A fast check of all four objectives before the final challenge."
-      }
+      },
+      "teacherNote": "If Q3 comes back as 1/2, stop for twenty seconds — step 5 did not land and it will break the Final Challenge. If Q5 comes back as \"a tail is due\", ask \"how would the coin know?\" and wait. That error costs people money for life."
     },
     {
       "id": "two-companies",
@@ -1524,7 +1535,8 @@
             "reveal": "Evidence can show a claim **is not supported**. It cannot prove somebody lied.\nThat is not being soft — it is what the evidence actually lets you say, and it is the stronger sentence.",
             "concept": "evaluating-claims",
             "level": "reason",
-            "objective": "State a conclusion the evidence supports"
+            "objective": "State a conclusion the evidence supports",
+            "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold."
           },
           {
             "type": "question",
@@ -1552,7 +1564,7 @@
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-coin",
-              "fromBeat": 1
+              "fromBeat": 2
             },
             "concept": "evaluating-claims",
             "level": "reason",
@@ -1606,14 +1618,14 @@
           }
         ]
       },
-      "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold.",
       "conceptIds": [
         "evaluating-claims",
         "experimental-probability"
       ],
       "teacherKey": {
         "teaches": "GemSpin misses by 12, LuckyDrop by 113, against honest misses of 9, 14 and 3."
-      }
+      },
+      "teacherNote": "Do not accept \"LuckyDrop is cheating\" without a number. Ask once: \"where's your number?\" And keep the word \"surprising\" — never upgrade it to \"significant\", and never give a threshold."
     },
     {
       "id": "report-card",
@@ -1661,7 +1673,8 @@
               "term": "Report Card 📋",
               "text": "Four things you can do now that you could not do an hour ago.",
               "diagram": "prob-recap"
-            }
+            },
+            "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop — do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
           },
           {
             "type": "story",
@@ -1690,10 +1703,10 @@
           }
         ]
       },
-      "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop — do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\".",
       "conceptIds": [
         "evaluating-claims"
-      ]
+      ],
+      "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop — do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
     }
   ]
 }

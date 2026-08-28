@@ -1697,6 +1697,50 @@ export const ProjectSchema = z.object({
       }),
     )
     .optional(),
-});
+})
+  /** A `commitRecall` figure quotes a child's own earlier prediction back at them.
+   *  It reads `getQuizAnswer(quizKey(projectId, fromTask, fromBeat))` and renders
+   *  NOTHING when that lookup misses — so a wrong index is invisible in the app,
+   *  in the preview harness, and to typecheck/build. It has to be caught here.
+   *  (It shipped wrong twice: inserting an image beat at position 0 during an art
+   *  pass silently shifted every later index by one.) */
+  .superRefine((project, ctx) => {
+    const byId = new Map(project.tasks.map((t) => [t.id, t]));
+    project.tasks.forEach((task, ti) => {
+      (task.theory?.beats ?? []).forEach((beat, bi) => {
+        const fig = beat.figure;
+        if (fig?.kind !== "commitRecall") return;
+        const at = ["tasks", ti, "theory", "beats", bi, "figure"];
+        const src = byId.get(fig.fromTask);
+        if (!src) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...at, "fromTask"],
+            message: `commitRecall points at task "${fig.fromTask}", which does not exist`,
+          });
+          return;
+        }
+        const target = (src.theory?.beats ?? [])[fig.fromBeat];
+        if (!target) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...at, "fromBeat"],
+            message: `commitRecall points at ${fig.fromTask}[${fig.fromBeat}], but that task has only ${(src.theory?.beats ?? []).length} beats`,
+          });
+          return;
+        }
+        if (!target.commit) {
+          const real = (src.theory?.beats ?? []).flatMap((b, i) => (b.commit ? [i] : []));
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...at, "fromBeat"],
+            message:
+              `commitRecall points at ${fig.fromTask}[${fig.fromBeat}], which is not a commit beat — ` +
+              `it would render nothing. ${real.length ? `The commit in "${fig.fromTask}" is at beat ${real.join(" or ")}.` : `"${fig.fromTask}" has no commit beat at all.`}`,
+          });
+        }
+      });
+    });
+  });
 
 export type Project = z.infer<typeof ProjectSchema>;
