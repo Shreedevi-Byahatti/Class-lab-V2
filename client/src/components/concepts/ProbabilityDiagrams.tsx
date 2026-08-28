@@ -22,11 +22,19 @@
  */
 import { Frame, fx, INK, OPEN_GREEN, COVER_RED } from "@/components/concepts/LessonDiagrams";
 
-/** Frame scale. The diagrams were drawn at ~440-510 CSS px and took 36-51% of a
- *  420px card, competing with a paragraph for the same space. With the prose cut
- *  they get the room, and a picture that carries the teaching should be the
- *  biggest thing on the card, not a strip under an explanation. */
-const DS = 1.26;
+/* DS = 1.26 used to multiply every Frame here, and it did nothing. `Frame` sets
+ * `width: w` under `maxWidth: 100%`, and every W is >= 430, so W * 1.26 >= 542
+ * always exceeded the ~512px card and got clamped straight back; it cancels out
+ * of the aspect ratio too. Its only real effect was to hide that the viewBox
+ * widths vary from 430 to 512 — a 19% spread. Because each diagram was scaled to
+ * the SAME card width, that spread became a type-size spread: an identical
+ * `fontSize={13}` label rendered at 15.5 CSS px on the count-divide slide and
+ * 13.0 on the next one along.
+ *
+ * Passing the natural W instead means a diagram renders at its authored size (all
+ * are under the card width), so 13px is 13px on every slide. Type consistency
+ * across consecutive slides is worth more than every picture being exactly as
+ * wide as every other. */
 
 const BLUE = "#3b82f6";
 const SLATE = "#cbd5e1";
@@ -283,7 +291,7 @@ export function CountDivideDiagram() {
   const W = 430, H = 224;
   const FX = 306; // the fraction's centre line
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-pop", 0.05)}><SpinnerPie cx={96} cy={110} r={64} /></g>
         <g style={fx("ld-rise", 0.32)}>
@@ -329,7 +337,7 @@ export function VocabDiagram() {
     { x: 328, label: "EVENT", sub: "the ones you want", c: OPEN_GREEN, body: die(328, P.two, "#dcfce7") },
   ];
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         {cols.map((c, i) => (
           <g key={c.label} style={fx("ld-rise", 0.08 + i * 0.14)}>
@@ -370,7 +378,7 @@ export function SymmetryDiagram() {
   // 40 drops, 14 up: drawn as real marks, 20 to a row.
   const drops = Array.from({ length: 40 }, (_, i) => i < 14);
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         {/* ── the coin: symmetric, so the split can be COUNTED ── */}
         <g style={fx("ld-rise", 0.06)}>
@@ -443,7 +451,7 @@ export function ExpectedDiagram() {
   const X0 = 60, X1 = W - 60, Y = 126;
   const at = (v: number) => X0 + ((v - 20) / 20) * (X1 - X0); // 20..40 wins
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.05)}>{chip(28, "0.15", "#dbeafe", BLUE)}</g>
         <g style={fx("ld-rise", 0.14)}><text x={140} y={57} textAnchor="middle" fontSize={20} fontWeight={900} fill={SUB}>×</text></g>
@@ -479,7 +487,7 @@ export function RulerDiagram() {
   const X0 = 70, X1 = W - 40, Y = 74;
   const at = (v: number) => X0 + ((v - 1) / 10) * (X1 - X0); // 1..11 sevens
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.05)}>
           <line x1={X0} y1={Y} x2={X1} y2={Y} stroke={GRID} strokeWidth={7} strokeLinecap="round" />
@@ -520,7 +528,7 @@ export function TwoErrorsDiagram() {
   ];
   const colX = [166, 300, 434];
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <text x={22} y={30} fontSize={11.5} fontWeight={900} fill={SUB}>ROLLS</text>
         {rows.map((r, i) => (
@@ -566,7 +574,7 @@ export function ConvergeDiagram() {
   const pts = [0, 50, 33, 25, 10, 25, 12, 20, 13, 21, 15, 19, 16, 18.5, 16.2, 18, 16.6, 17.6, 17, 17.3];
   const path = pts.map((v, i) => `${i ? "L" : "M"} ${PAD.l + (i / (pts.length - 1)) * iw} ${y(v)}`).join(" ");
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <rect x={PAD.l} y={PAD.t} width={iw} height={ih} rx={8} fill="#ffffff" stroke={GRID} strokeWidth={1.6} />
         {[0, 25, 50].map((g) => (
@@ -607,7 +615,7 @@ export function BoothMathDiagram() {
   ];
   const w = 96, gap = 26, x0 = (W - (steps.length * w + (steps.length - 1) * gap)) / 2;
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         {steps.map((s, i) => {
           const x = x0 + i * (w + gap);
@@ -638,7 +646,7 @@ export function BoothMathDiagram() {
 export function CombineDiagram() {
   const W = 440, H = 186;
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.05)}>
           <circle cx={92} cy={58} r={30} fill="#f0c96b" stroke="#b98d24" strokeWidth={2.4} />
@@ -683,7 +691,7 @@ export function TheGapDiagram() {
     </g>
   );
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.06)}>{box(24, "SHOULD happen", "count it out", "#fef3c7", AMBER)}</g>
         <g style={fx("ld-rise", 0.24)}>{box(286, "DOES happen", "run it and see", "#dbeafe", BLUE)}</g>
@@ -724,7 +732,7 @@ export function Spinner8({ compact = false }: { compact?: boolean }) {
   const fills = SPIN8.flatMap((s) => Array.from({ length: s.n }, () => s.c));
   const lx = compact ? 148 : 218;
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-pop", 0.05)}>
           <circle cx={cx} cy={cy} r={r + 3} fill={INK} />
@@ -766,7 +774,7 @@ export function SkillsBoard({ done = false }: { done?: boolean }) {
     { icon: "🔍", c: OPEN_GREEN, text: "Judge a claim against its data" },
   ];
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         {rows.map((r, i) => {
           const y = 14 + i * 46;
@@ -820,7 +828,7 @@ export function LooseWordsDiagram() {
 export function FeelingDiagram() {
   const W = 440, H = 158;
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0.06)}>
           <path d="M40 62 q-16 0 -16 -16 q0 -15 15 -16 q3 -16 20 -16 q14 0 19 12 q6 -5 13 -5 q16 0 17 17 q13 2 13 15 q0 16 -17 16 z"
@@ -874,7 +882,7 @@ export function CountedTruthDiagram() {
     );
   };
   return (
-    <Frame w={W * DS} h={H * DS}>
+    <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
         {pairs.map(([a, b], i) => (
           <g key={i} style={fx("ld-pop", 0.05 + i * 0.08)}>
