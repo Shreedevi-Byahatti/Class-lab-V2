@@ -837,7 +837,7 @@ const ProbRound = z.object({
 
 const ProbabilityConfig = z
   .object({
-    scene: z.enum(["capDrop", "lab", "diceLab", "designer", "sealedBox", "twoCompanies"]),
+    scene: z.enum(["capDrop", "diceLab", "designer", "sealedBox", "twoCompanies"]),
     orderText: z.string().max(140).optional(),
 
     /* capDrop , the bottle cap. The child taps to drop; `drops` is how many taps,
@@ -899,10 +899,6 @@ const ProbabilityConfig = z
       if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
     };
     if (c.scene === "capDrop") need(!!c.revealSet, "capDrop needs a revealSet, or the pivot never lands", "revealSet");
-    if (c.scene === "lab") {
-      need(c.pBlue !== undefined, "lab needs pBlue , the child is told the true setting up front", "pBlue");
-      need(!!c.rounds?.length, "lab needs at least one scripted round", "rounds");
-    }
     if (c.scene === "sealedBox") {
       need(c.trials !== undefined && c.blue !== undefined, "sealedBox needs trials + blue", "trials");
       if (c.trials !== undefined && c.blue !== undefined) {

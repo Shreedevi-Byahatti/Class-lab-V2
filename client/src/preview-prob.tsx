@@ -119,14 +119,6 @@ function App() {
             orderText: "Now 120 rolls. Then 1,200." }}
         />
         <Board
-          title="lab (step 7) — three identical 20-spin rounds + the free live run"
-          config={{ scene: "lab", pBlue: 0.7, rounds: [{ n: 20, blue: 12 }, { n: 20, blue: 16 }, { n: 20, blue: 13 }], freeRun: true, orderText: "Spin it 20 times. Watch the count AND the percentage." }}
-        />
-        <Board
-          title="lab (step 8) — startAt 3, so rounds 1-3 stay on screen"
-          config={{ scene: "lab", pBlue: 0.7, startAt: 3, rounds: [{ n: 20, blue: 12 }, { n: 20, blue: 16 }, { n: 20, blue: 13 }, { n: 100, blue: 66 }, { n: 1000, blue: 693 }], orderText: "Now 100 spins. Then 1,000." }}
-        />
-        <Board
           title="designer — set the slice, run 1,000 plays, live with it"
           config={{ scene: "designer", price: 1, prize: 5, plays: 1000, sliderMax: 0.5, orderText: "Set your winning slice, then run 1,000 plays." }}
         />
