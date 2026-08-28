@@ -1276,9 +1276,12 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
                   // board, not the evidence, the thing they are reading. The only
                   // emphasis is on the largest sample, because that is a fact
                   // about the data rather than a judgement about the company.
+                  // It used to be #f8fafc on a #ffffff card -- a 1.03:1 step, i.e.
+                  // nothing. The emphasis this comment describes was never on
+                  // screen; it needs a tint you can actually see plus a rule.
                   const last = i === c.rows.length - 1;
                   return (
-                    <tr key={i} style={{ background: out && last ? "#f8fafc" : undefined }}>
+                    <tr key={i} style={{ background: out && last ? "#e8eef7" : undefined, boxShadow: out && last ? `inset 3px 0 0 ${PB.ink}` : undefined }}>
                       <td style={{ fontSize: 11.5, fontWeight: 800, color: PB.ink, padding: "3px 7px" }}>{r.plays.toLocaleString()}</td>
                       <td style={{ fontSize: 11.5, fontWeight: 900, color: PB.ink, padding: "3px 7px", textAlign: "right" }}>{out ? r.wins : "—"}</td>
                       <td style={{ fontSize: 11.5, fontWeight: 800, color: out ? PB.sub : PB.line, padding: "3px 7px", textAlign: "right" }}>
