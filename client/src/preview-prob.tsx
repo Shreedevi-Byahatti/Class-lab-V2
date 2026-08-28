@@ -14,6 +14,7 @@ import "./index.css";
 import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
 import { ConceptBeatsPlayer, QuestionFigure } from "@/components/concepts/ConceptBeats";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
@@ -155,22 +156,36 @@ function App() {
             <ConceptBeatsPlayer beats={SECTOR_BEAT} projectId={PROJECT} taskId="i-sectors" fill showNarration className="flex-1 min-h-0" />
           </div>
         </Card>
-        <Card title="figures: probScale / dataTable">
+        <Card title="ProbLine — the one 0-to-1 line, in each of its modes">
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", padding: "8px 4px" }}>
+            <ProbLine state="empty" words />
+            <ProbLine value={0.03} valueLabel=".03" state="incorrect" />
+            <ProbLine value={0.808} valueLabel="80.8%" state="correct" trail={[1, 1, 0.82, 0.82, 0.8]} />
+            <ProbLine
+              claim={0.4}
+              band={[0.386, 0.409]}
+              marks={[
+                { at: 0.412, label: "GemSpin .41", tone: "good" },
+                { at: 0.287, label: "LuckyDrop .29", tone: "bad" },
+              ]}
+            />
+          </div>
+        </Card>
+        <Card title="dataTable — the convergence rows the lesson actually ships">
           <div style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center" }}>
-            <QuestionFigure figure={{ kind: "probScale", mark: { at: 0.03, label: "Snow in Miami" } } as any} />
             <QuestionFigure
               figure={{
                 kind: "dataTable",
-                cols: ["Spins", "Expected", "Got", "Off by (count)", "Off by (pts)"],
+                cols: ["Rolls", "Expected", "Got", "Off by (count)", "Off by (pts)"],
                 rows: [
-                  ["20 (round 1)", "14", "12", "2", "10.0"],
-                  ["20 (round 2)", "14", "16", "2", "10.0"],
-                  ["20 (round 3)", "14", "13", "1", "5.0"],
-                  ["100", "70", "66", "4", "4.0"],
-                  ["1,000", "700", "693", "7", "0.7"],
+                  ["30 (run 1)", "5", "3", "2", "6.67"],
+                  ["30 (run 2)", "5", "7", "2", "6.67"],
+                  ["30 (run 3)", "5", "6", "1", "3.33"],
+                  ["120", "20", "23", "3", "2.50"],
+                  ["1,200", "200", "208", "8", "0.67"],
                 ],
                 highlight: 4,
-              } as any}
+              } as never}
             />
           </div>
         </Card>
