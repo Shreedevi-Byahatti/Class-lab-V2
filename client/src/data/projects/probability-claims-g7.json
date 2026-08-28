@@ -123,6 +123,10 @@
             "caption": "A game says \"40% chance to win a gem on every spin.\" You spin 10 times and win twice. Did the company lie?",
             "options": [
               {
+                "label": "Yes, because they want your money.",
+                "feedback": "That's a motive, not a measurement."
+              },
+              {
                 "label": "You can't tell yet — 10 spins is not much.",
                 "correct": true,
                 "feedback": "Exactly. Hold onto that feeling — it is the whole lesson."
@@ -134,10 +138,6 @@
               {
                 "label": "No — they promised 40%, so it's fine.",
                 "feedback": "A promise isn't evidence either way."
-              },
-              {
-                "label": "Yes, because they want your money.",
-                "feedback": "That's a motive, not a measurement."
               }
             ],
             "reveal": "Two out of ten is not 40%. But ten spins is a very small amount of evidence.\nNot knowing **yet** is the right answer — today you learn how to find out.",
@@ -253,6 +253,14 @@
             "caption": "A bag has 4 red balls and 4 blue balls. You pick one without looking. What is P(red)?",
             "options": [
               {
+                "label": "4",
+                "feedback": "A probability can never be bigger than 1."
+              },
+              {
+                "label": "1/8",
+                "feedback": "That is one ball out of eight, not four."
+              },
+              {
                 "label": "1/2",
                 "correct": true,
                 "feedback": "4 favorable out of 8 possible."
@@ -260,14 +268,6 @@
               {
                 "label": "1/4",
                 "feedback": "4 is the number of reds, not the number of balls."
-              },
-              {
-                "label": "4",
-                "feedback": "A probability can never be bigger than 1."
-              },
-              {
-                "label": "1/8",
-                "feedback": "That is one ball out of eight, not four."
               }
             ],
             "reveal": "4 favorable out of 8 possible. 4/8 = **1/2**.",
@@ -280,11 +280,6 @@
             "caption": "Someone says the probability their team wins is **7/5**. What is wrong with that?",
             "options": [
               {
-                "label": "A probability can never be more than 1.",
-                "correct": true,
-                "feedback": "The top can never beat the bottom."
-              },
-              {
                 "label": "They should have written 5/7.",
                 "feedback": "Flipping it hides the problem instead of naming it."
               },
@@ -295,6 +290,11 @@
               {
                 "label": "You can't use fractions for teams.",
                 "feedback": "Fractions are fine. The size is the problem."
+              },
+              {
+                "label": "A probability can never be more than 1.",
+                "correct": true,
+                "feedback": "The top can never beat the bottom."
               }
             ],
             "reveal": "The favorable outcomes are always **part of** the total, so the top can never beat the bottom.\nAbove 1 would mean something happens more often than always.",
@@ -374,6 +374,10 @@
             "caption": "What is P(not blue)?",
             "options": [
               {
+                "label": "5",
+                "feedback": "Five out of how many?"
+              },
+              {
                 "label": "5/8",
                 "correct": true,
                 "feedback": "Count red + green + yellow, or just do 1 − 3/8."
@@ -385,10 +389,6 @@
               {
                 "label": "1/8",
                 "feedback": "That is yellow alone."
-              },
-              {
-                "label": "5",
-                "feedback": "Five out of how many?"
               }
             ],
             "reveal": "Blue and not-blue together cover every possibility, so they add to 1.\nThat is why **1 − 3/8 = 5/8** works — and it keeps working for the rest of your life in mathematics.",
@@ -456,6 +456,10 @@
             "caption": "You said that. The cap gave **14 up out of 40**. So what went wrong — the cap, or our reasoning?",
             "options": [
               {
+                "label": "The math is wrong — 14 out of 40 does not equal 0.35.",
+                "feedback": "14 ÷ 40 is 0.35. The formula was fine; it just did not apply."
+              },
+              {
                 "label": "Nothing — 40 drops is far too few to judge anything.",
                 "feedback": "Fair challenge. But look at the cap: is it symmetric?"
               },
@@ -467,10 +471,6 @@
               {
                 "label": "The cap is faulty and lands unevenly because it is bent.",
                 "feedback": "It is an ordinary cap. Every cap does this."
-              },
-              {
-                "label": "The math is wrong — 14 out of 40 does not equal 0.35.",
-                "feedback": "14 ÷ 40 is 0.35. The formula was fine; it just did not apply."
               }
             ],
             "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is **not** — so we had no reason to think its two sides were equally likely, and no way to work the split out from its shape.",
@@ -496,6 +496,14 @@
             "caption": "A water bottle is flipped 80 times. It lands upright 12 times. Estimate P(upright).",
             "options": [
               {
+                "label": "0.12",
+                "feedback": "That would be 12 out of 100. It was flipped 80 times."
+              },
+              {
+                "label": "0.85",
+                "feedback": "That is the chance it does NOT land upright."
+              },
+              {
                 "label": "1/2",
                 "feedback": "Two outcomes again — but is a bottle symmetric end to end?"
               },
@@ -503,14 +511,6 @@
                 "label": "0.15",
                 "correct": true,
                 "feedback": "12 out of 80. Same move as the cap."
-              },
-              {
-                "label": "0.12",
-                "feedback": "That would be 12 out of 100. It was flipped 80 times."
-              },
-              {
-                "label": "0.85",
-                "feedback": "That is the chance it does NOT land upright."
               }
             ],
             "reveal": "12 ÷ 80 = **0.15**. A bottle is nothing like symmetric, so there was never a reason to guess 1/2 — you have to flip it and count.",
@@ -601,6 +601,10 @@
             "caption": "He actually gets **24** wins. Did the app lie?",
             "options": [
               {
+                "label": "Yes, 12% is nowhere near 15%.",
+                "feedback": "It is 3 percentage points over 200 spins. Is that a big miss?"
+              },
+              {
                 "label": "There is not enough evidence to say.",
                 "correct": true,
                 "feedback": "Right — and being able to say that is the skill."
@@ -612,10 +616,6 @@
               {
                 "label": "No, apps don't lie.",
                 "feedback": "That is trust, not evidence."
-              },
-              {
-                "label": "Yes, 12% is nowhere near 15%.",
-                "feedback": "It is 3 percentage points over 200 spins. Is that a big miss?"
               }
             ],
             "reveal": "24/200 = 12%, against a claim of 15% — a gap of **3 percentage points** over 200 spins.\nOrdinary randomness could easily do that. We cannot accuse anyone yet.",
@@ -695,6 +695,14 @@
             "caption": "You counted 6 ways out of 36, so 30 rolls should give about 5. The first run gave 3. What is wrong?",
             "options": [
               {
+                "label": "Your prediction.",
+                "feedback": "5 was the best prediction available. It just did not have to come true."
+              },
+              {
+                "label": "The math.",
+                "feedback": "6/36 of 30 is 5. It is a center, not a promise."
+              },
+              {
                 "label": "Nothing is wrong.",
                 "correct": true,
                 "feedback": "Correct. 30 is a small number, and small numbers wobble."
@@ -702,14 +710,6 @@
               {
                 "label": "The dice.",
                 "feedback": "You counted it yourself — 6 ways out of 36."
-              },
-              {
-                "label": "Your prediction.",
-                "feedback": "5 was the best prediction available. It just did not have to come true."
-              },
-              {
-                "label": "The math.",
-                "feedback": "6/36 of 30 is 5. It is a center, not a promise."
               }
             ],
             "reveal": "Nothing is wrong. 3 is close to 5, and 30 rolls is a small experiment.",
@@ -728,6 +728,14 @@
             "caption": "Same dice. Same 30 rolls. **3, 7, 6.** Nothing changed between them. So why three different answers?",
             "options": [
               {
+                "label": "Thirty rolls is not enough for the dice to show their true pattern.",
+                "feedback": "Closer — but the pattern was there all along. It is the counting that wobbles."
+              },
+              {
+                "label": "One of the three runs must have been counted wrong somewhere.",
+                "feedback": "All three counts are real. That is the uncomfortable part."
+              },
+              {
                 "label": "The dice landed differently because we shook them differently each time.",
                 "feedback": "Same dice, same 30 rolls, same everything. Nothing outside the dice changed."
               },
@@ -735,14 +743,6 @@
                 "label": "Each roll is separate, so each set of 30 comes out differently.",
                 "correct": true,
                 "feedback": "Nothing is broken. Results just vary — that is what randomness is."
-              },
-              {
-                "label": "Thirty rolls is not enough for the dice to show their true pattern.",
-                "feedback": "Closer — but the pattern was there all along. It is the counting that wobbles."
-              },
-              {
-                "label": "One of the three runs must have been counted wrong somewhere.",
-                "feedback": "All three counts are real. That is the uncomfortable part."
               }
             ],
             "reveal": "The dice never changed. Results just **vary**. That is not a fault — it is what randomness is.",
@@ -871,14 +871,6 @@
             "caption": "Across the three 30-roll runs we missed by **1.67 on average**. At 120 rolls, by 2. At 1,200, by 8. But the percentage miss went **5.56 → 1.67 → 0.67**. How can both be true?",
             "options": [
               {
-                "label": "The later runs happened to be luckier than the early ones.",
-                "feedback": "Luck has no direction. It did not decide to help later on."
-              },
-              {
-                "label": "One of the two measurements must have been worked out wrong.",
-                "feedback": "Check the table — both are right. That is what makes it worth explaining."
-              },
-              {
                 "label": "The count grew, but the number of tries grew much faster.",
                 "correct": true,
                 "feedback": "Exactly. Off by 8 in 1,200 matters far less than off by 2 in 30."
@@ -886,6 +878,14 @@
               {
                 "label": "The dice became more accurate as they were rolled more.",
                 "feedback": "Same dice all day. They cannot get better at being dice."
+              },
+              {
+                "label": "The later runs happened to be luckier than the early ones.",
+                "feedback": "Luck has no direction. It did not decide to help later on."
+              },
+              {
+                "label": "One of the two measurements must have been worked out wrong.",
+                "feedback": "Check the table — both are right. That is what makes it worth explaining."
               }
             ],
             "reveal": "Being off by 8 out of 1,200 matters far less than being off by 2 out of 30.\nRandomness does not **go away** — it stops **mattering**.",
@@ -977,6 +977,10 @@
             "caption": "Your model says you break even. Today you made $35. If you ran this booth every day for a year, would you get rich?",
             "options": [
               {
+                "label": "No — a booth that breaks even can never make money on any single day.",
+                "feedback": "It made $35 today. Single days swing both ways; the long run is what is pinned."
+              },
+              {
                 "label": "No — today's $35 is noise; the model is what the booth really is.",
                 "correct": true,
                 "feedback": "Right. Run it again tomorrow and it could be −$40."
@@ -988,10 +992,6 @@
               {
                 "label": "Yes, as long as you never change the size of the winning slice.",
                 "feedback": "The slice is exactly what gives you $0 in the long run. Keeping it does not help."
-              },
-              {
-                "label": "No — a booth that breaks even can never make money on any single day.",
-                "feedback": "It made $35 today. Single days swing both ways; the long run is what is pinned."
               }
             ],
             "reveal": "Change the probability and you do not change what happens **next**. You change what happens **in the long run** — and that is the thing you actually control.",
@@ -1031,6 +1031,10 @@
             "caption": "Why does 1,000 trials give a steadier estimate than 10?",
             "options": [
               {
+                "label": "Because the spinner settles into its true setting once it has been spun enough times.",
+                "feedback": "The spinner never changes. It was the same on spin 1 as on spin 1,000."
+              },
+              {
                 "label": "Because more data is always better, and 1,000 is a hundred times more data than 10.",
                 "feedback": "True but empty — say *why* more is better. What does the extra data actually do?"
               },
@@ -1042,10 +1046,6 @@
               {
                 "label": "Because the high results and the low results cancel each other out, so what is left is the true setting.",
                 "feedback": "They do not cancel — nothing subtracts them. They get diluted by everything else."
-              },
-              {
-                "label": "Because the spinner settles into its true setting once it has been spun enough times.",
-                "feedback": "The spinner never changes. It was the same on spin 1 as on spin 1,000."
               }
             ],
             "reveal": "Each single trial has less power over the total. That is the whole mechanism.",
@@ -1065,11 +1065,6 @@
             "caption": "You spun the sealed box 500 times and got 404 blue. What would you guess the hidden setting is?",
             "options": [
               {
-                "label": "About 80% blue",
-                "correct": true,
-                "feedback": "404 out of 500 is about 80%."
-              },
-              {
                 "label": "About 50% blue",
                 "feedback": "50% of 500 is 250. We got 404."
               },
@@ -1080,6 +1075,11 @@
               {
                 "label": "There is no way to guess.",
                 "feedback": "There is now. You have 500 spins of evidence."
+              },
+              {
+                "label": "About 80% blue",
+                "correct": true,
+                "feedback": "404 out of 500 is about 80%."
               }
             ],
             "reveal": "404/500 ≈ **0.81**. Data first, model second — that is what statistics actually is.",
@@ -1120,10 +1120,6 @@
             "caption": "Would you make that guess after only **5** spins?",
             "options": [
               {
-                "label": "Yes — if 4 of the 5 came up blue, that is 80% and matches.",
-                "feedback": "A 50% spinner gives 4-out-of-5 fairly often. You would be fooled regularly."
-              },
-              {
                 "label": "No — 5 spins is too few for the spinner to settle down properly.",
                 "feedback": "The spinner does not settle. Your *estimate* is what is too coarse."
               },
@@ -1135,6 +1131,10 @@
               {
                 "label": "Yes — a guess is a guess, and 5 spins is still evidence.",
                 "feedback": "It is evidence. It is just nowhere near enough of it to name a setting."
+              },
+              {
+                "label": "Yes — if 4 of the 5 came up blue, that is 80% and matches.",
+                "feedback": "A 50% spinner gives 4-out-of-5 fairly often. You would be fooled regularly."
               }
             ],
             "reveal": "**How much evidence you have is part of the answer**, not a detail.",
@@ -1205,6 +1205,10 @@
             "caption": "Which of these events has a probability closest to 1?",
             "options": [
               {
+                "label": "Snow falling in Miami, Florida, tomorrow afternoon",
+                "feedback": "Very close to 0."
+              },
+              {
                 "label": "Rolling a 7 on a fair six-sided die at your first try",
                 "feedback": "That is 0 — impossible. Closest to 0, not to 1."
               },
@@ -1216,10 +1220,6 @@
                 "label": "Rolling a number less than 6 on a fair six-sided die",
                 "correct": true,
                 "feedback": "5 out of 6 ≈ 0.83."
-              },
-              {
-                "label": "Snow falling in Miami, Florida, tomorrow afternoon",
-                "feedback": "Very close to 0."
               }
             ],
             "reveal": "Closest to 1 means **most likely**: 5/6 ≈ 0.83.",
@@ -1259,6 +1259,10 @@
             "caption": "A thumbtack is dropped 50 times. It lands point-up 18 times. What is the experimental probability of point-up?",
             "options": [
               {
+                "label": "0.64",
+                "feedback": "That is point-down."
+              },
+              {
                 "label": "0.36",
                 "correct": true,
                 "feedback": "18 ÷ 50 = 0.36."
@@ -1270,10 +1274,6 @@
               {
                 "label": "0.18",
                 "feedback": "Out of 50, not out of 100."
-              },
-              {
-                "label": "0.64",
-                "feedback": "That is point-down."
               }
             ],
             "reveal": "18/50 = **0.36**. Two outcomes, but not equally likely — so use the data.",
@@ -1287,6 +1287,14 @@
             "caption": "A helmet factory finds 1 in every 25 helmets fails its safety test. If they test 800 helmets this week, about how many should they expect to fail?",
             "options": [
               {
+                "label": "About 25",
+                "feedback": "25 is from the problem, not the answer."
+              },
+              {
+                "label": "Impossible to say",
+                "feedback": "Randomness does not mean we can say nothing."
+              },
+              {
                 "label": "About 32",
                 "correct": true,
                 "feedback": "1/25 × 800 = 32, and \"about\" is the honest word."
@@ -1294,14 +1302,6 @@
               {
                 "label": "Exactly 32",
                 "feedback": "Probability predicts the center, not an exact count."
-              },
-              {
-                "label": "About 25",
-                "feedback": "25 is from the problem, not the answer."
-              },
-              {
-                "label": "Impossible to say",
-                "feedback": "Randomness does not mean we can say nothing."
               }
             ],
             "reveal": "1/25 × 800 = 32, so **about 32**. Not exactly 32.",
@@ -1314,11 +1314,6 @@
             "caption": "Maya flips a fair coin 6 times and gets 6 heads. What is the probability the 7th flip is heads?",
             "options": [
               {
-                "label": "Exactly 1/2",
-                "correct": true,
-                "feedback": "The coin has no memory."
-              },
-              {
                 "label": "Less than 1/2 — a tail is due",
                 "feedback": "How would the coin know?"
               },
@@ -1329,6 +1324,11 @@
               {
                 "label": "1/7",
                 "feedback": "Nothing here divides by 7."
+              },
+              {
+                "label": "Exactly 1/2",
+                "correct": true,
+                "feedback": "The coin has no memory."
               }
             ],
             "reveal": "The coin has no memory. Six heads in a row is unusual — about once in every 64 sets of six — but it changes **nothing** about the next flip.",
@@ -1400,6 +1400,10 @@
             "caption": "After 1,000 plays, what is each company's experimental probability?",
             "options": [
               {
+                "label": "Both 0.40",
+                "feedback": "That is the claim, not the result."
+              },
+              {
                 "label": "GemSpin 0.412 · LuckyDrop 0.287",
                 "correct": true,
                 "feedback": "412/1000 and 287/1000."
@@ -1411,10 +1415,6 @@
               {
                 "label": "GemSpin 0.35 · LuckyDrop 0.35",
                 "feedback": "Those are the 20-play rows."
-              },
-              {
-                "label": "Both 0.40",
-                "feedback": "That is the claim, not the result."
               }
             ],
             "reveal": "412/1000 = **0.412**. 287/1000 = **0.287**.",
@@ -1427,6 +1427,14 @@
             "caption": "Both claimed 0.40. How far off is each one?",
             "options": [
               {
+                "label": "Both about the same",
+                "feedback": "One misses by 12 wins, the other by 113."
+              },
+              {
+                "label": "GemSpin by 0.412 · LuckyDrop by 0.287",
+                "feedback": "Those are the results, not the gaps."
+              },
+              {
                 "label": "GemSpin by 0.012 · LuckyDrop by 0.113",
                 "correct": true,
                 "feedback": "LuckyDrop is nearly ten times further out."
@@ -1434,14 +1442,6 @@
               {
                 "label": "GemSpin by 0.12 · LuckyDrop by 0.13",
                 "feedback": "Check the decimal places."
-              },
-              {
-                "label": "Both about the same",
-                "feedback": "One misses by 12 wins, the other by 113."
-              },
-              {
-                "label": "GemSpin by 0.412 · LuckyDrop by 0.287",
-                "feedback": "Those are the results, not the gaps."
               }
             ],
             "reveal": "GemSpin is off by **1.2** percentage points. LuckyDrop is off by **11.3** — nearly ten times as far.",
@@ -1454,11 +1454,6 @@
             "caption": "Honest 40% spinners missed by 9, 14 and 3 in 1,000 plays. Which result would be **surprising** if the claim were true?",
             "options": [
               {
-                "label": "Only LuckyDrop's.",
-                "correct": true,
-                "feedback": "GemSpin's miss of 12 is the size of an honest one. LuckyDrop's is 113."
-              },
-              {
                 "label": "Only GemSpin's.",
                 "feedback": "12 is an ordinary miss."
               },
@@ -1469,6 +1464,11 @@
               {
                 "label": "Neither of them.",
                 "feedback": "Nothing we saw all day missed by 113."
+              },
+              {
+                "label": "Only LuckyDrop's.",
+                "correct": true,
+                "feedback": "GemSpin's miss of 12 is the size of an honest one. LuckyDrop's is 113."
               }
             ],
             "reveal": "GemSpin missed by **12** — the size of an honest miss. LuckyDrop missed by **113** — nothing we watched today, at any number of trials, wobbled that far.",
@@ -1543,6 +1543,14 @@
             "caption": "At the very start you decided about your captain's coin. What would you say **now**?",
             "options": [
               {
+                "label": "Use it — coins are always fair.",
+                "feedback": "Some coins are not. You just cannot tell from 8 tosses."
+              },
+              {
+                "label": "Toss it 8 more times.",
+                "feedback": "Better. But is 16 enough?"
+              },
+              {
                 "label": "8 tosses is nowhere near enough to judge a coin.",
                 "correct": true,
                 "feedback": "And now you can say how much would be."
@@ -1550,14 +1558,6 @@
               {
                 "label": "Still don't use it — 7 heads is too many.",
                 "feedback": "Unusual, yes. But how big is an ordinary miss in 8 tosses?"
-              },
-              {
-                "label": "Use it — coins are always fair.",
-                "feedback": "Some coins are not. You just cannot tell from 8 tosses."
-              },
-              {
-                "label": "Toss it 8 more times.",
-                "feedback": "Better. But is 16 enough?"
               }
             ],
             "reveal": "7 heads in 8 tosses from a fair coin is unusual, and nowhere near impossible. To judge a coin you would want **hundreds** of tosses.\nAt the start, the strongest answer was \"I need more information\" — and now you can say **how much** information, and **why**.",
