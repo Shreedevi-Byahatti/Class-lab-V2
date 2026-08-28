@@ -578,7 +578,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     }
   };
   done.forEach((r, i) => soak(r.seq, r.seq.length, i));
-  if (current && busy) soak(current.seq, shown, done.length);
+  if (current) soak(current.seq, shown, done.length);
 
   const tallyOf = (seq: boolean[], upTo: number, round: number) => {
     const t: Record<number, number> = {};
@@ -586,9 +586,9 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     for (let i = 0; i < upTo; i++) { const c = cellFor(seq[i], i, round); t[c.a + c.b]++; }
     return t;
   };
-  const liveRoundIdx = current && busy ? done.length : done.length - 1;
-  const liveRound_ = current && busy ? current : done[done.length - 1] ?? null;
-  const raceUpTo = current && busy ? shown : liveRound_?.seq.length ?? 0;
+  const liveRoundIdx = current ? done.length : done.length - 1;
+  const liveRound_ = current ?? done[done.length - 1] ?? null;
+  const raceUpTo = current ? shown : liveRound_?.seq.length ?? 0;
   const race = liveRound_ ? tallyOf(liveRound_.seq, raceUpTo, liveRoundIdx) : Object.fromEntries(SUMS.map((n) => [n, 0]));
   const raceN = liveRound_?.n ?? 0;
 
@@ -609,9 +609,45 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   const chips = done.reduce((c, r, i) => c + (paid(r, i) ? STAKE : -STAKE), CHIPS0);
   const lastPaid = done.length && !busy ? paid(done[done.length - 1], done.length - 1) : null;
 
-  const play = (round: Round) => {
-    setCurrent(round); setBusy(true); setShown(0); lastTick.current = 0;
-    const dur = round.n <= 30 ? 1900 : round.n <= 120 ? 2300 : 2800;
+  /* ── the simulation, at a pace a person can actually watch ────────────────
+   *
+   *  This board used to be one button. "Race 1,200 rolls" ran the whole round in
+   *  2,800ms — 429 rolls per second, against the 4-8 discrete events a second a
+   *  person can follow. Nothing on it was observable: you pressed once and
+   *  numbers smeared. Then `onSolved()` fired on the SAME FRAME the sweep ended,
+   *  so the level-up splash landed on top of the result before you could read it.
+   *
+   *  The house answer is two-part and both halves are shipped elsewhere:
+   *    · PizzaStage names the physical action and shows the stock draining
+   *      ("Deal a round (one to each)", `PizzaStage.tsx:1716`), one press = one
+   *      round, rather than a generic Run.
+   *    · The child presses Confirm to finish (`PizzaStage.tsx:635`), so THEY
+   *      choose when the splash arrives. Candy calls onWin at 0ms and its own
+   *      payoff animation plays underneath the splash; that is the bug here.
+   *
+   *  So: `Roll once` is one roll at the house STEP_MS, and the dice tumble.
+   *  `Roll 10` paces at 5/second. The long sweep stays, but as a choice. */
+  const STEP_MS = 600;          // MazeStage.tsx:530 / SinkStage.tsx:45 — "deliberately slow so kids can read along"
+  const BURST_MS = 200;         // 5 rolls a second
+
+  /** Advance the visible cursor by `k` rolls, animated. Never completes the step
+   *  on its own — that is the Confirm button's job. */
+  const roll = (k: number) => {
+    if (busy) return;
+    const round = current ?? nextSpec;
+    if (!round) return;
+    const from = current ? shown : 0;
+    const to = Math.min(round.n, from + k);
+    if (to <= from) return;
+    setCurrent(round); setBusy(true);
+    /* One roll gets the full house step. A burst of ten paces at 5/second. A
+       "roll the rest" is a deliberate fast sweep the child ASKED for, capped so
+       it never becomes the 21-second crawl the first version of this produced
+       (109 rolls x 200ms), nor the 429-rolls-a-second smear it replaced. */
+    const span = to - from;
+    const dur = span === 1 ? STEP_MS
+      : span <= 10 ? span * BURST_MS
+      : Math.min(3000, 600 + span * 8);
     const t0 = performance.now();
     let settled = false;
     const finish = () => {
@@ -619,28 +655,30 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
       settled = true;
       if (raf.current) cancelAnimationFrame(raf.current);
       if (guard.current) window.clearTimeout(guard.current);
-      setShown(round.n); setDone((d) => [...d, round]); setBusy(false); setCurrent(null);
-      const idx = done.length;
-      if (paid(round, idx)) playOrderComplete(); else playCrowdAww();
-      if (round.live || nextIdx + 1 >= scripted.length) onSolved();
+      setShown(to); setBusy(false);
+      if (to >= round.n) {
+        setDone((d) => [...d, round]); setCurrent(null);
+        if (paid(round, done.length)) playOrderComplete(); else playCrowdAww();
+      } else {
+        playDing();
+      }
     };
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / dur);
-      const at = Math.max(1, Math.round(k * round.n));
-      setShown(at);
-      // the dice are throttled to ~8/s: driven off the tick they changed face
-      // ~168 times in 2.8s, which reads as a rendering fault, not a die
-      if (t - lastTick.current > 120) { lastTick.current = t; }
-      if (k < 1) { raf.current = requestAnimationFrame(tick); return; }
+      const f = Math.min(1, (t - t0) / dur);
+      setShown(from + Math.max(1, Math.round(f * (to - from))));
+      if (f < 1) { raf.current = requestAnimationFrame(tick); return; }
       finish();
     };
     raf.current = requestAnimationFrame(tick);
     guard.current = window.setTimeout(finish, dur + 400); // rAF stops in a hidden tab
   };
+
   const liveRound = () => {
+    if (busy) return;
     const n = 30;
     const seq = liveSequence(n, P);
-    play({ n, blue: seq.filter(Boolean).length, seq, live: true });
+    setCurrent({ n, blue: seq.filter(Boolean).length, seq, live: true });
+    setShown(0);
   };
 
   /* ── layout ───────────────────────────────────────────────────────────────
@@ -689,6 +727,24 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
           ? `${shownSum} reached the line. The odds paid.`
           : `${shownSum} fell short of the line. The odds did not pay.`;
 
+  /* Every scripted race run AND the child has pressed Confirm. Until they do,
+     the result stays on screen — the splash cannot be delayed from outside
+     (LevelCompleteSplash is z-[200], mounts on `mazeWinTaskId` and never
+     auto-dismisses), so the only lever is not calling onSolved yet. */
+  const roundOver = !!current && shown >= (current?.n ?? 0);
+  const rollsLeft = current ? current.n - shown : nextSpec?.n ?? 0;
+  const everythingRun = allScriptedDone && !current;
+
+  const btn = (label: string, on: () => void, tone: "primary" | "ghost" = "primary", off = false) => (
+    <button type="button" onClick={on} disabled={busy || off}
+      className="rounded-2xl font-extrabold press-bounce disabled:opacity-50"
+      style={tone === "primary"
+        ? { background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }
+        : { background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 14, border: `3px solid ${PB.line}` }}>
+      {label}
+    </button>
+  );
+
   const actions = !countingDone ? (
     <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 440 }}>
       Found {counted.length} of {winners.length} ways to roll {target}.
@@ -697,23 +753,21 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.blue, maxWidth: 440 }}>
       Tap a sum to back it. You counted the odds, now bet on them.
     </span>
+  ) : everythingRun ? (
+    <>
+      {config.freeRun ? btn("🎲 Roll 30 of your own", liveRound, "ghost") : null}
+      {/* the child chooses the moment, the way PizzaStage does */}
+      {btn("I have seen enough ✓", () => onSolved())}
+    </>
   ) : (
     <>
-      {nextSpec ? (
-        <button type="button" onClick={() => play(nextSpec)} disabled={busy}
-          className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
-          style={{ background: PB.blue, color: "#fff", padding: "11px 26px", fontSize: 15, border: "none" }}>
-          {busy ? "Racing…" : `Race ${nextSpec.n.toLocaleString()} rolls · stake ${STAKE}`}
-        </button>
-      ) : null}
-      {config.freeRun && allScriptedDone ? (
-        <button type="button" onClick={liveRound} disabled={busy}
-          className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
-          style={{ background: PB.card, color: PB.good, padding: "11px 22px", fontSize: 14, border: `3px solid ${PB.good}` }}>
-          🎲 Race 30 of your own
-        </button>
-      ) : null}
-      {!nextSpec && !config.freeRun ? <span className="font-extrabold" style={{ fontSize: 13.5, color: PB.good }}>Every race run ✓</span> : null}
+      <span className="font-extrabold" style={{ fontSize: 13, color: PB.sub, alignSelf: "center" }}>
+        {current ? `${rollsLeft.toLocaleString()} rolls left in this race` : `next race: ${nextSpec?.n.toLocaleString()} rolls`}
+      </span>
+      {btn("Roll once", () => roll(1))}
+      {btn("Roll 10", () => roll(10), "ghost", rollsLeft < 1)}
+      {rollsLeft > 10 ? btn(`Roll the rest (${rollsLeft.toLocaleString()})`, () => roll(rollsLeft), "ghost") : null}
+      {roundOver ? btn("Next race →", () => roll(1), "ghost", true) : null}
     </>
   );
 
