@@ -401,15 +401,17 @@ export function ConceptBeatsPlayer({
     </div>
   ) : null;
   // The faint grid the beat art sits on — drawn across the whole stage
-  // surface in full-bleed mode, inside the capped card otherwise.
+  // surface in full-bleed mode, inside the capped card otherwise. Grid ink
+  // is Latte overlay (#8c8fa1) so the texture stays in the stage's own
+  // neutral family (the old slate ink read a shade bluer than the ground).
   const gridOverlay = (
     <div
       aria-hidden
       className="absolute inset-0 pointer-events-none"
       style={{
         backgroundImage:
-          "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
-          "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(140,143,161,0.10) 1px, transparent 1px)," +
+          "linear-gradient(to bottom, rgba(140,143,161,0.10) 1px, transparent 1px)",
         backgroundSize: "24px 24px",
       }}
     />
@@ -435,8 +437,11 @@ export function ConceptBeatsPlayer({
           width: fitBox ? fitBox.w : "100%",
           height: fitBox ? fitBox.h : "100%",
         } : {
-          background: "#F8FAFC",
-          borderColor: "#E2E8F0",
+          // Latte base + crust hairline — the same neutral family as the
+          // strip bed and the mantle bars, one three-step ramp (the stage's
+          // old slate-50 was a second, bluer neutral family).
+          background: "#eff1f5",
+          borderColor: "#dce0e8",
           boxShadow:
             "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
           minHeight: 260,
@@ -525,7 +530,7 @@ export function ConceptBeatsPlayer({
           it paints the light board ground edge-to-edge and sizes the fitted
           content box (fitRef). Immersive / non-fill render the card directly. */}
       {classicFit ? (
-        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden" style={{ background: "#F8FAFC" }}>
+        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden" style={{ background: "#eff1f5" }}>
           {gridOverlay}
           {nudge}
           {stage}
