@@ -809,7 +809,7 @@
             "type": "concept",
             "explainer": {
               "term": "Something odd 🤔",
-              "text": "At 120 rolls we were further from the expected count, and closer to the expected percentage.",
+              "text": "At 120 rolls we were further from the expected count than in any 30-roll run, and closer to the expected percentage than any of them.",
               "diagram": "prob-two-errors"
             }
           },
@@ -850,9 +850,9 @@
                 [
                   "120",
                   "20",
-                  "22",
-                  "2",
-                  "1.67"
+                  "23",
+                  "3",
+                  "2.50"
                 ],
                 [
                   "1,200",
@@ -868,7 +868,7 @@
           },
           {
             "type": "question",
-            "caption": "Across the three 30-roll runs we missed by **1.67 on average**. At 120 rolls, by 2. At 1,200, by 8. But the percentage miss went **5.56 → 1.67 → 0.67**. How can both be true?",
+            "caption": "Across the three 30-roll runs we missed by **1.67 on average**. At 120 rolls, by 3. At 1,200, by 8. But the percentage miss went **5.56 → 2.50 → 0.67**. How can both be true?",
             "options": [
               {
                 "label": "The count grew, but the number of tries grew much faster.",
@@ -922,7 +922,7 @@
           },
           {
             "n": 120,
-            "blue": 22
+            "blue": 23
           },
           {
             "n": 1200,
@@ -1394,6 +1394,30 @@
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Recognise when there is not enough evidence"
+          },
+          {
+            "type": "question",
+            "caption": "After 100 plays: GemSpin 38, LuckyDrop 31. **Now** can you tell them apart?",
+            "options": [
+              {
+                "label": "Yes — LuckyDrop is 31 against GemSpin's 38, so LuckyDrop is the one breaking its promise.",
+                "feedback": "This is the moment most people call it. Hold on — how big is a wobble of 7 in 100 plays?"
+              },
+              {
+                "label": "No — and running more plays will not separate them either, because it is all random.",
+                "feedback": "More plays is exactly what separates them. Randomness stops mattering as the count grows."
+              },
+              {
+                "label": "Not yet — a gap of 7 wins in 100 plays is about the size of an ordinary wobble.",
+                "correct": true,
+                "feedback": "Right. The gap has opened, but not far enough to mean anything yet."
+              },
+              {
+                "label": "Yes — GemSpin is at 38%, which is close enough to 40% to call it honest already.",
+                "feedback": "38% is close. But close on its own is not evidence until you know how close honest gets."
+              }
+            ],
+            "reveal": "38% and 31%. The gap has opened — and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**"
           },
           {
             "type": "question",
