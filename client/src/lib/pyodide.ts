@@ -492,6 +492,25 @@ export async function gradeSolution(
       case "js_contains":
         if (!(ctx.web?.js ?? "").includes(payload)) return { ok: false, message: `your script.js still needs: ${payload}` };
         break;
+      case "css_rule": {
+        // payload: "selector|prop:value" — the declaration must sit inside a rule
+        // for that selector. Comments are stripped first, so the commented-out
+        // "asleep" looks in the base stylesheet can never satisfy a check.
+        const [wantSel, ...rest] = payload.split("|");
+        const wantDecl = rest.join("|").trim();
+        const sel = wantSel.trim();
+        const css = (ctx.web?.css ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
+        const norm = (t: string) => t.replace(/\s+/g, " ").trim();
+        const hit = css.split("}").some((chunk) => {
+          const i = chunk.indexOf("{");
+          if (i === -1) return false;
+          const sels = chunk.slice(0, i).split(",").map((x) => norm(x));
+          if (!sels.includes(sel)) return false;
+          return norm(chunk.slice(i + 1)).includes(norm(wantDecl));
+        });
+        if (!hit) return { ok: false, message: `your style.css needs \`${wantDecl}\` inside the \`${sel}\` rule (check the selector).` };
+        break;
+      }
       case "js_defines": {
         const fn = payload.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const re = new RegExp(`(function\\s+${fn}\\b|\\b${fn}\\s*=\\s*(async\\s*)?(function|\\())`);

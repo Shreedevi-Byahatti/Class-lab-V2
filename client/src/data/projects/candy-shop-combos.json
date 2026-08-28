@@ -428,8 +428,8 @@
         "beats": [
           {
             "type": "story",
-            "caption": "🐼 **Poppy Panda** wants **13**, more than ten! Can we make a **ten** and add the rest?",
-            "say": "Whoa! Poppy Panda is the hungriest friend of all. She wants a GIANT box of 13, and 13 is more than ten! Here is the trick: you already know your friends of ten. Fill a whole ten first, then count the few left over.",
+            "caption": "🐼 **Poppy Panda** has **8** candies and wants **5** more. That is **8 + 5**! Can we make a **ten** to add them?",
+            "say": "Poppy Panda is the hungriest friend of all! She has 8 candies and wants 5 more, that is 8 + 5. Adding 5 to 8 in your head is tricky, so here is the trick: fill a whole ten first, then count the few left over.",
             "image": "/tiny/candy/poppy-order.jpg",
             "teacherNote": "Poppy wants 13, more than ten. The easy way is to fill a full ten first, then add a few more. The candy box grows to hold all 13 candies.",
             "imageDescription": "Poppy Panda, very hungry, holding a HUGE order slip for 13 candies; on the counter a full ten-box plus a few extra candies starting a second row, the make-a-ten idea."
@@ -437,7 +437,7 @@
           {
             "type": "concept",
             "caption": "**Make a ten**, then a few more! 🔟",
-            "say": "Here's the big-number trick. First fill a whole TEN, then count the extra. Look: 8 pink, then 2 blue finishes the ten. That is 10! And 3 are left over. A ten and 3 more is 13.",
+            "say": "Here is the big-number trick for 8 + 5. First fill a whole TEN: 8 pink, then 2 blue finishes the ten (that is 2 of the 5 more). That makes 10! The other 3 of the 5 are left over. A ten and 3 more is 13.",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
@@ -450,8 +450,8 @@
           },
           {
             "type": "question",
-            "caption": "You filled a whole **ten**. How many **more** make **13**?",
-            "say": "The ten-frame is full: 8 pink and 2 blue make 10. Now count the empty boxes. How many more candies reach 13?",
+            "caption": "You made a **ten**! Now it is **10 + ?** to reach 13. How many **more**?",
+            "say": "The ten-frame is full: 8 pink and 2 blue make 10. So now it is 10 plus how many more? Count the empty boxes to reach 13.",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,

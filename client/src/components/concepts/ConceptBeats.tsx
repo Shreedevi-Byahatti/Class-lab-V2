@@ -1464,7 +1464,7 @@ export function ExplainerSlide({
   image?: string;
   /** A Blockly serialization rendered as the REAL palette block(s). */
   blocks?: unknown;
-  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni" };
+  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni"; scheme?: "eaten-left" };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; sep?: "arrow" | "plus" | "none"; steps: { n: number; shaded?: number; label: string; tone?: ShareTone }[] };
   /** ONE whole shared between several fractions (see ShareWholeFig). */
@@ -1517,8 +1517,14 @@ export function ExplainerSlide({
           · numberLine only      → the number line alone (e.g. the 1/4-vs-1/8 compare). */}
       {model && numberLine ? (
         <div className="flex items-center justify-center gap-5 flex-wrap">
-          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={104} labelParts />
-          <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} scheme={model.scheme} topping={model.topping} size={104} labelParts />
+          {/* eaten-left: the line shows the SAME grey-eaten / orange-left split as the pizza
+              (no longer the old single tomato fill that meant "eaten" here but "left" there). */}
+          {model.scheme === "eaten-left" && model.eaten ? (
+            <NumberLineFill n={model.n} m={mm} eaten={model.eaten} width={250} />
+          ) : (
+            <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+          )}
         </div>
       ) : model ? (
         <div className="flex items-center justify-center gap-5">

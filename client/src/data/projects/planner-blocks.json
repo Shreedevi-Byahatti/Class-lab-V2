@@ -3,7 +3,7 @@
   "title": "Build Your Planner 🧩",
   "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No code to write.",
   "ageBand": "5-7",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 60,
   "thumbnail": "/demo/planner/ob-one-planner.webp",
   "sidebarMode": "codeLab",
   "runtime": "web",
@@ -423,7 +423,7 @@
       "conceptIds": [
         "css-styling"
       ],
-      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` with a **background** of your colour. Press **✓ Check**. Your app already wears the **Sunny** look — two more looks hide in style.css.",
+      "instructions": "Open the **CSS** drawer. Add a **style** rule for `.topbar` and set its **background** to **`var(--theme)`**, your theme colour. Press **✓ Check**.",
       "teacherNote": "Answer: a style { } rule in style.css, selector left as .topbar, a declaration set to background : their theme colour; the grey bar turns theirs instantly. The selector picks the bar, the declaration paints it. When 'nothing changed', the declaration is outside the rule or the selector was edited; ask 'WHO does your rule point at?'",
       "estimatedMinutes": 6,
       "blockCanvas": {
@@ -431,11 +431,11 @@
       },
       "hints": [
         "Open the 🎨 CSS drawer. Drag a **style { }** block into the style.css block. Keep the selector as `.topbar`.",
-        "Inside that rule, drop a declaration and set it to **background : your colour**.",
+        "Inside that rule, drop a **declaration** and set **background** to **`var(--theme)`**, your theme colour.",
         "The top bar turns your colour in the phone! Press ✓ Check.",
-        "Want a whole new look? Tap **See the code** and find PICK ONE LOOK in style.css: **Sunny** ☀️ is on, and **Night** 🌙 and **Mint** 🌿 are asleep in the comments. Ask your teacher to move the comment marks to wake a different one."
+        "Want to change the look? Change your **theme colour** back in the **Design** step, and the top bar follows it!"
       ],
-      "validator": "html_contains:id=\"list\" && css_contains:var(--theme) && preview_ok",
+      "validator": "html_contains:id=\"list\" && css_rule:.topbar|background: var(--theme) && preview_ok",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -538,7 +538,7 @@
       "theory": {
         "title": "Make it DO things",
         "scene": "planner-events",
-        "body": "A planner you cannot add to is just a poster. To make it **do** things, you need the **brain**: JavaScript. JavaScript **listens** for an event, like a tap, and then runs your steps.\n\n## Listen, then run the steps\n\nYou tell the browser: *when the Add form is sent, run these steps in order.*\n\n[[scene]]\n\nHere are the **six steps** you will stack with blocks, in this order:\n\n```javascript\nform.addEventListener(\"submit\", function (e) {\n  e.preventDefault();                       // 1. stop the page reloading\n  const text = box.value;                   // 2. get what they typed\n  const li = document.createElement(\"li\");  // 3. make a new row\n  li.textContent = text;                    // 4. put the words in the row\n  list.appendChild(li);                     // 5. add the row to the list\n  box.value = \"\";                           // 6. clear the box\n});\n```\n\nRead them in order. **Order matters**: you have to **make** the row (step 3) before you can **fill** it (step 4) or **add** it (step 5). These are the exact six blocks you will stack in the next step.",
+        "body": "A planner you cannot add to is just a poster. To make it **do** things, you need the **brain**: JavaScript.\n\n## What is an event?\n\nAn **event** is just something that happens on the page, like a **tap**, a click, or pressing a key. An **event listener** is JavaScript that **waits** for one of those things to happen, then runs your code. Think of a **doorbell**: pressing it is the event, and the *ring* is the code that runs.\n\n## Listen, then run the steps\n\nHere, the event is *the Add form being sent* (a tap on **Add**). You tell the browser: *when the Add form is sent, run these steps in order.*\n\n[[scene]]\n\nHere are the **seven steps** you will stack with blocks, in this order:\n\n```javascript\nform.addEventListener(\"submit\", function (e) {\n  e.preventDefault();                       // 1. stop the page reloading\n  const text = box.value;                   // 2. get what they typed\n  if (text === \"\") return;                  // 3. box empty? stop here\n  const li = document.createElement(\"li\");  // 4. make a new row\n  li.textContent = text;                    // 5. put the words in the row\n  list.appendChild(li);                     // 6. add the row to the list\n  box.value = \"\";                           // 7. clear the box\n});\n```\n\nRead them in order. **Order matters**: you have to **make** the row (step 4) before you can **fill** it (step 5) or **add** it (step 6). These are the exact seven blocks you will stack in the next step.\n\nStep 3 is a **guard**. If nobody typed anything there is nothing to add, so `return` leaves early and the rest is skipped. Without it, a tap on Add drops an empty row into your list.",
         "check": {
           "question": "You want a new task to appear in the list. Which step has to happen **first**?",
           "options": [
@@ -571,7 +571,7 @@
       "conceptIds": [
         "dom-events"
       ],
-      "instructions": "Open the **JavaScript** drawer. Drop in **▶ when the Add form is sent**, then stack the steps inside it in order. Press **✓ Check**, then type a task! (Stuck on the order? Tap **💡 Hint**.)",
+      "instructions": "Open the **JavaScript** drawer. Drop in **▶ when the Add form is sent**, then stack the steps inside it in order, including **🙈 if the box is empty, stop**. Press **✓ Check**, then type a task! (Stuck on the order? Tap **💡 Hint**.)",
       "teacherNote": "Answer: the when-the-Add-form-is-sent block goes into script.js with the six steps stacked inside in order (stop reload, get text, make row, fill row, add row, clear box), then type a task and press Add. When Add does nothing, steps are out of order or outside the handler: walk the stack with a finger against the six-step list.",
       "estimatedMinutes": 8,
       "blockCanvas": {
@@ -579,10 +579,10 @@
       },
       "hints": [
         "Start with ▶ when the Add form is sent (in the 🧠 JavaScript drawer). Drop it into the script.js block.",
-        "Inside it, stack top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
-        "Order matters: you must 🆕 MAKE the row before you can ✍️ fill it or ➕ add it. Then in the phone, type your first task and press Add!"
+        "Inside it, stack top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🙈 if the box is empty, stop → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
+        "Order matters: you must 🆕 MAKE the row before you can ✍️ fill it or ➕ add it, and 🙈 the empty check goes right after 📥 get what they typed. Then in the phone, type your first task and press Add!"
       ],
-      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok",
+      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:if (text === \"\") return; && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -671,16 +671,21 @@
                               "type": "web_get_typed",
                               "next": {
                                 "block": {
-                                  "type": "web_make_row",
+                                  "type": "web_skip_empty",
                                   "next": {
                                     "block": {
-                                      "type": "web_put_words",
+                                      "type": "web_make_row",
                                       "next": {
                                         "block": {
-                                          "type": "web_add_to_list",
+                                          "type": "web_put_words",
                                           "next": {
                                             "block": {
-                                              "type": "web_clear_box"
+                                              "type": "web_add_to_list",
+                                              "next": {
+                                                "block": {
+                                                  "type": "web_clear_box"
+                                                }
+                                              }
                                             }
                                           }
                                         }
@@ -765,10 +770,10 @@
       },
       "hints": [
         "In the 🧠 JavaScript drawer, drop ☑️ let a tap cross off a task into the script.js block (a sibling of your Add handler).",
-        "In the 🎨 CSS drawer, add another style { } rule. Set the selector to `.done` and give it text-decoration : cross out (line-through).",
+        "In the 🎨 CSS drawer, add another style { } rule. Change the selector from `.topbar` to `.done`, then give it text-decoration : cross out (line-through). The selector matters: on `.topbar` it strikes your title instead of your tasks.",
         "Press ✓ Check, then tap a task in the phone, and it strikes through! Tap again to undo."
       ],
-      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_contains:line-through && preview_ok",
+      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_rule:.done|text-decoration: line-through && preview_ok",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -876,16 +881,21 @@
                               "type": "web_get_typed",
                               "next": {
                                 "block": {
-                                  "type": "web_make_row",
+                                  "type": "web_skip_empty",
                                   "next": {
                                     "block": {
-                                      "type": "web_put_words",
+                                      "type": "web_make_row",
                                       "next": {
                                         "block": {
-                                          "type": "web_add_to_list",
+                                          "type": "web_put_words",
                                           "next": {
                                             "block": {
-                                              "type": "web_clear_box"
+                                              "type": "web_add_to_list",
+                                              "next": {
+                                                "block": {
+                                                  "type": "web_clear_box"
+                                                }
+                                              }
                                             }
                                           }
                                         }
@@ -916,6 +926,183 @@
       }
     },
     {
+      "id": "remember-tasks",
+      "title": "Make it remember",
+      "stepType": "practice",
+      "whatYoullLearn": "An app can save your tasks in the browser, so they are still there tomorrow.",
+      "conceptIds": [
+        "web-storage"
+      ],
+      "introducesConcept": "web-storage",
+      "instructions": "Right now your planner forgets everything the moment it closes. Open the **JavaScript** drawer and drop **💾 remember my tasks after I close it** into `script.js`, under your other blocks. Press **✓ Check**.",
+      "teacherNote": "Answer: one block, 💾 remember my tasks after I close it, dropped into script.js as a sibling of the Add handler (order does not matter). It calls the helper remember(), which reads the saved tasks back on open and re-saves after every change. NOTE: the phone preview cannot save, on purpose. The preview runs with no site identity so the browser refuses it storage, and it starts fresh on every Check. The real test is step 13: download the app, add a task, close the tab, open the file again.",
+      "estimatedMinutes": 5,
+      "blockCanvas": {
+        "toolbox": "web-all"
+      },
+      "hints": [
+        "In the 🧠 JavaScript drawer, find 💾 remember my tasks after I close it and drop it into the 🧠 script.js block, below your other blocks.",
+        "Tap </> See the code. Your one block added `remember();`, and above it a helper appeared that uses localStorage.setItem to write your tasks down and localStorage.getItem to read them back.",
+        "Press ✓ Check. The phone here still starts empty every time, because a preview has no place to save. Your downloaded app on the next step is the real test."
+      ],
+      "validator": "js_contains:remember(); && js_contains:localStorage.setItem && preview_ok",
+      "teacherKey": {
+        "teaches": "Storage is how an app remembers after it closes, and it holds text, so the list travels as JSON."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "web_page",
+              "id": "page",
+              "x": 24,
+              "y": 24,
+              "fields": {
+                "TITLE": "{planner_title}"
+              },
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_add_form",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_text_box",
+                          "fields": {
+                            "PH": "Add something to do…"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "web_add_button",
+                              "fields": {
+                                "LABEL": "Add"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_task_list"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_style",
+              "id": "style",
+              "x": 360,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_rule",
+                    "fields": {
+                      "SEL": ".topbar"
+                    },
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_decl",
+                          "fields": {
+                            "PROP": "background",
+                            "VAL": "var(--theme)"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_rule",
+                        "fields": {
+                          "SEL": ".done"
+                        },
+                        "inputs": {
+                          "BODY": {
+                            "block": {
+                              "type": "web_decl",
+                              "fields": {
+                                "PROP": "text-decoration",
+                                "VAL": "line-through"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "web_script",
+              "id": "script",
+              "x": 700,
+              "y": 24,
+              "inputs": {
+                "BODY": {
+                  "block": {
+                    "type": "web_on_add",
+                    "inputs": {
+                      "BODY": {
+                        "block": {
+                          "type": "web_stop_reload",
+                          "next": {
+                            "block": {
+                              "type": "web_get_typed",
+                              "next": {
+                                "block": {
+                                  "type": "web_skip_empty",
+                                  "next": {
+                                    "block": {
+                                      "type": "web_make_row",
+                                      "next": {
+                                        "block": {
+                                          "type": "web_put_words",
+                                          "next": {
+                                            "block": {
+                                              "type": "web_add_to_list",
+                                              "next": {
+                                                "block": {
+                                                  "type": "web_clear_box"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "web_cross_off",
+                        "next": {
+                          "block": {
+                            "type": "web_remember"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "ship-it",
       "title": "Ship your planner 🚀",
       "stepType": "celebrate",
@@ -924,7 +1111,7 @@
       "conceptIds": [
         "shipping-an-app"
       ],
-      "instructions": "Add a few real tasks and cross some off in the phone. Then read the recap, answer the question, and tap **Ship my planner**.",
+      "instructions": "Add a few real tasks and cross some off in the phone. Then read the recap, answer the question, and tap **Ship my planner**. Open the downloaded file, add a task, close it, and open it again: it remembers.",
       "teacherNote": "Answer: add a few real tasks, cross some off, answer the last check (shipping = finished and shared so people can use it), then tap Ship my planner; it downloads and lands in the Portfolio. Watch for shipping an empty planner: the demo moment is typing the real first task from the design step and watching their own app hold it.",
       "estimatedMinutes": 4,
       "cta": {
@@ -934,7 +1121,7 @@
       },
       "theory": {
         "title": "Ship your planner 🚀",
-        "body": "Bones, skin, and brain: you built all three. This is a real app, and you made it by hand.\n\n![You built a real app](/demo/planner/celebrate.png){full}\n\n## Look what you built\n\nYou used the same skills that build **every** website:\n\n- **HTML** gave it structure: a form, a text box, and a list\n- **CSS** gave it your colour and the cross-off style\n- **JavaScript** gave it actions: listen for a tap, make a row, cross it off\n\nAdd a few real tasks for tomorrow and cross some off in the phone. Then answer one last question and ship it.\n\n## What is next\n\nYour planner could keep growing: due dates, reminders, sharing with a friend. Every big app started right where you are now.",
+        "body": "Bones, skin, and brain: you built all three. This is a real app, and you made it by hand.\n\n![You built a real app](/demo/planner/celebrate.png){full}\n\n## Look what you built\n\nYou used the same skills that build **every** website:\n\n- **HTML** gave it structure: a form, a text box, and a list\n- **CSS** gave it your colour and the cross-off style\n- **JavaScript** gave it actions: listen for a tap, make a row, cross it off\n- **Storage** made it remember, so your tasks are still there tomorrow\n\nAdd a few real tasks for tomorrow and cross some off in the phone. Then answer one last question and ship it.\n\n## Test it like a real app\nOnce it downloads, open the file, add a task, then **close the tab and open the file again**. Your tasks are still there. That is your app remembering, on your own computer, with nobody else involved.\n\n## What is next\n\nYour planner could keep growing: due dates, reminders, sharing with a friend. Every big app started right where you are now.",
         "check": {
           "question": "What does it mean to **ship** your app?",
           "options": [
