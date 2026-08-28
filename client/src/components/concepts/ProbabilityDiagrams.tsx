@@ -80,43 +80,175 @@ function Pie({ cx, cy, r, n, hit, hitColor = BLUE }: { cx: number; cy: number; r
 }
 
 /* ─── 1 · the 0-to-1 scale ───────────────────────────────────────────────── */
+/* ─── the 0-to-1 line, ONE implementation ────────────────────────────────────
+ *
+ *  This lesson shipped THREE different number lines: a slide diagram, a dead
+ *  `probScale` figure, and — the one a child actually dragged — a plain HTML
+ *  gradient bar with no ticks and no numerals on it at all. A number line with
+ *  no numbers is not a number line, and teaching on one drawing then testing on
+ *  a different one is the reason the scale never landed.
+ *
+ *  The geometry here is the house one, lifted from `NumberLineFill`
+ *  (`lib/fractions/FractionDiagrams.tsx:263`) and its state catalogue
+ *  (`preview-numberline.tsx`): a light track at a fixed weight, a colour fill
+ *  drawn OVER it at the SAME weight, endpoint ticks tall and interior ticks
+ *  short, numerals ABOVE the track, and a pentagon marker BELOW the value. Only
+ *  the palette changes — probability is blue, not the fraction world's tomato.
+ *
+ *  Probability is continuous, so `value` is a real number rather than m/n, and
+ *  the ticks are the five named anchors instead of n equal parts. Everything
+ *  else is the shipped grammar, so the scale reads like the rest of the maths
+ *  ladder instead of like a one-off. */
+
+export const PROB_ANCHORS = [
+  { at: 0, word: "Impossible" },
+  { at: 0.25, word: "Unlikely" },
+  { at: 0.5, word: "Even chance" },
+  { at: 0.75, word: "Likely" },
+  { at: 1, word: "Certain" },
+] as const;
+
+const PL = {
+  track: "#dfe5ee",
+  tick: "#aeb8c9",
+  set: "#2563eb",
+  correct: "#15803d",
+  incorrect: "#b91c1c",
+} as const;
+
+/** Format a probability the way the lesson writes it: 0 and 1 bare, everything
+ *  else as a leading-dot decimal (.25), never a percentage. The activity used to
+ *  read out "50%" under a line labelled in decimals — two notations for one
+ *  axis, which is the same fault as comparing 1/2 against 0.35. */
+export function probLabel(v: number) {
+  if (v === 0 || v === 1) return String(v);
+  return v.toFixed(2).replace(/^0/, "").replace(/0$/, "");
+}
+
+export type ProbLineState = "empty" | "set" | "correct" | "incorrect";
+
+/** The lesson's single number line. Used by the concept slide, by the drag
+ *  activity, and by any beat that needs to point at a value — so the child is
+ *  always looking at the same object. */
+export function ProbLine({
+  value,
+  state = "set",
+  words = false,
+  loose = false,
+  valueLabel,
+  width = 460,
+}: {
+  value?: number;
+  state?: ProbLineState;
+  /** Show the five word anchors under the track (the teaching slide does; the
+   *  drag activity does not, because the words are what it is assessing). */
+  words?: boolean;
+  /** "Only the ends are fixed" mode: interior ticks go dashed and each interior
+   *  word gets a slide-arrow under it, while the ends are marked fixed. Same
+   *  line, different claim about it — which is the whole point of drawing it
+   *  with the same component instead of a fourth bespoke one. */
+  loose?: boolean;
+  valueLabel?: string;
+  width?: number;
+}) {
+  const W = 460, PAD = 30, Y = 30;
+  const showWords = words || loose;
+  const H = loose ? 150 : showWords ? 132 : 104;
+  const at = (v: number) => PAD + Math.max(0, Math.min(1, v)) * (W - PAD * 2);
+  const col = state === "correct" ? PL.correct : state === "incorrect" ? PL.incorrect : PL.set;
+  const has = state !== "empty" && value != null;
+  // pentagon, house shape: flat top under the track, point-free base
+  const marker = (cx: number) => `M${cx} 41 L${cx + 11} 52 L${cx + 11} 64 L${cx - 11} 64 L${cx - 11} 52 Z`;
+  return (
+    <svg
+      width="100%"
+      viewBox={`0 -30 ${W} ${H}`}
+      style={{ display: "block", maxWidth: width, margin: "0 auto" }}
+      role="img"
+      aria-label={has ? `probability scale, marker at ${probLabel(value!)}` : "probability scale from 0 to 1"}
+    >
+      <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={PL.track} strokeWidth={6} strokeLinecap="round" />
+      {has && value! > 0 && (
+        <line x1={at(0)} y1={Y} x2={at(value!)} y2={Y} stroke={col} strokeWidth={6} strokeLinecap="round" />
+      )}
+      {PROB_ANCHORS.map((a) => {
+        const end = a.at === 0 || a.at === 1;
+        const passed = has && !end && a.at <= value! + 1e-9;
+        const h = end ? 13 : 8;
+        return (
+          <g key={a.at}>
+            <line
+              x1={at(a.at)} y1={Y - h} x2={at(a.at)} y2={Y + h}
+              stroke={passed ? col : end ? INK : PL.tick}
+              strokeWidth={end ? 4.5 : 4}
+              strokeLinecap="round"
+              strokeDasharray={loose && !end ? "3.5 3.5" : undefined}
+            />
+            {/* The numerals the activity was missing entirely. An anchor drops
+             *  out when the marker's own label would land on top of it — the
+             *  same trick NumberLineFill uses for its 0 and 1
+             *  (`FractionDiagrams.tsx:309`). */}
+            {!(has && Math.abs(a.at - value!) < 0.07) && (
+              <text
+                x={at(a.at)} y={-10} textAnchor="middle"
+                fontSize={end ? 17 : 14} fontWeight={800}
+                fill={end ? INK : SUB}
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {probLabel(a.at)}
+              </text>
+            )}
+            {showWords && (
+              <text x={at(a.at)} y={94} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={end ? INK : SUB}>
+                {a.word}
+              </text>
+            )}
+            {loose && (end ? (
+              <text x={at(a.at)} y={112} textAnchor="middle" fontSize={10} fontWeight={800} fill={OPEN_GREEN}>
+                fixed 🔒
+              </text>
+            ) : (
+              /* a slide-arrow: this word is not pinned to this number */
+              <g stroke={SUB} strokeWidth={1.6} fill="none" strokeLinecap="round">
+                <path d={`M${at(a.at) - 15} 108 h30`} strokeDasharray="3 3" />
+                <path d={`M${at(a.at) - 20} 108 l4 -4 m-4 4 l4 4`} />
+                <path d={`M${at(a.at) + 20} 108 l-4 -4 m4 4 l-4 4`} />
+              </g>
+            ))}
+          </g>
+        );
+      })}
+      {has && (
+        <g>
+          <path d={marker(at(value!))} fill={col} />
+          <text
+            x={at(value!)} y={-10} textAnchor="middle" fontSize={17} fontWeight={900} fill={col}
+            style={{ fontVariantNumeric: "tabular-nums", paintOrder: "stroke", stroke: "#ffffff", strokeWidth: 5 }}
+          >
+            {valueLabel ?? probLabel(value!)}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
 /** Where a probability can live. Only the two ENDS are inked, because only the
  *  two ends have fixed meanings — the visual has to say what the caption says. */
 export function ProbScaleDiagram() {
-  const W = 460, H = 150, X0 = 46, X1 = W - 46, Y = 66;
-  const px = (v: number) => X0 + v * (X1 - X0);
-  const marks = [
-    { at: 0, word: "Impossible", fixed: true },
-    { at: 0.25, word: "Unlikely", fixed: false },
-    { at: 0.5, word: "Even chance", fixed: false },
-    { at: 0.75, word: "Likely", fixed: false },
-    { at: 1, word: "Certain", fixed: true },
-  ];
   return (
-    <Frame w={W * DS} h={H * DS}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
-        <defs>
-          <linearGradient id="pd-scale" x1="0" x2="1">
-            <stop offset="0%" stopColor="#e2e8f0" />
-            <stop offset="100%" stopColor={BLUE} />
-          </linearGradient>
-        </defs>
-        <g style={fx("ld-rise", 0.05)}>
-          <rect x={X0} y={Y - 11} width={X1 - X0} height={22} rx={11} fill="url(#pd-scale)" stroke={INK} strokeWidth={2.2} />
-        </g>
-        {marks.map((m, i) => (
-          <g key={m.at} style={fx("ld-rise", 0.15 + i * 0.07)}>
-            <line x1={px(m.at)} y1={Y - (m.fixed ? 20 : 14)} x2={px(m.at)} y2={Y + (m.fixed ? 20 : 14)} stroke={m.fixed ? INK : "#64748b"} strokeWidth={m.fixed ? 3.4 : 2} strokeLinecap="round" />
-            <text x={px(m.at)} y={Y - 27} textAnchor="middle" fontSize={m.fixed ? 17 : 13} fontWeight={900} fill={m.fixed ? INK : SUB}>
-              {m.at === 0 || m.at === 1 ? m.at : String(m.at).replace("0.", ".")}
-            </text>
-            <text x={px(m.at)} y={Y + 38} textAnchor="middle" fontSize={11} fontWeight={800} fill={m.fixed ? INK : SUB}>{m.word}</text>
-          </g>
-        ))}
-        <g style={fx("ld-rise", 0.6)}>
-          <Takeaway cx={W / 2} y={H - 12}>Never below 0. Never above 1.</Takeaway>
-        </g>
-      </svg>
+    <Frame w={460} h={172}>
+      <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ gap: 6 }}>
+        <div style={{ ...fx("ld-rise", 0.05), width: "100%" }}>
+          <ProbLine state="empty" words />
+        </div>
+        <div
+          className="text-center"
+          style={{ ...fx("ld-rise", 0.5), fontSize: 14.5, fontWeight: 800, color: INK }}
+        >
+          Never below 0. Never above 1.
+        </div>
+      </div>
     </Frame>
   );
 }
@@ -645,35 +777,19 @@ export function SkillsBoard({ done = false }: { done?: boolean }) {
  *  inked, the three middle labels sit on dashed posts that could slide. The
  *  picture argues the point the caption only asserts. */
 export function LooseWordsDiagram() {
-  const W = 460, H = 166, X0 = 52, X1 = W - 52, Y = 62;
-  const px = (v: number) => X0 + v * (X1 - X0);
   return (
-    <Frame w={W * DS} h={H * DS}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
-        <g style={fx("ld-rise", 0.05)}>
-          <rect x={X0} y={Y - 9} width={X1 - X0} height={18} rx={9} fill="#eef2f7" stroke={INK} strokeWidth={2.2} />
-        </g>
-        {[0, 1].map((v) => (
-          <g key={v} style={fx("ld-pop", 0.15 + v * 0.1)}>
-            <line x1={px(v)} y1={Y - 20} x2={px(v)} y2={Y + 20} stroke={INK} strokeWidth={3.6} strokeLinecap="round" />
-            <text x={px(v)} y={Y - 27} textAnchor="middle" fontSize={17} fontWeight={900} fill={INK}>{v}</text>
-            <text x={px(v)} y={Y + 36} textAnchor="middle" fontSize={11} fontWeight={900} fill={INK}>{v ? "CERTAIN" : "IMPOSSIBLE"}</text>
-            <text x={px(v)} y={Y + 50} textAnchor="middle" fontSize={10} fontWeight={800} fill={OPEN_GREEN}>fixed 🔒</text>
-          </g>
-        ))}
-        {[{ v: 0.25, w: "unlikely" }, { v: 0.5, w: "even" }, { v: 0.75, w: "likely" }].map((m, i) => (
-          <g key={m.v} style={fx("ld-rise", 0.35 + i * 0.09)}>
-            <line x1={px(m.v)} y1={Y - 13} x2={px(m.v)} y2={Y + 13} stroke="#64748b" strokeWidth={2} strokeDasharray="3 3" />
-            <text x={px(m.v)} y={Y + 36} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB}>{m.w}</text>
-            <path d={`M${px(m.v) - 15} ${Y + 44} h30`} stroke="#cbd5e1" strokeWidth={1.6} strokeDasharray="3 3" />
-            <path d={`M${px(m.v) - 20} ${Y + 44} l4 -4 m-4 4 l4 4`} stroke="#cbd5e1" strokeWidth={1.6} fill="none" />
-            <path d={`M${px(m.v) + 20} ${Y + 44} l-4 -4 m4 4 l-4 4`} stroke="#cbd5e1" strokeWidth={1.6} fill="none" />
-          </g>
-        ))}
-        <g style={fx("ld-rise", 0.7)}>
-          <Takeaway cx={W / 2} y={H - 10}>The number is the maths. The word is just how people talk.</Takeaway>
-        </g>
-      </svg>
+    <Frame w={460} h={190}>
+      <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ gap: 4 }}>
+        <div style={{ ...fx("ld-rise", 0.05), width: "100%" }}>
+          <ProbLine state="empty" loose />
+        </div>
+        <div
+          className="text-center"
+          style={{ ...fx("ld-rise", 0.7), fontSize: 14.5, fontWeight: 800, color: INK }}
+        >
+          The number is the maths. The word is just how people talk.
+        </div>
+      </div>
     </Frame>
   );
 }

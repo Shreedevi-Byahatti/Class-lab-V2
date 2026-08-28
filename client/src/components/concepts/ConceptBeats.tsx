@@ -1035,47 +1035,10 @@ function CoinRowFig({ results }: { results: boolean[] }) {
   );
 }
 
-const PROB_ANCHORS: Array<{ at: number; word: string; eg: string }> = [
-  { at: 0, word: "Impossible", eg: "Rolling a 7 on a normal die" },
-  { at: 0.25, word: "Unlikely", eg: "Drawing a spade from a deck" },
-  { at: 0.5, word: "Even chance", eg: "Heads on one fair coin toss" },
-  { at: 0.75, word: "Likely", eg: "NOT drawing a spade" },
-  { at: 1, word: "Certain", eg: "Rolling less than 7" },
-];
 
 /** The 0-to-1 line with its five word anchors. Only 0 and 1 have fixed meanings,
  *  so the ends are inked and the middle three are drawn lighter , the visual says
  *  what the caption says. */
-function ProbScaleFig({ mark }: { mark?: { at: number; label: string } }) {
-  const W = 520, H = 108, X0 = 42, X1 = W - 42, Y = 52;
-  const px = (v: number) => X0 + v * (X1 - X0);
-  return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img" aria-label="probability scale from 0 to 1">
-      <line x1={X0} y1={Y} x2={X1} y2={Y} stroke={INK} strokeWidth={3} strokeLinecap="round" />
-      {PROB_ANCHORS.map((a) => {
-        const fixed = a.at === 0 || a.at === 1;
-        return (
-          <g key={a.at}>
-            <line x1={px(a.at)} y1={Y - (fixed ? 11 : 7)} x2={px(a.at)} y2={Y + (fixed ? 11 : 7)} stroke={fixed ? INK : "#94a3b8"} strokeWidth={fixed ? 3 : 2} strokeLinecap="round" />
-            <text x={px(a.at)} y={Y - 18} textAnchor="middle" fontSize={13} fontWeight={900} fill={fixed ? INK : "#64748b"} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {a.at === 0 || a.at === 1 ? a.at : a.at.toString().replace("0.", ".")}
-            </text>
-            <text x={px(a.at)} y={Y + 26} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={fixed ? "#475569" : "#94a3b8"}>
-              {a.word}
-            </text>
-          </g>
-        );
-      })}
-      {mark ? (
-        <g>
-          <circle cx={px(mark.at)} cy={Y} r={7} fill={OPEN_GREEN} stroke="#ffffff" strokeWidth={2.5} />
-          <text x={px(mark.at)} y={Y + 46} textAnchor="middle" fontSize={12} fontWeight={800} fill="#15803d">{mark.label}</text>
-        </g>
-      ) : null}
-    </svg>
-  );
-}
-
 /** A results table (the Lab's rounds, a company's plays, the honest calibration
  *  runs). Deliberately generic , cells arrive pre-formatted as strings, so one
  *  renderer serves every table in the lesson.
@@ -1246,7 +1209,6 @@ function CommitRecallFig({ projectId, fromTask, fromBeat, prefix }: { projectId?
 
 export function QuestionFigure({ figure, compact, projectId }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean; projectId?: string }) {
   if (figure.kind === "coinRow") return <CoinRowFig results={figure.results} />;
-  if (figure.kind === "probScale") return <ProbScaleFig mark={figure.mark} />;
   if (figure.kind === "dataTable") return <DataTableFig cols={figure.cols} rows={figure.rows} caption={figure.caption} highlight={figure.highlight} />;
   if (figure.kind === "probObject") return <ProbObjectFig object={figure.object} label={figure.label} />;
   if (figure.kind === "commitRecall") return <CommitRecallFig projectId={projectId} fromTask={figure.fromTask} fromBeat={figure.fromBeat} prefix={figure.prefix} />;
