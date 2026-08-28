@@ -136,6 +136,7 @@ export function ProbLine({
   words = false,
   loose = false,
   valueLabel,
+  trail,
   width = 460,
 }: {
   value?: number;
@@ -149,6 +150,10 @@ export function ProbLine({
    *  with the same component instead of a fourth bespoke one. */
   loose?: boolean;
   valueLabel?: string;
+  /** Earlier estimates of the same quantity, oldest first. Drawn as fading
+   *  hollow ticks so a child can SEE an estimate swing early and settle late —
+   *  which is the whole of "how much evidence you have is part of the answer". */
+  trail?: number[];
   width?: number;
 }) {
   const W = 460, PAD = 30, Y = 30;
@@ -218,6 +223,20 @@ export function ProbLine({
           </g>
         );
       })}
+      {trail?.length ? (
+        <g>
+          <line x1={at(Math.min(...trail))} y1={7} x2={at(Math.max(...trail))} y2={7}
+                stroke={col} strokeWidth={1.5} opacity={0.28} strokeLinecap="round" />
+          {trail.map((t, i) => (
+            <line
+              key={i}
+              x1={at(t)} y1={1} x2={at(t)} y2={13}
+              stroke={col} strokeWidth={3} strokeLinecap="round"
+              opacity={0.25 + 0.55 * ((i + 1) / trail.length)}
+            />
+          ))}
+        </g>
+      ) : null}
       {has && (
         <g>
           <path d={marker(at(value!))} fill={col} />
