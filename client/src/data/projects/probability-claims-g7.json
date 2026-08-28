@@ -974,27 +974,27 @@
           },
           {
             "type": "question",
-            "caption": "Your model says you break even. Today you made $35. If you ran this booth every day for a year, would you get rich?",
+            "caption": "Your booth's model says it breaks even. Today's takings were not $0 — they never are. Run it every day for a year: **which number tells you what really happens?**",
             "options": [
               {
-                "label": "No — a booth that breaks even can never make money on any single day.",
-                "feedback": "It made $35 today. Single days swing both ways; the long run is what is pinned."
+                "label": "Today's takings. That is real money that actually changed hands.",
+                "feedback": "It is real. It is also one day — run it again tomorrow and it lands somewhere else."
               },
               {
-                "label": "No — today's $35 is noise; the model is what the booth really is.",
+                "label": "Neither — a carnival booth is far too random to predict at all.",
+                "feedback": "You predicted it yourself. The model is what you set when you sized the slice."
+              },
+              {
+                "label": "The model. One day's takings are noise; the model is what the booth IS.",
                 "correct": true,
-                "feedback": "Right. Run it again tomorrow and it could be −$40."
+                "feedback": "Right. You cannot control today. You set the long run, and that is the thing you own."
               },
               {
-                "label": "Yes — you made $35 today, so a year of days like today is about $12,775 in profit.",
-                "feedback": "The arithmetic is fine. But today's result is not the booth — it is one sample of it."
-              },
-              {
-                "label": "Yes, as long as you never change the size of the winning slice.",
-                "feedback": "The slice is exactly what gives you $0 in the long run. Keeping it does not help."
+                "label": "Today's takings, as long as you never change the size of the winning slice.",
+                "feedback": "Keeping the slice keeps the MODEL. It does nothing to steady one day's takings."
               }
             ],
-            "reveal": "Change the probability and you do not change what happens **next**. You change what happens **in the long run** — and that is the thing you actually control.",
+            "reveal": "Changing the probability does not change what happens **next**. It changes what happens **in the long run** — and that is the only part of a booth you actually control.",
             "concept": "expected-frequency",
             "level": "reason",
             "objective": "Separate the long-run model from one day's result"

@@ -795,6 +795,7 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   const max = config.sliderMax ?? 0.5;
 
   const [win, setWin] = useState(0.2);
+  const winRef = useRef(0.2);
   const [played, setPlayed] = useState(0);
   const [wins, setWins] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -818,7 +819,7 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   })();
 
   /* the wheel is the control ------------------------------------------------ */
-  const WC = { x: 168, y: 132, r: 66 };
+  const WC = { x: 168, y: 118, r: 66 };
   const setFromPointer = (e: React.PointerEvent) => {
     if (busy || done) return;
     const svg = wheelRef.current; if (!svg) return;
@@ -828,12 +829,27 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
     const vy = ((e.clientY - r.top) / r.height) * 300;
     const ang = (Math.atan2(vy - WC.y, vx - WC.x) * 180) / Math.PI + 90;
     const norm = ((ang % 360) + 360) % 360;
-    setWin(Math.max(0.02, Math.min(max, norm / 360)));
+    /* `Math.min(max, norm/360)` looks harmless and is not. With max = 0.5 every
+       angle past 6 o'clock — HALF the wheel — clamped to 0.50, the one setting
+       that bankrupts the booth; and 359 deg against 1 deg put 0.50 and 0.02
+       either side of a seam sitting directly under the pointer triangle the
+       child aims at. Only the arc the slice can actually occupy is live: a
+       little grace past the top end, a little before the bottom, and the rest of
+       the wheel simply does not answer. There is no slice value down there, so
+       inventing one by clamping was the bug. */
+    const maxDeg = max * 360;
+    let cand: number;
+    if (norm <= maxDeg) cand = Math.max(0.02, norm / 360);
+    else if (norm <= maxDeg + 30) cand = max;          // overshot the top end
+    else if (norm >= 336) cand = 0.02;                 // dragged below the start
+    else return;                                       // outside the arc entirely
+    winRef.current = cand;
+    setWin(cand);
   };
 
   const run = () => {
-    if (busy || done) return;
-    setBusy(true); setPlayed(0); setWins(0);
+    if (busy) return;
+    setDone(false); setBusy(true); setPlayed(0); setWins(0);
     // Scripted around the model plus a fixed drift: the day must land NEAR the
     // expectation and never ON it, because "today is not the model" is the only
     // thing this scene teaches. A live roll could hand them exact break-even.
@@ -869,8 +885,9 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
     return `M ${WC.x} ${WC.y} L ${WC.x + WC.r * Math.cos(rad(from))} ${WC.y + WC.r * Math.sin(rad(from))} A ${WC.r} ${WC.r} 0 ${large} 1 ${WC.x + WC.r * Math.cos(rad(to))} ${WC.y + WC.r * Math.sin(rad(to))} Z`;
   };
   const handleAng = rad(sweep);
-  // takings drive the tin's fill, clamped so a bad day still shows something
-  const tinFill = Math.max(0, Math.min(1, 0.5 + takings / (plays * price)));
+  /* The tin used to start at 0.5 — visibly half full beside a label reading $0,
+     two encodings of the same number disagreeing on screen. Empty means empty. */
+  const tinFill = Math.max(0, Math.min(1, takings / (plays * price * 0.3)));
 
   const actions = (
     <>
@@ -898,13 +915,14 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
 
   return (
     <SceneShell orderText={config.orderText} actions={actions}>
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
       <svg
         ref={wheelRef}
         viewBox="0 0 460 300"
         width="100%"
-        style={{ maxWidth: 460, touchAction: "none", cursor: busy || done ? "default" : "grab" }}
-        onPointerDown={(e) => { (e.currentTarget as unknown as HTMLElement).setPointerCapture?.(e.pointerId); setFromPointer(e); }}
-        onPointerMove={(e) => { if (e.buttons) setFromPointer(e); }}
+        height="100%"
+        preserveAspectRatio="xMidYMid meet"
+        style={{ display: "block", touchAction: "none" }}
         role="img"
         aria-label="your carnival booth"
       >
@@ -913,14 +931,23 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
           {Array.from({ length: 10 }, (_, i) => (
             <rect key={i} x={8 + i * 44.4} y={6} width={44.4} height={26} fill={i % 2 ? "#e2574c" : "#f6f1e4"} />
           ))}
-          <path d={`M8 32 ${Array.from({ length: 10 }, (_, i) => `q 11.1 14 22.2 0`).join(" ")}`} fill="#e2574c" opacity={0.9} />
+          <path d={`M8 32 ${Array.from({ length: 10 }, () => "q 22.2 14 44.4 0").join(" ")}`} fill="#e2574c" opacity={0.9} />
           <rect x={8} y={2} width={444} height={8} rx={4} fill="#8a5a3a" />
         </g>
         {/* string lights */}
-        {Array.from({ length: 12 }, (_, i) => (
-          <circle key={i} cx={26 + i * 37} cy={48} r={3.6} fill={i % 3 === 0 ? "#ffd166" : i % 3 === 1 ? "#fca5a5" : "#a7f3d0"} opacity={0.95} />
-        ))}
         <path d="M8 44 Q230 58 452 44" stroke="#8a5a3a" strokeWidth={1.6} fill="none" />
+        {Array.from({ length: 12 }, (_, i) => {
+          const t = (i + 0.5) / 12;
+          const u = 1 - t;
+          const bx = u * u * 8 + 2 * u * t * 230 + t * t * 452;
+          const by = u * u * 44 + 2 * u * t * 58 + t * t * 44;
+          return (
+            <g key={i}>
+              <line x1={bx} y1={by} x2={bx} y2={by + 3.4} stroke="#8a5a3a" strokeWidth={1.2} />
+              <circle cx={bx} cy={by + 7} r={3.6} fill={i % 3 === 0 ? "#ffd166" : i % 3 === 1 ? "#fca5a5" : "#a7f3d0"} opacity={0.95} />
+            </g>
+          );
+        })}
 
         {/* ── prize shelf ────────────────────────────────────────────────── */}
         <rect x={10} y={72} width={78} height={120} rx={6} fill="#c99b6a" />
@@ -951,8 +978,22 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
                   stroke="#ffffff" strokeWidth={1.2} opacity={0.55} />
           ))}
           <circle cx={WC.x} cy={WC.y} r={WC.r} fill="none" stroke={PB.ink} strokeWidth={2.4} />
+          {/* THE control surface. These handlers used to live on the root <svg>,
+           *  which made the entire 460x300 booth a radial slider: tapping the
+           *  prize shelf, the price sign or the takings readout re-sized the
+           *  winning wedge, with `cursor: grab` over all of it. Worked example —
+           *  a tap on the sign at (353,122) set win to 0.24; a tap on a prize at
+           *  (49,134) set it to 0.50, the worst booth available. It is a ring on
+           *  the wheel now, and nothing else on the board is draggable. */}
+          <circle
+            cx={WC.x} cy={WC.y} r={WC.r + 16}
+            fill="transparent"
+            style={{ cursor: busy ? "default" : "grab", pointerEvents: busy ? "none" : "auto" }}
+            onPointerDown={(e) => { (e.currentTarget as unknown as HTMLElement).setPointerCapture?.(e.pointerId); setFromPointer(e); }}
+            onPointerMove={(e) => { if (e.buttons) setFromPointer(e); }}
+          />
           {/* the draggable handle sits on the wedge's edge */}
-          <g style={{ cursor: busy || done ? "default" : "grab" }}>
+          <g style={{ pointerEvents: "none" }}>
             <line x1={WC.x} y1={WC.y} x2={WC.x + WC.r * Math.cos(handleAng)} y2={WC.y + WC.r * Math.sin(handleAng)} stroke={PB.ink} strokeWidth={3} />
             <circle cx={WC.x + WC.r * Math.cos(handleAng)} cy={WC.y + WC.r * Math.sin(handleAng)} r={11} fill="#ffffff" stroke={PB.blue} strokeWidth={4} />
           </g>
@@ -1013,7 +1054,14 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
 
         {/* ── the queue, in its OWN band in front of the stall ───────────── */}
         {Array.from({ length: 8 }, (_, i) => {
-          const shown = played > 0 ? Math.min(8, Math.ceil((played / plays) * 8)) : 0;
+          /* The queue was a progress bar wearing people: `ceil(played/plays * 8)`
+             filled the same eight customers whatever the booth offered, so a 2%
+             booth drew exactly the crowd a 50% booth drew. It answers to the
+             OFFER as well as the progress now — a stingy slice visibly empties
+             the midway, which is the counter-pressure that makes "shrink the
+             slice" a real trade instead of a free win. */
+          const draw = Math.max(0.15, Math.min(1, 0.25 + 1.6 * win));
+          const shown = played > 0 ? Math.round(8 * draw * (played / plays)) : 0;
           if (i >= shown) return null;
           const x = 42 + i * 48;
           return (
@@ -1024,6 +1072,7 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
           );
         })}
       </svg>
+      </div>
 
       {done ? (
         <div className="rounded-2xl px-5 py-2 flex flex-col items-center shrink-0" style={{ background: PB.card, border: `3px solid ${PB.warn}`, marginTop: -4 }}>
