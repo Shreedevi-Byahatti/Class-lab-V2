@@ -344,7 +344,16 @@ const DICE_KEYFRAMES = `
 @keyframes pb-rise  { from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none} }
 @keyframes pb-tumble{ 0%{transform:rotate(-15deg) scale(.84)} 100%{transform:none} }
 @keyframes pb-cross { 0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)} }
+@keyframes dl-sway  { 0%,100%{ transform:rotate(-.7deg) } 50%{ transform:rotate(.7deg) } }
+@keyframes dl-mote  { 0%,100%{ transform:translate(0,0); opacity:.18 } 50%{ transform:translate(14px,-22px); opacity:.6 } }
 `;
+
+/** Dust in the lamplight — fixed positions so they never reshuffle on a render. */
+const MOTES = [
+  { x: 210, y: 250, r: 3 }, { x: 380, y: 180, r: 2.2 }, { x: 520, y: 300, r: 2.6 },
+  { x: 700, y: 210, r: 3.1 }, { x: 860, y: 320, r: 2.4 }, { x: 1010, y: 240, r: 2.8 },
+  { x: 300, y: 430, r: 2.5 }, { x: 930, y: 460, r: 2.2 },
+];
 
 function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
   const target = config.target ?? 7;
@@ -523,6 +532,8 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   const crowned = raceUpTo >= 25 && !leadTied ? leader : null;
   const myCount = race[shownSum] ?? 0;
   const maxHeat = Math.max(1, ...Object.values(heat));
+  /* the room registers how much evidence is on the table */
+  const lampWarm = Math.min(1, heatTotal / 900);
 
   const headline = !picked
     ? "Which sum will come up most? Back one."
@@ -566,6 +577,48 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     <SceneShell orderText={config.orderText} actions={actions}>
       <BoardFrame w={VB.w} h={VB.h} label="two dice and the 6 by 6 sample space">
         <style>{DICE_KEYFRAMES}</style>
+
+        {/* ── the room this game is played in ──────────────────────────────────
+         *  Four of the five G7 boards put their mechanic on a blank #f1f5f9
+         *  rectangle, against 11 scenery elements on Bridge, 24 on Tower and ~42
+         *  on Candy. This is a games table in a back room: panelled wall, a lamp
+         *  hung over it, a wooden table, and a PALE felt — pale because every
+         *  label on this board is dark ink, and a green baize would have cost the
+         *  legibility the last pass just bought.
+         *
+         *  The lamp is bound to the DATA: its pool warms as the rolls pile up, so
+         *  the room itself registers how much evidence is on the table. */}
+        <defs>
+          <radialGradient id="dl-lamp" cx="50%" cy="50%">
+            <stop offset="0%" stopColor="#ffe6b0" stopOpacity={0.5 + 0.35 * lampWarm} />
+            <stop offset="100%" stopColor="#ffe6b0" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="dl-felt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#eef3ea" />
+            <stop offset="100%" stopColor="#dbe4d6" />
+          </linearGradient>
+        </defs>
+        <rect x={0} y={0} width={1200} height={720} fill="#2f2a35" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <rect key={i} x={i * 150} y={0} width={4} height={120} fill="#26212c" />
+        ))}
+        {/* the hanging lamp, swaying */}
+        <g style={{ animation: "dl-sway 7.5s ease-in-out infinite", transformOrigin: "600px 0px", transformBox: "fill-box" }}>
+          <line x1={600} y1={0} x2={600} y2={54} stroke="#1c1820" strokeWidth={4} />
+          <path d="M552 96 L600 54 L648 96 Z" fill="#3f3847" />
+          <ellipse cx={600} cy={96} rx={48} ry={9} fill="#ffe6b0" opacity={0.85} />
+        </g>
+        <ellipse cx={600} cy={400} rx={560} ry={330} fill="url(#dl-lamp)" />
+        {/* the table */}
+        <rect x={20} y={100} width={1160} height={612} rx={26} fill="#6b4423" />
+        <rect x={20} y={100} width={1160} height={16} rx={8} fill="#8a5a3a" />
+        <rect x={34} y={112} width={1132} height={590} rx={18} fill="url(#dl-felt)" />
+        <rect x={34} y={112} width={1132} height={590} rx={18} fill="none" stroke="#c3cfbc" strokeWidth={3} />
+        {/* dust in the lamplight */}
+        {MOTES.map((m, i) => (
+          <circle key={i} cx={m.x} cy={m.y} r={m.r} fill="#fff6e0" opacity={0.5}
+                  style={{ animation: `dl-mote ${9 + (i % 5) * 2.5}s ease-in-out ${i * 0.8}s infinite` }} />
+        ))}
 
         {/* ── the sample space: the counting puzzle, then the record ───────── */}
         <g
@@ -617,7 +670,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── phase 1: the counting puzzle ─────────────────────────────────── */}
         {!countingDone ? (
           <g>
-            <text x={VB.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill={PB.ink}>
+            <text x={VB.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
               Tap every way two dice can make {target}.
             </text>
             <text x={172} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
@@ -647,10 +700,10 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {countingDone ? (
           <g>
             <text x={R.x + R.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900}
-                  fill={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.ink}>
+                  fill={lastPaid === false ? "#fca5a5" : lastPaid ? "#86efac" : "#f8fafc"}>
               {headline}
             </text>
-            <text x={G.x + 8} y={56} fontSize={15} fontWeight={900} fill={PB.sub} letterSpacing=".04em">
+            <text x={G.x + 8} y={56} fontSize={15} fontWeight={900} fill="#b9b2c4" letterSpacing=".04em">
               EVERY ROLL, RECORDED
             </text>
             {/* The heat is deliberately NOT a "the seven-diagonal darkens" picture,
