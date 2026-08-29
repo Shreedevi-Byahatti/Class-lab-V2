@@ -291,9 +291,20 @@ export function ProbLine({
           </g>
         );
       })}
-      {has && !marks?.length && (
+      {/* The value is drawn even when named marks are present. It used to be
+       *  gated on `!marks?.length`, which deleted the evidence from the one beat
+       *  that compares two models AGAINST the evidence. Its label sits lower so
+       *  it cannot collide with a mark's. */}
+      {has && (
         <g>
-          <path d={marker(at(value!))} fill={col} />
+          {marks?.length ? (
+            /* alongside named marks the value is a bold tick, not a pentagon —
+               a pentagon at .808 sits on top of a mark at .80 */
+            <line x1={at(value!)} y1={Y - 22} x2={at(value!)} y2={Y + 22}
+                  stroke={col} strokeWidth={5} strokeLinecap="round" />
+          ) : (
+            <path d={marker(at(value!))} fill={col} />
+          )}
           <text
             x={at(value!)} y={-10} textAnchor="middle" fontSize={17} fontWeight={900} fill={col}
             style={{ fontVariantNumeric: "tabular-nums", paintOrder: "stroke", stroke: "#ffffff", strokeWidth: 5 }}
@@ -335,7 +346,7 @@ export function ProbScaleDiagram() {
  *  is supposed to make the rule legible had two bits of it overlapping. */
 export function CountDivideDiagram() {
   const W = 430, H = 224;
-  const FX = 306; // the fraction's centre line
+  const FX = 306; // the fraction's center line
   return (
     <Frame w={W} h={H}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" className="absolute inset-0">
@@ -483,7 +494,7 @@ export function SymmetryDiagram() {
 }
 
 /* ─── 5 · probability × tries ────────────────────────────────────────────── */
-/** Expected frequency as a centre, not a promise: the arithmetic on top, and
+/** Expected frequency as a center, not a promise: the arithmetic on top, and
  *  underneath it the spread of results an honest 15% app actually produces —
  *  which is the half most lessons leave out and every misconception lives in. */
 export function ExpectedDiagram() {
@@ -516,7 +527,7 @@ export function ExpectedDiagram() {
           <text x={X1} y={Y + 30} textAnchor="end" fontSize={10.5} fontWeight={800} fill={SUB}>more</text>
         </g>
         <g style={fx("ld-rise", 0.75)}>
-          <Takeaway cx={CX} y={H - 12}>A centre, not a promise. Real runs land around it.</Takeaway>
+          <Takeaway cx={CX} y={H - 12}>A center, not a promise. Real runs land around it.</Takeaway>
         </g>
       </svg>
     </Frame>
@@ -798,7 +809,7 @@ export function Spinner8({ compact = false }: { compact?: boolean }) {
         ))}
         {!compact ? (
           <g style={fx("ld-rise", 0.65)}>
-            <Takeaway cx={W / 2} y={H - 12}>Eight equal sectors. Four colours. Count the sectors.</Takeaway>
+            <Takeaway cx={W / 2} y={H - 12}>Eight equal sectors. Four colors. Count the sectors.</Takeaway>
           </g>
         ) : null}
       </svg>

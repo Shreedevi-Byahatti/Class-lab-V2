@@ -149,7 +149,7 @@
                 "feedback": "A promise isn't evidence either way."
               }
             ],
-            "reveal": "Two out of ten is not 40%. But ten spins is a very small amount of evidence.\nNot knowing **yet** is the right answer. Today you learn how to find out.",
+            "reveal": "Two out of ten is not 40%. But ten spins is very little evidence. Not knowing yet is the right answer.",
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Recognise when there is not enough evidence to decide",
@@ -305,7 +305,7 @@
                 "feedback": "The top can never beat the bottom."
               }
             ],
-            "reveal": "The favorable outcomes are always **part of** the total, so the top can never beat the bottom.\nAbove 1 would mean something happens more often than always.",
+            "reveal": "The favorable outcomes are part of the total, so the top can never beat the bottom.",
             "concept": "theoretical-probability",
             "level": "reason",
             "objective": "Know the bounds of a probability",
@@ -371,7 +371,7 @@
                 "feedback": "A probability can't be more than 1."
               }
             ],
-            "reveal": "The bottom of the fraction is always the number of **equally likely outcomes**: 8 sectors, never the number of colours.",
+            "reveal": "The bottom of the fraction is always the number of **equally likely outcomes**: 8 sectors, never the number of colors.",
             "concept": "theoretical-probability",
             "level": "apply",
             "objective": "Work out a probability by counting",
@@ -434,27 +434,27 @@
           },
           {
             "type": "question",
-            "caption": "You said that. The cap gave **14 up out of 40**. So what went wrong: the cap, or our reasoning?",
+            "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
             "options": [
               {
-                "label": "The math is wrong. 14 out of 40 does not equal 0.35.",
-                "feedback": "14 ÷ 40 is 0.35. The formula was fine; it just did not apply."
+                "label": "The cap is faulty.",
+                "feedback": "It is an ordinary cap. Every cap does this."
               },
               {
-                "label": "Nothing. 40 drops is far too few to judge anything.",
-                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
-              },
-              {
-                "label": "Our reasoning. The two sides aren't equally likely.",
+                "label": "The two sides are not equally likely.",
                 "correct": true,
                 "feedback": "Yes. We were never allowed to divide by 2 in the first place."
               },
               {
-                "label": "The cap is faulty and lands unevenly because it is bent.",
-                "feedback": "It is an ordinary cap. Every cap does this."
+                "label": "40 drops is far too few.",
+                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
+              },
+              {
+                "label": "The maths is wrong.",
+                "feedback": "14 divided by 40 is 0.35. The formula was fine; it just did not apply."
               }
             ],
-            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is **not**, so we had no reason to think its two sides were equally likely, and no way to work the split out from its shape.",
+            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is not, so its two sides were never equally likely.",
             "concept": "equally-likely",
             "level": "reason",
             "objective": "Know when the counting rule does not apply",
@@ -500,7 +500,6 @@
             "objective": "Compute an experimental probability from data",
             "figure": {
               "kind": "probLine",
-              "claim": 0.5,
               "words": false
             }
           }
@@ -601,7 +600,7 @@
                 "feedback": "That is trust, not evidence."
               }
             ],
-            "reveal": "24/200 = 12%, against a claim of 15%. A gap of **3 percentage points** over 200 spins.\nOrdinary randomness could easily do that. We cannot accuse anyone yet.",
+            "reveal": "24 of 200 is 12%, against a claim of 15%. Three percentage points over 200 spins. We cannot accuse anyone yet.",
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "Judge whether a gap is big enough to matter",
@@ -762,7 +761,7 @@
               "term": "Now you have a ruler 📏",
               "text": "Three honest runs of dice you know are fair.",
               "points": [
-                "From now on, not *is it exactly right?*",
+                "From now on, not **is it exactly right?**",
                 "But: **is this the size of miss an honest claim makes?**"
               ],
               "diagram": "prob-ruler"
@@ -1010,7 +1009,7 @@
                 "feedback": "Keeping the slice keeps the MODEL. It does nothing to steady one day."
               }
             ],
-            "reveal": "Changing the probability does not change what happens **next**. It changes what happens **in the long run**, and that is the only part of a booth you actually control.",
+            "reveal": "Changing the slice does not change what happens next. It changes the long run, which is the part you own.",
             "concept": "expected-frequency",
             "level": "reason",
             "objective": "Separate the long-run model from one day's result",
@@ -1097,9 +1096,7 @@
                 0.82,
                 0.82,
                 0.8
-              ],
-              "value": 0.808,
-              "valueLabel": "500 spins"
+              ]
             }
           },
           {
@@ -1284,7 +1281,7 @@
                 "feedback": "More plays is exactly what separates them."
               }
             ],
-            "reveal": "38% and 31%. The gap has opened, and it is still too early. Seven wins in 100 plays is the size of a wobble you have watched all lesson. **This is the moment most people call it, and they are guessing.**",
+            "reveal": "38% against 31%. The gap has opened, and it is still too early. Seven wins in 100 is an ordinary wobble.",
             "figure": {
               "kind": "dataTable",
               "cols": [
@@ -1334,7 +1331,7 @@
                 "feedback": "You used the ruler, but three runs do not set a limit."
               }
             ],
-            "reveal": "Evidence can show a claim **is not supported**. It cannot prove somebody lied.\nThat is not being soft. It is what the evidence actually lets you say, and it is the stronger sentence.",
+            "reveal": "Evidence can show a claim is not supported. It cannot prove somebody lied, and that is the stronger sentence.",
             "concept": "evaluating-claims",
             "level": "reason",
             "objective": "State a conclusion the evidence supports",
@@ -1377,7 +1374,7 @@
                 "feedback": "Unusual, yes. But how big is an ordinary miss in 8 tosses?"
               }
             ],
-            "reveal": "7 heads in 8 tosses from a fair coin is unusual, and nowhere near impossible. To judge a coin you would want **hundreds** of tosses.\nAt the start, the strongest answer was \"I need more information\", and now you can say **how much** information, and **why**.",
+            "reveal": "7 heads in 8 tosses is unusual, nowhere near impossible. To judge a coin you would want hundreds of tosses.",
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-coin",
