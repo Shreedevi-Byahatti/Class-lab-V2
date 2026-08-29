@@ -233,7 +233,7 @@ export function ProbLine({
              *  out when the marker's own label would land on top of it — the
              *  same trick NumberLineFill uses for its 0 and 1
              *  (`FractionDiagrams.tsx:309`). */}
-            {!(has && Math.abs(a.at - value!) < 0.07) && (
+            {!(has && !end && Math.abs(a.at - value!) < 0.07) && (
               <text
                 x={at(a.at)} y={-10} textAnchor="middle"
                 fontSize={end ? 17 : 14} fontWeight={800}

@@ -1251,6 +1251,15 @@ export function ProjectWorkspacePage() {
   // Tracks the task the kid just won (snapshot at win time so the splash's
   // title stays correct even while currentTaskId is being advanced).
   const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
+  /* The celebration overlay is `fixed inset-0 z-[200]`, and `mazeWinTaskId` was
+   * cleared in exactly ONE place: `handleMazeNext`, wired only to the splash's own
+   * "Next Level" button. A child who taps a step in the rail during the ~6s of
+   * confetti navigates underneath a full-screen overlay that nothing then
+   * dismisses — clicks land on the overlay, the page appears frozen, and only a
+   * reload recovers. Any navigation away from the winning step must drop it. */
+  useEffect(() => {
+    setMazeWinTaskId((cur) => (cur && cur !== project?.currentTaskId ? null : cur));
+  }, [project?.currentTaskId]);
   // Mastery star for the current win (3 = within the forcing budget / used the
   // required construct; 2 = a brute-force win). Shown on the splash.
   const [wonStars, setWonStars] = useState<number>(3);
@@ -2277,7 +2286,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "probability" ? "🎲" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

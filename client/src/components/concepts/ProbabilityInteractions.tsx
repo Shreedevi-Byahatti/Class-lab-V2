@@ -75,7 +75,7 @@ const SCALE_ITEMS: ScaleItem[] = [
 
 function ScaleDragPanel({ onDone }: { onDone: () => void }) {
   const [idx, setIdx] = useState(0);
-  const [val, setVal] = useState(0.5);
+  const [val, setVal] = useState(0.82);   // outside BOTH accept bands: pressing Place without moving must fail
   const [placed, setPlaced] = useState(false);
   const [coach, setCoach] = useState<{ tone: "good" | "bad" | "idle"; msg: string }>({ tone: "idle", msg: "Drag the marker, then press Place it." });
   const [shake, setShake] = useState(0);
@@ -109,7 +109,7 @@ function ScaleDragPanel({ onDone }: { onDone: () => void }) {
     setCoach({ tone: "good", msg: item.reveal });
     if (idx === SCALE_ITEMS.length - 1) onDone();
   };
-  const next = () => { setIdx((i) => i + 1); setVal(0.5); setPlaced(false); setCoach({ tone: "idle", msg: "Drag the marker, then press Place it." }); };
+  const next = () => { setIdx((i) => i + 1); setVal(0.82); setPlaced(false); setCoach({ tone: "idle", msg: "Drag the marker, then press Place it." }); };
 
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-5" style={{ maxWidth: 520, margin: "0 auto" }}>

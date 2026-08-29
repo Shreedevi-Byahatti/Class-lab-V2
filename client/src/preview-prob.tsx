@@ -116,7 +116,7 @@ function App() {
         <Board
           title="diceLab (step 8) — startAt 3, then 120 and 1,200"
           config={{ scene: "diceLab", target: 7, startAt: 3,
-            rounds: [{ n: 30, blue: 3 }, { n: 30, blue: 7 }, { n: 30, blue: 6 }, { n: 120, blue: 22 }, { n: 1200, blue: 208 }],
+            rounds: [{ n: 30, blue: 3 }, { n: 30, blue: 7 }, { n: 30, blue: 6 }, { n: 120, blue: 23 }, { n: 1200, blue: 208 }],
             orderText: "Now 120 rolls. Then 1,200." }}
         />
         <Board
