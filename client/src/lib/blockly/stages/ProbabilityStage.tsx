@@ -403,26 +403,6 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
  *  they arrive in. `live` marks the one round the child rolls for real. */
 type Round = { n: number; blue: number; seq: boolean[]; live?: boolean };
 
-/* ── scene: diceLab ────────────────────────────────────────────────────────── */
-
-/** Two dice, the 6x6 sample space, and the Monopoly question underneath it.
- *
- *  This replaced a 70% spinner. The spinner could only ANNOUNCE its truth —
- *  "it is 70% blue, I am not hiding anything" — and a child had to take that on
- *  trust before watching an experiment stray from it. With two dice the truth is
- *  DERIVED: six ways to make seven out of thirty-six, on a grid a Grade 7 can
- *  draw and count. One of the very few sample spaces that is fully enumerable at
- *  this age.
- *
- *  The grid then does a second job. Every roll lights its own cell, so across
- *  1,200 rolls the seven-diagonal visibly darkens: the theoretical picture and
- *  the experimental record become the SAME object. That is the lesson's whole
- *  thesis in one image, and it is why this is a grid rather than a tally.
- *
- *  Phase one is a real puzzle, not a warm-up. Almost every child says three ways
- *  make seven — 1+6, 2+5, 3+4 — because they do not count order. Tapping the
- *  grid is what kills that, and the coaching names it rather than just refusing.
- */
 type Cell = { a: number; b: number };
 const PIP: Record<number, number[][]> = {
   1: [[0, 0]],
@@ -446,57 +426,35 @@ function Die({ x, y, size, n, tint = "#ffffff" }: { x: number; y: number; size: 
   );
 }
 
-/* ── the race, rebuilt ────────────────────────────────────────────────────────
+/* ── scene: diceLab — ONE idea, and only one ─────────────────────────────────
  *
- *  What was here was an instrument with a bet attached, and it failed on its own
- *  terms in four ways that a simulation of the shipped code confirmed:
+ *  Every previous version of this board carried twelve mechanics at once: count
+ *  the ways, back a sum, race, chips, a finish line, a leader crown, a heat grid,
+ *  a race rail and three stat cards. Each round of review I added something
+ *  instead of making one thing clear, and the result taught nothing — a reviewer
+ *  backed sum 2, which set the "finish line" to 0.8 of a roll and made the race,
+ *  the chips and the payoff simultaneously meaningless.
  *
- *  1. The axis maximum WAS the leader's count (`peak = max(...tally)`), so the
- *     leading bar sat at full height from roll 35 of 1,410 onward. A race whose
- *     leader is permanently on the finish line is not a race — it is a bar chart
- *     re-normalising itself, and on the 1,200-roll run the child watched 2.8
- *     seconds of nothing moving.
- *  2. The grid — the object the scene is named after — was inert. The header
- *     comment claimed "across 1,200 rolls the seven-diagonal visibly darkens";
- *     there was no per-cell counter anywhere in the file. It also HALVED itself
- *     at the phase change and jumped 120 units left, with no transition.
- *  3. Nothing was at stake and nothing resolved. The terminal state was the
- *     string "Every race run ✓".
- *  4. The leader was announced from n=1 ("11 is out in front" after one roll) in
- *     the lesson about not trusting small samples.
+ *  What steps 7-8 actually teach is one sentence: SMALL SAMPLES VARY, BIG SAMPLES
+ *  SETTLE. So the board is now exactly that and nothing else — roll two dice,
+ *  watch a bar grow for each sum, and watch the jagged shape settle into the
+ *  outline of the true one. No stake, no score, no winner.
  *
- *  The fix rests on what the scripted data already does. Simulating the shipped
- *  rounds: race 1 (30 rolls, 3 sevens) 7 LOSES to sum 4; races 2-5 7 wins, by
- *  more and more. The drama was in the data the whole time and the board never
- *  told anybody. So:
- *
- *  · The finish line is the count the counted odds PREDICT for the backed sum in
- *    this race (n x ways/36) — stationary, drawn once, and the bars grow toward
- *    it. Race 1 visibly falls short of it. Races 2-5 cross it.
- *  · Each race shows only ITS OWN bars, so every race is a discrete game.
- *  · The grid accumulates EVERY roll ever as heat, so the seven-diagonal really
- *    does darken — the long-run record and the short-run race now do different
- *    jobs instead of competing for the same one.
- *  · Chips ride on it: reach the line and the odds paid, fall short and they did
- *    not. Race 1 costs the child chips, which is the lesson landing on somebody
- *    who has something on it. */
+ *  Phase 1 keeps the counting puzzle (tap the six ways to make 7) because the
+ *  lesson's own beats refer to it and because tapping six cells is unambiguous.
+ *  Phase 2 is the simulation. Nothing carries over except the number 6/36. */
 
 const DICE_KEYFRAMES = `
-@keyframes pb-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 60%{transform:translateX(7px)} }
-@keyframes pb-pop   { 0%{transform:scale(.55);opacity:0} 70%{transform:scale(1.12);opacity:1} 100%{transform:scale(1);opacity:1} }
-@keyframes pb-flash { 0%{filter:brightness(1)} 40%{filter:brightness(1.85)} 100%{filter:brightness(1)} }
-@keyframes pb-rise  { from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none} }
+@keyframes pb-shake { 0%,100% { transform:translateX(0) } 20% { transform:translateX(-7px) } 60% { transform:translateX(7px) } }
 @keyframes pb-tumble{ 0%{transform:rotate(-15deg) scale(.84)} 100%{transform:none} }
-@keyframes pb-cross { 0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)} }
+@keyframes pb-rise  { from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none} }
 @keyframes dl-sway  { 0%,100%{ transform:rotate(-.7deg) } 50%{ transform:rotate(.7deg) } }
 @keyframes dl-mote  { 0%,100%{ transform:translate(0,0); opacity:.18 } 50%{ transform:translate(14px,-22px); opacity:.6 } }
 `;
 
-/** Dust in the lamplight — fixed positions so they never reshuffle on a render. */
 const MOTES = [
   { x: 210, y: 250, r: 3 }, { x: 380, y: 180, r: 2.2 }, { x: 520, y: 300, r: 2.6 },
   { x: 700, y: 210, r: 3.1 }, { x: 860, y: 320, r: 2.4 }, { x: 1010, y: 240, r: 2.8 },
-  { x: 300, y: 430, r: 2.5 }, { x: 930, y: 460, r: 2.2 },
 ];
 
 function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
@@ -509,53 +467,39 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   const SUMS = Array.from({ length: 11 }, (_, i) => i + 2);
   const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
 
-  // every ordered pair that makes the target — SIX of them for 7, not three
   const winners: Cell[] = [];
   for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === target) winners.push({ a, b });
-  const P = winners.length / 36;
 
+  /* ── phase 1: count the ways ─────────────────────────────────────────────── */
   const [counted, setCounted] = useState<string[]>(startAt > 0 ? winners.map((w) => `${w.a}-${w.b}`) : []);
   const [wrongCell, setWrongCell] = useState<{ a: number; b: number; sum: number } | null>(null);
-  const [picked, setPicked] = useState<number | null>((config.startAt ?? 0) > 0 ? target : null);
   const [shake, setShake] = useState(0);
   const countingDone = counted.length === winners.length;
 
+  const tapCell = (a: number, b: number) => {
+    if (countingDone) return;
+    if (a + b !== target) { setWrongCell({ a, b, sum: a + b }); setShake((s) => s + 1); playCrowdAww(); return; }
+    setWrongCell(null);
+    setCounted((prev) => { if (prev.includes(`${a}-${b}`)) return prev; playDing(); return [...prev, `${a}-${b}`]; });
+  };
+
+  /* ── phase 2: the simulation ─────────────────────────────────────────────── */
   const [done, setDone] = useState<Round[]>(() => scripted.slice(0, startAt));
   const [current, setCurrent] = useState<Round | null>(null);
-  const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(0);
+  const [busy, setBusy] = useState(false);
   const raf = useRef<number | null>(null);
   const guard = useRef<number | null>(null);
-  const lastTick = useRef(0);
   useEffect(() => () => {
     if (raf.current) cancelAnimationFrame(raf.current);
     if (guard.current) window.clearTimeout(guard.current);
   }, []);
 
-  const tapCell = (a: number, b: number) => {
-    if (countingDone || busy) return;
-    const key = `${a}-${b}`;
-    if (a + b !== target) {
-      setWrongCell({ a, b, sum: a + b });
-      setShake((s) => s + 1);
-      playCrowdAww();
-      return;
-    }
-    setWrongCell(null);
-    setCounted((prev) => {
-      if (prev.includes(key)) return prev;
-      playDing();
-      return [...prev, key];
-    });
-  };
-
-  const nextIdx = done.filter((r) => !r.live).length;
+  const nextIdx = done.length;
   const nextSpec = nextIdx < scripted.length ? scripted[nextIdx] : null;
-  const allScriptedDone = !nextSpec;
 
-  /* Which cell each roll landed on. Seeded on the trial index AND the round, so
-     the five races draw five different pictures — seeding on the index alone
-     meant every 30-roll race replayed the identical draw. */
+  /** Which pair each roll landed on. Seeded on the trial AND the round so the
+   *  runs draw different pictures. */
   const cellFor = (hit: boolean, i: number, round: number): Cell => {
     const rnd = seeded((0x85ebca6b ^ (i * 2246822519) ^ (round * 0x9e3779b1)) >>> 0)();
     if (hit) return winners[Math.floor(rnd * winners.length)];
@@ -564,74 +508,20 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     return others[Math.floor(rnd * others.length)];
   };
 
-  /* ── two different records, doing two different jobs ──────────────────────
-     `heat` is every roll ever, per CELL — the long-run picture that darkens.
-     `race` is this race only, per SUM — the short-run game with a finish line. */
-  const heat: Record<string, number> = {};
-  let heatTotal = 0;
-  const soak = (seq: boolean[], upTo: number, round: number) => {
-    for (let i = 0; i < upTo; i++) {
-      const c = cellFor(seq[i], i, round);
-      const k = `${c.a}-${c.b}`;
-      heat[k] = (heat[k] ?? 0) + 1;
-      heatTotal++;
-    }
-  };
-  done.forEach((r, i) => soak(r.seq, r.seq.length, i));
-  if (current) soak(current.seq, shown, done.length);
+  /* the bars: THIS run only, because the lesson's question is what one run of 30
+     looks like against what one run of 1,200 looks like */
+  const runRound = current ?? done[done.length - 1] ?? null;
+  const runIdx = current ? done.length : done.length - 1;
+  const upTo = current ? shown : runRound?.n ?? 0;
+  const bars: Record<number, number> = {};
+  SUMS.forEach((n) => { bars[n] = 0; });
+  if (runRound) for (let i = 0; i < upTo; i++) { const c = cellFor(runRound.seq[i], i, runIdx); bars[c.a + c.b]++; }
 
-  const tallyOf = (seq: boolean[], upTo: number, round: number) => {
-    const t: Record<number, number> = {};
-    SUMS.forEach((n) => { t[n] = 0; });
-    for (let i = 0; i < upTo; i++) { const c = cellFor(seq[i], i, round); t[c.a + c.b]++; }
-    return t;
-  };
-  const liveRoundIdx = current ? done.length : done.length - 1;
-  const liveRound_ = current ?? done[done.length - 1] ?? null;
-  const raceUpTo = current ? shown : liveRound_?.seq.length ?? 0;
-  const race = liveRound_ ? tallyOf(liveRound_.seq, raceUpTo, liveRoundIdx) : Object.fromEntries(SUMS.map((n) => [n, 0]));
-  const raceN = liveRound_?.n ?? 0;
+  const dieCell = runRound && upTo > 0 ? cellFor(runRound.seq[upTo - 1], upTo - 1, runIdx) : null;
+  const sevens = bars[target] ?? 0;
+  const expected = (upTo * WAYS[target]) / 36;
 
-  /* The finish line: what the counted odds PREDICT for the backed sum over this
-     race. Stationary for the whole race, which is the entire point. */
-  const shownSum = picked ?? target;
-  const line = raceN ? (raceN * WAYS[shownSum]) / 36 : 0;
-  const peak = Math.max(4, line * 1.45);
-  const maxBar = Math.max(0, ...SUMS.map((n) => race[n] ?? 0));
-
-  /* Chips. Reach the line the odds predicted and they paid; fall short and they
-     did not. Derived from `done` so a replay recomputes it rather than drifting. */
-  const CHIPS0 = 10, STAKE = 2;
-  const paid = (r: Round, i: number) => {
-    const t = tallyOf(r.seq, r.seq.length, i);
-    return (t[shownSum] ?? 0) >= (r.n * WAYS[shownSum]) / 36;
-  };
-  const chips = done.reduce((c, r, i) => c + (paid(r, i) ? STAKE : -STAKE), CHIPS0);
-  const lastPaid = done.length && !busy ? paid(done[done.length - 1], done.length - 1) : null;
-
-  /* ── the simulation, at a pace a person can actually watch ────────────────
-   *
-   *  This board used to be one button. "Race 1,200 rolls" ran the whole round in
-   *  2,800ms — 429 rolls per second, against the 4-8 discrete events a second a
-   *  person can follow. Nothing on it was observable: you pressed once and
-   *  numbers smeared. Then `onSolved()` fired on the SAME FRAME the sweep ended,
-   *  so the level-up splash landed on top of the result before you could read it.
-   *
-   *  The house answer is two-part and both halves are shipped elsewhere:
-   *    · PizzaStage names the physical action and shows the stock draining
-   *      ("Deal a round (one to each)", `PizzaStage.tsx:1716`), one press = one
-   *      round, rather than a generic Run.
-   *    · The child presses Confirm to finish (`PizzaStage.tsx:635`), so THEY
-   *      choose when the splash arrives. Candy calls onWin at 0ms and its own
-   *      payoff animation plays underneath the splash; that is the bug here.
-   *
-   *  So: `Roll once` is one roll at the house STEP_MS, and the dice tumble.
-   *  `Roll 10` paces at 5/second. The long sweep stays, but as a choice. */
-  const STEP_MS = 600;          // MazeStage.tsx:530 / SinkStage.tsx:45 — "deliberately slow so kids can read along"
-  const BURST_MS = 200;         // 5 rolls a second
-
-  /** Advance the visible cursor by `k` rolls, animated. Never completes the step
-   *  on its own — that is the Confirm button's job. */
+  const STEP_MS = 600, BURST_MS = 200;
   const roll = (k: number) => {
     if (busy) return;
     const round = current ?? nextSpec;
@@ -640,14 +530,8 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     const to = Math.min(round.n, from + k);
     if (to <= from) return;
     setCurrent(round); setBusy(true);
-    /* One roll gets the full house step. A burst of ten paces at 5/second. A
-       "roll the rest" is a deliberate fast sweep the child ASKED for, capped so
-       it never becomes the 21-second crawl the first version of this produced
-       (109 rolls x 200ms), nor the 429-rolls-a-second smear it replaced. */
     const span = to - from;
-    const dur = span === 1 ? STEP_MS
-      : span <= 10 ? span * BURST_MS
-      : Math.min(3000, 600 + span * 8);
+    const dur = span === 1 ? STEP_MS : span <= 10 ? span * BURST_MS : Math.min(3000, 600 + span * 8);
     const t0 = performance.now();
     let settled = false;
     const finish = () => {
@@ -656,16 +540,12 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
       if (raf.current) cancelAnimationFrame(raf.current);
       if (guard.current) window.clearTimeout(guard.current);
       setShown(to); setBusy(false);
-      if (to >= round.n) {
-        setDone((d) => [...d, round]); setCurrent(null);
-        if (paid(round, done.length)) playOrderComplete(); else playCrowdAww();
-      } else {
-        playDing();
-      }
+      if (to >= round.n) { setDone((d) => [...d, round]); setCurrent(null); playOrderComplete(); }
+      else playDing();
     };
     const tick = (t: number) => {
       const f = Math.min(1, (t - t0) / dur);
-      setShown(from + Math.max(1, Math.round(f * (to - from))));
+      setShown(from + Math.max(1, Math.round(f * span)));
       if (f < 1) { raf.current = requestAnimationFrame(tick); return; }
       finish();
     };
@@ -673,72 +553,27 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     guard.current = window.setTimeout(finish, dur + 400); // rAF stops in a hidden tab
   };
 
-  const liveRound = () => {
-    if (busy) return;
-    const n = 30;
-    const seq = liveSequence(n, P);
-    setCurrent({ n, blue: seq.filter(Boolean).length, seq, live: true });
-    setShown(0);
-  };
-
-  /* ── layout ───────────────────────────────────────────────────────────────
-     640x380 rather than 470x300. The board is not width-capped any more, so the
-     extra design space costs nothing on screen and buys back the type: what were
-     8-10px labels are now 13-15px, above the readable floor rather than under
-     it, and the grid never has to shrink to make room. */
-  /* 1200x720 — the CandyStage/TowerCrewGame design space (`CandyStage.tsx:115`,
-     `TowerCrewGame.tsx:22`). At 640 wide the board scaled up 1.59x on a 1440
-     screen and 2.17x on a 1920 one, because nothing capped it: authored 32px
-     landed at 51 and then 69. Per unit of board width G7's body type was 2.34%
-     against the house 1.17-1.25%. Widening the space is what fixes that, and it
-     is also what buys the room for a scene. */
+  /* ── layout: 1200x720, the CandyStage/TowerCrewGame design space ─────────── */
   const VB = { w: 1200, h: 720 };
-  const GS = countingDone ? 45 : 64;               // never halves itself now
-  const G = { x: countingDone ? 52 : 356, y: countingDone ? 196 : 150, s: GS };
+  const GS = 64;
+  const G = { x: 356, y: 150, s: GS };
   const gx = (i: number) => G.x + 49 + i * G.s;
   const gy = (i: number) => G.y + 49 + i * G.s;
 
-  const R = { x: 470, y: 186, w: 690, h: 300 };
+  const R = { x: 300, y: 170, w: 840, h: 330 };
   const barW = R.w / SUMS.length;
-  const barH = (v: number) => Math.min(R.h, (v / peak) * R.h);
-  const lineY = R.y + R.h - barH(line);
+  /* the axis is the TRUE shape's peak for this run, so the outline is always the
+     same height and only the bars move against it */
+  const peak = Math.max(3, (upTo * 6) / 36 * 1.9);
+  const bh = (v: number) => Math.min(R.h, (v / peak) * R.h);
 
-  const dieCell = current && shown > 0
-    ? cellFor(current.seq[shown - 1], shown - 1, done.length)
-    : liveRound_ && !busy ? cellFor(liveRound_.seq[liveRound_.n - 1], liveRound_.n - 1, done.length - 1) : null;
-  const leader = SUMS.reduce((a, b) => ((race[b] ?? 0) > (race[a] ?? 0) ? b : a), 2);
-  /* Only crown a leader when there IS one. `reduce` silently hands ties to the
-     lowest sum, so race 1 — a five-way tie on 4 — used to pin the crown on sum 4
-     as if it had won outright. */
-  const leadTied = SUMS.filter((n) => (race[n] ?? 0) === (race[leader] ?? 0)).length > 1;
-  const crowned = raceUpTo >= 25 && !leadTied ? leader : null;
-  const myCount = race[shownSum] ?? 0;
-  const maxHeat = Math.max(1, ...Object.values(heat));
-  /* the room registers how much evidence is on the table */
-  const lampWarm = Math.min(1, heatTotal / 900);
-
-  const headline = !picked
-    ? "Which sum will come up most? Back one."
-    : busy
-      ? raceUpTo < 25 ? `${raceUpTo} rolls in, too early to call` : crowned ? `${crowned} is out in front` : "too close to call"
-      : lastPaid === null
-        ? `You backed ${picked}`
-        : lastPaid
-          ? `${shownSum} reached the line. The odds paid.`
-          : `${shownSum} fell short of the line. The odds did not pay.`;
-
-  /* Every scripted race run AND the child has pressed Confirm. Until they do,
-     the result stays on screen — the splash cannot be delayed from outside
-     (LevelCompleteSplash is z-[200], mounts on `mazeWinTaskId` and never
-     auto-dismisses), so the only lever is not calling onSolved yet. */
-  const roundOver = !!current && shown >= (current?.n ?? 0);
   const rollsLeft = current ? current.n - shown : nextSpec?.n ?? 0;
-  const everythingRun = allScriptedDone && !current;
+  const allRun = !current && !nextSpec;
 
-  const btn = (label: string, on: () => void, tone: "primary" | "ghost" = "primary", off = false) => (
+  const btn = (label: string, on: () => void, primary = true, off = false) => (
     <button type="button" onClick={on} disabled={busy || off}
       className="rounded-2xl font-extrabold press-bounce disabled:opacity-50"
-      style={tone === "primary"
+      style={primary
         ? { background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }
         : { background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 14, border: `3px solid ${PB.line}` }}>
       {label}
@@ -746,281 +581,166 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   );
 
   const actions = !countingDone ? (
-    <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 440 }}>
+    <span className="font-extrabold text-center" style={{ fontSize: 14, color: PB.ink, maxWidth: 460 }}>
       Found {counted.length} of {winners.length} ways to roll {target}.
     </span>
-  ) : !picked ? (
-    <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.blue, maxWidth: 440 }}>
-      Tap a sum to back it. You counted the odds, now bet on them.
-    </span>
-  ) : everythingRun ? (
-    <>
-      {config.freeRun ? btn("🎲 Roll 30 of your own", liveRound, "ghost") : null}
-      {/* the child chooses the moment, the way PizzaStage does */}
-      {btn("I have seen enough ✓", () => onSolved())}
-    </>
+  ) : allRun ? (
+    btn("I have seen enough ✓", () => onSolved())
   ) : (
     <>
       <span className="font-extrabold" style={{ fontSize: 13, color: PB.sub, alignSelf: "center" }}>
-        {current ? `${rollsLeft.toLocaleString()} rolls left in this race` : `next race: ${nextSpec?.n.toLocaleString()} rolls`}
+        {current ? `${rollsLeft.toLocaleString()} rolls left in this run` : `next run: ${nextSpec?.n.toLocaleString()} rolls`}
       </span>
       {btn("Roll once", () => roll(1))}
-      {btn("Roll 10", () => roll(10), "ghost", rollsLeft < 1)}
-      {rollsLeft > 10 ? btn(`Roll the rest (${rollsLeft.toLocaleString()})`, () => roll(rollsLeft), "ghost") : null}
-      {roundOver ? btn("Next race →", () => roll(1), "ghost", true) : null}
+      {btn("Roll 10", () => roll(10), false)}
+      {rollsLeft > 10 ? btn(`Roll the rest (${rollsLeft.toLocaleString()})`, () => roll(rollsLeft), false) : null}
     </>
   );
 
   return (
     <SceneShell orderText={config.orderText} actions={actions}>
-      <BoardFrame w={VB.w} h={VB.h} label="two dice and the 6 by 6 sample space">
+      <BoardFrame w={VB.w} h={VB.h} label="two dice and the shape their sums make">
         <style>{DICE_KEYFRAMES}</style>
-
-        {/* ── the room this game is played in ──────────────────────────────────
-         *  Four of the five G7 boards put their mechanic on a blank #f1f5f9
-         *  rectangle, against 11 scenery elements on Bridge, 24 on Tower and ~42
-         *  on Candy. This is a games table in a back room: panelled wall, a lamp
-         *  hung over it, a wooden table, and a PALE felt — pale because every
-         *  label on this board is dark ink, and a green baize would have cost the
-         *  legibility the last pass just bought.
-         *
-         *  The lamp is bound to the DATA: its pool warms as the rolls pile up, so
-         *  the room itself registers how much evidence is on the table. */}
         <defs>
+          <linearGradient id="dl-felt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#eef3ea" /><stop offset="100%" stopColor="#dbe4d6" />
+          </linearGradient>
           <radialGradient id="dl-lamp" cx="50%" cy="50%">
-            <stop offset="0%" stopColor="#ffe6b0" stopOpacity={0.5 + 0.35 * lampWarm} />
+            <stop offset="0%" stopColor="#ffe6b0" stopOpacity="0.55" />
             <stop offset="100%" stopColor="#ffe6b0" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="dl-felt" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#eef3ea" />
-            <stop offset="100%" stopColor="#dbe4d6" />
-          </linearGradient>
         </defs>
+
+        {/* the room */}
         <rect x={0} y={0} width={1200} height={720} fill="#2f2a35" />
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <rect key={i} x={i * 150} y={0} width={4} height={120} fill="#26212c" />
-        ))}
-        {/* the hanging lamp, swaying */}
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <rect key={i} x={i * 150} y={0} width={4} height={112} fill="#26212c" />)}
         <g style={{ animation: "dl-sway 7.5s ease-in-out infinite", transformOrigin: "600px 0px", transformBox: "fill-box" }}>
           <line x1={600} y1={0} x2={600} y2={54} stroke="#1c1820" strokeWidth={4} />
           <path d="M552 96 L600 54 L648 96 Z" fill="#3f3847" />
           <ellipse cx={600} cy={96} rx={48} ry={9} fill="#ffe6b0" opacity={0.85} />
         </g>
         <ellipse cx={600} cy={400} rx={560} ry={330} fill="url(#dl-lamp)" />
-        {/* the table */}
         <rect x={20} y={100} width={1160} height={612} rx={26} fill="#6b4423" />
         <rect x={20} y={100} width={1160} height={16} rx={8} fill="#8a5a3a" />
         <rect x={34} y={112} width={1132} height={590} rx={18} fill="url(#dl-felt)" />
-        <rect x={34} y={112} width={1132} height={590} rx={18} fill="none" stroke="#c3cfbc" strokeWidth={3} />
-        {/* dust in the lamplight */}
         {MOTES.map((m, i) => (
-          <circle key={i} cx={m.x} cy={m.y} r={m.r} fill="#fff6e0" opacity={0.5}
+          <circle key={i} cx={m.x} cy={m.y} r={m.r} fill="#fff6e0" opacity={0.45}
                   style={{ animation: `dl-mote ${9 + (i % 5) * 2.5}s ease-in-out ${i * 0.8}s infinite` }} />
         ))}
 
-        {/* ── the sample space: the counting puzzle, then the record ───────── */}
-        <g
-          key={`g${shake}`}
-          style={{ animation: shake ? "pb-shake .38s ease both" : undefined, transformBox: "fill-box", transformOrigin: "center" }}
-        >
-          {Array.from({ length: 6 }, (_, i) => (
-            <g key={`h${i}`}>
-              <Die x={gx(i) + 4} y={G.y + 41 - (G.s - 9)} size={G.s - 9} n={i + 1} tint="#eef2f7" />
-              <Die x={G.x + 41 - (G.s - 9)} y={gy(i) + 4} size={G.s - 9} n={i + 1} tint="#eef2f7" />
-            </g>
-          ))}
-          {Array.from({ length: 6 }, (_, r) =>
-            Array.from({ length: 6 }, (_, c) => {
-              const a = c + 1, b = r + 1, sum = a + b;
-              const key = `${a}-${b}`;
-              const isWin = sum === target;
-              const pick = counted.includes(key);
-              const lit = dieCell && dieCell.a === a && dieCell.b === b;
-              const mine = countingDone && picked === sum;
-              // THE heat: every roll ever recorded, per cell. This is the claim
-              // the file used to make in a comment and never implement.
-              const h = heat[key] ?? 0;
-              const soaked = countingDone && h > 0;
-              return (
-                <g key={key} onClick={() => tapCell(a, b)} style={{ cursor: countingDone ? "default" : "pointer" }}>
-                  <rect
-                    x={gx(c)} y={gy(r)} width={G.s - 4} height={G.s - 4} rx={5}
-                    fill={
-                      !countingDone
-                        ? pick ? PB.blue : "#ffffff"
-                        : soaked
-                          ? `rgba(37,99,235,${(0.1 + 0.78 * (h / maxHeat)).toFixed(3)})`
-                          : mine ? "rgba(37,99,235,.13)" : "#ffffff"
-                    }
-                    stroke={lit ? PB.warn : mine ? "#1d4ed8" : "#dbe2ea"}
-                    strokeWidth={lit ? 2.8 : mine ? 2.6 : 1.1}
-                  />
-                  {!countingDone ? (
-                    <text x={gx(c) + (G.s - 4) / 2} y={gy(r) + (G.s - 4) / 2 + 8} textAnchor="middle"
-                          fontSize={22} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
-                  ) : null}
-                </g>
-              );
-            }),
-          )}
-        </g>
-
-        {/* ── phase 1: the counting puzzle ─────────────────────────────────── */}
+        {/* ── PHASE 1 · count the ways ──────────────────────────────────────── */}
         {!countingDone ? (
-          <g>
-            <text x={VB.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
+          <g key={`g${shake}`} style={{ animation: shake ? "pb-shake .38s ease both" : undefined, transformBox: "fill-box", transformOrigin: "center" }}>
+            <text x={600} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
               Tap every way two dice can make {target}.
             </text>
+            {Array.from({ length: 6 }, (_, i) => (
+              <g key={`h${i}`}>
+                <Die x={gx(i) + 4} y={G.y + 41 - (G.s - 9)} size={G.s - 9} n={i + 1} tint="#eef2f7" />
+                <Die x={G.x + 41 - (G.s - 9)} y={gy(i) + 4} size={G.s - 9} n={i + 1} tint="#eef2f7" />
+              </g>
+            ))}
+            {Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => {
+              const a = c + 1, b = r + 1, sum = a + b;
+              const pick = counted.includes(`${a}-${b}`);
+              return (
+                <g key={`${a}-${b}`} onClick={() => tapCell(a, b)} style={{ cursor: "pointer" }}>
+                  <rect x={gx(c)} y={gy(r)} width={G.s - 4} height={G.s - 4} rx={5}
+                        fill={pick ? PB.blue : "#ffffff"} stroke="#dbe2ea" strokeWidth={1.1} />
+                  <text x={gx(c) + (G.s - 4) / 2} y={gy(r) + (G.s - 4) / 2 + 8} textAnchor="middle"
+                        fontSize={22} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
+                </g>
+              );
+            }))}
             <text x={172} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
             <text x={172} y={364} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>possible</text>
             <text x={172} y={398} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>roll</text>
             <text x={172} y={462} textAnchor="middle" fontSize={44} fontWeight={900} fill={PB.ink}>36</text>
             {wrongCell ? (
-              <text x={VB.w / 2} y={660} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.warn}>
+              <text x={600} y={660} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.warn}>
                 {wrongCell.a} and {wrongCell.b} makes {wrongCell.sum}, not {target}.
               </text>
             ) : counted.length === 3 ? (
-              /* split across two lines: as one string at 12.5px this was 525px
-                 of text in a 470px viewBox, clipped at BOTH ends at every metric */
               <g>
-                <text x={VB.w / 2} y={638} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
-                  Three so far. Careful:
-                </text>
-                <text x={VB.w / 2} y={676} textAnchor="middle" fontSize={15} fontWeight={900} fill={PB.blue}>
-                  rolling a 2 then a 5 is a different roll from a 5 then a 2.
+                <text x={600} y={640} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.blue}>Three so far. Careful:</text>
+                <text x={600} y={666} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.blue}>
+                  a 2 then a 5 is a different roll from a 5 then a 2.
                 </text>
               </g>
             ) : null}
           </g>
         ) : null}
 
-        {/* ── phase 2: the race ────────────────────────────────────────────── */}
+        {/* ── PHASE 2 · the simulation, and nothing else ────────────────────── */}
         {countingDone ? (
           <g>
-            <text x={R.x + R.w / 2} y={56} textAnchor="middle" fontSize={20} fontWeight={900}
-                  fill={lastPaid === false ? "#fca5a5" : lastPaid ? "#86efac" : "#f8fafc"}>
-              {headline}
+            <text x={600} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
+              Roll the dice. Watch the shape appear.
             </text>
-            <text x={G.x + 8} y={56} fontSize={15} fontWeight={900} fill="#b9b2c4" letterSpacing=".04em">
-              EVERY ROLL, RECORDED
-            </text>
-            {/* The heat is deliberately NOT a "the seven-diagonal darkens" picture,
-             *  because that would be false: all 36 cells are equally likely, and
-             *  7 wins by owning SIX of them, not by owning darker ones. What the
-             *  heat does show is the cells starting uneven and evening out as the
-             *  rolls pile up — the law of large numbers, in the object the child
-             *  counted on. */}
-            <text x={G.x + 8} y={G.y + 49 + 6 * G.s + 34} fontSize={15} fontWeight={800} fill={PB.sub}>
-              {heatTotal.toLocaleString()} rolls · all 36 land about equally
-            </text>
-            {picked ? (
-              <text x={G.x + 8} y={G.y + 49 + 6 * G.s + 62} fontSize={15} fontWeight={900} fill="#2563eb">
-                sum {picked} owns {WAYS[picked]} of them
-              </text>
-            ) : null}
 
-            {/* the plot floor */}
-            <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={4} />
-
-            {SUMS.map((n, i) => {
-              const x = R.x + i * barW;
-              const v = race[n] ?? 0;
-              const mine = picked === n;
-              const crossed = mine && v >= line && line > 0;
-              return (
-                <g key={n} onClick={() => { if (countingDone && !picked && !busy) { setPicked(n); playPlaceTopping(); } }}
-                   style={{ cursor: !picked && !busy ? "pointer" : "default" }}>
-                  <rect x={x + 2} y={R.y} width={barW - 4} height={R.h} fill={mine ? "rgba(37,99,235,.07)" : "transparent"} />
-                  <rect
-                    x={x + 8} y={R.y + R.h - barH(v)} width={barW - 16} height={barH(v)} rx={4}
-                    fill={mine ? "#2563eb" : "#e2e8f0"}
-                    stroke={!mine && n === crowned ? PB.ink : "none"}
-                    strokeWidth={2}
-                    style={crossed ? { animation: "pb-flash .4s ease" } : undefined}
-                  />
-                  {/* the leader gets a SHAPE, not a tint — #93c5fd against #cbd5e1
-                      was a 1.21:1 difference, invisible on a classroom projector */}
-                  {!mine && n === crowned ? (
-                    <path d={`M${x + barW / 2 - 11} ${R.y + R.h - barH(v) - 15} L${x + barW / 2} ${R.y + R.h - barH(v) - 32} L${x + barW / 2 + 11} ${R.y + R.h - barH(v) - 15} Z`} fill={PB.ink} />
-                  ) : null}
-                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={17}
-                        fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{n}</text>
-                  {v > 0 ? (
-                    <text x={x + barW / 2} y={R.y + R.h - barH(v) - (!mine && n === crowned ? 39 : 11)} textAnchor="middle" fontSize={15}
-                          fontWeight={900} fill={mine ? "#2563eb" : PB.sub} style={{ fontVariantNumeric: "tabular-nums" }}>{v}</text>
-                  ) : null}
-                </g>
-              );
-            })}
-
-            {/* THE FINISH LINE — stationary for the whole race. The old axis
-                maximum WAS the leader's count, so the leading bar never moved. */}
-            {line > 0 ? (
-              <g style={{ animation: "pb-rise .4s ease both" }}>
-                <line x1={R.x - 11} y1={lineY} x2={R.x + R.w} y2={lineY}
-                      stroke="#b45309" strokeWidth={5} strokeDasharray="17 11" strokeLinecap="round" />
-                <line x1={R.x + R.w - 300} y1={R.y - 26} x2={R.x + R.w - 262} y2={R.y - 26}
-                      stroke="#b45309" strokeWidth={5} strokeDasharray="11 7" strokeLinecap="round" />
-                <text x={R.x + R.w} y={R.y - 19} textAnchor="end" fontSize={15} fontWeight={900} fill="#b45309">
-                  the odds predict {Math.round(line)} for {shownSum}
-                </text>
-              </g>
-            ) : null}
-
-            {/* the dice, the chips, and how the backed sum is doing */}
-            <g key={`d${dieCell ? `${dieCell.a}${dieCell.b}` : "x"}`} style={{ animation: "pb-tumble .13s cubic-bezier(.34,1.4,.64,1)", transformBox: "fill-box", transformOrigin: "center" }}>
-              <Die x={44} y={512} size={86} n={dieCell ? dieCell.a : 1} />
-              <Die x={146} y={512} size={86} n={dieCell ? dieCell.b : 6} />
+            {/* the two dice, left, showing the roll that just landed */}
+            <g key={`d${dieCell ? `${dieCell.a}${dieCell.b}` : "x"}`}
+               style={{ animation: "pb-tumble .13s cubic-bezier(.34,1.4,.64,1)", transformBox: "fill-box", transformOrigin: "center" }}>
+              <Die x={70} y={196} size={82} n={dieCell ? dieCell.a : 1} />
+              <Die x={164} y={196} size={82} n={dieCell ? dieCell.b : 6} />
             </g>
-            <text x={137} y={634} textAnchor="middle" fontSize={17} fontWeight={900}
-                  fill={dieCell && dieCell.a + dieCell.b === shownSum ? "#2563eb" : PB.sub}>
+            <text x={158} y={310} textAnchor="middle" fontSize={19} fontWeight={900} fill={PB.ink}>
               {dieCell ? `${dieCell.a} + ${dieCell.b} = ${dieCell.a + dieCell.b}` : "two dice"}
             </text>
 
-            <rect x={274} y={512} width={311} height={116} rx={20} fill={PB.card} stroke="#b45309" strokeWidth={4} />
-            <text x={430} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill="#b45309">YOU COUNTED</text>
-            <text x={430} y={602} textAnchor="middle" fontSize={26} fontWeight={900} fill={PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {winners.length}/36 = 1 in {Math.round(1 / P)}
-            </text>
-
-            <rect x={608} y={512} width={281} height={116} rx={20} fill={PB.card} stroke={raceUpTo ? "#2563eb" : PB.line} strokeWidth={4} />
-            <text x={748} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>
-              SUM {picked ?? "?"} THIS RACE
-            </text>
-            <text x={748} y={602} textAnchor="middle" fontSize={26} fontWeight={900} fill={raceUpTo ? "#2563eb" : PB.line} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {raceUpTo ? `${myCount} of ${raceUpTo.toLocaleString()}` : "not raced yet"}
-            </text>
-
-            <rect x={911} y={512} width={248} height={116} rx={20} fill={PB.card}
-                  stroke={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.line} strokeWidth={4} />
-            <text x={1035} y={550} textAnchor="middle" fontSize={15} fontWeight={900} letterSpacing=".05em" fill={PB.sub}>CHIPS</text>
-            <g key={`c${chips}`} style={{ animation: "pb-cross .45s ease", transformBox: "fill-box", transformOrigin: "center" }}>
-              <text x={1035} y={604} textAnchor="middle" fontSize={30} fontWeight={900}
-                    fill={lastPaid === false ? PB.bad : lastPaid ? PB.good : PB.ink} style={{ fontVariantNumeric: "tabular-nums" }}>
-                {chips}
-              </text>
-            </g>
-
-            {/* every race so far — last six, so the rail cannot walk off the canvas */}
-            {done.slice(-6).map((r, i) => {
-              const absolute = done.length - Math.min(6, done.length) + i;
-              const w = 116, gap = 13, x = 44 + i * (w + gap);
-              const ok = paid(r, absolute);
+            {/* the true shape, behind: what 6/36 predicts for each sum at this n */}
+            {SUMS.map((n, i) => {
+              const x = R.x + i * barW;
+              const want = (upTo * WAYS[n]) / 36;
+              return want > 0 ? (
+                <rect key={`w${n}`} x={x + 6} y={R.y + R.h - bh(want)} width={barW - 12} height={bh(want)}
+                      rx={4} fill="none" stroke="#b45309" strokeWidth={2.5} strokeDasharray="7 5" />
+              ) : null;
+            })}
+            {/* the bars: what actually happened */}
+            {SUMS.map((n, i) => {
+              const x = R.x + i * barW, v = bars[n] ?? 0;
+              const mine = n === target;
               return (
-                <g key={absolute} style={{ animation: "pb-pop .3s cubic-bezier(.34,1.56,.64,1) both", transformBox: "fill-box", transformOrigin: "center" }}>
-                  <rect x={x} y={646} width={w} height={56} rx={13} fill={PB.card} stroke={ok ? PB.good : PB.bad} strokeWidth={4} />
-                  <text x={x + w / 2} y={682} textAnchor="middle" fontSize={17} fontWeight={900}
-                        fill={ok ? PB.good : PB.bad} style={{ fontVariantNumeric: "tabular-nums" }}>
-                    {ok ? "+" : "−"}{STAKE} · {r.n}
-                  </text>
+                <g key={n}>
+                  <rect x={x + 10} y={R.y + R.h - bh(v)} width={barW - 20} height={bh(v)} rx={4}
+                        fill={mine ? "#2563eb" : "#9db4d4"} />
+                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={18}
+                        fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{n}</text>
+                  {v > 0 ? (
+                    <text x={x + barW / 2} y={R.y + R.h - bh(v) - 11} textAnchor="middle" fontSize={15}
+                          fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{v}</text>
+                  ) : null}
                 </g>
               );
             })}
+            <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={4} />
+            <g>
+              <rect x={R.x + R.w - 250} y={R.y - 40} width={22} height={13} rx={3} fill="none" stroke="#b45309" strokeWidth={2.5} strokeDasharray="7 5" />
+              <text x={R.x + R.w - 218} y={R.y - 28} fontSize={15} fontWeight={900} fill="#b45309">what 6 in 36 predicts</text>
+            </g>
+
+            {/* ONE readout, one sentence */}
+            <text x={600} y={600} textAnchor="middle" fontSize={22} fontWeight={900} fill={PB.ink}>
+              After {upTo.toLocaleString()} rolls: sevens {sevens}, expected {Math.round(expected)}.
+            </text>
+            {done.length ? (
+              <text x={600} y={638} textAnchor="middle" fontSize={16} fontWeight={800} fill={PB.sub}>
+                runs so far: {done.map((r, i) => `${tallyOfSevens(r, i)} in ${r.n.toLocaleString()}`).join("  ·  ")}
+              </text>
+            ) : null}
           </g>
         ) : null}
       </BoardFrame>
     </SceneShell>
   );
+
+  /** sevens in a completed run — the lesson's beats quote these ("3, 7, 6"). */
+  function tallyOfSevens(r: Round, i: number) {
+    let k = 0;
+    for (let j = 0; j < r.n; j++) { const c = cellFor(r.seq[j], j, i); if (c.a + c.b === target) k++; }
+    return k;
+  }
 }
 
 

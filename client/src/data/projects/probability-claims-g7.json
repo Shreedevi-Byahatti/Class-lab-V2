@@ -639,7 +639,7 @@
       "stageType": "probability",
       "track": "core",
       "estimatedMinutes": 6,
-      "instructions": "Count every way two dice make 7, back a sum, then race it three times.",
+      "instructions": "Count every way two dice make 7, then roll 30 dice three times and compare.",
       "theory": {
         "title": "Same dice, three answers",
         "body": "Nothing changes between the runs. The answers change anyway.",
@@ -789,7 +789,7 @@
             "blue": 6
           }
         ],
-        "orderText": "Count every way to make 7. Then back a sum and race."
+        "orderText": "Count every way to make 7. Then roll, and watch the shape."
       },
       "conceptIds": [
         "law-of-large-numbers"
@@ -952,7 +952,7 @@
             "blue": 208
           }
         ],
-        "orderText": "Same race, longer. 120 rolls, then 1,200."
+        "orderText": "Same dice, more rolls. 120, then 1,200."
       },
       "conceptIds": [
         "law-of-large-numbers"
