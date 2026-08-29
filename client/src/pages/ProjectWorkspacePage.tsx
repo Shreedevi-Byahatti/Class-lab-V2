@@ -259,10 +259,22 @@ export function ProjectWorkspacePage() {
         const mod = await import(`@/data/projects/${projectId}.json`);
         const l = mod.default as LessonProject;
         setLesson(l);
-        // If no current task yet, select first
-        if (!useStore.getState().projects[projectId]?.currentTaskId && l.tasks[0]) {
-          setCurrentTask(projectId, l.tasks[0].id);
-          startTimer(projectId, l.tasks[0].id);
+        // Pick a task if there is none — OR if the stored one no longer exists.
+        // Lesson content is data and steps do get renamed, merged or removed
+        // between deploys; a student mid-lesson keeps `currentTaskId` in local
+        // state, and a stale id resolves `currentTaskDef` to undefined, which
+        // renders the step with NO activity at all (no board, no title, empty
+        // rail cell) and no way back. Falling forward to the first step the
+        // student has not completed keeps their place as closely as the new
+        // shape allows; otherwise start at the beginning.
+        const storedTaskId = useStore.getState().projects[projectId]?.currentTaskId;
+        const storedStillExists = !!storedTaskId && l.tasks.some((t) => t.id === storedTaskId);
+        if (!storedStillExists && l.tasks[0]) {
+          const doneIds = useStore.getState().projects[projectId]?.completedTaskIds ?? [];
+          const resume = l.tasks.find((t) => !doneIds.includes(t.id)) ?? l.tasks[0];
+          if (storedTaskId) console.warn(`[lesson] stored step "${storedTaskId}" no longer exists; resuming at "${resume.id}"`);
+          setCurrentTask(projectId, resume.id);
+          startTimer(projectId, resume.id);
         }
         // K-2 routing on mount: never sit on the LabChat default (kids can't
         // discover the tab strip). Land on the current step's OWN panel ,
