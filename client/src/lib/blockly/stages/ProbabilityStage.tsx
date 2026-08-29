@@ -123,13 +123,19 @@ function SceneShell({ orderText, actions, scene, children }: { orderText?: strin
       <OrderStrip text={orderText} />
       <div className="flex-1 min-h-0 w-full relative flex flex-col items-center justify-center gap-2.5 px-4 py-3 overflow-y-auto thin-scroll">
         {scene ? <div aria-hidden className="absolute inset-0" style={{ pointerEvents: "none" }}>{scene}</div> : null}
+        {/* Without `flex-1 min-h-0` here the height chain breaks: BoardFrame's own
+         *  flex-1 resolves against an auto-height parent, its svg falls back to
+         *  the viewBox's intrinsic aspect at 100% width, and a 1200x720 board in
+         *  a 1460px-wide slot renders 876px tall inside ~770px — overflowing and
+         *  cutting off the bottom. Adding this wrapper for the scene backdrops is
+         *  what broke it. */}
         <div
-          className="relative z-10 flex flex-col items-center justify-center gap-2.5"
+          className={`relative z-10 flex flex-col items-center justify-center gap-2.5${scene ? "" : " flex-1 min-h-0 w-full"}`}
           style={
             scene
               ? { background: "rgba(248,250,252,.92)", borderRadius: 22, padding: "16px 22px",
                   boxShadow: "0 10px 34px rgba(15,23,42,.34)", maxWidth: "min(100%, 760px)" }
-              : { width: "100%" }
+              : undefined
           }
         >
           {children}
@@ -556,7 +562,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   /* ── layout: 1200x720, the CandyStage/TowerCrewGame design space ─────────── */
   const VB = { w: 1200, h: 720 };
   const GS = 64;
-  const G = { x: 356, y: 150, s: GS };
+  const G = { x: 506, y: 150, s: GS };
   const gx = (i: number) => G.x + 49 + i * G.s;
   const gy = (i: number) => G.y + 49 + i * G.s;
 
@@ -652,10 +658,10 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                 </g>
               );
             }))}
-            <text x={172} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
-            <text x={172} y={364} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>possible</text>
-            <text x={172} y={398} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>roll</text>
-            <text x={172} y={462} textAnchor="middle" fontSize={44} fontWeight={900} fill={PB.ink}>36</text>
+            <text x={322} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
+            <text x={322} y={364} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>possible</text>
+            <text x={322} y={398} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>roll</text>
+            <text x={322} y={462} textAnchor="middle" fontSize={44} fontWeight={900} fill={PB.ink}>36</text>
             {wrongCell ? (
               <text x={600} y={660} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.warn}>
                 {wrongCell.a} and {wrongCell.b} makes {wrongCell.sum}, not {target}.
