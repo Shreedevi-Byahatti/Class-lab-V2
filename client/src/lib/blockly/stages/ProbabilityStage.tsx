@@ -336,7 +336,7 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         if (next >= total) {
           // The 40-drop set lands a beat after the child's own ten, so their
           // small sample is corroborated rather than overruled.
-          timer.current = window.setTimeout(() => { setShowBig(true); onSolved(); }, 700);
+          timer.current = window.setTimeout(() => setShowBig(true), 700);
         }
         return next;
       });
@@ -354,9 +354,20 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
       Drop it {done > 0 ? `(${done}/${total})` : ""}
     </button>
   ) : (
-    <span className="font-extrabold" style={{ fontSize: 14, color: PB.ink }}>
-      {up} up out of {total}, that is {pct(up, total)}. Two outcomes, and not a 50-50 split.
-    </span>
+    <>
+      <span className="font-extrabold" style={{ fontSize: 14, color: PB.ink }}>
+        {up} up out of {total}, that is {pct(up, total)}. Two outcomes, and not a 50-50 split.
+      </span>
+      {/* The child ends the step, not a timer. capDrop used to call onSolved()
+       *  from inside a 700ms setTimeout, so the level-up splash landed 1.1s after
+       *  the last drop with no input — the reported complaint, and it reproduced
+       *  on four of the five boards. Only diceLab waited for a press. */}
+      <button type="button" onClick={() => onSolved()}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        I have seen enough ✓
+      </button>
+    </>
   );
 
   return (
@@ -728,7 +739,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
 
             {/* ONE readout, one sentence */}
             <text x={600} y={600} textAnchor="middle" fontSize={22} fontWeight={900} fill={PB.ink}>
-              After {upTo.toLocaleString()} rolls: sevens {sevens}, expected {Math.round(expected)}.
+              After {upTo.toLocaleString()} roll{upTo === 1 ? "" : "s"}: sevens {sevens}, expected {Math.round(expected)}.
             </text>
             {done.length ? (
               <text x={600} y={638} textAnchor="middle" fontSize={16} fontWeight={800} fill={PB.sub}>
@@ -798,12 +809,13 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   const plays = config.plays ?? 1000;
   const max = config.sliderMax ?? 0.5;
 
-  const [win, setWin] = useState(0.2);
-  const winRef = useRef(0.2);
+  const [win, setWin] = useState(0.32);   // NOT the break-even 20%: the step is "design your own"
+  const winRef = useRef(0.32);
   const [played, setPlayed] = useState(0);
   const [wins, setWins] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [runs, setRuns] = useState(0);   // so "run the day again" is a different day
   const raf = useRef<number | null>(null);
   const guard = useRef<number | null>(null);
   const wheelRef = useRef<SVGSVGElement | null>(null);
@@ -847,19 +859,21 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
     else if (norm <= maxDeg + 30) cand = max;          // overshot the top end
     else if (norm >= 336) cand = 0.02;                 // dragged below the start
     else return;                                       // outside the arc entirely
-    winRef.current = cand;
-    setWin(cand);
+    const snapped = Math.round(cand * 100) / 100;
+    winRef.current = snapped;
+    setWin(snapped);
   };
 
   const run = () => {
     if (busy) return;
-    setDone(false); setBusy(true); setPlayed(0); setWins(0);
+    setDone(false); setBusy(true); setPlayed(0); setWins(0); setRuns((r) => r + 1);
     // Scripted around the model plus a fixed drift: the day must land NEAR the
     // expectation and never ON it, because "today is not the model" is the only
     // thing this scene teaches. A live roll could hand them exact break-even.
-    const drift = ((hashSeed(`booth:${Math.round(win * 100)}`) % 21) - 10);
+    const d0 = (hashSeed(`booth:${Math.round(win * 100)}:${runs}`) % 19) - 9;
+    const drift = d0 === 0 ? 4 : d0;        // never 0: "today is not the model"
     const target = Math.max(0, Math.min(plays, expWins + drift));
-    const seq = scriptedSequence(plays, target, hashSeed(`day:${Math.round(win * 100)}`));
+    const seq = scriptedSequence(plays, target, hashSeed(`day:${Math.round(win * 100)}:${runs}`));
     const dur = 2600, t0 = performance.now();
     let settled = false;
     const finish = () => {
@@ -868,7 +882,7 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
       if (raf.current) cancelAnimationFrame(raf.current);
       if (guard.current) window.clearTimeout(guard.current);
       setPlayed(plays); setWins(target); setBusy(false); setDone(true);
-      playOrderComplete(); onSolved();
+      playOrderComplete();
     };
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / dur);
@@ -905,14 +919,21 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
         {busy ? "The carnival is open…" : done ? "Run the day again" : `Open the booth · ${plays.toLocaleString()} plays`}
       </button>
       {done ? (
-        <button
-          type="button"
-          onClick={() => { setDone(false); setPlayed(0); setWins(0); }}
+        <>
+          <button
+            type="button"
+            onClick={() => { setDone(false); setPlayed(0); setWins(0); }}
+            className="rounded-2xl font-extrabold press-bounce"
+            style={{ background: PB.card, color: PB.ink, padding: "11px 20px", fontSize: 14, border: `3px solid ${PB.line}` }}
+          >
+            Change my slice
+          </button>
+        <button type="button" onClick={() => onSolved()}
           className="rounded-2xl font-extrabold press-bounce"
-          style={{ background: PB.card, color: PB.ink, padding: "11px 20px", fontSize: 14, border: `3px solid ${PB.line}` }}
-        >
-          Change my slice
+          style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+          I have seen enough ✓
         </button>
+        </>
       ) : null}
     </>
   );
@@ -1183,7 +1204,6 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
       setShown(trials);
       setBusy(false);
       playOrderComplete();
-      onSolved();
     };
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / dur);
@@ -1201,9 +1221,16 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
       orderText={config.orderText}
       actions={
         done ? (
-          <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 420 }}>
-            {blue} blue out of {trials}. The box never opens. What do you think is inside?
-          </span>
+          <>
+            <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 420 }}>
+              {blue} blue out of {trials}. The box never opens. What do you think is inside?
+            </span>
+        <button type="button" onClick={() => onSolved()}
+          className="rounded-2xl font-extrabold press-bounce"
+          style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+          I have seen enough ✓
+        </button>
+          </>
         ) : (
           <button
             type="button"
@@ -1276,16 +1303,23 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
   const rowCount = Math.max(...companies.map((c) => c.rows.length), 0);
   const [revealed, setRevealed] = useState(0);
   const [calib, setCalib] = useState(false);
+  const [busy, setBusy] = useState(false);
 
+  /* The reveal button had NO debounce and was never disabled: four taps 35ms
+     apart walked the board from nothing revealed to complete in 115ms, and the
+     "after 20 plays they look identical" beat — which only renders at
+     revealed === 1 — was never seen at all. */
   const next = () => {
+    if (busy) return;
+    setBusy(true);
+    window.setTimeout(() => setBusy(false), 320);
     if (revealed < rowCount) {
       const r = revealed + 1;
       setRevealed(r);
       playDing();
       return;
     }
-    if (!calib && config.calibration?.length) { setCalib(true); playOrderComplete(); onSolved(); return; }
-    onSolved();
+    if (!calib && config.calibration?.length) { setCalib(true); playOrderComplete(); return; }
   };
   const allOut = revealed >= rowCount && (calib || !config.calibration?.length);
 
@@ -1295,12 +1329,20 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
       orderText={config.orderText}
       actions={
         allOut ? (
-          <span className="font-extrabold" style={{ fontSize: 13.5, color: PB.good }}>All the evidence is on the table ✓</span>
+          <>
+            <span className="font-extrabold" style={{ fontSize: 13.5, color: PB.good }}>All the evidence is on the table ✓</span>
+            <button type="button" onClick={() => onSolved()}
+              className="rounded-2xl font-extrabold press-bounce"
+              style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+              I have seen enough ✓
+            </button>
+          </>
         ) : (
           <button
             type="button"
             onClick={next}
-            className="rounded-2xl font-extrabold press-bounce"
+            disabled={busy}
+            className="rounded-2xl font-extrabold press-bounce disabled:opacity-60"
             style={{ background: PB.blue, color: "#ffffff", padding: "11px 24px", fontSize: 14.5, border: "none" }}
           >
             {revealed === 0
