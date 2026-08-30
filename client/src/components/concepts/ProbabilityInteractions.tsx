@@ -57,19 +57,22 @@ type ScaleItem = {
   reveal: string;
 };
 
+/* Statements live in the lesson's own two worlds (the match, the fair) — the
+ * originals jumped to a hospital and to Miami, two worlds the lesson never
+ * visits, which was one instance of the story-scatter the owner flagged. */
 const SCALE_ITEMS: ScaleItem[] = [
   {
-    text: "The next baby born in this hospital is a girl",
+    text: "Your captain wins tomorrow's coin toss",
     lo: 0.4, hi: 0.6,
-    hint: (v) => (v < 0.4 ? "You have made it unlikely. Is a girl rarer than a boy?" : "You have made it likely. Is a girl commoner than a boy?"),
-    reveal: "About a half — roughly the same chance either way.",
+    hint: (v) => (v < 0.4 ? "You have made it unlikely. Is losing a toss commoner than winning one?" : "You have made it likely. A fair toss favours nobody."),
+    reveal: "About a half — a fair toss goes either way, same chance each.",
   },
   {
-    text: "It snows in Miami tomorrow",
+    text: "You win the giant bear on your first ever spin",
     lo: 0.02, hi: 0.15,
-    zeroNote: "That is right at 0 — and 0 means it can NEVER happen. It HAS snowed in Miami, just about never. Nudge it just off the end.",
-    hint: (v) => (v > 0.15 ? "Far too likely for snow in Florida. Slide it much closer to 0." : "Almost — but keep it clear of 0 itself."),
-    reveal: "Very close to 0, but not 0. Extremely unlikely is not the same as impossible.",
+    zeroNote: "That is right at 0 — and 0 means it can NEVER happen. People DO win the bear, just rarely. Nudge it just off the end.",
+    hint: (v) => (v > 0.15 ? "Far too likely for the top prize. Slide it much closer to 0." : "Almost — but keep it clear of 0 itself."),
+    reveal: "Very close to 0, but not 0. Very unlikely is not the same as impossible.",
   },
 ];
 
