@@ -613,12 +613,12 @@ function Marla({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
 /** Marla's speech bubble, drawn OUTSIDE her scale group so its type stays at a
  *  legible size however small she is drawn. 16px at k=1 rendered ~11.6px on a
  *  tablet — under every floor this repo has fought for. */
-function MarlaSays({ x, y, line, tail = 0 }: { x: number; y: number; line: string; tail?: number }) {
+function MarlaSays({ x, y, line, tail = 0, w = 260 }: { x: number; y: number; line: string; tail?: number; w?: number }) {
   return (
     <g>
-      <rect x={x - 130} y={y - 44} width={260} height={44} rx={13} fill="#fdf6e8" stroke="#241536" strokeWidth={2.5} />
+      <rect x={x - w / 2} y={y - 44} width={w} height={44} rx={13} fill="#fdf6e8" stroke="#241536" strokeWidth={2.5} />
       <path d={`M${x + tail - 8} ${y - 1} l9 14 l5 -14 Z`} fill="#fdf6e8" stroke="#241536" strokeWidth={2} />
-      <text x={x} y={y - 14} textAnchor="middle" fontSize={21} fontWeight={800} fill="#241536">{line}</text>
+      <text x={x} y={y - 14} textAnchor="middle" fontSize={20} fontWeight={800} fill="#241536">{line}</text>
     </g>
   );
 }
@@ -708,23 +708,13 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
   };
 
   const actions = tested ? (
-    <>
-      <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.good, maxWidth: 430 }}>
-        {EV ? `Rebuilt from the record, spun ${hits} of ${spins}. It behaves.` : `Built ${num}/${den}, spun ${hits} of ${spins}. Close, never exact.`}
-      </span>
-      <button type="button" onClick={nextWheel}
-        className="rounded-2xl font-extrabold press-bounce"
-        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
-        {lastRound ? "I have seen enough ✓" : "Next wheel →"}
-      </button>
-    </>
+    <button type="button" onClick={nextWheel}
+      className="rounded-2xl font-extrabold press-bounce"
+      style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+      {lastRound ? "I have seen enough ✓" : "Next wheel →"}
+    </button>
   ) : (
     <>
-      <span className="font-extrabold" style={{ fontSize: 15, color: built ? PB.good : PB.ink, alignSelf: "center", maxWidth: 290 }}>
-        {built ? (EV ? "That matches the record. Prove it." : `That is ${num}/${den}. Test it.`)
-          : on.length > need ? "Too much blue. Take some off."
-          : EV ? "Paint until the wheel could have made that record." : "Paint until blue is the target."}
-      </span>
       <button type="button" onClick={() => { setOn([]); setShown(0); }} disabled={busy || !on.length}
         className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
         style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
@@ -752,21 +742,18 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
           </radialGradient>
         </defs>
         <rect x={0} y={0} width={1200} height={720} fill="url(#bw-sky)" />
-        {/* bunting */}
         {Array.from({ length: 14 }, (_, i) => (
           <path key={i} d={`M${20 + i * 84} 34 l24 34 l24 -34 Z`} fill={["#f4b942", "#e2574c", "#3b82f6", "#22c55e"][i % 4]} opacity={0.9} />
         ))}
         <path d="M0 40 Q600 86 1200 40" fill="none" stroke="#f8e7c8" strokeWidth={4} opacity={0.6} />
-        {/* ground: the wheel and Marla stood on gradient air before */}
         <rect x={0} y={632} width={1200} height={88} fill="#241536" />
         <rect x={0} y={632} width={1200} height={5} fill="#4a3d7a" />
         <circle cx={C.x} cy={C.y} r={C.r + 60} fill="url(#bw-glow)" />
-        {/* the wheel's stand */}
         <path d={`M${C.x - 74} 648 L${C.x - 30} ${C.y + 150} h60 L${C.x + 74} 648 h-34 L${C.x} ${C.y + 195} l-40 92 Z`}
               fill="#7c2d12" stroke="#241536" strokeWidth={4} />
         <rect x={C.x - 96} y={644} width={192} height={16} rx={8} fill="#f4b942" stroke="#241536" strokeWidth={3} />
 
-        {/* round chips */}
+        {/* wheel progress, top-left */}
         {EV ? null : TARGETS.map((t, i) => (
           <g key={i}>
             <circle cx={70 + i * 46} cy={104} r={16}
@@ -778,29 +765,13 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
           </g>
         ))}
         <text x={EV ? 70 : 70 + TARGETS.length * 46 + 10} y={111} fontSize={23} fontWeight={800} fill="#e9d8ff">
-          {EV ? "rebuild it so the record makes sense" : `wheel ${round + 1} of ${TARGETS.length}`}
+          {EV ? "the wheel with no sign" : `wheel ${round + 1} of ${TARGETS.length}`}
         </text>
 
-        {/* the target, as a marquee sign */}
-        <rect x={606} y={132} width={540} height={104} rx={18} fill="#241536" stroke="#f4b942" strokeWidth={5} />
-        {EV ? (
-          <>
-            <text x={876} y={172} textAnchor="middle" fontSize={28} fontWeight={900} fill="#f8e7c8">THE SIGN FELL OFF THIS WHEEL</text>
-            <text x={876} y={218} textAnchor="middle" fontSize={32} fontWeight={900} fill="#f4b942">
-              blue won {EV.blue.toLocaleString()} of {EV.spins.toLocaleString()} spins
-            </text>
-          </>
-        ) : (
-          <>
-            <text x={876} y={170} textAnchor="middle" fontSize={27} fontWeight={900} fill="#f8e7c8">MAKE THE CHANCE OF BLUE</text>
-            <text x={876} y={224} textAnchor="middle" fontSize={44} fontWeight={900} fill="#f4b942">{num} / {den}</text>
-          </>
-        )}
-
-        {/* the wheel: rim, pegs, sectors, pointer, hub */}
+        {/* THE WHEEL (the hero, left) */}
+        <g style={busy ? { transformBox: "view-box", transformOrigin: `${C.x}px ${C.y}px`, animation: "bw-whirl 2s cubic-bezier(.2,.8,.3,1) both" } : undefined}>
         <circle cx={C.x} cy={C.y} r={C.r + 26} fill="#241536" />
         <circle cx={C.x} cy={C.y} r={C.r + 18} fill="#7c2d12" stroke="#f4b942" strokeWidth={6} />
-        <g style={busy ? { transformBox: "view-box", transformOrigin: `${C.x}px ${C.y}px`, animation: "bw-whirl 2s cubic-bezier(.2,.8,.3,1) both" } : undefined}>
         {Array.from({ length: SEG }, (_, i) => {
           const lit = on.includes(i);
           return (
@@ -837,25 +808,44 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
 @keyframes bw-wob { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(5deg) } }
 @keyframes bw-pop { from { transform: translate(0,0) scale(.3); opacity: 1 } to { transform: translate(var(--tx),var(--ty)) scale(1); opacity: 0 } }`}</style>
 
-        {/* readout column */}
-        <text x={640} y={306} fontSize={24} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>YOU HAVE BUILT</text>
-        <text x={640} y={372} fontSize={48} fontWeight={900} fill={built ? "#7CE38B" : on.length > need ? "#f87171" : "#f8fafc"}
+        {/* THE TASK CARD (the one place to read, right). Target on top, progress
+          * under it. The old layout said "1/2" in three places and gave the
+          * biggest type on screen to an empty counter. */}
+        <rect x={640} y={140} width={506} height={296} rx={18} fill="#241536" stroke="#f4b942" strokeWidth={4} />
+        {EV ? (
+          <>
+            <text x={893} y={186} textAnchor="middle" fontSize={25} fontWeight={900} fill="#f8e7c8">THE SIGN FELL OFF THIS WHEEL</text>
+            <text x={893} y={232} textAnchor="middle" fontSize={30} fontWeight={900} fill="#f4b942">
+              blue won {EV.blue.toLocaleString()} of {EV.spins.toLocaleString()} spins
+            </text>
+          </>
+        ) : (
+          <>
+            <text x={893} y={186} textAnchor="middle" fontSize={25} fontWeight={900} fill="#f8e7c8">MAKE THE CHANCE OF BLUE</text>
+            <text x={893} y={244} textAnchor="middle" fontSize={50} fontWeight={900} fill="#f4b942">{num} / {den}</text>
+          </>
+        )}
+        <line x1={668} y1={272} x2={1118} y2={272} stroke="#4a3d7a" strokeWidth={3} />
+        <text x={668} y={312} fontSize={22} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>YOU HAVE BUILT</text>
+        <text x={668} y={372} fontSize={48} fontWeight={900} fill={built ? "#7CE38B" : on.length > need ? "#f87171" : "#f8fafc"}
               opacity={on.length ? 1 : 0.4} style={{ fontVariantNumeric: "tabular-nums" }}>{on.length}/{SEG}</text>
         {on.length && reduced !== `${on.length}/${SEG}` ? (
-          <text x={640} y={414} fontSize={28} fontWeight={800} fill="#e9d8ff">which is {reduced}</text>
+          <text x={830} y={372} fontSize={30} fontWeight={800} fill="#e9d8ff">= {reduced}</text>
         ) : null}
-        {built && !tested ? <text x={640} y={452} fontSize={27} fontWeight={900} fill="#7CE38B">✓ that is the target</text> : null}
+        {built && !tested ? (
+          <text x={668} y={414} fontSize={26} fontWeight={900} fill="#7CE38B">✓ that is the target</text>
+        ) : on.length > need ? (
+          <text x={668} y={414} fontSize={26} fontWeight={900} fill="#f87171">too much blue</text>
+        ) : null}
 
-        <Marla x={1140} y={556} />
-        <MarlaSays x={1064} y={470} tail={70}
-                   line={tested ? "See? Wheels behave." : EV ? "The record never lies." : "Build it to spec."} />
+        {/* SPIN RESULTS (appears only once there are any) */}
         {shown > 0 ? (
           <>
-            <text x={640} y={508} fontSize={24} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>WHEN YOU SPIN IT</text>
-            <text x={640} y={568} fontSize={54} fontWeight={900} fill="#7db7ff" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <text x={640} y={496} fontSize={22} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>WHEN YOU SPIN IT</text>
+            <text x={640} y={550} fontSize={44} fontWeight={900} fill="#7db7ff" style={{ fontVariantNumeric: "tabular-nums" }}>
               {hits} / {shown}
             </text>
-            <g transform="translate(640 596)">
+            <g transform="translate(640 576)">
               <rect x={0} y={0} width={430} height={24} rx={12} fill="rgba(255,255,255,.16)" />
               <rect x={0} y={0} width={Math.max(4, (hits / Math.max(1, shown)) * 430)} height={24} rx={12} fill={PB.blue} />
               <line x1={(need / SEG) * 430} y1={-8} x2={(need / SEG) * 430} y2={32} stroke="#f4b942" strokeWidth={4} />
@@ -864,11 +854,20 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
               </text>
             </g>
           </>
-        ) : (
-          <text x={C.x} y={706} textAnchor="middle" fontSize={24} fontWeight={800} fill="#f1e8ff">
-            {built ? "Now spin it and watch it behave." : "Tap sectors to paint them blue."}
-          </text>
-        )}
+        ) : null}
+
+        {/* MARLA — the one voice. Everything she says tracks the state, so no
+          * second hint line and no third message in the chrome bar. */}
+        <Marla x={1140} y={556} />
+        <MarlaSays x={1000} y={486} w={320} tail={132}
+                   line={tested
+                     ? (EV ? "It behaves. Case closed." : "See? Wheels behave.")
+                     : busy ? "Round and round it goes…"
+                     : built ? "That is it. Spin it!"
+                     : on.length > need ? "Too much blue. Take some off."
+                     : on.length === 0
+                       ? (EV ? "Read the record. Rebuild it." : "Tap sectors to paint them blue.")
+                       : (EV ? `What is ${EV.blue} of ${EV.spins}, in twelfths?` : "Keep going to the target.")} />
       </BoardFrame>
     </SceneShell>
   );
