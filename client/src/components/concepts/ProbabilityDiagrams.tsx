@@ -317,8 +317,15 @@ export function ProbLine({
           ) : (
             <path d={marker(at(value!))} fill={col} />
           )}
+          {/* The value label shares the y=-10 row with the 0 and 1 anchors, so a
+            * value near either end printed straight through it — the sealed box
+            * shows .03 after its first few spins and it collided with "0" by
+            * 6.8px. The end anchors define the scale and must always show, so
+            * the label is what moves: it is held clear of both ends, and the
+            * marker below still says exactly where the value is. */}
           <text
-            x={at(value!)} y={-10} textAnchor="middle" fontSize={17} fontWeight={900} fill={col}
+            x={Math.min(Math.max(at(value!), PAD + 34), W - PAD - 34)}
+            y={-10} textAnchor="middle" fontSize={17} fontWeight={900} fill={col}
             style={{ fontVariantNumeric: "tabular-nums", paintOrder: "stroke", stroke: "#ffffff", strokeWidth: 5 }}
           >
             {valueLabel ?? probLabel(value!)}

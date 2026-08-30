@@ -618,7 +618,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── PHASE 1 · count the ways ──────────────────────────────────────── */}
         {!countingDone ? (
           <g key={`g${shake}`} style={{ animation: shake ? "pb-shake .38s ease both" : undefined, transformBox: "fill-box", transformOrigin: "center" }}>
-            <text x={600} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
+            <text x={600} y={56} textAnchor="middle" fontSize={26} fontWeight={900} fill="#f8fafc">
               Tap every way two dice can make {target}.
             </text>
             {Array.from({ length: 6 }, (_, i) => (
@@ -635,22 +635,22 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                   <rect x={gx(c)} y={gy(r)} width={G.s - 4} height={G.s - 4} rx={5}
                         fill={pick ? PB.blue : "#ffffff"} stroke="#dbe2ea" strokeWidth={1.1} />
                   <text x={gx(c) + (G.s - 4) / 2} y={gy(r) + (G.s - 4) / 2 + 8} textAnchor="middle"
-                        fontSize={22} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
+                        fontSize={28} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
                 </g>
               );
             }))}
-            <text x={322} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
-            <text x={322} y={364} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>possible</text>
-            <text x={322} y={398} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>roll</text>
-            <text x={322} y={462} textAnchor="middle" fontSize={44} fontWeight={900} fill={PB.ink}>36</text>
+            <text x={322} y={330} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>every</text>
+            <text x={322} y={364} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>possible</text>
+            <text x={322} y={398} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>roll</text>
+            <text x={322} y={462} textAnchor="middle" fontSize={48} fontWeight={900} fill={PB.ink}>36</text>
             {wrongCell ? (
-              <text x={600} y={660} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.warn}>
+              <text x={600} y={660} textAnchor="middle" fontSize={23} fontWeight={900} fill={PB.warn}>
                 {wrongCell.a} and {wrongCell.b} makes {wrongCell.sum}, not {target}.
               </text>
             ) : counted.length === 3 ? (
               <g>
-                <text x={600} y={640} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.blue}>Three so far. Careful:</text>
-                <text x={600} y={666} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.blue}>
+                <text x={600} y={640} textAnchor="middle" fontSize={23} fontWeight={900} fill={PB.blue}>Three so far. Careful:</text>
+                <text x={600} y={666} textAnchor="middle" fontSize={23} fontWeight={900} fill={PB.blue}>
                   a 2 then a 5 is a different roll from a 5 then a 2.
                 </text>
               </g>
@@ -661,7 +661,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── PHASE 2 · the simulation, and nothing else ────────────────────── */}
         {countingDone ? (
           <g>
-            <text x={600} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
+            <text x={600} y={56} textAnchor="middle" fontSize={26} fontWeight={900} fill="#f8fafc">
               Roll the dice. Watch the shape appear.
             </text>
 
@@ -671,7 +671,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               <Die x={70} y={196} size={82} n={dieCell ? dieCell.a : 1} />
               <Die x={164} y={196} size={82} n={dieCell ? dieCell.b : 6} />
             </g>
-            <text x={158} y={310} textAnchor="middle" fontSize={19} fontWeight={900} fill={PB.ink}>
+            <text x={158} y={310} textAnchor="middle" fontSize={25} fontWeight={900} fill={PB.ink}>
               {dieCell ? `${dieCell.a} + ${dieCell.b} = ${dieCell.a + dieCell.b}` : "two dice"}
             </text>
 
@@ -692,10 +692,10 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                 <g key={n}>
                   <rect x={x + 10} y={R.y + R.h - bh(v)} width={barW - 20} height={bh(v)} rx={4}
                         fill={mine ? "#2563eb" : "#9db4d4"} />
-                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={18}
+                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={24}
                         fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{n}</text>
                   {v > 0 ? (
-                    <text x={x + barW / 2} y={R.y + R.h - bh(v) - 11} textAnchor="middle" fontSize={15}
+                    <text x={x + barW / 2} y={R.y + R.h - bh(v) - 11} textAnchor="middle" fontSize={23}
                           fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{v}</text>
                   ) : null}
                 </g>
@@ -704,15 +704,15 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
             <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={4} />
             <g>
               <rect x={R.x + R.w - 250} y={R.y - 40} width={22} height={13} rx={3} fill="none" stroke="#b45309" strokeWidth={2.5} strokeDasharray="7 5" />
-              <text x={R.x + R.w - 218} y={R.y - 28} fontSize={15} fontWeight={900} fill="#b45309">what 6 in 36 predicts</text>
+              <text x={R.x + R.w - 218} y={R.y - 28} fontSize={23} fontWeight={900} fill="#b45309">what 6 in 36 predicts</text>
             </g>
 
             {/* ONE readout, one sentence */}
-            <text x={600} y={600} textAnchor="middle" fontSize={22} fontWeight={900} fill={PB.ink}>
+            <text x={600} y={600} textAnchor="middle" fontSize={28} fontWeight={900} fill={PB.ink}>
               After {upTo.toLocaleString()} roll{upTo === 1 ? "" : "s"}: sevens {sevens}, expected {Math.round(expected)}.
             </text>
             {done.length ? (
-              <text x={600} y={638} textAnchor="middle" fontSize={16} fontWeight={800} fill={PB.sub}>
+              <text x={600} y={638} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>
                 runs so far: {done.map((r, i) => `${tallyOfSevens(r, i)} in ${r.n.toLocaleString()}`).join("  ·  ")}
               </text>
             ) : null}
