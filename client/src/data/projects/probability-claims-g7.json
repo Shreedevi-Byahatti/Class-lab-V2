@@ -291,7 +291,7 @@
           },
           {
             "type": "question",
-            "caption": "You painted 4 of the 12 sectors blue. A friend painted 4 different ones. Whose spinner is more likely to land blue?",
+            "caption": "You painted 4 of 12 sectors. A friend painted 4 different ones. Whose lands blue more often?",
             "options": [
               {
                 "label": "Neither. Both are 4 out of 12.",
