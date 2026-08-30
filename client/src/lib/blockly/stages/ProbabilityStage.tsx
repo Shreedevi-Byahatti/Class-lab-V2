@@ -778,8 +778,9 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   const prize = config.prize ?? 5;
   const plays = config.plays ?? 1000;
   const max = config.sliderMax ?? 0.5;
+  const SEGMENTS = 20;   // the wheel's real, countable, equally likely outcomes
 
-  const [win, setWin] = useState(0.32);   // NOT the break-even 20%: the step is "design your own"
+  const [win, setWin] = useState(0.35);   // 7/20. NOT the break-even 4/20: the step is "design your own"
   const winRef = useRef(0.32);
   const [played, setPlayed] = useState(0);
   const [wins, setWins] = useState(0);
@@ -797,12 +798,17 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   const expWins = Math.round(win * plays);
   const expProfit = plays * price - expWins * prize;
   const takings = played * price - wins * prize;
-  const frac = (() => {
-    const d = Math.round(win * 100);
-    const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
-    const k = g(d, 100) || 1;
-    return `${d / k}/${100 / k}`;
-  })();
+  /* The sign used to print the reduced fraction of a value snapped to 1/100, so
+   * a 32% slice read "8/25" over a wheel drawn with 12 decorative spokes and an
+   * arc that could stop anywhere. Three different totals on one object, twenty
+   * minutes after `the-spinner` taught that "the bottom of the fraction is
+   * always the number of equally likely outcomes: 8 sectors, never the number of
+   * colors." The wheel now HAS 20 real segments, the arc snaps to them, and the
+   * fraction is printed over 20 and never reduced, so every number on the board
+   * names something countable on it. 20 also makes the break-even slice exactly
+   * 4/20 and the maximum exactly 10/20. */
+  const slice = Math.round(win * SEGMENTS);
+  const frac = `${slice}/${SEGMENTS}`;
 
   /* the wheel is the control ------------------------------------------------ */
   const WC = { x: 420, y: 390, r: 126 };
@@ -824,12 +830,13 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
        the wheel simply does not answer. There is no slice value down there, so
        inventing one by clamping was the bug. */
     const maxDeg = max * 360;
+    const MIN = 1 / SEGMENTS;
     let cand: number;
-    if (norm <= maxDeg) cand = Math.max(0.02, norm / 360);
+    if (norm <= maxDeg) cand = Math.max(MIN, norm / 360);
     else if (norm <= maxDeg + 30) cand = max;          // overshot the top end
-    else if (norm >= 336) cand = 0.02;                 // dragged below the start
+    else if (norm >= 336) cand = MIN;                  // dragged below the start
     else return;                                       // outside the arc entirely
-    const snapped = Math.round(cand * 100) / 100;
+    const snapped = Math.min(max, Math.max(MIN, Math.round(cand * SEGMENTS) / SEGMENTS));
     winRef.current = snapped;
     setWin(snapped);
   };
@@ -1027,10 +1034,10 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
           <circle cx={WC.x} cy={WC.y} r={WC.r + 8} fill="#f6f1e4" />
           <path d={arc(0, sweep)} fill={PB.blue} />
           <path d={arc(sweep, 360)} fill="#e9edf3" />
-          {Array.from({ length: 12 }, (_, i) => (
+          {Array.from({ length: SEGMENTS }, (_, i) => (
             <line key={i} x1={WC.x} y1={WC.y}
-                  x2={WC.x + WC.r * Math.cos(rad(i * 30))} y2={WC.y + WC.r * Math.sin(rad(i * 30))}
-                  stroke="#ffffff" strokeWidth={3} opacity={0.55} />
+                  x2={WC.x + WC.r * Math.cos(rad(i * (360 / SEGMENTS)))} y2={WC.y + WC.r * Math.sin(rad(i * (360 / SEGMENTS)))}
+                  stroke="#ffffff" strokeWidth={i <= slice ? 3.4 : 2.4} opacity={i <= slice ? 0.95 : 0.5} />
           ))}
           <circle cx={WC.x} cy={WC.y} r={WC.r} fill="none" stroke={PB.ink} strokeWidth={6} />
           {/* THE control surface. These handlers used to live on the root <svg>,
