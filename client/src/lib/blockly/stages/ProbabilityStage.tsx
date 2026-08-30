@@ -100,7 +100,11 @@ function BoardFrame({ w, h, label, children }: { w: number; h: number; label: st
         height="100%"
         preserveAspectRatio="xMidYMid meet"
         style={{ display: "block" }}
-        role="img"
+        /* Was role="img", which makes EVERY descendant presentational — so the 36
+         * interactive sum cells inside were hidden from assistive tech on top of
+         * being unfocusable. A board with controls in it is a group, not a
+         * picture. */
+        role="group"
         aria-label={label}
       >
         {children}
@@ -631,7 +635,16 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               const a = c + 1, b = r + 1, sum = a + b;
               const pick = counted.includes(`${a}-${b}`);
               return (
-                <g key={`${a}-${b}`} onClick={() => tapCell(a, b)} style={{ cursor: "pointer" }}>
+                <g
+                  key={`${a}-${b}`}
+                  onClick={() => tapCell(a, b)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapCell(a, b); } }}
+                  tabIndex={countingDone ? -1 : 0}
+                  role="button"
+                  aria-pressed={pick}
+                  aria-label={`${a} and ${b}, makes ${sum}`}
+                  style={{ cursor: "pointer" }}
+                >
                   <rect x={gx(c)} y={gy(r)} width={G.s - 4} height={G.s - 4} rx={5}
                         fill={pick ? PB.blue : "#ffffff"} stroke="#dbe2ea" strokeWidth={1.1} />
                   <text x={gx(c) + (G.s - 4) / 2} y={gy(r) + (G.s - 4) / 2 + 8} textAnchor="middle"
