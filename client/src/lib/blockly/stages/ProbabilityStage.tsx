@@ -307,7 +307,11 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   const [falling, setFalling] = useState(false);
   const [showBig, setShowBig] = useState(false);
   const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const reveal = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    if (reveal.current) window.clearTimeout(reveal.current);   // the 700ms 40-drop reveal
+  }, []);
 
   const results = CAP_DROPS.slice(0, done);
   const up = results.filter(Boolean).length;
@@ -320,15 +324,18 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     playDing();
     timer.current = window.setTimeout(() => {
       setFalling(false);
-      setDone((d) => {
-        const next = d + 1;
-        if (next >= total) {
-          // The 40-drop set lands a beat after the child's own ten, so their
-          // small sample is corroborated rather than overruled.
-          timer.current = window.setTimeout(() => setShowBig(true), 700);
-        }
-        return next;
-      });
+      /* The reveal timer used to be scheduled from INSIDE this setDone updater.
+       * StrictMode double-invokes updaters, so two timers were created and
+       * `timer.current` kept only the second — the first escaped the unmount
+       * cleanup. Same defect class as the race loop and the sector panel. The
+       * next value is computed here, in the handler, and the updater is pure. */
+      const next = done + 1;
+      setDone(next);
+      if (next >= total) {
+        // The 40-drop set lands a beat after the child's own ten, so their
+        // small sample is corroborated rather than overruled.
+        reveal.current = window.setTimeout(() => setShowBig(true), 700);
+      }
     }, 420);
   };
 

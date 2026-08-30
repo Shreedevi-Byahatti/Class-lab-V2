@@ -578,39 +578,6 @@
         "body": "Eleven sums, one summit. You pick your climber before the dice start.",
         "beats": [
           {
-            "type": "question",
-            "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
-            "options": [
-              {
-                "label": "The cap is faulty.",
-                "feedback": "It is an ordinary cap. Every cap does this."
-              },
-              {
-                "label": "40 drops is far too few.",
-                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
-              },
-              {
-                "label": "The two sides are not equally likely.",
-                "correct": true,
-                "feedback": "Yes. We were never allowed to divide by 2 in the first place."
-              },
-              {
-                "label": "The maths is wrong.",
-                "feedback": "14 divided by 40 is 0.35. The formula was fine; it just did not apply."
-              }
-            ],
-            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is not, so its two sides were never equally likely.",
-            "concept": "equally-likely",
-            "level": "reason",
-            "objective": "Know when the counting rule does not apply",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "the-cap",
-              "fromBeat": 1
-            },
-            "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after."
-          },
-          {
             "type": "story",
             "image": "/tiny/prob/lab-bench.jpg",
             "imageDescription": "A pair of dice on a workbench under a lamp, mid-roll.",
@@ -652,6 +619,39 @@
               ],
               "diagram": "prob-expected"
             }
+          },
+          {
+            "type": "question",
+            "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
+            "options": [
+              {
+                "label": "The cap is faulty.",
+                "feedback": "It is an ordinary cap. Every cap does this."
+              },
+              {
+                "label": "40 drops is far too few.",
+                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
+              },
+              {
+                "label": "The two sides are not equally likely.",
+                "correct": true,
+                "feedback": "Yes. We were never allowed to divide by 2 in the first place."
+              },
+              {
+                "label": "The maths is wrong.",
+                "feedback": "14 divided by 40 is 0.35. The formula was fine; it just did not apply."
+              }
+            ],
+            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is not, so its two sides were never equally likely.",
+            "concept": "equally-likely",
+            "level": "reason",
+            "objective": "Know when the counting rule does not apply",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-cap",
+              "fromBeat": 1
+            },
+            "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after."
           },
           {
             "type": "concept",
@@ -858,6 +858,50 @@
         "body": "Four things you can do, and one you cannot.",
         "beats": [
           {
+            "type": "celebrate",
+            "caption": "🎉 You tested four cabinets and called every one of them.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Cabinet",
+                "It claimed",
+                "It really was"
+              ],
+              "rows": [
+                [
+                  "COIN FLIP CORNER",
+                  "50%",
+                  "50% — honest"
+                ],
+                [
+                  "GEM DROP",
+                  "40%",
+                  "18% — not honest"
+                ],
+                [
+                  "LUCKY STAR",
+                  "40%",
+                  "40% — honest"
+                ],
+                [
+                  "PRIZE VAULT",
+                  "25%",
+                  "19% — not honest"
+                ]
+              ],
+              "caption": "What the four cabinets turned out to be"
+            }
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Report Card 📋",
+              "text": "Four things you can do now that you could not do an hour ago.",
+              "diagram": "prob-recap"
+            },
+            "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop. Do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
+          },
+          {
             "type": "question",
             "caption": "One cabinet opened at 20% against a 40% claim, and turned out honest. What does that prove?",
             "options": [
@@ -879,55 +923,6 @@
               }
             ],
             "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
-          },
-          {
-            "type": "celebrate",
-            "caption": "🎉 You tested four cabinets and called every one of them.",
-            "figure": {
-              "kind": "dataTable",
-              "cols": [
-                "Cabinet",
-                "Claimed",
-                "Really was",
-                "Your call"
-              ],
-              "rows": [
-                [
-                  "COIN FLIP CORNER",
-                  "50%",
-                  "50%",
-                  "honest"
-                ],
-                [
-                  "GEM DROP",
-                  "40%",
-                  "18%",
-                  "not honest"
-                ],
-                [
-                  "LUCKY STAR",
-                  "40%",
-                  "40%",
-                  "honest"
-                ],
-                [
-                  "PRIZE VAULT",
-                  "25%",
-                  "19%",
-                  "not honest"
-                ]
-              ],
-              "caption": "The four cabinets you tested"
-            }
-          },
-          {
-            "type": "recap",
-            "explainer": {
-              "term": "Report Card 📋",
-              "text": "Four things you can do now that you could not do an hour ago.",
-              "diagram": "prob-recap"
-            },
-            "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop. Do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
           },
           {
             "type": "question",
