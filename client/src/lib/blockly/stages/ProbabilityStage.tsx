@@ -19,7 +19,7 @@ import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
 import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
 
 export type ProbabilityConfig = {
-  scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies" | "inspector";
+  scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies" | "inspector" | "race" | "buildSpinner";
   orderText?: string;
   drops?: number;
   revealSet?: { trials: number; up: number };
@@ -53,6 +53,11 @@ export type ProbabilityConfig = {
     confidentAt: number;
     coldOpen?: { window: number; hits: number };
   }[];
+  /** race: steps to the summit. */
+  toWin?: number;
+  /** buildSpinner: how many equal sectors, and the fraction to hit. */
+  segments?: number;
+  targetFraction?: [number, number];
 };
 
 /** All no-ops: this is a direct-manipulation board, never a worker-driven one. */
@@ -1740,6 +1745,342 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
   );
 }
 
+/* ── scene: race ────────────────────────────────────────────────────────────
+ *  Eleven climbers, one per dice sum, racing to the top. The child PICKS one
+ *  before the race starts, and that pick is the whole activity: almost every
+ *  twelve-year-old picks 12 or 2 because they "feel" special, and watching 7
+ *  walk away from the field is how the 6-of-36 sample space stops being a grid
+ *  of numbers and becomes a reason.
+ *
+ *  Rolls are live, not scripted. A rigged race would teach that the teacher
+ *  decides who wins; the point is that 7 wins because of how many ways make it,
+ *  and it has to be allowed to actually happen — including the rare race where
+ *  6 or 8 sneaks it, which is worth more than a guaranteed result.
+ */
+function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
+  const TO_WIN = config.toWin ?? 12;
+  const SUMS = Array.from({ length: 11 }, (_, i) => i + 2);
+  const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
+
+  const [pick, setPick] = useState<number | null>(null);
+  const [pos, setPos] = useState<Record<number, number>>(() => Object.fromEntries(SUMS.map((s) => [s, 0])));
+  const [roll, setRoll] = useState<[number, number] | null>(null);
+  const [rolls, setRolls] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);
+
+  const winner = SUMS.find((s) => pos[s] >= TO_WIN) ?? null;
+  const done = winner !== null;
+
+  const step = () => {
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    setRoll([a, b]); setRolls((r) => r + 1);
+    setPos((p) => (SUMS.some((s) => p[s] >= TO_WIN) ? p : { ...p, [a + b]: p[a + b] + 1 }));
+  };
+
+  const go = (fast: boolean) => {
+    if (busy || done || pick === null) return;
+    setBusy(true);
+    /* 260ms is inside the 4-8 events/second a person can actually follow; the
+       "run it out" speed is faster but still visible, never a blur. */
+    timer.current = window.setInterval(() => {
+      setPos((p) => {
+        if (SUMS.some((s) => p[s] >= TO_WIN)) {
+          if (timer.current) window.clearInterval(timer.current);
+          setBusy(false); playOrderComplete();
+          return p;
+        }
+        return p;
+      });
+      step();
+    }, fast ? 70 : 260);
+  };
+  const stop = () => { if (timer.current) window.clearInterval(timer.current); setBusy(false); };
+
+  const LANE_W = 92, X0 = 96, TOP = 150, BOT = 566;
+  const laneX = (i: number) => X0 + i * LANE_W;
+  const climberY = (n: number) => BOT - (Math.min(n, TO_WIN) / TO_WIN) * (BOT - TOP);
+
+  const actions = done ? (
+    <>
+      <span className="font-extrabold text-center" style={{ fontSize: 15, maxWidth: 480, color: pick === winner ? PB.good : PB.warn }}>
+        {pick === winner ? `You called ${winner}. It won.` : `You called ${pick}. ${winner} won it.`}
+      </span>
+      <button type="button" onClick={() => onSolved()}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        I have seen enough ✓
+      </button>
+    </>
+  ) : pick === null ? (
+    <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.ink, maxWidth: 480 }}>
+      Tap the sum you think will reach the top first.
+    </span>
+  ) : busy ? (
+    <button type="button" onClick={stop}
+      className="rounded-2xl font-extrabold press-bounce"
+      style={{ background: PB.card, color: PB.ink, padding: "11px 20px", fontSize: 15, border: `3px solid ${PB.line}` }}>
+      Pause
+    </button>
+  ) : (
+    <>
+      <span className="font-extrabold" style={{ fontSize: 14, color: PB.sub, alignSelf: "center" }}>
+        backing <strong style={{ color: PB.blue, fontSize: 17 }}>{pick}</strong> · {rolls} rolls
+      </span>
+      <button type="button" onClick={step}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
+        Roll once
+      </button>
+      <button type="button" onClick={() => go(false)}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        Race
+      </button>
+      <button type="button" onClick={() => go(true)}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
+        Run it out
+      </button>
+    </>
+  );
+
+  return (
+    <SceneShell orderText={config.orderText} actions={actions}>
+      <BoardFrame w={1200} h={720} label="eleven dice sums racing to the top">
+        <defs>
+          <linearGradient id="rc-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1b2a4a" /><stop offset="100%" stopColor="#3b5a86" />
+          </linearGradient>
+        </defs>
+        <rect x={0} y={0} width={1200} height={720} fill="url(#rc-sky)" />
+        {[...Array(9)].map((_, i) => (
+          <circle key={i} cx={70 + i * 137} cy={60 + (i % 3) * 26} r={2.4} fill="#e8eefb" opacity={0.5} />
+        ))}
+
+        {/* the summit */}
+        <line x1={X0 - 26} y1={TOP} x2={X0 + 11 * LANE_W - 30} y2={TOP} stroke="#fbbf24" strokeWidth={5} strokeDasharray="14 10" />
+        <text x={X0 - 34} y={TOP - 14} fontSize={24} fontWeight={900} fill="#fbbf24">THE TOP · {TO_WIN} steps</text>
+
+        {SUMS.map((s, i) => {
+          const x = laneX(i), lead = pos[s] >= TO_WIN, mine = pick === s;
+          return (
+            <g key={s}>
+              <rect x={x - 34} y={TOP - 6} width={68} height={BOT - TOP + 10} rx={10}
+                    fill={mine ? "rgba(59,130,246,.22)" : "rgba(255,255,255,.05)"}
+                    stroke={mine ? PB.blue : "rgba(255,255,255,.12)"} strokeWidth={mine ? 4 : 2} />
+              {/* the climber */}
+              <g style={{ transition: "transform .18s" }} transform={`translate(0 ${climberY(pos[s]) - BOT})`}>
+                <circle cx={x} cy={BOT - 16} r={20}
+                        fill={lead ? "#fbbf24" : mine ? PB.blue : "#94a3b8"} stroke="#0b1120" strokeWidth={3} />
+                <text x={x} y={BOT - 9} textAnchor="middle" fontSize={22} fontWeight={900} fill="#0b1120">{s}</text>
+              </g>
+              {/* how many of the 36 pairs make this sum — the reason, on the lane */}
+              {/* 22 units between a 25px baseline and a 20px one is not enough:
+                  their boxes overlapped on all eleven lanes. */}
+              <rect x={x - 32} y={BOT + 12} width={64} height={72} rx={9} fill="rgba(255,255,255,.08)" />
+              <text x={x} y={BOT + 44} textAnchor="middle" fontSize={25} fontWeight={900} fill="#e2e8f0">{s}</text>
+              <text x={x} y={BOT + 74} textAnchor="middle" fontSize={20} fontWeight={800}
+                    fill={mine ? "#bfdbfe" : "#94a3b8"}>{WAYS[s]}/36</text>
+              {/* tap target for the prediction */}
+              {pick === null ? (
+                <rect x={x - 34} y={TOP - 6} width={68} height={BOT - TOP + 96} fill="transparent"
+                      style={{ cursor: "pointer" }} onClick={() => { setPick(s); playDing(); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPick(s); playDing(); } }}
+                      tabIndex={0} role="button" aria-label={`back the sum ${s}, which ${WAYS[s]} of 36 pairs make`} />
+              ) : null}
+            </g>
+          );
+        })}
+
+        {/* the dice that just rolled */}
+        {roll ? (
+          <g key={rolls}>
+            <Die x={1016} y={112} size={62} n={roll[0]} />
+            <Die x={1090} y={112} size={62} n={roll[1]} />
+            <text x={1078} y={210} textAnchor="middle" fontSize={30} fontWeight={900} fill="#fbbf24">
+              {roll[0] + roll[1]}
+            </text>
+          </g>
+        ) : null}
+        <text x={1078} y={252} textAnchor="middle" fontSize={22} fontWeight={800} fill="#94a3b8">
+          {rolls.toLocaleString()} roll{rolls === 1 ? "" : "s"}
+        </text>
+
+        {pick === null ? (
+          <text x={600} y={694} textAnchor="middle" fontSize={27} fontWeight={900} fill="#fbbf24">
+            Back a sum before the race starts.
+          </text>
+        ) : done ? (
+          <text x={600} y={694} textAnchor="middle" fontSize={26} fontWeight={900} fill="#e2e8f0">
+            {winner} got there first. {WAYS[winner!]} of the 36 pairs make {winner}
+            {pick !== winner ? `, against ${WAYS[pick]} for ${pick}.` : "."}
+          </text>
+        ) : null}
+      </BoardFrame>
+    </SceneShell>
+  );
+}
+
+/* ── scene: buildSpinner ────────────────────────────────────────────────────
+ *  The child BUILDS a spinner to hit a target probability, then tests whether
+ *  it behaves. Construction first, verification second — which is the order the
+ *  maths actually goes in, and the opposite of every other board in this lesson,
+ *  where a finished object was handed over and spun at them.
+ *
+ *  Twelve sectors, because twelve is the smallest count that makes 1/2, 1/3,
+ *  1/4 and 1/6 all buildable, so the same board can ask for a target the child
+ *  has to REDUCE rather than count straight off.
+ */
+function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
+  const SEG = config.segments ?? 12;
+  const [num, den] = config.targetFraction ?? [1, 3];
+  const need = Math.round((num / den) * SEG);
+  const spins = config.trials ?? 300;
+
+  const [on, setOn] = useState<number[]>([]);
+  const [shown, setShown] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [tested, setTested] = useState(false);
+  const raf = useRef<number | null>(null);
+  const guard = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (raf.current) cancelAnimationFrame(raf.current);
+    if (guard.current) window.clearTimeout(guard.current);
+  }, []);
+
+  const built = on.length === need;
+  const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+  const k = g(on.length, SEG) || 1;
+  const reduced = on.length ? `${on.length / k}/${SEG / k}` : `0/${SEG}`;
+
+  /* The test is a real run at the probability the CHILD built, not a scripted
+     one: the whole claim is that the wheel they made behaves like the fraction
+     they made, and a canned result would prove nothing. */
+  const seq = useMemo(() => (built ? liveSequence(spins, need / SEG) : []), [built, spins, need, SEG]);
+  const hits = seq.slice(0, shown).filter(Boolean).length;
+
+  const test = () => {
+    if (busy || !built || tested) return;
+    setBusy(true);
+    const dur = 2200, t0 = performance.now();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (raf.current) cancelAnimationFrame(raf.current);
+      if (guard.current) window.clearTimeout(guard.current);
+      setShown(spins); setBusy(false); setTested(true); playOrderComplete();
+    };
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur);
+      setShown(Math.max(1, Math.round(p * spins)));
+      if (p < 1) { raf.current = requestAnimationFrame(tick); return; }
+      finish();
+    };
+    raf.current = requestAnimationFrame(tick);
+    guard.current = window.setTimeout(finish, dur + 400);
+  };
+
+  const C = { x: 372, y: 384, r: 214 };
+  const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const seg = 360 / SEG;
+  const arc = (a: number, b: number) => {
+    const p = (d: number) => `${C.x + C.r * Math.cos(rad(d))} ${C.y + C.r * Math.sin(rad(d))}`;
+    return `M ${C.x} ${C.y} L ${p(a)} A ${C.r} ${C.r} 0 ${b - a > 180 ? 1 : 0} 1 ${p(b)} Z`;
+  };
+
+  const actions = tested ? (
+    <>
+      <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.good, maxWidth: 470 }}>
+        Built {reduced}, spun {hits} of {spins}. That is what {reduced} looks like.
+      </span>
+      <button type="button" onClick={() => onSolved()}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        I have seen enough ✓
+      </button>
+    </>
+  ) : (
+    <>
+      <span className="font-extrabold" style={{ fontSize: 15, color: built ? PB.good : PB.ink, alignSelf: "center", maxWidth: 300 }}>
+        {built ? `That is ${num}/${den}. Now test it.` : `Paint ${need - on.length} more`}
+      </span>
+      <button type="button" onClick={() => { setOn([]); setShown(0); }} disabled={busy || !on.length}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+        style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
+        Clear
+      </button>
+      <button type="button" onClick={test} disabled={busy || !built}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        Spin it {spins} times
+      </button>
+    </>
+  );
+
+  return (
+    <SceneShell orderText={config.orderText} actions={actions}>
+      <BoardFrame w={1200} h={720} label={`build a spinner where the chance of blue is ${num} over ${den}`}>
+        <rect x={0} y={0} width={1200} height={720} fill="#f6f8fc" />
+        <rect x={0} y={0} width={1200} height={92} fill={PB.ink} />
+        <text x={40} y={60} fontSize={32} fontWeight={900} fill="#f8fafc">
+          Build a spinner where P(blue) = {num}/{den}
+        </text>
+
+        {/* the wheel the child paints */}
+        {Array.from({ length: SEG }, (_, i) => {
+          const lit = on.includes(i);
+          return (
+            <path
+              key={i} d={arc(i * seg, (i + 1) * seg)}
+              fill={lit ? PB.blue : "#ffffff"} stroke={PB.ink} strokeWidth={3}
+              style={{ cursor: tested ? "default" : "pointer", transition: "fill .16s" }}
+              onClick={() => { if (busy || tested) return; setOn((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i]); playPlaceTopping(); }}
+              onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !busy && !tested) { e.preventDefault(); setOn((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i]); } }}
+              tabIndex={tested ? -1 : 0} role="checkbox" aria-checked={lit} aria-label={`sector ${i + 1} of ${SEG}`}
+            />
+          );
+        })}
+        <circle cx={C.x} cy={C.y} r={18} fill={PB.ink} />
+
+        {/* what they have built, in the language of the lesson */}
+        <text x={742} y={196} fontSize={26} fontWeight={900} fill={PB.sub} letterSpacing={0.6}>YOU HAVE BUILT</text>
+        <text x={742} y={272} fontSize={72} fontWeight={900} fill={built ? PB.good : PB.ink}
+              style={{ fontVariantNumeric: "tabular-nums" }}>{on.length}/{SEG}</text>
+        {on.length && reduced !== `${on.length}/${SEG}` ? (
+          <text x={742} y={318} fontSize={30} fontWeight={800} fill={PB.sub}>which is {reduced}</text>
+        ) : null}
+        {built ? <text x={742} y={360} fontSize={28} fontWeight={900} fill={PB.good}>✓ that is the target</text> : null}
+
+        {/* the test */}
+        {shown > 0 ? (
+          <>
+            <text x={742} y={444} fontSize={26} fontWeight={900} fill={PB.sub} letterSpacing={0.6}>AND WHEN YOU SPIN IT</text>
+            <text x={742} y={516} fontSize={64} fontWeight={900} fill={PB.blue} style={{ fontVariantNumeric: "tabular-nums" }}>
+              {hits} / {shown}
+            </text>
+            <text x={742} y={562} fontSize={30} fontWeight={800} fill={PB.ink}>
+              {pct(hits, shown)} against {Math.round((need / SEG) * 100)}% built
+            </text>
+            <g transform="translate(742 592)">
+              <rect x={0} y={0} width={396} height={26} rx={13} fill="#e2e8f0" />
+              <rect x={0} y={0} width={Math.max(4, (hits / Math.max(1, shown)) * 396)} height={26} rx={13} fill={PB.blue} />
+              <line x1={(need / SEG) * 396} y1={-8} x2={(need / SEG) * 396} y2={34} stroke={PB.warn} strokeWidth={4} />
+              <text x={(need / SEG) * 396} y={54} textAnchor="middle" fontSize={21} fontWeight={900} fill={PB.warn}>built</text>
+            </g>
+          </>
+        ) : (
+          <text x={742} y={470} fontSize={25} fontWeight={800} fill={PB.sub}>
+            {built ? "Spin it and see whether it behaves." : "Tap sectors to paint them blue."}
+          </text>
+        )}
+      </BoardFrame>
+    </SceneShell>
+  );
+}
+
 function ComingSoon({ scene }: { scene: string }) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center px-8" style={{ background: PB.board }}>
@@ -1790,6 +2131,10 @@ export const ProbabilityStage = forwardRef<MazeStageRef, { config: ProbabilityCo
           <DesignerScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "sealedBox" ? (
           <SealedBoxScene key={resetKey} config={config} onSolved={solve} />
+        ) : config.scene === "race" ? (
+          <RaceScene key={resetKey} config={config} onSolved={solve} />
+        ) : config.scene === "buildSpinner" ? (
+          <BuildSpinnerScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "inspector" ? (
           <InspectorScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "twoCompanies" ? (

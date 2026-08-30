@@ -880,15 +880,16 @@
       "title": "Is This Coin Lying to You?",
       "subtitle": "Work out what should happen, run the experiment to see what actually happens, then use the gap to judge whether a company's claim is telling the truth.",
       "ageBand": "7",
-      "estimatedMinutes": 35,
+      "estimatedMinutes": 45,
       "thumbnail": null,
       "stage": "probability",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 7,
+      "taskCount": 10,
       "concepts": [
         "equally-likely",
         "evaluating-claims",
+        "expected-frequency",
         "experimental-probability",
         "independence",
         "law-of-large-numbers",
@@ -1006,6 +1007,11 @@
       "title": "Events",
       "category": "engineering",
       "level": "basic"
+    },
+    "expected-frequency": {
+      "title": "Expected Frequency",
+      "category": "math",
+      "level": "intermediate"
     },
     "experimental-probability": {
       "title": "Experimental Probability",
