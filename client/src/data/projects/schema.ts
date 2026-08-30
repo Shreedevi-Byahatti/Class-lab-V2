@@ -837,47 +837,8 @@ const ProbRound = z.object({
 
 const ProbabilityConfig = z
   .object({
-    scene: z.enum(["capDrop", "diceLab", "designer", "sealedBox", "twoCompanies", "inspector", "race", "buildSpinner"]),
+    scene: z.enum(["buildSpinner", "inspector"]),
     orderText: z.string().max(140).optional(),
-
-    /* capDrop , the bottle cap. The child taps to drop; `drops` is how many taps,
-       and `revealSet` is the pre-run larger sample shown afterwards. */
-    drops: z.number().int().min(1).max(20).optional(),
-    revealSet: z.object({
-      trials: z.number().int().positive().max(1000),
-      up: z.number().int().nonnegative().max(1000),
-    }).refine((r) => r.up <= r.trials, { message: "revealSet: up cannot exceed trials" }).optional(),
-
-    /* diceLab , two dice and the 6x6 sample space. `target` is the sum being
-       counted (7 unless a lesson wants otherwise). The child taps the cells that
-       make it BEFORE any rolling, so the theoretical value is derived rather
-       than announced -- unlike the spinner, whose 70% could only be taken on
-       trust. `rounds[].blue` is the scripted number of hits. */
-    target: z.number().int().min(2).max(12).optional(),
-
-    /* lab , the adjustable spinner. */
-    pBlue: z.number().min(0).max(1).optional(),
-    rounds: z.array(ProbRound).min(1).max(6).optional(),
-    /** How many of `rounds` are ALREADY done when this board opens, shown in the
-     *  history rather than re-run. The Lab spans two steps and the board remounts
-     *  between them, so step 8 lists all five rounds with `startAt: 3`: the three
-     *  20-spin rounds stay on screen (Appendix D -- the discovery IS the
-     *  comparison across rounds, and a child who cannot see round 1 while looking
-     *  at round 5 cannot make it) while only 100 and 1,000 are still to run. */
-    startAt: z.number().int().nonnegative().max(6).optional(),
-    /** Offer a genuinely random "run it again" after the scripted rounds. */
-    freeRun: z.boolean().optional(),
-
-    /* designer , the carnival booth. */
-    price: z.number().positive().max(100).optional(),
-    prize: z.number().positive().max(1000).optional(),
-    plays: z.number().int().positive().max(100000).optional(),
-    sliderMax: z.number().min(0.01).max(1).optional(),
-
-    /* sealedBox , infer the model from the data. */
-    hidden: z.number().min(0).max(1).optional(),
-    trials: z.number().int().positive().max(10000).optional(),
-    blue: z.number().int().nonnegative().max(10000).optional(),
 
     /* inspector , the child tests cabinets and COMMITS to a verdict. `truth` is
        hidden from them and is what the call is scored against. */
@@ -890,41 +851,39 @@ const ProbabilityConfig = z
       coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
     })).optional(),
 
-    /* race , eleven dice sums climbing to the summit; the child backs one first. */
-    toWin: z.number().int().positive().optional(),
-
     /* buildSpinner , the child CONSTRUCTS a spinner to a target fraction, then
        tests it. `targetFraction` must be reachable on `segments` equal sectors,
        or the task is impossible and the child cannot finish the step. */
     segments: z.number().int().positive().optional(),
-    targetFraction: z.tuple([z.number().int().positive(), z.number().int().positive()]).optional(),
+    targetFractions: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])).min(1).optional(),
+    /** Mystery mode: the target comes from DATA the child must convert. */
+    evidence: z.object({
+      spins: z.number().int().positive().max(100000),
+      blue: z.number().int().nonnegative().max(100000),
+    }).refine((e) => e.blue <= e.spins, { message: "evidence: blue cannot exceed spins" }).optional(),
+    /** Spins per verification run. */
+    trials: z.number().int().positive().max(10000).optional(),
 
-    /* twoCompanies , the final challenge. */
-    claim: z.number().min(0).max(1).optional(),
-    companies: z.array(z.object({
-      name: z.string().min(1).max(24),
-      rows: z.array(z.object({
-        plays: z.number().int().positive().max(100000),
-        wins: z.number().int().nonnegative().max(100000),
-      })).min(1).max(5),
-    })).min(2).max(2).optional(),
-    /** Honest runs at the CLAIMED rate, so the child compares against variation
-     *  measured at the right setting instead of transferring a feel for it from
-     *  a different one. */
-    calibration: z.array(z.number().int().nonnegative().max(100000)).min(1).max(5).optional(),
   })
   .strict()
   .superRefine((c, ctx) => {
     const need = (cond: boolean, message: string, path: string) => {
       if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
     };
-    if (c.scene === "capDrop") need(!!c.revealSet, "capDrop needs a revealSet, or the pivot never lands", "revealSet");
     if (c.scene === "buildSpinner") {
       const seg = c.segments ?? 12;
-      const [n, d] = c.targetFraction ?? [1, 3];
-      need(d > 0 && (n / d) * seg === Math.round((n / d) * seg),
-           `buildSpinner: ${n}/${d} cannot be built from ${seg} equal sectors`, "targetFraction");
-      need(n < d, "buildSpinner: the target must be less than 1", "targetFraction");
+      if (c.evidence) {
+        /* The record must convert to a whole number of sectors, or the level is
+           unfinishable. */
+        need(((c.evidence.blue / c.evidence.spins) * seg) % 1 === 0,
+             `buildSpinner: ${c.evidence.blue} of ${c.evidence.spins} does not convert to whole sectors of ${seg}`, "evidence");
+      }
+      for (const [n, d] of c.evidence ? [] : c.targetFractions ?? [[1, 3]]) {
+        /* An unreachable target strands the child on a step they cannot finish. */
+        need(d > 0 && ((n / d) * seg) % 1 === 0,
+             `buildSpinner: ${n}/${d} cannot be built from ${seg} equal sectors`, "targetFractions");
+        need(n < d, "buildSpinner: every target must be less than 1", "targetFractions");
+      }
     }
     if (c.scene === "inspector") {
       need(!!c.cases?.length, "inspector needs at least one case", "cases");
@@ -938,21 +897,6 @@ const ProbabilityConfig = z
         need(Math.round(k.truth * k.trials) === k.truth * k.trials,
              `cases[${i}] "${k.name}": truth x trials must be a whole number of wins`, "cases");
       });
-    }
-    if (c.scene === "sealedBox") {
-      need(c.trials !== undefined && c.blue !== undefined, "sealedBox needs trials + blue", "trials");
-      if (c.trials !== undefined && c.blue !== undefined) {
-        need(c.blue <= c.trials, "sealedBox: blue cannot exceed trials", "blue");
-      }
-    }
-    if (c.scene === "twoCompanies") {
-      need(c.claim !== undefined, "twoCompanies needs the claim both companies make", "claim");
-      need(!!c.companies, "twoCompanies needs exactly two companies", "companies");
-      for (const co of c.companies ?? []) {
-        for (const r of co.rows) {
-          need(r.wins <= r.plays, `${co.name}: wins cannot exceed plays`, "companies");
-        }
-      }
     }
   });
 

@@ -569,11 +569,10 @@
         ]
       },
       {
-        "id": "the-race",
+        "id": "mystery-wheel",
         "conceptIds": [
-          "theoretical-probability",
-          "equally-likely",
-          "law-of-large-numbers"
+          "experimental-probability",
+          "evaluating-claims"
         ]
       },
       {

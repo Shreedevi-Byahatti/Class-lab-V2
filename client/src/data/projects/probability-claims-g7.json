@@ -167,13 +167,13 @@
             "type": "concept",
             "explainer": {
               "term": "Five words you will need 📖",
-              "text": "You will meet these all lesson. Each one has a plain meaning.",
+              "text": "Each one has a plain meaning.",
               "points": [
                 "A **trial** is one go. One roll, one spin, one drop.",
                 "An **outcome** is what that go gave you.",
                 "An **event** is the outcomes you care about.",
-                "**Equally likely** means no outcome is favoured.",
-                "A **favorable** outcome is one that counts as your event."
+                "**Equally likely**: no outcome is favoured.",
+                "**Favorable**: an outcome that counts for your event."
               ],
               "diagram": "prob-vocab"
             },
@@ -206,7 +206,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Place a value on the 0-to-1 scale, then count a spinner's sectors.",
+      "instructions": "Place a statement on the 0-to-1 scale.",
       "theory": {
         "title": "The 0-to-1 scale",
         "body": "Where things sit between impossible and certain.",
@@ -232,12 +232,6 @@
               "text": "Eight sectors, all the same size, so every sector is equally likely.",
               "diagram": "prob-spinner-8"
             }
-          },
-          {
-            "type": "unplugged",
-            "interaction": "prob-count-sectors",
-            "say": "Tap every blue sector, and watch the fraction build itself.",
-            "teacherNote": "Two hands-on panels back to back. Let them drag and tap without commentary. The fraction building itself as they tap sectors is the whole teaching moment, and narrating over it spoils it."
           }
         ]
       },
@@ -249,12 +243,12 @@
     },
     {
       "id": "build-spinner",
-      "title": "Build it yourself",
+      "title": "Level 1 · Build to spec",
       "stepType": "guided",
       "stageType": "probability",
       "track": "core",
-      "estimatedMinutes": 6,
-      "instructions": "Build a spinner where the chance of blue is 1/3, then spin it 300 times and see.",
+      "estimatedMinutes": 7,
+      "instructions": "Earn your wheel licence: build three wheels where blue is exactly 1/2, then 1/4, then 1/3.",
       "conceptIds": [
         "theoretical-probability",
         "equally-likely"
@@ -266,30 +260,47 @@
       "stageConfig": {
         "scene": "buildSpinner",
         "segments": 12,
-        "targetFraction": [
-          1,
-          3
+        "targetFractions": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            3
+          ]
         ],
-        "trials": 300,
-        "orderText": "Paint sectors blue until the chance is 1/3. Then test it."
+        "trials": 200,
+        "orderText": "Marla wants three wheels built to spec. Paint, then prove each one."
       },
       "theory": {
-        "title": "Build it yourself",
-        "body": "Anyone can read a probability off a finished spinner. Making one is the part that proves you have it.",
+        "title": "Build to spec",
+        "body": "You want to run a wheel booth at this fair. Marla the inspector sets three build tests first.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/prob/the-booth.jpg",
+            "imageDescription": "A carnival prize booth at dusk under string lights, a queue of children waiting.",
+            "caption": "**You want to run a booth at this fair.**",
+            "say": "First you need a wheel licence. Marla the inspector sets three build tests."
+          },
+          {
             "type": "concept",
+            "teacherNote": "Let them paint any four sectors, scattered or together. If they ask whether the blue ones have to touch, hand it back: does the spinner know? Nothing about where they sit changes 4 out of 12.",
             "explainer": {
-              "term": "Work backwards 🎯",
-              "text": "You have been handed spinners all lesson. Now you make one.",
+              "term": "The licence test 🎡",
+              "text": "Marla names a fraction. You build a wheel that makes it true.",
               "points": [
-                "**1/3 of twelve sectors** is the question",
-                "There is nothing special about *which* four you paint",
-                "Then you spin it 300 times and find out whether it behaves"
+                "Twelve equal sectors every time",
+                "Blue must be **exactly** the target",
+                "Then 200 spins prove the wheel behaves"
               ],
               "diagram": "prob-count-divide"
-            },
-            "teacherNote": "Let them paint any four sectors, scattered or together. If they ask whether the blue ones have to touch, hand it back: does the spinner know? Nothing about where they sit changes 4 out of 12."
+            }
           }
         ]
       }
@@ -430,14 +441,10 @@
                 "feedback": "Fractions are fine. The size is the problem."
               }
             ],
-            "reveal": "The favorable outcomes are part of the total, so the top can never beat the bottom.",
+            "reveal": "Favorable outcomes are part of the total, so the top can never beat the bottom.",
             "concept": "theoretical-probability",
             "level": "reason",
-            "objective": "Know the bounds of a probability",
-            "figure": {
-              "kind": "probLine",
-              "words": true
-            }
+            "objective": "Know the bounds of a probability"
           },
           {
             "type": "question",
@@ -482,11 +489,11 @@
     {
       "id": "the-cap",
       "title": "Section 2 · The bottle cap",
-      "stepType": "guided",
-      "stageType": "probability",
+      "stepType": "story",
+      "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
-      "instructions": "Predict how a bottle cap lands, then drop it and find out.",
+      "estimatedMinutes": 3,
+      "instructions": "Predict how a bottle cap lands, then see forty real drops.",
       "theory": {
         "title": "The bottle cap",
         "body": "Two outcomes. That does not make them equally likely.",
@@ -520,6 +527,32 @@
             "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
           },
           {
+            "type": "story",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Drops",
+                "Open side up",
+                "Share"
+              ],
+              "rows": [
+                [
+                  "10",
+                  "4",
+                  "40%"
+                ],
+                [
+                  "40",
+                  "14",
+                  "35%"
+                ]
+              ],
+              "caption": "A real cap, really dropped"
+            },
+            "caption": "**14 up out of 40.** Nowhere near half.",
+            "say": "Two outcomes never meant two equal outcomes."
+          },
+          {
             "type": "concept",
             "explainer": {
               "term": "Two outcomes does not mean 50–50 ⚖️",
@@ -533,15 +566,6 @@
           }
         ]
       },
-      "stageConfig": {
-        "scene": "capDrop",
-        "drops": 10,
-        "revealSet": {
-          "trials": 40,
-          "up": 14
-        },
-        "orderText": "Press Drop it. Ten drops, and watch the tally build."
-      },
       "conceptIds": [
         "equally-likely",
         "experimental-probability"
@@ -552,37 +576,54 @@
       "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
     },
     {
-      "id": "the-race",
-      "title": "Race to the top",
+      "id": "mystery-wheel",
+      "title": "Level 2 · The wheel with no sign",
       "stepType": "guided",
       "stageType": "probability",
       "track": "core",
       "estimatedMinutes": 6,
-      "instructions": "Back one dice sum, then race all eleven of them to the summit.",
+      "instructions": "A wheel lost its sign. Rebuild it from its record book: blue won 150 of 600 spins.",
       "conceptIds": [
-        "theoretical-probability",
-        "equally-likely",
-        "law-of-large-numbers"
+        "experimental-probability",
+        "evaluating-claims"
       ],
       "teacherKey": {
-        "teaches": "Two dice do not make eleven equally likely sums: 7 happens six ways and 12 happens one."
+        "teaches": "Turning 150 out of 600 into a wheel IS experimental probability: data first, model second."
       },
-      "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after.",
       "stageConfig": {
-        "scene": "race",
-        "toWin": 12,
-        "orderText": "Back a sum, then race. First to the top wins."
+        "scene": "buildSpinner",
+        "segments": 12,
+        "trials": 200,
+        "evidence": {
+          "spins": 600,
+          "blue": 150
+        },
+        "orderText": "Read the record book, then rebuild the wheel it came from."
       },
       "theory": {
-        "title": "Race to the top",
-        "body": "Eleven sums, one summit. You pick your climber before the dice start.",
+        "title": "The wheel with no sign",
+        "body": "Level 1 gave you the fraction and asked for the wheel. This time all you have is what the wheel DID.",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/prob/lab-bench.jpg",
-            "imageDescription": "A pair of dice on a workbench under a lamp, mid-roll.",
-            "caption": "**Eleven climbers. One summit.**",
-            "say": "Every roll of two dice moves one climber up a step. Back the one you think gets there first."
+            "image": "/tiny/prob/sealed-box.jpg",
+            "imageDescription": "A taped cardboard box with a crank handle on its side, on a workbench.",
+            "caption": "**A wheel came back from repair with no sign on it.**",
+            "say": "Nobody remembers what it pays. But the record book does: blue won 150 of its last 600 spins."
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Do not convert 150/600 for them. Turning the record into sectors is the entire level.",
+            "explainer": {
+              "term": "Backwards this time 🔁",
+              "text": "In Level 1 you knew the fraction and built the wheel. Now you know only the **record**.",
+              "points": [
+                "blue won 150 of 600 spins",
+                "What fraction is that, in twelfths?",
+                "Build the wheel that record came from"
+              ],
+              "diagram": "prob-count-divide"
+            }
           }
         ]
       }
@@ -659,9 +700,9 @@
               "term": "Not all sums are equal 🎲",
               "text": "Two dice give **36 equally likely pairs**, but only eleven possible sums, so the sums cannot be equally likely.",
               "points": [
-                "1 and 6, 2 and 5, 3 and 4, 4 and 3, 5 and 2, 6 and 1 all make **7**",
-                "Only 6 and 6 makes **12**",
-                "Six ways against one"
+                "Some sums can be made more ways than others",
+                "1+6, 2+5, 3+4, 4+3, 5+2, 6+1 all make 7",
+                "Only 6+6 makes 12"
               ],
               "diagram": "prob-counted-truth"
             }
@@ -683,11 +724,11 @@
                 "feedback": "The dice are fair. The sums still are not equally likely."
               },
               {
-                "label": "You cannot tell without racing them.",
+                "label": "You cannot tell without rolling them.",
                 "feedback": "You can. Count the pairs that make each sum."
               }
             ],
-            "reveal": "**6 of the 36 pairs make 7. Only 1 makes 12.** That is why 7 wins more races than any other sum in the long run, and also why it does not win every race."
+            "reveal": "**6 of the 36 pairs make 7. Only 1 makes 12.** Rolling a 7 is six times as likely as rolling a 12."
           },
           {
             "type": "question",
@@ -758,13 +799,36 @@
             ],
             "reveal": "The coin has no memory. Six heads running is unusual, about once in 64 tries, and it changes **nothing** about the next flip.",
             "teacherNote": "If this comes back wrong, stop. Ask \"how would the coin know?\" and wait. This error costs people money for life."
+          },
+          {
+            "type": "question",
+            "caption": "The record said blue won 150 of 600 spins. As a fraction in its simplest form, that is:",
+            "options": [
+              {
+                "label": "1/4",
+                "correct": true
+              },
+              {
+                "label": "150/600",
+                "feedback": "True, but not simplest. Divide top and bottom by 150."
+              },
+              {
+                "label": "1/6",
+                "feedback": "That would be 100 of 600."
+              },
+              {
+                "label": "1/3",
+                "feedback": "That would be 200 of 600."
+              }
+            ],
+            "reveal": "150 of 600 = **1/4**. That is why the rebuilt wheel needed 3 of its 12 sectors blue."
           }
         ]
       }
     },
     {
       "id": "inspector",
-      "title": "Section 3 · You are the inspector",
+      "title": "Level 3 · You are the inspector",
       "stepType": "guided",
       "stageType": "probability",
       "track": "core",
@@ -819,14 +883,14 @@
       },
       "theory": {
         "title": "You are the inspector",
-        "body": "Four cabinets, four claims. You choose how much evidence to collect before you commit.",
+        "body": "Licence earned. Marla hands you the badge, and four cabinets are waiting.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/prob/cousin-arcade.jpg",
             "imageDescription": "A boy holding folded cash in an arcade, deciding which machine to spend it on.",
-            "caption": "**Four cabinets. Four claims.**",
-            "say": "Your job is to say which ones are telling the truth. You choose how many spins you need before you call it."
+            "caption": "**Licence earned. Badge on.**",
+            "say": "Marla retires for the evening. Four cabinets claim their odds, and the verdicts are yours now."
           },
           {
             "type": "concept",
@@ -851,7 +915,7 @@
       "stepType": "celebrate",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "instructions": "Your report card, and one question you cannot answer yet.",
       "theory": {
         "title": "What you can do now",
