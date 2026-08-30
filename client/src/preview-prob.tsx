@@ -106,95 +106,12 @@ function App() {
         </button>
       </p>
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <Board title="race — back a sum, then race eleven of them to the summit"
+        <Board title="race — back a sum, race, then race AGAIN and watch the tally"
                config={{"scene": "race", "toWin": 12, "orderText": "Back a sum, then race. First to the top wins."} as never} />
-        <Board title="buildSpinner — build P(blue)=1/3 from 12 sectors, then test it"
-               config={{"scene": "buildSpinner", "segments": 12, "targetFraction": [1, 3], "trials": 300, "orderText": "Paint sectors blue until the chance is 1/3. Then test it."} as never} />
+        <Board title="buildSpinner — three wheels: 1/2, 1/4, 1/3 of twelve sectors"
+               config={{"scene": "buildSpinner", "segments": 12, "targetFractions": [[1, 2], [1, 4], [1, 3]], "trials": 200, "orderText": "Three wheels. Paint each one until blue matches the target, then spin it."} as never} />
         <Board title="inspector — spin as long as you like, then COMMIT to a verdict"
-               config={{"scene": "inspector", "orderText": "Spin as many times as you need. Then call it.", "cases": [{"name": "COIN FLIP CORNER", "claim": 0.5, "truth": 0.5, "trials": 300, "lesson": "An honest game misses its claim constantly. Clearing one is a real verdict.", "confidentAt": 60}, {"name": "GEM DROP", "claim": 0.4, "truth": 0.18, "trials": 300, "lesson": "A gap that wide shows up fast. You did not need hundreds of spins.", "confidentAt": 40}, {"name": "LUCKY STAR", "claim": 0.4, "truth": 0.4, "trials": 400, "coldOpen": {"window": 20, "hits": 4}, "lesson": "It opened at 20% and was honest all along. Small samples mislead most at the start.", "confidentAt": 120}, {"name": "PRIZE VAULT", "claim": 0.25, "truth": 0.19, "trials": 600, "lesson": "Six points is a real gap, and it still took hundreds of spins to be safe to say.", "confidentAt": 350}]} as never} />
-        <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Press Drop it. Ten drops, and watch the tally build." }} />
-        <Board
-          title="diceLab (step 7) — count the ways to make 7, then roll 30 x3"
-          config={{ scene: "diceLab", target: 7, freeRun: true,
-            rounds: [{ n: 30, blue: 3 }, { n: 30, blue: 7 }, { n: 30, blue: 6 }],
-            orderText: "Tap every way to make 7. Then roll." }}
-        />
-        <Board
-          title="diceLab (step 8) — startAt 3, then 120 and 1,200"
-          config={{ scene: "diceLab", target: 7, startAt: 3,
-            rounds: [{ n: 30, blue: 3 }, { n: 30, blue: 7 }, { n: 30, blue: 6 }, { n: 120, blue: 23 }, { n: 1200, blue: 208 }],
-            orderText: "Now 120 rolls. Then 1,200." }}
-        />
-        <Board
-          title="designer — set the slice, run 1,000 plays, live with it"
-          config={{ scene: "designer", price: 1, prize: 5, plays: 1000, sliderMax: 0.5, orderText: "Set your winning slice, then run 1,000 plays." }}
-        />
-        <Board
-          title="sealedBox — 500 spins from a setting you cannot see"
-          config={{ scene: "sealedBox", hidden: 0.8, trials: 500, blue: 404, orderText: "Spin the sealed box 500 times." }}
-        />
-        <Board
-          title="twoCompanies — row at a time, smallest sample first"
-          config={{
-            scene: "twoCompanies", claim: 0.4, calibration: [409, 386, 397],
-            orderText: "Both companies claim 40%. Look at the evidence.",
-            companies: [
-              { name: "GemSpin", rows: [{ plays: 20, wins: 7 }, { plays: 100, wins: 38 }, { plays: 1000, wins: 412 }] },
-              { name: "LuckyDrop", rows: [{ plays: 20, wins: 7 }, { plays: 100, wins: 31 }, { plays: 1000, wins: 287 }] },
-            ],
-          }}
-        />
-        <Card title="commit beat → commitRecall (play beat 2, then advance to beat 3)">
-          {/* fill mode stretches to the PARENT's height, so the parent has to be a
-              flex column with a real height — exactly how ProjectWorkspacePage
-              mounts it. Without this the canvas collapses to the button row. */}
-          <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
-            <ConceptBeatsPlayer beats={BEATS} projectId={PROJECT} taskId={TASK} fill showNarration className="flex-1 min-h-0" />
-          </div>
-        </Card>
-        <Card title="interaction · drag the 0-to-1 scale">
-          <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
-            <ConceptBeatsPlayer beats={SCALE_BEAT} projectId={PROJECT} taskId="i-scale" fill showNarration className="flex-1 min-h-0" />
-          </div>
-        </Card>
-        <Card title="interaction · count the winning sectors">
-          <div style={{ height: 400, display: "flex", flexDirection: "column" }}>
-            <ConceptBeatsPlayer beats={SECTOR_BEAT} projectId={PROJECT} taskId="i-sectors" fill showNarration className="flex-1 min-h-0" />
-          </div>
-        </Card>
-        <Card title="ProbLine — the one 0-to-1 line, in each of its modes">
-          <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", padding: "8px 4px" }}>
-            <ProbLine state="empty" words />
-            <ProbLine value={0.03} valueLabel=".03" state="incorrect" />
-            <ProbLine value={0.808} valueLabel="80.8%" state="correct" trail={[1, 1, 0.82, 0.82, 0.8]} />
-            <ProbLine
-              claim={0.4}
-              band={[0.386, 0.409]}
-              marks={[
-                { at: 0.412, label: "GemSpin .41", tone: "good" },
-                { at: 0.287, label: "LuckyDrop .29", tone: "bad" },
-              ]}
-            />
-          </div>
-        </Card>
-        <Card title="dataTable — the convergence rows the lesson actually ships">
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center" }}>
-            <QuestionFigure
-              figure={{
-                kind: "dataTable",
-                cols: ["Rolls", "Expected", "Got", "Off by (count)", "Off by (pts)"],
-                rows: [
-                  ["30 (run 1)", "5", "3", "2", "6.67"],
-                  ["30 (run 2)", "5", "7", "2", "6.67"],
-                  ["30 (run 3)", "5", "6", "1", "3.33"],
-                  ["120", "20", "23", "3", "2.50"],
-                  ["1,200", "200", "208", "8", "0.67"],
-                ],
-                highlight: 4,
-              } as never}
-            />
-          </div>
-        </Card>
+               config={{"scene": "inspector", "orderText": "Spin as many times as you need. Then call it.", "cases": [{"name": "COIN FLIP CORNER", "claim": 0.5, "truth": 0.5, "trials": 300, "lesson": "An honest game misses its claim constantly. Clearing one is a real verdict."}, {"name": "GEM DROP", "claim": 0.4, "truth": 0.18, "trials": 300, "lesson": "A gap that wide shows up fast. You did not need hundreds of spins."}, {"name": "LUCKY STAR", "claim": 0.4, "truth": 0.4, "trials": 400, "coldOpen": {"window": 20, "hits": 4}, "lesson": "It opened at 20% and was honest all along. Small samples mislead most at the start."}, {"name": "PRIZE VAULT", "claim": 0.25, "truth": 0.19, "trials": 600, "lesson": "Six points is a real gap, and it took over four hundred spins before it was safe to say."}]} as never} />
       </div>
     </div>
   );
