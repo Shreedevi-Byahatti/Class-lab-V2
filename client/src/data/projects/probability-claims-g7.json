@@ -578,13 +578,6 @@
         "body": "Eleven sums, one summit. You pick your climber before the dice start.",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/prob/lab-bench.jpg",
-            "imageDescription": "A pair of dice on a workbench under a lamp, mid-roll.",
-            "caption": "**Eleven climbers. One summit.**",
-            "say": "Every roll of two dice moves one climber up a step. Back the one you think gets there first."
-          },
-          {
             "type": "question",
             "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
             "options": [
@@ -616,6 +609,13 @@
               "fromBeat": 1
             },
             "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after."
+          },
+          {
+            "type": "story",
+            "image": "/tiny/prob/lab-bench.jpg",
+            "imageDescription": "A pair of dice on a workbench under a lamp, mid-roll.",
+            "caption": "**Eleven climbers. One summit.**",
+            "say": "Every roll of two dice moves one climber up a step. Back the one you think gets there first."
           }
         ]
       }
@@ -862,6 +862,29 @@
         "body": "Four things you can do, and one you cannot.",
         "beats": [
           {
+            "type": "question",
+            "caption": "One cabinet opened at 20% against a 40% claim, and turned out honest. What does that prove?",
+            "options": [
+              {
+                "label": "The cabinet fixed itself later.",
+                "feedback": "Nothing about it changed. Only the amount of evidence did."
+              },
+              {
+                "label": "20% and 40% are close enough.",
+                "feedback": "They are not. The run was just too short to mean anything."
+              },
+              {
+                "label": "The claim was wrong after all.",
+                "feedback": "It ended up at exactly 40%. The claim held."
+              },
+              {
+                "label": "A short run can look nothing like the truth.",
+                "correct": true
+              }
+            ],
+            "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
+          },
+          {
             "type": "celebrate",
             "caption": "🎉 You tested four cabinets and called every one of them.",
             "figure": {
@@ -900,29 +923,6 @@
               ],
               "caption": "The four cabinets you tested"
             }
-          },
-          {
-            "type": "question",
-            "caption": "One cabinet opened at 20% against a 40% claim, and turned out honest. What does that prove?",
-            "options": [
-              {
-                "label": "The cabinet fixed itself later.",
-                "feedback": "Nothing about it changed. Only the amount of evidence did."
-              },
-              {
-                "label": "20% and 40% are close enough.",
-                "feedback": "They are not. The run was just too short to mean anything."
-              },
-              {
-                "label": "The claim was wrong after all.",
-                "feedback": "It ended up at exactly 40%. The claim held."
-              },
-              {
-                "label": "A short run can look nothing like the truth.",
-                "correct": true
-              }
-            ],
-            "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
           },
           {
             "type": "recap",
