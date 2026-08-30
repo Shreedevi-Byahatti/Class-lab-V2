@@ -331,7 +331,10 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
    * chart exists to show. The window is wide enough to hold any cabinet's truth. */
   const yTop = Math.max(0, claim - 0.3);
   const yBot = Math.min(1, claim + 0.3);
-  const cy = (v: number) => CH.y + CH.h - ((v - yTop) / (yBot - yTop)) * CH.h;
+  /* Unclamped, the early rate (0% after the first NO WIN) drew the curve below
+   * the chart, through the axis label, into the verdict zone. Clamping pegs it
+   * visibly at the floor, which is also the honest read of an off-scale value. */
+  const cy = (v: number) => CH.y + CH.h - ((Math.min(yBot, Math.max(yTop, v)) - yTop) / (yBot - yTop)) * CH.h;
   const cx = (i: number) => CH.x + (i / Math.max(1, N)) * CH.w;
   const path = (() => {
     if (spins < 2) return "";
@@ -376,12 +379,12 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
       <button type="button" onClick={() => callIt(true)} disabled={busy || spins === 0}
         className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
         style={{ background: PB.good, color: "#fff", padding: "11px 20px", fontSize: 15, border: "none" }}>
-        The claim checks out
+        ✓ The claim checks out
       </button>
       <button type="button" onClick={() => callIt(false)} disabled={busy || spins === 0}
         className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
         style={{ background: "#b91c1c", color: "#fff", padding: "11px 20px", fontSize: 15, border: "none" }}>
-        The claim does not hold
+        ✗ The claim does not hold
       </button>
     </>
   );
@@ -412,7 +415,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                       : i === idx ? PB.blue : "#33415a"} />
             {i < verdicts.length ? (
               <text x={60 + i * 34} y={79} textAnchor="middle" fontSize={16} fontWeight={900} fill="#fff">
-                {verdicts[i].ok && verdicts[i].supported ? "✓" : verdicts[i].supported ? "~" : "?"}
+                {verdicts[i].ok && verdicts[i].supported ? "✓" : verdicts[i].supported ? "~" : verdicts[i].ok ? "!" : "✗"}
               </text>
             ) : null}
           </g>
@@ -432,11 +435,11 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
         {/* the screen: the most recent result, big */}
         <rect x={104} y={238} width={386} height={196} rx={16} fill="#070d1a" stroke="#0b1120" strokeWidth={5} />
         {spins === 0 ? (
-          <text x={297} y={348} textAnchor="middle" fontSize={26} fontWeight={800} fill="#64748b">press a spin button</text>
+          <text x={297} y={348} textAnchor="middle" fontSize={26} fontWeight={800} fill="#94a3b8">press a spin button</text>
         ) : (
           <g key={spins}>
             <text x={297} y={330} textAnchor="middle" fontSize={64} fontWeight={900}
-                  fill={seq[spins - 1] ? PB.warn : "#475569"} style={{ animation: "insp-pop .26s both" }}>
+                  fill={seq[spins - 1] ? PB.warn : "#8b9cb8"} style={{ animation: "insp-pop .26s both" }}>
               {seq[spins - 1] ? "WIN" : "NO WIN"}
             </text>
             <text x={297} y={382} textAnchor="middle" fontSize={25} fontWeight={800} fill="#64748b">
@@ -446,18 +449,34 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
         )}
 
         {/* the last 24 results, so a spin visibly DID something */}
-        {seq.slice(Math.max(0, spins - 24), spins).map((hit, i) => (
-          <circle key={`${spins}-${i}`} cx={122 + i * 15.6} cy={470} r={6.2}
-                  fill={hit ? PB.warn : "#3d4a63"} />
-        ))}
-        <text x={297} y={514} textAnchor="middle" fontSize={23} fontWeight={800} fill="#64748b">the last 24 spins</text>
+        {(() => {
+          const last = seq.slice(Math.max(0, spins - 24), spins);
+          const x0 = 297 - (last.length * 15.6) / 2;
+          return last.map((hit, i) => (
+            <circle key={`${spins}-${i}`} cx={x0 + i * 15.6 + 7.8} cy={470} r={6.2}
+                    fill={hit ? PB.warn : "#3d4a63"} />
+          ));
+        })()}
+        {spins > 0 ? (
+          <text x={297} y={514} textAnchor="middle" fontSize={23} fontWeight={800} fill="#94a3b8">the last 24 spins</text>
+        ) : null}
 
         {/* ── the evidence ────────────────────────────────────────────── */}
-        <Marla x={150} y={618} k={0.86} line={done ? undefined : "Your badge now. Your call."} />
+        <Marla x={132} y={630} k={0.7} />
+        <MarlaSays x={330} y={630} tail={-160}
+                   line={!done ? "Your badge now. Your call."
+                     : last?.ok && last.supported ? "Good call, inspector."
+                     : last?.supported ? "Fair read. Keep spinning next time."
+                     : "The evidence disagrees. Look again."} />
         <text x={606} y={118} fontSize={25} fontWeight={900} fill="#94a3b8" letterSpacing={0.6}>THE EVIDENCE</text>
         <text x={1146} y={118} textAnchor="end" fontSize={34} fontWeight={900} fill="#f8fafc" style={{ fontVariantNumeric: "tabular-nums" }}>
-          {wins.toLocaleString()} / {spins.toLocaleString()}
+          {spins > 0 ? `${wins.toLocaleString()} / ${spins.toLocaleString()}` : "·"}
         </text>
+        {spins > 0 ? (
+          <text x={1146} y={148} textAnchor="end" fontSize={24} fontWeight={900} fill="#7db7ff" style={{ fontVariantNumeric: "tabular-nums" }}>
+            = {(rate * 100).toFixed(1)}%
+          </text>
+        ) : null}
 
         {/* chart frame + claim line */}
         <rect x={CH.x} y={CH.y} width={CH.w} height={CH.h} rx={12} fill="#1a1030" stroke="#4a3d7a" strokeWidth={3} />
@@ -483,19 +502,36 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
         {spins > 1 ? (
           <>
             <circle cx={cx(spins - 1)} cy={cy(rate)} r={8} fill="#fff" stroke={PB.blue} strokeWidth={4} />
-            {!done ? (
-              <text x={Math.min(cx(spins - 1) + 14, CH.x + CH.w - 96)} y={cy(rate) - 16} fontSize={26} fontWeight={900} fill="#fff">
-                {(rate * 100).toFixed(1)}%
-              </text>
-            ) : null}
+
           </>
         ) : null}
-        <text x={CH.x} y={CH.y + CH.h + 26} fontSize={23} fontWeight={800} fill="#64748b">0 spins</text>
-        <text x={CH.x + CH.w} y={CH.y + CH.h + 26} textAnchor="end" fontSize={23} fontWeight={800} fill="#64748b">
+        <text x={CH.x} y={CH.y + CH.h + 26} fontSize={23} fontWeight={800} fill="#94a3b8">0 spins</text>
+        <text x={CH.x + CH.w} y={CH.y + CH.h + 26} textAnchor="end" fontSize={23} fontWeight={800} fill="#94a3b8">
           {N.toLocaleString()} spins
         </text>
 
         {/* ── the verdict ─────────────────────────────────────────────── */}
+        {!done ? (
+          <g>
+            <rect x={606} y={496} width={540} height={198} rx={16} fill="#1a1030" stroke="#4a3d7a" strokeWidth={3} />
+            <text x={630} y={534} fontSize={22} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>INSPECTOR'S NOTES</text>
+            {spins > 0 ? (
+              <>
+                <text x={630} y={578} fontSize={24} fontWeight={800} fill="#e2e8f0">
+                  Measured {(rate * 100).toFixed(1)}% against a claimed {Math.round(claim * 100)}%.
+                </text>
+                <text x={630} y={614} fontSize={24} fontWeight={800} fill="#e2e8f0">
+                  Gap: {Math.abs(rate - claim) < 0.0005 ? "none" : `${(Math.abs(rate - claim) * 100).toFixed(1)} points`} · {spins.toLocaleString()} spins used
+                </text>
+                <text x={630} y={654} fontSize={22} fontWeight={800} fill="#94a3b8">
+                  Could an honest wheel miss by this much?
+                </text>
+              </>
+            ) : (
+              <text x={630} y={578} fontSize={24} fontWeight={800} fill="#94a3b8">No evidence yet. Spin it.</text>
+            )}
+          </g>
+        ) : null}
         {done ? (
           <g style={{ animation: "insp-pop .3s both" }}>
             {(() => {
@@ -524,7 +560,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                   {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${
                     last && !last.ok && last.supported ? ", and they honestly pointed that way. Spin further and it turns."
                     : last && !last.supported ? ", which was not enough to say that."
-                    : "."}`, 46)
+                    : "."}`, 40)
                     .map((ln, i) => (
                       <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
                     ))}
@@ -547,7 +583,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
  *  shipped world has (Bella in the candy shop, the builder at the gorge) and
  *  this lesson never did. Flat vector, no generated art, no cost. She sets the
  *  Level 1 and 2 tasks and hands the badge over in Level 3. */
-function Marla({ x, y, k = 1, line }: { x: number; y: number; k?: number; line?: string }) {
+function Marla({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`}>
       <ellipse cx={0} cy={92} rx={40} ry={8} fill="#000" opacity={0.3} />
@@ -570,13 +606,19 @@ function Marla({ x, y, k = 1, line }: { x: number; y: number; k?: number; line?:
       {/* cap */}
       <path d="M-19 -16 a19 19 0 0 1 38 0 l-2 -1 q-17 -7 -34 0 Z" fill="#241536" />
       <rect x={-21} y={-18} width={42} height={6} rx={3} fill="#f4b942" />
-      {line ? (
-        <>
-          <rect x={-110} y={-90} width={220} height={38} rx={12} fill="#fdf6e8" stroke="#241536" strokeWidth={2.5} />
-          <path d="M-6 -52 l8 12 l4 -12 Z" fill="#fdf6e8" stroke="#241536" strokeWidth={2} />
-          <text x={0} y={-64} textAnchor="middle" fontSize={16} fontWeight={800} fill="#241536">{line}</text>
-        </>
-      ) : null}
+    </g>
+  );
+}
+
+/** Marla's speech bubble, drawn OUTSIDE her scale group so its type stays at a
+ *  legible size however small she is drawn. 16px at k=1 rendered ~11.6px on a
+ *  tablet — under every floor this repo has fought for. */
+function MarlaSays({ x, y, line, tail = 0 }: { x: number; y: number; line: string; tail?: number }) {
+  return (
+    <g>
+      <rect x={x - 130} y={y - 44} width={260} height={44} rx={13} fill="#fdf6e8" stroke="#241536" strokeWidth={2.5} />
+      <path d={`M${x + tail - 8} ${y - 1} l9 14 l5 -14 Z`} fill="#fdf6e8" stroke="#241536" strokeWidth={2} />
+      <text x={x} y={y - 14} textAnchor="middle" fontSize={21} fontWeight={800} fill="#241536">{line}</text>
     </g>
   );
 }
@@ -715,14 +757,21 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
           <path key={i} d={`M${20 + i * 84} 34 l24 34 l24 -34 Z`} fill={["#f4b942", "#e2574c", "#3b82f6", "#22c55e"][i % 4]} opacity={0.9} />
         ))}
         <path d="M0 40 Q600 86 1200 40" fill="none" stroke="#f8e7c8" strokeWidth={4} opacity={0.6} />
+        {/* ground: the wheel and Marla stood on gradient air before */}
+        <rect x={0} y={632} width={1200} height={88} fill="#241536" />
+        <rect x={0} y={632} width={1200} height={5} fill="#4a3d7a" />
         <circle cx={C.x} cy={C.y} r={C.r + 60} fill="url(#bw-glow)" />
+        {/* the wheel's stand */}
+        <path d={`M${C.x - 74} 648 L${C.x - 30} ${C.y + 150} h60 L${C.x + 74} 648 h-34 L${C.x} ${C.y + 195} l-40 92 Z`}
+              fill="#7c2d12" stroke="#241536" strokeWidth={4} />
+        <rect x={C.x - 96} y={644} width={192} height={16} rx={8} fill="#f4b942" stroke="#241536" strokeWidth={3} />
 
         {/* round chips */}
         {EV ? null : TARGETS.map((t, i) => (
           <g key={i}>
             <circle cx={70 + i * 46} cy={104} r={16}
                     fill={i < results.length ? PB.good : i === round ? "#f4b942" : "rgba(255,255,255,.18)"} />
-            <text x={70 + i * 46} y={111} textAnchor="middle" fontSize={17} fontWeight={900}
+            <text x={70 + i * 46} y={111} textAnchor="middle" fontSize={20} fontWeight={900}
                   fill={i <= round || i < results.length ? "#241536" : "#cbb8e6"}>
               {i < results.length ? "✓" : i + 1}
             </text>
@@ -743,20 +792,21 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
           </>
         ) : (
           <>
-            <text x={876} y={176} textAnchor="middle" fontSize={30} fontWeight={900} fill="#f8e7c8">MAKE THE CHANCE OF BLUE</text>
-            <text x={876} y={222} textAnchor="middle" fontSize={44} fontWeight={900} fill="#f4b942">{num} / {den}</text>
+            <text x={876} y={170} textAnchor="middle" fontSize={27} fontWeight={900} fill="#f8e7c8">MAKE THE CHANCE OF BLUE</text>
+            <text x={876} y={224} textAnchor="middle" fontSize={44} fontWeight={900} fill="#f4b942">{num} / {den}</text>
           </>
         )}
 
         {/* the wheel: rim, pegs, sectors, pointer, hub */}
         <circle cx={C.x} cy={C.y} r={C.r + 26} fill="#241536" />
         <circle cx={C.x} cy={C.y} r={C.r + 18} fill="#7c2d12" stroke="#f4b942" strokeWidth={6} />
+        <g style={busy ? { transformBox: "view-box", transformOrigin: `${C.x}px ${C.y}px`, animation: "bw-whirl 2s cubic-bezier(.2,.8,.3,1) both" } : undefined}>
         {Array.from({ length: SEG }, (_, i) => {
           const lit = on.includes(i);
           return (
             <path
               key={i} d={arc(i * seg, (i + 1) * seg)}
-              fill={lit ? PB.blue : i % 2 ? "#fdf2dc" : "#fff9ec"} stroke="#7c2d12" strokeWidth={3}
+              fill={lit ? PB.blue : i % 2 ? "#fbeccb" : "#fff9ec"} stroke="#7c2d12" strokeWidth={3}
               style={{ cursor: tested || busy ? "default" : "pointer", transition: "fill .16s" }}
               onClick={() => { if (busy || tested) return; setOn((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i]); playPlaceTopping(); }}
               onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !busy && !tested) { e.preventDefault(); setOn((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i]); } }}
@@ -767,20 +817,38 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
         {Array.from({ length: SEG }, (_, i) => (
           <circle key={i} cx={C.x + (C.r + 18) * Math.cos(rad(i * seg))} cy={C.y + (C.r + 18) * Math.sin(rad(i * seg))} r={5.5} fill="#f4b942" />
         ))}
+        </g>
         <circle cx={C.x} cy={C.y} r={30} fill="#241536" stroke="#f4b942" strokeWidth={4} />
-        <path d={`M${C.x} ${C.y - C.r - 40} l-17 30 h34 Z`} fill="#e2574c" stroke="#241536" strokeWidth={3} />
+        <path d={`M${C.x} ${C.y - C.r - 40} l-17 30 h34 Z`} fill="#e2574c" stroke="#241536" strokeWidth={3}
+              style={busy ? { transformBox: "fill-box", transformOrigin: "center", animation: "bw-wob .16s linear infinite" } : undefined} />
+        {tested ? Array.from({ length: 14 }, (_, i) => {
+          const a = (i / 14) * Math.PI * 2;
+          return (
+            <rect key={`c${i}`} x={C.x - 5} y={C.y - 5} width={10} height={10} rx={2}
+                  fill={["#f4b942", "#e2574c", "#3b82f6", "#22c55e"][i % 4]}
+                  style={{
+                    ["--tx" as never]: `${Math.cos(a) * (150 + (i % 3) * 40)}px`,
+                    ["--ty" as never]: `${Math.sin(a) * (120 + (i % 4) * 34) - 50}px`,
+                    animation: `bw-pop .85s ease-out ${i * 22}ms both`,
+                  } as React.CSSProperties} />
+          );
+        }) : null}
+        <style>{`@keyframes bw-whirl { to { transform: rotate(1080deg) } }
+@keyframes bw-wob { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(5deg) } }
+@keyframes bw-pop { from { transform: translate(0,0) scale(.3); opacity: 1 } to { transform: translate(var(--tx),var(--ty)) scale(1); opacity: 0 } }`}</style>
 
         {/* readout column */}
         <text x={640} y={306} fontSize={24} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>YOU HAVE BUILT</text>
-        <text x={640} y={378} fontSize={68} fontWeight={900} fill={built ? "#7CE38B" : "#f8fafc"}
-              style={{ fontVariantNumeric: "tabular-nums" }}>{on.length}/{SEG}</text>
+        <text x={640} y={372} fontSize={48} fontWeight={900} fill={built ? "#7CE38B" : on.length > need ? "#f87171" : "#f8fafc"}
+              opacity={on.length ? 1 : 0.4} style={{ fontVariantNumeric: "tabular-nums" }}>{on.length}/{SEG}</text>
         {on.length && reduced !== `${on.length}/${SEG}` ? (
-          <text x={640} y={422} fontSize={29} fontWeight={800} fill="#e9d8ff">which is {reduced}</text>
+          <text x={640} y={414} fontSize={28} fontWeight={800} fill="#e9d8ff">which is {reduced}</text>
         ) : null}
-        {built && !tested ? <text x={640} y={462} fontSize={27} fontWeight={900} fill="#7CE38B">✓ that is the target</text> : null}
+        {built && !tested ? <text x={640} y={452} fontSize={27} fontWeight={900} fill="#7CE38B">✓ that is the target</text> : null}
 
-        <Marla x={1096} y={548}
-               line={tested ? "See? Wheels behave." : EV ? "The record never lies." : "Build it to spec."} />
+        <Marla x={1140} y={556} />
+        <MarlaSays x={1064} y={470} tail={70}
+                   line={tested ? "See? Wheels behave." : EV ? "The record never lies." : "Build it to spec."} />
         {shown > 0 ? (
           <>
             <text x={640} y={508} fontSize={24} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>WHEN YOU SPIN IT</text>
@@ -797,7 +865,7 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
             </g>
           </>
         ) : (
-          <text x={640} y={508} fontSize={24} fontWeight={800} fill="#cbb8e6">
+          <text x={C.x} y={706} textAnchor="middle" fontSize={24} fontWeight={800} fill="#f1e8ff">
             {built ? "Now spin it and watch it behave." : "Tap sectors to paint them blue."}
           </text>
         )}

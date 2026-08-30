@@ -124,6 +124,7 @@ export function ConceptBeatsPlayer({
   onFinish,
   finishLabel = "Let's try! →",
   onBoardWidth,
+  onBeatChange,
 }: {
   beats: LessonTheoryBeat[];
   /** Immersive layout: the board fills the panel and the caption + dots +
@@ -150,6 +151,10 @@ export function ConceptBeatsPlayer({
   /** Reports the fitted board width (fill mode) so the panel chrome can clamp
    *  to the board's edges. */
   onBoardWidth?: (w: number) => void;
+  /** Reports the beat index whenever it changes, so the parent can gate
+   *  beat-scoped chrome — the 🗝️ teacher key must not float over a STORY
+   *  slide showing quiz answers for questions that are not on screen. */
+  onBeatChange?: (index: number) => void;
 }) {
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
@@ -226,6 +231,7 @@ export function ConceptBeatsPlayer({
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
   useEffect(() => { setIdx(0); }, [beats]);
+  useEffect(() => { onBeatChange?.(idx); }, [idx, onBeatChange]);
 
   const safeIdx = Math.min(idx, beats.length - 1);
   const beat = beats[safeIdx];
