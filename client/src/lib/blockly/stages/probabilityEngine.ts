@@ -132,3 +132,19 @@ export function spinAngle(hit: boolean, p: number, i: number): number {
   const blueArc = p * 360;
   return hit ? r * blueArc : blueArc + r * (360 - blueArc);
 }
+
+/** A run with an exact overall hit count whose OPENING is deliberately cold.
+ *
+ *  The Inspector's third case is an honest game that looks rigged early: a child
+ *  who accuses after twenty spins is wrong, and finding that out is the point of
+ *  the whole lesson. A plain shuffle cannot be trusted to produce that opening,
+ *  and a live random run cannot be trusted to produce it at all, so the two
+ *  halves are built separately and each shuffled within itself. The total is
+ *  exact, so the game really does have the rate it claims.
+ */
+export function coldOpening(n: number, hits: number, window: number, windowHits: number, seed: number): boolean[] {
+  const w = Math.min(window, n);
+  const head = scriptedSequence(w, Math.min(windowHits, w), seed);
+  const tail = scriptedSequence(n - w, Math.max(0, hits - windowHits), seed ^ 0x9e3779b9);
+  return [...head, ...tail];
+}

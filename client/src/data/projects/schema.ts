@@ -837,7 +837,7 @@ const ProbRound = z.object({
 
 const ProbabilityConfig = z
   .object({
-    scene: z.enum(["capDrop", "diceLab", "designer", "sealedBox", "twoCompanies"]),
+    scene: z.enum(["capDrop", "diceLab", "designer", "sealedBox", "twoCompanies", "inspector"]),
     orderText: z.string().max(140).optional(),
 
     /* capDrop , the bottle cap. The child taps to drop; `drops` is how many taps,
@@ -879,6 +879,18 @@ const ProbabilityConfig = z
     trials: z.number().int().positive().max(10000).optional(),
     blue: z.number().int().nonnegative().max(10000).optional(),
 
+    /* inspector , the child tests cabinets and COMMITS to a verdict. `truth` is
+       hidden from them and is what the call is scored against. */
+    cases: z.array(z.object({
+      name: z.string().min(1),
+      claim: z.number().min(0).max(1),
+      truth: z.number().min(0).max(1),
+      trials: z.number().int().positive(),
+      lesson: z.string().min(1),
+      confidentAt: z.number().int().positive(),
+      coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
+    })).optional(),
+
     /* twoCompanies , the final challenge. */
     claim: z.number().min(0).max(1).optional(),
     companies: z.array(z.object({
@@ -899,6 +911,19 @@ const ProbabilityConfig = z
       if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
     };
     if (c.scene === "capDrop") need(!!c.revealSet, "capDrop needs a revealSet, or the pivot never lands", "revealSet");
+    if (c.scene === "inspector") {
+      need(!!c.cases?.length, "inspector needs at least one case", "cases");
+      /* A cabinet whose truth sits just off its claim has no defensible verdict:
+         the child cannot be marked wrong for a call nobody could make. Each case
+         must be clearly honest (within 2pp) or clearly not (at least 5pp out). */
+      (c.cases ?? []).forEach((k, i) => {
+        const gap = Math.abs(k.truth - k.claim);
+        need(gap < 0.02 || gap >= 0.05,
+             `cases[${i}] "${k.name}" is ${(gap * 100).toFixed(1)}pp off its claim — too close to judge either way`, "cases");
+        need(Math.round(k.truth * k.trials) === k.truth * k.trials,
+             `cases[${i}] "${k.name}": truth x trials must be a whole number of wins`, "cases");
+      });
+    }
     if (c.scene === "sealedBox") {
       need(c.trials !== undefined && c.blue !== undefined, "sealedBox needs trials + blue", "trials");
       if (c.trials !== undefined && c.blue !== undefined) {

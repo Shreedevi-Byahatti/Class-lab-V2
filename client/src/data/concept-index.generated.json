@@ -562,51 +562,11 @@
         ]
       },
       {
-        "id": "predicting",
-        "conceptIds": [
-          "expected-frequency",
-          "evaluating-claims"
-        ]
-      },
-      {
-        "id": "lab-vary",
-        "conceptIds": [
-          "law-of-large-numbers"
-        ]
-      },
-      {
-        "id": "lab-converge",
-        "conceptIds": [
-          "law-of-large-numbers"
-        ]
-      },
-      {
-        "id": "check-2",
-        "conceptIds": [
-          "experimental-probability",
-          "expected-frequency",
-          "independence"
-        ]
-      },
-      {
-        "id": "sealed-box",
-        "conceptIds": [
-          "experimental-probability",
-          "evaluating-claims",
-          "law-of-large-numbers"
-        ]
-      },
-      {
-        "id": "the-booth",
-        "conceptIds": [
-          "expected-frequency"
-        ]
-      },
-      {
-        "id": "two-companies",
+        "id": "inspector",
         "conceptIds": [
           "evaluating-claims",
-          "experimental-probability"
+          "experimental-probability",
+          "law-of-large-numbers"
         ]
       },
       {

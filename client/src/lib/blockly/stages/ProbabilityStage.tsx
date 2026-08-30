@@ -11,15 +11,15 @@
  * shipped a 6-slice pizza under "4 kids share 1 pizza". A miscounted spinner
  * here would teach the reverse of the lesson.)
  */
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playDing, playOrderComplete, playPlaceTopping, playCrowdAww, preloadPuzzleSfx } from "@/lib/sfx";
 import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
-import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
+import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
 
 export type ProbabilityConfig = {
-  scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies";
+  scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies" | "inspector";
   orderText?: string;
   drops?: number;
   revealSet?: { trials: number; up: number };
@@ -38,6 +38,21 @@ export type ProbabilityConfig = {
   claim?: number;
   companies?: { name: string; rows: { plays: number; wins: number }[] }[];
   calibration?: number[];
+  /** inspector: the cabinets the child tests. `truth` is hidden from them, and
+   *  is what the verdict is scored against. `coldOpen` makes an HONEST cabinet
+   *  read far below its claim early, which is the trap the lesson turns on. */
+  cases?: {
+    name: string;
+    claim: number;
+    truth: number;
+    trials: number;
+    lesson: string;
+    /** Spins below which this cabinet cannot honestly be called either way. A
+     *  right answer reached on less than this is a GUESS, and the board says so
+     *  — otherwise it rewards luck in a lesson about evidence. */
+    confidentAt: number;
+    coldOpen?: { window: number; hits: number };
+  }[];
 };
 
 /** All no-ops: this is a direct-manipulation board, never a worker-driven one. */
@@ -1428,6 +1443,303 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
 
 /* ── placeholder scenes (built in order; see the plan's build order) ────────── */
 
+/* ── scene: inspector ───────────────────────────────────────────────────────
+ *  The child is the inspector. A cabinet claims a win rate; they spin it as
+ *  many times as they choose, and then they COMMIT to a verdict.
+ *
+ *  Every other board in this lesson is "press a button and watch numbers move" —
+ *  across five of them the child made exactly zero decisions, which is why none
+ *  of them taught anything. Here the decision IS the standard (7.SP.C.7b): how
+ *  much evidence do you need before you are willing to say so out loud. Calling
+ *  a game rigged after twenty spins gets you burned by case 3, and being burned
+ *  is the lesson. Nothing is asserted at the child; they find out.
+ */
+/** SVG <text> does not wrap, so a sentence longer than its panel is silently
+ *  clipped mid-word. Budgeted by character count at the sizes used here. */
+function wrapSvg(text: string, perLine: number): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const w of text.split(" ")) {
+    if (line && (line + " " + w).length > perLine) { out.push(line); line = w; }
+    else line = line ? line + " " + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
+  const cases = config.cases ?? [];
+  const [idx, setIdx] = useState(0);
+  const [spins, setSpins] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [verdicts, setVerdicts] = useState<{ ok: boolean; sure: boolean; spins: number; saidHonest: boolean }[]>([]);
+  const [called, setCalled] = useState<null | boolean>(null);
+  const raf = useRef<number | null>(null);
+  const guard = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (raf.current) cancelAnimationFrame(raf.current);
+    if (guard.current) window.clearTimeout(guard.current);
+  }, []);
+
+  const kase = cases[idx];
+  const N = kase?.trials ?? 400;
+
+  /* Deterministic, because the lesson has to land. Case 3 uses a cold opening:
+     an honest game that reads far below its claim for the first twenty spins. */
+  const seq = useMemo(() => {
+    if (!kase) return [];
+    const hits = Math.round(kase.truth * N);
+    const seed = hashSeed(`inspector:${kase.name}:${N}:${hits}`);
+    return kase.coldOpen
+      ? coldOpening(N, hits, kase.coldOpen.window, kase.coldOpen.hits, seed)
+      : scriptedSequence(N, hits, seed);
+  }, [kase, N]);
+
+  const wins = seq.slice(0, spins).filter(Boolean).length;
+  const rate = spins ? wins / spins : 0;
+  const claim = kase?.claim ?? 0.4;
+  const done = called !== null;
+  const lastCase = idx >= cases.length - 1;
+
+  const spin = (k: number) => {
+    if (busy || done || !kase) return;
+    const to = Math.min(N, spins + k);
+    if (to === spins) return;
+    if (k === 1) { setSpins(to); playPlaceTopping(); return; }
+    setBusy(true);
+    const from = spins, dur = Math.min(1400, 260 + k * 9), t0 = performance.now();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (raf.current) cancelAnimationFrame(raf.current);
+      if (guard.current) window.clearTimeout(guard.current);
+      setSpins(to); setBusy(false); playDing();
+    };
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur);
+      setSpins(Math.round(from + (to - from) * p));
+      if (p < 1) { raf.current = requestAnimationFrame(tick); return; }
+      finish();
+    };
+    raf.current = requestAnimationFrame(tick);
+    guard.current = window.setTimeout(finish, dur + 400);   // rAF stops in a hidden tab
+  };
+
+  const callIt = (saidHonest: boolean) => {
+    if (busy || done || !kase || spins === 0) return;
+    const truly = Math.abs(kase.truth - kase.claim) < 0.02;
+    const ok = saidHonest === truly;
+    const sure = spins >= kase.confidentAt;
+    setCalled(saidHonest);
+    setVerdicts((v) => [...v, { ok, sure, spins, saidHonest }]);
+    ok && sure ? playOrderComplete() : playCrowdAww();
+  };
+
+  const nextCase = () => {
+    if (lastCase) { onSolved(); return; }
+    setIdx((i) => i + 1); setSpins(0); setCalled(null);
+  };
+
+  if (!kase) return <ComingSoon scene="inspector" />;
+
+  const truly = Math.abs(kase.truth - kase.claim) < 0.02;
+  const last = verdicts[verdicts.length - 1];
+
+  /* ── the running-rate chart: the mathematical heart of the board ───────────
+     Every spin moves the measured rate; the claim is a fixed dashed line. A
+     rigged game's curve settles somewhere else and STAYS there. An honest one
+     that opened cold climbs back. That is the law of large numbers happening in
+     front of the child rather than being told to them. */
+  const CH = { x: 606, y: 150, w: 540, h: 300 };
+  const yTop = Math.max(0.02, Math.min(claim, rate || claim) - 0.22);
+  const yBot = Math.min(1, Math.max(claim, rate || claim) + 0.22);
+  const cy = (v: number) => CH.y + CH.h - ((v - yTop) / (yBot - yTop)) * CH.h;
+  const cx = (i: number) => CH.x + (i / Math.max(1, N)) * CH.w;
+  const path = (() => {
+    if (spins < 2) return "";
+    const step = Math.max(1, Math.floor(spins / 240));
+    let d = "", run = 0;
+    for (let i = 0; i < spins; i++) {
+      if (seq[i]) run++;
+      if (i % step && i !== spins - 1) continue;
+      if (i < 2) continue;
+      d += `${d ? "L" : "M"}${cx(i).toFixed(1)} ${cy(run / (i + 1)).toFixed(1)} `;
+    }
+    return d;
+  })();
+
+  const actions = done ? (
+    <>
+      <span className="font-extrabold text-center"
+            style={{ fontSize: 15, color: !last?.ok ? "#b91c1c" : last.sure ? PB.good : PB.warn, maxWidth: 470 }}>
+        {!last?.ok ? "That verdict does not hold ✗" : last.sure ? "Verdict stands ✓" : "Right call, thin evidence ?"}
+      </span>
+      <button type="button" onClick={nextCase}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        {lastCase ? "Close the file ✓" : "Next cabinet →"}
+      </button>
+    </>
+  ) : (
+    <>
+      {[1, 10, 50].map((k) => (
+        <button key={k} type="button" onClick={() => spin(k)} disabled={busy || spins >= N}
+          className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+          style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
+          {k === 1 ? "Spin once" : `Spin ${k}`}
+        </button>
+      ))}
+      <span style={{ width: 14 }} />
+      <button type="button" onClick={() => callIt(true)} disabled={busy || spins === 0}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+        style={{ background: PB.good, color: "#fff", padding: "11px 20px", fontSize: 15, border: "none" }}>
+        The claim checks out
+      </button>
+      <button type="button" onClick={() => callIt(false)} disabled={busy || spins === 0}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+        style={{ background: "#b91c1c", color: "#fff", padding: "11px 20px", fontSize: 15, border: "none" }}>
+        The claim does not hold
+      </button>
+    </>
+  );
+
+  return (
+    <SceneShell orderText={config.orderText} actions={actions}>
+      <BoardFrame w={1200} h={720} label={`inspecting ${kase.name}, which claims ${Math.round(claim * 100)} percent`}>
+        <rect x={0} y={0} width={1200} height={720} fill="#101728" />
+        <rect x={0} y={0} width={1200} height={720} fill="url(#insp-floor)" opacity={0.5} />
+        <defs>
+          <linearGradient id="insp-floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e2a44" /><stop offset="100%" stopColor="#0b1120" />
+          </linearGradient>
+        </defs>
+
+        {/* case progress */}
+        {cases.map((c, i) => (
+          <g key={c.name}>
+            <circle cx={60 + i * 34} cy={44} r={12}
+                    fill={i < verdicts.length ? (!verdicts[i].ok ? "#b91c1c" : verdicts[i].sure ? PB.good : PB.warn) : i === idx ? PB.blue : "#33415a"} />
+            {i < verdicts.length ? (
+              <text x={60 + i * 34} y={51} textAnchor="middle" fontSize={16} fontWeight={900} fill="#fff">
+                {!verdicts[i].ok ? "✗" : verdicts[i].sure ? "✓" : "?"}
+              </text>
+            ) : null}
+          </g>
+        ))}
+        <text x={60 + cases.length * 34 + 12} y={51} fontSize={23} fontWeight={800} fill="#94a3b8">
+          cabinet {idx + 1} of {cases.length}
+        </text>
+
+        {/* ── the cabinet ─────────────────────────────────────────────── */}
+        <rect x={62} y={96} width={470} height={470} rx={26} fill="#243149" stroke="#0b1120" strokeWidth={7} />
+        <rect x={86} y={120} width={422} height={92} rx={14} fill={PB.warn} />
+        <text x={297} y={158} textAnchor="middle" fontSize={26} fontWeight={900} fill="#3b2503">{kase.name}</text>
+        <text x={297} y={193} textAnchor="middle" fontSize={30} fontWeight={900} fill="#3b2503">
+          “WIN {Math.round(claim * 100)}% OF SPINS”
+        </text>
+
+        {/* the screen: the most recent result, big */}
+        <rect x={104} y={238} width={386} height={196} rx={16} fill="#070d1a" stroke="#0b1120" strokeWidth={5} />
+        {spins === 0 ? (
+          <text x={297} y={348} textAnchor="middle" fontSize={26} fontWeight={800} fill="#64748b">press a spin button</text>
+        ) : (
+          <g key={spins}>
+            <text x={297} y={330} textAnchor="middle" fontSize={64} fontWeight={900}
+                  fill={seq[spins - 1] ? PB.warn : "#475569"} style={{ animation: "insp-pop .26s both" }}>
+              {seq[spins - 1] ? "WIN" : "NO WIN"}
+            </text>
+            <text x={297} y={382} textAnchor="middle" fontSize={25} fontWeight={800} fill="#64748b">
+              spin {spins.toLocaleString()} of {N.toLocaleString()}
+            </text>
+          </g>
+        )}
+
+        {/* the last 24 results, so a spin visibly DID something */}
+        {seq.slice(Math.max(0, spins - 24), spins).map((hit, i) => (
+          <circle key={`${spins}-${i}`} cx={122 + i * 15.6} cy={470} r={6.2}
+                  fill={hit ? PB.warn : "#3d4a63"} />
+        ))}
+        <text x={297} y={514} textAnchor="middle" fontSize={23} fontWeight={800} fill="#64748b">the last 24 spins</text>
+
+        {/* ── the evidence ────────────────────────────────────────────── */}
+        <text x={606} y={118} fontSize={25} fontWeight={900} fill="#94a3b8" letterSpacing={0.6}>THE EVIDENCE</text>
+        <text x={1146} y={118} textAnchor="end" fontSize={34} fontWeight={900} fill="#f8fafc" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {wins.toLocaleString()} / {spins.toLocaleString()}
+        </text>
+
+        {/* chart frame + claim line */}
+        <rect x={CH.x} y={CH.y} width={CH.w} height={CH.h} rx={12} fill="#0b1220" stroke="#243149" strokeWidth={3} />
+        <line x1={CH.x} y1={cy(claim)} x2={CH.x + CH.w} y2={cy(claim)} stroke={PB.warn} strokeWidth={3} strokeDasharray="9 7" />
+        <text x={CH.x + CH.w - 8} y={cy(claim) - 12} textAnchor="end" fontSize={23} fontWeight={900} fill={PB.warn}>
+          claimed {Math.round(claim * 100)}%
+        </text>
+        {done && !truly ? (
+          <>
+            <line x1={CH.x} y1={cy(kase.truth)} x2={CH.x + CH.w} y2={cy(kase.truth)}
+                  stroke="#f87171" strokeWidth={3} />
+            <text x={CH.x + 10} y={cy(kase.truth) + (kase.truth > claim ? 30 : -12)} fontSize={23} fontWeight={900} fill="#f87171">
+              really {Math.round(kase.truth * 100)}%
+            </text>
+          </>
+        ) : null}
+        {done && truly ? (
+          <text x={CH.x + CH.w - 8} y={cy(claim) + 30} textAnchor="end" fontSize={23} fontWeight={900} fill={PB.good}>
+            and that is the truth
+          </text>
+        ) : null}
+        {path ? <path d={path} fill="none" stroke={PB.blue} strokeWidth={4} strokeLinejoin="round" /> : null}
+        {spins > 1 ? (
+          <>
+            <circle cx={cx(spins - 1)} cy={cy(rate)} r={8} fill="#fff" stroke={PB.blue} strokeWidth={4} />
+            {!done ? (
+              <text x={Math.min(cx(spins - 1) + 14, CH.x + CH.w - 96)} y={cy(rate) - 16} fontSize={26} fontWeight={900} fill="#fff">
+                {(rate * 100).toFixed(1)}%
+              </text>
+            ) : null}
+          </>
+        ) : null}
+        <text x={CH.x} y={CH.y + CH.h + 26} fontSize={23} fontWeight={800} fill="#64748b">0 spins</text>
+        <text x={CH.x + CH.w} y={CH.y + CH.h + 26} textAnchor="end" fontSize={23} fontWeight={800} fill="#64748b">
+          {N.toLocaleString()} spins
+        </text>
+
+        {/* ── the verdict ─────────────────────────────────────────────── */}
+        {done ? (
+          <g style={{ animation: "insp-pop .3s both" }}>
+            {(() => {
+              /* THREE outcomes, not two. A right call made on forty spins is a
+               * guess that happened to land, and calling it simply "right" would
+               * teach the exact habit this lesson exists to break. */
+              const tone = !last?.ok ? { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "You were wrong." }
+                : last.sure ? { bg: "#052e1a", ed: PB.good, tx: PB.good, head: "Verdict stands." }
+                : { bg: "#3d2a06", ed: PB.warn, tx: "#fcd34d", head: "Right call. Not enough evidence." };
+              return (
+                <>
+                  <rect x={606} y={496} width={540} height={198} rx={16} fill={tone.bg} stroke={tone.ed} strokeWidth={4} />
+                  <text x={630} y={534} fontSize={27} fontWeight={900} fill={tone.tx}>{tone.head}</text>
+                  <text x={630} y={570} fontSize={24} fontWeight={800} fill="#e2e8f0">
+                    {truly ? `It really is ${Math.round(kase.truth * 100)}%.` : `It is really ${Math.round(kase.truth * 100)}%, not ${Math.round(claim * 100)}%.`}
+                  </text>
+                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${last && !last.sure ? ". On this cabinet that is a guess." : "."}`, 46)
+                    .map((ln, i) => (
+                      <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
+                    ))}
+                  {wrapSvg(kase.lesson, 50).map((ln, i) => (
+                    <text key={`l${i}`} x={630} y={658 + i * 24} fontSize={22} fontWeight={800} fill="#cbd5e1">{ln}</text>
+                  ))}
+                </>
+              );
+            })()}
+          </g>
+        ) : null}
+        <style>{`@keyframes insp-pop { 0% { opacity:0; transform: translateY(7px) } 100% { opacity:1; transform:none } }`}</style>
+      </BoardFrame>
+    </SceneShell>
+  );
+}
+
 function ComingSoon({ scene }: { scene: string }) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center px-8" style={{ background: PB.board }}>
@@ -1478,6 +1790,8 @@ export const ProbabilityStage = forwardRef<MazeStageRef, { config: ProbabilityCo
           <DesignerScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "sealedBox" ? (
           <SealedBoxScene key={resetKey} config={config} onSolved={solve} />
+        ) : config.scene === "inspector" ? (
+          <InspectorScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "twoCompanies" ? (
           <TwoCompaniesScene key={resetKey} config={config} onSolved={solve} />
         ) : (
