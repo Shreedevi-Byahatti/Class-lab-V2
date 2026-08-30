@@ -1768,35 +1768,47 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
   const [rolls, setRolls] = useState(0);
   const [busy, setBusy] = useState(false);
   const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);
+  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);   // unmount mid-race
 
   const winner = SUMS.find((s) => pos[s] >= TO_WIN) ?? null;
   const done = winner !== null;
 
-  const step = () => {
-    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
-    setRoll([a, b]); setRolls((r) => r + 1);
-    setPos((p) => (SUMS.some((s) => p[s] >= TO_WIN) ? p : { ...p, [a + b]: p[a + b] + 1 }));
+  /* The positions are mirrored into a ref because the race loop has to know,
+   * synchronously, whether the previous roll already ended it. The first version
+   * did that check INSIDE a setPos updater and called clearInterval, setBusy and
+   * the win sound from in there — React runs updaters twice under StrictMode, so
+   * the sound double-fired and state was being set during render; and because
+   * step() ran unconditionally afterwards, one extra roll always landed after a
+   * climber had already reached the top. */
+  const posRef = useRef(pos);
+  useEffect(() => { posRef.current = pos; }, [pos]);
+
+  const stopTimer = () => {
+    if (timer.current) { window.clearInterval(timer.current); timer.current = null; }
   };
+
+  /** Rolls once. Returns true if THIS roll finished the race. */
+  const step = (): boolean => {
+    if (SUMS.some((s) => posRef.current[s] >= TO_WIN)) return true;
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    const next = { ...posRef.current, [a + b]: posRef.current[a + b] + 1 };
+    posRef.current = next;
+    setRoll([a, b]); setRolls((r) => r + 1); setPos(next);
+    return SUMS.some((s) => next[s] >= TO_WIN);
+  };
+
+  const finish = () => { stopTimer(); setBusy(false); playOrderComplete(); };
+
+  const rollOnce = () => { if (!busy && !done && pick !== null && step()) playOrderComplete(); };
 
   const go = (fast: boolean) => {
     if (busy || done || pick === null) return;
     setBusy(true);
     /* 260ms is inside the 4-8 events/second a person can actually follow; the
        "run it out" speed is faster but still visible, never a blur. */
-    timer.current = window.setInterval(() => {
-      setPos((p) => {
-        if (SUMS.some((s) => p[s] >= TO_WIN)) {
-          if (timer.current) window.clearInterval(timer.current);
-          setBusy(false); playOrderComplete();
-          return p;
-        }
-        return p;
-      });
-      step();
-    }, fast ? 70 : 260);
+    timer.current = window.setInterval(() => { if (step()) finish(); }, fast ? 70 : 260);
   };
-  const stop = () => { if (timer.current) window.clearInterval(timer.current); setBusy(false); };
+  const stop = () => { stopTimer(); setBusy(false); };
 
   const LANE_W = 92, X0 = 96, TOP = 150, BOT = 566;
   const laneX = (i: number) => X0 + i * LANE_W;
@@ -1828,7 +1840,7 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
       <span className="font-extrabold" style={{ fontSize: 14, color: PB.sub, alignSelf: "center" }}>
         backing <strong style={{ color: PB.blue, fontSize: 17 }}>{pick}</strong> · {rolls} rolls
       </span>
-      <button type="button" onClick={step}
+      <button type="button" onClick={rollOnce}
         className="rounded-2xl font-extrabold press-bounce"
         style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
         Roll once
