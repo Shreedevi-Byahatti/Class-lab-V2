@@ -878,7 +878,7 @@
     {
       "id": "probability-claims-g7",
       "title": "Is This Coin Lying to You?",
-      "subtitle": "Work out what should happen, run the experiment to see what actually happens, then use the gap to judge whether a company's claim is telling the truth.",
+      "subtitle": "Count what should happen, measure what does, and judge whether a claim is telling the truth.",
       "ageBand": "7",
       "estimatedMinutes": 45,
       "thumbnail": null,

@@ -1,7 +1,7 @@
 /**
  * ProbabilityStage — the G7 "Is This Coin Lying to You?" board.
  *
- * One scene router, five direct-manipulation scenes, no Blockly. Modelled on
+ * One scene router, two direct-manipulation scenes, no Blockly. Modelled on
  * PizzaStage: the maths lessons in this repo carry no toolbox and no blocks, so
  * the StageHandlers are no-ops and nothing here is ever driven by the worker.
  *
@@ -463,11 +463,11 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
 
         {/* ── the evidence ────────────────────────────────────────────── */}
         <Marla x={132} y={630} k={0.7} />
-        <MarlaSays x={330} y={630} tail={-160}
+        <MarlaSays x={330} y={630} tail={-160} w={300}
                    line={!done ? "Your badge now. Your call."
                      : last?.ok && last.supported ? "Good call, inspector."
-                     : last?.supported ? "Fair read. Keep spinning next time."
-                     : "The evidence disagrees. Look again."} />
+                     : last?.supported ? "Fair call. It hid well."
+                     : "Your evidence disagrees."} />
         <text x={606} y={118} fontSize={25} fontWeight={900} fill="#94a3b8" letterSpacing={0.6}>THE EVIDENCE</text>
         <text x={1146} y={118} textAnchor="end" fontSize={34} fontWeight={900} fill="#f8fafc" style={{ fontVariantNumeric: "tabular-nums" }}>
           {spins > 0 ? `${wins.toLocaleString()} / ${spins.toLocaleString()}` : "·"}
@@ -524,7 +524,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                   Gap: {Math.abs(rate - claim) < 0.0005 ? "none" : `${(Math.abs(rate - claim) * 100).toFixed(1)} points`} · {spins.toLocaleString()} spins used
                 </text>
                 <text x={630} y={654} fontSize={22} fontWeight={800} fill="#94a3b8">
-                  Could an honest wheel miss by this much?
+                  Could an honest game miss by this much?
                 </text>
               </>
             ) : (
@@ -557,16 +557,28 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                   <text x={630} y={570} fontSize={24} fontWeight={800} fill="#e2e8f0">
                     {truly ? `It really is ${Math.round(kase.truth * 100)}%.` : `It is really ${Math.round(kase.truth * 100)}%, not ${Math.round(claim * 100)}%.`}
                   </text>
-                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${
-                    last && !last.ok && last.supported ? ", and they honestly pointed that way. Spin further and it turns."
-                    : last && !last.supported ? ", which was not enough to say that."
-                    : "."}`, 40)
-                    .map((ln, i) => (
-                      <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
-                    ))}
-                  {wrapSvg(kase.lesson, 50).map((ln, i) => (
-                    <text key={`l${i}`} x={630} y={658 + i * 24} fontSize={22} fontWeight={800} fill="#cbd5e1">{ln}</text>
-                  ))}
+                  {(() => {
+                    /* Both blocks wrap; a fixed start for the lesson line collided
+                     * with a three-line decided line (garbled overprint, caught on
+                     * the c4 verdict shot). The lesson line now starts under
+                     * however many lines the decided line took, and both strings
+                     * are budgeted to end above the panel's 694 bottom. */
+                    const decided = wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${
+                      last && !last.ok && last.supported ? ", and they pointed that way. More spins turn it."
+                      : last && !last.supported ? ", which was not enough to say that."
+                      : "."}`, 42);
+                    const lessonY = 604 + decided.length * 26 + 8;
+                    return (
+                      <>
+                        {decided.map((ln, i) => (
+                          <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
+                        ))}
+                        {wrapSvg(kase.lesson, 44).map((ln, i) => (
+                          <text key={`l${i}`} x={630} y={lessonY + i * 22} fontSize={21} fontWeight={800} fill="#cbd5e1">{ln}</text>
+                        ))}
+                      </>
+                    );
+                  })()}
                 </>
               );
             })()}

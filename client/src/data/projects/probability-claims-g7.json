@@ -1,7 +1,7 @@
 {
   "id": "probability-claims-g7",
   "title": "Is This Coin Lying to You?",
-  "subtitle": "Work out what should happen, run the experiment to see what actually happens, then use the gap to judge whether a company's claim is telling the truth.",
+  "subtitle": "Count what should happen, measure what does, and judge whether a claim is telling the truth.",
   "ageBand": "7",
   "estimatedMinutes": 45,
   "stage": "probability",
@@ -137,8 +137,7 @@
                 "Every game there is a chance machine",
                 "Marla, the fair's inspector, is retiring",
                 "Earn her badge. Then come back for this coin."
-              ],
-              "diagram": "prob-objectives"
+              ]
             }
           }
         ]
@@ -217,7 +216,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Place two fair-and-fairground statements on the 0-to-1 scale.",
+      "instructions": "Place two statements, one from the match and one from the fair, on the 0-to-1 scale.",
       "theory": {
         "title": "The 0-to-1 scale",
         "body": "Where things sit between impossible and certain.",
@@ -234,7 +233,7 @@
             "type": "unplugged",
             "interaction": "prob-scale-drag",
             "say": "Drag the marker to where you think each one belongs, then press Place it.",
-            "teacherNote": "If a student puts \"snow in Miami\" at exactly 0, ask whether it is impossible or just extremely unlikely. Ask. Do not correct. That distinction is the first genuinely sophisticated idea of the day."
+            "teacherNote": "If a student puts the giant bear at exactly 0, do not correct them. Ask: has anyone EVER won it? Rare is not impossible, and finding that edge themselves is the point."
           },
           {
             "type": "concept",
@@ -250,7 +249,7 @@
         "theoretical-probability",
         "equally-likely"
       ],
-      "teacherNote": "Two hands-on panels back to back. Let them drag and tap without commentary. The fraction building itself as they tap sectors is the whole teaching moment, and narrating over it spoils it."
+      "teacherNote": "One hands-on panel: two statements dragged onto the 0-to-1 line. Let them place without commentary; the panel coaches every miss itself."
     },
     {
       "id": "build-spinner",
@@ -322,7 +321,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Four checks on counting, the 0-to-1 scale, and the complement.",
+      "instructions": "Five checks on counting, the 0-to-1 scale, and the complement.",
       "conceptIds": [
         "theoretical-probability",
         "equally-likely"
@@ -333,7 +332,7 @@
             "type": "concept",
             "explainer": {
               "term": "🔍 Evidence Check",
-              "text": "Four questions on what you can work out by counting, before anything spins.",
+              "text": "Five questions on what you can work out by counting, before anything spins.",
               "diagram": "prob-count-divide"
             }
           },
@@ -366,7 +365,7 @@
             "options": [
               {
                 "label": "3/10",
-                "feedback": "That is red itself."
+                "feedback": "That is plush itself."
               },
               {
                 "label": "10/3",
@@ -397,7 +396,7 @@
               },
               {
                 "label": "1/4",
-                "feedback": "4 is the number of reds, not the number of balls."
+                "feedback": "4 is the number of reds, not the number of ducks."
               },
               {
                 "label": "1/2",
@@ -485,7 +484,7 @@
           }
         ],
         "title": "Evidence Check",
-        "body": "Four checks on what you can work out by counting, before anything has happened."
+        "body": "Five checks on what counting alone can tell you."
       },
       "teacherKey": {
         "teaches": "A probability is favorable outcomes over equally likely outcomes, and it can never exceed 1."
@@ -505,10 +504,10 @@
         "beats": [
           {
             "type": "story",
-            "caption": "**Catch.** Marla tosses you a bottle cap: two ways it can land.",
+            "caption": "**Catch.** Marla flips you a bottle cap over her desk of record books.",
             "say": "Wheels are honest because you built them, she says. Most things are not built. So what is the chance this lands open-side up?",
             "image": "/tiny/prob/cap-table.jpg",
-            "imageDescription": "A bottle cap on a classroom table, a hand just above it having let go, open side up."
+            "imageDescription": "A hand releasing a bottle cap over a worn wooden desk covered in spiral record books, warm evening light."
           },
           {
             "type": "question",
@@ -555,7 +554,7 @@
               "caption": "A real cap, really dropped"
             },
             "caption": "**14 up out of 40.** Marla nods: two outcomes never meant two equal outcomes.",
-            "say": "Two outcomes never meant two equal outcomes."
+            "say": "She has dropped this cap a thousand times. It has never gone fifty-fifty."
           },
           {
             "type": "concept",
@@ -612,8 +611,8 @@
           {
             "type": "story",
             "image": "/tiny/prob/sealed-box.jpg",
-            "imageDescription": "A taped cardboard box with a crank handle on its side, on a workbench.",
-            "caption": "**Marla wheels one out of the back room. Its sign is gone.**",
+            "imageDescription": "A taped cardboard crate with a crank on its side, on a wooden table, a hand reaching for the crank.",
+            "caption": "**Marla hauls a taped crate out of the back room.** The wheel inside lost its sign.",
             "say": "Nobody remembers what it pays. But her record book does: blue won 150 of its last 600 spins."
           },
           {
@@ -639,7 +638,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Three checks on predicting how many, and the one thing randomness never does.",
+      "instructions": "Four fair checks, then two from beyond the fair.",
       "conceptIds": [
         "expected-frequency",
         "independence",
@@ -650,14 +649,13 @@
       },
       "theory": {
         "title": "Evidence Check",
-        "body": "Three checks on measuring and predicting.",
+        "body": "Four fair checks, then two from beyond the fair.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "🔍 Evidence Check",
-              "text": "Three fair questions, then two from beyond the fair. The maths travels.",
-              "diagram": "prob-expected"
+              "text": "Four fair questions, then two from beyond the fair. The maths travels."
             }
           },
           {
@@ -691,7 +689,7 @@
               "fromTask": "the-cap",
               "fromBeat": 1
             },
-            "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after."
+            "teacherNote": "Most will have committed to 1/2 back at the cap. Do not rescue them: the recall shows their own words, and the gap between 1/2 and 14-of-40 is the teaching moment."
           },
           {
             "type": "concept",
@@ -700,7 +698,7 @@
               "text": "The dice booth pays on the SUM of two dice. 36 equally likely pairs, eleven possible sums.",
               "points": [
                 "Some sums can be made more ways than others",
-                "1+6, 2+5, 3+4, 4+3, 5+2, 6+1 all make 7",
+                "Count the pairs in the picture yourself",
                 "Only 6+6 makes 12"
               ],
               "diagram": "prob-counted-truth"
@@ -731,7 +729,7 @@
           },
           {
             "type": "question",
-            "caption": "The GLIMMER cabinet claims a win on 15% of spins. You watch 200 spins. About how many wins?",
+            "caption": "A cabinet called GLIMMER claims a win on 15% of spins. You watch 200 spins. About how many wins?",
             "options": [
               {
                 "label": "About 30",
@@ -751,6 +749,29 @@
               }
             ],
             "reveal": "0.15 x 200 = **30**. About 30, never exactly 30."
+          },
+          {
+            "type": "question",
+            "caption": "Marla's record said blue won 150 of 600 spins. As a fraction in simplest form, that is:",
+            "options": [
+              {
+                "label": "1/4",
+                "correct": true
+              },
+              {
+                "label": "150/600",
+                "feedback": "True, but not simplest. Divide top and bottom by 150."
+              },
+              {
+                "label": "1/6",
+                "feedback": "That would be 100 of 600."
+              },
+              {
+                "label": "1/3",
+                "feedback": "That would be 200 of 600."
+              }
+            ],
+            "reveal": "150 of 600 = **1/4**. That is why the rebuilt wheel needed 3 of its 12 sectors blue."
           },
           {
             "type": "question",
@@ -798,29 +819,6 @@
             ],
             "reveal": "The coin has no memory. Six heads running is unusual, about once in 64 tries, and it changes **nothing** about the next flip.",
             "teacherNote": "If this comes back wrong, stop. Ask \"how would the coin know?\" and wait. This error costs people money for life."
-          },
-          {
-            "type": "question",
-            "caption": "Marla's record said blue won 150 of 600 spins. As a fraction in simplest form, that is:",
-            "options": [
-              {
-                "label": "1/4",
-                "correct": true
-              },
-              {
-                "label": "150/600",
-                "feedback": "True, but not simplest. Divide top and bottom by 150."
-              },
-              {
-                "label": "1/6",
-                "feedback": "That would be 100 of 600."
-              },
-              {
-                "label": "1/3",
-                "feedback": "That would be 200 of 600."
-              }
-            ],
-            "reveal": "150 of 600 = **1/4**. That is why the rebuilt wheel needed 3 of its 12 sectors blue."
           }
         ]
       }
@@ -888,8 +886,8 @@
             "type": "story",
             "image": "/tiny/prob/cousin-arcade.jpg",
             "imageDescription": "A boy holding folded cash in an arcade, deciding which machine to spend it on.",
-            "caption": "**Licence earned. Badge on.**",
-            "say": "Marla retires for the evening. Four cabinets claim their odds, and the verdicts are yours now."
+            "caption": "**The arcade is packed, and money is on the line.**",
+            "say": "Marla hangs up her badge. It is yours now, and every claim in here is yours to judge."
           },
           {
             "type": "concept",
@@ -1019,11 +1017,22 @@
           {
             "type": "cliffhanger",
             "caption": "LUCKY STAR really does pay out on 40% of spins. What is the chance you win **twice in a row**?",
-            "say": "You counted 6 ways out of 36 for two dice, so why not two spins? Because those 36 were equally likely, and a 40% spin is not. Counting will not do this one. Next time you get the tool that will.",
+            "say": "You saw all 36 pairs two dice can make, and those were equally likely. A 40% spin is not, so counting will not do this one. Next time you get the tool that will.",
             "figure": {
-              "kind": "probObject",
-              "object": "coinAndDie",
-              "label": "Heads AND a 6. What are the chances?"
+              "kind": "dataTable",
+              "cols": [
+                "Spin 1",
+                "Spin 2",
+                "Both in a row"
+              ],
+              "rows": [
+                [
+                  "40%",
+                  "40%",
+                  "?"
+                ]
+              ],
+              "caption": "Next time: the tool for AND"
             }
           }
         ]

@@ -395,18 +395,11 @@ export function CountDivideDiagram() {
   );
 }
 
-/* ─── INTENTIONALLY UNUSED, as of the 2026-08-30 rebuild ──────────────────────
- *  Four diagrams below are registered but referenced by no beat. That pattern is
- *  what misled a whole review round — five orphans here were read as evidence of
- *  content silently cut, and they were — so the reasons are written down:
- *
- *    prob-the-gap     its TEXT survived; the two points now sit on prob-symmetry,
- *                     which already shows the gap instead of asserting it.
- *    prob-feeling     no mathematics on it at all: a dashed cloud and a box.
- *    prob-ruler       restated the data table it sat directly beneath.
- *    prob-combine     busts a misconception this lesson never raises.
- *
- *  Keep or delete on purpose. Do NOT read them as a cut that needs restoring.
+/* ─── USAGE NOTE, kept honest (updated 2026-08-30 late) ──────────────────────
+ *  prob-the-gap IS used (the inspector level brief). Currently unused:
+ *  prob-feeling, prob-ruler, prob-combine, prob-two-errors, prob-expected,
+ *  prob-converge — kept as a bench for future lessons. Re-check with a grep of
+ *  the lesson JSONs before trusting this list; it has gone stale once already.
  * ──────────────────────────────────────────────────────────────────────────── */
 
 /* ─── 3 · trial · outcome · event ────────────────────────────────────────── */
@@ -1008,7 +1001,7 @@ export function CountedTruthDiagram() {
           </text>
         </g>
         <g style={fx("ld-rise", 0.8)}>
-          <Takeaway cx={W / 2} y={H - 6}>Nobody told you that. You counted it.</Takeaway>
+          <Takeaway cx={W / 2} y={H - 6}>Six ways for 7, one for 12. Count them yourself.</Takeaway>
         </g>
       </svg>
     </Frame>
