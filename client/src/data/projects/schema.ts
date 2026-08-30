@@ -887,7 +887,6 @@ const ProbabilityConfig = z
       truth: z.number().min(0).max(1),
       trials: z.number().int().positive(),
       lesson: z.string().min(1),
-      confidentAt: z.number().int().positive(),
       coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
     })).optional(),
 

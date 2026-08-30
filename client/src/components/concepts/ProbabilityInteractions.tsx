@@ -192,13 +192,17 @@ function CountSectorsPanel({ onDone }: { onDone: () => void }) {
       setCoach("That one is not blue — but it still counts as a sector you COULD land on.");
       return;
     }
-    setHit((prev) => {
-      if (prev.includes(i)) return prev;
-      const next = [...prev, i];
-      if (next.length === 3) { setCoach("Three blue sectors out of eight. That is 3/8."); onDone(); }
-      else setCoach(`${next.length} of the blue sectors found.`);
-      return next;
-    });
+    /* setCoach and onDone used to be called from INSIDE this updater. React runs
+     * updaters twice under StrictMode, and onDone() reaches into the parent, so
+     * completing the panel logged "Cannot update a component while rendering a
+     * different component". Same defect class as the race loop. The next state is
+     * computed first, then the effects run in the event handler where they
+     * belong. */
+    if (hit.includes(i)) return;
+    const next = [...hit, i];
+    setHit(next);
+    if (next.length === 3) { setCoach("Three blue sectors out of eight. That is 3/8."); onDone(); }
+    else setCoach(`${next.length} of the blue sectors found.`);
   };
 
   return (

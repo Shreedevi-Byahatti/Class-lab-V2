@@ -148,3 +148,25 @@ export function coldOpening(n: number, hits: number, window: number, windowHits:
   const tail = scriptedSequence(n - w, Math.max(0, hits - windowHits), seed ^ 0x9e3779b9);
   return [...head, ...tail];
 }
+
+/** 95% Wilson score interval for `k` successes in `n` trials.
+ *
+ *  The Inspector used to grade a verdict on a hand-authored spin count
+ *  (`confidentAt`), which never looked at what the child had actually seen. That
+ *  produced two opposite lies: it called a correct accusation "a guess" when the
+ *  evidence was overwhelming (2 of 20 against a 40% claim, p = 0.004), and it
+ *  called a careful reader "wrong" for saying a cabinet looked honest when their
+ *  own 300 spins could not reject the claim (23% against 25%, p = 0.47).
+ *
+ *  The interval is the right object: if the claim sits inside it, this evidence
+ *  cannot reject the claim, and "the claim checks out" is the supported call.
+ *  Wilson rather than the normal approximation because n is small early on and
+ *  p sits near the tails on the rigged cabinets. */
+export function wilson95(k: number, n: number): [number, number] {
+  if (n <= 0) return [0, 1];
+  const z = 1.959964, p = k / n;
+  const d = 1 + (z * z) / n;
+  const centre = p + (z * z) / (2 * n);
+  const halfWidth = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
+  return [Math.max(0, (centre - halfWidth) / d), Math.min(1, (centre + halfWidth) / d)];
+}

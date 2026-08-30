@@ -16,7 +16,7 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playDing, playOrderComplete, playPlaceTopping, playCrowdAww, preloadPuzzleSfx } from "@/lib/sfx";
 import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
-import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
+import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, wilson95, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
 
 export type ProbabilityConfig = {
   scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies" | "inspector" | "race" | "buildSpinner";
@@ -47,10 +47,6 @@ export type ProbabilityConfig = {
     truth: number;
     trials: number;
     lesson: string;
-    /** Spins below which this cabinet cannot honestly be called either way. A
-     *  right answer reached on less than this is a GUESS, and the board says so
-     *  — otherwise it rewards luck in a lesson about evidence. */
-    confidentAt: number;
     coldOpen?: { window: number; hits: number };
   }[];
   /** race: steps to the summit. */
@@ -311,7 +307,11 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   const [falling, setFalling] = useState(false);
   const [showBig, setShowBig] = useState(false);
   const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const reveal = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    if (reveal.current) window.clearTimeout(reveal.current);   // the 700ms 40-drop reveal
+  }, []);
 
   const results = CAP_DROPS.slice(0, done);
   const up = results.filter(Boolean).length;
@@ -324,15 +324,18 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     playDing();
     timer.current = window.setTimeout(() => {
       setFalling(false);
-      setDone((d) => {
-        const next = d + 1;
-        if (next >= total) {
-          // The 40-drop set lands a beat after the child's own ten, so their
-          // small sample is corroborated rather than overruled.
-          timer.current = window.setTimeout(() => setShowBig(true), 700);
-        }
-        return next;
-      });
+      /* The reveal timer used to be scheduled from INSIDE this setDone updater.
+       * StrictMode double-invokes updaters, so two timers were created and
+       * `timer.current` kept only the second — the first escaped the unmount
+       * cleanup. Same defect class as the race loop and the sector panel. The
+       * next value is computed here, in the handler, and the updater is pure. */
+      const next = done + 1;
+      setDone(next);
+      if (next >= total) {
+        // The 40-drop set lands a beat after the child's own ten, so their
+        // small sample is corroborated rather than overruled.
+        reveal.current = window.setTimeout(() => setShowBig(true), 700);
+      }
     }, 420);
   };
 
@@ -348,8 +351,14 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     </button>
   ) : (
     <>
+      {/* This used to read "…that is 40%. Two outcomes, and not a 50-50 split."
+        * CAP_DROPS always gives 4 up in 10, and 4 in 10 is entirely ordinary for
+        * a fair 50-50 process (two-sided p = 0.75). So the board asserted, from
+        * ten trials, exactly the conclusion this lesson spends the next three
+        * steps teaching a child NOT to draw. The ten drops raise the question;
+        * the forty-drop card answers it. */}
       <span className="font-extrabold" style={{ fontSize: 14, color: PB.ink }}>
-        {up} up out of {total}, that is {pct(up, total)}. Two outcomes, and not a 50-50 split.
+        {up} up out of {total}. Ten drops is not enough to be sure. Look at forty.
       </span>
       {/* The child ends the step, not a timer. capDrop used to call onSolved()
        *  from inside a 700ms setTimeout, so the level-up splash landed 1.1s after
@@ -1477,7 +1486,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
   const [idx, setIdx] = useState(0);
   const [spins, setSpins] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [verdicts, setVerdicts] = useState<{ ok: boolean; sure: boolean; spins: number; saidHonest: boolean }[]>([]);
+  const [verdicts, setVerdicts] = useState<{ ok: boolean; supported: boolean; spins: number; saidHonest: boolean }[]>([]);
   const [called, setCalled] = useState<null | boolean>(null);
   const raf = useRef<number | null>(null);
   const guard = useRef<number | null>(null);
@@ -1536,10 +1545,15 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
     if (busy || done || !kase || spins === 0) return;
     const truly = Math.abs(kase.truth - kase.claim) < 0.02;
     const ok = saidHonest === truly;
-    const sure = spins >= kase.confidentAt;
+    /* Graded on the EVIDENCE IN FRONT OF THEM, not on a spin count. If the claim
+     * sits inside their 95% interval, their spins cannot reject it, so "the claim
+     * checks out" is the call their data supports — whatever the hidden truth is. */
+    const [lo, hi] = wilson95(wins, spins);
+    const evidenceSaysHonest = lo <= claim && claim <= hi;
+    const supported = saidHonest === evidenceSaysHonest;
     setCalled(saidHonest);
-    setVerdicts((v) => [...v, { ok, sure, spins, saidHonest }]);
-    ok && sure ? playOrderComplete() : playCrowdAww();
+    setVerdicts((v) => [...v, { ok, supported, spins, saidHonest }]);
+    ok && supported ? playOrderComplete() : playCrowdAww();
   };
 
   const nextCase = () => {
@@ -1558,8 +1572,13 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
      that opened cold climbs back. That is the law of large numbers happening in
      front of the child rather than being told to them. */
   const CH = { x: 606, y: 150, w: 540, h: 300 };
-  const yTop = Math.max(0.02, Math.min(claim, rate || claim) - 0.22);
-  const yBot = Math.min(1, Math.max(claim, rate || claim) + 0.22);
+  /* Fixed to the CLAIM, not to the live rate. These were derived from `rate`,
+   * so the dashed "claimed 40%" line slid up to 110 units down the chart as the
+   * measurement wandered — the fixed reference the curve is supposed to settle
+   * onto was moving while the curve was being drawn, which is the one thing this
+   * chart exists to show. The window is wide enough to hold any cabinet's truth. */
+  const yTop = Math.max(0, claim - 0.3);
+  const yBot = Math.min(1, claim + 0.3);
   const cy = (v: number) => CH.y + CH.h - ((v - yTop) / (yBot - yTop)) * CH.h;
   const cx = (i: number) => CH.x + (i / Math.max(1, N)) * CH.w;
   const path = (() => {
@@ -1578,8 +1597,13 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
   const actions = done ? (
     <>
       <span className="font-extrabold text-center"
-            style={{ fontSize: 15, color: !last?.ok ? "#b91c1c" : last.sure ? PB.good : PB.warn, maxWidth: 470 }}>
-        {!last?.ok ? "That verdict does not hold ✗" : last.sure ? "Verdict stands ✓" : "Right call, thin evidence ?"}
+            style={{ fontSize: 15, maxWidth: 470,
+                     color: last?.ok && last.supported ? PB.good
+                          : last?.supported ? "#0284c7"
+                          : last?.ok ? PB.warn : "#b91c1c" }}>
+        {last?.ok && last.supported ? "Verdict stands ✓"
+          : last?.supported ? "Fair on the evidence ~"
+          : last?.ok ? "Right answer, thin evidence ?" : "Against your own evidence ✗"}
       </span>
       <button type="button" onClick={nextCase}
         className="rounded-2xl font-extrabold press-bounce"
@@ -1625,10 +1649,14 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
         {cases.map((c, i) => (
           <g key={c.name}>
             <circle cx={60 + i * 34} cy={44} r={12}
-                    fill={i < verdicts.length ? (!verdicts[i].ok ? "#b91c1c" : verdicts[i].sure ? PB.good : PB.warn) : i === idx ? PB.blue : "#33415a"} />
+                    fill={i < verdicts.length
+                      ? (verdicts[i].ok && verdicts[i].supported ? PB.good
+                        : verdicts[i].supported ? "#38bdf8"
+                        : verdicts[i].ok ? PB.warn : "#b91c1c")
+                      : i === idx ? PB.blue : "#33415a"} />
             {i < verdicts.length ? (
               <text x={60 + i * 34} y={51} textAnchor="middle" fontSize={16} fontWeight={900} fill="#fff">
-                {!verdicts[i].ok ? "✗" : verdicts[i].sure ? "✓" : "?"}
+                {verdicts[i].ok && verdicts[i].supported ? "✓" : verdicts[i].supported ? "~" : "?"}
               </text>
             ) : null}
           </g>
@@ -1717,9 +1745,18 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
               /* THREE outcomes, not two. A right call made on forty spins is a
                * guess that happened to land, and calling it simply "right" would
                * teach the exact habit this lesson exists to break. */
-              const tone = !last?.ok ? { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "You were wrong." }
-                : last.sure ? { bg: "#052e1a", ed: PB.good, tx: PB.good, head: "Verdict stands." }
-                : { bg: "#3d2a06", ed: PB.warn, tx: "#fcd34d", head: "Right call. Not enough evidence." };
+              /* FOUR outcomes. "Wrong" used to collapse two completely different
+               * situations: a child who read their own data correctly and still
+               * missed the hidden truth, and one who called it against their own
+               * evidence. In a lesson about judging a claim BY its evidence, the
+               * first of those is not a mistake and must not be marked as one. */
+              const tone = last?.ok && last.supported
+                  ? { bg: "#052e1a", ed: PB.good,  tx: PB.good,   head: "Verdict stands." }
+                : last?.ok && !last.supported
+                  ? { bg: "#3d2a06", ed: PB.warn,  tx: "#fcd34d", head: "Right answer. Your evidence did not say so yet." }
+                : !last?.ok && last?.supported
+                  ? { bg: "#0b2b3d", ed: "#38bdf8", tx: "#7dd3fc", head: "Fair call on what you had." }
+                  : { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "Your own evidence said otherwise." };
               return (
                 <>
                   <rect x={606} y={496} width={540} height={198} rx={16} fill={tone.bg} stroke={tone.ed} strokeWidth={4} />
@@ -1727,7 +1764,10 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                   <text x={630} y={570} fontSize={24} fontWeight={800} fill="#e2e8f0">
                     {truly ? `It really is ${Math.round(kase.truth * 100)}%.` : `It is really ${Math.round(kase.truth * 100)}%, not ${Math.round(claim * 100)}%.`}
                   </text>
-                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${last && !last.sure ? ". On this cabinet that is a guess." : "."}`, 46)
+                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${
+                    last && !last.ok && last.supported ? ", and they honestly pointed that way. Spin further and it turns."
+                    : last && !last.supported ? ", which was not enough to say that."
+                    : "."}`, 46)
                     .map((ln, i) => (
                       <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
                     ))}
@@ -1763,55 +1803,93 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
   const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
 
   const [pick, setPick] = useState<number | null>(null);
+  /* One race is one sample. At toWin 12, 7 takes only ~44% of races (200,000-race
+   * simulation), so a lesson that concludes "7 wins" from a single race is doing
+   * the exact thing it spends the next step warning against. The child races
+   * repeatedly and the board tallies the winners, which turns one anecdote into a
+   * distribution — and only then does the copy's claim become something they have
+   * actually seen. */
+  const [tally, setTally] = useState<Record<number, number>>({});
+  const [races, setRaces] = useState(0);
   const [pos, setPos] = useState<Record<number, number>>(() => Object.fromEntries(SUMS.map((s) => [s, 0])));
   const [roll, setRoll] = useState<[number, number] | null>(null);
   const [rolls, setRolls] = useState(0);
   const [busy, setBusy] = useState(false);
   const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);
+  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);   // unmount mid-race
 
   const winner = SUMS.find((s) => pos[s] >= TO_WIN) ?? null;
   const done = winner !== null;
 
-  const step = () => {
-    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
-    setRoll([a, b]); setRolls((r) => r + 1);
-    setPos((p) => (SUMS.some((s) => p[s] >= TO_WIN) ? p : { ...p, [a + b]: p[a + b] + 1 }));
+  /* The positions are mirrored into a ref because the race loop has to know,
+   * synchronously, whether the previous roll already ended it. The first version
+   * did that check INSIDE a setPos updater and called clearInterval, setBusy and
+   * the win sound from in there — React runs updaters twice under StrictMode, so
+   * the sound double-fired and state was being set during render; and because
+   * step() ran unconditionally afterwards, one extra roll always landed after a
+   * climber had already reached the top. */
+  const posRef = useRef(pos);
+  useEffect(() => { posRef.current = pos; }, [pos]);
+
+  const stopTimer = () => {
+    if (timer.current) { window.clearInterval(timer.current); timer.current = null; }
   };
+
+  /** Rolls once. Returns true if THIS roll finished the race. */
+  const step = (): boolean => {
+    if (SUMS.some((s) => posRef.current[s] >= TO_WIN)) return true;
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    const next = { ...posRef.current, [a + b]: posRef.current[a + b] + 1 };
+    posRef.current = next;
+    setRoll([a, b]); setRolls((r) => r + 1); setPos(next);
+    return SUMS.some((s) => next[s] >= TO_WIN);
+  };
+
+  const finish = () => {
+    stopTimer(); setBusy(false); playOrderComplete();
+    const w = SUMS.find((x) => posRef.current[x] >= TO_WIN);
+    if (w != null) { setTally((t) => ({ ...t, [w]: (t[w] ?? 0) + 1 })); setRaces((r) => r + 1); }
+  };
+
+  const again = () => {
+    const fresh = Object.fromEntries(SUMS.map((x) => [x, 0]));
+    posRef.current = fresh; setPos(fresh); setRoll(null); setRolls(0);
+  };
+
+  const rollOnce = () => { if (!busy && !done && pick !== null && step()) finish(); };
 
   const go = (fast: boolean) => {
     if (busy || done || pick === null) return;
     setBusy(true);
     /* 260ms is inside the 4-8 events/second a person can actually follow; the
        "run it out" speed is faster but still visible, never a blur. */
-    timer.current = window.setInterval(() => {
-      setPos((p) => {
-        if (SUMS.some((s) => p[s] >= TO_WIN)) {
-          if (timer.current) window.clearInterval(timer.current);
-          setBusy(false); playOrderComplete();
-          return p;
-        }
-        return p;
-      });
-      step();
-    }, fast ? 70 : 260);
+    timer.current = window.setInterval(() => { if (step()) finish(); }, fast ? 70 : 260);
   };
-  const stop = () => { if (timer.current) window.clearInterval(timer.current); setBusy(false); };
+  const stop = () => { stopTimer(); setBusy(false); };
 
   const LANE_W = 92, X0 = 96, TOP = 150, BOT = 566;
   const laneX = (i: number) => X0 + i * LANE_W;
   const climberY = (n: number) => BOT - (Math.min(n, TO_WIN) / TO_WIN) * (BOT - TOP);
 
+  const enough = races >= 3;
   const actions = done ? (
     <>
-      <span className="font-extrabold text-center" style={{ fontSize: 15, maxWidth: 480, color: pick === winner ? PB.good : PB.warn }}>
-        {pick === winner ? `You called ${winner}. It won.` : `You called ${pick}. ${winner} won it.`}
+      <span className="font-extrabold text-center" style={{ fontSize: 15, maxWidth: 420, color: pick === winner ? PB.good : PB.sub }}>
+        {winner} won that one.{races < 3 ? " One race proves nothing. Run it again." : " Look at the tally."}
       </span>
-      <button type="button" onClick={() => onSolved()}
+      <button type="button" onClick={again}
         className="rounded-2xl font-extrabold press-bounce"
-        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
-        I have seen enough ✓
+        style={{ background: enough ? PB.card : PB.blue, color: enough ? PB.ink : "#fff",
+                 padding: "11px 20px", fontSize: 15, border: enough ? `3px solid ${PB.line}` : "none" }}>
+        Race again
       </button>
+      {enough ? (
+        <button type="button" onClick={() => onSolved()}
+          className="rounded-2xl font-extrabold press-bounce"
+          style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+          I have seen enough ✓
+        </button>
+      ) : null}
     </>
   ) : pick === null ? (
     <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.ink, maxWidth: 480 }}>
@@ -1828,7 +1906,7 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
       <span className="font-extrabold" style={{ fontSize: 14, color: PB.sub, alignSelf: "center" }}>
         backing <strong style={{ color: PB.blue, fontSize: 17 }}>{pick}</strong> · {rolls} rolls
       </span>
-      <button type="button" onClick={step}
+      <button type="button" onClick={rollOnce}
         className="rounded-2xl font-extrabold press-bounce"
         style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
         Roll once
@@ -1912,11 +1990,24 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
           <text x={600} y={694} textAnchor="middle" fontSize={27} fontWeight={900} fill="#fbbf24">
             Back a sum before the race starts.
           </text>
-        ) : done ? (
-          <text x={600} y={694} textAnchor="middle" fontSize={26} fontWeight={900} fill="#e2e8f0">
-            {winner} got there first. {WAYS[winner!]} of the 36 pairs make {winner}
-            {pick !== winner ? `, against ${WAYS[pick]} for ${pick}.` : "."}
-          </text>
+        ) : races > 0 ? (
+          <g>
+            <text x={96} y={676} fontSize={23} fontWeight={900} fill="#94a3b8">
+              WINNERS SO FAR · {races} race{races === 1 ? "" : "s"}
+            </text>
+            {SUMS.map((sm, i) => {
+              const n = tally[sm] ?? 0;
+              return (
+                <g key={sm}>
+                  <text x={laneX(i)} y={676} textAnchor="middle" fontSize={24} fontWeight={900}
+                        fill={n ? "#fbbf24" : "#3d4a63"}>{n}</text>
+                  <rect x={laneX(i) - 20} y={686} width={40} height={7} rx={3.5} fill="#25324c" />
+                  <rect x={laneX(i) - 20} y={686} width={Math.max(0, (n / Math.max(1, races)) * 40)} height={7} rx={3.5}
+                        fill={sm === 7 ? "#fbbf24" : "#7f92b3"} />
+                </g>
+              );
+            })}
+          </g>
         ) : null}
       </BoardFrame>
     </SceneShell>
@@ -2005,7 +2096,17 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
   ) : (
     <>
       <span className="font-extrabold" style={{ fontSize: 15, color: built ? PB.good : PB.ink, alignSelf: "center", maxWidth: 300 }}>
-        {built ? `That is ${num}/${den}. Now test it.` : `Paint ${need - on.length} more`}
+        {/* This printed `Paint ${need - on.length} more`, i.e. it announced "Paint 4
+          * more" before the child had touched anything — handing over the one
+          * conversion the step exists to teach (1/3 of 12) — and then counted it
+          * down for them. It also read "Paint -1 more" past the target. The big
+          * n/12 readout beside the wheel is the feedback; this line only says
+          * which direction to go. */}
+        {built
+          ? `That is ${num}/${den}. Now test it.`
+          : on.length > need
+            ? "That is too much blue. Take some off."
+            : "Keep painting until the fraction is right."}
       </span>
       <button type="button" onClick={() => { setOn([]); setShown(0); }} disabled={busy || !on.length}
         className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
