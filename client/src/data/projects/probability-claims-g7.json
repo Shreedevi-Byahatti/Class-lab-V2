@@ -668,26 +668,26 @@
           },
           {
             "type": "question",
-            "caption": "7 wins this race far more often than any other sum. Why?",
+            "caption": "Two dice make eleven different sums. Are all eleven equally likely?",
             "options": [
               {
-                "label": "7 is a lucky number.",
-                "feedback": "The dice have never heard of lucky numbers. Count the pairs."
+                "label": "Yes. Eleven sums, so 1 in 11 each.",
+                "feedback": "There are eleven sums but thirty-six pairs, and the pairs are what is equally likely."
               },
               {
-                "label": "It was in the middle lane.",
-                "feedback": "Position on the board changes nothing."
-              },
-              {
-                "label": "It got lucky that time.",
-                "feedback": "Then it would not keep happening. Race it again and 7 comes back."
-              },
-              {
-                "label": "More of the 36 pairs add up to 7 than to anything else.",
+                "label": "No. Some sums can be made more ways.",
                 "correct": true
+              },
+              {
+                "label": "Yes, as long as the dice are fair.",
+                "feedback": "The dice are fair. The sums still are not equally likely."
+              },
+              {
+                "label": "You cannot tell without racing them.",
+                "feedback": "You can. Count the pairs that make each sum."
               }
             ],
-            "reveal": "**6 of the 36 pairs make 7.** Only 1 makes 12. Six ways beats one way over a long race, which is why 7 wins far more often than anything else, and still not every single time."
+            "reveal": "**6 of the 36 pairs make 7. Only 1 makes 12.** That is why 7 wins more races than any other sum in the long run, and also why it does not win every race."
           },
           {
             "type": "question",

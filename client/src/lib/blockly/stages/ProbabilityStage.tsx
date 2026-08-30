@@ -1796,6 +1796,14 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
   const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
 
   const [pick, setPick] = useState<number | null>(null);
+  /* One race is one sample. At toWin 12, 7 takes only ~44% of races (200,000-race
+   * simulation), so a lesson that concludes "7 wins" from a single race is doing
+   * the exact thing it spends the next step warning against. The child races
+   * repeatedly and the board tallies the winners, which turns one anecdote into a
+   * distribution — and only then does the copy's claim become something they have
+   * actually seen. */
+  const [tally, setTally] = useState<Record<number, number>>({});
+  const [races, setRaces] = useState(0);
   const [pos, setPos] = useState<Record<number, number>>(() => Object.fromEntries(SUMS.map((s) => [s, 0])));
   const [roll, setRoll] = useState<[number, number] | null>(null);
   const [rolls, setRolls] = useState(0);
@@ -1830,9 +1838,18 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
     return SUMS.some((s) => next[s] >= TO_WIN);
   };
 
-  const finish = () => { stopTimer(); setBusy(false); playOrderComplete(); };
+  const finish = () => {
+    stopTimer(); setBusy(false); playOrderComplete();
+    const w = SUMS.find((x) => posRef.current[x] >= TO_WIN);
+    if (w != null) { setTally((t) => ({ ...t, [w]: (t[w] ?? 0) + 1 })); setRaces((r) => r + 1); }
+  };
 
-  const rollOnce = () => { if (!busy && !done && pick !== null && step()) playOrderComplete(); };
+  const again = () => {
+    const fresh = Object.fromEntries(SUMS.map((x) => [x, 0]));
+    posRef.current = fresh; setPos(fresh); setRoll(null); setRolls(0);
+  };
+
+  const rollOnce = () => { if (!busy && !done && pick !== null && step()) finish(); };
 
   const go = (fast: boolean) => {
     if (busy || done || pick === null) return;
@@ -1847,16 +1864,25 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
   const laneX = (i: number) => X0 + i * LANE_W;
   const climberY = (n: number) => BOT - (Math.min(n, TO_WIN) / TO_WIN) * (BOT - TOP);
 
+  const enough = races >= 3;
   const actions = done ? (
     <>
-      <span className="font-extrabold text-center" style={{ fontSize: 15, maxWidth: 480, color: pick === winner ? PB.good : PB.warn }}>
-        {pick === winner ? `You called ${winner}. It won.` : `You called ${pick}. ${winner} won it.`}
+      <span className="font-extrabold text-center" style={{ fontSize: 15, maxWidth: 420, color: pick === winner ? PB.good : PB.sub }}>
+        {winner} won that one.{races < 3 ? " One race proves nothing. Run it again." : " Look at the tally."}
       </span>
-      <button type="button" onClick={() => onSolved()}
+      <button type="button" onClick={again}
         className="rounded-2xl font-extrabold press-bounce"
-        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
-        I have seen enough ✓
+        style={{ background: enough ? PB.card : PB.blue, color: enough ? PB.ink : "#fff",
+                 padding: "11px 20px", fontSize: 15, border: enough ? `3px solid ${PB.line}` : "none" }}>
+        Race again
       </button>
+      {enough ? (
+        <button type="button" onClick={() => onSolved()}
+          className="rounded-2xl font-extrabold press-bounce"
+          style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+          I have seen enough ✓
+        </button>
+      ) : null}
     </>
   ) : pick === null ? (
     <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.ink, maxWidth: 480 }}>
@@ -1957,11 +1983,24 @@ function RaceScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: 
           <text x={600} y={694} textAnchor="middle" fontSize={27} fontWeight={900} fill="#fbbf24">
             Back a sum before the race starts.
           </text>
-        ) : done ? (
-          <text x={600} y={694} textAnchor="middle" fontSize={26} fontWeight={900} fill="#e2e8f0">
-            {winner} got there first. {WAYS[winner!]} of the 36 pairs make {winner}
-            {pick !== winner ? `, against ${WAYS[pick]} for ${pick}.` : "."}
-          </text>
+        ) : races > 0 ? (
+          <g>
+            <text x={96} y={676} fontSize={23} fontWeight={900} fill="#94a3b8">
+              WINNERS SO FAR · {races} race{races === 1 ? "" : "s"}
+            </text>
+            {SUMS.map((sm, i) => {
+              const n = tally[sm] ?? 0;
+              return (
+                <g key={sm}>
+                  <text x={laneX(i)} y={676} textAnchor="middle" fontSize={24} fontWeight={900}
+                        fill={n ? "#fbbf24" : "#3d4a63"}>{n}</text>
+                  <rect x={laneX(i) - 20} y={686} width={40} height={7} rx={3.5} fill="#25324c" />
+                  <rect x={laneX(i) - 20} y={686} width={Math.max(0, (n / Math.max(1, races)) * 40)} height={7} rx={3.5}
+                        fill={sm === 7 ? "#fbbf24" : "#7f92b3"} />
+                </g>
+              );
+            })}
+          </g>
         ) : null}
       </BoardFrame>
     </SceneShell>
