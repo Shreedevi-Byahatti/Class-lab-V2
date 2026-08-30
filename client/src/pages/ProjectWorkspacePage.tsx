@@ -1296,9 +1296,18 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "probability") markTaskComplete(projectId, tid);
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "probability") {
+      markTaskComplete(projectId, tid);
+      /* markTaskComplete alone does NOT credit the step's concepts — every other
+       * completion path in this file pairs the two, and this one never did. On a
+       * lesson whose steps are won on the BOARD rather than through the beats, any
+       * concept taught only in a board step could never be earned: G7 probability
+       * lost `experimental-probability` and `law-of-large-numbers`, i.e. the two
+       * ideas its entire second half exists to teach. */
+      unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
+    }
     setMazeWinTaskId(tid);
-  }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
+  }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete, unlockConcepts]);
 
   const handleMazeNext = useCallback(() => {
     if (!lesson || !mazeWinTaskId) { setMazeWinTaskId(null); return; }

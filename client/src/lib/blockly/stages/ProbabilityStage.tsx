@@ -11,15 +11,15 @@
  * shipped a 6-slice pizza under "4 kids share 1 pizza". A miscounted spinner
  * here would teach the reverse of the lesson.)
  */
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playDing, playOrderComplete, playPlaceTopping, playCrowdAww, preloadPuzzleSfx } from "@/lib/sfx";
 import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
-import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
+import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
 
 export type ProbabilityConfig = {
-  scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies";
+  scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies" | "inspector";
   orderText?: string;
   drops?: number;
   revealSet?: { trials: number; up: number };
@@ -38,6 +38,21 @@ export type ProbabilityConfig = {
   claim?: number;
   companies?: { name: string; rows: { plays: number; wins: number }[] }[];
   calibration?: number[];
+  /** inspector: the cabinets the child tests. `truth` is hidden from them, and
+   *  is what the verdict is scored against. `coldOpen` makes an HONEST cabinet
+   *  read far below its claim early, which is the trap the lesson turns on. */
+  cases?: {
+    name: string;
+    claim: number;
+    truth: number;
+    trials: number;
+    lesson: string;
+    /** Spins below which this cabinet cannot honestly be called either way. A
+     *  right answer reached on less than this is a GUESS, and the board says so
+     *  — otherwise it rewards luck in a lesson about evidence. */
+    confidentAt: number;
+    coldOpen?: { window: number; hits: number };
+  }[];
 };
 
 /** All no-ops: this is a direct-manipulation board, never a worker-driven one. */
@@ -100,11 +115,46 @@ function BoardFrame({ w, h, label, children }: { w: number; h: number; label: st
         height="100%"
         preserveAspectRatio="xMidYMid meet"
         style={{ display: "block" }}
-        role="img"
+        /* Was role="img", which makes EVERY descendant presentational — so the 36
+         * interactive sum cells inside were hidden from assistive tech on top of
+         * being unfocusable. A board with controls in it is a group, not a
+         * picture. */
+        role="group"
         aria-label={label}
       >
         {children}
       </svg>
+    </div>
+  );
+}
+
+/** A fixed design space scaled uniformly to fit, exactly as BridgeGame's
+ *  `GorgeFrame` does (`BridgeGame.tsx:118-132`) and CandyStage/TowerCrewGame
+ *  before it. The three HTML boards had no scaling at all: their type was
+ *  absolute CSS px, so it rendered at the SAME size on every screen, which meant
+ *  9.5px table headers on an iPad and content filling 12-21% of the board while
+ *  the two SVG boards filled 92-93%. Authoring inside a fixed box and scaling the
+ *  box is the only pattern in this repo that solves both at once. */
+function SceneFrame({ w, h, children }: { w: number; h: number; children: React.ReactNode }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min((el.clientWidth || 1) / w, (el.clientHeight || 1) / h));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w, h]);
+  return (
+    <div ref={wrapRef} className="w-full h-full relative flex items-center justify-center overflow-hidden">
+      <div
+        className="flex flex-col items-center justify-center gap-4"
+        style={{ position: "relative", flex: "0 0 auto", width: w, height: h, transform: `scale(${scale})`, transformOrigin: "center center" }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -117,7 +167,31 @@ function BoardFrame({ w, h, label, children }: { w: number; h: number; label: st
  *  lacked was a PLACE — three of the four blank `#f1f5f9` boards were these.
  *  A backdrop layer gives them one without touching their layout, and the
  *  content keeps its own light surface so every existing contrast holds. */
-function SceneShell({ orderText, actions, scene, children }: { orderText?: string; actions?: React.ReactNode; scene?: React.ReactNode; children: React.ReactNode }) {
+function SceneShell({ orderText, actions, scene, design, children }: { orderText?: string; actions?: React.ReactNode; scene?: React.ReactNode; design?: [number, number]; children: React.ReactNode }) {
+  if (design) {
+    /* Scene boards: the content lives IN the scene at a fixed design size. No
+     * slab. The previous version floated an rgba(248,250,252,.92) panel capped at
+     * 760px on top of the backdrop, so roughly 8% of the scene showed around the
+     * thing sitting on it, and every one of these boards read as a wireframe with
+     * wallpaper behind it. Nothing in Bridge, Candy or Tower has an equivalent:
+     * there, readouts attach to the object they describe. */
+    return (
+      <div className="w-full h-full flex flex-col" style={{ background: PB.board }}>
+        <OrderStrip text={orderText} />
+        <div className="flex-1 min-h-0 w-full relative overflow-hidden">
+          {scene ? <div aria-hidden className="absolute inset-0" style={{ pointerEvents: "none" }}>{scene}</div> : null}
+          <div className="absolute inset-0 z-10">
+            <SceneFrame w={design[0]} h={design[1]}>{children}</SceneFrame>
+          </div>
+        </div>
+        {actions ? (
+          <div className="shrink-0 w-full flex items-center justify-center gap-2 flex-wrap px-4 py-3" style={{ borderTop: `1px solid ${PB.line}`, background: PB.card }}>
+            {actions}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="w-full h-full flex flex-col" style={{ background: PB.board }}>
       <OrderStrip text={orderText} />
@@ -194,92 +268,6 @@ function CapDropScenery() {
   );
 }
 
-/** The back room where the prizes live — the box comes from somewhere. */
-function SealedBoxScenery() {
-  return (
-    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
-      <style>{BACKDROP_KEYFRAMES}</style>
-      <defs>
-        <radialGradient id="sb-lamp" cx="50%" cy="50%">
-          <stop offset="0%" stopColor="#ffe6b0" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#ffe6b0" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect x={0} y={0} width={1200} height={720} fill="#3a3340" />
-      {/* shelving in shadow, stacked with crates */}
-      {[0, 1, 2].map((r) => (
-        <g key={r} opacity={0.5}>
-          <rect x={40} y={120 + r * 150} width={330} height={12} fill="#241f29" />
-          {[0, 1, 2].map((c) => (
-            <rect key={c} x={60 + c * 105} y={60 + r * 150} width={84} height={60} rx={5} fill="#4d4455" />
-          ))}
-        </g>
-      ))}
-      {[0, 1, 2].map((r) => (
-        <g key={r} opacity={0.5}>
-          <rect x={830} y={120 + r * 150} width={330} height={12} fill="#241f29" />
-          {[0, 1, 2].map((c) => (
-            <rect key={c} x={850 + c * 105} y={60 + r * 150} width={84} height={60} rx={5} fill="#4d4455" />
-          ))}
-        </g>
-      ))}
-      {/* the lamp over the bench */}
-      <g style={{ animation: "bd-swing 8s ease-in-out infinite", transformOrigin: "600px 0px", transformBox: "fill-box" }}>
-        <line x1={600} y1={0} x2={600} y2={46} stroke="#241f29" strokeWidth={5} />
-        <path d="M548 92 L600 46 L652 92 Z" fill="#524a5c" />
-        <ellipse cx={600} cy={92} rx={52} ry={10} fill="#ffe6b0" opacity={0.9}
-                 style={{ animation: "bd-flicker 6s ease-in-out infinite" }} />
-      </g>
-      <ellipse cx={600} cy={400} rx={480} ry={300} fill="url(#sb-lamp)" />
-      {/* the bench it stands on */}
-      <rect x={0} y={596} width={1200} height={20} fill="#6b4423" />
-      <rect x={0} y={616} width={1200} height={104} fill="#7d5230" />
-    </svg>
-  );
-}
-
-/** Two lit shopfronts on a street at night — the claim is on the signs. */
-function TwoCompaniesScenery() {
-  return (
-    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
-      <style>{BACKDROP_KEYFRAMES}</style>
-      <defs>
-        <linearGradient id="tc-night" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1d1b33" /><stop offset="100%" stopColor="#3b2f4e" />
-        </linearGradient>
-      </defs>
-      <rect x={0} y={0} width={1200} height={720} fill="url(#tc-night)" />
-      {[110, 300, 520, 760, 1010].map((x, i) => (
-        <circle key={i} cx={x} cy={40 + (i % 3) * 26} r={2} fill="#fff6e0" opacity={0.7}
-                style={{ animation: `bd-flicker ${5 + i}s ease-in-out ${i * 0.6}s infinite` }} />
-      ))}
-      {/* two facades, warm on the left, cooler on the right */}
-      {[{ x: 40, c: "#7a5230", g: "#ffd166" }, { x: 640, c: "#4a4468", g: "#a5b4fc" }].map((f, i) => (
-        <g key={i}>
-          <rect x={f.x} y={110} width={520} height={470} fill={f.c} opacity={0.55} />
-          <rect x={f.x + 30} y={150} width={460} height={80} rx={10} fill="#241f29" />
-          <rect x={f.x + 44} y={164} width={432} height={52} rx={6} fill={f.g} opacity={0.32}
-                style={{ animation: `bd-flicker ${7 + i * 2}s ease-in-out infinite` }} />
-          {[0, 1, 2].map((w) => (
-            <rect key={w} x={f.x + 46 + w * 156} y={276} width={116} height={150} rx={8} fill={f.g} opacity={0.22} />
-          ))}
-        </g>
-      ))}
-      {/* pavement */}
-      <rect x={0} y={580} width={1200} height={140} fill="#2a2436" />
-      <rect x={0} y={580} width={1200} height={10} fill="#3d3550" />
-      <g style={{ animation: "bd-drift 26s ease-in-out infinite alternate" }} opacity={0.16}>
-        <ellipse cx={600} cy={640} rx={520} ry={54} fill="#c9b8e8" />
-      </g>
-    </svg>
-  );
-}
-
-/* ── scene: capDrop ────────────────────────────────────────────────────────── */
-
-/** A bottle cap in profile. Asymmetric ON PURPOSE and visibly so: the child is
- *  about to be asked why it isn't 50-50, and "look at the shape" is the answer.
- *  A cap drawn as a tidy symmetrical disc would make the question unanswerable. */
 function Cap({ up, size = 96 }: { up: boolean; size?: number }) {
   // Open side = the hollow underside. Up → we see into the cup; down → we see
   // the domed top. The silhouette differs, so a glance is enough to score it.
@@ -305,9 +293,9 @@ function Cap({ up, size = 96 }: { up: boolean; size?: number }) {
 
 function TallyCard({ label, n, tone }: { label: string; n: number; tone: string }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl px-4 py-2" style={{ background: PB.card, border: `3px solid ${tone}`, minWidth: 106 }}>
-      <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>{label}</span>
-      <span style={{ fontSize: 30, fontWeight: 900, color: tone, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{n}</span>
+    <div className="flex flex-col items-center rounded-2xl px-6 py-3" style={{ background: PB.card, border: `4px solid ${tone}`, minWidth: 196, boxShadow: "0 6px 18px rgba(15,23,42,.18)" }}>
+      <span style={{ fontSize: 19, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>{label}</span>
+      <span style={{ fontSize: 54, fontWeight: 900, color: tone, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{n}</span>
     </div>
   );
 }
@@ -371,24 +359,25 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   );
 
   return (
-    <SceneShell scene={<CapDropScenery />} orderText={config.orderText} actions={actions}>
+    <SceneShell scene={<CapDropScenery />} design={[900, 560]} orderText={config.orderText} actions={actions}>
         <style>{`@keyframes cap-fall { 0% { transform: translateY(-60px) rotate(0deg); opacity:.35 } 70% { transform: translateY(6px) rotate(190deg) } 100% { transform: none } }`}</style>
         <div style={{ animation: falling ? "cap-fall .42s cubic-bezier(.34,1.4,.64,1) both" : undefined }}>
-          <Cap up={done > 0 && !falling ? current : false} size={showBig ? 62 : 110} />
+          <Cap up={done > 0 && !falling ? current : false} size={showBig ? 118 : 208} />
         </div>
         <div className="flex items-center gap-3">
           <TallyCard label="Open side UP" n={up} tone={PB.blue} />
           <TallyCard label="Open side DOWN" n={done - up} tone={PB.sub} />
         </div>
-        <div className="flex items-center gap-1.5 flex-wrap justify-center" style={{ maxWidth: 340, display: showBig ? "none" : undefined }}>
+        <div className="flex items-center gap-2.5 flex-wrap justify-center" style={{ maxWidth: 620, display: showBig ? "none" : undefined }}>
           {Array.from({ length: total }, (_, i) => (
             <span
               key={i}
               aria-hidden
               style={{
-                width: 15, height: 15, borderRadius: 999,
+                width: 28, height: 28, borderRadius: 999,
                 background: i < done ? (CAP_DROPS[i] ? PB.blue : PB.line) : "transparent",
-                border: i < done ? "none" : `2px dashed ${PB.line}`,
+                border: i < done ? `3px solid ${PB.card}` : `3px dashed ${PB.line}`,
+                boxShadow: i < done ? "0 2px 6px rgba(15,23,42,.25)" : undefined,
                 display: "inline-block",
               }}
             />
@@ -397,14 +386,14 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {finished ? (
           <div className="flex flex-col items-center gap-2 shrink-0">
             {showBig && config.revealSet ? (
-              <div className="rounded-2xl px-6 py-4 flex flex-col items-center gap-1" style={{ background: PB.card, border: `3px solid ${PB.warn}` }}>
-                <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.warn }}>
+              <div className="rounded-2xl px-9 py-6 flex flex-col items-center gap-1.5" style={{ background: PB.card, border: `4px solid ${PB.warn}`, boxShadow: "0 8px 24px rgba(15,23,42,.22)" }}>
+                <span style={{ fontSize: 19, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.warn }}>
                   And here are {config.revealSet.trials} drops
                 </span>
-                <span style={{ fontSize: 26, fontWeight: 900, color: PB.ink, fontVariantNumeric: "tabular-nums" }}>
+                <span style={{ fontSize: 46, fontWeight: 900, color: PB.ink, fontVariantNumeric: "tabular-nums" }}>
                   {config.revealSet.up} up · {config.revealSet.trials - config.revealSet.up} down
                 </span>
-                <span style={{ fontSize: 15, fontWeight: 800, color: PB.warn }}>
+                <span style={{ fontSize: 26, fontWeight: 800, color: PB.warn }}>
                   {pct(config.revealSet.up, config.revealSet.trials)}
                 </span>
               </div>
@@ -648,7 +637,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── PHASE 1 · count the ways ──────────────────────────────────────── */}
         {!countingDone ? (
           <g key={`g${shake}`} style={{ animation: shake ? "pb-shake .38s ease both" : undefined, transformBox: "fill-box", transformOrigin: "center" }}>
-            <text x={600} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
+            <text x={600} y={56} textAnchor="middle" fontSize={26} fontWeight={900} fill="#f8fafc">
               Tap every way two dice can make {target}.
             </text>
             {Array.from({ length: 6 }, (_, i) => (
@@ -661,26 +650,35 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               const a = c + 1, b = r + 1, sum = a + b;
               const pick = counted.includes(`${a}-${b}`);
               return (
-                <g key={`${a}-${b}`} onClick={() => tapCell(a, b)} style={{ cursor: "pointer" }}>
+                <g
+                  key={`${a}-${b}`}
+                  onClick={() => tapCell(a, b)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapCell(a, b); } }}
+                  tabIndex={countingDone ? -1 : 0}
+                  role="button"
+                  aria-pressed={pick}
+                  aria-label={`${a} and ${b}, makes ${sum}`}
+                  style={{ cursor: "pointer" }}
+                >
                   <rect x={gx(c)} y={gy(r)} width={G.s - 4} height={G.s - 4} rx={5}
                         fill={pick ? PB.blue : "#ffffff"} stroke="#dbe2ea" strokeWidth={1.1} />
                   <text x={gx(c) + (G.s - 4) / 2} y={gy(r) + (G.s - 4) / 2 + 8} textAnchor="middle"
-                        fontSize={22} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
+                        fontSize={28} fontWeight={900} fill={pick ? "#ffffff" : PB.sub}>{sum}</text>
                 </g>
               );
             }))}
-            <text x={322} y={330} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>every</text>
-            <text x={322} y={364} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>possible</text>
-            <text x={322} y={398} textAnchor="middle" fontSize={15} fontWeight={800} fill={PB.sub}>roll</text>
-            <text x={322} y={462} textAnchor="middle" fontSize={44} fontWeight={900} fill={PB.ink}>36</text>
+            <text x={322} y={330} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>every</text>
+            <text x={322} y={364} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>possible</text>
+            <text x={322} y={398} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>roll</text>
+            <text x={322} y={462} textAnchor="middle" fontSize={48} fontWeight={900} fill={PB.ink}>36</text>
             {wrongCell ? (
-              <text x={600} y={660} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.warn}>
+              <text x={600} y={660} textAnchor="middle" fontSize={23} fontWeight={900} fill={PB.warn}>
                 {wrongCell.a} and {wrongCell.b} makes {wrongCell.sum}, not {target}.
               </text>
             ) : counted.length === 3 ? (
               <g>
-                <text x={600} y={640} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.blue}>Three so far. Careful:</text>
-                <text x={600} y={666} textAnchor="middle" fontSize={16} fontWeight={900} fill={PB.blue}>
+                <text x={600} y={640} textAnchor="middle" fontSize={23} fontWeight={900} fill={PB.blue}>Three so far. Careful:</text>
+                <text x={600} y={666} textAnchor="middle" fontSize={23} fontWeight={900} fill={PB.blue}>
                   a 2 then a 5 is a different roll from a 5 then a 2.
                 </text>
               </g>
@@ -691,7 +689,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {/* ── PHASE 2 · the simulation, and nothing else ────────────────────── */}
         {countingDone ? (
           <g>
-            <text x={600} y={56} textAnchor="middle" fontSize={20} fontWeight={900} fill="#f8fafc">
+            <text x={600} y={56} textAnchor="middle" fontSize={26} fontWeight={900} fill="#f8fafc">
               Roll the dice. Watch the shape appear.
             </text>
 
@@ -701,7 +699,7 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
               <Die x={70} y={196} size={82} n={dieCell ? dieCell.a : 1} />
               <Die x={164} y={196} size={82} n={dieCell ? dieCell.b : 6} />
             </g>
-            <text x={158} y={310} textAnchor="middle" fontSize={19} fontWeight={900} fill={PB.ink}>
+            <text x={158} y={310} textAnchor="middle" fontSize={25} fontWeight={900} fill={PB.ink}>
               {dieCell ? `${dieCell.a} + ${dieCell.b} = ${dieCell.a + dieCell.b}` : "two dice"}
             </text>
 
@@ -722,10 +720,10 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
                 <g key={n}>
                   <rect x={x + 10} y={R.y + R.h - bh(v)} width={barW - 20} height={bh(v)} rx={4}
                         fill={mine ? "#2563eb" : "#9db4d4"} />
-                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={18}
+                  <text x={x + barW / 2} y={R.y + R.h + 34} textAnchor="middle" fontSize={24}
                         fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{n}</text>
                   {v > 0 ? (
-                    <text x={x + barW / 2} y={R.y + R.h - bh(v) - 11} textAnchor="middle" fontSize={15}
+                    <text x={x + barW / 2} y={R.y + R.h - bh(v) - 11} textAnchor="middle" fontSize={23}
                           fontWeight={900} fill={mine ? "#2563eb" : PB.sub}>{v}</text>
                   ) : null}
                 </g>
@@ -734,15 +732,15 @@ function DiceLabScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
             <line x1={R.x} y1={R.y + R.h} x2={R.x + R.w} y2={R.y + R.h} stroke={PB.ink} strokeWidth={4} />
             <g>
               <rect x={R.x + R.w - 250} y={R.y - 40} width={22} height={13} rx={3} fill="none" stroke="#b45309" strokeWidth={2.5} strokeDasharray="7 5" />
-              <text x={R.x + R.w - 218} y={R.y - 28} fontSize={15} fontWeight={900} fill="#b45309">what 6 in 36 predicts</text>
+              <text x={R.x + R.w - 218} y={R.y - 28} fontSize={23} fontWeight={900} fill="#b45309">what 6 in 36 predicts</text>
             </g>
 
             {/* ONE readout, one sentence */}
-            <text x={600} y={600} textAnchor="middle" fontSize={22} fontWeight={900} fill={PB.ink}>
+            <text x={600} y={600} textAnchor="middle" fontSize={28} fontWeight={900} fill={PB.ink}>
               After {upTo.toLocaleString()} roll{upTo === 1 ? "" : "s"}: sevens {sevens}, expected {Math.round(expected)}.
             </text>
             {done.length ? (
-              <text x={600} y={638} textAnchor="middle" fontSize={16} fontWeight={800} fill={PB.sub}>
+              <text x={600} y={638} textAnchor="middle" fontSize={23} fontWeight={800} fill={PB.sub}>
                 runs so far: {done.map((r, i) => `${tallyOfSevens(r, i)} in ${r.n.toLocaleString()}`).join("  ·  ")}
               </text>
             ) : null}
@@ -808,8 +806,9 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   const prize = config.prize ?? 5;
   const plays = config.plays ?? 1000;
   const max = config.sliderMax ?? 0.5;
+  const SEGMENTS = 20;   // the wheel's real, countable, equally likely outcomes
 
-  const [win, setWin] = useState(0.32);   // NOT the break-even 20%: the step is "design your own"
+  const [win, setWin] = useState(0.35);   // 7/20. NOT the break-even 4/20: the step is "design your own"
   const winRef = useRef(0.32);
   const [played, setPlayed] = useState(0);
   const [wins, setWins] = useState(0);
@@ -827,12 +826,17 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
   const expWins = Math.round(win * plays);
   const expProfit = plays * price - expWins * prize;
   const takings = played * price - wins * prize;
-  const frac = (() => {
-    const d = Math.round(win * 100);
-    const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
-    const k = g(d, 100) || 1;
-    return `${d / k}/${100 / k}`;
-  })();
+  /* The sign used to print the reduced fraction of a value snapped to 1/100, so
+   * a 32% slice read "8/25" over a wheel drawn with 12 decorative spokes and an
+   * arc that could stop anywhere. Three different totals on one object, twenty
+   * minutes after `the-spinner` taught that "the bottom of the fraction is
+   * always the number of equally likely outcomes: 8 sectors, never the number of
+   * colors." The wheel now HAS 20 real segments, the arc snaps to them, and the
+   * fraction is printed over 20 and never reduced, so every number on the board
+   * names something countable on it. 20 also makes the break-even slice exactly
+   * 4/20 and the maximum exactly 10/20. */
+  const slice = Math.round(win * SEGMENTS);
+  const frac = `${slice}/${SEGMENTS}`;
 
   /* the wheel is the control ------------------------------------------------ */
   const WC = { x: 420, y: 390, r: 126 };
@@ -854,12 +858,13 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
        the wheel simply does not answer. There is no slice value down there, so
        inventing one by clamping was the bug. */
     const maxDeg = max * 360;
+    const MIN = 1 / SEGMENTS;
     let cand: number;
-    if (norm <= maxDeg) cand = Math.max(0.02, norm / 360);
+    if (norm <= maxDeg) cand = Math.max(MIN, norm / 360);
     else if (norm <= maxDeg + 30) cand = max;          // overshot the top end
-    else if (norm >= 336) cand = 0.02;                 // dragged below the start
+    else if (norm >= 336) cand = MIN;                  // dragged below the start
     else return;                                       // outside the arc entirely
-    const snapped = Math.round(cand * 100) / 100;
+    const snapped = Math.min(max, Math.max(MIN, Math.round(cand * SEGMENTS) / SEGMENTS));
     winRef.current = snapped;
     setWin(snapped);
   };
@@ -1057,10 +1062,10 @@ function DesignerScene({ config, onSolved }: { config: ProbabilityConfig; onSolv
           <circle cx={WC.x} cy={WC.y} r={WC.r + 8} fill="#f6f1e4" />
           <path d={arc(0, sweep)} fill={PB.blue} />
           <path d={arc(sweep, 360)} fill="#e9edf3" />
-          {Array.from({ length: 12 }, (_, i) => (
+          {Array.from({ length: SEGMENTS }, (_, i) => (
             <line key={i} x1={WC.x} y1={WC.y}
-                  x2={WC.x + WC.r * Math.cos(rad(i * 30))} y2={WC.y + WC.r * Math.sin(rad(i * 30))}
-                  stroke="#ffffff" strokeWidth={3} opacity={0.55} />
+                  x2={WC.x + WC.r * Math.cos(rad(i * (360 / SEGMENTS)))} y2={WC.y + WC.r * Math.sin(rad(i * (360 / SEGMENTS)))}
+                  stroke="#ffffff" strokeWidth={i <= slice ? 3.4 : 2.4} opacity={i <= slice ? 0.95 : 0.5} />
           ))}
           <circle cx={WC.x} cy={WC.y} r={WC.r} fill="none" stroke={PB.ink} strokeWidth={6} />
           {/* THE control surface. These handlers used to live on the root <svg>,
@@ -1217,12 +1222,24 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
 
   return (
     <SceneShell
-      scene={<SealedBoxScenery />}
+      /* The coded backdrop here was 18 identical rects at 50% opacity, and the
+       * "sealed box" itself was a grey rounded rect, a black square and a "?" —
+       * no tape, no seal, no crank, on the board whose whole mechanic is "turn
+       * the crank 500 times". `sealed-box.jpg` was generated for exactly this and
+       * has all three, so it becomes the place and the drawn box retires. The
+       * scrim keeps the white readouts legible over a photographic ground. */
+      scene={
+        <div className="absolute inset-0">
+          <img src="/tiny/prob/sealed-box.jpg" alt="" className="w-full h-full" style={{ objectFit: "cover" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(15,23,42,.28) 0%, rgba(15,23,42,.52) 100%)" }} />
+        </div>
+      }
+      design={[900, 560]}
       orderText={config.orderText}
       actions={
         done ? (
           <>
-            <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 420 }}>
+            <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.ink, maxWidth: 460 }}>
               {blue} blue out of {trials}. The box never opens. What do you think is inside?
             </span>
         <button type="button" onClick={() => onSolved()}
@@ -1248,18 +1265,11 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
           NOT get to see, and showing a dial here would give away the answer.
           The ? was #f8fafc on #94a3b8 — 2.43:1, the least legible mark on the
           board it is the subject of. */}
-      <svg width={116} height={98} viewBox="0 0 120 100" role="img" aria-label="a sealed box" className="shrink-0">
-        <rect x={16} y={30} width={88} height={58} rx={6} fill="#64748b" />
-        <rect x={16} y={30} width={88} height={14} rx={5} fill="#475569" />
-        <path d="M16 44 h88" stroke="#334155" strokeWidth={2} />
-        <rect x={52} y={26} width={16} height={22} rx={3} fill="#1e293b" />
-        <text x={60} y={73} textAnchor="middle" fontSize={28} fontWeight={900} fill="#ffffff">?</text>
-      </svg>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-4 shrink-0">
         <TallyCard label="Blue" n={hits} tone={PB.blue} />
-        <div className="flex flex-col items-center rounded-2xl px-4 py-2" style={{ background: PB.card, border: `3px solid ${PB.line}`, minWidth: 96 }}>
-          <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>Of</span>
-          <span style={{ fontSize: 30, fontWeight: 900, color: PB.ink, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
+        <div className="flex flex-col items-center rounded-2xl px-6 py-3" style={{ background: PB.card, border: `4px solid ${PB.line}`, minWidth: 196, boxShadow: "0 6px 18px rgba(15,23,42,.18)" }}>
+          <span style={{ fontSize: 19, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>Of</span>
+          <span style={{ fontSize: 54, fontWeight: 900, color: PB.ink, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
         </div>
       </div>
       {/* The one board in the lesson that is ABOUT inference used to show no data
@@ -1271,7 +1281,7 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
        *  a fading trail. The swing is enormous at 10 spins and almost nothing by
        *  500 — which is the answer to "would you guess after only 5 spins?"
        *  happening in front of them instead of being asserted at them. */}
-      <div className="w-full shrink-0" style={{ maxWidth: 470 }}>
+      <div className="w-full shrink-0 rounded-2xl px-5 py-3" style={{ maxWidth: 760, background: "rgba(255,255,255,.94)", boxShadow: "0 8px 24px rgba(15,23,42,.24)" }}>
         <ProbLine
           value={shown ? hits / shown : undefined}
           state={done ? "correct" : shown ? "set" : "empty"}
@@ -1279,7 +1289,7 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
           trail={CHECKS.filter((c) => c <= shown).map((c) => seq.slice(0, c).filter(Boolean).length / c)}
         />
       </div>
-      <div className="font-extrabold text-center shrink-0" style={{ fontSize: 13, color: PB.sub, maxWidth: 430 }}>
+      <div className="font-extrabold text-center shrink-0 rounded-full px-5 py-2" style={{ fontSize: 22, color: "#f8fafc", maxWidth: 760, background: "rgba(15,23,42,.62)" }}>
         {shown === 0
           ? "The box never opens. All you will get is the spins."
           : done
@@ -1325,7 +1335,16 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
 
   return (
     <SceneShell
-      scene={<TwoCompaniesScenery />}
+      /* The coded backdrop was two flat rounded rects at 0.55 opacity that never
+       * resolved into shops. `two-shops.jpg` is the establishing frame this step
+       * already opens on, so the board becomes the same street the story showed. */
+      scene={
+        <div className="absolute inset-0">
+          <img src="/tiny/prob/two-shops.jpg" alt="" className="w-full h-full" style={{ objectFit: "cover" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(15,23,42,.34) 0%, rgba(15,23,42,.58) 100%)" }} />
+        </div>
+      }
+      design={[900, 560]}
       orderText={config.orderText}
       actions={
         allOut ? (
@@ -1354,18 +1373,18 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
         )
       }
     >
-      <div className="font-extrabold shrink-0" style={{ fontSize: 13, color: PB.ink }}>
+      <div className="font-extrabold shrink-0 rounded-full px-6 py-2" style={{ fontSize: 24, color: "#f8fafc", background: "rgba(15,23,42,.66)" }}>
         Both claim: {Math.round(claim * 100)}% chance to win, every spin.
       </div>
       <div className="flex items-start gap-3 flex-wrap justify-center shrink-0">
         {companies.map((c) => (
-          <div key={c.name} className="rounded-xl overflow-hidden" style={{ background: PB.card, border: `2px solid ${PB.line}`, minWidth: 158 }}>
-            <div className="text-center font-extrabold" style={{ background: PB.ink, color: "#f8fafc", fontSize: 12, padding: "4px 8px" }}>{c.name}</div>
+          <div key={c.name} className="rounded-xl overflow-hidden" style={{ background: PB.card, border: `3px solid ${PB.line}`, minWidth: 300, boxShadow: "0 8px 24px rgba(15,23,42,.3)" }}>
+            <div className="text-center font-extrabold" style={{ background: PB.ink, color: "#f8fafc", fontSize: 23, padding: "8px 14px" }}>{c.name}</div>
             <table style={{ borderCollapse: "collapse", width: "100%", fontVariantNumeric: "tabular-nums" }}>
               <thead>
                 <tr>
                   {["Plays", "Wins", "Rate"].map((h, i) => (
-                    <th key={h} style={{ fontSize: 9.5, fontWeight: 900, color: PB.sub, padding: "3px 7px", textAlign: i ? "right" : "left" }}>{h}</th>
+                    <th key={h} style={{ fontSize: 18, fontWeight: 900, color: PB.sub, padding: "6px 14px", textAlign: i ? "right" : "left" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -1384,10 +1403,10 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
                   const last = i === c.rows.length - 1;
                   return (
                     <tr key={i} style={{ background: out && last ? "#e8eef7" : undefined, boxShadow: out && last ? `inset 3px 0 0 ${PB.ink}` : undefined }}>
-                      <td style={{ fontSize: 11.5, fontWeight: 800, color: PB.ink, padding: "3px 7px" }}>{r.plays.toLocaleString()}</td>
-                      <td style={{ fontSize: 11.5, fontWeight: 900, color: PB.ink, padding: "3px 7px", textAlign: "right" }}>{out ? r.wins : "—"}</td>
-                      <td style={{ fontSize: 11.5, fontWeight: 800, color: out ? PB.sub : PB.line, padding: "3px 7px", textAlign: "right" }}>
-                        {out ? pct(r.wins, r.plays) : "—"}
+                      <td style={{ fontSize: 22, fontWeight: 800, color: PB.ink, padding: "7px 14px" }}>{r.plays.toLocaleString()}</td>
+                      <td style={{ fontSize: 22, fontWeight: 900, color: PB.ink, padding: "7px 14px", textAlign: "right" }}>{out ? r.wins : "·"}</td>
+                      <td style={{ fontSize: 22, fontWeight: 800, color: out ? PB.sub : PB.line, padding: "7px 14px", textAlign: "right" }}>
+                        {out ? pct(r.wins, r.plays) : "·"}
                       </td>
                     </tr>
                   );
@@ -1398,13 +1417,13 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
         ))}
       </div>
       {revealed === 1 ? (
-        <div className="font-extrabold text-center shrink-0" style={{ fontSize: 12.5, color: PB.warn, maxWidth: 340 }}>
+        <div className="font-extrabold text-center shrink-0 rounded-2xl px-6 py-3" style={{ fontSize: 23, color: "#fff7e6", maxWidth: 700, background: "rgba(120,53,15,.82)" }}>
           After 20 plays they look identical. There is nothing here to tell them apart.
         </div>
       ) : null}
       {calib && config.calibration?.length ? (
-        <div className="rounded-xl px-3 py-2 flex flex-col items-center gap-1 shrink-0" style={{ background: PB.card, border: `2px dashed ${PB.warn}` }}>
-          <span style={{ fontSize: 9.5, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: PB.warn }}>
+        <div className="rounded-xl px-7 py-4 flex flex-col items-center gap-1.5 shrink-0" style={{ background: PB.card, border: `3px dashed ${PB.warn}`, boxShadow: "0 8px 24px rgba(15,23,42,.3)" }}>
+          <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: PB.warn }}>
             Three HONEST {Math.round(claim * 100)}% spinners · 1,000 plays each
           </span>
           <div className="flex items-center gap-2">
@@ -1423,6 +1442,303 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
 }
 
 /* ── placeholder scenes (built in order; see the plan's build order) ────────── */
+
+/* ── scene: inspector ───────────────────────────────────────────────────────
+ *  The child is the inspector. A cabinet claims a win rate; they spin it as
+ *  many times as they choose, and then they COMMIT to a verdict.
+ *
+ *  Every other board in this lesson is "press a button and watch numbers move" —
+ *  across five of them the child made exactly zero decisions, which is why none
+ *  of them taught anything. Here the decision IS the standard (7.SP.C.7b): how
+ *  much evidence do you need before you are willing to say so out loud. Calling
+ *  a game rigged after twenty spins gets you burned by case 3, and being burned
+ *  is the lesson. Nothing is asserted at the child; they find out.
+ */
+/** SVG <text> does not wrap, so a sentence longer than its panel is silently
+ *  clipped mid-word. Budgeted by character count at the sizes used here. */
+function wrapSvg(text: string, perLine: number): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const w of text.split(" ")) {
+    if (line && (line + " " + w).length > perLine) { out.push(line); line = w; }
+    else line = line ? line + " " + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSolved: () => void }) {
+  const cases = config.cases ?? [];
+  const [idx, setIdx] = useState(0);
+  const [spins, setSpins] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [verdicts, setVerdicts] = useState<{ ok: boolean; sure: boolean; spins: number; saidHonest: boolean }[]>([]);
+  const [called, setCalled] = useState<null | boolean>(null);
+  const raf = useRef<number | null>(null);
+  const guard = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (raf.current) cancelAnimationFrame(raf.current);
+    if (guard.current) window.clearTimeout(guard.current);
+  }, []);
+
+  const kase = cases[idx];
+  const N = kase?.trials ?? 400;
+
+  /* Deterministic, because the lesson has to land. Case 3 uses a cold opening:
+     an honest game that reads far below its claim for the first twenty spins. */
+  const seq = useMemo(() => {
+    if (!kase) return [];
+    const hits = Math.round(kase.truth * N);
+    const seed = hashSeed(`inspector:${kase.name}:${N}:${hits}`);
+    return kase.coldOpen
+      ? coldOpening(N, hits, kase.coldOpen.window, kase.coldOpen.hits, seed)
+      : scriptedSequence(N, hits, seed);
+  }, [kase, N]);
+
+  const wins = seq.slice(0, spins).filter(Boolean).length;
+  const rate = spins ? wins / spins : 0;
+  const claim = kase?.claim ?? 0.4;
+  const done = called !== null;
+  const lastCase = idx >= cases.length - 1;
+
+  const spin = (k: number) => {
+    if (busy || done || !kase) return;
+    const to = Math.min(N, spins + k);
+    if (to === spins) return;
+    if (k === 1) { setSpins(to); playPlaceTopping(); return; }
+    setBusy(true);
+    const from = spins, dur = Math.min(1400, 260 + k * 9), t0 = performance.now();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (raf.current) cancelAnimationFrame(raf.current);
+      if (guard.current) window.clearTimeout(guard.current);
+      setSpins(to); setBusy(false); playDing();
+    };
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur);
+      setSpins(Math.round(from + (to - from) * p));
+      if (p < 1) { raf.current = requestAnimationFrame(tick); return; }
+      finish();
+    };
+    raf.current = requestAnimationFrame(tick);
+    guard.current = window.setTimeout(finish, dur + 400);   // rAF stops in a hidden tab
+  };
+
+  const callIt = (saidHonest: boolean) => {
+    if (busy || done || !kase || spins === 0) return;
+    const truly = Math.abs(kase.truth - kase.claim) < 0.02;
+    const ok = saidHonest === truly;
+    const sure = spins >= kase.confidentAt;
+    setCalled(saidHonest);
+    setVerdicts((v) => [...v, { ok, sure, spins, saidHonest }]);
+    ok && sure ? playOrderComplete() : playCrowdAww();
+  };
+
+  const nextCase = () => {
+    if (lastCase) { onSolved(); return; }
+    setIdx((i) => i + 1); setSpins(0); setCalled(null);
+  };
+
+  if (!kase) return <ComingSoon scene="inspector" />;
+
+  const truly = Math.abs(kase.truth - kase.claim) < 0.02;
+  const last = verdicts[verdicts.length - 1];
+
+  /* ── the running-rate chart: the mathematical heart of the board ───────────
+     Every spin moves the measured rate; the claim is a fixed dashed line. A
+     rigged game's curve settles somewhere else and STAYS there. An honest one
+     that opened cold climbs back. That is the law of large numbers happening in
+     front of the child rather than being told to them. */
+  const CH = { x: 606, y: 150, w: 540, h: 300 };
+  const yTop = Math.max(0.02, Math.min(claim, rate || claim) - 0.22);
+  const yBot = Math.min(1, Math.max(claim, rate || claim) + 0.22);
+  const cy = (v: number) => CH.y + CH.h - ((v - yTop) / (yBot - yTop)) * CH.h;
+  const cx = (i: number) => CH.x + (i / Math.max(1, N)) * CH.w;
+  const path = (() => {
+    if (spins < 2) return "";
+    const step = Math.max(1, Math.floor(spins / 240));
+    let d = "", run = 0;
+    for (let i = 0; i < spins; i++) {
+      if (seq[i]) run++;
+      if (i % step && i !== spins - 1) continue;
+      if (i < 2) continue;
+      d += `${d ? "L" : "M"}${cx(i).toFixed(1)} ${cy(run / (i + 1)).toFixed(1)} `;
+    }
+    return d;
+  })();
+
+  const actions = done ? (
+    <>
+      <span className="font-extrabold text-center"
+            style={{ fontSize: 15, color: !last?.ok ? "#b91c1c" : last.sure ? PB.good : PB.warn, maxWidth: 470 }}>
+        {!last?.ok ? "That verdict does not hold ✗" : last.sure ? "Verdict stands ✓" : "Right call, thin evidence ?"}
+      </span>
+      <button type="button" onClick={nextCase}
+        className="rounded-2xl font-extrabold press-bounce"
+        style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
+        {lastCase ? "Close the file ✓" : "Next cabinet →"}
+      </button>
+    </>
+  ) : (
+    <>
+      {[1, 10, 50].map((k) => (
+        <button key={k} type="button" onClick={() => spin(k)} disabled={busy || spins >= N}
+          className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+          style={{ background: PB.card, color: PB.ink, padding: "11px 18px", fontSize: 15, border: `3px solid ${PB.line}` }}>
+          {k === 1 ? "Spin once" : `Spin ${k}`}
+        </button>
+      ))}
+      <span style={{ width: 14 }} />
+      <button type="button" onClick={() => callIt(true)} disabled={busy || spins === 0}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+        style={{ background: PB.good, color: "#fff", padding: "11px 20px", fontSize: 15, border: "none" }}>
+        The claim checks out
+      </button>
+      <button type="button" onClick={() => callIt(false)} disabled={busy || spins === 0}
+        className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
+        style={{ background: "#b91c1c", color: "#fff", padding: "11px 20px", fontSize: 15, border: "none" }}>
+        The claim does not hold
+      </button>
+    </>
+  );
+
+  return (
+    <SceneShell orderText={config.orderText} actions={actions}>
+      <BoardFrame w={1200} h={720} label={`inspecting ${kase.name}, which claims ${Math.round(claim * 100)} percent`}>
+        <rect x={0} y={0} width={1200} height={720} fill="#101728" />
+        <rect x={0} y={0} width={1200} height={720} fill="url(#insp-floor)" opacity={0.5} />
+        <defs>
+          <linearGradient id="insp-floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e2a44" /><stop offset="100%" stopColor="#0b1120" />
+          </linearGradient>
+        </defs>
+
+        {/* case progress */}
+        {cases.map((c, i) => (
+          <g key={c.name}>
+            <circle cx={60 + i * 34} cy={44} r={12}
+                    fill={i < verdicts.length ? (!verdicts[i].ok ? "#b91c1c" : verdicts[i].sure ? PB.good : PB.warn) : i === idx ? PB.blue : "#33415a"} />
+            {i < verdicts.length ? (
+              <text x={60 + i * 34} y={51} textAnchor="middle" fontSize={16} fontWeight={900} fill="#fff">
+                {!verdicts[i].ok ? "✗" : verdicts[i].sure ? "✓" : "?"}
+              </text>
+            ) : null}
+          </g>
+        ))}
+        <text x={60 + cases.length * 34 + 12} y={51} fontSize={23} fontWeight={800} fill="#94a3b8">
+          cabinet {idx + 1} of {cases.length}
+        </text>
+
+        {/* ── the cabinet ─────────────────────────────────────────────── */}
+        <rect x={62} y={96} width={470} height={470} rx={26} fill="#243149" stroke="#0b1120" strokeWidth={7} />
+        <rect x={86} y={120} width={422} height={92} rx={14} fill={PB.warn} />
+        <text x={297} y={158} textAnchor="middle" fontSize={26} fontWeight={900} fill="#3b2503">{kase.name}</text>
+        <text x={297} y={193} textAnchor="middle" fontSize={30} fontWeight={900} fill="#3b2503">
+          “WIN {Math.round(claim * 100)}% OF SPINS”
+        </text>
+
+        {/* the screen: the most recent result, big */}
+        <rect x={104} y={238} width={386} height={196} rx={16} fill="#070d1a" stroke="#0b1120" strokeWidth={5} />
+        {spins === 0 ? (
+          <text x={297} y={348} textAnchor="middle" fontSize={26} fontWeight={800} fill="#64748b">press a spin button</text>
+        ) : (
+          <g key={spins}>
+            <text x={297} y={330} textAnchor="middle" fontSize={64} fontWeight={900}
+                  fill={seq[spins - 1] ? PB.warn : "#475569"} style={{ animation: "insp-pop .26s both" }}>
+              {seq[spins - 1] ? "WIN" : "NO WIN"}
+            </text>
+            <text x={297} y={382} textAnchor="middle" fontSize={25} fontWeight={800} fill="#64748b">
+              spin {spins.toLocaleString()} of {N.toLocaleString()}
+            </text>
+          </g>
+        )}
+
+        {/* the last 24 results, so a spin visibly DID something */}
+        {seq.slice(Math.max(0, spins - 24), spins).map((hit, i) => (
+          <circle key={`${spins}-${i}`} cx={122 + i * 15.6} cy={470} r={6.2}
+                  fill={hit ? PB.warn : "#3d4a63"} />
+        ))}
+        <text x={297} y={514} textAnchor="middle" fontSize={23} fontWeight={800} fill="#64748b">the last 24 spins</text>
+
+        {/* ── the evidence ────────────────────────────────────────────── */}
+        <text x={606} y={118} fontSize={25} fontWeight={900} fill="#94a3b8" letterSpacing={0.6}>THE EVIDENCE</text>
+        <text x={1146} y={118} textAnchor="end" fontSize={34} fontWeight={900} fill="#f8fafc" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {wins.toLocaleString()} / {spins.toLocaleString()}
+        </text>
+
+        {/* chart frame + claim line */}
+        <rect x={CH.x} y={CH.y} width={CH.w} height={CH.h} rx={12} fill="#0b1220" stroke="#243149" strokeWidth={3} />
+        <line x1={CH.x} y1={cy(claim)} x2={CH.x + CH.w} y2={cy(claim)} stroke={PB.warn} strokeWidth={3} strokeDasharray="9 7" />
+        <text x={CH.x + CH.w - 8} y={cy(claim) - 12} textAnchor="end" fontSize={23} fontWeight={900} fill={PB.warn}>
+          claimed {Math.round(claim * 100)}%
+        </text>
+        {done && !truly ? (
+          <>
+            <line x1={CH.x} y1={cy(kase.truth)} x2={CH.x + CH.w} y2={cy(kase.truth)}
+                  stroke="#f87171" strokeWidth={3} />
+            <text x={CH.x + 10} y={cy(kase.truth) + (kase.truth > claim ? 30 : -12)} fontSize={23} fontWeight={900} fill="#f87171">
+              really {Math.round(kase.truth * 100)}%
+            </text>
+          </>
+        ) : null}
+        {done && truly ? (
+          <text x={CH.x + CH.w - 8} y={cy(claim) + 30} textAnchor="end" fontSize={23} fontWeight={900} fill={PB.good}>
+            and that is the truth
+          </text>
+        ) : null}
+        {path ? <path d={path} fill="none" stroke={PB.blue} strokeWidth={4} strokeLinejoin="round" /> : null}
+        {spins > 1 ? (
+          <>
+            <circle cx={cx(spins - 1)} cy={cy(rate)} r={8} fill="#fff" stroke={PB.blue} strokeWidth={4} />
+            {!done ? (
+              <text x={Math.min(cx(spins - 1) + 14, CH.x + CH.w - 96)} y={cy(rate) - 16} fontSize={26} fontWeight={900} fill="#fff">
+                {(rate * 100).toFixed(1)}%
+              </text>
+            ) : null}
+          </>
+        ) : null}
+        <text x={CH.x} y={CH.y + CH.h + 26} fontSize={23} fontWeight={800} fill="#64748b">0 spins</text>
+        <text x={CH.x + CH.w} y={CH.y + CH.h + 26} textAnchor="end" fontSize={23} fontWeight={800} fill="#64748b">
+          {N.toLocaleString()} spins
+        </text>
+
+        {/* ── the verdict ─────────────────────────────────────────────── */}
+        {done ? (
+          <g style={{ animation: "insp-pop .3s both" }}>
+            {(() => {
+              /* THREE outcomes, not two. A right call made on forty spins is a
+               * guess that happened to land, and calling it simply "right" would
+               * teach the exact habit this lesson exists to break. */
+              const tone = !last?.ok ? { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "You were wrong." }
+                : last.sure ? { bg: "#052e1a", ed: PB.good, tx: PB.good, head: "Verdict stands." }
+                : { bg: "#3d2a06", ed: PB.warn, tx: "#fcd34d", head: "Right call. Not enough evidence." };
+              return (
+                <>
+                  <rect x={606} y={496} width={540} height={198} rx={16} fill={tone.bg} stroke={tone.ed} strokeWidth={4} />
+                  <text x={630} y={534} fontSize={27} fontWeight={900} fill={tone.tx}>{tone.head}</text>
+                  <text x={630} y={570} fontSize={24} fontWeight={800} fill="#e2e8f0">
+                    {truly ? `It really is ${Math.round(kase.truth * 100)}%.` : `It is really ${Math.round(kase.truth * 100)}%, not ${Math.round(claim * 100)}%.`}
+                  </text>
+                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${last && !last.sure ? ". On this cabinet that is a guess." : "."}`, 46)
+                    .map((ln, i) => (
+                      <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
+                    ))}
+                  {wrapSvg(kase.lesson, 50).map((ln, i) => (
+                    <text key={`l${i}`} x={630} y={658 + i * 24} fontSize={22} fontWeight={800} fill="#cbd5e1">{ln}</text>
+                  ))}
+                </>
+              );
+            })()}
+          </g>
+        ) : null}
+        <style>{`@keyframes insp-pop { 0% { opacity:0; transform: translateY(7px) } 100% { opacity:1; transform:none } }`}</style>
+      </BoardFrame>
+    </SceneShell>
+  );
+}
 
 function ComingSoon({ scene }: { scene: string }) {
   return (
@@ -1474,6 +1790,8 @@ export const ProbabilityStage = forwardRef<MazeStageRef, { config: ProbabilityCo
           <DesignerScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "sealedBox" ? (
           <SealedBoxScene key={resetKey} config={config} onSolved={solve} />
+        ) : config.scene === "inspector" ? (
+          <InspectorScene key={resetKey} config={config} onSolved={solve} />
         ) : config.scene === "twoCompanies" ? (
           <TwoCompaniesScene key={resetKey} config={config} onSolved={solve} />
         ) : (

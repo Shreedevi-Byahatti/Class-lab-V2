@@ -543,11 +543,12 @@
       {
         "id": "the-scale",
         "conceptIds": [
-          "theoretical-probability"
+          "theoretical-probability",
+          "equally-likely"
         ]
       },
       {
-        "id": "the-spinner",
+        "id": "check-1",
         "conceptIds": [
           "theoretical-probability",
           "equally-likely"
@@ -561,43 +562,11 @@
         ]
       },
       {
-        "id": "predicting",
+        "id": "inspector",
         "conceptIds": [
-          "expected-frequency",
-          "evaluating-claims"
-        ]
-      },
-      {
-        "id": "lab-vary",
-        "conceptIds": [
-          "law-of-large-numbers"
-        ]
-      },
-      {
-        "id": "lab-converge",
-        "conceptIds": [
-          "law-of-large-numbers"
-        ]
-      },
-      {
-        "id": "the-booth",
-        "conceptIds": [
-          "expected-frequency"
-        ]
-      },
-      {
-        "id": "sealed-box",
-        "conceptIds": [
+          "evaluating-claims",
           "experimental-probability",
-          "evaluating-claims",
           "law-of-large-numbers"
-        ]
-      },
-      {
-        "id": "two-companies",
-        "conceptIds": [
-          "evaluating-claims",
-          "experimental-probability"
         ]
       },
       {

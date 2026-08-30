@@ -206,7 +206,12 @@ function CountSectorsPanel({ onDone }: { onDone: () => void }) {
       <style>{PI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: INK }}>Your turn: count the winning sectors.</div>
       <div className="flex items-center gap-5 flex-wrap justify-center">
-        <svg width={200} height={200} viewBox="0 0 200 200" key={`w${wrong}`} style={{ animation: wrong ? "pi-shake .3s" : undefined }}>
+        <svg
+          width={200} height={200} viewBox="0 0 200 200" key={`w${wrong}`}
+          style={{ animation: wrong ? "pi-shake .3s" : undefined }}
+          role="group"
+          aria-label="Spinner with eight equal sectors. Select every blue one."
+        >
           <circle cx={C} cy={C} r={R + 4} fill={INK} />
           {SECTORS.map((f, i) => {
             const a = i * seg, b = (i + 1) * seg, large = b - a > 180 ? 1 : 0;
@@ -215,10 +220,20 @@ function CountSectorsPanel({ onDone }: { onDone: () => void }) {
               <path
                 key={i}
                 d={`M ${C} ${C} L ${C + R * Math.cos(rad(a))} ${C + R * Math.sin(rad(a))} A ${R} ${R} 0 ${large} 1 ${C + R * Math.cos(rad(b))} ${C + R * Math.sin(rad(b))} Z`}
-                fill={f} stroke="#fff" strokeWidth={2.5}
-                opacity={on ? 1 : 0.45}
-                style={{ cursor: done ? "default" : "pointer", transition: "opacity .18s" }}
+                fill={f} stroke="#fff" strokeWidth={on ? 4.5 : 2.5}
+                /* Unselected sectors used to sit at 0.45 opacity, so the child met
+                 * a washed-out wheel at the exact moment the task was "tell blue
+                 * from green and red on it" — four slides after seeing the same
+                 * spinner at full saturation. Selection is already unmistakable
+                 * from the white disc and tick drawn on top, so the hues stay
+                 * honest and only the stroke thickens. */
+                style={{ cursor: done ? "default" : "pointer", transition: "stroke-width .18s" }}
                 onClick={() => tap(i)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(i); } }}
+                tabIndex={done ? -1 : 0}
+                role="checkbox"
+                aria-checked={on}
+                aria-label={`Sector ${i + 1}`}
               />
             );
           })}

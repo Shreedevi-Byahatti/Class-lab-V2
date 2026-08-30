@@ -178,7 +178,9 @@ export function ProbLine({
 }) {
   const W = 460, PAD = 30, Y = 30;
   const showWords = words || loose;
-  const H = loose ? 150 : marks?.length ? 148 : showWords ? 132 : 104;
+  /* loose mode draws a pin + the word "fixed" under each end, which lands at
+   * y=122; a 150-tall box tops out at y=120 and clipped it by 4.5px. */
+  const H = loose ? 162 : marks?.length ? 148 : showWords ? 132 : 104;
   const at = (v: number) => PAD + Math.max(0, Math.min(1, v)) * (W - PAD * 2);
   const col = state === "correct" ? PL.correct : state === "incorrect" ? PL.incorrect : PL.set;
   const has = state !== "empty" && value != null;
@@ -249,15 +251,25 @@ export function ProbLine({
               </text>
             )}
             {loose && (end ? (
-              <text x={at(a.at)} y={112} textAnchor="middle" fontSize={10} fontWeight={800} fill={OPEN_GREEN}>
-                fixed 🔒
-              </text>
+              /* "this end is pinned": a drawn pin driven into the track, not an
+               * emoji. The old version printed a 10px 🔒 glyph, which rendered at
+               * OS-emoji size and read as clip-art beside drawn marks. */
+              <g style={fx("ld-rise", 0.5)}>
+                <path d={`M${at(a.at)} 100 v9`} stroke={OPEN_GREEN} strokeWidth={2.4} strokeLinecap="round" />
+                <circle cx={at(a.at)} cy={99} r={4.2} fill={OPEN_GREEN} />
+                <text x={at(a.at)} y={122} textAnchor="middle" fontSize={10.5} fontWeight={800} fill={OPEN_GREEN}>
+                  fixed
+                </text>
+              </g>
             ) : (
-              /* a slide-arrow: this word is not pinned to this number */
-              <g stroke={SUB} strokeWidth={1.6} fill="none" strokeLinecap="round">
-                <path d={`M${at(a.at) - 15} 108 h30`} strokeDasharray="3 3" />
-                <path d={`M${at(a.at) - 20} 108 l4 -4 m-4 4 l4 4`} />
-                <path d={`M${at(a.at) + 20} 108 l-4 -4 m4 4 l-4 4`} />
+              /* A slide-arrow: this word is not pinned to this number. It has to
+               * read as a DRAWN arrow. At 1.6px with a 3-3 dash and 4px heads it
+               * read as a typed "&lt;----&gt;", which is the clip-art tell. Solid
+               * shaft, filled triangular heads, wider span. */
+              <g style={fx("ld-rise", 0.5)}>
+                <path d={`M${at(a.at) - 17} 108 h34`} stroke={SUB} strokeWidth={2.2} strokeLinecap="round" />
+                <path d={`M${at(a.at) - 25} 108 l9 -5 v10 Z`} fill={SUB} />
+                <path d={`M${at(a.at) + 25} 108 l-9 -5 v10 Z`} fill={SUB} />
               </g>
             ))}
           </g>
@@ -305,8 +317,15 @@ export function ProbLine({
           ) : (
             <path d={marker(at(value!))} fill={col} />
           )}
+          {/* The value label shares the y=-10 row with the 0 and 1 anchors, so a
+            * value near either end printed straight through it — the sealed box
+            * shows .03 after its first few spins and it collided with "0" by
+            * 6.8px. The end anchors define the scale and must always show, so
+            * the label is what moves: it is held clear of both ends, and the
+            * marker below still says exactly where the value is. */}
           <text
-            x={at(value!)} y={-10} textAnchor="middle" fontSize={17} fontWeight={900} fill={col}
+            x={Math.min(Math.max(at(value!), PAD + 34), W - PAD - 34)}
+            y={-10} textAnchor="middle" fontSize={17} fontWeight={900} fill={col}
             style={{ fontVariantNumeric: "tabular-nums", paintOrder: "stroke", stroke: "#ffffff", strokeWidth: 5 }}
           >
             {valueLabel ?? probLabel(value!)}
@@ -376,6 +395,20 @@ export function CountDivideDiagram() {
   );
 }
 
+/* ─── INTENTIONALLY UNUSED, as of the 2026-08-30 rebuild ──────────────────────
+ *  Four diagrams below are registered but referenced by no beat. That pattern is
+ *  what misled a whole review round — five orphans here were read as evidence of
+ *  content silently cut, and they were — so the reasons are written down:
+ *
+ *    prob-the-gap     its TEXT survived; the two points now sit on prob-symmetry,
+ *                     which already shows the gap instead of asserting it.
+ *    prob-feeling     no mathematics on it at all: a dashed cloud and a box.
+ *    prob-ruler       restated the data table it sat directly beneath.
+ *    prob-combine     busts a misconception this lesson never raises.
+ *
+ *  Keep or delete on purpose. Do NOT read them as a cut that needs restoring.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
 /* ─── 3 · trial · outcome · event ────────────────────────────────────────── */
 /** The three words on one die, so they are told apart by picture rather than by
  *  definition: one roll, one face, and the set of faces you are watching for. */
@@ -388,10 +421,26 @@ export function VocabDiagram() {
     </g>
   );
   const P = { one: [[27, 27]], four: [[16, 16], [38, 16], [16, 38], [38, 38]], two: [[16, 16], [38, 38]], six: [[16, 14], [38, 14], [16, 27], [38, 27], [16, 40], [38, 40]] };
+  /* EVENT used to be a single die showing a 2, captioned "an even number". One
+   * die shows one outcome; it cannot depict a SET, which is the exact thing the
+   * word event means. On a slide whose whole job is defining the vocabulary, that
+   * taught the opposite. Three dice, so the set is visibly a set. */
+  const MP: Record<string, number[][]> = {
+    two: [[10, 10], [25, 25]],
+    four: [[10, 10], [25, 10], [10, 25], [25, 25]],
+    six: [[10, 9], [25, 9], [10, 17.5], [25, 17.5], [10, 26], [25, 26]],
+  };
+  const mini = (x: number, pips: number[][]) => (
+    <g key={x}>
+      <rect x={x} y={62} width={35} height={35} rx={7.5} fill="#dcfce7" stroke={INK} strokeWidth={2} />
+      {pips.map(([px, py], i) => <circle key={i} cx={x + px} cy={62 + py} r={3.1} fill={INK} />)}
+    </g>
+  );
   const cols = [
     { x: 24, label: "TRIAL", sub: "one roll", c: INK, body: die(24, P.four, "#ffffff") },
     { x: 176, label: "OUTCOME", sub: "one result", c: BLUE, body: die(176, P.four, "#dbeafe") },
-    { x: 328, label: "EVENT", sub: "the ones you want", c: OPEN_GREEN, body: die(328, P.two, "#dcfce7") },
+    { x: 328, label: "EVENT", sub: "the ones you want", c: OPEN_GREEN,
+      body: <>{[MP.two, MP.four, MP.six].map((p, i) => mini(310 + i * 43, p))}</> },
   ];
   return (
     <Frame w={W} h={H}>
@@ -404,7 +453,7 @@ export function VocabDiagram() {
           </g>
         ))}
         <g style={fx("ld-rise", 0.55)}>
-          <text x={355} y={130} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={OPEN_GREEN}>“an even number”</text>
+          <text x={374} y={122} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={OPEN_GREEN}>“an even number”</text>
           <Takeaway cx={W / 2} y={H - 12}>One go. One result. The results you are watching for.</Takeaway>
         </g>
       </svg>

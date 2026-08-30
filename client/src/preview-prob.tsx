@@ -106,7 +106,9 @@ function App() {
         </button>
       </p>
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Tap the cap to drop it. Ten drops — watch the tally." }} />
+        <Board title="inspector — spin as long as you like, then COMMIT to a verdict"
+               config={{"scene": "inspector", "orderText": "Spin as many times as you need. Then call it.", "cases": [{"name": "COIN FLIP CORNER", "claim": 0.5, "truth": 0.5, "trials": 300, "lesson": "An honest game misses its claim constantly. Clearing one is a real verdict.", "confidentAt": 60}, {"name": "GEM DROP", "claim": 0.4, "truth": 0.18, "trials": 300, "lesson": "A gap that wide shows up fast. You did not need hundreds of spins.", "confidentAt": 40}, {"name": "LUCKY STAR", "claim": 0.4, "truth": 0.4, "trials": 400, "coldOpen": {"window": 20, "hits": 4}, "lesson": "It opened at 20% and was honest all along. Small samples mislead most at the start.", "confidentAt": 120}, {"name": "PRIZE VAULT", "claim": 0.25, "truth": 0.19, "trials": 600, "lesson": "Six points is a real gap, and it still took hundreds of spins to be safe to say.", "confidentAt": 350}]} as never} />
+        <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Press Drop it. Ten drops, and watch the tally build." }} />
         <Board
           title="diceLab (step 7) — count the ways to make 7, then roll 30 x3"
           config={{ scene: "diceLab", target: 7, freeRun: true,
