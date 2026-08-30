@@ -837,7 +837,7 @@ const ProbRound = z.object({
 
 const ProbabilityConfig = z
   .object({
-    scene: z.enum(["race", "buildSpinner", "inspector"]),
+    scene: z.enum(["buildSpinner", "inspector"]),
     orderText: z.string().max(140).optional(),
 
     /* inspector , the child tests cabinets and COMMITS to a verdict. `truth` is
@@ -851,14 +851,16 @@ const ProbabilityConfig = z
       coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
     })).optional(),
 
-    /* race , eleven dice sums climbing to the summit; the child backs one first. */
-    toWin: z.number().int().positive().optional(),
-
     /* buildSpinner , the child CONSTRUCTS a spinner to a target fraction, then
        tests it. `targetFraction` must be reachable on `segments` equal sectors,
        or the task is impossible and the child cannot finish the step. */
     segments: z.number().int().positive().optional(),
     targetFractions: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])).min(1).optional(),
+    /** Mystery mode: the target comes from DATA the child must convert. */
+    evidence: z.object({
+      spins: z.number().int().positive().max(100000),
+      blue: z.number().int().nonnegative().max(100000),
+    }).refine((e) => e.blue <= e.spins, { message: "evidence: blue cannot exceed spins" }).optional(),
     /** Spins per verification run. */
     trials: z.number().int().positive().max(10000).optional(),
 
@@ -870,7 +872,13 @@ const ProbabilityConfig = z
     };
     if (c.scene === "buildSpinner") {
       const seg = c.segments ?? 12;
-      for (const [n, d] of c.targetFractions ?? [[1, 3]]) {
+      if (c.evidence) {
+        /* The record must convert to a whole number of sectors, or the level is
+           unfinishable. */
+        need(((c.evidence.blue / c.evidence.spins) * seg) % 1 === 0,
+             `buildSpinner: ${c.evidence.blue} of ${c.evidence.spins} does not convert to whole sectors of ${seg}`, "evidence");
+      }
+      for (const [n, d] of c.evidence ? [] : c.targetFractions ?? [[1, 3]]) {
         /* An unreachable target strands the child on a step they cannot finish. */
         need(d > 0 && ((n / d) * seg) % 1 === 0,
              `buildSpinner: ${n}/${d} cannot be built from ${seg} equal sectors`, "targetFractions");

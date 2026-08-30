@@ -106,8 +106,8 @@ function App() {
         </button>
       </p>
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <Board title="race — back a sum, race, then race AGAIN and watch the tally"
-               config={{"scene": "race", "toWin": 12, "orderText": "Back a sum, then race. First to the top wins."} as never} />
+        <Board title="mystery wheel — rebuild it from the record: 150 of 600 spins"
+               config={{"scene": "buildSpinner", "segments": 12, "trials": 200, "evidence": {"spins": 600, "blue": 150}, "orderText": "Read the record book, then rebuild the wheel it came from."} as never} />
         <Board title="buildSpinner — three wheels: 1/2, 1/4, 1/3 of twelve sectors"
                config={{"scene": "buildSpinner", "segments": 12, "targetFractions": [[1, 2], [1, 4], [1, 3]], "trials": 200, "orderText": "Three wheels. Paint each one until blue matches the target, then spin it."} as never} />
         <Board title="inspector — spin as long as you like, then COMMIT to a verdict"
