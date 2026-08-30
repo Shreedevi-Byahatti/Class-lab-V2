@@ -109,6 +109,37 @@ function BoardFrame({ w, h, label, children }: { w: number; h: number; label: st
   );
 }
 
+/** A fixed design space scaled uniformly to fit, exactly as BridgeGame's
+ *  `GorgeFrame` does (`BridgeGame.tsx:118-132`) and CandyStage/TowerCrewGame
+ *  before it. The three HTML boards had no scaling at all: their type was
+ *  absolute CSS px, so it rendered at the SAME size on every screen, which meant
+ *  9.5px table headers on an iPad and content filling 12-21% of the board while
+ *  the two SVG boards filled 92-93%. Authoring inside a fixed box and scaling the
+ *  box is the only pattern in this repo that solves both at once. */
+function SceneFrame({ w, h, children }: { w: number; h: number; children: React.ReactNode }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min((el.clientWidth || 1) / w, (el.clientHeight || 1) / h));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w, h]);
+  return (
+    <div ref={wrapRef} className="w-full h-full relative flex items-center justify-center overflow-hidden">
+      <div
+        className="flex flex-col items-center justify-center gap-4"
+        style={{ position: "relative", flex: "0 0 auto", width: w, height: h, transform: `scale(${scale})`, transformOrigin: "center center" }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** `scene` paints a coded backdrop behind the board's own content.
  *
  *  capDrop, sealedBox and twoCompanies are HTML layouts, not SVG, so they cannot
@@ -117,7 +148,31 @@ function BoardFrame({ w, h, label, children }: { w: number; h: number; label: st
  *  lacked was a PLACE — three of the four blank `#f1f5f9` boards were these.
  *  A backdrop layer gives them one without touching their layout, and the
  *  content keeps its own light surface so every existing contrast holds. */
-function SceneShell({ orderText, actions, scene, children }: { orderText?: string; actions?: React.ReactNode; scene?: React.ReactNode; children: React.ReactNode }) {
+function SceneShell({ orderText, actions, scene, design, children }: { orderText?: string; actions?: React.ReactNode; scene?: React.ReactNode; design?: [number, number]; children: React.ReactNode }) {
+  if (design) {
+    /* Scene boards: the content lives IN the scene at a fixed design size. No
+     * slab. The previous version floated an rgba(248,250,252,.92) panel capped at
+     * 760px on top of the backdrop, so roughly 8% of the scene showed around the
+     * thing sitting on it, and every one of these boards read as a wireframe with
+     * wallpaper behind it. Nothing in Bridge, Candy or Tower has an equivalent:
+     * there, readouts attach to the object they describe. */
+    return (
+      <div className="w-full h-full flex flex-col" style={{ background: PB.board }}>
+        <OrderStrip text={orderText} />
+        <div className="flex-1 min-h-0 w-full relative overflow-hidden">
+          {scene ? <div aria-hidden className="absolute inset-0" style={{ pointerEvents: "none" }}>{scene}</div> : null}
+          <div className="absolute inset-0 z-10">
+            <SceneFrame w={design[0]} h={design[1]}>{children}</SceneFrame>
+          </div>
+        </div>
+        {actions ? (
+          <div className="shrink-0 w-full flex items-center justify-center gap-2 flex-wrap px-4 py-3" style={{ borderTop: `1px solid ${PB.line}`, background: PB.card }}>
+            {actions}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="w-full h-full flex flex-col" style={{ background: PB.board }}>
       <OrderStrip text={orderText} />
@@ -194,92 +249,6 @@ function CapDropScenery() {
   );
 }
 
-/** The back room where the prizes live — the box comes from somewhere. */
-function SealedBoxScenery() {
-  return (
-    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
-      <style>{BACKDROP_KEYFRAMES}</style>
-      <defs>
-        <radialGradient id="sb-lamp" cx="50%" cy="50%">
-          <stop offset="0%" stopColor="#ffe6b0" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#ffe6b0" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect x={0} y={0} width={1200} height={720} fill="#3a3340" />
-      {/* shelving in shadow, stacked with crates */}
-      {[0, 1, 2].map((r) => (
-        <g key={r} opacity={0.5}>
-          <rect x={40} y={120 + r * 150} width={330} height={12} fill="#241f29" />
-          {[0, 1, 2].map((c) => (
-            <rect key={c} x={60 + c * 105} y={60 + r * 150} width={84} height={60} rx={5} fill="#4d4455" />
-          ))}
-        </g>
-      ))}
-      {[0, 1, 2].map((r) => (
-        <g key={r} opacity={0.5}>
-          <rect x={830} y={120 + r * 150} width={330} height={12} fill="#241f29" />
-          {[0, 1, 2].map((c) => (
-            <rect key={c} x={850 + c * 105} y={60 + r * 150} width={84} height={60} rx={5} fill="#4d4455" />
-          ))}
-        </g>
-      ))}
-      {/* the lamp over the bench */}
-      <g style={{ animation: "bd-swing 8s ease-in-out infinite", transformOrigin: "600px 0px", transformBox: "fill-box" }}>
-        <line x1={600} y1={0} x2={600} y2={46} stroke="#241f29" strokeWidth={5} />
-        <path d="M548 92 L600 46 L652 92 Z" fill="#524a5c" />
-        <ellipse cx={600} cy={92} rx={52} ry={10} fill="#ffe6b0" opacity={0.9}
-                 style={{ animation: "bd-flicker 6s ease-in-out infinite" }} />
-      </g>
-      <ellipse cx={600} cy={400} rx={480} ry={300} fill="url(#sb-lamp)" />
-      {/* the bench it stands on */}
-      <rect x={0} y={596} width={1200} height={20} fill="#6b4423" />
-      <rect x={0} y={616} width={1200} height={104} fill="#7d5230" />
-    </svg>
-  );
-}
-
-/** Two lit shopfronts on a street at night — the claim is on the signs. */
-function TwoCompaniesScenery() {
-  return (
-    <svg width="100%" height="100%" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" style={{ display: "block" }}>
-      <style>{BACKDROP_KEYFRAMES}</style>
-      <defs>
-        <linearGradient id="tc-night" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1d1b33" /><stop offset="100%" stopColor="#3b2f4e" />
-        </linearGradient>
-      </defs>
-      <rect x={0} y={0} width={1200} height={720} fill="url(#tc-night)" />
-      {[110, 300, 520, 760, 1010].map((x, i) => (
-        <circle key={i} cx={x} cy={40 + (i % 3) * 26} r={2} fill="#fff6e0" opacity={0.7}
-                style={{ animation: `bd-flicker ${5 + i}s ease-in-out ${i * 0.6}s infinite` }} />
-      ))}
-      {/* two facades, warm on the left, cooler on the right */}
-      {[{ x: 40, c: "#7a5230", g: "#ffd166" }, { x: 640, c: "#4a4468", g: "#a5b4fc" }].map((f, i) => (
-        <g key={i}>
-          <rect x={f.x} y={110} width={520} height={470} fill={f.c} opacity={0.55} />
-          <rect x={f.x + 30} y={150} width={460} height={80} rx={10} fill="#241f29" />
-          <rect x={f.x + 44} y={164} width={432} height={52} rx={6} fill={f.g} opacity={0.32}
-                style={{ animation: `bd-flicker ${7 + i * 2}s ease-in-out infinite` }} />
-          {[0, 1, 2].map((w) => (
-            <rect key={w} x={f.x + 46 + w * 156} y={276} width={116} height={150} rx={8} fill={f.g} opacity={0.22} />
-          ))}
-        </g>
-      ))}
-      {/* pavement */}
-      <rect x={0} y={580} width={1200} height={140} fill="#2a2436" />
-      <rect x={0} y={580} width={1200} height={10} fill="#3d3550" />
-      <g style={{ animation: "bd-drift 26s ease-in-out infinite alternate" }} opacity={0.16}>
-        <ellipse cx={600} cy={640} rx={520} ry={54} fill="#c9b8e8" />
-      </g>
-    </svg>
-  );
-}
-
-/* ── scene: capDrop ────────────────────────────────────────────────────────── */
-
-/** A bottle cap in profile. Asymmetric ON PURPOSE and visibly so: the child is
- *  about to be asked why it isn't 50-50, and "look at the shape" is the answer.
- *  A cap drawn as a tidy symmetrical disc would make the question unanswerable. */
 function Cap({ up, size = 96 }: { up: boolean; size?: number }) {
   // Open side = the hollow underside. Up → we see into the cup; down → we see
   // the domed top. The silhouette differs, so a glance is enough to score it.
@@ -305,9 +274,9 @@ function Cap({ up, size = 96 }: { up: boolean; size?: number }) {
 
 function TallyCard({ label, n, tone }: { label: string; n: number; tone: string }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl px-4 py-2" style={{ background: PB.card, border: `3px solid ${tone}`, minWidth: 106 }}>
-      <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>{label}</span>
-      <span style={{ fontSize: 30, fontWeight: 900, color: tone, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{n}</span>
+    <div className="flex flex-col items-center rounded-2xl px-6 py-3" style={{ background: PB.card, border: `4px solid ${tone}`, minWidth: 196, boxShadow: "0 6px 18px rgba(15,23,42,.18)" }}>
+      <span style={{ fontSize: 19, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>{label}</span>
+      <span style={{ fontSize: 54, fontWeight: 900, color: tone, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{n}</span>
     </div>
   );
 }
@@ -371,24 +340,25 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
   );
 
   return (
-    <SceneShell scene={<CapDropScenery />} orderText={config.orderText} actions={actions}>
+    <SceneShell scene={<CapDropScenery />} design={[900, 560]} orderText={config.orderText} actions={actions}>
         <style>{`@keyframes cap-fall { 0% { transform: translateY(-60px) rotate(0deg); opacity:.35 } 70% { transform: translateY(6px) rotate(190deg) } 100% { transform: none } }`}</style>
         <div style={{ animation: falling ? "cap-fall .42s cubic-bezier(.34,1.4,.64,1) both" : undefined }}>
-          <Cap up={done > 0 && !falling ? current : false} size={showBig ? 62 : 110} />
+          <Cap up={done > 0 && !falling ? current : false} size={showBig ? 118 : 208} />
         </div>
         <div className="flex items-center gap-3">
           <TallyCard label="Open side UP" n={up} tone={PB.blue} />
           <TallyCard label="Open side DOWN" n={done - up} tone={PB.sub} />
         </div>
-        <div className="flex items-center gap-1.5 flex-wrap justify-center" style={{ maxWidth: 340, display: showBig ? "none" : undefined }}>
+        <div className="flex items-center gap-2.5 flex-wrap justify-center" style={{ maxWidth: 620, display: showBig ? "none" : undefined }}>
           {Array.from({ length: total }, (_, i) => (
             <span
               key={i}
               aria-hidden
               style={{
-                width: 15, height: 15, borderRadius: 999,
+                width: 28, height: 28, borderRadius: 999,
                 background: i < done ? (CAP_DROPS[i] ? PB.blue : PB.line) : "transparent",
-                border: i < done ? "none" : `2px dashed ${PB.line}`,
+                border: i < done ? `3px solid ${PB.card}` : `3px dashed ${PB.line}`,
+                boxShadow: i < done ? "0 2px 6px rgba(15,23,42,.25)" : undefined,
                 display: "inline-block",
               }}
             />
@@ -397,14 +367,14 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
         {finished ? (
           <div className="flex flex-col items-center gap-2 shrink-0">
             {showBig && config.revealSet ? (
-              <div className="rounded-2xl px-6 py-4 flex flex-col items-center gap-1" style={{ background: PB.card, border: `3px solid ${PB.warn}` }}>
-                <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.warn }}>
+              <div className="rounded-2xl px-9 py-6 flex flex-col items-center gap-1.5" style={{ background: PB.card, border: `4px solid ${PB.warn}`, boxShadow: "0 8px 24px rgba(15,23,42,.22)" }}>
+                <span style={{ fontSize: 19, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.warn }}>
                   And here are {config.revealSet.trials} drops
                 </span>
-                <span style={{ fontSize: 26, fontWeight: 900, color: PB.ink, fontVariantNumeric: "tabular-nums" }}>
+                <span style={{ fontSize: 46, fontWeight: 900, color: PB.ink, fontVariantNumeric: "tabular-nums" }}>
                   {config.revealSet.up} up · {config.revealSet.trials - config.revealSet.up} down
                 </span>
-                <span style={{ fontSize: 15, fontWeight: 800, color: PB.warn }}>
+                <span style={{ fontSize: 26, fontWeight: 800, color: PB.warn }}>
                   {pct(config.revealSet.up, config.revealSet.trials)}
                 </span>
               </div>
@@ -1217,12 +1187,24 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
 
   return (
     <SceneShell
-      scene={<SealedBoxScenery />}
+      /* The coded backdrop here was 18 identical rects at 50% opacity, and the
+       * "sealed box" itself was a grey rounded rect, a black square and a "?" —
+       * no tape, no seal, no crank, on the board whose whole mechanic is "turn
+       * the crank 500 times". `sealed-box.jpg` was generated for exactly this and
+       * has all three, so it becomes the place and the drawn box retires. The
+       * scrim keeps the white readouts legible over a photographic ground. */
+      scene={
+        <div className="absolute inset-0">
+          <img src="/tiny/prob/sealed-box.jpg" alt="" className="w-full h-full" style={{ objectFit: "cover" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(15,23,42,.28) 0%, rgba(15,23,42,.52) 100%)" }} />
+        </div>
+      }
+      design={[900, 560]}
       orderText={config.orderText}
       actions={
         done ? (
           <>
-            <span className="font-extrabold text-center" style={{ fontSize: 13.5, color: PB.ink, maxWidth: 420 }}>
+            <span className="font-extrabold text-center" style={{ fontSize: 15, color: PB.ink, maxWidth: 460 }}>
               {blue} blue out of {trials}. The box never opens. What do you think is inside?
             </span>
         <button type="button" onClick={() => onSolved()}
@@ -1248,18 +1230,11 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
           NOT get to see, and showing a dial here would give away the answer.
           The ? was #f8fafc on #94a3b8 — 2.43:1, the least legible mark on the
           board it is the subject of. */}
-      <svg width={116} height={98} viewBox="0 0 120 100" role="img" aria-label="a sealed box" className="shrink-0">
-        <rect x={16} y={30} width={88} height={58} rx={6} fill="#64748b" />
-        <rect x={16} y={30} width={88} height={14} rx={5} fill="#475569" />
-        <path d="M16 44 h88" stroke="#334155" strokeWidth={2} />
-        <rect x={52} y={26} width={16} height={22} rx={3} fill="#1e293b" />
-        <text x={60} y={73} textAnchor="middle" fontSize={28} fontWeight={900} fill="#ffffff">?</text>
-      </svg>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-4 shrink-0">
         <TallyCard label="Blue" n={hits} tone={PB.blue} />
-        <div className="flex flex-col items-center rounded-2xl px-4 py-2" style={{ background: PB.card, border: `3px solid ${PB.line}`, minWidth: 96 }}>
-          <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>Of</span>
-          <span style={{ fontSize: 30, fontWeight: 900, color: PB.ink, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
+        <div className="flex flex-col items-center rounded-2xl px-6 py-3" style={{ background: PB.card, border: `4px solid ${PB.line}`, minWidth: 196, boxShadow: "0 6px 18px rgba(15,23,42,.18)" }}>
+          <span style={{ fontSize: 19, fontWeight: 900, letterSpacing: ".05em", textTransform: "uppercase", color: PB.sub }}>Of</span>
+          <span style={{ fontSize: 54, fontWeight: 900, color: PB.ink, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
         </div>
       </div>
       {/* The one board in the lesson that is ABOUT inference used to show no data
@@ -1271,7 +1246,7 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
        *  a fading trail. The swing is enormous at 10 spins and almost nothing by
        *  500 — which is the answer to "would you guess after only 5 spins?"
        *  happening in front of them instead of being asserted at them. */}
-      <div className="w-full shrink-0" style={{ maxWidth: 470 }}>
+      <div className="w-full shrink-0 rounded-2xl px-5 py-3" style={{ maxWidth: 760, background: "rgba(255,255,255,.94)", boxShadow: "0 8px 24px rgba(15,23,42,.24)" }}>
         <ProbLine
           value={shown ? hits / shown : undefined}
           state={done ? "correct" : shown ? "set" : "empty"}
@@ -1279,7 +1254,7 @@ function SealedBoxScene({ config, onSolved }: { config: ProbabilityConfig; onSol
           trail={CHECKS.filter((c) => c <= shown).map((c) => seq.slice(0, c).filter(Boolean).length / c)}
         />
       </div>
-      <div className="font-extrabold text-center shrink-0" style={{ fontSize: 13, color: PB.sub, maxWidth: 430 }}>
+      <div className="font-extrabold text-center shrink-0 rounded-full px-5 py-2" style={{ fontSize: 22, color: "#f8fafc", maxWidth: 760, background: "rgba(15,23,42,.62)" }}>
         {shown === 0
           ? "The box never opens. All you will get is the spins."
           : done
@@ -1325,7 +1300,16 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
 
   return (
     <SceneShell
-      scene={<TwoCompaniesScenery />}
+      /* The coded backdrop was two flat rounded rects at 0.55 opacity that never
+       * resolved into shops. `two-shops.jpg` is the establishing frame this step
+       * already opens on, so the board becomes the same street the story showed. */
+      scene={
+        <div className="absolute inset-0">
+          <img src="/tiny/prob/two-shops.jpg" alt="" className="w-full h-full" style={{ objectFit: "cover" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(15,23,42,.34) 0%, rgba(15,23,42,.58) 100%)" }} />
+        </div>
+      }
+      design={[900, 560]}
       orderText={config.orderText}
       actions={
         allOut ? (
@@ -1354,18 +1338,18 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
         )
       }
     >
-      <div className="font-extrabold shrink-0" style={{ fontSize: 13, color: PB.ink }}>
+      <div className="font-extrabold shrink-0 rounded-full px-6 py-2" style={{ fontSize: 24, color: "#f8fafc", background: "rgba(15,23,42,.66)" }}>
         Both claim: {Math.round(claim * 100)}% chance to win, every spin.
       </div>
       <div className="flex items-start gap-3 flex-wrap justify-center shrink-0">
         {companies.map((c) => (
-          <div key={c.name} className="rounded-xl overflow-hidden" style={{ background: PB.card, border: `2px solid ${PB.line}`, minWidth: 158 }}>
-            <div className="text-center font-extrabold" style={{ background: PB.ink, color: "#f8fafc", fontSize: 12, padding: "4px 8px" }}>{c.name}</div>
+          <div key={c.name} className="rounded-xl overflow-hidden" style={{ background: PB.card, border: `3px solid ${PB.line}`, minWidth: 300, boxShadow: "0 8px 24px rgba(15,23,42,.3)" }}>
+            <div className="text-center font-extrabold" style={{ background: PB.ink, color: "#f8fafc", fontSize: 23, padding: "8px 14px" }}>{c.name}</div>
             <table style={{ borderCollapse: "collapse", width: "100%", fontVariantNumeric: "tabular-nums" }}>
               <thead>
                 <tr>
                   {["Plays", "Wins", "Rate"].map((h, i) => (
-                    <th key={h} style={{ fontSize: 9.5, fontWeight: 900, color: PB.sub, padding: "3px 7px", textAlign: i ? "right" : "left" }}>{h}</th>
+                    <th key={h} style={{ fontSize: 18, fontWeight: 900, color: PB.sub, padding: "6px 14px", textAlign: i ? "right" : "left" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -1384,10 +1368,10 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
                   const last = i === c.rows.length - 1;
                   return (
                     <tr key={i} style={{ background: out && last ? "#e8eef7" : undefined, boxShadow: out && last ? `inset 3px 0 0 ${PB.ink}` : undefined }}>
-                      <td style={{ fontSize: 11.5, fontWeight: 800, color: PB.ink, padding: "3px 7px" }}>{r.plays.toLocaleString()}</td>
-                      <td style={{ fontSize: 11.5, fontWeight: 900, color: PB.ink, padding: "3px 7px", textAlign: "right" }}>{out ? r.wins : "—"}</td>
-                      <td style={{ fontSize: 11.5, fontWeight: 800, color: out ? PB.sub : PB.line, padding: "3px 7px", textAlign: "right" }}>
-                        {out ? pct(r.wins, r.plays) : "—"}
+                      <td style={{ fontSize: 22, fontWeight: 800, color: PB.ink, padding: "7px 14px" }}>{r.plays.toLocaleString()}</td>
+                      <td style={{ fontSize: 22, fontWeight: 900, color: PB.ink, padding: "7px 14px", textAlign: "right" }}>{out ? r.wins : "·"}</td>
+                      <td style={{ fontSize: 22, fontWeight: 800, color: out ? PB.sub : PB.line, padding: "7px 14px", textAlign: "right" }}>
+                        {out ? pct(r.wins, r.plays) : "·"}
                       </td>
                     </tr>
                   );
@@ -1398,13 +1382,13 @@ function TwoCompaniesScene({ config, onSolved }: { config: ProbabilityConfig; on
         ))}
       </div>
       {revealed === 1 ? (
-        <div className="font-extrabold text-center shrink-0" style={{ fontSize: 12.5, color: PB.warn, maxWidth: 340 }}>
+        <div className="font-extrabold text-center shrink-0 rounded-2xl px-6 py-3" style={{ fontSize: 23, color: "#fff7e6", maxWidth: 700, background: "rgba(120,53,15,.82)" }}>
           After 20 plays they look identical. There is nothing here to tell them apart.
         </div>
       ) : null}
       {calib && config.calibration?.length ? (
-        <div className="rounded-xl px-3 py-2 flex flex-col items-center gap-1 shrink-0" style={{ background: PB.card, border: `2px dashed ${PB.warn}` }}>
-          <span style={{ fontSize: 9.5, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: PB.warn }}>
+        <div className="rounded-xl px-7 py-4 flex flex-col items-center gap-1.5 shrink-0" style={{ background: PB.card, border: `3px dashed ${PB.warn}`, boxShadow: "0 8px 24px rgba(15,23,42,.3)" }}>
+          <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: PB.warn }}>
             Three HONEST {Math.round(claim * 100)}% spinners · 1,000 plays each
           </span>
           <div className="flex items-center gap-2">

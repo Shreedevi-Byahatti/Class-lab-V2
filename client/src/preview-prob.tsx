@@ -106,7 +106,7 @@ function App() {
         </button>
       </p>
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Tap the cap to drop it. Ten drops — watch the tally." }} />
+        <Board title="capDrop — tap through 10 drops, then the 40-drop set reveals" config={{ scene: "capDrop", drops: 10, revealSet: { trials: 40, up: 14 }, orderText: "Press Drop it. Ten drops, and watch the tally build." }} />
         <Board
           title="diceLab (step 7) — count the ways to make 7, then roll 30 x3"
           config={{ scene: "diceLab", target: 7, freeRun: true,
