@@ -395,6 +395,20 @@ export function CountDivideDiagram() {
   );
 }
 
+/* ─── INTENTIONALLY UNUSED, as of the 2026-08-30 rebuild ──────────────────────
+ *  Four diagrams below are registered but referenced by no beat. That pattern is
+ *  what misled a whole review round — five orphans here were read as evidence of
+ *  content silently cut, and they were — so the reasons are written down:
+ *
+ *    prob-the-gap     its TEXT survived; the two points now sit on prob-symmetry,
+ *                     which already shows the gap instead of asserting it.
+ *    prob-feeling     no mathematics on it at all: a dashed cloud and a box.
+ *    prob-ruler       restated the data table it sat directly beneath.
+ *    prob-combine     busts a misconception this lesson never raises.
+ *
+ *  Keep or delete on purpose. Do NOT read them as a cut that needs restoring.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
 /* ─── 3 · trial · outcome · event ────────────────────────────────────────── */
 /** The three words on one die, so they are told apart by picture rather than by
  *  definition: one roll, one face, and the set of faces you are watching for. */
