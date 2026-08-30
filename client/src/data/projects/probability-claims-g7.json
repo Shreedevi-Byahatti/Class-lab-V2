@@ -223,7 +223,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Place events on the probability scale, then work out three probabilities.",
+      "instructions": "Place two events on the probability scale, then work out two probabilities.",
       "theory": {
         "title": "The 0-to-1 scale",
         "body": "Where things sit between impossible and certain.",
@@ -331,7 +331,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Eight equal sectors. Work out three probabilities from them.",
+      "instructions": "Eight equal sectors. Count the blue ones, then work out the probability.",
       "theory": {
         "title": "The spinner",
         "body": "When every outcome really is equally likely, counting works.",
@@ -638,7 +638,7 @@
       "stageType": "probability",
       "track": "core",
       "estimatedMinutes": 6,
-      "instructions": "Count every way two dice make 7, then roll 30 dice three times and compare.",
+      "instructions": "Count every way two dice make 7, then roll the pair 30 times and compare.",
       "theory": {
         "title": "Same dice, three answers",
         "body": "Nothing changes between the runs. The answers change anyway.",
@@ -865,7 +865,7 @@
           },
           {
             "type": "question",
-            "caption": "The count missed by MORE each time. The percentage missed by LESS. How can both be true?",
+            "caption": "Look at the count column, then the percentage column. One grew. One shrank. How can both be true?",
             "options": [
               {
                 "label": "The later runs were luckier",
