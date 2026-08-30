@@ -46,20 +46,20 @@ export const PROB_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/prob/phone-game.jpg",
-    caption: "And it is not only coins.",
-    narration: "A game says forty percent chance to win. You spin ten times and win twice. Did they lie to you?",
-    emoji: "📱",
+    image: "/tiny/prob/the-booth.jpg",
+    caption: "How do you check a chance?",
+    narration: "At the fair. Every game there is a chance machine — wheels, cabinets, prizes. And Marla, the fair's inspector, is about to retire.",
+    emoji: "🎡",
     bg: "linear-gradient(180deg, #14102a 0%, #4c1d95 55%, #a855f7 110%)",
-    cta: "So how would you check? →",
+    cta: "Next →",
   },
   {
-    image: "/tiny/prob/two-shops.jpg",
+    image: "/tiny/prob/cousin-arcade.jpg",
     caption: "Is this coin lying to you?",
-    narration: "Today you learn how to put a number on something that has not happened yet, and how to check whether somebody else's number is telling the truth.",
+    narration: "Learn how chance behaves. Earn the inspector's badge. Then come back and judge the coin.",
     emoji: "🎲",
     bg: "linear-gradient(180deg, #10203a 0%, #1d4ed8 55%, #60a5fa 110%)",
-    cta: "Make the call 🪙",
+    cta: "Off to the fair 🎡",
   },
 ];
 

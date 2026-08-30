@@ -825,10 +825,13 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
             <text x={893} y={244} textAnchor="middle" fontSize={50} fontWeight={900} fill="#f4b942">{num} / {den}</text>
           </>
         )}
+        {/* progress appears with the first tap — at first paint the card asks
+          * ONE thing (the target) and the wheel is the only other actor */}
+        {on.length > 0 || shown > 0 ? (<>
         <line x1={668} y1={272} x2={1118} y2={272} stroke="#4a3d7a" strokeWidth={3} />
         <text x={668} y={312} fontSize={22} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>YOU HAVE BUILT</text>
         <text x={668} y={372} fontSize={48} fontWeight={900} fill={built ? "#7CE38B" : on.length > need ? "#f87171" : "#f8fafc"}
-              opacity={on.length ? 1 : 0.4} style={{ fontVariantNumeric: "tabular-nums" }}>{on.length}/{SEG}</text>
+              style={{ fontVariantNumeric: "tabular-nums" }}>{on.length}/{SEG}</text>
         {on.length && reduced !== `${on.length}/${SEG}` ? (
           <text x={830} y={372} fontSize={30} fontWeight={800} fill="#e9d8ff">= {reduced}</text>
         ) : null}
@@ -837,6 +840,7 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
         ) : on.length > need ? (
           <text x={668} y={414} fontSize={26} fontWeight={900} fill="#f87171">too much blue</text>
         ) : null}
+        </>) : null}
 
         {/* SPIN RESULTS (appears only once there are any) */}
         {shown > 0 ? (
