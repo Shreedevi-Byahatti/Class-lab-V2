@@ -788,16 +788,14 @@
             "claim": 0.5,
             "truth": 0.5,
             "trials": 300,
-            "lesson": "An honest game misses its claim constantly. Clearing one is a real verdict.",
-            "confidentAt": 60
+            "lesson": "An honest game misses its claim constantly. Clearing one is a real verdict."
           },
           {
             "name": "GEM DROP",
             "claim": 0.4,
             "truth": 0.18,
             "trials": 300,
-            "lesson": "A gap that wide shows up fast. You did not need hundreds of spins.",
-            "confidentAt": 40
+            "lesson": "A gap that wide shows up fast. You did not need hundreds of spins."
           },
           {
             "name": "LUCKY STAR",
@@ -808,16 +806,14 @@
               "window": 20,
               "hits": 4
             },
-            "lesson": "It opened at 20% and was honest all along. Small samples mislead most at the start.",
-            "confidentAt": 120
+            "lesson": "It opened at 20% and was honest all along. Small samples mislead most at the start."
           },
           {
             "name": "PRIZE VAULT",
             "claim": 0.25,
             "truth": 0.19,
             "trials": 600,
-            "lesson": "Six points is a real gap, and it took over four hundred spins before it was safe to say.",
-            "confidentAt": 450
+            "lesson": "Six points is a real gap, and it took over four hundred spins before it was safe to say."
           }
         ]
       },

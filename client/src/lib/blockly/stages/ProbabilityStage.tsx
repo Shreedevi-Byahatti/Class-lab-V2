@@ -16,7 +16,7 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playDing, playOrderComplete, playPlaceTopping, playCrowdAww, preloadPuzzleSfx } from "@/lib/sfx";
 import { ProbLine } from "@/components/concepts/ProbabilityDiagrams";
-import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
+import { CAP_DROPS, PB, pct, runningPct, scriptedSequence, coldOpening, liveSequence, wilson95, thin, spinAngle, hashSeed, seeded } from "./probabilityEngine";
 
 export type ProbabilityConfig = {
   scene: "capDrop" | "diceLab" | "designer" | "sealedBox" | "twoCompanies" | "inspector" | "race" | "buildSpinner";
@@ -47,10 +47,6 @@ export type ProbabilityConfig = {
     truth: number;
     trials: number;
     lesson: string;
-    /** Spins below which this cabinet cannot honestly be called either way. A
-     *  right answer reached on less than this is a GUESS, and the board says so
-     *  — otherwise it rewards luck in a lesson about evidence. */
-    confidentAt: number;
     coldOpen?: { window: number; hits: number };
   }[];
   /** race: steps to the summit. */
@@ -1483,7 +1479,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
   const [idx, setIdx] = useState(0);
   const [spins, setSpins] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [verdicts, setVerdicts] = useState<{ ok: boolean; sure: boolean; spins: number; saidHonest: boolean }[]>([]);
+  const [verdicts, setVerdicts] = useState<{ ok: boolean; supported: boolean; spins: number; saidHonest: boolean }[]>([]);
   const [called, setCalled] = useState<null | boolean>(null);
   const raf = useRef<number | null>(null);
   const guard = useRef<number | null>(null);
@@ -1542,10 +1538,15 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
     if (busy || done || !kase || spins === 0) return;
     const truly = Math.abs(kase.truth - kase.claim) < 0.02;
     const ok = saidHonest === truly;
-    const sure = spins >= kase.confidentAt;
+    /* Graded on the EVIDENCE IN FRONT OF THEM, not on a spin count. If the claim
+     * sits inside their 95% interval, their spins cannot reject it, so "the claim
+     * checks out" is the call their data supports — whatever the hidden truth is. */
+    const [lo, hi] = wilson95(wins, spins);
+    const evidenceSaysHonest = lo <= claim && claim <= hi;
+    const supported = saidHonest === evidenceSaysHonest;
     setCalled(saidHonest);
-    setVerdicts((v) => [...v, { ok, sure, spins, saidHonest }]);
-    ok && sure ? playOrderComplete() : playCrowdAww();
+    setVerdicts((v) => [...v, { ok, supported, spins, saidHonest }]);
+    ok && supported ? playOrderComplete() : playCrowdAww();
   };
 
   const nextCase = () => {
@@ -1564,8 +1565,13 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
      that opened cold climbs back. That is the law of large numbers happening in
      front of the child rather than being told to them. */
   const CH = { x: 606, y: 150, w: 540, h: 300 };
-  const yTop = Math.max(0.02, Math.min(claim, rate || claim) - 0.22);
-  const yBot = Math.min(1, Math.max(claim, rate || claim) + 0.22);
+  /* Fixed to the CLAIM, not to the live rate. These were derived from `rate`,
+   * so the dashed "claimed 40%" line slid up to 110 units down the chart as the
+   * measurement wandered — the fixed reference the curve is supposed to settle
+   * onto was moving while the curve was being drawn, which is the one thing this
+   * chart exists to show. The window is wide enough to hold any cabinet's truth. */
+  const yTop = Math.max(0, claim - 0.3);
+  const yBot = Math.min(1, claim + 0.3);
   const cy = (v: number) => CH.y + CH.h - ((v - yTop) / (yBot - yTop)) * CH.h;
   const cx = (i: number) => CH.x + (i / Math.max(1, N)) * CH.w;
   const path = (() => {
@@ -1584,8 +1590,13 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
   const actions = done ? (
     <>
       <span className="font-extrabold text-center"
-            style={{ fontSize: 15, color: !last?.ok ? "#b91c1c" : last.sure ? PB.good : PB.warn, maxWidth: 470 }}>
-        {!last?.ok ? "That verdict does not hold ✗" : last.sure ? "Verdict stands ✓" : "Right call, thin evidence ?"}
+            style={{ fontSize: 15, maxWidth: 470,
+                     color: last?.ok && last.supported ? PB.good
+                          : last?.supported ? "#0284c7"
+                          : last?.ok ? PB.warn : "#b91c1c" }}>
+        {last?.ok && last.supported ? "Verdict stands ✓"
+          : last?.supported ? "Fair on the evidence ~"
+          : last?.ok ? "Right answer, thin evidence ?" : "Against your own evidence ✗"}
       </span>
       <button type="button" onClick={nextCase}
         className="rounded-2xl font-extrabold press-bounce"
@@ -1631,10 +1642,14 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
         {cases.map((c, i) => (
           <g key={c.name}>
             <circle cx={60 + i * 34} cy={44} r={12}
-                    fill={i < verdicts.length ? (!verdicts[i].ok ? "#b91c1c" : verdicts[i].sure ? PB.good : PB.warn) : i === idx ? PB.blue : "#33415a"} />
+                    fill={i < verdicts.length
+                      ? (verdicts[i].ok && verdicts[i].supported ? PB.good
+                        : verdicts[i].supported ? "#38bdf8"
+                        : verdicts[i].ok ? PB.warn : "#b91c1c")
+                      : i === idx ? PB.blue : "#33415a"} />
             {i < verdicts.length ? (
               <text x={60 + i * 34} y={51} textAnchor="middle" fontSize={16} fontWeight={900} fill="#fff">
-                {!verdicts[i].ok ? "✗" : verdicts[i].sure ? "✓" : "?"}
+                {verdicts[i].ok && verdicts[i].supported ? "✓" : verdicts[i].supported ? "~" : "?"}
               </text>
             ) : null}
           </g>
@@ -1723,9 +1738,18 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
               /* THREE outcomes, not two. A right call made on forty spins is a
                * guess that happened to land, and calling it simply "right" would
                * teach the exact habit this lesson exists to break. */
-              const tone = !last?.ok ? { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "You were wrong." }
-                : last.sure ? { bg: "#052e1a", ed: PB.good, tx: PB.good, head: "Verdict stands." }
-                : { bg: "#3d2a06", ed: PB.warn, tx: "#fcd34d", head: "Right call. Not enough evidence." };
+              /* FOUR outcomes. "Wrong" used to collapse two completely different
+               * situations: a child who read their own data correctly and still
+               * missed the hidden truth, and one who called it against their own
+               * evidence. In a lesson about judging a claim BY its evidence, the
+               * first of those is not a mistake and must not be marked as one. */
+              const tone = last?.ok && last.supported
+                  ? { bg: "#052e1a", ed: PB.good,  tx: PB.good,   head: "Verdict stands." }
+                : last?.ok && !last.supported
+                  ? { bg: "#3d2a06", ed: PB.warn,  tx: "#fcd34d", head: "Right answer. Your evidence did not say so yet." }
+                : !last?.ok && last?.supported
+                  ? { bg: "#0b2b3d", ed: "#38bdf8", tx: "#7dd3fc", head: "Fair call on what you had." }
+                  : { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "Your own evidence said otherwise." };
               return (
                 <>
                   <rect x={606} y={496} width={540} height={198} rx={16} fill={tone.bg} stroke={tone.ed} strokeWidth={4} />
@@ -1733,7 +1757,10 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                   <text x={630} y={570} fontSize={24} fontWeight={800} fill="#e2e8f0">
                     {truly ? `It really is ${Math.round(kase.truth * 100)}%.` : `It is really ${Math.round(kase.truth * 100)}%, not ${Math.round(claim * 100)}%.`}
                   </text>
-                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${last && !last.sure ? ". On this cabinet that is a guess." : "."}`, 46)
+                  {wrapSvg(`You decided after ${spins.toLocaleString()} spin${spins === 1 ? "" : "s"}${
+                    last && !last.ok && last.supported ? ", and they honestly pointed that way. Spin further and it turns."
+                    : last && !last.supported ? ", which was not enough to say that."
+                    : "."}`, 46)
                     .map((ln, i) => (
                       <text key={`d${i}`} x={630} y={604 + i * 26} fontSize={24} fontWeight={800} fill="#94a3b8">{ln}</text>
                     ))}
@@ -2023,7 +2050,17 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
   ) : (
     <>
       <span className="font-extrabold" style={{ fontSize: 15, color: built ? PB.good : PB.ink, alignSelf: "center", maxWidth: 300 }}>
-        {built ? `That is ${num}/${den}. Now test it.` : `Paint ${need - on.length} more`}
+        {/* This printed `Paint ${need - on.length} more`, i.e. it announced "Paint 4
+          * more" before the child had touched anything — handing over the one
+          * conversion the step exists to teach (1/3 of 12) — and then counted it
+          * down for them. It also read "Paint -1 more" past the target. The big
+          * n/12 readout beside the wheel is the feedback; this line only says
+          * which direction to go. */}
+        {built
+          ? `That is ${num}/${den}. Now test it.`
+          : on.length > need
+            ? "That is too much blue. Take some off."
+            : "Keep painting until the fraction is right."}
       </span>
       <button type="button" onClick={() => { setOn([]); setShown(0); }} disabled={busy || !on.length}
         className="rounded-2xl font-extrabold press-bounce disabled:opacity-40"
