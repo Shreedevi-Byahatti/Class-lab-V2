@@ -543,11 +543,12 @@
       {
         "id": "the-scale",
         "conceptIds": [
-          "theoretical-probability"
+          "theoretical-probability",
+          "equally-likely"
         ]
       },
       {
-        "id": "the-spinner",
+        "id": "check-1",
         "conceptIds": [
           "theoretical-probability",
           "equally-likely"
@@ -580,9 +581,11 @@
         ]
       },
       {
-        "id": "the-booth",
+        "id": "check-2",
         "conceptIds": [
-          "expected-frequency"
+          "experimental-probability",
+          "expected-frequency",
+          "independence"
         ]
       },
       {
@@ -591,6 +594,12 @@
           "experimental-probability",
           "evaluating-claims",
           "law-of-large-numbers"
+        ]
+      },
+      {
+        "id": "the-booth",
+        "conceptIds": [
+          "expected-frequency"
         ]
       },
       {
