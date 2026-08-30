@@ -3,7 +3,7 @@
   "title": "Is This Coin Lying to You?",
   "subtitle": "Work out what should happen, run the experiment to see what actually happens, then use the gap to judge whether a company's claim is telling the truth.",
   "ageBand": "7",
-  "estimatedMinutes": 35,
+  "estimatedMinutes": 45,
   "stage": "probability",
   "focusMode": true,
   "railCollapsible": true,
@@ -245,6 +245,75 @@
         "equally-likely"
       ],
       "teacherNote": "Two hands-on panels back to back. Let them drag and tap without commentary. The fraction building itself as they tap sectors is the whole teaching moment, and narrating over it spoils it."
+    },
+    {
+      "id": "build-spinner",
+      "title": "Build it yourself",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "Build a spinner where the chance of blue is 1/3, then spin it 300 times and see.",
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ],
+      "teacherKey": {
+        "teaches": "A probability you can build is a probability you understand: 4 sectors out of 12 IS 1/3."
+      },
+      "teacherNote": "Let them paint any four sectors, scattered or together. If they ask whether the blue ones have to touch, hand it back: does the spinner know? Nothing about where they sit changes 4 out of 12.",
+      "stageConfig": {
+        "scene": "buildSpinner",
+        "segments": 12,
+        "targetFraction": [
+          1,
+          3
+        ],
+        "trials": 300,
+        "orderText": "Paint sectors blue until the chance is 1/3. Then test it."
+      },
+      "theory": {
+        "title": "Build it yourself",
+        "body": "Anyone can read a probability off a finished spinner. Making one is the part that proves you have it.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Work backwards 🎯",
+              "text": "You have been handed spinners all lesson. Now you make one.",
+              "points": [
+                "**1/3 of twelve sectors** is the question",
+                "There is nothing special about *which* four you paint",
+                "Then you spin it 300 times and find out whether it behaves"
+              ],
+              "diagram": "prob-count-divide"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "You painted 4 of the 12 sectors blue. A friend painted 4 different ones. Whose spinner is more likely to land blue?",
+            "options": [
+              {
+                "label": "Neither. Both are 4 out of 12.",
+                "correct": true
+              },
+              {
+                "label": "Yours, if yours are next to each other.",
+                "feedback": "The spinner cannot tell whether they touch."
+              },
+              {
+                "label": "Theirs, if theirs are spread out.",
+                "feedback": "Spread out or bunched, it is still 4 sectors of 12."
+              },
+              {
+                "label": "You cannot tell without spinning.",
+                "feedback": "You can. Count the favorable sectors and the total."
+              }
+            ],
+            "reveal": "Position changes nothing. **4 favorable out of 12 equally likely = 1/3**, wherever they sit."
+          }
+        ]
+      }
     },
     {
       "id": "check-1",
@@ -513,12 +582,190 @@
       "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
     },
     {
+      "id": "the-race",
+      "title": "Race to the top",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "Back one dice sum, then race all eleven of them to the summit.",
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely",
+        "law-of-large-numbers"
+      ],
+      "teacherKey": {
+        "teaches": "Two dice do not make eleven equally likely sums: 7 happens six ways and 12 happens one."
+      },
+      "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after.",
+      "stageConfig": {
+        "scene": "race",
+        "toWin": 12,
+        "orderText": "Back a sum, then race. First to the top wins."
+      },
+      "theory": {
+        "title": "Race to the top",
+        "body": "Eleven sums, one summit. You pick your climber before the dice start.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/lab-bench.jpg",
+            "imageDescription": "A pair of dice on a workbench under a lamp, mid-roll.",
+            "caption": "**Eleven climbers. One summit.**",
+            "say": "Every roll of two dice moves one climber up a step. Back the one you think gets there first."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Not all sums are equal 🎲",
+              "text": "Two dice give **36 equally likely pairs**, but only eleven possible sums, so the sums cannot be equally likely.",
+              "points": [
+                "1 and 6, 2 and 5, 3 and 4, 4 and 3, 5 and 2, 6 and 1 all make **7**",
+                "Only 6 and 6 makes **12**",
+                "Six ways against one"
+              ],
+              "diagram": "prob-counted-truth"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Why did 7 get to the top first?",
+            "options": [
+              {
+                "label": "More of the 36 pairs add up to 7 than to anything else.",
+                "correct": true
+              },
+              {
+                "label": "7 is a lucky number.",
+                "feedback": "The dice have never heard of lucky numbers. Count the pairs."
+              },
+              {
+                "label": "It was in the middle lane.",
+                "feedback": "Position on the board changes nothing."
+              },
+              {
+                "label": "It got lucky that time.",
+                "feedback": "Run it again. 7 wins most races, and 6 of 36 is why."
+              }
+            ],
+            "reveal": "**6 of the 36 pairs make 7.** Only 1 makes 12. Over a race that gap decides it, which is the same law you watched on the number line."
+          }
+        ]
+      }
+    },
+    {
+      "id": "check-2",
+      "title": "Evidence Check · Measure the gap",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Three checks on predicting how many, and the one thing randomness never does.",
+      "conceptIds": [
+        "expected-frequency",
+        "independence",
+        "experimental-probability"
+      ],
+      "teacherKey": {
+        "teaches": "Use a probability to predict a count, and remember past trials never change the next one."
+      },
+      "theory": {
+        "title": "Evidence Check",
+        "body": "Three checks on measuring and predicting.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "🔍 Evidence Check",
+              "text": "Three questions on what a probability lets you predict, and what it never promises.",
+              "points": [
+                "Probability x tries = about how many",
+                "'About' is doing real work in that sentence",
+                "Nothing that already happened changes what comes next"
+              ],
+              "diagram": "prob-expected"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "An app claims you win on 15% of spins. Marcus spins 200 times. About how many wins should he expect?",
+            "options": [
+              {
+                "label": "About 30",
+                "correct": true
+              },
+              {
+                "label": "Exactly 30",
+                "feedback": "Probability never promises an exact count."
+              },
+              {
+                "label": "15",
+                "feedback": "That is the percentage, not the number of wins."
+              },
+              {
+                "label": "About 15",
+                "feedback": "15% of 200, not 15."
+              }
+            ],
+            "reveal": "0.15 x 200 = **30**. About 30, never exactly 30."
+          },
+          {
+            "type": "question",
+            "caption": "A factory says 1 helmet in 25 fails testing. In 800 helmets, how many failures?",
+            "options": [
+              {
+                "label": "About 32",
+                "correct": true
+              },
+              {
+                "label": "Exactly 32",
+                "feedback": "Probability predicts a centre, not an exact count."
+              },
+              {
+                "label": "About 25",
+                "feedback": "25 came from the question, not the answer."
+              },
+              {
+                "label": "No way to say",
+                "feedback": "Randomness does not mean we can say nothing."
+              }
+            ],
+            "reveal": "1/25 of 800 = **32**, so about 32. Not every claim is somebody lying. Most of the time you are just using the number."
+          },
+          {
+            "type": "question",
+            "caption": "A fair coin lands heads six times running. What is P(heads) on the seventh?",
+            "options": [
+              {
+                "label": "Exactly 1/2",
+                "correct": true
+              },
+              {
+                "label": "Less than 1/2. A tail is due.",
+                "feedback": "How would the coin know what it did before?"
+              },
+              {
+                "label": "More than 1/2. It likes heads.",
+                "feedback": "The coin is fair. It has no preference."
+              },
+              {
+                "label": "1/7",
+                "feedback": "Nothing here divides by 7."
+              }
+            ],
+            "reveal": "The coin has no memory. Six heads running is unusual, about once in 64 tries, and it changes **nothing** about the next flip.",
+            "teacherNote": "If this comes back wrong, stop. Ask \"how would the coin know?\" and wait. This error costs people money for life."
+          }
+        ]
+      }
+    },
+    {
       "id": "inspector",
       "title": "Section 3 · You are the inspector",
       "stepType": "guided",
       "stageType": "probability",
       "track": "core",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 7,
       "instructions": "Test four arcade cabinets. Spin each as long as you need, then commit to a verdict.",
       "conceptIds": [
         "evaluating-claims",

@@ -548,6 +548,13 @@
         ]
       },
       {
+        "id": "build-spinner",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
         "id": "check-1",
         "conceptIds": [
           "theoretical-probability",
@@ -558,6 +565,22 @@
         "id": "the-cap",
         "conceptIds": [
           "equally-likely",
+          "experimental-probability"
+        ]
+      },
+      {
+        "id": "the-race",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely",
+          "law-of-large-numbers"
+        ]
+      },
+      {
+        "id": "check-2",
+        "conceptIds": [
+          "expected-frequency",
+          "independence",
           "experimental-probability"
         ]
       },

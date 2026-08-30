@@ -837,7 +837,7 @@ const ProbRound = z.object({
 
 const ProbabilityConfig = z
   .object({
-    scene: z.enum(["capDrop", "diceLab", "designer", "sealedBox", "twoCompanies", "inspector"]),
+    scene: z.enum(["capDrop", "diceLab", "designer", "sealedBox", "twoCompanies", "inspector", "race", "buildSpinner"]),
     orderText: z.string().max(140).optional(),
 
     /* capDrop , the bottle cap. The child taps to drop; `drops` is how many taps,
@@ -891,6 +891,15 @@ const ProbabilityConfig = z
       coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
     })).optional(),
 
+    /* race , eleven dice sums climbing to the summit; the child backs one first. */
+    toWin: z.number().int().positive().optional(),
+
+    /* buildSpinner , the child CONSTRUCTS a spinner to a target fraction, then
+       tests it. `targetFraction` must be reachable on `segments` equal sectors,
+       or the task is impossible and the child cannot finish the step. */
+    segments: z.number().int().positive().optional(),
+    targetFraction: z.tuple([z.number().int().positive(), z.number().int().positive()]).optional(),
+
     /* twoCompanies , the final challenge. */
     claim: z.number().min(0).max(1).optional(),
     companies: z.array(z.object({
@@ -911,6 +920,13 @@ const ProbabilityConfig = z
       if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
     };
     if (c.scene === "capDrop") need(!!c.revealSet, "capDrop needs a revealSet, or the pivot never lands", "revealSet");
+    if (c.scene === "buildSpinner") {
+      const seg = c.segments ?? 12;
+      const [n, d] = c.targetFraction ?? [1, 3];
+      need(d > 0 && (n / d) * seg === Math.round((n / d) * seg),
+           `buildSpinner: ${n}/${d} cannot be built from ${seg} equal sectors`, "targetFraction");
+      need(n < d, "buildSpinner: the target must be less than 1", "targetFraction");
+    }
     if (c.scene === "inspector") {
       need(!!c.cases?.length, "inspector needs at least one case", "cases");
       /* A cabinet whose truth sits just off its claim has no defensible verdict:
