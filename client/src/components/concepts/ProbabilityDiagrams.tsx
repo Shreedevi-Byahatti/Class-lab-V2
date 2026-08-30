@@ -178,7 +178,9 @@ export function ProbLine({
 }) {
   const W = 460, PAD = 30, Y = 30;
   const showWords = words || loose;
-  const H = loose ? 150 : marks?.length ? 148 : showWords ? 132 : 104;
+  /* loose mode draws a pin + the word "fixed" under each end, which lands at
+   * y=122; a 150-tall box tops out at y=120 and clipped it by 4.5px. */
+  const H = loose ? 162 : marks?.length ? 148 : showWords ? 132 : 104;
   const at = (v: number) => PAD + Math.max(0, Math.min(1, v)) * (W - PAD * 2);
   const col = state === "correct" ? PL.correct : state === "incorrect" ? PL.incorrect : PL.set;
   const has = state !== "empty" && value != null;
@@ -249,15 +251,25 @@ export function ProbLine({
               </text>
             )}
             {loose && (end ? (
-              <text x={at(a.at)} y={112} textAnchor="middle" fontSize={10} fontWeight={800} fill={OPEN_GREEN}>
-                fixed 🔒
-              </text>
+              /* "this end is pinned": a drawn pin driven into the track, not an
+               * emoji. The old version printed a 10px 🔒 glyph, which rendered at
+               * OS-emoji size and read as clip-art beside drawn marks. */
+              <g style={fx("ld-rise", 0.5)}>
+                <path d={`M${at(a.at)} 100 v9`} stroke={OPEN_GREEN} strokeWidth={2.4} strokeLinecap="round" />
+                <circle cx={at(a.at)} cy={99} r={4.2} fill={OPEN_GREEN} />
+                <text x={at(a.at)} y={122} textAnchor="middle" fontSize={10.5} fontWeight={800} fill={OPEN_GREEN}>
+                  fixed
+                </text>
+              </g>
             ) : (
-              /* a slide-arrow: this word is not pinned to this number */
-              <g stroke={SUB} strokeWidth={1.6} fill="none" strokeLinecap="round">
-                <path d={`M${at(a.at) - 15} 108 h30`} strokeDasharray="3 3" />
-                <path d={`M${at(a.at) - 20} 108 l4 -4 m-4 4 l4 4`} />
-                <path d={`M${at(a.at) + 20} 108 l-4 -4 m4 4 l-4 4`} />
+              /* A slide-arrow: this word is not pinned to this number. It has to
+               * read as a DRAWN arrow. At 1.6px with a 3-3 dash and 4px heads it
+               * read as a typed "&lt;----&gt;", which is the clip-art tell. Solid
+               * shaft, filled triangular heads, wider span. */
+              <g style={fx("ld-rise", 0.5)}>
+                <path d={`M${at(a.at) - 17} 108 h34`} stroke={SUB} strokeWidth={2.2} strokeLinecap="round" />
+                <path d={`M${at(a.at) - 25} 108 l9 -5 v10 Z`} fill={SUB} />
+                <path d={`M${at(a.at) + 25} 108 l-9 -5 v10 Z`} fill={SUB} />
               </g>
             ))}
           </g>
