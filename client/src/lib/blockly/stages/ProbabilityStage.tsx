@@ -348,8 +348,14 @@ function CapDropScene({ config, onSolved }: { config: ProbabilityConfig; onSolve
     </button>
   ) : (
     <>
+      {/* This used to read "…that is 40%. Two outcomes, and not a 50-50 split."
+        * CAP_DROPS always gives 4 up in 10, and 4 in 10 is entirely ordinary for
+        * a fair 50-50 process (two-sided p = 0.75). So the board asserted, from
+        * ten trials, exactly the conclusion this lesson spends the next three
+        * steps teaching a child NOT to draw. The ten drops raise the question;
+        * the forty-drop card answers it. */}
       <span className="font-extrabold" style={{ fontSize: 14, color: PB.ink }}>
-        {up} up out of {total}, that is {pct(up, total)}. Two outcomes, and not a 50-50 split.
+        {up} up out of {total}. Ten drops is not enough to be sure. Look at forty.
       </span>
       {/* The child ends the step, not a timer. capDrop used to call onSolved()
        *  from inside a 700ms setTimeout, so the level-up splash landed 1.1s after

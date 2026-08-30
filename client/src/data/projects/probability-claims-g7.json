@@ -236,7 +236,8 @@
           {
             "type": "unplugged",
             "interaction": "prob-count-sectors",
-            "say": "Tap every blue sector, and watch the fraction build itself."
+            "say": "Tap every blue sector, and watch the fraction build itself.",
+            "teacherNote": "Two hands-on panels back to back. Let them drag and tap without commentary. The fraction building itself as they tap sectors is the whole teaching moment, and narrating over it spoils it."
           }
         ]
       },
@@ -287,30 +288,8 @@
                 "Then you spin it 300 times and find out whether it behaves"
               ],
               "diagram": "prob-count-divide"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "You painted 4 of 12 sectors. A friend painted 4 different ones. Whose lands blue more often?",
-            "options": [
-              {
-                "label": "Neither. Both are 4 out of 12.",
-                "correct": true
-              },
-              {
-                "label": "Yours, if yours are next to each other.",
-                "feedback": "The spinner cannot tell whether they touch."
-              },
-              {
-                "label": "Theirs, if theirs are spread out.",
-                "feedback": "Spread out or bunched, it is still 4 sectors of 12."
-              },
-              {
-                "label": "You cannot tell without spinning.",
-                "feedback": "You can. Count the favorable sectors and the total."
-              }
-            ],
-            "reveal": "Position changes nothing. **4 favorable out of 12 equally likely = 1/3**, wherever they sit."
+            },
+            "teacherNote": "Let them paint any four sectors, scattered or together. If they ask whether the blue ones have to touch, hand it back: does the spinner know? Nothing about where they sit changes 4 out of 12."
           }
         ]
       }
@@ -322,7 +301,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Five checks on counting, the 0-to-1 scale, and the complement.",
+      "instructions": "Four checks on counting, the 0-to-1 scale, and the complement.",
       "conceptIds": [
         "theoretical-probability",
         "equally-likely"
@@ -344,12 +323,31 @@
           },
           {
             "type": "question",
-            "caption": "A bag gives P(red) = 3/10. What is P(not red)?",
+            "caption": "You painted 4 of 12 sectors. A friend painted 4 different ones. Whose lands blue more often?",
             "options": [
               {
-                "label": "7/10",
+                "label": "Yours, if yours are next to each other.",
+                "feedback": "The spinner cannot tell whether they touch."
+              },
+              {
+                "label": "Neither. Both are 4 out of 12.",
                 "correct": true
               },
+              {
+                "label": "Theirs, if theirs are spread out.",
+                "feedback": "Spread out or bunched, it is still 4 sectors of 12."
+              },
+              {
+                "label": "You cannot tell without spinning.",
+                "feedback": "You can. Count the favorable sectors and the total."
+              }
+            ],
+            "reveal": "Position changes nothing. **4 favorable out of 12 equally likely = 1/3**, wherever they sit."
+          },
+          {
+            "type": "question",
+            "caption": "A bag gives P(red) = 3/10. What is P(not red)?",
+            "options": [
               {
                 "label": "3/10",
                 "feedback": "That is red itself."
@@ -357,6 +355,10 @@
               {
                 "label": "10/3",
                 "feedback": "A probability can never be more than 1."
+              },
+              {
+                "label": "7/10",
+                "correct": true
               },
               {
                 "label": "1/3",
@@ -378,13 +380,13 @@
                 "feedback": "That is one ball out of eight, not four."
               },
               {
+                "label": "1/4",
+                "feedback": "4 is the number of reds, not the number of balls."
+              },
+              {
                 "label": "1/2",
                 "correct": true,
                 "feedback": "4 favorable out of 8 possible."
-              },
-              {
-                "label": "1/4",
-                "feedback": "4 is the number of reds, not the number of balls."
               }
             ],
             "reveal": "4 favorable out of 8 possible. 4/8 = **1/2**.",
@@ -411,6 +413,11 @@
             "caption": "Someone says the probability their team wins is **7/5**. What is wrong with that?",
             "options": [
               {
+                "label": "A probability can never be more than 1.",
+                "correct": true,
+                "feedback": "The top can never beat the bottom."
+              },
+              {
                 "label": "They should have written 5/7.",
                 "feedback": "Flipping it hides the problem instead of naming it."
               },
@@ -421,11 +428,6 @@
               {
                 "label": "You can't use fractions for teams.",
                 "feedback": "Fractions are fine. The size is the problem."
-              },
-              {
-                "label": "A probability can never be more than 1.",
-                "correct": true,
-                "feedback": "The top can never beat the bottom."
               }
             ],
             "reveal": "The favorable outcomes are part of the total, so the top can never beat the bottom.",
@@ -442,13 +444,13 @@
             "caption": "What is P(blue)?",
             "options": [
               {
+                "label": "3/4",
+                "feedback": "That counts the four **colors**. Show me the four things you are dividing by."
+              },
+              {
                 "label": "3/8",
                 "correct": true,
                 "feedback": "Three sectors out of eight."
-              },
-              {
-                "label": "3/4",
-                "feedback": "That counts the four **colors**. Show me the four things you are dividing by."
               },
               {
                 "label": "1/3",
@@ -518,38 +520,6 @@
             "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
           },
           {
-            "type": "question",
-            "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
-            "options": [
-              {
-                "label": "The cap is faulty.",
-                "feedback": "It is an ordinary cap. Every cap does this."
-              },
-              {
-                "label": "The two sides are not equally likely.",
-                "correct": true,
-                "feedback": "Yes. We were never allowed to divide by 2 in the first place."
-              },
-              {
-                "label": "40 drops is far too few.",
-                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
-              },
-              {
-                "label": "The maths is wrong.",
-                "feedback": "14 divided by 40 is 0.35. The formula was fine; it just did not apply."
-              }
-            ],
-            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is not, so its two sides were never equally likely.",
-            "concept": "equally-likely",
-            "level": "reason",
-            "objective": "Know when the counting rule does not apply",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "the-cap",
-              "fromBeat": 1
-            }
-          },
-          {
             "type": "concept",
             "explainer": {
               "term": "Two outcomes does not mean 50–50 ⚖️",
@@ -615,40 +585,37 @@
             "say": "Every roll of two dice moves one climber up a step. Back the one you think gets there first."
           },
           {
-            "type": "concept",
-            "explainer": {
-              "term": "Not all sums are equal 🎲",
-              "text": "Two dice give **36 equally likely pairs**, but only eleven possible sums, so the sums cannot be equally likely.",
-              "points": [
-                "1 and 6, 2 and 5, 3 and 4, 4 and 3, 5 and 2, 6 and 1 all make **7**",
-                "Only 6 and 6 makes **12**",
-                "Six ways against one"
-              ],
-              "diagram": "prob-counted-truth"
-            }
-          },
-          {
             "type": "question",
-            "caption": "Why did 7 get to the top first?",
+            "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
             "options": [
               {
-                "label": "More of the 36 pairs add up to 7 than to anything else.",
-                "correct": true
+                "label": "The cap is faulty.",
+                "feedback": "It is an ordinary cap. Every cap does this."
               },
               {
-                "label": "7 is a lucky number.",
-                "feedback": "The dice have never heard of lucky numbers. Count the pairs."
+                "label": "40 drops is far too few.",
+                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
               },
               {
-                "label": "It was in the middle lane.",
-                "feedback": "Position on the board changes nothing."
+                "label": "The two sides are not equally likely.",
+                "correct": true,
+                "feedback": "Yes. We were never allowed to divide by 2 in the first place."
               },
               {
-                "label": "It got lucky that time.",
-                "feedback": "Run it again. 7 wins most races, and 6 of 36 is why."
+                "label": "The maths is wrong.",
+                "feedback": "14 divided by 40 is 0.35. The formula was fine; it just did not apply."
               }
             ],
-            "reveal": "**6 of the 36 pairs make 7.** Only 1 makes 12. Over a race that gap decides it, which is the same law you watched on the number line."
+            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is not, so its two sides were never equally likely.",
+            "concept": "equally-likely",
+            "level": "reason",
+            "objective": "Know when the counting rule does not apply",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-cap",
+              "fromBeat": 1
+            },
+            "teacherNote": "Most will back 12 or 2 because the numbers feel special. Say nothing. The race says it better than you can, and the 'ways out of 36' printed under each lane is there for the conversation after."
           }
         ]
       }
@@ -687,6 +654,42 @@
             }
           },
           {
+            "type": "concept",
+            "explainer": {
+              "term": "Not all sums are equal 🎲",
+              "text": "Two dice give **36 equally likely pairs**, but only eleven possible sums, so the sums cannot be equally likely.",
+              "points": [
+                "1 and 6, 2 and 5, 3 and 4, 4 and 3, 5 and 2, 6 and 1 all make **7**",
+                "Only 6 and 6 makes **12**",
+                "Six ways against one"
+              ],
+              "diagram": "prob-counted-truth"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "7 wins this race far more often than any other sum. Why?",
+            "options": [
+              {
+                "label": "7 is a lucky number.",
+                "feedback": "The dice have never heard of lucky numbers. Count the pairs."
+              },
+              {
+                "label": "It was in the middle lane.",
+                "feedback": "Position on the board changes nothing."
+              },
+              {
+                "label": "It got lucky that time.",
+                "feedback": "Then it would not keep happening. Race it again and 7 comes back."
+              },
+              {
+                "label": "More of the 36 pairs add up to 7 than to anything else.",
+                "correct": true
+              }
+            ],
+            "reveal": "**6 of the 36 pairs make 7.** Only 1 makes 12. Six ways beats one way over a long race, which is why 7 wins far more often than anything else, and still not every single time."
+          },
+          {
             "type": "question",
             "caption": "An app claims you win on 15% of spins. Marcus spins 200 times. About how many wins should he expect?",
             "options": [
@@ -711,15 +714,15 @@
           },
           {
             "type": "question",
-            "caption": "A factory says 1 helmet in 25 fails testing. In 800 helmets, how many failures?",
+            "caption": "A factory says 1 helmet in 25 fails testing. In 800 helmets, about how many should fail?",
             "options": [
+              {
+                "label": "Exactly 32",
+                "feedback": "Probability tells you roughly how many, never exactly."
+              },
               {
                 "label": "About 32",
                 "correct": true
-              },
-              {
-                "label": "Exactly 32",
-                "feedback": "Probability predicts a centre, not an exact count."
               },
               {
                 "label": "About 25",
@@ -737,16 +740,16 @@
             "caption": "A fair coin lands heads six times running. What is P(heads) on the seventh?",
             "options": [
               {
-                "label": "Exactly 1/2",
-                "correct": true
-              },
-              {
                 "label": "Less than 1/2. A tail is due.",
                 "feedback": "How would the coin know what it did before?"
               },
               {
                 "label": "More than 1/2. It likes heads.",
                 "feedback": "The coin is fair. It has no preference."
+              },
+              {
+                "label": "Exactly 1/2",
+                "correct": true
               },
               {
                 "label": "1/7",
@@ -813,8 +816,8 @@
             "claim": 0.25,
             "truth": 0.19,
             "trials": 600,
-            "lesson": "Six points is a real gap, and it still took hundreds of spins to be safe to say.",
-            "confidentAt": 350
+            "lesson": "Six points is a real gap, and it took over four hundred spins before it was safe to say.",
+            "confidentAt": 450
           }
         ]
       },
@@ -835,35 +838,13 @@
               "term": "The only rule 🔍",
               "text": "You can spin a cabinet as many times as you like. But at some point you have to **say something**.",
               "points": [
-                "Call it too early and you will get one wrong.",
                 "There is no prize for being fast.",
-                "The question is always: **is this miss the size an honest game makes?**"
+                "There is no prize for being slow either.",
+                "The question is always: **could an honest game miss its claim by this much?**"
               ],
               "diagram": "prob-the-gap"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "One cabinet opened at 20% against a 40% claim, and turned out honest. What does that prove?",
-            "options": [
-              {
-                "label": "A short run can look nothing like the truth.",
-                "correct": true
-              },
-              {
-                "label": "The cabinet fixed itself later.",
-                "feedback": "Nothing about it changed. Only the amount of evidence did."
-              },
-              {
-                "label": "20% and 40% are close enough.",
-                "feedback": "They are not. The run was just too short to mean anything."
-              },
-              {
-                "label": "The claim was wrong after all.",
-                "feedback": "It ended up at exactly 40%. The claim held."
-              }
-            ],
-            "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
+            },
+            "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it — ask what they would say to the owner with the spins they have."
           }
         ]
       }
@@ -882,31 +863,66 @@
         "beats": [
           {
             "type": "celebrate",
-            "caption": "🎉 You judged a company's claim using data.",
+            "caption": "🎉 You tested four cabinets and called every one of them.",
             "figure": {
               "kind": "dataTable",
               "cols": [
-                "Company",
+                "Cabinet",
                 "Claimed",
-                "Got (1,000 plays)",
-                "Off by"
+                "Really was",
+                "Your call"
               ],
               "rows": [
                 [
-                  "GemSpin",
-                  "40%",
-                  "41.2%",
-                  "12 wins"
+                  "COIN FLIP CORNER",
+                  "50%",
+                  "50%",
+                  "honest"
                 ],
                 [
-                  "LuckyDrop",
+                  "GEM DROP",
                   "40%",
-                  "28.7%",
-                  "113 wins"
+                  "18%",
+                  "not honest"
+                ],
+                [
+                  "LUCKY STAR",
+                  "40%",
+                  "40%",
+                  "honest"
+                ],
+                [
+                  "PRIZE VAULT",
+                  "25%",
+                  "19%",
+                  "not honest"
                 ]
               ],
-              "caption": "The evidence you read"
+              "caption": "The four cabinets you tested"
             }
+          },
+          {
+            "type": "question",
+            "caption": "One cabinet opened at 20% against a 40% claim, and turned out honest. What does that prove?",
+            "options": [
+              {
+                "label": "The cabinet fixed itself later.",
+                "feedback": "Nothing about it changed. Only the amount of evidence did."
+              },
+              {
+                "label": "20% and 40% are close enough.",
+                "feedback": "They are not. The run was just too short to mean anything."
+              },
+              {
+                "label": "The claim was wrong after all.",
+                "feedback": "It ended up at exactly 40%. The claim held."
+              },
+              {
+                "label": "A short run can look nothing like the truth.",
+                "correct": true
+              }
+            ],
+            "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
           },
           {
             "type": "recap",
@@ -948,7 +964,7 @@
           },
           {
             "type": "cliffhanger",
-            "caption": "Remember GemSpin? 40% per spin. What is the chance your cousin wins **twice in a row**?",
+            "caption": "LUCKY STAR really does pay out on 40% of spins. What is the chance you win **twice in a row**?",
             "say": "You counted 6 ways out of 36 for two dice, so why not two spins? Because those 36 were equally likely, and a 40% spin is not. Counting will not do this one. Next time you get the tool that will.",
             "figure": {
               "kind": "probObject",
