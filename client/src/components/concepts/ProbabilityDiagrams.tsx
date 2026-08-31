@@ -130,7 +130,9 @@ const PL = {
  *  axis, which is the same fault as comparing 1/2 against 0.35. */
 export function probLabel(v: number) {
   if (v === 0 || v === 1) return String(v);
-  return v.toFixed(2).replace(/^0/, "").replace(/0$/, "");
+  /* "0.25", never ".25" — the leading zero is the convention Indian G7
+   * textbooks use, and a bare ".25" invites a misread as 25. */
+  return v.toFixed(2).replace(/0$/, "");
 }
 
 export type ProbLineState = "empty" | "set" | "correct" | "incorrect";
@@ -528,7 +530,7 @@ export function SymmetryDiagram() {
         </g>
 
         <g style={fx("ld-rise", 0.8)}>
-          <Takeaway cx={W / 2} y={H - 6}>Two outcomes does not mean two EQUAL outcomes.</Takeaway>
+          <Takeaway cx={W / 2} y={H - 6}>Two outcomes do not mean two EQUAL outcomes.</Takeaway>
         </g>
       </svg>
     </Frame>
@@ -868,7 +870,7 @@ export function SkillsBoard({ done = false }: { done?: boolean }) {
   const W = 466, H = 206;
   const rows = [
     { icon: "🎯", c: BLUE, text: "Work out a probability by counting" },
-    { icon: "⚖️", c: COVER_RED, text: "Know when counting is not allowed" },
+    { icon: "⚖️", c: COVER_RED, text: "Know when counting does not apply" },
     { icon: "🔢", c: AMBER, text: "Predict how many times in N tries" },
     { icon: "🔍", c: OPEN_GREEN, text: "Judge a claim against its data" },
   ];

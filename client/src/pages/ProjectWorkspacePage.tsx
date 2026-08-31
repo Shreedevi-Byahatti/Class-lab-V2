@@ -2097,7 +2097,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
