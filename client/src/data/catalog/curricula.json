@@ -110,6 +110,26 @@
     ]
   },
   {
+    "id": "math-g5-demo",
+    "course": "math",
+    "gradeBand": "5",
+    "audience": "demo",
+    "title": "Math · Grade 5 (Demo)",
+    "moduleIds": [
+      "coordinate-plane"
+    ]
+  },
+  {
+    "id": "math-g6-demo",
+    "course": "math",
+    "gradeBand": "6",
+    "audience": "demo",
+    "title": "Math · Grade 6 (Demo)",
+    "moduleIds": [
+      "four-quadrant-plane"
+    ]
+  },
+  {
     "id": "math-g7-demo",
     "course": "math",
     "gradeBand": "7",

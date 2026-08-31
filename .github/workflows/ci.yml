@@ -34,6 +34,14 @@ jobs:
       # PR like any other correctness gate.
       - name: teacher key (answers real · coverage honest · student gate intact)
         run: node scripts/teacher-key-check.mjs
+      # The phone preview's iframe sandbox has to actually PERMIT what the
+      # lessons do in it. `sandbox="allow-scripts"` alone silently blocked every
+      # form submit, so Build Your Planner's Add button did nothing on steps 9,
+      # 11 and 12 — while every source-based ✓ Check stayed green, because
+      # grading reads the generated code and cannot see an inert app. A teacher
+      # found that, not us. This gate spans content → runtime host in <1s.
+      - name: preview capability (sandbox grants what lessons need)
+        run: node scripts/preview-capability-check.mjs
       - name: headless playtests (maze · shootout · archery)
         run: |
           node scripts/maze-playtest.mjs

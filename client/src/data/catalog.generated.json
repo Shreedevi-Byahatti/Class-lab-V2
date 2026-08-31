@@ -138,6 +138,26 @@
       ]
     },
     {
+      "id": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Math · Grade 5 (Demo)",
+      "moduleIds": [
+        "coordinate-plane"
+      ]
+    },
+    {
+      "id": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "Math · Grade 6 (Demo)",
+      "moduleIds": [
+        "four-quadrant-plane"
+      ]
+    },
+    {
       "id": "math-g7-demo",
       "course": "math",
       "gradeBand": "7",
@@ -278,6 +298,28 @@
       "title": "Grade 4 Fractions",
       "lessonIds": [
         "bridge-builder"
+      ]
+    },
+    {
+      "id": "coordinate-plane",
+      "curriculum": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "The Coordinate Plane",
+      "lessonIds": [
+        "coord-city-g5"
+      ]
+    },
+    {
+      "id": "four-quadrant-plane",
+      "curriculum": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "The Four-Quadrant Plane",
+      "lessonIds": [
+        "coord-city-g6"
       ]
     },
     {
@@ -851,18 +893,19 @@
       "title": "Build Your Planner 🧩",
       "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No code to write.",
       "ageBand": "5-7",
-      "estimatedMinutes": 50,
+      "estimatedMinutes": 60,
       "thumbnail": "/demo/planner/ob-one-planner.webp",
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 13,
       "concepts": [
         "css-styling",
         "dom-events",
         "html-structure",
         "shipping-an-app",
-        "web-app-anatomy"
+        "web-app-anatomy",
+        "web-storage"
       ],
       "memberships": [
         {
@@ -871,6 +914,59 @@
           "module": "web-builders",
           "audience": "demo",
           "gradeBand": "5-7",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "coord-city-g5",
+      "title": "Meet Me Here",
+      "subtitle": "Use a grid to say exactly where a place is, then plot, read and use points on a city map.",
+      "ageBand": "5",
+      "estimatedMinutes": 30,
+      "thumbnail": "/coord/g5-hero.jpg",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-plane",
+        "ordered-pairs"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g5-demo",
+          "module": "coordinate-plane",
+          "audience": "demo",
+          "gradeBand": "5",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "coord-city-g6",
+      "title": "Every Direction",
+      "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+      "ageBand": "6",
+      "estimatedMinutes": 30,
+      "thumbnail": "/coord/g6-hero.jpg",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-distance",
+        "four-quadrants",
+        "reflections"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g6-demo",
+          "module": "four-quadrant-plane",
+          "audience": "demo",
+          "gradeBand": "6",
           "order": 1
         }
       ]
@@ -953,6 +1049,16 @@
       "category": "engineering",
       "level": "basic"
     },
+    "coordinate-distance": {
+      "title": "Distance on the Grid",
+      "category": "math",
+      "level": "basic"
+    },
+    "coordinate-plane": {
+      "title": "The Coordinate Plane",
+      "category": "math",
+      "level": "basic"
+    },
     "counting": {
       "title": "Counting",
       "category": "engineering",
@@ -1028,6 +1134,11 @@
       "category": "python",
       "level": "intermediate"
     },
+    "four-quadrants": {
+      "title": "The Four Quadrants",
+      "category": "math",
+      "level": "basic"
+    },
     "fractions": {
       "title": "Fractions",
       "category": "math",
@@ -1083,6 +1194,11 @@
       "category": "math",
       "level": "basic"
     },
+    "ordered-pairs": {
+      "title": "Ordered Pairs (x, y)",
+      "category": "math",
+      "level": "basic"
+    },
     "pixel-coords": {
       "title": "Pixel Coordinates",
       "category": "design",
@@ -1101,6 +1217,11 @@
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
+      "level": "basic"
+    },
+    "reflections": {
+      "title": "Reflecting Across an Axis",
+      "category": "math",
       "level": "basic"
     },
     "regrouping": {
@@ -1150,6 +1271,11 @@
     },
     "web-app-anatomy": {
       "title": "What an App Is Made Of",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "web-storage": {
+      "title": "Remembering with Storage",
       "category": "engineering",
       "level": "basic"
     },

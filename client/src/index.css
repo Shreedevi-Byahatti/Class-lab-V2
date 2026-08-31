@@ -646,6 +646,16 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
+/* Blockly gives .blocklyToolbox z-index:70 in its CORE css. The injection div
+ * itself creates no stacking context, so that 70 competes with the page's own
+ * chrome — concretely, the bottom Notes/Console drawer (z-index:20) opened on a
+ * planner block step and slid UNDER the white category rail (reported
+ * 2026-08-20). Isolate the injection div: toolbox/flyout keep their ordering
+ * INSIDE Blockly, and stop outranking page overlays outside it. Scoped to the
+ * web block canvas so AppLab/maze stacking stays exactly as it was. */
+.web-block-lab .injectionDiv {
+  isolation: isolate;
+}
 /* v1.7+: continuous-toolbox layout, category rail + always-open palette
  * as the leftmost edge of BlockLab, workspace + stage to the right. */
 .applab-merged-toolbox .blocklyToolbox {

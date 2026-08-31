@@ -98,6 +98,22 @@
     ]
   },
   {
+    "id": "coordinate-plane",
+    "curriculum": "math-g5-demo",
+    "title": "The Coordinate Plane",
+    "lessonIds": [
+      "coord-city-g5"
+    ]
+  },
+  {
+    "id": "four-quadrant-plane",
+    "curriculum": "math-g6-demo",
+    "title": "The Four-Quadrant Plane",
+    "lessonIds": [
+      "coord-city-g6"
+    ]
+  },
+  {
     "id": "probability-simple-events",
     "curriculum": "math-g7-demo",
     "title": "Probability of Simple Events",

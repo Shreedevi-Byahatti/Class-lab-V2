@@ -56,8 +56,15 @@ function pick(files: WebFile[], base: string, langs: string[]): string {
  * before </body> of `index.html` → one self-contained srcDoc string. Missing
  * files are tolerated (a bare skeleton is emitted so the shim still loads and
  * `preview_ok` is measurable).
+ *
+ * `opts.shim: false` omits the preview instrumentation. Use it for the SHIPPED
+ * artifact (the .html a child downloads on step 12): the shim exists to talk to
+ * a parent frame that is not there once the file is opened on its own, and it
+ * monkey-patches console.log/console.error inside what is supposed to be the
+ * child's own app. It also reads as alien code sitting above their HTML. The
+ * default stays true so the preview + every `preview_ok` grade are unchanged.
  */
-export function assembleDoc(files: WebFile[]): string {
+export function assembleDoc(files: WebFile[], opts?: { shim?: boolean }): string {
   const html = pick(files, "index.html", ["html"]).trim();
   const css = escClose(pick(files, "style.css", ["css"]), "style");
   const js = escClose(pick(files, "script.js", ["javascript", "js"]), "script");
@@ -74,7 +81,7 @@ export function assembleDoc(files: WebFile[]): string {
 
   const styleTag = css ? `<style>\n${css}\n</style>` : "";
   const scriptTag = js ? `<script>\n${js}\n</script>` : "";
-  const head = shim() + styleTag;
+  const head = (opts?.shim === false ? "" : shim()) + styleTag;
 
   // Inject shim+CSS into <head> (create one if absent).
   if (/<\/head>/i.test(doc)) doc = doc.replace(/<\/head>/i, `${head}</head>`);

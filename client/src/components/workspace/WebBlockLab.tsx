@@ -21,6 +21,14 @@ export interface WebBlockLabProps {
   initialBlocks?: unknown; // the saved project-level canvas, if any
   starterBlocks?: unknown; // first-time seed (the 3 file hats)
   onSource: (gen: { html?: string; css?: string; js?: string }) => void;
+  /** Substitutes the student's Character-Sheet picks ({planner_title},
+   *  {theme_color}) for the "See the code" panel. The generator emits the raw
+   *  templates and ProjectWorkspacePage fills them on the way into codeBuffers,
+   *  so WITHOUT this the phone showed "My Homework Tracker" while the code panel
+   *  right next to it showed a literal `--theme: {theme_color};` — the child is
+   *  told this is "the real code that runs", and it wasn't. Line-for-line
+   *  substitution, so block→line highlight ranges stay valid. */
+  fill?: (src: string) => string;
   onSaveBlocks: (blocks: unknown) => void;
   onCheck: () => void;
   running?: boolean;
@@ -75,7 +83,7 @@ function buildLineMap(text: string, hat: Blockly.Block): Record<string, Range> {
   return map;
 }
 
-export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false }: WebBlockLabProps) {
+export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, fill, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false }: WebBlockLabProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   // 💡 Hint: a progressive popover in the toolbar (same shape as AppLabPanel), so
@@ -95,6 +103,22 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
   // dismiss it. childBlocks = everything beyond the 3 seed file hats.
   const [childBlocks, setChildBlocks] = useState(0);
   const [tipDismissed, setTipDismissed] = useState(false);
+  const [restoreAsk, setRestoreAsk] = useState(false);
+  // Bring the step's STARTER code back (the file hats / page title a child can
+  // delete and, until now, could never recover — only the nuclear "reset whole
+  // project" existed). Clears + reloads the starter; the change listener persists
+  // it. Gated behind a Reset? confirm because it replaces the current canvas.
+  const restoreStarter = useCallback(() => {
+    const ws = wsRef.current;
+    if (!ws || !starterBlocks) return;
+    ws.clear();
+    try {
+      Blockly.serialization.workspaces.load(starterBlocks as object, ws);
+    } catch (e) {
+      console.warn("[WebBlockLab] restore starter failed:", e);
+    }
+    setRestoreAsk(false);
+  }, [starterBlocks]);
 
   const cb = useRef({ onSource, onSaveBlocks });
   cb.current = { onSource, onSaveBlocks };
@@ -138,7 +162,18 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
       toolbox: resolveWebToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       trashcan: true,
       grid: { spacing: 26, length: 2, colour: "rgba(124,77,255,0.14)", snap: true },
-      zoom: { controls: false, wheel: false, pinch: false, startScale: 1, minScale: 1, maxScale: 1 },
+      // Zoom is REAL here (unlike the K-2 AppLab canvas, which stays locked at 1):
+      // by step 11 the program is three hats wide and taller than the canvas, so a
+      // child on a laptop cannot see their own code. pinch = trackpad, ctrl/cmd+wheel
+      // zooms while a plain wheel still scrolls (move.wheel stays true). Floor 0.4 fits
+      // the finished planner; ceiling 1.3 so a mis-pinch cannot blow a block up past
+      // the drop targets.
+      // controls stays FALSE deliberately: Blockly's own +/-/centre pad is drawn from
+      // sprites.png on blockly-demo.appspot.com (no `media` path is set anywhere in
+      // this app), so those buttons render INVISIBLE offline / behind a school
+      // firewall. The header's − ＋ ⤢ buttons below are app-styled, always visible,
+      // and drive the same API.
+      zoom: { controls: false, wheel: true, pinch: true, startScale: 1, minScale: 0.4, maxScale: 1.3, scaleSpeed: 1.15 },
       move: { scrollbars: true, drag: true, wheel: true },
       sounds: false,
     });
@@ -223,13 +258,58 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
     onCheck();
   };
 
+  // ── The code panel is a TEACHING surface, not a file viewer ──────────────
+  //
+  // A teacher reported it on planner-blocks/build-form (2026-08-16): "The code
+  // looks very complicated. Is it available for students to see? Will they not
+  // get confused at this grade level."
+  //
+  // The panel was showing the code required to RUN the page. A beginner does not
+  // need <!doctype>, <meta charset>, <meta viewport>, the <link> to a stylesheet
+  // or the <script src> — those are plumbing. They make the page work; they teach
+  // nothing about "my block became this line", which is the entire point of the
+  // See-the-code button.
+  //
+  // Structure STAYS: <html>, <head>, <title>, <body> and every element the child
+  // built. A page having a shape is worth seeing. Wiring does not.
+  //
+  // Nothing here touches what actually runs — assembleDoc() still emits the full
+  // document for the live preview. This is display only, and "Show the real code"
+  // reveals every line, so nothing is hidden from a curious kid or a teacher.
+  const PLUMBING = [
+    /^\s*<!doctype/i,
+    /^\s*<meta\s/i,
+    /^\s*<link\b[^>]*stylesheet/i,
+    /^\s*<script\b[^>]*\bsrc=/i,
+  ];
+  /** Lines to SHOW, each carrying the index it had in the generated file.
+   *  Carrying `orig` is not optional: mapsRef stores each block's line range
+   *  against the UNFILTERED file, so click-a-block-highlight-its-code breaks the
+   *  moment the displayed rows stop being 1:1 with the generated ones. */
+  const teachingLines = (text: string | undefined, strip: boolean) => {
+    const raw = (text ?? "").replace(/\n+$/, "").split("\n");
+    const out: { t: string; orig: number }[] = [];
+    raw.forEach((t, orig) => {
+      if (strip && PLUMBING.some((re) => re.test(t))) return;
+      out.push({ t, orig });
+    });
+    return out;
+  };
+
+  const [showAllFiles, setShowAllFiles] = useState(false);
+  // Fill the student's picks in for DISPLAY only. The generator's raw output is
+  // what onSource hands up (the page fills it there), so this never changes what
+  // gets graded or previewed — only what the child reads.
+  const shown = (src?: string) => (src === undefined ? undefined : fill ? fill(src) : src);
+  // All three files, always. A kid needs to see that style.css and script.js
+  // exist and are waiting — an empty file hat is information, not clutter.
   const codeFiles = useMemo(
     () => [
-      { key: "html" as const, name: "index.html", tint: "#cba6f7", text: gen.html },
-      { key: "css" as const, name: "style.css", tint: "#89dceb", text: gen.css },
-      { key: "js" as const, name: "script.js", tint: "#f9e2af", text: gen.js },
+      { key: "html" as const, name: "index.html", tint: "#cba6f7", blurb: "The shape of your page", lines: teachingLines(shown(gen.html), !showAllFiles) },
+      { key: "css" as const, name: "style.css", tint: "#89dceb", blurb: "How it looks", lines: teachingLines(shown(gen.css), false) },
+      { key: "js" as const, name: "script.js", tint: "#f9e2af", blurb: "What happens when you tap", lines: teachingLines(shown(gen.js), false) },
     ],
-    [gen],
+    [gen, showAllFiles, fill],
   );
 
   return (
@@ -239,7 +319,7 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
         {checkMsg ? (
           <span className={"text-xs font-semibold " + (checkMsg.ok ? "text-emerald-600" : "text-amber-600")}>{checkMsg.text}</span>
         ) : (
-          <span className="text-xs text-slate-400">drag blocks — the real code writes itself</span>
+          <span className="text-xs text-slate-400 min-w-0 truncate">drag blocks — the real code writes itself</span>
         )}
         <div className="ml-auto flex items-center gap-2">
           {teacherKeyAllowed && (teacherSolutionBlocks || teacherKey?.teaches) && (
@@ -308,7 +388,59 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
         </div>
       </div>
       <div className="flex-1 min-h-0 flex relative">
-        <div ref={containerRef} className="flex-1 min-w-0" />
+        <div className="flex-1 min-w-0 relative">
+          <div ref={containerRef} className="w-full h-full" />
+          {/* Zoom pad, floated over the canvas top-right (NOT in the header strip):
+              it belongs to the thing it acts on, and the strip is already full at
+              laptop widths. Blockly's own controls stay off — they are drawn from
+              sprites.png on blockly-demo.appspot.com, so they render invisible
+              offline / behind a school firewall. */}
+          <div className="absolute top-2 right-2 z-20 flex items-center rounded-lg overflow-hidden bg-white/95 border border-slate-200 shadow-sm">
+            <button
+              onClick={() => wsRef.current?.zoomCenter(-1)}
+              title="Zoom out"
+              aria-label="Zoom out"
+              className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100"
+            >
+              −
+            </button>
+            <button
+              onClick={() => wsRef.current?.zoomCenter(1)}
+              title="Zoom in"
+              aria-label="Zoom in"
+              className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100 border-l border-slate-200"
+            >
+              +
+            </button>
+            <button
+              onClick={() => wsRef.current?.zoomToFit()}
+              title="Fit all your blocks on screen"
+              aria-label="Fit all your blocks on screen"
+              className="text-[11px] font-bold px-2.5 h-8 text-slate-600 hover:bg-slate-100 border-l border-slate-200"
+            >
+              Fit
+            </button>
+            {/* Restore starter — recover the default code (e.g. a deleted page title)
+                without the nuclear project reset. Confirm-gated: it replaces the canvas. */}
+            {starterBlocks ? (
+              restoreAsk ? (
+                <div className="flex items-center border-l border-slate-200">
+                  <span className="text-[11px] font-semibold px-2 text-slate-500">Reset?</span>
+                  <button onClick={restoreStarter} title="Replace this with the starter code" className="text-[11px] font-extrabold px-2 h-8 text-rose-600 hover:bg-rose-50">Yes</button>
+                  <button onClick={() => setRestoreAsk(false)} className="text-[11px] font-bold px-2 h-8 text-slate-500 hover:bg-slate-100 border-l border-slate-200">No</button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setRestoreAsk(true)}
+                  title="Bring back the starter code"
+                  aria-label="Bring back the starter code"
+                  className="text-[13px] w-8 h-8 leading-none text-slate-600 hover:bg-slate-100 border-l border-slate-200"
+                >
+                  ↺
+                </button>
+              )
+            ) : null}
+          </div>
         {/* One-time canvas onboarding: teach the drawer→drag mechanic that the
             lessons never show. Auto-hides once the first block is placed. */}
         {childBlocks === 0 && !tipDismissed && (
@@ -318,13 +450,19 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
             <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2 py-0.5 rounded-md" style={{ color: "#7e22ce", background: "#f3e8ff" }}>Got it</button>
           </div>
         )}
+        </div>
         {showCode && (
           <div ref={codeScrollRef} className="w-80 shrink-0 border-l border-slate-200 overflow-auto bg-[#1e1e2e] text-[11px] leading-[1.55] font-mono py-2">
             {codeFiles.map((f) => (
               <div key={f.key} className="mb-2">
-                <div className="px-3 py-1 font-bold sticky top-0 bg-[#181825]" style={{ color: f.tint }}>{f.name}</div>
-                {(f.text ?? "—").replace(/\n+$/, "").split("\n").map((ln, i) => {
-                  const on = hl?.file === f.key && i >= hl.start && i <= hl.end;
+                <div className="px-3 py-1 sticky top-0 bg-[#181825]">
+                  <div className="font-bold" style={{ color: f.tint }}>{f.name}</div>
+                  {/* Answers the teacher's actual question -- "is this available for
+                      students to see?" -- with yes, and here is what it is. */}
+                  <div className="text-[10px] font-sans font-normal text-slate-400">{f.blurb}</div>
+                </div>
+                {(f.lines.length ? f.lines : [{ t: "", orig: -1 }]).map(({ t: ln, orig }, i) => {
+                  const on = hl?.file === f.key && orig >= hl.start && orig <= hl.end;
                   return (
                     <div
                       key={i}
@@ -337,6 +475,15 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
                 })}
               </div>
             ))}
+            {!showAllFiles && (
+              <button
+                onClick={() => setShowAllFiles(true)}
+                className="mx-3 mb-2 mt-1 px-2 py-1 rounded-md font-sans text-[11px] font-semibold w-[calc(100%-1.5rem)]"
+                style={{ color: "#cdd6f4", background: "#313244" }}
+              >
+                Show the real code that runs
+              </button>
+            )}
           </div>
         )}
       </div>
