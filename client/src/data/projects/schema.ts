@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -838,6 +838,89 @@ const CoordConfigSchema = z.object({
   finale: z.boolean().optional(),
 }).strict();
 
+/** Probability (G7) , five direct-manipulation scenes behind one router.
+ *
+ *  Every trial count in here is SCRIPTED, not rolled live: an unlucky live run
+ *  teaches the exact opposite of the intended concept, in front of a class, with
+ *  no recovery. The one exception is `freeRun`, which IS genuinely random , it
+ *  exists so the lesson's central claim ("results vary") is something the child
+ *  can verify for themselves rather than take on trust. */
+const ProbRound = z.object({
+  /** Number of spins in this round. */
+  n: z.number().int().positive().max(10000),
+  /** How many of them come up blue. Scripted; must not exceed `n`. */
+  blue: z.number().int().nonnegative().max(10000),
+}).refine((r) => r.blue <= r.n, { message: "round: blue cannot exceed n" });
+
+const ProbabilityConfig = z
+  .object({
+    scene: z.enum(["buildSpinner", "inspector"]),
+    orderText: z.string().max(140).optional(),
+
+    /* inspector , the child tests cabinets and COMMITS to a verdict. `truth` is
+       hidden from them and is what the call is scored against. */
+    cases: z.array(z.object({
+      name: z.string().min(1),
+      claim: z.number().min(0).max(1),
+      truth: z.number().min(0).max(1),
+      trials: z.number().int().positive(),
+      lesson: z.string().min(1),
+      coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
+    }).refine((k) => !k.coldOpen || (k.coldOpen.window <= k.trials && k.coldOpen.hits <= Math.round(k.truth * k.trials)),
+      { message: "coldOpen must fit inside the run: window <= trials, hits <= truth x trials" })).optional(),
+
+    /* buildSpinner , the child CONSTRUCTS a spinner to a target fraction, then
+       tests it. `targetFraction` must be reachable on `segments` equal sectors,
+       or the task is impossible and the child cannot finish the step. */
+    segments: z.number().int().positive().optional(),
+    targetFractions: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])).min(1).optional(),
+    /** Mystery mode: the target comes from DATA the child must convert. */
+    evidence: z.object({
+      spins: z.number().int().positive().max(100000),
+      blue: z.number().int().nonnegative().max(100000),
+    }).refine((e) => e.blue <= e.spins, { message: "evidence: blue cannot exceed spins" }).optional(),
+    /** Spins per verification run. */
+    trials: z.number().int().positive().max(10000).optional(),
+
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const need = (cond: boolean, message: string, path: string) => {
+      if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    };
+    if (c.scene === "buildSpinner") {
+      const seg = c.segments ?? 12;
+      if (c.evidence) {
+        /* The record must convert to a whole number of sectors, or the level is
+           unfinishable. */
+        need(((c.evidence.blue / c.evidence.spins) * seg) % 1 === 0,
+             `buildSpinner: ${c.evidence.blue} of ${c.evidence.spins} does not convert to whole sectors of ${seg}`, "evidence");
+        /* blue = 0 would make need = 0 and the board would start "built". */
+        need(c.evidence.blue > 0 && c.evidence.blue < c.evidence.spins,
+             "buildSpinner: the record must have some wins and some losses", "evidence");
+      }
+      for (const [n, d] of c.evidence ? [] : c.targetFractions ?? [[1, 3]]) {
+        /* An unreachable target strands the child on a step they cannot finish. */
+        need(d > 0 && ((n / d) * seg) % 1 === 0,
+             `buildSpinner: ${n}/${d} cannot be built from ${seg} equal sectors`, "targetFractions");
+        need(n < d, "buildSpinner: every target must be less than 1", "targetFractions");
+      }
+    }
+    if (c.scene === "inspector") {
+      need(!!c.cases?.length, "inspector needs at least one case", "cases");
+      /* A cabinet whose truth sits just off its claim has no defensible verdict:
+         the child cannot be marked wrong for a call nobody could make. Each case
+         must be clearly honest (within 2pp) or clearly not (at least 5pp out). */
+      (c.cases ?? []).forEach((k, i) => {
+        const gap = Math.abs(k.truth - k.claim);
+        need(gap < 0.02 || gap >= 0.05,
+             `cases[${i}] "${k.name}" is ${(gap * 100).toFixed(1)}pp off its claim — too close to judge either way`, "cases");
+        need(Math.round(k.truth * k.trials) === k.truth * k.trials,
+             `cases[${i}] "${k.name}": truth x trials must be a whole number of wins`, "cases");
+      });
+    }
+  });
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -856,6 +939,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   coord: CoordConfigSchema,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
+  probability: ProbabilityConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -947,6 +1031,69 @@ const TheoryFigure = z.union([
   z.object({ kind: z.literal("placeValue"), hundreds: z.number().int().min(0).max(9), tens: z.number().int().min(0).max(9), ones: z.number().int().min(0).max(9) }),
   z.object({ kind: z.literal("placeChart"), hundreds: z.number().int().min(0).max(9).optional(), tens: z.number().int().min(0).max(9).optional(), ones: z.number().int().min(0).max(9).optional(), worth: z.boolean().optional() }),
   z.object({ kind: z.literal("learnBoard"), variant: z.enum(["objective", "recap"]), board: z.enum(["candy", "tower"]).optional() }),
+  /* ── Probability kit (G7) ──────────────────────────────────────────────── */
+  /* A row of coin results revealed one at a time. `heads` is the sequence as
+     booleans, true = heads. */
+  z.object({ kind: z.literal("coinRow"), results: z.array(z.boolean()).min(1).max(12) }),
+  /* A results table (the Lab's five rounds, a company's three rows, the honest
+     calibration runs). Generic on purpose: `cols` are headers, `rows` are the
+     cells already formatted as strings, and `highlight` bolds one row. Scrolls
+     inside its own container so a wide table never scrolls the page. */
+  z.object({
+    kind: z.literal("dataTable"),
+    cols: z.array(z.string()).min(2).max(6),
+    rows: z.array(z.array(z.string())).min(1).max(8),
+    caption: z.string().optional(),
+    highlight: z.number().int().nonnegative().optional(),
+  }),
+  /* Quotes the child's own locked-in prediction back at them ("You said: ...").
+     Reads the durable answer for `fromTask`/`fromBeat` out of the quizProgress
+     bucket. Renders NOTHING if that beat was never answered — a child who
+     skipped the commit must never hit a crash or an empty quote. */
+  /* One coded prop for a story beat that would otherwise have no visual. A beat
+     with only a caption falls through ConceptBeats' whole branch chain to the
+     floating-dragon placeholder, which is charming in a Grade-1 lesson and
+     nonsense in a Grade-7 one. Drawn, never generated: the lesson is about
+     counting and a diffusion model cannot count. */
+  z.object({
+    kind: z.literal("probObject"),
+    object: z.enum(["cap", "sealedBox", "twoClaims", "coinAndDie", "spinner8"]),
+    label: z.string().max(60).optional(),
+  }),
+  /* The lesson's 0-to-1 line, above a question. It shows the CLAIM or the
+     EVIDENCE — never the answer, or the figure does the question's job for it.
+     `band` is an honest-variation range; `marks` compares named results. */
+  z.object({
+    kind: z.literal("probLine"),
+    value: z.number().min(0).max(1).optional(),
+    valueLabel: z.string().max(24).optional(),
+    claim: z.number().min(0).max(1).optional(),
+    band: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional(),
+    trail: z.array(z.number().min(0).max(1)).max(8).optional(),
+    marks: z.array(z.object({
+      at: z.number().min(0).max(1),
+      label: z.string().max(28),
+      tone: z.enum(["good", "bad"]).optional(),
+    })).max(4).optional(),
+    words: z.boolean().optional(),
+  }),
+  /* Countable objects in a bag. The maths depends on HOW MANY, so the picture is
+     drawn from the counts rather than described — the same reason the pizza is
+     cut in code (`FractionDiagrams.tsx`). */
+  z.object({
+    kind: z.literal("countBag"),
+    balls: z.array(z.object({
+      color: z.enum(["red", "blue", "green", "yellow"]),
+      n: z.number().int().min(0).max(12),
+    })).min(1).max(4),
+    caption: z.string().max(60).optional(),
+  }),
+  z.object({
+    kind: z.literal("commitRecall"),
+    fromTask: z.string().min(1),
+    fromBeat: z.number().int().nonnegative(),
+    prefix: z.string().optional(),
+  }),
 ]);
 
 const TheoryBeat = z.object({
@@ -966,6 +1113,18 @@ const TheoryBeat = z.object({
    *  renders in the LabConcepts slide, not a popup). The kid taps an answer,
    *  sees feedback, and can only advance once the correct option is chosen. */
   options: z.array(TheoryOption).optional(),
+  /** COMMITMENT beat: the child locks in a PREDICTION and is NOT marked on it.
+   *  No option carries `correct`, nothing turns green or red, no XP is paid, and
+   *  Next unlocks the moment they choose. The pick is still persisted (same
+   *  quizProgress bucket), so a later beat can quote it back with a
+   *  `commitRecall` figure.
+   *
+   *  This exists because some ideas can only be taught by letting the child be
+   *  WRONG first and disproving it with evidence a beat later ("two outcomes, so
+   *  it must be 50-50" → drop the cap 40 times). The normal question gate
+   *  corrects a wrong pick on the spot, which destroys the moment before the
+   *  evidence arrives. Use it ONLY where the wrong answer is the lesson. */
+  commit: z.boolean().optional(),
   /** QUESTION beats: what the child READS once the retry is spent and the right
    *  answer is highlighted for them. Without it the panel falls back to "The
    *  answer is highlighted above 👆" — a POINTER, not a reason, at the one moment
@@ -1128,7 +1287,42 @@ const TheoryBeat = z.object({
   type: z
     .enum(["story", "concept", "example", "unplugged", "demo", "question", "recap", "celebrate", "cliffhanger"])
     .optional(),
-});
+})
+  /* MCQ correctness is structural, and until now nothing checked it. `correct` is
+   * optional on an option, so a question authored with NO correct answer -- or
+   * with two -- validated clean and then broke on screen: correctIndex resolves
+   * to -1, the reveal highlights nothing, and the child is trapped behind a gate
+   * that can never open. Static-green on a dead screen is the failure mode this
+   * repo keeps paying for (pizza shipped `eaten: 3` past typecheck, validate AND
+   * build while rendering an untouched pizza). Both directions are checked here. */
+  .superRefine((b, ctx) => {
+    const opts = b.options ?? [];
+    if (!opts.length) {
+      if (b.commit) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "commit beat has no options to commit to", path: ["options"] });
+      }
+      return;
+    }
+    const correct = opts.filter((o) => o.correct).length;
+    if (b.commit) {
+      if (correct > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `commit beat must have NO correct option (found ${correct}) -- a commitment is a prediction, not a question, and marking it destroys the beat it sets up`,
+          path: ["options"],
+        });
+      }
+    } else if (correct !== 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          correct === 0
+            ? "question beat has no correct option -- the child can never satisfy the gate (set `commit: true` if this is a prediction, not a question)"
+            : `question beat has ${correct} correct options; exactly one is required`,
+        path: ["options"],
+      });
+    }
+  });
 
 const Theory = z
   .object({
@@ -1527,6 +1721,50 @@ export const ProjectSchema = z.object({
       }),
     )
     .optional(),
-});
+})
+  /** A `commitRecall` figure quotes a child's own earlier prediction back at them.
+   *  It reads `getQuizAnswer(quizKey(projectId, fromTask, fromBeat))` and renders
+   *  NOTHING when that lookup misses — so a wrong index is invisible in the app,
+   *  in the preview harness, and to typecheck/build. It has to be caught here.
+   *  (It shipped wrong twice: inserting an image beat at position 0 during an art
+   *  pass silently shifted every later index by one.) */
+  .superRefine((project, ctx) => {
+    const byId = new Map(project.tasks.map((t) => [t.id, t]));
+    project.tasks.forEach((task, ti) => {
+      (task.theory?.beats ?? []).forEach((beat, bi) => {
+        const fig = beat.figure;
+        if (fig?.kind !== "commitRecall") return;
+        const at = ["tasks", ti, "theory", "beats", bi, "figure"];
+        const src = byId.get(fig.fromTask);
+        if (!src) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...at, "fromTask"],
+            message: `commitRecall points at task "${fig.fromTask}", which does not exist`,
+          });
+          return;
+        }
+        const target = (src.theory?.beats ?? [])[fig.fromBeat];
+        if (!target) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...at, "fromBeat"],
+            message: `commitRecall points at ${fig.fromTask}[${fig.fromBeat}], but that task has only ${(src.theory?.beats ?? []).length} beats`,
+          });
+          return;
+        }
+        if (!target.commit) {
+          const real = (src.theory?.beats ?? []).flatMap((b, i) => (b.commit ? [i] : []));
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...at, "fromBeat"],
+            message:
+              `commitRecall points at ${fig.fromTask}[${fig.fromBeat}], which is not a commit beat — ` +
+              `it would render nothing. ${real.length ? `The commit in "${fig.fromTask}" is at beat ${real.join(" or ")}.` : `"${fig.fromTask}" has no commit beat at all.`}`,
+          });
+        }
+      });
+    });
+  });
 
 export type Project = z.infer<typeof ProjectSchema>;

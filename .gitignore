@@ -8,6 +8,12 @@ build
 .env
 .env.local
 .env.*.local
+# env backups. `.env.*.local` does NOT match `.env.local.preview-bak`, which sat
+# untracked in the tree holding real Supabase keys -- one `git add -A` from being
+# committed and pushed. Verified never committed on any ref; closing the pattern.
+.env.local*
+.env*.bak
+*.env-bak
 .vercel
 .claude/*
 !.claude/skills/

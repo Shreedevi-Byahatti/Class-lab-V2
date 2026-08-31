@@ -112,5 +112,13 @@
     "lessonIds": [
       "coord-city-g6"
     ]
+  },
+  {
+    "id": "probability-simple-events",
+    "curriculum": "math-g7-demo",
+    "title": "Probability of Simple Events",
+    "lessonIds": [
+      "probability-claims-g7"
+    ]
   }
 ]

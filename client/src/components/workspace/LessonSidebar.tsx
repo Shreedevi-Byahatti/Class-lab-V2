@@ -158,6 +158,10 @@ export type LessonTheoryBeat = {
   /** When present, this beat is an inline MCQ knowledge-check: the kid taps an
    *  option, sees its feedback, and can only advance after the correct one. */
   options?: { label: string; correct?: boolean; feedback?: string }[];
+  /** COMMITMENT beat: a locked-in prediction that is never marked. No option
+   *  carries `correct`, nothing goes green or red, and Next unlocks on the pick.
+   *  See schema.ts for why this exists. */
+  commit?: boolean;
   /** Optional coded diagram shown ABOVE a question's options so a word problem is
    *  concrete: two pizzas to compare, a number line, or one pizza. */
   figure?:
@@ -172,7 +176,14 @@ export type LessonTheoryBeat = {
     | { kind: "handBond"; whole: number; a: number; b: number }
     | { kind: "placeValue"; hundreds: number; tens: number; ones: number }
     | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
-    | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" };
+    | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" }
+    /* Probability kit (G7) — schema.ts is the contract these mirror. */
+    | { kind: "coinRow"; results: boolean[] }
+    | { kind: "probLine"; value?: number; valueLabel?: string; claim?: number; band?: [number, number]; trail?: number[]; marks?: { at: number; label: string; tone?: "good" | "bad" }[]; words?: boolean }
+    | { kind: "countBag"; balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }
+    | { kind: "dataTable"; cols: string[]; rows: string[][]; caption?: string; highlight?: number }
+    | { kind: "probObject"; object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie" | "spinner8"; label?: string }
+    | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
@@ -244,7 +255,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "shootout" | "archery";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "shootout" | "archery";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -319,7 +330,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "shootout" | "archery";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "shootout" | "archery";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */

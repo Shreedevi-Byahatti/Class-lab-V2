@@ -1,0 +1,1043 @@
+{
+  "id": "probability-claims-g7",
+  "title": "Is This Coin Lying to You?",
+  "subtitle": "Count what should happen, measure what does, and judge whether a claim is telling the truth.",
+  "ageBand": "7",
+  "estimatedMinutes": 45,
+  "stage": "probability",
+  "focusMode": true,
+  "railCollapsible": true,
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Work out a probability by counting favorable and possible outcomes",
+      "Tell when the counting rule does not apply, and measure from data instead",
+      "Predict how many times something should happen in N tries",
+      "Explain why identical experiments give different results",
+      "Explain why more trials give a steadier estimate",
+      "Judge whether a claim is supported by its data"
+    ],
+    "concepts": [
+      "Theoretical probability",
+      "Experimental probability",
+      "Expected frequency",
+      "Law of large numbers"
+    ],
+    "tools": [
+      "Probability Lab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-coin",
+      "title": "The captain's coin",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Somebody tossed a coin 8 times. Decide whether your team should use it.",
+      "theory": {
+        "title": "Would you use this coin?",
+        "body": "One coin, eight tosses, and a decision you have to make before you know anything.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/captain-coin.jpg",
+            "caption": "**The match is tomorrow. The toss decides who kicks off.**",
+            "imageDescription": "A twelve-year-old team captain at the center circle before kick-off, holding a single coin up to camera, uncertain.",
+            "say": "The captain has to decide whether to trust this coin. In a minute, so do you."
+          },
+          {
+            "type": "story",
+            "caption": "**Six heads. Two tails.**",
+            "say": "Somebody tossed it eight times and wrote down what happened.",
+            "figure": {
+              "kind": "coinRow",
+              "results": [
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                true
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "Tomorrow your captain calls the toss with this coin. What do you tell them?",
+            "options": [
+              {
+                "label": "Don't use it. This coin is not fair."
+              },
+              {
+                "label": "Use it. 8 tosses tells us nothing."
+              },
+              {
+                "label": "I need more information before I decide."
+              }
+            ],
+            "say": "Locked in. We come back to this at the very end.",
+            "teacherNote": "Do not react to their coin choice. No hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn today 🎯",
+              "text": "Probability is how we put a number on chance. Four things you will be able to do before you judge the coin:",
+              "diagram": "prob-objectives"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Your team calls heads every toss. Four tails in a row. The announcer says a win is **due**.",
+            "options": [
+              {
+                "label": "No. A coin has no memory.",
+                "correct": true,
+                "feedback": "Right. Nothing about the coin changed between games."
+              },
+              {
+                "label": "Yes. It evens out over time.",
+                "feedback": "That would mean the coin can count. It can't."
+              },
+              {
+                "label": "Only if it's the same coin.",
+                "feedback": "Even the same coin remembers nothing."
+              },
+              {
+                "label": "Yes, four in a row is too many.",
+                "feedback": "Unusual, yes. But the next toss doesn't know that."
+              }
+            ],
+            "reveal": "A coin has no memory. Four losses in a row is unusual, and it changes **nothing** about the next toss.",
+            "concept": "independence",
+            "level": "reason",
+            "objective": "Recognise that past results do not change the next one",
+            "figure": {
+              "kind": "coinRow",
+              "results": [
+                false,
+                false,
+                false,
+                false
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "teacherNote": "This is the frame for the whole lesson: the coin question stays open on purpose. If someone tries to answer it now, agree it is frustrating — that is the point of going to the fair.",
+            "explainer": {
+              "term": "You cannot judge this coin yet 🎡",
+              "text": "First you need to know how chance behaves. The fair is full of chance machines.",
+              "points": [
+                "Every game at the fair runs on chance",
+                "Marla, the fair's inspector, is retiring",
+                "Earn her badge. Then come back for this coin."
+              ]
+            }
+          }
+        ]
+      },
+      "conceptIds": [
+        "independence",
+        "evaluating-claims"
+      ],
+      "teacherKey": {
+        "teaches": "Eight tosses is far too little evidence to judge a coin."
+      },
+      "teacherNote": "Do not react to their coin choice. No hint, no raised eyebrow. \"I need more information\" is the strongest answer available, and all three are treated the same. Let them argue about the announcer before the answer shows."
+    },
+    {
+      "id": "counting",
+      "title": "Count, count, divide",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Learn what a probability is, the words it uses, and the one condition counting needs.",
+      "theory": {
+        "title": "Probability is careful counting",
+        "body": "A number from 0 to 1, worked out by counting.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A number for how likely 📊",
+              "text": "Every game at the fair runs on a number between 0 and 1.",
+              "points": [
+                "0 = impossible",
+                "1 = certain",
+                "Everything else is somewhere between"
+              ],
+              "diagram": "prob-scale"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Five words you will need 📖",
+              "text": "The picture shows a trial, an outcome, and an event. Two more words:",
+              "points": [
+                "**Equally likely**: no outcome has a better chance than another.",
+                "**Favorable**: an outcome that counts for your event."
+              ],
+              "diagram": "prob-vocab"
+            },
+            "teacherNote": "These five words carry the whole lesson and children lose them fast. Ask for one example of each in their own words before moving on, especially favorable, which sounds like good rather than counted."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Count, count, divide ➗",
+              "text": "A fair wheel makes it easy: count the sectors you want, count them all, divide.",
+              "points": [
+                "P(E) = favorable ÷ total",
+                "P(not E) = 1 − P(E). If P(blue) = 3/8, then P(not blue) = 5/8."
+              ],
+              "diagram": "prob-count-divide"
+            },
+            "teacherNote": "Say the condition out loud twice. \"as long as every result has an equal chance\", and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Eight equal sectors 🎯",
+              "text": "Eight equal sectors, three of them blue. Every sector has the same chance.",
+              "diagram": "prob-spinner-8"
+            }
+          }
+        ]
+      },
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ],
+      "teacherNote": "Say the condition out loud twice. \"as long as every result has an equal chance\", and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
+    },
+    {
+      "id": "the-scale",
+      "title": "Where the number sits",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Place two statements, one from the match and one from the fair, on the 0-to-1 scale.",
+      "theory": {
+        "title": "The 0-to-1 scale",
+        "body": "Where things sit between impossible and certain.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Careful with the words ⚠️",
+              "text": "Only the two ends are fixed. The words in between are just labels people chose.",
+              "diagram": "prob-loose-words"
+            }
+          },
+          {
+            "type": "unplugged",
+            "interaction": "prob-scale-drag",
+            "say": "Drag the marker to where you think each one belongs, then press Place it.",
+            "teacherNote": "The bear question has a trap at exactly 0, and the panel corrects it itself. Your job is the debrief afterwards: ask who put it AT 0, and why rare felt like never."
+          }
+        ]
+      },
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ],
+      "teacherNote": "One hands-on panel: two statements dragged onto the 0-to-1 line. Let them place without commentary; the panel coaches every miss itself."
+    },
+    {
+      "id": "build-spinner",
+      "title": "Level 1 · Build the wheels",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 7,
+      "instructions": "Earn your wheel licence: build three wheels where blue is exactly 1/2, then 1/4, then 1/3.",
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ],
+      "teacherNote": "Let them paint any four sectors, scattered or together. If they ask whether the blue ones have to touch, hand it back: does the spinner know? Nothing about where they sit changes 4 out of 12.",
+      "stageConfig": {
+        "scene": "buildSpinner",
+        "segments": 12,
+        "targetFractions": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "trials": 200,
+        "orderText": "Marla wants three wheels built exactly right. Paint, then prove each one."
+      },
+      "theory": {
+        "title": "Build the wheels",
+        "body": "You want to run a wheel booth at this fair. Marla the inspector sets three build tests first.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/the-booth.jpg",
+            "imageDescription": "A carnival prize booth at dusk under string lights, a queue of children waiting.",
+            "caption": "**You want to run a booth at this fair.**",
+            "say": "First you need a wheel licence. Marla the inspector sets three build tests."
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Let them paint any four sectors, scattered or together. If they ask whether the blue ones have to touch, hand it back: does the spinner know? Nothing about where they sit changes 4 out of 12. A probability you can build is a probability you understand: 4 sectors out of 12 IS 1/3.",
+            "explainer": {
+              "term": "The licence test 🎡",
+              "text": "Marla names a fraction. You build a wheel that makes it true.",
+              "points": [
+                "Twelve equal sectors every time",
+                "Blue must be **exactly** the target",
+                "Then 200 spins show it behaving: close to the target, never exact"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "check-1",
+      "title": "Evidence Check · Work it out",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Five checks on counting, the 0-to-1 scale, and the complement.",
+      "conceptIds": [
+        "theoretical-probability",
+        "equally-likely"
+      ],
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "🔍 Evidence Check",
+              "text": "Five questions you can answer by counting alone.",
+              "diagram": "prob-count-divide"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "You paint 4 of 12 sectors. A friend paints 4 different ones. Whose wheel lands on blue more often?",
+            "options": [
+              {
+                "label": "Yours, if yours are next to each other.",
+                "feedback": "The spinner cannot tell whether they touch."
+              },
+              {
+                "label": "Neither. Both are 4 out of 12.",
+                "correct": true
+              },
+              {
+                "label": "Theirs, if theirs are spread out.",
+                "feedback": "Spread out or bunched, it is still 4 sectors of 12."
+              },
+              {
+                "label": "You cannot tell without spinning.",
+                "feedback": "You can. Count the favorable sectors and the total."
+              }
+            ],
+            "reveal": "Position changes nothing. **4 favorable out of 12 equally likely = 1/3**, wherever they sit."
+          },
+          {
+            "type": "question",
+            "caption": "The prize bag gives P(soft toy) = 3/10. What is P(not a soft toy)?",
+            "options": [
+              {
+                "label": "3/10",
+                "feedback": "That is the soft toy itself."
+              },
+              {
+                "label": "10/3",
+                "feedback": "A probability can never be more than 1."
+              },
+              {
+                "label": "7/10",
+                "correct": true
+              },
+              {
+                "label": "1/3",
+                "feedback": "The bag has 10 toys, so chances here come in tenths."
+              }
+            ],
+            "reveal": "Soft toy and not-soft-toy cover everything, so they add to 1. **1 − 3/10 = 7/10.**"
+          },
+          {
+            "type": "question",
+            "caption": "The grab bag holds 4 red balls and 4 blue balls. You pull one without looking. P(red)?",
+            "options": [
+              {
+                "label": "4",
+                "feedback": "4 is the number of red balls, not the number of balls."
+              },
+              {
+                "label": "1/8",
+                "feedback": "That is one duck out of eight, not four."
+              },
+              {
+                "label": "1/4",
+                "feedback": "1/4 would need 2 red out of 8. Count the reds again."
+              },
+              {
+                "label": "1/2",
+                "correct": true,
+                "feedback": "4 favorable out of 8 possible."
+              }
+            ],
+            "reveal": "4 favorable out of 8 possible. 4/8 = **1/2**.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Work out a probability by counting",
+            "figure": {
+              "kind": "countBag",
+              "balls": [
+                {
+                  "color": "red",
+                  "n": 4
+                },
+                {
+                  "color": "blue",
+                  "n": 4
+                }
+              ],
+              "caption": "4 red · 4 blue"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Someone says the probability their team wins is **7/5**. What is wrong with that?",
+            "options": [
+              {
+                "label": "A probability can never be more than 1.",
+                "correct": true,
+                "feedback": "The top can never beat the bottom."
+              },
+              {
+                "label": "They should have written 5/7.",
+                "feedback": "Flipping it hides the problem instead of naming it."
+              },
+              {
+                "label": "Nothing. They're just confident.",
+                "feedback": "Confidence isn't a probability."
+              },
+              {
+                "label": "You can't use fractions for teams.",
+                "feedback": "Fractions are fine. The size is the problem."
+              }
+            ],
+            "reveal": "Favorable outcomes are part of the total, so the top can never beat the bottom.",
+            "concept": "theoretical-probability",
+            "level": "reason",
+            "objective": "Know the bounds of a probability"
+          },
+          {
+            "type": "question",
+            "caption": "Marla's practice wheel: 8 equal sectors, 3 blue. What is P(blue)?",
+            "options": [
+              {
+                "label": "3/4",
+                "feedback": "That counts the four **colors**. Show me the four things you are dividing by."
+              },
+              {
+                "label": "3/8",
+                "correct": true,
+                "feedback": "Three sectors out of eight."
+              },
+              {
+                "label": "1/3",
+                "feedback": "That compares blue with the other colors, not with the 8 sectors."
+              },
+              {
+                "label": "3",
+                "feedback": "A probability can't be more than 1."
+              }
+            ],
+            "reveal": "The bottom of the fraction is always the number of **equally likely outcomes**: 8 sectors, never the number of colors.",
+            "concept": "theoretical-probability",
+            "level": "apply",
+            "objective": "Work out a probability by counting",
+            "figure": {
+              "kind": "probObject",
+              "object": "spinner8"
+            },
+            "teacherNote": "The error to watch for is 3/4. Counting the four colors instead of the eight sectors. Do not say \"wrong\"; say \"show me the four things you are dividing by\"."
+          }
+        ],
+        "title": "Evidence Check",
+        "body": "Five checks on what counting alone can tell you."
+      },
+      "teacherKey": {
+        "teaches": "A probability is favorable outcomes over equally likely outcomes, and it can never exceed 1."
+      }
+    },
+    {
+      "id": "the-cap",
+      "title": "Marla's cap test",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Marla tosses you a bottle cap. Predict how it lands, then see forty real drops.",
+      "theory": {
+        "title": "Marla's cap test",
+        "body": "Wheels are honest because you built them. Most things are not built. Marla tosses you a bottle cap.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Catch.** Marla flips you a bottle cap over her desk of record books.",
+            "say": "Wheels are honest because you built them, she says. Most things are not built. So what is the chance this lands open-side up?",
+            "image": "/tiny/prob/cap-table.jpg",
+            "imageDescription": "A hand releasing a bottle cap over a worn wooden desk covered in spiral record books, warm evening light."
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "Marla's cap: what is the probability it lands **open-side up**?",
+            "options": [
+              {
+                "label": "1/2"
+              },
+              {
+                "label": "More than half"
+              },
+              {
+                "label": "Less than half"
+              },
+              {
+                "label": "There is no way to know yet"
+              }
+            ],
+            "say": "Locked in. Marla drops it forty times.",
+            "teacherNote": "Let them commit to 1/2 and say nothing. If they still defend 1/2 after the forty, ask how sure they felt at ten drops and how sure at forty. Noticing that shift is the lesson."
+          },
+          {
+            "type": "story",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Drops",
+                "Open side up",
+                "Share"
+              ],
+              "rows": [
+                [
+                  "10",
+                  "4",
+                  "40%"
+                ],
+                [
+                  "40",
+                  "14",
+                  "35%"
+                ]
+              ],
+              "caption": "A real cap, really dropped"
+            },
+            "caption": "**14 up out of 40.** Marla nods: two outcomes never meant two equal outcomes.",
+            "say": "She has dropped this cap a thousand times. It has never gone fifty-fifty."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Two outcomes do not mean 50-50 ⚖️",
+              "text": "The cap is not symmetric, so its probability has to be measured, not counted.",
+              "diagram": "prob-symmetry",
+              "points": [
+                "Counting tells you what **should** happen. Trials tell you what **did**.",
+                "The gap between them is the rest of this lesson."
+              ]
+            }
+          }
+        ]
+      },
+      "conceptIds": [
+        "equally-likely",
+        "experimental-probability"
+      ],
+      "teacherKey": {
+        "teaches": "Ten drops give 4 up, forty give 14. Two outcomes are not automatically equal."
+      },
+      "teacherNote": "Let them commit to 1/2 and say nothing. If they still defend 1/2 after the forty, ask how sure they felt at ten drops and how sure at forty. Noticing that shift is the lesson."
+    },
+    {
+      "id": "mystery-wheel",
+      "title": "Level 2 · The wheel with no sign",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "A wheel lost its sign. Rebuild it from its record book: blue won 150 of 600 spins.",
+      "conceptIds": [
+        "experimental-probability",
+        "evaluating-claims"
+      ],
+      "stageConfig": {
+        "scene": "buildSpinner",
+        "segments": 12,
+        "trials": 200,
+        "evidence": {
+          "spins": 600,
+          "blue": 150
+        },
+        "orderText": "Read the record book, then rebuild the wheel it came from."
+      },
+      "theory": {
+        "title": "The wheel with no sign",
+        "body": "Level 1 gave you the fraction and asked for the wheel. This time all you have is what the wheel DID.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/sealed-box.jpg",
+            "imageDescription": "A taped cardboard crate with a crank on its side, on a wooden table, a hand reaching for the crank.",
+            "caption": "**Back from the paint shop: stripped bare, and the sign is gone.**",
+            "say": "Every sector is bare wood, so looking tells you nothing. Only Marla's record book knows what it paid out: blue won 150 of its last 600 spins."
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Do not convert 150/600 for them. Turning the record into sectors is the entire level. Turning 150 out of 600 into a wheel IS experimental probability: data first, model second.",
+            "explainer": {
+              "term": "Backwards this time 🔁",
+              "text": "In Level 1 you knew the fraction and built the wheel. This one is bare wood, and you know only its record.",
+              "points": [
+                "blue won 150 of 600 spins",
+                "What fraction is that, in twelfths?",
+                "Build the wheel that record came from"
+              ]
+            }
+          }
+        ]
+      },
+      "teacherNote": "Do not convert 150 of 600 for them. Turning the record into twelfths is the entire level; if they are stuck, ask what fraction 150 of 600 is in its simplest form."
+    },
+    {
+      "id": "check-2",
+      "title": "Evidence Check · Measure the gap",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Four fairground checks, then two from outside it.",
+      "conceptIds": [
+        "expected-frequency",
+        "independence",
+        "experimental-probability"
+      ],
+      "teacherKey": {
+        "teaches": "Use a probability to predict a count, and remember past trials never change the next one."
+      },
+      "theory": {
+        "title": "Evidence Check",
+        "body": "Four fair checks, then two from beyond the fair.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "🔍 Evidence Check",
+              "text": "Four fairground questions, then two from outside it. The maths works everywhere."
+            }
+          },
+          {
+            "type": "question",
+            "caption": "The cap gave **14 up out of 40**, not 20. Why can we not work this out by counting sides?",
+            "options": [
+              {
+                "label": "The cap is faulty.",
+                "feedback": "It is an ordinary cap. Every cap does this."
+              },
+              {
+                "label": "40 drops is far too few.",
+                "feedback": "Fair challenge. But look at the cap: is it symmetric?"
+              },
+              {
+                "label": "The two sides are not equally likely.",
+                "correct": true,
+                "feedback": "Yes. We were never allowed to divide by 2 in the first place."
+              },
+              {
+                "label": "The maths is wrong.",
+                "feedback": "14 divided by 40 is 0.35. The formula was fine; it just did not apply."
+              }
+            ],
+            "reveal": "A coin is symmetric. A die is symmetric. A bottle cap is not, so its two sides were never equally likely.",
+            "concept": "equally-likely",
+            "level": "reason",
+            "objective": "Know when the counting rule does not apply",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-cap",
+              "fromBeat": 1
+            },
+            "teacherNote": "Most will have committed to 1/2 back at the cap. Do not rescue them: the recall shows their own words, and the gap between 1/2 and 14-of-40 is the teaching moment."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Not all sums are equal 🎲",
+              "text": "The dice booth pays on the SUM of two dice. 36 equally likely pairs, eleven possible sums.",
+              "points": [
+                "Count the six ways to 7 in the picture",
+                "The other 30 pairs make the other sums",
+                "Only 6+6 makes 12"
+              ],
+              "diagram": "prob-counted-truth"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Two dice make eleven different sums. Are all eleven equally likely?",
+            "options": [
+              {
+                "label": "Yes. Eleven sums, so 1 in 11 each.",
+                "feedback": "There are eleven sums, but the 36 pairs are the equally likely outcomes."
+              },
+              {
+                "label": "No. Some sums can be made more ways.",
+                "correct": true
+              },
+              {
+                "label": "Yes, as long as the dice are fair.",
+                "feedback": "The dice are fair. The sums still are not equally likely."
+              },
+              {
+                "label": "You cannot tell without rolling them.",
+                "feedback": "You can. Count the pairs that make each sum."
+              }
+            ],
+            "reveal": "**6 of the 36 pairs make 7. Only 1 makes 12.** Rolling a 7 is six times as likely as rolling a 12."
+          },
+          {
+            "type": "question",
+            "caption": "An arcade game claims you win on 15% of plays. You watch 200 plays. About how many wins?",
+            "options": [
+              {
+                "label": "About 30",
+                "correct": true
+              },
+              {
+                "label": "Exactly 30",
+                "feedback": "Probability never promises an exact count."
+              },
+              {
+                "label": "15",
+                "feedback": "That is the percentage, not the number of wins."
+              },
+              {
+                "label": "About 15",
+                "feedback": "15% of 200, not 15."
+              }
+            ],
+            "reveal": "0.15 × 200 = **30**. About 30, never exactly 30."
+          },
+          {
+            "type": "question",
+            "caption": "Marla's record said blue won 150 of 600 spins. As a fraction in simplest form, that is:",
+            "options": [
+              {
+                "label": "1/4",
+                "correct": true
+              },
+              {
+                "label": "150/600",
+                "feedback": "True, but not simplest. Divide top and bottom by 150."
+              },
+              {
+                "label": "1/6",
+                "feedback": "That would be 100 of 600."
+              },
+              {
+                "label": "1/3",
+                "feedback": "That would be 200 of 600."
+              }
+            ],
+            "reveal": "150 of 600 = **1/4**. That is why the rebuilt wheel needed 3 of its 12 sectors blue."
+          },
+          {
+            "type": "question",
+            "caption": "Outside the fairground: 1 helmet in 25 fails testing. In 800 helmets, about how many fail?",
+            "options": [
+              {
+                "label": "Exactly 32",
+                "feedback": "Probability tells you roughly how many, never exactly."
+              },
+              {
+                "label": "About 32",
+                "correct": true
+              },
+              {
+                "label": "About 25",
+                "feedback": "25 came from the question, not the answer."
+              },
+              {
+                "label": "No way to say",
+                "feedback": "Randomness does not mean we can say nothing."
+              }
+            ],
+            "reveal": "1/25 of 800 = **32**, so about 32. Not every claim is somebody lying. Most of the time you are just using the number."
+          },
+          {
+            "type": "question",
+            "caption": "Beyond the fair: a fair coin lands heads six times in a row. P(heads) on the seventh?",
+            "options": [
+              {
+                "label": "Less than 1/2. A tail is due.",
+                "feedback": "How would the coin know what it did before?"
+              },
+              {
+                "label": "More than 1/2. It likes heads.",
+                "feedback": "The coin is fair. It has no preference."
+              },
+              {
+                "label": "Exactly 1/2",
+                "correct": true
+              },
+              {
+                "label": "1/7",
+                "feedback": "Nothing here divides by 7."
+              }
+            ],
+            "reveal": "The coin has no memory. Six heads running is unusual, about once in 64 tries, and it changes **nothing** about the next flip.",
+            "teacherNote": "If this comes back wrong, stop. Ask \"how would the coin know?\" and wait. This error costs people money for life."
+          }
+        ]
+      }
+    },
+    {
+      "id": "inspector",
+      "title": "Level 3 · You are the inspector",
+      "stepType": "guided",
+      "stageType": "probability",
+      "track": "core",
+      "estimatedMinutes": 7,
+      "instructions": "Test four arcade cabinets. Spin each as long as you need, then commit to a verdict.",
+      "conceptIds": [
+        "evaluating-claims",
+        "experimental-probability",
+        "law-of-large-numbers"
+      ],
+      "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it — ask what they would say to the owner with the spins they have.",
+      "stageConfig": {
+        "scene": "inspector",
+        "orderText": "Spin as many times as you need. Then call it.",
+        "cases": [
+          {
+            "name": "COIN FLIP CORNER",
+            "claim": 0.5,
+            "truth": 0.5,
+            "trials": 300,
+            "lesson": "An honest game misses its claim constantly. Clearing one is a real verdict."
+          },
+          {
+            "name": "GEM DROP",
+            "claim": 0.4,
+            "truth": 0.18,
+            "trials": 300,
+            "lesson": "A gap that wide shows up fast. You did not need hundreds of spins."
+          },
+          {
+            "name": "LUCKY STAR",
+            "claim": 0.4,
+            "truth": 0.4,
+            "trials": 400,
+            "coldOpen": {
+              "window": 20,
+              "hits": 4
+            },
+            "lesson": "It started at 20% and was honest all along. Small samples mislead most at the start."
+          },
+          {
+            "name": "PRIZE VAULT",
+            "claim": 0.25,
+            "truth": 0.19,
+            "trials": 600,
+            "lesson": "Six points is a real gap, and it still took hundreds of spins to be safe to say."
+          }
+        ]
+      },
+      "theory": {
+        "title": "You are the inspector",
+        "body": "Licence earned. Marla pins the badge on you, and four cabinets are waiting.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/prob/cousin-arcade.jpg",
+            "imageDescription": "A boy holding folded cash in an arcade, deciding which machine to spend it on.",
+            "caption": "**The arcade is packed, and money is on the line.**",
+            "say": "Marla pins her badge on you. Every claim in here is yours to judge now."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The only rule 🔍",
+              "text": "You can spin a cabinet as many times as you like. But at some point you have to **say something**.",
+              "points": [
+                "There is no prize for being fast.",
+                "There is no prize for being slow either.",
+                "The question is always: **could an honest game miss its claim by this much?**"
+              ],
+              "diagram": "prob-the-gap"
+            },
+            "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it — ask what they would say to the owner with the spins they have. Deciding how much evidence you need before you accuse is the skill, not spotting a gap."
+          }
+        ]
+      }
+    },
+    {
+      "id": "report-card",
+      "title": "What you can do now",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Your report card, and one question you cannot answer yet.",
+      "theory": {
+        "title": "What you can do now",
+        "body": "Marla's badge is yours. One coin is still waiting for its verdict.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "🎉 **Badge earned.** You tested four cabinets and called every one of them.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Cabinet",
+                "It claimed",
+                "It really was"
+              ],
+              "rows": [
+                [
+                  "COIN FLIP CORNER",
+                  "50%",
+                  "50% — honest"
+                ],
+                [
+                  "GEM DROP",
+                  "40%",
+                  "18% — not honest"
+                ],
+                [
+                  "LUCKY STAR",
+                  "40%",
+                  "40% — honest"
+                ],
+                [
+                  "PRIZE VAULT",
+                  "25%",
+                  "19% — not honest"
+                ]
+              ],
+              "caption": "What the four cabinets turned out to be"
+            }
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Report Card 📋",
+              "text": "Marla's badge says you can do four things now.",
+              "diagram": "prob-recap"
+            },
+            "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop. Do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\"."
+          },
+          {
+            "type": "question",
+            "caption": "One cabinet started at 20% against a 40% claim, and turned out honest. What does that prove?",
+            "options": [
+              {
+                "label": "The cabinet fixed itself later.",
+                "feedback": "Nothing about it changed. Only the amount of evidence did."
+              },
+              {
+                "label": "20% and 40% are close enough.",
+                "feedback": "They are not. The run was just too short to mean anything."
+              },
+              {
+                "label": "The claim was wrong after all.",
+                "feedback": "It ended up at exactly 40%. The claim held."
+              },
+              {
+                "label": "A short run can look nothing like the truth.",
+                "correct": true
+              }
+            ],
+            "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
+          },
+          {
+            "type": "question",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-coin",
+              "fromBeat": 2,
+              "prefix": "At the very start you said:"
+            },
+            "caption": "You have inspected four cabinets since then. What would you tell your captain now?",
+            "options": [
+              {
+                "label": "8 tosses is nowhere near enough to judge a coin.",
+                "correct": true
+              },
+              {
+                "label": "Still don't use it. 6 heads is too many.",
+                "feedback": "Lucky Star started at 20% and was honest. How much is 8 tosses worth?"
+              },
+              {
+                "label": "Use it. Coins are always fair.",
+                "feedback": "Some are not. You just cannot tell from 8 tosses."
+              },
+              {
+                "label": "Toss it 8 more times.",
+                "feedback": "Better. But you have just seen what 20 spins was worth."
+              }
+            ],
+            "reveal": "6 heads in 8 tosses is unusual, nowhere near impossible. To judge a coin you would want hundreds of tosses."
+          },
+          {
+            "type": "cliffhanger",
+            "caption": "LUCKY STAR really does pay out on 40% of spins. What is the chance you win **twice in a row**?",
+            "say": "Two dice gave 36 equally likely pairs, so counting worked there. Two 40% spins have no equally likely picture, and there is a faster tool anyway. Next time you get it.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Spin 1",
+                "Spin 2",
+                "Both in a row"
+              ],
+              "rows": [
+                [
+                  "40%",
+                  "40%",
+                  "?"
+                ]
+              ],
+              "caption": "Next time: the tool for AND"
+            }
+          }
+        ]
+      },
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "teacherNote": "Read each \"I can\" line out; thumbs up if they can do it, thumbs sideways if not yet. Then stop. Do not explain the cliffhanger and do not hint at the method. If they try to solve it, encourage the attempt without confirming: \"try it, bring me what you get\".",
+      "teacherKey": {
+        "teaches": "Eight tosses was never evidence, and now they can say how much would be."
+      }
+    }
+  ],
+  "thumbnail": "/tiny/prob/captain-coin.webp"
+}

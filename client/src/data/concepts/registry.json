@@ -2065,6 +2065,91 @@
         "6.NS.C.8",
         "6.NS.C.7c"
       ]
+    },
+    {
+      "id": "theoretical-probability",
+      "ccss": [
+        "7.SP.C.5",
+        "7.SP.C.7a"
+      ],
+      "title": "Theoretical Probability",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🎯",
+      "summary": "Count the results you want, count the results that are possible, divide.",
+      "body": "Probability is a number from 0 to 1 saying how likely something is. When every outcome has an equal chance, you find it by counting: favourable outcomes divided by total outcomes. 0 means impossible, 1 means certain, and the top of the fraction can never beat the bottom."
+    },
+    {
+      "id": "equally-likely",
+      "ccss": [
+        "7.SP.C.7b"
+      ],
+      "title": "Equally Likely Outcomes",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "⚖️",
+      "summary": "Two outcomes does not mean 50-50. The counting rule needs every outcome to have the same chance.",
+      "body": "A coin and a die are symmetric, so each face really is as likely as any other and counting works. A bottle cap or a thumbtack is not symmetric, so there is no reason to think its two sides are equally likely and no way to work the split out from its shape. When outcomes are not known to be equally likely, the probability has to be measured instead."
+    },
+    {
+      "id": "experimental-probability",
+      "ccss": [
+        "7.SP.C.6"
+      ],
+      "title": "Experimental Probability",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "📊",
+      "summary": "How often it actually happened, divided by how many times you tried.",
+      "body": "When you cannot count equally likely outcomes, you run trials and measure. This is not a weaker version of the real thing: for an object nobody designed, it is how the probability gets known at all. More trials give a steadier estimate."
+    },
+    {
+      "id": "expected-frequency",
+      "ccss": [
+        "7.SP.C.6"
+      ],
+      "title": "Expected Frequency",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🔢",
+      "summary": "Probability times the number of tries tells you roughly how many to expect.",
+      "body": "If something has probability 0.15 and you try it 200 times, expect about 30. It is a centre, not a promise: the real count lands near it and hardly ever on it, and how near depends on how many times you tried."
+    },
+    {
+      "id": "law-of-large-numbers",
+      "ccss": [
+        "7.SP.C.6"
+      ],
+      "title": "Law of Large Numbers",
+      "category": "math",
+      "level": "advanced",
+      "icon": "📈",
+      "summary": "More trials do not make randomness go away. They make it stop mattering.",
+      "body": "Run the same experiment twice and you get two different answers, even though nothing changed. As the number of trials grows the raw count usually strays further from the expected number, while the percentage strays less and less. That is why a small experiment can fool you and a large one usually cannot."
+    },
+    {
+      "id": "evaluating-claims",
+      "ccss": [
+        "7.SP.C.7b"
+      ],
+      "title": "Judging a Claim with Data",
+      "category": "math",
+      "level": "advanced",
+      "icon": "🔍",
+      "summary": "Compare what a claim predicts with what actually happened, against how big an ordinary miss is.",
+      "body": "Measure how much a truthful model wobbles, then ask whether somebody else's result misses by that much or by far more. Evidence can show that data do not support a claim; it cannot prove somebody lied. How much evidence you have is part of the answer, not a detail."
+    },
+    {
+      "id": "independence",
+      "ccss": [
+        "7.SP.C.5"
+      ],
+      "title": "Independent Events",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🪙",
+      "summary": "A coin has no memory. Earlier results do not change the next one.",
+      "body": "Six heads in a row does not make a tail due. Each toss is its own trial and knows nothing about the ones before it. Confusing the law of large numbers with a self-correcting force is the gambler's fallacy: later results do not compensate for earlier ones, they simply outnumber them."
     }
   ]
 }
