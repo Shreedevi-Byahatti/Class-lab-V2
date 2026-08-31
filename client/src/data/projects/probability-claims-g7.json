@@ -30,7 +30,7 @@
   "tasks": [
     {
       "id": "the-coin",
-      "title": "Section 1 · Would you use this coin?",
+      "title": "The captain's coin",
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
@@ -43,24 +43,24 @@
           {
             "type": "story",
             "image": "/tiny/prob/captain-coin.jpg",
-            "caption": "**Tomorrow your team plays.** Your captain calls the toss with this coin.",
+            "caption": "**The match is tomorrow. The toss decides who kicks off.**",
             "imageDescription": "A twelve-year-old team captain at the center circle before kick-off, holding a single coin up to camera, uncertain.",
-            "say": "He has to decide whether to trust it. In a moment, so do you."
+            "say": "The captain has to decide whether to trust this coin. In a minute, so do you."
           },
           {
             "type": "story",
-            "caption": "**One coin. Eight tosses.**",
+            "caption": "**Six heads. Two tails.**",
             "say": "Somebody tossed it eight times and wrote down what happened.",
             "figure": {
               "kind": "coinRow",
               "results": [
                 true,
                 true,
-                true,
-                true,
                 false,
                 true,
                 true,
+                true,
+                false,
                 true
               ]
             }
@@ -93,7 +93,7 @@
           },
           {
             "type": "question",
-            "caption": "An announcer says the team is **due** a win after four lost tosses. Is the coin listening?",
+            "caption": "Your team calls heads every toss. Four tails in a row. The announcer says a win is **due**.",
             "options": [
               {
                 "label": "No. A coin has no memory.",
@@ -132,9 +132,9 @@
             "teacherNote": "This is the frame for the whole lesson: the coin question stays open on purpose. If someone tries to answer it now, agree it is frustrating — that is the point of going to the fair.",
             "explainer": {
               "term": "You cannot judge this coin yet 🎡",
-              "text": "First you need to know how chance behaves. It behaves loudest at the fair.",
+              "text": "First you need to know how chance behaves. The fair is full of chance machines.",
               "points": [
-                "Every game there is a chance machine",
+                "Every game at the fair runs on chance",
                 "Marla, the fair's inspector, is retiring",
                 "Earn her badge. Then come back for this coin."
               ]
@@ -182,7 +182,7 @@
               "term": "Five words you will need 📖",
               "text": "The picture shows a trial, an outcome, and an event. Two more words:",
               "points": [
-                "**Equally likely**: no outcome is favoured.",
+                "**Equally likely**: no outcome has a better chance than another.",
                 "**Favorable**: an outcome that counts for your event."
               ],
               "diagram": "prob-vocab"
@@ -195,11 +195,20 @@
               "term": "Count, count, divide ➗",
               "text": "A fair wheel makes it easy: count the sectors you want, count them all, divide.",
               "points": [
-                "P(not event) = 1 − P(event)"
+                "P(E) = favorable ÷ total",
+                "P(not E) = 1 − P(E). If P(blue) = 3/8, then P(not blue) = 5/8."
               ],
               "diagram": "prob-count-divide"
             },
             "teacherNote": "Say the condition out loud twice. \"as long as every result has an equal chance\", and do not explain it yet. Step 5 does the explaining, and it lands much harder as a surprise."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Eight equal sectors 🎯",
+              "text": "Eight equal sectors, three of them blue. Every sector has the same chance.",
+              "diagram": "prob-spinner-8"
+            }
           }
         ]
       },
@@ -233,15 +242,7 @@
             "type": "unplugged",
             "interaction": "prob-scale-drag",
             "say": "Drag the marker to where you think each one belongs, then press Place it.",
-            "teacherNote": "If a student puts the giant bear at exactly 0, do not correct them. Ask: has anyone EVER won it? Rare is not impossible, and finding that edge themselves is the point."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Eight equal sectors 🎯",
-              "text": "A fair wheel: eight equal sectors, three of them blue. Every sector has the same chance.",
-              "diagram": "prob-spinner-8"
-            }
+            "teacherNote": "The bear question has a trap at exactly 0, and the panel corrects it itself. Your job is the debrief afterwards: ask who put it AT 0, and why rare felt like never."
           }
         ]
       },
@@ -253,7 +254,7 @@
     },
     {
       "id": "build-spinner",
-      "title": "Level 1 · Build to spec",
+      "title": "Level 1 · Build the wheels",
       "stepType": "guided",
       "stageType": "probability",
       "track": "core",
@@ -285,10 +286,10 @@
           ]
         ],
         "trials": 200,
-        "orderText": "Marla wants three wheels built to spec. Paint, then prove each one."
+        "orderText": "Marla wants three wheels built exactly right. Paint, then prove each one."
       },
       "theory": {
-        "title": "Build to spec",
+        "title": "Build the wheels",
         "body": "You want to run a wheel booth at this fair. Marla the inspector sets three build tests first.",
         "beats": [
           {
@@ -307,7 +308,7 @@
               "points": [
                 "Twelve equal sectors every time",
                 "Blue must be **exactly** the target",
-                "Then 200 spins prove the wheel behaves"
+                "Then 200 spins show it behaving: close to the target, never exact"
               ]
             }
           }
@@ -332,13 +333,13 @@
             "type": "concept",
             "explainer": {
               "term": "🔍 Evidence Check",
-              "text": "Five questions on what you can work out by counting, before anything spins.",
+              "text": "Five questions you can answer by counting alone.",
               "diagram": "prob-count-divide"
             }
           },
           {
             "type": "question",
-            "caption": "You painted 4 of 12 sectors. A friend painted 4 different ones. Whose lands blue more often?",
+            "caption": "You paint 4 of 12 sectors. A friend paints 4 different ones. Whose wheel lands on blue more often?",
             "options": [
               {
                 "label": "Yours, if yours are next to each other.",
@@ -361,11 +362,11 @@
           },
           {
             "type": "question",
-            "caption": "The prize bag gives P(plush) = 3/10. What is P(not plush)?",
+            "caption": "The prize bag gives P(soft toy) = 3/10. What is P(not a soft toy)?",
             "options": [
               {
                 "label": "3/10",
-                "feedback": "That is plush itself."
+                "feedback": "That is the soft toy itself."
               },
               {
                 "label": "10/3",
@@ -377,18 +378,18 @@
               },
               {
                 "label": "1/3",
-                "feedback": "Nothing here divides by 3."
+                "feedback": "The bag has 10 toys, so chances here come in tenths."
               }
             ],
-            "reveal": "Plush and not-plush cover everything, so they add to 1. **1 − 3/10 = 7/10.**"
+            "reveal": "Soft toy and not-soft-toy cover everything, so they add to 1. **1 − 3/10 = 7/10.**"
           },
           {
             "type": "question",
-            "caption": "The duck pond has 4 red ducks and 4 blue ducks. You hook one without looking. P(red)?",
+            "caption": "The grab bag holds 4 red balls and 4 blue balls. You pull one without looking. P(red)?",
             "options": [
               {
                 "label": "4",
-                "feedback": "4 is the number of red ducks, not the number of ducks."
+                "feedback": "4 is the number of red balls, not the number of balls."
               },
               {
                 "label": "1/8",
@@ -396,7 +397,7 @@
               },
               {
                 "label": "1/4",
-                "feedback": "4 is the number of reds, not the number of ducks."
+                "feedback": "1/4 would need 2 red out of 8. Count the reds again."
               },
               {
                 "label": "1/2",
@@ -465,7 +466,7 @@
               },
               {
                 "label": "1/3",
-                "feedback": "That compares blue with the other colors, not with the sectors."
+                "feedback": "That compares blue with the other colors, not with the 8 sectors."
               },
               {
                 "label": "3",
@@ -492,7 +493,7 @@
     },
     {
       "id": "the-cap",
-      "title": "Section 2 · Marla's cap test",
+      "title": "Marla's cap test",
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
@@ -528,7 +529,7 @@
               }
             ],
             "say": "Locked in. Marla drops it forty times.",
-            "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
+            "teacherNote": "Let them commit to 1/2 and say nothing. If they still defend 1/2 after the forty, ask how sure they felt at ten drops and how sure at forty. Noticing that shift is the lesson."
           },
           {
             "type": "story",
@@ -559,7 +560,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Two outcomes does not mean 50–50 ⚖️",
+              "term": "Two outcomes do not mean 50-50 ⚖️",
               "text": "The cap is not symmetric, so its probability has to be measured, not counted.",
               "diagram": "prob-symmetry",
               "points": [
@@ -577,7 +578,7 @@
       "teacherKey": {
         "teaches": "Ten drops give 4 up, forty give 14. Two outcomes are not automatically equal."
       },
-      "teacherNote": "Let them commit to 1/2 and say nothing. The wrong prediction IS the lesson. If they still defend 1/2 after the data, ask what would have to happen in the next 360 drops to average out to 50%."
+      "teacherNote": "Let them commit to 1/2 and say nothing. If they still defend 1/2 after the forty, ask how sure they felt at ten drops and how sure at forty. Noticing that shift is the lesson."
     },
     {
       "id": "mystery-wheel",
@@ -612,15 +613,15 @@
             "type": "story",
             "image": "/tiny/prob/sealed-box.jpg",
             "imageDescription": "A taped cardboard crate with a crank on its side, on a wooden table, a hand reaching for the crank.",
-            "caption": "**Marla hauls a taped crate out of the back room.** The wheel inside lost its sign.",
-            "say": "Nobody remembers what it pays. But her record book does: blue won 150 of its last 600 spins."
+            "caption": "**Back from the paint shop: stripped bare, and the sign is gone.**",
+            "say": "Every sector is bare wood, so looking tells you nothing. Only Marla's record book knows what it paid out: blue won 150 of its last 600 spins."
           },
           {
             "type": "concept",
             "teacherNote": "Do not convert 150/600 for them. Turning the record into sectors is the entire level.",
             "explainer": {
               "term": "Backwards this time 🔁",
-              "text": "In Level 1 you knew the fraction and built the wheel. Now you know only the **record**.",
+              "text": "In Level 1 you knew the fraction and built the wheel. This one is bare wood, and you know only its record.",
               "points": [
                 "blue won 150 of 600 spins",
                 "What fraction is that, in twelfths?",
@@ -638,7 +639,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Four fair checks, then two from beyond the fair.",
+      "instructions": "Four fairground checks, then two from outside it.",
       "conceptIds": [
         "expected-frequency",
         "independence",
@@ -655,7 +656,7 @@
             "type": "concept",
             "explainer": {
               "term": "🔍 Evidence Check",
-              "text": "Four fair questions, then two from beyond the fair. The maths travels."
+              "text": "Four fairground questions, then two from outside it. The maths works everywhere."
             }
           },
           {
@@ -697,8 +698,8 @@
               "term": "Not all sums are equal 🎲",
               "text": "The dice booth pays on the SUM of two dice. 36 equally likely pairs, eleven possible sums.",
               "points": [
-                "Some sums can be made more ways than others",
-                "Count the pairs in the picture yourself",
+                "Count the six ways to 7 in the picture",
+                "The other 30 pairs make the other sums",
                 "Only 6+6 makes 12"
               ],
               "diagram": "prob-counted-truth"
@@ -710,7 +711,7 @@
             "options": [
               {
                 "label": "Yes. Eleven sums, so 1 in 11 each.",
-                "feedback": "There are eleven sums but thirty-six pairs, and the pairs are what is equally likely."
+                "feedback": "There are eleven sums, but the 36 pairs are the equally likely outcomes."
               },
               {
                 "label": "No. Some sums can be made more ways.",
@@ -729,7 +730,7 @@
           },
           {
             "type": "question",
-            "caption": "A cabinet called GLIMMER claims a win on 15% of spins. You watch 200 spins. About how many wins?",
+            "caption": "An arcade game claims you win on 15% of plays. You watch 200 plays. About how many wins?",
             "options": [
               {
                 "label": "About 30",
@@ -748,7 +749,7 @@
                 "feedback": "15% of 200, not 15."
               }
             ],
-            "reveal": "0.15 x 200 = **30**. About 30, never exactly 30."
+            "reveal": "0.15 × 200 = **30**. About 30, never exactly 30."
           },
           {
             "type": "question",
@@ -775,7 +776,7 @@
           },
           {
             "type": "question",
-            "caption": "Beyond the fair: a factory says 1 helmet in 25 fails testing. In 800 helmets, about how many fail?",
+            "caption": "Outside the fairground: 1 helmet in 25 fails testing. In 800 helmets, about how many fail?",
             "options": [
               {
                 "label": "Exactly 32",
@@ -798,7 +799,7 @@
           },
           {
             "type": "question",
-            "caption": "Beyond the fair: a fair coin lands heads six times running. P(heads) on the seventh?",
+            "caption": "Beyond the fair: a fair coin lands heads six times in a row. P(heads) on the seventh?",
             "options": [
               {
                 "label": "Less than 1/2. A tail is due.",
@@ -867,27 +868,27 @@
               "window": 20,
               "hits": 4
             },
-            "lesson": "It opened at 20% and was honest all along. Small samples mislead most at the start."
+            "lesson": "It started at 20% and was honest all along. Small samples mislead most at the start."
           },
           {
             "name": "PRIZE VAULT",
             "claim": 0.25,
             "truth": 0.19,
             "trials": 600,
-            "lesson": "Six points is a real gap, and it took over four hundred spins before it was safe to say."
+            "lesson": "Six points is a real gap, and it still took hundreds of spins to be safe to say."
           }
         ]
       },
       "theory": {
         "title": "You are the inspector",
-        "body": "Licence earned. Marla hands you the badge, and four cabinets are waiting.",
+        "body": "Licence earned. Marla pins the badge on you, and four cabinets are waiting.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/prob/cousin-arcade.jpg",
             "imageDescription": "A boy holding folded cash in an arcade, deciding which machine to spend it on.",
             "caption": "**The arcade is packed, and money is on the line.**",
-            "say": "Marla hangs up her badge. It is yours now, and every claim in here is yours to judge."
+            "say": "Marla pins her badge on you. Every claim in here is yours to judge now."
           },
           {
             "type": "concept",
@@ -964,7 +965,7 @@
           },
           {
             "type": "question",
-            "caption": "One cabinet opened at 20% against a 40% claim, and turned out honest. What does that prove?",
+            "caption": "One cabinet started at 20% against a 40% claim, and turned out honest. What does that prove?",
             "options": [
               {
                 "label": "The cabinet fixed itself later.",
@@ -1000,8 +1001,8 @@
                 "correct": true
               },
               {
-                "label": "Still don't use it. 7 heads is too many.",
-                "feedback": "Lucky Star opened at 20% and was honest. How much is 8 tosses worth?"
+                "label": "Still don't use it. 6 heads is too many.",
+                "feedback": "Lucky Star started at 20% and was honest. How much is 8 tosses worth?"
               },
               {
                 "label": "Use it. Coins are always fair.",
@@ -1012,12 +1013,12 @@
                 "feedback": "Better. But you have just seen what 20 spins was worth."
               }
             ],
-            "reveal": "7 heads in 8 tosses is unusual and nowhere near impossible. **Eight tosses is not evidence.** You would want hundreds, and now you know why."
+            "reveal": "6 heads in 8 tosses is unusual, nowhere near impossible. To judge a coin you would want hundreds of tosses."
           },
           {
             "type": "cliffhanger",
             "caption": "LUCKY STAR really does pay out on 40% of spins. What is the chance you win **twice in a row**?",
-            "say": "You saw all 36 pairs two dice can make, and those were equally likely. A 40% spin is not, so counting will not do this one. Next time you get the tool that will.",
+            "say": "Two dice gave 36 equally likely pairs, so counting worked there. Two 40% spins have no equally likely picture, and there is a faster tool anyway. Next time you get it.",
             "figure": {
               "kind": "dataTable",
               "cols": [
@@ -1045,5 +1046,6 @@
         "teaches": "Eight tosses was never evidence, and now they can say how much would be."
       }
     }
-  ]
+  ],
+  "thumbnail": "/tiny/prob/captain-coin.jpg"
 }

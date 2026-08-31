@@ -62,16 +62,19 @@ type ScaleItem = {
  * visits, which was one instance of the story-scatter the owner flagged. */
 const SCALE_ITEMS: ScaleItem[] = [
   {
-    text: "Your captain wins tomorrow's coin toss",
+    /* NOT the captain's suspect coin — whether THAT one is fair is the lesson's
+     * open question, and this panel must not settle it. The referee's coin is
+     * the ordinary fair one. */
+    text: "The referee tosses a fair coin. It lands heads.",
     lo: 0.4, hi: 0.6,
-    hint: (v) => (v < 0.4 ? "You have made it unlikely. Is losing a toss commoner than winning one?" : "You have made it likely. A fair toss favours nobody."),
-    reveal: "About a half — a fair toss goes either way, same chance each.",
+    hint: (v) => (v < 0.4 ? "You have made it unlikely. Is heads rarer than tails?" : "You have made it likely. A fair toss has no favorite."),
+    reveal: "About a half. A fair toss goes either way, same chance each.",
   },
   {
     text: "You win the giant bear on your first ever spin",
     lo: 0.02, hi: 0.15,
-    zeroNote: "That is right at 0 — and 0 means it can NEVER happen. People DO win the bear, just rarely. Nudge it just off the end.",
-    hint: (v) => (v > 0.15 ? "Far too likely for the top prize. Slide it much closer to 0." : "Almost — but keep it clear of 0 itself."),
+    zeroNote: "That is right at 0, and 0 means it can NEVER happen. People DO win the bear, just rarely. Nudge it just off the end.",
+    hint: (v) => (v > 0.15 ? "Far too likely for the top prize. Slide it much closer to 0." : "Almost. Keep it just clear of 0 itself."),
     reveal: "Very close to 0, but not 0. Very unlikely is not the same as impossible.",
   },
 ];

@@ -301,8 +301,15 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
      * sits inside their 95% interval, their spins cannot reject it, so "the claim
      * checks out" is the call their data supports — whatever the hidden truth is. */
     const [lo, hi] = wilson95(wins, spins);
-    const evidenceSaysHonest = lo <= claim && claim <= hi;
-    const supported = saidHonest === evidenceSaysHonest;
+    const inside = lo <= claim && claim <= hi;
+    /* One spin puts the claim inside a [0.2, 1] interval — "checks out" would be
+     * a supported call at n = 1, and the whole level could be speed-run in four
+     * spins with no red mark. Clearing a cabinet needs the interval to be
+     * INFORMATIVE, not merely non-rejecting: width ≤ 0.30 is roughly forty spins,
+     * which matches the lesson's own "no prize for being fast". Accusing still
+     * only needs the claim outside the interval. */
+    const informative = hi - lo <= 0.3;
+    const supported = saidHonest ? inside && informative : !inside;
     setCalled(saidHonest);
     setVerdicts((v) => [...v, { ok, supported, spins, saidHonest }]);
     ok && supported ? playOrderComplete() : playCrowdAww();
@@ -357,13 +364,13 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                           : last?.supported ? "#0284c7"
                           : last?.ok ? PB.warn : "#b91c1c" }}>
         {last?.ok && last.supported ? "Verdict stands ✓"
-          : last?.supported ? "Fair on the evidence ~"
-          : last?.ok ? "Right answer, thin evidence ?" : "Against your own evidence ✗"}
+          : last?.supported ? "Sound on the evidence ~"
+          : last?.ok ? "Right answer, thin evidence ?" : "That call does not hold ✗"}
       </span>
       <button type="button" onClick={nextCase}
         className="rounded-2xl font-extrabold press-bounce"
         style={{ background: PB.blue, color: "#fff", padding: "11px 22px", fontSize: 15, border: "none" }}>
-        {lastCase ? "Close the file ✓" : "Next cabinet →"}
+        {lastCase ? "All four judged ✓" : "Next cabinet →"}
       </button>
     </>
   ) : (
@@ -458,7 +465,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
           ));
         })()}
         {spins > 0 ? (
-          <text x={297} y={514} textAnchor="middle" fontSize={23} fontWeight={800} fill="#94a3b8">the last 24 spins</text>
+          <text x={297} y={514} textAnchor="middle" fontSize={23} fontWeight={800} fill="#94a3b8">{spins < 24 ? "your spins so far" : "the last 24 spins"}</text>
         ) : null}
 
         {/* ── the evidence ────────────────────────────────────────────── */}
@@ -466,7 +473,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
         <MarlaSays x={330} y={630} tail={-160} w={300}
                    line={!done ? "Your badge now. Your call."
                      : last?.ok && last.supported ? "Good call, inspector."
-                     : last?.supported ? "Fair call. It hid well."
+                     : last?.supported ? "Sound call. It hid well."
                      : "Your evidence disagrees."} />
         <text x={606} y={118} fontSize={25} fontWeight={900} fill="#94a3b8" letterSpacing={0.6}>THE EVIDENCE</text>
         <text x={1146} y={118} textAnchor="end" fontSize={34} fontWeight={900} fill="#f8fafc" style={{ fontVariantNumeric: "tabular-nums" }}>
@@ -543,13 +550,20 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
                * missed the hidden truth, and one who called it against their own
                * evidence. In a lesson about judging a claim BY its evidence, the
                * first of those is not a mistake and must not be marked as one. */
+              /* The red header must not claim the evidence "said otherwise" when
+               * it was merely too thin to say anything — the trap cabinet lands
+               * there, and the header and body were contradicting each other. */
+              const [vlo, vhi] = wilson95(wins, spins);
+              const pointedWrong = last?.saidHonest ? !(vlo <= claim && claim <= vhi) : (vlo <= claim && claim <= vhi) && (vhi - vlo <= 0.3);
               const tone = last?.ok && last.supported
                   ? { bg: "#052e1a", ed: PB.good,  tx: PB.good,   head: "Verdict stands." }
                 : last?.ok && !last.supported
-                  ? { bg: "#3d2a06", ed: PB.warn,  tx: "#fcd34d", head: "Right answer. Your evidence did not say so yet." }
+                  ? { bg: "#3d2a06", ed: PB.warn,  tx: "#fcd34d", head: "Right answer. Not enough evidence yet." }
                 : !last?.ok && last?.supported
-                  ? { bg: "#0b2b3d", ed: "#38bdf8", tx: "#7dd3fc", head: "Fair call on what you had." }
-                  : { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "Your own evidence said otherwise." };
+                  ? { bg: "#0b2b3d", ed: "#38bdf8", tx: "#7dd3fc", head: "Sound call on what you had." }
+                : pointedWrong
+                  ? { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "Your evidence points the other way." }
+                  : { bg: "#3b0d0d", ed: "#f87171", tx: "#fca5a5", head: "Too thin to call. That was a guess." };
               return (
                 <>
                   <rect x={606} y={496} width={540} height={198} rx={16} fill={tone.bg} stroke={tone.ed} strokeWidth={4} />
@@ -877,7 +891,7 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
         <Marla x={1140} y={556} />
         <MarlaSays x={1000} y={486} w={320} tail={132}
                    line={tested
-                     ? (EV ? "It behaves. Case closed." : "See? Wheels behave.")
+                     ? (EV ? "Close to the record. Done." : "Close, never exact.")
                      : busy ? "Round and round it goes…"
                      : built ? "That is it. Spin it!"
                      : on.length > need ? "Too much blue. Take some off."

@@ -39,8 +39,8 @@ export const PROB_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/prob/captain-coin.jpg",
     caption: "With this coin.",
-    sub: "Seven heads out of eight.",
-    narration: "Seven heads. One tail. He has to decide whether to trust it, and in a minute so do you.",
+    sub: "Six heads out of eight.",
+    narration: "Six heads. Two tails. The captain has to decide whether to trust it, and in a minute so do you.",
     emoji: "🤔",
     bg: "linear-gradient(180deg, #1a1206 0%, #78350f 55%, #d97706 110%)",
     cta: "Next →",
@@ -48,7 +48,7 @@ export const PROB_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/prob/the-booth.jpg",
     caption: "How do you check a chance?",
-    narration: "At the fair. Every game there is a chance machine — wheels, cabinets, prizes. And Marla, the fair's inspector, is about to retire.",
+    narration: "At the fair. Every game at the fair runs on chance: wheels, cabinets, prizes. And Marla, the fair's inspector, is about to retire.",
     emoji: "🎡",
     bg: "linear-gradient(180deg, #14102a 0%, #4c1d95 55%, #a855f7 110%)",
     cta: "Next →",
@@ -66,7 +66,7 @@ export const PROB_SLIDES: RoboSlide[] = [
 /** The four objectives, in the same words the report card uses at the end. */
 export const PROB_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🎯", label: "Work out a probability by counting" },
-  { icon: "⚖️", label: "Know when counting is not allowed" },
+  { icon: "⚖️", label: "Know when counting does not apply" },
   { icon: "🔢", label: "Predict how many times in N tries" },
   { icon: "🔍", label: "Judge a claim against its data" },
 ];
