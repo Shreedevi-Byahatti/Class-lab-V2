@@ -46,7 +46,7 @@ export const COORD_G5_SLIDES: RoboSlide[] = [
   },
   {
     image: "/coord/g5-onb-5.jpg",
-    caption: "Read the grid and you can reach any address. Let's ride!",
+    caption: "Read the grid and you can find any place. Let's ride!",
     narration: "",
     emoji: "🛵",
     bg: "linear-gradient(180deg, #ffd98a 0%, #f2a24a 52%, #e07a3a 112%)",
@@ -56,9 +56,9 @@ export const COORD_G5_SLIDES: RoboSlide[] = [
 /** "What you'll learn" chips for the intro card — the five taught ideas,
  *  matching outcomes and the recap journey. */
 export const COORD_G5_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "📏", label: "Across and up" },
-  { icon: "🎯", label: "Find (0, 0)" },
+  { icon: "📏", label: "Across (x), up (y)" },
+  { icon: "🎯", label: "Find the origin (0, 0)" },
   { icon: "📍", label: "Plot a point" },
-  { icon: "🔎", label: "Read a point" },
-  { icon: "🗺️", label: "Use a map" },
+  { icon: "🔎", label: "Read an ordered pair" },
+  { icon: "🗺️", label: "Use coordinates" },
 ];

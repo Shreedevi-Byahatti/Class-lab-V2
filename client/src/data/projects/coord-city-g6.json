@@ -136,7 +136,7 @@
               "text": "−4 is not smaller than 4. It is the **same** distance, just measured the other way: west, not east.",
               "points": [
                 "Sign = direction, not size of the step",
-                "West of the centre → negative across number"
+                "West of the centre → negative across number (x-coordinate)"
               ],
               "diagram": "coord-negative"
             }
@@ -242,7 +242,7 @@
               "text": "Both numbers negative? That is the **bottom-left** region. You know it from the signs, before counting a block.",
               "points": [
                 "Read the two signs → the quadrant",
-                "Then count to reach the exact corner"
+                "Then count to reach the exact point"
               ],
               "diagram": "coord-quadrants"
             }
@@ -409,8 +409,8 @@
               "term": "What you'll learn 🎯",
               "text": "Change one sign and the point jumps to its mirror image across an axis.",
               "points": [
-                "Across the up line → the across number flips",
-                "Across the across line → the up number flips"
+                "Across the up line → the across number (x-coordinate) flips",
+                "Across the across line → the up number (y-coordinate) flips"
               ],
               "diagram": "coord-reflect-x"
             }
@@ -452,7 +452,7 @@
             "type": "concept",
             "explainer": {
               "term": "A mirror flips one number 🪞",
-              "text": "Reflect across the **x-axis**: the across number stays, the **up** number flips its sign.",
+              "text": "Reflect across the **x-axis**: the across number (x-coordinate) stays, the **up** number (y-coordinate) flips its sign.",
               "points": [
                 "(3, 4) → (3, −4)",
                 "Same street, other side of the across line"
@@ -496,7 +496,7 @@
             "type": "concept",
             "explainer": {
               "term": "Which sign flips?",
-              "text": "Across the up line (y-axis), the across number flips. Across both lines, both flip.",
+              "text": "Across the up line (y-axis), the across number (x-coordinate) flips. Across both lines, both flip.",
               "points": [
                 "Across the y-axis: (3, 4) → (−3, 4)",
                 "Across both: (3, 4) → (−3, −4)"
