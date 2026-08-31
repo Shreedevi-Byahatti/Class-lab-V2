@@ -236,11 +236,13 @@ function ActivityIntro({
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
       {/* Beat strip, activity case: one full-width segment in the activity's
        *  own tint (an activity step has a single beat). */}
-      <div className="h-1 shrink-0" style={{ background: T.tint }} aria-hidden />
+      <div className="shrink-0 flex" style={{ height: 5, padding: "0 3px", background: "var(--lc-bed)" }} aria-hidden>
+        <span className="flex-1 rounded-full" style={{ background: T.tint, boxShadow: `0 0 10px color-mix(in srgb, ${T.tint} 55%, transparent)` }} />
+      </div>
       {/* 48px top bar — same shape as the beats slides. */}
       <div
         className="h-12 shrink-0 flex items-center gap-3 px-5"
-        style={{ background: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}
+        style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }}
       >
         <span
           className="rounded-full grid place-items-center text-[14px] shrink-0"
@@ -251,7 +253,7 @@ function ActivityIntro({
         </span>
         <h2 className="hero-text text-[20px] leading-tight truncate min-w-0">{title}</h2>
         <span className="flex-1" />
-        <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+        <NavStrip position={position} onPrev={onPrev} onNext={onNext} tone="player" />
       </div>
 
       {/* The stage — the activity's branded ground, edge to edge. */}
@@ -275,9 +277,9 @@ function ActivityIntro({
        *  its shape) and the activity CTA in the right slot. */}
       <div
         className="h-14 shrink-0 relative w-full flex items-center gap-3 px-5"
-        style={{ background: "var(--ctp-mantle)", borderTop: "1px solid var(--ctp-surface0)" }}
+        style={{ background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }}
       >
-        <span className="shrink-0 font-semibold text-[13px]" style={{ color: "var(--ctp-subtext0)", opacity: 0.3 }} aria-hidden>
+        <span className="shrink-0 font-semibold text-[13px]" style={{ color: "var(--lc-subtext)", opacity: 0.3 }} aria-hidden>
           ‹ Back
         </span>
         <span className="flex-1" />
@@ -432,6 +434,7 @@ function NavStrip({
   onPrev,
   onNext,
   score,
+  tone,
 }: {
   position?: { index: number; total: number };
   onPrev?: () => void;
@@ -440,23 +443,27 @@ function NavStrip({
    *  "N of M" position caption; the arrows keep using position for their
    *  enabled state. */
   score?: string;
+  /** "player": the beats/activity chrome's fixed-light Aurora palette.
+   *  Default keeps the theme-var look for prose/video/build pages. */
+  tone?: "player";
 }) {
   if (!onPrev && !onNext) return null;
   const canPrev = !!onPrev && (position ? position.index > 0 : true);
   const canNext = !!onNext && (position ? position.index < position.total - 1 : true);
+  const player = tone === "player";
   return (
     <div className="flex items-center gap-2 shrink-0">
       {score ? (
-        <span className="text-[11px] font-bold tabular-nums" style={{ color: "var(--ctp-green)" }}>
+        <span className="text-[11px] font-bold tabular-nums" style={{ color: player ? "var(--lc-seen)" : "var(--ctp-green)" }}>
           {score}
         </span>
       ) : position ? (
-        <span className="text-[11px] tabular-nums" style={{ color: "var(--ctp-overlay1)" }}>
+        <span className="text-[11px] tabular-nums" style={{ color: player ? "var(--lc-overlay)" : "var(--ctp-overlay1)" }}>
           {position.index + 1} of {position.total}
         </span>
       ) : null}
-      <NavArrow direction="prev" onClick={onPrev} disabled={!canPrev} />
-      <NavArrow direction="next" onClick={onNext} disabled={!canNext} />
+      <NavArrow direction="prev" onClick={onPrev} disabled={!canPrev} tone={tone} />
+      <NavArrow direction="next" onClick={onNext} disabled={!canNext} tone={tone} />
     </div>
   );
 }
@@ -465,23 +472,38 @@ function NavArrow({
   direction,
   onClick,
   disabled,
+  tone,
 }: {
   direction: "prev" | "next";
   onClick?: () => void;
   disabled: boolean;
+  tone?: "player";
 }) {
+  const player = tone === "player";
+  const bg = player ? "var(--lc-bars)" : "var(--ctp-mantle)";
+  const line = player ? "var(--lc-hairline)" : "var(--ctp-surface0)";
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className="w-7 h-7 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+      className="w-7 h-7 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
       style={{
-        color: "var(--ctp-text)",
-        background: "var(--ctp-mantle)",
-        border: "1px solid var(--ctp-surface0)",
+        borderRadius: player ? 8 : 4,
+        color: player ? "var(--lc-ink)" : "var(--ctp-text)",
+        background: bg,
+        border: `1px solid ${line}`,
       }}
-      onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.borderColor = "var(--ctp-mauve)"; } }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      onMouseEnter={(e) => {
+        if (e.currentTarget.disabled) return;
+        e.currentTarget.style.background = player ? "color-mix(in srgb, #8839ef 10%, var(--lc-bars))" : "var(--ctp-surface0)";
+        e.currentTarget.style.borderColor = player ? "color-mix(in srgb, #8839ef 35%, var(--lc-hairline))" : "var(--ctp-mauve)";
+        if (player) e.currentTarget.style.color = "#8839ef";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = bg;
+        e.currentTarget.style.borderColor = line;
+        if (player) e.currentTarget.style.color = "var(--lc-ink)";
+      }}
       title={direction === "prev" ? "Previous concept" : "Next concept"}
       aria-label={direction === "prev" ? "Previous" : "Next"}
     >
@@ -768,7 +790,7 @@ function TheoryBody({
         {/* 48px top bar — cluster · gradient title · position/score · arrows. */}
         <div
           className="h-12 shrink-0 flex items-center gap-3 px-5"
-          style={{ background: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}
+          style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }}
         >
           {/* Concept cluster — earned medallions (22px at 75%, −6px overlap,
            *  at most three then a +n disc) stack LEFT of the current concept,
@@ -792,6 +814,7 @@ function TheoryBody({
             position={position}
             onPrev={onPrev}
             onNext={onNext}
+            tone="player"
             // The running score replaces the step position inside a check
             // step (two or more question beats). Solo questions keep "N of M".
             score={
@@ -1067,10 +1090,10 @@ function ConceptMedallion({
         className="rounded-full flex items-center justify-center text-[14px]"
         style={{
           width: 30, height: 30,
-          background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))`,
+          background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))`,
           boxShadow: isNew
-            ? `0 0 0 2px var(--ctp-base), 0 0 0 4px ${meta.tint}`
-            : `0 0 0 1px var(--ctp-surface0)`,
+            ? `0 0 0 2px var(--lc-bars), 0 0 0 4px ${meta.tint}, 0 6px 16px -6px color-mix(in srgb, ${meta.tint} 80%, transparent)`
+            : `0 0 0 1px var(--lc-hairline), 0 3px 8px -3px rgba(0,0,0,0.25)`,
           display: "flex",
         }}
         aria-hidden
@@ -1087,29 +1110,39 @@ function ConceptMedallion({
  *  player via onProgress; renders a bare crust bed until it reports.
  * ───────────────────────────────────────────────────────────────── */
 const SEGMENT_COLOR: Record<BeatSegmentState, string> = {
-  seen:     "var(--ctp-green)",
-  current:  "var(--ctp-mauve)",
-  gated:    "var(--ctp-mauve)",
-  ahead:    "var(--ctp-surface1)",
-  activity: "var(--ctp-blue)",
+  seen:     "var(--lc-seen)",
+  current:  "var(--lc-current)",
+  gated:    "var(--lc-current)",
+  ahead:    "var(--lc-ahead)",
+  activity: "var(--lc-activity)",
 };
+
+/** The current/activity segment carries a soft glow in its own tint —
+ *  the Aurora scheme's one lit element on the strip. Static, no pulse:
+ *  the motion table keeps animation off the chrome. */
+function segmentGlow(s: BeatSegmentState): string {
+  if (s === "current") return `0 0 10px color-mix(in srgb, ${SEGMENT_COLOR.current} 55%, transparent)`;
+  if (s === "activity") return `0 0 10px color-mix(in srgb, ${SEGMENT_COLOR.activity} 55%, transparent)`;
+  return "none";
+}
 
 function BeatStripBar({ progress }: { progress: BeatsProgress | null }) {
   return (
-    <div className="h-1 shrink-0 flex gap-0.5" style={{ background: "var(--ctp-crust)" }} aria-hidden>
+    <div className="shrink-0 flex" style={{ height: 5, gap: 3, padding: "0 3px", background: "var(--lc-bed)" }} aria-hidden>
       {(progress?.states ?? []).map((s, i) => (
         <span
           key={i}
           onClick={() => progress?.jump(i)}
-          className="flex-1"
+          className="flex-1 rounded-full"
           style={{
             background: SEGMENT_COLOR[s],
             opacity: s === "gated" ? 0.45 : 1,
+            boxShadow: segmentGlow(s),
             cursor: "pointer",
             transition: "background-color 240ms ease, opacity 240ms ease, box-shadow 120ms ease",
           }}
           onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 0 0 2px color-mix(in srgb, ${SEGMENT_COLOR[s]} 25%, transparent)`; }}
-          onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.boxShadow = segmentGlow(s); }}
         />
       ))}
     </div>
@@ -1138,7 +1171,7 @@ function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => v
           type="button"
           onClick={() => setListOpen((o) => !o)}
           className="rounded-full flex items-center justify-center font-extrabold shrink-0 press-bounce"
-          style={{ width: 22, height: 22, fontSize: 10, background: "var(--ctp-surface0)", color: "var(--ctp-text)", zIndex: 1 }}
+          style={{ width: 22, height: 22, fontSize: 10, background: "var(--lc-ahead)", color: "var(--lc-ink)", boxShadow: "0 0 0 2px var(--lc-bars)", zIndex: 1 }}
           title={`${overflow} more concept${overflow > 1 ? "s" : ""} earned`}
           aria-label={`${overflow} more concepts earned, open the list`}
           aria-expanded={listOpen}
@@ -1155,9 +1188,10 @@ function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => v
             onClick={() => onPick(c.id)}
             className="rounded-full flex items-center justify-center shrink-0 press-bounce"
             style={{
-              width: 22, height: 22, fontSize: 11, opacity: 0.75,
+              width: 22, height: 22, fontSize: 11, opacity: 0.9,
               marginLeft: overflow > 0 || i > 0 ? -6 : 0,
-              background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))`,
+              background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))`,
+              boxShadow: "0 0 0 2px var(--lc-bars)",
             }}
             title={c.title}
             aria-label={`Earned concept: ${c.title}`}
@@ -1169,7 +1203,7 @@ function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => v
       {listOpen && (
         <div
           className="absolute top-8 left-0 z-30 rounded-lg py-1 min-w-[180px] animate-fade-in"
-          style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", boxShadow: "0 12px 32px rgba(0,0,0,0.25)" }}
+          style={{ background: "var(--lc-bars)", border: "1px solid var(--lc-hairline)", boxShadow: "0 18px 48px -24px rgba(56,50,79,0.55)" }}
         >
           {resolved.map((c) => {
             const meta = categoryMeta(c.category);
@@ -1179,12 +1213,12 @@ function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => v
                 type="button"
                 onClick={() => { setListOpen(false); onPick(c.id); }}
                 className="w-full text-left flex items-center gap-2 px-3 py-1.5 transition-colors"
-                style={{ color: "var(--ctp-text)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+                style={{ color: "var(--lc-ink)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--lc-stage)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
               >
                 <span className="rounded-full flex items-center justify-center shrink-0"
-                      style={{ width: 22, height: 22, fontSize: 11, background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
+                      style={{ width: 22, height: 22, fontSize: 11, background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))` }}
                       aria-hidden>
                   {c.icon}
                 </span>

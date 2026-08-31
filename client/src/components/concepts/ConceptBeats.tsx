@@ -394,7 +394,7 @@ export function ConceptBeatsPlayer({
     <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
       <span
         className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-        style={{ background: "rgba(148,163,184,0.14)", color: "var(--ctp-subtext0)", letterSpacing: "0.02em" }}
+        style={{ background: "var(--lc-nudge)", color: "var(--lc-subtext)", letterSpacing: "0.02em" }}
       >
         tap an answer
       </span>
@@ -402,16 +402,16 @@ export function ConceptBeatsPlayer({
   ) : null;
   // The faint grid the beat art sits on — drawn across the whole stage
   // surface in full-bleed mode, inside the capped card otherwise. Grid ink
-  // is Latte overlay (#8c8fa1) so the texture stays in the stage's own
-  // neutral family (the old slate ink read a shade bluer than the ground).
+  // is the Aurora mauve at 3.5% (--lc-grid) so the texture belongs to the
+  // near-white stage family instead of introducing a second gray.
   const gridOverlay = (
     <div
       aria-hidden
       className="absolute inset-0 pointer-events-none"
       style={{
         backgroundImage:
-          "linear-gradient(to right, rgba(140,143,161,0.10) 1px, transparent 1px)," +
-          "linear-gradient(to bottom, rgba(140,143,161,0.10) 1px, transparent 1px)",
+          "linear-gradient(to right, var(--lc-grid) 1px, transparent 1px)," +
+          "linear-gradient(to bottom, var(--lc-grid) 1px, transparent 1px)",
         backgroundSize: "24px 24px",
       }}
     />
@@ -437,11 +437,11 @@ export function ConceptBeatsPlayer({
           width: fitBox ? fitBox.w : "100%",
           height: fitBox ? fitBox.h : "100%",
         } : {
-          // Latte base + crust hairline — the same neutral family as the
-          // strip bed and the mantle bars, one three-step ramp (the stage's
-          // old slate-50 was a second, bluer neutral family).
-          background: "#eff1f5",
-          borderColor: "#dce0e8",
+          // Aurora stage ground + hairline — the same near-white family as
+          // the bars and strip bed (single source: the --lc-* block in
+          // index.css; retheme there, not here).
+          background: "var(--lc-stage)",
+          borderColor: "var(--lc-hairline)",
           boxShadow:
             "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
           minHeight: 260,
@@ -530,7 +530,7 @@ export function ConceptBeatsPlayer({
           it paints the light board ground edge-to-edge and sizes the fitted
           content box (fitRef). Immersive / non-fill render the card directly. */}
       {classicFit ? (
-        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden" style={{ background: "#eff1f5" }}>
+        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden" style={{ background: "var(--lc-stage)" }}>
           {gridOverlay}
           {nudge}
           {stage}
@@ -545,7 +545,7 @@ export function ConceptBeatsPlayer({
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
-          style={{ color: "var(--ctp-text)", fontSize: 19 }}
+          style={{ color: "var(--lc-ink)", fontSize: 19 }}
         >
           {renderCaption(beat.caption)}
         </p>
@@ -612,20 +612,20 @@ export function ConceptBeatsPlayer({
        *  by absence + the stage nudge, never a greyed button). */}
       <div
         className="h-14 shrink-0 relative w-full flex items-center gap-3 px-5"
-        style={{ background: "var(--ctp-mantle)", borderTop: "1px solid var(--ctp-surface0)" }}
+        style={{ background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }}
       >
         <button
           type="button"
           onClick={safeIdx > 0 ? () => setIdx(safeIdx - 1) : undefined}
           className="shrink-0 font-semibold text-[13px] transition-colors"
           style={{
-            color: "var(--ctp-subtext0)",
+            color: "var(--lc-subtext)",
             opacity: safeIdx > 0 ? 1 : 0.3,
             cursor: safeIdx > 0 ? "pointer" : "default",
             background: "none", border: "none", padding: "6px 4px",
           }}
-          onMouseEnter={(e) => { if (safeIdx > 0) e.currentTarget.style.color = "var(--ctp-text)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+          onMouseEnter={(e) => { if (safeIdx > 0) e.currentTarget.style.color = "var(--lc-ink)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--lc-subtext)"; }}
           aria-label="Back one part"
           aria-disabled={safeIdx === 0}
         >
@@ -653,8 +653,8 @@ export function ConceptBeatsPlayer({
                         width: 28, height: 28, fontSize: 12,
                         background: cur
                           ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
-                          : done ? "var(--ctp-green)" : "var(--ctp-surface1)",
-                        color: cur || done ? "#11111b" : "var(--ctp-subtext0)",
+                          : done ? "var(--lc-seen)" : "var(--lc-ahead)",
+                        color: cur ? "#11111b" : done ? "#ffffff" : "var(--lc-subtext)",
                         boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none",
                       }}
                     >
@@ -681,7 +681,7 @@ export function ConceptBeatsPlayer({
                         height: 9,
                         background: i === safeIdx
                           ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
-                          : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
+                          : i < safeIdx ? "var(--lc-overlay)" : "var(--lc-ahead)",
                       }}
                     />
                   </button>
@@ -695,7 +695,7 @@ export function ConceptBeatsPlayer({
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */
           isQuestion ? null : (
-            <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+            <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--lc-subtext)" }}>
               Give it a try ↑
             </span>
           )
@@ -755,8 +755,8 @@ function renderCaption(text: string): React.ReactNode[] {
             fontSize: "0.92em",
             padding: "0.05em 0.34em",
             borderRadius: 5,
-            background: "var(--ctp-surface0, rgba(120,120,140,.16))",
-            color: "var(--ctp-blue, #1971c2)",
+            background: "var(--lc-nudge)",
+            color: "var(--lc-activity)",
             fontWeight: 700,
           }}
         >
@@ -1333,7 +1333,7 @@ export function QuestionPanel({
       {beat.caption ? (
         <p
           className="text-center font-extrabold leading-snug px-2 max-w-[620px]"
-          style={{ color: "var(--ctp-text)", fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
+          style={{ color: "var(--lc-ink)", fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
         >
           {renderCaption(beat.caption)}
         </p>
@@ -1364,7 +1364,7 @@ export function QuestionPanel({
           // fade to 55% — settled, still readable (design: option row).
           const settled = locked && !showState;
           const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
-          const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          const border = !showState ? "var(--lc-opt-line)" : o.correct ? "#22c55e" : "#ef4444";
           // In a 2-col grid with an odd count, the last option spans both columns
           // (AB / C) so it stays centered and balanced instead of half-empty.
           const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
@@ -1375,10 +1375,10 @@ export function QuestionPanel({
               disabled={locked}
               onClick={() => pick(i)}
               className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
-              style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
+              style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1, boxShadow: showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)" }}
             >
               <span className="flex items-start gap-2">
-                <span aria-hidden style={{ flexShrink: 0 }}>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
+                <span aria-hidden style={{ flexShrink: 0, color: showState ? undefined : "var(--lc-opt-glyph)" }}>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
                 <span className="min-w-0">{o.label}</span>
               </span>
             </button>
