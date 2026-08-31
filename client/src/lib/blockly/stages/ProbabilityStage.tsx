@@ -558,7 +558,7 @@ function InspectorScene({ config, onSolved }: { config: ProbabilityConfig; onSol
               const tone = last?.ok && last.supported
                   ? { bg: "#052e1a", ed: PB.good,  tx: PB.good,   head: "Verdict stands." }
                 : last?.ok && !last.supported
-                  ? { bg: "#3d2a06", ed: PB.warn,  tx: "#fcd34d", head: "Right answer. Not enough evidence yet." }
+                  ? { bg: "#3d2a06", ed: PB.warn,  tx: "#fcd34d", head: "Right answer, thin evidence." }
                 : !last?.ok && last?.supported
                   ? { bg: "#0b2b3d", ed: "#38bdf8", tx: "#7dd3fc", head: "Sound call on what you had." }
                 : pointedWrong
@@ -644,7 +644,7 @@ function MarlaSays({ x, y, line, tail = 0, w = 260 }: { x: number; y: number; li
     <g>
       <rect x={x - w / 2} y={y - 44} width={w} height={44} rx={13} fill="#fdf6e8" stroke="#241536" strokeWidth={2.5} />
       <path d={`M${x + tail - 8} ${y - 1} l9 14 l5 -14 Z`} fill="#fdf6e8" stroke="#241536" strokeWidth={2} />
-      <text x={x} y={y - 14} textAnchor="middle" fontSize={20} fontWeight={800} fill="#241536">{line}</text>
+      <text x={x} y={y - 14} textAnchor="middle" fontSize={19} fontWeight={800} fill="#241536">{line}</text>
     </g>
   );
 }
@@ -871,11 +871,11 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
         {/* SPIN RESULTS (appears only once there are any) */}
         {shown > 0 ? (
           <>
-            <text x={640} y={496} fontSize={22} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>WHEN YOU SPIN IT</text>
-            <text x={640} y={550} fontSize={44} fontWeight={900} fill="#7db7ff" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <text x={640} y={506} fontSize={22} fontWeight={900} fill="#cbb8e6" letterSpacing={0.6}>WHEN YOU SPIN IT</text>
+            <text x={640} y={560} fontSize={44} fontWeight={900} fill="#7db7ff" style={{ fontVariantNumeric: "tabular-nums" }}>
               {hits} / {shown}
             </text>
-            <g transform="translate(640 576)">
+            <g transform="translate(640 586)">
               <rect x={0} y={0} width={430} height={24} rx={12} fill="rgba(255,255,255,.16)" />
               <rect x={0} y={0} width={Math.max(4, (hits / Math.max(1, shown)) * 430)} height={24} rx={12} fill={PB.blue} />
               <line x1={(need / SEG) * 430} y1={-8} x2={(need / SEG) * 430} y2={32} stroke="#f4b942" strokeWidth={4} />
@@ -889,7 +889,7 @@ function BuildSpinnerScene({ config, onSolved }: { config: ProbabilityConfig; on
         {/* MARLA — the one voice. Everything she says tracks the state, so no
           * second hint line and no third message in the chrome bar. */}
         <Marla x={1140} y={556} />
-        <MarlaSays x={1000} y={486} w={320} tail={132}
+        <MarlaSays x={1024} y={486} w={300} tail={108}
                    line={tested
                      ? (EV ? "Close to the record. Done." : "Close, never exact.")
                      : busy ? "Round and round it goes…"

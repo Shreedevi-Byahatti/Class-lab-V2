@@ -849,7 +849,8 @@ const ProbabilityConfig = z
       trials: z.number().int().positive(),
       lesson: z.string().min(1),
       coldOpen: z.object({ window: z.number().int().positive(), hits: z.number().int().min(0) }).optional(),
-    })).optional(),
+    }).refine((k) => !k.coldOpen || (k.coldOpen.window <= k.trials && k.coldOpen.hits <= Math.round(k.truth * k.trials)),
+      { message: "coldOpen must fit inside the run: window <= trials, hits <= truth x trials" })).optional(),
 
     /* buildSpinner , the child CONSTRUCTS a spinner to a target fraction, then
        tests it. `targetFraction` must be reachable on `segments` equal sectors,
@@ -877,6 +878,9 @@ const ProbabilityConfig = z
            unfinishable. */
         need(((c.evidence.blue / c.evidence.spins) * seg) % 1 === 0,
              `buildSpinner: ${c.evidence.blue} of ${c.evidence.spins} does not convert to whole sectors of ${seg}`, "evidence");
+        /* blue = 0 would make need = 0 and the board would start "built". */
+        need(c.evidence.blue > 0 && c.evidence.blue < c.evidence.spins,
+             "buildSpinner: the record must have some wins and some losses", "evidence");
       }
       for (const [n, d] of c.evidence ? [] : c.targetFractions ?? [[1, 3]]) {
         /* An unreachable target strands the child on a step they cannot finish. */
