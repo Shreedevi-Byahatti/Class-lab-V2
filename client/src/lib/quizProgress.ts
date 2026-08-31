@@ -26,6 +26,12 @@ export type QuizAnswer = {
   revealed: boolean;
   /** 5 XP has already been awarded for this question, never pay twice. */
   awarded: boolean;
+  /** The LABEL of the option they picked. `picked` is an index, which is useless
+   *  to anything that wants to show the answer back to the child later (the G7
+   *  commit beats are quoted verbatim at the callback: "you said one half"), and
+   *  resolving an index needs the source lesson JSON in hand. Optional so records
+   *  written before this field existed still parse. */
+  label?: string;
 };
 
 // Session-scoped bucket, mirrors the store's persist-key isolation so a

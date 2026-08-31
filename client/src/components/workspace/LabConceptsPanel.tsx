@@ -548,6 +548,7 @@ function TheoryBody({
   // (medallion / title / nav) clamps to it so it stays aligned with the
   // board's left and right edges at every panel size.
   const [boardW, setBoardW] = useState<number | null>(null);
+  const [beatIdx, setBeatIdx] = useState(0);
 
   // The reader is REUSED across steps (not remounted per step), so its scroll
   // position sticks — advancing left you mid-page with the step title off-screen.
@@ -736,8 +737,12 @@ function TheoryBody({
            *  corner (below the ‹ › nav, inset from the board edges). A check
            *  step's answers belong where its questions are. */}
           <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
-            {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} onBeatChange={setBeatIdx} />
+            {/* The key floated over EVERY beat of a step that had quiz answers —
+             *  including its story slides, where a 🗝️ full of answers to
+             *  questions not on screen is wrong. It shows only on question
+             *  beats now. */}
+            {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (
               <div className="absolute z-30" style={{ top: 14, right: 14 }}>
                 <TeacherKeyButton teacherKey={teacherKey} />
               </div>

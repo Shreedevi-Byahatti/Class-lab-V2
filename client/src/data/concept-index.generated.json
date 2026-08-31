@@ -627,6 +627,82 @@
     ]
   },
   {
+    "id": "probability-claims-g7",
+    "tasks": [
+      {
+        "id": "the-coin",
+        "conceptIds": [
+          "independence",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "counting",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
+        "id": "the-scale",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
+        "id": "build-spinner",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
+        "id": "check-1",
+        "conceptIds": [
+          "theoretical-probability",
+          "equally-likely"
+        ]
+      },
+      {
+        "id": "the-cap",
+        "conceptIds": [
+          "equally-likely",
+          "experimental-probability"
+        ]
+      },
+      {
+        "id": "mystery-wheel",
+        "conceptIds": [
+          "experimental-probability",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "check-2",
+        "conceptIds": [
+          "expected-frequency",
+          "independence",
+          "experimental-probability"
+        ]
+      },
+      {
+        "id": "inspector",
+        "conceptIds": [
+          "evaluating-claims",
+          "experimental-probability",
+          "law-of-large-numbers"
+        ]
+      },
+      {
+        "id": "report-card",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {

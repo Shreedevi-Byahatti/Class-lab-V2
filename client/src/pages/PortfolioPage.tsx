@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getLesson } from "@/lib/catalog";
 import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
 import { stickerStyle } from "@/lib/profile";
@@ -148,8 +149,11 @@ function Card({ card }: { card: { project_id: string; completedAt: number | null
               {statusMeta.label}
             </span>
           </div>
-          <div className="text-[15px] font-semibold capitalize" style={{ color: "var(--ctp-text)" }}>
-            {card.project_id.replace(/-/g, " ")}
+          <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+            {/* The dash-stripped id read fine until the first id with a grade
+              * suffix arrived ("probability claims g7"). The catalog knows the
+              * real title; the id stays as the fallback. */}
+            {getLesson(card.project_id)?.title ?? card.project_id.replace(/-/g, " ")}
           </div>
           <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
             <span>

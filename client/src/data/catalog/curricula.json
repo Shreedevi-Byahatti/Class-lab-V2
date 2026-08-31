@@ -128,5 +128,15 @@
     "moduleIds": [
       "four-quadrant-plane"
     ]
+  },
+  {
+    "id": "math-g7-demo",
+    "course": "math",
+    "gradeBand": "7",
+    "audience": "demo",
+    "title": "Maths · Grade 7 (Demo)",
+    "moduleIds": [
+      "probability-simple-events"
+    ]
   }
 ]
