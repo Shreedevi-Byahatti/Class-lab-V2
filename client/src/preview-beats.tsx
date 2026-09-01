@@ -14,8 +14,9 @@ import { createRoot } from "react-dom/client";
 import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 
-const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
+const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
 import pizzaProject from "@/data/projects/pizza-fractions.json";
 import probProject from "@/data/projects/probability-claims-g7.json";
 import linearProject from "@/data/projects/linear-plans-g8.json";

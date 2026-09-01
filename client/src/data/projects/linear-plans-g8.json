@@ -204,17 +204,10 @@
             "reveal": "3 months at $2 per month = **$6 more**. A rate lets you scale forward without counting every row."
           },
           {
-            "type": "concept",
-            "explainer": {
-              "term": "Same rate, different start ⚖️",
-              "text": "Imagine Plan A with no starting fee: y = 2x. Now add the $10 fee back: y = 2x + 10.",
-              "points": [
-                "The **rate** never changed: $2 per month in both",
-                "The **start** changed: $0 against $10",
-                "Same steepness, different starting height"
-              ]
-            },
-            "teacherNote": "This is the proportional-to-linear bridge. Never cut it. Ask: what changed, what stayed the same?"
+            "type": "unplugged",
+            "interaction": "linear-toggle",
+            "say": "Add the fee, take it away, and watch what can and cannot change.",
+            "teacherNote": "This is the proportional to linear bridge. Never cut it. Ask: what changed, what stayed the same? The panel only unlocks Next after the fee has been added AND removed."
           }
         ]
       }
@@ -247,7 +240,8 @@
                 "Pick two points on the line",
                 "Rise: how much y changes between them",
                 "Run: how much x changes between them"
-              ]
+              ],
+              "diagram": "linear-slope-triangle"
             },
             "teacherNote": "Units every time: 2 what? Per what? Push for dollars per month all session."
           },
@@ -270,13 +264,44 @@
             "teacherNote": "Many predict it changes. Do not react. The 2/1 = 6/3 comparison lands harder after a locked prediction."
           },
           {
-            "type": "question",
+            "type": "story",
             "figure": {
-              "kind": "commitRecall",
-              "fromTask": "slope",
-              "fromBeat": 1,
-              "prefix": "You predicted:"
+              "kind": "linearGraph",
+              "equalAxis": true,
+              "window": {
+                "x0": 0,
+                "x1": 7,
+                "y0": 10,
+                "y1": 24
+              },
+              "xLabel": "Months",
+              "yLabel": "Cost ($)",
+              "lines": [
+                {
+                  "m": 2,
+                  "b": 10,
+                  "tone": "plan",
+                  "label": "Plan A"
+                }
+              ],
+              "triangles": [
+                {
+                  "line": 0,
+                  "x1": 1,
+                  "x2": 2
+                },
+                {
+                  "line": 0,
+                  "x1": 3,
+                  "x2": 6
+                }
+              ]
             },
+            "caption": "**Two triangles on the same line.** Small one: rise 2, run 1. Big one: rise 6, run 3.",
+            "teacherNote": "Let them stare before flipping to the question. Ask what the two triangles have in common BEFORE anyone divides."
+          },
+          {
+            "type": "question",
             "caption": "Triangle 1: rise 2, run 1. Triangle 2: rise 6, run 3. Why is the slope the same?",
             "options": [
               {
@@ -297,7 +322,7 @@
                 "feedback": "Compute both: 2 divided by 1, and 6 divided by 3."
               }
             ],
-            "reveal": "**2/1 = 6/3 = 2.** Different sizes, same shape, so slope is the same from ANY pair of points. Slope belongs to the line.",
+            "reveal": "**2/1 = 6/3 = 2.** Different sizes, same shape, so slope is the same from ANY pair of points. Whatever you predicted, the triangles just answered it. Slope belongs to the line.",
             "teacherNote": "If they say it is the same because it is the same line, ask for the numerical reason using rise and run."
           },
           {
@@ -319,13 +344,40 @@
             "teacherNote": "Many pick the higher line. Do not hint. The wrong answer IS the lesson, and the next beat shows the triangles."
           },
           {
-            "type": "question",
+            "type": "story",
             "figure": {
-              "kind": "commitRecall",
-              "fromTask": "slope",
-              "fromBeat": 3,
-              "prefix": "You predicted:"
+              "kind": "linearGraph",
+              "equalAxis": true,
+              "window": {
+                "x0": 0,
+                "x1": 4,
+                "y0": 0,
+                "y1": 17
+              },
+              "xLabel": "x",
+              "yLabel": "y",
+              "lines": [
+                {
+                  "m": 1,
+                  "b": 12,
+                  "tone": "alt",
+                  "label": "Line A",
+                  "labelAt": "start"
+                },
+                {
+                  "m": 3,
+                  "b": 1,
+                  "tone": "plan",
+                  "label": "Line B",
+                  "labelAt": "start"
+                }
+              ]
             },
+            "caption": "**Line A starts higher. Line B climbs faster.** Same axes, so the angles tell the truth.",
+            "teacherNote": "Do not resolve it here. The picture is evidence; the next slide asks for the verdict."
+          },
+          {
+            "type": "question",
             "caption": "Line A: rise 1, run 1. Line B: rise 3, run 1. Which line has the greater slope?",
             "options": [
               {
@@ -357,8 +409,15 @@
                 "That crossing point is the **y-intercept**",
                 "In this story, $10 is the **initial value**",
                 "The intercept is the cost before any time passes"
-              ]
+              ],
+              "diagram": "linear-intercept"
             }
+          },
+          {
+            "type": "unplugged",
+            "interaction": "linear-build-rule",
+            "say": "Two numbers, two slots. Put each where it belongs.",
+            "teacherNote": "Let them place $10 with x and check it; the panel prices the mistake instead of you correcting it. Ask afterwards: which number repeats, which happens once?"
           },
           {
             "type": "concept",
@@ -445,7 +504,26 @@
                 "feedback": "List them: 50, 45, 40, down to 0."
               }
             ],
-            "reveal": "A negative slope says the value is **falling**. This card falls from $50 to $0 and never goes below."
+            "reveal": "A negative slope says the value is **falling**. This card falls from $50 to $0 and never goes below.",
+            "figure": {
+              "kind": "linearGraph",
+              "window": {
+                "x0": 0,
+                "x1": 10,
+                "y0": 0,
+                "y1": 55
+              },
+              "xLabel": "Weeks",
+              "yLabel": "Balance ($)",
+              "lines": [
+                {
+                  "m": -5,
+                  "b": 50,
+                  "tone": "fall",
+                  "label": "y = -5x + 50"
+                }
+              ]
+            }
           },
           {
             "type": "question",
@@ -526,7 +604,7 @@
       "stepType": "guided",
       "stageType": "linear",
       "track": "core",
-      "estimatedMinutes": 9,
+      "estimatedMinutes": 10,
       "instructions": "Pick point pairs, test the slope, then take the m and b controls.",
       "conceptIds": [
         "slope",
@@ -560,7 +638,13 @@
             "text": "Make the line flat."
           }
         ],
-        "orderText": "Pick two points on Plan A. Predict before every move."
+        "orderText": "Pick two points on Plan A. Predict before every move.",
+        "matcher": {
+          "m": 3,
+          "b": 4,
+          "unit": "week",
+          "story": "Ana saves $4 first, then $3 more every week."
+        }
       },
       "theory": {
         "title": "The Lab",
@@ -576,11 +660,12 @@
             "type": "concept",
             "explainer": {
               "term": "How the Lab works 🔬",
-              "text": "Three rounds, one line, nothing resets between them.",
+              "text": "Four rounds, one line, nothing resets between them.",
               "points": [
                 "Round 1: pick two points and read the triangle",
                 "Round 2: pick two MORE points and test your prediction",
-                "Round 3: take the m and b controls, four challenges"
+                "Round 3: take the m and b controls, four challenges",
+                "Round 4: one story, four faces. Match them and prove it"
               ]
             },
             "teacherNote": "Every reveal in the Lab sits behind a Predict button on the board itself. Let them be wrong there."
@@ -694,7 +779,7 @@
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "instructions": "Interpret a model, then build one.",
       "conceptIds": [
         "slope",
@@ -788,22 +873,28 @@
           {
             "type": "story",
             "figure": {
-              "kind": "dataTable",
-              "cols": [
-                "Months (x)",
-                "Dollars (y)"
-              ],
-              "rows": [
-                [
-                  "2",
-                  "$28"
-                ],
-                [
-                  "6",
-                  "$52"
-                ]
-              ],
-              "caption": "Everything you know"
+              "kind": "linearGraph",
+              "window": {
+                "x0": 0,
+                "x1": 8,
+                "y0": 0,
+                "y1": 60
+              },
+              "xLabel": "Months",
+              "yLabel": "Dollars",
+              "lines": [],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 28,
+                  "label": "(2, 28)"
+                },
+                {
+                  "x": 6,
+                  "y": 52,
+                  "label": "(6, 52)"
+                }
+              ]
             },
             "caption": "**Nobody has told you the monthly rate or the starting amount.**",
             "say": "Two facts. That is all a linear relationship needs.",
@@ -1042,7 +1133,27 @@
               }
             ],
             "reveal": "Different starts AND different rates: a faster-growing plan can be overtaken by a slower one. **When** exactly is a question this lesson leaves open.",
-            "teacherNote": "Do not mark the crossing point on any graph, and never solve for it. That is the next lesson."
+            "teacherNote": "Do not mark the crossing point on any graph, and never solve for it. That is the next lesson.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "Months",
+                "Plan A",
+                "Plan B"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "$12",
+                  "$6"
+                ],
+                [
+                  "10",
+                  "$30",
+                  "$42"
+                ]
+              ]
+            }
           },
           {
             "type": "question",

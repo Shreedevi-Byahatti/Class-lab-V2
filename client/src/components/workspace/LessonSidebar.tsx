@@ -183,7 +183,9 @@ export type LessonTheoryBeat = {
     | { kind: "countBag"; balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }
     | { kind: "dataTable"; cols: string[]; rows: string[][]; caption?: string; highlight?: number }
     | { kind: "probObject"; object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie" | "spinner8"; label?: string }
-    | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string };
+    | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string }
+    /* Linear kit (G8) — schema.ts is the contract this mirrors. */
+    | { kind: "linearGraph"; window: { x0: number; x1: number; y0: number; y1: number }; equalAxis?: boolean; xLabel?: string; yLabel?: string; lines: { m: number; b: number; tone?: "plan" | "alt" | "fall" | "ghost"; label?: string; labelAt?: "start" | "end"; dash?: boolean }[]; triangles?: { line: number; x1: number; x2: number }[]; points?: { x: number; y: number; label?: string }[] };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9

@@ -38,6 +38,9 @@ export type LinearConfig = {
   xMax: number;
   /** Round 3's m/b challenges, graded by what the line actually did. */
   challenges: { id: ChallengeId; text: string }[];
+  /** Round 4, the representation matcher (storyboard S15). The story is the
+   *  anchor; the board derives all candidate cards from these numbers. */
+  matcher?: { m: number; b: number; story: string; unit: string };
 };
 
 /** All no-ops: a direct-manipulation board, never worker-driven. */
@@ -60,7 +63,8 @@ const DESIGN_H = 720;
 type Phase =
   | { round: 1; sub: "pick" | "predict" | "reveal" }
   | { round: 2; sub: "predict" | "pick" | "reveal" }
-  | { round: 3; sub: "predict" | "play" | "done"; ci: number };
+  | { round: 3; sub: "predict" | "play" | "done"; ci: number }
+  | { round: 4; sub: "match" | "clue" | "done" };
 
 type Pair = [number, number]; // months, ascending
 
@@ -168,6 +172,29 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const [won, setWon] = useState(false);
     const wonRef = useRef(false);
 
+    /* round 4: one pick per category; every candidate derived from the numbers */
+    const [sel, setSel] = useState<{ table?: number; graph?: number; equation?: number }>({});
+    const [cluePick, setCluePick] = useState<number | null>(null);
+    const matcher = config.matcher;
+    const cards = useMemo(() => {
+      if (!matcher) return null;
+      const { m, b, unit } = matcher;
+      const rows = (rate: number) => [0, 1, 2].map((x) => [String(x), `$${b + rate * x}`]);
+      const mk = <T,>(right: T, wrong: T, i: number) =>
+        (i + m) % 2 === 0 ? [{ v: right, correct: true }, { v: wrong, correct: false }]
+                          : [{ v: wrong, correct: false }, { v: right, correct: true }];
+      return {
+        table: mk(rows(m), rows(m - 1), 0),
+        graph: mk({ m, b }, { m: -m, b }, 1),
+        equation: mk(`y = ${m}x + ${b}`, `y = ${b}x + ${m}`, 2),
+        mismatch: {
+          table: `Check the jumps in that table: it grows $${m - 1} each ${unit}. The story grows $${m}.`,
+          graph: `That line falls as the ${unit}s pass. The story grows every ${unit}.`,
+          equation: `y = ${b}x + ${m} starts at $${m} and grows $${b} each ${unit}. The numbers are swapped.`,
+        } as Record<string, string>,
+      };
+    }, [matcher]);
+
     // fit the fixed design space into the slot (CoordGame pattern)
     const outerRef = useRef<HTMLDivElement | null>(null);
     const [scale, setScale] = useState(1);
@@ -198,6 +225,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       setPicks([]); setPair1(null); setPair2(null);
       setPredict1(null); setPredict2(null);
       setLine(plan); setChallengeStart(plan);
+      setSel({}); setCluePick(null);
       setCoach({ text: config.orderText ?? "Pick two points on Plan A.", tone: "info" });
     }, [plan, config.orderText]);
 
@@ -207,7 +235,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       getResult: () => (wonRef.current ? "win" : "running"),
     }), [reset]);
 
-    const window_: Window = phase.round === 3 ? CONTROL_WINDOW : TRIANGLE_WINDOW;
+    const window_: Window = phase.round >= 3 ? CONTROL_WINDOW : TRIANGLE_WINDOW;
     const picking = (phase.round === 1 && phase.sub === "pick") || (phase.round === 2 && phase.sub === "pick");
 
     /* point picking (months 0..11 stay inside the equal-axis window) */
@@ -255,12 +283,29 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       setCoach({ text: v.note, tone: "good" });
       const nextCi = ci + 1;
       setChallengeStart(line);
-      if (nextCi >= challenges.length) setPhase({ round: 3, sub: "done", ci });
-      else setPhase({ round: 3, sub: "predict", ci: nextCi });
+      if (nextCi >= challenges.length) {
+        if (matcher) setPhase({ round: 4, sub: "match" });
+        else setPhase({ round: 3, sub: "done", ci });
+      } else setPhase({ round: 3, sub: "predict", ci: nextCi });
+    };
+
+    /* round 4 grading: name the FIRST specific mismatch, never "wrong" */
+    const checkMatch = () => {
+      if (!cards) return;
+      const catKeys = ["table", "graph", "equation"] as const;
+      for (const k of catKeys) {
+        if (sel[k] == null) { setCoach({ text: "Pick one card in every row first.", tone: "info" }); return; }
+      }
+      for (const k of catKeys) {
+        if (!cards[k][sel[k]!].correct) { setCoach({ text: cards.mismatch[k], tone: "nudge" }); return; }
+      }
+      playDing();
+      setPhase({ round: 4, sub: "clue" });
+      setCoach({ text: "The set of four holds. One question left: what PROVES it?", tone: "good" });
     };
 
     /* ── render ── */
-    const roundChip = (n: 1 | 2 | 3, label: string) => {
+    const roundChip = (n: 1 | 2 | 3 | 4, label: string) => {
       const active = phase.round === n;
       const past = phase.round > n;
       return (
@@ -300,6 +345,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {roundChip(1, "Triangle")}
             {roundChip(2, "Same slope")}
             {roundChip(3, `Controls${phase.round === 3 ? ` ${Math.min(ci + (phase.sub === "done" ? 1 : 0), challenges.length)}/${challenges.length}` : ""}`)}
+            {matcher && roundChip(4, "Matcher")}
             <div style={{ flex: 1 }} />
             <div data-testid="equation" style={{
               padding: "7px 18px", borderRadius: 12, background: "#fff", border: `1.5px solid ${PL.cardEdge}`,
@@ -319,7 +365,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             <Grid w={window_} />
             <text x={130} y={92} fontSize={13} fontWeight={800} fill={PL.inkSoft}>Cost ($)</text>
             <text x={(130 + 382) / 2} y={700} textAnchor="middle" fontSize={13} fontWeight={800} fill={PL.inkSoft}>Months</text>
-            {phase.round === 3 && (
+            {phase.round >= 3 && (
               <text x={382} y={92} textAnchor="end" fontSize={12} fill={PL.inkFaint}>zoomed out</text>
             )}
 
@@ -333,7 +379,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <text x={266} y={112} fontSize={12} fontWeight={800} fill={PL.inkSoft}>now</text>
               </g>
             )}
-            <LinePath l={phase.round === 3 ? line : plan} w={window_} color={PL.line} />
+            <LinePath l={phase.round >= 3 ? line : plan} w={window_} color={PL.line} />
 
             {/* triangles persist through rounds 1-2 (equal axes only) */}
             {window_ === TRIANGLE_WINDOW && pair1 && (phase.round > 1 || phase.sub === "reveal") && (
@@ -360,12 +406,13 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           {/* right column */}
           <Card x={488} y={64} w={688} h={112}>
             <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, color: PL.inkFaint, textTransform: "uppercase" }}>
-              {phase.round === 3 ? `Round 3 · Challenge ${Math.min(ci + 1, challenges.length)} of ${challenges.length}` : `Round ${phase.round} of 3`}
+              {phase.round === 3 ? `Round 3 · Challenge ${Math.min(ci + 1, challenges.length)} of ${challenges.length}` : `Round ${phase.round} of ${matcher ? 4 : 3}`}
             </div>
             <div data-testid="task-text" style={{ fontSize: 20, fontWeight: 800, color: PL.ink, marginTop: 6, lineHeight: 1.3 }}>
               {phase.round === 1 && "Pick two points on Plan A's line."}
               {phase.round === 2 && "A different pair, same line."}
               {phase.round === 3 && challenge.text}
+              {phase.round === 4 && (phase.sub === "clue" ? "Which clue PROVES your match?" : "One story, four faces. Build the matching set.")}
             </div>
           </Card>
 
@@ -515,6 +562,107 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   })}
                 </div>
               </>
+            )}
+
+            {/* R4 · the representation matcher */}
+            {phase.round === 4 && phase.sub === "match" && cards && matcher && (
+              <>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+                  <div style={{
+                    flex: 1, background: PL.panel, border: `2px solid ${PL.line}`, borderRadius: 14,
+                    padding: "9px 14px", fontSize: 15, fontWeight: 800, color: PL.ink,
+                  }}>
+                    <span style={{ color: PL.line, fontSize: 12, fontWeight: 900, marginRight: 8 }}>THE STORY</span>
+                    {matcher.story}
+                  </div>
+                  <Pill tone="line" testId="match-check" onClick={checkMatch}>Check the set ✓</Pill>
+                </div>
+                {(["table", "graph", "equation"] as const).map((cat) => (
+                  <div key={cat} style={{ display: "flex", alignItems: "stretch", gap: 10, marginBottom: 8 }}>
+                    <div style={{ width: 86, display: "flex", alignItems: "center", fontSize: 13, fontWeight: 900, color: PL.inkSoft, textTransform: "uppercase" }}>{cat}</div>
+                    {cards[cat].map((cand, i) => {
+                      const chosen = sel[cat] === i;
+                      return (
+                        <button key={i} type="button" data-testid={`${cat}-${i}`}
+                          onClick={() => setSel((sl) => ({ ...sl, [cat]: i }))}
+                          style={{
+                            flex: 1, minHeight: 92, borderRadius: 14, cursor: "pointer",
+                            background: chosen ? PL.lineSoft : PL.panel,
+                            border: `2.5px solid ${chosen ? PL.line : PL.cardEdge}`,
+                            display: "flex", alignItems: "center", justifyContent: "center", padding: 8,
+                          }}>
+                          {cat === "equation" && (
+                            <span style={{ fontSize: 21, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>{String(cand.v)}</span>
+                          )}
+                          {cat === "table" && (
+                            <table style={{ borderCollapse: "collapse", fontSize: 14.5, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
+                              <tbody>
+                                <tr>
+                                  <td style={{ padding: "2px 10px", color: PL.inkSoft, fontSize: 12 }}>{matcher.unit}s</td>
+                                  {(cand.v as string[][]).map((r) => <td key={r[0]} style={{ padding: "2px 10px", borderLeft: `1px solid ${PL.cardEdge}` }}>{r[0]}</td>)}
+                                </tr>
+                                <tr>
+                                  <td style={{ padding: "2px 10px", color: PL.inkSoft, fontSize: 12 }}>saved</td>
+                                  {(cand.v as string[][]).map((r) => <td key={r[0]} style={{ padding: "2px 10px", borderLeft: `1px solid ${PL.cardEdge}`, borderTop: `1px solid ${PL.cardEdge}` }}>{r[1]}</td>)}
+                                </tr>
+                              </tbody>
+                            </table>
+                          )}
+                          {cat === "graph" && (() => {
+                            const g = cand.v as { m: number; b: number };
+                            const gw = 132, gh = 72, pad = 10;
+                            const yMax = matcher.b + matcher.m * 3 + 2;
+                            const gpy = (y: number) => gh - pad - (y / yMax) * (gh - 2 * pad);
+                            const gpx = (x: number) => pad + (x / 3) * (gw - 2 * pad);
+                            const y0 = Math.max(0, Math.min(yMax, g.b)), y3 = Math.max(0, Math.min(yMax, g.m * 3 + g.b));
+                            return (
+                              <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`line from ${g.b} ${g.m > 0 ? "rising" : "falling"}`}>
+                                <line x1={pad} y1={gh - pad} x2={gw - pad} y2={gh - pad} stroke={PL.axis} strokeWidth={1.2} />
+                                <line x1={pad} y1={pad} x2={pad} y2={gh - pad} stroke={PL.axis} strokeWidth={1.2} />
+                                <line x1={gpx(0)} y1={gpy(y0)} x2={gpx(g.m > 0 ? 3 : (g.b - y3) / -g.m > 3 ? 3 : (g.b) / -g.m)} y2={gpy(g.m > 0 ? y3 : 0)} stroke={PL.line} strokeWidth={2.6} strokeLinecap="round" />
+                                <circle cx={gpx(0)} cy={gpy(y0)} r={3.5} fill="#fff" stroke={PL.ink} strokeWidth={1.8} />
+                              </svg>
+                            );
+                          })()}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* R4 · the proving clue */}
+            {phase.round === 4 && (phase.sub === "clue" || phase.sub === "done") && (
+              <Card x={0} y={0} w={688}>
+                <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink }}>Your four cards match. What PROVES it?</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
+                  {[
+                    { t: "They use the same two numbers", note: "The swapped equation uses the same two numbers and is wrong. Numbers alone prove nothing." },
+                    { t: "The rate matches AND the start matches", note: "" },
+                    { t: "The four cards look alike", note: "Looks are not a clue. Name the numbers that agree." },
+                  ].map((o, i) => (
+                    <Pill key={i} testId={`clue-${i}`} disabled={phase.sub === "done"}
+                      tone={phase.sub === "done" && i === 1 ? "good" : cluePick === i && i !== 1 ? "plain" : "plain"}
+                      onClick={() => {
+                        setCluePick(i);
+                        if (i === 1) {
+                          playDing();
+                          setPhase({ round: 4, sub: "done" });
+                          setCoach({ text: `Rate $${matcher?.m} each ${matcher?.unit} and start $${matcher?.b}: both match on all four cards. That is the proof.`, tone: "good" });
+                        } else {
+                          setCoach({ text: o.note, tone: "nudge" });
+                        }
+                      }}>{o.t}</Pill>
+                  ))}
+                </div>
+                {phase.sub === "done" && (
+                  <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 14 }}>
+                    {!won && <Pill tone="good" big testId="finish" onClick={solve}>Finish the Lab ✓</Pill>}
+                    {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Lab complete ✓</div>}
+                  </div>
+                )}
+              </Card>
             )}
           </div>
 

@@ -943,6 +943,18 @@ const LinearConfig = z
       id: z.enum(["steeper", "shift", "falling", "flat"]),
       text: z.string().min(1).max(120),
     })).min(1).max(4),
+
+    /* Round 4, the representation matcher (storyboard S15): the story card is
+       the anchor; the board derives the right table/graph/equation and one
+       misconception distractor per category (wrong rate / wrong sign /
+       swapped m and b) from these numbers alone. */
+    matcher: z.object({
+      m: z.number().int().min(2).max(9),
+      b: z.number().int().min(1).max(9),
+      story: z.string().min(1).max(120),
+      /** The x unit the story counts in (weeks, months...). */
+      unit: z.string().min(1).max(16),
+    }).optional(),
   })
   .strict()
   .superRefine((c, ctx) => {
@@ -959,6 +971,9 @@ const LinearConfig = z
     /* Challenge ids must not repeat, or the board marks one done twice. */
     need(new Set(c.challenges.map((k) => k.id)).size === c.challenges.length,
          "lab: duplicate challenge ids", "challenges");
+    /* The swapped-equation distractor (y = bx + m) must actually differ. */
+    if (c.matcher) need(c.matcher.m !== c.matcher.b,
+         "lab: matcher m and b must differ or the swapped equation is not a distractor", "matcher");
   });
 
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
@@ -1134,6 +1149,42 @@ const TheoryFigure = z.union([
     fromTask: z.string().min(1),
     fromBeat: z.number().int().nonnegative(),
     prefix: z.string().optional(),
+  }),
+
+  /* Linear kit (G8): one coded line-graph figure covers the slope triangles,
+   * higher-vs-steeper, the gift-card descent, the two-point transfer plot and
+   * the crossing-lines cliffhanger. Tones map to a palette in LinearDiagrams
+   * (never raw hex in lesson JSON). */
+  z.object({
+    kind: z.literal("linearGraph"),
+    window: z.object({ x0: z.number(), x1: z.number(), y0: z.number(), y1: z.number() }),
+    /** REQUIRED true when any rise/run triangle shows: a triangle read on
+     *  unequal axes lies about the ratio (8.EE.B.6). */
+    equalAxis: z.boolean().optional(),
+    xLabel: z.string().max(24).optional(),
+    yLabel: z.string().max(24).optional(),
+    lines: z.array(z.object({
+      m: z.number(),
+      b: z.number(),
+      tone: z.enum(["plan", "alt", "fall", "ghost"]).optional(),
+      label: z.string().max(20).optional(),
+      labelAt: z.enum(["start", "end"]).optional(),
+      dash: z.boolean().optional(),
+    })).max(3),
+    triangles: z.array(z.object({ line: z.number().int().nonnegative(), x1: z.number(), x2: z.number() })).max(2).optional(),
+    points: z.array(z.object({ x: z.number(), y: z.number(), label: z.string().max(16).optional() })).max(4).optional(),
+  }).superRefine((f, ctx) => {
+    const bad = (message: string, path: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    if (!(f.window.x1 > f.window.x0 && f.window.y1 > f.window.y0)) bad("linearGraph: window spans must be positive", "window");
+    if ((f.triangles?.length ?? 0) > 0 && f.equalAxis !== true) bad("linearGraph: a rise/run triangle demands equalAxis: true (8.EE.B.6)", "triangles");
+    for (const t of f.triangles ?? []) {
+      if (t.line >= f.lines.length) bad("linearGraph: triangle refers to a missing line", "triangles");
+      if (!(t.x2 > t.x1)) bad("linearGraph: triangle needs x2 > x1", "triangles");
+    }
+    for (const pt of f.points ?? []) {
+      if (pt.x < f.window.x0 || pt.x > f.window.x1 || pt.y < f.window.y0 || pt.y > f.window.y1)
+        bad(`linearGraph: point (${pt.x}, ${pt.y}) sits outside the window`, "points");
+    }
   }),
 ]);
 
