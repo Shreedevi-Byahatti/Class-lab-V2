@@ -311,7 +311,7 @@
             "type": "concept",
             "explainer": {
               "term": "Fourths (quarters) 🍕",
-              "text": "4 people sharing **one** pizza equally means **4 equal parts**, and each part is **1/4 (one fourth)**.\nThe **bottom** number (denominator) says how many equal parts the whole is cut into: here, **4**.\nThe **top** number says how many parts we take: here, **1**.\n**1/4** is one of 4 equal steps from 0 to 1, so it sits at the **first mark**.",
+              "text": "4 people sharing **one** pizza equally means **4 equal parts**, and each part is **1/4 (one fourth)**.\nThe **bottom** number (denominator) says how many equal parts the whole is cut into: here, **4**.\nThe **top** number (the numerator) says how many parts we take: here, **1**.\n**1/4** is one of 4 equal steps from 0 to 1, so it sits at the **first mark**.",
               "model": {
                 "n": 4,
                 "m": 1
@@ -498,7 +498,7 @@
             "type": "concept",
             "explainer": {
               "term": "**1/4** of the pizza 🍕",
-              "text": "The pizza is cut into **4 equal slices**. **1/4** means **1** of those **4** slices.\nThe bottom number says how many equal slices the whole is cut into. The top number says how many we take.",
+              "text": "The pizza is cut into **4 equal slices**. **1/4** means **1** of those **4** slices.\nThe bottom number (the denominator) says how many equal slices the whole is cut into. The top number (the numerator) says how many we take.",
               "model": {
                 "n": 4,
                 "m": 1,

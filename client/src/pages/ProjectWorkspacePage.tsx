@@ -18,6 +18,7 @@ import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
@@ -259,10 +260,22 @@ export function ProjectWorkspacePage() {
         const mod = await import(`@/data/projects/${projectId}.json`);
         const l = mod.default as LessonProject;
         setLesson(l);
-        // If no current task yet, select first
-        if (!useStore.getState().projects[projectId]?.currentTaskId && l.tasks[0]) {
-          setCurrentTask(projectId, l.tasks[0].id);
-          startTimer(projectId, l.tasks[0].id);
+        // Pick a task if there is none — OR if the stored one no longer exists.
+        // Lesson content is data and steps do get renamed, merged or removed
+        // between deploys; a student mid-lesson keeps `currentTaskId` in local
+        // state, and a stale id resolves `currentTaskDef` to undefined, which
+        // renders the step with NO activity at all (no board, no title, empty
+        // rail cell) and no way back. Falling forward to the first step the
+        // student has not completed keeps their place as closely as the new
+        // shape allows; otherwise start at the beginning.
+        const storedTaskId = useStore.getState().projects[projectId]?.currentTaskId;
+        const storedStillExists = !!storedTaskId && l.tasks.some((t) => t.id === storedTaskId);
+        if (!storedStillExists && l.tasks[0]) {
+          const doneIds = useStore.getState().projects[projectId]?.completedTaskIds ?? [];
+          const resume = l.tasks.find((t) => !doneIds.includes(t.id)) ?? l.tasks[0];
+          if (storedTaskId) console.warn(`[lesson] stored step "${storedTaskId}" no longer exists; resuming at "${resume.id}"`);
+          setCurrentTask(projectId, resume.id);
+          startTimer(projectId, resume.id);
         }
         // K-2 routing on mount: never sit on the LabChat default (kids can't
         // discover the tab strip). Land on the current step's OWN panel ,
@@ -1243,6 +1256,15 @@ export function ProjectWorkspacePage() {
   // Tracks the task the kid just won (snapshot at win time so the splash's
   // title stays correct even while currentTaskId is being advanced).
   const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
+  /* The celebration overlay is `fixed inset-0 z-[200]`, and `mazeWinTaskId` was
+   * cleared in exactly ONE place: `handleMazeNext`, wired only to the splash's own
+   * "Next Level" button. A child who taps a step in the rail during the ~6s of
+   * confetti navigates underneath a full-screen overlay that nothing then
+   * dismisses — clicks land on the overlay, the page appears frozen, and only a
+   * reload recovers. Any navigation away from the winning step must drop it. */
+  useEffect(() => {
+    setMazeWinTaskId((cur) => (cur && cur !== project?.currentTaskId ? null : cur));
+  }, [project?.currentTaskId]);
   // Mastery star for the current win (3 = within the forcing budget / used the
   // required construct; 2 = a brute-force win). Shown on the splash.
   const [wonStars, setWonStars] = useState<number>(3);
@@ -1279,9 +1301,18 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord") markTaskComplete(projectId, tid);
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord" || lesson?.stage === "probability") {
+      markTaskComplete(projectId, tid);
+      /* markTaskComplete alone does NOT credit the step's concepts — every other
+       * completion path in this file pairs the two, and this one never did. On a
+       * lesson whose steps are won on the BOARD rather than through the beats, any
+       * concept taught only in a board step could never be earned: G7 probability
+       * lost `experimental-probability` and `law-of-large-numbers`, i.e. the two
+       * ideas its entire second half exists to teach. */
+      unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
+    }
     setMazeWinTaskId(tid);
-  }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
+  }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete, unlockConcepts]);
 
   const handleMazeNext = useCallback(() => {
     if (!lesson || !mazeWinTaskId) { setMazeWinTaskId(null); return; }
@@ -1607,16 +1638,24 @@ export function ProjectWorkspacePage() {
   const isTowerStage = lesson.stage === "tower";
   const isBridgeStage = lesson.stage === "bridge";
   const isCoordStage = lesson.stage === "coord";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage;
+  const isProbStage = lesson.stage === "probability";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isBridgeStage ? (
+        isProbStage ? (
+          <ProbabilityStage
+            key={mathBoardTask?.id ?? "prob-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as ProbabilityConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isBridgeStage ? (
           <BridgeStage
             key={mathBoardTask?.id ?? "bridge-board"}
             ref={mazeStageRef}
@@ -1668,6 +1707,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#3a5a4a", lineHeight: 1.5 }}>
             Read Maya's story on the left. When an order comes in, tap{" "}
             <b style={{ color: "#0E7C7B" }}>Let's try! →</b> to run the crane and build the number.
+          </div>
+        </div>
+      ) : isProbStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🎲</div>
+          <div className="text-lg font-extrabold" style={{ color: "#1e293b" }}>Nothing to run on this step</div>
+          <div className="text-sm max-w-xs" style={{ color: "#64748b", lineHeight: 1.5 }}>
+            Work through the panel on the left. When there is something to test, tap{" "}
+            <b style={{ color: "#3b82f6" }}>Let's try! →</b> and the experiment opens here.
           </div>
         </div>
       ) : isBridgeStage ? (
@@ -1863,7 +1911,11 @@ export function ProjectWorkspacePage() {
                         ? { label: "🌉 Bridge-Builder", text: "Bridge", tint: "#3d7dca" }
                         : isCoordStage
                           ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
-                          : { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                          : isProbStage
+                            ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : lesson.stage === "pizza"
+                              ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                              : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
@@ -2088,7 +2140,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
@@ -2286,7 +2338,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

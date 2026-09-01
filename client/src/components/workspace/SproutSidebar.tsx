@@ -556,7 +556,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -845,6 +845,12 @@ export function SproutSidebar({
             // Only the not-yet-won state is a locked gate. (The little ← → arrows
             // still allow free browsing.)
             const requiresWin = !!currentTask.stageType && currentTask.stageType !== "teach";
+            // "Run your program first" is Blockly language, and the maths stages
+            // have no program to run — the child plays the board directly. On
+            // pizza, candy, tower, bridge and probability it told them to do
+            // something the lesson never asks for.
+            const directPlay = ["pizza", "candy", "tower", "bridge", "probability"].includes(currentTask.stageType ?? "");
+            const lockedLabel = directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {
               return (
@@ -852,11 +858,11 @@ export function SproutSidebar({
                   type="button"
                   disabled
                   aria-disabled
-                  title="Run your program and reach the goal first."
+                  title={directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
                   className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
                 >
-                  <span aria-hidden>🔒</span><span>Run your program first</span>
+                  <span aria-hidden>🔒</span><span>{lockedLabel}</span>
                 </button>
               );
             }

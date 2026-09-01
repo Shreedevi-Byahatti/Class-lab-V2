@@ -8,7 +8,7 @@
  */
 import type { TeacherKeyQuizAnswer } from "@/components/workspace/TeacherKeyCard";
 
-type QuestionBeat = { type?: string; options?: Array<{ label?: string; correct?: boolean }> };
+type QuestionBeat = { type?: string; commit?: boolean; options?: Array<{ label?: string; correct?: boolean }> };
 
 /** The step's own question beats → [{ q: 1, label: "…the correct option" }]. */
 export function deriveQuizAnswers(task?: { theory?: { beats?: unknown[] } } | null): TeacherKeyQuizAnswer[] {
@@ -18,6 +18,15 @@ export function deriveQuizAnswers(task?: { theory?: { beats?: unknown[] } } | nu
   for (const b of beats) {
     if (b?.type !== "question" || !Array.isArray(b.options)) continue;
     n += 1;
+    // A COMMIT beat is a prediction the lesson deliberately never marks, so it
+    // has no correct option BY DESIGN. Left to the generic path the key would
+    // report "(no correct option marked)" — telling a teacher the lesson is
+    // broken at exactly the beat where they most need to hold their nerve and
+    // let a wrong answer stand.
+    if (b.commit) {
+      out.push({ q: n, label: "Prediction — no right answer. Do not correct it; the evidence does that." });
+      continue;
+    }
     const correct = b.options.find((o) => o?.correct);
     // A question with no marked option is a content bug, not a render bug —
     // say so plainly rather than showing a confident blank.

@@ -24,6 +24,7 @@ import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
 import { COORD_G5_SLIDES, COORD_G5_CONCEPT_CHIPS } from "./coord-city-g5-slides";
 import { COORD_G6_SLIDES, COORD_G6_CONCEPT_CHIPS } from "./coord-city-g6-slides";
+import { PROB_SLIDES, PROB_CONCEPT_CHIPS } from "./probability-claims-g7-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -230,6 +231,15 @@ const COORD_G6: Onboarding = {
   ctaLabel: "Let's explore! 🧭",
 };
 
+const PROB: Onboarding = {
+  slides: PROB_SLIDES,
+  chips: PROB_CONCEPT_CHIPS,
+  titleEmoji: "🪙",
+  kicker: "Put a number on something that has not happened yet",
+  storyLabel: "Is This Coin Lying to You?",
+  ctaLabel: "Make the call 🪙",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "maya-tower-crew") return TOWER;
@@ -253,5 +263,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "planner-app") return PLANNER;
+  if (projectId === "probability-claims-g7") return PROB;
   return null;
 }

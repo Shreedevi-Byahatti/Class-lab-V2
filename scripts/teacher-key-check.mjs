@@ -96,6 +96,13 @@ for (const { id, project } of lessons) {
     // 1 · quiz answers must be real
     questionBeats(t).forEach((b, i) => {
       const correct = b.options.filter((o) => o?.correct);
+      // A commit beat is a PREDICTION the lesson never marks — no correct option
+      // is the whole design, and the key says so in words. Marking one would be
+      // the bug, so that is what gets flagged here.
+      if (b.commit) {
+        if (correct.length > 0) fail(`${label} Q${i + 1}: commit beat has a correct option — a prediction must not be marked`);
+        return;
+      }
       if (correct.length === 0) fail(`${label} Q${i + 1}: no option marked correct → the key shows "(no correct option marked)"`);
       else if (correct.length > 1) fail(`${label} Q${i + 1}: ${correct.length} options marked correct → the key shows one, the child is graded on another`);
       else if (!String(correct[0].label ?? "").trim()) fail(`${label} Q${i + 1}: correct option has no label → the key shows a blank answer`);

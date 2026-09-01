@@ -598,6 +598,9 @@ function TheoryBody({
   // its beats-reset); a parent-side wipe here would race the child's report
   // (child effects run first) and deadlock against its dedupe key.
   const [beatsProgress, setBeatsProgress] = useState<BeatsProgress | null>(null);
+  // Current beat index, reported by the player — gates the 🗝️ teacher key so
+  // it appears only on question beats (a story slide has no answers to reveal).
+  const [beatIdx, setBeatIdx] = useState(0);
 
   // The reader is REUSED across steps (not remounted per step), so its scroll
   // position sticks — advancing left you mid-page with the step title off-screen.
@@ -828,8 +831,10 @@ function TheoryBody({
          *  edge. The 🗝️ teacher key floats in the stage's top-right corner:
          *  a check step's answers belong where its questions are. */}
         <div className="relative flex-1 min-h-0 flex flex-col">
-          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} unlockMoment={unlockMoment} />
-          {teacherKeyAllowed && !!teacherKey?.quiz?.length && (
+          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
+          {/* The 🗝️ teacher key shows only on question beats — a story slide
+           *  has no answers to reveal. */}
+          {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (
             <div className="absolute z-30" style={{ top: 14, right: 14 }}>
               <TeacherKeyButton teacherKey={teacherKey} />
             </div>

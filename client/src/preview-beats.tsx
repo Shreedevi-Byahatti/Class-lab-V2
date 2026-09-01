@@ -11,11 +11,25 @@ import "./fonts-noto-emoji.css";
 import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ExplainerSlide, QuestionPanel, ImageSlide } from "@/components/concepts/ConceptBeats";
-import project from "@/data/projects/pizza-fractions.json";
+import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
+import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
+import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+
+const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
+import pizzaProject from "@/data/projects/pizza-fractions.json";
+import probProject from "@/data/projects/probability-claims-g7.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
+// ?lesson=prob walks the G7 probability lesson instead of the pizza one. Every
+// beat rendered in the REAL card frame is the only way to catch a figure that
+// validates clean and draws nothing — which is exactly how pizza shipped an
+// `eaten: 3` whole pizza past typecheck, validate AND build.
+// Accepts the lesson id (what staging's richer harness uses) or the short alias,
+// so the same URL works on both branches.
+const wanted = params.get("lesson");
+const project = wanted === "prob" || wanted === "probability-claims-g7" ? probProject : pizzaProject;
+const PROJECT_ID = (project as { id: string }).id;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Beat = any;
@@ -53,9 +67,24 @@ function Frame({ children }: { children: ReactNode }) {
 function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }) {
   let body: ReactNode;
   let kind = "story";
-  if (beat.options) {
+  if (beat.interaction) {
+    // Production routes these through the LESSON_INTERACTIONS registry; without
+    // a branch here they fell through to the caption fallback and — since an
+    // interaction beat carries `say` and no caption — rendered as an empty card,
+    // which a blank-slide sweep would report as a content bug.
+    kind = "interaction";
+    const P = ALL_I[beat.interaction as string];
+    body = P ? <P onDone={() => {}} projectId={PROJECT_ID} /> : <div className="h-full grid place-items-center text-sm">unregistered interaction: {beat.interaction}</div>;
+  } else if (beat.options) {
     kind = "question";
-    body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} />;
+    body = <QuestionPanel beat={beat} beatIndex={i} saved={null} onAnswer={() => {}} onResolved={() => {}} projectId={PROJECT_ID} />;
+  } else if (beat.figure) {
+    // Production routes a figure beat to FigureSlide (ConceptBeats' branch order
+    // is interaction → question → recipe → image → learnBoard → placeChart →
+    // FIGURE → explainer). The harness used to fall through to a bare caption,
+    // which meant a figure that renders NOTHING looked fine here.
+    kind = "figure";
+    body = <FigureSlide figure={beat.figure} caption={beat.caption} say={beat.say} projectId={PROJECT_ID} />;
   } else if (beat.image) {
     kind = "image";
     body = <ImageSlide src={beat.image} caption={beat.caption} />;
@@ -76,7 +105,7 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
         {taskId} · beat {i} · {beat.type ?? kind}
       </div>
       <Frame>{body}</Frame>
-      {kind !== "question" && kind !== "image" && beat.caption ? (
+      {kind !== "question" && kind !== "image" && kind !== "figure" && beat.caption ? (
         <div style={{ maxWidth: 820, margin: "8px auto 0", textAlign: "center", fontSize: 17, fontWeight: 800, color: "#e6e6e6" }}>
           {beat.caption}
         </div>

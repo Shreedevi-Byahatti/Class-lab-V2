@@ -1608,7 +1608,9 @@ function CoordDiagram({ variant }: { variant: CgVariant }) {
   }
   if (variant === "order") {
     pin(5, 3, CG_TEAL, "(5, 3)", 0.2, "a"); pin(3, 5, CG_CORAL, "(3, 5)", 0.45, "b");
-    el.push(<text key="ne" x={P(1, 5)[0]} y={P(1, 5)[1]} textAnchor="middle" fontSize={22} fontWeight={900} fill={CG_INK} style={fx("ld-pop", 0.75)}>≠</text>);
+    // sits BETWEEN the two points (their midpoint) so it clearly reads "(5,3) ≠ (3,5)",
+    // not floating alone in an empty corner.
+    el.push(<text key="ne" x={P(4, 4)[0]} y={P(4, 4)[1] + 7} textAnchor="middle" fontSize={22} fontWeight={900} fill={CG_INK} style={fx("ld-pop", 0.75)}>≠</text>);
   }
   if (variant === "line") {
     const [tx, ty] = P(4, ymax), [bx, by] = P(4, 0);
