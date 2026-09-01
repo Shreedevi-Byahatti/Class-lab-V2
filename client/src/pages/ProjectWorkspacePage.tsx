@@ -19,6 +19,7 @@ import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
@@ -1301,7 +1302,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord" || lesson?.stage === "probability") {
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord" || lesson?.stage === "probability" || lesson?.stage === "linear") {
       markTaskComplete(projectId, tid);
       /* markTaskComplete alone does NOT credit the step's concepts — every other
        * completion path in this file pairs the two, and this one never did. On a
@@ -1628,16 +1629,24 @@ export function ProjectWorkspacePage() {
   const isBridgeStage = lesson.stage === "bridge";
   const isCoordStage = lesson.stage === "coord";
   const isProbStage = lesson.stage === "probability";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage;
+  const isLinearStage = lesson.stage === "linear";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isLinearStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isLinearStage ? "#eef2f9" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isProbStage ? (
+        isLinearStage ? (
+          <LinearStage
+            key={mathBoardTask?.id ?? "linear-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as LinearConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isProbStage ? (
           <ProbabilityStage
             key={mathBoardTask?.id ?? "prob-board"}
             ref={mazeStageRef}
@@ -1696,6 +1705,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#3a5a4a", lineHeight: 1.5 }}>
             Read Maya's story on the left. When an order comes in, tap{" "}
             <b style={{ color: "#0E7C7B" }}>Let's try! →</b> to run the crane and build the number.
+          </div>
+        </div>
+      ) : isLinearStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>📈</div>
+          <div className="text-lg font-extrabold" style={{ color: "#1e293b" }}>The Lab is closed right now</div>
+          <div className="text-sm max-w-xs" style={{ color: "#64748b", lineHeight: 1.5 }}>
+            Work through the panel on the left. When there is a line to pull apart, tap{" "}
+            <b style={{ color: "#4f46e5" }}>Let's try! →</b> and the Lab opens here.
           </div>
         </div>
       ) : isProbStage ? (
@@ -1902,6 +1920,8 @@ export function ProjectWorkspacePage() {
                           ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : isLinearStage
+                              ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"
                               ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
                               : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
@@ -2129,7 +2149,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability" || lesson?.stage === "linear") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
@@ -2327,7 +2347,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : lesson?.stage === "linear" ? "📈" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

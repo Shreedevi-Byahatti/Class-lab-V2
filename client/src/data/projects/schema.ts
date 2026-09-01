@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -921,6 +921,46 @@ const ProbabilityConfig = z
     }
   });
 
+const LinearConfig = z
+  .object({
+    scene: z.enum(["lab"]),
+    orderText: z.string().max(140).optional(),
+
+    /* The line the child pulls apart. For the G8 demo this is Plan A, and the
+       QA contract (docs/G8_..._Teacher_Guide) pins its values , a mis-authored
+       plan must fail validate:lessons, not reach a classroom. */
+    plan: z.object({
+      m: z.number(),
+      b: z.number(),
+      label: z.string().min(1),
+    }),
+    /** Display window: x runs 0..xMax (months). The doc fixes 0-12. */
+    xMax: z.number().int().min(4).max(24),
+
+    /* Round 3's four m/b challenges. Ids are closed so the board's validator
+       can grade each one by what the line actually did. */
+    challenges: z.array(z.object({
+      id: z.enum(["steeper", "shift", "falling", "flat"]),
+      text: z.string().min(1).max(120),
+    })).min(1).max(4),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const need = (cond: boolean, message: string, path: string) => {
+      if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    };
+    /* Equal axis scaling is a hard rule wherever a rise/run triangle shows
+       (8.EE.B.6). The whole window must fit a 720-tall board at >= 18px/unit,
+       which caps the top of the line. Plan A (m=2, b=10, xMax=12) tops at 34. */
+    need(c.plan.b >= 0 && c.plan.m * c.xMax + c.plan.b <= 40,
+         `lab: the line tops out at ${c.plan.m * c.xMax + c.plan.b}, too tall for equal-axis triangles on a 720px board`, "plan");
+    /* A flat opening line has no triangle, and rounds 1-2 are triangle rounds. */
+    need(c.plan.m > 0, "lab: the opening plan must rise (rounds 1-2 read its triangle)", "plan");
+    /* Challenge ids must not repeat, or the board marks one done twice. */
+    need(new Set(c.challenges.map((k) => k.id)).size === c.challenges.length,
+         "lab: duplicate challenge ids", "challenges");
+  });
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -940,6 +980,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
   probability: ProbabilityConfig,
+  linear: LinearConfig,
 };
 
 // ---------------------------------------------------------------------------

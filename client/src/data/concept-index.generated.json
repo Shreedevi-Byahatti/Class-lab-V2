@@ -419,6 +419,90 @@
     ]
   },
   {
+    "id": "linear-plans-g8",
+    "tasks": [
+      {
+        "id": "the-choice",
+        "conceptIds": [
+          "linear-relationship"
+        ]
+      },
+      {
+        "id": "watch-it-change",
+        "conceptIds": [
+          "rate-of-change"
+        ]
+      },
+      {
+        "id": "slope",
+        "conceptIds": [
+          "slope",
+          "y-intercept"
+        ]
+      },
+      {
+        "id": "worked-examples",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "linear-relationship"
+        ]
+      },
+      {
+        "id": "the-lab",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "rate-of-change",
+          "multiple-representations"
+        ]
+      },
+      {
+        "id": "explain",
+        "conceptIds": [
+          "slope",
+          "y-intercept"
+        ]
+      },
+      {
+        "id": "check-1",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "linear-relationship"
+        ]
+      },
+      {
+        "id": "the-transfer",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "rate-of-change"
+        ]
+      },
+      {
+        "id": "final-challenge",
+        "conceptIds": [
+          "linear-relationship",
+          "slope",
+          "y-intercept"
+        ]
+      },
+      {
+        "id": "look-back",
+        "conceptIds": [
+          "linear-relationship"
+        ]
+      },
+      {
+        "id": "next-mission",
+        "conceptIds": [
+          "linear-relationship"
+        ]
+      }
+    ]
+  },
+  {
     "id": "maya-tower-crew",
     "tasks": [
       {

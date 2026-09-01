@@ -18,6 +18,7 @@ import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInter
 const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
 import pizzaProject from "@/data/projects/pizza-fractions.json";
 import probProject from "@/data/projects/probability-claims-g7.json";
+import linearProject from "@/data/projects/linear-plans-g8.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
@@ -28,7 +29,7 @@ const onlyTask = params.get("task");
 // Accepts the lesson id (what staging's richer harness uses) or the short alias,
 // so the same URL works on both branches.
 const wanted = params.get("lesson");
-const project = wanted === "prob" || wanted === "probability-claims-g7" ? probProject : pizzaProject;
+const project = wanted === "prob" || wanted === "probability-claims-g7" ? probProject : wanted === "linear" || wanted === "linear-plans-g8" ? linearProject : pizzaProject;
 const PROJECT_ID = (project as { id: string }).id;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
