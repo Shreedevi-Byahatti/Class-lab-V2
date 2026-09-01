@@ -179,16 +179,19 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const cards = useMemo(() => {
       if (!matcher) return null;
       const { m, b, unit } = matcher;
-      const rows = (rate: number) => [0, 1, 2].map((x) => [String(x), `$${b + rate * x}`]);
+      const rows = (rate: number, start: number) => [0, 1, 2].map((x) => [String(x), `$${start + rate * x}`]);
       const mk = <T,>(right: T, wrong: T, i: number) =>
         (i + m) % 2 === 0 ? [{ v: right, correct: true }, { v: wrong, correct: false }]
                           : [{ v: wrong, correct: false }, { v: right, correct: true }];
       return {
-        table: mk(rows(m), rows(m - 1), 0),
+        /* one distractor per misconception: wrong START (table), wrong SIGN
+           (graph), swapped m and b (equation) — so both proving clues, the
+           matching rate AND the matching start, are genuinely tested */
+        table: mk(rows(m, b), rows(m, b + 1), 0),
         graph: mk({ m, b }, { m: -m, b }, 1),
         equation: mk(`y = ${m}x + ${b}`, `y = ${b}x + ${m}`, 2),
         mismatch: {
-          table: `Check the jumps in that table: it grows $${m - 1} each ${unit}. The story grows $${m}.`,
+          table: `Check ${unit} 0 in that table: it starts at $${b + 1}. The story starts at $${b}.`,
           graph: `That line falls as the ${unit}s pass. The story grows every ${unit}.`,
           equation: `y = ${b}x + ${m} starts at $${m} and grows $${b} each ${unit}. The numbers are swapped.`,
         } as Record<string, string>,
@@ -284,8 +287,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       const nextCi = ci + 1;
       setChallengeStart(line);
       if (nextCi >= challenges.length) {
-        if (matcher) setPhase({ round: 4, sub: "match" });
-        else setPhase({ round: 3, sub: "done", ci });
+        if (matcher) {
+          setPhase({ round: 4, sub: "match" });
+          setCoach({ text: `Round 4. A new story, new units: ${matcher.unit}s and dollars saved. Build its matching set.`, tone: "info" });
+        } else setPhase({ round: 3, sub: "done", ci });
       } else setPhase({ round: 3, sub: "predict", ci: nextCi });
     };
 
@@ -344,39 +349,53 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           <div style={{ position: "absolute", left: 24, top: 14, right: 24, display: "flex", alignItems: "center", gap: 10 }}>
             {roundChip(1, "Triangle")}
             {roundChip(2, "Same slope")}
-            {roundChip(3, `Controls${phase.round === 3 ? ` ${Math.min(ci + (phase.sub === "done" ? 1 : 0), challenges.length)}/${challenges.length}` : ""}`)}
+            {roundChip(3, "Controls")}
             {matcher && roundChip(4, "Matcher")}
             <div style={{ flex: 1 }} />
             <div data-testid="equation" style={{
               padding: "7px 18px", borderRadius: 12, background: "#fff", border: `1.5px solid ${PL.cardEdge}`,
               fontSize: 17, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
             }}>
-              {config.plan.label} · y = <span style={{ color: PL.m }}>{line.m}</span>x + <span style={{ color: PL.b }}>{line.b}</span>
+              {phase.round === 4
+                ? <>Round 4 · {matcher?.unit}s and dollars</>
+                : <>{phase.round === 3 && (line.m !== plan.m || line.b !== plan.b) ? "Your line" : config.plan.label} · y = <span style={{ color: PL.m }}>{line.m}</span>x + <span style={{ color: PL.b }}>{line.b}</span></>}
             </div>
           </div>
 
-          {/* graph panel */}
+          {/* graph panel (rounds 1-3); round 4 swaps it for the story spotlight,
+              so two relationships and two time units never share one screen */}
           <div style={{
             position: "absolute", left: 24, top: 64, width: 440, height: 644,
             background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, borderRadius: 18,
             boxShadow: "0 3px 14px rgba(30,41,59,0.06)",
           }} />
+          {phase.round === 4 && matcher && (
+            <div style={{ position: "absolute", left: 24, top: 64, width: 440, height: 644, borderRadius: 18, background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, zIndex: 2, padding: "28px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18 }}>
+              <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, color: PL.line }}>A NEW STORY</div>
+              <div style={{ fontSize: 24, fontWeight: 900, color: PL.ink, lineHeight: 1.35 }}>{matcher.story}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: PL.inkSoft, lineHeight: 1.5 }}>
+                x counts {matcher.unit}s. y is the dollars saved.
+              </div>
+              <div style={{ marginTop: "auto", background: PL.card, border: `1.5px solid ${PL.cardEdge}`, borderRadius: 14, padding: "14px 16px", fontSize: 14.5, fontWeight: 700, color: PL.inkSoft, lineHeight: 1.55 }}>
+                One story can be told four ways: words, a table, a graph and an equation.
+                Find the table, the graph and the equation that tell THIS story.
+              </div>
+            </div>
+          )}
           <svg width={DESIGN_W} height={DESIGN_H} viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} role="img" aria-label={`Graph of ${config.plan.label}`}>
             <Grid w={window_} />
             <text x={130} y={92} fontSize={13} fontWeight={800} fill={PL.inkSoft}>Cost ($)</text>
             <text x={(130 + 382) / 2} y={700} textAnchor="middle" fontSize={13} fontWeight={800} fill={PL.inkSoft}>Months</text>
-            {phase.round >= 3 && (
-              <text x={382} y={92} textAnchor="end" fontSize={12} fill={PL.inkFaint}>zoomed out</text>
-            )}
+
 
             {/* round 3: ghost (the challenge's start) under the live line */}
             {phase.round === 3 && (line.m !== challengeStart.m || line.b !== challengeStart.b) && (
               <g>
                 <LinePath l={challengeStart} w={window_} color={PL.ghost} width={3} dash="7 6" />
-                <line x1={140} y1={108} x2={168} y2={108} stroke={PL.ghost} strokeWidth={3} strokeDasharray="7 6" />
-                <text x={174} y={112} fontSize={12} fontWeight={800} fill={PL.inkSoft}>before</text>
-                <line x1={232} y1={108} x2={260} y2={108} stroke={PL.line} strokeWidth={3.5} />
-                <text x={266} y={112} fontSize={12} fontWeight={800} fill={PL.inkSoft}>now</text>
+                <line x1={236} y1={88} x2={264} y2={88} stroke={PL.ghost} strokeWidth={3} strokeDasharray="7 6" />
+                <text x={270} y={92} fontSize={12} fontWeight={800} fill={PL.inkSoft}>before</text>
+                <line x1={330} y1={88} x2={358} y2={88} stroke={PL.line} strokeWidth={3.5} />
+                <text x={364} y={92} fontSize={12} fontWeight={800} fill={PL.inkSoft}>now</text>
               </g>
             )}
             <LinePath l={phase.round >= 3 ? line : plan} w={window_} color={PL.line} />
@@ -494,7 +513,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   <Pill tone="line" big testId="to-round-3" onClick={() => {
                     setPhase({ round: 3, sub: "predict", ci: 0 });
                     setChallengeStart(line);
-                    setCoach({ text: "The graph zooms out so falling lines fit. The triangles rest here.", tone: "info" });
+                    setCoach({ text: "The graph zooms out so falling lines fit. Same squares, smaller: no angle changes.", tone: "info" });
                   }}>Round 3: take the controls →</Pill>
                 </div>
               </Card>
@@ -539,7 +558,24 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   ))}
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 18 }}>
+                {/* the live table: the same line, month by month — m IS the step */}
+                <div data-testid="live-table" style={{ marginTop: 14, background: PL.panel, border: `1.5px solid ${PL.cardEdge}`, borderRadius: 14, padding: "10px 14px", display: "flex", alignItems: "center", gap: 18 }}>
+                  <table style={{ borderCollapse: "collapse", fontSize: 14.5, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
+                    <tbody>
+                      <tr>
+                        <td style={{ padding: "2px 10px", color: PL.inkSoft, fontSize: 12, fontWeight: 900 }}>months</td>
+                        {[0, 1, 2, 3, 4].map((x) => <td key={x} style={{ padding: "2px 12px", borderLeft: `1px solid ${PL.cardEdge}`, textAlign: "right" }}>{x}</td>)}
+                      </tr>
+                      <tr>
+                        <td style={{ padding: "2px 10px", color: PL.inkSoft, fontSize: 12, fontWeight: 900 }}>y ($)</td>
+                        {[0, 1, 2, 3, 4].map((x) => <td key={x} style={{ padding: "2px 12px", borderLeft: `1px solid ${PL.cardEdge}`, borderTop: `1px solid ${PL.cardEdge}`, textAlign: "right" }}>{yAt(line, x)}</td>)}
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div style={{ fontSize: 13.5, fontWeight: 800, color: PL.m }}>step: {line.m >= 0 ? "+" : ""}{line.m} each month</div>
+                </div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14 }}>
                   {phase.sub === "play" && <Pill tone="line" big testId="check" onClick={check}>Check the line ✓</Pill>}
                   {phase.sub === "done" && !won && <Pill tone="good" big testId="finish" onClick={solve}>Finish the Lab ✓</Pill>}
                   {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Lab complete ✓</div>}
@@ -551,13 +587,14 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   {challenges.map((c, i) => {
                     const doneN = phase.sub === "done" ? challenges.length : ci;
                     const state = i < doneN ? "done" : i === ci && phase.sub !== "done" ? "now" : "todo";
+                    const CHIP_WORD: Record<string, string> = { steeper: "Steeper", shift: "Slide", falling: "Falling", flat: "Flat" };
                     return (
                       <div key={c.id} style={{
                         padding: "5px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
                         background: state === "done" ? PL.goodSoft : state === "now" ? PL.lineSoft : "#fff",
                         color: state === "done" ? PL.good : state === "now" ? PL.line : PL.inkFaint,
                         border: `1.5px solid ${state === "done" ? PL.good : state === "now" ? PL.line : PL.cardEdge}`,
-                      }}>{state === "done" ? "✓ " : ""}{i + 1} · {c.id}</div>
+                      }}>{state === "done" ? "✓ " : ""}{i + 1} · {CHIP_WORD[c.id]}</div>
                     );
                   })}
                 </div>
@@ -616,7 +653,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                             const gpx = (x: number) => pad + (x / 3) * (gw - 2 * pad);
                             const y0 = Math.max(0, Math.min(yMax, g.b)), y3 = Math.max(0, Math.min(yMax, g.m * 3 + g.b));
                             return (
-                              <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`line from ${g.b} ${g.m > 0 ? "rising" : "falling"}`}>
+                              <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`candidate graph ${i + 1}`}>
                                 <line x1={pad} y1={gh - pad} x2={gw - pad} y2={gh - pad} stroke={PL.axis} strokeWidth={1.2} />
                                 <line x1={pad} y1={pad} x2={pad} y2={gh - pad} stroke={PL.axis} strokeWidth={1.2} />
                                 <line x1={gpx(0)} y1={gpy(y0)} x2={gpx(g.m > 0 ? 3 : (g.b - y3) / -g.m > 3 ? 3 : (g.b) / -g.m)} y2={gpy(g.m > 0 ? y3 : 0)} stroke={PL.line} strokeWidth={2.6} strokeLinecap="round" />

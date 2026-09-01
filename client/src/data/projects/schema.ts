@@ -974,6 +974,10 @@ const LinearConfig = z
     /* The swapped-equation distractor (y = bx + m) must actually differ. */
     if (c.matcher) need(c.matcher.m !== c.matcher.b,
          "lab: matcher m and b must differ or the swapped equation is not a distractor", "matcher");
+    /* The board's m control clamps to [-2, 4] (linearEngine M_RANGE). A plan
+       already at the clamp makes the "steeper" challenge unwinnable. */
+    if (c.challenges.some((k) => k.id === "steeper"))
+      need(c.plan.m < 4, "lab: plan.m must be below 4 or the steeper challenge cannot be won", "plan");
   });
 
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {

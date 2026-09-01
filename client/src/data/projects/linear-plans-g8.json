@@ -190,7 +190,8 @@
               },
               {
                 "label": "$6",
-                "correct": true
+                "correct": true,
+                "feedback": "3 months at $2 per month = **$6 more**. A rate lets you scale forward without counting every row."
               },
               {
                 "label": "$3",
@@ -218,7 +219,7 @@
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 7,
       "instructions": "Name the rate as slope, test it with triangles, then build the whole rule.",
       "conceptIds": [
         "slope",
@@ -326,33 +327,15 @@
             "teacherNote": "If they say it is the same because it is the same line, ask for the numerical reason using rise and run."
           },
           {
-            "type": "question",
-            "commit": true,
-            "caption": "Line A starts higher but rises gently. Line B starts lower but rises steeply. Greater slope?",
-            "options": [
-              {
-                "label": "Line A, it is higher up"
-              },
-              {
-                "label": "Line B, it rises faster"
-              },
-              {
-                "label": "Same slope"
-              }
-            ],
-            "say": "Locked. The triangles are next.",
-            "teacherNote": "Many pick the higher line. Do not hint. The wrong answer IS the lesson, and the next beat shows the triangles."
-          },
-          {
             "type": "story",
             "figure": {
               "kind": "linearGraph",
               "equalAxis": true,
               "window": {
                 "x0": 0,
-                "x1": 4,
+                "x1": 6,
                 "y0": 0,
-                "y1": 17
+                "y1": 18
               },
               "xLabel": "x",
               "yLabel": "y",
@@ -373,8 +356,26 @@
                 }
               ]
             },
-            "caption": "**Line A starts higher. Line B climbs faster.** Same axes, so the angles tell the truth.",
+            "caption": "**Line A and Line B, on the same squares.** Look closely before you answer.",
             "teacherNote": "Do not resolve it here. The picture is evidence; the next slide asks for the verdict."
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "Two lines on the graph. Which one has the greater slope?",
+            "options": [
+              {
+                "label": "Line A"
+              },
+              {
+                "label": "Line B"
+              },
+              {
+                "label": "They are the same"
+              }
+            ],
+            "say": "Locked. The triangles are next.",
+            "teacherNote": "Many pick the higher line. Do not hint. The wrong answer IS the lesson, and the next beat shows the triangles."
           },
           {
             "type": "question",
@@ -393,7 +394,7 @@
                 "feedback": "Triangles are exactly how you decide it."
               },
               {
-                "label": "Line B: 3/1 beats 1/1",
+                "label": "Line B: 3/1 is greater than 1/1",
                 "correct": true,
                 "feedback": "Height is where a line IS. Slope is how fast it climbs."
               }
@@ -489,7 +490,8 @@
             "options": [
               {
                 "label": "No. The balance falls, but never below $0",
-                "correct": true
+                "correct": true,
+                "feedback": "A negative slope says the value is **falling**. This card falls from $50 to $0 and never goes below."
               },
               {
                 "label": "Yes, after week 5",
@@ -509,7 +511,7 @@
               "kind": "linearGraph",
               "window": {
                 "x0": 0,
-                "x1": 10,
+                "x1": 8,
                 "y0": 0,
                 "y1": 55
               },
@@ -535,7 +537,8 @@
               },
               {
                 "label": "10 weeks",
-                "correct": true
+                "correct": true,
+                "feedback": "$50 at $5 per week: 50 ÷ 5 = **10 weeks**."
               },
               {
                 "label": "45 weeks",
@@ -550,26 +553,27 @@
           },
           {
             "type": "question",
-            "caption": "y = 5x + 12. Which situation could this equation describe?",
+            "caption": "y = 5x + 12. A gym with a $12 fee then $5 a month, or a battery losing 5% an hour?",
             "options": [
               {
-                "label": "A phone losing 5% battery every hour",
-                "feedback": "A battery DECREASES. This equation increases by 5 each step."
+                "label": "The gym",
+                "correct": true,
+                "feedback": "A fee once, then a steady $5 each month: y = 5x + 12 fits it exactly."
               },
               {
-                "label": "Both situations fit",
-                "feedback": "Only one of them increases."
+                "label": "The battery",
+                "feedback": "A battery goes DOWN. This equation goes up by 5 each step."
               },
               {
-                "label": "A gym: a $12 joining fee, then $5 each month",
-                "correct": true
+                "label": "Both of them",
+                "feedback": "Only one of the two increases."
               },
               {
-                "label": "Neither situation fits",
-                "feedback": "One fits perfectly: fee first, steady cost after."
+                "label": "Neither of them",
+                "feedback": "One fits: a one-time fee, then a steady monthly cost."
               }
             ],
-            "reveal": "The 5 must be a steady **increase** and the 12 a **starting amount**. The gym fits; a draining battery needs a negative slope."
+            "reveal": "The 5 must be a steady **increase** and the 12 a **starting amount**. The gym fits; the battery needs a negative slope."
           },
           {
             "type": "question",
@@ -577,7 +581,7 @@
             "options": [
               {
                 "label": "Yes, a lower start means cheaper forever",
-                "feedback": "B starts lower AND grows faster. Both matter."
+                "feedback": "Start and growth are different properties. A faster grower can catch up."
               },
               {
                 "label": "Yes, because $2 is less than $10",
@@ -585,11 +589,12 @@
               },
               {
                 "label": "No, the higher start is always cheaper",
-                "feedback": "At 1 month, A costs $12 and B costs $6."
+                "feedback": "Paying more at the start is not the same as paying more forever."
               },
               {
                 "label": "Not always. A faster-growing plan can be overtaken",
-                "correct": true
+                "correct": true,
+                "feedback": "A lower start and a faster growth rate are **separate properties**, and Plan B has both. What happens over time comes later."
               }
             ],
             "reveal": "A lower start and a faster growth rate are **separate properties**, and Plan B has both. What happens over time comes later.",
@@ -600,7 +605,7 @@
     },
     {
       "id": "the-lab",
-      "title": "The Lab: pull the line apart",
+      "title": "The Lab: take the controls",
       "stepType": "guided",
       "stageType": "linear",
       "track": "core",
@@ -652,7 +657,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "The Lab. Plan A's line is yours to pull apart.",
+            "caption": "The Lab. Plan A's line is yours to change.",
             "say": "First with triangles, then with the controls themselves.",
             "teacherNote": "Predict, manipulate, explain, every stage. This is the hero of the lesson; never cut it. If a student moves the wrong control, the board shows before and after together instead of marking it wrong."
           },
@@ -706,7 +711,8 @@
             "options": [
               {
                 "label": "The step between rows got bigger",
-                "correct": true
+                "correct": true,
+                "feedback": "m sets the **step size**: a steeper line and a bigger jump between rows are the same fact."
               },
               {
                 "label": "The starting value got bigger",
@@ -724,6 +730,43 @@
             "reveal": "m sets the **step size**: a steeper line and a bigger jump between rows are the same fact."
           },
           {
+            "type": "story",
+            "figure": {
+              "kind": "linearGraph",
+              "equalAxis": true,
+              "window": {
+                "x0": 0,
+                "x1": 7,
+                "y0": 10,
+                "y1": 24
+              },
+              "xLabel": "Months",
+              "yLabel": "Cost ($)",
+              "lines": [
+                {
+                  "m": 2,
+                  "b": 10,
+                  "tone": "plan",
+                  "label": "Plan A"
+                }
+              ],
+              "triangles": [
+                {
+                  "line": 0,
+                  "x1": 1,
+                  "x2": 2
+                },
+                {
+                  "line": 0,
+                  "x1": 3,
+                  "x2": 6
+                }
+              ]
+            },
+            "caption": "**Your evidence from the Lab, recalled.** Two triangles, one line.",
+            "teacherNote": "These stand in for the pairs the student picked. Ask them to name their own two pairs before the next question."
+          },
+          {
             "type": "question",
             "caption": "Two different point pairs gave the same slope. Why?",
             "options": [
@@ -733,7 +776,8 @@
               },
               {
                 "label": "The triangles scale together, so rise over run holds",
-                "correct": true
+                "correct": true,
+                "feedback": "Every triangle on the line is a scaled copy of every other, so **rise over run never changes**. Slope belongs to the line, not to the points you picked."
               },
               {
                 "label": "Both pairs were close together",
@@ -760,7 +804,8 @@
               },
               {
                 "label": "b moves the line; m tilts it. They are independent",
-                "correct": true
+                "correct": true,
+                "feedback": "**m and b never do each other's jobs.** One tilts, one slides. That is why Challenge 2 was possible at all."
               },
               {
                 "label": "Steepness needs both m and b",
@@ -768,7 +813,31 @@
               }
             ],
             "reveal": "**m and b never do each other's jobs.** One tilts, one slides. That is why Challenge 2 was possible at all.",
-            "teacherNote": "If a student swaps m and b, replay one m-only and one b-only change on the board rather than re-explaining definitions."
+            "teacherNote": "If a student swaps m and b, replay one m-only and one b-only change on the board rather than re-explaining definitions.",
+            "figure": {
+              "kind": "linearGraph",
+              "window": {
+                "x0": 0,
+                "x1": 8,
+                "y0": 0,
+                "y1": 32
+              },
+              "lines": [
+                {
+                  "m": 2,
+                  "b": 10,
+                  "tone": "ghost",
+                  "dash": true,
+                  "label": "before"
+                },
+                {
+                  "m": 2,
+                  "b": 16,
+                  "tone": "plan",
+                  "label": "after"
+                }
+              ]
+            }
           }
         ]
       }
@@ -818,7 +887,8 @@
               },
               {
                 "label": "$4 is the rate per hour; $12 is the start at x = 0",
-                "correct": true
+                "correct": true,
+                "feedback": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
               }
             ],
             "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
@@ -829,7 +899,8 @@
             "options": [
               {
                 "label": "y = 6x + 15",
-                "correct": true
+                "correct": true,
+                "feedback": "Rate on the x, start on its own: **y = 6x + 15**. When in doubt, test the equation at one month, then two."
               },
               {
                 "label": "y = 15x + 6",
@@ -856,7 +927,7 @@
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "instructions": "Nobody tells you the rate or the start. Work both out from two facts.",
       "conceptIds": [
         "slope",
@@ -910,7 +981,8 @@
               },
               {
                 "label": "$6 per month",
-                "correct": true
+                "correct": true,
+                "feedback": "Change in y over change in x: (52 - 28) ÷ (6 - 2) = 24 ÷ 4 = **$6 per month**."
               },
               {
                 "label": "$12 per month",
@@ -938,7 +1010,8 @@
               },
               {
                 "label": "$16",
-                "correct": true
+                "correct": true,
+                "feedback": "Walk back from a known point: 28 - 6(2) = **$16** at x = 0."
               },
               {
                 "label": "$10",
@@ -965,7 +1038,8 @@
               },
               {
                 "label": "y = 6x + 16",
-                "correct": true
+                "correct": true,
+                "feedback": "**y = 6x + 16**, x in months, y in dollars. Check both facts: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
               }
             ],
             "reveal": "**y = 6x + 16**, x in months, y in dollars. Check both facts: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
@@ -1025,7 +1099,8 @@
             "options": [
               {
                 "label": "y = 2x + 10",
-                "correct": true
+                "correct": true,
+                "feedback": "Rate on the x, start alone: **y = 2x + 10**."
               },
               {
                 "label": "y = 10x + 2",
@@ -1048,11 +1123,12 @@
             "options": [
               {
                 "label": "y = 2x + 4",
-                "feedback": "That is Plan B's numbers in each other's places."
+                "feedback": "**y = 4x + 2.** Now compare the two models."
               },
               {
                 "label": "y = 4x + 2",
-                "correct": true
+                "correct": true,
+                "feedback": "**y = 4x + 2.** Now the two models can argue it out."
               },
               {
                 "label": "y = 4x - 2",
@@ -1063,7 +1139,7 @@
                 "feedback": "Rates and fees never merge into one number."
               }
             ],
-            "reveal": "**y = 4x + 2.** Now the two models can argue it out."
+            "reveal": "**y = 4x + 2.** Now compare the two models."
           },
           {
             "type": "question",
@@ -1071,7 +1147,7 @@
             "options": [
               {
                 "label": "A starts cheaper; B grows faster",
-                "feedback": "A starts at $10, B at $2."
+                "feedback": "Start lives in **b**: $2 is lower than $10. Growth lives in **m**: $4 is faster than $2. Plan B takes both."
               },
               {
                 "label": "B starts cheaper; A grows faster",
@@ -1079,14 +1155,15 @@
               },
               {
                 "label": "B starts cheaper AND B grows faster",
-                "correct": true
+                "correct": true,
+                "feedback": "Start lives in **b**: $2 beats $10. Growth lives in **m**: $4 beats $2. Plan B takes both."
               },
               {
                 "label": "A takes both",
                 "feedback": "Check b and m for both plans."
               }
             ],
-            "reveal": "Start lives in **b**: $2 beats $10. Growth lives in **m**: $4 beats $2. Plan B takes both."
+            "reveal": "Start lives in **b**: $2 is lower than $10. Growth lives in **m**: $4 is faster than $2. Plan B takes both."
           },
           {
             "type": "question",
@@ -1094,7 +1171,7 @@
             "options": [
               {
                 "label": "A wins both times",
-                "feedback": "At 1 month, A costs $12 and B costs $6."
+                "feedback": "At 1 month B costs **$6** and A costs $12. At 10 months A costs **$30** and B costs $42. Both answers are true."
               },
               {
                 "label": "B wins both times",
@@ -1106,10 +1183,11 @@
               },
               {
                 "label": "B at 1 month, then A at 10 months",
-                "correct": true
+                "correct": true,
+                "feedback": "At 1 month: B's **$6** beats A's $12. At 10 months: A's **$30** beats B's $42. Both answers are true."
               }
             ],
-            "reveal": "At 1 month: B's **$6** beats A's $12. At 10 months: A's **$30** beats B's $42. Both answers are true."
+            "reveal": "At 1 month B costs **$6** and A costs $12. At 10 months A costs **$30** and B costs $42. Both answers are true."
           },
           {
             "type": "question",
@@ -1117,7 +1195,8 @@
             "options": [
               {
                 "label": "B starts lower but grows faster, so A overtakes in time",
-                "correct": true
+                "correct": true,
+                "feedback": "Different starts AND different rates: a faster-growing plan can be overtaken by a slower one. **When** exactly is a question this lesson leaves open."
               },
               {
                 "label": "One of the two answers must be wrong",
@@ -1165,7 +1244,8 @@
               },
               {
                 "label": "Short time: Plan B. Long time: Plan A. It depends",
-                "correct": true
+                "correct": true,
+                "feedback": "A recommendation without a **duration** is incomplete. Slope and starting value answer different halves of the question; time decides between them."
               },
               {
                 "label": "Plan A is simply better",
@@ -1208,7 +1288,7 @@
               "fromBeat": 1,
               "prefix": "In the first minute you chose:"
             },
-            "caption": "Knowing what you know now, would you still choose it?",
+            "caption": "Knowing what you know now, would you still choose it? There is no wrong answer here.",
             "options": [
               {
                 "label": "Same choice, and now I can defend it with m and b"
@@ -1263,6 +1343,7 @@
                 "Read slope from any two points",
                 "Tell m from b, and use both",
                 "Build y = mx + b from a real situation",
+                "Match a story, a table, a graph and an equation",
                 "Compare two models over time"
               ]
             },

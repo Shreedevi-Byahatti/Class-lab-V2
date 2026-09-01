@@ -25,8 +25,11 @@ const PLAN = "#4f46e5", ALT = "#0e9488", M_COL = "#d97706", B_COL = "#2563eb", G
 
 function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) {
   const [fee, setFee] = useState(false);
-  const [seenBoth, setSeenBoth] = useState(false);
   const [presses, setPresses] = useState(0);
+  // ask -> answered: the SAME RATE / DIFFERENT START labels appear only after
+  // the child has answered (storyboard S3), never as a free banner
+  const [answered, setAnswered] = useState<string | null>(null);
+  const seenBoth = presses >= 2;
 
   // No triangle here and parallelism survives any axis scaling, so the axes
   // compress independently: a wide, short plot that fits the slide card.
@@ -39,11 +42,17 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
   const py = (y: number) => MT + plotH - y * sy;
 
   const toggle = () => {
-    const n = presses + 1;
-    setPresses(n);
+    setPresses((n) => n + 1);
     setFee((f) => !f);
     playDing();
-    if (n >= 2 && !seenBoth) { setSeenBoth(true); onDone(); }
+  };
+
+  const answer = (pick: string) => {
+    if (answered) return;
+    setAnswered(pick);
+    setFee(true); // end on Plan A, the line the step is about
+    playDing();
+    onDone();
   };
 
   return (
@@ -65,6 +74,8 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
           </g>
         ))}
         <rect x={ML} y={MT} width={plotW} height={plotH} fill="none" stroke="#94a3b8" strokeWidth={1.4} rx={2} />
+        <text x={ML} y={MT - 3} fontSize={11} fontWeight={700} fill={INK_SOFT}>Cost ($)</text>
+        <text x={ML + plotW / 2} y={H - 4} textAnchor="middle" fontSize={11} fontWeight={700} fill={INK_SOFT}>Months</text>
         {/* the no-fee line stays as a reference */}
         <line x1={px(0)} y1={py(0)} x2={px(8)} y2={py(16)} stroke={ALT} strokeWidth={2.4} strokeDasharray={fee ? "6 5" : undefined} />
         <text x={px(8) - 4} y={py(16) + (fee ? 16 : -8)} textAnchor="end" fontSize={12} fontWeight={800} fill={ALT}>y = 2x</text>
@@ -75,21 +86,40 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
         </g>
       </svg>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 8, flexWrap: "wrap" }}>
-        <button type="button" onClick={toggle} style={{
-          background: PLAN, color: "#fff", border: "none", borderRadius: 999,
-          padding: "10px 22px", fontSize: 15, fontWeight: 800, cursor: "pointer",
-        }}>
-          {fee ? "Remove the $10 fee" : "Add the $10 fee"}
-        </button>
-        {presses > 0 && (
-          <div style={{ fontSize: 13.5, fontWeight: 800, color: INK_SOFT }}>
-            Rate: <span style={{ color: M_COL }}>same</span> · Start: <span style={{ color: B_COL }}>{fee ? "$10" : "$0"}</span>
-          </div>
+        {!answered && (
+          <button type="button" onClick={toggle} style={{
+            background: PLAN, color: "#fff", border: "none", borderRadius: 999,
+            padding: "10px 22px", fontSize: 15, fontWeight: 800, cursor: "pointer",
+          }}>
+            {fee ? "Remove the $10 fee" : "Add the $10 fee"}
+          </button>
         )}
       </div>
-      {seenBoth && (
-        <div style={{ textAlign: "center", fontSize: 13.5, fontWeight: 800, color: GOOD, marginTop: 6 }}>
-          The line slides. It never tilts. ✓
+      {seenBoth && !answered && (
+        <div style={{ textAlign: "center", marginTop: 10 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 800, color: INK }}>You saw the fee come and go. What did it change?</div>
+          <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+            {["How fast the cost grows", "Where the cost starts", "Both of them"].map((t) => (
+              <button key={t} type="button" onClick={() => answer(t)} style={{
+                background: "#fff", color: INK, border: `2px solid ${EDGE}`, borderRadius: 999,
+                padding: "8px 16px", fontSize: 13.5, fontWeight: 800, cursor: "pointer",
+              }}>{t}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      {answered && (
+        <div style={{ textAlign: "center", marginTop: 10 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 900 }}>
+            <span style={{ color: M_COL }}>SAME RATE</span>
+            <span style={{ color: INK_SOFT }}> · </span>
+            <span style={{ color: B_COL }}>DIFFERENT START</span>
+          </div>
+          <div style={{ fontSize: 13.5, fontWeight: 800, color: answered === "Where the cost starts" ? GOOD : INK_SOFT, marginTop: 4 }}>
+            {answered === "Where the cost starts"
+              ? "Right: the whole line slid up by $10. The tilt never changed."
+              : "Look again: the whole line slid up by $10. The tilt never changed."}
+          </div>
         </div>
       )}
     </div>
@@ -109,10 +139,16 @@ function BuildRulePanel({ onDone }: { onDone: () => void; projectId?: string }) 
   const used = (n: number) => rate === n || start === n;
 
   const place = (slot: "rate" | "start") => {
-    if (held == null || solved) return;
+    if (solved) return;
+    if (held == null) {
+      // empty hand on a filled slot: take the chip back out
+      if (slot === "rate" && rate != null) { setRate(null); setNote("Chip returned. Tap a number, then a slot."); }
+      if (slot === "start" && start != null) { setStart(null); setNote("Chip returned. Tap a number, then a slot."); }
+      return;
+    }
     if (slot === "rate") setRate(held); else setStart(held);
     setHeld(null);
-    setNote("Tap Check when both slots are filled.");
+    setNote("Tap Check when both slots are filled. Tap a filled slot to take its chip back.");
   };
 
   const check = () => {
@@ -120,7 +156,7 @@ function BuildRulePanel({ onDone }: { onDone: () => void; projectId?: string }) 
     if (rate === 2 && start === 10) {
       setSolved(true);
       playDing();
-      setNote("y = 2x + 10. The repeating $2 rides with x. The one-time $10 stands alone. ✓");
+      setNote("y = 2x + 10. The repeating $2 goes with x. The one-time $10 stays on its own. ✓");
       onDone();
       return;
     }

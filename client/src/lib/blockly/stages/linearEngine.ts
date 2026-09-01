@@ -56,7 +56,10 @@ export const yAt = (l: Line, x: number) => l.m * x + l.b;
 export type Window = { x0: number; x1: number; y0: number; y1: number; xScale: number; yScale: number };
 
 export const TRIANGLE_WINDOW: Window = { x0: 0, x1: 12, y0: 8, y1: 34, xScale: 21, yScale: 21 };
-export const CONTROL_WINDOW: Window = { x0: 0, x1: 12, y0: -12, y1: 38, xScale: 21, yScale: 546 / 50 };
+/* Round 3 compares steepness (ghost against live), so it stays EQUAL-AXIS too:
+ * a smaller px-per-unit zooms out without changing any angle. y dips just far
+ * enough below zero for a falling line to read as falling. */
+export const CONTROL_WINDOW: Window = { x0: 0, x1: 12, y0: -6, y1: 36, xScale: 13, yScale: 13 };
 
 /** Plot-area anchor in the 1200x720 design space (left edge, bottom edge). */
 export const PLOT = { left: 130, bottom: 652 } as const;
@@ -126,6 +129,8 @@ export function gradeChallenge(id: ChallengeId, start: Line, now: Line): Verdict
         return { pass: false, note: `The line slid from ${money(start.b)} to ${money(now.b)} without tilting. That is ${B_GLYPH} b's job. Steeper needs ${M_GLYPH} m.` };
       if (Math.abs(now.m) > Math.abs(start.m) && db)
         return { pass: false, note: `Steeper, yes. But the start also moved, ${money(start.b)} to ${money(now.b)}. Put ${B_GLYPH} b back to ${start.b}.` };
+      if (dm && Math.abs(now.m) === Math.abs(start.m))
+        return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: the change is the same size, only the direction flipped. Steeper means further from 0.` };
       return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: the change per month got smaller. Steeper means further from 0.` };
     }
     case "shift": {
