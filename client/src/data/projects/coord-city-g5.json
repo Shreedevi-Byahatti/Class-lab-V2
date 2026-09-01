@@ -1,0 +1,837 @@
+{
+  "id": "coord-city-g5",
+  "title": "Meet Me Here",
+  "subtitle": "Use a grid to say exactly where a place is, then plot, read and use points on a city map.",
+  "thumbnail": "/coord/g5-hero.jpg",
+  "ageBand": "5",
+  "stage": "coord",
+  "sidebarMode": "stepFocus",
+  "estimatedMinutes": 30,
+  "focusMode": true,
+  "railCollapsible": true,
+  "outcomes": {
+    "skills": [
+      "Find the origin and the two axes",
+      "Plot a point from two numbers",
+      "Read a point's coordinates",
+      "Answer a question from a map"
+    ],
+    "concepts": [
+      "The coordinate plane",
+      "Ordered pairs (x, y)"
+    ],
+    "tools": [
+      "Coordinate grid"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "finding-a-place",
+      "title": "Section 1 · Finding a place",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Meet the problem: one number cannot say where a place is.",
+      "theory": {
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Somebody has to find this address. 📍",
+            "say": "Nia the courier has a parcel and one line of instructions. Wrong instructions, wrong door.",
+            "image": "/coord/g5-finding-a-place.jpg",
+            "imageDescription": "Nia the courier holds a parcel and one line of instructions, working out which door on a sunny grid street."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn 🎯",
+              "diagram": "coord-plot",
+              "text": "A grid gives every corner on a map its own pair of numbers.",
+              "points": [
+                "Across first, then up",
+                "Two numbers name one exact place"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Your friend texts **\"meet me at 3\"**. Can you find them?",
+            "say": "Read the message. Is there enough there to walk to one exact place?",
+            "options": [
+              {
+                "label": "No, \"3\" could mean 3 across or 3 up",
+                "correct": true,
+                "feedback": "Exactly. One number cannot say a place."
+              },
+              {
+                "label": "Yes, walk 3 blocks east",
+                "feedback": "East is a guess, nothing in the message says east.",
+                "misconception": "assumes a direction the message never gives"
+              },
+              {
+                "label": "Yes, walk 3 blocks north",
+                "feedback": "North is a guess too. The message does not choose.",
+                "misconception": "assumes a direction the message never gives"
+              },
+              {
+                "label": "Yes, walk 3 blocks in any direction",
+                "feedback": "Any direction lands you somewhere different each time.",
+                "misconception": "treats one number as enough for a place"
+              }
+            ],
+            "reveal": "One number only says how far along ONE line. A place needs two: how far across, and how far up.",
+            "teacherNote": "Let them argue before you reveal it. The message is broken, not the friend."
+          }
+        ],
+        "title": "Section 1 · Finding a place",
+        "body": "One number cannot say where a place is."
+      }
+    },
+    {
+      "id": "two-number-lines",
+      "title": "The two lines",
+      "stepType": "guided",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Tap the across line (the x-axis).",
+      "stageConfig": {
+        "mode": "solve",
+        "quadrants": 1,
+        "simpleClues": true,
+        "helperLines": true,
+        "targets": [
+          {
+            "x": 4,
+            "y": 0,
+            "key": "compass",
+            "clue": "Warm-up: tap the corner 4 blocks along the bottom road, still on the across line, that is (4, 0)."
+          }
+        ]
+      },
+      "conceptIds": [
+        "coordinate-plane"
+      ],
+      "introducesConcept": "coordinate-plane",
+      "teacherNote": "ANSWER: (4, 0). The point sits ON the x-axis, which is the idea, one number has fixed how far across, and up is still zero.",
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A map is two number lines 📏",
+              "diagram": "coord-axes",
+              "text": "One line runs **across** the bottom: the **x-axis**. One runs **up** the side: the **y-axis**.",
+              "points": [
+                "Across line = **x-axis**",
+                "Up line = **y-axis**"
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One number names a whole line 📐",
+              "diagram": "coord-line",
+              "text": "Say only \"4\" and you name a whole street. To pick ONE corner you still need the second number.",
+              "points": [
+                "\"4\" alone = a whole line",
+                "(4, 0) = one exact corner on it"
+              ]
+            }
+          }
+        ],
+        "title": "The two lines",
+        "body": "A map is two number lines that cross."
+      }
+    },
+    {
+      "id": "origin-and-first-point",
+      "title": "Where the lines cross",
+      "stepType": "guided",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Plot the café at (3, 2), across 3, then up 2.",
+      "stageConfig": {
+        "mode": "solve",
+        "quadrants": 1,
+        "simpleClues": true,
+        "helperLines": true,
+        "targets": [
+          {
+            "x": 3,
+            "y": 2,
+            "key": "coins"
+          }
+        ]
+      },
+      "conceptIds": [
+        "coordinate-plane",
+        "ordered-pairs"
+      ],
+      "introducesConcept": "ordered-pairs",
+      "teacherNote": "ANSWER: (3, 2). If a child taps (2, 3) the board says so by name, that swap is the error this whole lesson is built around.",
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Where they cross is **(0, 0)** 🎯",
+              "diagram": "coord-origin",
+              "text": "The x-axis and the y-axis meet at the **origin**. Every reference counts from there.",
+              "points": [
+                "The origin is written **(0, 0)**",
+                "Zero across, zero up"
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Example: the café at (3, 2)",
+              "diagram": "coord-plot",
+              "text": "Go **across 3**, then **up 2**. Together they make an **ordered pair**: (3, 2).",
+              "points": [
+                "First number = across (**x**)",
+                "Second number = up (**y**)"
+              ]
+            }
+          }
+        ],
+        "title": "Where the lines cross",
+        "body": "Across first, then up, that pair is an address."
+      }
+    },
+    {
+      "id": "read-it-back",
+      "title": "Read it back",
+      "stepType": "practice",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Find the library at (6, 4).",
+      "stageConfig": {
+        "mode": "solve",
+        "quadrants": 1,
+        "simpleClues": true,
+        "helperLines": true,
+        "targets": [
+          {
+            "x": 6,
+            "y": 4,
+            "key": "gem"
+          }
+        ]
+      },
+      "conceptIds": [
+        "ordered-pairs"
+      ],
+      "teacherNote": "ANSWER: (6, 4). Ask a child to say aloud how they counted, across first, then up, before they tap.",
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Reading a point 🔎",
+              "diagram": "coord-read",
+              "text": "Drop **down** to the x-axis for the first number. Slide **across** to the y-axis for the second.",
+              "points": [
+                "Down to the x-axis → the across number",
+                "Across to the y-axis → the up number"
+              ]
+            }
+          }
+        ],
+        "title": "Read it back",
+        "body": "Read a marked point back as its two numbers."
+      }
+    },
+    {
+      "id": "map-check",
+      "title": "Map Check · Read the grid",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Four quick questions on the grid.",
+      "theory": {
+        "beats": [
+          {
+            "type": "story",
+            "caption": "🔍 Map Check!",
+            "say": "Four quick questions about reading the grid.",
+            "image": "/coord/g5-onb-2.jpg",
+            "imageDescription": "Nia over the sunny grid city — the whole map to read."
+          },
+          {
+            "type": "question",
+            "caption": "What are the coordinates of the **origin**?",
+            "say": "Where do the two lines cross?",
+            "options": [
+              {
+                "label": "(0, 0)",
+                "correct": true,
+                "feedback": "The origin is where the two lines cross, before you move at all."
+              },
+              {
+                "label": "(1, 1)",
+                "feedback": "That is one across and one up, you have already moved.",
+                "misconception": "counts from one instead of zero"
+              },
+              {
+                "label": "(0, 1)",
+                "feedback": "That is one block up the y-axis.",
+                "misconception": "confuses a point on an axis with the origin"
+              },
+              {
+                "label": "(1, 0)",
+                "feedback": "That is one block along the x-axis.",
+                "misconception": "confuses a point on an axis with the origin"
+              }
+            ],
+            "reveal": "The origin is where the x-axis and the y-axis cross: (0, 0)."
+          },
+          {
+            "type": "question",
+            "caption": "Which line is the **y-axis**?",
+            "say": "One runs across, one runs up. Which is which?",
+            "options": [
+              {
+                "label": "The up line",
+                "correct": true,
+                "feedback": "Yes, y for the up line."
+              },
+              {
+                "label": "The across line",
+                "feedback": "That is the x-axis.",
+                "misconception": "swaps the two axis names"
+              },
+              {
+                "label": "Both of them",
+                "feedback": "They have different names because they do different jobs.",
+                "misconception": "does not separate the two axes"
+              },
+              {
+                "label": "Neither",
+                "feedback": "Every grid has both.",
+                "misconception": "does not separate the two axes"
+              }
+            ],
+            "reveal": "The x-axis runs across. The y-axis runs up."
+          },
+          {
+            "type": "question",
+            "caption": "A point is **2 across and 7 up**. How is it written?",
+            "say": "Which number goes first?",
+            "options": [
+              {
+                "label": "(2, 7)",
+                "correct": true,
+                "feedback": "Across first, then up."
+              },
+              {
+                "label": "(7, 2)",
+                "feedback": "That is 7 across and 2 up, a different corner.",
+                "misconception": "reverses the ordered pair"
+              },
+              {
+                "label": "2 and 7",
+                "feedback": "Coordinates are written as a pair in brackets.",
+                "misconception": "does not use ordered-pair notation"
+              },
+              {
+                "label": "(2 + 7)",
+                "feedback": "They are not added, they are two separate directions.",
+                "misconception": "adds the coordinates"
+              }
+            ],
+            "reveal": "Across first, then up: (2, 7)."
+          },
+          {
+            "type": "question",
+            "caption": "In **(5, 2)**, what does the **5** tell you?",
+            "say": "Which direction does the first number measure?",
+            "options": [
+              {
+                "label": "How far **across**",
+                "correct": true,
+                "feedback": "Yes, the first number is always the x-coordinate."
+              },
+              {
+                "label": "How far **up**",
+                "feedback": "That is the second number.",
+                "misconception": "reverses the ordered pair"
+              },
+              {
+                "label": "How many blocks in total",
+                "feedback": "They are not added together.",
+                "misconception": "adds the coordinates"
+              },
+              {
+                "label": "Which street is longer",
+                "feedback": "Coordinates give position, not length.",
+                "misconception": "reads coordinates as a measurement of size"
+              }
+            ],
+            "reveal": "The first number is always the across number, the x-coordinate."
+          }
+        ],
+        "title": "Map Check · Read the grid",
+        "body": "Check what you can read off the grid."
+      }
+    },
+    {
+      "id": "getting-it-wrong",
+      "title": "Section 2 · Getting it wrong",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "See what happens when the two numbers are read the wrong way round.",
+      "theory": {
+        "beats": [
+          {
+            "type": "story",
+            "caption": "The parcel went to the wrong house. 📦",
+            "say": "Same city, same grid, one wrong delivery. The address was right. The reading was not.",
+            "image": "/coord/g5-getting-it-wrong.jpg",
+            "imageDescription": "Nia has knocked at the wrong house after swapping the two numbers; the correct house glows a block away."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn 🎯",
+              "text": "Swap the two numbers and you land somewhere completely different.",
+              "points": [
+                "(5, 3) and (3, 5) are two different places",
+                "Order is part of the address"
+              ],
+              "diagram": "coord-order"
+            }
+          }
+        ],
+        "title": "Section 2 · Getting it wrong",
+        "body": "Swap the numbers and you land somewhere else."
+      }
+    },
+    {
+      "id": "catch-the-mistake",
+      "title": "Catch the mistake",
+      "stepType": "guided",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Work out why the parcel went to the wrong corner.",
+      "conceptIds": [
+        "ordered-pairs"
+      ],
+      "teacherNote": "The core error of the lesson. Put both points on the board and ask which street each one is on before you take answers.",
+      "theory": {
+        "beats": [
+          {
+            "type": "story",
+            "caption": "😬 Address (5, 3). Delivered to (3, 5).",
+            "say": "Nia read the second number first. Look at where each one lands.",
+            "image": "/coord/g5-catch-the-mistake.jpg",
+            "imageDescription": "Nia crouches over her city map, tracing across then up, double-checking the two numbers before she knocks."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "(5, 3) is not (3, 5)",
+              "diagram": "coord-order",
+              "text": "(5, 3) is **across 5, up 3**. (3, 5) is **across 3, up 5**. Two different corners of the city.",
+              "points": [
+                "Same two digits, different order",
+                "Different order = different place"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Why did the parcel go wrong?",
+            "say": "Both numbers were right. What was not?",
+            "options": [
+              {
+                "label": "The two numbers were read in the wrong order",
+                "correct": true,
+                "feedback": "Yes, order is part of the address."
+              },
+              {
+                "label": "The numbers were too big",
+                "feedback": "Both are on the map; size was not the problem.",
+                "misconception": "blames the size of the numbers"
+              },
+              {
+                "label": "The map was upside down",
+                "feedback": "The map was fine, the reading was not.",
+                "misconception": "blames the map"
+              },
+              {
+                "label": "5 and 3 mean the same thing",
+                "feedback": "They are different numbers and different distances.",
+                "misconception": "treats the two coordinates as interchangeable"
+              }
+            ],
+            "reveal": "(5, 3) means across 5, then up 3. Read the other way it lands on a different street entirely. The order is part of the address."
+          }
+        ],
+        "title": "Catch the mistake",
+        "body": "Find the driver's error."
+      }
+    },
+    {
+      "id": "finish-the-park",
+      "title": "Finish the park",
+      "stepType": "practice",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Two opposite corners of the park are marked. Work out the other two and plot them.",
+      "stageConfig": {
+        "mode": "solve",
+        "quadrants": 1,
+        "helperLines": true,
+        "targets": [
+          {
+            "x": 6,
+            "y": 2,
+            "key": "key",
+            "clue": "The park is a rectangle. Two opposite corners are (2, 2) and (6, 5). Plot the corner that is level with (2, 2) but as far across as (6, 5)."
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "key": "crown",
+            "clue": "Now the last corner: as far across as (2, 2), and as high up as (6, 5)."
+          }
+        ]
+      },
+      "conceptIds": [
+        "ordered-pairs",
+        "coordinate-plane"
+      ],
+      "teacherNote": "ANSWERS: (6, 2) then (2, 5). The coordinates are NOT given, each missing corner reuses one across number and one up number from the two that are.",
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A rectangle's corners share numbers 🟩",
+              "text": "Opposite corners hold every number you need. Each missing corner takes its **across** from one, its **up** from the other.",
+              "points": [
+                "(2, 2) and (6, 5) are given",
+                "The others must be (6, 2) and (2, 5)"
+              ],
+              "diagram": "coord-rect"
+            }
+          }
+        ],
+        "title": "Finish the park",
+        "body": "Work out the corners nobody gave you."
+      }
+    },
+    {
+      "id": "delivery-run",
+      "title": "The delivery run",
+      "stepType": "practice",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Plot the three stops in order: depot (1, 1), school (1, 4), clinic (5, 4).",
+      "stageConfig": {
+        "mode": "solve",
+        "quadrants": 1,
+        "helperLines": true,
+        "targets": [
+          {
+            "x": 1,
+            "y": 1,
+            "key": "chest",
+            "clue": "Stop 1, the depot at (1, 1)."
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "key": "compass",
+            "clue": "Stop 2, the Post Office at (1, 4)."
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "key": "gem",
+            "clue": "Stop 3, the Library at (5, 4)."
+          }
+        ]
+      },
+      "conceptIds": [
+        "ordered-pairs"
+      ],
+      "teacherNote": "ANSWERS in order: (1,1), (1,4), (5,4). Then ask the class the run's length: 3 blocks up plus 4 across = 7 blocks. That question is the 5.G.A.2 'interpret in context' half.",
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A route is a list of points 🚚",
+              "text": "Each stop is one ordered pair. Plot them in order and the route draws itself.",
+              "points": [
+                "Three stops = three ordered pairs"
+              ],
+              "diagram": "coord-route"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Reading the route",
+              "text": "From (1, 1) to (1, 4) the **across** number never changes, so that leg runs straight up the same street.",
+              "points": [
+                "Same first number = a street running up",
+                "Same second number = a street running across"
+              ],
+              "diagram": "coord-route"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "The whole run: depot (1, 1) → school (1, 4) → clinic (5, 4). How many blocks?",
+            "say": "Count the first leg, then the second, then add them.",
+            "options": [
+              {
+                "label": "7 blocks",
+                "correct": true,
+                "feedback": "3 blocks up, then 4 across. 3 + 4 = 7."
+              },
+              {
+                "label": "4 blocks",
+                "feedback": "That is only the second leg. Add the first one too.",
+                "misconception": "counts one leg only"
+              },
+              {
+                "label": "3 blocks",
+                "feedback": "That is only the first leg. Add the second one too.",
+                "misconception": "counts one leg only"
+              },
+              {
+                "label": "12 blocks",
+                "feedback": "That multiplies the legs instead of adding them.",
+                "misconception": "multiplies instead of adding"
+              }
+            ],
+            "reveal": "Depot to school is 3 blocks up. School to clinic is 4 blocks across. The run is 3 + 4 = 7 blocks."
+          }
+        ],
+        "title": "The delivery run",
+        "body": "Plot a route, then use it to answer a question."
+      }
+    },
+    {
+      "id": "route-check",
+      "title": "Route Check · Plot and use",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Four questions on plotting, reading and using the grid.",
+      "theory": {
+        "beats": [
+          {
+            "type": "story",
+            "caption": "🚚 Route Check!",
+            "say": "Four questions on plotting and reading.",
+            "image": "/coord/g5-onb-5.jpg",
+            "imageDescription": "Nia rides off into the grid city, parcels in her satchel, ready to run the route."
+          },
+          {
+            "type": "question",
+            "caption": "Which point is **3 across, 0 up**?",
+            "say": "Up zero, so where does it sit?",
+            "options": [
+              {
+                "label": "(3, 0)",
+                "correct": true,
+                "feedback": "Up 0 means you never left the x-axis."
+              },
+              {
+                "label": "(0, 3)",
+                "feedback": "That is 0 across and 3 up, on the y-axis.",
+                "misconception": "reverses the ordered pair"
+              },
+              {
+                "label": "(3, 3)",
+                "feedback": "That is 3 up as well.",
+                "misconception": "ignores the zero"
+              },
+              {
+                "label": "(0, 0)",
+                "feedback": "That is the origin.",
+                "misconception": "ignores the across number"
+              }
+            ],
+            "reveal": "Across 3, up 0, it sits on the x-axis at 3. A point on an axis is still a point."
+          },
+          {
+            "type": "question",
+            "caption": "Two stops are **(2, 5)** and **(2, 1)**. How many blocks apart?",
+            "say": "They share a number. Which one, and what does that tell you?",
+            "options": [
+              {
+                "label": "4",
+                "correct": true,
+                "feedback": "Same across number, so count only up: 5 − 1 = 4."
+              },
+              {
+                "label": "2",
+                "feedback": "2 is the across number they share, not the gap.",
+                "misconception": "reads the shared coordinate as the distance"
+              },
+              {
+                "label": "6",
+                "feedback": "That adds them instead of finding the gap.",
+                "misconception": "adds instead of subtracting"
+              },
+              {
+                "label": "3",
+                "feedback": "Count the blocks from 1 up to 5.",
+                "misconception": "miscounts the gap"
+              }
+            ],
+            "reveal": "Both are 2 across, so they sit on the same street running up. From 1 up to 5 is 4 blocks."
+          },
+          {
+            "type": "question",
+            "caption": "The clinic is at **(5, 4)**. A driver goes **4 across and 5 up**. Did they arrive?",
+            "say": "Compare what the driver did with what the address says.",
+            "options": [
+              {
+                "label": "No, that is (4, 5), a different corner",
+                "correct": true,
+                "feedback": "Order matters."
+              },
+              {
+                "label": "Yes, it is the same place",
+                "feedback": "Swapping the numbers moves the point.",
+                "misconception": "treats the pair as unordered"
+              },
+              {
+                "label": "Only if the map is square",
+                "feedback": "The shape of the map does not change the rule.",
+                "misconception": "thinks the rule depends on the grid"
+              },
+              {
+                "label": "Yes, order does not matter",
+                "feedback": "Order is the whole rule.",
+                "misconception": "treats the pair as unordered"
+              }
+            ],
+            "reveal": "Across first, then up. (4, 5) and (5, 4) are different corners."
+          },
+          {
+            "type": "question",
+            "caption": "The school is at **(1, 4)**, the clinic at **(5, 4)**. Which is further **east**?",
+            "say": "East is along the across line. Which number decides that?",
+            "options": [
+              {
+                "label": "The clinic",
+                "correct": true,
+                "feedback": "Bigger across number means further east."
+              },
+              {
+                "label": "The school",
+                "feedback": "1 is fewer blocks across than 5.",
+                "misconception": "reads the smaller number as further"
+              },
+              {
+                "label": "They are level",
+                "feedback": "They are level north–south, not east–west.",
+                "misconception": "confuses the two directions"
+              },
+              {
+                "label": "You cannot tell",
+                "feedback": "The across number tells you exactly.",
+                "misconception": "does not use the coordinate"
+              }
+            ],
+            "reveal": "Both are 4 up, so they are level north–south. The across number decides east–west, and 5 is further east than 1."
+          }
+        ],
+        "title": "Route Check · Plot and use",
+        "body": "Check what you can plot, read and work out."
+      }
+    },
+    {
+      "id": "your-own-stop",
+      "title": "Add your own stops",
+      "stepType": "create",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Choose three corners for your own stops, then read back their coordinates.",
+      "stageConfig": {
+        "mode": "create",
+        "quadrants": 1,
+        "count": 3,
+        "helperLines": true
+      },
+      "conceptIds": [
+        "ordered-pairs"
+      ],
+      "teacherNote": "No single answer. Ask a child to read one of their stops aloud and have the class point to it before you show them.",
+      "theory": {
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn to write an address 📍",
+              "text": "Pick any corner. Check the pair it makes: across first, then up.",
+              "points": [
+                "Every corner you pick has its own (x, y)"
+              ],
+              "diagram": "coord-read"
+            }
+          }
+        ],
+        "title": "Add your own stops",
+        "body": "Write addresses of your own."
+      }
+    },
+    {
+      "id": "you-can-find-any-place",
+      "title": "You can find any place",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Look back at what you can do now.",
+      "teacherNote": "Read each line out and ask the class to answer it: thumbs up if they can do it, thumbs sideways if not yet. These are the same four things the opening card promised. Anything with many sideways thumbs is what to go back over.",
+      "theory": {
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "🎉 Every corner in this city has a name now.",
+            "image": "/coord/g5-celebrate.jpg",
+            "imageDescription": "Nia on a rise over the whole grid city at golden sunset, arms up in triumph, every corner delivered."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Report Card 📋",
+              "text": "Today you learned to find the origin, plot a point from two numbers, read a point's coordinates, and answer a question from a map.",
+              "points": [
+                "I can find the origin and name both axes",
+                "I can plot a point from an ordered pair",
+                "I can read a point's coordinates",
+                "I can answer a question using a map"
+              ]
+            }
+          }
+        ],
+        "title": "You can find any place",
+        "body": "Look back at what you can do now."
+      }
+    }
+  ]
+}

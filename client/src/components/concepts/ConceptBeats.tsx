@@ -17,6 +17,8 @@ import { TowerLearnBoard } from "./TowerLearnBoard";
 import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
+import { LINEAR_DIAGRAMS, LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
@@ -33,10 +35,10 @@ import { ROBO_JR_SCENES } from "./roboJrScenes";
  *  went white. Typecheck passed on it. */
 const SUB = "#475069";
 
-const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS };
+const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
-  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS };
+  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -1271,6 +1273,7 @@ export function QuestionFigure({ figure, compact, projectId }: { figure: NonNull
   }
   if (figure.kind === "countBag") return <CountBagFig balls={figure.balls} caption={figure.caption} />;
   if (figure.kind === "commitRecall") return <CommitRecallFig projectId={projectId} fromTask={figure.fromTask} fromBeat={figure.fromBeat} prefix={figure.prefix} />;
+  if (figure.kind === "linearGraph") return <LinearGraphFigure window={figure.window} equalAxis={figure.equalAxis} xLabel={figure.xLabel} yLabel={figure.yLabel} lines={figure.lines} triangles={figure.triangles} points={figure.points} compact={compact} />;
   // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
   const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;
   if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} sentence={ex.sentence} token={ex.token} inQuestion={compact} />;
@@ -1810,7 +1813,7 @@ export function ExplainerSlide({
   image?: string;
   /** A Blockly serialization rendered as the REAL palette block(s). */
   blocks?: unknown;
-  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni" };
+  model?: { n: number; m?: number; word?: string; eaten?: number; topping?: "olive" | "mushroom" | "pepperoni"; scheme?: "eaten-left" };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; sep?: "arrow" | "plus" | "none"; steps: { n: number; shaded?: number; label: string; tone?: ShareTone }[] };
   /** ONE whole shared between several fractions (see ShareWholeFig). */
@@ -1863,8 +1866,14 @@ export function ExplainerSlide({
           · numberLine only      → the number line alone (e.g. the 1/4-vs-1/8 compare). */}
       {model && numberLine ? (
         <div className="flex items-center justify-center gap-5 flex-wrap">
-          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} topping={model.topping} size={104} labelParts />
-          <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+          <EqualPartsPizza n={model.n} shaded={mm} eaten={model.eaten ?? 0} scheme={model.scheme} topping={model.topping} size={104} labelParts />
+          {/* eaten-left: the line shows the SAME grey-eaten / orange-left split as the pizza
+              (no longer the old single tomato fill that meant "eaten" here but "left" there). */}
+          {model.scheme === "eaten-left" && model.eaten ? (
+            <NumberLineFill n={model.n} m={mm} eaten={model.eaten} width={250} />
+          ) : (
+            <NumberLineFigure ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+          )}
         </div>
       ) : model ? (
         <div className="flex items-center justify-center gap-5">

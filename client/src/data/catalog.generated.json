@@ -138,6 +138,26 @@
       ]
     },
     {
+      "id": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Math · Grade 5 (Demo)",
+      "moduleIds": [
+        "coordinate-plane"
+      ]
+    },
+    {
+      "id": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "Math · Grade 6 (Demo)",
+      "moduleIds": [
+        "four-quadrant-plane"
+      ]
+    },
+    {
       "id": "math-g7-demo",
       "course": "math",
       "gradeBand": "7",
@@ -145,6 +165,16 @@
       "title": "Maths · Grade 7 (Demo)",
       "moduleIds": [
         "probability-simple-events"
+      ]
+    },
+    {
+      "id": "math-g8-demo",
+      "course": "math",
+      "gradeBand": "8",
+      "audience": "demo",
+      "title": "Maths · Grade 8 (Demo)",
+      "moduleIds": [
+        "linear-relationships"
       ]
     }
   ],
@@ -281,6 +311,28 @@
       ]
     },
     {
+      "id": "coordinate-plane",
+      "curriculum": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "The Coordinate Plane",
+      "lessonIds": [
+        "coord-city-g5"
+      ]
+    },
+    {
+      "id": "four-quadrant-plane",
+      "curriculum": "math-g6-demo",
+      "course": "math",
+      "gradeBand": "6",
+      "audience": "demo",
+      "title": "The Four-Quadrant Plane",
+      "lessonIds": [
+        "coord-city-g6"
+      ]
+    },
+    {
       "id": "probability-simple-events",
       "curriculum": "math-g7-demo",
       "course": "math",
@@ -289,6 +341,17 @@
       "title": "Probability of Simple Events",
       "lessonIds": [
         "probability-claims-g7"
+      ]
+    },
+    {
+      "id": "linear-relationships",
+      "curriculum": "math-g8-demo",
+      "course": "math",
+      "gradeBand": "8",
+      "audience": "demo",
+      "title": "Linear Relationships",
+      "lessonIds": [
+        "linear-plans-g8"
       ]
     }
   ],
@@ -851,18 +914,19 @@
       "title": "Build Your Planner 🧩",
       "subtitle": "Snap blocks together to build a real planner app with HTML, CSS and JavaScript. No code to write.",
       "ageBand": "5-7",
-      "estimatedMinutes": 50,
+      "estimatedMinutes": 60,
       "thumbnail": "/demo/planner/ob-one-planner.webp",
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 13,
       "concepts": [
         "css-styling",
         "dom-events",
         "html-structure",
         "shipping-an-app",
-        "web-app-anatomy"
+        "web-app-anatomy",
+        "web-storage"
       ],
       "memberships": [
         {
@@ -871,6 +935,59 @@
           "module": "web-builders",
           "audience": "demo",
           "gradeBand": "5-7",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "coord-city-g5",
+      "title": "Meet Me Here",
+      "subtitle": "Use a grid to say exactly where a place is, then plot, read and use points on a city map.",
+      "ageBand": "5",
+      "estimatedMinutes": 30,
+      "thumbnail": "/coord/g5-hero.jpg",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-plane",
+        "ordered-pairs"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g5-demo",
+          "module": "coordinate-plane",
+          "audience": "demo",
+          "gradeBand": "5",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "coord-city-g6",
+      "title": "Every Direction",
+      "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+      "ageBand": "6",
+      "estimatedMinutes": 30,
+      "thumbnail": "/coord/g6-hero.jpg",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "coordinate-distance",
+        "four-quadrants",
+        "reflections"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g6-demo",
+          "module": "four-quadrant-plane",
+          "audience": "demo",
+          "gradeBand": "6",
           "order": 1
         }
       ]
@@ -902,6 +1019,35 @@
           "module": "probability-simple-events",
           "audience": "demo",
           "gradeBand": "7",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "linear-plans-g8",
+      "title": "Two Plans, One Choice",
+      "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
+      "ageBand": "8",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/linear/ria-hello.webp",
+      "stage": "linear",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "linear-relationship",
+        "multiple-representations",
+        "rate-of-change",
+        "slope",
+        "y-intercept"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g8-demo",
+          "module": "linear-relationships",
+          "audience": "demo",
+          "gradeBand": "8",
           "order": 1
         }
       ]
@@ -951,6 +1097,16 @@
     "conditionals": {
       "title": "Conditionals",
       "category": "engineering",
+      "level": "basic"
+    },
+    "coordinate-distance": {
+      "title": "Distance on the Grid",
+      "category": "math",
+      "level": "basic"
+    },
+    "coordinate-plane": {
+      "title": "The Coordinate Plane",
+      "category": "math",
       "level": "basic"
     },
     "counting": {
@@ -1028,6 +1184,11 @@
       "category": "python",
       "level": "intermediate"
     },
+    "four-quadrants": {
+      "title": "The Four Quadrants",
+      "category": "math",
+      "level": "basic"
+    },
     "fractions": {
       "title": "Fractions",
       "category": "math",
@@ -1053,6 +1214,11 @@
       "category": "math",
       "level": "advanced"
     },
+    "linear-relationship": {
+      "title": "Linear Relationships",
+      "category": "math",
+      "level": "intermediate"
+    },
     "loops": {
       "title": "Loops",
       "category": "engineering",
@@ -1073,6 +1239,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "multiple-representations": {
+      "title": "Multiple Representations",
+      "category": "math",
+      "level": "intermediate"
+    },
     "nested-loops": {
       "title": "Nested Loops",
       "category": "engineering",
@@ -1080,6 +1251,11 @@
     },
     "number-bonds": {
       "title": "Number Bonds",
+      "category": "math",
+      "level": "basic"
+    },
+    "ordered-pairs": {
+      "title": "Ordered Pairs (x, y)",
       "category": "math",
       "level": "basic"
     },
@@ -1103,6 +1279,16 @@
       "category": "engineering",
       "level": "basic"
     },
+    "rate-of-change": {
+      "title": "Rate of Change",
+      "category": "math",
+      "level": "intermediate"
+    },
+    "reflections": {
+      "title": "Reflecting Across an Axis",
+      "category": "math",
+      "level": "basic"
+    },
     "regrouping": {
       "title": "Regrouping",
       "category": "math",
@@ -1121,6 +1307,11 @@
     "shipping-mindset": {
       "title": "Shipping Mindset",
       "category": "engineering",
+      "level": "intermediate"
+    },
+    "slope": {
+      "title": "Slope",
+      "category": "math",
       "level": "intermediate"
     },
     "subtract-like-fractions": {
@@ -1152,6 +1343,16 @@
       "title": "What an App Is Made Of",
       "category": "engineering",
       "level": "basic"
+    },
+    "web-storage": {
+      "title": "Remembering with Storage",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "y-intercept": {
+      "title": "Y-Intercept",
+      "category": "math",
+      "level": "intermediate"
     },
     "zero-placeholder": {
       "title": "Zero the Placeholder",

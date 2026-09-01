@@ -12,7 +12,7 @@ if (!FAL_KEY) { console.error("no FAL_KEY"); process.exit(1); }
 fal.config({ credentials: FAL_KEY });
 
 const STYLE =
-  "Bold modern superhero comic-book illustration, clean confident ink linework, flat vibrant saturated colors, dramatic rim lighting and glow, subtle halftone shading, high contrast, cinematic composition, professional digital comic art. VERY IMPORTANT: absolutely NO text, NO letters, NO words, NO speech bubbles, NO captions, NO logos, NO writing anywhere in the image. COMPOSITION RULE for wide story scenes: keep every face, character and important object clear of the BOTTOM 20% of the frame — a caption band is drawn over that strip in the product. Put ground, floor, table or plain background there instead.";
+  "Bold modern superhero comic-book illustration, clean confident ink linework, flat vibrant saturated colors, dramatic rim lighting and glow, subtle halftone shading, high contrast, cinematic composition, professional digital comic art. VERY IMPORTANT: absolutely NO text, NO letters, NO words, NO speech bubbles, NO captions, NO logos, NO writing anywhere in the image.";
 const NOVA =
   "Hero character NOVA: a brave teenager superhero powered by light, warm medium-brown skin, short dark tousled hair, wearing a sleek electric-blue and deep-purple bodysuit with a glowing golden lightning-bolt emblem on the chest, a red domino eye-mask, and a flowing purple cape, radiating soft golden-blue energy. Keep this character visually identical across panels.";
 const STATIC =

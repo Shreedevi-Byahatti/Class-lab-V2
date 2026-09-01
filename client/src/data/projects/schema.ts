@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "archery", "probability"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -821,6 +821,23 @@ const ArcheryConfig = z
     path: ["duel"],
   });
 
+/** The "coord" stage (city-map coordinate plane, G5-G6). `quadrants` is the whole
+ *  G5→G6 switch: 1 = first quadrant only (CCSS 5.G.A.2), 4 = all four (6.NS.C.6b/8). */
+const CoordConfigSchema = z.object({
+  mode: z.enum(["solve", "create"]),
+  quadrants: z.union([z.literal(1), z.literal(4)]).optional(),
+  targets: z.array(z.object({
+    x: z.number().int(),
+    y: z.number().int(),
+    key: z.string().optional(),
+    clue: z.string().optional(),
+  })).optional(),
+  count: z.number().int().positive().max(6).optional(),
+  helperLines: z.boolean().optional(),
+  simpleClues: z.boolean().optional(),
+  finale: z.boolean().optional(),
+}).strict();
+
 /** Probability (G7) , five direct-manipulation scenes behind one router.
  *
  *  Every trial count in here is SCRIPTED, not rolled live: an unlucky live run
@@ -904,6 +921,78 @@ const ProbabilityConfig = z
     }
   });
 
+const LinearConfig = z
+  .object({
+    scene: z.enum(["lab", "build"]),
+    orderText: z.string().max(140).optional(),
+
+    /* The line the child pulls apart. For the G8 demo this is Plan A, and the
+       QA contract (docs/G8_..._Teacher_Guide) pins its values , a mis-authored
+       plan must fail validate:lessons, not reach a classroom. */
+    plan: z.object({
+      m: z.number(),
+      b: z.number(),
+      label: z.string().min(1),
+    }),
+    /** Display window: x runs 0..xMax (months). The doc fixes 0-12. */
+    xMax: z.number().int().min(4).max(24),
+
+    /* Round 3's four m/b challenges. Ids are closed so the board's validator
+       can grade each one by what the line actually did. */
+    challenges: z.array(z.object({
+      id: z.enum(["steeper", "shift", "falling", "flat"]),
+      text: z.string().min(1).max(120),
+    })).max(4).optional(),
+
+    /* Scene "build": the line the child must turn theirs into (the
+       final-challenge board visit; Plan B, never drawn beside Plan A). */
+    target: z.object({ m: z.number(), b: z.number(), label: z.string().min(1) }).optional(),
+
+    /* Round 4, the representation matcher (storyboard S15): the story card is
+       the anchor; the board derives the right table/graph/equation and one
+       misconception distractor per category (wrong rate / wrong sign /
+       swapped m and b) from these numbers alone. */
+    matcher: z.object({
+      m: z.number().int().min(2).max(9),
+      b: z.number().int().min(1).max(9),
+      story: z.string().min(1).max(120),
+      /** The x unit the story counts in (weeks, months...). */
+      unit: z.string().min(1).max(16),
+    }).optional(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const need = (cond: boolean, message: string, path: string) => {
+      if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    };
+    /* Equal axis scaling is a hard rule wherever a rise/run triangle shows
+       (8.EE.B.6). The whole window must fit a 720-tall board at >= 18px/unit,
+       which caps the top of the line. Plan A (m=2, b=10, xMax=12) tops at 34. */
+    need(c.plan.b >= 0 && c.plan.m * c.xMax + c.plan.b <= 40,
+         `lab: the line tops out at ${c.plan.m * c.xMax + c.plan.b}, too tall for equal-axis triangles on a 720px board`, "plan");
+    /* A flat opening line has no triangle, and rounds 1-2 are triangle rounds. */
+    need(c.plan.m > 0, "lab: the opening plan must rise (rounds 1-2 read its triangle)", "plan");
+    if (c.scene === "lab") {
+      need((c.challenges?.length ?? 0) >= 1, "lab: scene lab needs challenges", "challenges");
+      /* Challenge ids must not repeat, or the board marks one done twice. */
+      need(new Set((c.challenges ?? []).map((k) => k.id)).size === (c.challenges ?? []).length,
+           "lab: duplicate challenge ids", "challenges");
+    }
+    if (c.scene === "build") {
+      need(!!c.target, "build: scene build needs a target line", "target");
+      /* The target must be reachable inside the control clamps. */
+      if (c.target) need(c.target.m >= -2 && c.target.m <= 4 && c.target.b >= 0 && c.target.b <= 20 && c.target.b % 2 === 0,
+           "build: target outside the m [-2..4] / b [0..20 even] control range", "target");
+    }
+    /* The swapped-equation distractor (y = bx + m) must actually differ. */
+    if (c.matcher) need(c.matcher.m !== c.matcher.b,
+         "lab: matcher m and b must differ or the swapped equation is not a distractor", "matcher");
+    /* The board's m control clamps to [-2, 4] (linearEngine M_RANGE). A plan
+       already at the clamp makes the "steeper" challenge unwinnable. */
+    if ((c.challenges ?? []).some((k) => k.id === "steeper"))
+      need(c.plan.m < 4, "lab: plan.m must be below 4 or the steeper challenge cannot be won", "plan");
+  });
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -919,9 +1008,11 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   candy: CandyConfig,
   tower: TowerConfig,
   bridge: BridgeConfig,
+  coord: CoordConfigSchema,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
   probability: ProbabilityConfig,
+  linear: LinearConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -1075,6 +1166,42 @@ const TheoryFigure = z.union([
     fromTask: z.string().min(1),
     fromBeat: z.number().int().nonnegative(),
     prefix: z.string().optional(),
+  }),
+
+  /* Linear kit (G8): one coded line-graph figure covers the slope triangles,
+   * higher-vs-steeper, the gift-card descent, the two-point transfer plot and
+   * the crossing-lines cliffhanger. Tones map to a palette in LinearDiagrams
+   * (never raw hex in lesson JSON). */
+  z.object({
+    kind: z.literal("linearGraph"),
+    window: z.object({ x0: z.number(), x1: z.number(), y0: z.number(), y1: z.number() }),
+    /** REQUIRED true when any rise/run triangle shows: a triangle read on
+     *  unequal axes lies about the ratio (8.EE.B.6). */
+    equalAxis: z.boolean().optional(),
+    xLabel: z.string().max(24).optional(),
+    yLabel: z.string().max(24).optional(),
+    lines: z.array(z.object({
+      m: z.number(),
+      b: z.number(),
+      tone: z.enum(["plan", "alt", "fall", "ghost"]).optional(),
+      label: z.string().max(20).optional(),
+      labelAt: z.enum(["start", "end"]).optional(),
+      dash: z.boolean().optional(),
+    })).max(3),
+    triangles: z.array(z.object({ line: z.number().int().nonnegative(), x1: z.number(), x2: z.number() })).max(2).optional(),
+    points: z.array(z.object({ x: z.number(), y: z.number(), label: z.string().max(16).optional() })).max(4).optional(),
+  }).superRefine((f, ctx) => {
+    const bad = (message: string, path: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+    if (!(f.window.x1 > f.window.x0 && f.window.y1 > f.window.y0)) bad("linearGraph: window spans must be positive", "window");
+    if ((f.triangles?.length ?? 0) > 0 && f.equalAxis !== true) bad("linearGraph: a rise/run triangle demands equalAxis: true (8.EE.B.6)", "triangles");
+    for (const t of f.triangles ?? []) {
+      if (t.line >= f.lines.length) bad("linearGraph: triangle refers to a missing line", "triangles");
+      if (!(t.x2 > t.x1)) bad("linearGraph: triangle needs x2 > x1", "triangles");
+    }
+    for (const pt of f.points ?? []) {
+      if (pt.x < f.window.x0 || pt.x > f.window.x1 || pt.y < f.window.y0 || pt.y > f.window.y1)
+        bad(`linearGraph: point (${pt.x}, ${pt.y}) sits outside the window`, "points");
+    }
   }),
 ]);
 

@@ -21,6 +21,8 @@ export const FD = {
   pepLine: "#9e2a1e",
   barEmpty: "#f6ead0",
   barFill: "#ffcf47",
+  eaten: "#c3bdb2", // muted warm grey — a part that has been eaten/taken (opt-in "eaten-left" scheme)
+  left: "#f2952e", // clear orange — the part that is LEFT (the answer to "how much is left?")
   line: "#c9772f",
   ink: "#5a2d0c",
 } as const;
@@ -52,6 +54,7 @@ export function EqualPartsPizza({
   n,
   shaded = 0,
   eaten = 0,
+  scheme,
   topping,
   size = 150,
   labelParts = false,
@@ -60,6 +63,10 @@ export function EqualPartsPizza({
   n: number;
   shaded?: number;
   eaten?: number;
+  /** "eaten-left": colour eaten parts GREY and the shaded (remaining) part
+   *  ORANGE, matching the number line so the same colour never means two
+   *  things. Default (undefined) keeps the classic cream-eaten / tomato-shaded. */
+  scheme?: "eaten-left";
   topping?: "olive" | "mushroom" | "pepperoni";
   size?: number;
   labelParts?: boolean;
@@ -109,9 +116,12 @@ export function EqualPartsPizza({
               {/* fill:none is NOT empty here — the crust and rim discs are drawn
                   behind the wedges, so an unfilled slice still reads as cheese.
                   Paint the gap explicitly in the pale board colour. */}
-              <path d={wedgePath(i)} fill={isEaten ? FD.barEmpty : isShaded ? FD.shade : FD.cheese}
-                    stroke={isEaten ? "#c2a985" : FD.line} strokeWidth={isEaten ? 1.1 : 1.4}
-                    strokeDasharray={isEaten ? "3 2.5" : undefined} strokeLinejoin="round" />
+              {/* eaten-left scheme: eaten = solid grey (taken, still counted), shaded = orange (left).
+                  classic scheme: eaten = pale cream dashed (an empty place), shaded = tomato. */}
+              <path d={wedgePath(i)}
+                    fill={isEaten ? (scheme === "eaten-left" ? FD.eaten : FD.barEmpty) : isShaded ? (scheme === "eaten-left" ? FD.left : FD.shade) : FD.cheese}
+                    stroke={isEaten && scheme !== "eaten-left" ? "#c2a985" : FD.line} strokeWidth={isEaten && scheme !== "eaten-left" ? 1.1 : 1.4}
+                    strokeDasharray={isEaten && scheme !== "eaten-left" ? "3 2.5" : undefined} strokeLinejoin="round" />
               {/* topping sits on the slices the fraction names, so 1/4 olive READS as 1/4 */}
               {isShaded && topping && n <= 12 && [-0.42, 0, 0.42].map((off, k) => (
                 <circle key={`t${i}-${k}`} cx={(CX + pr * 0.86 * Math.cos(a + off * 0.34)).toFixed(1)} cy={(CY + pr * 0.86 * Math.sin(a + off * 0.34)).toFixed(1)}
@@ -268,6 +278,7 @@ export function NumberLineFill({
   state = "set",
   showValue = true,
   label,
+  eaten,
 }: {
   n: number;
   m: number;
@@ -276,6 +287,10 @@ export function NumberLineFill({
   state?: "empty" | "set" | "correct" | "incorrect";
   showValue?: boolean;
   label?: string;
+  /** Two-tone "eaten-left": paint 0→eaten/n GREY (eaten) and eaten/n→1 ORANGE
+   *  (left), matching the pizza's eaten-left scheme so the number line reads the
+   *  same way. When set, overrides the single-fill rendering below. */
+  eaten?: number;
 }) {
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
   const at = (frac: number) => 12 + clamp(frac) * 276; // track x: 12 → 288, PAD 12
@@ -286,6 +301,36 @@ export function NumberLineFill({
   const hasFill = state !== "empty" && endF > startF;
   const valLabel = label ?? `${from + m}/${n}`;
   const marker = (cx: number) => `M${cx} 34 L${cx + 10} 44 L${cx + 10} 54 L${cx - 10} 54 L${cx - 10} 44 Z`;
+
+  // Two-tone eaten-left: 0→eaten grey, eaten→1 orange (the LEFT part is the answer).
+  if (eaten != null && eaten > 0 && eaten < n) {
+    const splitF = eaten / n; // where eaten ends and "left" begins
+    const leftMidF = (splitF + 1) / 2; // middle of the orange (left) region
+    const leftLabel = label ?? `${n - eaten}/${n}`;
+    return (
+      <div style={{ width, maxWidth: "100%" }}>
+        <svg width="100%" viewBox="0 -26 300 92" role="img" aria-label={`${n - eaten} of ${n} left on a number line`} style={{ display: "block", overflow: "visible" }}>
+          <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={NL_COLORS.track} strokeWidth={5} strokeLinecap="round" />
+          <line x1={at(0)} y1={Y} x2={at(splitF)} y2={Y} stroke={FD.eaten} strokeWidth={5} strokeLinecap="round" />
+          <line x1={at(splitF)} y1={Y} x2={at(1)} y2={Y} stroke={FD.left} strokeWidth={5} strokeLinecap="round" />
+          {Array.from({ length: n + 1 }).map((_, i) => {
+            const f = i / n, px = at(f), end = i === 0 || i === n;
+            const col = end ? NL_COLORS.tick : f < splitF - 1e-9 ? FD.eaten : FD.left;
+            const h = end ? 10 : 7;
+            return <line key={i} x1={px} y1={Y - h} x2={px} y2={Y + h} stroke={col} strokeWidth={4} strokeLinecap="round" />;
+          })}
+          {/* pentagon marker under the LEFT (orange) region — that is what "how much is left?" asks */}
+          <path d={marker(at(leftMidF))} fill={FD.left} />
+          <g fontSize={15} fontWeight={800} textAnchor="middle">
+            <text x={at(0)} y={-8} fill={NL_COLORS.tick}>0</text>
+            <text x={at(1)} y={-8} fill={NL_COLORS.tick}>1</text>
+            <text x={at(leftMidF)} y={68} fill={FD.left}>{leftLabel}</text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
   return (
     <div style={{ width, maxWidth: "100%" }}>
       <svg width="100%" viewBox="0 -26 300 92" role="img" aria-label={`${m} of ${n} on a number line`} style={{ display: "block", overflow: "visible" }}>

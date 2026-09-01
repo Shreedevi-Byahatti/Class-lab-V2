@@ -38,6 +38,12 @@ export const VALIDATOR_OPS = [
   "css_contains", //        payload: substring that must appear in style.css
   "js_contains", //         payload: substring that must appear in script.js
   "js_defines", //          payload: fn name; matches `function foo`/`foo = (…) =>`
+  "css_rule", //            payload: "selector|prop:value" — the declaration must
+  //                        live INSIDE a rule for that selector (comments
+  //                        stripped first). css_contains alone cannot tell
+  //                        `.done { line-through }` from `.topbar { line-through }`,
+  //                        so a child could pass step 11 with a planner that
+  //                        strikes its own title and never crosses a task off.
   "preview_ok", //          no payload: the last Run reported no uncaught JS error
 ] as const;
 

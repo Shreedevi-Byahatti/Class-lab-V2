@@ -19,7 +19,9 @@ import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
+import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -900,7 +902,11 @@ export function ProjectWorkspacePage() {
           language: f.language,
           text: project?.codeBuffers[f.name] ?? "",
         }));
-        const doc = assembleDoc(webFiles);
+        // shim:false — a shipped app is the CHILD's code, not an instrumented
+        // preview. With it, every downloaded planner carried ClassLab's
+        // postMessage shim and a monkey-patched console, dead weight the moment
+        // the file is opened outside the iframe.
+        const doc = assembleDoc(webFiles, { shim: false });
         const blob = new Blob([doc], { type: "text/html" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1296,7 +1302,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "probability") {
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord" || lesson?.stage === "probability" || lesson?.stage === "linear") {
       markTaskComplete(projectId, tid);
       /* markTaskComplete alone does NOT credit the step's concepts — every other
        * completion path in this file pairs the two, and this one never did. On a
@@ -1621,17 +1627,26 @@ export function ProjectWorkspacePage() {
   const isCandyStage = lesson.stage === "candy";
   const isTowerStage = lesson.stage === "tower";
   const isBridgeStage = lesson.stage === "bridge";
+  const isCoordStage = lesson.stage === "coord";
   const isProbStage = lesson.stage === "probability";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isProbStage;
+  const isLinearStage = lesson.stage === "linear";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isLinearStage;
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "probability") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isProbStage ? "#f1f5f9" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isLinearStage ? "#eef2f9" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isProbStage ? (
+        isLinearStage ? (
+          <LinearStage
+            key={mathBoardTask?.id ?? "linear-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as LinearConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isProbStage ? (
           <ProbabilityStage
             key={mathBoardTask?.id ?? "prob-board"}
             ref={mazeStageRef}
@@ -1643,6 +1658,13 @@ export function ProjectWorkspacePage() {
             key={mathBoardTask?.id ?? "bridge-board"}
             ref={mazeStageRef}
             config={mathBoardTask?.stageConfig as unknown as BridgeConfig}
+            onWin={handleMazeWin}
+          />
+        ) : isCoordStage ? (
+          <CoordStage
+            key={mathBoardTask?.id ?? "coord-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as CoordConfig}
             onWin={handleMazeWin}
           />
         ) : isCandyStage ? (
@@ -1685,6 +1707,15 @@ export function ProjectWorkspacePage() {
             <b style={{ color: "#0E7C7B" }}>Let's try! →</b> to run the crane and build the number.
           </div>
         </div>
+      ) : isLinearStage ? (
+        /* the calm desk world (ambient scene): every teach step lives in the
+           same world the Lab plays in, instead of a blank rail */
+        <div className="relative w-full h-full">
+          <LinearStage
+            key="linear-ambient"
+            config={{ scene: "ambient", plan: { m: 2, b: 10, label: "Plan A" }, xMax: 12 }}
+          />
+        </div>
       ) : isProbStage ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🎲</div>
@@ -1701,6 +1732,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#3a6a8a", lineHeight: 1.5 }}>
             Read the story on the left. When there's a gap to span, tap{" "}
             <b style={{ color: "#3d7dca" }}>Let's try! →</b> to cut planks and build the bridge.
+          </div>
+        </div>
+      ) : isCoordStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🗺️</div>
+          <div className="text-lg font-extrabold" style={{ color: "#1e5a4e" }}>The map is waiting</div>
+          <div className="text-sm max-w-xs" style={{ color: "#2f7a68", lineHeight: 1.5 }}>
+            Read the story on the left. When there's a place to find, tap{" "}
+            <b style={{ color: "#1f9e86" }}>Let's try! →</b> to read the grid and plot the point.
           </div>
         </div>
       ) : (
@@ -1776,6 +1816,7 @@ export function ProjectWorkspacePage() {
         initialBlocks={project?.appLabProjects?.[projectId]?.blocks}
         starterBlocks={blockSeed}
         onSource={handleBlockSource}
+        fill={(src) => fillTemplate(src, project?.characterSheet ?? {})}
         onSaveBlocks={(b) => setAppLabBlocks(projectId, b)}
         onCheck={run}
         running={running}
@@ -1875,11 +1916,15 @@ export function ProjectWorkspacePage() {
                       ? { label: "🏗️ Maya's Tower Crew", text: "Tower Crew", tint: "#0E7C7B" }
                       : isBridgeStage
                         ? { label: "🌉 Bridge-Builder", text: "Bridge", tint: "#3d7dca" }
-                        : isProbStage
-                          ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
-                          : lesson.stage === "pizza"
-                            ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
-                            : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
+                        : isCoordStage
+                          ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
+                          : isProbStage
+                            ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : isLinearStage
+                              ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
+                            : lesson.stage === "pizza"
+                              ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
+                              : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
@@ -1900,7 +1945,14 @@ export function ProjectWorkspacePage() {
          *  the expanded body FLOATS above it, collapsed until you click a tab.
          *  Suppressed entirely for `outputInRail` lessons (comic-code) — their
          *  run output is pinned in the CodeLabSidebar rail instead. */}
-        {activeTabId !== PSEUDO_TAB.applab && !lesson.outputInRail && (
+        {/* The Notes/Console strip was hidden on the block canvas, so a planner
+            student on a Blocks step never saw the console that was actively
+            filling with "Running your app…" and "Step complete" (reported from a
+            real session, step 7). Web lessons keep the strip on the canvas: the
+            phone preview shows the RESULT, the console shows what RAN, and a
+            child debugging their own JavaScript needs both. Block lessons that
+            teach without a console (Tiny, Robo) are unchanged. */}
+        {(lesson.runtime === "web" || activeTabId !== PSEUDO_TAB.applab) && !lesson.outputInRail && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
@@ -1937,7 +1989,7 @@ export function ProjectWorkspacePage() {
                       {bottomTab === "notes" ? (
                         <NotesPanel projectId={projectId} tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))} defaultTaskId={project?.currentTaskId} />
                       ) : (
-                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light />
+                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
                     </div>
                   </div>
@@ -1957,7 +2009,7 @@ export function ProjectWorkspacePage() {
                           .filter((t) => t.say || t.note)}
                       />
                     ) : (
-                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
                   </div>
                 )}
@@ -2097,7 +2149,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability" || lesson?.stage === "linear") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
@@ -2295,7 +2347,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "probability" ? "🎲" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : lesson?.stage === "linear" ? "📈" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

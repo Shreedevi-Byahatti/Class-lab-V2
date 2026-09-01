@@ -544,7 +544,8 @@
                 "n": 4,
                 "m": 1,
                 "eaten": 3,
-                "word": "one fourth"
+                "word": "one fourth",
+                "scheme": "eaten-left"
               },
               "numberLine": {
                 "ticks": 4,
