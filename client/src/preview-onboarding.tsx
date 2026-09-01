@@ -12,7 +12,8 @@ import { getOnboarding } from "@/data/projects/onboarding";
 import candyProject from "@/data/projects/candy-shop-combos.json";
 import type { LessonProject } from "@/components/workspace/LessonSidebar";
 
-const ob = getOnboarding("candy-shop-combos")!;
+const wanted = new URLSearchParams(location.search).get("lesson") ?? "candy-shop-combos";
+const ob = getOnboarding(wanted)!;
 
 function App() {
   return (
