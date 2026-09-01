@@ -1029,11 +1029,11 @@
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
       "ageBand": "8",
       "estimatedMinutes": 45,
-      "thumbnail": null,
+      "thumbnail": "/tiny/linear/ria-hello.webp",
       "stage": "linear",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 12,
       "concepts": [
         "linear-relationship",
         "multiple-representations",

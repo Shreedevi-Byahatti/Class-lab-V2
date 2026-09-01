@@ -23,17 +23,20 @@
       "Y-intercept",
       "Linear relationships",
       "Multiple representations"
+    ],
+    "tools": [
+      "The Line Lab"
     ]
   },
   "tasks": [
     {
       "id": "the-choice",
-      "title": "Two plans, one choice",
+      "title": "Ria's two plans",
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Two phone plans. Pick one before you know anything else.",
+      "estimatedMinutes": 4,
+      "instructions": "Ria asked you to pick her phone plan. Pick one before you know anything else.",
       "conceptIds": [
         "linear-relationship"
       ],
@@ -42,8 +45,15 @@
       },
       "theory": {
         "title": "Two plans, one choice",
-        "body": "Two phone plans, four numbers, and a decision you have to make before you can do the maths.",
+        "body": "Ria's ask, your gut answer, and the promise of a real one.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/linear/ria-hello.jpg",
+            "imageDescription": "Ria, sixteen, holds up her new phone showing two plain plan choices, asking for help",
+            "caption": "**Your cousin Ria just got her first phone.** It needs a plan, and she asked you to choose.",
+            "teacherNote": "Let the stake land before any numbers: a real person is trusting the student with real money."
+          },
           {
             "type": "story",
             "figure": {
@@ -74,7 +84,7 @@
           {
             "type": "question",
             "commit": true,
-            "caption": "Which plan would you choose?",
+            "caption": "Which plan do you tell Ria to take?",
             "options": [
               {
                 "label": "Plan A: $10 to start, $2 each month"
@@ -86,7 +96,15 @@
                 "label": "I need more information first"
               }
             ],
-            "say": "Locked in. We come back to this at the very end."
+            "say": "Locked in. Ria gets your real answer at the end."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn today 🎯",
+              "text": "Six tools. At the end you answer Ria for real, with proof.",
+              "diagram": "linear-objectives"
+            }
           },
           {
             "type": "concept",
@@ -609,7 +627,7 @@
       "stepType": "guided",
       "stageType": "linear",
       "track": "core",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 9,
       "instructions": "Pick point pairs, test the slope, then take the m and b controls.",
       "conceptIds": [
         "slope",
@@ -657,9 +675,11 @@
         "beats": [
           {
             "type": "story",
-            "caption": "The Lab. Plan A's line is yours to change.",
+            "caption": "**The Lab.** Plan A's line is yours to change.",
             "say": "First with triangles, then with the controls themselves.",
-            "teacherNote": "Predict, manipulate, explain, every stage. This is the hero of the lesson; never cut it. If a student moves the wrong control, the board shows before and after together instead of marking it wrong."
+            "teacherNote": "Predict, manipulate, explain, every stage. This is the hero of the lesson; never cut it. If a student moves the wrong control, the board shows before and after together instead of marking it wrong.",
+            "image": "/tiny/linear/line-lab-desk.jpg",
+            "imageDescription": "A study desk at dusk: graph paper with one rising line, a ruler, a calculator, a phone"
           },
           {
             "type": "concept",
@@ -685,7 +705,7 @@
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "instructions": "Three questions about what you just did in the Lab.",
       "conceptIds": [
         "slope",
@@ -727,7 +747,33 @@
                 "feedback": "The table and the line always move together."
               }
             ],
-            "reveal": "m sets the **step size**: a steeper line and a bigger jump between rows are the same fact."
+            "reveal": "m sets the **step size**: a steeper line and a bigger jump between rows are the same fact.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "months",
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "before, m = 2",
+                  "$10",
+                  "$12",
+                  "$14",
+                  "$16"
+                ],
+                [
+                  "after, m = 4",
+                  "$10",
+                  "$14",
+                  "$18",
+                  "$22"
+                ]
+              ]
+            }
           },
           {
             "type": "story",
@@ -891,7 +937,24 @@
                 "feedback": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
               }
             ],
-            "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
+            "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "hours",
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  "saved",
+                  "$12",
+                  "$16",
+                  "$20"
+                ]
+              ]
+            }
           },
           {
             "type": "question",
@@ -1043,18 +1106,97 @@
               }
             ],
             "reveal": "**y = 6x + 16**, x in months, y in dollars. Check both facts: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
+          },
+          {
+            "type": "story",
+            "figure": {
+              "kind": "linearGraph",
+              "window": {
+                "x0": 0,
+                "x1": 8,
+                "y0": 0,
+                "y1": 60
+              },
+              "xLabel": "Months",
+              "yLabel": "Dollars",
+              "lines": [
+                {
+                  "m": 6,
+                  "b": 16,
+                  "tone": "plan",
+                  "label": "y = 6x + 16"
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 28,
+                  "label": "(2, 28)"
+                },
+                {
+                  "x": 6,
+                  "y": 52,
+                  "label": "(6, 52)"
+                }
+              ]
+            },
+            "caption": "**The line you earned.** y = 6x + 16 passes through both facts exactly.",
+            "teacherNote": "The line appears only now, AFTER the rate and start are committed. That order is the lesson."
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-plan-b",
+      "title": "Build Plan B",
+      "stepType": "guided",
+      "stageType": "linear",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Turn Plan A's line into Plan B with the two controls.",
+      "conceptIds": [
+        "slope",
+        "y-intercept",
+        "linear-relationship"
+      ],
+      "teacherNote": "The board grades the line itself: m must reach 4 and b must reach 2. A miss names which control is off. Plan A's line is never shown beside the finished Plan B.",
+      "stageConfig": {
+        "scene": "build",
+        "plan": {
+          "m": 2,
+          "b": 10,
+          "label": "Plan A"
+        },
+        "xMax": 12,
+        "target": {
+          "m": 4,
+          "b": 2,
+          "label": "Plan B"
+        },
+        "orderText": "Turn Plan A's line into Plan B: $2 to start, $4 each month."
+      },
+      "theory": {
+        "title": "Build Plan B",
+        "body": "Ria needs the second model. Build it by hand.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/linear/ria-waiting.jpg",
+            "imageDescription": "Ria curled on the sofa, glancing at her phone, waiting for the answer",
+            "caption": "**Ria is still waiting.** You know Plan A's line. Now build Plan B's, by hand.",
+            "teacherNote": "The transform is the point: same controls, different plan. Never show A and B on one graph."
           }
         ]
       }
     },
     {
       "id": "final-challenge",
-      "title": "Help your cousin choose",
+      "title": "Answer Ria",
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Build both models yourself, then let them argue it out.",
+      "instructions": "Build both models, then give Ria a real answer.",
       "conceptIds": [
         "linear-relationship",
         "slope",
@@ -1090,7 +1232,7 @@
               ],
               "caption": "The same two plans, one real decision"
             },
-            "caption": "**Your older cousin has to pick a plan. Build the models first.**",
+            "caption": "**Ria has to pick one. Build both models first.**",
             "teacherNote": "Equations first, comparison second. Never hand them the models."
           },
           {
@@ -1236,7 +1378,7 @@
           },
           {
             "type": "question",
-            "caption": "So what do you tell your cousin?",
+            "caption": "So what do you tell Ria?",
             "options": [
               {
                 "label": "Plan B is simply better",
@@ -1249,7 +1391,7 @@
               },
               {
                 "label": "Plan A is simply better",
-                "feedback": "At 1 month your cousin pays double on A."
+                "feedback": "At 1 month Ria pays double on A."
               },
               {
                 "label": "The plans are basically the same",
@@ -1267,7 +1409,7 @@
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 1,
       "instructions": "Look at the plan you chose in the first minute. Would you still choose it?",
       "conceptIds": [
         "linear-relationship"
@@ -1285,7 +1427,7 @@
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-choice",
-              "fromBeat": 1,
+              "fromBeat": 2,
               "prefix": "In the first minute you chose:"
             },
             "caption": "Knowing what you know now, would you still choose it? There is no wrong answer here.",
@@ -1321,11 +1463,11 @@
     {
       "id": "next-mission",
       "title": "Two lines. One answer.",
-      "stepType": "story",
+      "stepType": "celebrate",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "You can describe both lines. One question is still open.",
+      "instructions": "Your report card, and the one question you cannot answer yet.",
       "conceptIds": [
         "linear-relationship"
       ],
@@ -1334,20 +1476,19 @@
         "body": "Everything you built today, and the one question it cannot answer yet.",
         "beats": [
           {
+            "type": "celebrate",
+            "image": "/tiny/linear/ria-thanks.jpg",
+            "imageDescription": "Ria grinning with a thumbs up, phone in her other hand",
+            "caption": "🎉 **Ria has her answer, with proof.** Short time: Plan B. Long time: Plan A."
+          },
+          {
             "type": "recap",
             "explainer": {
-              "term": "What you can do now 📋",
-              "text": "Today you took two prices and turned them into mathematics.",
-              "points": [
-                "Find a constant rate in a table",
-                "Read slope from any two points",
-                "Tell m from b, and use both",
-                "Build y = mx + b from a real situation",
-                "Match a story, a table, a graph and an equation",
-                "Compare two models over time"
-              ]
+              "term": "Report Card 📋",
+              "text": "Six tools, all yours now. Read each line: can you?",
+              "diagram": "linear-recap"
             },
-            "teacherNote": "Read the list, then stop. Do not solve the intersection, and never say 4 months or 18 dollars. If they guess, do not confirm it."
+            "teacherNote": "Read each line; thumbs up if they can do it. Then stop. Do not solve the intersection, and never say 4 months or 18 dollars."
           },
           {
             "type": "cliffhanger",
@@ -1384,5 +1525,6 @@
       },
       "teacherNote": "Do not solve 2x + 10 = 4x + 2 aloud, and never mention 4 months or $18. A guess is fine; leave it unconfirmed."
     }
-  ]
+  ],
+  "thumbnail": "/tiny/linear/ria-hello.webp"
 }

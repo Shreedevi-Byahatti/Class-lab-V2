@@ -923,7 +923,7 @@ const ProbabilityConfig = z
 
 const LinearConfig = z
   .object({
-    scene: z.enum(["lab"]),
+    scene: z.enum(["lab", "build"]),
     orderText: z.string().max(140).optional(),
 
     /* The line the child pulls apart. For the G8 demo this is Plan A, and the
@@ -942,7 +942,11 @@ const LinearConfig = z
     challenges: z.array(z.object({
       id: z.enum(["steeper", "shift", "falling", "flat"]),
       text: z.string().min(1).max(120),
-    })).min(1).max(4),
+    })).max(4).optional(),
+
+    /* Scene "build": the line the child must turn theirs into (the
+       final-challenge board visit; Plan B, never drawn beside Plan A). */
+    target: z.object({ m: z.number(), b: z.number(), label: z.string().min(1) }).optional(),
 
     /* Round 4, the representation matcher (storyboard S15): the story card is
        the anchor; the board derives the right table/graph/equation and one
@@ -968,15 +972,24 @@ const LinearConfig = z
          `lab: the line tops out at ${c.plan.m * c.xMax + c.plan.b}, too tall for equal-axis triangles on a 720px board`, "plan");
     /* A flat opening line has no triangle, and rounds 1-2 are triangle rounds. */
     need(c.plan.m > 0, "lab: the opening plan must rise (rounds 1-2 read its triangle)", "plan");
-    /* Challenge ids must not repeat, or the board marks one done twice. */
-    need(new Set(c.challenges.map((k) => k.id)).size === c.challenges.length,
-         "lab: duplicate challenge ids", "challenges");
+    if (c.scene === "lab") {
+      need((c.challenges?.length ?? 0) >= 1, "lab: scene lab needs challenges", "challenges");
+      /* Challenge ids must not repeat, or the board marks one done twice. */
+      need(new Set((c.challenges ?? []).map((k) => k.id)).size === (c.challenges ?? []).length,
+           "lab: duplicate challenge ids", "challenges");
+    }
+    if (c.scene === "build") {
+      need(!!c.target, "build: scene build needs a target line", "target");
+      /* The target must be reachable inside the control clamps. */
+      if (c.target) need(c.target.m >= -2 && c.target.m <= 4 && c.target.b >= 0 && c.target.b <= 20 && c.target.b % 2 === 0,
+           "build: target outside the m [-2..4] / b [0..20 even] control range", "target");
+    }
     /* The swapped-equation distractor (y = bx + m) must actually differ. */
     if (c.matcher) need(c.matcher.m !== c.matcher.b,
          "lab: matcher m and b must differ or the swapped equation is not a distractor", "matcher");
     /* The board's m control clamps to [-2, 4] (linearEngine M_RANGE). A plan
        already at the clamp makes the "steeper" challenge unwinnable. */
-    if (c.challenges.some((k) => k.id === "steeper"))
+    if ((c.challenges ?? []).some((k) => k.id === "steeper"))
       need(c.plan.m < 4, "lab: plan.m must be below 4 or the steeper challenge cannot be won", "plan");
   });
 

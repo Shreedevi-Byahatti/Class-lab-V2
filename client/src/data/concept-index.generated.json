@@ -481,6 +481,14 @@
         ]
       },
       {
+        "id": "build-plan-b",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "linear-relationship"
+        ]
+      },
+      {
         "id": "final-challenge",
         "conceptIds": [
           "linear-relationship",

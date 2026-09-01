@@ -54,7 +54,11 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
 
   // plot box inside the viewBox, leaving room for tick labels + captions
   const ML = compact ? 38 : 46, MR = compact ? 10 : 14, MT = compact ? 8 : 12, MB = compact ? 26 : 40;
-  const MAX_W = compact ? 380 : 440, MAX_H = compact ? 132 : (spec.maxH ?? 250);
+  // Story slides give a figure the full card under a caption (~330px). The
+  // equal-axis rule shrinks tall windows into narrow plots, so the height
+  // budget is the ONLY lever that keeps the protected triangle comparisons
+  // legible — never "fix" a sliver by unequal axes.
+  const MAX_W = compact ? 380 : 440, MAX_H = compact ? 132 : (spec.maxH ?? 320);
   let plotW: number, plotH: number;
   if (equalAxis) {
     const s = Math.min((MAX_W - ML - MR) / spanX, (MAX_H - MT - MB) / spanY);
@@ -184,8 +188,45 @@ const SameRateDifferentStartDiagram = () => (
   />
 );
 
+/* The objectives board: the same six rows at minute 0 (unticked) and on the
+ * report card (ticked) — the G7 SkillsBoard loop, in the linear palette. */
+const SKILLS = [
+  "Find a constant rate in a table",
+  "Read slope from any two points",
+  "Tell m from b, and use both",
+  "Build y = mx + b from a real situation",
+  "Match a story, a table, a graph and an equation",
+  "Compare two plans over time",
+];
+function SkillsBoard({ done }: { done?: boolean }) {
+  const W = 430, ROW = 30, H = SKILLS.length * ROW + 14;
+  return (
+    <div style={{ width: "100%", maxWidth: W, margin: "0 auto" }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
+           aria-label={done ? "Report card: every skill ticked" : "The six skills this lesson builds"}>
+        {SKILLS.map((t, i) => {
+          const y = 10 + i * ROW;
+          return (
+            <g key={t}>
+              <rect x={4} y={y - 4} width={W - 8} height={ROW - 6} rx={8}
+                    fill={done ? "#dcfce7" : "#f8fafc"} stroke={done ? "#16a34a" : "#e2e8f0"} strokeWidth={1.2} />
+              <circle cx={22} cy={y + 8} r={8} fill={done ? "#16a34a" : "#fff"} stroke={done ? "#16a34a" : "#94a3b8"} strokeWidth={1.6} />
+              {done && <path d={`M 18 ${y + 8} L 21 ${y + 11} L 26.5 ${y + 4.5}`} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
+              <text x={38} y={y + 12.5} fontSize={13.5} fontWeight={700} fill={INK}>{done ? "I can " : ""}{done ? t[0].toLowerCase() + t.slice(1) : t}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+const ObjectivesBoard = () => <SkillsBoard />;
+const RecapBoard = () => <SkillsBoard done />;
+
 export const LINEAR_DIAGRAMS: Record<string, ComponentType> = {
   "linear-slope-triangle": SlopeTriangleDiagram,
   "linear-intercept": InterceptDiagram,
   "linear-same-rate": SameRateDifferentStartDiagram,
+  "linear-objectives": ObjectivesBoard,
+  "linear-recap": RecapBoard,
 };

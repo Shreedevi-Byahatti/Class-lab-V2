@@ -1708,13 +1708,13 @@ export function ProjectWorkspacePage() {
           </div>
         </div>
       ) : isLinearStage ? (
-        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
-          <div style={{ fontSize: 56 }}>📈</div>
-          <div className="text-lg font-extrabold" style={{ color: "#1e293b" }}>The Lab is closed right now</div>
-          <div className="text-sm max-w-xs" style={{ color: "#64748b", lineHeight: 1.5 }}>
-            Work through the panel on the left. When there is a line to pull apart, tap{" "}
-            <b style={{ color: "#4f46e5" }}>Let's try! →</b> and the Lab opens here.
-          </div>
+        /* the calm desk world (ambient scene): every teach step lives in the
+           same world the Lab plays in, instead of a blank rail */
+        <div className="relative w-full h-full">
+          <LinearStage
+            key="linear-ambient"
+            config={{ scene: "ambient", plan: { m: 2, b: 10, label: "Plan A" }, xMax: 12 }}
+          />
         </div>
       ) : isProbStage ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
