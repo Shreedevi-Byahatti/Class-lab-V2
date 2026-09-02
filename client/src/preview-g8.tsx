@@ -19,9 +19,10 @@ import lesson from "@/data/projects/linear-plans-g8.json";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+/* the REAL sidebar map (SproutSidebar STEP_META), so this page reads like the app */
 const STEP_LABEL: Record<string, string> = {
-  story: "Story", guided: "Guided", checkpoint: "Check", practice: "Practice",
-  create: "Create", celebrate: "Celebrate", unplugged: "Hands-on",
+  story: "Story", teach: "Learn", guided: "Learn it", checkpoint: "Quiz", practice: "Puzzle",
+  create: "Make your own", celebrate: "Celebrate", unplugged: "Unplugged",
 };
 
 function LabBoard({ config }: { config: LinearConfig }) {
