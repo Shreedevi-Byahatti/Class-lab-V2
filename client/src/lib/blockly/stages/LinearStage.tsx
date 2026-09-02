@@ -1,32 +1,27 @@
 /**
- * LinearStage — the G8 "Two Plans, One Choice" Lab board: a SIMULATION.
+ * LinearStage — the G8 "Two Plans, One Choice" boards.
  *
- * The child GRABS the mathematics. Nothing here is a stepper or a quiz pill:
+ * THE LADDER GRAMMAR: boards carry the learning, one scene per board step
+ * (the way Bridge teaches fractions plank by plank). Five scenes:
  *
- *   Round 1 · THE TRIANGLE — two handles ride Plan A's line. Drag them and the
- *     rise/run triangle stretches live while the ratio chip stays pinned at
- *     $2/month. Invariance (8.EE.B.6) is WATCHED continuously, not announced.
- *   Round 2 · THE HANDLES — the ● start handle slides the line, the ▲ tilt
- *     handle pivots it. Four challenges recognized LIVE as the line satisfies
- *     them; a release that misses gets the parameter named, never "wrong".
- *   Round 3 · THE MATCHER — one story, six shuffled cards, build the set.
+ *   "rate"     — Plan A appears month by month under the child's finger: tap
+ *                the next month, the point lands, the table fills, the +$2
+ *                step announces itself. Then the fee toggle slides the whole
+ *                line: SAME RATE, DIFFERENT START, answered by the child.
+ *   "triangle" — two handles ride the line; stretch the rise/run triangle and
+ *                the ratio stays pinned (8.EE.B.6). Then higher-vs-steeper:
+ *                predict, and unit triangles on both lines settle it.
+ *   "handles"  — the ● start handle slides the line, the ▲ tilt handle pivots
+ *                it; four challenges recognized LIVE; a release that misses
+ *                names the handle that moved, never "wrong".
+ *   "matcher"  — one story, six shuffled cards, build the set and prove it.
+ *   "build"    — drag the line until it IS Plan B, then send it to Ria.
+ *   ("ambient" — the calm desk for teach rails; runtime-only.)
  *
- * While anything is dragged, every representation answers on every snap: the
- * equation chip, the month-by-month table, and Ria's bill for the year.
- *
- * THE WORLD: a teenager's study desk at dusk. Ria (the cousin the lesson is
- * about) speaks every coach line; the fairy-light string is DATA-BOUND (one
- * segment per finished round, all of it at the win). The win is HELD ~2s
- * (confetti, lights, Ria naming the maths) with a pending-flush on unmount.
- *
- * Scenes: "lab" (the three rounds) · "build" (drag the line until it IS
- * Plan B — the final-challenge board visit) · "ambient" (the calm desk for
- * teach steps' empty rail; runtime-only, never authored in JSON).
- *
- * Predictions still come first: each round's handles stay locked until the
- * child commits a prediction (never marked — the line itself answers).
- *
- * Fixed 1200x720 design space scaled uniformly; every window is EQUAL-AXIS.
+ * Every scene: prediction gates INSIDE the board before reveals; equation,
+ * table and Ria's year-bill answer every snap of a drag; the win is HELD ~2s
+ * (confetti, the fairy lights, Ria naming the maths) with a pending-flush on
+ * unmount. Fixed 1200x720 design space scaled uniformly; equal-axis windows.
  * Pure geometry/grading lives in linearEngine.ts.
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
@@ -40,18 +35,20 @@ import {
 } from "./linearEngine";
 
 export type LinearConfig = {
-  scene: "lab" | "build" | "ambient";
+  scene: "rate" | "triangle" | "handles" | "matcher" | "build" | "ambient";
   orderText?: string;
   /** The line the child starts from — Plan A, y = mx + b. */
   plan: { m: number; b: number; label: string };
   /** Display window: x runs 0..xMax months. */
   xMax: number;
-  /** Round 2's challenges (scene "lab"), recognized live on the line. */
+  /** Scene "handles": the challenges, recognized live on the line. */
   challenges?: { id: ChallengeId; text: string }[];
-  /** Round 3, the representation matcher (storyboard S15). */
+  /** Scene "matcher" (storyboard S15). */
   matcher?: { m: number; b: number; story: string; unit: string };
   /** Scene "build": the line the child must turn theirs into. */
   target?: { m: number; b: number; label: string };
+  /** Scene "triangle" phase 2: the higher-vs-steeper pair. */
+  compare?: { a: { m: number; b: number }; b: { m: number; b: number } };
 };
 
 /** All no-ops: a direct-manipulation board, never worker-driven. */
@@ -89,15 +86,7 @@ const sSelect = () => tone(440, 0.07, "triangle", 0.09);
 const sNope = () => { tone(220, 0.12, "square", 0.1); tone(160, 0.16, "square", 0.1, 0.11); };
 const sReach = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "sine", 0.12, i * 0.13));
 
-/* ── phase machine ───────────────────────────────────────────────────────── */
-
-type Phase =
-  | { round: 1; sub: "predict" | "drag" | "reveal" }        // the triangle
-  | { round: 2; sub: "predict" | "drag"; ci: number }        // the handles
-  | { round: 3; sub: "match" | "clue" | "done" }             // the matcher
-  | { round: 0; sub: "drag" | "done" };                      // scene "build"
-
-/* ── the world (always-on ambience + data-bound lights) ─────────────────── */
+/* ── the world ───────────────────────────────────────────────────────────── */
 
 const KEYFRAMES = `
 @keyframes lab-twinkle { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
@@ -110,8 +99,8 @@ const KEYFRAMES = `
 @keyframes lab-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.18) } }
 `;
 
-/** The study-desk world. litRounds 0..3; celebrate lights everything. */
-function DeskWorld({ litRounds, celebrate, full }: { litRounds: number; celebrate: boolean; full?: boolean }) {
+/** The study-desk world. progress 0..3 lights the string; celebrate = all. */
+function DeskWorld({ progress, celebrate, full }: { progress: number; celebrate: boolean; full?: boolean }) {
   const BULBS = 15;
   const perSeg = BULBS / 3;
   return (
@@ -127,7 +116,7 @@ function DeskWorld({ litRounds, celebrate, full }: { litRounds: number; celebrat
           const x = ((i + 0.5) / BULBS) * DESIGN_W;
           const t = (i + 0.5) / BULBS;
           const y = t < 0.5 ? 10 + 26 * Math.sin(Math.PI * t * 2) * 0.5 + 4 : 13 + 10 * Math.sin(Math.PI * (t - 0.5) * 2) * 0.5;
-          const lit = celebrate || i < litRounds * perSeg;
+          const lit = celebrate || i < progress * perSeg;
           return (
             <circle key={i} cx={x} cy={y + 8} r={lit ? 5 : 3.5}
               fill={lit ? "#ffd66e" : "#d8d2c6"}
@@ -239,7 +228,7 @@ function Pill(props: { onClick?: () => void; disabled?: boolean; children: React
   );
 }
 
-/* ── the graph (SVG layer, design coordinates) ──────────────────────────── */
+/* ── the graph (SVG, design coordinates) ─────────────────────────────────── */
 
 function Grid({ w }: { w: Window }) {
   const els: React.ReactNode[] = [];
@@ -260,14 +249,16 @@ function Grid({ w }: { w: Window }) {
   return <g>{els}</g>;
 }
 
-function LinePath({ l, w, color, width = 3.5, dash }: { l: Line; w: Window; color: string; width?: number; dash?: string }) {
+function LinePath({ l, w, color, width = 3.5, dash, upTo }: { l: Line; w: Window; color: string; width?: number; dash?: string; upTo?: number }) {
   const seg = visibleSegment(l, w);
   if (!seg) return null;
-  const a = toPx(w, seg.xa, seg.ya), b = toPx(w, seg.xb, seg.yb);
+  const xb = upTo != null ? Math.min(seg.xb, upTo) : seg.xb;
+  if (xb <= seg.xa) return null;
+  const a = toPx(w, seg.xa, seg.ya), b = toPx(w, xb, yAt(l, xb));
   return <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray={dash} />;
 }
 
-/** A draggable grab-point: big hit area, ring, grab cursor, pulse until first use. */
+/** A draggable grab-point: big hit area, ring, pulse until first use. */
 function Handle({ cx, cy, color, label, onDown, pulse, testId, disabled }: {
   cx: number; cy: number; color: string; label?: string; pulse?: boolean; disabled?: boolean;
   onDown: (e: React.PointerEvent) => void; testId: string;
@@ -288,32 +279,49 @@ function Handle({ cx, cy, color, label, onDown, pulse, testId, disabled }: {
 
 /* ── the stage ──────────────────────────────────────────────────────────── */
 
+type Phase =
+  /* rate */     | { k: "r-predict" } | { k: "r-steps" } | { k: "r-lock" } | { k: "r-toggle" } | { k: "r-ask" }
+  /* triangle */ | { k: "t-predict" } | { k: "t-drag" } | { k: "t-reveal" } | { k: "t-cmp-predict" } | { k: "t-cmp-reveal" }
+  /* handles */  | { k: "h-predict"; ci: number } | { k: "h-drag"; ci: number }
+  /* matcher */  | { k: "m-match" } | { k: "m-clue" }
+  /* build */    | { k: "b-drag" }
+  /* shared */   | { k: "done" };
+
+const START_PHASE: Record<string, Phase> = {
+  rate: { k: "r-predict" }, triangle: { k: "t-predict" }, handles: { k: "h-predict", ci: 0 },
+  matcher: { k: "m-match" }, build: { k: "b-drag" },
+};
+
 export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWin?: () => void }>(
   function LinearStage({ config, onWin }, ref) {
     const plan: Line = useMemo(() => ({ m: config.plan.m, b: config.plan.b }), [config.plan.m, config.plan.b]);
     const challenges = useMemo(() => config.challenges ?? [], [config.challenges]);
     const scene = config.scene;
     const target = config.target;
+    const compare = config.compare;
+    const matcher = config.matcher;
 
-    const [phase, setPhase] = useState<Phase>(scene === "build" ? { round: 0, sub: "drag" } : { round: 1, sub: "predict" });
+    const [phase, setPhase] = useState<Phase>(START_PHASE[scene] ?? { k: "done" });
     const [line, setLine] = useState<Line>(plan);
     const [challengeStart, setChallengeStart] = useState<Line>(plan);
-    /* round 1: the triangle's two feet (months), and the widths visited */
-    const [tri, setTri] = useState<[number, number]>([2, 3]);
-    const [widths, setWidths] = useState<number[]>([1]);
-    const [predict1, setPredict1] = useState<string | null>(null);
     const [coach, setCoach] = useState<{ text: string; tone: "info" | "good" | "nudge" }>({
-      text: config.orderText ?? "Grab a handle and drag it.", tone: "info",
+      text: config.orderText ?? "Ready when you are.", tone: "info",
     });
     const [won, setWon] = useState(false);
     const [celebrating, setCelebrating] = useState(false);
     const [dragging, setDragging] = useState<null | "start" | "tilt" | "t1" | "t2">(null);
     const wonRef = useRef(false);
 
-    /* round 3: SIX shuffled cards (3 right + 3 distractors), pick the set */
+    /* rate scene */
+    const [stepped, setStepped] = useState(0);       // months planted beyond 0
+    const [fee, setFee] = useState(true);            // toggle state (fee on = Plan A)
+    const [toggles, setToggles] = useState(0);
+    /* triangle scene */
+    const [tri, setTri] = useState<[number, number]>([2, 3]);
+    const [widths, setWidths] = useState<number[]>([1]);
+    /* matcher scene */
     const [sel, setSel] = useState<number[]>([]);
-    const [cluePick, setCluePick] = useState<number | null>(null);
-    const matcher = config.matcher;
+
     type MCard = { cat: "table" | "graph" | "equation"; v: unknown; correct: boolean; mismatch: string };
     const cards = useMemo<MCard[] | null>(() => {
       if (!matcher) return null;
@@ -366,9 +374,13 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       if (wonRef.current) flushWin();
     }, [flushWin]);
 
-    const winLine = scene === "build" && target
-      ? `That is ${target.label} exactly: $${target.m} each month from $${target.b}. Now I have both models. Thank you!`
-      : `Three rounds, one idea: ${M_GLYPH} tilt changes the rate, ${B_GLYPH} start slides the line, and the story, table, graph and equation all say the same thing.`;
+    const WIN_LINE: Record<string, string> = {
+      rate: `That is the whole secret of Plan A: it starts at $${plan.b} and rises $${plan.m} every single month.`,
+      triangle: `Any triangle on this line says the same thing: $${plan.m} per month. Slope belongs to the line.`,
+      handles: `${M_GLYPH} tilt changes the rate. ${B_GLYPH} start slides the line. They never do each other's jobs.`,
+      matcher: "One story, four faces: the words, the table, the graph and the equation all agree.",
+      build: target ? `That is ${target.label} exactly: $${target.m} each month from $${target.b}. Now I have both models. Thank you!` : "Built.",
+    };
 
     const solve = useCallback(() => {
       if (wonRef.current) return;
@@ -377,20 +389,23 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       setCelebrating(true);
       sReach();
       playOrderComplete();
-      setCoach({ text: winLine, tone: "good" });
+      setCoach({ text: WIN_LINE[scene] ?? "Done.", tone: "good" });
+      setPhase({ k: "done" });
       winTimer.current = setTimeout(flushWin, 2000);
-    }, [flushWin, winLine]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [flushWin, scene, plan.b, plan.m]);
 
     const reset = useCallback(() => {
       wonRef.current = false;
       winFlushed.current = false;
       if (winTimer.current) { clearTimeout(winTimer.current); winTimer.current = null; }
       setWon(false); setCelebrating(false);
-      setPhase(scene === "build" ? { round: 0, sub: "drag" } : { round: 1, sub: "predict" });
+      setPhase(START_PHASE[scene] ?? { k: "done" });
       setLine(plan); setChallengeStart(plan);
-      setTri([2, 3]); setWidths([1]); setPredict1(null);
-      setSel([]); setCluePick(null); setDragging(null);
-      setCoach({ text: config.orderText ?? "Grab a handle and drag it.", tone: "info" });
+      setStepped(0); setFee(true); setToggles(0);
+      setTri([2, 3]); setWidths([1]);
+      setSel([]); setDragging(null);
+      setCoach({ text: config.orderText ?? "Ready when you are.", tone: "info" });
     }, [plan, config.orderText, scene]);
 
     useImperativeHandle(ref, () => ({
@@ -399,13 +414,17 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       getResult: () => (wonRef.current ? "win" : "running"),
     }), [reset]);
 
-    const window_: Window = phase.round === 1 ? TRIANGLE_WINDOW : CONTROL_WINDOW;
-    const litRounds = phase.round === 0 ? (won ? 3 : 0)
-      : won ? 3
-      : phase.round === 3 && phase.sub === "done" ? 3
-      : phase.round - 1;
+    const window_: Window = scene === "handles" || scene === "build" ? CONTROL_WINDOW : TRIANGLE_WINDOW;
 
-    /* ── pointer → data space (the simulation's core) ── */
+    /* the fairy lights track progress inside the scene (0..3) */
+    const progress = won ? 3
+      : scene === "rate" ? (phase.k === "r-predict" ? 0 : phase.k === "r-steps" ? 1 : 2)
+      : scene === "triangle" ? (phase.k === "t-predict" ? 0 : phase.k === "t-drag" ? 1 : 2)
+      : scene === "handles" ? Math.min(3, ("ci" in phase ? phase.ci : 0))
+      : scene === "matcher" ? (phase.k === "m-clue" ? 2 : 1)
+      : scene === "build" ? 1 : 0;
+
+    /* ── pointer → data space ── */
     const dataAt = (e: { clientX: number; clientY: number }) => {
       const el = svgRef.current;
       if (!el) return null;
@@ -418,10 +437,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       };
     };
 
-    /* live grading in round 2 / build, evaluated on every snap */
-    const ci = phase.round === 2 ? phase.ci : 0;
+    /* live grading (handles + build) */
+    const ci = "ci" in phase ? phase.ci : 0;
     const challenge = challenges[Math.min(ci, Math.max(challenges.length - 1, 0))];
-    const liveVerdict = phase.round === 2 && phase.sub === "drag" && challenge
+    const liveVerdict = scene === "handles" && phase.k === "h-drag" && challenge
       ? gradeChallenge(challenge.id, challengeStart, line)
       : null;
     const buildMatched = scene === "build" && target ? line.m === target.m && line.b === target.b : false;
@@ -459,7 +478,6 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       }
     };
 
-    /* track the widths the child has SEEN (round 1 unlocks after 3 of them) */
     useEffect(() => {
       const wdt = tri[1] - tri[0];
       setWidths((ws) => (ws.includes(wdt) ? ws : [...ws, wdt]));
@@ -468,9 +486,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const endDrag = () => {
       if (!dragging) return;
       setDragging(null);
-      /* a release that misses the challenge gets the parameter named — the
-         never-"wrong" grading voice, now at the moment of letting go */
-      if (phase.round === 2 && liveVerdict && !liveVerdict.pass && (line.m !== challengeStart.m || line.b !== challengeStart.b)) {
+      if (scene === "handles" && liveVerdict && !liveVerdict.pass && (line.m !== challengeStart.m || line.b !== challengeStart.b)) {
         setCoach({ text: liveVerdict.note, tone: "nudge" });
       }
       if (scene === "build" && !buildMatched && target && (line.m !== plan.m || line.b !== plan.b)) {
@@ -489,24 +505,16 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       }
     };
 
-    /* round 2: lock a met challenge in */
     const lockChallenge = () => {
       if (!liveVerdict?.pass) return;
       playDing();
       setCoach({ text: liveVerdict.note, tone: "good" });
       const nextCi = ci + 1;
       setChallengeStart(line);
-      if (nextCi >= challenges.length) {
-        if (matcher) {
-          setPhase({ round: 3, sub: "match" });
-          setCoach({ text: `Round 3. A new story, new units: ${matcher.unit}s and dollars saved. Build its matching set.`, tone: "info" });
-        } else { setPhase({ round: 3, sub: "done" }); }
-      } else {
-        setPhase({ round: 2, sub: "predict", ci: nextCi });
-      }
+      if (nextCi >= challenges.length) setPhase({ k: "done" });
+      else setPhase({ k: "h-predict", ci: nextCi });
     };
 
-    /* round 3 grading: name the FIRST specific mismatch, never "wrong" */
     const checkMatch = () => {
       if (!cards) return;
       if (sel.length !== 3) { setCoach({ text: "Pick three cards: one table, one graph, one equation.", tone: "info" }); return; }
@@ -520,26 +528,12 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       const bad = picked.find((c) => !c.correct);
       if (bad) { sNope(); setCoach({ text: bad.mismatch, tone: "nudge" }); return; }
       playDing();
-      setPhase({ round: 3, sub: "clue" });
+      setPhase({ k: "m-clue" });
       setCoach({ text: "The set of four holds. One question left: what PROVES it?", tone: "good" });
     };
 
-    /* ── render helpers ── */
-    const roundChip = (n: 1 | 2 | 3, label: string) => {
-      const active = phase.round === n;
-      const past = phase.round > n || won || (n === 3 && phase.round === 3 && phase.sub === "done");
-      return (
-        <div key={n} style={{
-          padding: "6px 16px", borderRadius: 999, fontSize: 14, fontWeight: 800,
-          background: active && !past ? PL.line : past ? PL.goodSoft : "#fff",
-          color: active && !past ? "#fff" : past ? PL.good : PL.inkSoft,
-          border: `1.5px solid ${active && !past ? PL.line : past ? PL.good : PL.cardEdge}`,
-        }}>{past ? "✓ " : ""}{n} · {label}</div>
-      );
-    };
-
-    /* the live representations: table + Ria's bill, always synchronized */
-    const liveTable = (l: Line) => (
+    /* the live representations: table + Ria's bill */
+    const liveTable = (l: Line, upTo?: number) => (
       <div data-testid="live-table" style={{ marginTop: 14, background: PL.panel, border: `1.5px solid ${PL.cardEdge}`, borderRadius: 14, padding: "10px 14px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <table style={{ borderCollapse: "collapse", fontSize: 14.5, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
           <tbody>
@@ -549,26 +543,30 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             </tr>
             <tr>
               <td style={{ padding: "2px 10px", color: PL.inkSoft, fontSize: 12, fontWeight: 900 }}>y ($)</td>
-              {[0, 1, 2, 3, 4].map((x) => <td key={x} style={{ padding: "2px 12px", borderLeft: `1px solid ${PL.cardEdge}`, borderTop: `1px solid ${PL.cardEdge}`, textAlign: "right" }}>{yAt(l, x)}</td>)}
+              {[0, 1, 2, 3, 4].map((x) => (
+                <td key={x} style={{ padding: "2px 12px", borderLeft: `1px solid ${PL.cardEdge}`, borderTop: `1px solid ${PL.cardEdge}`, textAlign: "right", color: upTo != null && x > upTo ? PL.inkFaint : PL.ink }}>
+                  {upTo != null && x > upTo ? "?" : yAt(l, x)}
+                </td>
+              ))}
             </tr>
           </tbody>
         </table>
         <div>
           <div style={{ fontSize: 13.5, fontWeight: 800, color: PL.m }}>step: {l.m >= 0 ? "+" : ""}{l.m} each month</div>
           <div data-testid="bill" style={{ fontSize: 13.5, fontWeight: 800, color: PL.b, marginTop: 2 }}>
-            a whole year: ${yAt(l, 12)}
+            a whole year: {upTo != null && upTo < 12 ? "?" : `$${yAt(l, 12)}`}
           </div>
         </div>
       </div>
     );
 
-    /* ambient: the calm desk with Plan A drawn — for teach steps' empty rail */
+    /* ambient: the calm desk for teach steps' empty rail */
     if (scene === "ambient") {
       return (
         <div ref={outerRef} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", background: PL.board }}>
           <style>{KEYFRAMES}</style>
           <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden" }}>
-            <DeskWorld litRounds={0} celebrate={false} full />
+            <DeskWorld progress={0} celebrate={false} full />
             <div style={{ position: "absolute", left: 330, top: 70, width: 540, height: 590, background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, borderRadius: 18, boxShadow: "0 3px 14px rgba(30,41,59,0.08)" }} />
             <svg width={DESIGN_W} height={DESIGN_H} viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} role="img" aria-label="Plan A's line, resting">
               <g transform="translate(250, 10)">
@@ -579,7 +577,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             <div style={{ position: "absolute", left: 24, bottom: 56, display: "flex", alignItems: "flex-end", gap: 6 }}>
               <Ria pose="idle" />
               <div style={{ background: "#fff", border: `1.5px solid ${PL.cardEdge}`, borderRadius: 14, padding: "10px 14px", marginBottom: 26, fontSize: 14, fontWeight: 700, color: PL.inkSoft, maxWidth: 230 }}>
-                Read the panel on the left. The Lab opens when there is a line to grab.
+                Read the panel on the left. The board opens when there is a line to touch.
               </div>
             </div>
           </div>
@@ -589,23 +587,26 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
     const rise = plan.m * (tri[1] - tri[0]);
     const run = tri[1] - tri[0];
-    const dragEnabled =
-      (phase.round === 1 && phase.sub === "drag") ||
-      (phase.round === 2 && phase.sub === "drag") ||
-      (phase.round === 0 && phase.sub === "drag");
+    const triDragOn = scene === "triangle" && phase.k === "t-drag";
+    const lineDragOn = (scene === "handles" && phase.k === "h-drag") || (scene === "build" && phase.k === "b-drag");
 
-    const taskText =
-      scene === "build" ? (config.orderText ?? `Drag the line until it IS ${target?.label ?? "the target"}.`)
-      : phase.round === 1 ? "Stretch the triangle. Watch rise ÷ run."
-      : phase.round === 2 ? (challenge?.text ?? "")
-      : phase.sub === "clue" || phase.sub === "done" ? "Which clue PROVES your match?"
-      : "One story, four faces. Build the matching set.";
+    const TASK: Record<string, string> = {
+      rate: phase.k === "r-predict" ? "Month 0 costs $10. What happens next?"
+        : phase.k === "r-steps" || phase.k === "r-lock" ? "Tap the next month. Watch the table."
+        : "Now the fee. Watch what it can and cannot do.",
+      triangle: phase.k === "t-cmp-predict" || phase.k === "t-cmp-reveal" ? "Two new lines. Which has the greater slope?"
+        : "Stretch the triangle. Watch rise ÷ run.",
+      handles: challenge?.text ?? "",
+      matcher: phase.k === "m-clue" ? "Which clue PROVES your match?" : "One story, four faces. Build the matching set.",
+      build: config.orderText ?? `Drag the line until it IS ${target?.label ?? "the target"}.`,
+    };
 
     const startPt = toPx(window_, 0, line.b);
     const tiltPt = toPx(window_, TILT_X, yAt(line, TILT_X));
     const t1Pt = toPx(window_, tri[0], yAt(plan, tri[0]));
     const t2Pt = toPx(window_, tri[1], yAt(plan, tri[1]));
     const triCorner = toPx(window_, tri[1], yAt(plan, tri[0]));
+    const cmpMode = scene === "triangle" && (phase.k === "t-cmp-predict" || phase.k === "t-cmp-reveal" || (phase.k === "done" && !!compare));
 
     return (
       <div ref={outerRef} style={{
@@ -614,19 +615,29 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       }}>
         <style>{KEYFRAMES}</style>
         <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden", fontFamily: "inherit" }}>
-          <DeskWorld litRounds={litRounds} celebrate={celebrating} />
+          <DeskWorld progress={progress} celebrate={celebrating} />
           {celebrating && <Confetti />}
 
-          {/* top strip: rounds + live equation */}
+          {/* top strip: scene name + live equation */}
           <div style={{ position: "absolute", left: 24, top: 22, right: 24, display: "flex", alignItems: "center", gap: 10 }}>
-            {scene === "lab" && (<>
-              {roundChip(1, "Triangle")}
-              {roundChip(2, "Handles")}
-              {matcher && roundChip(3, "Matcher")}
-            </>)}
-            {scene === "build" && (
-              <div style={{ padding: "6px 16px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: PL.line, color: "#fff" }}>
-                Build {target?.label}
+            <div style={{ padding: "6px 16px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: PL.line, color: "#fff" }}>
+              {scene === "rate" ? "Watch it change" : scene === "triangle" ? "The triangle" : scene === "handles" ? "The handles" : scene === "matcher" ? "The matcher" : `Build ${target?.label ?? ""}`}
+            </div>
+            {scene === "handles" && (
+              <div style={{ display: "flex", gap: 8 }}>
+                {challenges.map((c, i) => {
+                  const doneN = phase.k === "done" ? challenges.length : ci;
+                  const state = i < doneN ? "done" : i === ci && phase.k !== "done" ? "now" : "todo";
+                  const CHIP_WORD: Record<string, string> = { steeper: "Steeper", shift: "Slide", falling: "Falling", flat: "Flat" };
+                  return (
+                    <div key={c.id} style={{
+                      padding: "5px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
+                      background: state === "done" ? PL.goodSoft : state === "now" ? PL.lineSoft : "#fff",
+                      color: state === "done" ? PL.good : state === "now" ? PL.line : PL.inkFaint,
+                      border: `1.5px solid ${state === "done" ? PL.good : state === "now" ? PL.line : PL.cardEdge}`,
+                    }}>{state === "done" ? "✓ " : ""}{CHIP_WORD[c.id]}</div>
+                  );
+                })}
               </div>
             )}
             <div style={{ flex: 1 }} />
@@ -634,19 +645,21 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               padding: "7px 18px", borderRadius: 12, background: "#fff", border: `1.5px solid ${PL.cardEdge}`,
               fontSize: 17, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
             }}>
-              {phase.round === 3
-                ? <>Round 3 · {matcher?.unit}s and dollars</>
-                : <>{(phase.round === 2 || phase.round === 0) && (line.m !== plan.m || line.b !== plan.b) ? "Your line" : config.plan.label} · y = <span style={{ color: PL.m }}>{line.m}</span>x + <span style={{ color: PL.b }}>{line.b}</span></>}
+              {scene === "matcher"
+                ? <>{matcher?.unit}s and dollars</>
+                : scene === "rate" && phase.k !== "r-toggle" && phase.k !== "r-ask" && phase.k !== "done"
+                  ? <>{config.plan.label} · month by month</>
+                  : <>{(scene === "handles" || scene === "build") && (line.m !== plan.m || line.b !== plan.b) ? "Your line" : (scene === "rate" && !fee) ? "No fee" : config.plan.label} · y = <span style={{ color: PL.m }}>{scene === "rate" && !fee ? plan.m : line.m}</span>x + <span style={{ color: PL.b }}>{scene === "rate" && !fee ? 0 : line.b}</span></>}
             </div>
           </div>
 
-          {/* graph panel (rounds 1-2 + build); round 3 gets the story spotlight */}
+          {/* graph panel; the matcher swaps it for the story spotlight */}
           <div style={{
             position: "absolute", left: 24, top: 64, width: 440, height: 644,
             background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, borderRadius: 18,
             boxShadow: "0 3px 14px rgba(30,41,59,0.06)",
           }} />
-          {phase.round === 3 && matcher && (
+          {scene === "matcher" && matcher && (
             <div style={{ position: "absolute", left: 24, top: 64, width: 440, height: 644, borderRadius: 18, background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, zIndex: 2, padding: "28px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18 }}>
               <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, color: PL.line }}>A NEW STORY</div>
               <div style={{ fontSize: 24, fontWeight: 900, color: PL.ink, lineHeight: 1.35 }}>{matcher.story}</div>
@@ -660,7 +673,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             </div>
           )}
 
-          {/* THE SIMULATION SURFACE: one svg, pointer events live here */}
+          {/* THE SIMULATION SURFACE */}
           <svg ref={svgRef} width={DESIGN_W} height={DESIGN_H} viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`}
                style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
                onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag}
@@ -669,8 +682,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             <text x={130} y={92} fontSize={13} fontWeight={800} fill={PL.inkSoft}>Cost ($)</text>
             <text x={(130 + 382) / 2} y={700} textAnchor="middle" fontSize={13} fontWeight={800} fill={PL.inkSoft}>Months</text>
 
-            {/* ghost (the challenge's start / Plan A in build) under the live line */}
-            {(phase.round === 2 || phase.round === 0) && (line.m !== challengeStart.m || line.b !== challengeStart.b) && (
+            {/* ghost + legend on the drag scenes */}
+            {(scene === "handles" || scene === "build") && (line.m !== challengeStart.m || line.b !== challengeStart.b) && (
               <g>
                 <LinePath l={challengeStart} w={window_} color={PL.ghost} width={3} dash="7 6" />
                 <line x1={236} y1={88} x2={264} y2={88} stroke={PL.ghost} strokeWidth={3} strokeDasharray="7 6" />
@@ -679,55 +692,197 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <text x={364} y={92} fontSize={12} fontWeight={800} fill={PL.inkSoft}>now</text>
               </g>
             )}
-            <LinePath l={phase.round === 1 ? plan : line} w={window_} color={PL.line} width={4} />
 
-            {/* round 1: the living triangle */}
-            {phase.round === 1 && phase.sub !== "predict" && (
+            {/* rate: the line GROWS with the child's taps, then the toggle slides it */}
+            {scene === "rate" && (phase.k === "r-predict" || phase.k === "r-steps" || phase.k === "r-lock") && (
               <g>
-                <path d={`M ${t1Pt.x} ${t1Pt.y} L ${triCorner.x} ${triCorner.y} L ${t2Pt.x} ${t2Pt.y} Z`} fill={PL.tri1Soft} fillOpacity={0.6} />
-                <line x1={t1Pt.x} y1={t1Pt.y} x2={triCorner.x} y2={triCorner.y} stroke={PL.tri1} strokeWidth={3.5} />
-                <line x1={triCorner.x} y1={triCorner.y} x2={t2Pt.x} y2={t2Pt.y} stroke={PL.tri1} strokeWidth={3.5} />
-                <text x={(t1Pt.x + triCorner.x) / 2} y={triCorner.y + 20} textAnchor="middle" fontSize={14} fontWeight={900} fill={PL.tri1}>run {run}</text>
-                <text x={triCorner.x + 10} y={(triCorner.y + t2Pt.y) / 2 + 4} fontSize={14} fontWeight={900} fill={PL.tri1}>rise ${rise}</text>
-                <Handle cx={t1Pt.x} cy={t1Pt.y} color={PL.tri1} onDown={beginDrag("t1")} testId="handle-t1"
-                        pulse={widths.length < 2 && !dragging} disabled={!dragEnabled} />
-                <Handle cx={t2Pt.x} cy={t2Pt.y} color={PL.tri2} onDown={beginDrag("t2")} testId="handle-t2"
-                        pulse={widths.length < 2 && !dragging} disabled={!dragEnabled} />
+                <LinePath l={plan} w={window_} color={PL.line} width={4} upTo={stepped} />
+                {Array.from({ length: stepped + 1 }, (_, mth) => {
+                  const p = toPx(window_, mth, yAt(plan, mth));
+                  return <circle key={mth} cx={p.x} cy={p.y} r={6} fill={PL.line} stroke="#fff" strokeWidth={2} />;
+                })}
+                {/* the NEXT month pulses, waiting for the tap */}
+                {phase.k === "r-steps" && stepped < 11 && (() => {
+                  const nxt = stepped + 1;
+                  const p = toPx(window_, nxt, yAt(plan, nxt));
+                  return (
+                    <g data-testid={`month-${nxt}`} style={{ pointerEvents: "auto", cursor: "pointer" }}
+                       onClick={() => {
+                         sTick();
+                         const n = stepped + 1;
+                         setStepped(n);
+                         if (n >= 6) { playDing(); setPhase({ k: "r-lock" }); setCoach({ text: "Six months, six steps of exactly $2. Lock it in.", tone: "good" }); }
+                         else if (n >= 2) setCoach({ text: `Up $2 again. That is ${n} months, ${n} steps of $2.`, tone: "info" });
+                       }}>
+                      <circle cx={p.x} cy={p.y} r={20} fill="transparent" />
+                      <g style={{ transformOrigin: `${p.x}px ${p.y}px`, animation: "lab-pulse 1.4s ease-in-out infinite" }}>
+                        <circle cx={p.x} cy={p.y} r={9} fill="#fff" stroke={PL.m} strokeWidth={3.5} />
+                        <text x={p.x} y={p.y - 16} textAnchor="middle" fontSize={13} fontWeight={900} fill={PL.m}>tap</text>
+                      </g>
+                    </g>
+                  );
+                })()}
+              </g>
+            )}
+            {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
+              <g>
+                {/* y = 2x stays as the reference; the fee line is the SAME line
+                    slid up — the tilt visibly cannot change */}
+                <LinePath l={{ m: plan.m, b: 0 }} w={window_} color={PL.tri1} width={2.6} dash={fee ? "6 5" : undefined} />
+                <g style={{ transform: `translateY(${fee ? 0 : plan.b * window_.yScale}px)`, transition: "transform 500ms ease" }}>
+                  <LinePath l={plan} w={window_} color={PL.line} width={4} />
+                </g>
+                <text x={378} y={toPx(window_, 11, yAt({ m: plan.m, b: 0 }, 11)).y + 18} textAnchor="end" fontSize={12} fontWeight={800} fill={PL.tri1}>y = {plan.m}x</text>
               </g>
             )}
 
-            {/* rounds 2 + build: the start and tilt handles ON the line */}
-            {(phase.round === 2 || phase.round === 0) && (
+            {/* triangle: the living triangle, then the compare pair */}
+            {scene === "triangle" && !cmpMode && (
               <g>
+                <LinePath l={plan} w={window_} color={PL.line} width={4} />
+                {phase.k !== "t-predict" && (
+                  <g>
+                    <path d={`M ${t1Pt.x} ${t1Pt.y} L ${triCorner.x} ${triCorner.y} L ${t2Pt.x} ${t2Pt.y} Z`} fill={PL.tri1Soft} fillOpacity={0.6} />
+                    <line x1={t1Pt.x} y1={t1Pt.y} x2={triCorner.x} y2={triCorner.y} stroke={PL.tri1} strokeWidth={3.5} />
+                    <line x1={triCorner.x} y1={triCorner.y} x2={t2Pt.x} y2={t2Pt.y} stroke={PL.tri1} strokeWidth={3.5} />
+                    <text x={(t1Pt.x + triCorner.x) / 2} y={triCorner.y + 20} textAnchor="middle" fontSize={14} fontWeight={900} fill={PL.tri1}>run {run}</text>
+                    <text x={triCorner.x + 10} y={(triCorner.y + t2Pt.y) / 2 + 4} fontSize={14} fontWeight={900} fill={PL.tri1}>rise ${rise}</text>
+                    <Handle cx={t1Pt.x} cy={t1Pt.y} color={PL.tri1} onDown={beginDrag("t1")} testId="handle-t1"
+                            pulse={widths.length < 2 && !dragging} disabled={!triDragOn} />
+                    <Handle cx={t2Pt.x} cy={t2Pt.y} color={PL.tri2} onDown={beginDrag("t2")} testId="handle-t2"
+                            pulse={widths.length < 2 && !dragging} disabled={!triDragOn} />
+                  </g>
+                )}
+              </g>
+            )}
+            {scene === "triangle" && cmpMode && compare && (
+              <g>
+                <LinePath l={compare.a} w={window_} color={PL.tri1} width={3.5} />
+                <LinePath l={compare.b} w={window_} color={PL.line} width={3.5} />
+                {(() => {
+                  const aStart = toPx(window_, 0.4, yAt(compare.a, 0.4));
+                  const bStart = toPx(window_, 0.4, yAt(compare.b, 0.4));
+                  return (<g>
+                    <text x={aStart.x + 6} y={aStart.y - 10} fontSize={13} fontWeight={900} fill={PL.tri1}>Line A</text>
+                    <text x={bStart.x + 6} y={bStart.y + 20} fontSize={13} fontWeight={900} fill={PL.line}>Line B</text>
+                  </g>);
+                })()}
+                {/* the unit triangles appear only with the verdict */}
+                {phase.k !== "t-cmp-predict" && ([compare.a, compare.b] as Line[]).map((l, i) => {
+                  const x1 = 5, x2 = 6;
+                  const p1 = toPx(window_, x1, yAt(l, x1));
+                  const p2 = toPx(window_, x2, yAt(l, x2));
+                  const c = toPx(window_, x2, yAt(l, x1));
+                  const col = i === 0 ? PL.tri1 : PL.line;
+                  return (
+                    <g key={i}>
+                      <line x1={p1.x} y1={p1.y} x2={c.x} y2={c.y} stroke={col} strokeWidth={2.6} />
+                      <line x1={c.x} y1={c.y} x2={p2.x} y2={p2.y} stroke={col} strokeWidth={2.6} />
+                      <text x={c.x + 8} y={(c.y + p2.y) / 2 + 4} fontSize={12.5} fontWeight={900} fill={col}>rise {yAt(l, x2) - yAt(l, x1)}</text>
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
+            {/* handles + build: the grabbable line */}
+            {(scene === "handles" || scene === "build") && (
+              <g>
+                <LinePath l={line} w={window_} color={PL.line} width={4} />
                 <Handle cx={startPt.x} cy={startPt.y} color={PL.b} label={`${B_GLYPH} start`}
                         onDown={beginDrag("start")} testId="handle-start"
                         pulse={!dragging && line.b === challengeStart.b && line.m === challengeStart.m}
-                        disabled={!dragEnabled} />
+                        disabled={!lineDragOn} />
                 <Handle cx={tiltPt.x} cy={tiltPt.y} color={PL.m} label={`${M_GLYPH} tilt`}
                         onDown={beginDrag("tilt")} testId="handle-tilt"
                         pulse={!dragging && line.b === challengeStart.b && line.m === challengeStart.m}
-                        disabled={!dragEnabled} />
+                        disabled={!lineDragOn} />
               </g>
             )}
           </svg>
 
-          {/* right column: task card */}
+          {/* task card */}
           <Card x={488} y={64} w={688} h={104}>
             <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, color: PL.inkFaint, textTransform: "uppercase" }}>
-              {scene === "build" ? "The last build"
-                : phase.round === 2 ? `Round 2 · Challenge ${Math.min(ci + 1, challenges.length)} of ${challenges.length}`
-                : `Round ${phase.round} of ${matcher ? 3 : 2}`}
+              {scene === "handles" ? `Challenge ${Math.min(ci + 1, challenges.length)} of ${challenges.length}` : scene === "rate" ? "Plan A, live" : scene === "triangle" ? "Slope, in your hands" : scene === "matcher" ? "Four faces" : "The last build"}
             </div>
             <div data-testid="task-text" style={{ fontSize: 20, fontWeight: 800, color: PL.ink, marginTop: 6, lineHeight: 1.3 }}>
-              {taskText}
+              {TASK[scene]}
             </div>
           </Card>
 
           {/* interaction zone */}
           <div style={{ position: "absolute", left: 488, top: 184, width: 688, height: 392 }}>
 
-            {/* R1 predict gate: locked before the handles wake up */}
-            {scene === "lab" && phase.round === 1 && phase.sub === "predict" && (
+            {/* RATE: predict → tap months → lock → toggle → answer */}
+            {scene === "rate" && phase.k === "r-predict" && (
+              <Card x={0} y={0} w={688}>
+                <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink, lineHeight: 1.4 }}>
+                  The first point is planted: month 0 costs $10.<br />What will month 1 cost?
+                </div>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
+                  {["$11", "$12", "$14", "No way to tell yet"].map((t, i) => (
+                    <Pill key={t} testId={`r-predict-${i}`} onClick={() => {
+                      setPhase({ k: "r-steps" });
+                      setCoach({ text: "Locked in. Tap month 1 and find out.", tone: "info" });
+                    }}>{t}</Pill>
+                  ))}
+                </div>
+                <div style={{ fontSize: 13, color: PL.inkFaint, marginTop: 12 }}>Never marked. The table itself will answer.</div>
+              </Card>
+            )}
+            {scene === "rate" && (phase.k === "r-steps" || phase.k === "r-lock") && (
+              <>
+                {liveTable(plan, stepped)}
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14, minHeight: 56 }}>
+                  {phase.k === "r-lock"
+                    ? <Pill tone="line" big testId="r-lock" onClick={() => {
+                        playDing();
+                        setPhase({ k: "r-toggle" });
+                        setFee(true); setToggles(0);
+                        setCoach({ text: "Now the $10 fee. Take it away and watch what changes, and what cannot.", tone: "info" });
+                      }}>It rises $2 every month. Lock it in ✓</Pill>
+                    : <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkFaint }}>tap the pulsing month on the graph</div>}
+                </div>
+              </>
+            )}
+            {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
+              <Card x={0} y={0} w={688}>
+                <div style={{ fontSize: 16.5, fontWeight: 800, color: PL.ink, lineHeight: 1.45 }}>
+                  The green line is Plan A with NO fee: y = 2x.<br />The indigo line is the real Plan A.
+                </div>
+                <div style={{ display: "flex", gap: 12, marginTop: 14 }}>
+                  {phase.k === "r-toggle" && (
+                    <Pill tone="line" big testId="fee-toggle" onClick={() => {
+                      sSelect();
+                      setFee((f) => !f);
+                      const n = toggles + 1;
+                      setToggles(n);
+                      if (n >= 2) setPhase({ k: "r-ask" });
+                    }}>{fee ? "Take the $10 fee away" : "Put the $10 fee back"}</Pill>
+                  )}
+                </div>
+                {phase.k === "r-ask" && (
+                  <div style={{ marginTop: 14 }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: PL.ink }}>The fee came and went. What did it change?</div>
+                    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
+                      {["How fast the cost grows", "Where the cost starts", "Both of them"].map((t, i) => (
+                        <Pill key={t} testId={`fee-ask-${i}`} onClick={() => {
+                          setFee(true);
+                          if (t === "Where the cost starts") setCoach({ text: "Right: the whole line slid by $10. The tilt never moved.", tone: "good" });
+                          else setCoach({ text: "Look once more: the whole line slid by $10. The tilt never moved.", tone: "nudge" });
+                          solve();
+                        }}>{t}</Pill>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {phase.k === "done" && <div style={{ marginTop: 14, fontSize: 16, fontWeight: 900, color: PL.good }}>Same rate. Different start. ✓</div>}
+              </Card>
+            )}
+
+            {/* TRIANGLE: predict → stretch → lock → compare predict → verdict */}
+            {scene === "triangle" && phase.k === "t-predict" && (
               <Card x={0} y={0} w={688}>
                 <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink, lineHeight: 1.4 }}>
                   Two handles sit on Plan A's line. You are about to stretch the triangle between them.<br />
@@ -736,8 +891,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
                   {(["It gets bigger", "It gets smaller", "It stays the same"] as const).map((t, ti) => (
                     <Pill key={t} testId={`r1-${["bigger", "smaller", "same"][ti]}`} onClick={() => {
-                      setPredict1(t);
-                      setPhase({ round: 1, sub: "drag" });
+                      setPhase({ k: "t-drag" });
                       setCoach({ text: "Locked in. Grab a handle and stretch the triangle.", tone: "info" });
                     }}>{t}</Pill>
                   ))}
@@ -745,110 +899,95 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <div style={{ fontSize: 13, color: PL.inkFaint, marginTop: 12 }}>Never marked. The triangle itself will answer.</div>
               </Card>
             )}
-
-            {/* R1 live readout while dragging */}
-            {scene === "lab" && phase.round === 1 && phase.sub !== "predict" && (
+            {scene === "triangle" && (phase.k === "t-drag" || phase.k === "t-reveal") && (
               <>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                  <div data-testid="ratio" style={{
-                    background: PL.tri1Soft, border: `2px solid ${PL.tri1}`, borderRadius: 14,
-                    padding: "12px 18px", fontSize: 22, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
-                  }}>
-                    rise ${rise} ÷ run {run} = <span style={{ color: PL.tri1 }}>${rise / run} per month</span>
-                  </div>
+                <div data-testid="ratio" style={{
+                  display: "inline-flex", background: PL.tri1Soft, border: `2px solid ${PL.tri1}`, borderRadius: 14,
+                  padding: "12px 18px", fontSize: 22, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
+                }}>
+                  rise ${rise} ÷ run {run} = <span style={{ color: PL.tri1, marginLeft: 8 }}>${rise / run} per month</span>
                 </div>
                 <div style={{ marginTop: 12, fontSize: 15, fontWeight: 700, color: PL.inkSoft }}>
-                  Widths you have tried: {widths.slice().sort((a, b2) => a - b2).map((wd) => `${wd}`).join(" · ")}
+                  Widths you have tried: {widths.slice().sort((a, b2) => a - b2).join(" · ")}
                   {widths.length < 3 && <span> — try {3 - widths.length} more</span>}
                 </div>
-                {phase.sub === "drag" && widths.length >= 3 && (
+                {phase.k === "t-drag" && widths.length >= 3 && (
                   <div style={{ marginTop: 16 }}>
                     <Pill tone="line" big testId="lock-r1" onClick={() => {
                       playDing();
-                      setPhase({ round: 1, sub: "reveal" });
-                      setCoach({ text: `You predicted: ${predict1?.toLowerCase() ?? "..."}. Every width you tried gave $${plan.m} per month. Slope belongs to the line, not to the triangle.`, tone: "good" });
+                      setPhase({ k: "t-cmp-predict" });
+                      setCoach({ text: "Every width said the same thing. Now two NEW lines with a question.", tone: "good" });
                     }}>It stays at ${plan.m}. Lock it in ✓</Pill>
-                  </div>
-                )}
-                {phase.sub === "reveal" && (
-                  <div style={{ marginTop: 16 }}>
-                    <Pill tone="line" big testId="to-round-2" onClick={() => {
-                      setPhase({ round: 2, sub: "predict", ci: 0 });
-                      setChallengeStart(line);
-                      setCoach({ text: "Round 2. The line itself is yours now: one handle slides it, one tilts it.", tone: "info" });
-                    }}>Round 2: grab the line →</Pill>
                   </div>
                 )}
               </>
             )}
+            {scene === "triangle" && phase.k === "t-cmp-predict" && (
+              <Card x={0} y={0} w={688}>
+                <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink, lineHeight: 1.4 }}>
+                  Line A starts higher. Line B climbs faster.<br />Which one has the greater <b>slope</b>?
+                </div>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
+                  {["Line A", "Line B", "They are the same"].map((t, i) => (
+                    <Pill key={t} testId={`cmp-${i}`} onClick={() => {
+                      playDing();
+                      setPhase({ k: "t-cmp-reveal" });
+                      setCoach({ text: "Locked in. One step to the right on each line decides it.", tone: "info" });
+                    }}>{t}</Pill>
+                  ))}
+                </div>
+                <div style={{ fontSize: 13, color: PL.inkFaint, marginTop: 12 }}>Never marked. The triangles will answer.</div>
+              </Card>
+            )}
+            {scene === "triangle" && phase.k === "t-cmp-reveal" && compare && (
+              <Card x={0} y={0} w={688}>
+                <div style={{ fontSize: 16, color: PL.ink, lineHeight: 1.5 }}>
+                  One step to the right: Line A rises <b>${compare.a.m}</b>, Line B rises <b>${compare.b.m}</b>.<br />
+                  Height is where a line IS. Slope is how fast it climbs. <b>Line B wins.</b>
+                </div>
+                <div style={{ marginTop: 16 }}>
+                  <Pill tone="good" big testId="finish" onClick={solve}>Got it. Finish ✓</Pill>
+                </div>
+              </Card>
+            )}
 
-            {/* R2 predict gate per challenge */}
-            {scene === "lab" && phase.round === 2 && phase.sub === "predict" && (
+            {/* HANDLES: predict per challenge → drag → live lock */}
+            {scene === "handles" && phase.k === "h-predict" && (
               <Card x={0} y={0} w={688}>
                 <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink }}>Which handle will do it?</div>
                 <div style={{ display: "flex", gap: 14, marginTop: 16 }}>
-                  <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ round: 2, sub: "drag", ci }); setCoach({ text: "Locked in. Drag, and watch everything answer.", tone: "info" }); }}>
+                  <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: "Locked in. Drag, and watch everything answer.", tone: "info" }); }}>
                     {M_GLYPH} the tilt handle
                   </Pill>
-                  <Pill tone="b" big testId="pick-b" onClick={() => { setPhase({ round: 2, sub: "drag", ci }); setCoach({ text: "Locked in. Drag, and watch everything answer.", tone: "info" }); }}>
+                  <Pill tone="b" big testId="pick-b" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: "Locked in. Drag, and watch everything answer.", tone: "info" }); }}>
                     {B_GLYPH} the start handle
                   </Pill>
                 </div>
                 <div style={{ fontSize: 13, color: PL.inkFaint, marginTop: 12 }}>Never marked. The line itself will answer.</div>
               </Card>
             )}
-
-            {/* R2 live representations + lock-when-met */}
-            {scene === "lab" && phase.round === 2 && phase.sub === "drag" && (
+            {scene === "handles" && phase.k === "h-drag" && (
               <>
                 {liveTable(line)}
                 <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14, minHeight: 56 }}>
                   {liveVerdict?.pass
                     ? <Pill tone="good" big testId="lock" onClick={lockChallenge}>That is it. Lock it in ✓</Pill>
                     : <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkFaint }}>drag until the line does the job, then lock it</div>}
-                </div>
-                {/* challenge progress */}
-                <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-                  {challenges.map((c, i) => {
-                    const state = i < ci ? "done" : i === ci ? "now" : "todo";
-                    const CHIP_WORD: Record<string, string> = { steeper: "Steeper", shift: "Slide", falling: "Falling", flat: "Flat" };
-                    return (
-                      <div key={c.id} style={{
-                        padding: "5px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
-                        background: state === "done" ? PL.goodSoft : state === "now" ? PL.lineSoft : "#fff",
-                        color: state === "done" ? PL.good : state === "now" ? PL.line : PL.inkFaint,
-                        border: `1.5px solid ${state === "done" ? PL.good : state === "now" ? PL.line : PL.cardEdge}`,
-                      }}>{state === "done" ? "✓ " : ""}{i + 1} · {CHIP_WORD[c.id]}</div>
-                    );
-                  })}
+                  <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkSoft, fontVariantNumeric: "tabular-nums" }}>{equationOf(line)}</div>
                 </div>
               </>
             )}
-
-            {/* build scene: live representations + target readout + send */}
-            {scene === "build" && (
-              <>
-                {liveTable(line)}
-                {target && (
-                  <div data-testid="target-readout" style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
-                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : "#fff", color: line.m === target.m ? PL.good : PL.inkSoft, border: `1.5px solid ${line.m === target.m ? PL.good : PL.cardEdge}` }}>
-                      rate ${target.m} each month {line.m === target.m ? "✓" : `(now ${line.m})`}
-                    </div>
-                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.b === target.b ? PL.goodSoft : "#fff", color: line.b === target.b ? PL.good : PL.inkSoft, border: `1.5px solid ${line.b === target.b ? PL.good : PL.cardEdge}` }}>
-                      start ${target.b} {line.b === target.b ? "✓" : `(now ${line.b})`}
-                    </div>
-                  </div>
-                )}
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, minHeight: 56 }}>
-                  {buildMatched && !won && <Pill tone="good" big testId="finish" onClick={solve}>Send it to Ria ✓</Pill>}
-                  {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Sent ✓</div>}
-                  {!buildMatched && <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkFaint }}>{equationOf(line)}</div>}
+            {scene === "handles" && phase.k === "done" && !won && (
+              <Card x={0} y={0} w={688}>
+                <div style={{ fontSize: 16.5, fontWeight: 800, color: PL.ink }}>All four challenges done.</div>
+                <div style={{ marginTop: 14 }}>
+                  <Pill tone="good" big testId="finish" onClick={solve}>Finish ✓</Pill>
                 </div>
-              </>
+              </Card>
             )}
 
-            {/* R3 · the matcher grid */}
-            {scene === "lab" && phase.round === 3 && phase.sub === "match" && cards && matcher && (
+            {/* MATCHER */}
+            {scene === "matcher" && phase.k === "m-match" && cards && matcher && (
               <>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
                   <div style={{
@@ -919,9 +1058,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 </div>
               </>
             )}
-
-            {/* R3 · the proving clue */}
-            {scene === "lab" && phase.round === 3 && (phase.sub === "clue" || phase.sub === "done") && (
+            {scene === "matcher" && (phase.k === "m-clue" || phase.k === "done") && (
               <Card x={0} y={0} w={688}>
                 <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink }}>Your four cards match. What PROVES it?</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
@@ -930,14 +1067,13 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     { t: "The rate matches AND the start matches", note: "" },
                     { t: "The four cards look alike", note: "Looks are not a clue. Name the numbers that agree." },
                   ].map((o, i) => (
-                    <Pill key={i} testId={`clue-${i}`} disabled={phase.sub === "done"}
-                      tone={phase.sub === "done" && i === 1 ? "good" : "plain"}
+                    <Pill key={i} testId={`clue-${i}`} disabled={phase.k === "done"}
+                      tone={phase.k === "done" && i === 1 ? "good" : "plain"}
                       onClick={() => {
-                        setCluePick(i);
                         if (i === 1) {
                           playDing();
-                          setPhase({ round: 3, sub: "done" });
                           setCoach({ text: `Rate $${matcher?.m} each ${matcher?.unit} and start $${matcher?.b}: both match on all four cards. That is the proof.`, tone: "good" });
+                          solve();
                         } else {
                           sNope();
                           setCoach({ text: o.note, tone: "nudge" });
@@ -945,15 +1081,30 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                       }}>{o.t}</Pill>
                   ))}
                 </div>
-                {phase.sub === "done" && (
-                  <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 14 }}>
-                    {!won && <Pill tone="good" big testId="finish" onClick={solve}>Finish the Lab ✓</Pill>}
-                    {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Lab complete ✓</div>}
-                  </div>
-                )}
               </Card>
             )}
-            {void cluePick}
+
+            {/* BUILD */}
+            {scene === "build" && (
+              <>
+                {liveTable(line)}
+                {target && (
+                  <div data-testid="target-readout" style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
+                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : "#fff", color: line.m === target.m ? PL.good : PL.inkSoft, border: `1.5px solid ${line.m === target.m ? PL.good : PL.cardEdge}` }}>
+                      rate ${target.m} each month {line.m === target.m ? "✓" : `(now ${line.m})`}
+                    </div>
+                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.b === target.b ? PL.goodSoft : "#fff", color: line.b === target.b ? PL.good : PL.inkSoft, border: `1.5px solid ${line.b === target.b ? PL.good : PL.cardEdge}` }}>
+                      start ${target.b} {line.b === target.b ? "✓" : `(now ${line.b})`}
+                    </div>
+                  </div>
+                )}
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, minHeight: 56 }}>
+                  {buildMatched && !won && <Pill tone="good" big testId="finish" onClick={solve}>Send it to Ria ✓</Pill>}
+                  {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Sent ✓</div>}
+                  {!buildMatched && <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkFaint }}>{equationOf(line)}</div>}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Ria speaks every coach line */}
