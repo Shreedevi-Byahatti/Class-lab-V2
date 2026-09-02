@@ -142,6 +142,7 @@ export type LessonTheoryBeat = {
     term?: string;
     text: string;
     image?: string;
+    layout?: "wide";
     points?: string[];
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
@@ -363,6 +364,7 @@ export type LessonProject = {
    *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
   focusMode?: boolean;
   railCollapsible?: boolean;
+  slideLayout?: "filled";
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

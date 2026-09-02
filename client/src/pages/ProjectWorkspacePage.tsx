@@ -1513,6 +1513,7 @@ export function ProjectWorkspacePage() {
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
+        slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step

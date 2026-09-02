@@ -142,6 +142,7 @@ export function LabConceptsPanel({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  slideDensity,
 }: {
   content: LabConceptsContent;
   /** Facilitator-only key for THIS step: the quiz answers (derived from the
@@ -171,12 +172,13 @@ export function LabConceptsPanel({
   showFinish?: boolean;
   /** codeLab only: beats display their `say` narration as on-screen story text. */
   showNarration?: boolean;
+  slideDensity?: "filled";
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -503,6 +505,7 @@ function TheoryBody({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  slideDensity,
   immersive,
   buildStep = false,
   goal,
@@ -540,6 +543,7 @@ function TheoryBody({
   showFinish?: boolean;
   /** codeLab: beats show their narration as on-screen story text. */
   showNarration?: boolean;
+  slideDensity?: "filled";
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
@@ -737,7 +741,7 @@ function TheoryBody({
            *  corner (below the ‹ › nav, inset from the board edges). A check
            *  step's answers belong where its questions are. */}
           <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} onBeatChange={setBeatIdx} />
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} onBeatChange={setBeatIdx} />
             {/* The key floated over EVERY beat of a step that had quiz answers —
              *  including its story slides, where a 🗝️ full of answers to
              *  questions not on screen is wrong. It shows only on question

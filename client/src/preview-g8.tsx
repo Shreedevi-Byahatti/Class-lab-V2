@@ -52,7 +52,7 @@ function Step({ task, i }: { task: any; i: number }) {
       </div>
       <div style={{ padding: 14, background: "#f8fafc" }}>
         <div style={{ width: "100%", height: 500, display: "flex", flexDirection: "column", background: "#fff", borderRadius: 12, overflow: "hidden", border: "1px solid #e2e8f0" }}>
-          <ConceptBeatsPlayer beats={beats} projectId={(lesson as any).id} taskId={task.id} fill immersive finishLabel="↺ start over" />
+          <ConceptBeatsPlayer beats={beats} projectId={(lesson as any).id} taskId={task.id} fill immersive density={(lesson as any).slideLayout === "filled" ? "filled" : undefined} finishLabel="↺ start over" />
         </div>
       </div>
       {task.stageType === "linear" && task.stageConfig && <LabBoard config={task.stageConfig as LinearConfig} />}

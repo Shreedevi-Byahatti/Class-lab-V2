@@ -436,8 +436,20 @@
       {
         "id": "slope",
         "conceptIds": [
-          "slope",
-          "y-intercept"
+          "slope"
+        ]
+      },
+      {
+        "id": "steeper-or-higher",
+        "conceptIds": [
+          "slope"
+        ]
+      },
+      {
+        "id": "build-the-rule",
+        "conceptIds": [
+          "y-intercept",
+          "linear-relationship"
         ]
       },
       {
