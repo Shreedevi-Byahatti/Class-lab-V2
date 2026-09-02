@@ -157,7 +157,7 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
 /* ── fixed compositions for concept-beat explainers (`explainer.diagram`) ── */
 
 const SlopeTriangleDiagram = () => (
-  <LinearGraphFigure maxH={190}
+  <LinearGraphFigure maxH={300}
     window={{ x0: 0, x1: 5, y0: 9, y1: 21 }} equalAxis
     xLabel="Months" yLabel="Cost ($)"
     lines={[{ m: 2, b: 10, tone: "plan", label: "Plan A" }]}
@@ -167,7 +167,7 @@ const SlopeTriangleDiagram = () => (
 
 /* No triangle here, so the axes may compress: the subject is one POINT. */
 const InterceptDiagram = () => (
-  <LinearGraphFigure maxH={170}
+  <LinearGraphFigure maxH={240}
     window={{ x0: 0, x1: 6, y0: 0, y1: 24 }}
     xLabel="Months" yLabel="Cost ($)"
     lines={[{ m: 2, b: 10, tone: "plan", label: "Plan A" }]}

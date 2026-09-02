@@ -33,9 +33,9 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
 
   // No triangle here and parallelism survives any axis scaling, so the axes
   // compress independently: a wide, short plot that fits the slide card.
-  const ML = 46, MT = 14, MB = 36, MR = 14;
+  const ML = 52, MT = 16, MB = 40, MR = 16;
   const spanX = 8, spanY = 28;
-  const plotW = 360, plotH = 140;
+  const plotW = 560, plotH = 210;
   const sy = plotH / spanY;
   const W = ML + plotW + MR, H = MT + plotH + MB;
   const px = (x: number) => ML + (x / spanX) * plotW;
@@ -56,8 +56,8 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
   };
 
   return (
-    <div style={{ width: "100%", maxWidth: 440, margin: "0 auto", padding: "6px 0" }}>
-      <div style={{ textAlign: "center", fontSize: 15, fontWeight: 800, color: INK, marginBottom: 6 }}>
+    <div style={{ width: "100%", maxWidth: 660, margin: "0 auto", padding: "6px 0" }}>
+      <div style={{ textAlign: "center", fontSize: 18, fontWeight: 800, color: INK, marginBottom: 8 }}>
         Watch what the $10 fee does, and what it cannot do.
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={fee ? "y = 2x + 10" : "y = 2x"}>
@@ -167,20 +167,20 @@ function BuildRulePanel({ onDone }: { onDone: () => void; projectId?: string }) 
 
   const slot = (label: "rate" | "start", value: number | null, color: string) => (
     <button type="button" onClick={() => place(label)} data-testid={`slot-${label}`} style={{
-      minWidth: 64, height: 52, borderRadius: 12, border: `2.5px dashed ${color}`,
+      minWidth: 84, height: 66, borderRadius: 14, border: `3px dashed ${color}`,
       background: value != null ? "#fff" : "#f8fafc", color: INK,
-      fontSize: 24, fontWeight: 900, cursor: solved ? "default" : "pointer",
+      fontSize: 30, fontWeight: 900, cursor: solved ? "default" : "pointer",
     }}>
       {value ?? " "}
     </button>
   );
 
   return (
-    <div style={{ width: "100%", maxWidth: 520, margin: "0 auto", padding: "6px 0", textAlign: "center" }}>
-      <div style={{ fontSize: 15, fontWeight: 800, color: INK }}>
+    <div style={{ width: "100%", maxWidth: 640, margin: "0 auto", padding: "6px 0", textAlign: "center" }}>
+      <div style={{ fontSize: 18, fontWeight: 800, color: INK }}>
         Plan A: $10 to start, $2 every month. Build the rule.
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 18, fontSize: 26, fontWeight: 900, color: INK }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 22, fontSize: 34, fontWeight: 900, color: INK }}>
         <span>y =</span>
         {slot("rate", rate, M_COL)}
         <span>x +</span>
@@ -189,7 +189,7 @@ function BuildRulePanel({ onDone }: { onDone: () => void; projectId?: string }) 
       <div style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 20 }}>
         {CHIPS.map((n) => (
           <button key={n} type="button" disabled={used(n) || solved} onClick={() => setHeld(held === n ? null : n)} data-testid={`chip-${n}`} style={{
-            width: 58, height: 46, borderRadius: 999, fontSize: 19, fontWeight: 900, cursor: "pointer",
+            width: 72, height: 56, borderRadius: 999, fontSize: 23, fontWeight: 900, cursor: "pointer",
             background: held === n ? INK : "#fff", color: held === n ? "#fff" : INK,
             border: `2px solid ${held === n ? INK : EDGE}`, opacity: used(n) ? 0.35 : 1,
           }}>

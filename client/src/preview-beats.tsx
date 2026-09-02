@@ -11,7 +11,7 @@ import "./fonts-noto-emoji.css";
 import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
+import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide, SlideDensityCtx } from "@/components/concepts/ConceptBeats";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
@@ -61,7 +61,7 @@ function Frame({ children }: { children: ReactNode }) {
           backgroundSize: "24px 24px",
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full"><SlideDensityCtx.Provider value={(project as { slideLayout?: string }).slideLayout === "filled" ? "filled" : "classic"}>{children}</SlideDensityCtx.Provider></div>
     </div>
   );
 }

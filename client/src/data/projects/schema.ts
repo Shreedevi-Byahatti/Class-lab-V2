@@ -1274,6 +1274,11 @@ const TheoryBeat = z.object({
     .object({
       term: z.string().optional(),
       image: z.string().optional(),
+      /** "wide": diagram-dominant two-column composition (diagram left, text
+       *  right) so a concept slide FILLS the board instead of floating small
+       *  in its centre — the G8 2/10 layout lesson. Only slides with a
+       *  diagram/image may use it. */
+      layout: z.enum(["wide"]).optional(),
   /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
        *  place-value house style): flat SVG drawn from the shared primitives,
        *  shown in the explainer's visual slot. Free-form key (a bad key renders
@@ -1743,6 +1748,11 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** "filled": slides render at full-board density (bigger type, wider stems,
+   *  figures scaled up). Opt-in per lesson so the seven shipped lessons keep
+   *  their authored look. The G8 2/10 layout lesson: content authored for a
+   *  420px card gets SCALED UP by the app, so sparse stays sparse. */
+  slideLayout: z.enum(["filled"]).optional(),
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child

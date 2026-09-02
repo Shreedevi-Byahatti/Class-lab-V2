@@ -103,7 +103,8 @@
             "explainer": {
               "term": "What you'll learn today 🎯",
               "text": "Six tools. At the end you answer Ria for real, with proof.",
-              "diagram": "linear-objectives"
+              "diagram": "linear-objectives",
+              "layout": "wide"
             }
           },
           {
@@ -233,21 +234,20 @@
     },
     {
       "id": "slope",
-      "title": "Slope, and where it starts",
+      "title": "Slope",
       "stepType": "story",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 7,
-      "instructions": "Name the rate as slope, test it with triangles, then build the whole rule.",
+      "estimatedMinutes": 3,
+      "instructions": "Name the rate as slope, and test it with two triangles.",
       "conceptIds": [
-        "slope",
-        "y-intercept"
+        "slope"
       ],
       "teacherKey": {
-        "teaches": "Slope is rise over run and is the same for ANY pair of points on the line: 2/1 = 6/3."
+        "teaches": "Slope is rise over run and is the same for ANY pair of points: 2/1 = 6/3."
       },
       "theory": {
-        "title": "Slope, and where it starts",
+        "title": "Slope",
         "body": "The rate gets its real name, a picture, and a test it has to pass.",
         "beats": [
           {
@@ -260,7 +260,8 @@
                 "Rise: how much y changes between them",
                 "Run: how much x changes between them"
               ],
-              "diagram": "linear-slope-triangle"
+              "diagram": "linear-slope-triangle",
+              "layout": "wide"
             },
             "teacherNote": "Units every time: 2 what? Per what? Push for dollars per month all session."
           },
@@ -343,7 +344,28 @@
             ],
             "reveal": "**2/1 = 6/3 = 2.** Different sizes, same shape, so slope is the same from ANY pair of points. Whatever you predicted, the triangles just answered it. Slope belongs to the line.",
             "teacherNote": "If they say it is the same because it is the same line, ask for the numerical reason using rise and run."
-          },
+          }
+        ]
+      }
+    },
+    {
+      "id": "steeper-or-higher",
+      "title": "Higher, or steeper?",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Two lines. Decide which one has the greater slope.",
+      "conceptIds": [
+        "slope"
+      ],
+      "teacherKey": {
+        "teaches": "Height is position, slope is speed: Line B's 3/1 beats Line A's 1/1."
+      },
+      "theory": {
+        "title": "Higher, or steeper?",
+        "body": "The most common trap in this whole topic, laid openly.",
+        "beats": [
           {
             "type": "story",
             "figure": {
@@ -418,7 +440,26 @@
               }
             ],
             "reveal": "**Higher and steeper are different things.** Line A is higher today; Line B climbs three times as fast."
-          },
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-the-rule",
+      "title": "Build the rule",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Find where the line starts, then build y = 2x + 10 by hand.",
+      "conceptIds": [
+        "y-intercept",
+        "linear-relationship"
+      ],
+      "theory": {
+        "title": "Build the rule",
+        "body": "A start, a rate, and the rule that carries both.",
+        "beats": [
           {
             "type": "concept",
             "explainer": {
@@ -429,7 +470,8 @@
                 "In this story, $10 is the **initial value**",
                 "The intercept is the cost before any time passes"
               ],
-              "diagram": "linear-intercept"
+              "diagram": "linear-intercept",
+              "layout": "wide"
             }
           },
           {
@@ -453,7 +495,8 @@
             "teacherNote": "Ask what the 2 and the 10 mean HERE, in dollars and months, not in letters."
           }
         ]
-      }
+      },
+      "teacherNote": "m = 2 is the monthly rate, b = 10 is the cost at month 0: y = 2x + 10. The panel prices a wrong placement itself; ask which number repeats."
     },
     {
       "id": "worked-examples",
@@ -628,7 +671,7 @@
       "stageType": "linear",
       "track": "core",
       "estimatedMinutes": 9,
-      "instructions": "Pick point pairs, test the slope, then take the m and b controls.",
+      "instructions": "Stretch the triangle, then grab the line itself. Predict before every round.",
       "conceptIds": [
         "slope",
         "y-intercept",
@@ -661,7 +704,7 @@
             "text": "Make the line flat."
           }
         ],
-        "orderText": "Pick two points on Plan A. Predict before every move.",
+        "orderText": "Grab a handle and drag it. Predict before every round.",
         "matcher": {
           "m": 3,
           "b": 4,
@@ -685,19 +728,18 @@
             "type": "concept",
             "explainer": {
               "term": "How the Lab works 🔬",
-              "text": "Four rounds, one line, nothing resets between them.",
+              "text": "Three rounds, one line, and your hands on it the whole time.",
               "points": [
-                "Round 1: pick two points and read the triangle",
-                "Round 2: pick two MORE points and test your prediction",
-                "Round 3: take the m and b controls, four challenges",
-                "Round 4: one story, four faces. Match them and prove it"
+                "Round 1: stretch a triangle along the line and watch rise ÷ run",
+                "Round 2: drag the start and tilt handles through four challenges",
+                "Round 3: one story, four faces. Match them and prove it"
               ]
             },
-            "teacherNote": "Every reveal in the Lab sits behind a Predict button on the board itself. Let them be wrong there."
+            "teacherNote": "Every reveal sits behind a locked prediction on the board itself. Let them be wrong there; the line answers."
           }
         ]
       },
-      "teacherNote": "The Lab has no single right answer; the board grades each challenge by what the line actually did. If a student swaps m and b, the board shows before and after together."
+      "teacherNote": "Everything is dragged, nothing is typed: the triangle handles in round 1, the start and tilt handles in round 2. A release that misses a challenge names the handle that moved, never the word wrong."
     },
     {
       "id": "explain",
@@ -727,7 +769,7 @@
           },
           {
             "type": "question",
-            "caption": "In the Lab you made m bigger. What happened in the table?",
+            "caption": "In the Lab you dragged the tilt handle up. What happened in the table?",
             "options": [
               {
                 "label": "The step between rows got bigger",
@@ -814,7 +856,7 @@
           },
           {
             "type": "question",
-            "caption": "Two different point pairs gave the same slope. Why?",
+            "caption": "You stretched the triangle wide and narrow. Why did rise ÷ run stay the same?",
             "options": [
               {
                 "label": "The line is straight, so no reason is needed",
@@ -826,19 +868,19 @@
                 "feedback": "Every triangle on the line is a scaled copy of every other, so **rise over run never changes**. Slope belongs to the line, not to the points you picked."
               },
               {
-                "label": "Both pairs were close together",
-                "feedback": "Distance does not matter. Any pair works."
+                "label": "I only tried small widths",
+                "feedback": "Width never mattered. Every width you tried gave the same ratio."
               },
               {
-                "label": "Luck. Other pairs would differ",
-                "feedback": "Try any pair on the board: the ratio holds."
+                "label": "Luck. Other widths would differ",
+                "feedback": "You tried at least three widths. The ratio held on every one."
               }
             ],
             "reveal": "Every triangle on the line is a scaled copy of every other, so **rise over run never changes**. Slope belongs to the line, not to the points you picked."
           },
           {
             "type": "question",
-            "caption": "You changed b, but the line did not get steeper. What does that tell you?",
+            "caption": "You dragged the start handle, but the line did not get steeper. What does that tell you?",
             "options": [
               {
                 "label": "b is broken in the Lab",
@@ -1152,8 +1194,8 @@
       "stepType": "guided",
       "stageType": "linear",
       "track": "core",
-      "estimatedMinutes": 2,
-      "instructions": "Turn Plan A's line into Plan B with the two controls.",
+      "estimatedMinutes": 3,
+      "instructions": "Write both equations, then drag the line until it IS Plan B.",
       "conceptIds": [
         "slope",
         "y-intercept",
@@ -1185,55 +1227,6 @@
             "imageDescription": "Ria curled on the sofa, glancing at her phone, waiting for the answer",
             "caption": "**Ria is still waiting.** You know Plan A's line. Now build Plan B's, by hand.",
             "teacherNote": "The transform is the point: same controls, different plan. Never show A and B on one graph."
-          }
-        ]
-      }
-    },
-    {
-      "id": "final-challenge",
-      "title": "Answer Ria",
-      "stepType": "checkpoint",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 4,
-      "instructions": "Build both models, then give Ria a real answer.",
-      "conceptIds": [
-        "linear-relationship",
-        "slope",
-        "y-intercept"
-      ],
-      "teacherKey": {
-        "teaches": "Equations first, comparison second: at 1 month B costs $6 to A's $12; at 10 months A costs $30 to B's $42."
-      },
-      "theory": {
-        "title": "Help your cousin choose",
-        "body": "Your older cousin needs a phone plan. You have the tools now.",
-        "beats": [
-          {
-            "type": "story",
-            "figure": {
-              "kind": "dataTable",
-              "cols": [
-                "",
-                "Plan A",
-                "Plan B"
-              ],
-              "rows": [
-                [
-                  "Starting fee",
-                  "$10",
-                  "$2"
-                ],
-                [
-                  "Monthly rate",
-                  "$2",
-                  "$4"
-                ]
-              ],
-              "caption": "The same two plans, one real decision"
-            },
-            "caption": "**Ria has to pick one. Build both models first.**",
-            "teacherNote": "Equations first, comparison second. Never hand them the models."
           },
           {
             "type": "question",
@@ -1282,6 +1275,58 @@
               }
             ],
             "reveal": "**y = 4x + 2.** Now compare the two models."
+          }
+        ]
+      },
+      "teacherKey": {
+        "teaches": "Plan A is y = 2x + 10; Plan B is y = 4x + 2. Rate with x, start alone."
+      }
+    },
+    {
+      "id": "final-challenge",
+      "title": "Answer Ria",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Build both models, then give Ria a real answer.",
+      "conceptIds": [
+        "linear-relationship",
+        "slope",
+        "y-intercept"
+      ],
+      "teacherKey": {
+        "teaches": "Equations first, comparison second: at 1 month B costs $6 to A's $12; at 10 months A costs $30 to B's $42."
+      },
+      "theory": {
+        "title": "Help your cousin choose",
+        "body": "Your older cousin needs a phone plan. You have the tools now.",
+        "beats": [
+          {
+            "type": "story",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "",
+                "Plan A",
+                "Plan B"
+              ],
+              "rows": [
+                [
+                  "Starting fee",
+                  "$10",
+                  "$2"
+                ],
+                [
+                  "Monthly rate",
+                  "$2",
+                  "$4"
+                ]
+              ],
+              "caption": "The same two plans, one real decision"
+            },
+            "caption": "**Ria has to pick one. Build both models first.**",
+            "teacherNote": "Equations first, comparison second. Never hand them the models."
           },
           {
             "type": "question",
@@ -1333,7 +1378,7 @@
           },
           {
             "type": "question",
-            "caption": "Plan B is cheaper at 1 month. Plan A is cheaper at 10. How can both be true?",
+            "caption": "B is cheaper at 1 month. A is cheaper at 10. How can both be true?",
             "options": [
               {
                 "label": "B starts lower but grows faster, so A overtakes in time",
@@ -1486,7 +1531,8 @@
             "explainer": {
               "term": "Report Card 📋",
               "text": "Six tools, all yours now. Read each line: can you?",
-              "diagram": "linear-recap"
+              "diagram": "linear-recap",
+              "layout": "wide"
             },
             "teacherNote": "Read each line; thumbs up if they can do it. Then stop. Do not solve the intersection, and never say 4 months or 18 dollars."
           },
@@ -1526,5 +1572,6 @@
       "teacherNote": "Do not solve 2x + 10 = 4x + 2 aloud, and never mention 4 months or $18. A guess is fine; leave it unconfirmed."
     }
   ],
-  "thumbnail": "/tiny/linear/ria-hello.webp"
+  "thumbnail": "/tiny/linear/ria-hello.webp",
+  "slideLayout": "filled"
 }
