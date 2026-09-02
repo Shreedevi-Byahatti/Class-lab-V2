@@ -32,7 +32,10 @@ const MAZY = new Set(["maze", "scavenge"]);
 // Step types allowed to show an empty right rail (no activity stage). The arc
 // teach-family steps (unplugged bodies, reflect/discussion) are facilitated, not
 // puzzles — they legitimately have no stage.
-const EMPTY_RAIL_OK = new Set(["story", "unplugged", "reflect", "checkpoint", "celebrate"]);
+// "teach" belongs here too: a maths concept deck (G8 linear) is a LEARN step
+// with no board of its own — the sidebar labels it 💡 Learn. The rule still
+// bites on guided/practice/debug/create, the coding-step shapes it was for.
+const EMPTY_RAIL_OK = new Set(["story", "unplugged", "reflect", "checkpoint", "celebrate", "teach"]);
 // Lessons held to the "content-satisfaction" bar (arc shape · concept forced ·
 // 2 checkpoints · art-dressed · Grade-1 copy). Every shipped tiny lesson is held
 // to it — L6-L10 are being brought up to the same bar as L1-L5.

@@ -937,7 +937,7 @@ export function FigureSlide({ figure, caption, say, projectId }: { figure: NonNu
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {caption ? (
-        <div className="font-extrabold leading-tight" style={{ fontSize: filled ? 26 : 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: filled ? 780 : 620 }}>{renderCaption(caption)}</div>
+        <div className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: filled ? 760 : 620 }}>{renderCaption(caption)}</div>
       ) : null}
       {/* 250 was a single budget for every figure, but a slide WITHOUT narration
           has that room going spare — and squeezing a tall figure into 250 is what
@@ -1480,7 +1480,7 @@ export function QuestionPanel({
       {beat.caption ? (
         <p
           className="text-center font-extrabold leading-snug px-2"
-          style={{ color: "var(--ctp-text)", maxWidth: filled ? 760 : 620, fontSize: filled ? "clamp(16px, 4.6vw, 22px)" : "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
+          style={{ color: "var(--ctp-text)", maxWidth: filled ? 760 : 620, fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
         >
           {renderCaption(beat.caption)}
         </p>
@@ -1524,7 +1524,7 @@ export function QuestionPanel({
               disabled={locked}
               onClick={() => pick(i)}
               className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
-              style={{ background: bg, borderColor: border, color: "#1f2937", padding: filled ? "12px 16px" : "10px 14px", fontSize: filled ? "clamp(14px, 3.8vw, 18px)" : "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
+              style={{ background: bg, borderColor: border, color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
             >
               <span className="flex items-start gap-2">
                 <span aria-hidden style={{ flexShrink: 0 }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : "○"}</span>
@@ -1857,16 +1857,16 @@ export function ExplainerSlide({
           {term ? (
             <div className="flex items-center gap-2">
               <span style={{ fontSize: 24 }} aria-hidden>📖</span>
-              <span className="font-extrabold leading-tight" style={{ fontSize: 23, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+              <span className="font-extrabold leading-tight" style={{ fontSize: 21, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
             </div>
           ) : null}
           {text ? (
-            <p className="font-semibold" style={{ fontSize: 16.5, lineHeight: 1.6, color: "var(--ctp-text)", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
+            <p className="font-semibold" style={{ fontSize: 15.5, lineHeight: 1.6, color: "var(--ctp-text)", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
           ) : null}
           {points?.length ? (
             <ul className="flex flex-col gap-2.5" style={{ marginTop: 2 }}>
               {points.map((pt) => (
-                <li key={pt} className="flex items-start gap-2.5 font-semibold" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>
+                <li key={pt} className="flex items-start gap-2.5 font-semibold" style={{ fontSize: 14.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>
                   <span aria-hidden style={{ color: "#16a34a", fontWeight: 900, marginTop: 1 }}>✓</span>
                   <span>{renderCaption(pt)}</span>
                 </li>
@@ -1883,7 +1883,7 @@ export function ExplainerSlide({
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 25 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {/* pre-line: an authored line break becomes a real one. The review asked
@@ -1891,7 +1891,7 @@ export function ExplainerSlide({
           2/3 readers lose their place in a solid block — and without this the
           break rendered as a literal backslash-n in front of the child. */}
       {text ? (
-        <p className="font-semibold" style={{ maxWidth: filled ? 760 : 620, fontSize: filled ? 18.5 : 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
+        <p className="font-semibold" style={{ maxWidth: filled ? 720 : 620, fontSize: filled ? 16 : 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
       ) : null}
 
       {image ? (

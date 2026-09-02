@@ -125,7 +125,7 @@
     {
       "id": "watch-it-change",
       "title": "Watch Plan A change",
-      "stepType": "story",
+      "stepType": "teach",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
@@ -235,7 +235,7 @@
     {
       "id": "slope",
       "title": "Slope",
-      "stepType": "story",
+      "stepType": "teach",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -351,7 +351,7 @@
     {
       "id": "steeper-or-higher",
       "title": "Higher, or steeper?",
-      "stepType": "story",
+      "stepType": "teach",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
@@ -447,7 +447,7 @@
     {
       "id": "build-the-rule",
       "title": "Build the rule",
-      "stepType": "story",
+      "stepType": "teach",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
@@ -501,7 +501,7 @@
     {
       "id": "worked-examples",
       "title": "Three models, read closely",
-      "stepType": "story",
+      "stepType": "teach",
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
@@ -589,52 +589,17 @@
             }
           },
           {
-            "type": "question",
-            "caption": "The card loses $5 every week from $50. When does the model reach $0?",
-            "options": [
-              {
-                "label": "5 weeks",
-                "feedback": "At 5 weeks it holds $25."
-              },
-              {
-                "label": "10 weeks",
-                "correct": true,
-                "feedback": "$50 at $5 per week: 50 ÷ 5 = **10 weeks**."
-              },
-              {
-                "label": "45 weeks",
-                "feedback": "That is the balance after week 1, not a time."
-              },
-              {
-                "label": "It never reaches $0",
-                "feedback": "50 divided by 5 is 10. It gets there."
-              }
-            ],
-            "reveal": "$50 at $5 per week: 50 ÷ 5 = **10 weeks**."
-          },
-          {
-            "type": "question",
-            "caption": "y = 5x + 12. A gym with a $12 fee then $5 a month, or a battery losing 5% an hour?",
-            "options": [
-              {
-                "label": "The gym",
-                "correct": true,
-                "feedback": "A fee once, then a steady $5 each month: y = 5x + 12 fits it exactly."
-              },
-              {
-                "label": "The battery",
-                "feedback": "A battery goes DOWN. This equation goes up by 5 each step."
-              },
-              {
-                "label": "Both of them",
-                "feedback": "Only one of the two increases."
-              },
-              {
-                "label": "Neither of them",
-                "feedback": "One fits: a one-time fee, then a steady monthly cost."
-              }
-            ],
-            "reveal": "The 5 must be a steady **increase** and the 12 a **starting amount**. The gym fits; the battery needs a negative slope."
+            "type": "concept",
+            "explainer": {
+              "term": "Watch me: when does it reach $0? 🫙",
+              "text": "The card holds $50 and loses $5 every week. Walk it down.",
+              "points": [
+                "$50 to spend, $5 gone each week",
+                "How many $5 steps fit in $50? 50 ÷ 5 = 10",
+                "So the model reaches $0 at 10 weeks, and never goes below"
+              ]
+            },
+            "teacherNote": "This is the worked example, not a quiz. Say the division out loud: how many 5s fit in 50?"
           },
           {
             "type": "question",
@@ -1022,6 +987,30 @@
             ],
             "reveal": "Rate on the x, start on its own: **y = 6x + 15**. When in doubt, test the equation at one month, then two.",
             "teacherNote": "If they picked y = 15x + 6, do not correct it. Ask them to price month 1 and month 2 with that equation."
+          },
+          {
+            "type": "question",
+            "caption": "y = 5x + 12. A gym with a $12 fee then $5 a month, or a battery losing 5% an hour?",
+            "options": [
+              {
+                "label": "The gym",
+                "correct": true,
+                "feedback": "A fee once, then a steady $5 each month: y = 5x + 12 fits it exactly."
+              },
+              {
+                "label": "The battery",
+                "feedback": "A battery goes DOWN. This equation goes up by 5 each step."
+              },
+              {
+                "label": "Both of them",
+                "feedback": "Only one of the two increases."
+              },
+              {
+                "label": "Neither of them",
+                "feedback": "One fits: a one-time fee, then a steady monthly cost."
+              }
+            ],
+            "reveal": "The 5 must be a steady **increase** and the 12 a **starting amount**. The gym fits; the battery needs a negative slope."
           }
         ]
       }
