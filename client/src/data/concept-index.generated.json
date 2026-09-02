@@ -434,54 +434,45 @@
         ]
       },
       {
-        "id": "slope",
+        "id": "the-triangle",
         "conceptIds": [
           "slope"
         ]
       },
       {
-        "id": "steeper-or-higher",
+        "id": "slope-check",
         "conceptIds": [
-          "slope"
+          "slope",
+          "rate-of-change"
         ]
       },
       {
-        "id": "build-the-rule",
+        "id": "the-gift-card",
         "conceptIds": [
-          "y-intercept",
+          "slope",
           "linear-relationship"
         ]
       },
       {
-        "id": "worked-examples",
+        "id": "the-handles",
         "conceptIds": [
           "slope",
           "y-intercept",
-          "linear-relationship"
-        ]
-      },
-      {
-        "id": "the-lab",
-        "conceptIds": [
-          "slope",
-          "y-intercept",
-          "rate-of-change",
           "multiple-representations"
         ]
       },
       {
-        "id": "explain",
-        "conceptIds": [
-          "slope",
-          "y-intercept"
-        ]
-      },
-      {
-        "id": "check-1",
+        "id": "use-it",
         "conceptIds": [
           "slope",
           "y-intercept",
           "linear-relationship"
+        ]
+      },
+      {
+        "id": "the-matcher",
+        "conceptIds": [
+          "multiple-representations"
         ]
       },
       {
@@ -495,23 +486,9 @@
       {
         "id": "build-plan-b",
         "conceptIds": [
-          "slope",
-          "y-intercept",
-          "linear-relationship"
-        ]
-      },
-      {
-        "id": "final-challenge",
-        "conceptIds": [
           "linear-relationship",
           "slope",
           "y-intercept"
-        ]
-      },
-      {
-        "id": "look-back",
-        "conceptIds": [
-          "linear-relationship"
         ]
       },
       {

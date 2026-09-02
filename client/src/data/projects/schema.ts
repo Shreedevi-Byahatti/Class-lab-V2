@@ -923,7 +923,13 @@ const ProbabilityConfig = z
 
 const LinearConfig = z
   .object({
-    scene: z.enum(["lab", "build"]),
+    /* One scene per BOARD STEP (the ladder grammar: boards carry the learning):
+       rate     — step the months, the table fills, then the fee toggle
+       triangle — stretch the rise/run triangle, then higher-vs-steeper
+       handles  — the start/tilt handles, four live challenges
+       matcher  — one story, six shuffled cards
+       build    — drag the line until it IS the target plan */
+    scene: z.enum(["rate", "triangle", "handles", "matcher", "build"]),
     orderText: z.string().max(140).optional(),
 
     /* The line the child pulls apart. For the G8 demo this is Plan A, and the
@@ -947,6 +953,13 @@ const LinearConfig = z
     /* Scene "build": the line the child must turn theirs into (the
        final-challenge board visit; Plan B, never drawn beside Plan A). */
     target: z.object({ m: z.number(), b: z.number(), label: z.string().min(1) }).optional(),
+
+    /* Scene "triangle" phase 2: the higher-vs-steeper pair. Both lines must
+       live inside the equal-axis triangle window (y 8..34 over x 0..12). */
+    compare: z.object({
+      a: z.object({ m: z.number(), b: z.number() }),
+      b: z.object({ m: z.number(), b: z.number() }),
+    }).optional(),
 
     /* Round 4, the representation matcher (storyboard S15): the story card is
        the anchor; the board derives the right table/graph/equation and one
@@ -972,11 +985,19 @@ const LinearConfig = z
          `lab: the line tops out at ${c.plan.m * c.xMax + c.plan.b}, too tall for equal-axis triangles on a 720px board`, "plan");
     /* A flat opening line has no triangle, and rounds 1-2 are triangle rounds. */
     need(c.plan.m > 0, "lab: the opening plan must rise (rounds 1-2 read its triangle)", "plan");
-    if (c.scene === "lab") {
-      need((c.challenges?.length ?? 0) >= 1, "lab: scene lab needs challenges", "challenges");
+    if (c.scene === "handles") {
+      need((c.challenges?.length ?? 0) >= 1, "handles: scene handles needs challenges", "challenges");
       /* Challenge ids must not repeat, or the board marks one done twice. */
       need(new Set((c.challenges ?? []).map((k) => k.id)).size === (c.challenges ?? []).length,
-           "lab: duplicate challenge ids", "challenges");
+           "handles: duplicate challenge ids", "challenges");
+    }
+    if (c.scene === "matcher") need(!!c.matcher, "matcher: scene matcher needs matcher numbers", "matcher");
+    if (c.scene === "triangle") {
+      need(!!c.compare, "triangle: scene triangle needs the compare pair", "compare");
+      for (const [k, ln] of Object.entries(c.compare ?? {})) {
+        /* both compare lines must be visible inside the equal-axis window */
+        need(ln.b >= 8 && ln.b <= 34, `triangle: compare.${k} starts outside the y 8..34 window`, "compare");
+      }
     }
     if (c.scene === "build") {
       need(!!c.target, "build: scene build needs a target line", "target");
