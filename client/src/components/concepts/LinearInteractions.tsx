@@ -56,6 +56,10 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
   };
 
   return (
+    // Full-height flex centering: the beat card fits the whole panel, so a
+    // top-anchored panel leaves a huge empty band below (the "broken layout"
+    // staging report). Center the content in the card instead.
+    <div style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
     <div style={{ width: "100%", maxWidth: 660, margin: "0 auto", padding: "6px 0" }}>
       <div style={{ textAlign: "center", fontSize: 15.5, fontWeight: 800, color: INK, marginBottom: 8 }}>
         Watch what the $10 fee does, and what it cannot do.
@@ -123,6 +127,7 @@ function ToggleFeePanel({ onDone }: { onDone: () => void; projectId?: string }) 
         </div>
       )}
     </div>
+    </div>
   );
 }
 
@@ -176,6 +181,9 @@ function BuildRulePanel({ onDone }: { onDone: () => void; projectId?: string }) 
   );
 
   return (
+    // Same full-height centering as ToggleFeePanel: never top-anchor a short
+    // panel in a card that fills the whole LabConcepts panel.
+    <div style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
     <div style={{ width: "100%", maxWidth: 640, margin: "0 auto", padding: "6px 0", textAlign: "center" }}>
       <div style={{ fontSize: 15.5, fontWeight: 800, color: INK }}>
         Plan A: $10 to start, $2 every month. Build the rule.
@@ -206,6 +214,7 @@ function BuildRulePanel({ onDone }: { onDone: () => void; projectId?: string }) 
       <div style={{ marginTop: 14, fontSize: 13.5, fontWeight: 700, color: solved ? GOOD : INK_SOFT, lineHeight: 1.45 }}>
         {note}
       </div>
+    </div>
     </div>
   );
 }
