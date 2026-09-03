@@ -10,7 +10,7 @@ import {
   LoopsGraphic,
   DecisionsGraphic,
 } from "@/components/concepts/ConceptGraphic";
-import { ConceptBeatsPlayer, QuestionPanel } from "@/components/concepts/ConceptBeats";
+import { ConceptBeatsPlayer, QuestionPanel, type BeatsProgress, type BeatSegmentState } from "@/components/concepts/ConceptBeats";
 import { TeacherKeyCard, TeacherKeyQuizAnswer, IconKey } from "@/components/workspace/TeacherKeyCard";
 // Learning-page (scrollable elder-kid doc) pieces: the fence-capable doc
 // renderer, the inline animated scene registry, the shared caption context,
@@ -142,6 +142,7 @@ export function LabConceptsPanel({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  earnedConceptIds,
 }: {
   content: LabConceptsContent;
   /** Facilitator-only key for THIS step: the quiz answers (derived from the
@@ -171,12 +172,15 @@ export function LabConceptsPanel({
   showFinish?: boolean;
   /** codeLab only: beats display their `say` narration as on-screen story text. */
   showNarration?: boolean;
+  /** Concept ids earned in EARLIER completed steps of this lesson — the 22px
+   *  medallion trail stacking left of the current concept (beats mode). */
+  earnedConceptIds?: string[];
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} earnedConceptIds={earnedConceptIds} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -226,56 +230,68 @@ function ActivityIntro({
 }) {
   const T = ACTIVITY_TEMPLATES[activityType];
   return (
+    // FULL-BLEED activity intro (design system, "Activity intro"): strip ·
+    // top bar · the activity's own soft-gradient stage, edge to edge · band
+    // with the ghost Back and the activity-gradient CTA in the right slot.
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-      <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-      <div className="flex-1 min-h-0 w-full max-w-[1100px] mx-auto px-6 py-4 flex flex-col">
-        {/* Same header shape as the beats slides: title left, nav right. */}
-        <div className="shrink-0 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span
-              className="w-9 h-9 rounded-full grid place-items-center text-[18px] shrink-0"
-              style={{ background: T.bg, border: `1px solid ${T.ring}` }}
-              aria-hidden
-            >
-              {T.icon}
-            </span>
-            <h2 className="hero-text text-2xl leading-tight truncate">{title}</h2>
-          </div>
-          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
-        </div>
-
-        {/* The board, branded template card, same footprint as a beat canvas. */}
-        <div
-          className="relative rounded-2xl border overflow-hidden w-full flex-1 min-h-0 mt-3 grid place-items-center"
-          style={{ background: T.bg, borderColor: T.ring, minHeight: 260, boxShadow: "inset 0 2px 4px rgba(15,23,42,0.04)" }}
+      {/* Beat strip, activity case: one full-width segment in the activity's
+       *  own tint (an activity step has a single beat). */}
+      <div className="shrink-0 flex" style={{ height: 5, padding: "0 3px", background: "var(--lc-bed)" }} aria-hidden>
+        <span className="flex-1 rounded-full" style={{ background: T.tint, boxShadow: `0 0 10px color-mix(in srgb, ${T.tint} 55%, transparent)` }} />
+      </div>
+      {/* 48px top bar — same shape as the beats slides. */}
+      <div
+        className="h-12 shrink-0 flex items-center gap-3 px-5"
+        style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }}
+      >
+        <span
+          className="rounded-full grid place-items-center text-[14px] shrink-0"
+          style={{ width: 30, height: 30, background: T.bg, border: `1px solid ${T.ring}` }}
+          aria-hidden
         >
-          <div className="text-center px-6">
-            <div style={{ fontSize: 72, animation: "ai-bob 1.8s ease-in-out infinite", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.12))" }} aria-hidden>{T.icon}</div>
-            <div
-              className="mt-2 font-black tracking-tight"
-              style={{ fontSize: 30, background: T.grad, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
-            >
-              {T.label}
-            </div>
-            {instructions && (
-              <p className="mt-2 text-[15px] font-semibold max-w-[440px] mx-auto" style={{ color: "#475569" }}>{instructions}</p>
-            )}
-          </div>
-          <style>{`@keyframes ai-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
-        </div>
+          {T.icon}
+        </span>
+        <h2 className="hero-text text-[20px] leading-tight truncate min-w-0">{title}</h2>
+        <span className="flex-1" />
+        <NavStrip position={position} onPrev={onPrev} onNext={onNext} tone="player" />
+      </div>
 
-        {/* CTA band, mirrors the beat player's button row height. */}
-        <div className="mt-2 h-14 shrink-0 flex items-center justify-center">
-          <button
-            type="button"
-            onClick={onLetsTry}
-            className="px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse inline-flex items-center gap-2"
-            style={{ background: T.grad, color: "white", boxShadow: `0 8px 22px ${T.ring}` }}
+      {/* The stage — the activity's branded ground, edge to edge. */}
+      <div className="relative overflow-hidden w-full flex-1 min-h-0 grid place-items-center" style={{ background: T.bg, minHeight: 260 }}>
+        <div className="text-center px-6">
+          <div style={{ fontSize: 72, animation: "ai-bob 1.8s ease-in-out infinite", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.12))" }} aria-hidden>{T.icon}</div>
+          <div
+            className="mt-2 font-black tracking-tight"
+            style={{ fontSize: 30, background: T.grad, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
           >
-            <span aria-hidden>{activityType === "create" ? "🖌️" : activityType === "draw" ? "✏️" : "▶️"}</span>
-            <span>{finishLabel ?? "Let's try! →"}</span>
-          </button>
+            {T.label}
+          </div>
+          {instructions && (
+            <p className="mt-2 text-[15px] font-semibold max-w-[440px] mx-auto" style={{ color: "#475569" }}>{instructions}</p>
+          )}
         </div>
+        <style>{`@keyframes ai-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
+      </div>
+
+      {/* The band — ghost Back held at 30% (single beat, so the band keeps
+       *  its shape) and the activity CTA in the right slot. */}
+      <div
+        className="h-14 shrink-0 relative w-full flex items-center gap-3 px-5"
+        style={{ background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }}
+      >
+        <span className="shrink-0 font-semibold text-[13px]" style={{ color: "var(--lc-subtext)", opacity: 0.3 }} aria-hidden>
+          ‹ Back
+        </span>
+        <span className="flex-1" />
+        <button
+          type="button"
+          onClick={onLetsTry}
+          className="shrink-0 px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse inline-flex items-center gap-2 whitespace-nowrap"
+          style={{ background: T.grad, color: "white", boxShadow: `0 8px 22px ${T.ring}` }}
+        >
+          <span aria-hidden>{activityType === "create" ? "🖌️" : activityType === "draw" ? "✏️" : "▶️"}</span>
+          <span>{finishLabel ?? "Let's try! →"}</span>
+        </button>
       </div>
     </div>
   );
@@ -417,23 +433,37 @@ function NavStrip({
   position,
   onPrev,
   onNext,
+  score,
+  tone,
 }: {
   position?: { index: number; total: number };
   onPrev?: () => void;
   onNext?: () => void;
+  /** When set, the running quiz score ("1 correct") REPLACES the passive
+   *  "N of M" position caption; the arrows keep using position for their
+   *  enabled state. */
+  score?: string;
+  /** "player": the beats/activity chrome's fixed-light Aurora palette.
+   *  Default keeps the theme-var look for prose/video/build pages. */
+  tone?: "player";
 }) {
   if (!onPrev && !onNext) return null;
   const canPrev = !!onPrev && (position ? position.index > 0 : true);
   const canNext = !!onNext && (position ? position.index < position.total - 1 : true);
+  const player = tone === "player";
   return (
     <div className="flex items-center gap-2 shrink-0">
-      {position && (
-        <span className="text-[11px] tabular-nums" style={{ color: "var(--ctp-overlay1)" }}>
+      {score ? (
+        <span className="text-[11px] font-bold tabular-nums" style={{ color: player ? "var(--lc-seen)" : "var(--ctp-green)" }}>
+          {score}
+        </span>
+      ) : position ? (
+        <span className="text-[11px] tabular-nums" style={{ color: player ? "var(--lc-overlay)" : "var(--ctp-overlay1)" }}>
           {position.index + 1} of {position.total}
         </span>
-      )}
-      <NavArrow direction="prev" onClick={onPrev} disabled={!canPrev} />
-      <NavArrow direction="next" onClick={onNext} disabled={!canNext} />
+      ) : null}
+      <NavArrow direction="prev" onClick={onPrev} disabled={!canPrev} tone={tone} />
+      <NavArrow direction="next" onClick={onNext} disabled={!canNext} tone={tone} />
     </div>
   );
 }
@@ -442,23 +472,38 @@ function NavArrow({
   direction,
   onClick,
   disabled,
+  tone,
 }: {
   direction: "prev" | "next";
   onClick?: () => void;
   disabled: boolean;
+  tone?: "player";
 }) {
+  const player = tone === "player";
+  const bg = player ? "var(--lc-bars)" : "var(--ctp-mantle)";
+  const line = player ? "var(--lc-hairline)" : "var(--ctp-surface0)";
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className="w-7 h-7 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+      className="w-7 h-7 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
       style={{
-        color: "var(--ctp-text)",
-        background: "var(--ctp-mantle)",
-        border: "1px solid var(--ctp-surface0)",
+        borderRadius: player ? 8 : 4,
+        color: player ? "var(--lc-ink)" : "var(--ctp-text)",
+        background: bg,
+        border: `1px solid ${line}`,
       }}
-      onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.borderColor = "var(--ctp-mauve)"; } }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      onMouseEnter={(e) => {
+        if (e.currentTarget.disabled) return;
+        e.currentTarget.style.background = player ? "color-mix(in srgb, #8839ef 10%, var(--lc-bars))" : "var(--ctp-surface0)";
+        e.currentTarget.style.borderColor = player ? "color-mix(in srgb, #8839ef 35%, var(--lc-hairline))" : "var(--ctp-mauve)";
+        if (player) e.currentTarget.style.color = "#8839ef";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = bg;
+        e.currentTarget.style.borderColor = line;
+        if (player) e.currentTarget.style.color = "var(--lc-ink)";
+      }}
       title={direction === "prev" ? "Previous concept" : "Next concept"}
       aria-label={direction === "prev" ? "Previous" : "Next"}
     >
@@ -507,6 +552,7 @@ function TheoryBody({
   buildStep = false,
   goal,
   onBuild,
+  earnedConceptIds,
 }: {
   theory: LessonTaskTheory;
   teacherKey?: TeacherKeyContent;
@@ -540,14 +586,20 @@ function TheoryBody({
   showFinish?: boolean;
   /** codeLab: beats show their narration as on-screen story text. */
   showNarration?: boolean;
+  /** Earned-concept medallion trail (see LabConceptsPanel). */
+  earnedConceptIds?: string[];
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
-  // Fitted board width, reported by the beats player — the header chrome
-  // (medallion / title / nav) clamps to it so it stays aligned with the
-  // board's left and right edges at every panel size.
-  const [boardW, setBoardW] = useState<number | null>(null);
+  // Beat position + per-beat states, reported by the player — drives the 4px
+  // beat strip at the panel's top edge and the "N correct" score in the
+  // header. Staleness across step swaps is the PLAYER's job (it re-reports on
+  // its beats-reset); a parent-side wipe here would race the child's report
+  // (child effects run first) and deadlock against its dedupe key.
+  const [beatsProgress, setBeatsProgress] = useState<BeatsProgress | null>(null);
+  // Current beat index, reported by the player — gates the 🗝️ teacher key so
+  // it appears only on question beats (a story slide has no answers to reveal).
   const [beatIdx, setBeatIdx] = useState(0);
 
   // The reader is REUSED across steps (not remounted per step), so its scroll
@@ -710,44 +762,67 @@ function TheoryBody({
     const primaryConceptId =
       introducesConcept ?? (conceptIds && conceptIds.length > 0 ? conceptIds[0] : undefined);
     const primaryConcept = primaryConceptId ? getConcept(primaryConceptId) : undefined;
+    // Concept unlock: the medallion's RING in the top bar (ConceptMedallion,
+    // with its isNew state) is the single unlock indicator now. We no longer
+    // flash the green "«Concept» unlocked" strip above the band — it duplicated
+    // what the ring already shows. `null` here means the player's feedback strip
+    // is used ONLY for quiz verdicts, never a concept-unlock announcement.
+    const unlockMoment = null;
     return (
+      // FULL-BLEED five-zone layout (design system, Anatomy): every zone
+      // spans the panel edge-to-edge — no floating board card, no capped
+      // column, no dead margins. strip · top bar · stage · (feedback) · band.
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-        <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-        {/* Immersive drops the 820px cap so the beat content uses the full
-         *  canvas width; title / nav / dots keep their classic positions. */}
-        {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
-            wide screens get a genuinely bigger board instead of dead margins. */}
-        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
-          {/* Header clamps to the FITTED board width (reported by the player)
-              so the medallion/title and ‹ › nav sit on the board's edges. */}
-          <div className="shrink-0 flex items-center justify-between gap-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <div className="flex items-center gap-3 min-w-0">
-              {primaryConcept && (
-                <ConceptMedallion
-                  concept={primaryConcept}
-                  isNew={!!introducesConcept}
-                  onPick={() => setOpenConceptId(primaryConcept.id)}
-                />
-              )}
-              <h2 className="hero-text text-2xl leading-tight truncate">{theory.title}</h2>
-            </div>
-            <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
-          </div>
-          {/* The board, with the 🗝️ teacher key floated in its top-right
-           *  corner (below the ‹ › nav, inset from the board edges). A check
-           *  step's answers belong where its questions are. */}
-          <div className="relative flex-1 min-h-0 mt-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="h-full" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} onBeatChange={setBeatIdx} />
-            {/* The key floated over EVERY beat of a step that had quiz answers —
-             *  including its story slides, where a 🗝️ full of answers to
-             *  questions not on screen is wrong. It shows only on question
-             *  beats now. */}
-            {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (
-              <div className="absolute z-30" style={{ top: 14, right: 14 }}>
-                <TeacherKeyButton teacherKey={teacherKey} />
-              </div>
+        {/* Beat strip — 4px, one tappable segment per beat, in the slot the
+         *  decorative gradient stripe used to hold. States come from the
+         *  player (seen/current/gated/ahead/activity). */}
+        <BeatStripBar progress={beatsProgress} />
+        {/* 48px top bar — cluster · gradient title · position/score · arrows. */}
+        <div
+          className="h-12 shrink-0 flex items-center gap-3 px-5"
+          style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }}
+        >
+          {/* Concept cluster — ONLY the concept THIS step teaches: a single
+           *  tappable medallion (tap to peek its card). Matches production; the
+           *  Aurora "earned-concept trail" (multiple stacked chips) was dropped
+           *  so the header never shows more than the one concept being taught. */}
+          <span className="flex items-center shrink-0">
+            {primaryConcept && (
+              <ConceptMedallion
+                concept={primaryConcept}
+                isNew={!!introducesConcept}
+                onPick={() => setOpenConceptId(primaryConcept.id)}
+              />
             )}
-          </div>
+          </span>
+          <h2 className="hero-text text-[20px] leading-tight truncate min-w-0">{theory.title}</h2>
+          <span className="flex-1" />
+          <NavStrip
+            position={position}
+            onPrev={onPrev}
+            onNext={onNext}
+            tone="player"
+            // The running score replaces the step position inside a check
+            // step (two or more question beats). Solo questions keep "N of M".
+            score={
+              beatsProgress && beatsProgress.questionCount >= 2
+                ? `${beatsProgress.solvedQuestions} correct`
+                : undefined
+            }
+          />
+        </div>
+        {/* Stage + band — the player fills the rest of the panel, edge to
+         *  edge. The 🗝️ teacher key floats in the stage's top-right corner:
+         *  a check step's answers belong where its questions are. */}
+        <div className="relative flex-1 min-h-0 flex flex-col">
+          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
+          {/* The 🗝️ teacher key shows only on question beats — a story slide
+           *  has no answers to reveal. */}
+          {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (
+            <div className="absolute z-30" style={{ top: 14, right: 14 }}>
+              <TeacherKeyButton teacherKey={teacherKey} />
+            </div>
+          )}
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);
@@ -977,8 +1052,10 @@ function TheoryBody({
 /* ─────────────────────────────────────────────────────────────────
  *  Concept medallion, the beats-mode header badge. A tinted circle
  *  with the concept's icon, sitting left of the slide title. Tapping
- *  peeks the ConceptDetail drawer. Wears a NEW pip only on the slide
- *  that INTRODUCES the concept; recap slides get the plain medallion.
+ *  peeks the ConceptDetail drawer. A NEW concept is marked by its
+ *  4px tint ring alone — no word beside it: a label next to a badge
+ *  that is already lit is one signal too many. Recap slides get the
+ *  plain hairline medallion.
  * ───────────────────────────────────────────────────────────────── */
 function ConceptMedallion({
   concept,
@@ -999,31 +1076,148 @@ function ConceptMedallion({
       className="relative shrink-0 press-bounce"
     >
       <span
-        className="w-11 h-11 rounded-full flex items-center justify-center text-[20px]"
+        className="rounded-full flex items-center justify-center text-[14px]"
         style={{
-          background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))`,
+          width: 30, height: 30,
+          background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))`,
           boxShadow: isNew
-            ? `0 0 0 2px var(--ctp-base), 0 0 0 4px ${meta.tint}, 0 6px 16px ${meta.tint}66`
-            : `0 0 0 1px var(--ctp-surface0)`,
+            ? `0 0 0 2px var(--lc-bars), 0 0 0 4px ${meta.tint}, 0 6px 16px -6px color-mix(in srgb, ${meta.tint} 80%, transparent)`
+            : `0 0 0 1px var(--lc-hairline), 0 3px 8px -3px rgba(0,0,0,0.25)`,
           display: "flex",
         }}
         aria-hidden
       >
         {concept.icon}
       </span>
-      {isNew && (
-        <span
-          className="absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded-full text-[8px] font-extrabold uppercase tracking-wider"
-          style={{
-            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-            color: "#11111b",
-            boxShadow: "0 2px 8px rgba(255,45,135,0.5)",
-          }}
-        >
-          New
-        </span>
-      )}
     </button>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ *  Beat strip — 4px, one segment per beat, tappable jump targets, in
+ *  the slot the decorative gradient stripe used to hold. Fed by the
+ *  player via onProgress; renders a bare crust bed until it reports.
+ * ───────────────────────────────────────────────────────────────── */
+const SEGMENT_COLOR: Record<BeatSegmentState, string> = {
+  seen:     "var(--lc-seen)",
+  current:  "var(--lc-current)",
+  gated:    "var(--lc-current)",
+  ahead:    "var(--lc-ahead)",
+  activity: "var(--lc-activity)",
+};
+
+/** The current/activity segment carries a soft glow in its own tint —
+ *  the Aurora scheme's one lit element on the strip. Static, no pulse:
+ *  the motion table keeps animation off the chrome. */
+function segmentGlow(s: BeatSegmentState): string {
+  if (s === "current") return `0 0 10px color-mix(in srgb, ${SEGMENT_COLOR.current} 55%, transparent)`;
+  if (s === "activity") return `0 0 10px color-mix(in srgb, ${SEGMENT_COLOR.activity} 55%, transparent)`;
+  return "none";
+}
+
+function BeatStripBar({ progress }: { progress: BeatsProgress | null }) {
+  return (
+    <div className="shrink-0 flex" style={{ height: 5, gap: 3, padding: "0 3px", background: "var(--lc-bed)" }} aria-hidden>
+      {(progress?.states ?? []).map((s, i) => (
+        <span
+          key={i}
+          onClick={() => progress?.jump(i)}
+          className="flex-1 rounded-full"
+          style={{
+            background: SEGMENT_COLOR[s],
+            opacity: s === "gated" ? 0.45 : 1,
+            boxShadow: segmentGlow(s),
+            cursor: "pointer",
+            transition: "background-color 240ms ease, opacity 240ms ease, box-shadow 120ms ease",
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 0 0 2px color-mix(in srgb, ${SEGMENT_COLOR[s]} 25%, transparent)`; }}
+          onMouseLeave={(e) => { e.currentTarget.style.boxShadow = segmentGlow(s); }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ *  Earned-concept trail — medallions from EARLIER completed steps,
+ *  22px at 75% overlapping −6px, in learning order, tappable. Past
+ *  three earned, a +n disc opens the list.
+ * ───────────────────────────────────────────────────────────────── */
+function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
+  const [listOpen, setListOpen] = useState(false);
+  const resolved = ids
+    .map(getConcept)
+    .filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
+  if (resolved.length === 0) return null;
+  const shown = resolved.slice(-3);
+  const overflow = resolved.length - shown.length;
+  return (
+    // −6px right margin so the CURRENT medallion (rendered after this trail)
+    // overlaps the last earned one, same as the trail overlaps itself.
+    <span className="relative flex items-center" style={{ marginRight: -6 }}>
+      {overflow > 0 && (
+        <button
+          type="button"
+          onClick={() => setListOpen((o) => !o)}
+          className="rounded-full flex items-center justify-center font-extrabold shrink-0 press-bounce"
+          style={{ width: 22, height: 22, fontSize: 10, background: "var(--lc-ahead)", color: "var(--lc-ink)", boxShadow: "0 0 0 2px var(--lc-bars)", zIndex: 1 }}
+          title={`${overflow} more concept${overflow > 1 ? "s" : ""} earned`}
+          aria-label={`${overflow} more concepts earned, open the list`}
+          aria-expanded={listOpen}
+        >
+          +{overflow}
+        </button>
+      )}
+      {shown.map((c, i) => {
+        const meta = categoryMeta(c.category);
+        return (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onPick(c.id)}
+            className="rounded-full flex items-center justify-center shrink-0 press-bounce"
+            style={{
+              width: 22, height: 22, fontSize: 11, opacity: 0.9,
+              marginLeft: overflow > 0 || i > 0 ? -6 : 0,
+              background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))`,
+              boxShadow: "0 0 0 2px var(--lc-bars)",
+            }}
+            title={c.title}
+            aria-label={`Earned concept: ${c.title}`}
+          >
+            {c.icon}
+          </button>
+        );
+      })}
+      {listOpen && (
+        <div
+          className="absolute top-8 left-0 z-30 rounded-lg py-1 min-w-[180px] animate-fade-in"
+          style={{ background: "var(--lc-bars)", border: "1px solid var(--lc-hairline)", boxShadow: "0 18px 48px -24px rgba(56,50,79,0.55)" }}
+        >
+          {resolved.map((c) => {
+            const meta = categoryMeta(c.category);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => { setListOpen(false); onPick(c.id); }}
+                className="w-full text-left flex items-center gap-2 px-3 py-1.5 transition-colors"
+                style={{ color: "var(--lc-ink)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--lc-stage)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+              >
+                <span className="rounded-full flex items-center justify-center shrink-0"
+                      style={{ width: 22, height: 22, fontSize: 11, background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))` }}
+                      aria-hidden>
+                  {c.icon}
+                </span>
+                <span className="text-[12px] font-bold truncate">{c.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </span>
   );
 }
 

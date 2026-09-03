@@ -32,6 +32,8 @@ import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { ConceptDetail } from "@/components/concepts/ConceptDetail";
+import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { deriveQuizAnswers } from "@/lib/teacherKey";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
@@ -128,6 +130,12 @@ export function ProjectWorkspacePage() {
   const saveProject = useStore((s) => s.saveProject);
   const userId = useStore((s) => s.userId);
   const project = useStore((s) => s.projects[projectId]);
+  const allProjects = useStore((s) => s.projects);
+  // Concept drawer opened from the right-rail "📚 Learn" button — the SAME
+  // ConceptDetail panel the top-bar concept chip opens. Lifted to the page so
+  // it can float over any tab (the rail is always visible; the chip's own
+  // drawer lives inside the LabConcepts panel).
+  const [conceptDrawerId, setConceptDrawerId] = useState<string | null>(null);
   const assets = useStore((s) => s.assets);
   const pendingGenerations = useStore((s) => s.pendingGenerations);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
@@ -1431,6 +1439,16 @@ export function ProjectWorkspacePage() {
     const currentConceptIdx = labConcepts
       ? navigable.findIndex((n) => n.task.id === labConcepts.taskId)
       : -1;
+    // Concepts EARNED in earlier completed steps of this lesson — the 22px
+    // medallion trail stacking left of the current concept in the beats
+    // header, in learning order.
+    const earnedConceptIds = currentConceptIdx > 0
+      ? [...new Set(
+          navigable.slice(0, currentConceptIdx)
+            .filter((n) => (project?.completedTaskIds ?? []).includes(n.task.id))
+            .flatMap((n) => n.task.conceptIds ?? []),
+        )]
+      : [];
     const loadAt = (idx: number) => {
       const n = navigable[idx];
       if (!n) return;
@@ -1496,6 +1514,7 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        earnedConceptIds={earnedConceptIds}
         teacherKeyAllowed={teacherKeyAllowed}
         // The teaching/check screen's own key: this step's quiz answers
         // (derived from its question beats) + the one-line idea.
@@ -1932,7 +1951,22 @@ export function ProjectWorkspacePage() {
             phone preview shows the RESULT, the console shows what RAN, and a
             child debugging their own JavaScript needs both. Block lessons that
             teach without a console (Tiny, Robo) are unchanged. */}
-        {(lesson.runtime === "web" || activeTabId !== PSEUDO_TAB.applab) && !lesson.outputInRail && (
+        {/* ── Bottom strip (📝 Notes · 💻 Console · 💡 Tips) — HIDDEN 2026-09-02 ──
+         *  Removed from the UI on purpose. Kept fully intact and gated off (not
+         *  deleted) so each piece can return independently:
+         *    • Notes   → to be brought back (position TBD).
+         *    • Console → relocating to a new position + function (TBD).
+         *    • Tips    → relocating to a new position + function (TBD).
+         *  The drawer body, the tab strip, and all supporting state
+         *  (bottomTab / consoleHeight / toggleBottomPanel / the run→console
+         *  auto-flip) are still wired — they're just not rendered.
+         *  RESTORE: delete the leading `(false as boolean) &&` to re-show the
+         *  whole strip exactly as before, then trim to whichever tabs you want.
+         *  (`as boolean` keeps TS narrowing `lesson` non-null inside the block;
+         *  a bare `false` would trip a spurious "possibly null" on it.)
+         *  (Note: the G7–8 codeLab console lives in CodeLabSidebar, not here,
+         *  so text-coding lessons are unaffected by this.) */}
+        {(false as boolean) && (lesson.runtime === "web" || activeTabId !== PSEUDO_TAB.applab) && !lesson.outputInRail && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
@@ -2132,21 +2166,15 @@ export function ProjectWorkspacePage() {
             if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
-            // 📚 Learn button → LabConcepts tab. Loads the task's theory
-            // inline. This is a DELIBERATE "I want to learn this" action,
-            // so it unlocks the concept (vs. the passive auto-sync below,
-            // which only shows it without unlocking).
-            if (!task.theory) return;
-            setLabConcepts({
-              kind: "theory",
-              theory: task.theory,
-              conceptIds: task.conceptIds,
-              introducesConcept: task.introducesConcept,
-              projectId,
-              taskId: task.id,
-            });
+            // 📚 Learn button → open the concept DRAWER (the same ConceptDetail
+            // panel the top-bar concept chip opens), floating over the current
+            // view — NOT a tab switch (which did nothing when already on the
+            // LabConcepts reader). A deliberate "I want to learn this", so it
+            // still unlocks the concept.
+            const cid = task.introducesConcept ?? task.conceptIds?.[0];
+            if (!cid) return;
             if (task.conceptIds?.length) unlockConcepts(task.conceptIds, projectId, task.id);
-            setActiveTabId(PSEUDO_TAB.concepts);
+            setConceptDrawerId(cid);
           }}
           onCtaAction={(action, task) => handleTaskCta(action, task)}
         />
@@ -2178,6 +2206,21 @@ export function ProjectWorkspacePage() {
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {/* Concept drawer opened by the right-rail 📚 Learn button — same
+       *  ConceptDetail panel the top-bar chip opens, floating over any tab. */}
+      {conceptDrawerId && (() => {
+        const c = getConcept(conceptDrawerId);
+        if (!c) return null;
+        return (
+          <ConceptDetail
+            concept={c}
+            progress={conceptProgress(completedTaskIdSet(allProjects), c.id)}
+            meta={categoryMeta(c.category)}
+            onClose={() => setConceptDrawerId(null)}
+            alwaysOpen
+          />
+        );
+      })()}
       {fabOpen === "character-sheet" && characterTask && lesson && (
         <CharacterSheetModal
           projectId={projectId}
