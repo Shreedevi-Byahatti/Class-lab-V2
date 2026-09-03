@@ -775,7 +775,7 @@
     {
       "id": "the-matcher",
       "title": "One story, four faces",
-      "stepType": "guided",
+      "stepType": "practice",
       "stageType": "linear",
       "track": "core",
       "estimatedMinutes": 4,
@@ -985,7 +985,7 @@
     {
       "id": "build-plan-b",
       "title": "Build Plan B",
-      "stepType": "guided",
+      "stepType": "practice",
       "stageType": "linear",
       "track": "core",
       "estimatedMinutes": 2,
@@ -1015,8 +1015,43 @@
         "orderText": "Turn Plan A's line into Plan B: $2 to start, $4 each month."
       },
       "theory": {
-        "title": "Answer Ria",
+        "title": "Build Plan B",
         "body": "Both models, the comparison, and your answer.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One more build 🔧",
+              "text": "Ria wants to SEE Plan B before she decides. Take Plan A's line and turn it into Plan B: $2 to start, $4 each month.",
+              "points": [
+                "● start slides the line",
+                "▲ tilt changes the rate",
+                "Send it when the board says it matches"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "answer-ria",
+      "title": "Answer Ria",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Both models are built. Now give Ria a real answer.",
+      "conceptIds": [
+        "linear-relationship",
+        "slope",
+        "y-intercept"
+      ],
+      "teacherKey": {
+        "teaches": "At 1 month B costs $6 to A's $12; at 10 months A costs $30 to B's $42. Time decides."
+      },
+      "theory": {
+        "title": "Answer Ria",
+        "body": "The comparison, the verdict, and the choice you made in minute one.",
         "beats": [
           {
             "type": "question",
@@ -1065,30 +1100,7 @@
               }
             ],
             "reveal": "**y = 4x + 2.** Now compare the two models."
-          }
-        ]
-      }
-    },
-    {
-      "id": "answer-ria",
-      "title": "Answer Ria",
-      "stepType": "checkpoint",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "instructions": "Both models are built. Now give Ria a real answer.",
-      "conceptIds": [
-        "linear-relationship",
-        "slope",
-        "y-intercept"
-      ],
-      "teacherKey": {
-        "teaches": "At 1 month B costs $6 to A's $12; at 10 months A costs $30 to B's $42. Time decides."
-      },
-      "theory": {
-        "title": "Answer Ria",
-        "body": "The comparison, the verdict, and the choice you made in minute one.",
-        "beats": [
+          },
           {
             "type": "question",
             "caption": "Test them. Which plan is cheaper after 1 month, and which after 10 months?",
@@ -1215,7 +1227,7 @@
       "stepType": "celebrate",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "instructions": "Your report card, and the one question you cannot answer yet.",
       "conceptIds": [
         "linear-relationship"
