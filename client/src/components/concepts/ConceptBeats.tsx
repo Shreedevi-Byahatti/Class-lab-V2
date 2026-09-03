@@ -346,7 +346,13 @@ export function ConceptBeatsPlayer({
       }
       return i <= maxSeen ? "seen" : "ahead";
     });
-    const qIdx = beats.map((b, i) => (b?.options?.length ? i : -1)).filter((i) => i >= 0);
+    // GRADED questions only: a commit/prediction beat carries options but is
+    // never marked, so it must NOT count toward questionCount (which gates the
+    // "N correct" score) or solvedQuestions — otherwise a story step with one
+    // prediction + one real question would wrongly read as a 2-question quiz.
+    const qIdx = beats
+      .map((b, i) => (b?.options?.length && !(b as (typeof beats)[number] & BeatExtras)?.commit ? i : -1))
+      .filter((i) => i >= 0);
     const solvedQuestions = qIdx.filter((i) => !!getQuizAnswer(quizKey(projectId, taskId, i))?.correct).length;
     const key = `${safeIdx}|${states.join(",")}|${solvedQuestions}|${qIdx.length}`;
     if (lastProgressKey.current === key) return;
@@ -647,84 +653,63 @@ export function ConceptBeatsPlayer({
        *  flex-spaced — so a wide CTA never drags them off axis. The CTA holds
        *  the right slot; a gated question has NO CTA at all (the gate is shown
        *  by absence + the stage nudge, never a greyed button). */}
+      {/* Height = the global --bottom-nav-h token (index.css), shared with the
+       *  right-rail step nav (SproutSidebar) so the two bottom bars are ALWAYS
+       *  the same height. A content-driven height flexed 85–90px between teach
+       *  and stage steps and never lined up. Change the token to move both. */}
       <div
-        className="h-14 shrink-0 relative w-full flex items-center gap-3 px-5"
-        style={{ background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }}
+        className="shrink-0 relative w-full flex items-center gap-2 px-4"
+        style={{ height: "var(--bottom-nav-h)", background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }}
       >
+        {/* Back one beat — a tinted rounded-square arrow at the SAME height and in
+         *  the SAME shape language as the right-rail step nav (SproutSidebar), so
+         *  the two bottom bars read as one system. Colored via --lc-* tokens so it
+         *  still themes with the rest of LabConcepts. */}
         <button
           type="button"
           onClick={safeIdx > 0 ? () => setIdx(safeIdx - 1) : undefined}
-          className="shrink-0 font-semibold text-[13px] transition-colors"
-          style={{
-            color: "var(--lc-subtext)",
-            opacity: safeIdx > 0 ? 1 : 0.3,
-            cursor: safeIdx > 0 ? "pointer" : "default",
-            background: "none", border: "none", padding: "6px 4px",
-          }}
-          onMouseEnter={(e) => { if (safeIdx > 0) e.currentTarget.style.color = "var(--lc-ink)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--lc-subtext)"; }}
+          disabled={safeIdx === 0}
+          className="shrink-0 w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: "var(--lc-ahead)", color: "var(--lc-subtext)" }}
           aria-label="Back one part"
-          aria-disabled={safeIdx === 0}
+          title="Back one part"
         >
-          ‹ Back
+          ‹
         </button>
-        {beats.length > 1 && (
-          <span className="absolute left-1/2 -translate-x-1/2 flex items-center">
-            {isQuestion ? (
-              /* QUESTION pagination, numbered, tappable pills (a real tap target,
-               *  not a 9px dot) with an answered ✓ state, so jumping between
-               *  questions is easy and legible for a 6-year-old. */
-              <span className="flex items-center gap-1.5">
-                {beats.map((_, i) => {
-                  const ans = getQuizAnswer(quizKey(projectId, taskId, i));
-                  const done = !!ans && (ans.correct || ans.revealed);
-                  const cur = i === safeIdx;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      aria-label={`Question ${i + 1}${done ? " (answered)" : ""}`}
-                      onClick={() => setIdx(i)}
-                      className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
-                      style={{
-                        width: 28, height: 28, fontSize: 12,
-                        background: cur
-                          ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
-                          : done ? "var(--lc-seen)" : "var(--lc-ahead)",
-                        color: cur ? "#11111b" : done ? "#ffffff" : "var(--lc-subtext)",
-                        boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none",
-                      }}
-                    >
-                      {done && !cur ? "✓" : i + 1}
-                    </button>
-                  );
-                })}
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                {beats.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    aria-label={`Part ${i + 1}`}
-                    onClick={() => setIdx(i)}
-                    className="flex items-center justify-center press-bounce"
-                    style={{ width: 28, height: 28 }}
-                  >
-                    <span
-                      className="rounded-full transition-all"
-                      style={{
-                        width: i === safeIdx ? 22 : 9,
-                        height: 9,
-                        background: i === safeIdx
-                          ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
-                          : i < safeIdx ? "var(--lc-overlay)" : "var(--lc-ahead)",
-                      }}
-                    />
-                  </button>
-                ))}
-              </span>
-            )}
+        {/* The 4px beat strip at the panel's top edge is the position tracker,
+         *  so the band shows a pager ONLY on question steps — where the numbered
+         *  pills add tap-to-jump + an answered ✓ that the strip doesn't carry.
+         *  Story steps used to duplicate the strip with little part-dots here;
+         *  those are gone (one tracker, at the top). */}
+        {beats.length > 1 && isQuestion && (
+          <span className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+            {beats.map((_, i) => {
+              const ans = getQuizAnswer(quizKey(projectId, taskId, i));
+              // Three HONEST states, so the trail shows real results instead of a
+              // uniform tick (which made a wrong-but-revealed answer look correct):
+              //   correct → green ✓ · attempted-but-not-correct → red ✕ · not-attempted → neutral #
+              const correct = !!ans?.correct;       // got it right
+              const attempted = !!ans;              // resolved: correct OR answer revealed
+              const cur = i === safeIdx;
+              const bg = cur
+                ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
+                : correct ? "var(--lc-seen)"
+                : attempted ? "#ef4444"
+                : "var(--lc-ahead)";
+              const fg = cur ? "#11111b" : (correct || attempted) ? "#ffffff" : "var(--lc-subtext)";
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Question ${i + 1}${correct ? " (correct)" : attempted ? " (wrong)" : ""}`}
+                  onClick={() => setIdx(i)}
+                  className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
+                  style={{ width: 28, height: 28, fontSize: 12, background: bg, color: fg, boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none" }}
+                >
+                  {cur ? i + 1 : correct ? "✓" : attempted ? "✕" : i + 1}
+                </button>
+              );
+            })}
           </span>
         )}
         <span className="flex-1" />

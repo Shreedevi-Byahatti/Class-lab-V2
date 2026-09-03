@@ -762,25 +762,12 @@ function TheoryBody({
     const primaryConceptId =
       introducesConcept ?? (conceptIds && conceptIds.length > 0 ? conceptIds[0] : undefined);
     const primaryConcept = primaryConceptId ? getConcept(primaryConceptId) : undefined;
-    // The unlock MOMENT (feedback strip, once) — only while the introducing
-    // step is still incomplete, so revisits don't re-announce. The medallion's
-    // ring holds the state from then on.
-    const introMeta = primaryConcept && introducesConcept ? categoryMeta(primaryConcept.category) : null;
-    const unlockMoment =
-      primaryConcept && introducesConcept && !completedTaskIds.has(`${projectId}::${taskId}`)
-        ? {
-            text: `${primaryConcept.title} unlocked`,
-            icon: (
-              <span
-                className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-[11px] shrink-0"
-                style={{ background: `linear-gradient(135deg, ${introMeta?.tint ?? "var(--ctp-mauve)"}, var(--ctp-surface1))` }}
-                aria-hidden
-              >
-                {primaryConcept.icon}
-              </span>
-            ),
-          }
-        : null;
+    // Concept unlock: the medallion's RING in the top bar (ConceptMedallion,
+    // with its isNew state) is the single unlock indicator now. We no longer
+    // flash the green "«Concept» unlocked" strip above the band — it duplicated
+    // what the ring already shows. `null` here means the player's feedback strip
+    // is used ONLY for quiz verdicts, never a concept-unlock announcement.
+    const unlockMoment = null;
     return (
       // FULL-BLEED five-zone layout (design system, Anatomy): every zone
       // spans the panel edge-to-edge — no floating board card, no capped
@@ -795,14 +782,11 @@ function TheoryBody({
           className="h-12 shrink-0 flex items-center gap-3 px-5"
           style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }}
         >
-          {/* Concept cluster — earned medallions (22px at 75%, −6px overlap,
-           *  at most three then a +n disc) stack LEFT of the current concept,
-           *  in learning order, all tappable. */}
+          {/* Concept cluster — ONLY the concept THIS step teaches: a single
+           *  tappable medallion (tap to peek its card). Matches production; the
+           *  Aurora "earned-concept trail" (multiple stacked chips) was dropped
+           *  so the header never shows more than the one concept being taught. */}
           <span className="flex items-center shrink-0">
-            <EarnedTrail
-              ids={(earnedConceptIds ?? []).filter((id) => id !== primaryConceptId)}
-              onPick={setOpenConceptId}
-            />
             {primaryConcept && (
               <ConceptMedallion
                 concept={primaryConcept}

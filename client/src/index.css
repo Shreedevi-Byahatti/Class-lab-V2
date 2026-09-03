@@ -128,6 +128,12 @@ html[data-theme="light"] {
   --lc-medal:    #cfc6e6;                  /* medallion gradient tail        */
   --lc-opt-line: #e7e2f2;                  /* option-card border             */
   --lc-opt-glyph:#a49dba;                  /* option ○ glyph                 */
+  /* Shared height for BOTH bottom navs — the LabConcepts band (ConceptBeats)
+   * and the right-rail step nav (SproutSidebar .sprout-rail__chrome). Pinned
+   * so the two bars are ALWAYS identical; edit HERE to move both globally.
+   * Sized to the tallest control (the ~48px Next button) + ~8px breathing room,
+   * echoing the 48px top bar — not the old 90px, which was 40px of dead padding. */
+  --bottom-nav-h: 64px;
 }
 
 @layer base {

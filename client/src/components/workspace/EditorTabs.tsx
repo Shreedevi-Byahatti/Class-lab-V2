@@ -259,10 +259,10 @@ export function EditorTabs({
                   </svg>
                 </button>
               )}
-              {/* active underline, thin line under the filled selected tab */}
-              {isActive && (
-                <span className="absolute left-0 right-0 bottom-0" style={{ height: 2.5, background: ACCENT }} />
-              )}
+              {/* No active underline: it sat on the bottom edge of the tab
+               *  strip, directly over the LabConcepts beat-strip tracking line
+               *  below — a visual collision. The tinted background fill + the
+               *  accent-colored, extra-bold label already mark the active tab. */}
             </div>
           );
         })}
