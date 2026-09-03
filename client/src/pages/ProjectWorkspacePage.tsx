@@ -976,6 +976,19 @@ export function ProjectWorkspacePage() {
     }
   };
 
+  // P0: mirror Blockly (Web Worker) run status + errors into the shared console
+  // stream so the bottom Console shows block-run output too. AppLabPanel's
+  // onStatus (which worker.ts funnels every load/timeout/{type:error}/done
+  // through) calls onConsole → here. Pop the console open on run-start / error
+  // so the child sees output land; the stage-header banner still fires too.
+  const pushBlocklyConsole = useCallback((e: ConsoleEntry) => {
+    setOutput((c) => [...c, e]);
+    if ((e.kind === "info" && e.text.startsWith("▶️")) || e.kind === "stderr" || e.kind === "traceback") {
+      setBottomTab("console");
+      setConsoleHeight((h) => (h < 80 ? EXPANDED_CONSOLE_H : h));
+    }
+  }, []);
+
   // First-time intro overlay, driven by project.introSeen, which is
   // PER NAMESPACE (sandbox vs each room vs each student). A teacher who
   // saw the story in sandbox still gets it when she enters a new room.
@@ -1648,6 +1661,11 @@ export function ProjectWorkspacePage() {
   const isCoordStage = lesson.stage === "coord";
   const isProbStage = lesson.stage === "probability";
   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage;
+  // P0.1 SLICE (temporary — replaced by profile-driven panelMode in P0.2/P2):
+  // surface the bottom Console for Blockly & code lessons so block-run output is
+  // visible. K-2 (Tiny/Robo/tap), math boards, and comic (rail Output band)
+  // stay console-free, matching the eventual explorer=off / builder+coder=on rule.
+  const consolePanelVisible = !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand);
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
@@ -1799,6 +1817,7 @@ export function ProjectWorkspacePage() {
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
+        onConsole={pushBlocklyConsole}
       />
     ) : null;
 
@@ -1966,7 +1985,10 @@ export function ProjectWorkspacePage() {
          *  a bare `false` would trip a spurious "possibly null" on it.)
          *  (Note: the G7–8 codeLab console lives in CodeLabSidebar, not here,
          *  so text-coding lessons are unaffected by this.) */}
-        {(false as boolean) && (lesson.runtime === "web" || activeTabId !== PSEUDO_TAB.applab) && !lesson.outputInRail && (
+        {/* P0.1 SLICE: console visibility now driven by consolePanelVisible
+         *  (was hard-gated off 2026-09-02). P0.2 extracts this into <CodePanel>
+         *  with profile-driven panelMode; here it's the minimal un-gate. */}
+        {consolePanelVisible && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
