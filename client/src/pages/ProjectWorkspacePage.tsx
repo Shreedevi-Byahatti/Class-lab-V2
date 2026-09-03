@@ -1662,11 +1662,16 @@ export function ProjectWorkspacePage() {
   const isCoordStage = lesson.stage === "coord";
   const isProbStage = lesson.stage === "probability";
   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage;
-  // P0.1 SLICE (temporary — replaced by profile-driven panelMode in P0.2/P2):
-  // surface the bottom Console for Blockly & code lessons so block-run output is
-  // visible. K-2 (Tiny/Robo/tap), math boards, and comic (rail Output band)
-  // stay console-free, matching the eventual explorer=off / builder+coder=on rule.
-  const consolePanelVisible = !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand);
+  // The Console strip appears ONLY where a console is meaningful — the BlockLab
+  // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
+  // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
+  // comic (whose output lives in the rail), and off the youngest K-2 tap lessons.
+  const onCodeSurface =
+    activeTabId !== PSEUDO_TAB.chatbot &&
+    activeTabId !== PSEUDO_TAB.whiteboard &&
+    activeTabId !== PSEUDO_TAB.concepts;
+  const consolePanelVisible =
+    !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
