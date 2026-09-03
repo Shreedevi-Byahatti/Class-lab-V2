@@ -972,6 +972,14 @@ const LinearConfig = z
       /** The x unit the story counts in (weeks, months...). */
       unit: z.string().min(1).max(16),
     }).optional(),
+    /** A second matcher story (round 2), so the board carries real weight
+     *  between the lesson's two heaviest quizzes. */
+    matcher2: z.object({
+      m: z.number().int().min(2).max(9),
+      b: z.number().int().min(1).max(9),
+      story: z.string().min(1).max(120),
+      unit: z.string().min(1).max(16),
+    }).optional(),
   })
   .strict()
   .superRefine((c, ctx) => {
@@ -1008,6 +1016,8 @@ const LinearConfig = z
     /* The swapped-equation distractor (y = bx + m) must actually differ. */
     if (c.matcher) need(c.matcher.m !== c.matcher.b,
          "lab: matcher m and b must differ or the swapped equation is not a distractor", "matcher");
+    if (c.matcher2) need(c.matcher2.m !== c.matcher2.b,
+         "lab: matcher2 m and b must differ or the swapped equation is not a distractor", "matcher2");
     /* The board's m control clamps to [-2, 4] (linearEngine M_RANGE). A plan
        already at the clamp makes the "steeper" challenge unwinnable. */
     if ((c.challenges ?? []).some((k) => k.id === "steeper"))

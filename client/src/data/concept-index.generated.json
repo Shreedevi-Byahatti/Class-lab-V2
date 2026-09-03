@@ -492,6 +492,14 @@
         ]
       },
       {
+        "id": "answer-ria",
+        "conceptIds": [
+          "linear-relationship",
+          "slope",
+          "y-intercept"
+        ]
+      },
+      {
         "id": "next-mission",
         "conceptIds": [
           "linear-relationship"

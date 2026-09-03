@@ -43,8 +43,8 @@ export type LinearGraphSpec = {
 };
 
 /** A "nice" grid step so any window gets readable, uncluttered lines. */
-function niceStep(span: number): number {
-  for (const s of [1, 2, 4, 5, 10, 20, 25, 50]) if (span / s <= 8) return s;
+function niceStep(span: number, minStep = 1): number {
+  for (const s of [1, 2, 4, 5, 10, 20, 25, 50]) if (s >= minStep && span / s <= 8) return s;
   return Math.ceil(span / 8);
 }
 
@@ -58,7 +58,10 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
   // equal-axis rule shrinks tall windows into narrow plots, so the height
   // budget is the ONLY lever that keeps the protected triangle comparisons
   // legible — never "fix" a sliver by unequal axes.
-  const MAX_W = compact ? 380 : 440, MAX_H = compact ? 132 : (spec.maxH ?? 320);
+  // compact equal-axis plots need height to be legible at all (a 132px budget
+  // rendered the slope-check triangles ~105px wide); non-triangle compacts
+  // stay short so question cards never clip their reveals
+  const MAX_W = compact ? 380 : 440, MAX_H = compact ? (equalAxis ? 205 : 132) : (spec.maxH ?? 320);
   let plotW: number, plotH: number;
   if (equalAxis) {
     const s = Math.min((MAX_W - ML - MR) / spanX, (MAX_H - MT - MB) / spanY);
@@ -83,7 +86,7 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
     return xa < xb ? { xa, xb } : null;
   };
 
-  const gx = niceStep(spanX), gy = niceStep(spanY);
+  const gx = niceStep(spanX, compact ? 2 : 1), gy = niceStep(spanY, compact ? 4 : 1);
   const gridEls: React.ReactNode[] = [];
   for (let x = Math.ceil(w.x0 / gx) * gx; x <= w.x1; x += gx) {
     gridEls.push(<line key={`v${x}`} x1={px(x)} y1={MT} x2={px(x)} y2={MT + plotH} stroke={GRID} strokeWidth={1} />);
@@ -115,12 +118,12 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
               <path d={`M ${p1.x} ${p1.y} L ${c.x} ${c.y} L ${p2.x} ${p2.y} Z`} fill={tone.soft} fillOpacity={0.6} />
               <line x1={p1.x} y1={p1.y} x2={c.x} y2={c.y} stroke={tone.stroke} strokeWidth={2.4} />
               <line x1={c.x} y1={c.y} x2={p2.x} y2={p2.y} stroke={tone.stroke} strokeWidth={2.4} />
-              <text x={(p1.x + c.x) / 2} y={c.y + 14} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={tone.stroke}>run {run}</text>
+              <text x={(p1.x + c.x) / 2} y={c.y + 14} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={tone.stroke} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>run {run}</text>
               {/* the rise label flips inside the triangle when the frame's right
                   edge would clip it (a vertical leg near the window's edge) */}
               {c.x + 46 <= ML + plotW
-                ? <text x={c.x + 6} y={(c.y + p2.y) / 2 + 4} fontSize={11.5} fontWeight={800} fill={tone.stroke}>rise {rise}</text>
-                : <text x={c.x - 6} y={(c.y + p2.y) / 2 + 4} textAnchor="end" fontSize={11.5} fontWeight={800} fill={tone.stroke}>rise {rise}</text>}
+                ? <text x={c.x + 6} y={(c.y + p2.y) / 2 + 4} fontSize={11.5} fontWeight={800} fill={tone.stroke} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>rise {rise}</text>
+                : <text x={c.x - 6} y={(c.y + p2.y) / 2 + 4} textAnchor="end" fontSize={11.5} fontWeight={800} fill={tone.stroke} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>rise {rise}</text>}
             </g>
           );
         })}
@@ -138,7 +141,7 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
             <g key={`ln${i}`}>
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={tone.stroke} strokeWidth={3}
                     strokeLinecap="round" strokeDasharray={l.dash ? "7 6" : undefined} />
-              {l.label && <text x={lx} y={ly} textAnchor={atStart ? "start" : "end"} fontSize={12} fontWeight={800} fill={tone.stroke}>{l.label}</text>}
+              {l.label && <text x={lx} y={ly} textAnchor={atStart ? "start" : "end"} fontSize={12} fontWeight={800} fill={tone.stroke} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>{l.label}</text>}
             </g>
           );
         })}
@@ -146,7 +149,7 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
         {points.map((pt, i) => (
           <g key={`pt${i}`}>
             <circle cx={px(pt.x)} cy={py(pt.y)} r={5} fill="#fff" stroke={INK} strokeWidth={2.4} />
-            {pt.label && <text x={px(pt.x) + 9} y={py(pt.y) - 7} fontSize={11.5} fontWeight={800} fill={INK}>{pt.label}</text>}
+            {pt.label && <text x={px(pt.x) + 9} y={py(pt.y) - 7} fontSize={11.5} fontWeight={800} fill={INK} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>{pt.label}</text>}
           </g>
         ))}
       </svg>
