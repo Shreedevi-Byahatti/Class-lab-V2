@@ -29,7 +29,8 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
-import { NotesPanel } from "@/components/workspace/NotesPanel";
+// NotesPanel intentionally un-mounted (P0.2): Notes was dropped from the bottom
+// panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
@@ -196,7 +197,7 @@ export function ProjectWorkspacePage() {
   const browsingConceptsRef = useRef(false);
   const useLegacyPopups = useStore((s) => !!s.profile.useLegacyPopups);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
-  const [bottomTab, setBottomTab] = useState<"notes" | "console" | "tips">("notes");
+  const [bottomTab, setBottomTab] = useState<"console" | "problems" | "tips">("console");
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
@@ -967,7 +968,7 @@ export function ProjectWorkspacePage() {
   // instead of squeezing it), so the only way to collapse it is the tab: click
   // a tab to open it to a comfy height; click the already-open tab to close.
   const EXPANDED_CONSOLE_H = 220;
-  const toggleBottomPanel = (tab: "notes" | "console" | "tips") => {
+  const toggleBottomPanel = (tab: "console" | "problems" | "tips") => {
     if (consoleHeight > 80 && bottomTab === tab) {
       setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
     } else {
@@ -1666,6 +1667,8 @@ export function ProjectWorkspacePage() {
   // visible. K-2 (Tiny/Robo/tap), math boards, and comic (rail Output band)
   // stay console-free, matching the eventual explorer=off / builder+coder=on rule.
   const consolePanelVisible = !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand);
+  // Problems tab = the error subset of the same console stream (no new state).
+  const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
@@ -2011,7 +2014,7 @@ export function ProjectWorkspacePage() {
                   <div className="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-4">
                     <div className="flex justify-between items-center mb-2.5 px-0.5">
                       <h3 className="text-[13px] font-extrabold flex items-center gap-1.5" style={{ color: "#4a4f63" }}>
-                        {bottomTab === "notes" ? "📝 My Notes" : "💻 Console"}
+                        {bottomTab === "problems" ? "⚠️ Problems" : "💻 Console"}
                       </h3>
                       <button
                         onClick={() => toggleBottomPanel(bottomTab)}
@@ -2023,8 +2026,8 @@ export function ProjectWorkspacePage() {
                       </button>
                     </div>
                     <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
-                      {bottomTab === "notes" ? (
-                        <NotesPanel projectId={projectId} tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))} defaultTaskId={project?.currentTaskId} />
+                      {bottomTab === "problems" ? (
+                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉 — errors from a run show up here." />
                       ) : (
                         <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
@@ -2032,19 +2035,15 @@ export function ProjectWorkspacePage() {
                   </div>
                 ) : (
                   <div className="flex-1 min-h-0 overflow-hidden">
-                    {bottomTab === "notes" ? (
-                      <NotesPanel
-                        projectId={projectId}
-                        tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
-                        defaultTaskId={project?.currentTaskId}
-                      />
-                    ) : bottomTab === "tips" ? (
+                    {bottomTab === "tips" ? (
                       <TipsPanel
                         stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
                         tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
                           .map((b) => ({ say: b.say, note: b.teacherNote }))
                           .filter((t) => t.say || t.note)}
                       />
+                    ) : bottomTab === "problems" ? (
+                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉 — errors from a run show up here." />
                     ) : (
                       <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
@@ -2066,19 +2065,20 @@ export function ProjectWorkspacePage() {
               }}
             >
               <BottomTab
-                label="📝 Notes"
-                active={bottomTab === "notes" && consoleHeight > 80}
-                tint={tinyDesign ? "#f59e0b" : "var(--ctp-mauve)"}
-                light={tinyDesign}
-                onClick={() => toggleBottomPanel("notes")}
-              />
-              <BottomTab
                 label="💻 Console"
                 active={bottomTab === "console" && consoleHeight > 80}
                 tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
                 light={tinyDesign}
                 onClick={() => toggleBottomPanel("console")}
                 badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+              />
+              <BottomTab
+                label="⚠️ Problems"
+                active={bottomTab === "problems" && consoleHeight > 80}
+                tint={tinyDesign ? "#ef4444" : "var(--ctp-red)"}
+                light={tinyDesign}
+                onClick={() => toggleBottomPanel("problems")}
+                badge={problemEntries.length > 0 ? problemEntries.length : undefined}
               />
               {/* Teacher-ONLY Tips tab (focus lessons). focusTeacherAllowed is
                *  false for any /play student, so a child never sees this tab. */}
