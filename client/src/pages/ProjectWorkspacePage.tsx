@@ -1989,10 +1989,11 @@ export function ProjectWorkspacePage() {
          *  (was hard-gated off 2026-09-02). P0.2 extracts this into <CodePanel>
          *  with profile-driven panelMode; here it's the minimal un-gate. */}
         {consolePanelVisible && (
-          <div className="shrink-0 relative" style={{ zIndex: 20 }}>
-            {/* Expanded body, absolute, anchored directly above the strip
-             *  (bottom-full). Out of flow, so it overlays the content rather
-             *  than shrinking it. Collapse by clicking the open tab. */}
+          <div className="shrink-0 relative" style={{ zIndex: 60 }}>
+            {/* Expanded body OVERLAYS the tab body (absolute bottom-full): it
+             *  floats ON TOP of the blocks canvas / LabConcepts reader without
+             *  shrinking them. zIndex is lifted above Blockly's palette/flyout so
+             *  the overlay is never clipped by it. Collapse by clicking the tab. */}
             {consoleHeight > 80 && (
               <div
                 className="absolute left-0 right-0 bottom-full flex flex-col"
