@@ -60,6 +60,9 @@ export const TRIANGLE_WINDOW: Window = { x0: 0, x1: 12, y0: 8, y1: 34, xScale: 2
  * a smaller px-per-unit zooms out without changing any angle. y dips just far
  * enough below zero for a falling line to read as falling. */
 export const CONTROL_WINDOW: Window = { x0: 0, x1: 12, y0: -6, y1: 36, xScale: 13, yScale: 13 };
+/* The rate scene shows no triangle, and the fee toggle's whole point is the
+ * line landing on y = 0 — so its window starts at 0 and compresses y alone. */
+export const RATE_WINDOW: Window = { x0: 0, x1: 12, y0: 0, y1: 34, xScale: 21, yScale: 546 / 34 };
 
 /** Plot-area anchor in the 1200x720 design space (left edge, bottom edge). */
 export const PLOT = { left: 130, bottom: 652 } as const;

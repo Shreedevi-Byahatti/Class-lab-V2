@@ -102,21 +102,9 @@
             "type": "concept",
             "explainer": {
               "term": "What you'll learn today 🎯",
-              "text": "Six tools. At the end you answer Ria for real, with proof.",
+              "text": "Two questions decide everything: where does the cost start, and how fast does it change? Six tools answer both. Then you answer Ria for real.",
               "diagram": "linear-objectives",
               "layout": "wide"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Before you trust that choice 🤔",
-              "text": "Two questions decide everything about a plan like this:",
-              "points": [
-                "**Where does the cost start?**",
-                "**How fast does the cost change?**",
-                "By the end you will answer both with one equation."
-              ]
             }
           }
         ]
@@ -150,8 +138,27 @@
         "beats": [
           {
             "type": "story",
-            "caption": "Ria's Plan A, month by month. Nobody tells you the pattern. You find it.",
-            "teacherNote": "Do not say slope and do not say the step. The board's whole job is the discovery; the deck only opens the door."
+            "caption": "**One point is planted: month 0 costs $10.** The rest of Plan A is yours to find.",
+            "teacherNote": "Do not say slope and do not say the step. The board's whole job is the discovery; the deck only opens the door.",
+            "figure": {
+              "kind": "linearGraph",
+              "window": {
+                "x0": 0,
+                "x1": 6,
+                "y0": 0,
+                "y1": 24
+              },
+              "xLabel": "Months",
+              "yLabel": "Cost ($)",
+              "lines": [],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 10,
+                  "label": "month 0: $10"
+                }
+              ]
+            }
           }
         ]
       }
@@ -239,7 +246,7 @@
         "beats": [
           {
             "type": "question",
-            "caption": "Every time the months go up by 1, the cost...",
+            "caption": "On Plan A, every time the months go up by 1, the cost...",
             "options": [
               {
                 "label": "goes up by $2",
@@ -252,27 +259,27 @@
               },
               {
                 "label": "doubles",
-                "feedback": "Check the table: $10 to $12 is not doubling."
+                "feedback": "Think back to the table you built: $10 to $12 is not doubling."
               },
               {
                 "label": "changes by a different amount each month",
-                "feedback": "Check any two rows next to each other."
+                "feedback": "Think back to the board: every tap added the same amount."
               }
             ],
             "reveal": "The cost rises by **$2 every month**, every single time. A steady change like this is a **rate of change**."
           },
           {
             "type": "question",
-            "caption": "You stretched the triangle wide and narrow. Why did rise ÷ run stay the same?",
+            "caption": "The triangle stretched wide and narrow. Why did rise ÷ run hold?",
             "options": [
               {
-                "label": "The line is straight, so no reason is needed",
+                "label": "No reason needed, it is straight",
                 "feedback": "True but empty. The REASON is the ratio."
               },
               {
-                "label": "The triangles scale together, so rise over run holds",
+                "label": "Every triangle is a scaled copy",
                 "correct": true,
-                "feedback": "Every triangle on the line is a scaled copy of every other, so **rise over run never changes**. Slope belongs to the line, not to the points you picked."
+                "feedback": "Yes. Scaled copies keep the same ratio."
               },
               {
                 "label": "I only tried small widths",
@@ -283,7 +290,7 @@
                 "feedback": "You tried at least three widths. The ratio held on every one."
               }
             ],
-            "reveal": "Every triangle on the line is a scaled copy of every other, so **rise over run never changes**. Slope belongs to the line, not to the points you picked.",
+            "reveal": "Every triangle on the line is a scaled copy of the others, so **rise ÷ run never changes**. Slope belongs to the line.",
             "figure": {
               "kind": "linearGraph",
               "equalAxis": true,
@@ -319,7 +326,7 @@
           },
           {
             "type": "question",
-            "caption": "Line A: rise 1, run 1. Line B: rise 3, run 1. Which line has the greater slope?",
+            "caption": "Line A: rise 1, run 1. Line B: rise 3, run 1. Greater slope?",
             "options": [
               {
                 "label": "Line A, because it is higher",
@@ -566,20 +573,6 @@
             "interaction": "linear-build-rule",
             "say": "Two numbers, two slots. Put each where it belongs.",
             "teacherNote": "Let them place $10 with x and check it; the panel prices the mistake instead of you correcting it. Ask afterwards: which number repeats, which happens once?"
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Build the rule 🧱",
-              "text": "Rate = $2 per month. Start = $10. Put them in their places: y = 2x + 10.",
-              "points": [
-                "m = 2, the $2-per-month rate",
-                "b = 10, the cost when x = 0",
-                "x counts months, y is the total cost",
-                "Check it at 3 months: 2(3) + 10 = $16, and the table agrees"
-              ]
-            },
-            "teacherNote": "Ask what the 2 and the 10 mean HERE, in dollars and months, not in letters."
           }
         ]
       }
@@ -605,94 +598,11 @@
         "body": "Five quick reads: models, rules, and the two handles.",
         "beats": [
           {
-            "type": "question",
-            "caption": "You earn $4 for every hour worked, starting from $12 already saved. What are the 4 and the 12?",
-            "options": [
-              {
-                "label": "$4 is the start; $12 is the rate",
-                "feedback": "Which of the two happens once, and which repeats?"
-              },
-              {
-                "label": "Both are rates",
-                "feedback": "Only one of them repeats every hour."
-              },
-              {
-                "label": "Both are starting values",
-                "feedback": "Only one is there before any work is done."
-              },
-              {
-                "label": "$4 is the rate per hour; $12 is the start at x = 0",
-                "correct": true,
-                "feedback": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
-              }
-            ],
-            "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once.",
-            "figure": {
-              "kind": "dataTable",
-              "cols": [
-                "hours",
-                "0",
-                "1",
-                "2"
-              ],
-              "rows": [
-                [
-                  "saved",
-                  "$12",
-                  "$16",
-                  "$20"
-                ]
-              ]
-            }
-          },
-          {
-            "type": "question",
-            "caption": "A gym charges a $15 joining fee and $6 per month. Which equation?",
-            "options": [
-              {
-                "label": "y = 6x + 15",
-                "correct": true,
-                "feedback": "Rate on the x, start on its own: **y = 6x + 15**. When in doubt, test the equation at one month, then two."
-              },
-              {
-                "label": "y = 15x + 6",
-                "feedback": "Test it: month 1 gives $21, month 2 gives $36. The fee is repeating."
-              },
-              {
-                "label": "y = 21x",
-                "feedback": "That charges the whole first bill every month."
-              },
-              {
-                "label": "y = 6x - 15",
-                "feedback": "A joining fee adds cost. It does not subtract."
-              }
-            ],
-            "reveal": "Rate on the x, start on its own: **y = 6x + 15**. When in doubt, test the equation at one month, then two.",
-            "teacherNote": "If they picked y = 15x + 6, do not correct it. Ask them to price month 1 and month 2 with that equation."
-          },
-          {
-            "type": "question",
-            "caption": "y = 5x + 12. A gym with a $12 fee then $5 a month, or a battery losing 5% an hour?",
-            "options": [
-              {
-                "label": "The gym",
-                "correct": true,
-                "feedback": "A fee once, then a steady $5 each month: y = 5x + 12 fits it exactly."
-              },
-              {
-                "label": "The battery",
-                "feedback": "A battery goes DOWN. This equation goes up by 5 each step."
-              },
-              {
-                "label": "Both of them",
-                "feedback": "Only one of the two increases."
-              },
-              {
-                "label": "Neither of them",
-                "feedback": "One fits: a one-time fee, then a steady monthly cost."
-              }
-            ],
-            "reveal": "The 5 must be a steady **increase** and the 12 a **starting amount**. The gym fits; the battery needs a negative slope."
+            "type": "story",
+            "image": "/tiny/linear/ria-waiting.jpg",
+            "imageDescription": "Ria on the sofa, glancing at her phone, still waiting",
+            "caption": "**Ria texts: so which one IS it?** Soon. First, prove you can read any plan.",
+            "teacherNote": "The recall pair comes first: both questions quote what the student just did on the handles board."
           },
           {
             "type": "question",
@@ -757,7 +667,7 @@
                 "feedback": "b slid this line too, at every slope."
               },
               {
-                "label": "b moves the line; m tilts it. They are independent",
+                "label": "They are independent: b moves, m tilts",
                 "correct": true,
                 "feedback": "**m and b never do each other's jobs.** One tilts, one slides. That is why Challenge 2 was possible at all."
               },
@@ -792,6 +702,72 @@
                 }
               ]
             }
+          },
+          {
+            "type": "question",
+            "caption": "You earn $4 for every hour worked, starting from $12 already saved. What are the 4 and the 12?",
+            "options": [
+              {
+                "label": "$4 is the start; $12 is the rate",
+                "feedback": "Which of the two happens once, and which repeats?"
+              },
+              {
+                "label": "Both are rates",
+                "feedback": "Only one of them repeats every hour."
+              },
+              {
+                "label": "Both are starting values",
+                "feedback": "Only one is there before any work is done."
+              },
+              {
+                "label": "$4 repeats hourly; $12 happens once",
+                "correct": true,
+                "feedback": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
+              }
+            ],
+            "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once.",
+            "figure": {
+              "kind": "dataTable",
+              "cols": [
+                "hours",
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  "saved",
+                  "$12",
+                  "$16",
+                  "$20"
+                ]
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "A gym charges a $15 joining fee and $6 per month. Which equation?",
+            "options": [
+              {
+                "label": "y = 6x + 15",
+                "correct": true,
+                "feedback": "Rate on the x, start on its own: **y = 6x + 15**. When in doubt, test the equation at one month, then two."
+              },
+              {
+                "label": "y = 15x + 6",
+                "feedback": "Test it: month 1 gives $21, month 2 gives $36. The fee is repeating."
+              },
+              {
+                "label": "y = 21x",
+                "feedback": "That charges the whole first bill every month."
+              },
+              {
+                "label": "y = 6x - 15",
+                "feedback": "A joining fee adds cost. It does not subtract."
+              }
+            ],
+            "reveal": "Rate on the x, start on its own: **y = 6x + 15**. When in doubt, test the equation at one month, then two.",
+            "teacherNote": "If they picked y = 15x + 6, do not correct it. Ask them to price month 1 and month 2 with that equation."
           }
         ]
       }
@@ -822,7 +798,13 @@
           "unit": "week",
           "story": "Ana saves $4 first, then $3 more every week."
         },
-        "orderText": "Pick the table, graph and equation that tell THIS story."
+        "orderText": "Pick the table, graph and equation that tell THIS story.",
+        "matcher2": {
+          "m": 5,
+          "b": 2,
+          "unit": "week",
+          "story": "Ben starts with $2, then saves $5 every week."
+        }
       },
       "theory": {
         "title": "One story, four faces",
@@ -832,7 +814,7 @@
             "type": "concept",
             "explainer": {
               "term": "One story, four faces 🔀",
-              "text": "The same relationship can be told as words, a table, a graph and an equation. On this board you build the matching set and prove it."
+              "text": "The same relationship can be told as words, a table, a graph and an equation. Two stories on this board: build each matching set and prove it."
             }
           }
         ]
@@ -840,12 +822,12 @@
     },
     {
       "id": "the-transfer",
-      "title": "Two points, no story",
+      "title": "Ria's savings, two receipts",
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
-      "instructions": "Nobody tells you the rate or the start. Work both out from two facts.",
+      "estimatedMinutes": 4,
+      "instructions": "Nobody tells you Ria's rate or her start. Work both out from two facts.",
       "conceptIds": [
         "slope",
         "y-intercept",
@@ -884,13 +866,13 @@
                 }
               ]
             },
-            "caption": "**Nobody has told you the monthly rate or the starting amount.**",
+            "caption": "**Ria also saves. Two bank receipts are all you get.**",
             "say": "Two facts. That is all a linear relationship needs.",
-            "teacherNote": "The only task where the given points are not one unit apart. It tests structure, not recall. Never cut it for time."
+            "teacherNote": "The only step where the given points are not one unit apart. It tests structure, not recall. Never cut it for time."
           },
           {
             "type": "question",
-            "caption": "From $28 at 2 months to $52 at 6 months. What is the rate, in dollars per month?",
+            "caption": "Ria had $28 at 2 months and $52 at 6. What is her rate, in dollars per month?",
             "options": [
               {
                 "label": "$24 per month",
@@ -915,7 +897,7 @@
           },
           {
             "type": "question",
-            "caption": "The rate is $6 per month. How much was in the account at the start, when x = 0?",
+            "caption": "Her rate is $6 per month. How much was in the account at the start, when x = 0?",
             "options": [
               {
                 "label": "$28",
@@ -1002,12 +984,12 @@
     },
     {
       "id": "build-plan-b",
-      "title": "Answer Ria",
+      "title": "Build Plan B",
       "stepType": "guided",
       "stageType": "linear",
       "track": "core",
-      "estimatedMinutes": 4,
-      "instructions": "Write both rules, compare them, then build Plan B and send it.",
+      "estimatedMinutes": 2,
+      "instructions": "Write both rules, then drag the line until it IS Plan B, and send it.",
       "conceptIds": [
         "linear-relationship",
         "slope",
@@ -1066,7 +1048,7 @@
             "options": [
               {
                 "label": "y = 2x + 4",
-                "feedback": "**y = 4x + 2.** Now compare the two models."
+                "feedback": "Those are Plan B's numbers in each other's places. Which one repeats monthly?"
               },
               {
                 "label": "y = 4x + 2",
@@ -1083,14 +1065,37 @@
               }
             ],
             "reveal": "**y = 4x + 2.** Now compare the two models."
-          },
+          }
+        ]
+      }
+    },
+    {
+      "id": "answer-ria",
+      "title": "Answer Ria",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Both models are built. Now give Ria a real answer.",
+      "conceptIds": [
+        "linear-relationship",
+        "slope",
+        "y-intercept"
+      ],
+      "teacherKey": {
+        "teaches": "At 1 month B costs $6 to A's $12; at 10 months A costs $30 to B's $42. Time decides."
+      },
+      "theory": {
+        "title": "Answer Ria",
+        "body": "The comparison, the verdict, and the choice you made in minute one.",
+        "beats": [
           {
             "type": "question",
             "caption": "Test them. Which plan is cheaper after 1 month, and which after 10 months?",
             "options": [
               {
                 "label": "A wins both times",
-                "feedback": "At 1 month B costs **$6** and A costs $12. At 10 months A costs **$30** and B costs $42. Both answers are true."
+                "feedback": "Test month 1: 2(1) + 10 against 4(1) + 2. Which is less?"
               },
               {
                 "label": "B wins both times",
@@ -1113,9 +1118,9 @@
             "caption": "B is cheaper at 1 month. A is cheaper at 10. How can both be true?",
             "options": [
               {
-                "label": "B starts lower but grows faster, so A overtakes in time",
+                "label": "B starts lower but grows faster, so B's bill passes A's",
                 "correct": true,
-                "feedback": "Different starts AND different rates: a faster-growing plan can be overtaken by a slower one. **When** exactly is a question this lesson leaves open."
+                "feedback": "Different starts AND different rates: the cheaper-looking plan can end up costing more. WHEN exactly is a question this lesson leaves open."
               },
               {
                 "label": "One of the two answers must be wrong",
@@ -1130,7 +1135,7 @@
                 "feedback": "Whole dollars everywhere. No rounding."
               }
             ],
-            "reveal": "Different starts AND different rates: a faster-growing plan can be overtaken by a slower one. **When** exactly is a question this lesson leaves open.",
+            "reveal": "Different starts AND different rates: the cheaper-looking plan can end up costing more. WHEN exactly is a question this lesson leaves open.",
             "teacherNote": "Do not mark the crossing point on any graph, and never solve for it. That is the next lesson.",
             "figure": {
               "kind": "dataTable",
