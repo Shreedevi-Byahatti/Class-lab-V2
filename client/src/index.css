@@ -684,9 +684,11 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
  * chrome — concretely, the bottom Notes/Console drawer (z-index:20) opened on a
  * planner block step and slid UNDER the white category rail (reported
  * 2026-08-20). Isolate the injection div: toolbox/flyout keep their ordering
- * INSIDE Blockly, and stop outranking page overlays outside it. Scoped to the
- * web block canvas so AppLab/maze stacking stays exactly as it was. */
-.web-block-lab .injectionDiv {
+ * INSIDE Blockly, and stop outranking page overlays outside it. Applies to the
+ * web block canvas AND the AppLab BlockLab (P0.2: the Console panel now shows on
+ * AppLab block lessons too, and the z-70 toolbox was clipping its left edge). */
+.web-block-lab .injectionDiv,
+.applab-merged-toolbox .injectionDiv {
   isolation: isolate;
 }
 /* v1.7+: continuous-toolbox layout, category rail + always-open palette

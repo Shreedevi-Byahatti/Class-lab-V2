@@ -2072,14 +2072,19 @@ export function ProjectWorkspacePage() {
                 onClick={() => toggleBottomPanel("console")}
                 badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
               />
-              <BottomTab
-                label="⚠️ Problems"
-                active={bottomTab === "problems" && consoleHeight > 80}
-                tint={tinyDesign ? "#ef4444" : "var(--ctp-red)"}
-                light={tinyDesign}
-                onClick={() => toggleBottomPanel("problems")}
-                badge={problemEntries.length > 0 ? problemEntries.length : undefined}
-              />
+              {/* Problems only appears when there IS a problem — a real crash /
+               *  error (stderr/traceback). Block lessons rarely produce one, so
+               *  the tab stays hidden instead of sitting empty and confusing. */}
+              {problemEntries.length > 0 && (
+                <BottomTab
+                  label="⚠️ Problems"
+                  active={bottomTab === "problems" && consoleHeight > 80}
+                  tint={tinyDesign ? "#ef4444" : "var(--ctp-red)"}
+                  light={tinyDesign}
+                  onClick={() => toggleBottomPanel("problems")}
+                  badge={problemEntries.length}
+                />
+              )}
               {/* Teacher-ONLY Tips tab (focus lessons). focusTeacherAllowed is
                *  false for any /play student, so a child never sees this tab. */}
               {focusTeacherAllowed && (
