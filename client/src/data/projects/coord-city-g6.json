@@ -1,7 +1,7 @@
 {
   "id": "coord-city-g6",
   "title": "Every Direction",
-  "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+  "subtitle": "Use negative coordinates for points west or south of the centre, mirror points across an axis, and measure the blocks between.",
   "thumbnail": "/coord/g6-hero.jpg",
   "ageBand": "6",
   "stage": "coord",
@@ -49,8 +49,8 @@
               "term": "What you'll learn 🎯",
               "text": "Numbers run both ways from zero, and so do both axes.",
               "points": [
-                "West and south need a minus sign",
-                "The map has four regions, not one"
+                "West → negative x, south → negative y",
+                "The two axes split the map into four quadrants"
               ],
               "diagram": "coord-quadrants"
             }
@@ -132,8 +132,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "−4 is not \"smaller\" 📏",
-              "text": "−4 is not smaller than 4. It is the **same** distance, just measured the other way: west, not east.",
+              "term": "Same distance, opposite way 📏",
+              "text": "−4 and 4 are the **same distance** from zero — 4 blocks — just opposite ways: west, not east.",
               "points": [
                 "Sign = direction, not size of the step",
                 "West of the centre → negative across number (x-coordinate)"

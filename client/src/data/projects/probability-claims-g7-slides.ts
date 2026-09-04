@@ -48,7 +48,7 @@ export const PROB_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/prob/the-booth.jpg",
     caption: "How do you check a chance?",
-    narration: "At the fair. Every game at the fair runs on chance: wheels, cabinets, prizes. And Marla, the fair's inspector, is about to retire.",
+    narration: "At the fair. Many games at the fair run on chance: wheels, cabinets, prizes. And Marla, the fair's inspector, is about to retire.",
     emoji: "🎡",
     bg: "linear-gradient(180deg, #14102a 0%, #4c1d95 55%, #a855f7 110%)",
     cta: "Next →",
@@ -65,8 +65,8 @@ export const PROB_SLIDES: RoboSlide[] = [
 
 /** The four objectives, in the same words the report card uses at the end. */
 export const PROB_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🎯", label: "Work out a probability by counting" },
+  { icon: "🎯", label: "Count equal chances to find probability" },
   { icon: "⚖️", label: "Know when counting does not apply" },
-  { icon: "🔢", label: "Predict how many times in N tries" },
+  { icon: "🔢", label: "Predict about how many times in N tries" },
   { icon: "🔍", label: "Judge a claim against its data" },
 ];
