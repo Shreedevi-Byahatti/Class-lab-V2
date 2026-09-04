@@ -73,3 +73,37 @@ bokeh count; prop count on the desk (start ~8, trim if noisy).
 - A still screenshot visibly contains ≥ 5 things that would move on screen.
 - The five boards + ambient scene all sit in the same room (one world).
 - Full 12-step real-workspace walk passes; margin probe unchanged; gates green.
+
+
+---
+
+## REVISION 2 (shipped) — clarity first, "the Line Lab at night"
+
+The Evidence Wall shipped and failed its real test: a PM and a teacher looked
+at a board and could not tell what to do. Root cause was never the art — the
+board spoke with THREE voices at once (task card + question card + coach all
+instructing differently) and the current action never visually dominated.
+The cork ephemera added noise on top of that.
+
+The rebuild that replaced it:
+
+1. **One instruction voice — the MISSION BAR.** A single bold line at the top
+   says exactly what to do RIGHT NOW, phase by phase ("Tap month 3 on the
+   graph", "Flip the $10 fee. Watch what moves."), with an optional one-line
+   sub. It is the only place instructions live.
+2. **The STEPPER.** A chip row (done ✓ / current glowing / next dim) shows
+   where the child is inside the board: Predict → Tap months → Lock → The
+   fee → Answer. The handles' four challenges are its stepper.
+3. **One action card.** The rail renders only the current phase's controls,
+   with an accent border; duplicated question text was deleted from every
+   card (the mission asks; the card only offers the buttons).
+4. **Ria only reacts.** Her opening line is story voice ("That is my plan,
+   live. Watch what it does to my money."); every instructional tail was cut.
+5. **The world got quiet and premium**: deep indigo night-lab gradient, faint
+   dot grid, two slow aurora washes, a DATA-BOUND LED progress strip (segment
+   per round, chase on celebrate), a glowing base line. White panels float
+   with soft glow shadows. No cork, no props, no ephemera.
+
+Acceptance test that now passes: a static screenshot of any phase answers
+"what do I do right now?" in one read — one dominant sentence, one glowing
+target.
