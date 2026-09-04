@@ -105,8 +105,8 @@
                 "feedback": "That would mean the coin can count. It can't."
               },
               {
-                "label": "Only if it's the same coin.",
-                "feedback": "Even the same coin remembers nothing."
+                "label": "Yes — after four tails, heads is due.",
+                "feedback": "Not quite. Four tails don't make heads 'due' — the coin has no memory. The next toss is still 1/2."
               },
               {
                 "label": "Yes, four in a row is too many.",
@@ -134,7 +134,7 @@
               "term": "You cannot judge this coin yet 🎡",
               "text": "First you need to know how chance behaves. The fair is full of chance machines.",
               "points": [
-                "Every game at the fair runs on chance",
+                "Many games at the fair run on chance",
                 "Marla, the fair's inspector, is retiring",
                 "Earn her badge. Then come back for this coin."
               ]
@@ -167,7 +167,7 @@
             "type": "concept",
             "explainer": {
               "term": "A number for how likely 📊",
-              "text": "Every game at the fair runs on a number between 0 and 1.",
+              "text": "Every probability is a number between 0 and 1.",
               "points": [
                 "0 = impossible",
                 "1 = certain",

@@ -947,7 +947,7 @@
     {
       "id": "coord-city-g6",
       "title": "Every Direction",
-      "subtitle": "Go west and south of the centre with negative coordinates, mirror points across an axis, and measure the blocks between.",
+      "subtitle": "Use negative coordinates for points west or south of the centre, mirror points across an axis, and measure the blocks between.",
       "ageBand": "6",
       "estimatedMinutes": 30,
       "thumbnail": "/coord/g6-hero.jpg",
