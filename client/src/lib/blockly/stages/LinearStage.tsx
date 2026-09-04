@@ -101,21 +101,45 @@ const KEYFRAMES = `
 @keyframes lab-blink { 0%, 94%, 100% { opacity: 0 } 95%, 98% { opacity: 1 } }
 @keyframes lab-sweep { 0% { stroke-dashoffset: 900 } 100% { stroke-dashoffset: 0 } }
 @keyframes lab-breath { 0%,100% { opacity: .5 } 50% { opacity: .9 } }
+@keyframes lab-steam { 0% { transform: translateY(0) scaleX(1); opacity: 0 } 25% { opacity: .5 } 100% { transform: translateY(-26px) scaleX(1.6); opacity: 0 } }
+@keyframes lab-flutter { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(2.5deg) } }
 `;
 
-/** The study-desk world. progress 0..3 lights the string; celebrate = all. */
-function DeskWorld({ progress, celebrate, full }: { progress: number; celebrate: boolean; full?: boolean }) {
+/* ── the Evidence Wall (docs/g8-linear-canvas-direction.md) ────────────────
+ * One place, back to front: a framed corkboard fills the canvas (everything
+ * the child touches is PINNED to it), a brass lamp reaches in from the top-
+ * left and breathes a warm pool over the work, a string of fairy lights sags
+ * across the top and stays DATA-BOUND (segments light per completed round),
+ * red evidence yarn runs pin-to-pin behind the cards, and a walnut desk edge
+ * closes the bottom with a steaming mug, pens and a calculator. Ria stands
+ * at the desk. Same room as the onboarding art (lamp, dusk, fairy lights). */
+function DeskWorld({ progress, celebrate, tidy }: { progress: number; celebrate: boolean; tidy?: boolean }) {
   const BULBS = 15;
   const perSeg = BULBS / 3;
   return (
     <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #e8e4f4 0%, #eef2f9 42%, #f2ede2 100%)" }} />
-      <div style={{ position: "absolute", left: "30%", top: -60, width: 380, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,214,110,0.28), transparent 70%)", animation: "lab-drift 26s ease-in-out infinite" }} />
-      <div style={{ position: "absolute", right: "6%", top: 40, width: 300, height: 240, borderRadius: "50%", background: "radial-gradient(circle, rgba(168,140,255,0.18), transparent 70%)", animation: "lab-drift 34s ease-in-out infinite reverse" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 44, background: "linear-gradient(180deg, #c89b66 0%, #b07f4c 100%)", borderTop: "3px solid #a97847" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, height: 5, background: "rgba(58,35,18,0.12)" }} />
+      {/* cork, edge to edge, framed by the wrapper's dark wood bleed */}
+      <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, ${PL.corkLight} 0%, ${PL.cork} 38%, ${PL.corkDark} 100%)` }} />
+      <svg width={DESIGN_W} height={DESIGN_H} viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} style={{ position: "absolute", inset: 0 }}>
+        {/* cork grain: soft blotches in two tones + old pin holes */}
+        {[[90, 180, 46], [300, 520, 60], [620, 120, 52], [860, 400, 70], [1080, 210, 44], [180, 600, 56], [980, 620, 50], [520, 660, 40], [720, 300, 38], [60, 400, 34]].map(([x, y, r], i) => (
+          <ellipse key={`k${i}`} cx={x} cy={y} rx={r} ry={r * 0.62} fill={i % 2 ? PL.corkDark : PL.corkLight} opacity={0.26} />
+        ))}
+        {[[240, 90, 3], [430, 300, 2.5], [700, 560, 3], [1120, 480, 2.5], [160, 340, 2], [900, 150, 2.5], [560, 210, 2], [1040, 660, 2]].map(([x, y, r], i) => (
+          <circle key={`h${i}`} cx={x} cy={y} r={r} fill={PL.deskDark} opacity={0.2} />
+        ))}
+        {/* red evidence yarn: one sagging run tying the graph sheet's corner
+            pin to the task card's pin, through a cork pin under the lamp */}
+        <path d="M 452 74 Q 520 96 596 46 Q 716 84 832 60" fill="none" stroke={PL.yarn} strokeWidth={2.4} opacity={0.8} />
+        <g>
+          <circle cx={596} cy={46} r={5.5} fill={PL.pinRed} />
+          <circle cx={594.5} cy={44.5} r={1.8} fill="#fff" opacity={0.65} />
+        </g>
+      </svg>
+      {/* fairy lights: DATA-BOUND — one segment of bulbs lights per completed
+          round; celebrate = the whole string chases */}
       <svg width={DESIGN_W} height={64} viewBox={`0 0 ${DESIGN_W} 64`} style={{ position: "absolute", top: 0, left: 0 }}>
-        <path d={`M 0 10 Q ${DESIGN_W / 4} 26 ${DESIGN_W / 2} 12 T ${DESIGN_W} 14`} fill="none" stroke="#b9a58a" strokeWidth={1.6} />
+        <path d={`M 0 10 Q ${DESIGN_W / 4} 26 ${DESIGN_W / 2} 12 T ${DESIGN_W} 14`} fill="none" stroke="#6d4a26" strokeWidth={1.8} />
         {Array.from({ length: BULBS }, (_, i) => {
           const x = ((i + 0.5) / BULBS) * DESIGN_W;
           const t = (i + 0.5) / BULBS;
@@ -123,44 +147,68 @@ function DeskWorld({ progress, celebrate, full }: { progress: number; celebrate:
           const lit = celebrate || i < progress * perSeg;
           return (
             <circle key={i} cx={x} cy={y + 8} r={lit ? 5 : 3.8}
-              fill={lit ? "#ffd66e" : "#cfc4ae"}
+              fill={lit ? PL.lamp : "#8a6c46"}
               style={lit
-                ? { animation: `lab-twinkle ${celebrate ? 0.9 + (i % 3) * 0.25 : 2 + (i % 3) * 0.7}s ease-in-out ${i * (celebrate ? 0.07 : 0.21)}s infinite`, filter: "drop-shadow(0 0 6px #ffd66e)" }
+                ? { animation: `lab-twinkle ${celebrate ? 0.9 + (i % 3) * 0.25 : 2 + (i % 3) * 0.7}s ease-in-out ${i * (celebrate ? 0.07 : 0.21)}s infinite`, filter: `drop-shadow(0 0 6px ${PL.lamp})` }
                 : { animation: `lab-breath ${3 + (i % 4) * 0.8}s ease-in-out ${i * 0.3}s infinite` }} />
           );
         })}
       </svg>
-      {/* desk props behind everything: the world reads as a place, not a wash */}
-      <svg width={200} height={70} viewBox="0 0 200 70" style={{ position: "absolute", right: 190, bottom: 34, opacity: 0.85 }}>
-        <rect x={8} y={26} width={70} height={40} rx={4} fill="#e9e2d2" stroke="#c9bda1" strokeWidth={2} />
-        <line x1={43} y1={28} x2={43} y2={64} stroke="#c9bda1" strokeWidth={2} />
-        <line x1={16} y1={38} x2={38} y2={38} stroke="#d7ccb6" strokeWidth={2} />
-        <line x1={16} y1={46} x2={38} y2={46} stroke="#d7ccb6" strokeWidth={2} />
-        <path d="M 128 34 h 34 v 30 a 8 8 0 0 1 -8 8 h -18 a 8 8 0 0 1 -8 -8 Z" fill="#b6543f" stroke="#8f3f2f" strokeWidth={2} />
-        <path d="M 162 40 q 14 4 0 16" fill="none" stroke="#8f3f2f" strokeWidth={3} />
-        <path d="M 138 26 q 3 -8 0 -14 M 148 28 q 3 -8 0 -14" fill="none" stroke="#c9bda1" strokeWidth={2.4} strokeLinecap="round" style={{ animation: "lab-breath 3.6s ease-in-out infinite" }} />
+      {/* a clamp lamp on the board's top edge (the onboarding art's lamp),
+          head over the centre, pool washing the work below */}
+      <svg width={200} height={64} viewBox="0 0 200 64" style={{ position: "absolute", left: 560, top: 0 }}>
+        <rect x={90} y={0} width={32} height={8} rx={3} fill="#57402a" />
+        <line x1={106} y1={6} x2={106} y2={26} stroke="#6b5136" strokeWidth={6} strokeLinecap="round" />
+        <path d="M 86 24 L 126 24 L 120 50 L 92 50 Z" fill="#8a6a44" stroke="#57402a" strokeWidth={2.5} strokeLinejoin="round" />
+        <ellipse cx={106} cy={50} rx={17} ry={6} fill={PL.lamp} opacity={0.95} style={{ animation: "lab-glow 4s ease-in-out infinite" }} />
       </svg>
-      <svg width={72} height={92} viewBox="0 0 90 110" style={{ position: "absolute", right: 6, bottom: 30, opacity: 0.9 }}>
-        <g style={{ transformOrigin: "45px 78px", animation: "lab-sway 6.2s ease-in-out infinite" }}>
-          <path d="M 45 78 C 30 52 20 46 12 44 C 26 40 40 52 45 66 Z" fill="#4e9e6a" />
-          <path d="M 45 78 C 58 48 70 42 80 42 C 68 36 52 48 45 64 Z" fill="#3d8a58" />
-        </g>
-        <path d="M 28 78 L 62 78 L 56 106 L 34 106 Z" fill="#c96f4a" stroke="#a9552f" strokeWidth={2} />
+      {/* the lamp's pool: a warm breathing wash over the middle of the board */}
+      <div style={{ position: "absolute", left: 330, top: -40, width: 740, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,214,110,0.16), transparent 66%)", animation: "lab-glow 5.5s ease-in-out infinite" }} />
+      {/* dusk vignette: it is evening outside the lamp's reach */}
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 110% at 30% 20%, transparent 55%, rgba(43,36,58,0.18) 100%)" }} />
+      {/* the desk edge closes the bottom: lit top edge + grain */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 40, background: `linear-gradient(180deg, ${PL.desk} 0%, ${PL.deskDark} 100%)`, borderTop: "3px solid #c99a5e" }} />
+      <svg width={DESIGN_W} height={40} viewBox={`0 0 ${DESIGN_W} 40`} style={{ position: "absolute", bottom: 0, left: 0, opacity: 0.5 }}>
+        {[[40, 9, 220], [420, 20, 300], [820, 12, 260], [660, 30, 180], [1060, 24, 120]].map(([x, y, w], i) => (
+          <path key={i} d={`M ${x} ${y} q ${w / 2} ${i % 2 ? 3 : -3} ${w} 0`} fill="none" stroke={PL.deskDark} strokeWidth={1.6} />
+        ))}
       </svg>
-      {full && <>
-      <svg width={150} height={120} viewBox="0 0 150 120" style={{ position: "absolute", left: 2, top: 40 }}>
-        <line x1={118} y1={14} x2={60} y2={64} stroke="#8a6a3f" strokeWidth={6} strokeLinecap="round" />
-        <path d="M 106 2 L 140 26 L 118 44 Z" fill="#b07f4c" stroke="#8a6a3f" strokeWidth={2} />
-        <ellipse cx={104} cy={46} rx={40} ry={22} fill="#ffd66e" opacity={0.5} style={{ animation: "lab-glow 4s ease-in-out infinite" }} />
+      {/* desk props, far right where no card ever lands: calculator, mug
+          (steaming), two pens */}
+      <svg width={210} height={104} viewBox="0 0 210 104" style={{ position: "absolute", right: 2, bottom: 26 }}>
+        <rect x={8} y={44} width={52} height={54} rx={5} fill="#e9e2d2" stroke="#b8a884" strokeWidth={2} />
+        <rect x={14} y={50} width={40} height={12} rx={2} fill="#9db4ad" />
+        {[0, 1, 2].map((r) => [0, 1, 2].map((c) => (
+          <rect key={`${r}${c}`} x={15 + c * 13.5} y={67 + r * 10.5} width={10} height={7.5} rx={1.6} fill="#cfc4ae" />
+        )))}
+        <path d="M 92 58 h 40 v 32 a 9 9 0 0 1 -9 9 h -22 a 9 9 0 0 1 -9 -9 Z" fill="#b6543f" stroke="#8f3f2f" strokeWidth={2.4} />
+        <path d="M 132 64 q 15 5 0 19" fill="none" stroke="#8f3f2f" strokeWidth={3.4} />
+        <path d="M 103 52 q 3 -9 0 -16" fill="none" stroke="#e9e2d2" strokeWidth={2.6} strokeLinecap="round" style={{ animation: "lab-steam 2.8s ease-out infinite" }} />
+        <path d="M 116 54 q 3 -9 0 -16" fill="none" stroke="#e9e2d2" strokeWidth={2.6} strokeLinecap="round" style={{ animation: "lab-steam 3.4s ease-out 0.9s infinite" }} />
+        <line x1={152} y1={96} x2={196} y2={78} stroke={PL.pin} strokeWidth={4.5} strokeLinecap="round" />
+        <line x1={158} y1={99} x2={200} y2={90} stroke={PL.m} strokeWidth={4.5} strokeLinecap="round" />
       </svg>
-      <svg width={90} height={110} viewBox="0 0 90 110" style={{ position: "absolute", left: 8, bottom: 30 }}>
-        <g style={{ transformOrigin: "45px 78px", animation: "lab-sway 5.5s ease-in-out infinite" }}>
-          <path d="M 45 78 C 30 52 20 46 12 44 C 26 40 40 52 45 66 Z" fill="#4e9e6a" />
-          <path d="M 45 78 C 58 48 70 42 80 42 C 68 36 52 48 45 64 Z" fill="#3d8a58" />
-          <path d="M 45 78 C 44 50 46 40 45 30 C 52 44 50 62 47 76 Z" fill="#5cb078" />
-        </g>
-        <path d="M 28 78 L 62 78 L 56 106 L 34 106 Z" fill="#c96f4a" stroke="#a9552f" strokeWidth={2} />
-      </svg>
+      {/* pinned ephemera in the cork's open pocket — behind the cards, so a
+          growing sheet simply covers them (paper over paper). The matcher's
+          card grid HALF-covers this pocket, and half-poking corners read as
+          glitches, so busy scenes pass tidy and the pocket clears. */}
+      {!tidy && <>
+      <div style={{ position: "absolute", left: 962, top: 292, width: 118, height: 150, background: PL.paper, border: `1px solid ${PL.paperEdge}`, boxShadow: PL.paperShadow, transform: "rotate(4deg)" }}>
+        <div style={{ position: "absolute", left: 8, top: 8, right: 8, height: 108, background: "#efe4cf", overflow: "hidden", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+          <div style={{ transform: "scale(0.78)", transformOrigin: "bottom center", marginBottom: -6 }}>
+            <Ria pose="happy" />
+          </div>
+        </div>
+        <div style={{ position: "absolute", bottom: 4, left: 0, right: 0, textAlign: "center", fontSize: 13, fontWeight: 800, color: PL.inkSoft }}>Ria 🤙</div>
+        <div style={{ position: "absolute", left: 44, top: -7, width: 30, height: 15, background: "rgba(255,240,180,0.85)", transform: "rotate(-4deg)", transformOrigin: "top center", animation: "lab-flutter 5s ease-in-out infinite" }} />
+      </div>
+      <div style={{ position: "absolute", left: 940, top: 468, padding: "8px 14px", background: PL.tag, border: `1.5px dashed ${PL.tagEdge}`, borderRadius: 6, transform: "rotate(-3deg)", boxShadow: PL.paperShadow, fontSize: 13, fontWeight: 900, color: PL.inkSoft, letterSpacing: 1 }}>
+        CASE: TWO PLANS
+      </div>
+      <div style={{ position: "absolute", left: 742, top: 402, width: 128, height: 118, background: "#fff3a8", boxShadow: "0 5px 12px rgba(61,42,20,0.28)", transform: "rotate(2deg)", padding: "12px 10px", boxSizing: "border-box" }}>
+        <div style={{ fontSize: 17, fontWeight: 800, color: "#7a6215", lineHeight: 1.4, fontStyle: "italic" }}>y = mx + b<br />▲ then ●</div>
+        <div style={{ position: "absolute", left: 50, top: -6, width: 12, height: 12, borderRadius: "50%", background: PL.pinRed, boxShadow: "0 2px 3px rgba(61,42,20,0.4)" }} />
+      </div>
       </>}
     </div>
   );
@@ -250,14 +298,20 @@ function Ria({ pose, glow }: { pose: "idle" | "happy" | "think" | "cheer"; glow?
 
 /* ── small HTML atoms ─────────────────────────────────────────────────────── */
 
+/** A sheet PINNED to the cork: warm paper, one pushpin, a real shadow. */
 function Card(props: { x: number; y: number; w: number; h?: number; children: React.ReactNode; tint?: string }) {
   const { x, y, w, h, children, tint } = props;
   return (
     <div style={{
       position: "absolute", left: x, top: y, width: w, height: h,
-      background: PL.panel, border: `1.5px solid ${tint ?? PL.panelEdge}`, borderRadius: 16,
-      boxShadow: "0 3px 14px rgba(30,41,59,0.06)", padding: "14px 18px", boxSizing: "border-box",
-    }}>{children}</div>
+      background: PL.paper, border: `1.5px solid ${tint ?? PL.paperEdge}`, borderRadius: 10,
+      boxShadow: PL.paperShadow, padding: "14px 18px", boxSizing: "border-box",
+    }}>
+      <div aria-hidden style={{ position: "absolute", left: "50%", top: -6, transform: "translateX(-50%)" }}>
+        <div style={{ width: 12, height: 12, borderRadius: "50%", background: tint ?? PL.pin, boxShadow: "0 2px 3px rgba(61,42,20,0.4), inset -2px -2px 3px rgba(0,0,0,0.25)" }} />
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -612,7 +666,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
     /* the live representations: table + Ria's bill */
     const liveTable = (l: Line, upTo?: number) => (
-      <div data-testid="live-table" style={{ marginTop: 14, background: PL.panel, border: `1.5px solid ${PL.cardEdge}`, borderRadius: 14, padding: "10px 14px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+      <div data-testid="live-table" style={{ marginTop: 14, background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 10, boxShadow: PL.paperShadow, padding: "10px 14px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <table style={{ borderCollapse: "collapse", fontSize: 14.5, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
           <tbody>
             <tr>
@@ -643,11 +697,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     /* ambient: the calm desk for teach steps' empty rail */
     if (scene === "ambient") {
       return (
-        <div ref={outerRef} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", background: PL.board }}>
+        <div ref={outerRef} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", background: PL.frame }}>
           <style>{KEYFRAMES}</style>
           <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden" }}>
-            <DeskWorld progress={0} celebrate={false} full />
-            <div style={{ position: "absolute", left: 330, top: 70, width: 540, height: 590, background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, borderRadius: 18, boxShadow: "0 3px 14px rgba(30,41,59,0.08)" }} />
+            <DeskWorld progress={0} celebrate={false} />
+            <div style={{ position: "absolute", left: 330, top: 70, width: 540, height: 590, background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 8, boxShadow: PL.paperShadow }} />
             <svg width={DESIGN_W} height={DESIGN_H} viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} role="img" aria-label="Plan A's line, resting">
               <g transform="translate(250, 10)">
                 <Grid w={TRIANGLE_WINDOW} />
@@ -656,7 +710,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             </svg>
             <div style={{ position: "absolute", left: 24, bottom: 56, display: "flex", alignItems: "flex-end", gap: 6 }}>
               <Ria pose="idle" />
-              <div style={{ background: "#fff", border: `1.5px solid ${PL.cardEdge}`, borderRadius: 14, padding: "10px 14px", marginBottom: 26, fontSize: 14, fontWeight: 700, color: PL.inkSoft, maxWidth: 230 }}>
+              <div style={{ background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 14, padding: "10px 14px", marginBottom: 26, fontSize: 14, fontWeight: 700, color: PL.inkSoft, maxWidth: 230, boxShadow: PL.paperShadow }}>
                 Read the panel on the left. The board opens when there is a line to touch.
               </div>
             </div>
@@ -696,17 +750,19 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     return (
       <div ref={outerRef} style={{
         position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
-        overflow: "hidden", touchAction: "none", userSelect: "none", background: PL.board,
+        overflow: "hidden", touchAction: "none", userSelect: "none", background: PL.frame,
       }}>
         <style>{KEYFRAMES}</style>
         <div style={{ position: "relative", flex: "0 0 auto", width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, transformOrigin: "center center", overflow: "hidden", fontFamily: "inherit" }}>
-          <DeskWorld progress={progress} celebrate={celebrating} />
+          <DeskWorld progress={progress} celebrate={celebrating} tidy={scene === "matcher"} />
           {celebrating && <Confetti />}
           {won && (
             <div style={{
-              position: "absolute", left: 80, top: 108, zIndex: 5,
-              background: PL.good, color: "#fff", borderRadius: 999, padding: "9px 20px",
-              fontSize: 16, fontWeight: 900, boxShadow: "0 4px 16px rgba(22,163,74,0.4)",
+              position: "absolute", left: 80, top: 108, zIndex: 5, transform: "rotate(-4deg)",
+              background: PL.good, color: "#fff", borderRadius: 10, padding: "9px 20px",
+              fontSize: 16, fontWeight: 900, letterSpacing: 0.5,
+              border: "2.5px dashed rgba(255,255,255,0.65)",
+              boxShadow: "0 4px 16px rgba(22,163,74,0.45), 0 0 0 4px rgba(22,163,74,0.9)",
             }}>
               {scene === "rate" ? "Plan A, cracked ✓" : scene === "triangle" ? "Slope, proven ✓"
                 : scene === "handles" ? "Four for four ✓" : scene === "matcher" ? "The set holds ✓" : "Sent to Ria ✓"}
@@ -727,7 +783,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   return (
                     <div key={c.id} style={{
                       padding: "5px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
-                      background: state === "done" ? PL.goodSoft : state === "now" ? PL.lineSoft : "#fff",
+                      background: state === "done" ? PL.goodSoft : state === "now" ? PL.lineSoft : PL.paper,
                       color: state === "done" ? PL.good : state === "now" ? PL.line : PL.inkFaint,
                       border: `1.5px solid ${state === "done" ? PL.good : state === "now" ? PL.line : PL.cardEdge}`,
                     }}>{state === "done" ? "✓ " : ""}{CHIP_WORD[c.id]}</div>
@@ -737,9 +793,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             )}
             <div style={{ flex: 1 }} />
             <div data-testid="equation" style={{
-              padding: "7px 18px", borderRadius: 12, background: "#fff", border: `1.5px solid ${PL.cardEdge}`,
+              padding: "7px 18px 7px 26px", borderRadius: 8, background: PL.tag, border: `1.5px solid ${PL.tagEdge}`,
               fontSize: 17, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
+              boxShadow: "0 3px 8px rgba(61,42,20,0.25)", position: "relative",
             }}>
+              <span aria-hidden style={{ position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)", width: 8, height: 8, borderRadius: "50%", background: "transparent", border: `2px solid ${PL.tagEdge}` }} />
               {scene === "matcher"
                 ? <>{matcher?.unit}s and dollars</>
                 : scene === "rate" && phase.k !== "r-toggle" && phase.k !== "r-ask" && phase.k !== "done"
@@ -751,11 +809,16 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           {/* graph panel; the matcher swaps it for the story spotlight */}
           <div style={{
             position: "absolute", left: 24, top: 64, width: 440, height: 644,
-            background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, borderRadius: 18,
-            boxShadow: "0 3px 14px rgba(30,41,59,0.06)",
-          }} />
+            background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 8,
+            boxShadow: PL.paperShadow,
+          }}>
+            {/* the sheet is PINNED to the cork: four corner pushpins */}
+            {[[10, 10], [430, 10], [10, 634], [430, 634]].map(([px, py], i) => (
+              <div aria-hidden key={i} style={{ position: "absolute", left: px - 6, top: py - 6, width: 12, height: 12, borderRadius: "50%", background: i % 2 ? PL.pinRed : PL.pin, boxShadow: "0 2px 3px rgba(61,42,20,0.4), inset -2px -2px 3px rgba(0,0,0,0.25)" }} />
+            ))}
+          </div>
           {scene === "matcher" && matcher && (
-            <div style={{ position: "absolute", left: 24, top: 64, width: 440, height: 644, borderRadius: 18, background: PL.panel, border: `1.5px solid ${PL.panelEdge}`, zIndex: 2, padding: "28px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18 }}>
+            <div style={{ position: "absolute", left: 24, top: 64, width: 440, height: 644, borderRadius: 8, background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, boxShadow: PL.paperShadow, zIndex: 2, padding: "28px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18 }}>
               <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, color: PL.line }}>
                 {config.matcher2 ? `STORY ${mRound} OF 2` : "A NEW STORY"}
               </div>
@@ -1186,7 +1249,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     );
                   })}
                 </div>
-                <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: PL.inkFaint }}>
+                {/* on cork, faint ink is unreadable — a warm pill (house surface) */}
+                <div style={{ marginTop: 10, display: "inline-block", padding: "5px 14px", borderRadius: 999, background: "rgba(255,252,244,0.92)", boxShadow: "0 2px 5px rgba(61,42,20,0.18)", fontSize: 13, fontWeight: 800, color: PL.inkSoft }}>
                   Pick three cards: one of each kind. Tap a card again to put it back. ({sel.length}/3)
                 </div>
               </>
@@ -1246,10 +1310,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 {liveTable(line)}
                 {target && (
                   <div data-testid="target-readout" style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
-                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : "#fff", color: line.m === target.m ? PL.good : PL.inkSoft, border: `1.5px solid ${line.m === target.m ? PL.good : PL.cardEdge}` }}>
+                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : PL.paper, color: line.m === target.m ? PL.good : PL.inkSoft, border: `1.5px solid ${line.m === target.m ? PL.good : PL.paperEdge}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)" }}>
                       rate ${target.m} each month {line.m === target.m ? "✓" : `(now ${line.m})`}
                     </div>
-                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.b === target.b ? PL.goodSoft : "#fff", color: line.b === target.b ? PL.good : PL.inkSoft, border: `1.5px solid ${line.b === target.b ? PL.good : PL.cardEdge}` }}>
+                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.b === target.b ? PL.goodSoft : PL.paper, color: line.b === target.b ? PL.good : PL.inkSoft, border: `1.5px solid ${line.b === target.b ? PL.good : PL.paperEdge}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)" }}>
                       start ${target.b} {line.b === target.b ? "✓" : `(now ${line.b})`}
                     </div>
                   </div>
@@ -1257,22 +1321,22 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, minHeight: 56 }}>
                   {buildMatched && !won && <Pill tone="good" big testId="finish" onClick={solve}>Send it to Ria ✓</Pill>}
                   {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Sent ✓</div>}
-                  {!buildMatched && <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkFaint }}>{equationOf(line)}</div>}
+                  {!buildMatched && <div style={{ fontSize: 15, fontWeight: 800, color: PL.inkSoft, padding: "5px 14px", borderRadius: 999, background: "rgba(255,252,244,0.92)", boxShadow: "0 2px 5px rgba(61,42,20,0.18)" }}>{equationOf(line)}</div>}
                 </div>
               </>
             )}
           </div>
 
           {/* Ria speaks every coach line */}
-          <div style={{ position: "absolute", left: 470, bottom: 26, right: 24, display: "flex", alignItems: "flex-end", gap: 4 }}>
+          <div style={{ position: "absolute", left: 470, bottom: 26, right: 200, display: "flex", alignItems: "flex-end", gap: 4 }}>
             <div style={{ flex: "0 0 auto" }}>
               <Ria pose={won ? "cheer" : coach.tone === "good" ? "happy" : coach.tone === "nudge" ? "think" : "idle"}
                    glow={won && scene === "build"} />
             </div>
             <div data-testid="coach" key={`${coachNonce}-${coach.text.slice(0, 32)}`} style={{
               flex: 1, minHeight: 78, marginBottom: 10, position: "relative",
-              background: coach.tone === "good" ? PL.goodSoft : coach.tone === "nudge" ? "#fef9c3" : "#fff",
-              border: `1.5px solid ${coach.tone === "good" ? PL.good : coach.tone === "nudge" ? "#eab308" : PL.cardEdge}`,
+              background: coach.tone === "good" ? PL.goodSoft : coach.tone === "nudge" ? "#fef9c3" : PL.paper,
+              border: `1.5px solid ${coach.tone === "good" ? PL.good : coach.tone === "nudge" ? "#eab308" : PL.paperEdge}`,
               borderRadius: 16, padding: "13px 18px", boxSizing: "border-box",
               fontSize: 15.5, fontWeight: 700, color: PL.ink, lineHeight: 1.45,
               display: "flex", alignItems: "center",
@@ -1281,7 +1345,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               <div style={{
                 position: "absolute", left: -9, bottom: 22, width: 16, height: 16, transform: "rotate(45deg)",
                 background: "inherit", borderLeft: "1.5px solid", borderBottom: "1.5px solid",
-                borderColor: coach.tone === "good" ? PL.good : coach.tone === "nudge" ? "#eab308" : PL.cardEdge,
+                borderColor: coach.tone === "good" ? PL.good : coach.tone === "nudge" ? "#eab308" : PL.paperEdge,
               }} />
               {coach.text}
             </div>

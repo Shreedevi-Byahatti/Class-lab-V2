@@ -36,6 +36,24 @@ export const PL = {
   goodSoft: "#dcfce7",
   card: "#f8fafc",
   cardEdge: "#e2e8f0",
+  /* the Evidence Wall (docs/g8-linear-canvas-direction.md) — every world
+     colour lives here, never as raw hex in the stage JSX */
+  cork: "#b48a58",
+  corkDark: "#a37a4a",
+  corkLight: "#c69c68",
+  frame: "#7d5a35",
+  frameHi: "#95713f",
+  paper: "#fffdf4",
+  paperShadow: "0 8px 20px rgba(61,42,20,0.22)",
+  paperEdge: "#e8dcbd",
+  tag: "#fff7e0",
+  tagEdge: "#d9c390",
+  desk: "#a9713d",
+  deskDark: "#875427",
+  yarn: "#d64545",
+  pin: "#4f46e5",
+  pinRed: "#d64545",
+  lamp: "#ffd66e",
 } as const;
 
 export const M_GLYPH = "▲";
