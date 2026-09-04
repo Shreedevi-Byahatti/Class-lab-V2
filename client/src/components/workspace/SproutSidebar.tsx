@@ -790,8 +790,12 @@ export function SproutSidebar({
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
-          className="sprout-rail__chrome px-4 py-5 flex items-center gap-2 shrink-0 focus-hide-ipad"
+          className="sprout-rail__chrome px-4 flex items-center gap-2 shrink-0 focus-hide-ipad"
           style={{
+            // Height = the global --bottom-nav-h token (index.css), shared with
+            // the LabConcepts band so the two bottom bars are ALWAYS identical.
+            // Was `py-5`, which flexed 85–90px with the step's center content.
+            height: "var(--bottom-nav-h)",
             borderTop: "1px solid #edeaf5",
             background: "#fff",
           }}
@@ -825,7 +829,7 @@ export function SproutSidebar({
             <button
               type="button"
               onClick={() => onCtaAction(currentTask.cta!.action, currentTask)}
-              className="flex-1 py-3.5 rounded-2xl font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
               style={{
                 background:
                   "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
@@ -859,7 +863,7 @@ export function SproutSidebar({
                   disabled
                   aria-disabled
                   title={directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
-                  className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
+                  className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
                 >
                   <span aria-hidden>🔒</span><span>{lockedLabel}</span>
@@ -875,7 +879,7 @@ export function SproutSidebar({
                 <button
                   type="button"
                   onClick={proceed}
-                  className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
+                  className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
                   style={isDone
                     ? { background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }
                     : { background: "#10b981", color: "#fff", boxShadow: "0 4px 0 #0a8f5f" }}
@@ -891,7 +895,7 @@ export function SproutSidebar({
               <button
                 type="button"
                 onClick={() => onUnmark(currentTask.id)}
-                className="group flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-shadow"
+                className="group flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-shadow"
                 style={{ background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }}
                 title="Tap to un-mark and try this step again"
               >
@@ -903,7 +907,7 @@ export function SproutSidebar({
               <button
                 type="button"
                 onClick={() => onMarkDone(currentTask.id)}
-                className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
+                className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
                 style={{ background: "#10b981", color: "#fff", boxShadow: "0 4px 0 #0a8f5f" }}
               >
                 <span>I did it! 🎉</span>

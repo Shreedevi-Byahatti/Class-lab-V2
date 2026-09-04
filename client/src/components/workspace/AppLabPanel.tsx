@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import { CLASSLAB_THEME } from "@/lib/blockly/theme";
 import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
+import type { ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
@@ -143,6 +144,7 @@ export function AppLabPanel({
   teacherNote,
   teacherKey,
   authoring,
+  onConsole,
 }: {
   projectId: string;
   /** Authoring surface for this project (data-driven, additive + gated).
@@ -151,6 +153,10 @@ export function AppLabPanel({
    *  Any other value / undefined = native drag Blockly, byte-for-byte
    *  unchanged (every existing project). */
   authoring?: string;
+  /** P0: mirror Blockly (Web Worker) run status + errors into the shared console
+   *  stream so the bottom Console shows block-run output too. The stage-header
+   *  banner still fires independently. Optional ⇒ no-op when the parent omits it. */
+  onConsole?: (e: ConsoleEntry) => void;
   /** Per-task retention (teach lessons). When true, each step keeps its OWN
    *  workspace: entering a step loads that step's saved blocks → its debug
    *  starter (if any, until solved) → the seed green-flag hat, and never a
@@ -620,6 +626,7 @@ export function AppLabPanel({
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
     const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
     setErrorMsg(null);
+    onConsole?.({ kind: "info", text: "▶️ Running…", ts: Date.now() });
     const ecosystem: EcosystemHandlers = {
       useAsset: async (filename) => {
         const asset = (project?.assetIds ?? [])
@@ -666,6 +673,7 @@ export function AppLabPanel({
               } else {
                 const tid = project?.currentTaskId;
                 if (tid) markTaskComplete(projectId, tid);
+                onConsole?.({ kind: "info", text: "✓ Done!", ts: Date.now() });
                 if (stageType === "workshop") {
                   // Workshop / AI flow: don't auto-pop the celebration splash.
                   onWin?.(stars);
@@ -689,14 +697,15 @@ export function AppLabPanel({
               // locked. Give a kind, recoverable nudge.
               setStatus("notyet");
               setErrorMsg("Not there yet, press ▶ to try again!");
+              onConsole?.({ kind: "info", text: "Not there yet, press ▶ to try again!", ts: Date.now() });
             }
           }
         }
-        else { setStatus("error"); setErrorMsg(err ?? "Something went wrong."); }
+        else { setStatus("error"); setErrorMsg(err ?? "Something went wrong."); onConsole?.({ kind: "stderr", text: err ?? "Something went wrong.", ts: Date.now() }); }
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt]);
+  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt, onConsole]);
 
   const onStop = useCallback(() => {
     runRef.current?.stop();

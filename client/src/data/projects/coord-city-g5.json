@@ -47,7 +47,7 @@
             "explainer": {
               "term": "What you'll learn 🎯",
               "diagram": "coord-plot",
-              "text": "A grid gives every corner on a map its own pair of numbers.",
+              "text": "A grid gives every point on a map its own pair of numbers.",
               "points": [
                 "Across first, then up",
                 "Two numbers name one exact place"
@@ -120,9 +120,9 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "A map is two number lines 📏",
+              "term": "A grid has two axes 📏",
               "diagram": "coord-axes",
-              "text": "One line runs **across** the bottom: the **x-axis**. One runs **up** the side: the **y-axis**.",
+              "text": "The **x-axis** runs across the bottom. The **y-axis** runs up the side.",
               "points": [
                 "Across line = **x-axis**",
                 "Up line = **y-axis**"
@@ -134,16 +134,16 @@
             "explainer": {
               "term": "One number names a whole line 📐",
               "diagram": "coord-line",
-              "text": "Say only \"4\" and you name a whole street. To pick ONE corner you still need the second number.",
+              "text": "Say only \"4\" and you name a whole line. To pick ONE point you still need the second number.",
               "points": [
                 "\"4\" alone = a whole line",
-                "(4, 0) = one exact corner on it"
+                "(4, 0) = one exact point on it"
               ]
             }
           }
         ],
         "title": "The two lines",
-        "body": "A map is two number lines that cross."
+        "body": "A grid has two axes that cross."
       }
     },
     {
@@ -194,8 +194,8 @@
               "diagram": "coord-plot",
               "text": "Go **across 3**, then **up 2**. Together they make an **ordered pair**: (3, 2).",
               "points": [
-                "First number = across (**x**)",
-                "Second number = up (**y**)"
+                "First number = across, the **x-coordinate**",
+                "Second number = up, the **y-coordinate**"
               ]
             }
           }
@@ -238,8 +238,8 @@
               "diagram": "coord-read",
               "text": "Drop **down** to the x-axis for the first number. Slide **across** to the y-axis for the second.",
               "points": [
-                "Down to the x-axis → the across number",
-                "Across to the y-axis → the up number"
+                "Down to the x-axis → the across number, the **x-coordinate**",
+                "Across to the y-axis → the up number, the **y-coordinate**"
               ]
             }
           }
@@ -333,7 +333,7 @@
               },
               {
                 "label": "(7, 2)",
-                "feedback": "That is 7 across and 2 up, a different corner.",
+                "feedback": "That is 7 across and 2 up, a different point.",
                 "misconception": "reverses the ordered pair"
               },
               {
@@ -442,10 +442,10 @@
             "explainer": {
               "term": "(5, 3) is not (3, 5)",
               "diagram": "coord-order",
-              "text": "(5, 3) is **across 5, up 3**. (3, 5) is **across 3, up 5**. Two different corners of the city.",
+              "text": "(5, 3) is **across 5, up 3**. (3, 5) is **across 3, up 5**. Two different points on the grid.",
               "points": [
-                "Same two digits, different order",
-                "Different order = different place"
+                "Same two numbers, different order",
+                "Different order = different point"
               ]
             }
           },
@@ -470,8 +470,8 @@
                 "misconception": "blames the map"
               },
               {
-                "label": "5 and 3 mean the same thing",
-                "feedback": "They are different numbers and different distances.",
+                "label": "(5, 3) and (3, 5) mean the same thing",
+                "feedback": "The numbers are the same, but the order changes the place: (5, 3) is across 5 then up 3, (3, 5) is across 3 then up 5.",
                 "misconception": "treats the two coordinates as interchangeable"
               }
             ],
@@ -519,8 +519,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "A rectangle's corners share numbers 🟩",
-              "text": "Opposite corners hold every number you need. Each missing corner takes its **across** from one, its **up** from the other.",
+              "term": "Rectangle corners can share an x- or a y-coordinate 🟩",
+              "text": "Opposite corners hold every number you need. Each missing corner shares its **across (x-coordinate)** with one given corner and its **up (y-coordinate)** with the other.",
               "points": [
                 "(2, 2) and (6, 5) are given",
                 "The others must be (6, 2) and (2, 5)"
@@ -727,7 +727,7 @@
                 "misconception": "treats the pair as unordered"
               }
             ],
-            "reveal": "Across first, then up. (4, 5) and (5, 4) are different corners."
+            "reveal": "Across first, then up. (4, 5) and (5, 4) are different points."
           },
           {
             "type": "question",
@@ -769,7 +769,7 @@
       "stageType": "coord",
       "track": "core",
       "estimatedMinutes": 5,
-      "instructions": "Choose three corners for your own stops, then read back their coordinates.",
+      "instructions": "Choose three points for your own stops, then read back their coordinates.",
       "stageConfig": {
         "mode": "create",
         "quadrants": 1,
@@ -786,9 +786,9 @@
             "type": "concept",
             "explainer": {
               "term": "Your turn to write an address 📍",
-              "text": "Pick any corner. Check the pair it makes: across first, then up.",
+              "text": "Pick any point. Check the **ordered pair** it makes: across first, then up.",
               "points": [
-                "Every corner you pick has its own (x, y)"
+                "Every point you pick has its own (x, y)"
               ],
               "diagram": "coord-read"
             }
@@ -819,12 +819,12 @@
             "type": "recap",
             "explainer": {
               "term": "Report Card 📋",
-              "text": "Today you learned to find the origin, plot a point from two numbers, read a point's coordinates, and answer a question from a map.",
+              "text": "Today you learned to find the origin, plot a point from two numbers, read a point's coordinates, and use coordinates to locate and compare places on a map.",
               "points": [
                 "I can find the origin and name both axes",
                 "I can plot a point from an ordered pair",
                 "I can read a point's coordinates",
-                "I can answer a question using a map"
+                "I can use coordinates to locate and compare places on a map"
               ]
             }
           }

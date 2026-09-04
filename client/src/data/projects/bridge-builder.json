@@ -1,7 +1,7 @@
 {
   "id": "bridge-builder",
   "title": "Bridge-Builder",
-  "subtitle": "Build a bridge from fraction planks to learn equal parts, equal lengths, and adding fractions.",
+  "subtitle": "Build a bridge from fraction planks to learn equivalent fractions, compare fractional lengths, and add and subtract fractions.",
   "ageBand": "4",
   "estimatedMinutes": 45,
   "stage": "bridge",
@@ -108,7 +108,7 @@
               "text": "The bottom number is the denominator. It tells how many EQUAL parts the whole plank is cut into. This plank is cut into 4, so each part is one fourth. One single part, 1/4, is a unit fraction.",
               "diagram": "unit-fraction",
               "points": [
-                "The bottom number = how many equal parts",
+                "The bottom number (the denominator) = how many equal parts",
                 "1/4 is one part, a unit fraction"
               ]
             },
@@ -117,12 +117,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Example: fair fourths",
-              "text": "Cut a plank into 4 equal parts and each is 1/4. The top bar shows fair fourths. The bottom bar's pieces are all different sizes, so they are NOT fourths, even though there are four of them.",
+              "term": "Example: fourths need equal parts",
+              "text": "Cut a plank into 4 equal parts and each is 1/4. The top bar shows equal fourths. The bottom bar's pieces are all different sizes, so they are NOT fourths, even though there are four of them.",
               "diagram": "equal-vs-unequal",
               "points": [
-                "The top number counts the parts you take",
-                "⚠️ Parts must be equal, more pieces just means smaller"
+                "The top number (the numerator) counts the parts you take",
+                "⚠️ Parts must be equal. With the same whole, more parts means smaller parts"
               ]
             },
             "teacherNote": "EXAMPLE slide with the misconception. Ask: are the bottom pieces really fourths? (No, they are unequal.)"
@@ -176,8 +176,8 @@
                 ]
               },
               "points": [
-                "Equivalent = same length, different name",
-                "⚠️ 2/4 is not longer than 1/2, it is equal"
+                "Equivalent fractions name the same amount",
+                "⚠️ 4/8 is not longer than 1/2, they are equivalent"
               ]
             },
             "teacherNote": "EXAMPLE slide with the misconception. Both marks land together; this pays off the opening predict."
@@ -210,7 +210,7 @@
             "type": "story",
             "image": "/tiny/bridge/meet-crew.jpg",
             "imageDescription": "The bridge inspector arrives with a clipboard to check the crew's planks.",
-            "caption": "🔍 Inspector Check!",
+            "caption": "🔍 Inspector check: equal parts and equivalent fractions!",
             "say": "The Inspector is here to test your planks. Answer 5 quick checks to pass them!",
             "teacherNote": "GLOBAL quiz-entry standard. Same herald before every quiz so the quiz never appears suddenly."
           },
@@ -342,18 +342,18 @@
       "estimatedMinutes": 4,
       "instructions": "Learn why 2/3 beats 2/5, then tap the longer plank.",
       "theory": {
-        "title": "Same top, more parts is shorter",
+        "title": "Same numerator: a larger denominator makes smaller parts",
         "body": "More parts means smaller pieces.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "More parts, smaller pieces 🔎",
-              "text": "When two planks have the same top number, look at the parts. A bigger bottom number cuts the whole into smaller pieces, so each part is shorter.",
+              "text": "When two planks have the same top number (the numerator), look at the parts. A bigger bottom number (the denominator) cuts the whole into smaller pieces, so each part is shorter.",
               "diagram": "compare-parts",
               "points": [
-                "Same top number, compare the part size",
-                "A bigger bottom makes smaller parts"
+                "Same top number (the numerator), compare the part size",
+                "A bigger bottom (the denominator) makes smaller parts"
               ]
             },
             "teacherNote": "TEACH slide. Point to 2/3 reaching past the dashed line that 2/5 falls short of."
@@ -362,7 +362,7 @@
             "type": "concept",
             "explainer": {
               "term": "Example: 2/3 and 2/5",
-              "text": "2/3 and 2/5 both have 2 on top, from the same whole. Thirds are bigger than fifths, so 2/3 reaches farther. So 2/3 is greater than 2/5.",
+              "text": "2/3 and 2/5 both have 2 on top (the numerator), from the same whole. Thirds are bigger than fifths, so 2/3 reaches farther. So 2/3 is greater than 2/5.",
               "numberLine": {
                 "ticks": 5,
                 "marks": [
@@ -398,14 +398,14 @@
       "estimatedMinutes": 4,
       "instructions": "Learn to count same-size parts and use one half, then compare.",
       "theory": {
-        "title": "Same bottom, just count",
+        "title": "Same denominator: compare the numerators",
         "body": "Count the parts, and use one half.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
-              "term": "Same bottom, just count 📏",
-              "text": "When two planks have the same bottom number, the parts are the same size, so you just count them: 5/8 has more eighths than 3/8, so 5/8 is the longer plank.",
+              "term": "Same denominator: compare the numerators 📏",
+              "text": "When two planks have the same bottom number (the denominator), the parts are the same size, so you just count the top numbers (the numerators): 5/8 has more eighths than 3/8, so 5/8 is the longer plank.",
               "numberLine": {
                 "ticks": 8,
                 "marks": [
@@ -414,7 +414,7 @@
                 ]
               },
               "points": [
-                "Same bottom number, compare the tops",
+                "Same bottom number (the denominator), compare the tops (the numerators)",
                 "More same-size parts is longer"
               ]
             },
@@ -460,7 +460,7 @@
             "type": "story",
             "image": "/tiny/bridge/meet-crew.jpg",
             "imageDescription": "The bridge inspector arrives with a clipboard to check the sorted planks.",
-            "caption": "🔍 Inspector Check!",
+            "caption": "🔍 Inspector check: compare the lengths!",
             "say": "The Inspector is back to check your sorting. Answer 5 quick checks to pass them!",
             "teacherNote": "GLOBAL quiz-entry standard, same herald as every quiz."
           },
@@ -612,10 +612,10 @@
             "type": "concept",
             "explainer": {
               "term": "A fraction is a count 🧱",
-              "text": "A fraction is just a count of equal parts. 3/8 means three 1/8 planks in a row. The top number counts the planks.",
+              "text": "A fraction is just a count of equal parts. 3/8 means three 1/8 planks in a row. The top number (the numerator) counts the planks.",
               "diagram": "count-parts",
               "points": [
-                "The top number counts the planks"
+                "The top number (the numerator) counts the planks"
               ]
             },
             "teacherNote": "TEACH slide. The hinge for adding: a fraction is n copies of a unit part."
@@ -624,7 +624,7 @@
             "type": "concept",
             "explainer": {
               "term": "Example: 3/8 + 2/8",
-              "text": "All these planks are 1/8, the same size (like denominators). Count them: 3/8 and 2/8 more make 5/8. Add the top numbers and keep the bottom the same.",
+              "text": "All these planks are 1/8, the same size (like denominators). Count them: 3/8 and 2/8 more make 5/8. Add the top numbers (the numerators) and keep the bottom (the denominator) the same.",
               "diagram": "add-combine",
               "points": [
                 "Add the tops, keep the bottom",
@@ -673,7 +673,7 @@
             "type": "concept",
             "explainer": {
               "term": "Example: 9/10 − 6/10",
-              "text": "Both are tenths, the same-size parts. Count only the NEW planks from 6/10 up to 9/10: that is 3/10. Keep the bottom the same.",
+              "text": "Both are tenths, the same-size parts. Count only the NEW planks from 6/10 up to 9/10: that is 3/10. Keep the bottom (the denominator) the same.",
               "numberLine": {
                 "ticks": 10,
                 "marks": [
@@ -682,7 +682,7 @@
                 ]
               },
               "points": [
-                "Keep the bottom number the same",
+                "Keep the bottom number (the denominator) the same",
                 "⚠️ Don't subtract the bottoms, they stay the same"
               ]
             },
@@ -717,7 +717,7 @@
             "type": "story",
             "image": "/tiny/bridge/meet-crew.jpg",
             "imageDescription": "The bridge inspector arrives, pointing across at the rival crew's too-short bridge.",
-            "caption": "🔍 Inspector Check!",
+            "caption": "🔍 Inspector check: add and subtract!",
             "say": "Last check! Answer 5 quick checks, and spot why the rival crew's bridge fell short.",
             "teacherNote": "GLOBAL quiz-entry standard. This quiz carries the parent WOW at question 3."
           },
@@ -773,7 +773,7 @@
             },
             "options": [
               { "label": "5/16 is right, the gap is too big", "correct": false, "feedback": "The gap was 5/8. The answer is wrong, not the gap. Adding the bottoms made the parts too small.", "misconception": "trusts the wrong sum over the model" },
-              { "label": "They added the bottoms too. Keep it 8: 5/8", "correct": true, "feedback": "Exactly! The bottom names the part size and does not change when you add. 3/8 + 2/8 = 5/8, and 5/8 reaches across!" },
+              { "label": "They added the bottoms too, so it became 5/16 instead of 5/8", "correct": true, "feedback": "Exactly! The bottom names the part size and does not change when you add. 3/8 + 2/8 = 5/8, and 5/8 reaches across!" },
               { "label": "It should be 6/8", "correct": false, "feedback": "The tops add to 5, not 6. Keep the bottom the same: 5/8.", "misconception": "adds the numerators wrong" },
               { "label": "The planks were cut too short", "correct": false, "feedback": "The planks were fine. They added the bottoms. Keep it 8, so 5/8 reaches across.", "misconception": "blames the planks, not the math" }
             ],
@@ -838,14 +838,14 @@
             "type": "recap",
             "explainer": {
               "term": "Look what you can do! 🏆",
-              "text": "You readied the planks, then built the bridge. You cut equal parts, found equivalent fractions, and compared which is greater. Then you counted parts, added and subtracted planks, and caught the tricky mistake.",
+              "text": "You readied the planks, then built the bridge. You cut equal parts, found equivalent fractions, and compared which is greater. Then you added and subtracted planks with the same denominator, and caught the tricky mistake.",
               "points": [
-                "🪚 Equal parts: cut a whole into fair pieces",
-                "🟰 Same length: 1/2 = 2/4 = 4/8",
+                "🪚 Equal parts: cut a whole into equal pieces",
+                "🟰 Equivalent fractions: 1/2 = 2/4 = 4/8",
                 "🔎 More parts means smaller pieces",
                 "➕ Add fractions: 3/8 + 2/8 = 5/8",
                 "➖ Subtract: 9/10 take away 6/10 is 3/10",
-                "🧱 Keep the bottom the same when you add"
+                "🧱 Add and subtract with the same denominator"
               ],
               "pointsLayout": "journey"
             },

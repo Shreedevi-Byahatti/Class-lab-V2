@@ -129,7 +129,7 @@
           },
           {
             "type": "concept",
-            "teacherNote": "This is the frame for the whole lesson: the coin question stays open on purpose. If someone tries to answer it now, agree it is frustrating — that is the point of going to the fair.",
+            "teacherNote": "This is the frame for the whole lesson: the coin question stays open on purpose. If someone tries to answer it now, agree it is frustrating, that is the point of going to the fair.",
             "explainer": {
               "term": "You cannot judge this coin yet 🎡",
               "text": "First you need to know how chance behaves. The fair is full of chance machines.",
@@ -344,7 +344,8 @@
               },
               {
                 "label": "Neither. Both are 4 out of 12.",
-                "correct": true
+                "correct": true,
+                "feedback": "Right. 4 favorable out of 12 is 1/3 either way, and where the blue sits changes nothing."
               },
               {
                 "label": "Theirs, if theirs are spread out.",
@@ -371,7 +372,8 @@
               },
               {
                 "label": "7/10",
-                "correct": true
+                "correct": true,
+                "feedback": "Right. Soft toy and not soft toy cover everything, so it is 1 minus 3/10, which is 7/10."
               },
               {
                 "label": "1/3",
@@ -561,7 +563,7 @@
               "text": "The cap is not symmetric, so its probability has to be measured, not counted.",
               "diagram": "prob-symmetry",
               "points": [
-                "Counting tells you what **should** happen. Trials tell you what **did**.",
+                "Counting tells you what **should** happen (the theoretical probability). Trials tell you what **did** (the experimental probability).",
                 "The gap between them is the rest of this lesson."
               ]
             }
@@ -710,7 +712,8 @@
               },
               {
                 "label": "No. Some sums can be made more ways.",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes. The 36 pairs are equally likely, but six of them make 7 while only one makes 12."
               },
               {
                 "label": "Yes, as long as the dice are fair.",
@@ -729,7 +732,8 @@
             "options": [
               {
                 "label": "About 30",
-                "correct": true
+                "correct": true,
+                "feedback": "Correct. Expected count is probability times trials, so 0.15 times 200 is about 30."
               },
               {
                 "label": "Exactly 30",
@@ -752,7 +756,8 @@
             "options": [
               {
                 "label": "1/4",
-                "correct": true
+                "correct": true,
+                "feedback": "Right. Divide top and bottom by 150, so 150 out of 600 is 1/4."
               },
               {
                 "label": "150/600",
@@ -779,7 +784,8 @@
               },
               {
                 "label": "About 32",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes. Expected count is 1/25 of 800, which is about 32, never exactly 32."
               },
               {
                 "label": "About 25",
@@ -806,7 +812,8 @@
               },
               {
                 "label": "Exactly 1/2",
-                "correct": true
+                "correct": true,
+                "feedback": "Right. A fair coin has no memory, so it is 1/2 on every toss no matter what came before."
               },
               {
                 "label": "1/7",
@@ -832,7 +839,7 @@
         "experimental-probability",
         "law-of-large-numbers"
       ],
-      "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it — ask what they would say to the owner with the spins they have.",
+      "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it, ask what they would say to the owner with the spins they have.",
       "stageConfig": {
         "scene": "inspector",
         "orderText": "Spin as many times as you need. Then call it.",
@@ -894,7 +901,7 @@
               ],
               "diagram": "prob-the-gap"
             },
-            "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it — ask what they would say to the owner with the spins they have. Deciding how much evidence you need before you accuse is the skill, not spotting a gap."
+            "teacherNote": "Let them accuse the third cabinet early and be wrong. That is the whole lesson and it cannot be taught by telling. If they ask how many spins is enough, do not answer it, ask what they would say to the owner with the spins they have. Deciding how much evidence you need before you accuse is the skill, not spotting a gap."
           }
         ]
       }
@@ -925,22 +932,22 @@
                 [
                   "COIN FLIP CORNER",
                   "50%",
-                  "50% — honest"
+                  "50%, honest"
                 ],
                 [
                   "GEM DROP",
                   "40%",
-                  "18% — not honest"
+                  "18%, not honest"
                 ],
                 [
                   "LUCKY STAR",
                   "40%",
-                  "40% — honest"
+                  "40%, honest"
                 ],
                 [
                   "PRIZE VAULT",
                   "25%",
-                  "19% — not honest"
+                  "19%, not honest"
                 ]
               ],
               "caption": "What the four cabinets turned out to be"
@@ -973,7 +980,8 @@
               },
               {
                 "label": "A short run can look nothing like the truth.",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes. Twenty spins is a tiny sample, and a short run can sit far from the true 40%."
               }
             ],
             "reveal": "The cabinet never changed. **Twenty spins was not evidence.** That is why you were given the choice of how many to run."
@@ -990,7 +998,8 @@
             "options": [
               {
                 "label": "8 tosses is nowhere near enough to judge a coin.",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes. 6 heads in 8 tosses is easily luck, so you would want hundreds of tosses to judge a coin."
               },
               {
                 "label": "Still don't use it. 6 heads is too many.",
