@@ -1683,7 +1683,7 @@ export function ProjectWorkspacePage() {
   // and "Let's try!" on a puzzle step brings the child in here).
   const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isLinearStage ? "#eef2f9" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isLinearStage ? "#7d5a35" : "#2a1a12" }}>
       {isMathPuzzle ? (
         isLinearStage ? (
           <LinearStage
