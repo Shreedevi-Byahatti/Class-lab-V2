@@ -37,12 +37,27 @@ export type QuizAnswer = {
 // Session-scoped bucket, mirrors the store's persist-key isolation so a
 // play-token student's quiz answers never bleed into another student's (or a
 // teacher's) on the same device.
-function storageKey(): string {
+//
+// CAPTURED ONCE, at module load — the SAME discipline zustand's persist uses for
+// the main store's key (store.ts). It was previously recomputed LIVE on every
+// read/write, so the bucket could change MID-SESSION: LandingPage.setStudentSession
+// sets the student token WITHOUT a reload, so a question answered before that
+// call saved into one bucket while the pill/score, read after it, looked in
+// another — answered questions silently stopped updating. Real session
+// transitions (/play, enter/leave room) hard-reload, which re-runs this module
+// and re-captures the correct bucket, so freezing it here stays correct across
+// transitions while guaranteeing a session's own save and read always agree.
+const SESSION_KEY: string = ((): string => {
+  if (typeof window === "undefined") return "classlab.quiz.v1";
   const stu = getStudentToken();
   if (stu) return `classlab.quiz.v1:stu-${stu}`;
   const room = getRoomContext();
   if (room) return `classlab.quiz.v1:room-${room}`;
   return "classlab.quiz.v1";
+})();
+
+function storageKey(): string {
+  return SESSION_KEY;
 }
 
 function readAll(): Record<string, QuizAnswer> {

@@ -103,6 +103,39 @@ html[data-theme="light"] {
   --panel-bg:     #ffffff;
 }
 
+/* ════════ LabConcepts player — "Aurora" scheme ════════
+ * The beat player is a LIGHT document in every app theme (its scenes are
+ * authored on light ground), so these are fixed values, not per-theme vars.
+ * Near-white with a trace of ClassLab mauve: white bars, lavender hairlines,
+ * a faintly violet stage. Chosen from the Theme Lab's design pass; retheme
+ * the player by editing THIS block only. The Snap action gradients and the
+ * semantic verdict pairs are the design system's fixed colors and live in
+ * the components, not here. */
+:root {
+  --lc-stage:    #fcfbff;                  /* board ground the beats sit on  */
+  --lc-bars:     #ffffff;                  /* top bar + band chrome          */
+  --lc-bed:      #ece7f8;                  /* 4px beat-strip bed             */
+  --lc-hairline: #eae4f6;                  /* zone + control borders         */
+  --lc-ink:      #38324f;                  /* primary text on bars/stage     */
+  --lc-subtext:  #6f688c;                  /* Back ghost, secondary labels   */
+  --lc-overlay:  #9b93b5;                  /* "5 of 9" position, past dots   */
+  --lc-seen:     #22a34a;                  /* strip seen · solved · score    */
+  --lc-current:  #8839ef;                  /* strip current (45% gated)      */
+  --lc-ahead:    #ded7ee;                  /* strip ahead · inert marks      */
+  --lc-activity: #2563eb;                  /* strip activity segment         */
+  --lc-grid:     rgba(136,57,239,0.035);   /* stage grid ink                 */
+  --lc-nudge:    rgba(136,57,239,0.08);    /* "tap an answer" pill fill      */
+  --lc-medal:    #cfc6e6;                  /* medallion gradient tail        */
+  --lc-opt-line: #e7e2f2;                  /* option-card border             */
+  --lc-opt-glyph:#a49dba;                  /* option ○ glyph                 */
+  /* Shared height for BOTH bottom navs — the LabConcepts band (ConceptBeats)
+   * and the right-rail step nav (SproutSidebar .sprout-rail__chrome). Pinned
+   * so the two bars are ALWAYS identical; edit HERE to move both globally.
+   * Sized to the tallest control (the ~48px Next button) + ~8px breathing room,
+   * echoing the 48px top bar — not the old 90px, which was 40px of dead padding. */
+  --bottom-nav-h: 64px;
+}
+
 @layer base {
   html { color-scheme: dark; }
   html[data-theme="light"] { color-scheme: light; }
@@ -651,9 +684,11 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
  * chrome — concretely, the bottom Notes/Console drawer (z-index:20) opened on a
  * planner block step and slid UNDER the white category rail (reported
  * 2026-08-20). Isolate the injection div: toolbox/flyout keep their ordering
- * INSIDE Blockly, and stop outranking page overlays outside it. Scoped to the
- * web block canvas so AppLab/maze stacking stays exactly as it was. */
-.web-block-lab .injectionDiv {
+ * INSIDE Blockly, and stop outranking page overlays outside it. Applies to the
+ * web block canvas AND the AppLab BlockLab (P0.2: the Console panel now shows on
+ * AppLab block lessons too, and the z-70 toolbox was clipping its left edge). */
+.web-block-lab .injectionDiv,
+.applab-merged-toolbox .injectionDiv {
   isolation: isolate;
 }
 /* v1.7+: continuous-toolbox layout, category rail + always-open palette

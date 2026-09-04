@@ -57,8 +57,8 @@ export const BRIDGE_SLIDES: RoboSlide[] = [
  *  matching outcomes.concepts and the recap journey. */
 export const BRIDGE_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🪚", label: "Equal parts" },
-  { icon: "🟰", label: "Equal fractions" },
-  { icon: "📏", label: "Compare lengths" },
+  { icon: "🟰", label: "Equivalent fractions" },
+  { icon: "📏", label: "Compare fractional lengths" },
   { icon: "➕", label: "Add fractions" },
   { icon: "➖", label: "Subtract fractions" },
 ];

@@ -30,9 +30,12 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
-import { NotesPanel } from "@/components/workspace/NotesPanel";
+// NotesPanel intentionally un-mounted (P0.2): Notes was dropped from the bottom
+// panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { ConceptDetail } from "@/components/concepts/ConceptDetail";
+import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { deriveQuizAnswers } from "@/lib/teacherKey";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
@@ -129,6 +132,12 @@ export function ProjectWorkspacePage() {
   const saveProject = useStore((s) => s.saveProject);
   const userId = useStore((s) => s.userId);
   const project = useStore((s) => s.projects[projectId]);
+  const allProjects = useStore((s) => s.projects);
+  // Concept drawer opened from the right-rail "📚 Learn" button — the SAME
+  // ConceptDetail panel the top-bar concept chip opens. Lifted to the page so
+  // it can float over any tab (the rail is always visible; the chip's own
+  // drawer lives inside the LabConcepts panel).
+  const [conceptDrawerId, setConceptDrawerId] = useState<string | null>(null);
   const assets = useStore((s) => s.assets);
   const pendingGenerations = useStore((s) => s.pendingGenerations);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
@@ -189,7 +198,7 @@ export function ProjectWorkspacePage() {
   const browsingConceptsRef = useRef(false);
   const useLegacyPopups = useStore((s) => !!s.profile.useLegacyPopups);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
-  const [bottomTab, setBottomTab] = useState<"notes" | "console" | "tips">("notes");
+  const [bottomTab, setBottomTab] = useState<"console" | "problems" | "tips">("console");
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
@@ -960,7 +969,7 @@ export function ProjectWorkspacePage() {
   // instead of squeezing it), so the only way to collapse it is the tab: click
   // a tab to open it to a comfy height; click the already-open tab to close.
   const EXPANDED_CONSOLE_H = 220;
-  const toggleBottomPanel = (tab: "notes" | "console" | "tips") => {
+  const toggleBottomPanel = (tab: "console" | "problems" | "tips") => {
     if (consoleHeight > 80 && bottomTab === tab) {
       setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
     } else {
@@ -968,6 +977,19 @@ export function ProjectWorkspacePage() {
       if (consoleHeight < 80) setConsoleHeight(EXPANDED_CONSOLE_H);
     }
   };
+
+  // P0: mirror Blockly (Web Worker) run status + errors into the shared console
+  // stream so the bottom Console shows block-run output too. AppLabPanel's
+  // onStatus (which worker.ts funnels every load/timeout/{type:error}/done
+  // through) calls onConsole → here. Pop the console open on run-start / error
+  // so the child sees output land; the stage-header banner still fires too.
+  const pushBlocklyConsole = useCallback((e: ConsoleEntry) => {
+    setOutput((c) => [...c, e]);
+    if ((e.kind === "info" && e.text.startsWith("▶️")) || e.kind === "stderr" || e.kind === "traceback") {
+      setBottomTab("console");
+      setConsoleHeight((h) => (h < 80 ? EXPANDED_CONSOLE_H : h));
+    }
+  }, []);
 
   // First-time intro overlay, driven by project.introSeen, which is
   // PER NAMESPACE (sandbox vs each room vs each student). A teacher who
@@ -1432,6 +1454,16 @@ export function ProjectWorkspacePage() {
     const currentConceptIdx = labConcepts
       ? navigable.findIndex((n) => n.task.id === labConcepts.taskId)
       : -1;
+    // Concepts EARNED in earlier completed steps of this lesson — the 22px
+    // medallion trail stacking left of the current concept in the beats
+    // header, in learning order.
+    const earnedConceptIds = currentConceptIdx > 0
+      ? [...new Set(
+          navigable.slice(0, currentConceptIdx)
+            .filter((n) => (project?.completedTaskIds ?? []).includes(n.task.id))
+            .flatMap((n) => n.task.conceptIds ?? []),
+        )]
+      : [];
     const loadAt = (idx: number) => {
       const n = navigable[idx];
       if (!n) return;
@@ -1497,6 +1529,7 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        earnedConceptIds={earnedConceptIds}
         teacherKeyAllowed={teacherKeyAllowed}
         // The teaching/check screen's own key: this step's quiz answers
         // (derived from its question beats) + the one-line idea.
@@ -1632,6 +1665,18 @@ export function ProjectWorkspacePage() {
   const isProbStage = lesson.stage === "probability";
   const isLinearStage = lesson.stage === "linear";
   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isLinearStage;
+  // The Console strip appears ONLY where a console is meaningful — the BlockLab
+  // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
+  // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
+  // comic (whose output lives in the rail), and off the youngest K-2 tap lessons.
+  const onCodeSurface =
+    activeTabId !== PSEUDO_TAB.chatbot &&
+    activeTabId !== PSEUDO_TAB.whiteboard &&
+    activeTabId !== PSEUDO_TAB.concepts;
+  const consolePanelVisible =
+    !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
+  // Problems tab = the error subset of the same console stream (no new state).
+  const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
@@ -1799,6 +1844,7 @@ export function ProjectWorkspacePage() {
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
+        onConsole={pushBlocklyConsole}
       />
     ) : null;
 
@@ -1953,11 +1999,30 @@ export function ProjectWorkspacePage() {
             phone preview shows the RESULT, the console shows what RAN, and a
             child debugging their own JavaScript needs both. Block lessons that
             teach without a console (Tiny, Robo) are unchanged. */}
-        {(lesson.runtime === "web" || activeTabId !== PSEUDO_TAB.applab) && !lesson.outputInRail && (
-          <div className="shrink-0 relative" style={{ zIndex: 20 }}>
-            {/* Expanded body, absolute, anchored directly above the strip
-             *  (bottom-full). Out of flow, so it overlays the content rather
-             *  than shrinking it. Collapse by clicking the open tab. */}
+        {/* ── Bottom strip (📝 Notes · 💻 Console · 💡 Tips) — HIDDEN 2026-09-02 ──
+         *  Removed from the UI on purpose. Kept fully intact and gated off (not
+         *  deleted) so each piece can return independently:
+         *    • Notes   → to be brought back (position TBD).
+         *    • Console → relocating to a new position + function (TBD).
+         *    • Tips    → relocating to a new position + function (TBD).
+         *  The drawer body, the tab strip, and all supporting state
+         *  (bottomTab / consoleHeight / toggleBottomPanel / the run→console
+         *  auto-flip) are still wired — they're just not rendered.
+         *  RESTORE: delete the leading `(false as boolean) &&` to re-show the
+         *  whole strip exactly as before, then trim to whichever tabs you want.
+         *  (`as boolean` keeps TS narrowing `lesson` non-null inside the block;
+         *  a bare `false` would trip a spurious "possibly null" on it.)
+         *  (Note: the G7–8 codeLab console lives in CodeLabSidebar, not here,
+         *  so text-coding lessons are unaffected by this.) */}
+        {/* P0.1 SLICE: console visibility now driven by consolePanelVisible
+         *  (was hard-gated off 2026-09-02). P0.2 extracts this into <CodePanel>
+         *  with profile-driven panelMode; here it's the minimal un-gate. */}
+        {consolePanelVisible && (
+          <div className="shrink-0 relative" style={{ zIndex: 60 }}>
+            {/* Expanded body OVERLAYS the tab body (absolute bottom-full): it
+             *  floats ON TOP of the blocks canvas / LabConcepts reader without
+             *  shrinking them. zIndex is lifted above Blockly's palette/flyout so
+             *  the overlay is never clipped by it. Collapse by clicking the tab. */}
             {consoleHeight > 80 && (
               <div
                 className="absolute left-0 right-0 bottom-full flex flex-col"
@@ -1975,7 +2040,7 @@ export function ProjectWorkspacePage() {
                   <div className="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-4">
                     <div className="flex justify-between items-center mb-2.5 px-0.5">
                       <h3 className="text-[13px] font-extrabold flex items-center gap-1.5" style={{ color: "#4a4f63" }}>
-                        {bottomTab === "notes" ? "📝 My Notes" : "💻 Console"}
+                        {bottomTab === "problems" ? "⚠️ Problems" : "💻 Console"}
                       </h3>
                       <button
                         onClick={() => toggleBottomPanel(bottomTab)}
@@ -1987,8 +2052,8 @@ export function ProjectWorkspacePage() {
                       </button>
                     </div>
                     <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
-                      {bottomTab === "notes" ? (
-                        <NotesPanel projectId={projectId} tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))} defaultTaskId={project?.currentTaskId} />
+                      {bottomTab === "problems" ? (
+                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉 — errors from a run show up here." />
                       ) : (
                         <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
@@ -1996,19 +2061,15 @@ export function ProjectWorkspacePage() {
                   </div>
                 ) : (
                   <div className="flex-1 min-h-0 overflow-hidden">
-                    {bottomTab === "notes" ? (
-                      <NotesPanel
-                        projectId={projectId}
-                        tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
-                        defaultTaskId={project?.currentTaskId}
-                      />
-                    ) : bottomTab === "tips" ? (
+                    {bottomTab === "tips" ? (
                       <TipsPanel
                         stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
                         tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
                           .map((b) => ({ say: b.say, note: b.teacherNote }))
                           .filter((t) => t.say || t.note)}
                       />
+                    ) : bottomTab === "problems" ? (
+                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉 — errors from a run show up here." />
                     ) : (
                       <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
@@ -2030,13 +2091,6 @@ export function ProjectWorkspacePage() {
               }}
             >
               <BottomTab
-                label="📝 Notes"
-                active={bottomTab === "notes" && consoleHeight > 80}
-                tint={tinyDesign ? "#f59e0b" : "var(--ctp-mauve)"}
-                light={tinyDesign}
-                onClick={() => toggleBottomPanel("notes")}
-              />
-              <BottomTab
                 label="💻 Console"
                 active={bottomTab === "console" && consoleHeight > 80}
                 tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
@@ -2044,6 +2098,19 @@ export function ProjectWorkspacePage() {
                 onClick={() => toggleBottomPanel("console")}
                 badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
               />
+              {/* Problems only appears when there IS a problem — a real crash /
+               *  error (stderr/traceback). Block lessons rarely produce one, so
+               *  the tab stays hidden instead of sitting empty and confusing. */}
+              {problemEntries.length > 0 && (
+                <BottomTab
+                  label="⚠️ Problems"
+                  active={bottomTab === "problems" && consoleHeight > 80}
+                  tint={tinyDesign ? "#ef4444" : "var(--ctp-red)"}
+                  light={tinyDesign}
+                  onClick={() => toggleBottomPanel("problems")}
+                  badge={problemEntries.length}
+                />
+              )}
               {/* Teacher-ONLY Tips tab (focus lessons). focusTeacherAllowed is
                *  false for any /play student, so a child never sees this tab. */}
               {focusTeacherAllowed && (
@@ -2153,21 +2220,15 @@ export function ProjectWorkspacePage() {
             if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability" || lesson?.stage === "linear") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
-            // 📚 Learn button → LabConcepts tab. Loads the task's theory
-            // inline. This is a DELIBERATE "I want to learn this" action,
-            // so it unlocks the concept (vs. the passive auto-sync below,
-            // which only shows it without unlocking).
-            if (!task.theory) return;
-            setLabConcepts({
-              kind: "theory",
-              theory: task.theory,
-              conceptIds: task.conceptIds,
-              introducesConcept: task.introducesConcept,
-              projectId,
-              taskId: task.id,
-            });
+            // 📚 Learn button → open the concept DRAWER (the same ConceptDetail
+            // panel the top-bar concept chip opens), floating over the current
+            // view — NOT a tab switch (which did nothing when already on the
+            // LabConcepts reader). A deliberate "I want to learn this", so it
+            // still unlocks the concept.
+            const cid = task.introducesConcept ?? task.conceptIds?.[0];
+            if (!cid) return;
             if (task.conceptIds?.length) unlockConcepts(task.conceptIds, projectId, task.id);
-            setActiveTabId(PSEUDO_TAB.concepts);
+            setConceptDrawerId(cid);
           }}
           onCtaAction={(action, task) => handleTaskCta(action, task)}
         />
@@ -2199,6 +2260,21 @@ export function ProjectWorkspacePage() {
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {/* Concept drawer opened by the right-rail 📚 Learn button — same
+       *  ConceptDetail panel the top-bar chip opens, floating over any tab. */}
+      {conceptDrawerId && (() => {
+        const c = getConcept(conceptDrawerId);
+        if (!c) return null;
+        return (
+          <ConceptDetail
+            concept={c}
+            progress={conceptProgress(completedTaskIdSet(allProjects), c.id)}
+            meta={categoryMeta(c.category)}
+            onClose={() => setConceptDrawerId(null)}
+            alwaysOpen
+          />
+        );
+      })()}
       {fabOpen === "character-sheet" && characterTask && lesson && (
         <CharacterSheetModal
           projectId={projectId}

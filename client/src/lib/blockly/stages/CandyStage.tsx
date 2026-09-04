@@ -1056,9 +1056,12 @@ function CandyBoard({ config, onWin, fwdRef }: { config: CandyConfig; onWin?: ()
                         const isFound = found.has(`${Math.min(k, other)}+${Math.max(k, other)}`);
                         return (
                           <div key={k} style={{ display: "flex", alignItems: "center", gap: 5, opacity: isFound ? 1 : 0.9 }}>
-                            {chip(PINK, k)}
+                            {/* A bond is unordered: the wall lists each way's two parts in a
+                                NEUTRAL colour, never pink/blue — so a child who fills the PINK
+                                jar with the larger amount is not told "pink = 0". */}
+                            {chip("#b5794a", k)}
                             <span style={{ color: "#b07a4e", fontSize: 11, fontWeight: 800 }}>and</span>
-                            {isFound ? chip(BLUE, other) : chip("rgba(255,255,255,.4)", "?", true)}
+                            {isFound ? chip("#b5794a", other) : chip("rgba(255,255,255,.4)", "?", true)}
                           </div>
                         );
                       })}
