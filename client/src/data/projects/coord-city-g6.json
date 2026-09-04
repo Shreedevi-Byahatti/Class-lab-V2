@@ -132,8 +132,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "−4 is not \"smaller\" 📏",
-              "text": "−4 is not smaller than 4. It is the **same** distance, just measured the other way: west, not east.",
+              "term": "Same distance, opposite way 📏",
+              "text": "−4 and 4 are the **same distance** from zero — 4 blocks — just opposite ways: west, not east.",
               "points": [
                 "Sign = direction, not size of the step",
                 "West of the centre → negative across number (x-coordinate)"

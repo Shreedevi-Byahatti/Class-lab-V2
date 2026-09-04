@@ -283,7 +283,7 @@
           ]
         ],
         "trials": 200,
-        "orderText": "Marla wants three wheels built exactly right. Paint, then prove each one."
+        "orderText": "Marla wants three wheels built exactly right. Build each one, then test it."
       },
       "theory": {
         "title": "Build the wheels",
@@ -772,7 +772,7 @@
                 "feedback": "That would be 200 of 600."
               }
             ],
-            "reveal": "150 of 600 = **1/4**. That is why the rebuilt wheel needed 3 of its 12 sectors blue."
+            "reveal": "150 of 600 = **1/4**, so 3 of 12 sectors blue is the **best match** to that record."
           },
           {
             "type": "question",
