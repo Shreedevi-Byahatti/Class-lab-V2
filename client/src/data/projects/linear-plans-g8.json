@@ -102,7 +102,7 @@
             "type": "concept",
             "explainer": {
               "term": "What you'll learn today 🎯",
-              "text": "Two questions decide everything: where does the cost start, and how fast does it change? Six tools answer both. Then you answer Ria for real.",
+              "text": "Two questions decide everything: where does the cost start, and how fast does it change? This lesson gives you the maths to answer both. Then you answer Ria for real.",
               "diagram": "linear-objectives",
               "layout": "wide"
             }
@@ -138,7 +138,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "**One point is planted: month 0 costs $10.** The rest of Plan A is yours to find.",
+            "caption": "**One point is known: at month 0 the cost is $10.** The rest of Plan A is yours to find.",
             "teacherNote": "Do not say slope and do not say the step. The board's whole job is the discovery; the deck only opens the door.",
             "figure": {
               "kind": "linearGraph",
@@ -270,27 +270,27 @@
           },
           {
             "type": "question",
-            "caption": "The triangle stretched wide and narrow. Why did rise ÷ run hold?",
+            "caption": "Different sizes, same line. Why does the slope stay the same?",
             "options": [
               {
-                "label": "No reason needed, it is straight",
-                "feedback": "True but empty. The REASON is the ratio."
+                "label": "It is straight, no reason needed",
+                "feedback": "True, but WHY? Because rise ÷ run is equal in every triangle."
               },
               {
-                "label": "Every triangle is a scaled copy",
+                "label": "Rise ÷ run is preserved at every size",
                 "correct": true,
-                "feedback": "Yes. Scaled copies keep the same ratio."
+                "feedback": "Yes. Scaled copies keep the ratio equal."
               },
               {
-                "label": "I only tried small widths",
-                "feedback": "Width never mattered. Every width you tried gave the same ratio."
+                "label": "It only works for small triangles",
+                "feedback": "Every size you made gave the same ratio."
               },
               {
-                "label": "Luck. Other widths would differ",
-                "feedback": "You tried at least three widths. The ratio held on every one."
+                "label": "Luck. Other sizes would differ",
+                "feedback": "Three sizes, one ratio, every time."
               }
             ],
-            "reveal": "Every triangle on the line is a scaled copy of the others, so **rise ÷ run never changes**. Slope belongs to the line.",
+            "reveal": "**Rise ÷ run is preserved.** The slope is the same everywhere on the line.",
             "figure": {
               "kind": "linearGraph",
               "equalAxis": true,
@@ -330,7 +330,7 @@
             "options": [
               {
                 "label": "Line A, because it is higher",
-                "feedback": "Higher is position, not steepness. Compare the triangles."
+                "feedback": "A higher line is about position. Slope is about the rate of change."
               },
               {
                 "label": "They are equal",
@@ -343,10 +343,10 @@
               {
                 "label": "Line B: 3/1 is greater than 1/1",
                 "correct": true,
-                "feedback": "Height is where a line IS. Slope is how fast it climbs."
+                "feedback": "Correct. Compare the ratios: 3/1 is greater than 1/1."
               }
             ],
-            "reveal": "**Higher and steeper are different things.** Line A is higher today; Line B climbs three times as fast.",
+            "reveal": "**Higher and steeper are different things.** Line A is higher, but Line B has the greater slope: 3/1 is greater than 1/1.",
             "figure": {
               "kind": "linearGraph",
               "equalAxis": true,
@@ -387,7 +387,7 @@
               {
                 "label": "$6",
                 "correct": true,
-                "feedback": "3 months at $2 per month = **$6 more**. A rate lets you scale forward without counting every row."
+                "feedback": "Change = rate × time: $2 per month × 3 months = **$6 more**."
               },
               {
                 "label": "$3",
@@ -398,7 +398,7 @@
                 "feedback": "That is a cost from the table, not the change."
               }
             ],
-            "reveal": "3 months at $2 per month = **$6 more**. A rate lets you scale forward without counting every row."
+            "reveal": "Change = rate × time: $2 per month × 3 months = **$6 more**."
           }
         ]
       }
@@ -496,7 +496,7 @@
             "type": "concept",
             "explainer": {
               "term": "Watch me: when does it reach $0? 🫙",
-              "text": "The card holds $50 and loses $5 every week. Walk it down.",
+              "text": "The card holds $50 and loses $5 every week. Count the steps down.",
               "points": [
                 "$50 to spend, $5 gone each week",
                 "How many $5 steps fit in $50? 50 ÷ 5 = 10",
@@ -611,7 +611,7 @@
               {
                 "label": "The step between rows got bigger",
                 "correct": true,
-                "feedback": "m sets the **step size**: a steeper line and a bigger jump between rows are the same fact."
+                "feedback": "m is the **rate of change**: a steeper line and a bigger step between rows show the same rate."
               },
               {
                 "label": "The starting value got bigger",
@@ -626,7 +626,7 @@
                 "feedback": "The table and the line always move together."
               }
             ],
-            "reveal": "m sets the **step size**: a steeper line and a bigger jump between rows are the same fact.",
+            "reveal": "m is the **rate of change**: a steeper line and a bigger step between rows show the same rate.",
             "figure": {
               "kind": "dataTable",
               "cols": [
@@ -659,8 +659,8 @@
             "caption": "You dragged the start handle, but the line did not get steeper. What does that tell you?",
             "options": [
               {
-                "label": "b is broken in the Lab",
-                "feedback": "It did exactly its job: it slid the line."
+                "label": "Something went wrong with b",
+                "feedback": "No: b did exactly its job. It moved the line without tilting it."
               },
               {
                 "label": "b only works on flat lines",
@@ -669,14 +669,14 @@
               {
                 "label": "They are independent: b moves, m tilts",
                 "correct": true,
-                "feedback": "**m and b never do each other's jobs.** One tilts, one slides. That is why Challenge 2 was possible at all."
+                "feedback": "**b moves the line, m tilts it. They are independent.** Changing one never changes the other."
               },
               {
                 "label": "Steepness needs both m and b",
                 "feedback": "Challenge 2 moved the line with m untouched."
               }
             ],
-            "reveal": "**m and b never do each other's jobs.** One tilts, one slides. That is why Challenge 2 was possible at all.",
+            "reveal": "**b moves the line, m tilts it. They are independent.** Changing one never changes the other.",
             "teacherNote": "If a student swaps m and b, replay one m-only and one b-only change on the board rather than re-explaining definitions.",
             "figure": {
               "kind": "linearGraph",
@@ -722,10 +722,10 @@
               {
                 "label": "$4 repeats hourly; $12 happens once",
                 "correct": true,
-                "feedback": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once."
+                "feedback": "The repeating number is the **slope**; the one-time number is the **y-intercept**. $4 per hour is the rate; $12 is the initial value."
               }
             ],
-            "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. Units settle it: $4 per hour, $12 once.",
+            "reveal": "The repeating number is the **slope**; the one-time number is the **y-intercept**. $4 per hour is the rate; $12 is the initial value.",
             "figure": {
               "kind": "dataTable",
               "cols": [
@@ -774,7 +774,7 @@
     },
     {
       "id": "the-matcher",
-      "title": "One story, four faces",
+      "title": "The Representation Matcher",
       "stepType": "practice",
       "stageType": "linear",
       "track": "core",
@@ -813,8 +813,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "One story, four faces 🔀",
-              "text": "The same relationship can be told as words, a table, a graph and an equation. Two stories on this board: build each matching set and prove it."
+              "term": "Four representations 🔀",
+              "text": "The same linear relationship can be shown four ways: in words, in a table, on a graph, and as an equation. Two relationships on this board: build each matching set and prove it."
             }
           }
         ]
@@ -867,7 +867,7 @@
               ]
             },
             "caption": "**Ria also saves. Two bank receipts are all you get.**",
-            "say": "Two facts. That is all a linear relationship needs.",
+            "say": "Two points are enough to determine a linear relationship.",
             "teacherNote": "The only step where the given points are not one unit apart. It tests structure, not recall. Never cut it for time."
           },
           {
@@ -910,14 +910,14 @@
               {
                 "label": "$16",
                 "correct": true,
-                "feedback": "Walk back from a known point: 28 - 6(2) = **$16** at x = 0."
+                "feedback": "Work backwards from a known point: 28 - 6(2) = **$16** at x = 0."
               },
               {
                 "label": "$10",
-                "feedback": "Walk it back: $28, minus $6, minus $6."
+                "feedback": "Work backwards: $28, minus $6, minus $6."
               }
             ],
-            "reveal": "Walk back from a known point: 28 - 6(2) = **$16** at x = 0."
+            "reveal": "Work backwards from a known point: 28 - 6(2) = **$16** at x = 0."
           },
           {
             "type": "question",
@@ -938,10 +938,10 @@
               {
                 "label": "y = 6x + 16",
                 "correct": true,
-                "feedback": "**y = 6x + 16**, x in months, y in dollars. Check both facts: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
+                "feedback": "**y = 6x + 16**, x in months, y in dollars. Check both points: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
               }
             ],
-            "reveal": "**y = 6x + 16**, x in months, y in dollars. Check both facts: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
+            "reveal": "**y = 6x + 16**, x in months, y in dollars. Check both points: 6(2)+16 = 28 and 6(6)+16 = 52. Both agree."
           },
           {
             "type": "story",
@@ -976,7 +976,7 @@
                 }
               ]
             },
-            "caption": "**The line you earned.** y = 6x + 16 passes through both facts exactly.",
+            "caption": "**One line through both points.** y = 6x + 16 passes through (2, 28) and (6, 52) exactly.",
             "teacherNote": "The line appears only now, AFTER the rate and start are committed. That order is the lesson."
           }
         ]
@@ -1088,7 +1088,7 @@
               {
                 "label": "y = 4x + 2",
                 "correct": true,
-                "feedback": "**y = 4x + 2.** Now the two models can argue it out."
+                "feedback": "**y = 4x + 2.** Now you can compare the two models."
               },
               {
                 "label": "y = 4x - 2",
@@ -1206,7 +1206,7 @@
             "caption": "Knowing what you know now, would you still choose it? There is no wrong answer here.",
             "options": [
               {
-                "label": "Same choice, and now I can defend it with m and b"
+                "label": "Same choice, and now I can justify it with m and b"
               },
               {
                 "label": "Different choice now"
@@ -1246,7 +1246,7 @@
             "type": "recap",
             "explainer": {
               "term": "Report Card 📋",
-              "text": "Six tools, all yours now. Read each line: can you?",
+              "text": "Six skills, all yours now. Read each line: can you do each one?",
               "diagram": "linear-recap",
               "layout": "wide"
             },

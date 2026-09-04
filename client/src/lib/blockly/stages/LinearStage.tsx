@@ -702,10 +702,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           if (phase.k === "r-toggle") return { do: "Flip the $10 fee. Watch what moves.", sub: "Dashed green = no fee (y = 2x). Indigo = the real Plan A. Flip it at least twice." };
           return { do: "So: what did the fee change?", sub: "Dashed green = no fee. Indigo = the real Plan A." };
         case "triangle":
-          if (phase.k === "t-predict") return { do: "The triangle is about to stretch. What happens to rise ÷ run?", sub: "Predict below — it is never marked." };
+          if (phase.k === "t-predict") return { do: "If the triangle changes size, what happens to rise ÷ run?", sub: "Predict below. It is never marked." };
           if (phase.k === "t-drag") return widths.length < 3
-            ? { do: "Drag a handle on the graph. Stretch the triangle.", sub: `Try ${3 - widths.length} more width${3 - widths.length === 1 ? "" : "s"} — release to count it` }
-            : { do: "Every width said the same thing. Lock it in." };
+            ? { do: "Resize the triangle: drag a handle on the graph.", sub: `Try ${3 - widths.length} more size${3 - widths.length === 1 ? "" : "s"}. Release to count it.` }
+            : { do: "Same ratio at every size. Lock it in." };
           if (phase.k === "t-cmp-predict") return { do: "Two new lines. Which has the greater slope?", sub: "Higher is not the same as steeper. Tap your pick." };
           return { do: "The unit triangles have answered. Finish it." };
         case "handles":
@@ -1076,7 +1076,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     <Pill key={t} big testId={`r1-${["bigger", "smaller", "same"][ti]}`} onClick={() => {
                       setPredicted(t);
                       setPhase({ k: "t-drag" });
-                      setCoach({ text: "Locked in. Let's see who is right.", tone: "info" });
+                      setCoach({ text: "Locked in. The ratio will answer.", tone: "info" });
                     }}>{t}</Pill>
                   ))}
                 </div>
@@ -1090,7 +1090,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     <Pill tone="line" big testId="lock-r1" onClick={() => {
                       playDing();
                       setPhase({ k: "t-cmp-predict" });
-                      setCoach({ text: `You predicted: ${(predicted ?? "...").toLowerCase()}. Every width you released said $${plan.m} per month. Now two NEW lines.`, tone: "good" });
+                      setCoach({ text: `You predicted: ${(predicted ?? "...").toLowerCase()}. Every size gave the same slope: $${plan.m} per month. Now two NEW lines.`, tone: "good" });
                       setPredicted(null);
                     }}>Lock it in ✓</Pill>
                   </Card>
@@ -1105,8 +1105,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     rise ${rise} ÷ run {run} = <span style={{ color: PL.tri1, marginLeft: 8 }}>${rise / run} per month</span>
                   </div>
                   <div style={{ marginTop: 12, fontSize: 15, fontWeight: 700, color: PL.inkSoft }}>
-                    Widths you have tried: {widths.slice().sort((a, b2) => a - b2).join(" · ")}
-                    {widths.length < 3 && <span> — try {3 - widths.length} more</span>}
+                    Sizes you have tried (run): {widths.slice().sort((a, b2) => a - b2).join(" · ")}
+                    {widths.length < 3 && <span> · try {3 - widths.length} more</span>}
                   </div>
                 </Card>
               </>
@@ -1145,10 +1145,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               <Card tint={PL.line}>
                 <Head text={mission.do} sub={mission.sub} />
                 <div style={{ display: "flex", gap: 14 }}>
-                  <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${M_GLYPH} tilt. Drag, and watch everything answer.`, tone: "info" }); }}>
+                  <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${M_GLYPH} tilt. Drag it and watch the graph, the table and the equation update.`, tone: "info" }); }}>
                     {M_GLYPH} the tilt handle
                   </Pill>
-                  <Pill tone="b" big testId="pick-b" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${B_GLYPH} start. Drag, and watch everything answer.`, tone: "info" }); }}>
+                  <Pill tone="b" big testId="pick-b" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${B_GLYPH} start. Drag it and watch the graph, the table and the equation update.`, tone: "info" }); }}>
                     {B_GLYPH} the start handle
                   </Pill>
                 </div>
