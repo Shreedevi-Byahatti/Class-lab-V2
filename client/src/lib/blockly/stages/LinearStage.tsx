@@ -101,6 +101,7 @@ const KEYFRAMES = `
 @keyframes lab-blink { 0%, 94%, 100% { opacity: 0 } 95%, 98% { opacity: 1 } }
 @keyframes lab-sweep { 0% { stroke-dashoffset: 900 } 100% { stroke-dashoffset: 0 } }
 @keyframes lab-breath { 0%,100% { opacity: .5 } 50% { opacity: .9 } }
+@keyframes lab-point { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-8px) } }
 `;
 
 /* ── the Line Lab world ─────────────────────────────────────────────────────
@@ -227,16 +228,47 @@ function Ria({ pose, glow }: { pose: "idle" | "happy" | "think" | "cheer"; glow?
 
 /* ── small HTML atoms ─────────────────────────────────────────────────────── */
 
-/** A bright panel floating in the lab: the ONE place the child acts. */
-function Card(props: { x: number; y: number; w: number; h?: number; children: React.ReactNode; tint?: string }) {
-  const { x, y, w, h, children, tint } = props;
+/** The action panel: the ONE place the child acts, question and controls
+ *  together. Flows inside the centered action column — never floats loose. */
+function Card(props: { children: React.ReactNode; tint?: string }) {
+  const { children, tint } = props;
   return (
     <div style={{
-      position: "absolute", left: x, top: y, width: w, height: h,
-      background: PL.paper, border: `1.5px solid ${tint ?? PL.paperEdge}`, borderRadius: 16,
-      boxShadow: PL.paperShadow, padding: "16px 20px", boxSizing: "border-box",
+      width: "100%",
+      background: PL.paper, border: `2px solid ${tint ?? PL.paperEdge}`, borderRadius: 16,
+      boxShadow: tint ? `${PL.paperShadow}, 0 0 22px ${tint}55` : PL.paperShadow,
+      padding: "18px 22px", boxSizing: "border-box",
     }}>
       {children}
+    </div>
+  );
+}
+
+/** The current step's headline: the question/instruction, INSIDE the same
+ *  block as its controls — hierarchy rule #1 on this board. */
+function Head({ text, sub }: { text: string; sub?: string }) {
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <div data-testid="task-text" style={{ fontSize: 21, fontWeight: 900, color: PL.ink, lineHeight: 1.25 }}>{text}</div>
+      {sub && <div style={{ fontSize: 13.5, fontWeight: 700, color: PL.inkSoft, marginTop: 5 }}>{sub}</div>}
+    </div>
+  );
+}
+
+/** When the action lives ON THE GRAPH, the rail shows one glowing banner
+ *  pointing at it — never a card that looks tappable. */
+function GraphBanner({ text, sub }: { text: string; sub?: string }) {
+  return (
+    <div style={{
+      display: "flex", alignItems: "center", gap: 18, padding: "20px 24px", borderRadius: 16,
+      background: "rgba(129,140,248,0.15)", border: "1.5px solid rgba(129,140,248,0.55)",
+      boxShadow: "0 0 26px rgba(129,140,248,0.3)",
+    }}>
+      <div aria-hidden style={{ fontSize: 34, lineHeight: 1, animation: "lab-point 1.5s ease-in-out infinite" }}>👈</div>
+      <div>
+        <div data-testid="task-text" style={{ fontSize: 21, fontWeight: 900, color: "#fff", lineHeight: 1.25 }}>{text}</div>
+        {sub && <div style={{ fontSize: 13.5, fontWeight: 700, color: PL.glowSub, marginTop: 5 }}>{sub}</div>}
+      </div>
     </div>
   );
 }
@@ -599,7 +631,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
     /* the live representations: table + Ria's bill */
     const liveTable = (l: Line, upTo?: number) => (
-      <div data-testid="live-table" style={{ marginTop: 14, background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 10, boxShadow: PL.paperShadow, padding: "10px 14px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+      <div data-testid="live-table" style={{ background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 10, boxShadow: PL.paperShadow, padding: "10px 14px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <table style={{ borderCollapse: "collapse", fontSize: 14.5, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
           <tbody>
             <tr>
@@ -667,8 +699,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           if (phase.k === "r-predict") return { do: "Month 0 costs $10. What will month 1 cost?", sub: "Tap your prediction below — it is never marked." };
           if (phase.k === "r-steps") return { do: `Tap month ${Math.min(stepped + 1, 6)} on the graph`, sub: `${6 - stepped} tap${6 - stepped === 1 ? "" : "s"} to go — watch the table fill` };
           if (phase.k === "r-lock") return { do: "Six equal steps of $2. Lock the rate in." };
-          if (phase.k === "r-toggle") return { do: "Flip the $10 fee. Watch what moves.", sub: "Flip it at least twice." };
-          return { do: "So: what did the fee change?", sub: "Tap your answer below." };
+          if (phase.k === "r-toggle") return { do: "Flip the $10 fee. Watch what moves.", sub: "Dashed green = no fee (y = 2x). Indigo = the real Plan A. Flip it at least twice." };
+          return { do: "So: what did the fee change?", sub: "Dashed green = no fee. Indigo = the real Plan A." };
         case "triangle":
           if (phase.k === "t-predict") return { do: "The triangle is about to stretch. What happens to rise ÷ run?", sub: "Predict below — it is never marked." };
           if (phase.k === "t-drag") return widths.length < 3
@@ -678,7 +710,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           return { do: "The unit triangles have answered. Finish it." };
         case "handles":
           if (phase.k === "h-predict") return { do: challenge?.text ?? "", sub: "First: which handle will do it? Tap one below." };
-          if (phase.k === "h-drag") return { do: challenge?.text ?? "", sub: liveVerdict?.pass ? "That is it — lock it in below." : "Drag your handle on the graph until the line does it." };
+          if (phase.k === "h-drag") return liveVerdict?.pass
+            ? { do: "That is it. Lock it in.", sub: challenge?.text }
+            : { do: challenge?.text ?? "", sub: "Drag your handle until the line does it." };
           return { do: "All four locked. Finish it." };
         case "matcher":
           if (phase.k === "m-match") return { do: "Pick the table, the graph and the equation for THIS story.", sub: `${sel.length}/3 picked — tap a card again to put it back` };
@@ -724,19 +758,12 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             </div>
           )}
 
-          {/* THE MISSION BAR — the one instruction voice on the board */}
-          <div style={{ position: "absolute", left: 24, top: 26, right: 24, minHeight: 58, display: "flex", alignItems: "center", gap: 14 }}>
+          {/* slim chrome bar: where am I (left) + the live equation (right) */}
+          <div style={{ position: "absolute", left: 24, top: 24, right: 24, display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ flex: "0 0 auto", padding: "6px 14px", borderRadius: 999, fontSize: 13, fontWeight: 800, background: "rgba(129,140,248,0.18)", color: PL.glowInk, border: "1px solid rgba(129,140,248,0.45)" }}>
               {scene === "rate" ? "Watch it change" : scene === "triangle" ? "The triangle" : scene === "handles" ? `Challenge ${Math.min(ci + 1, challenges.length)} of ${challenges.length}` : scene === "matcher" ? (config.matcher2 ? `Story ${mRound} of 2` : "The matcher") : "The last build"}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div data-testid="task-text" style={{ fontSize: 21, fontWeight: 900, color: "#fff", lineHeight: 1.18, textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}>
-                {mission.do}
-              </div>
-              {mission.sub && (
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: PL.glowSub, marginTop: 3 }}>{mission.sub}</div>
-              )}
-            </div>
+            <div style={{ flex: 1 }} />
             <div data-testid="equation" style={{
               flex: "0 0 auto", padding: "8px 18px", borderRadius: 12, background: PL.tag, border: `1.5px solid ${PL.tagEdge}`,
               fontSize: 17, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
@@ -752,12 +779,12 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
           {/* graph panel; the matcher swaps it for the story spotlight */}
           <div style={{
-            position: "absolute", left: 24, top: 96, width: 440, height: 612,
+            position: "absolute", left: 24, top: 72, width: 440, height: 636,
             background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 16,
             boxShadow: PL.paperShadow,
           }} />
           {scene === "matcher" && matcher && (
-            <div style={{ position: "absolute", left: 24, top: 96, width: 440, height: 612, borderRadius: 16, background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, boxShadow: PL.paperShadow, zIndex: 2, padding: "28px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18 }}>
+            <div style={{ position: "absolute", left: 24, top: 72, width: 440, height: 636, borderRadius: 16, background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, boxShadow: PL.paperShadow, zIndex: 2, padding: "28px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18 }}>
               <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, color: PL.line }}>
                 {config.matcher2 ? `STORY ${mRound} OF 2` : "A NEW STORY"}
               </div>
@@ -946,7 +973,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               return seq(["Build the line", "Send it"], buildMatched ? 1 : 0);
             })();
             return (
-              <div style={{ position: "absolute", left: 488, top: 100, display: "flex", gap: 8, alignItems: "center" }}>
+              <div style={{ position: "absolute", left: 488, top: 72, display: "flex", gap: 8, alignItems: "center" }}>
                 {steps.map((st, i) => (
                   <div key={i} style={{
                     display: "flex", alignItems: "center", gap: 6, padding: "5px 13px", borderRadius: 999,
@@ -963,14 +990,16 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             );
           })()}
 
-          {/* interaction zone */}
-          <div style={{ position: "absolute", left: 488, top: 142, width: 688, height: 434 }}>
+          {/* THE ACTION COLUMN — one dominant block, always centered here:
+              the question WITH its controls (white card), or a glowing banner
+              pointing at the graph when the action lives there */}
+          <div style={{ position: "absolute", left: 488, top: 104, width: 688, height: 468, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
 
             {/* RATE: predict → tap months → lock → toggle → answer */}
             {scene === "rate" && phase.k === "r-predict" && (
-              <Card x={0} y={0} w={688} tint={PL.line}>
-                <div style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.5, color: PL.line, textTransform: "uppercase" }}>Your prediction</div>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 14 }}>
+              <Card tint={PL.line}>
+                <Head text={mission.do} sub={mission.sub} />
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {["$11", "$12", "$14", "No way to tell yet"].map((t, i) => (
                     <Pill key={t} big testId={`r-predict-${i}`} onClick={() => {
                       setPredicted(t);
@@ -981,27 +1010,30 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 </div>
               </Card>
             )}
-            {scene === "rate" && (phase.k === "r-steps" || phase.k === "r-lock") && (
+            {scene === "rate" && phase.k === "r-steps" && (
               <>
-                {liveTable(plan, phase.k === "r-lock" ? undefined : stepped)}
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14, minHeight: 56 }}>
-                  {phase.k === "r-lock" && (
-                    <Pill tone="line" big testId="r-lock" onClick={() => {
-                      playDing();
-                      setPhase({ k: "r-toggle" });
-                      setFee(true); setToggles(0);
-                      setCoach({ text: "Locked. Now watch the fee closely.", tone: "info" });
-                    }}>It rises $2 every month. Lock it in ✓</Pill>
-                  )}
-                </div>
+                <GraphBanner text={mission.do} sub={mission.sub} />
+                {liveTable(plan, stepped)}
+              </>
+            )}
+            {scene === "rate" && phase.k === "r-lock" && (
+              <>
+                <Card tint={PL.line}>
+                  <Head text={mission.do} />
+                  <Pill tone="line" big testId="r-lock" onClick={() => {
+                    playDing();
+                    setPhase({ k: "r-toggle" });
+                    setFee(true); setToggles(0);
+                    setCoach({ text: "Locked. Now watch the fee closely.", tone: "info" });
+                  }}>It rises $2 every month. Lock it in ✓</Pill>
+                </Card>
+                {liveTable(plan)}
               </>
             )}
             {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
-              <Card x={0} y={0} w={688}>
-                <div style={{ fontSize: 16.5, fontWeight: 800, color: PL.ink, lineHeight: 1.45 }}>
-                  The green line is Plan A with NO fee: y = 2x.<br />The indigo line is the real Plan A.
-                </div>
-                <div style={{ display: "flex", gap: 12, marginTop: 14 }}>
+              <Card tint={phase.k === "done" ? PL.good : PL.line}>
+                <Head text={mission.do} sub={mission.sub} />
+                <div style={{ display: "flex", gap: 12 }}>
                   {phase.k === "r-toggle" && (
                     <Pill tone="line" big testId="fee-toggle" onClick={() => {
                       sSelect();
@@ -1013,8 +1045,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   )}
                 </div>
                 {phase.k === "r-ask" && (
-                  <div style={{ marginTop: 14 }}>
-                    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
+                  <div>
+                    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                       {["How fast the cost grows", "Where the cost starts", "Both of them"].map((t, i) => (
                         <Pill key={t} testId={`fee-ask-${i}`} onClick={() => {
                           setFee(true);
@@ -1037,9 +1069,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
             {/* TRIANGLE: predict → stretch → lock → compare predict → verdict */}
             {scene === "triangle" && phase.k === "t-predict" && (
-              <Card x={0} y={0} w={688} tint={PL.line}>
-                <div style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.5, color: PL.line, textTransform: "uppercase" }}>Your prediction</div>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 14 }}>
+              <Card tint={PL.line}>
+                <Head text={mission.do} sub={mission.sub} />
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {(["It gets bigger", "It gets smaller", "It stays the same"] as const).map((t, ti) => (
                     <Pill key={t} big testId={`r1-${["bigger", "smaller", "same"][ti]}`} onClick={() => {
                       setPredicted(t);
@@ -1052,32 +1084,37 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             )}
             {scene === "triangle" && (phase.k === "t-drag" || phase.k === "t-reveal") && (
               <>
-                <div data-testid="ratio" style={{
-                  display: "inline-flex", background: PL.tri1Soft, border: `2px solid ${PL.tri1}`, borderRadius: 14,
-                  padding: "12px 18px", fontSize: 22, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
-                }}>
-                  rise ${rise} ÷ run {run} = <span style={{ color: PL.tri1, marginLeft: 8 }}>${rise / run} per month</span>
-                </div>
-                <div style={{ marginTop: 12, fontSize: 15, fontWeight: 700, color: PL.inkSoft }}>
-                  Widths you have tried: {widths.slice().sort((a, b2) => a - b2).join(" · ")}
-                  {widths.length < 3 && <span> — try {3 - widths.length} more</span>}
-                </div>
-                {phase.k === "t-drag" && widths.length >= 3 && (
-                  <div style={{ marginTop: 16 }}>
+                {phase.k === "t-drag" && widths.length >= 3 ? (
+                  <Card tint={PL.line}>
+                    <Head text={mission.do} />
                     <Pill tone="line" big testId="lock-r1" onClick={() => {
                       playDing();
                       setPhase({ k: "t-cmp-predict" });
                       setCoach({ text: `You predicted: ${(predicted ?? "...").toLowerCase()}. Every width you released said $${plan.m} per month. Now two NEW lines.`, tone: "good" });
                       setPredicted(null);
                     }}>Lock it in ✓</Pill>
-                  </div>
+                  </Card>
+                ) : (
+                  <GraphBanner text={mission.do} sub={mission.sub} />
                 )}
+                <Card>
+                  <div data-testid="ratio" style={{
+                    display: "inline-flex", background: PL.tri1Soft, border: `2px solid ${PL.tri1}`, borderRadius: 14,
+                    padding: "12px 18px", fontSize: 22, fontWeight: 900, color: PL.ink, fontVariantNumeric: "tabular-nums",
+                  }}>
+                    rise ${rise} ÷ run {run} = <span style={{ color: PL.tri1, marginLeft: 8 }}>${rise / run} per month</span>
+                  </div>
+                  <div style={{ marginTop: 12, fontSize: 15, fontWeight: 700, color: PL.inkSoft }}>
+                    Widths you have tried: {widths.slice().sort((a, b2) => a - b2).join(" · ")}
+                    {widths.length < 3 && <span> — try {3 - widths.length} more</span>}
+                  </div>
+                </Card>
               </>
             )}
             {scene === "triangle" && phase.k === "t-cmp-predict" && (
-              <Card x={0} y={0} w={688} tint={PL.line}>
-                <div style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.5, color: PL.line, textTransform: "uppercase" }}>Your pick</div>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 14 }}>
+              <Card tint={PL.line}>
+                <Head text={mission.do} sub={mission.sub} />
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {["Line A", "Line B", "They are the same"].map((t, i) => (
                     <Pill key={t} big testId={`cmp-${i}`} onClick={() => {
                       playDing();
@@ -1090,7 +1127,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               </Card>
             )}
             {scene === "triangle" && phase.k === "t-cmp-reveal" && compare && (
-              <Card x={0} y={0} w={688}>
+              <Card tint={PL.good}>
+                <Head text={mission.do} />
                 <div style={{ fontSize: 16, color: PL.ink, lineHeight: 1.5 }}>
                   {predicted && <span>You picked <b>{predicted}</b>.{" "}</span>}
                   One step to the right: Line A rises <b>${compare.a.m}</b>, Line B rises <b>${compare.b.m}</b>.<br />
@@ -1104,9 +1142,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
             {/* HANDLES: predict per challenge → drag → live lock */}
             {scene === "handles" && phase.k === "h-predict" && (
-              <Card x={0} y={0} w={688} tint={PL.line}>
-                <div style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.5, color: PL.line, textTransform: "uppercase" }}>Your pick</div>
-                <div style={{ display: "flex", gap: 14, marginTop: 14 }}>
+              <Card tint={PL.line}>
+                <Head text={mission.do} sub={mission.sub} />
+                <div style={{ display: "flex", gap: 14 }}>
                   <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${M_GLYPH} tilt. Drag, and watch everything answer.`, tone: "info" }); }}>
                     {M_GLYPH} the tilt handle
                   </Pill>
@@ -1118,25 +1156,31 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             )}
             {scene === "handles" && phase.k === "h-drag" && (
               <>
+                {liveVerdict?.pass ? (
+                  <Card tint={PL.good}>
+                    <Head text={mission.do} sub={mission.sub} />
+                    <Pill tone="good" big testId="lock" onClick={lockChallenge}>That is it. Lock it in ✓</Pill>
+                  </Card>
+                ) : (
+                  <GraphBanner text={mission.do} sub={mission.sub} />
+                )}
                 {liveTable(line)}
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14, minHeight: 56 }}>
-                  {liveVerdict?.pass && <Pill tone="good" big testId="lock" onClick={lockChallenge}>That is it. Lock it in ✓</Pill>}
-                </div>
               </>
             )}
             {scene === "handles" && phase.k === "done" && !won && (
-              <Card x={0} y={0} w={688}>
-                <div style={{ fontSize: 16.5, fontWeight: 800, color: PL.ink }}>All four challenges done.</div>
-                <div style={{ marginTop: 14 }}>
-                  <Pill tone="good" big testId="finish" onClick={solve}>Finish ✓</Pill>
-                </div>
+              <Card tint={PL.good}>
+                <Head text={mission.do} />
+                <Pill tone="good" big testId="finish" onClick={solve}>Finish ✓</Pill>
               </Card>
             )}
 
             {/* MATCHER */}
             {scene === "matcher" && phase.k === "m-match" && cards && matcher && (
               <>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+                <Card tint={PL.line}>
+                  <Head text={mission.do} sub={mission.sub} />
+                </Card>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <div style={{
                     flex: 1, background: PL.panel, border: `2px solid ${PL.line}`, borderRadius: 14,
                     padding: "9px 14px", fontSize: 15, fontWeight: 800, color: PL.ink,
@@ -1210,7 +1254,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               </>
             )}
             {scene === "matcher" && (phase.k === "m-clue" || phase.k === "done") && (
-              <Card x={0} y={0} w={688}>
+              <Card tint={phase.k === "done" ? PL.good : PL.line}>
+                <Head text={mission.do} sub={mission.sub} />
                 {/* the set the question is about stays on screen (game-feel: the
                     clue asked about cards that had vanished) */}
                 {cards && matcher && (
@@ -1227,8 +1272,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     })}
                   </div>
                 )}
-                <div style={{ fontSize: 17, fontWeight: 800, color: PL.ink }}>Your four cards match. What PROVES it?</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {[
                     { t: "They use the same two numbers", note: "The swapped equation uses the same two numbers and is wrong. Numbers alone prove nothing." },
                     { t: "The rate matches AND the start matches", note: "" },
@@ -1261,9 +1305,21 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {/* BUILD */}
             {scene === "build" && (
               <>
+                {won ? (
+                  <Card tint={PL.good}>
+                    <Head text="Sent to Ria ✓" />
+                  </Card>
+                ) : buildMatched ? (
+                  <Card tint={PL.good}>
+                    <Head text={mission.do} />
+                    <Pill tone="good" big testId="finish" onClick={solve}>Send it to Ria ✓</Pill>
+                  </Card>
+                ) : (
+                  <GraphBanner text={mission.do} sub={mission.sub} />
+                )}
                 {liveTable(line)}
                 {target && (
-                  <div data-testid="target-readout" style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
+                  <div data-testid="target-readout" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : PL.paper, color: line.m === target.m ? PL.good : PL.inkSoft, border: `1.5px solid ${line.m === target.m ? PL.good : PL.paperEdge}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)" }}>
                       rate ${target.m} each month {line.m === target.m ? "✓" : `(now ${line.m})`}
                     </div>
@@ -1272,11 +1328,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     </div>
                   </div>
                 )}
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, minHeight: 56 }}>
-                  {buildMatched && !won && <Pill tone="good" big testId="finish" onClick={solve}>Send it to Ria ✓</Pill>}
-                  {won && <div style={{ fontSize: 17, fontWeight: 900, color: PL.good }}>Sent ✓</div>}
 
-                </div>
               </>
             )}
           </div>
