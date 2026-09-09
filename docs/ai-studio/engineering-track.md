@@ -16,7 +16,7 @@ inference: it does not trip the NORTH-STAR H5 gate.
 | # | Item | Class | Notes |
 |---|---|---|---|
 | E1 | `trainer` stage: StageRef impl + registry.tsx + `STAGE_TYPES`/strict config in schema.ts + AppLabPanel switch + 4 modes (train/sabotage/grid/game) | B | Branch from prod schema (commit/commitRecall + probability doctrine live there) |
-| E2 | TF.js loader per the Pyodide CDN pattern (lazy, page-scoped, `optimizeDeps.exclude`, webgl→wasm→cpu, no SAB dependency) | B | `client/src/lib/pyodide.ts` is the template |
+| E2 | ~~TF.js loader per the Pyodide CDN pattern~~ **NOT BUILT, and deliberately.** The shipped engine is dependency-free pure-TypeScript k-NN (`lib/trainer/engine.ts`), because the same code then runs in the node proof harness and `eval-trainer` can assert the pedagogy in CI. A CDN-loaded model cannot be proven that way. `embed()` remains the seam if a stronger feature extractor is ever needed | — | see `DESIGN.md` §E, ML approach |
 | E3 | Typed zod slice `student_progress.extra.aiStudio` + int8 embedding quantization (~1KB/example) | B/C | Prod-data shape; no new column for v1 |
 | E4 | `POST /api/play/snapshot` — student canvas batch save to `students/{id}/{projectId}/dataset/` + `isStudentSession()` branch in the client API | **C** | Today's snapshot route is teacher-JWT only; release-verification applies |
 | E5 | `scripts/eval-trainer.mjs` — headless REAL-engine proof harness for every authored pack (set-piece outcomes asserted before ship) | tooling | The maze forcing-proof law applied to data; gates A-class content |

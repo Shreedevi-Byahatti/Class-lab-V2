@@ -158,6 +158,79 @@ Module 7 badge ladder (the manifest `wing` field, styled as evolution
 stickers): **Trainer · Collector · Tester · Explorer · Breaker · Balancer ·
 Ghost-Hunter · Mapmaker · Showrunner.**
 
+### C1. Calibrating M8-M10 (the §A0 pass, per module)
+
+§A0 fixes what class 66 knows. For the later modules the entering cohort is
+different again, because **M7's output becomes their prior knowledge**. Three
+rules hold across all three, and then each module has its own line.
+
+- **No percentage, ever.** Still Grades 3-5, still fractions. Confidence stays
+  a bar plus words (`engine.matchWord`) wherever it appears.
+- **M7's words are theirs now — reuse them, never re-teach them.** By class 75
+  a child owns *example*, *training*, *test*, *dataset*, *accuracy*,
+  *generalize*, *bad data*, *bias*, *confidence*, *error analysis*, **ghost**,
+  and **AI** itself. Re-defining any of these in M8-M10 is patronising and
+  wastes the strongest continuity the track has.
+- **They have written rules in Python for 65 classes and trained a model for
+  9.** Both are levers to pull, and they point in opposite directions: a rule
+  you typed does exactly what you typed; a model you trained does what its
+  data made it do. M8-M10 add a third: a machine you *ask*, which does neither
+  reliably.
+
+**M8 · Directing AI (75-82) — The Voice.** *This is the first generative AI in
+the entire 150-class programme.* AI was off for 30 classes, restricted through
+the Languages track, and M7 is deliberately non-generative (a client-side
+classifier, no language model anywhere). So the cohort arrives **fluent in
+training and completely new to prompting**. Do not assume chatbot experience:
+research for this age group says they know the products exist and score
+lowest of any age band on limits and risks, which is exactly the gap M8 fills.
+
+- **Earns these words:** *prompt* · *context* · *rule card* · **word-ghost**.
+- **The load-bearing carry-over is the ghost.** The founder's fourth bullet is
+  "Catching it out. Spotting a wrong answer that sounds right" — that *is*
+  M7's ghost, in words instead of pictures. Name it as the same animal:
+  they hunted ghosts in a classifier, now they hunt them in sentences. This is
+  the single strongest link in the track and it must be explicit in L1 of M8,
+  not implied.
+- "Checking. Verifying an answer you cannot verify yourself" is likewise M7's
+  law ("you can never read the rule; you can only test it") moved to language.
+- **Setting rules is the sharpest contrast in the programme.** They have
+  written rules in Python that were obeyed exactly. Here they write rules in
+  English for a machine that will bend them, and must test that their rules
+  hold — hence the behavioural gate (the child's rule card survives three
+  authored adversarial tests), not a "did you write a rule" gate.
+
+**M9 · Image and Design (83-91) — The Brush.** Entering: M7 + M8, so they can
+specify and constrain in words. Image generation is new; art direction is new.
+
+- **Earns these words:** *style* · *composition* · *art direction* ·
+  *iteration*.
+- **Iterating IS the train-test-improve loop, in a new medium.** Say so. The
+  "Ten Tries" step is M7's accuracy climb with pictures instead of a tray, and
+  the forcing analog is the same shape: a pick without a written, cited reason
+  does not count.
+- **Consistency here is the INVERSE of M7's variety lesson**, and naming the
+  inversion is good teaching. In M7, varied examples teach the idea and copies
+  teach one drawing. In M9 they must hold ONE character across many images.
+  Same child, opposite discipline, and both are true — variety in what you
+  learn from, consistency in what you make.
+
+**M10 · Sound and Film (92-100) — The Stage.** Entering: everything above.
+
+- **Earns these words:** *storyboard* · *shot* · *pacing* · *mix*.
+- **"Storyboarding. On paper, before any tool"** is the founder's first bullet
+  and it is the same discipline as M7's "read the shelves before you retrain"
+  and the whole Foundation track's plan-before-you-code. Frame it as a habit
+  they already have, not a new rule.
+- **Lyrics first, from the child.** The founder is explicit; the model assists
+  structure only. This is the M8 rule card applied to a creative brief.
+- **The Studio Law is in-world AND enforced at route level.** Family faces and
+  voices only when the family provides them knowingly; never clone a real
+  voice; never photoreal-fake a real person. The programme deliberately hands
+  the detector rather than the fake, and says where: Cyber Guardian (Module
+  14) is where they learn to spot this, so M10 sets it up rather than
+  pre-empting it.
+
 ## D. Module 7 — shape summary
 
 Full lesson-level specs: [`module-7-lessons.md`](./module-7-lessons.md).
@@ -184,7 +257,8 @@ Full lesson-level specs: [`module-7-lessons.md`](./module-7-lessons.md).
 - `commit`/`commitRecall` beats (prod schema) are used exactly where the
   wrong answer is the lesson: L4 (predict the partner-pack score), L6 (the
   boundary card), and canonically L7 ("what will your Blip do with your
-  shoe?" → the 93% ghost).
+  shoe?" → the full-bar ghost, "ROBOT — very close"; see
+  `module-7-lessons.md` §0.1 for why it is a bar and not a percentage).
 
 ## E. The trainer stage (Module 7's engineering, design level)
 
@@ -229,12 +303,23 @@ ui:       { sparkline, census, journal, grid }
 `getResult` returns win when the step's gates pass; a win that missed a
 3★-gate scores 2★ (the maze `masteryStars` semantics).
 
-**ML approach:** TensorFlow.js + MobileNet embeddings + a KNN head — the
-Teachable Machine architecture. Fully client-side: no child drawing leaves
-the device for training or inference. Loaded via the sanctioned Pyodide
-pattern (`client/src/lib/pyodide.ts` — CDN script, lazy, page-scoped,
-`optimizeDeps.exclude`), single-threaded-safe (webgl → wasm → cpu fallback,
-no SharedArrayBuffer dependency).
+**ML approach (AS SHIPPED — this paragraph used to describe a plan that the
+build did not take):** a k-nearest-neighbour classifier over normalized 32×32
+grayscale features, in **pure TypeScript with no dependency at all**
+(`client/src/lib/trainer/engine.ts`; verified: no `@tensorflow/*` in any
+package.json, no network call anywhere under `lib/trainer/`). Fully
+client-side: no child drawing leaves the device for training or inference.
+
+The design originally specced TensorFlow.js + MobileNet embeddings via the
+Pyodide CDN pattern, i.e. the Teachable Machine architecture. That is still
+the upgrade path and `embed()` is the seam for it, but it is NOT what runs,
+and the reason the simpler engine won is the never-fake doctrine below: pure
+TypeScript over number arrays means the SAME code runs in the browser stage
+and in the node proof harness, so `eval-trainer` can assert the actual
+pedagogy (the one-example flop lands at 4/6; the junk card really poisons;
+the wobbly star really does read "not close") against the engine the child
+uses. A CDN-loaded model would have made those proofs impossible to run in
+CI, which is the one thing this module cannot give up.
 
 **The never-fake doctrine:** KNN over fixed embeddings is deterministic
 given the dataset; `trainSeed` pins any shuffle; trays are fixed-order.
