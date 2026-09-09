@@ -16,8 +16,8 @@
  * validate:lessons does:
  *
  *     cd class-lab
- *     FAL_KEY=… pnpm art:blip          # generate the six images
- *     FAL_KEY=… pnpm art:blip --wire   # …and point the lesson beats at them
+ *     pnpm art:blip           # generate the six images (key read from api/.env)
+ *     pnpm art:blip --wire    # …and point the lesson beats at them
  *
  * Cost: 6 images on nano-banana-pro. Re-running overwrites; delete a file and
  * re-run to redo just that one (existing files are skipped).
@@ -32,9 +32,43 @@ import { fileURLToPath } from "node:url";
  *  workspace (that is where @fal-ai/client is installed), so cwd is not it. */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const FAL_KEY = process.env.FAL_KEY;
+/**
+ * The key. Prefer the environment, otherwise read FAL_KEY out of the local
+ * api/.env (it is already there — see api/.env.example — and is gitignored),
+ * so nobody has to paste a secret onto a command line. This reads that one
+ * variable for image generation only: no database, no API calls, nothing
+ * written anywhere but client/public.
+ */
+function resolveFalKey(): string | null {
+  const fromEnv = process.env.FAL_KEY?.trim();
+  if (isUsable(fromEnv)) return fromEnv!;
+  for (const rel of ["api/.env", ".env"]) {
+    try {
+      const line = readFileSync(join(ROOT, rel), "utf8")
+        .split(/\r?\n/)
+        .find((l) => l.startsWith("FAL_KEY="));
+      const v = line?.slice("FAL_KEY=".length).trim().replace(/^["']|["']$/g, "");
+      if (isUsable(v)) { console.log(`[key] using FAL_KEY from ${rel}`); return v!; }
+    } catch { /* file not there; try the next one */ }
+  }
+  return null;
+}
+/** Rejects the empty string and, importantly, a pasted placeholder: an
+ *  ellipsis or any non-ASCII cannot go in an HTTP header, and the failure it
+ *  causes deep inside fetch is unreadable. */
+function isUsable(v: string | undefined): boolean {
+  return !!v && v.length > 8 && /^[\x20-\x7e]+$/.test(v);
+}
+
+const FAL_KEY = resolveFalKey();
 if (!FAL_KEY) {
-  console.error("Set FAL_KEY first:  FAL_KEY=… pnpm art:blip [--wire]");
+  console.error(
+    "\nNo usable FAL_KEY found.\n" +
+    "  • Expected it in api/.env as   FAL_KEY=your_real_key\n" +
+    "  • or pass it for one run:      FAL_KEY=your_real_key pnpm art:blip\n" +
+    "\nNote: paste the ACTUAL key. A literal placeholder (…) is rejected here\n" +
+    "because it fails later inside fetch with an unreadable ByteString error.\n",
+  );
   process.exit(1);
 }
 fal.config({ credentials: FAL_KEY });
