@@ -53,15 +53,19 @@ im.save(sys.argv[2], "JPEG", quality=${JPEG_Q}, optimize=True)`;
   return null;
 }
 
-/** The .webp twin OptImage will ask for. Same settings as scripts/gen-webp.py. */
+/** The .webp twin OptImage will ask for. Pillow FIRST so the output matches the
+ *  repo's canonical scripts/gen-webp.py byte for byte; sips (macOS 13+) is the
+ *  fallback for a machine without Pillow, so the twin always gets written. */
 function toWebp(src, dst) {
   const py = `import sys
 from PIL import Image
 Image.open(sys.argv[1]).save(sys.argv[2], "WEBP", quality=${WEBP_Q}, method=6)`;
-  return tryRun("python3", ["-c", py, src, dst]);
+  if (tryRun("python3", ["-c", py, src, dst])) return "pillow";
+  if (tryRun("sips", ["-s", "format", "webp", "-s", "formatOptions", String(WEBP_Q), src, "--out", dst])) return "sips";
+  return null;
 }
 
-const PILLOW_HELP = "\nThis step needs Pillow:  pip3 install pillow\n";
+const PILLOW_HELP = "\nInstall Pillow and re-run:  pip3 install pillow\n";
 
 if (!existsSync(DIR)) {
   console.error(`Nothing to optimize: ${DIR} does not exist. Run  pnpm art:blip --wire  first.`);
@@ -110,13 +114,14 @@ for (const f of readdirSync(DIR).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort()
   const src = join(DIR, f);
   const dst = src.replace(/\.(jpe?g|png)$/i, ".webp");
   if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
-  if (!toWebp(src, dst)) {
+  const how = toWebp(src, dst);
+  if (!how) {
     console.error(`\nCould not write the .webp twin for ${f}.` + PILLOW_HELP +
       "The twin is REQUIRED: without it the beat shows the grey placeholder, not the art.\n");
     process.exit(1);
   }
   twins++;
-  console.log(`  twin  ${f} -> ${f.replace(/\.(jpe?g|png)$/i, ".webp")}  ${kb(dst)} KB`);
+  console.log(`  twin  ${f} -> ${f.replace(/\.(jpe?g|png)$/i, ".webp")}  ${kb(dst)} KB  (${how})`);
 }
 console.log(twins ? `\n${twins} .webp twin(s) written.` : "\nAll .webp twins already up to date.");
 
