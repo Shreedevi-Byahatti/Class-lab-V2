@@ -193,8 +193,8 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Look all over your Blip. There is nowhere to type a rule. A normal program follows rules someone wrote. A Blip has no rule slot at all. It can only be shown.",
-            "teacherNote": "Contrast with BlockLab, where THEY wrote the rules. Here the machine writes its own.",
+            "say": "Look all over your Blip. There is nowhere to type a rule. Every program you have written so far, in blocks, in JavaScript, in Python, does exactly what you typed. This does not. It has no rule slot at all. It can only be shown.",
+            "teacherNote": "Lean on what they already own: sixty-five classes of telling a computer exactly what to do, by hand. That is what makes this moment strange. Ask how they would write a rule for what a star looks like. Let them try, and fail, out loud.",
             "scene": "blip-no-slot",
             "caption": "Nowhere to type a rule. Only **show** it."
           },
@@ -207,15 +207,15 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Training 🎴",
-              "text": "What you just did has a name: TRAINING.",
+              "term": "That has a name: TRAINING 🏋️",
+              "text": "You gave it examples. It worked out the rule ITSELF.",
               "points": [
-                "Examples in, rule out.",
-                "You can never read the rule it made. You can only test it."
+                "Every card you feed it becomes one of its memories.",
+                "You never typed the rule, and you cannot read it either."
               ]
             },
-            "say": "What you just did has a name. Training. Examples in, rule out. You can never read the rule it made. You can only test it.",
-            "teacherNote": "Anchor the word TRAINING now, then use it constantly. The second point seeds lesson 3."
+            "say": "What you just did has a name. Training. You gave it examples and it worked out the rule itself. Every card you feed it becomes one of its memories. You never typed the rule, and you cannot read it either.",
+            "teacherNote": "Training is the module's first new word, and it only makes sense against the coding they have done. You typed rules. Here you choose examples, and the rule appears on its own."
           },
           {
             "type": "demo",
@@ -696,11 +696,11 @@
               "text": "A Blip cannot tell junk from a real star.",
               "points": [
                 "Every card in a bucket becomes a memory.",
-                "One wrong card quietly bends the rule."
+                "This is a bug, but the bug is in the DATA, not the code."
               ]
             },
-            "say": "A Blip cannot tell junk from a real star. Every card in a bucket becomes one of its memories, so one wrong card quietly bends the rule it builds.",
-            "teacherNote": "Ask where the junk card came from. Nobody meant to put it there, which is exactly how real training data goes wrong."
+            "say": "A Blip cannot tell junk from a real star. Every card in a bucket becomes one of its memories. This is a bug, just like the ones you hunted in Debug It, but this bug is in the data, not in the code.",
+            "teacherNote": "They have written bug reports before. Same job, new place to look. In a Python bug you read the lines you typed; here there are no lines, so you read the cards you fed it."
           }
         ]
       }
@@ -961,6 +961,19 @@
           {
             "type": "concept",
             "explainer": {
+              "term": "So THAT is what AI means 🤖",
+              "text": "A machine that learns its rule from examples instead of being told.",
+              "points": [
+                "Until today, you typed every rule yourself.",
+                "Today you typed none. You chose the cards."
+              ]
+            },
+            "say": "People say the letters A I all the time and almost nobody says what they mean. Here is one honest answer. A machine that learns its rule from examples, instead of being told the rule. Until today you typed every rule yourself. Today you typed none. You chose the cards.",
+            "teacherNote": "This is the first time AI is named in the whole programme, and it lands only because they have spent sixty-five classes writing rules by hand. Ask what is still the same: it is a computer, it does what its instructions say. What changed is where the instructions came from."
+          },
+          {
+            "type": "concept",
+            "explainer": {
               "term": "You have met this before 📱",
               "text": "Photo apps that find faces were trained the same way.",
               "points": [
@@ -974,15 +987,15 @@
           {
             "type": "recap",
             "explainer": {
-              "term": "Where were YOU in this? 🧠",
-              "text": "The Blip found the rule. But every choice was yours.",
+              "term": "That job has a name: TRAINER 🎖️",
+              "text": "The Blip found the rule. Every choice was yours.",
               "points": [
-                "You chose the examples. You caught the junk. You read the tests.",
-                "That job has a name: TRAINER. It is yours now."
+                "You chose the examples, caught the junk, read the tests.",
+                "By the end of this module you hand in a report of where YOUR Blip gets confused."
               ]
             },
-            "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. It is yours now.",
-            "teacherNote": "Ask where else machines learn from examples they have seen, photo apps, voice helpers. Keep it short, it is a seed."
+            "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where your Blip gets confused.",
+            "teacherNote": "Naming the destination now gives the nine lessons a shape, the way the maze game did in Logic and Steps. The report is what this module ships."
           }
         ]
       }
@@ -1016,8 +1029,8 @@
           },
           {
             "type": "cliffhanger",
-            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Your Blip will need much bigger buckets.",
-            "teacherNote": "End on the tease. Lesson 2 is dataset building with the real three classes.",
+            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Your Blip will need much bigger buckets. And by the end of this module you will hand in something no one else can write for you: a report of exactly where YOUR Blip gets confused.",
+            "teacherNote": "The confusion report is what this module ships. Naming it now gives the nine lessons a destination, the same way the maze game did in Logic and Steps.",
             "caption": "Tomorrow: **three** whole crates arrive.",
             "image": "/tiny/blip/three-crates.jpg",
             "imageDescription": "Three new crates waiting in morning light by the school door, far bigger than the first. Mood: tomorrow is bigger."

@@ -9,6 +9,7 @@ import {
   GRID,
   type Example,
   type Verdict,
+  matchWord,
 } from "@/lib/trainer/engine";
 import { getPack, packExample } from "@/lib/trainer/packs";
 import { rasterize } from "@/lib/trainer/raster";
@@ -753,7 +754,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                   <div className="flex-1" style={{ height: 16, background: "#f0edf9", borderRadius: 999 }}>
                     <div style={{ width: `${Math.round(share * 100)}%`, height: 16, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
                   </div>
-                  <span className="text-[12px] font-black tabular-nums w-10 text-right" style={{ color: isBest ? "#8839ef" : "#9b93b5" }}>{verdict ? `${Math.round(share * 100)}%` : "—"}</span>
+                  <span className="text-[11.5px] font-black text-right" style={{ color: isBest ? "#8839ef" : "#9b93b5", width: 74 }}>{verdict ? matchWord(share) : "—"}</span>
                 </div>
               );
             })}
@@ -787,8 +788,9 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                       }}>
                         <PixelThumb pixels={r.pixels} size={56} ring={ok ? "#7fd292" : "#f3a1a1"} />
                         <span className="text-[12px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
-                          {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"} {Math.round(r.confidence * 100)}%
+                          {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"}
                         </span>
+                        <span className="text-[11px] font-bold" style={{ color: "#9b93b5" }}>{matchWord(r.confidence)}</span>
                       </div>
                     );
                     return picking ? (
@@ -797,7 +799,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                         type="button"
                         className="press-bounce"
                         style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
-                        aria-label={`tray card, ${Math.round(r.confidence * 100)} percent sure`}
+                        aria-label={`tray card, ${matchWord(r.confidence)}`}
                         onClick={() => {
                           setWallPick(r.cardId);
                           setNote(r.cardId === leastSureId ? null : "Not that one. Look at the % under each card, the smallest wins.");
@@ -819,7 +821,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                     child answers a question only the bars can answer. */}
                 {gates.readWall && trayDone && !wallOk && (
                   <div className="rounded-xl px-3 py-2 text-[13px] font-extrabold" style={{ background: "#f3ecff", border: "1px solid #ddc9f6", color: "#8839ef" }}>
-                    👆 Tap the card {name} was LEAST sure about.
+                    👆 Tap the card {name} was LEAST sure about. Look for "not close".
                   </div>
                 )}
 

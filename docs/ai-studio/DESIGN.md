@@ -25,6 +25,52 @@ approved through local → staging → production.
 
 ---
 
+## A0. What class 66 already knows (READ THIS BEFORE AUTHORING A BEAT)
+
+Module 7 is class **66** of 150, not the start of anything. Getting the pitch
+right depends entirely on this, and it is the thing easiest to forget once you
+are deep in a lesson file. From the programme outline:
+
+| Before this module | Classes | What the child now owns |
+|---|---|---|
+| 1 · Logic and Steps | 1-10 | sequence, loops, **conditions (if / else)**, efficiency |
+| 2 · Variables and Events | 11-20 | variables, events, a live score |
+| 3 · Debug It | 21-30 | **debugging, and writing a bug report** |
+| 4 · My First Website | 31-42 | HTML + CSS, a site on a real URL |
+| 5 · Making It Move | 43-53 | **JavaScript**, an interactive toy |
+| 6 · Hello Python | 54-65 | **Python, typed by hand**, a tool that solves a real problem |
+
+And the rule that makes Module 7 the hinge of the whole programme:
+
+> "AI is off for the first 30 classes and restricted through the whole
+> Languages track, where the child types the code by hand and explains it.
+> AI moves to full command from module 7 onwards."
+
+So calibrate in BOTH directions, and it is easy to get one of them backwards:
+
+- **Do not pitch the coding down.** They have typed Python by hand. Drawing
+  Scratch-style blocks at them is years below where they are. When Lesson 1
+  contrasts "a rule you wrote" with "a Blip you can only show", the rule on
+  screen is *their own code*, not blocks.
+- **Do not assume any AI.** It has been switched off or restricted for 65
+  classes. `example`, `training`, `test set`, `data` as-a-thing-you-curate,
+  and the word **AI** itself are all new here, and each must be earned before
+  it is used. Lesson 1 names AI only at the reflect step, after they have done
+  it.
+- **Rules are their strongest asset, not a gap.** Sixty-five classes of
+  telling a computer exactly what to do is precisely what makes "this one
+  cannot be told" land. Lean on it; do not re-teach it.
+- **Reuse their vocabulary.** They have written bug reports (Module 3), so the
+  junk-card hunt is a bug hunt where the bug is in the data rather than the
+  code. Say that in those words.
+- **Maths ceiling: no percentages.** Percent is a Grade 6 topic; Grades 3-5
+  work in fractions. The confidence wall shows a bar plus plain words ("very
+  close" / "close" / "not close"), never "59%".
+
+The module ships **"an AI trained on their own drawings, plus a 'where it gets
+confused' report"** — so the confusion report is the destination all nine
+lessons point at, and Lesson 1 names it in the celebrate step.
+
 ## A. Audience research (why this world)
 
 What US Grades 3–5 actually watch, play and quote in 2026, and the patterns

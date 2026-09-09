@@ -247,21 +247,27 @@ const BlipBlorp = () => (
 );
 
 /* ── 5 · a program has a rule slot, a Blip does not (TEACH) ─────────────── */
-// The left half is REAL BlockLab blocks in BlockLab's colours — this class has
-// dragged these, so the comparison lands on something they already own. A
-// pseudo-code listing would not: an 8-year-old reads blocks, not syntax.
+// The left half is PYTHON, not blocks. By class 66 this child has finished
+// "Hello Python" (classes 54-65) and has typed a tool by hand; before that,
+// JavaScript and a live website. Drawing Scratch-style blocks here would pitch
+// the comparison years below them. It is their own code, in the editor's
+// colours, so the pivot lands on something they genuinely own: sixty-five
+// classes of telling a computer exactly what to do.
 const BlipNoSlot = () => (
   <Teach>
     <Head fallback="Nowhere to type a rule. Only **show** it." />
     <div className="flex items-center gap-5">
       <div className="flex flex-col items-center gap-2">
-        <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
-          <Block bg="#ec4899" head>❓ IF ⭐ star</Block>
-          <Block bg="#4EA1FF" indent>⬅️ put it left</Block>
-          <Block bg="#ec4899" head>ELSE</Block>
-          <Block bg="#4EA1FF" indent>➡️ put it right</Block>
+        <div
+          className="rounded-xl px-3.5 py-2.5 text-left"
+          style={{ background: "#1e1b2e", border: "2px solid #3b3357", fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11.5, lineHeight: 1.65 }}
+        >
+          <div><span style={{ color: "#c792ea" }}>if</span> <span style={{ color: "#f7f4ff" }}>shape ==</span> <span style={{ color: "#c3e88d" }}>"star"</span><span style={{ color: "#f7f4ff" }}>:</span></div>
+          <div style={{ paddingLeft: 16, color: "#82aaff" }}>put_left()</div>
+          <div><span style={{ color: "#c792ea" }}>else</span><span style={{ color: "#f7f4ff" }}>:</span></div>
+          <div style={{ paddingLeft: 16, color: "#82aaff" }}>put_right()</div>
         </div>
-        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#64748b" }}>blocks YOU wrote</span>
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#64748b" }}>the rule YOU typed</span>
       </div>
       <span style={{ fontSize: 15, fontWeight: 900, color: "#94a3b8" }}>vs</span>
       <div className="flex flex-col items-center gap-2">
@@ -273,7 +279,7 @@ const BlipNoSlot = () => (
         <span style={{ fontSize: 11.5, fontWeight: 800, color: "#8839ef" }}>no rule slot</span>
       </div>
     </div>
-    <Line>Blocks do exactly what you wrote. Your Blip has nowhere to put a rule. The only way in is the cards you feed it.</Line>
+    <Line>Your code does exactly what you typed. Your Blip has nowhere to type a rule at all. The only way in is the cards you feed it.</Line>
   </Teach>
 );
 

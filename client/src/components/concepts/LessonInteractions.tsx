@@ -569,7 +569,7 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
             <div className="flex flex-col items-center gap-1">
               {thumb(probeCard.doodle, 56, verdict?.classId === "star" ? "#7fd292" : "#f3a1a1")}
               <div className="text-[12px] font-black" style={{ color: verdict?.classId === "star" ? "#1c7c3c" : "#c02626" }}>
-                {verdict ? `it says ${verdict.classId === "star" ? "⭐" : "💛"} ${Math.round(verdict.confidence * 100)}%` : ""}
+                {verdict ? `it says ${verdict.classId === "star" ? "⭐" : "💛"}` : ""}
               </div>
             </div>
           </>

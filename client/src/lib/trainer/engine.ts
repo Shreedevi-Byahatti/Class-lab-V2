@@ -73,6 +73,21 @@ export function matchScale(sim: number): number {
   return Math.max(0, Math.min(1, (sim - 0.45) / 0.55));
 }
 
+/** The same number in words, because the children this is for have not been
+ *  taught percentages. Percent is a Grade 6 topic; this lesson is Grades 3-5,
+ *  where the maths is fractions. Asking an 8-year-old to compare 59% with 76%
+ *  is asking them to do arithmetic they have not met, to answer a question
+ *  about a robot. The bar already carries the amount; the word carries the
+ *  meaning, and the two together need no numeracy at all.
+ *
+ *  Three bands, ordered so "least" is obvious by reading alone. Verified by
+ *  eval-trainer: on the full-crate model exactly one tray card lands in the
+ *  bottom band, so "tap the one it was least sure about" is answerable
+ *  without comparing any numbers. */
+export function matchWord(match: number): "very close" | "close" | "not close" {
+  return match >= 0.85 ? "very close" : match >= 0.65 ? "close" : "not close";
+}
+
 /** Ink coverage 0..1 — the Capture Bay's "is there a drawing here?" meter. */
 export function inkLevel(pixels: Float32Array): number {
   let on = 0;
