@@ -522,189 +522,206 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
     );
   }
 
+  /* The bench is a WORKBENCH, and it reads left to right in two halves:
+   * what it has eaten, then the machine and what the machine did. The old
+   * three fixed columns broke twice over — the results column collapsed to
+   * 210px once the rail took its share (measured at 1180x900), and all three
+   * panels were stretched to full height with their content pooled at the top,
+   * so every step looked half-empty. Panels now HUG their content and sit on
+   * the lavender ground; empty ground reads as air, an empty white box reads as
+   * broken. Both halves flex, so nothing collapses. */
   return (
-    <div className="w-full h-full flex items-stretch gap-3 p-3" style={{ background: "#f3f0fb", minHeight: 0 }}>
-      {/* ── 1 · THE BUCKETS — everything your Blip eats ─────────────────── */}
-      <div className="flex flex-col gap-2 min-h-0 overflow-y-auto thin-scroll" style={{ width: 272, flexShrink: 0 }}>
-        {classes.map((c) => (
-          <div key={c.id} className="rounded-2xl p-2.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-            <div className="flex items-center justify-between px-0.5 mb-1.5">
-              <span className="text-[14px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
-              <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{countBy(c.id)}</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {examples.filter((e) => e.classId === c.id).map((e) => (
-                <button key={e.id} type="button" onClick={() => setSelectedId(selectedId === e.id ? null : e.id)} style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label={`example in ${c.label}`}>
-                  <PixelThumb pixels={e.pixels} size={48} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#7fd292" : "#e6e0f4"} />
-                  {selectedId === e.id && (
-                    <span
-                      onClick={(ev) => { ev.stopPropagation(); removeExample(e.id); }}
-                      style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}
-                    >✕</span>
-                  )}
-                </button>
-              ))}
-              {countBy(c.id) === 0 && (
-                <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty — feed it examples</span>
-              )}
-            </div>
+    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f3f0fb" }}>
+    <div className="flex flex-col gap-3 p-3 mx-auto" style={{ maxWidth: 1200 }}>
+
+      {/* ── THE LOOP — the module's spine, one line across the top. It used to
+              be a vertical list wedged under the lever; across the width it
+              reads like the progress bar it actually is. ───────────────── */}
+      <div className="rounded-2xl px-3 py-2 flex items-center gap-1.5 flex-wrap" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+        {[
+          // Step 1 only lights when there is something to feed: a seeded bench
+          // (steps 5, 6, 8) ships no crate, and a lit "feed it" there sends the
+          // child hunting for a control that does not exist. Nor while the
+          // crate is shut for the flop — same dead instruction, different place.
+          hasCrate
+            ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
+            : { n: 1, label: "Examples are already in the buckets", on: false },
+          { n: 2, label: "Pull TRAIN", on: dirty || !trained },
+          { n: 3, label: "Test what it learned", on: trained && !dirty },
+        ].map((r, i) => (
+          <div key={r.n} className="flex items-center gap-1.5">
+            {i > 0 && <span aria-hidden style={{ color: "#ddd4f0", fontWeight: 900 }}>·</span>}
+            <span
+              className="grid place-items-center rounded-full text-[12px] font-black"
+              style={{ width: 23, height: 23, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
+            >{r.n}</span>
+            <span className="text-[12.5px] font-bold" style={{ color: r.on ? "#38324f" : "#9b93b5" }}>{r.label}</span>
           </div>
         ))}
-        {crate && crateLeft.length > 0 && (
-          <div className="rounded-2xl p-2.5" style={{ background: crateLocked ? "#f4f1fb" : "#fff8ec", border: `1.5px dashed ${crateLocked ? "#d9d0ee" : "#ecd9b0"}` }}>
-            <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: crateLocked ? "#8a83a8" : "#8a6a2f" }}>
-              {crateLocked ? "🔒 Crate shut. Test it first." : "📦 Tap a card to feed it"}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {crateLeft.map((card) => (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() => feedCard(card.id)}
-                  disabled={crateLocked}
-                  className={crateLocked ? undefined : "press-bounce"}
-                  style={{ background: "none", border: "none", padding: 0, cursor: crateLocked ? "not-allowed" : "pointer", opacity: crateLocked ? 0.4 : 1 }}
-                  aria-label="feed card"
-                >
-                  <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={crateLocked ? "#ded6f0" : "#ecd9b0"} />
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* ── 2 · THE MACHINE — your Blip, its lever, and (when the step wants
-              it) the drawing pad. One column, so the child's eye goes
-              buckets → Blip → results, left to right. ─────────────────── */}
-      <div className="flex flex-col items-center gap-2.5 min-h-0 overflow-y-auto thin-scroll" style={{ width: 244, flexShrink: 0 }}>
-        <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
-        <div className="text-[12.5px] font-bold text-center px-1" style={{ color: trained ? "#6f688c" : "#8839ef", minHeight: 32 }}>
-          {crateLocked
-            ? `Pull TRAIN, then run the tray. See what ONE card can do.`
-            : !trained
-              ? hasCrate
-                ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
-                : `${name} knows NOTHING yet. Pull TRAIN to teach it.`
-              : dirty
-                ? "New examples in the buckets. Pull TRAIN again."
-                : `${name} is trained and ready.`}
-        </div>
-        <button
-          type="button"
-          onClick={doTrain}
-          disabled={training || (!dirty && trained)}
-          className="press-bounce rounded-2xl font-black text-[17px] w-full"
-          style={{
-            padding: "18px 10px",
-            background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#e4ddf3",
-            color: dirty || !trained || training ? "#fff" : "#9b93b5",
-            border: "none",
-            boxShadow: dirty || !trained ? "0 8px 22px -8px rgba(136,57,239,0.55)" : "none",
-          }}
-        >
-          {training ? "TRAINING…" : trained && !dirty ? "TRAINED ✓" : "⚡ TRAIN"}
-        </button>
-        {note && <div className="text-[12px] font-bold text-center px-1" style={{ color: "#b45309" }}>{note}</div>}
-        {/* The loop this whole module runs on, always in view, with the child's
-            current stage lit. Fills the column AND answers "what do I do now?"
-            without an adult having to say it. */}
-        <div className="w-full rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-          {[
-            // Row 1 only lights when there is actually something to feed: a
-            // seeded bench (steps 5, 6, 8) ships no crate, and a lit "feed it"
-            // there sends the child hunting for a control that does not exist.
-            // ...and it does not light while the crate is shut for the flop:
-            // "1 Feed it examples" glowing next to a locked crate is the same
-            // dead instruction in a different place.
-            hasCrate
-              ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
-              : { n: 1, label: "Examples are already in the buckets", on: false },
-            { n: 2, label: "Pull TRAIN", on: dirty || !trained },
-            { n: 3, label: "Test what it learned", on: trained && !dirty },
-          ].map((r) => (
-            <div key={r.n} className="flex items-center gap-2">
-              <span
-                className="grid place-items-center rounded-full text-[12px] font-black"
-                style={{ width: 24, height: 24, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
-              >{r.n}</span>
-              <span className="text-[12.5px] font-bold" style={{ color: r.on ? "#38324f" : "#9b93b5" }}>{r.label}</span>
+      <div className="flex items-start gap-3 flex-wrap">
+
+        {/* ── LEFT · WHAT IT HAS EATEN — buckets, the crate, the pad. Every
+                input the child has lives in one column. ───────────────── */}
+        <div className="flex flex-col gap-2" style={{ flex: "1 1 270px", minWidth: 250 }}>
+          {classes.map((c) => (
+            <div key={c.id} className="rounded-2xl p-2.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+              <div className="flex items-center justify-between px-0.5 mb-1.5">
+                <span className="text-[14px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
+                <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{countBy(c.id)}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {examples.filter((e) => e.classId === c.id).map((e) => (
+                  <button key={e.id} type="button" onClick={() => setSelectedId(selectedId === e.id ? null : e.id)} style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label={`example in ${c.label}`}>
+                    <PixelThumb pixels={e.pixels} size={48} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#7fd292" : "#e6e0f4"} />
+                    {selectedId === e.id && (
+                      <span
+                        onClick={(ev) => { ev.stopPropagation(); removeExample(e.id); }}
+                        style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}
+                      >✕</span>
+                    )}
+                  </button>
+                ))}
+                {countBy(c.id) === 0 && (
+                  <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty — feed it examples</span>
+                )}
+              </div>
             </div>
           ))}
-        </div>
-        {config.allowDraw !== false && (
-          <div className="rounded-2xl p-2 flex flex-col items-center gap-2 w-full" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-            <div className="text-[12px] font-extrabold self-start px-0.5" style={{ color: "#38324f" }}>✍️ Draw your own</div>
-            <canvas
-              ref={canvasRef}
-              // The pad is the one canvas on this bench a child interacts with;
-              // every other one is a thumbnail. Naming it gives it an
-              // accessible name and makes it addressable.
-              aria-label="Draw a card"
-              width={CANVAS}
-              height={CANVAS}
-              style={{ width: 210, height: 210, borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
-              onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
-              onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
-              onPointerUp={() => { drawingRef.current = false; }}
-            />
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              {classes.map((c) => (
-                <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "7px 13px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk ? 1 : 0.45 }}>
-                  Add to {c.emoji}
-                </button>
-              ))}
-              <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "7px 13px", background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
-                Show {name} 👀
-              </button>
-              <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "7px 13px", background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
+          {crate && crateLeft.length > 0 && (
+            <div className="rounded-2xl p-2.5" style={{ background: crateLocked ? "#f4f1fb" : "#fff8ec", border: `1.5px dashed ${crateLocked ? "#d9d0ee" : "#ecd9b0"}` }}>
+              <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: crateLocked ? "#8a83a8" : "#8a6a2f" }}>
+                {crateLocked ? "🔒 Crate shut. Test it first." : "📦 Tap a card to feed it"}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {crateLeft.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => feedCard(card.id)}
+                    disabled={crateLocked}
+                    className={crateLocked ? undefined : "press-bounce"}
+                    style={{ background: "none", border: "none", padding: 0, cursor: crateLocked ? "not-allowed" : "pointer", opacity: crateLocked ? 0.4 : 1 }}
+                    aria-label="feed card"
+                  >
+                    <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={crateLocked ? "#ded6f0" : "#ecd9b0"} />
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+          {config.allowDraw !== false && (
+            <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+              <div className="text-[13px] font-extrabold px-0.5" style={{ color: "#38324f" }}>✍️ Draw your own</div>
+              <canvas
+                ref={canvasRef}
+                // The pad is the one canvas on this bench a child interacts with;
+                // every other one is a thumbnail. Naming it gives it an
+                // accessible name and makes it addressable.
+                aria-label="Draw a card"
+                width={CANVAS}
+                height={CANVAS}
+                className="mx-auto w-full"
+                style={{ maxWidth: 208, aspectRatio: "1 / 1", height: "auto", borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
+                onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
+                onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
+                onPointerUp={() => { drawingRef.current = false; }}
+              />
+              <div className="grid grid-cols-2 gap-1.5">
+                {classes.map((c) => (
+                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "8px 6px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk ? 1 : 0.45 }}>
+                    Add to {c.emoji}
+                  </button>
+                ))}
+                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "8px 6px", background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                  Show {name} 👀
+                </button>
+                <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "8px 6px", background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
+              </div>
+            </div>
+          )}
+        </div>
 
-      {/* ── 3 · THE RESULTS — what it thinks and how the test went. Fills the
-              height: the tray grows, the verdict + gates stay pinned. ──── */}
-      <div className="flex-1 min-w-0 rounded-2xl p-3 flex flex-col gap-2.5 min-h-0" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>💭 {name} thinks…</span>
-            {lastInput && (
-              <span className="flex items-center gap-1.5">
-                <span className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>looking at:</span>
-                <PixelThumb pixels={lastInput} size={38} />
-              </span>
-            )}
+        {/* ── RIGHT · THE MACHINE AND WHAT IT DID ───────────────────────── */}
+        <div className="flex flex-col gap-2.5" style={{ flex: "1.7 1 420px", minWidth: 330 }}>
+
+          {/* The lever, across. It was a narrow 244px column with the button
+              stacked under the face; laid out as a strip the Blip, the state
+              and the one action the child needs read in a single line. */}
+          <div className="rounded-2xl p-3 flex items-center gap-3 flex-wrap" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
+            <div className="flex-1 min-w-[150px] flex flex-col gap-1">
+              <div className="text-[13.5px] font-bold" style={{ color: trained ? "#6f688c" : "#8839ef", lineHeight: 1.4 }}>
+                {crateLocked
+                  ? `Pull TRAIN, then run the tray. See what ONE card can do.`
+                  : !trained
+                    ? hasCrate
+                      ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
+                      : `${name} knows NOTHING yet. Pull TRAIN to teach it.`
+                    : dirty
+                      ? "New examples in the buckets. Pull TRAIN again."
+                      : `${name} is trained and ready.`}
+              </div>
+              {note && <div className="text-[12px] font-bold" style={{ color: "#b45309" }}>{note}</div>}
+            </div>
+            <button
+              type="button"
+              onClick={doTrain}
+              disabled={training || (!dirty && trained)}
+              className="press-bounce rounded-2xl font-black text-[17px]"
+              style={{
+                padding: "16px 26px",
+                minWidth: 168,
+                background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#e4ddf3",
+                color: dirty || !trained || training ? "#fff" : "#9b93b5",
+                border: "none",
+                boxShadow: dirty || !trained ? "0 8px 22px -8px rgba(136,57,239,0.55)" : "none",
+              }}
+            >
+              {training ? "TRAINING…" : trained && !dirty ? "TRAINED ✓" : "⚡ TRAIN"}
+            </button>
           </div>
-          {classes.map((c) => {
-            const share = verdict?.shares[c.id] ?? 0;
-            const isBest = verdict?.classId === c.id;
-            return (
-              <div key={c.id} className="flex items-center gap-2">
-                <span className="text-[15px] w-7 text-center" aria-hidden>{c.emoji}</span>
-                <div className="flex-1" style={{ height: 16, background: "#f0edf9", borderRadius: 999 }}>
-                  <div style={{ width: `${Math.round(share * 100)}%`, height: 16, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
+
+          {/* The projection wall. */}
+          <div className="rounded-2xl p-3 flex flex-col gap-1.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>💭 {name} thinks…</span>
+              {lastInput && (
+                <span className="flex items-center gap-1.5">
+                  <span className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>looking at:</span>
+                  <PixelThumb pixels={lastInput} size={38} />
+                </span>
+              )}
+            </div>
+            {classes.map((c) => {
+              const share = verdict?.shares[c.id] ?? 0;
+              const isBest = verdict?.classId === c.id;
+              return (
+                <div key={c.id} className="flex items-center gap-2">
+                  <span className="text-[15px] w-7 text-center" aria-hidden>{c.emoji}</span>
+                  <div className="flex-1" style={{ height: 16, background: "#f0edf9", borderRadius: 999 }}>
+                    <div style={{ width: `${Math.round(share * 100)}%`, height: 16, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
+                  </div>
+                  <span className="text-[12px] font-black tabular-nums w-10 text-right" style={{ color: isBest ? "#8839ef" : "#9b93b5" }}>{verdict ? `${Math.round(share * 100)}%` : "—"}</span>
                 </div>
-                <span className="text-[12px] font-black tabular-nums w-10 text-right" style={{ color: isBest ? "#8839ef" : "#9b93b5" }}>{verdict ? `${Math.round(share * 100)}%` : "—"}</span>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
 
-        {tray && (
-          <div className="rounded-xl p-2.5 flex-1 min-h-0 flex flex-col" style={{ background: "#faf8ff", border: "1px solid #eee9f8" }}>
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
-              <div className="flex items-center gap-2">
-                {trayHistory.length > 0 && (
-                  <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>tries: {trayHistory.join(" → ")}</span>
-                )}
-                <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "7px 16px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
-                  {runningTray ? "Testing…" : "Run the tray →"}
-                </button>
+          {tray && (
+            <div className="rounded-2xl p-3 flex flex-col gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
+                <div className="flex items-center gap-2">
+                  {trayHistory.length > 0 && (
+                    <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>tries: {trayHistory.join(" → ")}</span>
+                  )}
+                  <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "8px 18px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
+                    {runningTray ? "Testing…" : "Run the tray →"}
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="flex-1 min-h-0 overflow-y-auto thin-scroll mt-2">
               {trayResults?.length ? (
                 <div className="flex flex-wrap items-start gap-2.5">
                   {trayResults.map((r) => {
@@ -719,8 +736,8 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                     );
                   })}
                   {!runningTray && trayResults.length === tray.cards.length && (
-                    <div className="self-center ml-auto text-right">
-                      <div className="text-[26px] font-black tabular-nums leading-none" style={{ color: "#38324f" }}>
+                    <div className="self-center ml-auto text-right pr-1">
+                      <div className="text-[30px] font-black tabular-nums leading-none" style={{ color: "#38324f" }}>
                         {trayResults.filter((r) => r.got === r.expected).length}/{tray.cards.length}
                       </div>
                       <div className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>right</div>
@@ -731,29 +748,30 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                 /* Not an empty box with a sentence in it. The tray's cards are
                  * shown face-up but dimmed BEFORE the run, so "cards it has
                  * never seen" is a thing the child can look at rather than a
-                 * claim — and the panel that was ~500px of nothing now previews
-                 * the test it is about to run. */
-                <div className="h-full flex flex-col items-center justify-center gap-3 px-4 text-center">
-                  <div className="flex flex-wrap items-center justify-center gap-2" style={{ maxWidth: 420 }}>
+                 * claim — and it previews the test it is about to run. */
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex flex-wrap items-center gap-2">
                     {tray.cards.map((c) => (
                       <div key={c.id} style={{ opacity: 0.4, filter: "grayscale(1)" }}>
                         <PixelThumb pixels={rasterize(c.doodle)} size={46} ring="#e6e0f4" />
                       </div>
                     ))}
                   </div>
-                  <span className="text-[12.5px] font-bold" style={{ color: "#9b93b5", maxWidth: 340, lineHeight: 1.45 }}>
+                  <span className="text-[12.5px] font-bold flex-1 min-w-[160px]" style={{ color: "#9b93b5", lineHeight: 1.45 }}>
                     {tray.cards.length} cards {name} has never seen.{" "}
                     {trained ? "Run the tray and watch what it does with them." : "Train it first, then run the tray."}
                   </span>
                 </div>
               )}
             </div>
-          </div>
-        )}
+          )}
 
-        {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} />}
-        <GateChecklist rows={gateRows} />
+          {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} />}
+        </div>
       </div>
+
+      <GateChecklist rows={gateRows} />
+    </div>
     </div>
   );
 }
