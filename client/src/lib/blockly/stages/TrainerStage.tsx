@@ -61,6 +61,10 @@ export type TrainerConfig = {
   /** nearest-memory count; L1 teaches k=1 ("closest memory wins") */
   k?: number;
   allowDraw?: boolean;
+  /** Injected by resolveTrainerConfig, never authored: this step's own
+   *  instruction. The bench has to say what THIS step wants; the generic
+   *  feed/train/test loop is not a task. */
+  goal?: string;
   /** Authored: bring this child's OWN drawings from an earlier step in. */
   carryDrawings?: boolean;
   /** Injected by resolveTrainerConfig, never authored: the actual doodles. */
@@ -420,8 +424,8 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
   /* ── layout ── */
   if (config.mode === "game") {
     return (
-      <div className="w-full h-full flex flex-col items-center gap-4 px-6 py-3" style={{ background: "#f3f0fb" }}>
-        {/* the belt centres in whatever height is left; the gates stay pinned */}
+      <div className="w-full h-full flex flex-col items-center gap-3 px-6 py-3 overflow-y-auto thin-scroll" style={{ background: "#f3f0fb" }}>
+        <div className="w-full" style={{ maxWidth: 760 }}><TaskStrip goal={config.goal} rows={gateRows} /></div>
         <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-5">
         {/* Say it out loud when the model on this belt was partly built by the
             child. Carrying their cards silently is the same as not carrying
@@ -517,7 +521,6 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
           </div>
         </div>
         </div>
-        <GateChecklist rows={gateRows} />
       </div>
     );
   }
@@ -534,31 +537,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
     <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f3f0fb" }}>
     <div className="flex flex-col gap-3 p-3 mx-auto" style={{ maxWidth: 1200 }}>
 
-      {/* ── THE LOOP — the module's spine, one line across the top. It used to
-              be a vertical list wedged under the lever; across the width it
-              reads like the progress bar it actually is. ───────────────── */}
-      <div className="rounded-2xl px-3 py-2 flex items-center gap-1.5 flex-wrap" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-        {[
-          // Step 1 only lights when there is something to feed: a seeded bench
-          // (steps 5, 6, 8) ships no crate, and a lit "feed it" there sends the
-          // child hunting for a control that does not exist. Nor while the
-          // crate is shut for the flop — same dead instruction, different place.
-          hasCrate
-            ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
-            : { n: 1, label: "Examples are already in the buckets", on: false },
-          { n: 2, label: "Pull TRAIN", on: dirty || !trained },
-          { n: 3, label: "Test what it learned", on: trained && !dirty },
-        ].map((r, i) => (
-          <div key={r.n} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden style={{ color: "#ddd4f0", fontWeight: 900 }}>·</span>}
-            <span
-              className="grid place-items-center rounded-full text-[12px] font-black"
-              style={{ width: 23, height: 23, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
-            >{r.n}</span>
-            <span className="text-[12.5px] font-bold" style={{ color: r.on ? "#38324f" : "#9b93b5" }}>{r.label}</span>
-          </div>
-        ))}
-      </div>
+      <TaskStrip goal={config.goal} rows={gateRows} />
 
       <div className="flex items-start gap-3 flex-wrap">
 
@@ -664,6 +643,35 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                       : `${name} is trained and ready.`}
               </div>
               {note && <div className="text-[12px] font-bold" style={{ color: "#b45309" }}>{note}</div>}
+              {/* The module's spine, small and secondary — it says where you are
+                  in the cycle, not what this step wants. The task strip above
+                  carries the job. */}
+              <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                {[
+                  // Step 1 tracks what is actually possible: a seeded bench
+                  // (steps 5, 6, 8) ships no crate, a drawing step wants
+                  // drawings rather than crate taps, and while the crate is
+                  // shut for the flop nothing can be fed at all. A lit "feed
+                  // it" in any of those sends the child hunting for a control
+                  // that is not there.
+                  gates.drawnPerClass
+                    ? { n: 1, label: "Draw your own, add them", on: classes.some((c) => drawnBy(c.id) < (gates.drawnPerClass ?? 0)) }
+                    : hasCrate
+                      ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
+                      : { n: 1, label: "Examples already in the buckets", on: false },
+                  { n: 2, label: "Pull TRAIN", on: dirty || !trained },
+                  { n: 3, label: "Test what it learned", on: trained && !dirty },
+                ].map((r, i) => (
+                  <span key={r.n} className="flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden style={{ color: "#ddd4f0", fontWeight: 900 }}>·</span>}
+                    <span
+                      className="grid place-items-center rounded-full text-[11px] font-black"
+                      style={{ width: 19, height: 19, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
+                    >{r.n}</span>
+                    <span className="text-[11.5px] font-bold" style={{ color: r.on ? "#38324f" : "#b3abcb" }}>{r.label}</span>
+                  </span>
+                ))}
+              </div>
             </div>
             <button
               type="button"
@@ -770,7 +778,6 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
         </div>
       </div>
 
-      <GateChecklist rows={gateRows} />
     </div>
     </div>
   );
@@ -802,17 +809,49 @@ function SuccessStrip({ line, onAdvance }: { line: string; onAdvance?: () => voi
   );
 }
 
-function GateChecklist({ rows }: { rows: { label: string; ok: boolean }[] }) {
-  if (!rows.length) return null;
+/** THE JOB. The step's own instruction and what is still outstanding, in one
+ *  strip STUCK TO THE TOP of the bench.
+ *
+ *  Before this the bench opened with the generic feed → train → test loop and
+ *  put the gate list at the very bottom. Two things went wrong. On the drawing
+ *  step the loop reads "Examples are already in the buckets · Pull TRAIN ·
+ *  Test what it learned", which is not the job — the job is "draw 2 stars and
+ *  2 hearts" and it appeared only in the side rail, which a child working in
+ *  the middle of the screen is not reading. And the gate list, the one place
+ *  the bench states a goal, sat 881px down: measured at 1330x760 and 1330x620
+ *  it is below the fold, so on a laptop it is simply never seen. */
+function TaskStrip({ goal, rows }: { goal?: string; rows: { label: string; ok: boolean }[] }) {
+  const left = rows.filter((r) => !r.ok).length;
+  if (!goal && !rows.length) return null;
   return (
-    <div className="rounded-xl p-2 mt-auto" style={{ background: "#f7f5fd", border: "1px solid #eee9f8" }}>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {rows.map((g, i) => (
-          <span key={i} className="text-[12px] font-bold" style={{ color: g.ok ? "#1c7c3c" : "#6f688c" }}>
-            {g.ok ? "✅" : "⬜"} {g.label}
+    <div
+      className="rounded-2xl px-3.5 py-2.5 flex flex-col gap-2 sticky top-0 z-10"
+      style={{ background: "#ffffff", border: "1.5px solid #e6e0f4", boxShadow: "0 6px 16px -12px rgba(74,67,112,.5)" }}
+    >
+      {goal && (
+        <div className="flex items-start gap-2">
+          <span aria-hidden style={{ fontSize: 15, lineHeight: 1.3 }}>🎯</span>
+          <span className="text-[14px] font-extrabold" style={{ color: "#38324f", lineHeight: 1.4 }}>{goal}</span>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {rows.map((g, i) => (
+            <span
+              key={i}
+              className="text-[12px] font-bold rounded-full px-2.5 py-1"
+              style={{
+                color: g.ok ? "#1c7c3c" : "#6f688c",
+                background: g.ok ? "#eefaf0" : "#f5f2fc",
+                border: `1px solid ${g.ok ? "#c7e9cf" : "#e9e3f6"}`,
+              }}
+            >{g.ok ? "✅" : "⬜"} {g.label}</span>
+          ))}
+          <span className="text-[12px] font-black ml-auto" style={{ color: left ? "#8839ef" : "#1c7c3c" }}>
+            {left ? `${left} to go` : "all done"}
           </span>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -827,9 +866,11 @@ export function resolveTrainerConfig(
   config: TrainerConfig,
   characterSheet: Record<string, string> | undefined,
   saved?: { classId: string; b64: string }[],
+  goal?: string,
 ): TrainerConfig {
   const named = (characterSheet?.blipName ?? "").trim();
-  const out: TrainerConfig = named ? { ...config, blipName: named } : config;
+  let out: TrainerConfig = named ? { ...config, blipName: named } : config;
+  if (goal) out = { ...out, goal };
   if (!config?.carryDrawings || !saved?.length) return out;
   return { ...out, carriedDrawings: saved.map((d) => ({ classId: d.classId, pixels: unpackPixels(d.b64) })) };
 }
