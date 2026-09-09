@@ -36,6 +36,41 @@ teacher-key skill).
   word; no em-dashes in kid-facing copy; one correct option per question
   (zero on commit beats); teacherNote on every beat.
 
+## 0.1 Calibration — who is in the room (READ WITH `DESIGN.md` §A0)
+
+Module 7 is **class 66 of 150**. Every spec below is written for a child who
+has finished Logic and Steps, Variables and Events, **Debug It**, My First
+Website, **Making It Move (JavaScript)** and **Hello Python (typed by hand)**,
+and who has had **AI switched off or restricted for all 65 of those classes**.
+Three rules follow, and the first two are easy to get backwards:
+
+1. **Never pitch the coding down.** They write Python. Any contrast between
+   "a rule you wrote" and "a Blip you can only show" puts *their own code* on
+   screen, not blocks. Callbacks to loops, conditions and variables may
+   assume fluency.
+2. **Never assume the AI.** `example`, `training`, `test set`, `dataset`,
+   `accuracy`, `bias`, `confidence` and the word **AI** are all new. Each
+   lesson carries an **Earns these words** line: a word may be *used* only at
+   or after the lesson that earns it, and it is earned by doing then naming
+   (ANCHOR+NAME), never by definition first.
+3. **Their vocabulary is the shortcut.** They have written bug reports
+   (Module 3), so a data problem is a bug hunt in a new place, and the Ghost
+   Map is a bug report for a model. Use their words instead of inventing new
+   ones.
+
+**Maths ceiling: no percentages anywhere a child reads.** Percent is a Grade 6
+topic; Grades 3-5 work in fractions. Scores are fractions of the tray
+(`10/12`); the confidence wall is a bar plus plain words — **very close /
+close / not close** (`engine.matchWord`). Star thresholds below are fractions
+for the same reason. This is not cosmetic: L7's hook used to be
+"ROBOT — 93%", a number this cohort cannot read, in the module's single most
+important moment.
+
+**Class progression:** L1 runs on the crate's starter pair (**stars vs
+hearts**) because two classes is the smallest thing that can flop. The
+module's real three classes (**rocket / robot / donut**) arrive with the
+sticker drop in L2 and hold from there.
+
 ## 1. Founder-topic → lesson map
 
 | Founder bullet | Lesson(s) |
@@ -90,6 +125,8 @@ steps, 8–16 words, per the teacher-key skill).
 **Introduces:** `learning-from-examples` (+credits `ai-vs-rule-based`,
 `inference-vs-training`).
 
+**Earns these words:** *example* · *training* · *test* · *memory* · **AI**. AI is named at the reflect step, after they have done it, and lands against the 65 classes in which they typed every rule themselves. Nothing here may lean on prior AI knowledge: there is none.
+
 **Story:** A crate washes up behind the school. Inside: a blank hatchling
 bot with big projector eyes — and the child NAMES it. First discovery:
 there is no rule slot to type into. A Blip can ONLY be shown. The Hatch
@@ -111,7 +148,7 @@ crew's sticker drop is coming, full of shapes the Blip has never seen.
 | 10–12 | big-check · reflect · celebrate | teach | 5Q · "what did YOU do that block coding never needed?" · badge **Trainer** |
 
 **Forcing:** `minPerClass: 8` (the stage permits under-training so the flop
-is experienced, THEN gates); 3★ = scripted tray ≥90%. The `requireBlockType`
+is experienced, THEN gates); 3★ = scripted tray 6/6. The `requireBlockType`
 analog: the win is impossible without feeding examples — there is no rule to
 write.
 **Commit:** none.
@@ -126,6 +163,8 @@ work." · debug — "A junk example confuses the rule; remove it and retrain."
 ### L2 · `blip-l2-feed-it` — "Lesson 2 · Feed It Examples"
 
 **Introduces:** `training-data`.
+
+**Earns these words:** *dataset* · *label* · *class*. A dataset is named as the thing they have just built with their hands, not defined first. They already keep collections in Python, so "a collection where every item carries a name" is a bridge, not a new idea.
 
 **Story:** The crew's sticker drop opens for submissions and the bench is
 buried: the town draws **rockets, robots and donuts**. The Blip must learn
@@ -159,6 +198,8 @@ retrain."
 **Introduces:** `accuracy-testing` (+credits `inference-vs-training`,
 `embeddings-basics` as one WATCH beat).
 
+**Earns these words:** *accuracy*, always a fraction of the tray and never a percent · *the train-test loop*. The unplugged hand-scoring IS the definition.
+
 **Story:** First live shift on real submissions — but a Blip's head cannot
 be opened. Manual page 3: "NEVER TRUST A BRIGHT GUESS UNTESTED." The
 projection wall becomes a scoreboard; the child discovers the
@@ -177,7 +218,7 @@ train→test→improve loop and watches the accuracy line CLIMB — the founder'
 
 **Forcing:** tray locked until trained; `requireCycles: 3` (≥3 train→test
 points on the chart — you cannot pass without watching accuracy change);
-accuracy gate ≥10/12; 3★ = ≥90% within 5 cycles.
+accuracy gate ≥10/12; 3★ = ≥11/12 within 5 cycles (a fraction, never a percent).
 **Commit:** none (practice 3's predict-then-see is spoken; the wrong answer
 is not the lesson here).
 **Ships/accretes:** Model v1 + the accuracy-history chart; per-class results
@@ -193,6 +234,8 @@ tray shows which." · debug — "A stuck score means bad data, not more data."
 **Introduces:** `generalization`. *(The doubled half of founder bullet 3,
 and the whole-class Co-ML moment.)*
 
+**Earns these words:** *generalize* (child-facing: **new eyes**) · *test set*. Callback: Debug It taught them that a program can pass one input and fail another. Same idea; here the input is a drawing.
+
 **Story:** The Blip aced YOUR drawings all week. The drop is drawn by the
 whole town. Swap day at the bench: every trainer's pack rides another
 trainer's conveyor. The over-confident prediction, the real drop, the fix
@@ -206,12 +249,12 @@ mistakes hurt this much, what could someone do on PURPOSE?"
 | 4 | practice 1 | trainer | Theory opens with the **commitRecall** figure quoting their prediction against the real score; diagnoses which classes dropped; adds 4 varied examples per weak class; recovers |
 | 5 | practice 2 | trainer | Draws 3 deliberately-different-style examples per class; the **variety meter** (embedding distance from their own centroid — the real engine measuring real variety) must read "new enough" |
 | 6 | practice 3 | trainer | Final combined tray: own + crew cards |
-| 8 | debug | trainer | The memorizer set-piece: a model trained on 10 near-identical copies scores 100% on its own card, 3/12 on the crew tray; replace copies with varied examples |
+| 8 | debug | trainer | The memorizer set-piece: a model trained on 10 near-identical copies scores 12/12 on its own tray and 3/12 on the crew tray; replace copies with varied examples |
 | 9 | create | trainer | "Crew-Ready" Model v2: passes BOTH trays; saves v2 |
 
 **Forcing:** dual-tray gate (own ≥10/12 AND crew/partner ≥9/12) — the
 structural encoding of "never grade yourself on your own homework"; variety
-meter minimum on practice 2. 3★ = both trays ≥90%.
+meter minimum on practice 2. 3★ = own ≥11/12 AND crew ≥11/12.
 **Commit/recall:** first canonical use — almost everyone over-predicts, and
 the wrong answer IS the lesson.
 **Ships/accretes:** Model v2; the dataset gains its variety wing; per-class
@@ -225,6 +268,8 @@ debug — "A perfect self-score can hide a memorizer."
 ### L5 · `blip-l5-break-it` — "Lesson 5 · Break It on Purpose"
 
 **Introduces:** `garbage-in-garbage-out` (+credits `debugging`).
+
+**Earns these words:** *bad data* · *poison*. **Lean hard on Module 3.** They have written bug reports. Say it outright: in a Python bug you re-read the lines you typed; here there are no lines, so you re-read the cards you fed it. Same hunt, new place to look.
 
 **Story:** SlopWorks makes its move: overnight, junk and wrong-labeled cards
 slip into the submission crates. The Blip sorts wrong and does not know it.
@@ -257,6 +302,8 @@ poison." · practice 2 — "Junk examples blur every class at once." · debug �
 ### L6 · `blip-l6-unfair` — "Lesson 6 · The Unfair Machine"
 
 **Introduces:** `dataset-bias`.
+
+**Earns these words:** *balanced* · *unfair* · *bias*. Bias is named only after the census makes it visible, in counts they did themselves.
 
 **Story:** A crewmate's robot sticker keeps getting sorted as a rocket.
 Again. And again. The Blip is not mean — count the shelves: the curated Drop
@@ -296,20 +343,31 @@ counts." · debug — "Bias can hide in style, not just count."
 **Introduces:** `confidence-vs-correctness` (+credits
 `hallucination-mitigation`).
 
+**Earns these words:** *confidence* (child-facing: **how close the bar reads**) · *ghost*. The bar is the module's only confidence language; there is no percentage in it anywhere.
+
 **Story:** Night before Drop Day week. A SlopWorks flyer blows onto the
-conveyor — something the Blip never learned. Its eyes blaze: **"ROBOT —
-93%."** Bright. Sharp. Wrong. Manual page 7: "BEWARE THE GHOST. IT SHINES
-BRIGHTEST WHERE IT KNOWS LEAST." A classifier must always answer from its
-classes; brightness is not truth. Then the fix that never fully fixes: teach
+conveyor — something the Blip never learned. Its eyes blaze and the wall
+fills right to the end: **"ROBOT — very close."** Full bar. Dead wrong.
+Manual page 7: "BEWARE THE GHOST. IT SHINES BRIGHTEST WHERE IT KNOWS LEAST."
+A classifier must always answer from its classes; a full bar is not truth.
+
+*The hook is a FULL BAR, not a number.* It was "ROBOT — 93%", which asks an
+8-year-old to read a percentage in the module's most important moment. The
+words version is also the better lesson: they have spent L3-L6 learning that
+a long bar means "very close to something I know", so a long bar on a thing
+the Blip has never seen is a contradiction they can feel. The ghost card is
+authored to sit genuinely close to a robot in the model's memory and proven
+by `eval-trainer`, exactly like L1's wobbly star. Nothing is faked to make
+the bar long. Then the fix that never fully fixes: teach
 the Blip a way to say "something else," and learn that the check never
 retires.
 
 | # | step | stage | min | The child… |
 |---|---|---|---|---|
-| 1 | story | teach | 2 | The flyer; the 93% ghost; naming it |
+| 1 | story | teach | 2 | The flyer; the full-bar ghost; naming it |
 | 2 | unplugged | teach | 6 | "The Always-Answer Game": the answerer may ONLY say rocket, robot or donut to ANY question ("What's your favourite food?" — "Donut!"). Round 2 adds a fourth allowed answer: "something else" — the fix, felt physically |
-| 3 | guided (introduces) | trainer | 8 | **Commit beat** (the module's canonical): "You will show your Blip your shoe. It was never trained on shoes. What will it do?" — options: says I-don't-know / guesses one of its classes anyway / shows an error / asks for help; NO correct option → runs the curated ghost card (author-proven high-confidence ghost) → next beat's **commitRecall**: "You predicted: '…'. Its eyes said ROBOT 93%." → names the ghost |
-| 4 | practice 1 | trainer | 4 | Ghost hunt: 6 bait cards; journals each (input, guess, confidence, right or wrong) — the wall cannot be dismissed unmarked |
+| 3 | guided (introduces) | trainer | 8 | **Commit beat** (the module's canonical): "You will show your Blip your shoe. It was never trained on shoes. What will it do?" — options: says I-don't-know / guesses one of its classes anyway / shows an error / asks for help; NO correct option → runs the curated ghost card (author-proven high-confidence ghost) → next beat's **commitRecall**: "You predicted: '…'. Its eyes said ROBOT, very close." → names the ghost |
+| 4 | practice 1 | trainer | 4 | Ghost hunt: 6 bait cards; journals each (input, guess, how close the bar read, right or wrong) — the wall cannot be dismissed unmarked |
 | 5 | practice 2 | trainer | 4 | Builds the **Something Else** class: ≥10 varied junk examples (the real Teachable-Machine background-class practice) |
 | 6 | practice 3 | trainer | 3 | Re-runs the bait tray: ghost count drops but does NOT hit zero — a boundary card still ghosts; the check habit is forever |
 | 7 | quick-check | teach | 3 | 3Q |
@@ -338,6 +396,8 @@ classes."
 ### L8 · `blip-l8-ghost-map` — "Lesson 8 · The Ghost Map"
 
 **Introduces:** `error-analysis` (+credits `evaluation-metrics`).
+
+**Earns these words:** *confusion pair* · *error analysis* (child-facing: **the map of where it gets confused**). **The Ghost Map IS a bug report** — the artefact they first wrote in Debug It, now for a model instead of a program. Name that link out loud; it is the strongest thing they bring.
 
 **Story:** Drop Day eve. The stand is built; SlopWorks' booth glitters
 emptily across the street. The Hatch Manual, page 8: "NO DROP SHIPS WITHOUT
@@ -372,6 +432,8 @@ debug — "A perfect score usually means you tested on training data."
 
 **Introduces:** nothing new — synthesis; `conceptIds` = all eight
 `ml-basics` entries.
+
+**Earns these words:** none new. L9 is where every word above has to come out of the child's own mouth, to an audience, unprompted.
 
 **Story:** Doors open. Family and classmates at the stand; the Blip on the
 big wall; SlopWorks' booth silent across the street. The child runs the
@@ -430,4 +492,13 @@ Per lesson, inherited from the tiny playbook + eval gates:
       `eval-trainer.mjs` before ship.
 - [ ] Onboarding slides (`blip-lN-slides.ts`) + `getOnboarding()` branch +
       concept chips mirroring tracked concepts.
+- [ ] **No percentage anywhere a child reads.** Scores are fractions of the
+      tray; confidence is a bar plus `engine.matchWord` ("very close" /
+      "close" / "not close"). Percent is Grade 6; this is Grades 3-5.
+- [ ] **Vocabulary ladder respected** (§0.1): every AI word on screen is at
+      or after the lesson that earns it, and nothing assumes prior AI —
+      it has been off or restricted for all 65 preceding classes.
+- [ ] **Coding pitched at class 66.** Any "a rule you wrote" contrast shows
+      their own Python or JavaScript, never blocks; callbacks to Debug It,
+      loops, conditions and variables may assume fluency.
 - [ ] `pnpm validate:lessons` + `pnpm check:teacher-key` + eval-lesson green.
