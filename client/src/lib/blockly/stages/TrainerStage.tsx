@@ -353,9 +353,15 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
     () => (beltCard && trained ? classify(examples, classOrder, rasterize(beltCard.doodle), k) : null),
     [beltCard, trained, examples, classOrder, k],
   );
+  // Every card the belt has already handled: which bin it went into and
+  // whether that was right. The shift is a SHIFT — the child should be able to
+  // see the pile they built, not just a counter.
+  const [beltLog, setBeltLog] = useState<{ cardId: string; got: string; ok: boolean; pixels: Float32Array }[]>([]);
   const beltNext = () => {
     if (!beltCard || !beltVerdict) return;
-    if (beltVerdict.classId === beltCard.classId) setBeltScore((s) => s + 1);
+    const ok = beltVerdict.classId === beltCard.classId;
+    if (ok) setBeltScore((s) => s + 1);
+    setBeltLog((l) => [...l, { cardId: beltCard.id, got: beltVerdict.classId, ok, pixels: rasterize(beltCard.doodle) }]);
     if (beltIdx + 1 >= beltCards.length) setBeltDone(true);
     else setBeltIdx((i) => i + 1);
   };
@@ -363,10 +369,18 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
   /* gates → win */
   const trayBest = trayHistory.length ? Math.max(...trayHistory) : null;
   const failedOnce = trayHistory.some((h) => h < (gates.trayMin ?? 0));
+  // The flop step teaches "one example is not enough", which only lands if the
+  // child SEES one example fail. That gate reads history, so feeding first
+  // makes it unreachable — 8 per class scores full marks and there is no undo
+  // on the bench. So the crate stays shut until the tray has run once. The
+  // escape hatch matters: if the child empties the buckets they can no longer
+  // train or test, so the crate re-opens rather than trapping them.
+  const crateLocked = !!gates.requireFailFirst && trayHistory.length === 0 && examples.length > 0;
+  const hasCrate = !!crate && crateLeft.length > 0;
   const gateRows: { label: string; ok: boolean }[] = [];
   if (gates.minPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
   if (gates.drawnPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
-  if (gates.requireFailFirst) gateRows.push({ label: "See the flop (run the tray before feeding more)", ok: failedOnce });
+  if (gates.requireFailFirst) gateRows.push({ label: failedOnce ? "You saw what one card does" : "Run the tray first, see what ONE card can do", ok: failedOnce });
   if (gates.trayMin && tray) gateRows.push({ label: `Test tray: ${trayBest ?? 0}/${tray.cards.length} right (need ${gates.trayMin})`, ok: (trayBest ?? 0) >= gates.trayMin });
   if (gates.cleanupTagged) {
     const left = examples.filter((e) => e.tag).length;
@@ -430,6 +444,56 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
             {beltVerdict ? `${name} says ${classes.find((c) => c.id === beltVerdict.classId)?.emoji ?? "?"} — next card →` : "Start the belt →"}
           </button>
         )}
+
+        {/* THE BELT, drawn. The step's story is "six cards ride the belt", and
+            without the track that was one card centred in a half-empty panel.
+            Slots show the run at a glance: done, on the reader now, still to
+            come — and the bins below fill with what the Blip decided, so the
+            child watches their own model do a shift. */}
+        <div className="flex flex-col items-center gap-2 w-full" style={{ maxWidth: 620 }}>
+          <div className="w-full rounded-2xl px-3 py-2.5 flex items-center justify-center gap-2" style={{ background: "#ece7f8", border: "1.5px solid #ddd4f0" }}>
+            {beltCards.map((c, i) => {
+              const done = i < beltIdx || (beltDone && i === beltIdx);
+              const now = !beltDone && i === beltIdx;
+              const rec = beltLog[i];
+              return (
+                <div
+                  key={c.id}
+                  title={done ? (rec?.ok ? "sorted right" : "sorted wrong") : now ? "on the reader now" : "still to come"}
+                  style={{
+                    width: 40, height: 40, borderRadius: 9, display: "grid", placeItems: "center",
+                    background: done ? (rec?.ok ? "#eefaf0" : "#fdf3f3") : "#fff",
+                    border: `2px solid ${now ? "#8839ef" : done ? (rec?.ok ? "#7fd292" : "#f3a1a1") : "#ddd4f0"}`,
+                    transform: now ? "translateY(-6px) scale(1.12)" : "none",
+                    boxShadow: now ? "0 8px 16px -8px rgba(136,57,239,.75)" : "none",
+                    transition: "transform 200ms ease",
+                    fontSize: 15, fontWeight: 900, color: "#9b93b5",
+                  }}
+                >
+                  {done ? (rec?.ok ? "✓" : "✗") : now ? "👁️" : i + 1}
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex items-start justify-center gap-3 w-full">
+            {classes.map((c) => {
+              const mine = beltLog.filter((r) => r.got === c.id);
+              return (
+                <div key={c.id} className="flex-1 rounded-2xl px-2.5 py-2" style={{ background: "#fff", border: "1.5px solid #e6e0f4", minHeight: 74 }}>
+                  <div className="flex items-center justify-between mb-1.5 px-0.5">
+                    <span className="text-[12.5px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label} bin</span>
+                    <span className="text-[12px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{mine.length}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {mine.length === 0
+                      ? <span className="text-[11.5px] font-bold px-0.5" style={{ color: "#b3abcb" }}>empty</span>
+                      : mine.map((r) => <PixelThumb key={r.cardId} pixels={r.pixels} size={34} ring={r.ok ? "#7fd292" : "#f3a1a1"} />)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
         </div>
         <GateChecklist rows={gateRows} />
       </div>
@@ -465,12 +529,22 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
           </div>
         ))}
         {crate && crateLeft.length > 0 && (
-          <div className="rounded-2xl p-2.5" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
-            <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: "#8a6a2f" }}>📦 Tap a card to feed it</div>
+          <div className="rounded-2xl p-2.5" style={{ background: crateLocked ? "#f4f1fb" : "#fff8ec", border: `1.5px dashed ${crateLocked ? "#d9d0ee" : "#ecd9b0"}` }}>
+            <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: crateLocked ? "#8a83a8" : "#8a6a2f" }}>
+              {crateLocked ? "🔒 Crate shut. Test it first." : "📦 Tap a card to feed it"}
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {crateLeft.map((card) => (
-                <button key={card.id} type="button" onClick={() => feedCard(card.id)} className="press-bounce" style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label="feed card">
-                  <PixelThumb pixels={rasterize(card.doodle)} size={48} ring="#ecd9b0" />
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => feedCard(card.id)}
+                  disabled={crateLocked}
+                  className={crateLocked ? undefined : "press-bounce"}
+                  style={{ background: "none", border: "none", padding: 0, cursor: crateLocked ? "not-allowed" : "pointer", opacity: crateLocked ? 0.4 : 1 }}
+                  aria-label="feed card"
+                >
+                  <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={crateLocked ? "#ded6f0" : "#ecd9b0"} />
                 </button>
               ))}
             </div>
@@ -484,11 +558,15 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
       <div className="flex flex-col items-center gap-2.5 min-h-0 overflow-y-auto thin-scroll" style={{ width: 244, flexShrink: 0 }}>
         <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
         <div className="text-[12.5px] font-bold text-center px-1" style={{ color: trained ? "#6f688c" : "#8839ef", minHeight: 32 }}>
-          {!trained
-            ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
-            : dirty
-              ? "New examples in the buckets — pull TRAIN again."
-              : `${name} is trained and ready.`}
+          {crateLocked
+            ? `Pull TRAIN, then run the tray. See what ONE card can do.`
+            : !trained
+              ? hasCrate
+                ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
+                : `${name} knows NOTHING yet. Pull TRAIN to teach it.`
+              : dirty
+                ? "New examples in the buckets. Pull TRAIN again."
+                : `${name} is trained and ready.`}
         </div>
         <button
           type="button"
@@ -511,7 +589,15 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
             without an adult having to say it. */}
         <div className="w-full rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
           {[
-            { n: 1, label: "Feed it examples", on: !trained || dirty },
+            // Row 1 only lights when there is actually something to feed: a
+            // seeded bench (steps 5, 6, 8) ships no crate, and a lit "feed it"
+            // there sends the child hunting for a control that does not exist.
+            // ...and it does not light while the crate is shut for the flop:
+            // "1 Feed it examples" glowing next to a locked crate is the same
+            // dead instruction in a different place.
+            hasCrate
+              ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
+              : { n: 1, label: "Examples are already in the buckets", on: false },
             { n: 2, label: "Pull TRAIN", on: dirty || !trained },
             { n: 3, label: "Test what it learned", on: trained && !dirty },
           ].map((r) => (

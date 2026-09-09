@@ -632,8 +632,14 @@ export function SproutSidebar({
             const jobsDone = jobs.filter((t) => won.has(t.id)).length;
             const cheering = won.has(currentTask.id);
             return (
+              // The Blip card is SIZED TO ITS CONTENT and the step list fills
+              // the rest. Stretched to h-full it left ~450px of empty gradient
+              // under the character on a 900px screen — the rail is the panel a
+              // child looks at between every step, so it has to carry the
+              // lesson, not just the mascot.
+              <div className="w-full h-full flex flex-col gap-2.5 min-h-0">
               <div
-                className="w-full h-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-4 px-6 text-center"
+                className="w-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-3 px-6 py-5 text-center shrink-0"
                 style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
               >
                 <style>{"@keyframes rail-blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-10px)}70%{transform:translateY(-3px)}}"}</style>
@@ -664,6 +670,10 @@ export function SproutSidebar({
                     The Eye · {jobsDone} of {jobs.length}
                   </div>
                 </div>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl p-2.5 space-y-2 thin-scroll" style={{ background: "#fff", border: "1.5px solid #ece7f8" }}>
+                {tocItems()}
+              </div>
               </div>
             );
           }

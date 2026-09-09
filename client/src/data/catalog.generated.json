@@ -1030,7 +1030,7 @@
       "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": null,
+      "thumbnail": "/tiny/blip/crate-found.webp",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "teacher-preview",
