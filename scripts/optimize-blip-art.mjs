@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+/**
+ * Make freshly generated lesson art shippable. Run after `pnpm art:blip --wire`:
+ *
+ *     pnpm art:optimize
+ *
+ * Two things are wrong with a raw fal download and both break the lesson:
+ *
+ *  1. WEIGHT. fal returns ~1.2-1.7 MB PNGs. The shipped story art is ~170 KB
+ *     JPEG (client/public/tiny/l3/*.jpg), so a raw PNG is ~9x too heavy to
+ *     commit into a bundle kids load over school wifi.
+ *
+ *  2. THE WEBP TWIN IS NOT OPTIONAL. Story beats render through OptImage
+ *     (client/src/components/shared/OptImage.tsx), which rewrites EVERY
+ *     root-relative path to a .webp <source>. Browsers pick that source by MIME
+ *     support, not availability, so a missing twin loads nothing and the beat
+ *     falls back to the grey "art goes here" placeholder. Every committed
+ *     raster under client/public needs its twin.
+ *
+ * So: downscale + convert PNG -> JPEG, drop the PNG, repoint the lesson at the
+ * .jpg, then write the .webp twins. Scoped to client/public/tiny/blip so it
+ * never touches art outside this module. Idempotent; safe to re-run.
+ */
+import { execFileSync } from "node:child_process";
+import { readdirSync, statSync, unlinkSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DIR = join(ROOT, "client", "public", "tiny", "blip");
+const PUBLIC_PREFIX = "/tiny/blip/";
+const LESSON = join(ROOT, "client", "src", "data", "projects", "blip-l1-hatch.json");
+const MAX_W = 1440;
+const JPEG_Q = 80;
+const WEBP_Q = 80;
+
+const kb = (p) => Math.round(statSync(p).size / 1024);
+function tryRun(cmd, args) {
+  try { execFileSync(cmd, args, { stdio: "pipe" }); return true; } catch { return false; }
+}
+
+/** PNG -> JPEG, longest edge capped at MAX_W. sips on macOS, Pillow anywhere else. */
+function toJpeg(src, dst) {
+  if (tryRun("sips", ["-Z", String(MAX_W), "-s", "format", "jpeg", "-s", "formatOptions", String(JPEG_Q), src, "--out", dst])) return "sips";
+  const py = `import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+w, h = im.size
+s = min(1, ${MAX_W} / max(w, h))
+if s < 1: im = im.resize((round(w * s), round(h * s)), Image.LANCZOS)
+im.save(sys.argv[2], "JPEG", quality=${JPEG_Q}, optimize=True)`;
+  if (tryRun("python3", ["-c", py, src, dst])) return "pillow";
+  return null;
+}
+
+/** The .webp twin OptImage will ask for. Same settings as scripts/gen-webp.py. */
+function toWebp(src, dst) {
+  const py = `import sys
+from PIL import Image
+Image.open(sys.argv[1]).save(sys.argv[2], "WEBP", quality=${WEBP_Q}, method=6)`;
+  return tryRun("python3", ["-c", py, src, dst]);
+}
+
+const PILLOW_HELP = "\nThis step needs Pillow:  pip3 install pillow\n";
+
+if (!existsSync(DIR)) {
+  console.error(`Nothing to optimize: ${DIR} does not exist. Run  pnpm art:blip --wire  first.`);
+  process.exit(1);
+}
+
+// ── 1. PNG -> JPEG ──────────────────────────────────────────────────────────
+let converted = 0, before = 0, after = 0;
+for (const f of readdirSync(DIR).filter((f) => f.toLowerCase().endsWith(".png")).sort()) {
+  const src = join(DIR, f);
+  const dst = src.replace(/\.png$/i, ".jpg");
+  const b = kb(src);
+  const how = toJpeg(src, dst);
+  if (!how) {
+    console.error("\nCould not convert PNG -> JPEG (no sips, no Pillow)." + PILLOW_HELP);
+    process.exit(1);
+  }
+  before += b; after += kb(dst);
+  unlinkSync(src);
+  converted++;
+  console.log(`  ${f}  ${b} KB -> ${kb(dst)} KB  (${how})`);
+}
+console.log(converted ? `\n${converted} converted: ${before} KB -> ${after} KB` : "\nNo PNGs left to convert.");
+
+// ── 2. Repoint the lesson's beats at the .jpg ───────────────────────────────
+if (converted) {
+  const lesson = JSON.parse(readFileSync(LESSON, "utf8"));
+  let n = 0;
+  for (const task of lesson.tasks ?? []) {
+    for (const beat of task.theory?.beats ?? []) {
+      if (typeof beat.image === "string" && beat.image.startsWith(PUBLIC_PREFIX) && /\.png$/i.test(beat.image)) {
+        beat.image = beat.image.replace(/\.png$/i, ".jpg");
+        n++;
+      }
+    }
+  }
+  if (n) {
+    writeFileSync(LESSON, JSON.stringify(lesson, null, 2) + "\n");
+    console.log(`${n} lesson beat(s) repointed to .jpg`);
+  }
+}
+
+// ── 3. The twins. Without these the <picture> source loads nothing. ─────────
+let twins = 0;
+for (const f of readdirSync(DIR).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort()) {
+  const src = join(DIR, f);
+  const dst = src.replace(/\.(jpe?g|png)$/i, ".webp");
+  if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
+  if (!toWebp(src, dst)) {
+    console.error(`\nCould not write the .webp twin for ${f}.` + PILLOW_HELP +
+      "The twin is REQUIRED: without it the beat shows the grey placeholder, not the art.\n");
+    process.exit(1);
+  }
+  twins++;
+  console.log(`  twin  ${f} -> ${f.replace(/\.(jpe?g|png)$/i, ".webp")}  ${kb(dst)} KB`);
+}
+console.log(twins ? `\n${twins} .webp twin(s) written.` : "\nAll .webp twins already up to date.");
+
+// ── 4. Every committed raster here must have a twin. Prove it. ──────────────
+const orphans = readdirSync(DIR)
+  .filter((f) => /\.(jpe?g|png)$/i.test(f))
+  .filter((f) => !existsSync(join(DIR, f.replace(/\.(jpe?g|png)$/i, ".webp"))));
+if (orphans.length) {
+  console.error(`\nFAIL: no .webp twin for ${orphans.join(", ")} — these would render as placeholders.`);
+  process.exit(1);
+}
+console.log("\nDone. Now run:  pnpm validate:lessons");

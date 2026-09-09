@@ -18,6 +18,7 @@
  *     cd class-lab
  *     pnpm art:blip           # generate the six images (key read from api/.env)
  *     pnpm art:blip --wire    # …and point the lesson beats at them
+ *     pnpm art:optimize       # REQUIRED: shrink to JPEG + write the .webp twins
  *
  * Cost: 6 images on nano-banana-pro. Re-running overwrites; delete a file and
  * re-run to redo just that one (existing files are skipped).
@@ -221,7 +222,7 @@ function wire() {
     n++;
   }
   writeFileSync(p, JSON.stringify(lesson, null, 2) + "\n");
-  console.log(`\n[wire] ${n} story beats now use the generated art. Run: pnpm validate:lessons`);
+  console.log(`\n[wire] ${n} story beats now use the generated art.`);
 }
 
 async function run() {
@@ -229,5 +230,9 @@ async function run() {
   for (const shot of SHOTS) await generate(shot);
   if (WIRE) wire();
   else console.log("\nDone. Re-run with --wire to point the lesson beats at these files.");
+  // A raw fal PNG is ~9x too heavy to ship AND has no .webp twin, so OptImage
+  // would render the grey placeholder instead of the art. Never commit this
+  // directory without running the optimizer.
+  console.log("\nNEXT (required before committing):\n  pnpm art:optimize      # PNG -> JPEG + the .webp twins\n  pnpm validate:lessons");
 }
 run().catch((e) => { console.error("\n[gen] failed:", e); process.exit(1); });

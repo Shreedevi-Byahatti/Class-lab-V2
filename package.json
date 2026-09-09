@@ -12,7 +12,8 @@
     "validate:lessons": "node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
     "check:teacher-key": "node scripts/teacher-key-check.mjs",
     "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts",
-    "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts"
+    "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
+    "art:optimize": "node scripts/optimize-blip-art.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"
