@@ -592,11 +592,128 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
+/* ── blip-blorp-game (AI Studio M7 L1, step 2 unplugged) ──────────────────
+ *  The unplugged step used to be a screen of prose telling a teacher to run a
+ *  card game, and hand them nothing to run it with — 5 of the lesson's 45
+ *  minutes with no materials. There is no print support anywhere in the client
+ *  (checked), so the cards are dealt HERE and the pair shares one device.
+ *
+ *  The game is the whole module in ninety seconds. Child A picks a secret rule
+ *  and sorts eight cards into two piles IN SILENCE. Child B (Blorp) then sorts
+ *  three cards nobody has seen, from the piles alone. Child A marks them. That
+ *  is examples in, rule out, with no machine involved — and it is the thing
+ *  the bench does for the rest of the lesson.
+ *
+ *  The cards carry several attributes on purpose (alive / wheels / food / sky),
+ *  so the rule is the CHILD'S to choose and Blorp genuinely has to infer it. A
+ *  single-attribute deck would give the answer away and teach nothing. */
+const BLORP_DECK = ["🍎", "🐟", "🚗", "⭐", "🍌", "🐦", "🚲", "🌙"];
+const BLORP_FRESH = ["🍇", "🐝", "🛹"];
+
+function BlorpGamePanel({ onDone }: { onDone: () => void }) {
+  const [phase, setPhase] = useState<"sort" | "guess" | "done">("sort");
+  const [piles, setPiles] = useState<Record<string, "L" | "R">>({});
+  const [guesses, setGuesses] = useState<Record<string, "L" | "R">>({});
+  const [marks, setMarks] = useState<Record<string, boolean>>({});
+  const doneRef = useRef(false);
+  const sorted = BLORP_DECK.filter((c) => piles[c]);
+  const guessed = BLORP_FRESH.filter((c) => guesses[c]);
+  const marked = BLORP_FRESH.filter((c) => marks[c] !== undefined);
+  const right = BLORP_FRESH.filter((c) => marks[c]).length;
+
+  const Pile = ({ side, label }: { side: "L" | "R"; label: string }) => (
+    <div className="flex-1 rounded-xl p-2" style={{ background: "#f5f2fc", border: "2px dashed #cfc4ea", minHeight: 84 }}>
+      <div className="text-[11px] font-black mb-1" style={{ color: "#8a83a8" }}>{label}</div>
+      <div className="flex flex-wrap gap-1">
+        {BLORP_DECK.filter((c) => piles[c] === side).map((c) => <span key={c} style={{ fontSize: 26 }}>{c}</span>)}
+        {BLORP_FRESH.filter((c) => guesses[c] === side).map((c) => (
+          <span key={c} style={{ fontSize: 26, opacity: marks[c] === undefined ? 1 : marks[c] ? 1 : 0.35 }}>{c}</span>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col items-center gap-3" style={{ width: 500 }}>
+      <style>{LI_KEYFRAMES}</style>
+      <div className="text-[14px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
+        {phase === "sort"
+          ? "Trainer: pick a secret rule and sort all 8. No talking!"
+          : phase === "guess"
+            ? "Blorp: sort these 3 using ONLY the piles."
+            : `Blorp got ${right} of 3 from your examples alone.`}
+      </div>
+
+      <div className="flex gap-2 w-full">
+        <Pile side="L" label="PILE 1" />
+        <Pile side="R" label="PILE 2" />
+      </div>
+
+      {phase === "sort" && (
+        <>
+          <div className="flex flex-wrap justify-center gap-1.5">
+            {BLORP_DECK.filter((c) => !piles[c]).map((c) => (
+              <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
+                <span style={{ fontSize: 24 }}>{c}</span>
+                <button type="button" onClick={() => setPiles((p) => ({ ...p, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`put ${c} in pile 1`}>1</button>
+                <button type="button" onClick={() => setPiles((p) => ({ ...p, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`put ${c} in pile 2`}>2</button>
+              </span>
+            ))}
+          </div>
+          <button type="button" disabled={sorted.length < BLORP_DECK.length} onClick={() => setPhase("guess")} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none", opacity: sorted.length < BLORP_DECK.length ? 0.45 : 1 }}>
+            {sorted.length < BLORP_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Now swap seats →"}
+          </button>
+        </>
+      )}
+
+      {phase === "guess" && (
+        <>
+          <div className="flex flex-wrap justify-center gap-1.5">
+            {BLORP_FRESH.filter((c) => !guesses[c]).map((c) => (
+              <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
+                <span style={{ fontSize: 24 }}>{c}</span>
+                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Blorp puts ${c} in pile 1`}>1</button>
+                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Blorp puts ${c} in pile 2`}>2</button>
+              </span>
+            ))}
+          </div>
+          {guessed.length === BLORP_FRESH.length && (
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="text-[12.5px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>Trainer: was Blorp right?</div>
+              <div className="flex gap-2">
+                {BLORP_FRESH.map((c) => (
+                  <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
+                    <span style={{ fontSize: 22 }}>{c}</span>
+                    <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: true }))} className="press-bounce rounded text-[12px]" style={{ padding: "2px 6px", background: marks[c] === true ? "#1c7c3c" : "#eef7f0", color: marks[c] === true ? "#fff" : "#1c7c3c", border: "none" }} aria-label={`${c} correct`}>✓</button>
+                    <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: false }))} className="press-bounce rounded text-[12px]" style={{ padding: "2px 6px", background: marks[c] === false ? "#c02626" : "#fdf3f3", color: marks[c] === false ? "#fff" : "#c02626", border: "none" }} aria-label={`${c} wrong`}>✗</button>
+                  </span>
+                ))}
+              </div>
+              {marked.length === BLORP_FRESH.length && (
+                <button type="button" onClick={() => { setPhase("done"); if (!doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 700); } }} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none" }}>
+                  See what happened →
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {phase === "done" && (
+        <StatusPill tone={right >= 2 ? "good" : "idle"}>
+          Nobody said the rule out loud. Blorp worked it out from your examples.
+        </StatusPill>
+      )}
+    </div>
+  );
+}
+
 /** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
 export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> = {
   "blip-first-train": BlipFirstTrainPanel,
+  "blip-blorp-game": BlorpGamePanel,
   "shootout-pick-lane": PickLanePanel,
   "shootout-whistle": WhistlePanel,
   "shootout-read-jump": ReadJumpPanel,

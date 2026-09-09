@@ -106,18 +106,10 @@
             "imageDescription": "Two children at a classroom table sorting hand-drawn picture cards into two neat piles, mid-game, no speaking. Mood: a game that teaches without words."
           },
           {
-            "type": "unplugged",
-            "explainer": {
-              "term": "Play it: three moves 🎴",
-              "text": "One of you is Blorp. Blorp knows no words at all.",
-              "points": [
-                "1. Sort 8 cards into two piles while Blorp watches. No talking.",
-                "2. Hand Blorp 3 NEW cards. Blorp sorts them alone.",
-                "3. Swap seats and play again."
-              ]
-            },
-            "say": "Here is how you play. One of you is Blorp, who knows no words at all. Sort eight cards into two piles while Blorp watches, with no talking. Then hand Blorp three new cards to sort alone. Then swap and play again.",
-            "teacherNote": "Any two-pile split works: big and small, round and pointy, one colour and another. Insist on silence, that is the whole point. The three fresh cards at the end are the test, not the sorting."
+            "type": "demo",
+            "interaction": "blip-blorp-game",
+            "say": "One of you is the Trainer and one is Blorp. Trainer, pick a secret rule in your head and sort all eight cards into two piles, with no talking at all. Then Blorp sorts three cards nobody has seen, using only your piles. Then swap seats and play it again.",
+            "teacherNote": "Silence is the whole point, so police it. Any rule works: alive or not, has wheels or not, food or not. The three fresh cards at the end are the test, not the sorting. Play it twice so both children are Blorp once."
           },
           {
             "type": "unplugged",
