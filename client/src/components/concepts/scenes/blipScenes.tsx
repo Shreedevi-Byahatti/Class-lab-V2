@@ -4,13 +4,34 @@ import { BeatCaptionContext } from "./tinyScenes";
 /**
  * AI Studio · Module 7 "The Hatch" — beat scenes for blip-l1-hatch.
  *
- * Same house style as the Tiny scenes (clean emoji + CSS in a 4:3 cabinet, no
- * asset files, no pixel art): each renders BIG on a teach beat and takes its
- * caption from the lesson JSON. The one thing drawn rather than borrowed is
- * the Blip itself — it is the module's character and has to match the training
- * bench and the rail exactly, or the child meets three different robots.
+ * TWO KINDS OF SCENE, and they do NOT look alike. This is the shipped Tiny
+ * convention, not a preference:
+ *
+ *  • STORY / PLACE  → <Frame>: a tinted 4:3 cabinet IS the room the beat happens
+ *    in (tinyScenes EmptyNest, Meadow, CatShadow). Only for beats with no real
+ *    art yet; a wired story beat renders a photo instead and never reaches here.
+ *
+ *  • TEACH  → NO frame. The scene fills the stage: a 20px headline with one
+ *    coloured signal word, then the graphic, then a 14px sentence in #475569
+ *    (tinyScenes dec-ifelse:1480, recap-command:1757). A tinted cabinet around
+ *    a teach diagram reads as an empty panel with a small picture in it — the
+ *    box that has no business on a lesson slide.
+ *
+ * And the teach graphic is a PICTURE OF THE REAL UI THE CHILD TOUCHES. Tiny's
+ * concept slides draw the actual Blockly blocks in the actual block colours, so
+ * the slide and the workspace are obviously the same thing. Ours draw the
+ * actual trainer bench — its bucket cards, its crate, its TRAIN lever, its tray
+ * — in the TrainerStage palette (#8839ef train, #e6e0f4 card ring, #fff8ec
+ * crate, #38324f ink). Never a pseudo-code listing: a Grade 3 child reads the
+ * blocks, not `if star -> put left`.
+ *
+ * The Blip itself is drawn rather than borrowed — it is the module's character
+ * and must match the training bench and the rail exactly, or the child meets
+ * three different robots.
  */
 
+/** STORY beats only — the tinted cabinet is the place. Never wrap a teach
+ *  scene in this; use <Teach> below. */
 const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = "#f3f0fb" }) => (
   <div
     style={{
@@ -82,6 +103,76 @@ const Card: React.FC<{ glyph: string; tilt?: number; ring?: string; size?: numbe
   }}>{glyph}</div>
 );
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * TEACH scaffolding — the shipped shape of a concept slide (tinyScenes
+ * dec-ifelse:1480, recap-command:1757). Headline, graphic, sentence, no box.
+ * Authored at ~1.0; the beat stage scales the whole slide up to 1.6x, so
+ * these sizes are the same ones the Tiny scenes use, not smaller.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/** The slide body: fills the stage, never paints a background of its own. */
+const Teach: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    {children}
+  </div>
+);
+
+/** The headline. Prefers the beat's AUTHORED caption (lesson JSON stays the
+ *  source of truth for kid-facing words); `fallback` only covers a beat that
+ *  ships no caption. One **signal** word renders in the module purple. */
+const Head: React.FC<{ fallback: string }> = ({ fallback }) => {
+  const authored = React.useContext(BeatCaptionContext);
+  const text = authored && authored.trim() ? authored : fallback;
+  return <div className="text-center text-[20px] font-extrabold leading-snug">{renderCap(text)}</div>;
+};
+
+/** The sentence under the graphic — the one place a full explanation belongs. */
+const Line: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>{children}</div>
+);
+
+/** A BlockLab block, in BlockLab's own colours — the child has dragged these.
+ *  Same chip the Tiny concept slides draw (tinyScenes:1483-1487). */
+const Block: React.FC<{ bg: string; indent?: boolean; head?: boolean; children: React.ReactNode }> = ({ bg, indent, head, children }) => (
+  <span
+    className="rounded text-white font-extrabold self-start"
+    style={{ background: bg, fontSize: head ? 12 : 11, padding: head ? "4px 12px" : "3px 12px", marginLeft: indent ? 12 : 0 }}
+  >{children}</span>
+);
+
+/** One class bucket off the training bench — same white card, same #e6e0f4
+ *  ring, same count chip as the Class Shelf (TrainerStage.tsx:444-447), so the
+ *  slide and the bench are visibly the same object. */
+const Bucket: React.FC<{ label: string; cards: { glyph: string; bad?: boolean }[]; dim?: boolean }> = ({ label, cards, dim }) => (
+  <div className="rounded-2xl p-2.5" style={{ background: "#fff", border: "1.5px solid #e6e0f4", opacity: dim ? 0.55 : 1 }}>
+    <div className="flex items-center justify-between gap-3 mb-1.5 px-0.5">
+      <span style={{ fontSize: 12, fontWeight: 800, color: "#38324f" }}>{label}</span>
+      <span className="rounded-full px-2 py-0.5" style={{ fontSize: 11, fontWeight: 900, color: "#6f688c", background: "#f3f0fb" }}>{cards.length}</span>
+    </div>
+    <div className="flex gap-1.5">
+      {cards.map((c, i) => (
+        <div key={i} style={{ position: "relative", animation: c.bad ? "blip-wobble 1.6s ease-in-out infinite" : undefined }}>
+          <Card glyph={c.glyph} size={38} ring={c.bad ? "#ef4444" : "#e6e0f4"} />
+          {c.bad && (
+            <span style={{ position: "absolute", top: -6, right: -6, width: 17, height: 17, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 11, fontWeight: 900, display: "grid", placeItems: "center" }}>!</span>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/** One labelled beat of the feed → train → test loop. The 64px band is what
+ *  keeps the three labels (and the arrows between them) on ONE baseline — the
+ *  chips are different heights, so centring the row alone drifts them. */
+const Stage: React.FC<{ label?: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="flex flex-col items-center gap-1.5">
+    <div style={{ height: 64, display: "grid", placeItems: "center" }}>{children}</div>
+    <span style={{ fontSize: 11.5, fontWeight: 800, color: "#475569", visibility: label ? undefined : "hidden" }}>{label ?? "."}</span>
+  </div>
+);
+const Arrow = () => <Stage><span style={{ fontSize: 17, color: "#b9aede", fontWeight: 900 }}>→</span></Stage>;
+
 /* ── 1 · the crate behind the school ───────────────────────────────────── */
 const BlipCrate = () => (
   <Frame bg="#e9e3f7">
@@ -110,21 +201,31 @@ const BlipWake = () => (
   </Frame>
 );
 
-/* ── 3 · the Hatch Manual, page one ────────────────────────────────────── */
+/* ── 3 · the Hatch Manual, page one (TEACH — the module's law) ──────────── */
+// The page is the object, so it gets a spine, a leaf behind it and a page
+// number rather than a border: a real thing on the desk, not a bordered box.
 const BlipManual = () => (
-  <Frame bg="#fdf6e6">
-    <div style={{
-      width: 232, padding: "16px 14px", background: "#fffdf6", border: "2px solid #e6d6ae",
-      borderRadius: 10, boxShadow: "0 10px 22px -10px rgba(120,90,30,.45)", transform: "rotate(-1.5deg)", textAlign: "center",
-    }}>
-      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".14em", color: "#b08b3a" }}>THE HATCH MANUAL · 1</div>
-      <div style={{ marginTop: 8, fontSize: 15, fontWeight: 900, color: "#5a4514", lineHeight: 1.35 }}>
-        FEED IT EXAMPLES.<br />IT EATS NOTHING ELSE.
+  <Teach>
+    <Head fallback="Page one: **feed it examples**." />
+    <div style={{ position: "relative" }}>
+      <div aria-hidden style={{ position: "absolute", inset: 0, background: "#f3e8cf", borderRadius: 8, transform: "rotate(2.6deg) translate(7px, 6px)" }} />
+      <div style={{
+        position: "relative", width: 262, padding: "13px 18px 18px",
+        background: "#fffdf6", borderRadius: 8, borderLeft: "5px solid #e0cda2",
+        transform: "rotate(-1.4deg)", boxShadow: "0 14px 28px -14px rgba(120,90,30,.6)",
+      }}>
+        <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: ".16em", color: "#b08b3a" }}>THE HATCH MANUAL</div>
+        <div style={{ height: 1, background: "#eadfc2", margin: "7px 0 10px" }} />
+        <div style={{ fontSize: 18, fontWeight: 900, color: "#5a4514", lineHeight: 1.22, letterSpacing: "-.01em" }}>
+          FEED IT<br />EXAMPLES.
+        </div>
+        <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 800, color: "#8a6a2f" }}>It eats nothing else.</div>
+        {[0, 1, 2].map((i) => <div key={i} aria-hidden style={{ height: 1, background: "#f2e9d4", marginTop: i ? 8 : 13 }} />)}
+        <div style={{ position: "absolute", bottom: 5, right: 11, fontSize: 9, fontWeight: 800, color: "#cdbb8e" }}>1</div>
       </div>
-      <div style={{ marginTop: 8, fontSize: 20 }}>🍽️</div>
     </div>
-    <Cap color="#8a6a2f">Page one is the only rule.</Cap>
-  </Frame>
+    <Line>You cannot tell your Blip a rule. Every single thing it will ever know, you have to show it.</Line>
+  </Teach>
 );
 
 /* ── 4 · teach Blorp with cards, no words ──────────────────────────────── */
@@ -145,64 +246,85 @@ const BlipBlorp = () => (
   </Frame>
 );
 
-/* ── 5 · a program has a rule slot, a Blip does not ────────────────────── */
+/* ── 5 · a program has a rule slot, a Blip does not (TEACH) ─────────────── */
+// The left half is REAL BlockLab blocks in BlockLab's colours — this class has
+// dragged these, so the comparison lands on something they already own. A
+// pseudo-code listing would not: an 8-year-old reads blocks, not syntax.
 const BlipNoSlot = () => (
-  <Frame bg="#f1eefb">
-    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      <div style={{ textAlign: "center" }}>
-        <div style={{ width: 96, padding: "10px 8px", background: "#fff", border: "2px solid #cfd6e6", borderRadius: 12, fontSize: 10.5, fontWeight: 800, color: "#5b6478", lineHeight: 1.5, textAlign: "left" }}>
-          <div>if star →</div><div style={{ paddingLeft: 8 }}>put left</div><div>else →</div><div style={{ paddingLeft: 8 }}>put right</div>
+  <Teach>
+    <Head fallback="Nowhere to type a rule. Only **show** it." />
+    <div className="flex items-center gap-5">
+      <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
+          <Block bg="#ec4899" head>❓ IF ⭐ star</Block>
+          <Block bg="#4EA1FF" indent>⬅️ put it left</Block>
+          <Block bg="#ec4899" head>ELSE</Block>
+          <Block bg="#4EA1FF" indent>➡️ put it right</Block>
         </div>
-        <div style={{ marginTop: 6, fontSize: 11, fontWeight: 800, color: "#8a93a8" }}>a program</div>
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#64748b" }}>blocks YOU wrote</span>
       </div>
-      <div style={{ fontSize: 20, color: "#b9aede", fontWeight: 900 }}>vs</div>
-      <div style={{ textAlign: "center" }}>
-        <BlipHead size={82} eyes="dark" />
-        <div style={{ marginTop: 6, fontSize: 11, fontWeight: 800, color: "#8839ef" }}>no rule slot</div>
+      <span style={{ fontSize: 15, fontWeight: 900, color: "#94a3b8" }}>vs</span>
+      <div className="flex flex-col items-center gap-2">
+        <BlipHead size={88} eyes="dark" />
+        <div className="flex items-center gap-1.5" style={{ background: "#fff", border: "2px dashed #cbd5e1", borderRadius: 9, padding: "5px 14px", fontSize: 11, fontWeight: 800, color: "#a8b2c1" }}>
+          <span aria-hidden style={{ fontSize: 13 }}>🚫</span>
+          <span style={{ textDecoration: "line-through" }}>rule: ______</span>
+        </div>
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#8839ef" }}>no rule slot</span>
       </div>
     </div>
-    <Cap>Nowhere to type a rule. Only show it.</Cap>
-  </Frame>
+    <Line>Blocks do exactly what you wrote. Your Blip has nowhere to put a rule. The only way in is the cards you feed it.</Line>
+  </Teach>
 );
 
-/* ── 6 · the junk card hiding in a bucket ──────────────────────────────── */
+/* ── 6 · the junk card hiding in a bucket (TEACH) ───────────────────────── */
+// Both buckets, drawn as the bench draws them, so the child can see the hunt
+// they are about to do rather than a picture of the answer.
 const BlipJunk = () => (
-  <Frame bg="#fdf1ee">
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-      <div style={{ fontSize: 12, fontWeight: 900, color: "#8a6a2f" }}>⭐ Stars bucket</div>
-      <div style={{ display: "flex", gap: 6, background: "#fff", padding: 8, borderRadius: 12, border: "2px solid #f0dcc9" }}>
-        <Card glyph="⭐" size={38} />
-        <Card glyph="⭐" size={38} />
-        <Card glyph="💛" size={38} ring="#ef4444" />
-        <Card glyph="⭐" size={38} />
-      </div>
-      <div style={{ fontSize: 26, marginTop: 2 }}>🔍</div>
+  <Teach>
+    <Head fallback="One card does **not** belong here." />
+    <div className="flex items-start gap-3">
+      <Bucket label="⭐ Stars" cards={[{ glyph: "⭐" }, { glyph: "⭐" }, { glyph: "💛", bad: true }, { glyph: "⭐" }]} />
+      <Bucket label="💛 Hearts" cards={[{ glyph: "💛" }, { glyph: "💛" }, { glyph: "💛" }]} dim />
     </div>
-    <Cap color="#b45309">One card does not belong here.</Cap>
-  </Frame>
+    <Line>Your Blip keeps missing the same tray card. Read the miss, then hunt the buckets for the card in the wrong home.</Line>
+    <style>{"@keyframes blip-wobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}"}</style>
+  </Teach>
 );
 
-/* ── 7 · feed → train → test, the loop the module runs on ──────────────── */
+/* ── 7 · feed → train → test, the loop the module runs on (TEACH) ───────── */
+// Not three generic icons: the crate, the TRAIN lever and the test tray, each
+// lifted from the bench (crate #fff8ec/#ecd9b0, lever #8839ef→#FF2D87, tray
+// #faf8ff — TrainerStage.tsx:468, :500, :583), so the recap names things the
+// child physically tapped ten minutes ago.
 const BlipLoop = () => (
-  <Frame bg="#eef7f0">
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      {[
-        { icon: "🎴", label: "feed" },
-        { icon: "⚡", label: "train" },
-        { icon: "🧪", label: "test" },
-      ].map((s, i) => (
-        <React.Fragment key={s.label}>
-          {i > 0 && <div style={{ fontSize: 18, color: "#9fc7ac", fontWeight: 900 }}>→</div>}
-          <div style={{ textAlign: "center" }}>
-            <div style={{ width: 58, height: 58, borderRadius: 16, background: "#fff", border: "2px solid #cfe6d6", display: "grid", placeItems: "center", fontSize: 26 }}>{s.icon}</div>
-            <div style={{ marginTop: 5, fontSize: 11.5, fontWeight: 800, color: "#2f6b4a" }}>{s.label}</div>
-          </div>
-        </React.Fragment>
-      ))}
+  <Teach>
+    <Head fallback="Feed, **train**, test. That is training." />
+    <div className="flex items-center gap-2.5">
+      <Stage label="feed">
+        <div className="rounded-xl px-2.5 py-2 flex gap-1.5" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
+          <Card glyph="⭐" size={30} ring="#ecd9b0" />
+          <Card glyph="💛" size={30} ring="#ecd9b0" />
+          <Card glyph="⭐" size={30} ring="#ecd9b0" />
+        </div>
+      </Stage>
+      <Arrow />
+      <Stage label="train">
+        <div className="rounded-full text-white font-extrabold" style={{ padding: "10px 18px", fontSize: 13, background: "linear-gradient(135deg,#8839ef,#FF2D87)", boxShadow: "0 6px 16px -6px rgba(136,57,239,.7)", animation: "blip-lever 2.2s ease-in-out infinite" }}>⚡ TRAIN</div>
+      </Stage>
+      <Arrow />
+      <Stage label="test">
+        <div className="rounded-xl px-2.5 py-2 flex items-center gap-2" style={{ background: "#faf8ff", border: "1.5px solid #eee9f8" }}>
+          <Card glyph="✅" size={30} ring="#7fd292" />
+          <Card glyph="✅" size={30} ring="#7fd292" />
+          <span style={{ fontSize: 15, fontWeight: 900, color: "#38324f" }}>6<span style={{ fontSize: 11, color: "#9b93b5" }}>/6</span></span>
+        </div>
+      </Stage>
     </div>
-    <div style={{ position: "absolute", top: 20, fontSize: 12, fontWeight: 800, color: "#7aa98c" }}>↻ again and again</div>
-    <Cap color="#2f6b4a">Feed, train, test. That is training.</Cap>
-  </Frame>
+    <div style={{ fontSize: 11.5, fontWeight: 800, color: "#8839ef" }}>↻ again, and again</div>
+    <Line>One card flops. About eight good ones work. Running the tray is the only way to see what it actually learned.</Line>
+    <style>{"@keyframes blip-lever{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}"}</style>
+  </Teach>
 );
 
 /* ── 8 · the Eye lights: one of four sockets ───────────────────────────── */
