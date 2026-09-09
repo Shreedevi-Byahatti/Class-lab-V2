@@ -40,29 +40,17 @@
         "beats": [
           {
             "type": "story",
-            "explainer": {
-              "term": "The crate 📦",
-              "text": "A crate washed up behind the school. Inside: a little robot with big projector eyes, fast asleep.",
-              "points": [
-                "No name. No buttons. Just one battered old book on top.",
-                "Its eyes are dark. It knows NOTHING yet."
-              ]
-            },
-            "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. It has no name and no buttons, just one battered old book on top. Its eyes are dark. It knows nothing yet.",
-            "teacherNote": "Set the mystery. Ask: what do you think is inside? Let two or three kids guess before revealing."
+            "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. It has no name and no buttons, just one battered old book on top.",
+            "teacherNote": "Hold on this picture. Ask what they think is inside before you tap on.",
+            "scene": "blip-crate",
+            "caption": "A crate washed up behind the **school**."
           },
           {
             "type": "story",
-            "explainer": {
-              "term": "Name your Blip 🤖",
-              "text": "The book calls this little bot a Blip. This one is YOURS.",
-              "points": [
-                "Think of a name for your Blip and say it out loud.",
-                "Everything it will ever know, YOU will teach it."
-              ]
-            },
             "say": "The book calls this little bot a Blip, and this one is yours. Think of a name for it and say it out loud. Everything it will ever know, you will teach it.",
-            "teacherNote": "Go around the room fast, every child names their Blip aloud. Ownership is the whole game this module."
+            "teacherNote": "Go round the room fast, every child names their Blip aloud. Ownership is the whole game this module.",
+            "scene": "blip-wake",
+            "caption": "It knows **nothing** yet. Name it."
           }
         ]
       }
@@ -87,30 +75,17 @@
         "beats": [
           {
             "type": "unplugged",
-            "explainer": {
-              "term": "The Hatch Manual, page 1 📖",
-              "text": "The battered book has one law on the first page:",
-              "points": [
-                "FEED IT EXAMPLES. IT EATS NOTHING ELSE.",
-                "Weird rule. Let us feel what it means, no screens."
-              ]
-            },
-            "say": "The battered book has one law on the first page. Feed it examples. It eats nothing else. Weird rule. Let us feel what it means, with no screens.",
-            "teacherNote": "Read the law aloud dramatically. It is the module's motto and comes back every lesson."
+            "say": "The battered book has one law on the first page. Feed it examples. It eats nothing else. Let us feel what that means, with no screens.",
+            "teacherNote": "Read the law aloud dramatically. It is the module's motto and comes back every lesson.",
+            "scene": "blip-manual",
+            "caption": "Page one: **feed it examples**."
           },
           {
             "type": "unplugged",
-            "explainer": {
-              "term": "The game 🃏",
-              "text": "One of you is Blorp the alien. Blorp knows NO Earth words.",
-              "points": [
-                "The teacher partner sorts picture cards into two piles while Blorp watches. No talking!",
-                "Then Blorp sorts three new cards alone.",
-                "Swap and play again."
-              ]
-            },
-            "say": "One of you is Blorp the alien. Blorp knows no Earth words. The teacher partner sorts picture cards into two piles while Blorp watches, with no talking. Then Blorp sorts three new cards alone. Swap and play again.",
-            "teacherNote": "Any two card kinds work, stars and hearts drawn on paper are perfect. Enforce the silence rule hard, it makes the point."
+            "say": "One of you is Blorp the alien. Blorp knows no Earth words. Sort picture cards into two piles while Blorp watches, with no talking. Then Blorp sorts three new cards alone. Swap and play again.",
+            "teacherNote": "Stars and hearts on paper are perfect. Enforce the silence rule hard, it makes the point.",
+            "scene": "blip-blorp",
+            "caption": "Show the cards. Never **say** the rule."
           },
           {
             "type": "unplugged",
@@ -186,16 +161,10 @@
         "beats": [
           {
             "type": "concept",
-            "explainer": {
-              "term": "No rule slot 🔍",
-              "text": "Look all over your Blip. There is nowhere to type a rule.",
-              "points": [
-                "A normal program follows rules someone wrote.",
-                "A Blip has NO rule slot at all. It can only be shown."
-              ]
-            },
             "say": "Look all over your Blip. There is nowhere to type a rule. A normal program follows rules someone wrote. A Blip has no rule slot at all. It can only be shown.",
-            "teacherNote": "Contrast with BlockLab lessons they may know: there, THEY wrote the rules. Here the machine writes its own."
+            "teacherNote": "Contrast with BlockLab, where THEY wrote the rules. Here the machine writes its own.",
+            "scene": "blip-no-slot",
+            "caption": "Nowhere to type a rule. Only **show** it."
           },
           {
             "type": "demo",
@@ -598,16 +567,10 @@
         "beats": [
           {
             "type": "concept",
-            "explainer": {
-              "term": "Something slipped in 🕵️",
-              "text": "Overnight, a junk card slipped into a bucket.",
-              "points": [
-                "Your Blip keeps missing ONE tray card now.",
-                "Run the tray. Read the miss. Hunt the bucket. Fix it."
-              ]
-            },
             "say": "Overnight, a junk card slipped into a bucket. Your Blip keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
-            "teacherNote": "Resist pointing at the junk. The error pattern points at it, that is the skill."
+            "teacherNote": "Resist pointing at the junk. The error pattern points at it, that is the skill.",
+            "scene": "blip-junk",
+            "caption": "One card does **not** belong here."
           }
         ]
       }
@@ -846,18 +809,10 @@
         "beats": [
           {
             "type": "recap",
-            "explainer": {
-              "term": "Training 🎴",
-              "text": "A Blip learns from examples, and only from examples.",
-              "points": [
-                "Examples in, rule out.",
-                "One card flops, about eight good ones work.",
-                "The rule is hidden, testing is the only window.",
-                "Junk in the bucket bends the rule."
-              ]
-            },
-            "say": "A Blip learns from examples, and only from examples. Examples in, rule out. One card flops, about eight good ones work. The rule is hidden, and testing is the only window. Junk in the bucket bends the rule.",
-            "teacherNote": "Have kids finish the motto aloud, feed it examples, it eats nothing else."
+            "say": "A Blip learns from examples, and only from examples. Feed it, train it, test it. One card flops, about eight good ones work. The rule stays hidden, and testing is the only window.",
+            "teacherNote": "Have kids finish the motto aloud, feed it examples, it eats nothing else.",
+            "scene": "blip-loop",
+            "caption": "Feed, **train**, test. That is training."
           },
           {
             "type": "recap",
@@ -896,29 +851,17 @@
         "beats": [
           {
             "type": "celebrate",
-            "explainer": {
-              "term": "Badge: TRAINER 🥇",
-              "text": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours.",
-              "points": [
-                "It learned stars and hearts from examples YOU chose.",
-                "One dark socket on its shell flickered today, the Eye."
-              ]
-            },
-            "say": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell flickered today. The eye.",
-            "teacherNote": "Award the badge with ceremony. Nine lessons, nine badges, the wall fills up."
+            "say": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell lit up today. The eye.",
+            "teacherNote": "Award the badge with ceremony. Nine lessons, nine badges, and four sockets across the whole module.",
+            "scene": "blip-eye",
+            "caption": "One socket lit today: the **Eye**."
           },
           {
             "type": "cliffhanger",
-            "explainer": {
-              "term": "Next time 📦📦📦",
-              "text": "Tomorrow, three whole crates arrive from the crew's sticker drop.",
-              "points": [
-                "Rockets. Robots. Donuts. Hundreds of them.",
-                "Your Blip will need MUCH bigger buckets."
-              ]
-            },
             "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Your Blip will need much bigger buckets.",
-            "teacherNote": "End on the tease. Lesson 2 is dataset building with the real three classes."
+            "teacherNote": "End on the tease. Lesson 2 is dataset building with the real three classes.",
+            "scene": "blip-next-crates",
+            "caption": "Tomorrow: **three** whole crates arrive."
           }
         ]
       }

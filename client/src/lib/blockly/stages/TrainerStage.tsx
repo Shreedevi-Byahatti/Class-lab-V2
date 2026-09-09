@@ -12,6 +12,7 @@ import {
 } from "@/lib/trainer/engine";
 import { getPack, packExample } from "@/lib/trainer/packs";
 import { rasterize } from "@/lib/trainer/raster";
+import { playPaintSfx, playLaunchSfx, playRailTick, playSettleJingle } from "@/lib/sfx";
 
 /**
  * TrainerStage — Module 7's "raise your Blip" board (AI Studio, The Hatch).
@@ -269,6 +270,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
     const px = capture();
     if (!px) return;
     if (inkLevel(px) < ink) { setNote("Draw a bit more first, the card is nearly blank!"); return; }
+    playPaintSfx();
     const ex = makeExample(`draw-${classId}-${Date.now()}`, classId, px, "draw");
     setExamples((xs) => [...xs, ex]);
     setNote(null);
@@ -278,6 +280,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
   const feedCard = (cardId: string) => {
     const card = crate?.cards.find((c) => c.id === cardId);
     if (!card) return;
+    playPaintSfx();
     setExamples((xs) => (xs.some((e) => e.id === card.id) ? xs : [...xs, packExample(card)]));
   };
 
@@ -295,6 +298,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
     }
     setTraining(true);
     setNote(null);
+    playLaunchSfx();
     window.setTimeout(() => {
       setTraining(false);
       setTrainedCount(examples.length);
@@ -322,6 +326,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
       window.setTimeout(() => {
         const px = rasterize(card.doodle);
         const v = classify(examples, classOrder, px, k);
+        playRailTick();
         setTrayResults((rs) => [...(rs ?? []), { cardId: card.id, expected: card.classId, got: v?.classId ?? "", confidence: v?.confidence ?? 0, pixels: px }]);
         setVerdict(v);
         setLastInput(px);
@@ -377,6 +382,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
   useEffect(() => {
     if (allOk && !wonRef.current) {
       wonRef.current = true;
+      playSettleJingle();
       onWin();
     }
   }, [allOk, onWin]);

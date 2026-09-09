@@ -23,6 +23,7 @@ import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
+import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
@@ -2393,6 +2394,7 @@ const SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
   ...COMMANDS_SCENES,
   // Game Maker · Module 1, clean emoji/CSS beat scenes.
   ...GAME_MAKER_SCENES,
+  ...BLIP_SCENES,
   // Tiny & the Giant World · Module 1, clean emoji/CSS beat scenes.
   ...TINY_SCENES,
   // Build Your Planner · Grade 7-8, coded/animated web-dev beat scenes.
