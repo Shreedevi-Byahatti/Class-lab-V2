@@ -1,0 +1,147 @@
+{
+  "id": "how-ai-works",
+  "curriculum": "coding",
+  "curriculumTitle": "Coding",
+  "course": "coding-g3-5",
+  "courseTitle": "AI Studio · Grades 3-5",
+  "title": "How AI Actually Works",
+  "subtitle": "Nine lessons for Grades 3-5. A blank little bot washes up behind school and it cannot be told anything — it can only be shown. You raise it, test it, break it, and find out what it gets wrong. 📦",
+  "ageBand": "3-5",
+  "world": "The Hatch",
+  "hero": "Your Blip",
+  "estimatedWeeks": 5,
+  "emoji": "📦",
+  "lessons": [
+    {
+      "n": 1,
+      "title": "The Hatch",
+      "concept": "Learning from Examples",
+      "wing": "Trainer",
+      "summary": "A crate washes up behind the school. Inside is a bot with no rule slot at all — after sixty-five classes of telling computers exactly what to do, here is one that can only be shown.",
+      "objectives": [
+        "Teach a machine by showing it examples",
+        "Read how sure it is, not just what it said",
+        "Find the example that caused a wrong answer",
+        "Fix a machine by fixing what you fed it"
+      ],
+      "status": "open",
+      "projectId": "blip-l1-hatch"
+    },
+    {
+      "n": 2,
+      "title": "Feed It Examples",
+      "concept": "Training Data",
+      "wing": "Collector",
+      "summary": "The town's sticker drop needs sorting: rockets, robots and donuts. Your Blip knows none of them, so you build its whole world out of examples you choose and name yourself.",
+      "objectives": [
+        "Build your own set of examples, three kinds deep",
+        "Put the right name on every example",
+        "Feed the tricky ones on purpose",
+        "Find a wrong name by the mistakes it causes"
+      ],
+      "status": "open",
+      "projectId": "blip-l2-feed-it"
+    },
+    {
+      "n": 3,
+      "title": "Train It, Test It",
+      "concept": "Testing and Accuracy",
+      "wing": "Tester",
+      "summary": "You think it learned. Today you find out, with a tray of cards it has never seen — and you make the score go up on purpose, by feeding exactly the kind that is failing.",
+      "objectives": [
+        "Test a model on cards it has never seen",
+        "Read a score as a fraction of the tray",
+        "Find which kind is failing",
+        "Fix the failing kind and prove the score moved"
+      ],
+      "status": "open",
+      "projectId": "blip-l3-train-test"
+    },
+    {
+      "n": 4,
+      "title": "The New-Eyes Test",
+      "concept": "New Eyes",
+      "wing": "Explorer",
+      "summary": "Your Blip aces every card you drew. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what YOUR rockets look like.",
+      "objectives": [
+        "Predict a score before you measure it",
+        "Test on drawings by someone else",
+        "Tell learning apart from remembering",
+        "Fix a model with variety, not volume"
+      ],
+      "status": "open",
+      "projectId": "blip-l4-new-eyes"
+    },
+    {
+      "n": 5,
+      "title": "Break It on Purpose",
+      "concept": "Bad Data In, Bad Answers Out",
+      "wing": "Breaker",
+      "summary": "Somebody put wrong cards in your crates overnight. You break a Blip yourself, on purpose, so you can recognise it when it happens to you — and you follow every mistake back to the card that caused it.",
+      "objectives": [
+        "Break a model on purpose and predict how",
+        "Read an error pattern back to its cause",
+        "Tell a wrong label apart from junk",
+        "Repair a poisoned set without wrecking it"
+      ],
+      "status": "open",
+      "projectId": "blip-l5-break-it"
+    },
+    {
+      "n": 6,
+      "title": "The Unfair Machine",
+      "concept": "Dataset Bias",
+      "wing": "Balancer",
+      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose — but the shelves hold eighteen rockets and six robots, and that is enough.",
+      "objectives": [
+        "Count what is actually in each pile",
+        "See how uneven data makes an unfair machine",
+        "Balance a set by count and by style",
+        "Prove the fix on the cards that used to fail"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 7,
+      "title": "Ghosts in Its Eyes",
+      "concept": "Confidence vs Correctness",
+      "wing": "Ghost-Hunter",
+      "summary": "A flyer it has never seen in its life comes back ROBOT, and the bar is nearly full. Bright is not the same as right, and that check never retires.",
+      "objectives": [
+        "Tell how sure it is apart from whether it is right",
+        "Keep a log of confident wrong answers",
+        "Build a Something Else class",
+        "Keep checking after the fix"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 8,
+      "title": "The Ghost Map",
+      "concept": "Error Analysis",
+      "wing": "Mapmaker",
+      "summary": "Every mistake your Blip has ever made, on one grid. Find the worst pair, repair it, and prove the repair with numbers.",
+      "objectives": [
+        "Build a confusion grid from real results",
+        "Find the worst pair on it",
+        "Repair that pair and measure the change",
+        "Write watch-out lines from evidence"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 9,
+      "title": "Drop Day",
+      "concept": "All eight, together",
+      "wing": "Showrunner",
+      "summary": "Ship day. An audience plays the Drop Sorter on YOUR Blip, you train a new class live on a visitor's drawing, and any ghost that shows up gets explained, not hidden.",
+      "objectives": [
+        "Run your model for a real audience",
+        "Train a new class live",
+        "Explain a mistake instead of hiding it",
+        "Present your Ghost Map"
+      ],
+      "status": "placeholder"
+    }
+  ]
+}

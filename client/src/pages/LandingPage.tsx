@@ -849,6 +849,36 @@ export function LandingPage() {
                       />
                     )}
                   </div>
+
+                  {/* Paid modules, teacher only, BELOW the projects.
+                   *
+                   *  The old "Your modules" shelf was removed on purpose (see
+                   *  the note above): it sat ABOVE the demo projects, pushed
+                   *  them under the fold, and advertised modules that had no
+                   *  lessons in them. Both objections were about that shelf,
+                   *  not about modules existing — so this is the other
+                   *  arrangement: last on the page, a plain row of links, and
+                   *  a module only appears once it really has lessons.
+                   *  Students never see it; they reach paid lessons through a
+                   *  room, never by browsing. */}
+                  {mode === "teacher" && groups.length > 0 && (
+                    <div className="mshelf">
+                      <div className="mshelf-h">Modules</div>
+                      <div className="mshelf-row">
+                        {groups.map((g) => {
+                          const ready = g.lessons.length;
+                          return (
+                            <Link key={g.id} to={`/modules/${g.id}`} className="mshelf-card">
+                              <span className="mshelf-t">{g.title}</span>
+                              <span className="mshelf-m">
+                                Grade {g.gradeBand} · {ready} lesson{ready === 1 ? "" : "s"} ready
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
             </>

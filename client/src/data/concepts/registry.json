@@ -2166,6 +2166,42 @@
       "icon": "🎴",
       "summary": "Show it examples and it finds the rule by itself.",
       "body": "A program follows rules someone typed. A **Blip** is different: there is no rule slot at all.\n\nYou teach it by **showing examples**. Feed it star cards and heart cards, pull TRAIN, and it works out its own way to tell them apart.\n\nThat is what *training* means: **examples in, rule out.** You can never read the rule it made. You can only test it, and the test is where the truth lives.\n\n## Remember\n- One example is not enough. About eight good ones start to work.\n- A junk example teaches a junk rule. Feed it carefully."
+    },
+    {
+      "id": "training-data",
+      "title": "Training Data",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🗂️",
+      "summary": "The examples you feed it, each one wearing the name of what it is.",
+      "body": "A **dataset** is examples sorted into named piles. The picture is the example. The pile is the **label**.\n\nYou have made collections in Python. This is one where every item carries a name.\n\nEverything your Blip can ever do comes out of this set, so building it well IS the teaching. Nobody types a rule anywhere.\n\n## Rules that keep paying off\n- **Every class needs its own examples.** An empty pile is an answer it can never give.\n- **About ten each, to start.** One is never enough. You have seen that.\n- **Different beats more.** Ten copies of one drawing is one drawing, ten times.\n- **Feed the hard ones on purpose.** The odd drawings teach where one kind stops and the next begins.\n\n## Watch out\nA **wrong label** is a good picture in the wrong pile. It is not junk, and it is much harder to spot, because nothing looks broken until you read the mistakes."
+    },
+    {
+      "id": "accuracy-testing",
+      "title": "Testing and Accuracy",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🎯",
+      "summary": "How many it got right, out of how many you tried — on cards it has never seen.",
+      "body": "You cannot open a Blip's head and read its rule. There is no rule to read. So there is only one way to find out whether it learned anything: **give it cards it has never seen, and count.**\n\n**Accuracy** is how many it got right out of how many you tried. 10 out of 12. You have been doing this since your first spelling test.\n\n## The loop\n1. **Train** it on what is in the buckets.\n2. **Test** it on cards it has never seen.\n3. **Read** which ones failed, one card at a time.\n4. **Feed** that class.\n5. Go round again.\n\n## Watch out\n- **The test cards must be new.** Testing it on the cards it learned from measures memory, not learning.\n- **A score says how much, not what.** 9 out of 12 tells you three are wrong. Only the cards tell you which three.\n- **A stuck score is a data problem.** When feeding more stops helping, something bad is already in there."
+    },
+    {
+      "id": "generalization",
+      "title": "New Eyes",
+      "category": "ml-basics",
+      "level": "intermediate",
+      "icon": "👀",
+      "summary": "Working on drawings it has never seen, by people it has never seen.",
+      "body": "You can sort a stranger's drawings in seconds, because you know what a rocket **is** — not just what **your** rockets look like.\n\nA machine getting that far is called **generalising**. Around here: **new eyes**.\n\nIt is not automatic. A Blip taught only on your drawings learns your hand. Show it somebody else's and it falls apart, and it will not warn you first.\n\n## The giveaway\nA big gap between two scores. Full marks on its own tray, half marks on somebody else's, means it is **remembering**, not learning. A perfect self-score is the symptom, not the prize.\n\n## The fix is variety, never volume\n- Ten identical drawings teach one drawing.\n- Three very different ones teach the idea.\n- Draw it the way the person next to you draws it.\n\n## The question worth keeping\nWhen anyone tells you a machine is right almost every time, ask: **tested on what, drawn by who?**"
+    },
+    {
+      "id": "garbage-in-garbage-out",
+      "title": "Bad Data In, Bad Answers Out",
+      "category": "ml-basics",
+      "level": "intermediate",
+      "icon": "🗑️",
+      "summary": "Change nothing but what it was fed, and you can break it completely.",
+      "body": "Nobody has to touch the machine. Change **what it was fed** and you can break it completely, and it will keep answering confidently the whole time. It has no way of knowing anything is wrong. Checking is your job.\n\n## Two ways data goes bad\n- **A wrong label** — a good drawing in the wrong pile. Three robots filed as rockets, and every robot starts reading as a rocket.\n- **Junk** — a ruined drawing in any pile. It cannot tell ruined from real, so it learns from it just the same.\n\n## Reading the errors backwards\nThis is the same hunt as **Debug It**. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Same hunt, new place to look.\n\nThe mistakes point at their own cause: robots coming out as rockets means something robot-shaped is sitting in the rocket pile. Start there, every time — it works whether you have thirty cards or thirty thousand.\n\n## Watch out\nDeleting the whole pile does fix it. It also throws away every good drawing you made. **Aim, do not sweep.**"
     }
   ]
 }

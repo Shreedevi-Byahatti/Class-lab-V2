@@ -135,6 +135,98 @@ const FLOP_PAIR: Example[] = [
     `before ${before.right}/${before.total} -> after ${after.right}/${after.total} with 4 messy kid-style cards`);
 }
 
+/* ══ L2-L5: the three-class drop (rocket · robot · donut) ══════════════════
+ * Every set-piece below is a claim some lesson makes to a child. Four of them
+ * were WRONG when first authored and the harness is the only reason I know:
+ * the L2 mislabel and the L5 junk each did no harm at all, the L4 memorizer
+ * failed its own tray, and the L4 crew pack scored a clean 12/12. A lesson
+ * built on any of those would have taught nothing while looking fine.
+ */
+const C3 = ["rocket", "robot", "donut"];
+const ex3 = (p: string) => PACKS[p].cards.map(packExample);
+const tr3 = (p: string) => PACKS[p].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
+/** right/total plus the confusion the lesson depends on. */
+function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: string) {
+  const s = scoreTray(train, C3, tray, K1);
+  return { right: s.right, total: s.total, crossed: s.perCard.filter((c) => c.expected === from && c.got === to).length };
+}
+
+// The designed pair. rocket vs robot must be the confusable one and donut the
+// easy win — L6's bias lesson and L8's confusion grid both rest on it.
+{
+  const s = scoreTray(ex3("blip-l2-crate"), C3, tr3("blip-l3-tray"), K1);
+  const donutWrong = s.perCard.filter((c) => c.expected === "donut" && c.got !== "donut").length;
+  check("L2-5 full crate aces the 12-card tray", s.right === s.total, `${s.right}/${s.total}`);
+  check("L2-5 donut is the easy win", donutWrong === 0, `${donutWrong} donut miss(es)`);
+}
+
+// L2 debug: a robot filed under rocket must actually cost a tray card, or the
+// debug step is a hunt for a bug that is not there.
+{
+  const dirty = conf(ex3("blip-l2-mislabel"), tr3("blip-l2-tray"), "robot", "rocket");
+  const clean = scoreTray(ex3("blip-l2-mislabel").filter((e) => e.tag !== "mislabel"), C3, tr3("blip-l2-tray"), K1);
+  check("L2 mislabel costs a card", dirty.right < clean.right && dirty.crossed > 0,
+    `dirty ${dirty.right}/${dirty.total} (${dirty.crossed} robot→rocket) vs clean ${clean.right}/${clean.total}`);
+}
+
+// L3: the whole lesson is watching a score MOVE, and move for the right
+// reason. A thin robot bucket must cost marks; topping up robots must fix it;
+// the same number of extra ROCKETS must not.
+{
+  const thin = scoreTray(ex3("blip-l3-thin"), C3, tr3("blip-l3-tray"), K1);
+  const fixed = scoreTray(ex3("blip-l3-fixed"), C3, tr3("blip-l3-tray"), K1);
+  const wrongFix = scoreTray(
+    [...ex3("blip-l3-thin"), ...PACKS["blip-l3-fixed"].cards.filter((c) => c.classId === "rocket").slice(0, 5).map(packExample)],
+    C3, tr3("blip-l3-tray"), K1,
+  );
+  check("L3 a thin class costs marks", thin.right < fixed.right, `thin ${thin.right}/${thin.total} -> topped up ${fixed.right}/${fixed.total}`);
+  check("L3 only the WEAK class moves the score", wrongFix.right === thin.right,
+    `+5 rockets: ${wrongFix.right}/${wrongFix.total}, unchanged from thin`);
+}
+
+// L4: the memorizer. Ten near-identical copies must ACE their own tray and
+// fall over on new eyes — a perfect self-score is what hides the problem.
+{
+  const own = scoreTray(ex3("blip-l4-memorizer"), C3, tr3("blip-l4-own-tray"), K1);
+  const crew = scoreTray(ex3("blip-l4-memorizer"), C3, tr3("blip-l4-crew"), K1);
+  check("L4 memorizer aces its own tray", own.right === own.total, `${own.right}/${own.total}`);
+  check("L4 memorizer collapses on new eyes", crew.right <= crew.total * 0.6, `crew ${crew.right}/${crew.total}`);
+}
+
+// L4: even a GOOD model drops on the crew pack — that drop is the lesson, and
+// the commit beat asks the child to predict it. A crew tray a good model aces
+// is not a new-eyes test.
+{
+  const own = scoreTray(ex3("blip-l2-crate"), C3, tr3("blip-l4-own-tray"), K1);
+  const crew = scoreTray(ex3("blip-l2-crate"), C3, tr3("blip-l4-crew"), K1);
+  check("L4 the crew pack really drops a good model", crew.right < crew.total && own.right === own.total,
+    `own ${own.right}/${own.total} -> crew ${crew.right}/${crew.total}`);
+}
+
+// L5: the poison's errors must MATCH the poison (robots labelled rocket →
+// robots read as rocket, and nothing else moves), the break must clear the
+// lesson's inverse gate, and removing it must restore a full tray.
+{
+  const p = conf(ex3("blip-l5-poisoned"), tr3("blip-l5-tray"), "robot", "rocket");
+  const clean = scoreTray(ex3("blip-l5-poisoned").filter((e) => e.tag !== "poison"), C3, tr3("blip-l5-tray"), K1);
+  const others = scoreTray(ex3("blip-l5-poisoned"), C3, tr3("blip-l5-tray"), K1)
+    .perCard.filter((c) => c.expected !== "robot" && c.got !== c.expected).length;
+  check("L5 poison breaks it past the gate", p.right <= p.total * 0.7, `${p.right}/${p.total}`);
+  check("L5 the errors match the poison", p.crossed === p.total - p.right && others === 0,
+    `${p.crossed} robot→rocket, ${others} other miss(es)`);
+  check("L5 cleaning restores a full tray", clean.right === clean.total, `${clean.right}/${clean.total}`);
+}
+
+// L5: junk in a bucket has to cost something too. A loose scribble sits far
+// from every tray card, so at k=1 it is never anyone's nearest memory and does
+// nothing — junk that cannot hurt is a debug step with no bug in it.
+{
+  const dirty = scoreTray(ex3("blip-l5-junk"), C3, tr3("blip-l5-tray"), K1);
+  const clean = scoreTray(ex3("blip-l5-junk").filter((e) => e.tag !== "junk"), C3, tr3("blip-l5-tray"), K1);
+  check("L5 junk costs a card, removing it restores", dirty.right < clean.right && clean.right === clean.total,
+    `junked ${dirty.right}/${dirty.total} -> cleaned ${clean.right}/${clean.total}`);
+}
+
 // Sanity: the engine is deterministic — same input, same verdict, twice.
 {
   const probe = rasterize(vary(PACKS["blip-l1-tray"].cards[0].doodle, 1));

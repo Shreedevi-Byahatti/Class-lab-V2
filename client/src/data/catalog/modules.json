@@ -126,7 +126,11 @@
     "curriculum": "coding-g3-5-paid",
     "title": "How AI Actually Works",
     "lessonIds": [
-      "blip-l1-hatch"
+      "blip-l1-hatch",
+      "blip-l2-feed-it",
+      "blip-l3-train-test",
+      "blip-l4-new-eyes",
+      "blip-l5-break-it"
     ]
   }
 ]

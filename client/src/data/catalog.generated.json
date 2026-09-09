@@ -352,7 +352,11 @@
       "audience": "paid",
       "title": "How AI Actually Works",
       "lessonIds": [
-        "blip-l1-hatch"
+        "blip-l1-hatch",
+        "blip-l2-feed-it",
+        "blip-l3-train-test",
+        "blip-l4-new-eyes",
+        "blip-l5-break-it"
       ]
     }
   ],
@@ -1051,9 +1055,122 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "blip-l2-feed-it",
+      "title": "Lesson 2 · Feed It Examples",
+      "subtitle": "The town's sticker drop needs sorting. Your Blip knows stars and hearts. Now it has to learn three things it has never seen.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/cards-table.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "debugging",
+        "learning-from-examples",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "blip-l3-train-test",
+      "title": "Lesson 3 · Train It, Test It",
+      "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/blip-first-light.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "accuracy-testing",
+        "debugging",
+        "inference-vs-training"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "blip-l4-new-eyes",
+      "title": "Lesson 4 · The New-Eyes Test",
+      "subtitle": "Your Blip aces every card you drew. Today it meets drawings by people who draw nothing like you, and you find out what it really learned.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/eye-lit.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "accuracy-testing",
+        "debugging",
+        "generalization"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "blip-l5-break-it",
+      "title": "Lesson 5 · Break It on Purpose",
+      "subtitle": "Somebody put wrong cards in your crates overnight. Today you break a Blip yourself, on purpose, so you can recognise it when someone does it to you.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/blip-asleep.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "debugging",
+        "garbage-in-garbage-out",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 5
+        }
+      ]
     }
   ],
   "conceptsUsed": {
+    "accuracy-testing": {
+      "title": "Testing and Accuracy",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "add-like-fractions": {
       "title": "Adding Like Fractions",
       "category": "math",
@@ -1199,6 +1316,16 @@
       "category": "math",
       "level": "basic"
     },
+    "garbage-in-garbage-out": {
+      "title": "Bad Data In, Bad Answers Out",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
+    "generalization": {
+      "title": "New Eyes",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
     "html-structure": {
       "title": "HTML Tags",
       "category": "engineering",
@@ -1318,6 +1445,11 @@
       "title": "Theoretical Probability",
       "category": "math",
       "level": "intermediate"
+    },
+    "training-data": {
+      "title": "Training Data",
+      "category": "ml-basics",
+      "level": "basic"
     },
     "typography": {
       "title": "Typography",

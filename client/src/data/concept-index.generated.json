@@ -170,6 +170,322 @@
     ]
   },
   {
+    "id": "blip-l2-feed-it",
+    "tasks": [
+      {
+        "id": "the-drop",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "three-piles",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "rocket-bucket",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "robot-bucket",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "donut-bucket",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "tricky-ones",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "find-the-mislabel",
+        "conceptIds": [
+          "training-data",
+          "debugging"
+        ]
+      },
+      {
+        "id": "name-your-set",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "training-data"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "training-data"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blip-l3-train-test",
+    "tasks": [
+      {
+        "id": "the-shift",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "hand-score",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "the-loop",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "which-is-failing",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "wrong-fix",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "speed-round",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "stuck-score",
+        "conceptIds": [
+          "accuracy-testing",
+          "debugging"
+        ]
+      },
+      {
+        "id": "best-model",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blip-l4-new-eyes",
+    "tasks": [
+      {
+        "id": "swap-day",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "swap-by-hand",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "the-prediction",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "the-drop-hurts",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "variety-fix",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "both-trays",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "the-memorizer",
+        "conceptIds": [
+          "generalization",
+          "debugging"
+        ]
+      },
+      {
+        "id": "crew-ready",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "generalization"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "generalization"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blip-l5-break-it",
+    "tasks": [
+      {
+        "id": "overnight",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "sabotage-game",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "poison-it",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "training-data"
+        ]
+      },
+      {
+        "id": "poison-hunt",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "junk-in-the-crates",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "repair-race",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "subtle-poison",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "saboteurs-exam",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "garbage-in-garbage-out"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {

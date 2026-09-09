@@ -1,0 +1,840 @@
+{
+  "id": "blip-l3-train-test",
+  "title": "Lesson 3 · Train It, Test It",
+  "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "status": "teacher-preview",
+  "thumbnail": "/tiny/blip/blip-first-light.jpg",
+  "outcomes": {
+    "skills": [
+      "Test a model on cards it has never seen",
+      "Read a score as a fraction of the tray",
+      "Find which kind is failing",
+      "Fix the failing kind and prove the score moved"
+    ],
+    "concepts": [
+      "Testing and Accuracy",
+      "Training Data"
+    ],
+    "tools": [
+      "The Trainer bench"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-shift",
+      "title": "First Real Shift",
+      "stepType": "story",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Read what is at stake today.",
+      "teacherNote": "The stakes are real work, not a quiz. The drop has to go out.",
+      "teacherKey": {
+        "teaches": "You cannot see learning happen, so you have to test for it."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "First Real Shift",
+        "body": "You cannot open its head.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "blip-crate",
+            "caption": "The drop goes out **today**.",
+            "say": "Real stickers, real people waiting. Your Blip has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
+            "teacherNote": "Sit in the not-knowing for a moment before offering the fix."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-no-slot",
+            "caption": "You **cannot** look inside.",
+            "say": "You cannot open its head and read the rule. There is no rule to read. The only thing you can do is give it cards it has never seen, and count.",
+            "teacherNote": "Callback to yesterday: the rule is hidden, and it stays hidden forever."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hand-score",
+      "title": "Score It By Hand",
+      "stepType": "unplugged",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Score a partner's sorting by hand, out of ten.",
+      "teacherNote": "Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word until they have written one.",
+      "teacherKey": {
+        "teaches": "Accuracy is how many it got right out of how many you tried."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Score It By Hand",
+        "body": "Right out of total. That is all it is.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "blip-manual",
+            "caption": "Ten cards. **Tick or cross.**",
+            "say": "Give your partner ten drawings they have not seen. They sort them into three piles. You know the right answers. Tick the ones they got right, cross the ones they missed, and write the score at the bottom: how many right, out of ten.",
+            "teacherNote": "Insist on the fraction written down. Seven out of ten, not seventy percent, they do not meet percent until Grade 6."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-manual",
+            "caption": "That fraction is called **accuracy**.",
+            "say": "What you just wrote has a name. Right out of total. Grown-ups call it accuracy. You have been doing it since your first spelling test.",
+            "teacherNote": "Name it after they wrote it. Never before."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "The cards must be **new**.",
+            "say": "One rule, and it matters more than anything else today. The test cards have to be ones they never saw while learning. Testing someone on the exact questions you taught them proves nothing at all.",
+            "teacherNote": "Ask why. Someone will say they could just remember. That is the right answer and it is Lesson 4's whole lesson."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-loop",
+      "title": "Train, Test, Fix",
+      "stepType": "guided",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "difficulty": "easy",
+      "conceptIds": [
+        "accuracy-testing",
+        "inference-vs-training"
+      ],
+      "introducesConcept": "accuracy-testing",
+      "facets": [
+        "test-on-unseen",
+        "accuracy-is-a-fraction"
+      ],
+      "instructions": "Train on yesterday's buckets, run the 12-card tray, and read the score.",
+      "success": "You have trained and scored the tray at least once.",
+      "intendedSolution": "Pull TRAIN, then Run the tray, and read the fraction.",
+      "commonError": "Running the tray before training and wondering why nothing happens.",
+      "hints": [
+        "TRAIN first. The tray needs something to test.",
+        "Read the score as a fraction: right out of twelve."
+      ],
+      "teacherNote": "Twelve cards it has never seen. Whatever the number is, it is honest, which is more than yesterday's feeling was.",
+      "teacherKey": {
+        "teaches": "You cannot see learning, you test it. Accuracy is right out of total."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l3-thin",
+        "tray": "blip-l3-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 10
+        }
+      },
+      "theory": {
+        "title": "Train, Test, Fix",
+        "body": "Train it. Test it. Fix what is failing.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Train. Test. **Fix.** Again.",
+            "say": "Here is the loop you will use for the rest of your life with these machines. Train it on what you have. Test it on cards it has never seen. Look at what failed. Feed that. Train again.",
+            "teacherNote": "Draw the loop on the board. They will run it four more times today."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Twelve cards it has **never seen**.",
+            "say": "The tray is twelve drawings from the drop. None of them are in your buckets. That is what makes the score mean something.",
+            "teacherNote": "If a child asks whether they can put tray cards in their bucket, that is a brilliant question, and Lesson 4 answers it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-is-failing",
+      "title": "Which One Is Failing?",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Look at the tray card by card. Which kind is going wrong?",
+      "success": "You found the failing kind and fed it until the tray is full marks.",
+      "intendedSolution": "Read the tray: robots are being called rockets. Feed more robots, train, run again.",
+      "commonError": "Feeding more of everything instead of the one that is failing.",
+      "hints": [
+        "Look at the crosses, not the score. What kind are they?",
+        "Feed the kind that is missing. Only that kind."
+      ],
+      "teacherNote": "The score alone does not tell you what to do. The card-by-card does. That is the habit worth building.",
+      "teacherKey": {
+        "teaches": "Add examples to the class that misses, the tray shows which."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "seedPack": "blip-l3-thin",
+        "tray": "blip-l3-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 12,
+          "star3": {
+            "trayMin": 12
+          }
+        }
+      },
+      "theory": {
+        "title": "Which One Is Failing?",
+        "body": "The score says how much. The cards say what.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "A score says **how much**, not **what**.",
+            "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Two robots came out as rockets. Now you know what to feed.",
+            "teacherNote": "Make one child read the two failing cards aloud before anybody touches a bucket."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-fix",
+      "title": "The Wrong Fix",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Robots are still the weak kind. Try fixing it with rockets, and see.",
+      "success": "You have seen that feeding the wrong kind does not move the score.",
+      "intendedSolution": "Add five rockets, retrain, see the score sit still, then add robots instead.",
+      "commonError": "Believing more data is always better, whatever kind it is.",
+      "hints": [
+        "Add rockets first. Watch the number.",
+        "Now undo that thinking and feed robots."
+      ],
+      "teacherNote": "Let them do the useless thing on purpose. A prediction that fails in front of them is worth ten that are told to them.",
+      "teacherKey": {
+        "teaches": "More data does not help unless it is the data that is missing."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "seedPack": "blip-l3-thin",
+        "tray": "blip-l3-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 12,
+          "beforeAfter": true,
+          "star3": {
+            "keepScore": true
+          }
+        }
+      },
+      "theory": {
+        "title": "The Wrong Fix",
+        "body": "More is not the same as more of the right thing.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "More cards is not the same as **better**.",
+            "say": "Feed it five more rockets. Rockets were already fine. Run the tray. The number does not move, and now you know something most grown-ups get wrong: more data only helps if it is the data you were missing.",
+            "teacherNote": "This one lands hardest when they chose it themselves. Do not warn them off."
+          }
+        ]
+      }
+    },
+    {
+      "id": "speed-round",
+      "title": "Speed Round",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Say your score out loud BEFORE you run the tray. Then run it.",
+      "success": "You predicted, then tested.",
+      "intendedSolution": "Say a number, run the tray, compare.",
+      "commonError": "Running first and claiming you knew all along.",
+      "hints": [
+        "Say the number out loud first. Out loud counts.",
+        "Then run it and see how close you were."
+      ],
+      "teacherNote": "Everyone predicts high. Note the room's guesses on the board before running, it makes Lesson 4's commit beat land.",
+      "teacherKey": {
+        "teaches": "Guessing your score is not the same as testing it."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l3-fixed",
+        "tray": "blip-l3-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 11
+        }
+      },
+      "theory": {
+        "title": "Speed Round",
+        "body": "Guess first. Then find out.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Say the number **before** you look.",
+            "say": "Out loud, right now: how many out of twelve? Say it before you touch anything. Then run the tray and see.",
+            "teacherNote": "Write the guesses on the board. Tomorrow you will need them."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Answer the three questions.",
+      "teacherKey": {
+        "teaches": "Testing on unseen cards, reading the fraction, fixing the weak class."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Three questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Why must test cards be **new**?",
+            "say": "Why do the test cards have to be new?",
+            "concept": "accuracy-testing",
+            "level": "recognize",
+            "objective": "Explain why testing on training data proves nothing.",
+            "options": [
+              {
+                "label": "It might just remember the ones it was shown",
+                "correct": true,
+                "feedback": "Yes. Old cards test memory, new cards test learning."
+              },
+              {
+                "label": "New cards are harder on purpose",
+                "feedback": "Not harder. Just unseen.",
+                "misconception": "thinks a test is meant to be unfair"
+              },
+              {
+                "label": "Old cards wear out",
+                "feedback": "Nothing wears out, it is the same picture.",
+                "misconception": "imagines the data degrading"
+              }
+            ],
+            "reveal": "Testing on cards it learned from tests memory, not learning.",
+            "teacherNote": "Callback to the partner test on paper."
+          },
+          {
+            "type": "question",
+            "caption": "Nine out of twelve. What does that **tell** you?",
+            "say": "What does the score tell you?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Distinguish how much is wrong from what is wrong.",
+            "options": [
+              {
+                "label": "Three are wrong, but not which three",
+                "correct": true,
+                "feedback": "Right. For that you read the cards one at a time."
+              },
+              {
+                "label": "It is nearly perfect, so nothing to do",
+                "feedback": "Three children get the wrong sticker.",
+                "misconception": "treats a good-looking score as finished"
+              },
+              {
+                "label": "All three kinds are a bit wrong",
+                "feedback": "Maybe. Maybe all three are one kind. Look and see.",
+                "misconception": "assumes errors spread evenly"
+              }
+            ],
+            "reveal": "A score counts the mistakes. Only the cards tell you what they were.",
+            "teacherNote": "Have them look at their own tray."
+          },
+          {
+            "type": "question",
+            "caption": "Robots keep failing. What do you **feed** it?",
+            "say": "What do you feed it?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Choose the targeted fix.",
+            "options": [
+              {
+                "label": "More robots, drawn differently",
+                "correct": true,
+                "feedback": "Feed the class that is failing."
+              },
+              {
+                "label": "More of everything, evenly",
+                "feedback": "The kinds that work do not need help.",
+                "misconception": "adds data without targeting"
+              },
+              {
+                "label": "More rockets, since they get confused with robots",
+                "feedback": "You tried that. The number did not move.",
+                "misconception": "misreads a confusion as needing the other class"
+              }
+            ],
+            "reveal": "Feed the class that is missing, with examples that are not copies.",
+            "teacherNote": "They proved this themselves in step 5."
+          }
+        ]
+      }
+    },
+    {
+      "id": "stuck-score",
+      "title": "The Stuck Score",
+      "stepType": "debug",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "accuracy-testing",
+        "debugging"
+      ],
+      "instructions": "The score will not move however much you feed it. Find out why.",
+      "success": "You found the wrong label, removed it, and the score moved again.",
+      "intendedSolution": "Notice robots going to rockets, find the mislabelled card, remove it, retrain.",
+      "commonError": "Feeding more and more robots into a bucket that is being poisoned by a bad label.",
+      "hints": [
+        "You have fed robots three times and nothing changed. Feeding is not the problem.",
+        "Look IN the rocket bucket."
+      ],
+      "teacherNote": "The lesson: when feeding stops working, the problem is not how much data you have, it is what is in it.",
+      "teacherKey": {
+        "teaches": "A stuck score means bad data, not more data."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-mislabel",
+        "tray": "blip-l2-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 9,
+          "star3": {
+            "noExtraRemovals": true
+          }
+        }
+      },
+      "theory": {
+        "title": "The Stuck Score",
+        "body": "When feeding stops working, look at what you fed.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "Feeding more will **not** fix this.",
+            "say": "You have fed it robots three times over and the number is stuck. Stop feeding. When more good data does not help, something bad is already in there, arguing with it.",
+            "teacherNote": "This is the habit that separates someone who understands from someone who guesses."
+          }
+        ]
+      }
+    },
+    {
+      "id": "best-model",
+      "title": "Your Best Blip",
+      "stepType": "create",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Loop until the tray is as high as you can get it, then run the shift.",
+      "success": "Your best model sorted a full shift.",
+      "intendedSolution": "Train, test, fix, repeat, then run the belt.",
+      "commonError": "Stopping at the first score that passes.",
+      "hints": [
+        "Keep looping. Each pass should teach you something.",
+        "Run the belt when you are proud of the number."
+      ],
+      "teacherNote": "Ask each child for their best fraction and how many loops it took. Both numbers matter.",
+      "teacherKey": {
+        "teaches": "The loop is the work: train, test, read, fix, again."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l3-fixed",
+        "conveyor": "blip-l3-conveyor",
+        "mode": "game",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "finishRound": true
+        }
+      },
+      "theory": {
+        "title": "Your Best Blip",
+        "body": "Loop until you are proud of the number.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Round and round until it is **good**.",
+            "say": "Train, test, read the misses, feed those, train again. Keep going until the number stops climbing. Then send it to work.",
+            "teacherNote": "Have them count their loops. Three is normal, one is not enough."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Five questions.",
+      "teacherKey": {
+        "teaches": "The train-test-fix loop and what a score can and cannot tell you."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What is **accuracy**?",
+            "say": "What is accuracy?",
+            "concept": "accuracy-testing",
+            "level": "recognize",
+            "objective": "Define accuracy as right out of total.",
+            "options": [
+              {
+                "label": "How many it got right, out of how many you tried",
+                "correct": true,
+                "feedback": "Right out of total."
+              },
+              {
+                "label": "How sure the machine feels",
+                "feedback": "That is a different thing, and it lies sometimes.",
+                "misconception": "confuses confidence with correctness"
+              },
+              {
+                "label": "How many examples you fed it",
+                "feedback": "That is the size of your set.",
+                "misconception": "confuses data volume with performance"
+              }
+            ],
+            "reveal": "Accuracy is right out of total, counted on cards it never saw.",
+            "teacherNote": "Point at their own paper ticks from step 2."
+          },
+          {
+            "type": "question",
+            "caption": "Twelve out of twelve on cards it **learned from**. Impressed?",
+            "say": "Are you impressed?",
+            "concept": "accuracy-testing",
+            "level": "reason",
+            "objective": "Judge that a score on training data is meaningless.",
+            "options": [
+              {
+                "label": "No, it may have just remembered them",
+                "correct": true,
+                "feedback": "Exactly. That is not a test."
+              },
+              {
+                "label": "Yes, twelve out of twelve is perfect",
+                "feedback": "Perfect on a test you already gave it the answers to.",
+                "misconception": "treats any high score as good news"
+              },
+              {
+                "label": "Yes, but only if it was fast",
+                "feedback": "Speed has nothing to do with it.",
+                "misconception": "invents an irrelevant criterion"
+              }
+            ],
+            "reveal": "A score only counts on cards the model never saw.",
+            "teacherNote": "Tomorrow this becomes painful. Good."
+          },
+          {
+            "type": "question",
+            "caption": "The score has not moved in three tries. **Now what?**",
+            "say": "What do you do?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Choose inspection over more data when a score plateaus.",
+            "options": [
+              {
+                "label": "Look at what is in the buckets",
+                "correct": true,
+                "feedback": "Yes. Stuck means something in there is wrong."
+              },
+              {
+                "label": "Feed it a lot more of everything",
+                "feedback": "You tried. It did nothing.",
+                "misconception": "responds to a plateau with volume"
+              },
+              {
+                "label": "Start again from scratch",
+                "feedback": "You would throw away good work to avoid looking.",
+                "misconception": "prefers restarting to diagnosing"
+              }
+            ],
+            "reveal": "A stuck score is a data problem, not a quantity problem.",
+            "teacherNote": "They lived this in step 8."
+          },
+          {
+            "type": "question",
+            "caption": "Which is the **honest** test?",
+            "say": "Which one is honest?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Select unseen data as the valid test set.",
+            "options": [
+              {
+                "label": "Cards from the drop it has never seen",
+                "correct": true,
+                "feedback": "That is a real test."
+              },
+              {
+                "label": "The same cards you trained it on",
+                "feedback": "Memory, not learning.",
+                "misconception": "reuses training data as a test"
+              },
+              {
+                "label": "Cards you drew yourself just now, then fed in",
+                "feedback": "Feeding them in makes them training data.",
+                "misconception": "does not see that feeding a card disqualifies it"
+              }
+            ],
+            "reveal": "Once a card goes in a bucket it can never test anything again.",
+            "teacherNote": "The third option is the subtle one, spend time there."
+          },
+          {
+            "type": "question",
+            "caption": "Why does the score go **up** when you feed the weak kind?",
+            "say": "Why does it go up?",
+            "concept": "accuracy-testing",
+            "level": "reason",
+            "objective": "Explain the causal link between data and score.",
+            "options": [
+              {
+                "label": "It now has closer examples to match against",
+                "correct": true,
+                "feedback": "Yes. More of the right memories to compare with."
+              },
+              {
+                "label": "It tries harder when it has more cards",
+                "feedback": "It does not try. It matches.",
+                "misconception": "gives the machine effort and intention"
+              },
+              {
+                "label": "The tray gets easier",
+                "feedback": "The tray never changes.",
+                "misconception": "attributes the change to the test"
+              }
+            ],
+            "reveal": "The score moved because the memories moved. Nothing else can move it.",
+            "teacherNote": "Keep pulling them back to matching, never trying."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Say the loop back without looking.",
+      "teacherKey": {
+        "teaches": "Train, test on unseen, read the misses, fix, repeat."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "The loop, and the honest test.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "blip-loop",
+            "caption": "Train. Test. Read. **Fix.** Again.",
+            "say": "You did the loop five times today. Train it, test it on cards it has never seen, read which ones failed, feed those, go again.",
+            "teacherNote": "Screens off for this one."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Every app you use was **scored** like this.",
+            "say": "The app that guesses your next word, the one that spots a face in a photo, every one of them was put through this exact loop by someone, over and over, until the number was good enough to ship.",
+            "teacherNote": "Their pocket, not a laboratory."
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "title": "Tested",
+      "stepType": "celebrate",
+      "estimatedMinutes": 1,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "You made the number move on purpose.",
+      "teacherKey": {
+        "teaches": "Tomorrow: it aced YOUR cards. What about everyone else's?"
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Tested",
+        "body": "You did not guess. You measured.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "scene": "blip-eye",
+            "caption": "You made the number move **on purpose**.",
+            "say": "Not by luck, and not by feeding it everything. You found what was failing and fed exactly that.",
+            "teacherNote": "Badge: Tester."
+          },
+          {
+            "type": "cliffhanger",
+            "scene": "blip-next-crates",
+            "caption": "It aced **your** cards. What about theirs?",
+            "say": "Every card you tested came from your crate, drawn your way. Tomorrow your Blip meets drawings by people who draw nothing like you.",
+            "teacherNote": "Say it ominously. It deserves it."
+          }
+        ]
+      }
+    }
+  ]
+}

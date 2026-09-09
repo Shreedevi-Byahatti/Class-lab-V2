@@ -1,0 +1,849 @@
+{
+  "id": "blip-l2-feed-it",
+  "title": "Lesson 2 · Feed It Examples",
+  "subtitle": "The town's sticker drop needs sorting. Your Blip knows stars and hearts. Now it has to learn three things it has never seen.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "status": "teacher-preview",
+  "thumbnail": "/tiny/blip/cards-table.jpg",
+  "outcomes": {
+    "skills": [
+      "Build your own set of examples, three kinds deep",
+      "Put the right name on every example",
+      "Feed the tricky ones on purpose",
+      "Find a wrong name by the mistakes it causes"
+    ],
+    "concepts": [
+      "Training Data",
+      "Learning from Examples"
+    ],
+    "tools": [
+      "The Trainer bench"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-drop",
+      "title": "The Drop",
+      "stepType": "story",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Read what turned up overnight.",
+      "teacherNote": "Yesterday the Blip learned two things you handed it. Today the job is bigger and nobody hands you anything.",
+      "teacherKey": {
+        "teaches": "A new job needs new examples, nobody has fed these in yet."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "The Drop",
+        "body": "Three kinds of sticker. Nobody has taught it any of them.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "blip-crate",
+            "caption": "The whole town sent **stickers**.",
+            "say": "Overnight the crate filled up again. This time it is not from the sea, it is from everyone. Kids all over town drew stickers and sent them in: rockets, robots and donuts. Hundreds of them, in one big pile.",
+            "teacherNote": "Let them look at the pile before you say the problem. The pile IS the problem."
+          },
+          {
+            "type": "story",
+            "scene": "blip-wake",
+            "caption": "It knows stars and hearts. **Nothing else.**",
+            "say": "Your Blip is good at stars and hearts now. Ask it about a rocket and it has nothing. It has never seen one. Not one single example.",
+            "teacherNote": "Ask: whose job is it to teach it? There is no answer except theirs. That is the whole lesson."
+          }
+        ]
+      }
+    },
+    {
+      "id": "three-piles",
+      "title": "Three Piles",
+      "stepType": "unplugged",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Sort the pile by hand first, before any machine touches it.",
+      "teacherNote": "Hands before screens. When they hit the troublemaker card, do not resolve it for them, let the table argue.",
+      "teacherKey": {
+        "teaches": "Sorting into named piles by hand is the same job the machine does."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Three Piles",
+        "body": "You sort first. The machine copies what you did.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "blip-manual",
+            "caption": "Three piles. **One name** each.",
+            "say": "Before the Blip touches anything, you do it. Make three piles on the desk: rockets here, robots here, donuts here. Every single drawing goes in exactly one pile.",
+            "teacherNote": "Paper or on screen, either works. What matters is that a name gets attached to every drawing by a person."
+          },
+          {
+            "type": "unplugged",
+            "scene": "blip-blorp",
+            "caption": "Some drawings are **troublemakers**.",
+            "say": "Now here is a hard one. Someone drew a rocket with a square body and two little arms. Is it a rocket or a robot? Argue about it. Then pick a pile and stick to it.",
+            "teacherNote": "This is the beat that matters. Hard examples are not mistakes, they are the examples that teach the most. Whatever the table decides, the decision has to be consistent."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-manual",
+            "caption": "A pile with a name is a **dataset**.",
+            "say": "What you just built has a name. Examples, sorted into piles, with a name on every pile. Grown-ups call that a dataset. You have made collections in Python before. This is one, where every item carries a label.",
+            "teacherNote": "Name it AFTER they built it, never before. They already own the idea from Python collections, this is a bridge and not a new thing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rocket-bucket",
+      "title": "The Rocket Bucket",
+      "stepType": "guided",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "difficulty": "easy",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "introducesConcept": "training-data",
+      "facets": [
+        "examples-carry-labels",
+        "enough-examples"
+      ],
+      "instructions": "Feed 8 rockets into the Rockets bucket, then train and run the tray.",
+      "success": "The Rockets bucket has 8 examples and the tray has run.",
+      "intendedSolution": "Tap rocket cards from the crate into the Rockets bucket until it has 8, then pull TRAIN and run the tray.",
+      "commonError": "Feeding whatever card is nearest instead of reading what it is.",
+      "hints": [
+        "The crate is at the bottom. Every card shows what it is.",
+        "Eight is the number that made stars work yesterday. Same here."
+      ],
+      "teacherNote": "They are building the thing the machine will copy. Ask what happens if one card goes in the wrong bucket, then hold that thought for step 8.",
+      "teacherKey": {
+        "teaches": "A dataset is examples sorted into named classes, about ten each."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "tray": "blip-l2-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "minPerClass": 8,
+          "trayMin": 6
+        }
+      },
+      "theory": {
+        "title": "The Rocket Bucket",
+        "body": "Examples in, labels on, rule out.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-no-slot",
+            "caption": "Still **no rule slot**. Three buckets now.",
+            "say": "Nothing has changed about how it learns. There is still nowhere to type what a rocket is. There are just three buckets instead of two, and all three are empty.",
+            "teacherNote": "Reconnect to yesterday before adding anything new. Same machine, bigger job."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Every example wears a **label**.",
+            "say": "When you drop a card in the Rockets bucket you are doing two things at once. You are giving it an example, and you are telling it what that example is called. The picture is the example. The bucket is the label.",
+            "teacherNote": "Picture plus name. Say it in those words and point at both. This is the sentence step 8 will pay off."
+          }
+        ]
+      }
+    },
+    {
+      "id": "robot-bucket",
+      "title": "The Robot Bucket",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "easy",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Now fill the Robots bucket to 8, and run the tray again.",
+      "success": "Both Rockets and Robots have 8 examples.",
+      "intendedSolution": "Feed 8 robot cards, pull TRAIN, run the tray.",
+      "commonError": "Expecting the score to jump before the third bucket is taught at all.",
+      "hints": [
+        "Robots have a square head and an antenna.",
+        "The tray is testing all three kinds. One empty bucket cannot score."
+      ],
+      "teacherNote": "The score will still be poor. That is honest, the donut bucket is empty. Say so.",
+      "teacherKey": {
+        "teaches": "A class with no examples can never be answered right."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "tray": "blip-l2-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "minPerClass": 8,
+          "trayMin": 6
+        }
+      },
+      "theory": {
+        "title": "The Robot Bucket",
+        "body": "An empty bucket is an answer it cannot give.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "An **empty** bucket is a wrong answer waiting.",
+            "say": "Your Blip can only ever answer with a bucket that has something in it. Leave the donut bucket empty and every donut on the tray has to come out wrong. Not because it is stupid. Because you never showed it one.",
+            "teacherNote": "Blame the data, never the machine. It is the habit the whole module is building."
+          }
+        ]
+      }
+    },
+    {
+      "id": "donut-bucket",
+      "title": "The Donut Bucket",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "easy",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Fill the Donuts bucket to 8, then train and test.",
+      "success": "All three buckets have 8 examples and the tray scores 8 or more.",
+      "intendedSolution": "Feed 8 donut cards, pull TRAIN, run the tray.",
+      "commonError": "Stopping at a few donuts because they look easy.",
+      "hints": [
+        "Donuts are the round ones with a hole.",
+        "Same number as the others. Fair shares."
+      ],
+      "teacherNote": "Watch the score jump when the third bucket fills. Ask what changed, the machine or the examples.",
+      "teacherKey": {
+        "teaches": "Every class needs its own examples, no class comes for free."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "tray": "blip-l2-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "minPerClass": 8,
+          "trayMin": 8,
+          "star3": {
+            "trayMin": 9
+          }
+        }
+      },
+      "theory": {
+        "title": "The Donut Bucket",
+        "body": "Three full buckets, and the score moves.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Fill the third bucket. **Watch the score.**",
+            "say": "Fill the last bucket and run the tray one more time. The number should jump. Nothing about your Blip changed. Only what you fed it.",
+            "teacherNote": "Get them to say out loud what changed. The answer must be the data, and it must come from them."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tricky-ones",
+      "title": "The Tricky Ones",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Draw two hard examples of your own for each kind, and add them.",
+      "success": "You have drawn and added 2 of your own for every bucket.",
+      "intendedSolution": "Draw a rocket with side boosters, a round robot, a donut with a bite, and add each to its bucket.",
+      "commonError": "Drawing three neat copies of the same picture.",
+      "hints": [
+        "Draw the odd ones. A fat rocket. A robot with no legs.",
+        "If your three drawings look the same, they only teach one thing."
+      ],
+      "teacherNote": "Push for weird. A tidy copy of a card the Blip already has teaches it nothing new.",
+      "teacherKey": {
+        "teaches": "Hard examples teach the edges of a class, easy ones only repeat it."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-crate",
+        "tray": "blip-l2-tray",
+        "k": 1,
+        "allowDraw": true,
+        "gates": {
+          "drawnPerClass": 2,
+          "trayMin": 8,
+          "beforeAfter": true,
+          "star3": {
+            "keepScore": true
+          }
+        }
+      },
+      "theory": {
+        "title": "The Tricky Ones",
+        "body": "The odd drawings are the ones that teach.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-blorp",
+            "caption": "Feed it the **hard** ones on purpose.",
+            "say": "Remember the troublemaker card from the desk? Draw some. A rocket with fat side boosters. A robot that is all circles. Those are the drawings that teach your Blip where one kind stops and the next begins.",
+            "teacherNote": "Run the tray BEFORE they draw, and again after. The gate makes them, but the comparison is the point."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Answer the three questions.",
+      "teacherKey": {
+        "teaches": "A dataset is labelled examples, and every class needs its own."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Three questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What is a **dataset**?",
+            "say": "What is a dataset?",
+            "concept": "training-data",
+            "level": "recognize",
+            "objective": "Recall that a dataset is examples with labels on them.",
+            "options": [
+              {
+                "label": "Examples sorted into named piles",
+                "correct": true,
+                "feedback": "Yes. A picture, and the name of what it is."
+              },
+              {
+                "label": "A list of rules the machine follows",
+                "feedback": "There are no rules anywhere in this machine.",
+                "misconception": "still thinks the machine runs on typed rules"
+              },
+              {
+                "label": "The machine's memory of your score",
+                "feedback": "The score comes later, from testing.",
+                "misconception": "confuses the data with the result"
+              }
+            ],
+            "reveal": "A dataset is examples with labels. The picture is the example, the bucket is the label.",
+            "teacherNote": "Send them back to the three piles on the desk if anyone hesitates."
+          },
+          {
+            "type": "question",
+            "caption": "You left the **donut** bucket empty. What happens?",
+            "say": "What happens if a bucket stays empty?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Predict that a class with no examples can never be answered.",
+            "options": [
+              {
+                "label": "It can never call anything a donut",
+                "correct": true,
+                "feedback": "Right. It can only answer with a bucket it has seen."
+              },
+              {
+                "label": "It works out donuts by itself",
+                "feedback": "It has no way to. It has literally never seen one.",
+                "misconception": "thinks the machine knows things nobody showed it"
+              },
+              {
+                "label": "It calls everything a donut",
+                "feedback": "The opposite. It cannot say donut at all.",
+                "misconception": "reverses the effect of an empty class"
+              }
+            ],
+            "reveal": "A Blip can only answer with a bucket that has examples in it. Empty bucket, impossible answer.",
+            "teacherNote": "Have them look at their own wall. The empty bucket had no bar at all."
+          },
+          {
+            "type": "question",
+            "caption": "Which drawing teaches your Blip **more**?",
+            "say": "Which one teaches it more?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Judge that a varied example teaches more than a copy.",
+            "options": [
+              {
+                "label": "A weird rocket that is nothing like the others",
+                "correct": true,
+                "feedback": "Yes. It shows a part of rocket it had not seen."
+              },
+              {
+                "label": "A neat copy of a rocket already in the bucket",
+                "feedback": "It already knows that one. Nothing new.",
+                "misconception": "thinks more examples always means more learning"
+              },
+              {
+                "label": "A really big rocket, drawn the same way",
+                "feedback": "Closer, but size alone is a small change.",
+                "misconception": "thinks size is the only kind of variety"
+              }
+            ],
+            "reveal": "Examples that are different teach more than examples that repeat.",
+            "teacherNote": "Point at their own tricky drawings from step 6."
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-the-mislabel",
+      "title": "The Wrong Name",
+      "stepType": "debug",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "training-data",
+        "debugging"
+      ],
+      "instructions": "One drawing is in the wrong bucket. The tray will tell you which bucket to search.",
+      "success": "The mislabelled card is out and the tray is back to full marks.",
+      "intendedSolution": "Run the tray, see robots being called rockets, find the robot sitting in the Rockets bucket, remove it, retrain.",
+      "commonError": "Deleting several good cards while hunting.",
+      "hints": [
+        "Run the tray first. The mistakes point at the bucket.",
+        "Robots going to rockets means something robot-shaped is in the rocket bucket."
+      ],
+      "teacherNote": "Same job as Debug It in Module 3. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed.",
+      "teacherKey": {
+        "teaches": "A wrong label teaches the wrong class, move it and retrain."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-mislabel",
+        "tray": "blip-l2-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 9,
+          "star3": {
+            "noExtraRemovals": true
+          }
+        }
+      },
+      "theory": {
+        "title": "The Wrong Name",
+        "body": "The mistakes tell you where to look.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "The card is fine. The **name** is wrong.",
+            "say": "This is not a junk drawing. It is a perfectly good robot. Someone just dropped it in the Rockets bucket, so your Blip has been told a robot is called a rocket. Now it believes it.",
+            "teacherNote": "The distinction matters: nothing is wrong with the picture. This is a labelling bug, not a drawing bug."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Read the mistakes. They **point** at the bucket.",
+            "say": "Run the tray and look at what goes wrong. Robots coming out as rockets. That tells you where to search: something robot-shaped is sitting in the rocket bucket.",
+            "teacherNote": "Do not let them delete their way to a pass. The gate wants the junk out, the third star wants nothing else out."
+          }
+        ]
+      }
+    },
+    {
+      "id": "name-your-set",
+      "title": "Your Set",
+      "stepType": "create",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Run your finished set on the belt and watch it sort the drop.",
+      "success": "Your Blip sorted a full shift using the set you built.",
+      "intendedSolution": "Run the belt through all six cards.",
+      "commonError": "Expecting a perfect score on drawings it has never seen.",
+      "hints": [
+        "This is the set YOU built. Nobody handed it to you.",
+        "Watch which kind it gets wrong. That is tomorrow's job."
+      ],
+      "teacherNote": "They wrote no rules today and the machine does a real job. Say that out loud, it is the point of the module.",
+      "teacherKey": {
+        "teaches": "You chose the examples, so you taught the machine."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-crate",
+        "conveyor": "blip-l3-conveyor",
+        "mode": "game",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "finishRound": true
+        }
+      },
+      "theory": {
+        "title": "Your Set",
+        "body": "You wrote no rules. You chose the examples.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "You never wrote a **rule**. Not one.",
+            "say": "Look back at today. You did not type a single rule about what a rocket is. You picked examples and put names on them. That is the whole job, and the machine did the rest.",
+            "teacherNote": "This is the sentence to leave the room with."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Five questions.",
+      "teacherKey": {
+        "teaches": "Data quality, labels and class balance decide what a model can do."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What did you actually **do** today?",
+            "say": "What did you do today?",
+            "concept": "training-data",
+            "level": "recognize",
+            "objective": "Identify choosing and labelling examples as the act of teaching.",
+            "options": [
+              {
+                "label": "Chose examples and named them",
+                "correct": true,
+                "feedback": "That is training data, and that is teaching."
+              },
+              {
+                "label": "Wrote rules for each shape",
+                "feedback": "You never typed one rule all lesson.",
+                "misconception": "cannot let go of rule-writing"
+              },
+              {
+                "label": "Fixed the machine's code",
+                "feedback": "You never touched any code.",
+                "misconception": "thinks learning happens in the program"
+              }
+            ],
+            "reveal": "Choosing and labelling the examples IS the teaching.",
+            "teacherNote": "Ask them to point at where a rule would even go."
+          },
+          {
+            "type": "question",
+            "caption": "A robot sits in the **Rockets** bucket. What breaks?",
+            "say": "What does one wrong label break?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Predict that a mislabel causes matching errors.",
+            "options": [
+              {
+                "label": "Robots start coming out as rockets",
+                "correct": true,
+                "feedback": "Yes, and only robots. The errors match the bad label."
+              },
+              {
+                "label": "Everything goes wrong at once",
+                "feedback": "One wrong label moves one pair, not the whole board.",
+                "misconception": "expects diffuse failure from a specific cause"
+              },
+              {
+                "label": "Nothing, one card is too small to matter",
+                "feedback": "One card was enough today. You saw it.",
+                "misconception": "underestimates a single bad example"
+              }
+            ],
+            "reveal": "A wrong label makes a matching mistake, which is exactly how you find it.",
+            "teacherNote": "Call back to their own tray in step 8."
+          },
+          {
+            "type": "question",
+            "caption": "Eight rockets, eight robots, **two** donuts. What now?",
+            "say": "Which one will be worst?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Predict the effect of an under-taught class.",
+            "options": [
+              {
+                "label": "Donuts will be the worst class",
+                "correct": true,
+                "feedback": "Right. The thin bucket is the weak one."
+              },
+              {
+                "label": "All three will be equally good",
+                "feedback": "They were not fed equally.",
+                "misconception": "assumes the machine evens out unequal data"
+              },
+              {
+                "label": "Rockets will get worse",
+                "feedback": "Rockets were taught fine.",
+                "misconception": "cannot localise an effect to its class"
+              }
+            ],
+            "reveal": "The class with fewest examples is usually the class that fails.",
+            "teacherNote": "Hold this. Lesson 6 is built on it."
+          },
+          {
+            "type": "question",
+            "caption": "Ten drawings, all **identical**. Good set?",
+            "say": "Is that a good set?",
+            "concept": "training-data",
+            "level": "reason",
+            "objective": "Judge variety as more valuable than volume.",
+            "options": [
+              {
+                "label": "No, ten copies teach one drawing",
+                "correct": true,
+                "feedback": "Exactly. It is one example, ten times."
+              },
+              {
+                "label": "Yes, ten is more than eight",
+                "feedback": "Counting is not the same as teaching.",
+                "misconception": "counts examples instead of judging them"
+              },
+              {
+                "label": "Yes, repeating helps it remember",
+                "feedback": "It is not memorising, it is matching.",
+                "misconception": "imports rote-learning from human study habits"
+              }
+            ],
+            "reveal": "Ten copies of one drawing is one example wearing a disguise.",
+            "teacherNote": "Lesson 4 makes this one hurt properly."
+          },
+          {
+            "type": "question",
+            "caption": "Your Blip keeps missing donuts. **Best** fix?",
+            "say": "What is the best fix?",
+            "concept": "training-data",
+            "level": "reason",
+            "objective": "Choose a targeted data fix over an untargeted one.",
+            "options": [
+              {
+                "label": "Add more, and more varied, donuts",
+                "correct": true,
+                "feedback": "Feed the class that is failing."
+              },
+              {
+                "label": "Add more rockets and robots",
+                "feedback": "Those are already fine, this makes donuts relatively thinner.",
+                "misconception": "adds data without targeting the failure"
+              },
+              {
+                "label": "Run the tray again and hope",
+                "feedback": "The same data gives the same answer every time.",
+                "misconception": "expects randomness from a deterministic machine"
+              }
+            ],
+            "reveal": "Fix the class that is missing, with examples that are not copies.",
+            "teacherNote": "This is Lesson 3's whole loop in one question."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "Say it back in your own words.",
+      "teacherKey": {
+        "teaches": "The dataset is the thing you make, and it decides what the model can do."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "You made the thing that teaches it.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "blip-loop",
+            "caption": "Examples in. **Names** on. Rule out.",
+            "say": "Three buckets. Eight or more in each. A name on every single one. That set is now the most valuable thing you own, because everything your Blip can do comes out of it.",
+            "teacherNote": "Have them say the loop back without looking at the screen."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Every app that sorts **your** photos did this.",
+            "say": "When your photos app finds all the pictures of a dog, somebody built a set exactly like yours. Thousands of dog pictures, each one labelled dog by a person. Same job. Bigger pile.",
+            "teacherNote": "Keep it to things in their pocket. Photos, not self-driving cars."
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "title": "Set Built",
+      "stepType": "celebrate",
+      "estimatedMinutes": 1,
+      "track": "core",
+      "conceptIds": [
+        "training-data"
+      ],
+      "instructions": "You built a dataset.",
+      "teacherKey": {
+        "teaches": "Tomorrow: how do we KNOW it learned?"
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Set Built",
+        "body": "Three buckets, full.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "scene": "blip-eye",
+            "caption": "You built its whole **world**.",
+            "say": "Everything your Blip knows about rockets, robots and donuts, you put there. All of it.",
+            "teacherNote": "Badge: Collector."
+          },
+          {
+            "type": "cliffhanger",
+            "scene": "blip-next-crates",
+            "caption": "But how do you **know** it learned?",
+            "say": "You think it learned. You do not know it learned. Tomorrow you find out for certain, with a test it has never seen.",
+            "teacherNote": "Ends on the question Lesson 3 answers."
+          }
+        ]
+      }
+    }
+  ]
+}

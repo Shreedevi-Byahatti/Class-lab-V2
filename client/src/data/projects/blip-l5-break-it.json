@@ -1,0 +1,840 @@
+{
+  "id": "blip-l5-break-it",
+  "title": "Lesson 5 · Break It on Purpose",
+  "subtitle": "Somebody put wrong cards in your crates overnight. Today you break a Blip yourself, on purpose, so you can recognise it when someone does it to you.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "status": "teacher-preview",
+  "thumbnail": "/tiny/blip/blip-asleep.jpg",
+  "outcomes": {
+    "skills": [
+      "Break a model on purpose and predict how",
+      "Read an error pattern back to the card that caused it",
+      "Tell a wrong label apart from junk",
+      "Repair a poisoned set without wrecking it"
+    ],
+    "concepts": [
+      "Bad Data In, Bad Answers Out",
+      "Debugging"
+    ],
+    "tools": [
+      "The Trainer bench"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "overnight",
+      "title": "Overnight",
+      "stepType": "story",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Read what happened to the crates.",
+      "teacherNote": "Nobody touched the Blip. Somebody touched the cards. Keep that distinction sharp all lesson.",
+      "teacherKey": {
+        "teaches": "Attacking a machine like this means attacking what it was fed."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Overnight",
+        "body": "Nobody touched the machine.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "blip-crate",
+            "caption": "Somebody has been at the **crates**.",
+            "say": "This morning the crates are wrong. Cards in the wrong boxes. Drawings with biro scribbled through them. Nobody broke into your Blip, and nobody changed a single thing about how it works. They just changed what it eats.",
+            "teacherNote": "SlopWorks does not hack. It floods. That is scarier and more realistic."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "It has no idea anything is **wrong**.",
+            "say": "Here is the horrible part. Your Blip does not know. It will sort all day, confidently, getting things wrong, and never once tell you something is off.",
+            "teacherNote": "Confidence without correctness. Lesson 7 is built entirely on this."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sabotage-game",
+      "title": "Sabotage",
+      "stepType": "unplugged",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "One team poisons a paper set. The other team works out what was done, from the mistakes alone.",
+      "teacherNote": "The diagnosing team must not see the poisoning. They get the errors and nothing else, exactly like real life.",
+      "teacherKey": {
+        "teaches": "You can work out what was done to a set by the pattern of its mistakes."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Sabotage",
+        "body": "Guess the crime from the evidence.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "blip-manual",
+            "caption": "Break it. Then make them **guess how**.",
+            "say": "Half of you take the piles and swap three cards into wrong ones, secretly. The other half look only at the mistakes that come out, and work out what you did.",
+            "teacherNote": "Ten minutes of noise and it is worth every second. They are learning to read evidence."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-manual",
+            "caption": "Same hunt as **Debug It**. New place to look.",
+            "say": "You have done this before. In Module 3 you found bugs by re-reading the lines you typed. There are no lines here. So you re-read the cards you fed. Same hunt, different place.",
+            "teacherNote": "This callback is the single most useful sentence in the lesson for this cohort."
+          }
+        ]
+      }
+    },
+    {
+      "id": "poison-it",
+      "title": "Poison It Yourself",
+      "stepType": "guided",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "garbage-in-garbage-out",
+        "training-data"
+      ],
+      "introducesConcept": "garbage-in-garbage-out",
+      "facets": [
+        "bad-labels-bad-rules",
+        "errors-match-the-cause"
+      ],
+      "instructions": "Train on the poisoned crates and see exactly what the poison did.",
+      "success": "You have run the poisoned set and read the error pattern.",
+      "intendedSolution": "Pull TRAIN, run the tray, read that every robot comes out as a rocket.",
+      "commonError": "Reading only the score and not which kind went where.",
+      "hints": [
+        "Run the tray and look at every card, not just the number.",
+        "All the mistakes are the same shape. What shape?"
+      ],
+      "teacherNote": "The errors are not random and that is the whole point. Three robots filed as rockets, three robots read as rockets.",
+      "teacherKey": {
+        "teaches": "Wrong labels teach wrong rules, and the mistakes match the poison."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l5-poisoned",
+        "tray": "blip-l5-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 6,
+          "readWall": true,
+          "star3": {
+            "wallFirstTry": true
+          }
+        }
+      },
+      "theory": {
+        "title": "Poison It Yourself",
+        "body": "The mistakes point straight back.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "Three robots, filed as **rockets**.",
+            "say": "Somebody put three robot drawings into the rocket bucket. Not junk. Good drawings, wrong name. Your Blip has been told, three times, that this shape is called a rocket.",
+            "teacherNote": "Same bug as Lesson 2, but deliberate and repeated. Repetition is what makes it bite."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Every mistake is the **same** mistake.",
+            "say": "Run the tray. Every robot comes out as a rocket. The donuts are fine. The rockets are fine. Only the one pair moves, and it moves exactly the way the poison said it would.",
+            "teacherNote": "Have a child read the pattern aloud before you name it. The pattern is the evidence."
+          }
+        ]
+      }
+    },
+    {
+      "id": "poison-hunt",
+      "title": "The Hunt",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Find every poisoned card and take it out.",
+      "success": "Every poisoned card is out and the tray is back to full marks.",
+      "intendedSolution": "Search the rocket bucket for robot-shaped drawings, remove all three, retrain.",
+      "commonError": "Removing good rockets in the panic.",
+      "hints": [
+        "The mistakes said rocket bucket. Look there.",
+        "You are looking for robots wearing a rocket label."
+      ],
+      "teacherNote": "Three stars are for removing exactly the poison and nothing else. Accusing an innocent card has a cost.",
+      "teacherKey": {
+        "teaches": "Find bad data by the pattern of errors it causes."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l5-poisoned",
+        "tray": "blip-l5-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 9,
+          "star3": {
+            "noExtraRemovals": true
+          }
+        }
+      },
+      "theory": {
+        "title": "The Hunt",
+        "body": "Follow the mistakes to the bucket.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "Robots going to rockets means look in **rockets**.",
+            "say": "The mistake tells you the bucket. Robots are coming out as rockets, so something robot-shaped is sitting in the rocket bucket. Go and look.",
+            "teacherNote": "Reading errors backwards to a cause is the skill. Name it as a skill."
+          }
+        ]
+      }
+    },
+    {
+      "id": "junk-in-the-crates",
+      "title": "Junk",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "This time the cards are scribbled on. Find them.",
+      "success": "The scribbled cards are out and the tray is clean.",
+      "intendedSolution": "Run the tray, spot the miss, find the biro-scribbled cards, remove them, retrain.",
+      "commonError": "Assuming junk is harmless because it does not look like anything.",
+      "hints": [
+        "Look for drawings with lines scrawled through them.",
+        "Junk in a bucket teaches that bucket something that is not there."
+      ],
+      "teacherNote": "Different vandalism, same repair. Ruined ink in a bucket still teaches that bucket.",
+      "teacherKey": {
+        "teaches": "Ruined examples teach ruined rules, whichever bucket they land in."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l5-junk",
+        "tray": "blip-l5-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 9,
+          "star3": {
+            "noExtraRemovals": true
+          }
+        }
+      },
+      "theory": {
+        "title": "Junk",
+        "body": "Ruined ink teaches too.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "Scribbled over, and still **teaching**.",
+            "say": "These are not wrong names. They are ruined drawings, biro straight through them, and they are sitting in your buckets. Your Blip cannot tell ruined from real. It learns from them just the same.",
+            "teacherNote": "It does not judge. It matches. Keep saying it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-race",
+      "title": "Repair Race",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Get a broken Blip back to full marks as fast as you can.",
+      "success": "Your repaired Blip scores full marks again.",
+      "intendedSolution": "Find and remove all the tagged cards, then retrain and re-test.",
+      "commonError": "Deleting whole buckets to be safe.",
+      "hints": [
+        "Read the errors first. Always the errors first.",
+        "Deleting everything works and costs you a star. Aim better."
+      ],
+      "teacherNote": "Deleting a whole bucket does technically fix it. That is why the third star costs something.",
+      "teacherKey": {
+        "teaches": "Repair is targeted, not wholesale."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l5-poisoned",
+        "tray": "blip-l5-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 9,
+          "star3": {
+            "noExtraRemovals": true
+          }
+        }
+      },
+      "theory": {
+        "title": "Repair Race",
+        "body": "Aim. Do not sweep.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Aim at the bad cards. Do not **sweep**.",
+            "say": "You could throw out the whole rocket bucket and start again, and it would work. It would also throw away every good drawing you made. Read the errors, take out the three that are wrong, keep everything else.",
+            "teacherNote": "Same instinct as Module 3's do-not-delete-everything. Name the callback."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Answer the three questions.",
+      "teacherKey": {
+        "teaches": "Bad data in, bad answers out, and errors point back at the cause."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Three questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Robots keep coming out as **rockets**. Where do you look?",
+            "say": "Where do you look?",
+            "concept": "garbage-in-garbage-out",
+            "level": "apply",
+            "objective": "Trace an error pattern back to the responsible bucket.",
+            "options": [
+              {
+                "label": "In the rocket bucket, for something robot-shaped",
+                "correct": true,
+                "feedback": "The mistake names the bucket."
+              },
+              {
+                "label": "In the robot bucket, since robots are failing",
+                "feedback": "The robot bucket is telling the truth, something else is out-shouting it.",
+                "misconception": "looks at the failing class instead of the winning one"
+              },
+              {
+                "label": "Anywhere, mistakes are random",
+                "feedback": "They were not random. They were all the same.",
+                "misconception": "misses that the pattern is evidence"
+              }
+            ],
+            "reveal": "Robots reading as rockets means something robot-shaped is labelled rocket.",
+            "teacherNote": "Make them say the direction out loud."
+          },
+          {
+            "type": "question",
+            "caption": "Somebody swaps **three** labels. Enough to matter?",
+            "say": "Is three enough?",
+            "concept": "garbage-in-garbage-out",
+            "level": "recognize",
+            "objective": "Recognise that a few bad labels do real damage.",
+            "options": [
+              {
+                "label": "Yes, you watched it happen this morning",
+                "correct": true,
+                "feedback": "Three was plenty."
+              },
+              {
+                "label": "No, three out of thirty is tiny",
+                "feedback": "It was enough to break a whole class.",
+                "misconception": "reasons from proportion instead of evidence"
+              },
+              {
+                "label": "Only if they change the machine too",
+                "feedback": "Nobody touched the machine all lesson.",
+                "misconception": "still thinks the damage must be in the program"
+              }
+            ],
+            "reveal": "A handful of wrong labels is enough to break a class completely.",
+            "teacherNote": "Their own tray is the proof."
+          },
+          {
+            "type": "question",
+            "caption": "Your Blip is confidently **wrong**. What does it tell you?",
+            "say": "What does it tell you?",
+            "concept": "garbage-in-garbage-out",
+            "level": "reason",
+            "objective": "Recognise that a model gives no warning when it is wrong.",
+            "options": [
+              {
+                "label": "Nothing at all. It cannot tell.",
+                "correct": true,
+                "feedback": "It has no way of knowing. That is on you."
+              },
+              {
+                "label": "It shows a warning",
+                "feedback": "There is no warning anywhere on the bench.",
+                "misconception": "expects the machine to police itself"
+              },
+              {
+                "label": "It refuses to answer",
+                "feedback": "It always answers. Always.",
+                "misconception": "expects an abstain option that does not exist"
+              }
+            ],
+            "reveal": "It never warns you. Checking is your job, and it always will be.",
+            "teacherNote": "Plant this hard. Lesson 7 is the harvest."
+          }
+        ]
+      }
+    },
+    {
+      "id": "subtle-poison",
+      "title": "The Sneaky Ones",
+      "stepType": "debug",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "difficulty": "hard",
+      "conceptIds": [
+        "garbage-in-garbage-out",
+        "debugging"
+      ],
+      "instructions": "This poison is harder to see. Only two cards, and they look almost right.",
+      "success": "You found the subtle poison and restored the tray.",
+      "intendedSolution": "Read the error pattern carefully, find the near-boundary mislabels, remove them, retrain.",
+      "commonError": "Giving up and clearing the bucket.",
+      "hints": [
+        "Only one or two cards are wrong. Read the errors closely.",
+        "The bad cards look almost like the bucket they are in. Almost."
+      ],
+      "teacherNote": "Hardest hunt of the module so far. Let them struggle, and let them use the error pattern rather than eyeballing.",
+      "teacherKey": {
+        "teaches": "The hardest bad data is the kind that almost belongs."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l5-junk",
+        "tray": "blip-l5-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 9,
+          "star3": {
+            "noExtraRemovals": true
+          }
+        }
+      },
+      "theory": {
+        "title": "The Sneaky Ones",
+        "body": "The worst bad card almost belongs.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "The worst ones **almost** belong.",
+            "say": "Obvious junk is easy. The dangerous cards are the ones that nearly fit, because nobody notices them and they quietly bend the line between two kinds.",
+            "teacherNote": "This is exactly why Lesson 8's confusion grid exists. Foreshadow it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "saboteurs-exam",
+      "title": "Saboteur's Exam",
+      "stepType": "create",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Run a clean shift, then say what you would poison if you wanted to break it.",
+      "success": "You ran a clean shift with a repaired Blip.",
+      "intendedSolution": "Run the belt with the cleaned set.",
+      "commonError": "Shipping a set you never re-tested after repairing.",
+      "hints": [
+        "Re-test before you run the shift.",
+        "Then think like a saboteur out loud."
+      ],
+      "teacherNote": "Ask each child: what would YOU poison, and what would we see? Predicting the damage is the proof they understand it.",
+      "teacherKey": {
+        "teaches": "If you can predict how to break it, you can protect it."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-crate",
+        "conveyor": "blip-l3-conveyor",
+        "mode": "game",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "finishRound": true
+        }
+      },
+      "theory": {
+        "title": "Saboteur's Exam",
+        "body": "Say how you would break it.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Say how you would **break** it.",
+            "say": "Last job. If you wanted to wreck somebody's Blip, and you could only touch the cards, what would you do and what would we see go wrong? If you can say that, you can protect your own.",
+            "teacherNote": "Take three answers out loud. Predicting the failure is the real assessment here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Five questions.",
+      "teacherKey": {
+        "teaches": "Bad data, error patterns, and targeted repair."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Nobody touched the machine. So what **broke** it?",
+            "say": "What broke it?",
+            "concept": "garbage-in-garbage-out",
+            "level": "recognize",
+            "objective": "Attribute the failure to the data.",
+            "options": [
+              {
+                "label": "What it was fed",
+                "correct": true,
+                "feedback": "Bad data in, bad answers out."
+              },
+              {
+                "label": "A bug in its code",
+                "feedback": "Nobody changed any code.",
+                "misconception": "keeps looking for the fault in the program"
+              },
+              {
+                "label": "Too many examples",
+                "feedback": "The number was fine, the contents were not.",
+                "misconception": "confuses quantity with quality"
+              }
+            ],
+            "reveal": "Change nothing but the data and you can break it completely.",
+            "teacherNote": "This is the concept in one line."
+          },
+          {
+            "type": "question",
+            "caption": "Wrong **label** or **junk**: which is which?",
+            "say": "Which is which?",
+            "concept": "garbage-in-garbage-out",
+            "level": "apply",
+            "objective": "Distinguish two kinds of bad data.",
+            "options": [
+              {
+                "label": "A wrong label is a good drawing in the wrong bucket",
+                "correct": true,
+                "feedback": "And junk is a ruined drawing in any bucket."
+              },
+              {
+                "label": "They are the same thing",
+                "feedback": "One is a naming mistake, one is a ruined picture.",
+                "misconception": "collapses two distinct failures"
+              },
+              {
+                "label": "Junk is worse, always",
+                "feedback": "The sneaky mislabel was the hardest one today.",
+                "misconception": "ranks by appearance rather than effect"
+              }
+            ],
+            "reveal": "Wrong label: good picture, wrong name. Junk: ruined picture, any name.",
+            "teacherNote": "They repaired both today."
+          },
+          {
+            "type": "question",
+            "caption": "Fastest way to **find** bad data?",
+            "say": "What is fastest?",
+            "concept": "garbage-in-garbage-out",
+            "level": "apply",
+            "objective": "Choose error-pattern reading over inspection.",
+            "options": [
+              {
+                "label": "Read the mistakes and let them point at a bucket",
+                "correct": true,
+                "feedback": "Evidence first, always."
+              },
+              {
+                "label": "Look through every card one by one",
+                "feedback": "Thirty cards today. Thirty thousand next year.",
+                "misconception": "does not scale the method"
+              },
+              {
+                "label": "Retrain until it goes away",
+                "feedback": "The same bad card gives the same bad answer every time.",
+                "misconception": "hopes for randomness"
+              }
+            ],
+            "reveal": "Errors point at their cause. Start there, every time.",
+            "teacherNote": "This scales to any size of dataset, which is why it is the answer."
+          },
+          {
+            "type": "question",
+            "caption": "You delete the **whole** rocket bucket. Fixed?",
+            "say": "Is that fixed?",
+            "concept": "garbage-in-garbage-out",
+            "level": "reason",
+            "objective": "Judge wholesale deletion as a poor repair.",
+            "options": [
+              {
+                "label": "The poison is gone, and so is all your good work",
+                "correct": true,
+                "feedback": "It works and it costs too much."
+              },
+              {
+                "label": "Yes, perfect fix",
+                "feedback": "You threw away every rocket you ever drew.",
+                "misconception": "accepts collateral damage"
+              },
+              {
+                "label": "No, deleting never helps",
+                "feedback": "It does help. It just helps too much.",
+                "misconception": "over-corrects into never deleting"
+              }
+            ],
+            "reveal": "Sweeping works and wastes everything. Aim instead.",
+            "teacherNote": "Nuance, not a rule. Both halves are true."
+          },
+          {
+            "type": "question",
+            "caption": "A real app starts giving **strange** answers. First question?",
+            "say": "What do you ask first?",
+            "concept": "garbage-in-garbage-out",
+            "level": "reason",
+            "objective": "Transfer the diagnostic habit outside the lesson.",
+            "options": [
+              {
+                "label": "What has it been fed lately?",
+                "correct": true,
+                "feedback": "Data first. It nearly always is."
+              },
+              {
+                "label": "Who broke the code?",
+                "feedback": "Code changes are rarer than data changes.",
+                "misconception": "defaults to blaming the program"
+              },
+              {
+                "label": "Is the internet slow?",
+                "feedback": "Speed does not change answers.",
+                "misconception": "reaches for infrastructure"
+              }
+            ],
+            "reveal": "When a learning machine goes strange, look at its food first.",
+            "teacherNote": "This is the habit to leave the room with."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "Say it back.",
+      "teacherKey": {
+        "teaches": "Bad data in, bad answers out, and the errors lead you home."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "Bad in, bad out.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "blip-loop",
+            "caption": "Bad cards in. **Bad answers** out.",
+            "say": "Nobody touched your Blip today. They touched its cards, and that was enough to break it completely. And every single mistake it made pointed straight back at the card that caused it.",
+            "teacherNote": "Screens off."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "This happens for **real**.",
+            "say": "People do this to real systems on purpose. They feed them bad examples until they learn something wrong. The defence is the same one you used today: watch the mistakes, and follow them back to the food.",
+            "teacherNote": "True, and stated at the right size for eight-year-olds. No horror stories."
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "title": "Breaker",
+      "stepType": "celebrate",
+      "estimatedMinutes": 1,
+      "track": "core",
+      "conceptIds": [
+        "garbage-in-garbage-out"
+      ],
+      "instructions": "You broke it, then fixed it.",
+      "teacherKey": {
+        "teaches": "Tomorrow: a mistake nobody meant to make at all."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Breaker",
+        "body": "You broke it on purpose and repaired it.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "scene": "blip-eye",
+            "caption": "You broke it. Then you **fixed** it.",
+            "say": "You can now wreck one of these on purpose and put it back together. Most grown-ups cannot do either.",
+            "teacherNote": "Badge: Breaker."
+          },
+          {
+            "type": "cliffhanger",
+            "scene": "blip-next-crates",
+            "caption": "Next: nobody did anything **wrong**.",
+            "say": "Today somebody was trying to break it. Next time, everybody does everything right, is perfectly fair, and it still treats one kind worse than the others.",
+            "teacherNote": "Lesson 6, the unfair machine, and nobody is the villain."
+          }
+        ]
+      }
+    }
+  ]
+}

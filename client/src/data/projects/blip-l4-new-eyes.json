@@ -1,0 +1,880 @@
+{
+  "id": "blip-l4-new-eyes",
+  "title": "Lesson 4 · The New-Eyes Test",
+  "subtitle": "Your Blip aces every card you drew. Today it meets drawings by people who draw nothing like you, and you find out what it really learned.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "status": "teacher-preview",
+  "thumbnail": "/tiny/blip/eye-lit.jpg",
+  "outcomes": {
+    "skills": [
+      "Predict a score before you measure it",
+      "Test on drawings by someone else",
+      "Tell learning apart from remembering",
+      "Fix a model with variety, not volume"
+    ],
+    "concepts": [
+      "New Eyes",
+      "Testing and Accuracy"
+    ],
+    "tools": [
+      "The Trainer bench"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "swap-day",
+      "title": "Swap Day",
+      "stepType": "story",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Read what happens today.",
+      "teacherNote": "Pair them up now. The whole lesson runs better if they can see whose drawings they are about to fail on.",
+      "teacherKey": {
+        "teaches": "A model is only tested when the drawings come from somewhere else."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Swap Day",
+        "body": "The drop is drawn by the whole town.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "blip-crate",
+            "caption": "The drop is from the **whole town**.",
+            "say": "Every card you have ever tested came out of your crate, and everything in your crate was drawn the way you draw. But the drop is from everybody. Hundreds of kids. None of them draw like you.",
+            "teacherNote": "Get them to describe how they draw a robot. Then ask a neighbour. The differences are the lesson."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Your Blip has only ever seen **your** hand.",
+            "say": "Think about what your Blip has actually seen. Your rockets. Your robots. Your donuts. It has never once seen anybody else's.",
+            "teacherNote": "Let the worry build. The next step cashes it in."
+          }
+        ]
+      }
+    },
+    {
+      "id": "swap-by-hand",
+      "title": "Swap By Hand",
+      "stepType": "unplugged",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Trade drawings with a partner and sort theirs by hand.",
+      "teacherNote": "They will sort a stranger's drawings easily. That ease is the point, and it is exactly what the machine cannot do yet.",
+      "teacherKey": {
+        "teaches": "People handle new drawings easily, machines have to be taught to."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Swap By Hand",
+        "body": "You can do this. Can it?",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "blip-manual",
+            "caption": "Sort a **stranger's** drawings.",
+            "say": "Swap drawings with someone across the room. Sort theirs into three piles. Notice how easy that was, even though you had never seen a single one of them before.",
+            "teacherNote": "Time it. Ten seconds. Then ask why it was so easy."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-manual",
+            "caption": "You know what a rocket **is**, not what one **looks like**.",
+            "say": "You did that in seconds because you know what a rocket is, not just what your rockets look like. Grown-ups call that generalising. Around here we call it new eyes.",
+            "teacherNote": "Their word, in their language. Generalise is a bonus, new eyes is the working name."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-prediction",
+      "title": "Make Your Call",
+      "stepType": "guided",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "generalization",
+        "accuracy-testing"
+      ],
+      "introducesConcept": "generalization",
+      "facets": [
+        "new-eyes",
+        "test-set-must-be-foreign"
+      ],
+      "instructions": "Say what you think it will score on the crew's drawings, then find out.",
+      "success": "You made a call and then ran the crew pack.",
+      "intendedSolution": "Pick a prediction, then train and run the crew tray.",
+      "commonError": "Predicting a high score because it has scored high all week.",
+      "hints": [
+        "Nobody knows the answer yet. Guess honestly.",
+        "Then run the crew tray and see."
+      ],
+      "teacherNote": "Do not hint. The whole beat depends on them committing to a number they will get wrong.",
+      "teacherKey": {
+        "teaches": "A real test uses drawings the model never saw, by hands it never saw."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-crate",
+        "tray": "blip-l4-crew",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 7
+        }
+      },
+      "theory": {
+        "title": "Make Your Call",
+        "body": "Say the number before you know it.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Twelve out of twelve on **your** cards. On the crew's?",
+            "say": "Your Blip scores twelve out of twelve on your own tray. The crew's drawings are next. What will it get?",
+            "concept": "generalization",
+            "level": "apply",
+            "objective": "Commit to a prediction before measuring, so the gap can teach.",
+            "options": [
+              {
+                "label": "Twelve out of twelve, same as mine",
+                "feedback": "Noted. Hold on to that."
+              },
+              {
+                "label": "About ten or eleven",
+                "feedback": "Noted. Hold on to that."
+              },
+              {
+                "label": "Somewhere near half",
+                "feedback": "Noted. Hold on to that."
+              },
+              {
+                "label": "Almost none of them",
+                "feedback": "Noted. Hold on to that."
+              }
+            ],
+            "reveal": "Nobody knows yet. That is why you are about to run it.",
+            "commit": true,
+            "teacherNote": "No correct answer here on purpose. Write the room's votes on the board before anyone runs anything."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Now **run** it.",
+            "say": "Twelve drawings from the crew. Same three kinds. Different hands. Run the tray and watch.",
+            "teacherNote": "Let the room react. The drop is real, it is not a trick."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-drop-hurts",
+      "title": "Read the Damage",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Compare what you said with what happened, then find which kind fell hardest.",
+      "success": "You read the crew tray and found the worst kind.",
+      "intendedSolution": "Read the recall of your prediction, then read the tray card by card.",
+      "commonError": "Blaming the crew's drawings for being bad.",
+      "hints": [
+        "Your guess is at the top. Compare it.",
+        "Which kind has the most crosses?"
+      ],
+      "teacherNote": "Somebody will say the crew draws badly. Push back: the drop is real, and real is what it has to work on.",
+      "teacherKey": {
+        "teaches": "A model that only knows one hand fails on every other hand."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "seedPack": "blip-l2-crate",
+        "tray": "blip-l4-crew",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 9,
+          "readWall": true,
+          "star3": {
+            "wallFirstTry": true
+          }
+        }
+      },
+      "theory": {
+        "title": "Read the Damage",
+        "body": "You said one number. It did another.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "You said one thing. It did **another**.",
+            "say": "There is your call, in your own words. And there is what actually happened. Almost everybody in this room guessed too high, and that is worth more than getting it right would have been.",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-prediction",
+              "fromBeat": 0,
+              "prefix": "Before you ran it, you said:"
+            },
+            "teacherNote": "Nobody is wrong here. Over-predicting is the normal, human mistake and it is the whole reason for the beat."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "It never learned **rocket**. It learned **your** rockets.",
+            "say": "Here is what went wrong, and it is not the crew's fault. Your Blip did not learn what a rocket is. It learned what your rockets look like. Those are different things, and until today nothing could tell them apart.",
+            "teacherNote": "This sentence is the lesson. Put it on the wall."
+          }
+        ]
+      }
+    },
+    {
+      "id": "variety-fix",
+      "title": "Draw It Differently",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Draw each kind in a style that is NOT how you normally draw it.",
+      "success": "You added two deliberately different drawings per kind and the crew score went up.",
+      "intendedSolution": "Draw a rocket unlike your rocket, a robot unlike your robot, add them, retrain, re-run the crew tray.",
+      "commonError": "Drawing your usual one, slightly bigger.",
+      "hints": [
+        "Draw it the way the person next to you draws it.",
+        "If it looks like your last one, it teaches nothing new."
+      ],
+      "teacherNote": "Have them copy a partner's style on purpose. Borrowing a hand is the fastest way to variety.",
+      "teacherKey": {
+        "teaches": "Varied examples teach the idea, copies teach one drawing."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-crate",
+        "tray": "blip-l4-crew",
+        "k": 1,
+        "allowDraw": true,
+        "gates": {
+          "drawnPerClass": 2,
+          "trayMin": 9,
+          "beforeAfter": true,
+          "star3": {
+            "keepScore": true
+          }
+        }
+      },
+      "theory": {
+        "title": "Draw It Differently",
+        "body": "Variety is the fix. Not volume.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-blorp",
+            "caption": "Draw it like **someone else** would.",
+            "say": "Do not draw your rocket again. Draw somebody else's. Round instead of pointy. Fat instead of thin. Every drawing that is unlike the ones already in there is teaching your Blip something it does not know.",
+            "teacherNote": "Run the crew tray before and after. The gate insists, and the comparison is what they take away."
+          }
+        ]
+      }
+    },
+    {
+      "id": "both-trays",
+      "title": "Both Trays",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Now it has to pass on your cards AND the crew's.",
+      "success": "Your Blip scores well on the crew tray.",
+      "intendedSolution": "Keep adding varied examples until the crew tray is strong.",
+      "commonError": "Fixing the crew score by breaking your own.",
+      "hints": [
+        "Check both. Winning one and losing the other is not a fix.",
+        "Varied examples help both. Copies help neither."
+      ],
+      "teacherNote": "Never grade yourself on your own homework. Two trays, both have to pass.",
+      "teacherKey": {
+        "teaches": "A model has to work on your data and on everyone else's."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "seedPack": "blip-l2-crate",
+        "tray": "blip-l4-crew",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 10,
+          "star3": {
+            "trayMin": 11
+          }
+        }
+      },
+      "theory": {
+        "title": "Both Trays",
+        "body": "One tray is not a test. Two is a start.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "Never mark your **own** homework.",
+            "say": "From today your Blip has two tests, not one. Yours, and somebody else's. Passing your own and failing theirs is not passing.",
+            "teacherNote": "This rule outlives the lesson. Say it as a rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Answer the three questions.",
+      "teacherKey": {
+        "teaches": "New eyes, and why variety beats volume."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Three questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Why did it fail on the **crew's** drawings?",
+            "say": "Why did it fail?",
+            "concept": "generalization",
+            "level": "recognize",
+            "objective": "Attribute the drop to a one-hand training set.",
+            "options": [
+              {
+                "label": "It only ever saw drawings by one person",
+                "correct": true,
+                "feedback": "Yes. Yours."
+              },
+              {
+                "label": "The crew draws badly",
+                "feedback": "The crew draws normally. The drop is real.",
+                "misconception": "blames the data for being real"
+              },
+              {
+                "label": "It got tired",
+                "feedback": "It does not get tired, it matches.",
+                "misconception": "gives the machine a body"
+              }
+            ],
+            "reveal": "A model trained on one hand knows one hand.",
+            "teacherNote": "Do not let bad drawings stand as an answer."
+          },
+          {
+            "type": "question",
+            "caption": "Ten **identical** drawings, or three very different ones?",
+            "say": "Which would you rather feed it?",
+            "concept": "generalization",
+            "level": "apply",
+            "objective": "Choose variety over volume.",
+            "options": [
+              {
+                "label": "The three different ones",
+                "correct": true,
+                "feedback": "Different examples cover more ground."
+              },
+              {
+                "label": "The ten identical ones, more is more",
+                "feedback": "Ten copies is one drawing, ten times.",
+                "misconception": "counts instead of judging"
+              },
+              {
+                "label": "Neither helps once it is trained",
+                "feedback": "Every new example changes what it matches against.",
+                "misconception": "thinks training is a one-off event"
+              }
+            ],
+            "reveal": "Three different examples beat ten copies, every time.",
+            "teacherNote": "They saw this happen on their own screen."
+          },
+          {
+            "type": "question",
+            "caption": "Twelve out of twelve on your tray, **five** on the crew's. What is it doing?",
+            "say": "What is it doing?",
+            "concept": "generalization",
+            "level": "reason",
+            "objective": "Recognise memorising from the gap between two trays.",
+            "options": [
+              {
+                "label": "Remembering your drawings, not learning the shapes",
+                "correct": true,
+                "feedback": "That gap is the giveaway."
+              },
+              {
+                "label": "Learning well, the crew tray is just unfair",
+                "feedback": "The crew tray is the real world.",
+                "misconception": "protects a good self-score"
+              },
+              {
+                "label": "Broken, and needs starting again",
+                "feedback": "Nothing is broken. It learned exactly what you showed it.",
+                "misconception": "treats a data problem as a fault"
+              }
+            ],
+            "reveal": "A big gap between your tray and someone else's means memorising.",
+            "teacherNote": "This is the sentence for the next step."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-memorizer",
+      "title": "The Memoriser",
+      "stepType": "debug",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "difficulty": "hard",
+      "conceptIds": [
+        "generalization",
+        "debugging"
+      ],
+      "instructions": "This Blip scores full marks on its own tray. Find out why that is bad news.",
+      "success": "You proved the memoriser fails on new eyes, and fixed it with variety.",
+      "intendedSolution": "Run the own tray (full marks), run the crew tray (collapses), replace the copies with varied examples.",
+      "commonError": "Trusting the full marks and moving on.",
+      "hints": [
+        "Run its own tray first. Then run the crew tray.",
+        "Look at what is in the buckets. Do they look... familiar?"
+      ],
+      "teacherNote": "The most important five minutes in the module so far. A perfect score is the symptom, not the goal.",
+      "teacherKey": {
+        "teaches": "A perfect self-score can hide a memoriser."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "crate": "blip-l2-crate",
+        "seedPack": "blip-l4-memorizer",
+        "tray": "blip-l4-crew",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 8,
+          "beforeAfter": true,
+          "star3": {
+            "trayMin": 10
+          }
+        }
+      },
+      "theory": {
+        "title": "The Memoriser",
+        "body": "Full marks, and useless.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-junk",
+            "caption": "Ten copies of the **same** drawing.",
+            "say": "Look in these buckets. Ten rockets, and every one of them is the same rocket. Somebody fed it the same drawing over and over. On its own tray it scores full marks. On the crew tray it falls apart.",
+            "teacherNote": "Show both numbers side by side. The gap is the whole teaching."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Full marks can be **bad** news.",
+            "say": "From now on, when a machine scores perfectly, your first question is not how clever is it. It is: what did you test it on?",
+            "teacherNote": "Give them the question in those words. They will use it for years."
+          }
+        ]
+      }
+    },
+    {
+      "id": "crew-ready",
+      "title": "Crew-Ready",
+      "stepType": "create",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Run the shift with a Blip that can handle anybody's drawings.",
+      "success": "Your crew-ready Blip finished a shift.",
+      "intendedSolution": "Run the belt through all six cards.",
+      "commonError": "Shipping the version that only passed your own tray.",
+      "hints": [
+        "Use the one that passed BOTH trays.",
+        "Then run the shift."
+      ],
+      "teacherNote": "Name the version out loud: crew-ready. It is the first thing they have made that works for other people.",
+      "teacherKey": {
+        "teaches": "A model you can hand to someone else is a different, better thing."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rockets",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robots",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donuts",
+            "emoji": "🍩"
+          }
+        ],
+        "seedPack": "blip-l2-crate",
+        "conveyor": "blip-l3-conveyor",
+        "mode": "game",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "finishRound": true
+        }
+      },
+      "theory": {
+        "title": "Crew-Ready",
+        "body": "Good enough for someone who is not you.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "blip-loop",
+            "caption": "It works for people who are **not you**.",
+            "say": "This version handles drawings from hands it has never seen. That is a completely different thing from the one you had this morning, and it is the first one you could actually give away.",
+            "teacherNote": "Badge moment. Explorer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Five questions.",
+      "teacherKey": {
+        "teaches": "Generalisation, memorising, and the two-tray habit."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What does **new eyes** mean?",
+            "say": "What does new eyes mean?",
+            "concept": "generalization",
+            "level": "recognize",
+            "objective": "Define generalisation in the lesson's own words.",
+            "options": [
+              {
+                "label": "Working on drawings it has never seen, by people it has never seen",
+                "correct": true,
+                "feedback": "That is new eyes."
+              },
+              {
+                "label": "Getting a perfect score on its own tray",
+                "feedback": "That is the opposite, that is memory.",
+                "misconception": "equates a high score with generalisation"
+              },
+              {
+                "label": "Being trained on a lot of examples",
+                "feedback": "A lot of the same thing is still one thing.",
+                "misconception": "confuses volume with breadth"
+              }
+            ],
+            "reveal": "New eyes means it works on drawings from hands it never learned from.",
+            "teacherNote": "Their word, keep using it."
+          },
+          {
+            "type": "question",
+            "caption": "Your tray twelve, crew tray **five**. Ship it?",
+            "say": "Would you ship it?",
+            "concept": "generalization",
+            "level": "apply",
+            "objective": "Refuse to ship on a self-score.",
+            "options": [
+              {
+                "label": "No, it only works for me",
+                "correct": true,
+                "feedback": "Right. It is not ready for anyone else."
+              },
+              {
+                "label": "Yes, twelve out of twelve is great",
+                "feedback": "On the only test that did not count.",
+                "misconception": "ships on the flattering number"
+              },
+              {
+                "label": "Yes, the crew can retrain it themselves",
+                "feedback": "They would be starting from nothing.",
+                "misconception": "offloads the problem"
+              }
+            ],
+            "reveal": "If it only works on your own drawings, it is not finished.",
+            "teacherNote": "Connect forward: Drop Day is real people."
+          },
+          {
+            "type": "question",
+            "caption": "What fixes a **memoriser**?",
+            "say": "What fixes it?",
+            "concept": "generalization",
+            "level": "apply",
+            "objective": "Select variety as the fix.",
+            "options": [
+              {
+                "label": "Replace the copies with drawings that are different",
+                "correct": true,
+                "feedback": "Variety, not volume."
+              },
+              {
+                "label": "Feed it even more copies",
+                "feedback": "More of the same is still the same.",
+                "misconception": "responds to a variety problem with volume"
+              },
+              {
+                "label": "Test it more often",
+                "feedback": "Testing measures the problem, it does not fix it.",
+                "misconception": "confuses measuring with fixing"
+              }
+            ],
+            "reveal": "You fix a memoriser by giving it something new to remember.",
+            "teacherNote": "They did it in step 9."
+          },
+          {
+            "type": "question",
+            "caption": "A face app works on your face but **nobody else's**. What happened?",
+            "say": "What happened there?",
+            "concept": "generalization",
+            "level": "reason",
+            "objective": "Transfer the idea to a real product.",
+            "options": [
+              {
+                "label": "It was taught on faces like yours only",
+                "correct": true,
+                "feedback": "Same failure, bigger machine."
+              },
+              {
+                "label": "Other people's faces are harder",
+                "feedback": "Faces are faces. The training was narrow.",
+                "misconception": "blames the world instead of the data"
+              },
+              {
+                "label": "It needs a faster phone",
+                "feedback": "Speed is not the problem.",
+                "misconception": "reaches for hardware"
+              }
+            ],
+            "reveal": "Every machine you meet has this problem. It only knows what it was shown.",
+            "teacherNote": "Real, and it is Lesson 6's doorway."
+          },
+          {
+            "type": "question",
+            "caption": "Best test tray you could build?",
+            "say": "What is the best tray?",
+            "concept": "generalization",
+            "level": "reason",
+            "objective": "Design a valid test set.",
+            "options": [
+              {
+                "label": "Drawings from lots of different people, none of them fed in",
+                "correct": true,
+                "feedback": "Wide and unseen. That is the one."
+              },
+              {
+                "label": "Lots of your own drawings, none fed in",
+                "feedback": "Unseen, but all one hand.",
+                "misconception": "gets unseen right and breadth wrong"
+              },
+              {
+                "label": "Every card in your buckets",
+                "feedback": "Those are the answers you already gave it.",
+                "misconception": "reuses training data"
+              }
+            ],
+            "reveal": "Unseen AND from many hands. Either one alone is not enough.",
+            "teacherNote": "Both halves. Make them say both."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Say it back.",
+      "teacherKey": {
+        "teaches": "Learning is working on the unseen, and variety is how you get there."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "Remembering is not learning.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "blip-loop",
+            "caption": "Remembering is **not** learning.",
+            "say": "A Blip that scores full marks on cards it has already seen has remembered them. A Blip that does well on drawings from strangers has learned something. Only one of those is worth having.",
+            "teacherNote": "Screens off."
+          },
+          {
+            "type": "concept",
+            "scene": "blip-eye",
+            "caption": "Ask what it was **tested** on.",
+            "say": "Whenever anybody tells you a machine is right almost every time, you now know the only question that matters. Tested on what? Drawn by who?",
+            "teacherNote": "This is the module's most transferable habit. Say it twice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "title": "New Eyes",
+      "stepType": "celebrate",
+      "estimatedMinutes": 1,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "You built one that works for other people.",
+      "teacherKey": {
+        "teaches": "Tomorrow: honest mistakes hurt. What about mistakes on purpose?"
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "New Eyes",
+        "body": "Good for someone who is not you.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "scene": "blip-eye",
+            "caption": "It works for **strangers** now.",
+            "say": "This morning it worked for one person. Now it works for people it has never met.",
+            "teacherNote": "Badge: Explorer."
+          },
+          {
+            "type": "cliffhanger",
+            "scene": "blip-next-crates",
+            "caption": "Those were **honest** mistakes.",
+            "say": "Everything that went wrong today was an accident. Nobody was trying to break your Blip. Tomorrow, somebody is.",
+            "teacherNote": "SlopWorks arrives in Lesson 5."
+          }
+        ]
+      }
+    }
+  ]
+}

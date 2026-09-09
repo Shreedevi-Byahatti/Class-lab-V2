@@ -14,10 +14,18 @@ import "./index.css";
 import { createRoot } from "react-dom/client";
 import { TrainerScene } from "@/lib/blockly/stages/TrainerStage";
 import type { TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
-import project from "@/data/projects/blip-l1-hatch.json";
+import l1 from "@/data/projects/blip-l1-hatch.json";
+import l2 from "@/data/projects/blip-l2-feed-it.json";
+import l3 from "@/data/projects/blip-l3-train-test.json";
+import l4 from "@/data/projects/blip-l4-new-eyes.json";
+import l5 from "@/data/projects/blip-l5-break-it.json";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 
-const steps = (project.tasks as Array<Record<string, unknown>>)
+const LESSONS = [l1, l2, l3, l4, l5] as Array<{ id: string; title: string; tasks: Array<Record<string, unknown>> }>;
+const wantLesson = new URLSearchParams(location.search).get("lesson") ?? "blip-l1-hatch";
+const project = LESSONS.find((l) => l.id === wantLesson) ?? LESSONS[0];
+
+const steps = project.tasks
   .filter((t) => t.stageType === "trainer")
   .map((t) => ({ id: t.id as string, title: t.title as string, config: t.stageConfig as unknown as TrainerConfig }));
 
@@ -41,6 +49,16 @@ const step = steps.find((s) => s.id === want) ?? steps[0];
 function App() {
   return (
     <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", background: "#faf8ff" }}>
+      <div style={{ display: "flex", gap: 6, padding: "6px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #f0ebfa" }}>
+        <strong style={{ fontSize: 13 }}>Lesson:</strong>
+        {LESSONS.map((l, i) => (
+          <a key={l.id} href={`?lesson=${l.id}`} style={{
+            fontSize: 12, fontWeight: 800, textDecoration: "none", padding: "3px 9px", borderRadius: 999,
+            background: l.id === project.id ? "#1e293b" : "#eef1f7", color: l.id === project.id ? "#fff" : "#6b6478",
+          }}>{`L${i + 1}`}</a>
+        ))}
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#6b6478" }}>{project.title}</span>
+      </div>
       <div style={{ display: "flex", gap: 8, padding: "8px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
         <strong style={{ fontSize: 13 }}>Trainer bench:</strong>
         {[...steps, ...INTERACTIONS].map((s) => {
@@ -48,7 +66,7 @@ function App() {
           return (
             <a
               key={s.id}
-              href={`?step=${s.id}`}
+              href={`?lesson=${project.id}&step=${s.id}`}
               style={{
                 fontSize: 12, fontWeight: 800, textDecoration: "none", padding: "4px 10px", borderRadius: 999,
                 background: on ? "#8839ef" : "#f1ecfb", color: on ? "#fff" : "#6b6478",
