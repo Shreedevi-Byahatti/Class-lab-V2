@@ -2009,7 +2009,12 @@ export function ProjectWorkspacePage() {
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
                             : lesson.stage === "pizza"
                               ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
-                              : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
+                              // Every world names its own workspace — the candy
+                              // shop, the gorge, Nonna's kitchen. The Hatch was
+                              // the only one calling it "Activity".
+                              : isTrainerStage
+                                ? { label: "🔧 The Hatch Bench", text: "The Bench", tint: "#8839ef" }
+                                : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */

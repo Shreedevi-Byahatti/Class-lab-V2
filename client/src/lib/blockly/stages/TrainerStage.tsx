@@ -574,19 +574,135 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
    * so every step looked half-empty. Panels now HUG their content and sit on
    * the lavender ground; empty ground reads as air, an empty white box reads as
    * broken. Both halves flex, so nothing collapses. */
+  /* The bench is a PLACE, not a panel. Every other stage in the product is a
+   * lit scene with a world colour and things standing on a floor line
+   * (PizzaStage.tsx:162 paints #2a1a12 and grounds its cast on a painted
+   * floor; the same is true of the candy shop, the tower and the gorge).
+   * Ours was white cards on flat lavender, which is why it read as a form.
+   *
+   * So: a dark workshop wall with the Blip's own light pooling on it, a wooden
+   * bench across the bottom, and every control sitting ON that bench with a
+   * lip and a shadow. Nothing about the controls moves — the affordances that
+   * took several passes to get right are untouched — but they are now objects
+   * in a room instead of cards on a background. */
   return (
-    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f3f0fb" }}>
-    <div className="flex flex-col gap-3 p-3 mx-auto" style={{ maxWidth: 1200 }}>
+    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#1e1830" }}>
+    <div className="flex flex-col mx-auto" style={{ maxWidth: 1200 }}>
 
+      {/* THE WALL — dark, with the Blip's own light pooling on it. */}
+      <div className="flex flex-col gap-3 px-3 pt-3 pb-4" style={{
+        background:
+          "radial-gradient(120% 90% at 50% 96%, rgba(136,57,239,.34) 0%, rgba(136,57,239,0) 64%)," +
+          "linear-gradient(180deg,#2b2247 0%,#241d3a 100%)",
+      }}>
       <TaskStrip goal={config.goal} rows={gateRows} />
 
-      <div className="flex items-start gap-3 flex-wrap">
+          {/* The lever, across. It was a narrow 244px column with the button
+              stacked under the face; laid out as a strip the Blip, the state
+              and the one action the child needs read in a single line. */}
+          <div className="rounded-2xl p-3 flex items-center gap-3 flex-wrap" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
+            <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
+            <div className="flex flex-col gap-1" style={{ flex: "1 1 160px", minWidth: 150 }}>
+              <div className="text-[13.5px] font-bold" style={{ color: trained ? "#6f688c" : "#8839ef", lineHeight: 1.4 }}>
+                {crateLocked
+                  ? `Pull TRAIN, then run the tray. See what ONE card can do.`
+                  : !trained
+                    ? hasCrate
+                      ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
+                      : `${name} knows NOTHING yet. Pull TRAIN to teach it.`
+                    : dirty
+                      ? "New examples in the buckets. Pull TRAIN again."
+                      : `${name} is trained and ready.`}
+              </div>
+              {note && <div className="text-[12px] font-bold" style={{ color: "#b45309" }}>{note}</div>}
+              {/* The module's spine, small and secondary — it says where you are
+                  in the cycle, not what this step wants. The task strip above
+                  carries the job. */}
+              <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                {[
+                  // Step 1 tracks what is actually possible: a seeded bench
+                  // (steps 5, 6, 8) ships no crate, a drawing step wants
+                  // drawings rather than crate taps, and while the crate is
+                  // shut for the flop nothing can be fed at all. A lit "feed
+                  // it" in any of those sends the child hunting for a control
+                  // that is not there.
+                  gates.drawnPerClass
+                    ? { n: 1, label: "Draw your own, add them", on: classes.some((c) => drawnBy(c.id) < (gates.drawnPerClass ?? 0)) }
+                    : hasCrate
+                      ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
+                      : { n: 1, label: "Examples already in the buckets", on: false },
+                  { n: 2, label: "Pull TRAIN", on: dirty || !trained },
+                  { n: 3, label: "Test what it learned", on: trained && !dirty },
+                ].map((r, i) => (
+                  <span key={r.n} className="flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden style={{ color: "#ddd4f0", fontWeight: 900 }}>·</span>}
+                    <span
+                      className="grid place-items-center rounded-full text-[11px] font-black"
+                      style={{ width: 19, height: 19, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
+                    >{r.n}</span>
+                    <span className="text-[11.5px] font-bold" style={{ color: r.on ? "#38324f" : "#b3abcb" }}>{r.label}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          {/* The projection, thrown on the wall right beside the Blip that makes it. */}
+          <div className="rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ flex: "2 1 300px", minWidth: 260, background: "linear-gradient(180deg,#2c2350,#211a3c)", border: "1.5px solid #4a3f77", boxShadow: "inset 0 0 26px rgba(136,57,239,.35)" }}>
+            <div className="flex items-center justify-between">
+              <span className="text-[12.5px] font-extrabold" style={{ color: "#d9cffa" }}>💭 {name} thinks…</span>
+              {lastInput && (
+                <span className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold" style={{ color: "#9b8fd0" }}>looking at:</span>
+                  <PixelThumb pixels={lastInput} size={38} />
+                </span>
+              )}
+            </div>
+            {classes.map((c) => {
+              const share = verdict?.match[c.id] ?? 0;
+              const isBest = verdict?.classId === c.id;
+              return (
+                <div key={c.id} className="flex items-center gap-2">
+                  <span className="text-[15px] w-7 text-center" aria-hidden>{c.emoji}</span>
+                  <div className="flex-1" style={{ height: 15, background: "rgba(255,255,255,.10)", borderRadius: 999 }}>
+                    <div style={{ width: `${Math.round(share * 100)}%`, height: 16, borderRadius: 999, background: isBest ? "linear-gradient(90deg,#a56bff,#ffd166)" : "#5b4f8c", boxShadow: isBest ? "0 0 14px rgba(255,209,102,.55)" : "none", transition: "width 260ms ease" }} />
+                  </div>
+                  <span className="text-[11.5px] font-black text-right" style={{ color: isBest ? "#ffd166" : "#8e82c4", width: 74 }}>{verdict ? matchWord(share) : "—"}</span>
+                </div>
+              );
+            })}
+          </div>
+            <button
+              type="button"
+              onClick={doTrain}
+              disabled={training || (!dirty && trained)}
+              className="press-bounce rounded-2xl font-black text-[17px]"
+              style={{
+                padding: "16px 26px",
+                minWidth: 168,
+                background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#e4ddf3",
+                color: dirty || !trained || training ? "#fff" : "#9b93b5",
+                border: "none",
+                boxShadow: dirty || !trained ? "0 8px 22px -8px rgba(136,57,239,0.55)" : "none",
+              }}
+            >
+              {training ? "TRAINING…" : trained && !dirty ? "TRAINED ✓" : "⚡ TRAIN"}
+            </button>
+          </div>
+
+      </div>
+
+      {/* THE BENCH — the wooden surface everything else stands on. A flow
+          section, not an absolute band, so the floor line lands under the
+          machine at every panel height instead of cutting through a bin. */}
+      <div className="flex items-start gap-3 flex-wrap px-3 pt-3 pb-4 flex-1" style={{
+        background: "linear-gradient(180deg,#7d5636 0%,#63452a 5%,#4a3220 100%)",
+        boxShadow: "inset 0 3px 0 rgba(255,222,176,.38), inset 0 14px 26px -14px rgba(0,0,0,.8)",
+      }}>
 
         {/* ── LEFT · WHAT IT HAS EATEN — buckets, the crate, the pad. Every
                 input the child has lives in one column. ───────────────── */}
         <div className="flex flex-col gap-2" style={{ flex: "1 1 270px", minWidth: 250 }}>
           {classes.map((c) => (
-            <div key={c.id} className="rounded-2xl p-2.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div key={c.id} className="rounded-2xl p-2.5" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
               <div className="flex items-center justify-between px-0.5 mb-1.5">
                 <span className="text-[14px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
                 <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{countBy(c.id)}</span>
@@ -632,7 +748,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
             </div>
           )}
           {config.allowDraw !== false && (
-            <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
               <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#38324f" }}>
                 {addLocked ? "🔒 Run the tray first, for a before" : "✍️ Draw your own"}
               </div>
@@ -668,100 +784,8 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
         {/* ── RIGHT · THE MACHINE AND WHAT IT DID ───────────────────────── */}
         <div className="flex flex-col gap-2.5" style={{ flex: "1.7 1 420px", minWidth: 330 }}>
 
-          {/* The lever, across. It was a narrow 244px column with the button
-              stacked under the face; laid out as a strip the Blip, the state
-              and the one action the child needs read in a single line. */}
-          <div className="rounded-2xl p-3 flex items-center gap-3 flex-wrap" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-            <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
-            <div className="flex-1 min-w-[150px] flex flex-col gap-1">
-              <div className="text-[13.5px] font-bold" style={{ color: trained ? "#6f688c" : "#8839ef", lineHeight: 1.4 }}>
-                {crateLocked
-                  ? `Pull TRAIN, then run the tray. See what ONE card can do.`
-                  : !trained
-                    ? hasCrate
-                      ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
-                      : `${name} knows NOTHING yet. Pull TRAIN to teach it.`
-                    : dirty
-                      ? "New examples in the buckets. Pull TRAIN again."
-                      : `${name} is trained and ready.`}
-              </div>
-              {note && <div className="text-[12px] font-bold" style={{ color: "#b45309" }}>{note}</div>}
-              {/* The module's spine, small and secondary — it says where you are
-                  in the cycle, not what this step wants. The task strip above
-                  carries the job. */}
-              <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                {[
-                  // Step 1 tracks what is actually possible: a seeded bench
-                  // (steps 5, 6, 8) ships no crate, a drawing step wants
-                  // drawings rather than crate taps, and while the crate is
-                  // shut for the flop nothing can be fed at all. A lit "feed
-                  // it" in any of those sends the child hunting for a control
-                  // that is not there.
-                  gates.drawnPerClass
-                    ? { n: 1, label: "Draw your own, add them", on: classes.some((c) => drawnBy(c.id) < (gates.drawnPerClass ?? 0)) }
-                    : hasCrate
-                      ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
-                      : { n: 1, label: "Examples already in the buckets", on: false },
-                  { n: 2, label: "Pull TRAIN", on: dirty || !trained },
-                  { n: 3, label: "Test what it learned", on: trained && !dirty },
-                ].map((r, i) => (
-                  <span key={r.n} className="flex items-center gap-1.5">
-                    {i > 0 && <span aria-hidden style={{ color: "#ddd4f0", fontWeight: 900 }}>·</span>}
-                    <span
-                      className="grid place-items-center rounded-full text-[11px] font-black"
-                      style={{ width: 19, height: 19, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
-                    >{r.n}</span>
-                    <span className="text-[11.5px] font-bold" style={{ color: r.on ? "#38324f" : "#b3abcb" }}>{r.label}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={doTrain}
-              disabled={training || (!dirty && trained)}
-              className="press-bounce rounded-2xl font-black text-[17px]"
-              style={{
-                padding: "16px 26px",
-                minWidth: 168,
-                background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#e4ddf3",
-                color: dirty || !trained || training ? "#fff" : "#9b93b5",
-                border: "none",
-                boxShadow: dirty || !trained ? "0 8px 22px -8px rgba(136,57,239,0.55)" : "none",
-              }}
-            >
-              {training ? "TRAINING…" : trained && !dirty ? "TRAINED ✓" : "⚡ TRAIN"}
-            </button>
-          </div>
-
-          {/* The projection wall. */}
-          <div className="rounded-2xl p-3 flex flex-col gap-1.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>💭 {name} thinks…</span>
-              {lastInput && (
-                <span className="flex items-center gap-1.5">
-                  <span className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>looking at:</span>
-                  <PixelThumb pixels={lastInput} size={38} />
-                </span>
-              )}
-            </div>
-            {classes.map((c) => {
-              const share = verdict?.match[c.id] ?? 0;
-              const isBest = verdict?.classId === c.id;
-              return (
-                <div key={c.id} className="flex items-center gap-2">
-                  <span className="text-[15px] w-7 text-center" aria-hidden>{c.emoji}</span>
-                  <div className="flex-1" style={{ height: 16, background: "#f0edf9", borderRadius: 999 }}>
-                    <div style={{ width: `${Math.round(share * 100)}%`, height: 16, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
-                  </div>
-                  <span className="text-[11.5px] font-black text-right" style={{ color: isBest ? "#8839ef" : "#9b93b5", width: 74 }}>{verdict ? matchWord(share) : "—"}</span>
-                </div>
-              );
-            })}
-          </div>
-
           {tray && (
-            <div className="rounded-2xl p-3 flex flex-col gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div className="rounded-2xl p-3 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#f6f4fb,#e8e3f4)", border: "1.5px solid #bfb3dd", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.85)" }}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
                 <div className="flex items-center gap-2">
