@@ -42,15 +42,17 @@
             "type": "story",
             "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. It has no name and no buttons, just one battered old book on top.",
             "teacherNote": "Hold on this picture. Ask what they think is inside before you tap on.",
-            "scene": "blip-crate",
-            "caption": "A crate washed up behind the **school**."
+            "caption": "A crate washed up behind the **school**.",
+            "image": "/tiny/blip/crate-found.jpg",
+            "imageDescription": "A weathered wooden crate half-hidden in long grass behind a school at golden hour, a seam of warm light glowing between its slats and a battered notebook resting on the lid. Mood: a secret, found."
           },
           {
             "type": "story",
             "say": "The book calls this little bot a Blip, and this one is yours. Think of a name for it and say it out loud. Everything it will ever know, you will teach it.",
             "teacherNote": "Go round the room fast, every child names their Blip aloud. Ownership is the whole game this module.",
-            "scene": "blip-wake",
-            "caption": "It knows **nothing** yet. Name it."
+            "caption": "It knows **nothing** yet. Name it.",
+            "image": "/tiny/blip/blip-asleep.jpg",
+            "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
           }
         ]
       }
@@ -84,8 +86,9 @@
             "type": "unplugged",
             "say": "One of you is Blorp the alien. Blorp knows no Earth words. Sort picture cards into two piles while Blorp watches, with no talking. Then Blorp sorts three new cards alone. Swap and play again.",
             "teacherNote": "Stars and hearts on paper are perfect. Enforce the silence rule hard, it makes the point.",
-            "scene": "blip-blorp",
-            "caption": "Show the cards. Never **say** the rule."
+            "caption": "Show the cards. Never **say** the rule.",
+            "image": "/tiny/blip/cards-table.jpg",
+            "imageDescription": "Two children at a classroom table sorting hand-drawn picture cards into two neat piles, mid-game, no speaking. Mood: a game that teaches without words."
           },
           {
             "type": "unplugged",
@@ -187,17 +190,11 @@
           },
           {
             "type": "demo",
-            "explainer": {
-              "term": "Your turn ⚡",
-              "text": "The real bench is waiting on the right.",
-              "points": [
-                "Feed 3 stars and 3 hearts from the crate.",
-                "Pull the TRAIN lever.",
-                "Run the test tray and watch the wall."
-              ]
-            },
             "say": "The real bench is waiting. Feed three stars and three hearts from the crate, pull the train lever, then run the test tray and watch the wall.",
-            "teacherNote": "Let them go. The tray may miss one card with only 3 per bucket, perfect, the next step explains why."
+            "teacherNote": "Let them go. The tray may miss one card with only 3 per bucket, perfect, the next step explains why.",
+            "image": "/tiny/blip/blip-first-light.jpg",
+            "imageDescription": "The robot's eyes lighting for the first time, warm gold spilling onto a child's hands holding a small picture card. Mood: the first spark of learning.",
+            "caption": "**Your turn!** Feed 3 stars and 3 hearts."
           }
         ]
       }
@@ -853,15 +850,17 @@
             "type": "celebrate",
             "say": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell lit up today. The eye.",
             "teacherNote": "Award the badge with ceremony. Nine lessons, nine badges, and four sockets across the whole module.",
-            "scene": "blip-eye",
-            "caption": "One socket lit today: the **Eye**."
+            "caption": "One socket lit today: the **Eye**.",
+            "image": "/tiny/blip/eye-lit.jpg",
+            "imageDescription": "The robot standing proud at dusk, the first of four small sockets on its chest lit warm gold, three still dark. Mood: earned, the first of four."
           },
           {
             "type": "cliffhanger",
             "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Your Blip will need much bigger buckets.",
             "teacherNote": "End on the tease. Lesson 2 is dataset building with the real three classes.",
-            "scene": "blip-next-crates",
-            "caption": "Tomorrow: **three** whole crates arrive."
+            "caption": "Tomorrow: **three** whole crates arrive.",
+            "image": "/tiny/blip/three-crates.jpg",
+            "imageDescription": "Three new crates waiting in morning light by the school door, far bigger than the first. Mood: tomorrow is bigger."
           }
         ]
       }
