@@ -1,2217 +1,2217 @@
 {
- "version": 2,
- "categories": {
-  "python": {
-   "label": "Python",
-   "icon": "🐍",
-   "tint": "var(--ctp-green)"
-  },
-  "gen-ai": {
-   "label": "Generative AI",
-   "icon": "✨",
-   "tint": "var(--ctp-mauve)"
-  },
-  "design": {
-   "label": "Design",
-   "icon": "🎨",
-   "tint": "var(--snap-pink)"
-  },
-  "engineering": {
-   "label": "Engineering",
-   "icon": "🔧",
-   "tint": "var(--snap-yellow)"
-  },
-  "math": {
-   "label": "Maths",
-   "icon": "➗",
-   "tint": "var(--ctp-blue)"
-  }
- },
- "concepts": [
-  {
-   "id": "variables",
-   "title": "Variables",
-   "category": "python",
-   "level": "basic",
-   "icon": "📦",
-   "summary": "A name that points at a value you can reuse later.",
-   "body": "A **variable** is a box with a name on it. You put a value inside, and the box **remembers** it until you change it.\n\nThe most common one in a game is the **score**. You make a box called `score`, start it at 0, and every time you win points you **change** it: `score = score + 200`. The box keeps the running total for you.\n\n## Two moves\n- **Set** puts a value in the box (start the score at 0).\n- **Change** adds to what is already there (the score climbs on a hit).\n\n## See it everywhere\n- A scoreboard at a match\n- The coins counter in a game\n- Your age, it changes once a year\n\n## Watch out\nThe box holds ONE value at a time. Change it and the old value is gone, replaced by the new one."
-  },
-  {
-   "id": "data-types",
-   "title": "Data Types",
-   "category": "python",
-   "level": "basic",
-   "icon": "🏷️",
-   "summary": "int, float, str, bool, list, dict, set, what kind of value a thing is."
-  },
-  {
-   "id": "print",
-   "title": "print()",
-   "category": "python",
-   "level": "basic",
-   "icon": "🖨️",
-   "summary": "Show a value in the console, your simplest debugging tool."
-  },
-  {
-   "id": "comments",
-   "title": "Comments",
-   "category": "python",
-   "level": "basic",
-   "icon": "💬",
-   "summary": "Notes for humans; ignored by the interpreter."
-  },
-  {
-   "id": "strings",
-   "title": "Strings",
-   "category": "python",
-   "level": "basic",
-   "icon": "🔤",
-   "summary": "Text values, single chars to whole essays, wrapped in quotes."
-  },
-  {
-   "id": "lists",
-   "title": "Lists",
-   "category": "python",
-   "level": "basic",
-   "icon": "📋",
-   "summary": "Ordered, mutable collections, your go-to container."
-  },
-  {
-   "id": "tuples",
-   "title": "Tuples",
-   "category": "python",
-   "level": "basic",
-   "icon": "📎",
-   "summary": "Like lists but immutable. Use when the size + values won't change."
-  },
-  {
-   "id": "dictionaries",
-   "title": "Dictionaries",
-   "category": "python",
-   "level": "basic",
-   "icon": "🗂️",
-   "summary": "Key → value lookups. The other 50% of all Python data."
-  },
-  {
-   "id": "sets",
-   "title": "Sets",
-   "category": "python",
-   "level": "basic",
-   "icon": "🧮",
-   "summary": "Unordered, unique-only collections, great for de-duping."
-  },
-  {
-   "id": "booleans",
-   "title": "Booleans",
-   "category": "python",
-   "level": "basic",
-   "icon": "⚖️",
-   "summary": "True or False. The atom of all decision-making."
-  },
-  {
-   "id": "arithmetic-ops",
-   "title": "Arithmetic",
-   "category": "python",
-   "level": "basic",
-   "icon": "➕",
-   "summary": "+ - * / // % **, the math operators."
-  },
-  {
-   "id": "comparison-ops",
-   "title": "Comparison",
-   "category": "python",
-   "level": "basic",
-   "icon": "🟰",
-   "summary": "==, !=, <, >, <=, >= → return True/False."
-  },
-  {
-   "id": "logical-ops",
-   "title": "and / or / not",
-   "category": "python",
-   "level": "basic",
-   "icon": "🔗",
-   "summary": "Combine multiple booleans into one decision."
-  },
-  {
-   "id": "if-else",
-   "title": "if / else",
-   "category": "python",
-   "level": "basic",
-   "icon": "🚦",
-   "summary": "Branch on a condition, do one thing, or another."
-  },
-  {
-   "id": "loops-for",
-   "title": "For Loops",
-   "category": "python",
-   "level": "basic",
-   "icon": "🔁",
-   "summary": "Run the same code on every item in a collection, without retyping it.",
-   "body": "Bad code: `panel1 = open('panel1.png'); panel2 = open('panel2.png'); panel3 = open('panel3.png'); panel4 = open('panel4.png')`, 4 nearly-identical lines.\n\nGreat code: `for i in range(1, 5): open(f'panel{i}.png')`, one line that does the same work, with zero chance of a typo on line 3.\n\nFor loops are how you process every email in an inbox, every row in a spreadsheet, every pixel in an image. Master this and a huge class of problems suddenly becomes 'just write the loop body'."
-  },
-  {
-   "id": "loops-while",
-   "title": "While Loops",
-   "category": "python",
-   "level": "basic",
-   "icon": "🌀",
-   "summary": "Keep running until a condition becomes false."
-  },
-  {
-   "id": "range",
-   "title": "range()",
-   "category": "python",
-   "level": "basic",
-   "icon": "📏",
-   "summary": "Lazy sequence of numbers, pairs with for-loops constantly."
-  },
-  {
-   "id": "functions",
-   "title": "Functions",
-   "category": "python",
-   "level": "basic",
-   "icon": "🧱",
-   "summary": "Define a verb once with `def`, then call it forever.",
-   "body": "A function bundles up code under a name + inputs + an output:\n\n```\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\n```\n\nNow `build_page('a.png', 'b.png')` is a one-liner. Want to add a watermark to every page? Change `build_page` in ONE place and every caller gets the new behavior.\n\nFunctions are the difference between *typing* code and *writing* code. Anything you might do more than once → wrap it in a function."
-  },
-  {
-   "id": "function-args",
-   "title": "Function Arguments",
-   "category": "python",
-   "level": "basic",
-   "icon": "📨",
-   "summary": "Inputs you pass to a function in parentheses."
-  },
-  {
-   "id": "return-values",
-   "title": "return",
-   "category": "python",
-   "level": "basic",
-   "icon": "📤",
-   "summary": "Hand a value back out of a function to whoever called it."
-  },
-  {
-   "id": "variable-scope",
-   "title": "Variable Scope",
-   "category": "python",
-   "level": "basic",
-   "icon": "🔭",
-   "summary": "Where in your code a variable name is visible (local vs global)."
-  },
-  {
-   "id": "user-input",
-   "title": "input()",
-   "category": "python",
-   "level": "basic",
-   "icon": "⌨️",
-   "summary": "Read a line from the user at the terminal."
-  },
-  {
-   "id": "type-conversion",
-   "title": "int() / str() / float()",
-   "category": "python",
-   "level": "basic",
-   "icon": "🔄",
-   "summary": "Cast a value from one type to another."
-  },
-  {
-   "id": "negative-indexing",
-   "title": "Negative Indexing",
-   "category": "python",
-   "level": "basic",
-   "icon": "↩️",
-   "summary": "lst[-1] is the last item; lst[-2] is the second-to-last."
-  },
-  {
-   "id": "slicing",
-   "title": "Slicing",
-   "category": "python",
-   "level": "basic",
-   "icon": "🍕",
-   "summary": "lst[1:5] = items 1 through 4. Strings, lists, tuples all support it."
-  },
-  {
-   "id": "assignment",
-   "title": "Assignment",
-   "category": "python",
-   "level": "basic",
-   "icon": "✍️",
-   "summary": "x = 5 ties the name x to the value 5."
-  },
-  {
-   "id": "mutability",
-   "title": "Mutability",
-   "category": "python",
-   "level": "basic",
-   "icon": "🔓",
-   "summary": "Lists/dicts can change in place; strings/tuples can't. Trips up beginners."
-  },
-  {
-   "id": "truthiness",
-   "title": "Truthiness",
-   "category": "python",
-   "level": "basic",
-   "icon": "✅",
-   "summary": "Empty list = False, 0 = False, '' = False, None = False, everything else True."
-  },
-  {
-   "id": "list-comprehensions",
-   "title": "List Comprehensions",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🧬",
-   "summary": "Build a new list inline: [x*2 for x in nums]."
-  },
-  {
-   "id": "dict-comprehensions",
-   "title": "Dict Comprehensions",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🧩",
-   "summary": "Same as list comps but builds a dict: {k: v for k,v in pairs}."
-  },
-  {
-   "id": "f-strings",
-   "title": "f-Strings",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "💬",
-   "summary": "Interpolate variables straight into strings with f'{x}'."
-  },
-  {
-   "id": "string-methods",
-   "title": "String Methods",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🔡",
-   "summary": ".upper(), .split(), .replace(), .strip(), the workhorses."
-  },
-  {
-   "id": "file-io",
-   "title": "File I/O",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📁",
-   "summary": "Read from and write to files on disk.",
-   "body": "Programs that only live in memory are toys. Real ones read inputs and write outputs. `Image.open('hero.png')` reads an image into memory; `img.save('output.png')` writes one back. Same idea for text (`open('notes.txt').read()`), JSON (`json.load(f)`), CSV, every file format has a read function and a write function.\n\nThe entire 'data pipeline' field is just files in → transform → files out, at scale."
-  },
-  {
-   "id": "context-managers",
-   "title": "with-statement",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🧷",
-   "summary": "`with open(...) as f:` auto-closes the file even if your code crashes."
-  },
-  {
-   "id": "exceptions",
-   "title": "Exceptions",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "⚠️",
-   "summary": "Wrap risky code in `try / except` so failures don't crash the whole program."
-  },
-  {
-   "id": "exception-types",
-   "title": "Exception Types",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🚨",
-   "summary": "ValueError, KeyError, TypeError, IOError, catch what you mean."
-  },
-  {
-   "id": "raising-exceptions",
-   "title": "raise",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📢",
-   "summary": "Throw your own error when your function gets bad input."
-  },
-  {
-   "id": "modules-imports",
-   "title": "Modules & Imports",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📚",
-   "summary": "import other people's code so you don't have to reinvent it."
-  },
-  {
-   "id": "pip-packages",
-   "title": "pip & PyPI",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📦",
-   "summary": "Install third-party packages: `pip install requests`."
-  },
-  {
-   "id": "virtualenvs",
-   "title": "Virtual Envs",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🏝️",
-   "summary": "Isolated Python environments, one per project, no version clashes."
-  },
-  {
-   "id": "dry-principle",
-   "title": "DRY (Don't Repeat Yourself)",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🚿",
-   "summary": "If you're copy-pasting code, lift the repeated part into a loop or function.",
-   "body": "Three nearly-identical lines is a smell. Lift them into a `for` loop. Three nearly-identical functions is also a smell, lift them into one function with a parameter that varies.\n\nWhy: when the logic needs to change (and it always does), DRY code changes in ONE place. Repetitive code forces you to find every copy and update them in sync, guess what happens when you miss one.\n\nDRY is one of the most-quoted principles in software for a reason."
-  },
-  {
-   "id": "default-args",
-   "title": "Default Arguments",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🪟",
-   "summary": "def greet(name='world'):, caller can omit args you've defaulted."
-  },
-  {
-   "id": "keyword-args",
-   "title": "Keyword Arguments",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🏷️",
-   "summary": "Call funcs by name (greet(name='ada')), self-documenting."
-  },
-  {
-   "id": "unpacking",
-   "title": "*args / **kwargs",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🎒",
-   "summary": "Accept a flexible number of positional / keyword args."
-  },
-  {
-   "id": "lambda-functions",
-   "title": "lambda",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🐑",
-   "summary": "Tiny anonymous functions: `square = lambda x: x*x`."
-  },
-  {
-   "id": "higher-order-functions",
-   "title": "Higher-Order Functions",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🪜",
-   "summary": "Functions that take functions as arguments."
-  },
-  {
-   "id": "map-filter",
-   "title": "map / filter",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🗺️",
-   "summary": "Apply a func to every item / keep items matching a predicate."
-  },
-  {
-   "id": "enumerate",
-   "title": "enumerate()",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🔢",
-   "summary": "Get index + value while looping. Stop writing `i=0; i+=1`."
-  },
-  {
-   "id": "zip",
-   "title": "zip()",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🤝",
-   "summary": "Pair up items from two lists element-by-element."
-  },
-  {
-   "id": "sorting",
-   "title": "Sorting",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📊",
-   "summary": "sorted(lst, key=...) for any custom order."
-  },
-  {
-   "id": "recursion",
-   "title": "Recursion",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🔁",
-   "summary": "A function that calls itself, natural for tree-like problems."
-  },
-  {
-   "id": "json-parsing",
-   "title": "JSON",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🧱",
-   "summary": "json.loads / json.dumps, talk to APIs and config files."
-  },
-  {
-   "id": "csv-handling",
-   "title": "CSV",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📄",
-   "summary": "The csv module handles quoting + escaping you'd otherwise mess up."
-  },
-  {
-   "id": "regex-basics",
-   "title": "Regex",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🧙",
-   "summary": "Pattern-matching for text. Powerful, unreadable, use sparingly."
-  },
-  {
-   "id": "datetime",
-   "title": "datetime",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🕒",
-   "summary": "Dates, times, and the eternal pain of timezones."
-  },
-  {
-   "id": "random-module",
-   "title": "random",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🎲",
-   "summary": "Pick a random element, shuffle a list, roll a die."
-  },
-  {
-   "id": "math-module",
-   "title": "math",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📐",
-   "summary": "sqrt, log, sin, pi, beyond what the basic operators give you."
-  },
-  {
-   "id": "defaultdict-counter",
-   "title": "Counter / defaultdict",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "📈",
-   "summary": "Tally things / dicts that auto-create missing keys. Hugely useful."
-  },
-  {
-   "id": "pathlib",
-   "title": "pathlib",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🛤️",
-   "summary": "OO file paths, replaces os.path string juggling."
-  },
-  {
-   "id": "shutil-os",
-   "title": "os / shutil",
-   "category": "python",
-   "level": "intermediate",
-   "icon": "🗄️",
-   "summary": "Copy, move, delete, list, the file-system stdlib."
-  },
-  {
-   "id": "classes",
-   "title": "Classes",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🏛️",
-   "summary": "Bundle data and behaviour together into a new type you define."
-  },
-  {
-   "id": "inheritance",
-   "title": "Inheritance",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🌳",
-   "summary": "Define a child class that gets the parent's methods for free."
-  },
-  {
-   "id": "polymorphism",
-   "title": "Polymorphism",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🦎",
-   "summary": "Same method name, different classes do different things."
-  },
-  {
-   "id": "dunder-methods",
-   "title": "Dunder Methods",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🪄",
-   "summary": "__init__, __repr__, __eq__, hooks that make classes feel built-in."
-  },
-  {
-   "id": "property-decorator",
-   "title": "@property",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🏷️",
-   "summary": "Expose a method as if it were an attribute (no parens needed)."
-  },
-  {
-   "id": "dataclasses",
-   "title": "@dataclass",
-   "category": "python",
-   "level": "advanced",
-   "icon": "📦",
-   "summary": "Auto-generate __init__/__repr__/__eq__ from class fields."
-  },
-  {
-   "id": "abstract-classes",
-   "title": "Abstract Classes",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🧊",
-   "summary": "Define an interface subclasses MUST implement."
-  },
-  {
-   "id": "generators",
-   "title": "Generators",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🌊",
-   "summary": "Lazy sequences that produce values one at a time with `yield`."
-  },
-  {
-   "id": "iterators",
-   "title": "Iterators",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🔂",
-   "summary": "The protocol behind for-loops: __iter__ + __next__."
-  },
-  {
-   "id": "decorators",
-   "title": "Decorators",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🎀",
-   "summary": "@my_decorator wraps a function to add behavior (logging, timing, auth)."
-  },
-  {
-   "id": "closures",
-   "title": "Closures",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🔒",
-   "summary": "A function that remembers variables from where it was defined."
-  },
-  {
-   "id": "type-hints",
-   "title": "Type Hints",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🎯",
-   "summary": "def add(a: int, b: int) -> int:, docs + IDE help + mypy."
-  },
-  {
-   "id": "async-await",
-   "title": "async / await",
-   "category": "python",
-   "level": "advanced",
-   "icon": "⚡",
-   "summary": "Run many I/O-bound tasks concurrently without threads."
-  },
-  {
-   "id": "multithreading",
-   "title": "Threading",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🧵",
-   "summary": "Multiple flows of execution sharing memory. Beware the GIL."
-  },
-  {
-   "id": "multiprocessing",
-   "title": "Multiprocessing",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🏗️",
-   "summary": "True parallelism by spawning OS processes, skips the GIL."
-  },
-  {
-   "id": "pytest",
-   "title": "pytest",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🧪",
-   "summary": "Test framework: write `def test_x(): assert ...` and run pytest."
-  },
-  {
-   "id": "logging",
-   "title": "logging",
-   "category": "python",
-   "level": "advanced",
-   "icon": "📝",
-   "summary": "print() with levels, timestamps, and config, for real systems."
-  },
-  {
-   "id": "packaging",
-   "title": "Packaging",
-   "category": "python",
-   "level": "advanced",
-   "icon": "📦",
-   "summary": "pyproject.toml + setuptools, ship your code so others can `pip install`."
-  },
-  {
-   "id": "metaclasses",
-   "title": "Metaclasses",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🪞",
-   "summary": "Classes for classes. Rare; mostly for framework authors."
-  },
-  {
-   "id": "context-managers-advanced",
-   "title": "Custom Context Managers",
-   "category": "python",
-   "level": "advanced",
-   "icon": "🔐",
-   "summary": "Write your own `with` blocks via __enter__/__exit__ or @contextmanager."
-  },
-  {
-   "id": "prompt-anatomy",
-   "title": "Anatomy of a Prompt",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "📝",
-   "summary": "A strong prompt sets four dials: subject, style, shot, and mood.",
-   "body": "An AI image model takes your words **literally**: vague words give a vague picture. A strong prompt sets **four dials**:\n\n• **Subject**, who is in the picture (your hero + their power)\n• **Style**, the look (comic book / anime / watercolour)\n• **Shot**, how close (full body / close-up / wide)\n• **Mood**, the feeling (brave / mysterious / electric)\n\nChange one dial's words and the picture changes. Your Character Sheet already fills the **subject** dial for you. (Bonus dial the pros add: **lighting**, like dramatic or golden-hour.)"
-  },
-  {
-   "id": "image-models",
-   "title": "Image Models",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🖼️",
-   "summary": "Models that turn text (or an image) into a new image."
-  },
-  {
-   "id": "video-models",
-   "title": "Video Models",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🎬",
-   "summary": "Models that turn text or an image into a short video clip."
-  },
-  {
-   "id": "audio-models",
-   "title": "Audio Models",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🎵",
-   "summary": "Text-to-speech, voice cloning, music generation."
-  },
-  {
-   "id": "text-models",
-   "title": "Text Models (LLMs)",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "💭",
-   "summary": "GPT, Claude, Llama, generate text from a prompt."
-  },
-  {
-   "id": "ai-as-tool",
-   "title": "AI is a Tool",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🛠️",
-   "summary": "AI is a tool. You bring the idea. AI does the drawing.",
-   "body": "AI is not a person. It is a **tool**, like a pencil or a paintbrush. You tell it what you want in words, and it makes it for you.\n\n**You think of the idea. AI makes the picture.**\n\nSaying what you want in clear words is called a **prompt**.\n\n## In Robo\nIn Step 9, you paint Robo's rocket. You type `a tiger with rainbow stripes` into the `🎨 paint the body` block. AI reads your words and paints a tiger sticker on the rocket. Type new words, get a new sticker. The rocket becomes yours!\n\n## See it everywhere\n- ✂️ Scissors are a tool. You pick what to cut.\n- 🖌️ A brush is a tool. You pick what to paint.\n- 🤖 AI is a tool. You pick what to ask for.\n\n## Watch out\nIf the picture is not right, **change your words and try again**. Real builders try lots of times. So can you!"
-  },
-  {
-   "id": "cost-per-call",
-   "title": "Cost Per Call",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "💰",
-   "summary": "Every AI generation costs money. Real engineers count.",
-   "body": "Nano Banana 2 costs ~$0.04 per image. Veo 3 video: ~$0.50. GPT-4o: a fraction of a cent per call. Looks tiny, until 100 students each run 4 generations in class and you're at $16/hour.\n\nThe habit: before you call a model, know what it costs and how often you'll call it. A good engineer can quote the cost of their feature to two decimal places."
-  },
-  {
-   "id": "model-vs-prompt",
-   "title": "Model vs. Prompt",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "⚖️",
-   "summary": "Two levers on AI output: which model + what you say."
-  },
-  {
-   "id": "tokens-and-context",
-   "title": "Tokens & Context",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🪙",
-   "summary": "Models think in tokens (chunks of text). The context window caps how many fit."
-  },
-  {
-   "id": "temperature",
-   "title": "Temperature",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🌡️",
-   "summary": "0 = deterministic + boring; 1+ = creative + wild."
-  },
-  {
-   "id": "system-prompt",
-   "title": "System Prompt",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🧑‍💼",
-   "summary": "Hidden setup message that shapes how the model behaves."
-  },
-  {
-   "id": "user-vs-assistant-message",
-   "title": "Conversation Roles",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🗣️",
-   "summary": "user / assistant / system, the chat-history shape models expect."
-  },
-  {
-   "id": "multi-modal-input",
-   "title": "Multi-Modal Input",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🧠",
-   "summary": "Some models accept text + images + audio in the same prompt."
-  },
-  {
-   "id": "open-source-vs-hosted",
-   "title": "Open-Source vs. Hosted",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🏛️",
-   "summary": "Run weights yourself (private, slow) vs. call an API (easy, per-call cost)."
-  },
-  {
-   "id": "inference-vs-training",
-   "title": "Inference vs. Training",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🏋️",
-   "summary": "Training = teaching the model (months, $$$); inference = using it (ms, ¢)."
-  },
-  {
-   "id": "ai-vs-rule-based",
-   "title": "AI vs. Rule-Based",
-   "category": "gen-ai",
-   "level": "basic",
-   "icon": "🤖",
-   "summary": "When to write `if/else` vs. when to call a model."
-  },
-  {
-   "id": "image-to-image",
-   "title": "Image-to-Image",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🔄",
-   "summary": "Feed an image plus a prompt to get a controlled variation."
-  },
-  {
-   "id": "prompt-engineering",
-   "title": "Prompt Engineering",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🧪",
-   "summary": "The craft of writing prompts that reliably get what you want.",
-   "body": "Prompt engineering is the difference between 'an image of a dog' (random poodle) and 'a golden retriever in a red bandana, eye-level photograph, soft natural daylight, shallow depth of field' (the exact dog you pictured).\n\nKey moves: be specific about composition and lighting, name an art style, describe what to *exclude*, and iterate, small wording tweaks can produce big visual shifts."
-  },
-  {
-   "id": "negative-space-prompting",
-   "title": "Prompting for Negative Space",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🌬️",
-   "summary": "Ask the AI to leave empty zones so you can add text or other elements later.",
-   "body": "Trying to draw a comic-book title on top of a fully-detailed cover image looks bad, the text fights the art. Solution: tell the AI up front to *leave empty space* for the title. Phrases like 'leave the top third relatively empty for title text' or 'minimalist background with a clean upper area' work surprisingly well.\n\nCompose first, decorate later. Real designers do this constantly, they sketch the layout grid before any pixel-painting starts."
-  },
-  {
-   "id": "batch-vs-single-call",
-   "title": "Batch vs. Single Call",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "📦",
-   "summary": "One image of a 4-panel grid is 4× cheaper than 4 separate images, and more consistent.",
-   "body": "Naive way: need a 4-panel comic → 4 separate AI calls → $0.16.\n\nClever way: ask for ONE image that contains a `2×2 grid of 4 panels` → 1 call → $0.04 → 75% cheaper. Bonus: all 4 panels share the same model 'thought', so style and character stay consistent. Crop the grid in Python after.\n\nThis is one of the highest-leverage moves in AI engineering. The same pattern works for batch translations, multi-question LLM prompts, sticker packs, whenever 'multiple outputs at once' makes structural sense."
-  },
-  {
-   "id": "seed-and-consistency",
-   "title": "Seeds & Consistency",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🎲",
-   "summary": "A seed pins randomness so the same prompt gives the same image."
-  },
-  {
-   "id": "style-transfer-intuition",
-   "title": "Style Transfer",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🖌️",
-   "summary": "Apply one image's style to another image's content."
-  },
-  {
-   "id": "embeddings-basics",
-   "title": "Embeddings",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🧬",
-   "summary": "Turn text/images into number-vectors that capture meaning."
-  },
-  {
-   "id": "rag-intuition",
-   "title": "RAG (Retrieval-Augmented Gen)",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "📚",
-   "summary": "Fetch relevant docs + stuff them into the prompt → grounded answers."
-  },
-  {
-   "id": "tool-calling",
-   "title": "Tool Calling",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🔧",
-   "summary": "Let the model invoke YOUR functions (look up weather, search DB, etc.)."
-  },
-  {
-   "id": "function-calling",
-   "title": "Function Calling",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "📞",
-   "summary": "Strict-shape variant of tool calling, the model emits JSON you parse."
-  },
-  {
-   "id": "structured-outputs",
-   "title": "Structured Outputs",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🧱",
-   "summary": "Force the model to return valid JSON matching your schema."
-  },
-  {
-   "id": "streaming-responses",
-   "title": "Streaming",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "📡",
-   "summary": "Get tokens as they're generated for that ChatGPT-typing feel."
-  },
-  {
-   "id": "chain-of-thought",
-   "title": "Chain of Thought",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🧩",
-   "summary": "Ask the model to think step-by-step before answering, boosts accuracy."
-  },
-  {
-   "id": "few-shot-prompting",
-   "title": "Few-Shot Prompting",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "👯",
-   "summary": "Show the model 2-3 example input/output pairs in the prompt."
-  },
-  {
-   "id": "zero-shot-prompting",
-   "title": "Zero-Shot Prompting",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🎯",
-   "summary": "Just describe the task, no examples, and let the model figure it out."
-  },
-  {
-   "id": "negative-prompting",
-   "title": "Negative Prompts",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🚫",
-   "summary": "Tell the model what to AVOID. Powerful for images."
-  },
-  {
-   "id": "controlnet-intuition",
-   "title": "ControlNet",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🎚️",
-   "summary": "Steer image gen with pose/edge/depth hints, full creative control."
-  },
-  {
-   "id": "inpainting",
-   "title": "Inpainting",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🖍️",
-   "summary": "Mask a region of an image and have the AI fill in only that part."
-  },
-  {
-   "id": "outpainting",
-   "title": "Outpainting",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🖼️",
-   "summary": "Extend an image beyond its borders, the AI invents the rest."
-  },
-  {
-   "id": "lora-intuition",
-   "title": "LoRAs",
-   "category": "gen-ai",
-   "level": "intermediate",
-   "icon": "🧬",
-   "summary": "Tiny model-tweaks (often 50MB) that add a style or character to a base model."
-  },
-  {
-   "id": "model-selection",
-   "title": "Model Selection",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🎚️",
-   "summary": "Picking the right model is half the engineering, cheaper, faster, better-at-X."
-  },
-  {
-   "id": "fine-tuning-intuition",
-   "title": "Fine-Tuning",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🧠",
-   "summary": "Train a base model on your specific style or task for controlled outputs."
-  },
-  {
-   "id": "multi-modal-composition",
-   "title": "Multi-Modal Pipelines",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🧩",
-   "summary": "Chain image + text + audio models into one creative pipeline."
-  },
-  {
-   "id": "ai-engineering",
-   "title": "AI Engineering",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🛠️",
-   "summary": "The discipline of building reliable, cost-aware products on top of AI models.",
-   "body": "AI engineering is the gap between 'cool demo' and 'shipping product'. It includes: choosing models, designing prompts as code, batching calls, caching outputs, monitoring quality, handling failures, watching costs, and updating prompts when models change. It's the most in-demand specialization in software right now.\n\nEvery time you choose to batch one prompt instead of four, you're doing AI engineering."
-  },
-  {
-   "id": "agentic-workflows",
-   "title": "Agentic Workflows",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🤖",
-   "summary": "AI plans + executes multi-step tasks autonomously, often with tools."
-  },
-  {
-   "id": "multi-agent-systems",
-   "title": "Multi-Agent Systems",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "👥",
-   "summary": "Multiple AI agents specializing + collaborating (planner, coder, reviewer)."
-  },
-  {
-   "id": "evaluation-metrics",
-   "title": "Eval Metrics",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "📊",
-   "summary": "BLEU, ROUGE, win-rate, human eval, measuring 'did the model do well?'"
-  },
-  {
-   "id": "hallucination-mitigation",
-   "title": "Hallucinations",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "👻",
-   "summary": "Models invent confident-sounding falsehoods. Detecting + reducing them."
-  },
-  {
-   "id": "safety-filters",
-   "title": "Safety Filters",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🛡️",
-   "summary": "Models refuse certain prompts. Designing around (or with) them."
-  },
-  {
-   "id": "rate-limiting",
-   "title": "Rate Limits",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🚦",
-   "summary": "APIs cap how many calls per minute. Design for it."
-  },
-  {
-   "id": "caching-strategies",
-   "title": "Caching",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "💾",
-   "summary": "Don't re-call for the same input. Save the response, replay it."
-  },
-  {
-   "id": "cost-optimization",
-   "title": "Cost Optimization",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "💸",
-   "summary": "Smaller models for easy cases, premium models only when needed."
-  },
-  {
-   "id": "async-generation",
-   "title": "Async Generation",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "⏳",
-   "summary": "Long-running calls, fire and poll, don't block."
-  },
-  {
-   "id": "webhooks-vs-polling",
-   "title": "Webhooks vs. Polling",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🪝",
-   "summary": "Push (server tells you when done) vs. pull (you ask every N seconds)."
-  },
-  {
-   "id": "fallback-models",
-   "title": "Fallback Models",
-   "category": "gen-ai",
-   "level": "advanced",
-   "icon": "🪂",
-   "summary": "Primary model fails → automatically retry with a backup."
-  },
-  {
-   "id": "pixel-coords",
-   "title": "Pixel Coordinates",
-   "category": "design",
-   "level": "basic",
-   "icon": "🎯",
-   "summary": "Screens count (0,0) at the top-left, and y grows DOWN, backwards from math class.",
-   "body": "In math class, y goes UP. On a screen, y goes DOWN, `(0, 0)` is the top-left pixel. Get this backwards and you'll spend an afternoon hunting an upside-down image bug.\n\nA 2×2 panel grid on an `w × h` image has these four rectangles:\n\n```\n(0, 0)─────(w/2, 0)─────(w, 0)\n  │  panel1  │  panel2   │\n(0, h/2)─(w/2, h/2)─(w, h/2)\n  │  panel3  │  panel4   │\n(0, h)──(w/2, h)──(w, h)\n```\n\nEvery cropping, drawing, click-handling, collision-detection bug in graphics traces back to forgetting this."
-  },
-  {
-   "id": "layers",
-   "title": "Layers",
-   "category": "design",
-   "level": "basic",
-   "icon": "🥞",
-   "summary": "Stacking visual elements so each can move, hide, or recolor independently.",
-   "body": "Photoshop, Figma, Canva, every design tool works in *layers*. Background sits on bottom; title text sits on top; a sticker sits above that. Each layer can be moved, hidden, or styled without touching the others.\n\nPIL fakes the same idea: you `Draw` onto an image and each call paints directly onto the pixels, but mentally, you still think 'background image + title layer + caption layer + decorations'. Compose the layout in your head first, then render."
-  },
-  {
-   "id": "alignment",
-   "title": "Alignment",
-   "category": "design",
-   "level": "basic",
-   "icon": "📐",
-   "summary": "Things that line up read as intentional. Misaligned reads as messy."
-  },
-  {
-   "id": "typography",
-   "title": "Typography",
-   "category": "design",
-   "level": "basic",
-   "icon": "🔠",
-   "summary": "Size, weight, and position control which words the eye reads first.",
-   "body": "Text on an image is not just words, it is **hierarchy**: which line matters most, and where it sits. A **big** title pulls the eye first; a **small** byline sits quietly under it.\n\nIn code (PIL's `ImageDraw.text`), you control this yourself: `load_default(size=56)` makes a big readable title, `size=34` a smaller byline, and the **(x, y)** position decides where each line lands. A low **y** puts a line near the top.\n\nPro tip for later: real designers swap the built-in font for a font **file** (like Inter or Roboto) to match a brand, but the sized default font is perfect for shipping your first comic."
-  },
-  {
-   "id": "color-basics",
-   "title": "Colour Basics",
-   "category": "design",
-   "level": "basic",
-   "icon": "🌈",
-   "summary": "Hue + saturation + value. Limit your palette to look intentional."
-  },
-  {
-   "id": "contrast",
-   "title": "Contrast",
-   "category": "design",
-   "level": "basic",
-   "icon": "◐",
-   "summary": "Light-on-dark or dark-on-light, never dark-on-dark. WCAG measures it."
-  },
-  {
-   "id": "spacing",
-   "title": "Spacing",
-   "category": "design",
-   "level": "basic",
-   "icon": "🧘",
-   "summary": "Pad your elements. Cramped UIs feel cheap; airy ones feel pro."
-  },
-  {
-   "id": "grid-systems",
-   "title": "Grid Systems",
-   "category": "design",
-   "level": "basic",
-   "icon": "🔲",
-   "summary": "Snap everything to a 4px/8px/12-col grid, instant order."
-  },
-  {
-   "id": "white-space",
-   "title": "White Space",
-   "category": "design",
-   "level": "basic",
-   "icon": "⬜",
-   "summary": "Empty space isn't waste, it's a feature."
-  },
-  {
-   "id": "symmetry",
-   "title": "Symmetry & Balance",
-   "category": "design",
-   "level": "basic",
-   "icon": "⚖️",
-   "summary": "Mirrored = formal. Asymmetric = dynamic. Pick on purpose."
-  },
-  {
-   "id": "shapes-and-icons",
-   "title": "Shapes & Icons",
-   "category": "design",
-   "level": "basic",
-   "icon": "🔷",
-   "summary": "Geometric primitives are the simplest design language."
-  },
-  {
-   "id": "gradients",
-   "title": "Gradients",
-   "category": "design",
-   "level": "basic",
-   "icon": "🌅",
-   "summary": "Smooth color transitions, add depth, mood, dimension."
-  },
-  {
-   "id": "visual-hierarchy",
-   "title": "Visual Hierarchy",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🪜",
-   "summary": "Make the most important thing the biggest, brightest, or most isolated."
-  },
-  {
-   "id": "negative-space",
-   "title": "Negative Space",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "⬜",
-   "summary": "Empty space lets the rest of the design breathe."
-  },
-  {
-   "id": "composition",
-   "title": "Composition",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🖼️",
-   "summary": "How elements are arranged within a frame, rule of thirds, focal point, balance.",
-   "body": "Composition is the art of arranging things on a canvas. The rule of thirds (place focal points on 1/3 lines), leading lines (paths that guide the eye), symmetry vs. asymmetry, these are 5000-year-old principles photographers and painters still use.\n\nIn an AI workflow you compose *before* generating: 'leave the top third empty for the title' is a composition decision baked into the prompt."
-  },
-  {
-   "id": "export-formats",
-   "title": "Export Formats",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "📤",
-   "summary": "PNG, JPG, PDF, SVG, MP4, each has a job. Picking right matters.",
-   "body": "PNG: transparent backgrounds, lossless, great for UI graphics. JPG: smaller file, lossy, great for photos. PDF: print-ready, multi-page, identical-everywhere, great for documents like a comic book. SVG: vector, infinitely scalable, great for icons & logos. MP4: video, compressed, for, well, video.\n\nShipping a comic as a JPG of one panel is amateur. Shipping it as a multi-page PDF is professional. The format IS part of the design."
-  },
-  {
-   "id": "vector-vs-raster",
-   "title": "Vector vs. Raster",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🧭",
-   "summary": "Raster = pixels (zoom = blur). Vector = math (zoom = stays crisp)."
-  },
-  {
-   "id": "color-palettes",
-   "title": "Colour Palettes",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🎨",
-   "summary": "Curated 3-5 color sets. Use coolors.co or pick from a brand."
-  },
-  {
-   "id": "font-pairing",
-   "title": "Font Pairing",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🤝",
-   "summary": "One serif + one sans = safe. Same family in 2 weights = elegant."
-  },
-  {
-   "id": "golden-ratio",
-   "title": "Golden Ratio (1.618)",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🐚",
-   "summary": "Math behind many naturally-pleasing proportions."
-  },
-  {
-   "id": "rule-of-thirds",
-   "title": "Rule of Thirds",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🔳",
-   "summary": "Place key elements 1/3 from an edge, instantly more dynamic."
-  },
-  {
-   "id": "focal-point",
-   "title": "Focal Point",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🎯",
-   "summary": "The ONE thing the viewer's eye should hit first."
-  },
-  {
-   "id": "consistency",
-   "title": "Consistency",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "♾️",
-   "summary": "Same buttons, spacing, colors throughout, UI feels solid."
-  },
-  {
-   "id": "brand-system",
-   "title": "Brand Systems",
-   "category": "design",
-   "level": "intermediate",
-   "icon": "🏷️",
-   "summary": "Colors + fonts + tone codified so anyone can produce on-brand work."
-  },
-  {
-   "id": "accessibility",
-   "title": "Accessibility (a11y)",
-   "category": "design",
-   "level": "advanced",
-   "icon": "♿",
-   "summary": "Color contrast, alt text, keyboard nav, design works for everyone."
-  },
-  {
-   "id": "responsive-design",
-   "title": "Responsive Design",
-   "category": "design",
-   "level": "advanced",
-   "icon": "📱",
-   "summary": "Same site, mobile + tablet + desktop. Designed once, scales."
-  },
-  {
-   "id": "motion-design",
-   "title": "Motion Design",
-   "category": "design",
-   "level": "advanced",
-   "icon": "🎞️",
-   "summary": "Transitions + animations that guide attention, not just decorate."
-  },
-  {
-   "id": "iconography",
-   "title": "Iconography",
-   "category": "design",
-   "level": "advanced",
-   "icon": "🧿",
-   "summary": "A coherent icon set is a tiny visual language for the product."
-  },
-  {
-   "id": "design-tokens",
-   "title": "Design Tokens",
-   "category": "design",
-   "level": "advanced",
-   "icon": "🪙",
-   "summary": "Centralized variables (colors, spacing, radius) shared between design + code."
-  },
-  {
-   "id": "component-libraries",
-   "title": "Component Libraries",
-   "category": "design",
-   "level": "advanced",
-   "icon": "🧱",
-   "summary": "Reusable building blocks: Button, Card, Modal. Build once, reuse forever."
-  },
-  {
-   "id": "input-vs-output",
-   "title": "Input vs. Output",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔀",
-   "summary": "Every program is a pipeline: inputs come in, outputs go out.",
-   "body": "Every program is a **pipeline**: something goes **in**, code runs, something comes **out**. Your comic starts with **4 inputs** you type into the Character Sheet: your **name**, a real **detail**, your **power**, and your **colour**.\n\nThose inputs flow the whole way through. Your name and detail become the **AI prompt** that draws your hero. Your colour becomes **code you type** (`fill=HERO_COLOR`). And the **output** is a real comic book PDF. Change an input, and the output changes with it, that is what makes it YOURS."
-  },
-  {
-   "id": "events",
-   "title": "Events",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "⚡",
-   "summary": "Code sleeps, until an event wakes it up and runs it.",
-   "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In Robo\nIn Step 1, Robo is asleep. The `🟢 when green flag clicked` block is the event. You tap Play, the flag clicks, the blocks underneath all run. That is how Robo wakes up!\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
-  },
-  {
-   "id": "decisions",
-   "title": "Decisions (if / then)",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🚦",
-   "summary": "LOOK first. Then choose. IF this, THEN that.",
-   "body": "Sometimes Robo cannot just walk. He has to LOOK and **choose**.\n\nThat is a **decision**. The block asks a yes-or-no question. If yes, it runs. If no, it skips.\n\n`if path clear ⬆️ → ⬆️ Move up`\n\nPath is clear? Move. Rock in the way? Skip the move.\n\n## In Robo\nIn Step 7, Sparky gives you the 🔦 flashlight. Robo can SEE one square ahead. You use `if path clear` so he only moves when it is safe.\n\nIn Step 8, you put the decision INSIDE a loop. Now Robo checks, moves, checks, moves, all by himself. Smart code!\n\n## See it everywhere\n- 🌧️ Is it raining? → take an umbrella\n- 🔴 Is the light red? → stop\n- 🥶 Is it cold? → wear a jacket\n\nYou make these choices all day without thinking. So does code.\n\n## Watch out\nAlways have a Plan B. \"If path is clear, move up\" works, but what if it is NOT clear? Smart code knows what to do BOTH times."
-  },
-  {
-   "id": "sequencing",
-   "title": "Sequencing",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🧱",
-   "summary": "Blocks run from top to bottom, the order is the program.",
-   "body": "Your blocks run from the **top down**. One. Then the next. Then the next. The order IS the program.\n\nMix up the order and you get a different result.\n\n## In the game\n- Robo stacks 3 `⬆️ Move up` blocks to reach the door, the top one runs first.\n- Tiny goes right, THEN up, around a rock, wrong order and Tiny bonks the rock!\n\n## See it everywhere\n- 🥪 Sandwich: bread, filling, bread, in order!\n- 👟 Socks before shoes, never the other way.\n\n## Remember\nSame blocks + different order = a different program."
-  },
-  {
-   "id": "loops",
-   "title": "Loops",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔁",
-   "summary": "Do the same thing many times, with one block.",
-   "body": "What if you want Robo to move up 10 squares? Do you stack 10 blocks? No. You use a **loop**.\n\nA loop says \"do this, N times.\"\n\n`repeat 5 times → ⬆️ Move up` moves Robo 5 squares. One block does the work of five.\n\n## In Robo\nIn Step 5, Beep gives you the `🔁 repeat` block. You stop stacking and start looping. In Step 6 you loop up, then loop across, two loops to climb the cave. In Step 10 you loop your rocket all the way home!\n\n## See it everywhere\n- 🪥 brush brush brush brush brush\n- 👏 clap clap clap\n- 🦘 hop hop hop hop\n\nAnything you do over and over is a loop.\n\n## Watch out\nCount carefully! `repeat 4` and you stop short. `repeat 6` and you bonk. Count the squares, then put that number in the loop.\n\n## The parts of a loop 🔁\n- **Repeat one thing**: put ONE block inside; it runs many times.\n- **Repeat a pattern**: put SEVERAL blocks inside, like `repeat [up, right]`; the whole little pattern repeats. That's the real power!\n- **Set the count**: pick the right number. Count first!\n- **Fix a loop**: number too small, or the wrong blocks inside? Find it and fix it.\n- **Fewer blocks**: one loop beats a big stack."
-  },
-  {
-   "id": "counting",
-   "title": "Counting",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔢",
-   "summary": "Count how many, so your loop or your steps use exactly the right number.",
-   "body": "Code needs the **exact** number. Not 'about 5', exactly **5**.\n\nBefore you set a loop or stack your steps, **count**: how many squares to the door? How many stairs to climb?\n\n`repeat 5` when you needed 6 stops you one short. `repeat 6` when you needed 5 bonks you into the wall. The number has to be just right.\n\n## In the game\nCount the tiles across the rug, then set your Repeat to that number. Land exactly at the edge, not in the sofa!\n\n## See it everywhere\n- 🎂 5 candles for 5 years\n- 🪜 count the steps before you climb\n- 🍪 3 cookies, one each\n\n## Watch out\nCount the **gaps** you move, not the tiles you stand on, that's how you skip the off-by-one wobble."
-  },
-  {
-   "id": "commands",
-   "title": "Commands",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🎯",
-   "summary": "A command is one exact instruction that tells the computer to do one thing.",
-   "body": "A **command** is one instruction. One block = one command. You give it, the computer obeys it, exactly.\n\n`⬆️ Move up` is a command: the character moves up one step. `➡️ Move right`, `⤴️ Jump`, `📣 Call`, each block is one command, one action.\n\n## See it everywhere\n- 🐶 \"Sit!\"  - 👏 \"Clap!\"  - 🛑 \"Stop!\"\nWhenever you tell someone exactly what to do, that's a command.\n\n## In the game\nRobo follows your Move commands to walk home. Tiny follows them to cross the giant garden. Same idea, one block, one exact step.\n\n## Watch out\nOne command does ONE thing. To do more, give more commands, in order."
-  },
-  {
-   "id": "debugging",
-   "title": "Debugging",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔧",
-   "summary": "Find the mistake in a program and fix it.",
-   "body": "Sometimes a program has a mistake, a **bug**. The character doesn't do what you wanted.\n\nFinding the bug and fixing it is called **debugging**.\n\nLook closely. Which block is wrong? Change it. Run it again to test.\n\n## See it everywhere\n- ✏️ Spell a word wrong → erase and fix it\n- 🧩 A puzzle piece won't fit → try a different one\n- 🚲 The bike chain slips → fix it and ride again\n\nEveryone makes mistakes, even the best coders. Fixing them is part of coding.\n\n## Watch out\nDon't delete everything! Usually just ONE block is wrong. Find that one, fix that one."
-  },
-  {
-   "id": "nested-loops",
-   "title": "Nested Loops",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🌀",
-   "summary": "A loop inside another loop, repeat a repeat.",
-   "body": "You know a loop repeats blocks. What if a loop repeats... a whole other loop?\n\nThat's a **nested loop**, a loop inside a loop.\n\nThe inside loop finishes all its turns. THEN the outside loop goes again. Inside finishes, outside repeats.\n\n`repeat 3 → ( repeat 4 → ⬆️ )` draws 3 rows of 4, a whole grid from two loops!\n\n## See it everywhere\n- 🥚 An egg carton: rows of cups\n- 🪟 A window: rows of panes\n- 🟫 Floor tiles: rows and columns\n\n## Watch out\nThe inside loop ALWAYS finishes before the outside loop takes its next turn. Count both numbers."
-  },
-  {
-   "id": "conditionals",
-   "title": "Conditionals",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🚦",
-   "summary": "Check something, then decide, if this, do that, else do the other.",
-   "body": "Sometimes your program has to **decide**. It checks something, then picks what to do.\n\nThat's a **conditional**: `if` this is true, do one thing, `else` do another.\n\n`if 🐈 cat is looking → 🙈 hold still, else → 🏃 move` checks the cat every step and always picks the safe move.\n\n## In the game\nTiny sneaks past the guard cat. You don't know when it will look, so your code CHECKS every step and decides, hold still when watched, step when it's safe.\n\n## See it everywhere\n- ☔ If it's raining, take an umbrella, else wear a hat.\n- 🚦 Red light stop, green light go.\n- 😴 If you're sleepy, go to bed, else keep playing.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once."
-  },
-  {
-   "id": "randomness",
-   "title": "Randomness",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🎲",
-   "summary": "Pick a different number every time, so you can't predict what happens.",
-   "body": "**pick random** gives a fresh number between two you choose, a different one each run.\n\nGames use it for dice rolls, shuffles, and anything that should feel unpredictable.\n\n## In Archery\nThe Shadow cut the lights, so your aim jumps to random spots with **pick random**. You can't control where each arrow lands, so you read every ring and score whatever it hits."
-  },
-  {
-   "id": "draw",
-   "title": "Draw Loops",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🎨",
-   "summary": "Move, turn, and repeat to draw shapes and patterns.",
-   "body": "Give your character a **pen**. Now wherever it moves, it draws a line!\n\nMove and turn, over and over, and a shape appears. Repeat to make a pattern.\n\n`repeat 4 → ( move, turn )` draws a square. Change the numbers, draw a triangle, a star, a sun!\n\n## See it everywhere\n- 🌸 Flower petals repeat around the middle\n- ❄️ A snowflake repeats its arms\n- 🟦 Tiles repeat across a floor\n\nArtists repeat patterns. So can your code.\n\n## Watch out\nThe TURN amount changes the shape. A little turn = a big circle. A big turn = a sharp corner."
-  },
-  {
-   "id": "refactoring",
-   "title": "Refactoring",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "♻️",
-   "summary": "Changing code's *shape* without changing its *behaviour*, to make it cleaner.",
-   "body": "First you make it work. Then you make it right. Refactoring is step 2: same behaviour, better structure. Extract a function. Rename a confusing variable. Replace a copy-pasted block with a loop. The test that nothing broke: the output is identical to before.\n\nGood engineers refactor constantly, small cleanups every time they touch a file. Bad codebases happen when nobody ever refactors and every 'quick fix' just stacks on top of the last quick fix."
-  },
-  {
-   "id": "debugging-tracebacks",
-   "title": "Reading Tracebacks",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔍",
-   "summary": "A Python error is a roadmap to the bug, not a wall of red."
-  },
-  {
-   "id": "version-control-intuition",
-   "title": "Version Control",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🌳",
-   "summary": "Git keeps a tree of every change so you can always go back."
-  },
-  {
-   "id": "file-naming",
-   "title": "Good File Names",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🏷️",
-   "summary": "lowercase-with-hyphens.png that describe content + version."
-  },
-  {
-   "id": "naming-things",
-   "title": "Naming Things",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🪪",
-   "summary": "Famous as one of the two hardest CS problems. Worth real thought."
-  },
-  {
-   "id": "comments-when-to-use",
-   "title": "When to Comment",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "💭",
-   "summary": "Comment the WHY, not the WHAT. Good names cover the what."
-  },
-  {
-   "id": "functions-as-verbs",
-   "title": "Functions as Verbs",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🏃",
-   "summary": "Name functions for the action they do: load_user, send_email."
-  },
-  {
-   "id": "early-return",
-   "title": "Early Return",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🚪",
-   "summary": "Check bad cases at the top + return. Avoids deep if-nesting."
-  },
-  {
-   "id": "magic-numbers",
-   "title": "Magic Numbers",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔢",
-   "summary": "Don't sprinkle 86400, name it SECONDS_PER_DAY."
-  },
-  {
-   "id": "happy-path-vs-edge-case",
-   "title": "Happy Path vs. Edge Case",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🛤️",
-   "summary": "The 'normal' flow + the weird inputs. Test both."
-  },
-  {
-   "id": "read-the-docs",
-   "title": "Read the Docs",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "📖",
-   "summary": "Most 'how do I…' questions are answered. Skim before you ask."
-  },
-  {
-   "id": "rubber-duck-debugging",
-   "title": "Rubber Duck Debugging",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🦆",
-   "summary": "Explain your bug to an inanimate object. You'll often spot it mid-sentence."
-  },
-  {
-   "id": "linting",
-   "title": "Linting",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🧹",
-   "summary": "Tools (ruff, eslint) catch style + simple-bug issues before you run."
-  },
-  {
-   "id": "formatting-tools",
-   "title": "Auto-Formatters",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🪥",
-   "summary": "black/prettier, never argue about spaces again."
-  },
-  {
-   "id": "validators",
-   "title": "Validators & Assertions",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "✅",
-   "summary": "Check that data is what you expect, fail loud if not."
-  },
-  {
-   "id": "automation-loop",
-   "title": "The Automation Loop",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "♾️",
-   "summary": "Do something manually twice? Think about automating the third."
-  },
-  {
-   "id": "shipping-mindset",
-   "title": "Shipping Mindset",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🚢",
-   "summary": "Done is better than perfect. Real coders finish things.",
-   "body": "When you build something, it is fun to keep fixing it. One more change. One more color. One more block.\n\nBut at some point, you have to **finish**. Stop. Save it. Show it. That is called **shipping**.\n\n**Done beats perfect.** Always.\n\n## In Robo\nIn Step 12, you DID it. Robo is home. The party is on. You tap the button and your game saves to your **Portfolio**. You just shipped your first game!\n\n## See it everywhere\n- Authors print the book (even with one tiny typo)\n- Bands record the song (even with one shaky note)\n- Game makers send out the game (then fix bugs later)\n\n## Watch out\nIf you wait until it is \"perfect,\" it will never come out. v1 is messy. v2 is better. v10 is amazing. But you only get to v10 if you ship v1 first."
-  },
-  {
-   "id": "portfolio-as-receipt",
-   "title": "Portfolio as Receipt",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🧾",
-   "summary": "Every finished project becomes a permanent piece of evidence you can ship something.",
-   "body": "A 'I can code' claim is air. A working comic PDF you made is *receipt*. A portfolio of 5, 10, 50 shipped projects is the most powerful career artifact a young engineer can build, it speaks louder than any resume. Every project on your ClassLab Portfolio adds one more line of proof. They compound."
-  },
-  {
-   "id": "api-thinking",
-   "title": "API Thinking",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🔌",
-   "summary": "Treat services + functions as contracts: inputs in, outputs out."
-  },
-  {
-   "id": "http-basics",
-   "title": "HTTP Basics",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🌐",
-   "summary": "GET, POST, PUT, DELETE, verbs that move data over the web."
-  },
-  {
-   "id": "rest-vs-graphql",
-   "title": "REST vs. GraphQL",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🛰️",
-   "summary": "Two flavours of web APIs, REST is per-endpoint; GraphQL is per-query."
-  },
-  {
-   "id": "status-codes",
-   "title": "HTTP Status Codes",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🚥",
-   "summary": "200 ok, 4xx 'you screwed up', 5xx 'we screwed up'."
-  },
-  {
-   "id": "environment-vars",
-   "title": "Environment Variables",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🌳",
-   "summary": "Configure per-environment (dev/prod) without changing code."
-  },
-  {
-   "id": "secrets-management",
-   "title": "Secrets Management",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🔑",
-   "summary": "API keys NEVER in git. Use .env files + secret managers."
-  },
-  {
-   "id": "testing-basics",
-   "title": "Testing Basics",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🧪",
-   "summary": "Code that tests your code. Future-you will thank present-you."
-  },
-  {
-   "id": "unit-vs-integration-test",
-   "title": "Unit vs. Integration",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🔬",
-   "summary": "Test one function in isolation vs. test that pieces work together."
-  },
-  {
-   "id": "ci-cd-intuition",
-   "title": "CI / CD",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "🚀",
-   "summary": "Auto-test + auto-deploy on every commit. Removes the human-error layer."
-  },
-  {
-   "id": "monitoring",
-   "title": "Monitoring",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "📈",
-   "summary": "Watch your prod system: requests/sec, error rate, latency."
-  },
-  {
-   "id": "logging-vs-printing",
-   "title": "Logging vs. printing",
-   "category": "engineering",
-   "level": "intermediate",
-   "icon": "📋",
-   "summary": "Use logging in real systems, has levels, timestamps, can be turned off."
-  },
-  {
-   "id": "system-design-101",
-   "title": "System Design 101",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "🏗️",
-   "summary": "How to think about big systems: clients, servers, DBs, queues, caches."
-  },
-  {
-   "id": "caching",
-   "title": "Caching",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "💾",
-   "summary": "Save expensive answers; serve from memory next time."
-  },
-  {
-   "id": "database-vs-cache",
-   "title": "Databases vs. Cache",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "🗄️",
-   "summary": "DB = source of truth (durable). Cache = fast copy (volatile)."
-  },
-  {
-   "id": "queues-and-workers",
-   "title": "Queues & Workers",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "📬",
-   "summary": "Producer → queue → worker. Decouple slow tasks from your web request."
-  },
-  {
-   "id": "idempotency",
-   "title": "Idempotency",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "🔁",
-   "summary": "Same request twice = same result once. Crucial for retries."
-  },
-  {
-   "id": "backwards-compat",
-   "title": "Backwards Compatibility",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "↪️",
-   "summary": "Old clients still work after you change the server. Versioning + deprecation."
-  },
-  {
-   "id": "observability",
-   "title": "Observability",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "🔭",
-   "summary": "Logs + metrics + traces. Diagnose prod from outside."
-  },
-  {
-   "id": "profiling",
-   "title": "Profiling",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "⏱️",
-   "summary": "Measure where your code spends time. Don't guess; profile."
-  },
-  {
-   "id": "security-mindset",
-   "title": "Security Mindset",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "🛡️",
-   "summary": "Trust no input. Sanitize, escape, rate-limit, sign."
-  },
-  {
-   "id": "open-source-contribution",
-   "title": "Open Source",
-   "category": "engineering",
-   "level": "advanced",
-   "icon": "🐙",
-   "summary": "Find a bug → fix it → open a PR. Your portfolio in public."
-  },
-  {
-   "id": "block-programming",
-   "title": "Block Programming",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "📚",
-   "summary": "Build a program by snapping command blocks together, no typing.",
-   "body": "You build programs by snapping **command blocks** together, no typing!\n\nDrag a block from the toolbox into the workspace and click it under the green flag (`🚩 when run`). It snaps in with a *click*. Stack more, and they run top to bottom.\n\n## Why blocks?\nThe blocks fit together like puzzle pieces, so you can't make a spelling mistake, you just drag, snap, and press Run.\n\n## Remember\nA stack of command blocks is a **program**. Making programs by snapping blocks is called **block programming** (or *Blockly*)."
-  },
-  {
-   "id": "efficiency",
-   "title": "Efficiency",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "⚡",
-   "summary": "When two plans both work, the one with fewer steps is better.",
-   "body": "Sometimes there is more than one way to reach the goal, and both work! But one plan is **shorter**. The shorter plan is more **efficient**.\n\nFewer steps means less to do, and less that can go wrong.\n\n## In the game\nTiny can reach the door the long way around, or take the short way over the top. Both get home, but the short plan uses fewer blocks. Pick the short one!\n\n## See it everywhere\n- 🚶 The short path to school beats the long one\n- 🧹 Tidy up in one trip, not five\n- 🧩 Fewer pieces, faster puzzle\n\n## Remember\nBoth plans work? Choose the one with fewer steps."
-  },
-  {
-   "id": "drawing",
-   "title": "Drawing with Code",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🎨",
-   "summary": "Your move commands can draw a line of light, code as art.",
-   "body": "Your commands can **draw**!\n\nWhen your character has a glowing tail (or a pen), every `Move` leaves a **line of light** behind it. Move in different directions and the lines join into a shape.\n\n## Make a picture with code\n- ➡️➡️➡️ draws a straight line\n- ➡️ then ⬇️ draws a corner\n- Right, down, left, up draws a square\n\n## Remember\nCommands don't just *move*, they can *make* things. That's code as art!"
-  },
-  {
-   "id": "variables-count",
-   "title": "Variables",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "📦",
-   "summary": "A box that remembers a number. Add 1, and watch it climb.",
-   "body": "Sometimes your code needs to **remember** a number, like how many crumbs Tiny has picked up.\n\nA **variable** is a little box that holds a number for you. It starts at zero. Each time you add 1, the number inside climbs: 1, 2, 3.\n\n`🍞 add 1 to Crumbs` puts one more crumb in the box. Do it again and the box remembers, now it holds 2.\n\n## In the game\nA hungry hedgehog gate-keeper is curled up against the garden gate. It only trundles aside once Tiny's Crumbs box holds enough. So Tiny walks to each crumb AND adds 1 to the box. Fill the box to the right number, and the gate-keeper moves aside!\n\n## See it everywhere\n- 🎯 A score that goes up when you win a point\n- 🎂 Counting candles, one more each birthday\n- 🪙 A piggy bank, drop a coin, the total grows\n\n## Watch out\nWalking past a crumb is not enough, you have to ADD 1 to the box. And the number has to be just right: too few and the gate-keeper stays put."
-  },
-  {
-   "id": "motion",
-   "title": "Motion & Coordinates",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🎯",
-   "summary": "Move a sprite by pointing it at a spot on the stage.",
-   "body": "Everything on the screen sits at a spot, named by two numbers: **x** (across) and **y** (up and down).\n\n**(0, 0)** is the centre. A **glide** or **move** block steers a sprite to the coordinates you pick.\n\nBigger numbers move it further from the middle. Small numbers keep it near the centre.\n\n## In Archery\nYou steer the aim with a glide block. Aim at **(0, 0)** and the arrow lands on the gold bullseye, dead centre."
-  },
-  {
-   "id": "broadcasting",
-   "title": "Broadcasting",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "📡",
-   "summary": "One sprite sends a signal; every sprite listening for it runs.",
-   "body": "Sprites need to talk to each other. They do it with a **broadcast**: a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The hawk has a **when I get hit** block, so it swoops in, your signal reached it."
-  },
-  {
-   "id": "web-app-anatomy",
-   "title": "What an App Is Made Of",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🧱",
-   "summary": "Every web app is three files working together: HTML, CSS, and JavaScript.",
-   "body": "Open any app and you are looking at **three files** working as a team.\n\n- **HTML** is the **bones** — the structure and the words.\n- **CSS** is the **skin** — the colours, spacing, and style.\n- **JavaScript** is the **brain** — it makes things happen when you tap.\n\n## Why split them up\nKeeping them separate means you can repaint the skin (CSS) without touching the bones (HTML), or add a new power (JavaScript) without redoing the layout. Every big app is built this way.\n\n## See it everywhere\n- A to-do app, a game menu, a shopping page — all three files\n- Change one file, the others keep working\n\n## Watch out\nThe files talk to each other by **name**. If your CSS styles `#title` but your HTML has no `id=\"title\"`, nothing happens."
-  },
-  {
-   "id": "html-structure",
-   "title": "HTML Tags",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🏷️",
-   "summary": "HTML uses tags to wrap content and give a page its structure.",
-   "body": "**HTML** builds a page out of **tags**. A tag wraps content like a label wraps a jar.\n\nMost tags come in pairs — an **opening** tag and a **closing** tag:\n\n`<h1>My Planner</h1>`\n\nThe `<h1>` says \"a big heading starts here\" and `</h1>` says \"it ends here.\" The words in between are what you see.\n\n## Handy tags\n- `<h1>` a big heading\n- `<ul>` a list, with an `<li>` for each row\n- `<button>` a thing you can click\n- `<input>` a box to type in\n\n## Give things a name\nAdd an **id** so your CSS and JavaScript can find it: `<ul id=\"list\">`.\n\n## Watch out\nForget the closing `</h1>` and the rest of your page can end up inside the heading."
-  },
-  {
-   "id": "css-styling",
-   "title": "CSS Style",
-   "category": "design",
-   "level": "basic",
-   "icon": "🎨",
-   "summary": "CSS controls how a page LOOKS — colours, spacing, and fonts.",
-   "body": "**CSS** is where a page gets its **look**. HTML puts the words on the page; CSS decides the colours, spacing, and shapes.\n\nEvery CSS rule has two parts:\n\n`.topbar { background: teal; }`\n\n- The **selector** (`.topbar`) picks WHAT to style.\n- The **rule** inside `{ }` says HOW: `background: teal;`.\n\n## Reuse a colour\nSave a colour once as a **variable** and use it everywhere:\n`:root { --theme: #E8590C; }` then `background: var(--theme);`. Change it in one place, the whole app updates.\n\n## See it everywhere\n- The header colour of every app\n- The line through a finished to-do\n\n## Watch out\nSelectors are picky: `.item` (a class) and `#item` (an id) are not the same target."
-  },
-  {
-   "id": "dom-render",
-   "title": "Building the Page in Code",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🧩",
-   "summary": "JavaScript can build the page from your data, one element at a time.",
-   "body": "Your list of tasks lives in JavaScript as **data** — an array. But data is invisible until you turn it into HTML the page can show. That is what **rendering** means.\n\nJavaScript builds elements one at a time:\n\n- `document.createElement(\"li\")` makes a new row\n- `element.textContent = item.text` puts the words in\n- `list.appendChild(li)` drops it onto the page\n\n## The pattern\nLoop over every item in your array and build a row for each. Ten tasks → ten rows, all from one small piece of code.\n\n## See it everywhere\n- A feed that grows as you scroll\n- A leaderboard drawn from a list of scores\n\n## Watch out\nRe-drawing? Clear the old rows first (`list.innerHTML = \"\"`) or they pile up twice."
-  },
-  {
-   "id": "dom-events",
-   "title": "Clicks & Events",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🔘",
-   "summary": "JavaScript listens for actions like clicks and reacts to them.",
-   "body": "An app feels alive because it **reacts** to you. In JavaScript, an action like a click is an **event**, and you write code that runs when it happens.\n\n`button.addEventListener(\"click\", function () { ... })`\n\nThat says: \"when this button is clicked, run this code.\"\n\n## Forms have events too\nWhen a form is sent it tries to reload the page. `event.preventDefault()` stops that, so YOUR code runs instead — like adding the typed task to the list.\n\n## See it everywhere\n- Tapping ❤️ on a photo\n- Pressing a key in a game\n\n## Watch out\nThe listener runs LATER, when the click happens — not the moment you write it."
-  },
-  {
-   "id": "web-storage",
-   "title": "Remembering with Storage",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🧠",
-   "summary": "localStorage lets an app remember things after you close it.",
-   "body": "Normally, when you close an app everything it was holding disappears. **localStorage** is a tiny notebook the browser keeps, so your app can **remember** between visits.\n\n- `localStorage.setItem(key, value)` writes a note\n- `localStorage.getItem(key)` reads it back\n\n## One catch: only text\nStorage holds **text**, not lists. So you turn your array into text with `JSON.stringify(items)` to save, and back into an array with `JSON.parse(saved)` to load.\n\n## See it everywhere\n- A game that remembers your high score\n- A site that keeps you logged in\n\n## Watch out\nSave every time the list changes — add, check off, delete — or the notebook falls out of date."
-  },
-  {
-   "id": "shipping-an-app",
-   "title": "Shipping Your App",
-   "category": "engineering",
-   "level": "basic",
-   "icon": "🚀",
-   "summary": "Shipping means finishing your app so other people can actually use it.",
-   "body": "Code sitting in an editor helps no one. **Shipping** is the moment you finish it, save it, and let real people use it. That is what makes you a builder, not just a coder.\n\n## What you shipped\nThree files that work together into one real, usable app — bones, skin, and brain — personalised by you.\n\n## See it everywhere\n- Every app on your phone was shipped by someone\n- The first version is never the last — you keep improving it\n\n## Watch out\nShipping is a start, not an end. Real apps grow: you add features, fix bugs, and ship again."
-  },
-  {
-   "id": "fractions",
-   "ccss": [
-    "3.NF.A.1"
-   ],
-   "title": "Fractions",
-   "category": "math",
-   "level": "basic",
-   "icon": "🍕",
-   "summary": "A fraction names equal parts of one whole: cut a pizza into 4 fair slices and each slice is 1/4.",
-   "body": "A fraction has a top and a bottom. The bottom says how many EQUAL parts the whole was cut into. The top says how many of those parts you have. Two halves, four quarters and eight eighths all rebuild the same pizza, which is why 2/4 and 1/2 are the same amount."
-  },
-  {
-   "id": "equal-parts",
-   "ccss": [
-    "3.NF.A.1"
-   ],
-   "title": "Equal Parts",
-   "category": "math",
-   "level": "basic",
-   "icon": "⚖️",
-   "summary": "Parts only count as a fraction when every piece is the same size.",
-   "body": "Cutting a pizza into four pieces is not the same as cutting it into quarters. If one slice is bigger than another then no slice is a fair quarter. Fair sharing is the test: everyone gets the same amount."
-  },
-  {
-   "id": "compare-fractions",
-   "ccss": [
-    "4.NF.A.2"
-   ],
-   "title": "Comparing Fractions",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "📊",
-   "summary": "With the same whole, more parts means each part is smaller.",
-   "body": "A half is bigger than a quarter even though 4 is bigger than 2, because the bottom number counts how many ways the whole was split. The more you split it, the less each person gets."
-  },
-  {
-   "id": "equivalent-fractions",
-   "ccss": [
-    "4.NF.A.1"
-   ],
-   "title": "Equivalent Fractions",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "🟰",
-   "summary": "Different fractions can name the same amount: 1/2 and 2/4 are the same length.",
-   "body": "If you cut a half plank into two smaller pieces you get 2/4, but the total length has not changed. Equivalent fractions sit on the exact same spot on the number line, so they are equal even though the top and bottom numbers look different."
-  },
-  {
-   "id": "add-like-fractions",
-   "ccss": [
-    "4.NF.B.3a",
-    "4.NF.B.3b",
-    "4.NF.B.3d"
-   ],
-   "title": "Adding Like Fractions",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "➕",
-   "summary": "To add fractions with the same bottom number, count the parts: 3/8 + 2/8 = 5/8.",
-   "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just add how many you have: three eighths plus two eighths is five eighths. The bottom number stays the same because the part size never changed."
-  },
-  {
-   "id": "subtract-like-fractions",
-   "ccss": [
-    "4.NF.B.3a",
-    "4.NF.B.3d"
-   ],
-   "title": "Subtracting Like Fractions",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "➖",
-   "summary": "To subtract fractions with the same bottom number, count how many parts are left: 9/10 - 6/10 = 3/10.",
-   "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just take away how many you have: nine tenths minus six tenths is three tenths. The bottom number stays the same because the part size never changed. Subtracting like fractions is how you work out how much more you need to reach the whole."
-  },
-  {
-   "id": "number-bonds",
-   "title": "Number Bonds",
-   "category": "math",
-   "level": "basic",
-   "icon": "🍬",
-   "summary": "A number bond splits one whole into two parts: 5 is 2 and 3, or 4 and 1.",
-   "body": "Two parts join to make one whole. That is a number bond (part, part, whole). If you know the whole and one part, you can work out the other part. The same whole can be built from different pairs of parts, which is why number bonds are the first step to adding and taking away."
-  },
-  {
-   "id": "bonds-of-ten",
-   "title": "Friends of Ten",
-   "category": "math",
-   "level": "basic",
-   "icon": "🔟",
-   "summary": "The pairs that add to ten: 1+9, 2+8, 3+7, 4+6, 5+5. These are the friends of ten.",
-   "body": "The friends of ten (also called bonds of ten) are the pairs that make exactly ten. Knowing them by heart, like 6 and 4 or 7 and 3, is the key fact that makes adding, taking away, and making a ten fast and sure."
-  },
-  {
-   "id": "missing-part",
-   "title": "Missing Part",
-   "category": "math",
-   "level": "basic",
-   "icon": "❓",
-   "summary": "Know the whole and one part, count on to find the other: 7 and how many make 10?",
-   "body": "If the whole is ten and one part is seven, the other part is missing. Instead of counting all over again, the child counts on from the part they have: eight, nine, ten, that is three more. Finding the missing part is the same skill as taking away."
-  },
-  {
-   "id": "place-value",
-   "title": "Place Value",
-   "category": "math",
-   "level": "basic",
-   "icon": "🏢",
-   "summary": "Where a digit sits tells what it is worth: in 340 the 3 is 3 hundreds, not 3 ones.",
-   "body": "In a number, a digit's PLACE tells its value. Ones, tens and hundreds: each place is ten times the one beside it. The same digit is worth different amounts in different places: the 3 in 340 is three hundreds, but the 3 in 34 is three tens. Reading a number by its places (hundreds, tens and ones) is what makes bigger numbers make sense."
-  },
-  {
-   "id": "regrouping",
-   "title": "Regrouping",
-   "category": "math",
-   "level": "basic",
-   "icon": "🔁",
-   "summary": "Ten of one place trade for one of the next: 10 ones make a ten, 10 tens make a hundred.",
-   "body": "Regrouping (also called trading) means swapping ten of one unit for one of the next bigger unit. Ten ones become one ten; ten tens become one hundred. The AMOUNT never changes, only how it is grouped. The same number can be shown two ways, like 13 tens or 1 hundred and 3 tens, and both are 130."
-  },
-  {
-   "id": "zero-placeholder",
-   "title": "Zero the Placeholder",
-   "category": "math",
-   "level": "basic",
-   "icon": "0️⃣",
-   "summary": "Zero shows there are none in that place, so the other digits keep their value: 406 is not 46.",
-   "body": "Zero is not just nothing. In 406 the zero says there are no tens, and that is what keeps the 4 in the hundreds place. Without it, 406 would slump into 46. Showing an empty place is why we read four hundred and six, not forty-six."
-  },
-  {
-   "id": "coordinate-plane",
-   "title": "The Coordinate Plane",
-   "category": "math",
-   "level": "basic",
-   "icon": "🗺️",
-   "summary": "Two number lines that cross, so every point on a map has its own pair of numbers.",
-   "body": "A **coordinate plane** is two number lines that cross. One runs **across** (the **x-axis**), one runs **up** (the **y-axis**). They meet at the **origin**, written **(0, 0)**, and every reference counts from there.",
-   "ccss": [
-    "5.G.A.1"
-   ]
-  },
-  {
-   "id": "ordered-pairs",
-   "title": "Ordered Pairs (x, y)",
-   "category": "math",
-   "level": "basic",
-   "icon": "📍",
-   "summary": "Two numbers that name one exact point — across first, then up.",
-   "body": "An **ordered pair** is written **(x, y)**. The first number says how far **across**, the second how far **up**. The order is part of the answer: **(5, 3)** and **(3, 5)** are two different places.",
-   "ccss": [
-    "5.G.A.1",
-    "5.G.A.2"
-   ]
-  },
-  {
-   "id": "four-quadrants",
-   "title": "The Four Quadrants",
-   "category": "math",
-   "level": "basic",
-   "icon": "🧭",
-   "summary": "Extend both axes past zero and the plane splits into four regions — the signs of a point name which one.",
-   "body": "When both number lines run past zero, the plane splits into **four quadrants**. A **negative** across number means **west** (left of the centre); a **negative** up number means **south** (down). You know the region from the two signs alone: **(+, +)** top right, **(−, +)** top left, **(−, −)** bottom left, **(+, −)** bottom right. A point on an axis is in no quadrant.",
-   "ccss": [
-    "6.NS.C.6b",
-    "6.NS.C.6a"
-   ]
-  },
-  {
-   "id": "reflections",
-   "title": "Reflecting Across an Axis",
-   "category": "math",
-   "level": "basic",
-   "icon": "🪞",
-   "summary": "Mirror a point across an axis by flipping the sign of just one coordinate.",
-   "body": "A **reflection** mirrors a point across a line. Across the **x-axis** (the across line), the across number stays and the **up** number flips sign: **(3, 4) → (3, −4)**. Across the **y-axis** (the up line), the **across** number flips: **(3, 4) → (−3, 4)**. A point with its three mirrors forms a rectangle whose sides you can measure.",
-   "ccss": [
-    "6.NS.C.6b",
-    "6.G.A.3"
-   ]
-  },
-  {
-   "id": "coordinate-distance",
-   "title": "Distance on the Grid",
-   "category": "math",
-   "level": "basic",
-   "icon": "📏",
-   "summary": "Points that share a coordinate lie on one line, so count the blocks between them using absolute value.",
-   "body": "Two points that share their across number (or their up number) sit on the same straight line, so the distance between them is a count of blocks. How far a number sits from zero — ignoring its side — is its **absolute value**: |−4| = 4. When the line crosses the centre, **add** the two absolute values (|−4| + |5| = 9); when both points are on the same side of zero, **subtract**.",
-   "ccss": [
-    "6.NS.C.8",
-    "6.NS.C.7c"
-   ]
-  },
-  {
-   "id": "theoretical-probability",
-   "ccss": [
-    "7.SP.C.5",
-    "7.SP.C.7a"
-   ],
-   "title": "Theoretical Probability",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "🎯",
-   "summary": "Count the results you want, count the results that are possible, divide.",
-   "body": "Probability is a number from 0 to 1 saying how likely something is. When every outcome has an equal chance, you find it by counting: favourable outcomes divided by total outcomes. 0 means impossible, 1 means certain, and the top of the fraction can never beat the bottom."
-  },
-  {
-   "id": "equally-likely",
-   "ccss": [
-    "7.SP.C.7b"
-   ],
-   "title": "Equally Likely Outcomes",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "⚖️",
-   "summary": "Two outcomes does not mean 50-50. The counting rule needs every outcome to have the same chance.",
-   "body": "A coin and a die are symmetric, so each face really is as likely as any other and counting works. A bottle cap or a thumbtack is not symmetric, so there is no reason to think its two sides are equally likely and no way to work the split out from its shape. When outcomes are not known to be equally likely, the probability has to be measured instead."
-  },
-  {
-   "id": "experimental-probability",
-   "ccss": [
-    "7.SP.C.6"
-   ],
-   "title": "Experimental Probability",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "📊",
-   "summary": "How often it actually happened, divided by how many times you tried.",
-   "body": "When you cannot count equally likely outcomes, you run trials and measure. This is not a weaker version of the real thing: for an object nobody designed, it is how the probability gets known at all. More trials give a steadier estimate."
-  },
-  {
-   "id": "expected-frequency",
-   "ccss": [
-    "7.SP.C.6"
-   ],
-   "title": "Expected Frequency",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "🔢",
-   "summary": "Probability times the number of tries tells you roughly how many to expect.",
-   "body": "If something has probability 0.15 and you try it 200 times, expect about 30. It is a centre, not a promise: the real count lands near it and hardly ever on it, and how near depends on how many times you tried."
-  },
-  {
-   "id": "law-of-large-numbers",
-   "ccss": [
-    "7.SP.C.6"
-   ],
-   "title": "Law of Large Numbers",
-   "category": "math",
-   "level": "advanced",
-   "icon": "📈",
-   "summary": "More trials do not make randomness go away. They make it stop mattering.",
-   "body": "Run the same experiment twice and you get two different answers, even though nothing changed. As the number of trials grows the raw count usually strays further from the expected number, while the percentage strays less and less. That is why a small experiment can fool you and a large one usually cannot."
-  },
-  {
-   "id": "evaluating-claims",
-   "ccss": [
-    "7.SP.C.7b"
-   ],
-   "title": "Judging a Claim with Data",
-   "category": "math",
-   "level": "advanced",
-   "icon": "🔍",
-   "summary": "Compare what a claim predicts with what actually happened, against how big an ordinary miss is.",
-   "body": "Measure how much a truthful model wobbles, then ask whether somebody else's result misses by that much or by far more. Evidence can show that data do not support a claim; it cannot prove somebody lied. How much evidence you have is part of the answer, not a detail."
-  },
-  {
-   "id": "independence",
-   "ccss": [
-    "7.SP.C.5"
-   ],
-   "title": "Independent Events",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "🪙",
-   "summary": "A coin has no memory. Earlier results do not change the next one.",
-   "body": "Six heads in a row does not make a tail due. Each toss is its own trial and knows nothing about the ones before it. Confusing the law of large numbers with a self-correcting force is the gambler's fallacy: later results do not compensate for earlier ones, they simply outnumber them."
-  },
-  {
-   "id": "rate-of-change",
-   "ccss": [
-    "8.F.B.4"
-   ],
-   "title": "Rate of Change",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "📊",
-   "summary": "How much y changes every time x goes up by 1, the same amount every single time.",
-   "body": "Read it straight off a table: pick two rows next to each other and subtract. If the change is the same between every pair of rows, the relationship is linear and that constant change is its rate. Units matter: $2 per month is a rate, $2 is just a number."
-  },
-  {
-   "id": "slope",
-   "ccss": [
-    "8.EE.B.5",
-    "8.EE.B.6"
-   ],
-   "title": "Slope",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "📐",
-   "summary": "Rise over run: how fast a line climbs, the same from any pair of points.",
-   "body": "Pick any two points on a line. The rise is how much y changes between them; the run is how much x changes. Their ratio never depends on which points you picked, because every triangle you can draw on the line is a scaled copy of every other. That is why slope belongs to the line itself."
-  },
-  {
-   "id": "y-intercept",
-   "ccss": [
-    "8.F.A.3",
-    "8.F.B.4"
-   ],
-   "title": "Y-Intercept",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "🏁",
-   "summary": "Where the line crosses the y-axis: the value when x = 0.",
-   "body": "In a story it is the starting amount, the cost before any time passes or the balance before any work is done. It moves the line up or down without tilting it. Height and steepness are different things: the intercept sets where the line is, the slope sets how fast it climbs."
-  },
-  {
-   "id": "linear-relationship",
-   "ccss": [
-    "8.F.A.3"
-   ],
-   "title": "Linear Relationships",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "📈",
-   "summary": "A steady rate plus a starting value: y = mx + b.",
-   "body": "Two numbers describe the whole relationship: m, the constant rate of change, and b, the value at x = 0. Put them in their places and the equation predicts every point on the line. Change m and the line tilts; change b and it slides. The two never do each other's jobs."
-  },
-  {
-   "id": "multiple-representations",
-   "ccss": [
-    "8.F.A.2"
-   ],
-   "title": "Multiple Representations",
-   "category": "math",
-   "level": "intermediate",
-   "icon": "🔀",
-   "summary": "One relationship, four faces: a story, a table, a graph and an equation.",
-   "body": "The same linear relationship can be told as a situation, listed as a table, drawn as a line or written as y = mx + b. Matching them is a check, not a guess: the rates must agree and the starting values must agree. If either clue fails, the faces belong to different relationships."
-  }
- ]
+  "version": 2,
+  "categories": {
+    "python": {
+      "label": "Python",
+      "icon": "🐍",
+      "tint": "var(--ctp-green)"
+    },
+    "gen-ai": {
+      "label": "Generative AI",
+      "icon": "✨",
+      "tint": "var(--ctp-mauve)"
+    },
+    "design": {
+      "label": "Design",
+      "icon": "🎨",
+      "tint": "var(--snap-pink)"
+    },
+    "engineering": {
+      "label": "Engineering",
+      "icon": "🔧",
+      "tint": "var(--snap-yellow)"
+    },
+    "math": {
+      "label": "Maths",
+      "icon": "➗",
+      "tint": "var(--ctp-blue)"
+    }
+  },
+  "concepts": [
+    {
+      "id": "variables",
+      "title": "Variables",
+      "category": "python",
+      "level": "basic",
+      "icon": "📦",
+      "summary": "A name that points at a value you can reuse later.",
+      "body": "A **variable** is a box with a name on it. You put a value inside, and the box **remembers** it until you change it.\n\nThe most common one in a game is the **score**. You make a box called `score`, start it at 0, and every time you win points you **change** it: `score = score + 200`. The box keeps the running total for you.\n\n## Two moves\n- **Set** puts a value in the box (start the score at 0).\n- **Change** adds to what is already there (the score climbs on a hit).\n\n## See it everywhere\n- A scoreboard at a match\n- The coins counter in a game\n- Your age, it changes once a year\n\n## Watch out\nThe box holds ONE value at a time. Change it and the old value is gone, replaced by the new one."
+    },
+    {
+      "id": "data-types",
+      "title": "Data Types",
+      "category": "python",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "int, float, str, bool, list, dict, set, what kind of value a thing is."
+    },
+    {
+      "id": "print",
+      "title": "print()",
+      "category": "python",
+      "level": "basic",
+      "icon": "🖨️",
+      "summary": "Show a value in the console, your simplest debugging tool."
+    },
+    {
+      "id": "comments",
+      "title": "Comments",
+      "category": "python",
+      "level": "basic",
+      "icon": "💬",
+      "summary": "Notes for humans; ignored by the interpreter."
+    },
+    {
+      "id": "strings",
+      "title": "Strings",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔤",
+      "summary": "Text values, single chars to whole essays, wrapped in quotes."
+    },
+    {
+      "id": "lists",
+      "title": "Lists",
+      "category": "python",
+      "level": "basic",
+      "icon": "📋",
+      "summary": "Ordered, mutable collections, your go-to container."
+    },
+    {
+      "id": "tuples",
+      "title": "Tuples",
+      "category": "python",
+      "level": "basic",
+      "icon": "📎",
+      "summary": "Like lists but immutable. Use when the size + values won't change."
+    },
+    {
+      "id": "dictionaries",
+      "title": "Dictionaries",
+      "category": "python",
+      "level": "basic",
+      "icon": "🗂️",
+      "summary": "Key → value lookups. The other 50% of all Python data."
+    },
+    {
+      "id": "sets",
+      "title": "Sets",
+      "category": "python",
+      "level": "basic",
+      "icon": "🧮",
+      "summary": "Unordered, unique-only collections, great for de-duping."
+    },
+    {
+      "id": "booleans",
+      "title": "Booleans",
+      "category": "python",
+      "level": "basic",
+      "icon": "⚖️",
+      "summary": "True or False. The atom of all decision-making."
+    },
+    {
+      "id": "arithmetic-ops",
+      "title": "Arithmetic",
+      "category": "python",
+      "level": "basic",
+      "icon": "➕",
+      "summary": "+ - * / // % **, the math operators."
+    },
+    {
+      "id": "comparison-ops",
+      "title": "Comparison",
+      "category": "python",
+      "level": "basic",
+      "icon": "🟰",
+      "summary": "==, !=, <, >, <=, >= → return True/False."
+    },
+    {
+      "id": "logical-ops",
+      "title": "and / or / not",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔗",
+      "summary": "Combine multiple booleans into one decision."
+    },
+    {
+      "id": "if-else",
+      "title": "if / else",
+      "category": "python",
+      "level": "basic",
+      "icon": "🚦",
+      "summary": "Branch on a condition, do one thing, or another."
+    },
+    {
+      "id": "loops-for",
+      "title": "For Loops",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔁",
+      "summary": "Run the same code on every item in a collection, without retyping it.",
+      "body": "Bad code: `panel1 = open('panel1.png'); panel2 = open('panel2.png'); panel3 = open('panel3.png'); panel4 = open('panel4.png')`, 4 nearly-identical lines.\n\nGreat code: `for i in range(1, 5): open(f'panel{i}.png')`, one line that does the same work, with zero chance of a typo on line 3.\n\nFor loops are how you process every email in an inbox, every row in a spreadsheet, every pixel in an image. Master this and a huge class of problems suddenly becomes 'just write the loop body'."
+    },
+    {
+      "id": "loops-while",
+      "title": "While Loops",
+      "category": "python",
+      "level": "basic",
+      "icon": "🌀",
+      "summary": "Keep running until a condition becomes false."
+    },
+    {
+      "id": "range",
+      "title": "range()",
+      "category": "python",
+      "level": "basic",
+      "icon": "📏",
+      "summary": "Lazy sequence of numbers, pairs with for-loops constantly."
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "category": "python",
+      "level": "basic",
+      "icon": "🧱",
+      "summary": "Define a verb once with `def`, then call it forever.",
+      "body": "A function bundles up code under a name + inputs + an output:\n\n```\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\n```\n\nNow `build_page('a.png', 'b.png')` is a one-liner. Want to add a watermark to every page? Change `build_page` in ONE place and every caller gets the new behavior.\n\nFunctions are the difference between *typing* code and *writing* code. Anything you might do more than once → wrap it in a function."
+    },
+    {
+      "id": "function-args",
+      "title": "Function Arguments",
+      "category": "python",
+      "level": "basic",
+      "icon": "📨",
+      "summary": "Inputs you pass to a function in parentheses."
+    },
+    {
+      "id": "return-values",
+      "title": "return",
+      "category": "python",
+      "level": "basic",
+      "icon": "📤",
+      "summary": "Hand a value back out of a function to whoever called it."
+    },
+    {
+      "id": "variable-scope",
+      "title": "Variable Scope",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔭",
+      "summary": "Where in your code a variable name is visible (local vs global)."
+    },
+    {
+      "id": "user-input",
+      "title": "input()",
+      "category": "python",
+      "level": "basic",
+      "icon": "⌨️",
+      "summary": "Read a line from the user at the terminal."
+    },
+    {
+      "id": "type-conversion",
+      "title": "int() / str() / float()",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔄",
+      "summary": "Cast a value from one type to another."
+    },
+    {
+      "id": "negative-indexing",
+      "title": "Negative Indexing",
+      "category": "python",
+      "level": "basic",
+      "icon": "↩️",
+      "summary": "lst[-1] is the last item; lst[-2] is the second-to-last."
+    },
+    {
+      "id": "slicing",
+      "title": "Slicing",
+      "category": "python",
+      "level": "basic",
+      "icon": "🍕",
+      "summary": "lst[1:5] = items 1 through 4. Strings, lists, tuples all support it."
+    },
+    {
+      "id": "assignment",
+      "title": "Assignment",
+      "category": "python",
+      "level": "basic",
+      "icon": "✍️",
+      "summary": "x = 5 ties the name x to the value 5."
+    },
+    {
+      "id": "mutability",
+      "title": "Mutability",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔓",
+      "summary": "Lists/dicts can change in place; strings/tuples can't. Trips up beginners."
+    },
+    {
+      "id": "truthiness",
+      "title": "Truthiness",
+      "category": "python",
+      "level": "basic",
+      "icon": "✅",
+      "summary": "Empty list = False, 0 = False, '' = False, None = False, everything else True."
+    },
+    {
+      "id": "list-comprehensions",
+      "title": "List Comprehensions",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🧬",
+      "summary": "Build a new list inline: [x*2 for x in nums]."
+    },
+    {
+      "id": "dict-comprehensions",
+      "title": "Dict Comprehensions",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🧩",
+      "summary": "Same as list comps but builds a dict: {k: v for k,v in pairs}."
+    },
+    {
+      "id": "f-strings",
+      "title": "f-Strings",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "💬",
+      "summary": "Interpolate variables straight into strings with f'{x}'."
+    },
+    {
+      "id": "string-methods",
+      "title": "String Methods",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🔡",
+      "summary": ".upper(), .split(), .replace(), .strip(), the workhorses."
+    },
+    {
+      "id": "file-io",
+      "title": "File I/O",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📁",
+      "summary": "Read from and write to files on disk.",
+      "body": "Programs that only live in memory are toys. Real ones read inputs and write outputs. `Image.open('hero.png')` reads an image into memory; `img.save('output.png')` writes one back. Same idea for text (`open('notes.txt').read()`), JSON (`json.load(f)`), CSV, every file format has a read function and a write function.\n\nThe entire 'data pipeline' field is just files in → transform → files out, at scale."
+    },
+    {
+      "id": "context-managers",
+      "title": "with-statement",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🧷",
+      "summary": "`with open(...) as f:` auto-closes the file even if your code crashes."
+    },
+    {
+      "id": "exceptions",
+      "title": "Exceptions",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "⚠️",
+      "summary": "Wrap risky code in `try / except` so failures don't crash the whole program."
+    },
+    {
+      "id": "exception-types",
+      "title": "Exception Types",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🚨",
+      "summary": "ValueError, KeyError, TypeError, IOError, catch what you mean."
+    },
+    {
+      "id": "raising-exceptions",
+      "title": "raise",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📢",
+      "summary": "Throw your own error when your function gets bad input."
+    },
+    {
+      "id": "modules-imports",
+      "title": "Modules & Imports",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📚",
+      "summary": "import other people's code so you don't have to reinvent it."
+    },
+    {
+      "id": "pip-packages",
+      "title": "pip & PyPI",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📦",
+      "summary": "Install third-party packages: `pip install requests`."
+    },
+    {
+      "id": "virtualenvs",
+      "title": "Virtual Envs",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🏝️",
+      "summary": "Isolated Python environments, one per project, no version clashes."
+    },
+    {
+      "id": "dry-principle",
+      "title": "DRY (Don't Repeat Yourself)",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🚿",
+      "summary": "If you're copy-pasting code, lift the repeated part into a loop or function.",
+      "body": "Three nearly-identical lines is a smell. Lift them into a `for` loop. Three nearly-identical functions is also a smell, lift them into one function with a parameter that varies.\n\nWhy: when the logic needs to change (and it always does), DRY code changes in ONE place. Repetitive code forces you to find every copy and update them in sync, guess what happens when you miss one.\n\nDRY is one of the most-quoted principles in software for a reason."
+    },
+    {
+      "id": "default-args",
+      "title": "Default Arguments",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🪟",
+      "summary": "def greet(name='world'):, caller can omit args you've defaulted."
+    },
+    {
+      "id": "keyword-args",
+      "title": "Keyword Arguments",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🏷️",
+      "summary": "Call funcs by name (greet(name='ada')), self-documenting."
+    },
+    {
+      "id": "unpacking",
+      "title": "*args / **kwargs",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🎒",
+      "summary": "Accept a flexible number of positional / keyword args."
+    },
+    {
+      "id": "lambda-functions",
+      "title": "lambda",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🐑",
+      "summary": "Tiny anonymous functions: `square = lambda x: x*x`."
+    },
+    {
+      "id": "higher-order-functions",
+      "title": "Higher-Order Functions",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🪜",
+      "summary": "Functions that take functions as arguments."
+    },
+    {
+      "id": "map-filter",
+      "title": "map / filter",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🗺️",
+      "summary": "Apply a func to every item / keep items matching a predicate."
+    },
+    {
+      "id": "enumerate",
+      "title": "enumerate()",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🔢",
+      "summary": "Get index + value while looping. Stop writing `i=0; i+=1`."
+    },
+    {
+      "id": "zip",
+      "title": "zip()",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🤝",
+      "summary": "Pair up items from two lists element-by-element."
+    },
+    {
+      "id": "sorting",
+      "title": "Sorting",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📊",
+      "summary": "sorted(lst, key=...) for any custom order."
+    },
+    {
+      "id": "recursion",
+      "title": "Recursion",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🔁",
+      "summary": "A function that calls itself, natural for tree-like problems."
+    },
+    {
+      "id": "json-parsing",
+      "title": "JSON",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🧱",
+      "summary": "json.loads / json.dumps, talk to APIs and config files."
+    },
+    {
+      "id": "csv-handling",
+      "title": "CSV",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📄",
+      "summary": "The csv module handles quoting + escaping you'd otherwise mess up."
+    },
+    {
+      "id": "regex-basics",
+      "title": "Regex",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🧙",
+      "summary": "Pattern-matching for text. Powerful, unreadable, use sparingly."
+    },
+    {
+      "id": "datetime",
+      "title": "datetime",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🕒",
+      "summary": "Dates, times, and the eternal pain of timezones."
+    },
+    {
+      "id": "random-module",
+      "title": "random",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🎲",
+      "summary": "Pick a random element, shuffle a list, roll a die."
+    },
+    {
+      "id": "math-module",
+      "title": "math",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📐",
+      "summary": "sqrt, log, sin, pi, beyond what the basic operators give you."
+    },
+    {
+      "id": "defaultdict-counter",
+      "title": "Counter / defaultdict",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📈",
+      "summary": "Tally things / dicts that auto-create missing keys. Hugely useful."
+    },
+    {
+      "id": "pathlib",
+      "title": "pathlib",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🛤️",
+      "summary": "OO file paths, replaces os.path string juggling."
+    },
+    {
+      "id": "shutil-os",
+      "title": "os / shutil",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🗄️",
+      "summary": "Copy, move, delete, list, the file-system stdlib."
+    },
+    {
+      "id": "classes",
+      "title": "Classes",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🏛️",
+      "summary": "Bundle data and behaviour together into a new type you define."
+    },
+    {
+      "id": "inheritance",
+      "title": "Inheritance",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🌳",
+      "summary": "Define a child class that gets the parent's methods for free."
+    },
+    {
+      "id": "polymorphism",
+      "title": "Polymorphism",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🦎",
+      "summary": "Same method name, different classes do different things."
+    },
+    {
+      "id": "dunder-methods",
+      "title": "Dunder Methods",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🪄",
+      "summary": "__init__, __repr__, __eq__, hooks that make classes feel built-in."
+    },
+    {
+      "id": "property-decorator",
+      "title": "@property",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🏷️",
+      "summary": "Expose a method as if it were an attribute (no parens needed)."
+    },
+    {
+      "id": "dataclasses",
+      "title": "@dataclass",
+      "category": "python",
+      "level": "advanced",
+      "icon": "📦",
+      "summary": "Auto-generate __init__/__repr__/__eq__ from class fields."
+    },
+    {
+      "id": "abstract-classes",
+      "title": "Abstract Classes",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🧊",
+      "summary": "Define an interface subclasses MUST implement."
+    },
+    {
+      "id": "generators",
+      "title": "Generators",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🌊",
+      "summary": "Lazy sequences that produce values one at a time with `yield`."
+    },
+    {
+      "id": "iterators",
+      "title": "Iterators",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🔂",
+      "summary": "The protocol behind for-loops: __iter__ + __next__."
+    },
+    {
+      "id": "decorators",
+      "title": "Decorators",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🎀",
+      "summary": "@my_decorator wraps a function to add behavior (logging, timing, auth)."
+    },
+    {
+      "id": "closures",
+      "title": "Closures",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🔒",
+      "summary": "A function that remembers variables from where it was defined."
+    },
+    {
+      "id": "type-hints",
+      "title": "Type Hints",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🎯",
+      "summary": "def add(a: int, b: int) -> int:, docs + IDE help + mypy."
+    },
+    {
+      "id": "async-await",
+      "title": "async / await",
+      "category": "python",
+      "level": "advanced",
+      "icon": "⚡",
+      "summary": "Run many I/O-bound tasks concurrently without threads."
+    },
+    {
+      "id": "multithreading",
+      "title": "Threading",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🧵",
+      "summary": "Multiple flows of execution sharing memory. Beware the GIL."
+    },
+    {
+      "id": "multiprocessing",
+      "title": "Multiprocessing",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🏗️",
+      "summary": "True parallelism by spawning OS processes, skips the GIL."
+    },
+    {
+      "id": "pytest",
+      "title": "pytest",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🧪",
+      "summary": "Test framework: write `def test_x(): assert ...` and run pytest."
+    },
+    {
+      "id": "logging",
+      "title": "logging",
+      "category": "python",
+      "level": "advanced",
+      "icon": "📝",
+      "summary": "print() with levels, timestamps, and config, for real systems."
+    },
+    {
+      "id": "packaging",
+      "title": "Packaging",
+      "category": "python",
+      "level": "advanced",
+      "icon": "📦",
+      "summary": "pyproject.toml + setuptools, ship your code so others can `pip install`."
+    },
+    {
+      "id": "metaclasses",
+      "title": "Metaclasses",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🪞",
+      "summary": "Classes for classes. Rare; mostly for framework authors."
+    },
+    {
+      "id": "context-managers-advanced",
+      "title": "Custom Context Managers",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🔐",
+      "summary": "Write your own `with` blocks via __enter__/__exit__ or @contextmanager."
+    },
+    {
+      "id": "prompt-anatomy",
+      "title": "Anatomy of a Prompt",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "📝",
+      "summary": "A strong prompt sets four dials: subject, style, shot, and mood.",
+      "body": "An AI image model takes your words **literally**: vague words give a vague picture. A strong prompt sets **four dials**:\n\n• **Subject**, who is in the picture (your hero + their power)\n• **Style**, the look (comic book / anime / watercolour)\n• **Shot**, how close (full body / close-up / wide)\n• **Mood**, the feeling (brave / mysterious / electric)\n\nChange one dial's words and the picture changes. Your Character Sheet already fills the **subject** dial for you. (Bonus dial the pros add: **lighting**, like dramatic or golden-hour.)"
+    },
+    {
+      "id": "image-models",
+      "title": "Image Models",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🖼️",
+      "summary": "Models that turn text (or an image) into a new image."
+    },
+    {
+      "id": "video-models",
+      "title": "Video Models",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🎬",
+      "summary": "Models that turn text or an image into a short video clip."
+    },
+    {
+      "id": "audio-models",
+      "title": "Audio Models",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🎵",
+      "summary": "Text-to-speech, voice cloning, music generation."
+    },
+    {
+      "id": "text-models",
+      "title": "Text Models (LLMs)",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "💭",
+      "summary": "GPT, Claude, Llama, generate text from a prompt."
+    },
+    {
+      "id": "ai-as-tool",
+      "title": "AI is a Tool",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🛠️",
+      "summary": "AI is a tool. You bring the idea. AI does the drawing.",
+      "body": "AI is not a person. It is a **tool**, like a pencil or a paintbrush. You tell it what you want in words, and it makes it for you.\n\n**You think of the idea. AI makes the picture.**\n\nSaying what you want in clear words is called a **prompt**.\n\n## In Robo\nIn Step 9, you paint Robo's rocket. You type `a tiger with rainbow stripes` into the `🎨 paint the body` block. AI reads your words and paints a tiger sticker on the rocket. Type new words, get a new sticker. The rocket becomes yours!\n\n## See it everywhere\n- ✂️ Scissors are a tool. You pick what to cut.\n- 🖌️ A brush is a tool. You pick what to paint.\n- 🤖 AI is a tool. You pick what to ask for.\n\n## Watch out\nIf the picture is not right, **change your words and try again**. Real builders try lots of times. So can you!"
+    },
+    {
+      "id": "cost-per-call",
+      "title": "Cost Per Call",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "💰",
+      "summary": "Every AI generation costs money. Real engineers count.",
+      "body": "Nano Banana 2 costs ~$0.04 per image. Veo 3 video: ~$0.50. GPT-4o: a fraction of a cent per call. Looks tiny, until 100 students each run 4 generations in class and you're at $16/hour.\n\nThe habit: before you call a model, know what it costs and how often you'll call it. A good engineer can quote the cost of their feature to two decimal places."
+    },
+    {
+      "id": "model-vs-prompt",
+      "title": "Model vs. Prompt",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "⚖️",
+      "summary": "Two levers on AI output: which model + what you say."
+    },
+    {
+      "id": "tokens-and-context",
+      "title": "Tokens & Context",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🪙",
+      "summary": "Models think in tokens (chunks of text). The context window caps how many fit."
+    },
+    {
+      "id": "temperature",
+      "title": "Temperature",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🌡️",
+      "summary": "0 = deterministic + boring; 1+ = creative + wild."
+    },
+    {
+      "id": "system-prompt",
+      "title": "System Prompt",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🧑‍💼",
+      "summary": "Hidden setup message that shapes how the model behaves."
+    },
+    {
+      "id": "user-vs-assistant-message",
+      "title": "Conversation Roles",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🗣️",
+      "summary": "user / assistant / system, the chat-history shape models expect."
+    },
+    {
+      "id": "multi-modal-input",
+      "title": "Multi-Modal Input",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🧠",
+      "summary": "Some models accept text + images + audio in the same prompt."
+    },
+    {
+      "id": "open-source-vs-hosted",
+      "title": "Open-Source vs. Hosted",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🏛️",
+      "summary": "Run weights yourself (private, slow) vs. call an API (easy, per-call cost)."
+    },
+    {
+      "id": "inference-vs-training",
+      "title": "Inference vs. Training",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🏋️",
+      "summary": "Training = teaching the model (months, $$$); inference = using it (ms, ¢)."
+    },
+    {
+      "id": "ai-vs-rule-based",
+      "title": "AI vs. Rule-Based",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🤖",
+      "summary": "When to write `if/else` vs. when to call a model."
+    },
+    {
+      "id": "image-to-image",
+      "title": "Image-to-Image",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🔄",
+      "summary": "Feed an image plus a prompt to get a controlled variation."
+    },
+    {
+      "id": "prompt-engineering",
+      "title": "Prompt Engineering",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🧪",
+      "summary": "The craft of writing prompts that reliably get what you want.",
+      "body": "Prompt engineering is the difference between 'an image of a dog' (random poodle) and 'a golden retriever in a red bandana, eye-level photograph, soft natural daylight, shallow depth of field' (the exact dog you pictured).\n\nKey moves: be specific about composition and lighting, name an art style, describe what to *exclude*, and iterate, small wording tweaks can produce big visual shifts."
+    },
+    {
+      "id": "negative-space-prompting",
+      "title": "Prompting for Negative Space",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🌬️",
+      "summary": "Ask the AI to leave empty zones so you can add text or other elements later.",
+      "body": "Trying to draw a comic-book title on top of a fully-detailed cover image looks bad, the text fights the art. Solution: tell the AI up front to *leave empty space* for the title. Phrases like 'leave the top third relatively empty for title text' or 'minimalist background with a clean upper area' work surprisingly well.\n\nCompose first, decorate later. Real designers do this constantly, they sketch the layout grid before any pixel-painting starts."
+    },
+    {
+      "id": "batch-vs-single-call",
+      "title": "Batch vs. Single Call",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "📦",
+      "summary": "One image of a 4-panel grid is 4× cheaper than 4 separate images, and more consistent.",
+      "body": "Naive way: need a 4-panel comic → 4 separate AI calls → $0.16.\n\nClever way: ask for ONE image that contains a `2×2 grid of 4 panels` → 1 call → $0.04 → 75% cheaper. Bonus: all 4 panels share the same model 'thought', so style and character stay consistent. Crop the grid in Python after.\n\nThis is one of the highest-leverage moves in AI engineering. The same pattern works for batch translations, multi-question LLM prompts, sticker packs, whenever 'multiple outputs at once' makes structural sense."
+    },
+    {
+      "id": "seed-and-consistency",
+      "title": "Seeds & Consistency",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🎲",
+      "summary": "A seed pins randomness so the same prompt gives the same image."
+    },
+    {
+      "id": "style-transfer-intuition",
+      "title": "Style Transfer",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🖌️",
+      "summary": "Apply one image's style to another image's content."
+    },
+    {
+      "id": "embeddings-basics",
+      "title": "Embeddings",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🧬",
+      "summary": "Turn text/images into number-vectors that capture meaning."
+    },
+    {
+      "id": "rag-intuition",
+      "title": "RAG (Retrieval-Augmented Gen)",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "📚",
+      "summary": "Fetch relevant docs + stuff them into the prompt → grounded answers."
+    },
+    {
+      "id": "tool-calling",
+      "title": "Tool Calling",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🔧",
+      "summary": "Let the model invoke YOUR functions (look up weather, search DB, etc.)."
+    },
+    {
+      "id": "function-calling",
+      "title": "Function Calling",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "📞",
+      "summary": "Strict-shape variant of tool calling, the model emits JSON you parse."
+    },
+    {
+      "id": "structured-outputs",
+      "title": "Structured Outputs",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🧱",
+      "summary": "Force the model to return valid JSON matching your schema."
+    },
+    {
+      "id": "streaming-responses",
+      "title": "Streaming",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "📡",
+      "summary": "Get tokens as they're generated for that ChatGPT-typing feel."
+    },
+    {
+      "id": "chain-of-thought",
+      "title": "Chain of Thought",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🧩",
+      "summary": "Ask the model to think step-by-step before answering, boosts accuracy."
+    },
+    {
+      "id": "few-shot-prompting",
+      "title": "Few-Shot Prompting",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "👯",
+      "summary": "Show the model 2-3 example input/output pairs in the prompt."
+    },
+    {
+      "id": "zero-shot-prompting",
+      "title": "Zero-Shot Prompting",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🎯",
+      "summary": "Just describe the task, no examples, and let the model figure it out."
+    },
+    {
+      "id": "negative-prompting",
+      "title": "Negative Prompts",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🚫",
+      "summary": "Tell the model what to AVOID. Powerful for images."
+    },
+    {
+      "id": "controlnet-intuition",
+      "title": "ControlNet",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🎚️",
+      "summary": "Steer image gen with pose/edge/depth hints, full creative control."
+    },
+    {
+      "id": "inpainting",
+      "title": "Inpainting",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🖍️",
+      "summary": "Mask a region of an image and have the AI fill in only that part."
+    },
+    {
+      "id": "outpainting",
+      "title": "Outpainting",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🖼️",
+      "summary": "Extend an image beyond its borders, the AI invents the rest."
+    },
+    {
+      "id": "lora-intuition",
+      "title": "LoRAs",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🧬",
+      "summary": "Tiny model-tweaks (often 50MB) that add a style or character to a base model."
+    },
+    {
+      "id": "model-selection",
+      "title": "Model Selection",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🎚️",
+      "summary": "Picking the right model is half the engineering, cheaper, faster, better-at-X."
+    },
+    {
+      "id": "fine-tuning-intuition",
+      "title": "Fine-Tuning",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🧠",
+      "summary": "Train a base model on your specific style or task for controlled outputs."
+    },
+    {
+      "id": "multi-modal-composition",
+      "title": "Multi-Modal Pipelines",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🧩",
+      "summary": "Chain image + text + audio models into one creative pipeline."
+    },
+    {
+      "id": "ai-engineering",
+      "title": "AI Engineering",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🛠️",
+      "summary": "The discipline of building reliable, cost-aware products on top of AI models.",
+      "body": "AI engineering is the gap between 'cool demo' and 'shipping product'. It includes: choosing models, designing prompts as code, batching calls, caching outputs, monitoring quality, handling failures, watching costs, and updating prompts when models change. It's the most in-demand specialization in software right now.\n\nEvery time you choose to batch one prompt instead of four, you're doing AI engineering."
+    },
+    {
+      "id": "agentic-workflows",
+      "title": "Agentic Workflows",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🤖",
+      "summary": "AI plans + executes multi-step tasks autonomously, often with tools."
+    },
+    {
+      "id": "multi-agent-systems",
+      "title": "Multi-Agent Systems",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "👥",
+      "summary": "Multiple AI agents specializing + collaborating (planner, coder, reviewer)."
+    },
+    {
+      "id": "evaluation-metrics",
+      "title": "Eval Metrics",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "📊",
+      "summary": "BLEU, ROUGE, win-rate, human eval, measuring 'did the model do well?'"
+    },
+    {
+      "id": "hallucination-mitigation",
+      "title": "Hallucinations",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "👻",
+      "summary": "Models invent confident-sounding falsehoods. Detecting + reducing them."
+    },
+    {
+      "id": "safety-filters",
+      "title": "Safety Filters",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🛡️",
+      "summary": "Models refuse certain prompts. Designing around (or with) them."
+    },
+    {
+      "id": "rate-limiting",
+      "title": "Rate Limits",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🚦",
+      "summary": "APIs cap how many calls per minute. Design for it."
+    },
+    {
+      "id": "caching-strategies",
+      "title": "Caching",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "💾",
+      "summary": "Don't re-call for the same input. Save the response, replay it."
+    },
+    {
+      "id": "cost-optimization",
+      "title": "Cost Optimization",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "💸",
+      "summary": "Smaller models for easy cases, premium models only when needed."
+    },
+    {
+      "id": "async-generation",
+      "title": "Async Generation",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "⏳",
+      "summary": "Long-running calls, fire and poll, don't block."
+    },
+    {
+      "id": "webhooks-vs-polling",
+      "title": "Webhooks vs. Polling",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🪝",
+      "summary": "Push (server tells you when done) vs. pull (you ask every N seconds)."
+    },
+    {
+      "id": "fallback-models",
+      "title": "Fallback Models",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🪂",
+      "summary": "Primary model fails → automatically retry with a backup."
+    },
+    {
+      "id": "pixel-coords",
+      "title": "Pixel Coordinates",
+      "category": "design",
+      "level": "basic",
+      "icon": "🎯",
+      "summary": "Screens count (0,0) at the top-left, and y grows DOWN, backwards from math class.",
+      "body": "In math class, y goes UP. On a screen, y goes DOWN, `(0, 0)` is the top-left pixel. Get this backwards and you'll spend an afternoon hunting an upside-down image bug.\n\nA 2×2 panel grid on an `w × h` image has these four rectangles:\n\n```\n(0, 0)─────(w/2, 0)─────(w, 0)\n  │  panel1  │  panel2   │\n(0, h/2)─(w/2, h/2)─(w, h/2)\n  │  panel3  │  panel4   │\n(0, h)──(w/2, h)──(w, h)\n```\n\nEvery cropping, drawing, click-handling, collision-detection bug in graphics traces back to forgetting this."
+    },
+    {
+      "id": "layers",
+      "title": "Layers",
+      "category": "design",
+      "level": "basic",
+      "icon": "🥞",
+      "summary": "Stacking visual elements so each can move, hide, or recolor independently.",
+      "body": "Photoshop, Figma, Canva, every design tool works in *layers*. Background sits on bottom; title text sits on top; a sticker sits above that. Each layer can be moved, hidden, or styled without touching the others.\n\nPIL fakes the same idea: you `Draw` onto an image and each call paints directly onto the pixels, but mentally, you still think 'background image + title layer + caption layer + decorations'. Compose the layout in your head first, then render."
+    },
+    {
+      "id": "alignment",
+      "title": "Alignment",
+      "category": "design",
+      "level": "basic",
+      "icon": "📐",
+      "summary": "Things that line up read as intentional. Misaligned reads as messy."
+    },
+    {
+      "id": "typography",
+      "title": "Typography",
+      "category": "design",
+      "level": "basic",
+      "icon": "🔠",
+      "summary": "Size, weight, and position control which words the eye reads first.",
+      "body": "Text on an image is not just words, it is **hierarchy**: which line matters most, and where it sits. A **big** title pulls the eye first; a **small** byline sits quietly under it.\n\nIn code (PIL's `ImageDraw.text`), you control this yourself: `load_default(size=56)` makes a big readable title, `size=34` a smaller byline, and the **(x, y)** position decides where each line lands. A low **y** puts a line near the top.\n\nPro tip for later: real designers swap the built-in font for a font **file** (like Inter or Roboto) to match a brand, but the sized default font is perfect for shipping your first comic."
+    },
+    {
+      "id": "color-basics",
+      "title": "Colour Basics",
+      "category": "design",
+      "level": "basic",
+      "icon": "🌈",
+      "summary": "Hue + saturation + value. Limit your palette to look intentional."
+    },
+    {
+      "id": "contrast",
+      "title": "Contrast",
+      "category": "design",
+      "level": "basic",
+      "icon": "◐",
+      "summary": "Light-on-dark or dark-on-light, never dark-on-dark. WCAG measures it."
+    },
+    {
+      "id": "spacing",
+      "title": "Spacing",
+      "category": "design",
+      "level": "basic",
+      "icon": "🧘",
+      "summary": "Pad your elements. Cramped UIs feel cheap; airy ones feel pro."
+    },
+    {
+      "id": "grid-systems",
+      "title": "Grid Systems",
+      "category": "design",
+      "level": "basic",
+      "icon": "🔲",
+      "summary": "Snap everything to a 4px/8px/12-col grid, instant order."
+    },
+    {
+      "id": "white-space",
+      "title": "White Space",
+      "category": "design",
+      "level": "basic",
+      "icon": "⬜",
+      "summary": "Empty space isn't waste, it's a feature."
+    },
+    {
+      "id": "symmetry",
+      "title": "Symmetry & Balance",
+      "category": "design",
+      "level": "basic",
+      "icon": "⚖️",
+      "summary": "Mirrored = formal. Asymmetric = dynamic. Pick on purpose."
+    },
+    {
+      "id": "shapes-and-icons",
+      "title": "Shapes & Icons",
+      "category": "design",
+      "level": "basic",
+      "icon": "🔷",
+      "summary": "Geometric primitives are the simplest design language."
+    },
+    {
+      "id": "gradients",
+      "title": "Gradients",
+      "category": "design",
+      "level": "basic",
+      "icon": "🌅",
+      "summary": "Smooth color transitions, add depth, mood, dimension."
+    },
+    {
+      "id": "visual-hierarchy",
+      "title": "Visual Hierarchy",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🪜",
+      "summary": "Make the most important thing the biggest, brightest, or most isolated."
+    },
+    {
+      "id": "negative-space",
+      "title": "Negative Space",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "⬜",
+      "summary": "Empty space lets the rest of the design breathe."
+    },
+    {
+      "id": "composition",
+      "title": "Composition",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🖼️",
+      "summary": "How elements are arranged within a frame, rule of thirds, focal point, balance.",
+      "body": "Composition is the art of arranging things on a canvas. The rule of thirds (place focal points on 1/3 lines), leading lines (paths that guide the eye), symmetry vs. asymmetry, these are 5000-year-old principles photographers and painters still use.\n\nIn an AI workflow you compose *before* generating: 'leave the top third empty for the title' is a composition decision baked into the prompt."
+    },
+    {
+      "id": "export-formats",
+      "title": "Export Formats",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "📤",
+      "summary": "PNG, JPG, PDF, SVG, MP4, each has a job. Picking right matters.",
+      "body": "PNG: transparent backgrounds, lossless, great for UI graphics. JPG: smaller file, lossy, great for photos. PDF: print-ready, multi-page, identical-everywhere, great for documents like a comic book. SVG: vector, infinitely scalable, great for icons & logos. MP4: video, compressed, for, well, video.\n\nShipping a comic as a JPG of one panel is amateur. Shipping it as a multi-page PDF is professional. The format IS part of the design."
+    },
+    {
+      "id": "vector-vs-raster",
+      "title": "Vector vs. Raster",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🧭",
+      "summary": "Raster = pixels (zoom = blur). Vector = math (zoom = stays crisp)."
+    },
+    {
+      "id": "color-palettes",
+      "title": "Colour Palettes",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🎨",
+      "summary": "Curated 3-5 color sets. Use coolors.co or pick from a brand."
+    },
+    {
+      "id": "font-pairing",
+      "title": "Font Pairing",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🤝",
+      "summary": "One serif + one sans = safe. Same family in 2 weights = elegant."
+    },
+    {
+      "id": "golden-ratio",
+      "title": "Golden Ratio (1.618)",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🐚",
+      "summary": "Math behind many naturally-pleasing proportions."
+    },
+    {
+      "id": "rule-of-thirds",
+      "title": "Rule of Thirds",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🔳",
+      "summary": "Place key elements 1/3 from an edge, instantly more dynamic."
+    },
+    {
+      "id": "focal-point",
+      "title": "Focal Point",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🎯",
+      "summary": "The ONE thing the viewer's eye should hit first."
+    },
+    {
+      "id": "consistency",
+      "title": "Consistency",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "♾️",
+      "summary": "Same buttons, spacing, colors throughout, UI feels solid."
+    },
+    {
+      "id": "brand-system",
+      "title": "Brand Systems",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🏷️",
+      "summary": "Colors + fonts + tone codified so anyone can produce on-brand work."
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility (a11y)",
+      "category": "design",
+      "level": "advanced",
+      "icon": "♿",
+      "summary": "Color contrast, alt text, keyboard nav, design works for everyone."
+    },
+    {
+      "id": "responsive-design",
+      "title": "Responsive Design",
+      "category": "design",
+      "level": "advanced",
+      "icon": "📱",
+      "summary": "Same site, mobile + tablet + desktop. Designed once, scales."
+    },
+    {
+      "id": "motion-design",
+      "title": "Motion Design",
+      "category": "design",
+      "level": "advanced",
+      "icon": "🎞️",
+      "summary": "Transitions + animations that guide attention, not just decorate."
+    },
+    {
+      "id": "iconography",
+      "title": "Iconography",
+      "category": "design",
+      "level": "advanced",
+      "icon": "🧿",
+      "summary": "A coherent icon set is a tiny visual language for the product."
+    },
+    {
+      "id": "design-tokens",
+      "title": "Design Tokens",
+      "category": "design",
+      "level": "advanced",
+      "icon": "🪙",
+      "summary": "Centralized variables (colors, spacing, radius) shared between design + code."
+    },
+    {
+      "id": "component-libraries",
+      "title": "Component Libraries",
+      "category": "design",
+      "level": "advanced",
+      "icon": "🧱",
+      "summary": "Reusable building blocks: Button, Card, Modal. Build once, reuse forever."
+    },
+    {
+      "id": "input-vs-output",
+      "title": "Input vs. Output",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔀",
+      "summary": "Every program is a pipeline: inputs come in, outputs go out.",
+      "body": "Every program is a **pipeline**: something goes **in**, code runs, something comes **out**. Your comic starts with **4 inputs** you type into the Character Sheet: your **name**, a real **detail**, your **power**, and your **colour**.\n\nThose inputs flow the whole way through. Your name and detail become the **AI prompt** that draws your hero. Your colour becomes **code you type** (`fill=HERO_COLOR`). And the **output** is a real comic book PDF. Change an input, and the output changes with it, that is what makes it YOURS."
+    },
+    {
+      "id": "events",
+      "title": "Events",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "⚡",
+      "summary": "Code sleeps, until an event wakes it up and runs it.",
+      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In Robo\nIn Step 1, Robo is asleep. The `🟢 when green flag clicked` block is the event. You tap Play, the flag clicks, the blocks underneath all run. That is how Robo wakes up!\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
+    },
+    {
+      "id": "decisions",
+      "title": "Decisions (if / then)",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚦",
+      "summary": "LOOK first. Then choose. IF this, THEN that.",
+      "body": "Sometimes Robo cannot just walk. He has to LOOK and **choose**.\n\nThat is a **decision**. The block asks a yes-or-no question. If yes, it runs. If no, it skips.\n\n`if path clear ⬆️ → ⬆️ Move up`\n\nPath is clear? Move. Rock in the way? Skip the move.\n\n## In Robo\nIn Step 7, Sparky gives you the 🔦 flashlight. Robo can SEE one square ahead. You use `if path clear` so he only moves when it is safe.\n\nIn Step 8, you put the decision INSIDE a loop. Now Robo checks, moves, checks, moves, all by himself. Smart code!\n\n## See it everywhere\n- 🌧️ Is it raining? → take an umbrella\n- 🔴 Is the light red? → stop\n- 🥶 Is it cold? → wear a jacket\n\nYou make these choices all day without thinking. So does code.\n\n## Watch out\nAlways have a Plan B. \"If path is clear, move up\" works, but what if it is NOT clear? Smart code knows what to do BOTH times."
+    },
+    {
+      "id": "sequencing",
+      "title": "Sequencing",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧱",
+      "summary": "Blocks run from top to bottom, the order is the program.",
+      "body": "Your blocks run from the **top down**. One. Then the next. Then the next. The order IS the program.\n\nMix up the order and you get a different result.\n\n## In the game\n- Robo stacks 3 `⬆️ Move up` blocks to reach the door, the top one runs first.\n- Tiny goes right, THEN up, around a rock, wrong order and Tiny bonks the rock!\n\n## See it everywhere\n- 🥪 Sandwich: bread, filling, bread, in order!\n- 👟 Socks before shoes, never the other way.\n\n## Remember\nSame blocks + different order = a different program."
+    },
+    {
+      "id": "loops",
+      "title": "Loops",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔁",
+      "summary": "Do the same thing many times, with one block.",
+      "body": "What if you want Robo to move up 10 squares? Do you stack 10 blocks? No. You use a **loop**.\n\nA loop says \"do this, N times.\"\n\n`repeat 5 times → ⬆️ Move up` moves Robo 5 squares. One block does the work of five.\n\n## In Robo\nIn Step 5, Beep gives you the `🔁 repeat` block. You stop stacking and start looping. In Step 6 you loop up, then loop across, two loops to climb the cave. In Step 10 you loop your rocket all the way home!\n\n## See it everywhere\n- 🪥 brush brush brush brush brush\n- 👏 clap clap clap\n- 🦘 hop hop hop hop\n\nAnything you do over and over is a loop.\n\n## Watch out\nCount carefully! `repeat 4` and you stop short. `repeat 6` and you bonk. Count the squares, then put that number in the loop.\n\n## The parts of a loop 🔁\n- **Repeat one thing**: put ONE block inside; it runs many times.\n- **Repeat a pattern**: put SEVERAL blocks inside, like `repeat [up, right]`; the whole little pattern repeats. That's the real power!\n- **Set the count**: pick the right number. Count first!\n- **Fix a loop**: number too small, or the wrong blocks inside? Find it and fix it.\n- **Fewer blocks**: one loop beats a big stack."
+    },
+    {
+      "id": "counting",
+      "title": "Counting",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔢",
+      "summary": "Count how many, so your loop or your steps use exactly the right number.",
+      "body": "Code needs the **exact** number. Not 'about 5', exactly **5**.\n\nBefore you set a loop or stack your steps, **count**: how many squares to the door? How many stairs to climb?\n\n`repeat 5` when you needed 6 stops you one short. `repeat 6` when you needed 5 bonks you into the wall. The number has to be just right.\n\n## In the game\nCount the tiles across the rug, then set your Repeat to that number. Land exactly at the edge, not in the sofa!\n\n## See it everywhere\n- 🎂 5 candles for 5 years\n- 🪜 count the steps before you climb\n- 🍪 3 cookies, one each\n\n## Watch out\nCount the **gaps** you move, not the tiles you stand on, that's how you skip the off-by-one wobble."
+    },
+    {
+      "id": "commands",
+      "title": "Commands",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🎯",
+      "summary": "A command is one exact instruction that tells the computer to do one thing.",
+      "body": "A **command** is one instruction. One block = one command. You give it, the computer obeys it, exactly.\n\n`⬆️ Move up` is a command: the character moves up one step. `➡️ Move right`, `⤴️ Jump`, `📣 Call`, each block is one command, one action.\n\n## See it everywhere\n- 🐶 \"Sit!\"  - 👏 \"Clap!\"  - 🛑 \"Stop!\"\nWhenever you tell someone exactly what to do, that's a command.\n\n## In the game\nRobo follows your Move commands to walk home. Tiny follows them to cross the giant garden. Same idea, one block, one exact step.\n\n## Watch out\nOne command does ONE thing. To do more, give more commands, in order."
+    },
+    {
+      "id": "debugging",
+      "title": "Debugging",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔧",
+      "summary": "Find the mistake in a program and fix it.",
+      "body": "Sometimes a program has a mistake, a **bug**. The character doesn't do what you wanted.\n\nFinding the bug and fixing it is called **debugging**.\n\nLook closely. Which block is wrong? Change it. Run it again to test.\n\n## See it everywhere\n- ✏️ Spell a word wrong → erase and fix it\n- 🧩 A puzzle piece won't fit → try a different one\n- 🚲 The bike chain slips → fix it and ride again\n\nEveryone makes mistakes, even the best coders. Fixing them is part of coding.\n\n## Watch out\nDon't delete everything! Usually just ONE block is wrong. Find that one, fix that one."
+    },
+    {
+      "id": "nested-loops",
+      "title": "Nested Loops",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🌀",
+      "summary": "A loop inside another loop, repeat a repeat.",
+      "body": "You know a loop repeats blocks. What if a loop repeats... a whole other loop?\n\nThat's a **nested loop**, a loop inside a loop.\n\nThe inside loop finishes all its turns. THEN the outside loop goes again. Inside finishes, outside repeats.\n\n`repeat 3 → ( repeat 4 → ⬆️ )` draws 3 rows of 4, a whole grid from two loops!\n\n## See it everywhere\n- 🥚 An egg carton: rows of cups\n- 🪟 A window: rows of panes\n- 🟫 Floor tiles: rows and columns\n\n## Watch out\nThe inside loop ALWAYS finishes before the outside loop takes its next turn. Count both numbers."
+    },
+    {
+      "id": "conditionals",
+      "title": "Conditionals",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚦",
+      "summary": "Check something, then decide, if this, do that, else do the other.",
+      "body": "Sometimes your program has to **decide**. It checks something, then picks what to do.\n\nThat's a **conditional**: `if` this is true, do one thing, `else` do another.\n\n`if 🐈 cat is looking → 🙈 hold still, else → 🏃 move` checks the cat every step and always picks the safe move.\n\n## In the game\nTiny sneaks past the guard cat. You don't know when it will look, so your code CHECKS every step and decides, hold still when watched, step when it's safe.\n\n## See it everywhere\n- ☔ If it's raining, take an umbrella, else wear a hat.\n- 🚦 Red light stop, green light go.\n- 😴 If you're sleepy, go to bed, else keep playing.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once."
+    },
+    {
+      "id": "randomness",
+      "title": "Randomness",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🎲",
+      "summary": "Pick a different number every time, so you can't predict what happens.",
+      "body": "**pick random** gives a fresh number between two you choose, a different one each run.\n\nGames use it for dice rolls, shuffles, and anything that should feel unpredictable.\n\n## In Archery\nThe Shadow cut the lights, so your aim jumps to random spots with **pick random**. You can't control where each arrow lands, so you read every ring and score whatever it hits."
+    },
+    {
+      "id": "draw",
+      "title": "Draw Loops",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🎨",
+      "summary": "Move, turn, and repeat to draw shapes and patterns.",
+      "body": "Give your character a **pen**. Now wherever it moves, it draws a line!\n\nMove and turn, over and over, and a shape appears. Repeat to make a pattern.\n\n`repeat 4 → ( move, turn )` draws a square. Change the numbers, draw a triangle, a star, a sun!\n\n## See it everywhere\n- 🌸 Flower petals repeat around the middle\n- ❄️ A snowflake repeats its arms\n- 🟦 Tiles repeat across a floor\n\nArtists repeat patterns. So can your code.\n\n## Watch out\nThe TURN amount changes the shape. A little turn = a big circle. A big turn = a sharp corner."
+    },
+    {
+      "id": "refactoring",
+      "title": "Refactoring",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "♻️",
+      "summary": "Changing code's *shape* without changing its *behaviour*, to make it cleaner.",
+      "body": "First you make it work. Then you make it right. Refactoring is step 2: same behaviour, better structure. Extract a function. Rename a confusing variable. Replace a copy-pasted block with a loop. The test that nothing broke: the output is identical to before.\n\nGood engineers refactor constantly, small cleanups every time they touch a file. Bad codebases happen when nobody ever refactors and every 'quick fix' just stacks on top of the last quick fix."
+    },
+    {
+      "id": "debugging-tracebacks",
+      "title": "Reading Tracebacks",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔍",
+      "summary": "A Python error is a roadmap to the bug, not a wall of red."
+    },
+    {
+      "id": "version-control-intuition",
+      "title": "Version Control",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🌳",
+      "summary": "Git keeps a tree of every change so you can always go back."
+    },
+    {
+      "id": "file-naming",
+      "title": "Good File Names",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "lowercase-with-hyphens.png that describe content + version."
+    },
+    {
+      "id": "naming-things",
+      "title": "Naming Things",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🪪",
+      "summary": "Famous as one of the two hardest CS problems. Worth real thought."
+    },
+    {
+      "id": "comments-when-to-use",
+      "title": "When to Comment",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "💭",
+      "summary": "Comment the WHY, not the WHAT. Good names cover the what."
+    },
+    {
+      "id": "functions-as-verbs",
+      "title": "Functions as Verbs",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🏃",
+      "summary": "Name functions for the action they do: load_user, send_email."
+    },
+    {
+      "id": "early-return",
+      "title": "Early Return",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚪",
+      "summary": "Check bad cases at the top + return. Avoids deep if-nesting."
+    },
+    {
+      "id": "magic-numbers",
+      "title": "Magic Numbers",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔢",
+      "summary": "Don't sprinkle 86400, name it SECONDS_PER_DAY."
+    },
+    {
+      "id": "happy-path-vs-edge-case",
+      "title": "Happy Path vs. Edge Case",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🛤️",
+      "summary": "The 'normal' flow + the weird inputs. Test both."
+    },
+    {
+      "id": "read-the-docs",
+      "title": "Read the Docs",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "📖",
+      "summary": "Most 'how do I…' questions are answered. Skim before you ask."
+    },
+    {
+      "id": "rubber-duck-debugging",
+      "title": "Rubber Duck Debugging",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🦆",
+      "summary": "Explain your bug to an inanimate object. You'll often spot it mid-sentence."
+    },
+    {
+      "id": "linting",
+      "title": "Linting",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧹",
+      "summary": "Tools (ruff, eslint) catch style + simple-bug issues before you run."
+    },
+    {
+      "id": "formatting-tools",
+      "title": "Auto-Formatters",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🪥",
+      "summary": "black/prettier, never argue about spaces again."
+    },
+    {
+      "id": "validators",
+      "title": "Validators & Assertions",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "✅",
+      "summary": "Check that data is what you expect, fail loud if not."
+    },
+    {
+      "id": "automation-loop",
+      "title": "The Automation Loop",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "♾️",
+      "summary": "Do something manually twice? Think about automating the third."
+    },
+    {
+      "id": "shipping-mindset",
+      "title": "Shipping Mindset",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🚢",
+      "summary": "Done is better than perfect. Real coders finish things.",
+      "body": "When you build something, it is fun to keep fixing it. One more change. One more color. One more block.\n\nBut at some point, you have to **finish**. Stop. Save it. Show it. That is called **shipping**.\n\n**Done beats perfect.** Always.\n\n## In Robo\nIn Step 12, you DID it. Robo is home. The party is on. You tap the button and your game saves to your **Portfolio**. You just shipped your first game!\n\n## See it everywhere\n- Authors print the book (even with one tiny typo)\n- Bands record the song (even with one shaky note)\n- Game makers send out the game (then fix bugs later)\n\n## Watch out\nIf you wait until it is \"perfect,\" it will never come out. v1 is messy. v2 is better. v10 is amazing. But you only get to v10 if you ship v1 first."
+    },
+    {
+      "id": "portfolio-as-receipt",
+      "title": "Portfolio as Receipt",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🧾",
+      "summary": "Every finished project becomes a permanent piece of evidence you can ship something.",
+      "body": "A 'I can code' claim is air. A working comic PDF you made is *receipt*. A portfolio of 5, 10, 50 shipped projects is the most powerful career artifact a young engineer can build, it speaks louder than any resume. Every project on your ClassLab Portfolio adds one more line of proof. They compound."
+    },
+    {
+      "id": "api-thinking",
+      "title": "API Thinking",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🔌",
+      "summary": "Treat services + functions as contracts: inputs in, outputs out."
+    },
+    {
+      "id": "http-basics",
+      "title": "HTTP Basics",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🌐",
+      "summary": "GET, POST, PUT, DELETE, verbs that move data over the web."
+    },
+    {
+      "id": "rest-vs-graphql",
+      "title": "REST vs. GraphQL",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🛰️",
+      "summary": "Two flavours of web APIs, REST is per-endpoint; GraphQL is per-query."
+    },
+    {
+      "id": "status-codes",
+      "title": "HTTP Status Codes",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🚥",
+      "summary": "200 ok, 4xx 'you screwed up', 5xx 'we screwed up'."
+    },
+    {
+      "id": "environment-vars",
+      "title": "Environment Variables",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🌳",
+      "summary": "Configure per-environment (dev/prod) without changing code."
+    },
+    {
+      "id": "secrets-management",
+      "title": "Secrets Management",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🔑",
+      "summary": "API keys NEVER in git. Use .env files + secret managers."
+    },
+    {
+      "id": "testing-basics",
+      "title": "Testing Basics",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🧪",
+      "summary": "Code that tests your code. Future-you will thank present-you."
+    },
+    {
+      "id": "unit-vs-integration-test",
+      "title": "Unit vs. Integration",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🔬",
+      "summary": "Test one function in isolation vs. test that pieces work together."
+    },
+    {
+      "id": "ci-cd-intuition",
+      "title": "CI / CD",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🚀",
+      "summary": "Auto-test + auto-deploy on every commit. Removes the human-error layer."
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitoring",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "📈",
+      "summary": "Watch your prod system: requests/sec, error rate, latency."
+    },
+    {
+      "id": "logging-vs-printing",
+      "title": "Logging vs. printing",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "📋",
+      "summary": "Use logging in real systems, has levels, timestamps, can be turned off."
+    },
+    {
+      "id": "system-design-101",
+      "title": "System Design 101",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "🏗️",
+      "summary": "How to think about big systems: clients, servers, DBs, queues, caches."
+    },
+    {
+      "id": "caching",
+      "title": "Caching",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "💾",
+      "summary": "Save expensive answers; serve from memory next time."
+    },
+    {
+      "id": "database-vs-cache",
+      "title": "Databases vs. Cache",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "🗄️",
+      "summary": "DB = source of truth (durable). Cache = fast copy (volatile)."
+    },
+    {
+      "id": "queues-and-workers",
+      "title": "Queues & Workers",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "📬",
+      "summary": "Producer → queue → worker. Decouple slow tasks from your web request."
+    },
+    {
+      "id": "idempotency",
+      "title": "Idempotency",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "🔁",
+      "summary": "Same request twice = same result once. Crucial for retries."
+    },
+    {
+      "id": "backwards-compat",
+      "title": "Backwards Compatibility",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "↪️",
+      "summary": "Old clients still work after you change the server. Versioning + deprecation."
+    },
+    {
+      "id": "observability",
+      "title": "Observability",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "🔭",
+      "summary": "Logs + metrics + traces. Diagnose prod from outside."
+    },
+    {
+      "id": "profiling",
+      "title": "Profiling",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "⏱️",
+      "summary": "Measure where your code spends time. Don't guess; profile."
+    },
+    {
+      "id": "security-mindset",
+      "title": "Security Mindset",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "🛡️",
+      "summary": "Trust no input. Sanitize, escape, rate-limit, sign."
+    },
+    {
+      "id": "open-source-contribution",
+      "title": "Open Source",
+      "category": "engineering",
+      "level": "advanced",
+      "icon": "🐙",
+      "summary": "Find a bug → fix it → open a PR. Your portfolio in public."
+    },
+    {
+      "id": "block-programming",
+      "title": "Block Programming",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "📚",
+      "summary": "Build a program by snapping command blocks together, no typing.",
+      "body": "You build programs by snapping **command blocks** together, no typing!\n\nDrag a block from the toolbox into the workspace and click it under the green flag (`🚩 when run`). It snaps in with a *click*. Stack more, and they run top to bottom.\n\n## Why blocks?\nThe blocks fit together like puzzle pieces, so you can't make a spelling mistake, you just drag, snap, and press Run.\n\n## Remember\nA stack of command blocks is a **program**. Making programs by snapping blocks is called **block programming** (or *Blockly*)."
+    },
+    {
+      "id": "efficiency",
+      "title": "Efficiency",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "⚡",
+      "summary": "When two plans both work, the one with fewer steps is better.",
+      "body": "Sometimes there is more than one way to reach the goal, and both work! But one plan is **shorter**. The shorter plan is more **efficient**.\n\nFewer steps means less to do, and less that can go wrong.\n\n## In the game\nTiny can reach the door the long way around, or take the short way over the top. Both get home, but the short plan uses fewer blocks. Pick the short one!\n\n## See it everywhere\n- 🚶 The short path to school beats the long one\n- 🧹 Tidy up in one trip, not five\n- 🧩 Fewer pieces, faster puzzle\n\n## Remember\nBoth plans work? Choose the one with fewer steps."
+    },
+    {
+      "id": "drawing",
+      "title": "Drawing with Code",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🎨",
+      "summary": "Your move commands can draw a line of light, code as art.",
+      "body": "Your commands can **draw**!\n\nWhen your character has a glowing tail (or a pen), every `Move` leaves a **line of light** behind it. Move in different directions and the lines join into a shape.\n\n## Make a picture with code\n- ➡️➡️➡️ draws a straight line\n- ➡️ then ⬇️ draws a corner\n- Right, down, left, up draws a square\n\n## Remember\nCommands don't just *move*, they can *make* things. That's code as art!"
+    },
+    {
+      "id": "variables-count",
+      "title": "Variables",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "📦",
+      "summary": "A box that remembers a number. Add 1, and watch it climb.",
+      "body": "Sometimes your code needs to **remember** a number, like how many crumbs Tiny has picked up.\n\nA **variable** is a little box that holds a number for you. It starts at zero. Each time you add 1, the number inside climbs: 1, 2, 3.\n\n`🍞 add 1 to Crumbs` puts one more crumb in the box. Do it again and the box remembers, now it holds 2.\n\n## In the game\nA hungry hedgehog gate-keeper is curled up against the garden gate. It only trundles aside once Tiny's Crumbs box holds enough. So Tiny walks to each crumb AND adds 1 to the box. Fill the box to the right number, and the gate-keeper moves aside!\n\n## See it everywhere\n- 🎯 A score that goes up when you win a point\n- 🎂 Counting candles, one more each birthday\n- 🪙 A piggy bank, drop a coin, the total grows\n\n## Watch out\nWalking past a crumb is not enough, you have to ADD 1 to the box. And the number has to be just right: too few and the gate-keeper stays put."
+    },
+    {
+      "id": "motion",
+      "title": "Motion & Coordinates",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🎯",
+      "summary": "Move a sprite by pointing it at a spot on the stage.",
+      "body": "Everything on the screen sits at a spot, named by two numbers: **x** (across) and **y** (up and down).\n\n**(0, 0)** is the centre. A **glide** or **move** block steers a sprite to the coordinates you pick.\n\nBigger numbers move it further from the middle. Small numbers keep it near the centre.\n\n## In Archery\nYou steer the aim with a glide block. Aim at **(0, 0)** and the arrow lands on the gold bullseye, dead centre."
+    },
+    {
+      "id": "broadcasting",
+      "title": "Broadcasting",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "📡",
+      "summary": "One sprite sends a signal; every sprite listening for it runs.",
+      "body": "Sprites need to talk to each other. They do it with a **broadcast**: a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The hawk has a **when I get hit** block, so it swoops in, your signal reached it."
+    },
+    {
+      "id": "web-app-anatomy",
+      "title": "What an App Is Made Of",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧱",
+      "summary": "Every web app is three files working together: HTML, CSS, and JavaScript.",
+      "body": "Open any app and you are looking at **three files** working as a team.\n\n- **HTML** is the **bones** — the structure and the words.\n- **CSS** is the **skin** — the colours, spacing, and style.\n- **JavaScript** is the **brain** — it makes things happen when you tap.\n\n## Why split them up\nKeeping them separate means you can repaint the skin (CSS) without touching the bones (HTML), or add a new power (JavaScript) without redoing the layout. Every big app is built this way.\n\n## See it everywhere\n- A to-do app, a game menu, a shopping page — all three files\n- Change one file, the others keep working\n\n## Watch out\nThe files talk to each other by **name**. If your CSS styles `#title` but your HTML has no `id=\"title\"`, nothing happens."
+    },
+    {
+      "id": "html-structure",
+      "title": "HTML Tags",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "HTML uses tags to wrap content and give a page its structure.",
+      "body": "**HTML** builds a page out of **tags**. A tag wraps content like a label wraps a jar.\n\nMost tags come in pairs — an **opening** tag and a **closing** tag:\n\n`<h1>My Planner</h1>`\n\nThe `<h1>` says \"a big heading starts here\" and `</h1>` says \"it ends here.\" The words in between are what you see.\n\n## Handy tags\n- `<h1>` a big heading\n- `<ul>` a list, with an `<li>` for each row\n- `<button>` a thing you can click\n- `<input>` a box to type in\n\n## Give things a name\nAdd an **id** so your CSS and JavaScript can find it: `<ul id=\"list\">`.\n\n## Watch out\nForget the closing `</h1>` and the rest of your page can end up inside the heading."
+    },
+    {
+      "id": "css-styling",
+      "title": "CSS Style",
+      "category": "design",
+      "level": "basic",
+      "icon": "🎨",
+      "summary": "CSS controls how a page LOOKS — colours, spacing, and fonts.",
+      "body": "**CSS** is where a page gets its **look**. HTML puts the words on the page; CSS decides the colours, spacing, and shapes.\n\nEvery CSS rule has two parts:\n\n`.topbar { background: teal; }`\n\n- The **selector** (`.topbar`) picks WHAT to style.\n- The **rule** inside `{ }` says HOW: `background: teal;`.\n\n## Reuse a colour\nSave a colour once as a **variable** and use it everywhere:\n`:root { --theme: #E8590C; }` then `background: var(--theme);`. Change it in one place, the whole app updates.\n\n## See it everywhere\n- The header colour of every app\n- The line through a finished to-do\n\n## Watch out\nSelectors are picky: `.item` (a class) and `#item` (an id) are not the same target."
+    },
+    {
+      "id": "dom-render",
+      "title": "Building the Page in Code",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧩",
+      "summary": "JavaScript can build the page from your data, one element at a time.",
+      "body": "Your list of tasks lives in JavaScript as **data** — an array. But data is invisible until you turn it into HTML the page can show. That is what **rendering** means.\n\nJavaScript builds elements one at a time:\n\n- `document.createElement(\"li\")` makes a new row\n- `element.textContent = item.text` puts the words in\n- `list.appendChild(li)` drops it onto the page\n\n## The pattern\nLoop over every item in your array and build a row for each. Ten tasks → ten rows, all from one small piece of code.\n\n## See it everywhere\n- A feed that grows as you scroll\n- A leaderboard drawn from a list of scores\n\n## Watch out\nRe-drawing? Clear the old rows first (`list.innerHTML = \"\"`) or they pile up twice."
+    },
+    {
+      "id": "dom-events",
+      "title": "Clicks & Events",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔘",
+      "summary": "JavaScript listens for actions like clicks and reacts to them.",
+      "body": "An app feels alive because it **reacts** to you. In JavaScript, an action like a click is an **event**, and you write code that runs when it happens.\n\n`button.addEventListener(\"click\", function () { ... })`\n\nThat says: \"when this button is clicked, run this code.\"\n\n## Forms have events too\nWhen a form is sent it tries to reload the page. `event.preventDefault()` stops that, so YOUR code runs instead — like adding the typed task to the list.\n\n## See it everywhere\n- Tapping ❤️ on a photo\n- Pressing a key in a game\n\n## Watch out\nThe listener runs LATER, when the click happens — not the moment you write it."
+    },
+    {
+      "id": "web-storage",
+      "title": "Remembering with Storage",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧠",
+      "summary": "localStorage lets an app remember things after you close it.",
+      "body": "Normally, when you close an app everything it was holding disappears. **localStorage** is a tiny notebook the browser keeps, so your app can **remember** between visits.\n\n- `localStorage.setItem(key, value)` writes a note\n- `localStorage.getItem(key)` reads it back\n\n## One catch: only text\nStorage holds **text**, not lists. So you turn your array into text with `JSON.stringify(items)` to save, and back into an array with `JSON.parse(saved)` to load.\n\n## See it everywhere\n- A game that remembers your high score\n- A site that keeps you logged in\n\n## Watch out\nSave every time the list changes — add, check off, delete — or the notebook falls out of date."
+    },
+    {
+      "id": "shipping-an-app",
+      "title": "Shipping Your App",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚀",
+      "summary": "Shipping means finishing your app so other people can actually use it.",
+      "body": "Code sitting in an editor helps no one. **Shipping** is the moment you finish it, save it, and let real people use it. That is what makes you a builder, not just a coder.\n\n## What you shipped\nThree files that work together into one real, usable app — bones, skin, and brain — personalised by you.\n\n## See it everywhere\n- Every app on your phone was shipped by someone\n- The first version is never the last — you keep improving it\n\n## Watch out\nShipping is a start, not an end. Real apps grow: you add features, fix bugs, and ship again."
+    },
+    {
+      "id": "fractions",
+      "ccss": [
+        "3.NF.A.1"
+      ],
+      "title": "Fractions",
+      "category": "math",
+      "level": "basic",
+      "icon": "🍕",
+      "summary": "A fraction names equal parts of one whole: cut a pizza into 4 fair slices and each slice is 1/4.",
+      "body": "A fraction has a top and a bottom. The bottom says how many EQUAL parts the whole was cut into. The top says how many of those parts you have. Two halves, four quarters and eight eighths all rebuild the same pizza, which is why 2/4 and 1/2 are the same amount."
+    },
+    {
+      "id": "equal-parts",
+      "ccss": [
+        "3.NF.A.1"
+      ],
+      "title": "Equal Parts",
+      "category": "math",
+      "level": "basic",
+      "icon": "⚖️",
+      "summary": "Parts only count as a fraction when every piece is the same size.",
+      "body": "Cutting a pizza into four pieces is not the same as cutting it into quarters. If one slice is bigger than another then no slice is a fair quarter. Fair sharing is the test: everyone gets the same amount."
+    },
+    {
+      "id": "compare-fractions",
+      "ccss": [
+        "4.NF.A.2"
+      ],
+      "title": "Comparing Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "📊",
+      "summary": "With the same whole, more parts means each part is smaller.",
+      "body": "A half is bigger than a quarter even though 4 is bigger than 2, because the bottom number counts how many ways the whole was split. The more you split it, the less each person gets."
+    },
+    {
+      "id": "equivalent-fractions",
+      "ccss": [
+        "4.NF.A.1"
+      ],
+      "title": "Equivalent Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🟰",
+      "summary": "Different fractions can name the same amount: 1/2 and 2/4 are the same length.",
+      "body": "If you cut a half plank into two smaller pieces you get 2/4, but the total length has not changed. Equivalent fractions sit on the exact same spot on the number line, so they are equal even though the top and bottom numbers look different."
+    },
+    {
+      "id": "add-like-fractions",
+      "ccss": [
+        "4.NF.B.3a",
+        "4.NF.B.3b",
+        "4.NF.B.3d"
+      ],
+      "title": "Adding Like Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "➕",
+      "summary": "To add fractions with the same bottom number, count the parts: 3/8 + 2/8 = 5/8.",
+      "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just add how many you have: three eighths plus two eighths is five eighths. The bottom number stays the same because the part size never changed."
+    },
+    {
+      "id": "subtract-like-fractions",
+      "ccss": [
+        "4.NF.B.3a",
+        "4.NF.B.3d"
+      ],
+      "title": "Subtracting Like Fractions",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "➖",
+      "summary": "To subtract fractions with the same bottom number, count how many parts are left: 9/10 - 6/10 = 3/10.",
+      "body": "A fraction is a count of equal parts. When the parts are the same size (the same denominator) you just take away how many you have: nine tenths minus six tenths is three tenths. The bottom number stays the same because the part size never changed. Subtracting like fractions is how you work out how much more you need to reach the whole."
+    },
+    {
+      "id": "number-bonds",
+      "title": "Number Bonds",
+      "category": "math",
+      "level": "basic",
+      "icon": "🍬",
+      "summary": "A number bond splits one whole into two parts: 5 is 2 and 3, or 4 and 1.",
+      "body": "Two parts join to make one whole. That is a number bond (part, part, whole). If you know the whole and one part, you can work out the other part. The same whole can be built from different pairs of parts, which is why number bonds are the first step to adding and taking away."
+    },
+    {
+      "id": "bonds-of-ten",
+      "title": "Friends of Ten",
+      "category": "math",
+      "level": "basic",
+      "icon": "🔟",
+      "summary": "The pairs that add to ten: 1+9, 2+8, 3+7, 4+6, 5+5. These are the friends of ten.",
+      "body": "The friends of ten (also called bonds of ten) are the pairs that make exactly ten. Knowing them by heart, like 6 and 4 or 7 and 3, is the key fact that makes adding, taking away, and making a ten fast and sure."
+    },
+    {
+      "id": "missing-part",
+      "title": "Missing Part",
+      "category": "math",
+      "level": "basic",
+      "icon": "❓",
+      "summary": "Know the whole and one part, count on to find the other: 7 and how many make 10?",
+      "body": "If the whole is ten and one part is seven, the other part is missing. Instead of counting all over again, the child counts on from the part they have: eight, nine, ten, that is three more. Finding the missing part is the same skill as taking away."
+    },
+    {
+      "id": "place-value",
+      "title": "Place Value",
+      "category": "math",
+      "level": "basic",
+      "icon": "🏢",
+      "summary": "Where a digit sits tells what it is worth: in 340 the 3 is 3 hundreds, not 3 ones.",
+      "body": "In a number, a digit's PLACE tells its value. Ones, tens and hundreds: each place is ten times the one beside it. The same digit is worth different amounts in different places: the 3 in 340 is three hundreds, but the 3 in 34 is three tens. Reading a number by its places (hundreds, tens and ones) is what makes bigger numbers make sense."
+    },
+    {
+      "id": "regrouping",
+      "title": "Regrouping",
+      "category": "math",
+      "level": "basic",
+      "icon": "🔁",
+      "summary": "Ten of one place trade for one of the next: 10 ones make a ten, 10 tens make a hundred.",
+      "body": "Regrouping (also called trading) means swapping ten of one unit for one of the next bigger unit. Ten ones become one ten; ten tens become one hundred. The AMOUNT never changes, only how it is grouped. The same number can be shown two ways, like 13 tens or 1 hundred and 3 tens, and both are 130."
+    },
+    {
+      "id": "zero-placeholder",
+      "title": "Zero the Placeholder",
+      "category": "math",
+      "level": "basic",
+      "icon": "0️⃣",
+      "summary": "Zero shows there are none in that place, so the other digits keep their value: 406 is not 46.",
+      "body": "Zero is not just nothing. In 406 the zero says there are no tens, and that is what keeps the 4 in the hundreds place. Without it, 406 would slump into 46. Showing an empty place is why we read four hundred and six, not forty-six."
+    },
+    {
+      "id": "coordinate-plane",
+      "title": "The Coordinate Plane",
+      "category": "math",
+      "level": "basic",
+      "icon": "🗺️",
+      "summary": "Two number lines that cross, so every point on a map has its own pair of numbers.",
+      "body": "A **coordinate plane** is two number lines that cross. One runs **across** (the **x-axis**), one runs **up** (the **y-axis**). They meet at the **origin**, written **(0, 0)**, and every reference counts from there.",
+      "ccss": [
+        "5.G.A.1"
+      ]
+    },
+    {
+      "id": "ordered-pairs",
+      "title": "Ordered Pairs (x, y)",
+      "category": "math",
+      "level": "basic",
+      "icon": "📍",
+      "summary": "Two numbers that name one exact point — across first, then up.",
+      "body": "An **ordered pair** is written **(x, y)**. The first number says how far **across**, the second how far **up**. The order is part of the answer: **(5, 3)** and **(3, 5)** are two different places.",
+      "ccss": [
+        "5.G.A.1",
+        "5.G.A.2"
+      ]
+    },
+    {
+      "id": "four-quadrants",
+      "title": "The Four Quadrants",
+      "category": "math",
+      "level": "basic",
+      "icon": "🧭",
+      "summary": "Extend both axes past zero and the plane splits into four regions — the signs of a point name which one.",
+      "body": "When both number lines run past zero, the plane splits into **four quadrants**. A **negative** across number means **west** (left of the centre); a **negative** up number means **south** (down). You know the region from the two signs alone: **(+, +)** top right, **(−, +)** top left, **(−, −)** bottom left, **(+, −)** bottom right. A point on an axis is in no quadrant.",
+      "ccss": [
+        "6.NS.C.6b",
+        "6.NS.C.6a"
+      ]
+    },
+    {
+      "id": "reflections",
+      "title": "Reflecting Across an Axis",
+      "category": "math",
+      "level": "basic",
+      "icon": "🪞",
+      "summary": "Mirror a point across an axis by flipping the sign of just one coordinate.",
+      "body": "A **reflection** mirrors a point across a line. Across the **x-axis** (the across line), the across number stays and the **up** number flips sign: **(3, 4) → (3, −4)**. Across the **y-axis** (the up line), the **across** number flips: **(3, 4) → (−3, 4)**. A point with its three mirrors forms a rectangle whose sides you can measure.",
+      "ccss": [
+        "6.NS.C.6b",
+        "6.G.A.3"
+      ]
+    },
+    {
+      "id": "coordinate-distance",
+      "title": "Distance on the Grid",
+      "category": "math",
+      "level": "basic",
+      "icon": "📏",
+      "summary": "Points that share a coordinate lie on one line, so count the blocks between them using absolute value.",
+      "body": "Two points that share their across number (or their up number) sit on the same straight line, so the distance between them is a count of blocks. How far a number sits from zero — ignoring its side — is its **absolute value**: |−4| = 4. When the line crosses the centre, **add** the two absolute values (|−4| + |5| = 9); when both points are on the same side of zero, **subtract**.",
+      "ccss": [
+        "6.NS.C.8",
+        "6.NS.C.7c"
+      ]
+    },
+    {
+      "id": "theoretical-probability",
+      "ccss": [
+        "7.SP.C.5",
+        "7.SP.C.7a"
+      ],
+      "title": "Theoretical Probability",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🎯",
+      "summary": "Count the results you want, count the results that are possible, divide.",
+      "body": "Probability is a number from 0 to 1 saying how likely something is. When every outcome has an equal chance, you find it by counting: favourable outcomes divided by total outcomes. 0 means impossible, 1 means certain, and the top of the fraction can never beat the bottom."
+    },
+    {
+      "id": "equally-likely",
+      "ccss": [
+        "7.SP.C.7b"
+      ],
+      "title": "Equally Likely Outcomes",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "⚖️",
+      "summary": "Two outcomes does not mean 50-50. The counting rule needs every outcome to have the same chance.",
+      "body": "A coin and a die are symmetric, so each face really is as likely as any other and counting works. A bottle cap or a thumbtack is not symmetric, so there is no reason to think its two sides are equally likely and no way to work the split out from its shape. When outcomes are not known to be equally likely, the probability has to be measured instead."
+    },
+    {
+      "id": "experimental-probability",
+      "ccss": [
+        "7.SP.C.6"
+      ],
+      "title": "Experimental Probability",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "📊",
+      "summary": "How often it actually happened, divided by how many times you tried.",
+      "body": "When you cannot count equally likely outcomes, you run trials and measure. This is not a weaker version of the real thing: for an object nobody designed, it is how the probability gets known at all. More trials give a steadier estimate."
+    },
+    {
+      "id": "expected-frequency",
+      "ccss": [
+        "7.SP.C.6"
+      ],
+      "title": "Expected Frequency",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🔢",
+      "summary": "Probability times the number of tries tells you roughly how many to expect.",
+      "body": "If something has probability 0.15 and you try it 200 times, expect about 30. It is a centre, not a promise: the real count lands near it and hardly ever on it, and how near depends on how many times you tried."
+    },
+    {
+      "id": "law-of-large-numbers",
+      "ccss": [
+        "7.SP.C.6"
+      ],
+      "title": "Law of Large Numbers",
+      "category": "math",
+      "level": "advanced",
+      "icon": "📈",
+      "summary": "More trials do not make randomness go away. They make it stop mattering.",
+      "body": "Run the same experiment twice and you get two different answers, even though nothing changed. As the number of trials grows the raw count usually strays further from the expected number, while the percentage strays less and less. That is why a small experiment can fool you and a large one usually cannot."
+    },
+    {
+      "id": "evaluating-claims",
+      "ccss": [
+        "7.SP.C.7b"
+      ],
+      "title": "Judging a Claim with Data",
+      "category": "math",
+      "level": "advanced",
+      "icon": "🔍",
+      "summary": "Compare what a claim predicts with what actually happened, against how big an ordinary miss is.",
+      "body": "Measure how much a truthful model wobbles, then ask whether somebody else's result misses by that much or by far more. Evidence can show that data do not support a claim; it cannot prove somebody lied. How much evidence you have is part of the answer, not a detail."
+    },
+    {
+      "id": "independence",
+      "ccss": [
+        "7.SP.C.5"
+      ],
+      "title": "Independent Events",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🪙",
+      "summary": "A coin has no memory. Earlier results do not change the next one.",
+      "body": "Six heads in a row does not make a tail due. Each toss is its own trial and knows nothing about the ones before it. Confusing the law of large numbers with a self-correcting force is the gambler's fallacy: later results do not compensate for earlier ones, they simply outnumber them."
+    },
+    {
+      "id": "rate-of-change",
+      "ccss": [
+        "8.F.B.4"
+      ],
+      "title": "Rate of Change",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "📊",
+      "summary": "How much y changes every time x goes up by 1, the same amount every single time.",
+      "body": "How much y changes every time x goes up by 1 — the same amount every single time.\n\nRead it straight off a table: pick two rows next to each other and subtract. If the change is the same between every pair of rows, the relationship is **linear**, and that constant change is its rate.\n\nUnits matter: **$2 per month** is a rate. $2 on its own is just a number.\n\n## In Two Plans\nYou found Plan A's rate yourself on the first board: every month you tapped, the cost climbed by exactly $2. Later you computed a rate from just two receipts: (52 − 28) ÷ (6 − 2) = **$6 per month**.\n\n## See it everywhere\n- 🚗 60 km every hour\n- 📱 5% battery lost every hour of video\n- 💧 A pool filling 40 litres every minute\n\n## Watch out\nThe one-time starting fee is NOT a rate. $10 happens once; $2 happens every month. If a number does not repeat per step, it is a starting value, not a rate."
+    },
+    {
+      "id": "slope",
+      "ccss": [
+        "8.EE.B.5",
+        "8.EE.B.6"
+      ],
+      "title": "Slope",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "📐",
+      "summary": "Rise over run: how fast a line climbs, the same from any pair of points.",
+      "body": "Rise over run: how fast a line climbs, the same from any pair of points. On a graph, the rate of change gets a new name — **slope** — and a letter: **m**.\n\nm = change in y ÷ change in x. Pick any two points: the **rise** is how much y changes between them, the **run** is how much x changes.\n\n## In Two Plans\nYou stretched slope triangles on Plan A's line: wide ones, narrow ones. Every one gave the same ratio — rise 2, run 1 — because all the triangles on one line are scaled copies of each other. That is why slope belongs to the **line**, not to the points you happened to pick.\n\n## See it everywhere\n- 🛗 A ramp that rises 1 m over every 12 m of floor\n- 🏔️ A trail climbing 300 m per kilometre\n- 💸 A gift card **losing** $5 per week — slope can be negative\n\n## Watch out\n**Higher is not steeper.** A line can sit higher on the graph and still have the smaller slope. Position comes from the intercept; steepness comes from m. Compare triangles, not heights."
+    },
+    {
+      "id": "y-intercept",
+      "ccss": [
+        "8.F.A.3",
+        "8.F.B.4"
+      ],
+      "title": "Y-Intercept",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🏁",
+      "summary": "Where the line crosses the y-axis: the value when x = 0.",
+      "body": "Where the line crosses the y-axis: the value of y when **x = 0**. In an equation it is the letter **b**.\n\nIn a story it is the starting amount — the cost before any time passes, the balance before any work is done.\n\n## In Two Plans\nPlan A crosses the y-axis at (0, 10): the $10 starting fee is the y-intercept. On the board, the ● start handle drives b — it slides the whole line up or down **without tilting it**. That is the $10 fee's whole power: it moves where the line starts, and nothing else.\n\n## See it everywhere\n- 🏋️ A gym's one-time joining fee\n- 🎁 The $50 a gift card starts with\n- 🚕 A taxi's base fare before the first kilometre\n\n## Watch out\nm and b never do each other's jobs. Dragging ● start cannot make a line steeper, and dragging ▲ tilt cannot move where it starts. If a question asks about steepness, b is never the answer."
+    },
+    {
+      "id": "linear-relationship",
+      "ccss": [
+        "8.F.A.3"
+      ],
+      "title": "Linear Relationships",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "📈",
+      "summary": "A steady rate plus a starting value: y = mx + b.",
+      "body": "A steady rate plus a starting value. Every straight line has the same shape of rule:\n\n**y = mx + b**\n\n- **m** is the slope: the constant rate of change\n- **b** is the y-intercept: the value at x = 0\n- **x** is the input (months, weeks, hours); **y** is the output\n\nTwo numbers describe the whole relationship. Put them in their places and the equation predicts every point on the line.\n\n## In Two Plans\nYou built y = 2x + 10 from Plan A's two numbers, then rebuilt the line into Plan B's y = 4x + 2 by dragging: ▲ tilt set m, ● start set b. Testing both equations at month 1 and month 10 settled which plan Ria should take.\n\n## See it everywhere\n- 📱 cost = 4 × months + 2\n- 💰 savings = 6 × months + 16\n- 🎁 balance = 50 − 5 × weeks (m can be negative)\n\n## Watch out\nAlways check a model against a known point. y = 6x + 16 earned trust because 6(2) + 16 = 28 and 6(6) + 16 = 52 — both receipts agree. An equation that fails one known point is the wrong equation."
+    },
+    {
+      "id": "multiple-representations",
+      "ccss": [
+        "8.F.A.2"
+      ],
+      "title": "Multiple Representations",
+      "category": "math",
+      "level": "intermediate",
+      "icon": "🔀",
+      "summary": "One relationship, four faces: a story, a table, a graph and an equation.",
+      "body": "One linear relationship can be shown four ways: a **story** in words, a **table** of values, a **graph**, and an **equation**. Same relationship, four representations.\n\nMatching them is a check, not a guess: the **rates must agree** and the **starting values must agree**. If either fails, the representations belong to different relationships.\n\n## In Two Plans\nOn the matcher board you took one story — \"Ana saves $4 first, then $3 every week\" — and found its table, its graph and its equation among lookalikes. The traps were real: a table with the right start but wrong jumps, an equation with the two numbers swapped (y = 4x + 3 instead of y = 3x + 4).\n\n## See it everywhere\n- 📊 A table's equal jumps ARE the graph's slope\n- 📈 A graph's y-axis crossing IS the equation's b\n- 🗣️ \"starts with… then per week…\" IS m and b in words\n\n## Watch out\nSwapped numbers are the classic trap. y = 3x + 4 and y = 4x + 3 use the same digits and describe different lines. Always ask: which number **repeats** (that is m), and which happens **once** (that is b)?"
+    }
+  ]
 }
