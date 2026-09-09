@@ -101,6 +101,40 @@ const FLOP_PAIR: Example[] = [
     `${misses.length} miss(es), all with a nearestId: ${misses.every((m) => !!m.nearestId)}`);
 }
 
+// STARS. The 3-star bar has to separate a strong run from a scraped one, so
+// the harness proves WHICH signals can carry it on this lesson.
+//
+// (a) The L1 tray cannot: every dataset a child can actually build out of the
+// crate aces it, so a `star3.trayMin` here would be a ribbon, not a bar. If
+// this ever starts failing, the tray got harder and a score bar becomes fair
+// game — but until then L1 rates the READ and the REPAIR instead.
+{
+  const starsOnly = crate.filter((e) => e.classId === "star");
+  const heartsOnly = crate.filter((e) => e.classId === "heart");
+  const sizes = [1, 2, 3, 4, 5, 6, 7, 8];
+  const scores = sizes.map((n) => scoreTray([...starsOnly.slice(0, n), ...heartsOnly.slice(0, n)], CLASSES, tray, K1).right);
+  check("L1 tray does not discriminate (so stars rate the read, not the score)",
+    scores.every((r) => r === tray.length),
+    `${sizes.map((n, i) => `${n}+${n}:${scores[i]}/${tray.length}`).join(" ")}`);
+}
+
+// (b) The draw-your-own 3-star (keepScore: after >= before) must be REACHABLE
+// with real child input. Stand-in for a messy 8-year-old hand: the crate
+// doodles under heavy rotation/scale/jitter — a proxy, not ground truth, but
+// a harsher one than a careful copy. Adding four of those to the full model
+// must not knock the tray down.
+{
+  const messy: Example[] = ["star", "heart"].flatMap((cls, ci) =>
+    [0, 1].map((j) => {
+      const src = PACKS["blip-l1-crate"].cards.filter((c) => c.classId === cls)[j];
+      return makeExample(`kid-${cls}-${j}`, rasterize(vary(src.doodle, 4400 + ci * 17 + j, { rot: 1.1, scale: [0.5, 0.62], jitter: 0.07 })), cls);
+    }));
+  const before = scoreTray(crate, CLASSES, tray, K1);
+  const after = scoreTray([...crate, ...messy], CLASSES, tray, K1);
+  check("L1 draw-your-own 3-star reachable", after.right >= before.right,
+    `before ${before.right}/${before.total} -> after ${after.right}/${after.total} with 4 messy kid-style cards`);
+}
+
 // Sanity: the engine is deterministic — same input, same verdict, twice.
 {
   const probe = rasterize(vary(PACKS["blip-l1-tray"].cards[0].doodle, 1));

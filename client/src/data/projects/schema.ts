@@ -960,6 +960,26 @@ const TrainerConfig = z
       trayMin: z.number().int().positive().max(24).optional(),
       requireFailFirst: z.boolean().optional(),
       readWall: z.boolean().optional(),
+      /** The EXCELLENCE bar, above the pass gates. Meeting every required gate
+       *  is a pass (2★); also meeting EVERY criterion named here is 3★. Unlike
+       *  the blocks path, which BLOCKS a 2★ because forcing is the whole point
+       *  there (AppLabPanel.tsx:664), a trainer step's required gates already
+       *  did the forcing — so 2★ passes here and 3★ is headroom.
+       *  Name only what actually separates a strong run from a scraped one ON
+       *  THIS STEP. A bar nearly everyone clears is a participation ribbon
+       *  wearing a star: L1's tray, for instance, scores 6/6 on every dataset
+       *  a child can build (scripts/eval-trainer.ts), so `trayMin` would be
+       *  meaningless there and the read/repair criteria carry the rating. */
+      star3: z.object({
+        /** score bar — only where the tray genuinely discriminates */
+        trayMin: z.number().int().positive().max(24).optional(),
+        /** found the least-sure card with the FIRST tap, not by guessing */
+        wallFirstTry: z.boolean().optional(),
+        /** removed the junk and nothing else — debugging, not deleting */
+        noExtraRemovals: z.boolean().optional(),
+        /** their own examples held the score up (after >= before) */
+        keepScore: z.boolean().optional(),
+      }).strict().optional(),
       beforeAfter: z.boolean().optional(),
       drawnPerClass: z.number().int().positive().max(10).optional(),
       cleanupTagged: z.boolean().optional(),

@@ -39,6 +39,9 @@ export type TrainerGates = {
   trayMin?: number;
   /** the child must FIRST experience a failing tray (the flop step) */
   requireFailFirst?: boolean;
+  /** The excellence bar above the pass gates — see schema.ts. Every named
+   *  criterion must be met for 3★; naming none means the step is pass-only. */
+  star3?: { trayMin?: number; wallFirstTry?: boolean; noExtraRemovals?: boolean; keepScore?: boolean };
   /** The child must READ the wall, not just beat a score: after a run they
    *  pick the card their Blip was least sure about. A score gate alone lets
    *  them hit 6/6 without ever looking at a confidence bar. */
@@ -193,7 +196,10 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
 
 type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array; nearestId?: string };
 
-function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onStartOver?: () => void }) {
+/** Exported for the local preview harness (client/src/preview-trainer.tsx),
+ *  which mounts the bench directly with an authored stageConfig so every gate
+ *  and star path can be exercised without walking eight steps first. */
+export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onStartOver?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -235,6 +241,11 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
   const [trayHistory, setTrayHistory] = useState<number[]>([]);
   // readWall: which tray card the child says it was least sure about.
   const [wallPick, setWallPick] = useState<string | null>(null);
+  // What separates a read from a guess, and a repair from a purge. Counted,
+  // never inferred — the 3★ criteria below are only honest if they measure
+  // what the child actually did.
+  const [wallMisses, setWallMisses] = useState(0);
+  const [extraRemovals, setExtraRemovals] = useState(0);
   // beforeAfter: how many tray runs had happened when they added their FIRST
   // own card. Needed to prove the comparison actually happened in that order.
   const [firstDrawAtRun, setFirstDrawAtRun] = useState<number | null>(null);
@@ -323,7 +334,11 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
   };
 
   const removeExample = (id: string) => {
-    setExamples((xs) => xs.filter((e) => e.id !== id));
+    setExamples((xs) => {
+      const gone = xs.find((e) => e.id === id);
+      if (gone && !gone.tag) setExtraRemovals((n) => n + 1);
+      return xs.filter((e) => e.id !== id);
+    });
     setSelectedId(null);
   };
 
@@ -453,6 +468,25 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
   }
   if (gates.finishRound) gateRows.push({ label: beltDone ? `Shift done: ${beltScore}/${beltCards.length} sorted right` : `Run the shift: ${beltIdx}/${beltCards.length}`, ok: beltDone });
   const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
+  // Every other activity in the product rates the child's work
+  // (LevelCompleteSplash.tsx:152 draws 3 gold for the smart way, else 2 and a
+  // nudge). This stage deliberately has no splash — it buries the result the
+  // child just made — so the stars go on the in-place strip instead. Pass is
+  // 2★ because the required gates already did the forcing; 3★ is headroom.
+  //
+  // Each criterion measures the SMART WAY on its own step, in the maze's
+  // sense: read the bars instead of guessing, repair instead of purge, make
+  // your own cards earn their place. Missing one is still a pass.
+  const s3 = gates.star3;
+  const beforeScore = firstDrawAtRun !== null && firstDrawAtRun >= 1 ? trayHistory[firstDrawAtRun - 1] : null;
+  const afterScore = trayHistory.length ? trayHistory[trayHistory.length - 1] : null;
+  const starMisses: string[] = [];
+  if (s3?.trayMin && (trayBest ?? 0) < s3.trayMin) starMisses.push(`get ${s3.trayMin} of ${tray?.cards.length ?? 6} right`);
+  if (s3?.wallFirstTry && wallMisses > 0) starMisses.push("find the least-sure card first try");
+  if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push("take out ONLY the junk card");
+  if (s3?.keepScore && beforeScore !== null && afterScore !== null && afterScore < beforeScore) starMisses.push("keep the score up with your own cards");
+  const stars = !allOk ? 0 : starMisses.length === 0 ? 3 : 2;
+  const starNudge = stars === 2 ? `Three stars next time: ${starMisses[0]}.` : undefined;
   // Say what they actually achieved, in their Blip's terms — never a generic
   // "complete!". The number here is the real tray score, same as the wall.
   const successLine = tray && trayBest != null
@@ -504,7 +538,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
         </div>
         {beltDone ? (
           <div style={{ width: "min(560px, 92%)" }}>
-            <SuccessStrip line={`Shift complete! ${name} sorted ${beltScore} of ${beltCards.length} right.`} onAdvance={onAdvance} />
+            <SuccessStrip line={`Shift complete! ${name} sorted ${beltScore} of ${beltCards.length} right.`} onAdvance={onAdvance} stars={stars} />
           </div>
         ) : (
           <button
@@ -795,8 +829,12 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
                 <div className="flex items-center gap-2">
-                  {trayHistory.length > 0 && (
-                    <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>tries: {trayHistory.join(" → ")}</span>
+                  {/* These are SCORES, not a count of attempts — "tries: 6"
+                      read as six tries. It only earns its space once there is
+                      a second run to compare against; before that the big
+                      number beside the tray already says it. */}
+                  {trayHistory.length > 1 && (
+                    <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>right each run: {trayHistory.join(" → ")}</span>
                   )}
                   <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "8px 18px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
                     {runningTray ? "Testing…" : "Run the tray →"}
@@ -832,7 +870,10 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
                         aria-label={`tray card, ${matchWord(r.confidence)}`}
                         onClick={() => {
                           setWallPick(r.cardId);
-                          setNote(r.cardId === leastSureId ? null : "Not that one. Look at the % under each card, the smallest wins.");
+                          if (r.cardId !== leastSureId) setWallMisses((n) => n + 1);
+                          // No percentages: percent is a Grade 6 idea and this
+                          // wall speaks in words, so the hint must too.
+                          setNote(r.cardId === leastSureId ? null : `Not that one. Find the card ${name} was NOT CLOSE on.`);
                         }}
                       >{tile}</button>
                     ) : <div key={r.cardId}>{tile}</div>;
@@ -906,7 +947,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
             </div>
           )}
 
-          {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} />}
+          {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} />}
         </div>
       </div>
 
@@ -919,14 +960,20 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { co
  *  verdicts, confidence bars, score) stays fully readable behind nothing at
  *  all, and this strip both congratulates and carries them forward. The rail's
  *  CTA is the same action in the place every other lesson puts it. */
-function SuccessStrip({ line, onAdvance }: { line: string; onAdvance?: () => void }) {
+function SuccessStrip({ line, onAdvance, stars = 3, nudge }: { line: string; onAdvance?: () => void; stars?: number; nudge?: string }) {
   return (
     <div
       className="rounded-xl px-3 py-2.5 flex items-center gap-3 flex-wrap"
       style={{ background: "#eefaf0", border: "1.5px solid #b7e0c0", animation: "trainer-rise 220ms ease both" }}
     >
       <style>{"@keyframes trainer-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}"}</style>
-      <span className="text-[14px] font-extrabold" style={{ color: "#1c7c3c" }}>🎉 {line}</span>
+      <span className="flex items-center gap-0.5" aria-label={`${stars} of 3 stars`}>
+        {[0, 1, 2].map((i) => (
+          <span key={i} style={{ fontSize: 17, filter: i < stars ? "none" : "grayscale(1)", opacity: i < stars ? 1 : 0.35 }}>⭐</span>
+        ))}
+      </span>
+      <span className="text-[14px] font-extrabold" style={{ color: "#1c7c3c" }}>{line}</span>
+      {nudge && <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>{nudge}</span>}
       {onAdvance && (
         <button
           type="button"

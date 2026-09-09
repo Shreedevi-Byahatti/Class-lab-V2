@@ -14,6 +14,7 @@ import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
 import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
+import { BLIP_L1_SLIDES, BLIP_L1_CONCEPT_CHIPS } from "./blip-l1-hatch-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
@@ -240,6 +241,15 @@ const PROB: Onboarding = {
   ctaLabel: "Make the call 🪙",
 };
 
+const BLIP_L1: Onboarding = {
+  slides: BLIP_L1_SLIDES,
+  chips: BLIP_L1_CONCEPT_CHIPS,
+  titleEmoji: "📦",
+  kicker: "Meet a machine that cannot be told what to do",
+  storyLabel: "The Hatch",
+  ctaLabel: "Open the crate 📦",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "maya-tower-crew") return TOWER;
@@ -264,5 +274,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "planner-app") return PLANNER;
   if (projectId === "probability-claims-g7") return PROB;
+  if (projectId === "blip-l1-hatch") return BLIP_L1;
   return null;
 }

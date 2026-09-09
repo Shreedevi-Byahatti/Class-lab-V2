@@ -369,7 +369,10 @@
         "allowDraw": false,
         "gates": {
           "trayMin": 6,
-          "readWall": true
+          "readWall": true,
+          "star3": {
+            "wallFirstTry": true
+          }
         }
       },
       "theory": {
@@ -464,7 +467,10 @@
         "gates": {
           "drawnPerClass": 2,
           "trayMin": 5,
-          "beforeAfter": true
+          "beforeAfter": true,
+          "star3": {
+            "keepScore": true
+          }
         }
       },
       "theory": {
@@ -667,7 +673,10 @@
         "allowDraw": false,
         "gates": {
           "cleanupTagged": true,
-          "trayMin": 6
+          "trayMin": 6,
+          "star3": {
+            "noExtraRemovals": true
+          }
         }
       },
       "theory": {
