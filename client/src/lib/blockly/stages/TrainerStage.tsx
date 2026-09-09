@@ -70,6 +70,12 @@ export type TrainerConfig = {
   /** nearest-memory count; L1 teaches k=1 ("closest memory wins") */
   k?: number;
   allowDraw?: boolean;
+  /** Injected by resolveTrainerConfig, never authored: the step's authored
+   *  `hints`. L1 shipped 12 of these across 6 steps and NONE of them were
+   *  reachable — the bench has no toolbar, and the blocks toolbar that owns
+   *  the 💡 button (AppLabPanel.tsx:1094) is not what a trainer lesson
+   *  mounts. Authored help a child cannot open is worse than none. */
+  hints?: string[];
   /** Injected by resolveTrainerConfig, never authored: this step's own
    *  instruction. The bench has to say what THIS step wants; the generic
    *  feed/train/test loop is not a task. */
@@ -187,7 +193,7 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
 
 type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array; nearestId?: string };
 
-function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void }) {
+function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onStartOver?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -466,7 +472,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
   if (config.mode === "game") {
     return (
       <div className="w-full h-full flex flex-col items-center gap-3 px-6 py-3 overflow-y-auto thin-scroll" style={{ background: "#f3f0fb" }}>
-        <div className="w-full" style={{ maxWidth: 760 }}><TaskStrip goal={config.goal} rows={gateRows} /></div>
+        <div className="w-full" style={{ maxWidth: 760 }}><TaskStrip goal={config.goal} rows={gateRows} hints={config.hints} onStartOver={onStartOver} /></div>
         <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-5">
         {/* Say it out loud when the model on this belt was partly built by the
             child. Carrying their cards silently is the same as not carrying
@@ -595,7 +601,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
           "radial-gradient(120% 90% at 50% 96%, rgba(136,57,239,.34) 0%, rgba(136,57,239,0) 64%)," +
           "linear-gradient(180deg,#2b2247 0%,#241d3a 100%)",
       }}>
-      <TaskStrip goal={config.goal} rows={gateRows} />
+      <TaskStrip goal={config.goal} rows={gateRows} hints={config.hints} onStartOver={onStartOver} />
 
           {/* The lever, across. It was a narrow 244px column with the button
               stacked under the face; laid out as a strip the Blip, the state
@@ -946,7 +952,13 @@ function SuccessStrip({ line, onAdvance }: { line: string; onAdvance?: () => voi
  *  the middle of the screen is not reading. And the gate list, the one place
  *  the bench states a goal, sat 881px down: measured at 1330x760 and 1330x620
  *  it is below the fold, so on a laptop it is simply never seen. */
-function TaskStrip({ goal, rows }: { goal?: string; rows: { label: string; ok: boolean }[] }) {
+function TaskStrip({ goal, rows, hints, onStartOver }: {
+  goal?: string;
+  rows: { label: string; ok: boolean }[];
+  hints?: string[];
+  onStartOver?: () => void;
+}) {
+  const [helpOpen, setHelpOpen] = useState(false);
   const left = rows.filter((r) => !r.ok).length;
   if (!goal && !rows.length) return null;
   return (
@@ -957,7 +969,37 @@ function TaskStrip({ goal, rows }: { goal?: string; rows: { label: string; ok: b
       {goal && (
         <div className="flex items-start gap-2">
           <span aria-hidden style={{ fontSize: 15, lineHeight: 1.3 }}>🎯</span>
-          <span className="text-[14px] font-extrabold" style={{ color: "#38324f", lineHeight: 1.4 }}>{goal}</span>
+          <span className="text-[14px] font-extrabold flex-1" style={{ color: "#38324f", lineHeight: 1.4 }}>{goal}</span>
+          {/* The two controls every sibling stage gives a child and this one
+              did not: help, and a way back. CandyStage.tsx:1092 puts ↺ right
+              in the scene; the blocks toolbar carries 💡 and ↺ together
+              (AppLabPanel.tsx:1077, :1094). A bench with no way back is also
+              the last place a child can get stuck. */}
+          {!!hints?.length && (
+            <button
+              type="button"
+              onClick={() => setHelpOpen((o) => !o)}
+              className="press-bounce rounded-full text-[12px] font-extrabold shrink-0"
+              aria-expanded={helpOpen}
+              style={{ padding: "5px 11px", background: helpOpen ? "#8839ef" : "#f3ecff", color: helpOpen ? "#fff" : "#8839ef", border: "1px solid #ddc9f6" }}
+            >💡 Stuck?</button>
+          )}
+          {onStartOver && (
+            <button
+              type="button"
+              onClick={onStartOver}
+              title="Start this bench over"
+              className="press-bounce rounded-full text-[13px] font-black shrink-0"
+              style={{ width: 30, height: 30, background: "#f0edf9", color: "#6f688c", border: "1px solid #e2dbf2" }}
+            >↺</button>
+          )}
+        </div>
+      )}
+      {helpOpen && !!hints?.length && (
+        <div className="rounded-xl px-3 py-2 flex flex-col gap-1" style={{ background: "#faf6ff", border: "1px solid #e6d9fa" }}>
+          {hints.map((h, i) => (
+            <span key={i} className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>💡 {h}</span>
+          ))}
         </div>
       )}
       {rows.length > 0 && (
@@ -993,10 +1035,12 @@ export function resolveTrainerConfig(
   characterSheet: Record<string, string> | undefined,
   saved?: { classId: string; b64: string }[],
   goal?: string,
+  hints?: string[],
 ): TrainerConfig {
   const named = (characterSheet?.blipName ?? "").trim();
   let out: TrainerConfig = named ? { ...config, blipName: named } : config;
   if (goal) out = { ...out, goal };
+  if (hints?.length) out = { ...out, hints };
   if (!config?.carryDrawings || !saved?.length) return out;
   return { ...out, carriedDrawings: saved.map((d) => ({ classId: d.classId, pixels: unpackPixels(d.b64) })) };
 }
@@ -1042,7 +1086,7 @@ export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; on
     );
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} />
+        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onStartOver={reset} />
       </div>
     );
   },

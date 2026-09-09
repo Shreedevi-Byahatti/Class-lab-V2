@@ -1717,7 +1717,7 @@ export function ProjectWorkspacePage() {
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
-            config={resolveTrainerConfig(mathBoardTask?.stageConfig as unknown as TrainerConfig, project?.characterSheet, project?.aiStudioDrawings, mathBoardTask?.instructions)}
+            config={resolveTrainerConfig(mathBoardTask?.stageConfig as unknown as TrainerConfig, project?.characterSheet, project?.aiStudioDrawings, mathBoardTask?.instructions, mathBoardTask?.hints)}
             onDrawing={(classId, pixels) => addAiStudioDrawing(projectId, classId, packPixels(pixels))}
             onWin={handleMazeWin}
             onAdvance={() => {
