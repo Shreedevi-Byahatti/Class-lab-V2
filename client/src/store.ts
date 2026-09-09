@@ -108,6 +108,13 @@ export type ProjectStateLocal = {
    *  AI prompts + starter code so the artifact is genuinely THEIRS. Persists
    *  locally (partialize) + in the server jsonb blob. */
   characterSheet?: Record<string, string>;
+  /** AI Studio: the doodles this child drew and labelled on the training bench,
+   *  so a later step can put THEIR cards back in the buckets instead of a fresh
+   *  authored set. Each is a 32x32 greyscale grid quantised to one byte per
+   *  pixel and base64'd (~1.4KB each) — small enough to ride in the same jsonb
+   *  blob as the rest of the project state. Persisted locally (partialize) and
+   *  in the server blob, same as characterSheet. */
+  aiStudioDrawings?: { classId: string; b64: string }[];
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -312,6 +319,8 @@ export type StoreState = {
   setNotes(projectId: string, taskId: string, notes: string): void;
   /** Set one Character Sheet field (e.g. hero name) for a project. */
   setCharacterField(projectId: string, key: string, value: string): void;
+  /** Keep one doodle the child drew and labelled on the AI Studio bench. */
+  addAiStudioDrawing(projectId: string, classId: string, b64: string): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -1023,6 +1032,15 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      addAiStudioDrawing: (projectId, classId, b64) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          // Capped: a child can draw all lesson, and this rides in the project
+          // blob. The newest 24 are plenty to seed a later bench.
+          const next = [...(p.aiStudioDrawings ?? []), { classId, b64 }].slice(-24);
+          return { projects: { ...s.projects, [projectId]: { ...p, aiStudioDrawings: next } } };
+        }),
+
       setCharacterField: (projectId, key, value) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1415,6 +1433,7 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+                  aiStudioDrawings: local?.aiStudioDrawings ?? serverState.aiStudioDrawings,
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1445,6 +1464,7 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+                  aiStudioDrawings: local?.aiStudioDrawings ?? serverState.aiStudioDrawings,
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1505,6 +1525,7 @@ export const useStore = create<StoreState>()(
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+              aiStudioDrawings: local?.aiStudioDrawings ?? serverState.aiStudioDrawings,
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),

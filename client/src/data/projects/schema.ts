@@ -949,6 +949,10 @@ const TrainerConfig = z
     /** nearest-memory count. L1 teaches k=1: "closest memory wins". */
     k: z.number().int().positive().max(9).optional(),
     allowDraw: z.boolean().optional(),
+    /** Bring the drawings this child made on an EARLIER step of the lesson into
+     *  this bench's buckets. The module's promise is that the Blip is theirs;
+     *  a step that carries nothing forward hands them a stranger's model. */
+    carryDrawings: z.boolean().optional(),
     inkThreshold: z.number().positive().max(0.2).optional(),
     blipName: z.string().optional(),
     gates: z.object({

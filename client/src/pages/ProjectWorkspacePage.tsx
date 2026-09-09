@@ -21,7 +21,7 @@ import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerSta
 import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
-import { TrainerStage, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
+import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -160,6 +160,7 @@ export function ProjectWorkspacePage() {
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
+  const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
   const canAfford = useStore((s) => s.canAfford);
 
@@ -1626,7 +1627,16 @@ export function ProjectWorkspacePage() {
           // On a teach step, "Let's try!" means "done reading" → mark it + go to
           // the next step (no Blockly puzzle to try). On a puzzle step, go build.
           const t = lesson.tasks.find((x) => x.id === project?.currentTaskId);
-          if (t?.stageType === "teach") {
+          // A teach step can still carry a TOOL action. The Character Sheet is
+          // the one that matters here: The Hatch tells the child to name their
+          // Blip on step 1, and without this the finish button just marked the
+          // step done and moved on, so the name was never captured and the
+          // whole module said "Your Blip" instead. The modal's onSaved does the
+          // complete + advance, so nothing is skipped. Only steps that opt in
+          // with cta.action take this path.
+          if (t?.stageType === "teach" && t.cta?.action === "character-sheet") {
+            handleTaskCta("character-sheet", t);
+          } else if (t?.stageType === "teach") {
             stopTimer(projectId, t.id);
             markTaskComplete(projectId, t.id);
             const idx = lesson.tasks.findIndex((x) => x.id === t.id);
@@ -1707,7 +1717,8 @@ export function ProjectWorkspacePage() {
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
-            config={mathBoardTask?.stageConfig as unknown as TrainerConfig}
+            config={resolveTrainerConfig(mathBoardTask?.stageConfig as unknown as TrainerConfig, project?.characterSheet, project?.aiStudioDrawings)}
+            onDrawing={(classId, pixels) => addAiStudioDrawing(projectId, classId, packPixels(pixels))}
             onWin={handleMazeWin}
             onAdvance={() => {
               // The board's own forward door (the rail CTA is the other one).
@@ -1810,7 +1821,9 @@ export function ProjectWorkspacePage() {
       ) : isTrainerStage ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🤖</div>
-          <div className="text-lg font-extrabold" style={{ color: "#38324f" }}>Your Blip is snoozing</div>
+          <div className="text-lg font-extrabold" style={{ color: "#38324f" }}>
+            {project?.characterSheet?.blipName ? `${project.characterSheet.blipName} is snoozing` : "Your Blip is snoozing"}
+          </div>
           <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
             Read the story on the left. When there's training to do, tap{" "}
             <b style={{ color: "#8839ef" }}>Train time! →</b> and the bench opens here.

@@ -656,7 +656,11 @@ export function SproutSidebar({
                   <div style={{ width: 46, height: 9, background: "#4a4370", borderRadius: 4, marginTop: 3 }} />
                 </div>
                 <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
-                  {cheering ? "Nice work, Trainer!" : jobsDone ? "Your Blip is learning" : "Your Blip is brand new"}
+                  {(() => {
+                    // The name the child gave it in step 1, if they gave one.
+                    const blip = (ps?.characterSheet?.blipName ?? "").trim() || "Your Blip";
+                    return cheering ? "Nice work, Trainer!" : jobsDone ? `${blip} is learning` : `${blip} is brand new`;
+                  })()}
                 </div>
                 {/* The Eye filling up, one pip per training job — the child's
                     progress toward this lesson's badge, always in view. */}

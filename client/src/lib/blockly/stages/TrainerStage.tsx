@@ -61,6 +61,10 @@ export type TrainerConfig = {
   /** nearest-memory count; L1 teaches k=1 ("closest memory wins") */
   k?: number;
   allowDraw?: boolean;
+  /** Authored: bring this child's OWN drawings from an earlier step in. */
+  carryDrawings?: boolean;
+  /** Injected by resolveTrainerConfig, never authored: the actual doodles. */
+  carriedDrawings?: { classId: string; pixels: Float32Array }[];
   inkThreshold?: number;
   gates?: TrainerGates;
   /** the Blip's display name fallback (the child's own name wins later) */
@@ -170,7 +174,7 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
 
 type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array };
 
-function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void }) {
+function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -189,6 +193,14 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
         const card = source?.cards.find((c) => c.id === id) ?? getPack("blip-l1-crate")?.cards.find((c) => c.id === id);
         if (card && !out.some((e) => e.id === card.id)) out.push(packExample(card));
       }
+    }
+    // The child's own cards from an earlier bench, labelled by them. They go in
+    // AFTER the authored seed so a step still has its set-piece data; these are
+    // additions, and a wonky one showing up in the results IS the lesson.
+    if (config.carryDrawings) {
+      (config.carriedDrawings ?? []).forEach((d, i) => {
+        out.push(makeExample(`carried-${i}`, d.classId, d.pixels, "draw"));
+      });
     }
     return out;
   });
@@ -273,6 +285,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
     playPaintSfx();
     const ex = makeExample(`draw-${classId}-${Date.now()}`, classId, px, "draw");
     setExamples((xs) => [...xs, ex]);
+    onDrawing?.(classId, px);
     setNote(null);
     clearCanvas();
   };
@@ -377,6 +390,7 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
   // train or test, so the crate re-opens rather than trapping them.
   const crateLocked = !!gates.requireFailFirst && trayHistory.length === 0 && examples.length > 0;
   const hasCrate = !!crate && crateLeft.length > 0;
+  const carriedCount = config.carryDrawings ? (config.carriedDrawings?.length ?? 0) : 0;
   const gateRows: { label: string; ok: boolean }[] = [];
   if (gates.minPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
   if (gates.drawnPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
@@ -409,6 +423,14 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
       <div className="w-full h-full flex flex-col items-center gap-4 px-6 py-3" style={{ background: "#f3f0fb" }}>
         {/* the belt centres in whatever height is left; the gates stay pinned */}
         <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-5">
+        {/* Say it out loud when the model on this belt was partly built by the
+            child. Carrying their cards silently is the same as not carrying
+            them: the point is that it is THEIR Blip doing the shift. */}
+        {carriedCount > 0 && (
+          <div className="rounded-full px-3.5 py-1.5 text-[12.5px] font-extrabold" style={{ background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6" }}>
+            ✍️ Sorting with {carriedCount} card{carriedCount === 1 ? "" : "s"} you drew
+          </div>
+        )}
         <div className="flex items-center gap-8">
           <BlipFace verdict={beltVerdict} classes={classes} trained={trained} thinking={false} happy={allOk} />
           <div className="flex flex-col items-center gap-2">
@@ -615,6 +637,10 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
             <div className="text-[12px] font-extrabold self-start px-0.5" style={{ color: "#38324f" }}>✍️ Draw your own</div>
             <canvas
               ref={canvasRef}
+              // The pad is the one canvas on this bench a child interacts with;
+              // every other one is a thumbnail. Naming it gives it an
+              // accessible name and makes it addressable.
+              aria-label="Draw a card"
               width={CANVAS}
               height={CANVAS}
               style={{ width: 210, height: 210, borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
@@ -702,9 +728,22 @@ function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onW
                   )}
                 </div>
               ) : (
-                <div className="h-full grid place-items-center text-center px-4">
-                  <span className="text-[12.5px] font-bold" style={{ color: "#9b93b5" }}>
-                    {trained ? "Tap Run the tray to test your Blip on cards it has never seen." : "Train your Blip first, then test it here."}
+                /* Not an empty box with a sentence in it. The tray's cards are
+                 * shown face-up but dimmed BEFORE the run, so "cards it has
+                 * never seen" is a thing the child can look at rather than a
+                 * claim — and the panel that was ~500px of nothing now previews
+                 * the test it is about to run. */
+                <div className="h-full flex flex-col items-center justify-center gap-3 px-4 text-center">
+                  <div className="flex flex-wrap items-center justify-center gap-2" style={{ maxWidth: 420 }}>
+                    {tray.cards.map((c) => (
+                      <div key={c.id} style={{ opacity: 0.4, filter: "grayscale(1)" }}>
+                        <PixelThumb pixels={rasterize(c.doodle)} size={46} ring="#e6e0f4" />
+                      </div>
+                    ))}
+                  </div>
+                  <span className="text-[12.5px] font-bold" style={{ color: "#9b93b5", maxWidth: 340, lineHeight: 1.45 }}>
+                    {tray.cards.length} cards {name} has never seen.{" "}
+                    {trained ? "Run the tray and watch what it does with them." : "Train it first, then run the tray."}
                   </span>
                 </div>
               )}
@@ -760,10 +799,46 @@ function GateChecklist({ rows }: { rows: { label: string; ok: boolean }[] }) {
   );
 }
 
+/** The child names their Blip in step 1 (a `character-sheet` CTA writes
+ *  `blipName`), and it has to be that name on the bench, in the tray line and
+ *  in the rail for the rest of the module — "your Blip" for 45 minutes is the
+ *  ownership the whole world is built on, dropped. Same shape as
+ *  resolveStrikerConfig (shootoutSim.ts:207): the sheet decides, the stage
+ *  stays a pure function of its config. */
+export function resolveTrainerConfig(
+  config: TrainerConfig,
+  characterSheet: Record<string, string> | undefined,
+  saved?: { classId: string; b64: string }[],
+): TrainerConfig {
+  const named = (characterSheet?.blipName ?? "").trim();
+  const out: TrainerConfig = named ? { ...config, blipName: named } : config;
+  if (!config?.carryDrawings || !saved?.length) return out;
+  return { ...out, carriedDrawings: saved.map((d) => ({ classId: d.classId, pixels: unpackPixels(d.b64) })) };
+}
+
+/* ── the child's doodles, small enough to keep ──────────────────────────────
+ * A 32x32 grid of floats is 4KB raw; one byte per pixel, base64'd, is ~1.4KB
+ * and rides in the same project blob as everything else. The loss is invisible
+ * to a cosine k-NN over a blurred grid — verified by eval:trainer, which runs
+ * the real engine over the same encoder. */
+export function packPixels(px: Float32Array): string {
+  const bytes = new Uint8Array(px.length);
+  for (let i = 0; i < px.length; i++) bytes[i] = Math.max(0, Math.min(255, Math.round(px[i] * 255)));
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+export function unpackPixels(b64: string): Float32Array {
+  const bin = atob(b64);
+  const out = new Float32Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) / 255;
+  return out;
+}
+
 /* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
 
-export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void }>(
-  function TrainerStage({ config, onWin, onAdvance }, ref) {
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void }>(
+  function TrainerStage({ config, onWin, onAdvance, onDrawing }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
     const solve = useCallback(() => {
@@ -782,7 +857,7 @@ export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; on
     );
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} />
+        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} />
       </div>
     );
   },

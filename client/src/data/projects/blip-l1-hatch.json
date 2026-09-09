@@ -33,7 +33,7 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Read the story, then tap Next.",
+      "instructions": "Read the story, then give your Blip a name.",
       "stageType": "teach",
       "theory": {
         "title": "The Crate",
@@ -54,6 +54,20 @@
             "caption": "It knows **nothing** yet. Name it.",
             "image": "/tiny/blip/blip-asleep.jpg",
             "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
+          }
+        ]
+      },
+      "cta": {
+        "action": "character-sheet",
+        "label": "Name my Blip",
+        "kicker": "It is yours",
+        "title": "Name your Blip 🤖",
+        "fields": [
+          {
+            "key": "blipName",
+            "label": "What will you call it?",
+            "placeholder": "Pixel, Bolt, Noodle…",
+            "maxLength": 14
           }
         ]
       }
@@ -606,7 +620,8 @@
         "allowDraw": false,
         "gates": {
           "finishRound": true
-        }
+        },
+        "carryDrawings": true
       },
       "theory": {
         "title": "First Shift",
