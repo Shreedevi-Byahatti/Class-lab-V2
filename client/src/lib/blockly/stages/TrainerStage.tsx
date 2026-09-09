@@ -106,12 +106,19 @@ function PixelThumb({ pixels, size = 44, ring }: { pixels: Float32Array; size?: 
   );
 }
 
-/** The Blip: a friendly bot head whose projector eyes show what it thinks. */
-function BlipFace({ verdict, classes, trained, thinking }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean }) {
+/** The Blip: a friendly bot head whose projector eyes show what it thinks.
+ *  `happy` is the completion reaction — on this board the creature reacting IS
+ *  the celebration, which is why the step needs no full-screen splash. */
+function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean }) {
   const guess = verdict ? classes.find((c) => c.id === verdict.classId) : null;
-  const eye = !trained ? "…" : thinking ? "◌" : guess?.emoji ?? "?";
+  const eye = happy ? "^" : !trained ? "…" : thinking ? "◌" : guess?.emoji ?? "?";
   return (
-    <div className="flex flex-col items-center" aria-label={trained ? `The Blip guesses ${guess?.label ?? "nothing yet"}` : "The Blip is untrained"}>
+    <div
+      className="flex flex-col items-center"
+      style={happy ? { animation: "blip-cheer 620ms ease-in-out 2" } : undefined}
+      aria-label={happy ? "Your Blip is happy" : trained ? `The Blip guesses ${guess?.label ?? "nothing yet"}` : "The Blip is untrained"}
+    >
+      <style>{"@keyframes blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(-3px)}}"}</style>
       <div style={{ width: 6, height: 14, background: "#b9aede", borderRadius: 3 }} />
       <div style={{ width: 14, height: 14, background: "#8839ef", borderRadius: 999, marginTop: -4, boxShadow: trained ? "0 0 10px rgba(136,57,239,0.55)" : "none" }} />
       <div
@@ -136,13 +143,15 @@ function BlipFace({ verdict, classes, trained, thinking }: { verdict: Verdict | 
               width: 42,
               height: 42,
               borderRadius: 999,
-              background: trained ? "#fffdf2" : "#2d2a45",
-              border: "3px solid #38324f",
+              background: happy ? "#fff6d8" : trained ? "#fffdf2" : "#2d2a45",
+              border: `3px solid ${happy ? "#e8b93a" : "#38324f"}`,
               display: "grid",
               placeItems: "center",
               fontSize: 20,
               color: "#38324f",
-              boxShadow: trained ? "0 0 14px rgba(255,235,170,0.8)" : "inset 0 2px 6px rgba(0,0,0,0.5)",
+              boxShadow: happy
+                ? "0 0 22px rgba(232,185,58,0.85)"
+                : trained ? "0 0 14px rgba(255,235,170,0.8)" : "inset 0 2px 6px rgba(0,0,0,0.5)",
               transition: "background 240ms ease",
             }}
             aria-hidden
@@ -160,7 +169,7 @@ function BlipFace({ verdict, classes, trained, thinking }: { verdict: Verdict | 
 
 type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array };
 
-function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => void }) {
+function TrainerScene({ config, onWin, onAdvance }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -360,6 +369,11 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
   }
   if (gates.finishRound) gateRows.push({ label: beltDone ? `Shift done: ${beltScore}/${beltCards.length} sorted right` : `Run the shift: ${beltIdx}/${beltCards.length}`, ok: beltDone });
   const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
+  // Say what they actually achieved, in their Blip's terms — never a generic
+  // "complete!". The number here is the real tray score, same as the wall.
+  const successLine = tray && trayBest != null
+    ? `Nice! ${config.blipName ?? "Your Blip"} got ${trayBest} of ${tray.cards.length} right.`
+    : `Nice! ${config.blipName ?? "Your Blip"} did it.`;
   useEffect(() => {
     if (allOk && !wonRef.current) {
       wonRef.current = true;
@@ -372,9 +386,11 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
   /* ── layout ── */
   if (config.mode === "game") {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "#f3f0fb" }}>
+      <div className="w-full h-full flex flex-col items-center gap-4 px-6 py-3" style={{ background: "#f3f0fb" }}>
+        {/* the belt centres in whatever height is left; the gates stay pinned */}
+        <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-5">
         <div className="flex items-center gap-8">
-          <BlipFace verdict={beltVerdict} classes={classes} trained={trained} thinking={false} />
+          <BlipFace verdict={beltVerdict} classes={classes} trained={trained} thinking={false} happy={allOk} />
           <div className="flex flex-col items-center gap-2">
             <div className="text-[13px] font-extrabold" style={{ color: "#6f688c" }}>Card {Math.min(beltIdx + 1, beltCards.length)} of {beltCards.length}</div>
             {beltCard && !beltDone ? <PixelThumb pixels={rasterize(beltCard.doodle)} size={110} ring="#cfc6e6" /> : <div style={{ fontSize: 64 }}>📦</div>}
@@ -394,8 +410,8 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
           </div>
         </div>
         {beltDone ? (
-          <div className="text-center">
-            <div className="text-xl font-extrabold" style={{ color: "#38324f" }}>Shift complete! {name} sorted {beltScore}/{beltCards.length} right 🎉</div>
+          <div style={{ width: "min(560px, 92%)" }}>
+            <SuccessStrip line={`Shift complete! ${name} sorted ${beltScore} of ${beltCards.length} right.`} onAdvance={onAdvance} />
           </div>
         ) : (
           <button
@@ -408,6 +424,7 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
             {beltVerdict ? `${name} says ${classes.find((c) => c.id === beltVerdict.classId)?.emoji ?? "?"} — next card →` : "Start the belt →"}
           </button>
         )}
+        </div>
         <GateChecklist rows={gateRows} />
       </div>
     );
@@ -415,37 +432,39 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
 
   return (
     <div className="w-full h-full flex items-stretch gap-3 p-3" style={{ background: "#f3f0fb", minHeight: 0 }}>
-      {/* CLASS SHELF */}
-      <div className="flex flex-col gap-2 overflow-y-auto thin-scroll" style={{ width: 236, flexShrink: 0 }}>
+      {/* ── 1 · THE BUCKETS — everything your Blip eats ─────────────────── */}
+      <div className="flex flex-col gap-2 min-h-0 overflow-y-auto thin-scroll" style={{ width: 272, flexShrink: 0 }}>
         {classes.map((c) => (
-          <div key={c.id} className="rounded-2xl p-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
-              <span className="text-[12px] font-bold tabular-nums" style={{ color: "#6f688c" }}>{countBy(c.id)}</span>
+          <div key={c.id} className="rounded-2xl p-2.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div className="flex items-center justify-between px-0.5 mb-1.5">
+              <span className="text-[14px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
+              <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{countBy(c.id)}</span>
             </div>
-            <div className="flex flex-wrap gap-1.5 mt-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {examples.filter((e) => e.classId === c.id).map((e) => (
                 <button key={e.id} type="button" onClick={() => setSelectedId(selectedId === e.id ? null : e.id)} style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label={`example in ${c.label}`}>
-                  <PixelThumb pixels={e.pixels} size={40} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#b7e0c0" : "#e6e0f4"} />
+                  <PixelThumb pixels={e.pixels} size={48} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#7fd292" : "#e6e0f4"} />
                   {selectedId === e.id && (
                     <span
                       onClick={(ev) => { ev.stopPropagation(); removeExample(e.id); }}
-                      style={{ position: "absolute", top: -6, right: -6, width: 18, height: 18, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 11, fontWeight: 800, display: "grid", placeItems: "center" }}
+                      style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}
                     >✕</span>
                   )}
                 </button>
               ))}
-              {countBy(c.id) === 0 && <span className="text-[11px] px-1" style={{ color: "#9b93b5" }}>empty — feed it examples</span>}
+              {countBy(c.id) === 0 && (
+                <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty — feed it examples</span>
+              )}
             </div>
           </div>
         ))}
         {crate && crateLeft.length > 0 && (
-          <div className="rounded-2xl p-2" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
-            <div className="text-[12px] font-extrabold px-1" style={{ color: "#8a6a2f" }}>📦 {crate.title} — tap to feed</div>
-            <div className="flex flex-wrap gap-1.5 mt-1.5">
+          <div className="rounded-2xl p-2.5" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
+            <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: "#8a6a2f" }}>📦 Tap a card to feed it</div>
+            <div className="flex flex-wrap gap-1.5">
               {crateLeft.map((card) => (
                 <button key={card.id} type="button" onClick={() => feedCard(card.id)} className="press-bounce" style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label="feed card">
-                  <PixelThumb pixels={rasterize(card.doodle)} size={40} ring="#ecd9b0" />
+                  <PixelThumb pixels={rasterize(card.doodle)} size={48} ring="#ecd9b0" />
                 </button>
               ))}
             </div>
@@ -453,45 +472,27 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
         )}
       </div>
 
-      {/* CAPTURE BAY + TRAIN LEVER */}
-      <div className="flex flex-col items-center gap-2" style={{ width: 232, flexShrink: 0 }}>
-        {config.allowDraw !== false ? (
-          <div className="rounded-2xl p-2 flex flex-col items-center gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-            <canvas
-              ref={canvasRef}
-              width={CANVAS}
-              height={CANVAS}
-              style={{ width: 200, height: 200, borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
-              onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
-              onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
-              onPointerUp={() => { drawingRef.current = false; }}
-            />
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "6px 12px", background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
-              {classes.map((c) => (
-                <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "6px 12px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk ? 1 : 0.45 }}>
-                  Add to {c.emoji}
-                </button>
-              ))}
-              <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "6px 12px", background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
-                Show {name} 👀
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-2xl p-4 text-center text-[12px] font-bold" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4", color: "#6f688c" }}>
-            No drawing on this step — feed the crate cards.
-          </div>
-        )}
+      {/* ── 2 · THE MACHINE — your Blip, its lever, and (when the step wants
+              it) the drawing pad. One column, so the child's eye goes
+              buckets → Blip → results, left to right. ─────────────────── */}
+      <div className="flex flex-col items-center gap-2.5 min-h-0 overflow-y-auto thin-scroll" style={{ width: 244, flexShrink: 0 }}>
+        <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
+        <div className="text-[12.5px] font-bold text-center px-1" style={{ color: trained ? "#6f688c" : "#8839ef", minHeight: 32 }}>
+          {!trained
+            ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
+            : dirty
+              ? "New examples in the buckets — pull TRAIN again."
+              : `${name} is trained and ready.`}
+        </div>
         <button
           type="button"
           onClick={doTrain}
           disabled={training || (!dirty && trained)}
-          className="press-bounce rounded-2xl font-black text-[16px] w-full"
+          className="press-bounce rounded-2xl font-black text-[17px] w-full"
           style={{
-            padding: "16px 10px",
-            background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#dcd4ef",
-            color: "#fff",
+            padding: "18px 10px",
+            background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#e4ddf3",
+            color: dirty || !trained || training ? "#fff" : "#9b93b5",
             border: "none",
             boxShadow: dirty || !trained ? "0 8px 22px -8px rgba(136,57,239,0.55)" : "none",
           }}
@@ -499,76 +500,155 @@ function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => v
           {training ? "TRAINING…" : trained && !dirty ? "TRAINED ✓" : "⚡ TRAIN"}
         </button>
         {note && <div className="text-[12px] font-bold text-center px-1" style={{ color: "#b45309" }}>{note}</div>}
+        {/* The loop this whole module runs on, always in view, with the child's
+            current stage lit. Fills the column AND answers "what do I do now?"
+            without an adult having to say it. */}
+        <div className="w-full rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+          {[
+            { n: 1, label: "Feed it examples", on: !trained || dirty },
+            { n: 2, label: "Pull TRAIN", on: dirty || !trained },
+            { n: 3, label: "Test what it learned", on: trained && !dirty },
+          ].map((r) => (
+            <div key={r.n} className="flex items-center gap-2">
+              <span
+                className="grid place-items-center rounded-full text-[12px] font-black"
+                style={{ width: 24, height: 24, flexShrink: 0, background: r.on ? "#8839ef" : "#ece7f8", color: r.on ? "#fff" : "#9b93b5" }}
+              >{r.n}</span>
+              <span className="text-[12.5px] font-bold" style={{ color: r.on ? "#38324f" : "#9b93b5" }}>{r.label}</span>
+            </div>
+          ))}
+        </div>
+        {config.allowDraw !== false && (
+          <div className="rounded-2xl p-2 flex flex-col items-center gap-2 w-full" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div className="text-[12px] font-extrabold self-start px-0.5" style={{ color: "#38324f" }}>✍️ Draw your own</div>
+            <canvas
+              ref={canvasRef}
+              width={CANVAS}
+              height={CANVAS}
+              style={{ width: 210, height: 210, borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
+              onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
+              onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
+              onPointerUp={() => { drawingRef.current = false; }}
+            />
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {classes.map((c) => (
+                <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "7px 13px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk ? 1 : 0.45 }}>
+                  Add to {c.emoji}
+                </button>
+              ))}
+              <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "7px 13px", background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                Show {name} 👀
+              </button>
+              <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "7px 13px", background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* PROJECTION WALL */}
-      <div className="flex-1 min-w-0 rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto thin-scroll" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-        <div className="flex items-start gap-4">
-          <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} />
-          <div className="flex-1 min-w-0 flex flex-col gap-1.5 pt-1">
-            <div className="text-[12px] font-extrabold" style={{ color: "#6f688c" }}>
-              {trained ? `${name} thinks…` : `${name} knows NOTHING yet. Feed examples, then pull TRAIN.`}
-            </div>
-            {classes.map((c) => {
-              const share = verdict?.shares[c.id] ?? 0;
-              const isBest = verdict?.classId === c.id;
-              return (
-                <div key={c.id} className="flex items-center gap-2">
-                  <span className="text-[13px] w-7 text-center" aria-hidden>{c.emoji}</span>
-                  <div className="flex-1" style={{ height: 12, background: "#f0edf9", borderRadius: 999 }}>
-                    <div style={{ width: `${Math.round(share * 100)}%`, height: 12, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
-                  </div>
-                  <span className="text-[11px] font-bold tabular-nums w-9" style={{ color: isBest ? "#8839ef" : "#9b93b5" }}>{verdict ? `${Math.round(share * 100)}%` : "—"}</span>
-                </div>
-              );
-            })}
+      {/* ── 3 · THE RESULTS — what it thinks and how the test went. Fills the
+              height: the tray grows, the verdict + gates stay pinned. ──── */}
+      <div className="flex-1 min-w-0 rounded-2xl p-3 flex flex-col gap-2.5 min-h-0" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>💭 {name} thinks…</span>
             {lastInput && (
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[11px] font-bold" style={{ color: "#9b93b5" }}>looking at:</span>
-                <PixelThumb pixels={lastInput} size={34} />
-              </div>
+              <span className="flex items-center gap-1.5">
+                <span className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>looking at:</span>
+                <PixelThumb pixels={lastInput} size={38} />
+              </span>
             )}
           </div>
+          {classes.map((c) => {
+            const share = verdict?.shares[c.id] ?? 0;
+            const isBest = verdict?.classId === c.id;
+            return (
+              <div key={c.id} className="flex items-center gap-2">
+                <span className="text-[15px] w-7 text-center" aria-hidden>{c.emoji}</span>
+                <div className="flex-1" style={{ height: 16, background: "#f0edf9", borderRadius: 999 }}>
+                  <div style={{ width: `${Math.round(share * 100)}%`, height: 16, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
+                </div>
+                <span className="text-[12px] font-black tabular-nums w-10 text-right" style={{ color: isBest ? "#8839ef" : "#9b93b5" }}>{verdict ? `${Math.round(share * 100)}%` : "—"}</span>
+              </div>
+            );
+          })}
         </div>
 
         {tray && (
-          <div className="rounded-xl p-2" style={{ background: "#faf8ff", border: "1px solid #eee9f8" }}>
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
+          <div className="rounded-xl p-2.5 flex-1 min-h-0 flex flex-col" style={{ background: "#faf8ff", border: "1px solid #eee9f8" }}>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
               <div className="flex items-center gap-2">
                 {trayHistory.length > 0 && (
-                  <span className="text-[11px] font-bold tabular-nums" style={{ color: "#6f688c" }}>
-                    tries: {trayHistory.join(" → ")}
-                  </span>
+                  <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>tries: {trayHistory.join(" → ")}</span>
                 )}
-                <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "5px 14px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.5 : 1 }}>
+                <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "7px 16px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
                   {runningTray ? "Testing…" : "Run the tray →"}
                 </button>
               </div>
             </div>
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {(trayResults ?? []).map((r) => {
-                const ok = r.got === r.expected;
-                return (
-                  <div key={r.cardId} className="flex flex-col items-center gap-0.5">
-                    <PixelThumb pixels={r.pixels} size={40} ring={ok ? "#7fd292" : "#f3a1a1"} />
-                    <span className="text-[11px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
-                      {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"} {Math.round(r.confidence * 100)}%
-                    </span>
-                  </div>
-                );
-              })}
-              {trayResults && !runningTray && trayResults.length === tray.cards.length && (
-                <div className="ml-auto self-center text-[14px] font-black tabular-nums" style={{ color: "#38324f" }}>
-                  {trayResults.filter((r) => r.got === r.expected).length}/{tray.cards.length} right
+            <div className="flex-1 min-h-0 overflow-y-auto thin-scroll mt-2">
+              {trayResults?.length ? (
+                <div className="flex flex-wrap items-start gap-2.5">
+                  {trayResults.map((r) => {
+                    const ok = r.got === r.expected;
+                    return (
+                      <div key={r.cardId} className="flex flex-col items-center gap-1 rounded-lg p-1.5" style={{ background: ok ? "#f2fbf4" : "#fdf3f3", border: `1px solid ${ok ? "#cfeed8" : "#f6d5d5"}` }}>
+                        <PixelThumb pixels={r.pixels} size={56} ring={ok ? "#7fd292" : "#f3a1a1"} />
+                        <span className="text-[12px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
+                          {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"} {Math.round(r.confidence * 100)}%
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {!runningTray && trayResults.length === tray.cards.length && (
+                    <div className="self-center ml-auto text-right">
+                      <div className="text-[26px] font-black tabular-nums leading-none" style={{ color: "#38324f" }}>
+                        {trayResults.filter((r) => r.got === r.expected).length}/{tray.cards.length}
+                      </div>
+                      <div className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>right</div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="h-full grid place-items-center text-center px-4">
+                  <span className="text-[12.5px] font-bold" style={{ color: "#9b93b5" }}>
+                    {trained ? "Tap Run the tray to test your Blip on cards it has never seen." : "Train your Blip first, then test it here."}
+                  </span>
                 </div>
               )}
             </div>
           </div>
         )}
 
+        {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} />}
         <GateChecklist rows={gateRows} />
       </div>
+    </div>
+  );
+}
+
+/** The completion moment, IN PLACE. No overlay: the child's result (tray
+ *  verdicts, confidence bars, score) stays fully readable behind nothing at
+ *  all, and this strip both congratulates and carries them forward. The rail's
+ *  CTA is the same action in the place every other lesson puts it. */
+function SuccessStrip({ line, onAdvance }: { line: string; onAdvance?: () => void }) {
+  return (
+    <div
+      className="rounded-xl px-3 py-2.5 flex items-center gap-3 flex-wrap"
+      style={{ background: "#eefaf0", border: "1.5px solid #b7e0c0", animation: "trainer-rise 220ms ease both" }}
+    >
+      <style>{"@keyframes trainer-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}"}</style>
+      <span className="text-[14px] font-extrabold" style={{ color: "#1c7c3c" }}>🎉 {line}</span>
+      {onAdvance && (
+        <button
+          type="button"
+          onClick={onAdvance}
+          className="press-bounce rounded-full font-extrabold text-[13px] ml-auto"
+          style={{ padding: "8px 18px", background: "linear-gradient(135deg, #22c55e, #5dd47e)", color: "#0b3d1e", border: "none", boxShadow: "0 4px 0 #0a8f5f" }}
+        >
+          Next step →
+        </button>
+      )}
     </div>
   );
 }
@@ -590,8 +670,8 @@ function GateChecklist({ rows }: { rows: { label: string; ok: boolean }[] }) {
 
 /* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
 
-export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void }>(
-  function TrainerStage({ config, onWin }, ref) {
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void }>(
+  function TrainerStage({ config, onWin, onAdvance }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
     const solve = useCallback(() => {
@@ -610,7 +690,7 @@ export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; on
     );
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <TrainerScene key={resetKey} config={config} onWin={solve} />
+        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} />
       </div>
     );
   },

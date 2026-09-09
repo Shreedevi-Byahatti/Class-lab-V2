@@ -456,6 +456,11 @@ export function ProjectWorkspacePage() {
     }
     setCurrentTask(projectId, taskId);
     startTimer(projectId, taskId);
+    // AI Studio (trainer): every step opens with its beats and "Train time!"
+    // enters the bench, so changing step always returns to the teaching view.
+    // This is the handoff the win-splash's "Next Level" used to perform for
+    // puzzle lessons — the trainer suppresses that splash (see handleMazeWin).
+    if (lesson?.stage === "trainer") setActiveTabId(PSEUDO_TAB.concepts);
   }
 
   // runtime:"web" Run: assemble the 3 project files → render in the phone-frame
@@ -1316,6 +1321,18 @@ export function ProjectWorkspacePage() {
     // (now enabled because we marked won) will trigger the splash via
     // handleSidebarMarkDone below.
     if (winTask?.stageType === "workshop") return;
+    // TRAINER (AI Studio) — same decision as workshop, for a stronger reason.
+    // The step ASKS the child to read what their Blip did (tray verdicts,
+    // confidence bars, the score). A full-screen celebration blurs that
+    // evidence away and its only exit navigates off the step, so the child
+    // could never see their own result. Credit the step here (the record must
+    // not depend on which door they leave by), then stay put: the board's own
+    // success strip and the rail CTA carry them forward when they are ready.
+    if (winTask?.stageType === "trainer") {
+      markTaskComplete(projectId, tid);
+      unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
+      return;
+    }
     // Pizza (math) now gets the SAME "You did it!" celebration as every other
     // lesson. It used to opt out (the rail customer's cheer was meant to be
     // enough), but that left completion feeling flat with no clear handoff — the
@@ -1692,6 +1709,15 @@ export function ProjectWorkspacePage() {
             ref={mazeStageRef}
             config={mathBoardTask?.stageConfig as unknown as TrainerConfig}
             onWin={handleMazeWin}
+            onAdvance={() => {
+              // The board's own forward door (the rail CTA is the other one).
+              // selectTask returns a trainer lesson to its beats, so the child
+              // lands on the next step's teaching, exactly where the puzzle
+              // lessons' "Next Level" used to put them.
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
           />
         ) : isProbStage ? (
           <ProbabilityStage

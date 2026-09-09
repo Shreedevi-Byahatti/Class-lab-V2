@@ -623,19 +623,46 @@ export function SproutSidebar({
           }
           if (!currentTask?.stageConfig) return renderFinaleCard();
           if (activeStageType === "trainer") {
-            // Trainer (AI Studio): the bench lives on the BIG center board, so
-            // the rail shows a calm Blip status card instead of a game.
+            // Trainer (AI Studio): the bench itself lives on the big centre
+            // board, so the rail does what it does in every world lesson —
+            // it keeps the CHARACTER alive and shows how far they have come.
+            // A static card here would waste the one panel a child looks at
+            // between every step.
+            const jobs = lesson.tasks.filter((t) => t.stageType === "trainer" && !!t.stageConfig);
+            const jobsDone = jobs.filter((t) => won.has(t.id)).length;
+            const cheering = won.has(currentTask.id);
             return (
               <div
-                className="w-full h-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-3 px-6 text-center"
+                className="w-full h-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-4 px-6 text-center"
                 style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
               >
-                <div style={{ fontSize: 64, filter: "drop-shadow(0 6px 12px rgba(136,57,239,0.25))" }} aria-hidden>🤖</div>
-                <div className="text-[16px] font-extrabold" style={{ color: "#38324f" }}>
-                  Your Blip is on the bench
+                <style>{"@keyframes rail-blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-10px)}70%{transform:translateY(-3px)}}"}</style>
+                <div className="flex flex-col items-center" style={cheering ? { animation: "rail-blip-cheer 700ms ease-in-out 2" } : undefined}>
+                  <div style={{ width: 7, height: 16, background: "#b9aede", borderRadius: 3 }} />
+                  <div style={{ width: 16, height: 16, background: "#8839ef", borderRadius: 999, marginTop: -4, boxShadow: jobsDone ? "0 0 12px rgba(136,57,239,0.6)" : "none" }} />
+                  <div style={{ width: 152, height: 112, borderRadius: 28, background: "linear-gradient(180deg,#7d74a8,#5c5482)", border: "3px solid #4a4370", display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 2, boxShadow: "0 10px 24px -10px rgba(74,67,112,0.6)" }}>
+                    {[0, 1].map((i) => (
+                      <div key={i} aria-hidden style={{ width: 48, height: 48, borderRadius: 999, background: cheering ? "#fff6d8" : jobsDone ? "#fffdf2" : "#2d2a45", border: `3px solid ${cheering ? "#e8b93a" : "#38324f"}`, display: "grid", placeItems: "center", fontSize: 22, color: "#38324f", boxShadow: cheering ? "0 0 22px rgba(232,185,58,0.85)" : jobsDone ? "0 0 14px rgba(255,235,170,0.75)" : "inset 0 2px 6px rgba(0,0,0,0.5)" }}>
+                        {cheering ? "^" : jobsDone ? "•" : ""}
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ width: 46, height: 9, background: "#4a4370", borderRadius: 4, marginTop: 3 }} />
                 </div>
-                <div className="text-[12.5px] max-w-[240px]" style={{ color: "#6f688c", lineHeight: 1.5 }}>
-                  The training bench fills the big board in the middle. Feed it, train it, test it, and watch its eyes.
+                <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
+                  {cheering ? "Nice work, Trainer!" : jobsDone ? "Your Blip is learning" : "Your Blip is brand new"}
+                </div>
+                {/* The Eye filling up, one pip per training job — the child's
+                    progress toward this lesson's badge, always in view. */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="flex items-center gap-1.5">
+                    {jobs.map((t, i) => (
+                      <span key={t.id} title={t.title} style={{ width: 13, height: 13, borderRadius: 999, background: i < jobsDone ? "#8839ef" : "#dcd4ef", boxShadow: i < jobsDone ? "0 0 8px rgba(136,57,239,0.5)" : "none" }} />
+                    ))}
+                  </div>
+                  <div className="text-[11.5px] font-bold uppercase tracking-[0.12em]" style={{ color: "#9b93b5" }}>
+                    The Eye · {jobsDone} of {jobs.length}
+                  </div>
                 </div>
               </div>
             );
@@ -871,8 +898,13 @@ export function SproutSidebar({
             // have no program to run — the child plays the board directly. On
             // pizza, candy, tower, bridge and probability it told them to do
             // something the lesson never asks for.
-            const directPlay = ["pizza", "candy", "tower", "bridge", "probability"].includes(currentTask.stageType ?? "");
-            const lockedLabel = directPlay ? "Finish the activity first" : "Run your program first";
+            const directPlay = ["pizza", "candy", "tower", "bridge", "probability", "trainer"].includes(currentTask.stageType ?? "");
+            // A trainer step has no program and no Run button, so the generic
+            // "Run your program first" sent children hunting for a control
+            // that does not exist on this board.
+            const lockedLabel = currentTask.stageType === "trainer"
+              ? "Finish the training first"
+              : directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {
               return (
@@ -880,7 +912,9 @@ export function SproutSidebar({
                   type="button"
                   disabled
                   aria-disabled
-                  title={directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
+                  title={currentTask.stageType === "trainer"
+                    ? "Finish the training on the board first."
+                    : directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
                 >
