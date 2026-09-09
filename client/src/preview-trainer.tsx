@@ -15,12 +15,27 @@ import { createRoot } from "react-dom/client";
 import { TrainerScene } from "@/lib/blockly/stages/TrainerStage";
 import type { TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import project from "@/data/projects/blip-l1-hatch.json";
+import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 
 const steps = (project.tasks as Array<Record<string, unknown>>)
   .filter((t) => t.stageType === "trainer")
   .map((t) => ({ id: t.id as string, title: t.title as string, config: t.stageConfig as unknown as TrainerConfig }));
 
+// The lesson's own beat interactions, shown at the size the beat canvas
+// actually gives them in the workspace (measured: 1015x683 at a 1440x900
+// window). A panel that looks fine in a snug preview box can still sit in the
+// corner of the real full-bleed stage.
+const STAGE = { w: 1015, h: 683 };
+const INTERACTIONS = [
+  { id: "blip-blorp-game", title: "beat · Teach Blorp" },
+  { id: "blip-first-train", title: "beat · Wake Its Eye" },
+  // Shipped panels, kept as the house baseline to compare a new one against.
+  { id: "wc-pick-lane", title: "ref · wc-pick-lane" },
+  { id: "pv-fill-tower", title: "ref · pv-fill-tower" },
+];
+
 const want = new URLSearchParams(location.search).get("step");
+const interaction = INTERACTIONS.find((i) => i.id === want);
 const step = steps.find((s) => s.id === want) ?? steps[0];
 
 function App() {
@@ -28,25 +43,37 @@ function App() {
     <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", background: "#faf8ff" }}>
       <div style={{ display: "flex", gap: 8, padding: "8px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
         <strong style={{ fontSize: 13 }}>Trainer bench:</strong>
-        {steps.map((s) => (
-          <a
-            key={s.id}
-            href={`?step=${s.id}`}
-            style={{
-              fontSize: 12, fontWeight: 800, textDecoration: "none", padding: "4px 10px", borderRadius: 999,
-              background: s.id === step.id ? "#8839ef" : "#f1ecfb", color: s.id === step.id ? "#fff" : "#6b6478",
-            }}
-          >{s.title}</a>
-        ))}
-        <code style={{ fontSize: 11, color: "#6b6478", marginLeft: "auto" }}>{JSON.stringify(step.config.gates ?? {})}</code>
+        {[...steps, ...INTERACTIONS].map((s) => {
+          const on = interaction ? s.id === interaction.id : s.id === step.id;
+          return (
+            <a
+              key={s.id}
+              href={`?step=${s.id}`}
+              style={{
+                fontSize: 12, fontWeight: 800, textDecoration: "none", padding: "4px 10px", borderRadius: 999,
+                background: on ? "#8839ef" : "#f1ecfb", color: on ? "#fff" : "#6b6478",
+              }}
+            >{s.title}</a>
+          );
+        })}
+        <code style={{ fontSize: 11, color: "#6b6478", marginLeft: "auto" }}>{interaction ? `stage ${STAGE.w}x${STAGE.h}` : JSON.stringify(step.config.gates ?? {})}</code>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: 12 }}>
-        <TrainerScene
-          key={step.id}
-          config={{ ...step.config, blipName: "Bolt" }}
-          onWin={() => console.log("WIN", step.id)}
-          onAdvance={() => console.log("ADVANCE", step.id)}
-        />
+        {interaction ? (
+          <div style={{ width: STAGE.w, height: STAGE.h, margin: "0 auto", background: "#fff", border: "1px dashed #cbbdf0", borderRadius: 12 }}>
+            {(() => {
+              const C = LESSON_INTERACTIONS[interaction.id];
+              return C ? <C onDone={() => console.log("DONE", interaction.id)} projectId="blip-l1-hatch" /> : <div>missing: {interaction.id}</div>;
+            })()}
+          </div>
+        ) : (
+          <TrainerScene
+            key={step.id}
+            config={{ ...step.config, blipName: "Bolt" }}
+            onWin={() => console.log("WIN", step.id)}
+            onAdvance={() => console.log("ADVANCE", step.id)}
+          />
+        )}
       </div>
     </div>
   );

@@ -204,9 +204,16 @@ function bandIncludesGrade(band: string, grade: number): boolean {
   return grade >= lo && grade <= hi;
 }
 
-/** A curriculum's modules → their student-visible lessons in authored order,
- *  dropping empty modules. Draft (non-published) lessons never list. */
-function moduleGroupsFor(curriculum: Curriculum): ModuleGroup[] {
+/** A curriculum's modules → their listable lessons in authored order, dropping
+ *  empty modules.
+ *
+ *  `includePreview` is the teacher view only. A "teacher-preview" lesson is
+ *  teacher-only by design (schema.ts:1717) and ProjectWorkspacePage.tsx:107
+ *  already turns a student away at the door — but nothing listed it for the
+ *  teacher either, so a lesson in review was reachable only by typing its URL,
+ *  which is not a review. Students (paid and demo) still see published only.
+ *  "draft" never lists for anyone. */
+function moduleGroupsFor(curriculum: Curriculum, includePreview = false): ModuleGroup[] {
   return getModules(curriculum.id)
     .map((module) => ({
       id: module.id,
@@ -216,7 +223,7 @@ function moduleGroupsFor(curriculum: Curriculum): ModuleGroup[] {
       lessons: module.lessonIds
         .map((id) => getLesson(id))
         .filter((l): l is Lesson => Boolean(l))
-        .filter((l) => isStudentVisible(l.id)),
+        .filter((l) => isStudentVisible(l.id) || (includePreview && l.status === "teacher-preview")),
     }))
     .filter((g) => g.lessons.length > 0);
 }
@@ -453,7 +460,7 @@ export function LandingPage() {
     groups = paidCurriculum ? moduleGroupsFor(paidCurriculum) : [];
   } else if (mode === "teacher") {
     groups = paidCurricula
-      .flatMap(moduleGroupsFor)
+      .flatMap((c) => moduleGroupsFor(c, true))
       .filter(
         (g) =>
           (courseFilter === "all" || g.course === courseFilter) &&

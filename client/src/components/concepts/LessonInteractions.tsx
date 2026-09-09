@@ -526,8 +526,10 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
     );
   };
   return (
-    <div className="flex flex-col items-center gap-3" style={{ width: 500 }}>
-      <div className="text-[14px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
+    // Same root as every other panel in this file: the stage is full-bleed, so
+    // a panel that does not fill and center it sits in the top-left corner.
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <div className="text-[15px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
         {ready ? (asked ? "It found the rule by ITSELF." : "Now show it a card it has NEVER seen.") : "Tap every card to FEED the little Blip."}
       </div>
       <div className="flex items-center gap-4">
@@ -634,9 +636,9 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
   );
 
   return (
-    <div className="flex flex-col items-center gap-3" style={{ width: 500 }}>
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
       <style>{LI_KEYFRAMES}</style>
-      <div className="text-[14px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
+      <div className="text-[15px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
         {phase === "sort"
           ? "Trainer: pick a secret rule and sort all 8. No talking!"
           : phase === "guess"
@@ -644,7 +646,9 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
             : `Blorp got ${right} of 3 from your examples alone.`}
       </div>
 
-      <div className="flex gap-2 w-full">
+      {/* Capped, or the two piles stretch the whole width of a full-bleed
+          stage and the eight cards read as unrelated to them. */}
+      <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
         <Pile side="L" label="PILE 1" />
         <Pile side="R" label="PILE 2" />
       </div>
