@@ -1,0 +1,927 @@
+{
+  "id": "blip-l1-hatch",
+  "title": "Lesson 1 · The Hatch",
+  "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "status": "teacher-preview",
+  "outcomes": {
+    "skills": [
+      "Train a real classifier from example cards",
+      "Read a confidence bar",
+      "Test a model and read a score",
+      "Trace a mistake back to a junk example"
+    ],
+    "concepts": [
+      "Learning from examples",
+      "Training vs testing"
+    ],
+    "tools": [
+      "The Trainer bench"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-crate",
+      "title": "The Crate",
+      "stepType": "story",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "instructions": "Read the story, then tap Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Crate",
+        "body": "Something washed up behind the school.",
+        "beats": [
+          {
+            "type": "story",
+            "explainer": {
+              "term": "The crate 📦",
+              "text": "A crate washed up behind the school. Inside: a little robot with big projector eyes, fast asleep.",
+              "points": [
+                "No name. No buttons. Just one battered old book on top.",
+                "Its eyes are dark. It knows NOTHING yet."
+              ]
+            },
+            "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. It has no name and no buttons, just one battered old book on top. Its eyes are dark. It knows nothing yet.",
+            "teacherNote": "Set the mystery. Ask: what do you think is inside? Let two or three kids guess before revealing."
+          },
+          {
+            "type": "story",
+            "explainer": {
+              "term": "Name your Blip 🤖",
+              "text": "The book calls this little bot a Blip. This one is YOURS.",
+              "points": [
+                "Think of a name for your Blip and say it out loud.",
+                "Everything it will ever know, YOU will teach it."
+              ]
+            },
+            "say": "The book calls this little bot a Blip, and this one is yours. Think of a name for it and say it out loud. Everything it will ever know, you will teach it.",
+            "teacherNote": "Go around the room fast, every child names their Blip aloud. Ownership is the whole game this module."
+          }
+        ]
+      }
+    },
+    {
+      "id": "teach-blorp",
+      "title": "Teach Blorp",
+      "stepType": "unplugged",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "facets": [
+        "examples-teach"
+      ],
+      "instructions": "Play the no-words teaching game with a partner.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Teach Blorp",
+        "body": "Teach a partner a sorting rule using ONLY example cards.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "The Hatch Manual, page 1 📖",
+              "text": "The battered book has one law on the first page:",
+              "points": [
+                "FEED IT EXAMPLES. IT EATS NOTHING ELSE.",
+                "Weird rule. Let us feel what it means, no screens."
+              ]
+            },
+            "say": "The battered book has one law on the first page. Feed it examples. It eats nothing else. Weird rule. Let us feel what it means, with no screens.",
+            "teacherNote": "Read the law aloud dramatically. It is the module's motto and comes back every lesson."
+          },
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "The game 🃏",
+              "text": "One of you is Blorp the alien. Blorp knows NO Earth words.",
+              "points": [
+                "The teacher partner sorts picture cards into two piles while Blorp watches. No talking!",
+                "Then Blorp sorts three new cards alone.",
+                "Swap and play again."
+              ]
+            },
+            "say": "One of you is Blorp the alien. Blorp knows no Earth words. The teacher partner sorts picture cards into two piles while Blorp watches, with no talking. Then Blorp sorts three new cards alone. Swap and play again.",
+            "teacherNote": "Any two card kinds work, stars and hearts drawn on paper are perfect. Enforce the silence rule hard, it makes the point."
+          },
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "What just happened? 🤔",
+              "text": "Blorp learned a rule and nobody SAID the rule.",
+              "points": [
+                "Showing beat telling.",
+                "Your Blip learns exactly like Blorp. Examples in, rule out."
+              ]
+            },
+            "say": "Blorp learned a rule and nobody said the rule. Showing beat telling. Your Blip learns exactly like Blorp. Examples in, rule out.",
+            "teacherNote": "Ask: could Blorp learn from ONE card? Most say no. Hold that thought, it comes back on the bench."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-train",
+      "title": "Wake Its Eye",
+      "stepType": "guided",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "difficulty": "easy",
+      "conceptIds": [
+        "learning-from-examples",
+        "ai-vs-rule-based",
+        "inference-vs-training"
+      ],
+      "introducesConcept": "learning-from-examples",
+      "facets": [
+        "examples-teach",
+        "rule-is-hidden"
+      ],
+      "instructions": "Feed 3 stars and 3 hearts from the crate, pull TRAIN, then run the tray.",
+      "success": "Your Blip is trained on 3 cards per bucket and the test tray has run.",
+      "intendedSolution": "Tap 3 star cards and 3 heart cards from the crate into their buckets, pull the TRAIN lever, then tap Run the tray.",
+      "commonError": "Pulling TRAIN before feeding any cards, the Blip has nothing to learn from.",
+      "hints": [
+        "The crate cards at the bottom left are tappable. Feed each bucket.",
+        "The TRAIN lever only works after every bucket has enough cards."
+      ],
+      "teacherNote": "The moment the bars light up is the lesson. Point at the wall: nobody typed a rule, it MADE one from the six cards.",
+      "teacherKey": {
+        "teaches": "A Blip learns the rule from examples, nobody types the rule in."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "star",
+            "label": "Stars",
+            "emoji": "⭐"
+          },
+          {
+            "id": "heart",
+            "label": "Hearts",
+            "emoji": "💛"
+          }
+        ],
+        "crate": "blip-l1-crate",
+        "tray": "blip-l1-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "minPerClass": 3,
+          "trayMin": 4
+        }
+      },
+      "theory": {
+        "title": "Wake Its Eye",
+        "body": "There is no rule slot. You can only SHOW it.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "No rule slot 🔍",
+              "text": "Look all over your Blip. There is nowhere to type a rule.",
+              "points": [
+                "A normal program follows rules someone wrote.",
+                "A Blip has NO rule slot at all. It can only be shown."
+              ]
+            },
+            "say": "Look all over your Blip. There is nowhere to type a rule. A normal program follows rules someone wrote. A Blip has no rule slot at all. It can only be shown.",
+            "teacherNote": "Contrast with BlockLab lessons they may know: there, THEY wrote the rules. Here the machine writes its own."
+          },
+          {
+            "type": "demo",
+            "interaction": "blip-first-train",
+            "say": "Feed the little Blip every card. Then show it a mystery card it has never seen, and watch its eyes.",
+            "teacherNote": "The percentage on screen is a real answer from a real model, not an animation. Say so, kids can tell when things are faked."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Training 🎴",
+              "text": "What you just did has a name: TRAINING.",
+              "points": [
+                "Examples in, rule out.",
+                "You can never read the rule it made. You can only test it."
+              ]
+            },
+            "say": "What you just did has a name. Training. Examples in, rule out. You can never read the rule it made. You can only test it.",
+            "teacherNote": "Anchor the word TRAINING now, then use it constantly. The second point seeds lesson 3."
+          },
+          {
+            "type": "demo",
+            "explainer": {
+              "term": "Your turn ⚡",
+              "text": "The real bench is waiting on the right.",
+              "points": [
+                "Feed 3 stars and 3 hearts from the crate.",
+                "Pull the TRAIN lever.",
+                "Run the test tray and watch the wall."
+              ]
+            },
+            "say": "The real bench is waiting. Feed three stars and three hearts from the crate, pull the train lever, then run the test tray and watch the wall.",
+            "teacherNote": "Let them go. The tray may miss one card with only 3 per bucket, perfect, the next step explains why."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-flop",
+      "title": "The One-Card Flop",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "facets": [
+        "examples-teach"
+      ],
+      "instructions": "Run the tray with ONE card per bucket. Watch the flop. Then feed all 8 and fix it.",
+      "success": "You saw the one-example model flop, then reached 5 of 6 on the tray with full buckets.",
+      "intendedSolution": "Train on the single pre-loaded pair, run the tray to see the low score, then feed the rest of the crate to 8 per bucket, retrain and pass.",
+      "commonError": "Feeding all the cards before running the flop tray, the step asks you to SEE the flop first.",
+      "hints": [
+        "Train and run the tray FIRST, with just the two lonely cards.",
+        "After the flop, feed everything in the crate and pull TRAIN again."
+      ],
+      "teacherNote": "The flop is authored and proven, the pair genuinely scores 4 of 6. Ask before the second run: will more cards help or hurt?",
+      "teacherKey": {
+        "teaches": "One example per class fails, about eight good ones work."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "star",
+            "label": "Stars",
+            "emoji": "⭐"
+          },
+          {
+            "id": "heart",
+            "label": "Hearts",
+            "emoji": "💛"
+          }
+        ],
+        "crate": "blip-l1-crate",
+        "seedCards": [
+          "crate-star-1",
+          "crate-heart-3"
+        ],
+        "tray": "blip-l1-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "requireFailFirst": true,
+          "minPerClass": 8,
+          "trayMin": 5
+        }
+      },
+      "theory": {
+        "title": "The One-Card Flop",
+        "body": "How little is too little?",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One lonely card 🃏",
+              "text": "Your Blip only has ONE star and ONE heart this time.",
+              "points": [
+                "Train it. Test it. Watch what happens.",
+                "Then feed the whole crate and test again."
+              ]
+            },
+            "say": "Your Blip only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
+            "teacherNote": "Do not spoil the flop. The score dropping is the memorable part, let it land."
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-the-wall",
+      "title": "Read the Wall",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "facets": [
+        "rule-is-hidden"
+      ],
+      "instructions": "Run the tray and read every guess on the wall. Get a perfect 6.",
+      "success": "The tray scores 6 of 6 and you can say what each bar means.",
+      "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read each card's guess and percent on the projection wall.",
+      "commonError": "Watching the score only and skipping the bars, the bars are the Blip thinking out loud.",
+      "hints": [
+        "The purple bar is the class your Blip picked.",
+        "The percent says how SURE it is, watch it change card by card."
+      ],
+      "teacherNote": "Vocabulary step. Guess, bar, percent, score. Ask kids to call the guess out loud before each card lands.",
+      "teacherKey": {
+        "teaches": "The wall shows the guess and how sure it is, the score counts right answers."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "star",
+            "label": "Stars",
+            "emoji": "⭐"
+          },
+          {
+            "id": "heart",
+            "label": "Hearts",
+            "emoji": "💛"
+          }
+        ],
+        "seedPack": "blip-l1-crate",
+        "tray": "blip-l1-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "trayMin": 6
+        }
+      },
+      "theory": {
+        "title": "Read the Wall",
+        "body": "The projector eyes show everything the Blip thinks.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The projection wall 📽️",
+              "text": "Your Blip cannot talk. It PROJECTS instead.",
+              "points": [
+                "The bars show which class it picks and how sure it feels.",
+                "Full buckets are loaded. Train, run the tray, read every guess."
+              ]
+            },
+            "say": "Your Blip cannot talk. It projects instead. The bars show which class it picks and how sure it feels. Full buckets are loaded. Train, run the tray, and read every guess.",
+            "teacherNote": "Sure is not the same as right. Do not teach that yet, just get them fluent at reading the bars. Lesson 7 pays this off."
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-your-own",
+      "title": "Draw Your Own",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "medium",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "facets": [
+        "try-and-test"
+      ],
+      "instructions": "Draw 2 stars and 2 hearts of your own, feed them in, and keep the tray at 5 or more.",
+      "success": "Four of YOUR drawings are in the buckets and the tray still scores at least 5.",
+      "intendedSolution": "Draw a star, add it to the star bucket, repeat for four drawings total, retrain, run the tray.",
+      "commonError": "Drawing a tiny faint doodle, the bench refuses nearly blank cards.",
+      "hints": [
+        "Draw BIG and bold, fill the box.",
+        "Add each drawing to its bucket, then pull TRAIN again before the tray."
+      ],
+      "teacherNote": "First personal data. Green rings mark their own drawings on the shelf. This tiny dataset grows all module long.",
+      "teacherKey": {
+        "teaches": "Your own drawings become training data the moment you label them."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "star",
+            "label": "Stars",
+            "emoji": "⭐"
+          },
+          {
+            "id": "heart",
+            "label": "Hearts",
+            "emoji": "💛"
+          }
+        ],
+        "seedPack": "blip-l1-crate",
+        "tray": "blip-l1-tray",
+        "k": 1,
+        "allowDraw": true,
+        "gates": {
+          "drawnPerClass": 2,
+          "trayMin": 5
+        }
+      },
+      "theory": {
+        "title": "Draw Your Own",
+        "body": "Your hand, its eye.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your cards now ✍️",
+              "text": "So far it learned from crate cards. Now it learns from YOU.",
+              "points": [
+                "Draw a star, add it to the star bucket. Same for hearts.",
+                "Retrain and test. Did your cards help or hurt?"
+              ]
+            },
+            "say": "So far it learned from crate cards. Now it learns from you. Draw a star and add it to the star bucket, same for hearts. Retrain and test. Did your cards help or hurt?",
+            "teacherNote": "A wobbly drawing that still works is a WIN, say so. A drawing that hurts the score seeds the junk lesson two steps away."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "instructions": "Answer the three questions.",
+      "teacherKey": {
+        "teaches": "Training means examples in, rule out, and the rule stays hidden."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Three quick questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "How do you **teach** a Blip?",
+            "concept": "learning-from-examples",
+            "level": "recognize",
+            "objective": "Recall that a Blip is taught by showing examples.",
+            "options": [
+              {
+                "label": "Show it examples",
+                "correct": true,
+                "feedback": "Yes! Examples in, rule out."
+              },
+              {
+                "label": "Type a rule into it",
+                "feedback": "Look again, there is no rule slot anywhere.",
+                "misconception": "thinks the machine is programmed with rules like BlockLab"
+              },
+              {
+                "label": "Tell it the answer in words",
+                "feedback": "It has no ears for rules, only eyes for examples.",
+                "misconception": "confuses telling with showing"
+              }
+            ],
+            "reveal": "A Blip has no rule slot. You feed it example cards and it finds its own rule. That is training.",
+            "say": "How do you teach a Blip?",
+            "teacherNote": "If anyone picks the rule option, replay the crate moment, where would the rule even go?"
+          },
+          {
+            "type": "question",
+            "caption": "One card was not enough. What **fixed** it?",
+            "concept": "learning-from-examples",
+            "level": "apply",
+            "objective": "Connect the flop to feeding more good examples.",
+            "options": [
+              {
+                "label": "Feeding more good examples",
+                "correct": true,
+                "feedback": "Right, eight good cards beat one lonely card."
+              },
+              {
+                "label": "Pulling TRAIN extra times",
+                "feedback": "The lever with the same cards makes the same rule.",
+                "misconception": "thinks the lever does the learning instead of the data"
+              },
+              {
+                "label": "Waiting for it to grow up",
+                "feedback": "A Blip never learns on its own, only from what you feed it.",
+                "misconception": "thinks the model improves without new data"
+              }
+            ],
+            "reveal": "The flop happened because one example cannot show what stars are like. More good examples fixed it, not more lever pulls.",
+            "say": "One card was not enough. What fixed it?",
+            "teacherNote": "Call back the flop score they saw with their own eyes."
+          },
+          {
+            "type": "question",
+            "caption": "Can you **read** the rule your Blip made?",
+            "concept": "learning-from-examples",
+            "level": "reason",
+            "objective": "Reason that the learned rule is hidden and only testable.",
+            "options": [
+              {
+                "label": "No, you can only test it",
+                "correct": true,
+                "feedback": "Exactly. The test is where the truth lives."
+              },
+              {
+                "label": "Yes, it is written inside",
+                "feedback": "Nobody can open a Blip and read its rule, not even its trainer.",
+                "misconception": "expects a readable rule inside the model"
+              },
+              {
+                "label": "Yes, but only teachers can",
+                "feedback": "Not even teachers. Testing is the only window anyone has.",
+                "misconception": "thinks adults have special access to the rule"
+              }
+            ],
+            "reveal": "The rule a Blip learns is hidden, nobody can read it. Testing on cards is the only way to know what it learned.",
+            "say": "Can you read the rule your Blip made?",
+            "teacherNote": "This is the deep one. It sets up lesson 3, testing as the only truth."
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-the-junk",
+      "title": "The Junk Card",
+      "stepType": "debug",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "difficulty": "hard",
+      "conceptIds": [
+        "learning-from-examples",
+        "debugging"
+      ],
+      "facets": [
+        "rule-is-hidden"
+      ],
+      "instructions": "Something is wrong with yesterday's buckets. Find the junk card, remove it, and get a perfect tray.",
+      "success": "The junk card is out of the bucket and the tray scores 6 of 6.",
+      "intendedSolution": "Run the tray, see the miss, look through the star bucket for the card that does not belong, tap it, remove it, retrain, run the tray again.",
+      "commonError": "Removing good cards at random instead of tracing WHICH tray card fails and what it looks like.",
+      "hints": [
+        "Run the tray first. Which card misses, and what does the wall guess?",
+        "Now look in the star bucket. One card is not a star at all."
+      ],
+      "teacherNote": "The planted card is heart shaped but sits in stars. The miss it causes matches it, that is the detective logic to narrate.",
+      "teacherKey": {
+        "teaches": "A junk example confuses the rule, remove it and retrain."
+      },
+      "stageType": "trainer",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "star",
+            "label": "Stars",
+            "emoji": "⭐"
+          },
+          {
+            "id": "heart",
+            "label": "Hearts",
+            "emoji": "💛"
+          }
+        ],
+        "seedPack": "blip-l1-debug",
+        "tray": "blip-l1-tray",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "cleanupTagged": true,
+          "trayMin": 6
+        }
+      },
+      "theory": {
+        "title": "The Junk Card",
+        "body": "The buckets came back wrong.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Something slipped in 🕵️",
+              "text": "Overnight, a junk card slipped into a bucket.",
+              "points": [
+                "Your Blip keeps missing ONE tray card now.",
+                "Run the tray. Read the miss. Hunt the bucket. Fix it."
+              ]
+            },
+            "say": "Overnight, a junk card slipped into a bucket. Your Blip keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
+            "teacherNote": "Resist pointing at the junk. The error pattern points at it, that is the skill."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-shift",
+      "title": "First Shift",
+      "stepType": "create",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "instructions": "Run the sorting belt. Your Blip does the sorting, you run the show.",
+      "success": "The whole belt has run on your trained Blip.",
+      "teacherNote": "Celebration step, their trained model is now a machine that DOES something. Score talk stays light, lesson 3 makes it precise.",
+      "stageType": "trainer",
+      "stageConfig": {
+        "mode": "game",
+        "classes": [
+          {
+            "id": "star",
+            "label": "Stars",
+            "emoji": "⭐"
+          },
+          {
+            "id": "heart",
+            "label": "Hearts",
+            "emoji": "💛"
+          }
+        ],
+        "seedPack": "blip-l1-crate",
+        "conveyor": "blip-l1-conveyor",
+        "k": 1,
+        "allowDraw": false,
+        "gates": {
+          "finishRound": true
+        }
+      },
+      "theory": {
+        "title": "First Shift",
+        "body": "Your Blip's first real job.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The belt 📦",
+              "text": "Six cards ride the belt. Your Blip sorts every one.",
+              "points": [
+                "You built the sorter. Not by writing rules, by TEACHING.",
+                "Pull TRAIN, then start the belt and watch it work."
+              ]
+            },
+            "say": "Six cards ride the belt and your Blip sorts every one. You built the sorter, not by writing rules, by teaching. Pull train, then start the belt and watch it work.",
+            "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "intendedSolution": "Pull TRAIN on the full buckets, then tap through all six belt cards and watch your Blip sort each one.",
+      "hints": [
+        "Pull the TRAIN lever before starting the belt.",
+        "Tap the big button to send each card through."
+      ]
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "instructions": "Show what you know, five questions.",
+      "teacherKey": {
+        "teaches": "Training builds a hidden rule from examples, testing is how you check it."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Five questions on your first training day.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What does the **TRAIN** lever do?",
+            "concept": "learning-from-examples",
+            "level": "recognize",
+            "objective": "Recall that training builds a rule from the current examples.",
+            "options": [
+              {
+                "label": "It learns a rule from the example cards",
+                "correct": true,
+                "feedback": "Yes, examples in, rule out."
+              },
+              {
+                "label": "It saves your drawing",
+                "feedback": "Adding to a bucket saves cards, TRAIN is the learning part.",
+                "misconception": "confuses collecting data with training on it"
+              },
+              {
+                "label": "It answers one card",
+                "feedback": "That is testing. TRAIN builds the rule that testing checks.",
+                "misconception": "confuses training with classifying"
+              }
+            ],
+            "reveal": "TRAIN takes everything in the buckets and builds the hidden rule. Testing afterwards checks what that rule learned.",
+            "say": "What does the train lever do?",
+            "teacherNote": "Watch for the drawing answer, kids who tapped Add all day may pick it."
+          },
+          {
+            "type": "question",
+            "caption": "Your Blip keeps **missing** cards. First fix?",
+            "concept": "learning-from-examples",
+            "level": "apply",
+            "objective": "Choose feeding more good examples as the first repair.",
+            "options": [
+              {
+                "label": "Feed more good examples, retrain",
+                "correct": true,
+                "feedback": "That is the trainer's move."
+              },
+              {
+                "label": "Pull TRAIN five times fast",
+                "feedback": "Same cards make the same rule, five pulls change nothing.",
+                "misconception": "thinks repetition without new data improves the model"
+              },
+              {
+                "label": "Tell it to try harder",
+                "feedback": "A Blip has no ears for pep talks, only eyes for examples.",
+                "misconception": "treats the model as a person who can be motivated"
+              }
+            ],
+            "reveal": "A Blip only changes when its examples change. Feed better cards, then retrain.",
+            "say": "Your Blip keeps missing cards. What is the first fix?",
+            "teacherNote": "The pep talk distractor is the fun one, let them laugh, then land the point."
+          },
+          {
+            "type": "question",
+            "caption": "A **scribble** got into the star bucket. So?",
+            "concept": "learning-from-examples",
+            "level": "apply",
+            "objective": "Predict that junk data teaches a junk rule.",
+            "options": [
+              {
+                "label": "It can teach a wrong rule",
+                "correct": true,
+                "feedback": "Exactly what your junk hunt showed."
+              },
+              {
+                "label": "Nothing, it skips junk",
+                "feedback": "A Blip trusts every card you feed it, junk included.",
+                "misconception": "assumes the model filters bad data by itself"
+              },
+              {
+                "label": "The scribble becomes a class",
+                "feedback": "Classes are the named buckets, a junk card just poisons its bucket.",
+                "misconception": "confuses examples with classes"
+              }
+            ],
+            "reveal": "A Blip believes its buckets completely. One junk card in stars quietly bends the star rule, which is why trainers check their data.",
+            "say": "A scribble got into the star bucket. What happens?",
+            "teacherNote": "Direct callback to the debug step, ask who found the junk by the error pattern."
+          },
+          {
+            "type": "question",
+            "caption": "Tray says **6 of 6**. What do you know?",
+            "concept": "learning-from-examples",
+            "level": "reason",
+            "objective": "Limit a perfect score to the cards actually tested.",
+            "options": [
+              {
+                "label": "It did well on THOSE six cards",
+                "correct": true,
+                "feedback": "Careful thinking. A test only speaks for its cards."
+              },
+              {
+                "label": "It will never be wrong again",
+                "feedback": "Six cards cannot promise forever, new cards can still surprise it.",
+                "misconception": "generalizes a small test to all future inputs"
+              },
+              {
+                "label": "It knows every star on Earth",
+                "feedback": "It knows the stars it was shown, Earth has more.",
+                "misconception": "believes training covers the whole world"
+              }
+            ],
+            "reveal": "A score is about the cards in the test, nothing more. Bigger claims need bigger tests, which is exactly where this module goes next.",
+            "say": "The tray says six of six. What do you actually know?",
+            "teacherNote": "This humility question seeds lesson 4. Do not over-explain, plant it."
+          },
+          {
+            "type": "question",
+            "caption": "Why test with cards it **never** saw?",
+            "concept": "learning-from-examples",
+            "level": "reason",
+            "objective": "Explain fresh cards as the honest check of learning.",
+            "options": [
+              {
+                "label": "To check it learned the idea, not one card",
+                "correct": true,
+                "feedback": "That is real testing."
+              },
+              {
+                "label": "Because old cards wear out",
+                "feedback": "Cards do not wear out, but answers it already saw prove nothing.",
+                "misconception": "invents a physical reason instead of a logical one"
+              },
+              {
+                "label": "To make the game harder for fun",
+                "feedback": "It is not about hard, it is about honest.",
+                "misconception": "sees testing as difficulty instead of evidence"
+              }
+            ],
+            "reveal": "If you test on the training cards, the Blip can just remember them. Fresh cards show whether it learned the IDEA of a star.",
+            "say": "Why do we test with cards it never saw?",
+            "teacherNote": "The word honest does the work here. Fresh test, honest answer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 2,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "instructions": "Look back at your first day as a trainer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "Day one at the Hatch.",
+        "beats": [
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Training 🎴",
+              "text": "A Blip learns from examples, and only from examples.",
+              "points": [
+                "Examples in, rule out.",
+                "One card flops, about eight good ones work.",
+                "The rule is hidden, testing is the only window.",
+                "Junk in the bucket bends the rule."
+              ]
+            },
+            "say": "A Blip learns from examples, and only from examples. Examples in, rule out. One card flops, about eight good ones work. The rule is hidden, and testing is the only window. Junk in the bucket bends the rule.",
+            "teacherNote": "Have kids finish the motto aloud, feed it examples, it eats nothing else."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Where were YOU in this? 🧠",
+              "text": "The Blip found the rule. But every choice was yours.",
+              "points": [
+                "You chose the examples. You caught the junk. You read the tests.",
+                "That job has a name: TRAINER. It is yours now."
+              ]
+            },
+            "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. It is yours now.",
+            "teacherNote": "Ask where else machines learn from examples they have seen, photo apps, voice helpers. Keep it short, it is a seed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-eye-glows",
+      "title": "You Did It!",
+      "stepType": "celebrate",
+      "estimatedMinutes": 1,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples"
+      ],
+      "instructions": "Take the badge, Trainer.",
+      "stageType": "teach",
+      "finaleTitle": "The Eye begins to glow",
+      "finaleBody": "Your Blip opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
+      "finaleKicker": "Next time: the crew's sticker drop arrives, and the buckets get REAL.",
+      "finaleEmoji": "🤖",
+      "theory": {
+        "title": "You Did It!",
+        "body": "Badge earned.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "explainer": {
+              "term": "Badge: TRAINER 🥇",
+              "text": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours.",
+              "points": [
+                "It learned stars and hearts from examples YOU chose.",
+                "One dark socket on its shell flickered today, the Eye."
+              ]
+            },
+            "say": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell flickered today. The eye.",
+            "teacherNote": "Award the badge with ceremony. Nine lessons, nine badges, the wall fills up."
+          },
+          {
+            "type": "cliffhanger",
+            "explainer": {
+              "term": "Next time 📦📦📦",
+              "text": "Tomorrow, three whole crates arrive from the crew's sticker drop.",
+              "points": [
+                "Rockets. Robots. Donuts. Hundreds of them.",
+                "Your Blip will need MUCH bigger buckets."
+              ]
+            },
+            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Your Blip will need much bigger buckets.",
+            "teacherNote": "End on the tease. Lesson 2 is dataset building with the real three classes."
+          }
+        ]
+      }
+    }
+  ]
+}

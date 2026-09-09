@@ -90,6 +90,86 @@
     ]
   },
   {
+    "id": "blip-l1-hatch",
+    "tasks": [
+      {
+        "id": "the-crate",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "teach-blorp",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "first-train",
+        "conceptIds": [
+          "learning-from-examples",
+          "ai-vs-rule-based",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "the-flop",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "read-the-wall",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "draw-your-own",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "find-the-junk",
+        "conceptIds": [
+          "learning-from-examples",
+          "debugging"
+        ]
+      },
+      {
+        "id": "first-shift",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "the-eye-glows",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {

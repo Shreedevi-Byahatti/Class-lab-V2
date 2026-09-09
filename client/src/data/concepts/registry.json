@@ -25,6 +25,11 @@
       "label": "Maths",
       "icon": "➗",
       "tint": "var(--ctp-blue)"
+    },
+    "ml-basics": {
+      "label": "AI Basics",
+      "icon": "🤖",
+      "tint": "var(--ctp-teal)"
     }
   },
   "concepts": [
@@ -2150,6 +2155,15 @@
       "icon": "🪙",
       "summary": "A coin has no memory. Earlier results do not change the next one.",
       "body": "Six heads in a row does not make a tail due. Each toss is its own trial and knows nothing about the ones before it. Confusing the law of large numbers with a self-correcting force is the gambler's fallacy: later results do not compensate for earlier ones, they simply outnumber them."
+    },
+    {
+      "id": "learning-from-examples",
+      "title": "Learning from Examples",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🎴",
+      "summary": "Show it examples and it finds the rule by itself.",
+      "body": "A program follows rules someone typed. A **Blip** is different: there is no rule slot at all.\n\nYou teach it by **showing examples**. Feed it star cards and heart cards, pull TRAIN, and it works out its own way to tell them apart.\n\nThat is what *training* means: **examples in, rule out.** You can never read the rule it made. You can only test it, and the test is where the truth lives.\n\n## Remember\n- One example is not enough. About eight good ones start to work.\n- A junk example teaches a junk rule. Feed it carefully."
     }
   ]
 }

@@ -10,7 +10,8 @@
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
     "validate:lessons": "node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
-    "check:teacher-key": "node scripts/teacher-key-check.mjs"
+    "check:teacher-key": "node scripts/teacher-key-check.mjs",
+    "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"

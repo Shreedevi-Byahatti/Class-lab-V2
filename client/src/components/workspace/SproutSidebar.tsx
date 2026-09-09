@@ -622,6 +622,24 @@ export function SproutSidebar({
             );
           }
           if (!currentTask?.stageConfig) return renderFinaleCard();
+          if (activeStageType === "trainer") {
+            // Trainer (AI Studio): the bench lives on the BIG center board, so
+            // the rail shows a calm Blip status card instead of a game.
+            return (
+              <div
+                className="w-full h-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-3 px-6 text-center"
+                style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
+              >
+                <div style={{ fontSize: 64, filter: "drop-shadow(0 6px 12px rgba(136,57,239,0.25))" }} aria-hidden>🤖</div>
+                <div className="text-[16px] font-extrabold" style={{ color: "#38324f" }}>
+                  Your Blip is on the bench
+                </div>
+                <div className="text-[12.5px] max-w-[240px]" style={{ color: "#6f688c", lineHeight: 1.5 }}>
+                  The training bench fills the big board in the middle. Feed it, train it, test it, and watch its eyes.
+                </div>
+              </div>
+            );
+          }
           if (activeStageType === "sky") {
             return (
               <SkyStage

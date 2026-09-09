@@ -177,5 +177,19 @@
       "core": false,
       "explain": "The box never changes, or the number is wrong, find it and fix it."
     }
+  },
+  "learning-from-examples": {
+    "examples-teach": {
+      "core": true,
+      "explain": "You show examples, it finds its own rule. Feed cards, pull TRAIN."
+    },
+    "rule-is-hidden": {
+      "core": true,
+      "explain": "You cannot read the rule it made. You can only test it."
+    },
+    "try-and-test": {
+      "core": false,
+      "explain": "Feed, train, test, feed more. That loop IS how training works."
+    }
   }
 }

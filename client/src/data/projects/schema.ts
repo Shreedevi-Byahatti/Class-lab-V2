@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "trainer"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -921,6 +921,58 @@ const ProbabilityConfig = z
     }
   });
 
+/** Trainer (AI Studio Module 7) — the "raise your Blip" board. REAL
+ *  in-browser machine learning (lib/trainer/engine.ts): every number on the
+ *  board comes out of the engine running on actual example data. Authors
+ *  control DATASETS (pack ids into lib/trainer/packs.ts) and GATES (the
+ *  concept-forcing analog of maxBlocks/requireBlockType), never results.
+ *  Set-piece packs must be proven by scripts/eval-trainer.ts before ship. */
+const TrainerConfig = z
+  .object({
+    mode: z.enum(["train", "game"]).optional(),
+    /** 2-4 named classes; the class ids are the label vocabulary. */
+    classes: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      emoji: z.string().min(1),
+    }).strict()).min(2).max(4),
+    /** pack of cards the child can tap-feed into the buckets */
+    crate: z.string().optional(),
+    /** preload a whole pack into the buckets (debug steps) */
+    seedPack: z.string().optional(),
+    /** preload exactly these card ids (the authored one-example flop pair) */
+    seedCards: z.array(z.string()).optional(),
+    /** the scripted test tray pack */
+    tray: z.string().optional(),
+    /** conveyor pack, game mode only */
+    conveyor: z.string().optional(),
+    /** nearest-memory count. L1 teaches k=1: "closest memory wins". */
+    k: z.number().int().positive().max(9).optional(),
+    allowDraw: z.boolean().optional(),
+    inkThreshold: z.number().positive().max(0.2).optional(),
+    blipName: z.string().optional(),
+    gates: z.object({
+      minPerClass: z.number().int().positive().max(20).optional(),
+      trayMin: z.number().int().positive().max(24).optional(),
+      requireFailFirst: z.boolean().optional(),
+      drawnPerClass: z.number().int().positive().max(10).optional(),
+      cleanupTagged: z.boolean().optional(),
+      finishRound: z.boolean().optional(),
+    }).strict().optional(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    if (c.mode === "game" && !c.conveyor) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "trainer game mode needs a conveyor pack", path: ["conveyor"] });
+    }
+    if (c.gates?.trayMin && !c.tray) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "trayMin gate needs a tray pack", path: ["tray"] });
+    }
+    if (c.gates?.finishRound && c.mode !== "game") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "finishRound gate is game-mode only", path: ["gates"] });
+    }
+  });
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -940,6 +992,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
   probability: ProbabilityConfig,
+  trainer: TrainerConfig,
 };
 
 // ---------------------------------------------------------------------------

@@ -138,5 +138,15 @@
     "moduleIds": [
       "probability-simple-events"
     ]
+  },
+  {
+    "id": "coding-g3-5-paid",
+    "course": "coding",
+    "gradeBand": "3-5",
+    "audience": "paid",
+    "title": "AI Studio · Grades 3-5",
+    "moduleIds": [
+      "how-ai-works"
+    ]
   }
 ]

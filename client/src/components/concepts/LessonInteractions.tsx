@@ -12,6 +12,9 @@ import type { ComponentType } from "react";
 import { CLUB_KEEPER_POSE, FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKER_POSE } from "@/lib/blockly/stages/footballScene";
 import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
 import { useStore } from "@/store";
+import { classify } from "@/lib/trainer/engine";
+import { getPack, packExample } from "@/lib/trainer/packs";
+import { rasterize } from "@/lib/trainer/raster";
 
 const LI_KEYFRAMES = `
 @keyframes li-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-5px) } 75% { transform:translateX(5px) } }
@@ -486,10 +489,114 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
+/* ── blip-first-train (AI Studio M7 L1) — feed real example cards to a mini
+ *  Blip and watch it learn. Runs the REAL trainer engine (lib/trainer) on
+ *  the lesson's actual pack cards, so even this 10-second demo never fakes a
+ *  number: the confidence on screen is a genuine k=1 verdict. */
+function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
+  const [fedIds, setFedIds] = useState<string[]>([]);
+  const [asked, setAsked] = useState(false);
+  const doneRef = useRef(false);
+  const pack = getPack("blip-l1-crate");
+  const menu = pack ? [pack.cards[0], pack.cards[8], pack.cards[1], pack.cards[9]] : [];
+  const probeCard = getPack("blip-l1-tray")?.cards[0]; // a fresh star it never saw
+  const fed = menu.filter((c) => fedIds.includes(c.id));
+  const ready = fed.length >= 4;
+  const verdict = asked && probeCard
+    ? classify(fed.map(packExample), ["star", "heart"], rasterize(probeCard.doodle), 1)
+    : null;
+  const thumb = (doodle: Parameters<typeof rasterize>[0], size: number, ring: string) => {
+    const px = rasterize(doodle);
+    return (
+      <canvas
+        width={32}
+        height={32}
+        style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 8, border: `2px solid ${ring}`, background: "#fff" }}
+        ref={(cv) => {
+          if (!cv) return;
+          const ctx = cv.getContext("2d")!;
+          const img = ctx.createImageData(32, 32);
+          for (let i = 0; i < px.length; i++) {
+            const v = Math.round(255 - px[i] * 235);
+            img.data[i * 4] = v; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = v + 8; img.data[i * 4 + 3] = 255;
+          }
+          ctx.putImageData(img, 0, 0);
+        }}
+      />
+    );
+  };
+  return (
+    <div className="flex flex-col items-center gap-3" style={{ width: 500 }}>
+      <div className="text-[14px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
+        {ready ? (asked ? "It found the rule by ITSELF." : "Now show it a card it has NEVER seen.") : "Tap every card to FEED the little Blip."}
+      </div>
+      <div className="flex items-center gap-4">
+        <div className="flex flex-wrap gap-2" style={{ width: 130 }}>
+          {menu.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              disabled={fedIds.includes(c.id)}
+              onClick={() => setFedIds((xs) => [...xs, c.id])}
+              className="press-bounce"
+              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", opacity: fedIds.includes(c.id) ? 0.25 : 1 }}
+              aria-label={`feed a ${c.classId} card`}
+            >
+              {thumb(c.doodle, 52, "#e6e0f4")}
+            </button>
+          ))}
+        </div>
+        <div style={{ fontSize: 34 }} aria-hidden>➡️</div>
+        <div className="flex flex-col items-center gap-1">
+          <div
+            style={{
+              width: 84, height: 64, borderRadius: 16, border: "3px solid #4a4370",
+              background: "linear-gradient(180deg,#7d74a8,#5c5482)",
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
+            }}
+          >
+            {[0, 1].map((i) => (
+              <div key={i} style={{ width: 24, height: 24, borderRadius: 999, background: fed.length ? "#fffdf2" : "#2d2a45", border: "2px solid #38324f", display: "grid", placeItems: "center", fontSize: 12 }} aria-hidden>
+                {verdict ? (verdict.classId === "star" ? "⭐" : "💛") : fed.length ? "•" : ""}
+              </div>
+            ))}
+          </div>
+          <div className="text-[11px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>fed {fed.length}/4</div>
+        </div>
+        {asked && probeCard && (
+          <>
+            <div style={{ fontSize: 34 }} aria-hidden>👀</div>
+            <div className="flex flex-col items-center gap-1">
+              {thumb(probeCard.doodle, 56, verdict?.classId === "star" ? "#7fd292" : "#f3a1a1")}
+              <div className="text-[12px] font-black" style={{ color: verdict?.classId === "star" ? "#1c7c3c" : "#c02626" }}>
+                {verdict ? `it says ${verdict.classId === "star" ? "⭐" : "💛"} ${Math.round(verdict.confidence * 100)}%` : ""}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+      {ready && !asked && (
+        <button
+          type="button"
+          onClick={() => {
+            setAsked(true);
+            if (!doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 900); }
+          }}
+          className="press-bounce rounded-full font-extrabold text-[13px]"
+          style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none" }}
+        >
+          Show it a mystery card →
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
  *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
  *  key not found here. */
 export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> = {
+  "blip-first-train": BlipFirstTrainPanel,
   "shootout-pick-lane": PickLanePanel,
   "shootout-whistle": WhistlePanel,
   "shootout-read-jump": ReadJumpPanel,

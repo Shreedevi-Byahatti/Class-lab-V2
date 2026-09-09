@@ -11,7 +11,8 @@
         "coding-g3-5-demo",
         "coding-g5-6-demo",
         "coding-g5-7-demo",
-        "coding-g7-8-demo"
+        "coding-g7-8-demo",
+        "coding-g3-5-paid"
       ]
     },
     {
@@ -165,6 +166,16 @@
       "title": "Maths · Grade 7 (Demo)",
       "moduleIds": [
         "probability-simple-events"
+      ]
+    },
+    {
+      "id": "coding-g3-5-paid",
+      "course": "coding",
+      "gradeBand": "3-5",
+      "audience": "paid",
+      "title": "AI Studio · Grades 3-5",
+      "moduleIds": [
+        "how-ai-works"
       ]
     }
   ],
@@ -331,6 +342,17 @@
       "title": "Probability of Simple Events",
       "lessonIds": [
         "probability-claims-g7"
+      ]
+    },
+    {
+      "id": "how-ai-works",
+      "curriculum": "coding-g3-5-paid",
+      "course": "coding",
+      "gradeBand": "3-5",
+      "audience": "paid",
+      "title": "How AI Actually Works",
+      "lessonIds": [
+        "blip-l1-hatch"
       ]
     }
   ],
@@ -1001,6 +1023,34 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "blip-l1-hatch",
+      "title": "Lesson 1 · The Hatch",
+      "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "ai-vs-rule-based",
+        "debugging",
+        "inference-vs-training",
+        "learning-from-examples"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1011,6 +1061,11 @@
     },
     "ai-as-tool": {
       "title": "AI is a Tool",
+      "category": "gen-ai",
+      "level": "basic"
+    },
+    "ai-vs-rule-based": {
+      "title": "AI vs. Rule-Based",
       "category": "gen-ai",
       "level": "basic"
     },
@@ -1154,6 +1209,11 @@
       "category": "math",
       "level": "intermediate"
     },
+    "inference-vs-training": {
+      "title": "Inference vs. Training",
+      "category": "gen-ai",
+      "level": "basic"
+    },
     "input-vs-output": {
       "title": "Input vs. Output",
       "category": "engineering",
@@ -1163,6 +1223,11 @@
       "title": "Law of Large Numbers",
       "category": "math",
       "level": "advanced"
+    },
+    "learning-from-examples": {
+      "title": "Learning from Examples",
+      "category": "ml-basics",
+      "level": "basic"
     },
     "loops": {
       "title": "Loops",

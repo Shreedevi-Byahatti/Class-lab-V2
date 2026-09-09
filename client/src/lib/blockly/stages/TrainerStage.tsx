@@ -1,0 +1,617 @@
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import type { StageHandlers } from "../worker";
+import type { MazeStageRef } from "./MazeStage";
+import {
+  classify,
+  inkLevel,
+  makeExample,
+  scoreTray,
+  GRID,
+  type Example,
+  type Verdict,
+} from "@/lib/trainer/engine";
+import { getPack, packExample } from "@/lib/trainer/packs";
+import { rasterize } from "@/lib/trainer/raster";
+
+/**
+ * TrainerStage — Module 7's "raise your Blip" board (AI Studio, The Hatch).
+ * The tap-driven no-blocks family (CoordStage pattern): NOOP worker handlers,
+ * getResult() flips to "win" when the step's GATES pass.
+ *
+ * Everything on this board is REAL machine learning (lib/trainer/engine.ts):
+ * the confidence bars, the tray scores and the flops all come out of the
+ * engine running on actual example data. Set-piece steps author DATASETS
+ * (lib/trainer/packs.ts, proven by scripts/eval-trainer.ts); no number on
+ * this screen is ever authored directly.
+ *
+ * Layout: Class Shelf (left) · Capture Bay + TRAIN lever (center) ·
+ * Projection Wall (right: the Blip's face, confidence bars, test tray,
+ * gates). `mode: "game"` swaps the board for the Drop-Sorter conveyor.
+ */
+
+export type TrainerClass = { id: string; label: string; emoji: string };
+export type TrainerGates = {
+  /** every class bucket needs at least this many examples before TRAIN */
+  minPerClass?: number;
+  /** the scripted tray must score at least this many right */
+  trayMin?: number;
+  /** the child must FIRST experience a failing tray (the flop step) */
+  requireFailFirst?: boolean;
+  /** the child must draw at least this many of their own per class */
+  drawnPerClass?: number;
+  /** every tagged (planted) example must be removed from the buckets */
+  cleanupTagged?: boolean;
+  /** finish a full conveyor round (game mode) */
+  finishRound?: boolean;
+};
+export type TrainerConfig = {
+  mode?: "train" | "game";
+  classes: TrainerClass[];
+  /** pack whose cards sit in the crate strip for the child to feed in */
+  crate?: string;
+  /** preload the whole pack into the buckets (debug / later steps) */
+  seedPack?: string;
+  /** preload just these card ids (the authored one-example flop pair) */
+  seedCards?: string[];
+  /** the scripted test tray pack */
+  tray?: string;
+  /** conveyor pack for game mode */
+  conveyor?: string;
+  /** nearest-memory count; L1 teaches k=1 ("closest memory wins") */
+  k?: number;
+  allowDraw?: boolean;
+  inkThreshold?: number;
+  gates?: TrainerGates;
+  /** the Blip's display name fallback (the child's own name wins later) */
+  blipName?: string;
+};
+
+const NOOP: StageHandlers = {
+  say: async () => {},
+  showCharacter: async () => {},
+  hideCharacter: async () => {},
+  setBackground: async () => {},
+  showAnswerButtons: async () => false,
+  bumpScore: () => {},
+  resetScore: () => {},
+  celebrate: async () => {},
+};
+
+/* ── little renderers ──────────────────────────────────────────────────── */
+
+/** 32×32 ink → a crisp thumbnail canvas. */
+function PixelThumb({ pixels, size = 44, ring }: { pixels: Float32Array; size?: number; ring?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d")!;
+    const img = ctx.createImageData(GRID, GRID);
+    for (let i = 0; i < pixels.length; i++) {
+      const v = Math.round(255 - pixels[i] * 235);
+      img.data[i * 4] = v;
+      img.data[i * 4 + 1] = v;
+      img.data[i * 4 + 2] = Math.min(255, v + 8);
+      img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }, [pixels]);
+  return (
+    <canvas
+      ref={ref}
+      width={GRID}
+      height={GRID}
+      style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 8, border: `2px solid ${ring ?? "#e6e0f4"}`, background: "#fff" }}
+    />
+  );
+}
+
+/** The Blip: a friendly bot head whose projector eyes show what it thinks. */
+function BlipFace({ verdict, classes, trained, thinking }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean }) {
+  const guess = verdict ? classes.find((c) => c.id === verdict.classId) : null;
+  const eye = !trained ? "…" : thinking ? "◌" : guess?.emoji ?? "?";
+  return (
+    <div className="flex flex-col items-center" aria-label={trained ? `The Blip guesses ${guess?.label ?? "nothing yet"}` : "The Blip is untrained"}>
+      <div style={{ width: 6, height: 14, background: "#b9aede", borderRadius: 3 }} />
+      <div style={{ width: 14, height: 14, background: "#8839ef", borderRadius: 999, marginTop: -4, boxShadow: trained ? "0 0 10px rgba(136,57,239,0.55)" : "none" }} />
+      <div
+        style={{
+          width: 132,
+          height: 96,
+          borderRadius: 24,
+          background: "linear-gradient(180deg, #7d74a8, #5c5482)",
+          border: "3px solid #4a4370",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 12,
+          marginTop: 2,
+          boxShadow: "0 8px 20px -8px rgba(74,67,112,0.6)",
+        }}
+      >
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: 999,
+              background: trained ? "#fffdf2" : "#2d2a45",
+              border: "3px solid #38324f",
+              display: "grid",
+              placeItems: "center",
+              fontSize: 20,
+              color: "#38324f",
+              boxShadow: trained ? "0 0 14px rgba(255,235,170,0.8)" : "inset 0 2px 6px rgba(0,0,0,0.5)",
+              transition: "background 240ms ease",
+            }}
+            aria-hidden
+          >
+            {eye}
+          </div>
+        ))}
+      </div>
+      <div style={{ width: 40, height: 8, background: "#4a4370", borderRadius: 4, marginTop: 3 }} />
+    </div>
+  );
+}
+
+/* ── the interactive scene ─────────────────────────────────────────────── */
+
+type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array };
+
+function TrainerScene({ config, onWin }: { config: TrainerConfig; onWin: () => void }) {
+  const classes = config.classes;
+  const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
+  const k = config.k ?? 1;
+  const gates: TrainerGates = config.gates ?? {};
+  const ink = config.inkThreshold ?? 0.015;
+
+  // buckets: preloaded seed examples + whatever the child adds
+  const [examples, setExamples] = useState<Example[]>(() => {
+    const out: Example[] = [];
+    const seedPack = config.seedPack ? getPack(config.seedPack) : undefined;
+    if (seedPack) out.push(...seedPack.cards.map(packExample));
+    if (config.seedCards?.length) {
+      for (const pid of Object.keys({ ...(config.crate ? { [config.crate]: 1 } : {}), ...(config.tray ? {} : {}) })) void pid;
+      const source = getPack(config.crate ?? "") ?? seedPack;
+      for (const id of config.seedCards) {
+        const card = source?.cards.find((c) => c.id === id) ?? getPack("blip-l1-crate")?.cards.find((c) => c.id === id);
+        if (card && !out.some((e) => e.id === card.id)) out.push(packExample(card));
+      }
+    }
+    return out;
+  });
+  // game mode ships with the child's already-trained model: auto-train the
+  // preloaded examples on mount (there is no lever on the game board)
+  const [trainedCount, setTrainedCount] = useState(() => (config.mode === "game" ? Number.MAX_SAFE_INTEGER : 0));
+  const trained = trainedCount > 0;
+  const dirty = examples.length !== trainedCount;
+  const [training, setTraining] = useState(false);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [lastInput, setLastInput] = useState<Float32Array | null>(null);
+  const [trayResults, setTrayResults] = useState<TrayResult[] | null>(null);
+  const [trayHistory, setTrayHistory] = useState<number[]>([]);
+  const [runningTray, setRunningTray] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const wonRef = useRef(false);
+
+  const crate = config.crate ? getPack(config.crate) : undefined;
+  const tray = config.tray ? getPack(config.tray) : undefined;
+  const conveyor = config.conveyor ? getPack(config.conveyor) : undefined;
+  const crateLeft = (crate?.cards ?? []).filter((c) => !examples.some((e) => e.id === c.id));
+  const drawnBy = (cid: string) => examples.filter((e) => e.classId === cid && e.source === "draw").length;
+  const countBy = (cid: string) => examples.filter((e) => e.classId === cid).length;
+
+  /* drawing canvas */
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drawingRef = useRef(false);
+  const [hasInk, setHasInk] = useState(false);
+  const CANVAS = 200;
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, CANVAS, CANVAS);
+  }, []);
+  const strokeTo = (x: number, y: number, begin: boolean) => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#312b4d";
+    ctx.lineWidth = 12;
+    if (begin) { ctx.beginPath(); ctx.moveTo(x, y); }
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    setHasInk(true);
+  };
+  const pos = (e: React.PointerEvent) => {
+    const r = canvasRef.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * CANVAS, y: ((e.clientY - r.top) / r.height) * CANVAS };
+  };
+  const clearCanvas = () => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, CANVAS, CANVAS);
+    setHasInk(false);
+  };
+  const capture = (): Float32Array | null => {
+    const cv = canvasRef.current;
+    if (!cv) return null;
+    const off = document.createElement("canvas");
+    off.width = GRID;
+    off.height = GRID;
+    const octx = off.getContext("2d")!;
+    octx.drawImage(cv, 0, 0, GRID, GRID);
+    const img = octx.getImageData(0, 0, GRID, GRID);
+    const px = new Float32Array(GRID * GRID);
+    for (let i = 0; i < px.length; i++) {
+      const lum = (img.data[i * 4] + img.data[i * 4 + 1] + img.data[i * 4 + 2]) / (3 * 255);
+      px[i] = 1 - lum;
+    }
+    return px;
+  };
+
+  const addDrawing = (classId: string) => {
+    const px = capture();
+    if (!px) return;
+    if (inkLevel(px) < ink) { setNote("Draw a bit more first, the card is nearly blank!"); return; }
+    const ex = makeExample(`draw-${classId}-${Date.now()}`, classId, px, "draw");
+    setExamples((xs) => [...xs, ex]);
+    setNote(null);
+    clearCanvas();
+  };
+
+  const feedCard = (cardId: string) => {
+    const card = crate?.cards.find((c) => c.id === cardId);
+    if (!card) return;
+    setExamples((xs) => (xs.some((e) => e.id === card.id) ? xs : [...xs, packExample(card)]));
+  };
+
+  const removeExample = (id: string) => {
+    setExamples((xs) => xs.filter((e) => e.id !== id));
+    setSelectedId(null);
+  };
+
+  const doTrain = () => {
+    const min = gates.minPerClass ?? 1;
+    const short = classes.filter((c) => countBy(c.id) < min);
+    if (short.length && !config.seedCards) {
+      setNote(`Feed more examples first: ${short.map((c) => `${c.emoji} needs ${min - countBy(c.id)} more`).join(" · ")}`);
+      return;
+    }
+    setTraining(true);
+    setNote(null);
+    window.setTimeout(() => {
+      setTraining(false);
+      setTrainedCount(examples.length);
+      setVerdict(null);
+      setTrayResults(null);
+    }, 700);
+  };
+
+  const showBlip = () => {
+    if (!trained) { setNote("Pull the TRAIN lever first!"); return; }
+    const px = capture();
+    if (!px || inkLevel(px) < ink) { setNote("Draw something to show first."); return; }
+    setLastInput(px);
+    setVerdict(classify(examples, classOrder, px, k));
+    setNote(null);
+  };
+
+  const runTray = () => {
+    if (!trained || !tray) { setNote("Pull the TRAIN lever first!"); return; }
+    setRunningTray(true);
+    setTrayResults([]);
+    setNote(null);
+    const cards = tray.cards;
+    cards.forEach((card, i) => {
+      window.setTimeout(() => {
+        const px = rasterize(card.doodle);
+        const v = classify(examples, classOrder, px, k);
+        setTrayResults((rs) => [...(rs ?? []), { cardId: card.id, expected: card.classId, got: v?.classId ?? "", confidence: v?.confidence ?? 0, pixels: px }]);
+        setVerdict(v);
+        setLastInput(px);
+        if (i === cards.length - 1) {
+          setRunningTray(false);
+          const right = cards.filter((c, j) => {
+            void j;
+            const vv = classify(examples, classOrder, rasterize(c.doodle), k);
+            return vv?.classId === c.classId;
+          }).length;
+          setTrayHistory((h) => [...h, right]);
+        }
+      }, 420 * (i + 1));
+    });
+  };
+
+  /* game mode (Drop Sorter) */
+  const [beltIdx, setBeltIdx] = useState(0);
+  const [beltScore, setBeltScore] = useState(0);
+  const [beltDone, setBeltDone] = useState(false);
+  const beltCards = conveyor?.cards ?? [];
+  const beltCard = beltCards[beltIdx];
+  const beltVerdict = useMemo(
+    () => (beltCard && trained ? classify(examples, classOrder, rasterize(beltCard.doodle), k) : null),
+    [beltCard, trained, examples, classOrder, k],
+  );
+  const beltNext = () => {
+    if (!beltCard || !beltVerdict) return;
+    if (beltVerdict.classId === beltCard.classId) setBeltScore((s) => s + 1);
+    if (beltIdx + 1 >= beltCards.length) setBeltDone(true);
+    else setBeltIdx((i) => i + 1);
+  };
+
+  /* gates → win */
+  const trayBest = trayHistory.length ? Math.max(...trayHistory) : null;
+  const failedOnce = trayHistory.some((h) => h < (gates.trayMin ?? 0));
+  const gateRows: { label: string; ok: boolean }[] = [];
+  if (gates.minPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
+  if (gates.drawnPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
+  if (gates.requireFailFirst) gateRows.push({ label: "See the flop (run the tray before feeding more)", ok: failedOnce });
+  if (gates.trayMin && tray) gateRows.push({ label: `Test tray: ${trayBest ?? 0}/${tray.cards.length} right (need ${gates.trayMin})`, ok: (trayBest ?? 0) >= gates.trayMin });
+  if (gates.cleanupTagged) {
+    const left = examples.filter((e) => e.tag).length;
+    gateRows.push({ label: left ? "A junk card is hiding in a bucket…" : "Junk card found and removed", ok: left === 0 });
+  }
+  if (gates.finishRound) gateRows.push({ label: beltDone ? `Shift done: ${beltScore}/${beltCards.length} sorted right` : `Run the shift: ${beltIdx}/${beltCards.length}`, ok: beltDone });
+  const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
+  useEffect(() => {
+    if (allOk && !wonRef.current) {
+      wonRef.current = true;
+      onWin();
+    }
+  }, [allOk, onWin]);
+
+  const name = config.blipName ?? "Your Blip";
+
+  /* ── layout ── */
+  if (config.mode === "game") {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "#f3f0fb" }}>
+        <div className="flex items-center gap-8">
+          <BlipFace verdict={beltVerdict} classes={classes} trained={trained} thinking={false} />
+          <div className="flex flex-col items-center gap-2">
+            <div className="text-[13px] font-extrabold" style={{ color: "#6f688c" }}>Card {Math.min(beltIdx + 1, beltCards.length)} of {beltCards.length}</div>
+            {beltCard && !beltDone ? <PixelThumb pixels={rasterize(beltCard.doodle)} size={110} ring="#cfc6e6" /> : <div style={{ fontSize: 64 }}>📦</div>}
+          </div>
+          <div className="flex flex-col gap-2 min-w-[190px]">
+            {classes.map((c) => {
+              const share = beltVerdict?.shares[c.id] ?? 0;
+              return (
+                <div key={c.id}>
+                  <div className="text-[12px] font-bold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</div>
+                  <div style={{ height: 10, background: "#e6e0f4", borderRadius: 999 }}>
+                    <div style={{ width: `${Math.round(share * 100)}%`, height: 10, borderRadius: 999, background: beltVerdict?.classId === c.id ? "#8839ef" : "#b9aede", transition: "width 260ms ease" }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {beltDone ? (
+          <div className="text-center">
+            <div className="text-xl font-extrabold" style={{ color: "#38324f" }}>Shift complete! {name} sorted {beltScore}/{beltCards.length} right 🎉</div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={beltNext}
+            disabled={!trained}
+            className="press-bounce rounded-full font-extrabold text-[15px]"
+            style={{ padding: "12px 30px", background: "linear-gradient(135deg, #8839ef, #FF2D87)", color: "#fff", border: "none", opacity: trained ? 1 : 0.5 }}
+          >
+            {beltVerdict ? `${name} says ${classes.find((c) => c.id === beltVerdict.classId)?.emoji ?? "?"} — next card →` : "Start the belt →"}
+          </button>
+        )}
+        <GateChecklist rows={gateRows} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-full flex items-stretch gap-3 p-3" style={{ background: "#f3f0fb", minHeight: 0 }}>
+      {/* CLASS SHELF */}
+      <div className="flex flex-col gap-2 overflow-y-auto thin-scroll" style={{ width: 236, flexShrink: 0 }}>
+        {classes.map((c) => (
+          <div key={c.id} className="rounded-2xl p-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
+              <span className="text-[12px] font-bold tabular-nums" style={{ color: "#6f688c" }}>{countBy(c.id)}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-1.5">
+              {examples.filter((e) => e.classId === c.id).map((e) => (
+                <button key={e.id} type="button" onClick={() => setSelectedId(selectedId === e.id ? null : e.id)} style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label={`example in ${c.label}`}>
+                  <PixelThumb pixels={e.pixels} size={40} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#b7e0c0" : "#e6e0f4"} />
+                  {selectedId === e.id && (
+                    <span
+                      onClick={(ev) => { ev.stopPropagation(); removeExample(e.id); }}
+                      style={{ position: "absolute", top: -6, right: -6, width: 18, height: 18, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 11, fontWeight: 800, display: "grid", placeItems: "center" }}
+                    >✕</span>
+                  )}
+                </button>
+              ))}
+              {countBy(c.id) === 0 && <span className="text-[11px] px-1" style={{ color: "#9b93b5" }}>empty — feed it examples</span>}
+            </div>
+          </div>
+        ))}
+        {crate && crateLeft.length > 0 && (
+          <div className="rounded-2xl p-2" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
+            <div className="text-[12px] font-extrabold px-1" style={{ color: "#8a6a2f" }}>📦 {crate.title} — tap to feed</div>
+            <div className="flex flex-wrap gap-1.5 mt-1.5">
+              {crateLeft.map((card) => (
+                <button key={card.id} type="button" onClick={() => feedCard(card.id)} className="press-bounce" style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label="feed card">
+                  <PixelThumb pixels={rasterize(card.doodle)} size={40} ring="#ecd9b0" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* CAPTURE BAY + TRAIN LEVER */}
+      <div className="flex flex-col items-center gap-2" style={{ width: 232, flexShrink: 0 }}>
+        {config.allowDraw !== false ? (
+          <div className="rounded-2xl p-2 flex flex-col items-center gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+            <canvas
+              ref={canvasRef}
+              width={CANVAS}
+              height={CANVAS}
+              style={{ width: 200, height: 200, borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
+              onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
+              onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
+              onPointerUp={() => { drawingRef.current = false; }}
+            />
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "6px 12px", background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
+              {classes.map((c) => (
+                <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "6px 12px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk ? 1 : 0.45 }}>
+                  Add to {c.emoji}
+                </button>
+              ))}
+              <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "6px 12px", background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                Show {name} 👀
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl p-4 text-center text-[12px] font-bold" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4", color: "#6f688c" }}>
+            No drawing on this step — feed the crate cards.
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={doTrain}
+          disabled={training || (!dirty && trained)}
+          className="press-bounce rounded-2xl font-black text-[16px] w-full"
+          style={{
+            padding: "16px 10px",
+            background: training ? "#b9aede" : dirty || !trained ? "linear-gradient(135deg, #8839ef, #FF2D87)" : "#dcd4ef",
+            color: "#fff",
+            border: "none",
+            boxShadow: dirty || !trained ? "0 8px 22px -8px rgba(136,57,239,0.55)" : "none",
+          }}
+        >
+          {training ? "TRAINING…" : trained && !dirty ? "TRAINED ✓" : "⚡ TRAIN"}
+        </button>
+        {note && <div className="text-[12px] font-bold text-center px-1" style={{ color: "#b45309" }}>{note}</div>}
+      </div>
+
+      {/* PROJECTION WALL */}
+      <div className="flex-1 min-w-0 rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto thin-scroll" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
+        <div className="flex items-start gap-4">
+          <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} />
+          <div className="flex-1 min-w-0 flex flex-col gap-1.5 pt-1">
+            <div className="text-[12px] font-extrabold" style={{ color: "#6f688c" }}>
+              {trained ? `${name} thinks…` : `${name} knows NOTHING yet. Feed examples, then pull TRAIN.`}
+            </div>
+            {classes.map((c) => {
+              const share = verdict?.shares[c.id] ?? 0;
+              const isBest = verdict?.classId === c.id;
+              return (
+                <div key={c.id} className="flex items-center gap-2">
+                  <span className="text-[13px] w-7 text-center" aria-hidden>{c.emoji}</span>
+                  <div className="flex-1" style={{ height: 12, background: "#f0edf9", borderRadius: 999 }}>
+                    <div style={{ width: `${Math.round(share * 100)}%`, height: 12, borderRadius: 999, background: isBest ? "#8839ef" : "#c9bfe4", transition: "width 260ms ease" }} />
+                  </div>
+                  <span className="text-[11px] font-bold tabular-nums w-9" style={{ color: isBest ? "#8839ef" : "#9b93b5" }}>{verdict ? `${Math.round(share * 100)}%` : "—"}</span>
+                </div>
+              );
+            })}
+            {lastInput && (
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-[11px] font-bold" style={{ color: "#9b93b5" }}>looking at:</span>
+                <PixelThumb pixels={lastInput} size={34} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {tray && (
+          <div className="rounded-xl p-2" style={{ background: "#faf8ff", border: "1px solid #eee9f8" }}>
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
+              <div className="flex items-center gap-2">
+                {trayHistory.length > 0 && (
+                  <span className="text-[11px] font-bold tabular-nums" style={{ color: "#6f688c" }}>
+                    tries: {trayHistory.join(" → ")}
+                  </span>
+                )}
+                <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "5px 14px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.5 : 1 }}>
+                  {runningTray ? "Testing…" : "Run the tray →"}
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {(trayResults ?? []).map((r) => {
+                const ok = r.got === r.expected;
+                return (
+                  <div key={r.cardId} className="flex flex-col items-center gap-0.5">
+                    <PixelThumb pixels={r.pixels} size={40} ring={ok ? "#7fd292" : "#f3a1a1"} />
+                    <span className="text-[11px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
+                      {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"} {Math.round(r.confidence * 100)}%
+                    </span>
+                  </div>
+                );
+              })}
+              {trayResults && !runningTray && trayResults.length === tray.cards.length && (
+                <div className="ml-auto self-center text-[14px] font-black tabular-nums" style={{ color: "#38324f" }}>
+                  {trayResults.filter((r) => r.got === r.expected).length}/{tray.cards.length} right
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <GateChecklist rows={gateRows} />
+      </div>
+    </div>
+  );
+}
+
+function GateChecklist({ rows }: { rows: { label: string; ok: boolean }[] }) {
+  if (!rows.length) return null;
+  return (
+    <div className="rounded-xl p-2 mt-auto" style={{ background: "#f7f5fd", border: "1px solid #eee9f8" }}>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {rows.map((g, i) => (
+          <span key={i} className="text-[12px] font-bold" style={{ color: g.ok ? "#1c7c3c" : "#6f688c" }}>
+            {g.ok ? "✅" : "⬜"} {g.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
+
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void }>(
+  function TrainerStage({ config, onWin }, ref) {
+    const wonRef = useRef(false);
+    const [resetKey, setResetKey] = useState(0);
+    const solve = useCallback(() => {
+      if (wonRef.current) return;
+      wonRef.current = true;
+      onWin?.();
+    }, [onWin]);
+    const reset = useCallback(() => {
+      wonRef.current = false;
+      setResetKey((key) => key + 1);
+    }, []);
+    useImperativeHandle(
+      ref,
+      () => ({ handlers: NOOP, reset, getResult: () => (wonRef.current ? "win" : "running") }),
+      [reset],
+    );
+    return (
+      <div className="relative w-full h-full overflow-hidden">
+        <TrainerScene key={resetKey} config={config} onWin={solve} />
+      </div>
+    );
+  },
+);
