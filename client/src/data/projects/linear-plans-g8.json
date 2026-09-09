@@ -210,12 +210,25 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Slope 📐",
-              "text": "Slope is the constant rate of change of a line. m = change in y ÷ change in x.",
+              "term": "Rate of change 📈",
+              "text": "On the board you found it yourself: every time the months go up by 1, the cost goes up by $2. **Rate of change** tells how much one quantity changes when another quantity changes.",
               "points": [
-                "Pick two points on the line",
-                "Rise: how much y changes between them",
-                "Run: how much x changes between them"
+                "For Plan A the rate of change is **$2 per month**",
+                "The change is the same every single month",
+                "A steady change like this is called a **constant rate**"
+              ]
+            },
+            "teacherNote": "They discovered +$2 on the board; this slide only NAMES it. Say the units out loud: two dollars PER month. A rate without units is just a number."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Slope 📐",
+              "text": "That constant rate has a name on a graph: **slope**. Slope is written with the letter **m**. m = change in y ÷ change in x.",
+              "points": [
+                "Pick any two points on the line",
+                "**Rise**: the change in y between them. **Run**: the change in x",
+                "For Plan A: rise 2 ÷ run 1, so the slope is m = 2"
               ],
               "diagram": "linear-slope-triangle",
               "layout": "wide"
@@ -573,6 +586,19 @@
             "interaction": "linear-build-rule",
             "say": "Two numbers, two slots. Put each where it belongs.",
             "teacherNote": "Let them place $10 with x and check it; the panel prices the mistake instead of you correcting it. Ask afterwards: which number repeats, which happens once?"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "y = 2x + 10, named in full 🧾",
+              "text": "You just built Plan A's equation. Every straight line has this shape: **y = mx + b**. Each part has a meaning:",
+              "points": [
+                "**m = 2** is the slope: the cost rises $2 for each month",
+                "**b = 10** is the y-intercept: the cost when x = 0",
+                "**x** counts the months; **y** is the total cost"
+              ]
+            },
+            "teacherNote": "This is the naming slide: the child built 2 and 10 into slots one beat ago; now the letters m and b get attached. On the next board, the ▲ handle drives m and the ● handle drives b."
           }
         ]
       }
@@ -583,7 +609,7 @@
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "instructions": "Read a model, build one, and say what the handles taught you.",
       "conceptIds": [
         "slope",
@@ -603,6 +629,19 @@
             "imageDescription": "Ria on the sofa, glancing at her phone, still waiting",
             "caption": "**Ria texts: so which one IS it?** Soon. First, prove you can read any plan.",
             "teacherNote": "The recall pair comes first: both questions quote what the student just did on the handles board."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Read an equation cold 🔎",
+              "text": "y = 5x + 12. No story attached. You can still read it: **5 is the slope**, so y grows by 5 each time x grows by 1. **12 is the y-intercept**, the value at x = 0.",
+              "points": [
+                "The number multiplying x is always the rate",
+                "The number on its own is always the start",
+                "Units turn it into a story: $5 per wash, $12 in the jar"
+              ]
+            },
+            "teacherNote": "The point is that m and b are readable with NO context. If they ask what the equation is about, turn it around: what COULD it be about? Any story with a $5 repeat and a $12 start fits."
           },
           {
             "type": "question",
@@ -826,7 +865,7 @@
       "stepType": "checkpoint",
       "stageType": "teach",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "instructions": "Nobody tells you Ria's rate or her start. Work both out from two facts.",
       "conceptIds": [
         "slope",

@@ -52,7 +52,25 @@ const JOBS = {
 
   "ria-thanks": { scene:
     "MEDIUM CLOSE-UP of the same sixteen-year-old girl (Ria) in the mustard-yellow hoodie, grinning widely and giving a thumbs-up with one hand while holding her phone loosely in the other. Bright warm light, celebratory and relieved mood, the cozy living room softly blurred behind her. Her face and the thumbs-up share the frame." },
+
+  /* ── BOARD CAST: full-body Ria sprites on pure white for cutout (the candy
+     cast pipeline: gen white → scripts/matte-linear-sprites.py → transparent).
+     These replace the coded-SVG coach on the Line Lab board, so the SAME Ria
+     the onboarding shows also stands on the board. */
+  "ria-pose-idle": { sprite: true, scene:
+    "The same sixteen-year-old girl (Ria) from the reference image: same face, same dark brown hair in a high bun, same mustard-yellow hoodie, dark blue jeans, white sneakers. FULL BODY from head to shoes, standing relaxed facing the viewer, holding her smartphone loosely in one hand at her side, calm friendly small closed-mouth smile." },
+  "ria-pose-think": { sprite: true, scene:
+    "The same sixteen-year-old girl (Ria) from the reference image: same face, same dark brown hair in a high bun, same mustard-yellow hoodie, dark blue jeans, white sneakers. FULL BODY from head to shoes, standing facing the viewer, one hand raised thoughtfully to her chin, the other hand holding her smartphone at her side, curious thinking expression with slightly raised eyebrows." },
+  "ria-pose-happy": { sprite: true, scene:
+    "The same sixteen-year-old girl (Ria) from the reference image: same face, same dark brown hair in a high bun, same mustard-yellow hoodie, dark blue jeans, white sneakers. FULL BODY from head to shoes, standing facing the viewer, warm wide smile, holding her smartphone up in front of her chest with both hands as if she just read good news." },
+  "ria-pose-cheer": { sprite: true, scene:
+    "The same sixteen-year-old girl (Ria) from the reference image: same face, same dark brown hair in a high bun, same mustard-yellow hoodie, dark blue jeans, white sneakers. FULL BODY from head to shoes, jumping slightly with both arms raised high in celebration, smartphone in one raised hand, huge delighted open smile, eyes bright." },
 };
+
+const SPRITE_STYLE =
+  "A high-quality, warm, smooth rounded 3D cartoon character render in the style of a modern animated movie, matching the reference image EXACTLY in rendering technique, materials, palette and lighting: glossy friendly shading, soft rim light. Realistic teenage proportions, no oversized head. " +
+  "A SINGLE character, FULL BODY from head to shoes, centered, with a big clear empty margin of PLAIN PURE WHITE all around for easy cutout; flat pure #ffffff white background only, no scenery, no floor, no props behind, and ABSOLUTELY NO SHADOW anywhere — no ground shadow, no drop shadow, the character sits directly on clean pure white with a crisp silhouette. " +
+  "NO text, NO letters, NO numbers, NO logos anywhere; the phone screen is a plain soft glowing colour block.";
 
 // Shipped production art defines the house rendering.
 const HOUSE = [
@@ -82,10 +100,19 @@ async function gen(key) {
   const j = JOBS[key];
   if (!j) { console.error("no such job:", key); return; }
   const model = "fal-ai/nano-banana-2/edit";
+  // Sprites anchor on Ria ALONE (identity), not the house scene shots — scene
+  // anchors pull the model back toward drawing rooms behind her.
+  const riaOnly = async () => {
+    for (const [ext, mime] of [["png", "image/png"], ["jpg", "image/jpeg"]]) {
+      const ria = new URL(`ria-hello.${ext}`, OUT);
+      if (existsSync(ria)) return [await fal.storage.upload(new Blob([readFileSync(ria)], { type: mime }))];
+    }
+    throw new Error("ria-hello image missing — generate the anchor first");
+  };
   const input = {
-    prompt: `${STYLE}\n\n${j.scene}`,
-    num_images: 1, output_format: "png", aspect_ratio: "16:9",
-    image_urls: await anchors(),
+    prompt: `${j.sprite ? SPRITE_STYLE : STYLE}\n\n${j.scene}`,
+    num_images: 1, output_format: "png", aspect_ratio: j.sprite ? "1:1" : "16:9",
+    image_urls: j.sprite ? await riaOnly() : await anchors(),
   };
   console.log(`[gen] ${key} ...`);
   const { request_id } = await fal.queue.submit(model, { input });
@@ -98,8 +125,14 @@ async function gen(key) {
   }
   if (!url) { console.error("timeout", key); return; }
   const buf = Buffer.from(await (await fetch(url)).arrayBuffer());
-  writeFileSync(new URL(`${key}.png`, OUT), buf);
-  console.log(`  saved ${key}.png (${(buf.length / 1024) | 0}KB)`);
+  if (j.sprite) {
+    mkdirSync(new URL("cast/", OUT), { recursive: true });
+    writeFileSync(new URL(`cast/${key}.raw.png`, OUT), buf);
+    console.log(`  saved cast/${key}.raw.png (${(buf.length / 1024) | 0}KB) — matte next`);
+  } else {
+    writeFileSync(new URL(`${key}.png`, OUT), buf);
+    console.log(`  saved ${key}.png (${(buf.length / 1024) | 0}KB)`);
+  }
 }
 
 const keys = process.argv.slice(2);
