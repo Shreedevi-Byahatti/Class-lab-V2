@@ -959,6 +959,8 @@ const TrainerConfig = z
       minPerClass: z.number().int().positive().max(20).optional(),
       trayMin: z.number().int().positive().max(24).optional(),
       requireFailFirst: z.boolean().optional(),
+      readWall: z.boolean().optional(),
+      beforeAfter: z.boolean().optional(),
       drawnPerClass: z.number().int().positive().max(10).optional(),
       cleanupTagged: z.boolean().optional(),
       finishRound: z.boolean().optional(),

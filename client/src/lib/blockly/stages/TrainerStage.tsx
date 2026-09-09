@@ -38,6 +38,14 @@ export type TrainerGates = {
   trayMin?: number;
   /** the child must FIRST experience a failing tray (the flop step) */
   requireFailFirst?: boolean;
+  /** The child must READ the wall, not just beat a score: after a run they
+   *  pick the card their Blip was least sure about. A score gate alone lets
+   *  them hit 6/6 without ever looking at a confidence bar. */
+  readWall?: boolean;
+  /** Forces the before/after comparison the step is named for: run the tray,
+   *  THEN add your own cards, THEN run again. Adding cards and scoring well
+   *  proves nothing about whether your cards changed anything. */
+  beforeAfter?: boolean;
   /** the child must draw at least this many of their own per class */
   drawnPerClass?: number;
   /** every tagged (planted) example must be removed from the buckets */
@@ -176,7 +184,7 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
 
 /* ── the interactive scene ─────────────────────────────────────────────── */
 
-type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array };
+type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array; nearestId?: string };
 
 function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void }) {
   const classes = config.classes;
@@ -218,6 +226,11 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
   const [lastInput, setLastInput] = useState<Float32Array | null>(null);
   const [trayResults, setTrayResults] = useState<TrayResult[] | null>(null);
   const [trayHistory, setTrayHistory] = useState<number[]>([]);
+  // readWall: which tray card the child says it was least sure about.
+  const [wallPick, setWallPick] = useState<string | null>(null);
+  // beforeAfter: how many tray runs had happened when they added their FIRST
+  // own card. Needed to prove the comparison actually happened in that order.
+  const [firstDrawAtRun, setFirstDrawAtRun] = useState<number | null>(null);
   const [runningTray, setRunningTray] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -289,6 +302,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
     playPaintSfx();
     const ex = makeExample(`draw-${classId}-${Date.now()}`, classId, px, "draw");
     setExamples((xs) => [...xs, ex]);
+    setFirstDrawAtRun((n) => (n === null ? trayHistory.length : n));
     onDrawing?.(classId, px);
     setNote(null);
     clearCanvas();
@@ -336,6 +350,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
   const runTray = () => {
     if (!trained || !tray) { setNote("Pull the TRAIN lever first!"); return; }
     setRunningTray(true);
+    setWallPick(null);
     setTrayResults([]);
     setNote(null);
     const cards = tray.cards;
@@ -344,7 +359,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
         const px = rasterize(card.doodle);
         const v = classify(examples, classOrder, px, k);
         playRailTick();
-        setTrayResults((rs) => [...(rs ?? []), { cardId: card.id, expected: card.classId, got: v?.classId ?? "", confidence: v?.confidence ?? 0, pixels: px }]);
+        setTrayResults((rs) => [...(rs ?? []), { cardId: card.id, expected: card.classId, got: v?.classId ?? "", confidence: v?.confidence ?? 0, pixels: px, nearestId: v?.nearestId }]);
         setVerdict(v);
         setLastInput(px);
         if (i === cards.length - 1) {
@@ -395,11 +410,36 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
   const crateLocked = !!gates.requireFailFirst && trayHistory.length === 0 && examples.length > 0;
   const hasCrate = !!crate && crateLeft.length > 0;
   const carriedCount = config.carryDrawings ? (config.carriedDrawings?.length ?? 0) : 0;
+  // beforeAfter needs a tray run BEFORE the first drawing, and that gate reads
+  // history — so a child who draws first could never satisfy it. Shut the
+  // "add to bucket" buttons until there is a before, exactly as the flop step
+  // shuts the crate. The pad still draws, and Show me still works.
+  const addLocked = !!gates.beforeAfter && trayHistory.length === 0;
   const gateRows: { label: string; ok: boolean }[] = [];
   if (gates.minPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
   if (gates.drawnPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
   if (gates.requireFailFirst) gateRows.push({ label: failedOnce ? "You saw what one card does" : "Run the tray first, see what ONE card can do", ok: failedOnce });
   if (gates.trayMin && tray) gateRows.push({ label: `Test tray: ${trayBest ?? 0}/${tray.cards.length} right (need ${gates.trayMin})`, ok: (trayBest ?? 0) >= gates.trayMin });
+  // The wall gate is answered FROM the run that is on screen, so it can only
+  // be satisfied by looking at the bars.
+  const trayDone = !!trayResults && !!tray && trayResults.length === tray.cards.length && !runningTray;
+  const leastSureId = trayDone
+    ? trayResults!.reduce((a, b) => (b.confidence < a.confidence ? b : a)).cardId
+    : null;
+  const wallOk = !!wallPick && wallPick === leastSureId;
+  if (gates.readWall) gateRows.push({ label: wallOk ? "You read the wall" : "Find the card it was least sure about", ok: wallOk });
+  // The before/after gate needs a run, then their cards, then another run.
+  const beforeAfterOk = firstDrawAtRun !== null && firstDrawAtRun >= 1 && trayHistory.length > firstDrawAtRun;
+  if (gates.beforeAfter) {
+    gateRows.push({
+      label: beforeAfterOk
+        ? `Before ${trayHistory[firstDrawAtRun! - 1]}/${tray?.cards.length ?? 6} → after ${trayHistory[trayHistory.length - 1]}/${tray?.cards.length ?? 6}`
+        : firstDrawAtRun === null || firstDrawAtRun < 1
+          ? "Run the tray FIRST, so you have a before"
+          : "Now run the tray again, and compare",
+      ok: beforeAfterOk,
+    });
+  }
   if (gates.cleanupTagged) {
     const left = examples.filter((e) => e.tag).length;
     gateRows.push({ label: left ? "A junk card is hiding in a bucket…" : "Junk card found and removed", ok: left === 0 });
@@ -443,7 +483,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
           </div>
           <div className="flex flex-col gap-2 min-w-[190px]">
             {classes.map((c) => {
-              const share = beltVerdict?.shares[c.id] ?? 0;
+              const share = beltVerdict?.match[c.id] ?? 0;
               return (
                 <div key={c.id}>
                   <div className="text-[12px] font-bold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</div>
@@ -592,7 +632,9 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
           )}
           {config.allowDraw !== false && (
             <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "#ffffff", border: "1.5px solid #e6e0f4" }}>
-              <div className="text-[13px] font-extrabold px-0.5" style={{ color: "#38324f" }}>✍️ Draw your own</div>
+              <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#38324f" }}>
+                {addLocked ? "🔒 Run the tray first, for a before" : "✍️ Draw your own"}
+              </div>
               <canvas
                 ref={canvasRef}
                 // The pad is the one canvas on this bench a child interacts with;
@@ -609,7 +651,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
               />
               <div className="grid grid-cols-2 gap-1.5">
                 {classes.map((c) => (
-                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "8px 6px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk ? 1 : 0.45 }}>
+                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "8px 6px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk && !addLocked ? 1 : 0.45 }}>
                     Add to {c.emoji}
                   </button>
                 ))}
@@ -703,7 +745,7 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
               )}
             </div>
             {classes.map((c) => {
-              const share = verdict?.shares[c.id] ?? 0;
+              const share = verdict?.match[c.id] ?? 0;
               const isBest = verdict?.classId === c.id;
               return (
                 <div key={c.id} className="flex items-center gap-2">
@@ -731,17 +773,37 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                 </div>
               </div>
               {trayResults?.length ? (
+                <>
                 <div className="flex flex-wrap items-start gap-2.5">
                   {trayResults.map((r) => {
                     const ok = r.got === r.expected;
-                    return (
-                      <div key={r.cardId} className="flex flex-col items-center gap-1 rounded-lg p-1.5" style={{ background: ok ? "#f2fbf4" : "#fdf3f3", border: `1px solid ${ok ? "#cfeed8" : "#f6d5d5"}` }}>
+                    const picking = !!gates.readWall && trayDone && !wallOk;
+                    const picked = wallPick === r.cardId;
+                    const tile = (
+                      <div className="flex flex-col items-center gap-1 rounded-lg p-1.5" style={{
+                        background: ok ? "#f2fbf4" : "#fdf3f3",
+                        border: `1px solid ${picked ? "#8839ef" : ok ? "#cfeed8" : "#f6d5d5"}`,
+                        boxShadow: picked ? "0 0 0 2px rgba(136,57,239,.35)" : "none",
+                      }}>
                         <PixelThumb pixels={r.pixels} size={56} ring={ok ? "#7fd292" : "#f3a1a1"} />
                         <span className="text-[12px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
                           {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"} {Math.round(r.confidence * 100)}%
                         </span>
                       </div>
                     );
+                    return picking ? (
+                      <button
+                        key={r.cardId}
+                        type="button"
+                        className="press-bounce"
+                        style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                        aria-label={`tray card, ${Math.round(r.confidence * 100)} percent sure`}
+                        onClick={() => {
+                          setWallPick(r.cardId);
+                          setNote(r.cardId === leastSureId ? null : "Not that one. Look at the % under each card, the smallest wins.");
+                        }}
+                      >{tile}</button>
+                    ) : <div key={r.cardId}>{tile}</div>;
                   })}
                   {!runningTray && trayResults.length === tray.cards.length && (
                     <div className="self-center ml-auto text-right pr-1">
@@ -752,6 +814,44 @@ function TrainerScene({ config, onWin, onAdvance, onDrawing }: { config: Trainer
                     </div>
                   )}
                 </div>
+
+                {/* Read-the-wall prompt: the step is named for the bars, so the
+                    child answers a question only the bars can answer. */}
+                {gates.readWall && trayDone && !wallOk && (
+                  <div className="rounded-xl px-3 py-2 text-[13px] font-extrabold" style={{ background: "#f3ecff", border: "1px solid #ddc9f6", color: "#8839ef" }}>
+                    👆 Tap the card {name} was LEAST sure about.
+                  </div>
+                )}
+
+                {/* WHY it missed. At k=1 the nearest remembered card IS the
+                    reason, so the child sees the actual cause instead of being
+                    told that a cause exists. This is the thinking move of the
+                    whole module: a wrong answer is traceable to a card you fed
+                    it. */}
+                {trayDone && trayResults.some((r) => r.got !== r.expected) && (
+                  <div className="rounded-xl p-2.5 flex flex-col gap-2" style={{ background: "#fff8f6", border: "1px solid #f6d5d5" }}>
+                    <span className="text-[12.5px] font-extrabold" style={{ color: "#c02626" }}>🔎 Why it missed</span>
+                    {trayResults.filter((r) => r.got !== r.expected).map((r) => {
+                      const near = examples.find((e) => e.id === r.nearestId);
+                      return (
+                        <div key={r.cardId} className="flex items-center gap-2 flex-wrap">
+                          <PixelThumb pixels={r.pixels} size={40} ring="#f3a1a1" />
+                          <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>
+                            it said {classes.find((c) => c.id === r.got)?.emoji}
+                          </span>
+                          {near && <>
+                            <span className="text-[12px] font-bold" style={{ color: "#9b93b5" }}>because the closest card it remembers is</span>
+                            <PixelThumb pixels={near.pixels} size={40} ring="#e6e0f4" />
+                            <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>
+                              from the {classes.find((c) => c.id === near.classId)?.emoji} bucket
+                            </span>
+                          </>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                </>
               ) : (
                 /* Not an empty box with a sentence in it. The tray's cards are
                  * shown face-up but dimmed BEFORE the run, so "cards it has

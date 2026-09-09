@@ -32,12 +32,12 @@ const K1 = 1;
 // L1 practice-1 flop: the AUTHORED one-example pair (the flop step seeds
 // exactly these two cards) must do meaningfully worse than the full set —
 // the flop the child experiences has to be real.
+const FLOP_PAIR: Example[] = [
+  crate.find((e) => e.id === "crate-star-1")!,
+  crate.find((e) => e.id === "crate-heart-3")!,
+];
 {
-  const tiny: Example[] = [
-    crate.find((e) => e.id === "crate-star-1")!,
-    crate.find((e) => e.id === "crate-heart-3")!,
-  ];
-  const s = scoreTray(tiny, CLASSES, tray, K1);
+  const s = scoreTray(FLOP_PAIR, CLASSES, tray, K1);
   check("L1 one-example flop", s.right <= 4, `${s.right}/${s.total} (need ≤4/6)`);
 }
 
@@ -76,6 +76,29 @@ const K1 = 1;
 {
   const s = scoreTray(crate, CLASSES, conveyor, K1);
   check("L1 conveyor winnable", s.right >= s.total - 1, `${s.right}/${s.total} (need ≥5/6)`);
+}
+
+// L1 read-the-wall: the gate asks the child to tap the card their Blip was
+// LEAST sure about, so on the full-crate model that card must be UNIQUE and
+// beatable by eye — a tie or a near-tie makes the gate a coin flip.
+{
+  const s = scoreTray(crate, CLASSES, tray, K1);
+  const conf = s.perCard.map((c) => c.confidence).sort((a, b) => a - b);
+  const gap = conf.length > 1 ? conf[1] - conf[0] : 0;
+  // An 8-year-old has to be able to pick the lowest bar BY EYE, so the gap is
+  // in display percent, not raw cosine.
+  check("L1 least-sure card is unique", gap > 0.12,
+    `lowest ${Math.round(conf[0] * 100)}% vs next ${Math.round((conf[1] ?? 0) * 100)}% (gap ${Math.round(gap * 100)} pts, need >12)`);
+}
+
+// L1 miss explainer: every wrong answer must name the memory that caused it,
+// or the "why it missed" panel has nothing true to show.
+{
+  const flop = FLOP_PAIR; // the same authored one-per-class pair the lesson seeds
+  const s = scoreTray(flop, CLASSES, tray, K1);
+  const misses = s.perCard.filter((c) => c.got !== c.expected);
+  check("L1 misses name their cause", misses.length > 0 && misses.every((m) => !!m.nearestId),
+    `${misses.length} miss(es), all with a nearestId: ${misses.every((m) => !!m.nearestId)}`);
 }
 
 // Sanity: the engine is deterministic — same input, same verdict, twice.

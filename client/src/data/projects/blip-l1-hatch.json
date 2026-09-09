@@ -108,6 +108,20 @@
           {
             "type": "unplugged",
             "explainer": {
+              "term": "Play it: three moves 🎴",
+              "text": "One of you is Blorp. Blorp knows no words at all.",
+              "points": [
+                "1. Sort 8 cards into two piles while Blorp watches. No talking.",
+                "2. Hand Blorp 3 NEW cards. Blorp sorts them alone.",
+                "3. Swap seats and play again."
+              ]
+            },
+            "say": "Here is how you play. One of you is Blorp, who knows no words at all. Sort eight cards into two piles while Blorp watches, with no talking. Then hand Blorp three new cards to sort alone. Then swap and play again.",
+            "teacherNote": "Any two-pile split works: big and small, round and pointy, one colour and another. Insist on silence, that is the whole point. The three fresh cards at the end are the test, not the sorting."
+          },
+          {
+            "type": "unplugged",
+            "explainer": {
               "term": "What just happened? 🤔",
               "text": "Blorp learned a rule and nobody SAID the rule.",
               "points": [
@@ -283,6 +297,37 @@
             },
             "say": "Your Blip only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
             "teacherNote": "Do not spoil the flop. The score dropping is the memorable part, let it land."
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "It has seen ONE star and ONE heart. How many of the **6** will it get?",
+            "options": [
+              {
+                "label": "All 6. A star is a star."
+              },
+              {
+                "label": "About 4. It will miss the odd ones."
+              },
+              {
+                "label": "None. One card is not enough."
+              }
+            ],
+            "say": "Locked in. Now go and find out.",
+            "teacherNote": "Give no hint and no reaction. All three answers are treated the same. Their number is quoted back to them in the Quick Check, so have them say it out loud first."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn 🔧",
+              "text": "Train it, run the tray, and read the score.",
+              "points": [
+                "Then read WHY it missed. The bench shows the card it remembered.",
+                "Only then feed the whole crate and run the tray again."
+              ]
+            },
+            "say": "Train it, run the tray, and read the score. Then read why it missed, the bench shows you the card it remembered. Only then feed the whole crate and run again.",
+            "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card."
           }
         ]
       }
@@ -331,7 +376,8 @@
         "k": 1,
         "allowDraw": false,
         "gates": {
-          "trayMin": 6
+          "trayMin": 6,
+          "readWall": true
         }
       },
       "theory": {
@@ -341,15 +387,41 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "The projection wall 📽️",
-              "text": "Your Blip cannot talk. It PROJECTS instead.",
+              "term": "It cannot talk 📽️",
+              "text": "Your Blip has no voice. It projects two bars instead.",
               "points": [
-                "The bars show which class it picks and how sure it feels.",
-                "Full buckets are loaded. Train, run the tray, read every guess."
+                "One bar for stars, one for hearts.",
+                "The taller bar is its answer."
               ]
             },
-            "say": "Your Blip cannot talk. It projects instead. The bars show which class it picks and how sure it feels. Full buckets are loaded. Train, run the tray, and read every guess.",
-            "teacherNote": "Sure is not the same as right. Do not teach that yet, just get them fluent at reading the bars. Lesson 7 pays this off."
+            "say": "Your Blip has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
+            "teacherNote": "Point at the bars before anyone touches the bench. They are the only way a Blip can tell you anything."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What a bar means 📏",
+              "text": "A bar is how CLOSE the closest card it remembers is.",
+              "points": [
+                "Looks just like one it knows? Tall bar.",
+                "Wobbly, and nothing it knows is close? Short bar."
+              ]
+            },
+            "say": "A bar is not a mood. It is how close the closest card it remembers is. A card that looks just like one it knows gets a tall bar. A wobbly one, where nothing it remembers is close, gets a short bar.",
+            "teacherNote": "This is the step's real idea. Sure is not the same as right: it can be very sure and still wrong, which Lesson 7 turns into a whole lesson."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn 👀",
+              "text": "Run the tray, then find the card it was LEAST sure about.",
+              "points": [
+                "Read the number under each card.",
+                "The smallest number wins."
+              ]
+            },
+            "say": "Run the tray, then find the card it was least sure about. Read the number under each card. The smallest number wins.",
+            "teacherNote": "One card is deliberately wobbly and scores far lower than the rest. Ask why that one, before they tap."
           }
         ]
       }
@@ -399,7 +471,8 @@
         "allowDraw": true,
         "gates": {
           "drawnPerClass": 2,
-          "trayMin": 5
+          "trayMin": 5,
+          "beforeAfter": true
         }
       },
       "theory": {
@@ -412,12 +485,38 @@
               "term": "Your cards now ✍️",
               "text": "So far it learned from crate cards. Now it learns from YOU.",
               "points": [
-                "Draw a star, add it to the star bucket. Same for hearts.",
-                "Retrain and test. Did your cards help or hurt?"
+                "Whatever you draw becomes a memory.",
+                "It cannot tell a good card from a bad one."
               ]
             },
-            "say": "So far it learned from crate cards. Now it learns from you. Draw a star and add it to the star bucket, same for hearts. Retrain and test. Did your cards help or hurt?",
-            "teacherNote": "A wobbly drawing that still works is a WIN, say so. A drawing that hurts the score seeds the junk lesson two steps away."
+            "say": "So far it learned from crate cards. Now it learns from you. Whatever you draw becomes one of its memories, and it cannot tell a good card from a bad one.",
+            "teacherNote": "Say the second point twice. It is the seed of Lesson 5, where junk data is the whole lesson."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Get a BEFORE first 📊",
+              "text": "You cannot tell if your cards helped without a before.",
+              "points": [
+                "Run the tray first. Write the score down.",
+                "Then draw, retrain, and run it again."
+              ]
+            },
+            "say": "You cannot tell if your cards helped without a before. Run the tray first and write the score down. Then draw your cards, train again, and run the tray again.",
+            "teacherNote": "This is how a trainer works and it is worth naming: change one thing, measure before and after. Scores can go DOWN, and that is a real result, not a failure."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn ✏️",
+              "text": "Two stars and two hearts, in your own hand.",
+              "points": [
+                "Draw them the way YOU draw them.",
+                "Then say it out loud: up, down, or the same?"
+              ]
+            },
+            "say": "Draw two stars and two hearts in your own hand, the way you draw them. Then say it out loud. Did the score go up, down, or stay the same?",
+            "teacherNote": "A neat copy of a crate card teaches it nothing new. Encourage the messy, personal ones."
           }
         ]
       }
@@ -469,7 +568,7 @@
           },
           {
             "type": "question",
-            "caption": "One card was not enough. What **fixed** it?",
+            "caption": "You saw the real score. What **fixed** the one-card Blip?",
             "concept": "learning-from-examples",
             "level": "apply",
             "objective": "Connect the flop to feeding more good examples.",
@@ -492,7 +591,13 @@
             ],
             "reveal": "The flop happened because one example cannot show what stars are like. More good examples fixed it, not more lever pulls.",
             "say": "One card was not enough. What fixed it?",
-            "teacherNote": "Call back the flop score they saw with their own eyes."
+            "teacherNote": "Their own guess is on screen. Whoever said all six was wrong in a useful way, and whoever said none was too: it got four. Ask what four out of six tells you about one card.",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "the-flop",
+              "fromBeat": 1,
+              "prefix": "Before you trained it you said:"
+            }
           },
           {
             "type": "question",
@@ -583,6 +688,19 @@
             "teacherNote": "Resist pointing at the junk. The error pattern points at it, that is the skill.",
             "scene": "blip-junk",
             "caption": "One card does **not** belong here."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "It believes everything 🫤",
+              "text": "A Blip cannot tell junk from a real star.",
+              "points": [
+                "Every card in a bucket becomes a memory.",
+                "One wrong card quietly bends the rule."
+              ]
+            },
+            "say": "A Blip cannot tell junk from a real star. Every card in a bucket becomes one of its memories, so one wrong card quietly bends the rule it builds.",
+            "teacherNote": "Ask where the junk card came from. Nobody meant to put it there, which is exactly how real training data goes wrong."
           }
         ]
       }
@@ -639,6 +757,19 @@
             },
             "say": "Six cards ride the belt and your Blip sorts every one. You built the sorter, not by writing rules, by teaching. Pull train, then start the belt and watch it work.",
             "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You built a sorter 🏭",
+              "text": "You never wrote a single rule for this machine.",
+              "points": [
+                "You chose the cards.",
+                "The rule came out of the cards."
+              ]
+            },
+            "say": "You never wrote a single rule for this machine. You chose the cards, and the rule came out of the cards. That is what a trainer does.",
+            "teacherNote": "Contrast it with BlockLab out loud: there they wrote the steps, here they chose the examples. Same child, two different jobs."
           }
         ]
       },
@@ -826,6 +957,19 @@
             "teacherNote": "Have kids finish the motto aloud, feed it examples, it eats nothing else.",
             "scene": "blip-loop",
             "caption": "Feed, **train**, test. That is training."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You have met this before 📱",
+              "text": "Photo apps that find faces were trained the same way.",
+              "points": [
+                "Nobody typed a rule for what a face is.",
+                "Somebody showed it a LOT of examples."
+              ]
+            },
+            "say": "You have met this before. A photo app that finds faces was trained the same way. Nobody typed a rule for what a face looks like. Somebody showed it a lot of examples.",
+            "teacherNote": "Ask what else might be trained rather than programmed. Expect voice assistants and video suggestions. Both are, and both learn from examples somebody chose."
           },
           {
             "type": "recap",

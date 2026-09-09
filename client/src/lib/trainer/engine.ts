@@ -45,7 +45,33 @@ export type Verdict = {
   confidence: number;
   /** per-class vote share, same order as the classes given */
   shares: Record<string, number>;
+  /** The single closest example in memory, and how close it was. At k=1 this
+   *  IS the reason for the answer, so the lesson can show a child the exact
+   *  card that caused a mistake instead of asserting that one exists.
+   *  Reporting it costs nothing: classify already sorts by similarity. */
+  nearestId?: string;
+  nearestSim?: number;
+  /** Per-class MATCH STRENGTH: how close the closest card in that bucket is,
+   *  on a 0..1 display scale. This — not `shares` — is what the projection
+   *  wall draws.
+   *
+   *  `shares` is a vote share, and at k=1 there is exactly one vote, so it is
+   *  always 1.00 for the winner and 0.00 for everyone else. A wall built on it
+   *  can only ever show 100% / 0%, which is why "how sure is it?" had no
+   *  visible answer (measured across the whole L1 tray). Nearest-similarity
+   *  does vary card by card, and at k=1 it is also the literal reason for the
+   *  answer, so the bar and the verdict tell one consistent story. */
+  match: Record<string, number>;
 };
+
+/** Cosine over non-negative ink vectors lives in a high, narrow band (~0.45
+ *  to ~0.98 in practice), so raw similarity drawn as a bar looks nearly full
+ *  for everything. Stretch that band across the bar's full travel. Clamped,
+ *  monotonic, and applied identically to every class, so the comparison a
+ *  child makes between two bars is the same comparison the classifier made. */
+export function matchScale(sim: number): number {
+  return Math.max(0, Math.min(1, (sim - 0.45) / 0.55));
+}
 
 /** Ink coverage 0..1 — the Capture Bay's "is there a drawing here?" meter. */
 export function inkLevel(pixels: Float32Array): number {
@@ -141,7 +167,10 @@ export function classify(examples: Example[], classOrder: string[], input: Float
   for (const c of classOrder) if ((votes[c] ?? 0) > (votes[best] ?? 0)) best = c; // ties keep earlier class
   const shares: Record<string, number> = {};
   for (const c of classOrder) shares[c] = total ? (votes[c] ?? 0) / total : 0;
-  return { classId: best, confidence: shares[best] ?? 0, shares };
+  const top = scored[0];
+  const match: Record<string, number> = {};
+  for (const c of classOrder) match[c] = matchScale(nearestSimilarity(examples, c, feat));
+  return { classId: best, confidence: match[best] ?? 0, shares, match, nearestId: top?.e.id, nearestSim: top?.sim };
 }
 
 /** Score a tray: run every card through the model, count the hits. */
@@ -150,10 +179,10 @@ export function scoreTray(
   classOrder: string[],
   tray: { pixels: Float32Array; classId: string }[],
   k = 5,
-): { right: number; total: number; perCard: { expected: string; got: string; confidence: number }[] } {
+): { right: number; total: number; perCard: { expected: string; got: string; confidence: number; nearestId?: string }[] } {
   const perCard = tray.map((card) => {
     const v = classify(examples, classOrder, card.pixels, k);
-    return { expected: card.classId, got: v?.classId ?? "", confidence: v?.confidence ?? 0 };
+    return { expected: card.classId, got: v?.classId ?? "", confidence: v?.confidence ?? 0, nearestId: v?.nearestId };
   });
   return { right: perCard.filter((c) => c.got === c.expected).length, total: tray.length, perCard };
 }

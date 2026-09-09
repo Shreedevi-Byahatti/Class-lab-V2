@@ -104,7 +104,17 @@ export const PACKS: Record<string, Pack> = {
     cards: [
       { id: "tray-star-1", classId: "star", doodle: vary(STAR, 9000) },
       { id: "tray-star-2", classId: "star", doodle: vary(SPARKLE, 9100) },
-      { id: "tray-star-3", classId: "star", doodle: vary(STAR, 9200, { rot: 0.6 }) },
+      // THE WOBBLY STAR — small, tilted, shaky-handed. It carries two of this
+      // lesson's teaching moments and is authored to satisfy both, proven by
+      // eval-trainer:
+      //   · a fully-fed Blip calls it a star, but its closest memory is a much
+      //     weaker match (59% against 76% for the next-lowest card), so the
+      //     projection wall finally has something to READ. Every other tray
+      //     card matches its bucket about equally well; without this one,
+      //     "how sure is it?" has no visible answer.
+      //   · a Blip fed ONE card per class gets it WRONG, which is what keeps
+      //     the one-example flop real.
+      { id: "tray-star-3", classId: "star", doodle: vary(STAR, 9280, { rot: 0.9, scale: [0.46, 0.52], jitter: 0.055 }) },
       { id: "tray-heart-1", classId: "heart", doodle: vary(HEART, 9500) },
       { id: "tray-heart-2", classId: "heart", doodle: vary(BUBBLE_HEART, 9600) },
       { id: "tray-heart-3", classId: "heart", doodle: vary(HEART, 9700, { rot: 0.5 }) },
