@@ -45,10 +45,11 @@
         "beats": [
           {
             "type": "story",
-            "scene": "blip-crate",
             "caption": "The whole town sent **stickers**.",
             "say": "Overnight the crate filled up again. This time it is not from the sea, it is from everyone. Kids all over town drew stickers and sent them in: rockets, robots and donuts. Hundreds of them, in one big pile.",
-            "teacherNote": "Let them look at the pile before you say the problem. The pile IS the problem."
+            "teacherNote": "Let them look at the pile before you say the problem. The pile IS the problem.",
+            "image": "/tiny/blip/l2-drop-arrives.jpg",
+            "imageDescription": "A mountain of children's sticker drawings spilling out of crates in a schoolyard at morning. Mood: a lovely, unsortable mess."
           },
           {
             "type": "story",
@@ -1031,17 +1032,19 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "You built its whole **world**.",
             "say": "Everything {blipName} knows about rockets, robots and donuts, you put there. All of it.",
-            "teacherNote": "Badge: Collector."
+            "teacherNote": "Badge: Collector.",
+            "image": "/tiny/blip/l2-badge-set.jpg",
+            "imageDescription": "A second socket on the robot's chest lighting up, warm gold, as it sits among its three stacks. Mood: an upgrade earned by work."
           },
           {
             "type": "cliffhanger",
-            "scene": "blip-next-crates",
             "caption": "You saw it slip. How would you **know**?",
             "say": "{BlipName} did a real shift with a set you built, and you watched it slip on one kind. You think it learned. You do not know it learned, not for certain, and not in a number you could show anybody else. Tomorrow you find out, with a test it has never seen.",
-            "teacherNote": "Ends on the question Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer is Lesson 3."
+            "teacherNote": "Ends on the question Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer is Lesson 3.",
+            "image": "/tiny/blip/l2-set-built.jpg",
+            "imageDescription": "The robot in front of three neat labelled stacks it did not make, looking pleased and slightly untested. Mood: a job done, a question unasked."
           }
         ]
       }

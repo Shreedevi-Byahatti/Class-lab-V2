@@ -48,10 +48,11 @@
         "beats": [
           {
             "type": "story",
-            "scene": "blip-crate",
             "caption": "Somebody has been at the **crates**.",
             "say": "This morning the crates are wrong. Cards in the wrong boxes. Drawings with biro scribbled straight through them. There is a delivery slip sitting on the lid with a logo on it: SlopWorks. Nobody broke into {blipName}. Nobody changed one single thing about how it works. They only changed what it eats.",
-            "teacherNote": "This is the first time a child hears the name SlopWorks, so say it like it matters. SlopWorks does not hack. It floods. That is scarier and more realistic."
+            "teacherNote": "This is the first time a child hears the name SlopWorks, so say it like it matters. SlopWorks does not hack. It floods. That is scarier and more realistic.",
+            "image": "/tiny/blip/l5-overnight.jpg",
+            "imageDescription": "The crates disturbed in the night, drawings scattered and scrawled on. Mood: quiet wrongness, nobody there."
           },
           {
             "type": "concept",
@@ -964,10 +965,11 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "You broke it. Then you **fixed** it.",
             "say": "You can wreck one of these on purpose and put it back together again, and you can say in advance exactly what the damage will look like. Most grown-ups cannot do any of that.",
-            "teacherNote": "Badge: Breaker. SlopWorks lost this round and nobody had to touch a line of code."
+            "teacherNote": "Badge: Breaker. SlopWorks lost this round and nobody had to touch a line of code.",
+            "image": "/tiny/blip/l5-repaired.jpg",
+            "imageDescription": "A child lifting one bad card out of a pile while the robot's eyes come back to steady gold. Mood: relief, and competence."
           },
           {
             "type": "cliffhanger",

@@ -45,10 +45,11 @@
         "beats": [
           {
             "type": "story",
-            "scene": "blip-crate",
             "caption": "The drop goes out **today**.",
             "say": "Real stickers, real people waiting. {BlipName} has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
-            "teacherNote": "Sit in the not-knowing for a moment before offering the fix."
+            "teacherNote": "Sit in the not-knowing for a moment before offering the fix.",
+            "image": "/tiny/blip/l3-shift-opens.jpg",
+            "imageDescription": "A small sorting line about to start, the robot at its post, morning light through high windows. Mood: real work, real stakes."
           },
           {
             "type": "concept",
@@ -975,17 +976,19 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "You made the number move **on purpose**.",
             "say": "Not by luck, and not by feeding it everything. You read what was failing, you fed exactly that, and when feeding stopped working you stopped feeding and looked.",
-            "teacherNote": "Badge: Tester."
+            "teacherNote": "Badge: Tester.",
+            "image": "/tiny/blip/l3-badge-score.jpg",
+            "imageDescription": "A third socket lighting, with a chalk tally climbing behind. Mood: measured progress."
           },
           {
             "type": "cliffhanger",
-            "scene": "blip-next-crates",
             "caption": "It aced **your** cards. What about theirs?",
             "say": "Every card you tested came from your crate, drawn your way. Tomorrow {blipName} meets drawings by people who draw nothing like you.",
-            "teacherNote": "Say it ominously. It deserves it."
+            "teacherNote": "Say it ominously. It deserves it.",
+            "image": "/tiny/blip/l3-tested.jpg",
+            "imageDescription": "The robot beside a chalkboard of climbing tally marks. Mood: earned progress, with a horizon."
           }
         ]
       }
