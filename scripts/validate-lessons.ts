@@ -27,6 +27,32 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECTS_DIR = resolve(HERE, "../client/src/data/projects");
 const CONCEPTS_PATH = resolve(HERE, "../client/src/data/concepts/registry.json");
 
+/** Every diagram key ConceptBeats can render, read out of the three registry
+ *  source files. Importing them is not possible here — LessonDiagrams reaches
+ *  through the "@/" alias, which no script resolves — so the keys are lifted
+ *  from `export const X_DIAGRAMS = { "key": … }` textually. A registry whose
+ *  file moves simply yields no keys, and the check below turns itself off
+ *  rather than failing every lesson. */
+function readDiagramKeys(root: string): Set<string> {
+  const files = [
+    "client/src/components/concepts/LessonDiagrams.tsx",
+    "client/src/components/concepts/ProbabilityDiagrams.tsx",
+    "client/src/components/concepts/BlipDiagrams.tsx",
+  ];
+  const keys = new Set<string>();
+  for (const f of files) {
+    const path = resolve(root, f);
+    if (!existsSync(path)) continue;
+    const src = readFileSync(path, "utf8");
+    const start = src.search(/export const [A-Z_]*DIAGRAMS[^=]*=\s*\{/);
+    if (start < 0) continue;
+    const body = src.slice(start);
+    const end = body.indexOf("\n};");
+    for (const m of body.slice(0, end < 0 ? undefined : end).matchAll(/^\s{2}"([^"]+)":/gm)) keys.add(m[1]);
+  }
+  return keys;
+}
+
 const RED = (s: string) => `\x1b[31m${s}\x1b[0m`;
 const GREEN = (s: string) => `\x1b[32m${s}\x1b[0m`;
 const YELLOW = (s: string) => `\x1b[33m${s}\x1b[0m`;
@@ -101,6 +127,7 @@ function validateConceptRegistry(): number {
 }
 
 function main(): number {
+  const diagramKeys = readDiagramKeys(resolve(HERE, ".."));
   const slugs = readJson(resolve(PROJECTS_DIR, "index.json")) as string[];
   const conceptIds = loadConceptIds();
 
@@ -152,6 +179,28 @@ function main(): number {
       if (unknown.size) {
         console.log(`${RED("✗")} ${slug}  ${RED(`${unknown.size} unknown concept id(s)`)}`);
         console.log(`    ${RED("•")} not in concept registry: ${[...unknown].join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- every explainer.diagram must name a real diagram (HARD error) ----
+    // ConceptBeats looks the key up in ALL_DIAGRAMS and renders NOTHING when it
+    // misses — a typo'd key is a blank slot on a child's screen that typecheck,
+    // build and the schema all pass clean.
+    if (diagramKeys.size) {
+      const unknown: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
+          const key = (beat.explainer as { diagram?: string } | undefined)?.diagram;
+          if (key && !diagramKeys.has(key)) unknown.push(`${task.id} beat ${bi}: "${key}"`);
+        });
+      }
+      if (unknown.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  explainer.diagram names a diagram that does not exist — the slide renders BLANK:"));
+        for (const u of unknown) console.log(`    · ${u}`);
         console.log("");
         errorCount++;
         continue;

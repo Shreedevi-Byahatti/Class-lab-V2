@@ -11,6 +11,7 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
+import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
@@ -34,7 +35,7 @@ import { ROBO_JR_SCENES } from "./roboJrScenes";
  *  went white. Typecheck passed on it. */
 const SUB = "#475069";
 
-const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS };
+const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...BLIP_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
   { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS };

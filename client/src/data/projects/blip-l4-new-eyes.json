@@ -61,7 +61,8 @@
               "points": [
                 "Every test it has passed used cards out of your own crate.",
                 "Vik, Juno and Bo draw the same three things a different way."
-              ]
+              ],
+              "diagram": "blip-own-vs-crew"
             }
           }
         ]
@@ -104,7 +105,8 @@
               "points": [
                 "You know what a rocket IS, not just what your rockets look like.",
                 "Grown-ups call it generalising. Doing it is the hard part for a machine."
-              ]
+              ],
+              "diagram": "blip-own-vs-crew"
             }
           }
         ]
@@ -187,7 +189,8 @@
               "points": [
                 "Both trays are fresh: no card on either has ever sat in a bucket.",
                 "Only one of them was drawn by strangers."
-              ]
+              ],
+              "diagram": "blip-own-vs-crew"
             }
           },
           {
@@ -305,7 +308,8 @@
               "points": [
                 "Every miss points back at a card in your own buckets.",
                 "Nothing is broken. It learned exactly what you showed it."
-              ]
+              ],
+              "diagram": "blip-trace-back"
             }
           },
           {
@@ -319,7 +323,8 @@
               "points": [
                 "The word is how close its closest memory was.",
                 "A card can be right and still be the one it was least sure about."
-              ]
+              ],
+              "diagram": "blip-closeness"
             }
           }
         ]
@@ -397,7 +402,8 @@
               "points": [
                 "Round instead of pointy. Fat instead of thin. Wonky on purpose.",
                 "Every drawing unlike the ones already in there teaches something new."
-              ]
+              ],
+              "diagram": "blip-variety"
             }
           },
           {
@@ -411,7 +417,8 @@
               "points": [
                 "A card unlike the ones already in there covers new ground.",
                 "A card that lands closest to the wrong tray card costs you one."
-              ]
+              ],
+              "diagram": "blip-nearest"
             }
           }
         ]
@@ -676,7 +683,8 @@
               "points": [
                 "A copy teaches nothing the first one did not already teach.",
                 "It would still ace a tray drawn in your hand."
-              ]
+              ],
+              "diagram": "blip-ten-copies"
             }
           },
           {
@@ -690,7 +698,8 @@
               "points": [
                 "A perfect self-score is the symptom, not the prize.",
                 "From now on: when a machine scores perfectly, ask what it was tested on."
-              ]
+              ],
+              "diagram": "blip-memorizer"
             }
           }
         ]
@@ -777,7 +786,8 @@
               "points": [
                 "Passing your own tray was never the test.",
                 "Passing somebody else's is."
-              ]
+              ],
+              "diagram": "blip-own-vs-crew"
             }
           }
         ]
@@ -971,7 +981,8 @@
               "points": [
                 "Every card right on cards it has seen means memory.",
                 "Good marks on drawings by strangers mean it learned the idea."
-              ]
+              ],
+              "diagram": "blip-memorizer"
             }
           },
           {

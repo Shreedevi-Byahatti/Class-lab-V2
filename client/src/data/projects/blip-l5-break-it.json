@@ -64,7 +64,8 @@
               "points": [
                 "There is no alarm, no warning light, no refusing to answer.",
                 "Checking is your job. It always will be."
-              ]
+              ],
+              "diagram": "blip-no-warning"
             }
           }
         ]
@@ -190,7 +191,8 @@
               "points": [
                 "The donuts are fine. The rockets are fine. Only the one pair moves.",
                 "That pattern is not a coincidence. It is the evidence."
-              ]
+              ],
+              "diagram": "blip-junk-in"
             }
           }
         ]
@@ -337,7 +339,8 @@
               "points": [
                 "{BlipName} cannot tell ruined from real. It learns from both the same.",
                 "The mistakes only point at one of them. Your eyes have to find the rest."
-              ]
+              ],
+              "diagram": "blip-ruined-ink"
             }
           }
         ]
@@ -421,7 +424,8 @@
               "points": [
                 "The bad cards go, and so does every good drawing in there.",
                 "That kind has nothing left to match against, so it starts failing instead."
-              ]
+              ],
+              "diagram": "blip-aim-not-sweep"
             }
           }
         ]
@@ -601,7 +605,8 @@
               "points": [
                 "Nobody notices it, and it quietly bends the line between two kinds.",
                 "This is why Lesson 8 builds a map of every mistake it has ever made."
-              ]
+              ],
+              "diagram": "blip-subtle-junk"
             }
           },
           {
@@ -615,7 +620,8 @@
               "points": [
                 "Follow one arrow and you fix half of it.",
                 "Two directions means two buckets. Search both."
-              ]
+              ],
+              "diagram": "blip-trace-back"
             }
           }
         ]
@@ -878,7 +884,8 @@
               "points": [
                 "Change nothing but the data and you can break it completely.",
                 "Every mistake it made pointed straight back at the card that caused it."
-              ]
+              ],
+              "diagram": "blip-junk-in"
             }
           },
           {
@@ -892,7 +899,8 @@
               "points": [
                 "It has a name and grown-ups get paid to defend against it.",
                 "The defence is the one you used today: watch the mistakes, follow them back to the food."
-              ]
+              ],
+              "diagram": "blip-junk-in"
             }
           },
           {

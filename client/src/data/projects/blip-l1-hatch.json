@@ -119,7 +119,8 @@
               "points": [
                 "Showing beat telling.",
                 "{BlipName} learns exactly like Blorp. Examples in, rule out."
-              ]
+              ],
+              "diagram": "blip-training"
             },
             "say": "Blorp learned a rule and nobody said the rule. Showing beat telling. {BlipName} learns exactly like Blorp. Examples in, rule out.",
             "teacherNote": "Ask: could Blorp learn from ONE card? Most say no. Hold that thought, it comes back on the bench."
@@ -204,7 +205,8 @@
               "points": [
                 "Every card you feed it becomes one of its memories.",
                 "You never typed the rule, and you cannot read it either."
-              ]
+              ],
+              "diagram": "blip-training"
             },
             "say": "What you just did has a name. Training. You gave it examples and it worked out the rule itself. Every card you feed it becomes one of its memories. You never typed the rule, and you cannot read it either.",
             "teacherNote": "Training is the module's first new word, and it only makes sense against the coding they have done. You typed rules. Here you choose examples, and the rule appears on its own."
@@ -285,7 +287,8 @@
               "points": [
                 "Train it. Test it. Watch what happens.",
                 "Then feed the whole crate and test again."
-              ]
+              ],
+              "diagram": "blip-one-vs-many"
             },
             "say": "{BlipName} only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
             "teacherNote": "Do not spoil the flop. The score dropping is the memorable part, let it land."
@@ -387,7 +390,8 @@
               "points": [
                 "One bar for stars, one for hearts.",
                 "The taller bar is its answer."
-              ]
+              ],
+              "diagram": "blip-no-words"
             },
             "say": "{BlipName} has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
             "teacherNote": "Point at the bars before anyone touches the bench. They are the only way a Blip can tell you anything."
@@ -400,7 +404,8 @@
               "points": [
                 "Looks just like one it knows? Tall bar.",
                 "Wobbly, and nothing it knows is close? Short bar."
-              ]
+              ],
+              "diagram": "blip-bar-meaning"
             },
             "say": "A bar is not a mood. It is how close the closest card it remembers is. A card that looks just like one it knows gets a tall bar. A wobbly one, where nothing it remembers is close, gets a short bar.",
             "teacherNote": "This is the step's real idea. Sure is not the same as right: it can be very sure and still wrong, which Lesson 7 turns into a whole lesson."
@@ -499,7 +504,8 @@
               "points": [
                 "Run the tray first. Write the score down.",
                 "Then draw, retrain, and run it again."
-              ]
+              ],
+              "diagram": "blip-before-after"
             },
             "say": "You cannot tell if your cards helped without a before. Run the tray first and write the score down. Then draw your cards, train again, and run the tray again.",
             "teacherNote": "This is how a trainer works and it is worth naming: change one thing, measure before and after. Scores can go DOWN, and that is a real result, not a failure."
@@ -700,7 +706,8 @@
               "points": [
                 "Every card in a bucket becomes a memory.",
                 "This is a bug, but the bug is in the DATA, not the code."
-              ]
+              ],
+              "diagram": "blip-believes-junk"
             },
             "say": "A Blip cannot tell junk from a real star. Every card in a bucket becomes one of its memories. This is a bug, just like the ones you hunted in Debug It, but this bug is in the data, not in the code.",
             "teacherNote": "They have written bug reports before. Same job, new place to look. In a Python bug you read the lines you typed; here there are no lines, so you read the cards you fed it."
@@ -757,7 +764,8 @@
               "points": [
                 "You built the sorter. Not by writing rules, by TEACHING.",
                 "Start the belt and watch it sort, card by card."
-              ]
+              ],
+              "diagram": "blip-belt"
             },
             "say": "Six cards ride the belt and {blipName} sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
             "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
@@ -770,7 +778,8 @@
               "points": [
                 "You chose the cards.",
                 "The rule came out of the cards."
-              ]
+              ],
+              "diagram": "blip-belt"
             },
             "say": "You never wrote a single rule for this machine. You chose the cards, and the rule came out of the cards. That is what a trainer does.",
             "teacherNote": "Contrast it with BlockLab out loud: there they wrote the steps, here they chose the examples. Same child, two different jobs."
@@ -974,7 +983,8 @@
               "points": [
                 "Until today, you typed every rule yourself.",
                 "Today you typed none. You chose the cards."
-              ]
+              ],
+              "diagram": "blip-rules-vs-examples"
             },
             "say": "People say the letters A I all the time and almost nobody says what they mean. Here is one honest answer. A machine that learns its rule from examples, instead of being told the rule. Until today you typed every rule yourself. Today you typed none. You chose the cards.",
             "teacherNote": "This is the first time AI is named in the whole programme, and it lands only because they have spent sixty-five classes writing rules by hand. Ask what is still the same: it is a computer, it does what its instructions say. What changed is where the instructions came from."
@@ -987,7 +997,8 @@
               "points": [
                 "Nobody typed a rule for what a face is.",
                 "Somebody showed it a LOT of examples."
-              ]
+              ],
+              "diagram": "blip-real-world"
             },
             "say": "You have met this before. A photo app that finds faces was trained the same way. Nobody typed a rule for what a face looks like. Somebody showed it a lot of examples.",
             "teacherNote": "Ask what else might be trained rather than programmed. Expect voice assistants and video suggestions. Both are, and both learn from examples somebody chose."
@@ -1000,7 +1011,8 @@
               "points": [
                 "You chose the examples, caught the junk, read the tests.",
                 "By the end of this module you hand in a report of where YOUR Blip gets confused."
-              ]
+              ],
+              "diagram": "blip-trainer-job"
             },
             "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where {blipName} gets confused.",
             "teacherNote": "Naming the destination now gives the nine lessons a shape, the way the maze game did in Logic and Steps. The report is what this module ships."

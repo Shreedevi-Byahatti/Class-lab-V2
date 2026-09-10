@@ -15,6 +15,7 @@
     "playtest:trainer": "node scripts/trainer-playtest.mjs",
     "playtest:module7": "node scripts/module-7-playthrough.mjs",
     "check:blipcarry": "node scripts/blipcarry-check.mjs",
+    "check:blipart": "node scripts/blip-diagram-check.mjs",
     "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
     "art:optimize": "node scripts/optimize-blip-art.mjs"
   },

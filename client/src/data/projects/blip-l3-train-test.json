@@ -61,7 +61,8 @@
               "points": [
                 "The only way in is from the outside: give it new cards and count.",
                 "That counting has a name, and you are about to do it by hand first."
-              ]
+              ],
+              "diagram": "blip-no-rule-inside"
             }
           }
         ]
@@ -104,7 +105,8 @@
               "points": [
                 "Seven out of ten. Nine out of twelve. Always a fraction of the tray.",
                 "You have been doing this since your first spelling test."
-              ]
+              ],
+              "diagram": "blip-accuracy"
             }
           },
           {
@@ -118,7 +120,8 @@
               "points": [
                 "A card that went into a bucket can never test anything again.",
                 "This one rule decides whether a score means anything at all."
-              ]
+              ],
+              "diagram": "blip-new-cards"
             }
           }
         ]
@@ -201,7 +204,8 @@
               "points": [
                 "A high score on familiar cards proves nothing.",
                 "A low score on new cards tells you exactly where to work."
-              ]
+              ],
+              "diagram": "blip-new-cards"
             }
           }
         ]
@@ -279,7 +283,8 @@
               "points": [
                 "For that you read the tray one card at a time.",
                 "Under the tray it shows the closest card it remembers for every miss. That is the reason."
-              ]
+              ],
+              "diagram": "blip-which-failing"
             }
           },
           {
@@ -293,7 +298,8 @@
               "points": [
                 "A number on its own does not prove that you helped.",
                 "Keep going while the number is still climbing."
-              ]
+              ],
+              "diagram": "blip-before-after"
             }
           }
         ]
@@ -375,7 +381,8 @@
               "points": [
                 "Ask what is failing before you ask for more.",
                 "The bench settles it either way, in one run."
-              ]
+              ],
+              "diagram": "blip-which-failing"
             }
           }
         ]
@@ -647,7 +654,8 @@
               "points": [
                 "Take out the card that does not belong. Only that one.",
                 "Taking out good cards can make the score worse, and it costs a star."
-              ]
+              ],
+              "diagram": "blip-which-failing"
             }
           }
         ]
@@ -733,7 +741,8 @@
               "points": [
                 "Train, test, read the misses, feed those, train again.",
                 "That loop is the only reason this shift looks different."
-              ]
+              ],
+              "diagram": "blip-before-after"
             }
           }
         ]
@@ -924,7 +933,8 @@
               "points": [
                 "The score says HOW MUCH is wrong. The cards say WHAT.",
                 "A stuck score is a data problem, not a quantity problem."
-              ]
+              ],
+              "diagram": "blip-loop"
             }
           },
           {
@@ -938,7 +948,8 @@
               "points": [
                 "Somebody ran this exact loop, over and over, until it was good enough.",
                 "Nobody could see it learning either. They tested it, same as you."
-              ]
+              ],
+              "diagram": "blip-real-world"
             }
           }
         ]

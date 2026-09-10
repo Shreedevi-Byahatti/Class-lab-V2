@@ -104,7 +104,8 @@
               "points": [
                 "There is no right answer. There is only the answer you pick.",
                 "Pick one and stick to it. Changing your mind halfway teaches nonsense."
-              ]
+              ],
+              "diagram": "blip-tricky-ones"
             }
           },
           {
@@ -118,7 +119,8 @@
               "points": [
                 "The picture is the example. The pile is the label.",
                 "You have made collections in Python. This is one where every item carries a name."
-              ]
+              ],
+              "diagram": "blip-dataset"
             }
           }
         ]
@@ -205,7 +207,8 @@
               "points": [
                 "Picture plus name. Never one without the other.",
                 "Put the picture in the wrong bucket and you have taught it a lie."
-              ]
+              ],
+              "diagram": "blip-draw-and-name"
             }
           },
           {
@@ -311,7 +314,8 @@
               "points": [
                 "Leave the donut bucket empty and every donut has to come out wrong.",
                 "Not because it is stupid. Because you never showed it one."
-              ]
+              ],
+              "diagram": "blip-empty-bucket"
             }
           },
           {
@@ -325,7 +329,8 @@
               "points": [
                 "There is no not-sure bucket on this bench.",
                 "So an empty bucket does not stay quiet. Its cards land on the neighbours."
-              ]
+              ],
+              "diagram": "blip-empty-bucket"
             }
           }
         ]
@@ -427,7 +432,8 @@
               "points": [
                 "Rockets only, and every single card came back a rocket.",
                 "All three full, and every kind has somewhere to be matched."
-              ]
+              ],
+              "diagram": "blip-before-after"
             }
           }
         ]
@@ -504,7 +510,8 @@
               "points": [
                 "Those drawings sit on the line between two kinds.",
                 "A neat copy of a card it already has teaches it nothing at all."
-              ]
+              ],
+              "diagram": "blip-tricky-ones"
             }
           },
           {
@@ -711,7 +718,8 @@
               "points": [
                 "The mistake names the bucket. Start there, not everywhere.",
                 "Same hunt as Debug It. In Python you re-read your lines, here you re-read your cards."
-              ]
+              ],
+              "diagram": "blip-mislabel"
             }
           }
         ]
@@ -981,7 +989,8 @@
               "points": [
                 "Everything {blipName} can do comes out of that set.",
                 "You never typed a rule. You chose examples."
-              ]
+              ],
+              "diagram": "blip-dataset"
             }
           },
           {
@@ -995,7 +1004,8 @@
               "points": [
                 "Thousands of dog pictures, each one labelled dog by a person.",
                 "Same job as today. Much bigger pile."
-              ]
+              ],
+              "diagram": "blip-real-world"
             }
           }
         ]
