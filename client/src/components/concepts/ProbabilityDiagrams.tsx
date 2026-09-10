@@ -869,9 +869,9 @@ export function Spinner8({ compact = false }: { compact?: boolean }) {
 export function SkillsBoard({ done = false }: { done?: boolean }) {
   const W = 466, H = 206;
   const rows = [
-    { icon: "🎯", c: BLUE, text: "Work out a probability by counting" },
+    { icon: "🎯", c: BLUE, text: "Count equal chances to find probability" },
     { icon: "⚖️", c: COVER_RED, text: "Know when counting does not apply" },
-    { icon: "🔢", c: AMBER, text: "Predict how many times in N tries" },
+    { icon: "🔢", c: AMBER, text: "Predict about how many times in N tries" },
     { icon: "🔍", c: OPEN_GREEN, text: "Judge a claim against its data" },
   ];
   return (

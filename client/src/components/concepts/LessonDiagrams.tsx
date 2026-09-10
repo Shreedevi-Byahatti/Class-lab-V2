@@ -1663,12 +1663,13 @@ function CoordDiagram({ variant }: { variant: CgVariant }) {
     lab(P(-4, 0)[0], P(0, 0)[1] - 7, "mirror = x-axis", CG_CORAL, "lm", 0.2, "middle");
   }
   if (variant === "reflect-y") {
-    // mirror across the y-axis: up (y) stays, across (x) flips sign. (3,3) → (−3,3).
+    // mirror across the y-axis: up (y) stays, across (x) flips sign. (3,4) → (−3,4)
+    // — matches the beat text and the (3,4) café used by reflect-x / reflect-both.
     el.push(<line key="mir" x1={P(0, ymax)[0]} y1={P(0, ymax)[1]} x2={P(0, ymin)[0]} y2={P(0, ymin)[1]} stroke={CG_CORAL} strokeWidth={2.5} strokeDasharray="5 4" style={fx("ld-rise", 0.1)} />);
-    dash(P(3, 3), P(-3, 3), CG_CORAL, "d", 0.45);
-    pin(3, 3, CG_TEAL, undefined, 0.3, "a"); pin(-3, 3, CG_CORAL, undefined, 0.6, "b");
-    lab(P(3, 3)[0] + 12, P(3, 3)[1] - 9, "(3, 3)", CG_TEAL, "la", 0.4, "start");
-    lab(P(-3, 3)[0] - 12, P(-3, 3)[1] - 9, "(−3, 3)", CG_CORAL, "lb", 0.7, "end");
+    dash(P(3, 4), P(-3, 4), CG_CORAL, "d", 0.45);
+    pin(3, 4, CG_TEAL, undefined, 0.3, "a"); pin(-3, 4, CG_CORAL, undefined, 0.6, "b");
+    lab(P(3, 4)[0] + 12, P(3, 4)[1] - 9, "(3, 4)", CG_TEAL, "la", 0.4, "start");
+    lab(P(-3, 4)[0] - 12, P(-3, 4)[1] - 9, "(−3, 4)", CG_CORAL, "lb", 0.7, "end");
     lab(P(0, ymax)[0] + 6, P(0, ymax)[1] - 4, "mirror = y-axis", CG_CORAL, "lm", 0.2, "start");
   }
   if (variant === "reflect-both") {
