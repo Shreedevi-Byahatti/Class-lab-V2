@@ -23,13 +23,20 @@
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, statSync, unlinkSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(ROOT, "client", "public", "tiny", "blip");
 const PUBLIC_PREFIX = "/tiny/blip/";
-const LESSON = join(ROOT, "client", "src", "data", "projects", "blip-l1-hatch.json");
+const PROJECTS = join(ROOT, "client", "src", "data", "projects");
+/** EVERY lesson that can hold /tiny/blip art, not just L1.
+ *  This was hardcoded to blip-l1-hatch while generate-blip-art.ts wired all
+ *  five, so a run converted 17 PNGs, deleted them, and repointed 6 beats —
+ *  leaving 11 beats in L2-L5 aimed at files that no longer existed. */
+const LESSONS = readdirSync(PROJECTS)
+  .filter((f) => /^blip-.*\.json$/.test(f))
+  .map((f) => join(PROJECTS, f));
 const MAX_W = 1440;
 const JPEG_Q = 80;
 const WEBP_Q = 80;
@@ -90,22 +97,29 @@ for (const f of readdirSync(DIR).filter((f) => f.toLowerCase().endsWith(".png"))
 }
 console.log(converted ? `\n${converted} converted: ${before} KB -> ${after} KB` : "\nNo PNGs left to convert.");
 
-// ── 2. Repoint the lesson's beats at the .jpg ───────────────────────────────
-if (converted) {
-  const lesson = JSON.parse(readFileSync(LESSON, "utf8"));
-  let n = 0;
-  for (const task of lesson.tasks ?? []) {
-    for (const beat of task.theory?.beats ?? []) {
-      if (typeof beat.image === "string" && beat.image.startsWith(PUBLIC_PREFIX) && /\.png$/i.test(beat.image)) {
-        beat.image = beat.image.replace(/\.png$/i, ".jpg");
-        n++;
+// ── 2. Repoint every blip lesson's beats at the .jpg ───────────────────────
+// Runs whether or not anything converted THIS time: a beat can be left aimed
+// at a .png by an earlier half-finished run, and the .png is already gone.
+{
+  let total = 0;
+  for (const file of LESSONS) {
+    const lesson = JSON.parse(readFileSync(file, "utf8"));
+    let n = 0;
+    for (const task of lesson.tasks ?? []) {
+      for (const beat of task.theory?.beats ?? []) {
+        if (typeof beat.image === "string" && beat.image.startsWith(PUBLIC_PREFIX) && /\.png$/i.test(beat.image)) {
+          beat.image = beat.image.replace(/\.png$/i, ".jpg");
+          n++;
+        }
       }
     }
+    if (n) {
+      writeFileSync(file, JSON.stringify(lesson, null, 2) + "\n");
+      console.log(`  ${basename(file)}: ${n} beat(s) repointed to .jpg`);
+      total += n;
+    }
   }
-  if (n) {
-    writeFileSync(LESSON, JSON.stringify(lesson, null, 2) + "\n");
-    console.log(`${n} lesson beat(s) repointed to .jpg`);
-  }
+  console.log(`${total} lesson beat(s) repointed to .jpg`);
 }
 
 // ── 3. The twins. Without these the <picture> source loads nothing. ─────────

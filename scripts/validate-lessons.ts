@@ -16,7 +16,7 @@
  * Also emits non-blocking WARNINGS for things that aren't structural errors but are
  * almost always mistakes: a project id that doesn't match its filename/registry slug.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -207,6 +207,44 @@ function main(): number {
       if (offenders.length) {
         console.log(`${RED("✗")} ${slug}  ${RED(`${offenders.length} boxed scene(s) on a teaching beat`)}`);
         console.log(`    ${RED("•")} use an explainer or real art: ${offenders.join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- every beat image must exist, with its .webp twin (HARD error) ----
+    // Two ways a wired story beat silently shows nothing, both of which have
+    // now happened here:
+    //   1. The file is not there at all. art:optimize converts PNG -> JPEG and
+    //      DELETES the PNG, but its repointing step was hardcoded to L1 while
+    //      the generator wired five lessons — so 11 beats were left aimed at
+    //      PNGs that no longer existed.
+    //   2. The file is there but the .webp twin is not. OptImage.tsx:24 assumes
+    //      a twin for ANY absolute path without checking, and its own comment
+    //      says a <picture> whose .webp <source> 404s "does NOT fall back to
+    //      the <img>" — so the beat renders blank. bridge-builder shipped that
+    //      way on /tiny/bridge/span-build.jpg.
+    {
+      const publicDir = resolve(HERE, "..", "client", "public");
+      const gone: string[] = [];
+      const twinless: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => {
+          const src = typeof beat.image === "string" ? beat.image : null;
+          if (!src || !src.startsWith("/")) return;
+          const onDisk = resolve(publicDir, "." + src);
+          if (!existsSync(onDisk)) { gone.push(`${task.id}.beats.${i} → ${src}`); return; }
+          if (/\.(png|jpe?g)$/i.test(src)) {
+            const twin = onDisk.replace(/\.(png|jpe?g)$/i, ".webp");
+            if (!existsSync(twin)) twinless.push(`${task.id}.beats.${i} → ${src}`);
+          }
+        });
+      }
+      if (gone.length || twinless.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED(`${gone.length + twinless.length} broken beat image(s)`)}`);
+        for (const g of gone) console.log(`    ${RED("•")} file missing: ${g}`);
+        for (const t of twinless) console.log(`    ${RED("•")} no .webp twin (renders blank): ${t} — run: python3 scripts/gen-webp.py`);
         console.log("");
         errorCount++;
         continue;
