@@ -530,7 +530,7 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
     // a panel that does not fill and center it sits in the top-left corner.
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
       <div className="text-[15px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
-        {ready ? (asked ? "It found the rule by ITSELF." : "Now show it a card it has NEVER seen.") : "Tap every card to FEED the little Blip."}
+        {ready ? (asked ? "It found the rule by ITSELF." : "Now show it a card it has NEVER seen.") : "Tap every card to FEED Hatch."}
       </div>
       <div className="flex items-center gap-4">
         <div className="flex flex-wrap gap-2" style={{ width: 130 }}>
@@ -636,11 +636,23 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
   const [piles, setPiles] = useState<Record<string, "L" | "R">>({});
   const [guesses, setGuesses] = useState<Record<string, "L" | "R">>({});
   const [marks, setMarks] = useState<Record<string, boolean>>({});
+  /** The card the child has in their hand. The two big dashed boxes were the
+   *  first thing anyone reached for and they accepted nothing — a plain div,
+   *  no onClick, no drop handler, no role — while the only working control was
+   *  a 16x21px chip underneath them. So the piles are real targets now: tap a
+   *  card, tap a pile. The numbered chips still work (and are now a proper
+   *  size), because on a shared device one child often points while the other
+   *  taps. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
   const doneRef = useRef(false);
   const sorted = HATCH_DECK.filter((c) => piles[c]);
   const guessed = HATCH_FRESH.filter((c) => guesses[c]);
   const marked = HATCH_FRESH.filter((c) => marks[c] !== undefined);
   const right = HATCH_FRESH.filter((c) => marks[c]).length;
+
+  const placeDeck = (c: string, side: "L" | "R") => setPiles((p) => ({ ...p, [c]: side }));
+  const placeFresh = (c: string, side: "L" | "R") => setGuesses((g) => ({ ...g, [c]: side }));
 
   /** Who is holding the device, said out loud on every phase. */
   const Role = ({ who, sub }: { who: string; sub: string }) => (
@@ -659,21 +671,83 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
     }}>{c}</span>
   );
 
-  const Pile = ({ side, label }: { side: "L" | "R"; label: string }) => (
-    <div className="flex-1 rounded-xl p-2" style={{ background: "#f5f2fc", border: "2px dashed #cfc4ea", minHeight: 84 }}>
-      <div className="text-[11px] font-black mb-1" style={{ color: "#8a83a8" }}>{label}</div>
-      <div className="flex flex-wrap gap-1 items-center">
-        {HATCH_DECK.filter((c) => piles[c] === side).map((c) => <Chip key={c} c={c} />)}
-        {HATCH_FRESH.filter((c) => guesses[c] === side).map((c) => (
-          <Chip key={c} c={c} fresh dim={marks[c] === false} />
-        ))}
-      </div>
-    </div>
+  const Pile = ({ side, label, place }: { side: "L" | "R"; label: string; place?: (c: string, side: "L" | "R") => void }) => {
+    const live = !!place && !!picked;
+    const body = (
+      <>
+        {/* #8a83a8 on #f5f2fc measures 3.2:1 at 11px — under the 4.5 AA bar,
+            and this is the label that says which pile you are looking at. */}
+        <div className="text-[11px] font-black mb-1" style={{ color: "#5c5677" }}>{label}</div>
+        <div className="flex flex-wrap gap-1 items-center">
+          {HATCH_DECK.filter((c) => piles[c] === side).map((c) => <Chip key={c} c={c} />)}
+          {HATCH_FRESH.filter((c) => guesses[c] === side).map((c) => (
+            <Chip key={c} c={c} fresh dim={marks[c] === false} />
+          ))}
+        </div>
+      </>
+    );
+    if (!place) {
+      return (
+        <div className="flex-1 rounded-xl p-2" style={{ background: "#f5f2fc", border: "2px dashed #cfc4ea", minHeight: 84 }}>{body}</div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        className="flex-1 rounded-xl p-2 text-left"
+        /* NOT "put <card> in pile 1" — that is the card chip's own name, and
+           two controls answering to one name is both an accessibility smell
+           and a strict-mode ambiguity for anything driving this panel. */
+        aria-label={picked ? `drop ${picked} in ${label.toLowerCase()}` : `${label} — pick a card first`}
+        style={{
+          background: live ? "#efe7ff" : "#f5f2fc",
+          border: live ? "2px solid #8839ef" : "2px dashed #cfc4ea",
+          minHeight: 84, cursor: "pointer",
+        }}
+        onClick={() => {
+          if (!picked) { setHint("Tap a card first, then tap a pile."); return; }
+          place(picked, side);
+          setPicked(null);
+          setHint(null);
+        }}
+      >{body}</button>
+    );
+  };
+
+  /** A card waiting to be placed. The card itself is the control now — 44px,
+   *  which is the published floor for a child's finger — and the numbered
+   *  chips beside it are the same size. */
+  const Hand = ({ c, fresh, one, two, place }: { c: string; fresh?: boolean; one: string; two: string; place: (c: string, side: "L" | "R") => void }) => (
+    <span className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: fresh ? "2px dashed #8839ef" : "1.5px solid #e6e0f4" }}>
+      <button
+        type="button"
+        onClick={() => { setPicked(picked === c ? null : c); setHint(null); }}
+        aria-pressed={picked === c}
+        aria-label={`pick ${c}`}
+        className="press-bounce rounded-lg"
+        style={{
+          minWidth: 44, minHeight: 44, display: "grid", placeItems: "center", fontSize: 24,
+          background: picked === c ? "#efe7ff" : "transparent",
+          border: picked === c ? "2px solid #8839ef" : "2px solid transparent",
+          cursor: "pointer", padding: 0,
+        }}
+      >{c}</button>
+      <button type="button" onClick={() => { place(c, "L"); setPicked(null); setHint(null); }} className="press-bounce rounded text-[13px] font-black" style={{ minWidth: 44, minHeight: 44, background: "#ece7f8", color: "#4a4370", border: "none" }} aria-label={one}>1</button>
+      <button type="button" onClick={() => { place(c, "R"); setPicked(null); setHint(null); }} className="press-bounce rounded text-[13px] font-black" style={{ minWidth: 44, minHeight: 44, background: "#ece7f8", color: "#4a4370", border: "none" }} aria-label={two}>2</button>
+    </span>
   );
 
   const Cta = ({ on, children, disabled }: { on: () => void; children: React.ReactNode; disabled?: boolean }) => (
+    /* Disabled used to be the live gradient at 0.45 opacity with white text on
+       it — about 2:1, and this label carries the panel's only progress count
+       ("Sort all 8 (3/8)"). A solid grey with dark text reads as off AND
+       stays readable. */
     <button type="button" disabled={disabled} onClick={on} className="press-bounce rounded-full font-extrabold text-[13px]"
-      style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none", opacity: disabled ? 0.45 : 1 }}>
+      style={{
+        padding: "12px 22px", minHeight: 44, border: "none",
+        background: disabled ? "#ded8ee" : "linear-gradient(135deg,#8839ef,#FF2D87)",
+        color: disabled ? "#4a4370" : "#fff",
+      }}>
       {children}
     </button>
   );
@@ -703,27 +777,26 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
       {phase === "sort" && (
         <>
           <Role who="TRAINER" sub="Sort all 8 into two piles" />
-          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)" }}>
-            No talking! Show your rule. Never say it.
+          <div className="text-[12.5px] text-center font-bold" style={{ color: hint ? "#8839ef" : "var(--ctp-subtext0)" }}>
+            {hint ?? "No talking! Show your rule. Never say it."}
           </div>
           <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
-            <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
+            <Pile side="L" label="PILE 1" place={placeDeck} /><Pile side="R" label="PILE 2" place={placeDeck} />
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">
             {HATCH_DECK.filter((c) => !piles[c]).map((c) => (
-              <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
-                <span style={{ fontSize: 24 }}>{c}</span>
-                <button type="button" onClick={() => setPiles((p) => ({ ...p, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`put ${c} in pile 1`}>1</button>
-                <button type="button" onClick={() => setPiles((p) => ({ ...p, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`put ${c} in pile 2`}>2</button>
-              </span>
+              <Hand key={c} c={c} one={`put ${c} in pile 1`} two={`put ${c} in pile 2`} place={placeDeck} />
             ))}
           </div>
           {/* Peek, not display: the rule has to stay off screen while the other
               child is sitting right there. */}
-          <button type="button" onClick={() => setPeek((v) => !v)} className="text-[11px] font-bold" style={{ background: "none", border: "none", color: "#8a83a8" }}>
+          {/* #8a83a8 on white is 3.6:1 at 11px, on a control. Darker, bigger,
+              and with a real hit area — it is the trainer's only way back to
+              their own secret. */}
+          <button type="button" onClick={() => setPeek((v) => !v)} className="rounded-full text-[12.5px] font-bold" style={{ background: "none", border: "none", color: "#5c5677", minHeight: 44, padding: "0 10px" }}>
             {peek ? `🔓 your rule: ${rule?.label}` : "🔒 peek at my rule"}
           </button>
-          <Cta disabled={sorted.length < HATCH_DECK.length} on={() => { setPeek(false); setPhase("swap"); }}>
+          <Cta disabled={sorted.length < HATCH_DECK.length} on={() => { setPeek(false); setPicked(null); setHint(null); setPhase("swap"); }}>
             {sorted.length < HATCH_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Sorted — hide my rule →"}
           </Cta>
         </>
@@ -743,19 +816,15 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
       {phase === "guess" && (
         <>
           <Role who="HATCH" sub="Where do these 3 go?" />
-          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 430 }}>
-            You never heard the rule. Just look at the piles.
+          <div className="text-[12.5px] text-center font-bold" style={{ color: hint ? "#8839ef" : "var(--ctp-subtext0)", maxWidth: 430 }}>
+            {hint ?? "You never heard the rule. Just look at the piles."}
           </div>
           <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
-            <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
+            <Pile side="L" label="PILE 1" place={placeFresh} /><Pile side="R" label="PILE 2" place={placeFresh} />
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">
             {HATCH_FRESH.filter((c) => !guesses[c]).map((c) => (
-              <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "2px dashed #8839ef" }}>
-                <span style={{ fontSize: 24 }}>{c}</span>
-                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Hatch puts ${c} in pile 1`}>1</button>
-                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Hatch puts ${c} in pile 2`}>2</button>
-              </span>
+              <Hand key={c} c={c} fresh one={`Hatch puts ${c} in pile 1`} two={`Hatch puts ${c} in pile 2`} place={placeFresh} />
             ))}
           </div>
           {guessed.length === HATCH_FRESH.length && <Cta on={() => setPhase("mark")}>Done — Trainer, check me →</Cta>}
@@ -775,8 +844,8 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
               <span key={c} className="flex items-center gap-2 rounded-lg px-2 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
                 <span style={{ fontSize: 24 }}>{c}</span>
                 <span className="text-[11.5px] font-bold" style={{ color: "#6f688c", minWidth: 74 }}>→ PILE {guesses[c] === "L" ? 1 : 2}</span>
-                <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: true }))} className="press-bounce rounded text-[13px]" style={{ padding: "2px 8px", background: marks[c] === true ? "#1c7c3c" : "#eef7f0", color: marks[c] === true ? "#fff" : "#1c7c3c", border: "none" }} aria-label={`${c} correct`}>✓</button>
-                <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: false }))} className="press-bounce rounded text-[13px]" style={{ padding: "2px 8px", background: marks[c] === false ? "#c02626" : "#fdf3f3", color: marks[c] === false ? "#fff" : "#c02626", border: "none" }} aria-label={`${c} wrong`}>✗</button>
+                <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: true }))} className="press-bounce rounded text-[15px]" style={{ minWidth: 44, minHeight: 44, background: marks[c] === true ? "#1c7c3c" : "#eef7f0", color: marks[c] === true ? "#fff" : "#1c7c3c", border: "none" }} aria-label={`${c} correct`}>✓</button>
+                <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: false }))} className="press-bounce rounded text-[15px]" style={{ minWidth: 44, minHeight: 44, background: marks[c] === false ? "#c02626" : "#fdf3f3", color: marks[c] === false ? "#fff" : "#c02626", border: "none" }} aria-label={`${c} wrong`}>✗</button>
               </span>
             ))}
           </div>

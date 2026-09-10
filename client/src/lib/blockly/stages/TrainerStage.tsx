@@ -108,7 +108,10 @@ export type TrainerConfig = {
   carriedDrawings?: { classId: string; pixels: Float32Array }[];
   inkThreshold?: number;
   gates?: TrainerGates;
-  /** the Blip's display name fallback (the child's own name wins later) */
+  /** DEAD. The bot is Hatch for every child (HATCH_NAME) and nothing on this
+   *  board reads this any more — see the note at `const name` below. Kept only
+   *  because schema.ts:957 still accepts the key and preview-trainer.tsx:92
+   *  still passes one; setting it changes nothing. */
   blipName?: string;
 };
 
@@ -125,8 +128,17 @@ const NOOP: StageHandlers = {
 
 /* ── little renderers ──────────────────────────────────────────────────── */
 
-/** 32×32 ink → a crisp thumbnail canvas. */
-function PixelThumb({ pixels, size = 44, ring }: { pixels: Float32Array; size?: number; ring?: string }) {
+/** 32×32 ink → a crisp thumbnail canvas.
+ *
+ *  `alt` is not optional decoration. A bare <canvas> carries no accessible
+ *  name, and this bench draws sixteen of them at a time — so a child using a
+ *  screen reader met sixteen anonymous nodes on a board whose entire question
+ *  is "which card is this?". Where naming the card is safe (the crate, the
+ *  buckets, the tray results, the bins) the name says what it is; where it
+ *  would hand over the answer the child is being asked to judge — the card on
+ *  the reader — the name says only where the card is. An unnamed thumb is
+ *  explicitly decorative and hidden, rather than announced as "canvas". */
+function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Array; size?: number; ring?: string; alt?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -145,6 +157,9 @@ function PixelThumb({ pixels, size = 44, ring }: { pixels: Float32Array; size?: 
   return (
     <canvas
       ref={ref}
+      role={alt ? "img" : undefined}
+      aria-label={alt}
+      aria-hidden={alt ? undefined : true}
       width={GRID}
       height={GRID}
       style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 8, border: `2px solid ${ring ?? "#e6e0f4"}`, background: "#fff" }}
@@ -290,6 +305,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const [runningTray, setRunningTray] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  /** The read-the-wall correction. Separate from `note` on purpose: `note`
+   *  renders up in the machine strip, ~700px away from the tray a child has
+   *  just tapped, at 12px, and the panel they were looking at did not change
+   *  at all. The belt already gets this right (the verdict lands where the
+   *  cards are), so the wall does too. */
+  const [wallNote, setWallNote] = useState<string | null>(null);
   const wonRef = useRef(false);
   /** The planted cards this bench OPENED with: how many, and what kind. The
    *  cleanup chip used to say "a junk card", singular, over three poisoned
@@ -442,6 +463,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     if (!trained || !tray) { setNote("Pull the TRAIN lever first!"); return; }
     setRunningTray(true);
     setWallPick(null);
+    setWallNote(null);
     setTrayResults([]);
     setNote(null);
     const cards = tray.cards;
@@ -615,8 +637,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   // Say what they actually achieved, in their Blip's terms — never a generic
   // "complete!". The number here is the real tray score, same as the wall.
   const successLine = tray && trayBest != null
-    ? `Nice! ${config.blipName ?? HATCH_NAME} got ${trayBest} of ${tray.cards.length} right.`
-    : `Nice! ${config.blipName ?? HATCH_NAME} did it.`;
+    ? `Nice! ${HATCH_NAME} got ${trayBest} of ${tray.cards.length} right.`
+    : `Nice! ${HATCH_NAME} did it.`;
   useEffect(() => {
     if (allOk && !wonRef.current) {
       wonRef.current = true;
@@ -625,7 +647,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     }
   }, [allOk, onWin]);
 
-  const name = config.blipName ?? HATCH_NAME;
+  /* ONE fixed name, and nothing can override it. `config.blipName` used to
+   * win here, which meant any stale saved blob — or a preview harness passing
+   * a name for its own convenience (preview-trainer.tsx:92 passes "Bolt") —
+   * renamed the bot in front of a child, on a module whose validator bans the
+   * old names outright. SproutSidebar.tsx:174 already resolved this the same
+   * way: `const blipName = HATCH_NAME`. */
+  const name = HATCH_NAME;
 
   /* ── layout ── */
   if (config.mode === "game") {
@@ -645,7 +673,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
           <BlipFace verdict={beltVerdict} classes={classes} trained={trained} thinking={false} happy={allOk} />
           <div className="flex flex-col items-center gap-2">
             <div className="text-[13px] font-extrabold" style={{ color: "#6f688c" }}>Card {Math.min(beltIdx + 1, beltCards.length)} of {beltCards.length}</div>
-            {beltCard && !beltDone ? <PixelThumb pixels={rasterize(beltCard.doodle)} size={110} ring="#cfc6e6" /> : <div style={{ fontSize: 64 }}>📦</div>}
+            {beltCard && !beltDone ? <PixelThumb pixels={rasterize(beltCard.doodle)} size={110} ring="#cfc6e6" alt="the card on the reader now" /> : <div style={{ fontSize: 64 }}>📦</div>}
           </div>
           <div className="flex flex-col gap-2 min-w-[190px]">
             {classes.map((c) => {
@@ -663,7 +691,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
         </div>
         {beltDone && allOk ? (
           <div style={{ width: "min(560px, 92%)" }}>
-            <SuccessStrip line={`Shift done. ${name} got ${beltModelRight} of ${beltCards.length} right, and you caught all ${beltScore}.`} onAdvance={onAdvance} stars={stars} />
+            <SuccessStrip line={`Shift done. ${name} got ${beltModelRight} of ${beltCards.length} right, and you called all ${beltScore} correctly.`} onAdvance={onAdvance} stars={stars} />
           </div>
         ) : beltDone ? (
           /* The belt ran to the end and came up short of `roundMin`. Printing
@@ -674,8 +702,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
              what would actually change it. */
           <div className="rounded-xl px-3 py-2.5 flex flex-col gap-1" style={{ width: "min(560px, 92%)", background: "#fff8ec", border: "1.5px solid #ecd9b0" }}>
             <span className="text-[14px] font-extrabold" style={{ color: "#8a6a2f" }}>
-              Shift over. {name} got {beltModelRight} of {beltCards.length} right, and you spotted {beltScore} of {beltCards.length}{gates.roundMin ? `, which needs to be ${gates.roundMin}` : ""}.
+              Shift over. {name} got {beltModelRight} of {beltCards.length} right. You called {beltScore} of them correctly.
             </span>
+            {gates.roundMin ? (
+              <span className="text-[13px] font-extrabold" style={{ color: "#8a6a2f" }}>
+                Go again and see if you can call all {gates.roundMin}.
+              </span>
+            ) : null}
             <span className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>
               It never says when it is wrong. Look at the card, then at the bin it chose, then decide.
             </span>
@@ -687,26 +720,26 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                 type="button"
                 onClick={onStartOver}
                 className="press-bounce rounded-full font-extrabold text-[13px] self-start mt-1"
-                style={{ padding: "8px 18px", background: "#8a6a2f", color: "#fff", border: "none" }}
+                style={{ padding: "12px 20px", minHeight: 44, background: "#8a6a2f", color: "#fff", border: "none" }}
               >↺ Run the shift again</button>
             )}
           </div>
         ) : (
-          /* The child's two moves. The Blip's answer is stated above the
+          /* The child's two moves. Hatch's answer is stated above the
              buttons rather than inside them, so the question being asked is
              "is that right?" and not "which button advances?". */
           <div className="flex flex-col items-center gap-2.5">
             <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
               {beltVerdict
                 ? <>{name} says <span style={{ color: "#8839ef" }}>{classes.find((c) => c.id === beltVerdict.classId)?.emoji} {classes.find((c) => c.id === beltVerdict.classId)?.label}</span>. Is that right?</>
-                : "Pull the lever to start the shift."}
+                : "No cards in the buckets — this shift cannot run."}
             </div>
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => beltJudge(true)}
                 disabled={!trained || !beltVerdict}
-                aria-label="the Blip got this card right"
+                aria-label={`${name} got this card right`}
                 className="press-bounce rounded-full font-extrabold text-[15px]"
                 style={{ padding: "12px 26px", background: "#1c7c3c", color: "#fff", border: "none", opacity: trained && beltVerdict ? 1 : 0.45 }}
               >✓ Right</button>
@@ -714,7 +747,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                 type="button"
                 onClick={() => beltJudge(false)}
                 disabled={!trained || !beltVerdict}
-                aria-label="the Blip got this card wrong"
+                aria-label={`${name} got this card wrong`}
                 className="press-bounce rounded-full font-extrabold text-[15px]"
                 style={{ padding: "12px 26px", background: "#c02626", color: "#fff", border: "none", opacity: trained && beltVerdict ? 1 : 0.45 }}
               >✗ Wrong</button>
@@ -737,14 +770,28 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                 /* The slot shows YOUR call, because that is what is scored.
                    What the Blip decided is in the bins underneath. A slot the
                    child mis-judged stays visible to the end of the shift, so
-                   the miss can be talked about rather than just counted. */
+                   the miss can be talked about rather than just counted.
+
+                   The card itself is drawn in the slot: the only channel that
+                   said WHICH card each slot was used to be the `title`, and a
+                   hover tooltip does not exist on the tablets these lessons
+                   run on. The ✓/✗ badge and the aria-label carry the verdict;
+                   the tooltip is now an extra rather than the only way in.
+
+                   The `title` now uses the bot's real name, same as the
+                   aria-label; scripts/module-7-playthrough.mjs finds a
+                   mis-judged slot on the name-free substring instead. */
                 <div
                   key={c.id}
                   title={done
-                    ? `${rec?.ok ? "the Blip sorted this right" : "the Blip sorted this wrong"} — you ${rec?.judgedRight ? "spotted it" : "missed it"}`
+                    ? `${rec?.ok ? `${HATCH_NAME} sorted this right` : `${HATCH_NAME} sorted this wrong`}, you ${rec?.judgedRight ? "spotted it" : "missed it"}`
                     : now ? "on the reader now" : "still to come"}
+                  aria-label={done
+                    ? `card ${i + 1}: ${name} sorted it ${rec?.ok ? "right" : "wrong"}, and you called it ${rec?.judgedRight ? "correctly" : "wrong"}`
+                    : now ? `card ${i + 1}, on the reader now` : `card ${i + 1}, still to come`}
                   style={{
-                    width: 40, height: 40, borderRadius: 9, display: "grid", placeItems: "center",
+                    position: "relative",
+                    width: 44, height: 44, borderRadius: 9, display: "grid", placeItems: "center",
                     background: done ? (rec?.judgedRight ? "#eefaf0" : "#fdf3f3") : "#fff",
                     border: `2px solid ${now ? "#8839ef" : done ? (rec?.judgedRight ? "#7fd292" : "#f3a1a1") : "#ddd4f0"}`,
                     transform: now ? "translateY(-6px) scale(1.12)" : "none",
@@ -753,7 +800,19 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                     fontSize: 15, fontWeight: 900, color: "#9b93b5",
                   }}
                 >
-                  {done ? (rec?.judgedRight ? "✓" : "✗") : now ? "👁️" : i + 1}
+                  {done && rec ? (
+                    <>
+                      <PixelThumb pixels={rec.pixels} size={34} ring="transparent" />
+                      <span
+                        aria-hidden
+                        style={{
+                          position: "absolute", right: -3, bottom: -3, width: 18, height: 18, borderRadius: 999,
+                          display: "grid", placeItems: "center", fontSize: 11, fontWeight: 900, color: "#fff",
+                          background: rec.judgedRight ? "#1c7c3c" : "#c02626", border: "1.5px solid #fff",
+                        }}
+                      >{rec.judgedRight ? "✓" : "✗"}</span>
+                    </>
+                  ) : now ? "👁️" : i + 1}
                 </div>
               );
             })}
@@ -770,7 +829,24 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                   <div className="flex flex-wrap gap-1.5">
                     {mine.length === 0
                       ? <span className="text-[11.5px] font-bold px-0.5" style={{ color: "#b3abcb" }}>empty</span>
-                      : mine.map((r) => <PixelThumb key={r.cardId} pixels={r.pixels} size={34} ring={r.ok ? "#7fd292" : "#f3a1a1"} />)}
+                      : mine.map((r) => (
+                          <span key={r.cardId} style={{ position: "relative", lineHeight: 0 }}>
+                            <PixelThumb
+                              pixels={r.pixels}
+                              size={34}
+                              ring={r.ok ? "#7fd292" : "#f3a1a1"}
+                              alt={`a card ${name} put in the ${c.label} bin — ${r.ok ? "right" : "wrong"}`}
+                            />
+                            <span
+                              aria-hidden
+                              style={{
+                                position: "absolute", right: -4, bottom: -4, width: 16, height: 16, borderRadius: 999,
+                                display: "grid", placeItems: "center", fontSize: 10, fontWeight: 900, color: "#fff",
+                                background: r.ok ? "#1c7c3c" : "#c02626", border: "1.5px solid #fff",
+                              }}
+                            >{r.ok ? "✓" : "✗"}</span>
+                          </span>
+                        ))}
                   </div>
                 </div>
               );
@@ -871,7 +947,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
               {lastInput && (
                 <span className="flex items-center gap-1.5">
                   <span className="text-[11px] font-bold" style={{ color: "#9b8fd0" }}>looking at:</span>
-                  <PixelThumb pixels={lastInput} size={38} />
+                  <PixelThumb pixels={lastInput} size={38} alt="the card it is looking at" />
                 </span>
               )}
             </div>
@@ -927,7 +1003,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                 <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{countBy(c.id)}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {examples.filter((e) => e.classId === c.id).map((e) => (
+                {examples.filter((e) => e.classId === c.id).map((e, i) => (
                   /* The ✕ is a SIBLING button, not a <span onClick> nested
                      inside the card button. Nested interactives are invalid
                      HTML, and the span carried no role, tabIndex or key
@@ -939,9 +1015,16 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                     <button
                       type="button"
                       onClick={() => setSelectedId(selectedId === e.id ? null : e.id)}
-                      // Unchanged on purpose: scripts/trainer-playtest.mjs
-                      // addresses these tiles by this exact name.
-                      aria-label={`example in ${c.label}`}
+                      // The "example in <bucket>" prefix is load-bearing:
+                      // scripts/trainer-playtest.mjs:86 and
+                      // scripts/module-7-playthrough.mjs:97 address these
+                      // tiles by it (Playwright name matching is a substring,
+                      // so the numbering appends safely). The number is what
+                      // makes sixteen identical names tellable apart, and
+                      // "drew it yourself" is the green ring said out loud —
+                      // which cards are YOURS is the whole point of the
+                      // before/after step.
+                      aria-label={`example in ${c.label}, card ${i + 1}${e.source === "draw" ? ", you drew it" : ""}`}
                       aria-pressed={selectedId === e.id}
                       style={{ background: "none", border: "none", padding: 0, cursor: "pointer", lineHeight: 0 }}
                     >
@@ -977,9 +1060,23 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                     disabled={feedLocked}
                     className={feedLocked ? undefined : "press-bounce"}
                     style={{ background: "none", border: "none", padding: 0, cursor: feedLocked ? "not-allowed" : "pointer", opacity: feedLocked ? 0.4 : 1 }}
+                    // The NAME has to stay exactly "feed card":
+                    // scripts/trainer-playtest.mjs:70,106 and
+                    // scripts/module-7-playthrough.mjs:57-59 address these
+                    // with the CSS selector `button[aria-label="feed card"]`,
+                    // which is an exact match. Sixteen identically-named
+                    // buttons is still the defect it always was, so what the
+                    // card IS goes in the accessible DESCRIPTION instead —
+                    // announced right after the name, and free of the
+                    // selector. Fold it back into the name the day those two
+                    // scripts move to `[aria-label^="feed card"]`.
                     aria-label="feed card"
+                    aria-describedby={`feed-${card.id}`}
                   >
                     <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={feedLocked ? "#ded6f0" : "#ecd9b0"} />
+                    <span id={`feed-${card.id}`} className="sr-only">
+                      {classes.find((k) => k.id === card.classId)?.label ?? card.classId} card
+                    </span>
                   </button>
                 ))}
               </div>
@@ -1006,14 +1103,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
               />
               <div className="grid grid-cols-2 gap-1.5">
                 {classes.map((c) => (
-                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "8px 6px", background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk && !addLocked ? 1 : 0.45 }}>
+                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "12px 6px", minHeight: 44, background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk && !addLocked ? 1 : 0.45 }}>
                     Add to {c.emoji}
                   </button>
                 ))}
-                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "8px 6px", background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
                   Show {name} 👀
                 </button>
-                <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "8px 6px", background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
+                <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "12px 6px", minHeight: 44, background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
               </div>
             </div>
           )}
@@ -1034,7 +1131,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                   {trayHistory.length > 1 && (
                     <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>right each run: {trayHistory.join(" → ")}</span>
                   )}
-                  <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "8px 18px", background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
+                  <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "12px 20px", minHeight: 44, background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
                     {runningTray ? "Testing…" : "Run the tray →"}
                   </button>
                 </div>
@@ -1052,7 +1149,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                         border: `1px solid ${picked ? "#8839ef" : ok ? "#cfeed8" : "#f6d5d5"}`,
                         boxShadow: picked ? "0 0 0 2px rgba(136,57,239,.35)" : "none",
                       }}>
-                        <PixelThumb pixels={r.pixels} size={56} ring={ok ? "#7fd292" : "#f3a1a1"} />
+                        <PixelThumb pixels={r.pixels} size={56} ring={ok ? "#7fd292" : "#f3a1a1"} alt={`a ${classes.find((c) => c.id === r.expected)?.label ?? r.expected} card`} />
                         <span className="text-[12px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
                           {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"}
                         </span>
@@ -1070,13 +1167,32 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                         type="button"
                         className="press-bounce"
                         style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
-                        aria-label={`tray card, ${matchWord(r.confidence)}`}
+                        // The "tray card, <word>" prefix is load-bearing —
+                        // scripts/trainer-playtest.mjs:80 and
+                        // scripts/module-7-playthrough.mjs:113 read the
+                        // confidence band straight off this name — so the rest
+                        // appends. Without it the name said the band and
+                        // nothing else: not what the card was, not whether it
+                        // was right, which is most of what is on the tile.
+                        aria-label={`tray card, ${matchWord(r.confidence)}, a ${classes.find((c) => c.id === r.expected)?.label ?? r.expected} card, ${name} said ${classes.find((c) => c.id === r.got)?.label ?? "nothing"}, ${ok ? "right" : "wrong"}`}
                         onClick={() => {
                           setWallPick(r.cardId);
-                          if (r.cardId !== leastSureId) setWallMisses((n) => n + 1);
-                          // No percentages: percent is a Grade 6 idea and this
-                          // wall speaks in words, so the hint must too.
-                          setNote(r.cardId === leastSureId ? null : `Not that one. Look for the card that says "${leastSureWord}".`);
+                          if (r.cardId === leastSureId) { setWallNote(null); return; }
+                          // Escalating, not answering. The correction used to
+                          // repeat the target word on the very first miss, and
+                          // since exactly one card on each of these trays
+                          // carries that word (measured at k=1: L1 tray one
+                          // "not close" of six, L4 crew one "not close" of
+                          // twelve, L5 tray one "close" of nine), the hint WAS
+                          // the answer. Say what to do instead; name the word
+                          // only once a child is genuinely stuck.
+                          // No percentages either: percent is a Grade 6 idea
+                          // and this wall speaks in words.
+                          const misses = wallMisses + 1;
+                          setWallMisses(misses);
+                          setWallNote(misses >= 3
+                            ? `Not that one. The card you want is the one that says "${leastSureWord}".`
+                            : "Not that one. Read the word under each card, and find the one it was least sure about.");
                         }}
                       >{tile}</button>
                     ) : <div key={r.cardId}>{tile}</div>;
@@ -1094,8 +1210,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                 {/* Read-the-wall prompt: the step is named for the bars, so the
                     child answers a question only the bars can answer. */}
                 {gates.readWall && trayDone && !wallOk && (
-                  <div className="rounded-xl px-3 py-2 text-[13px] font-extrabold" style={{ background: "#f3ecff", border: "1px solid #ddc9f6", color: "#8839ef" }}>
-                    👆 Tap the card {name} was LEAST sure about. Look for the one that says "{leastSureWord}".
+                  <div className="rounded-xl px-3 py-2 flex flex-col gap-1" style={{ background: "#f3ecff", border: "1px solid #ddc9f6" }}>
+                    <span className="text-[13px] font-extrabold" style={{ color: "#8839ef" }}>
+                      👆 Which card was {name} LEAST sure about? Read the word under each card, then tap that card.
+                    </span>
+                    {wallNote && (
+                      <span className="text-[12.5px] font-bold" style={{ color: "#b45309" }}>{wallNote}</span>
+                    )}
                   </div>
                 )}
 
@@ -1111,13 +1232,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                       const near = examples.find((e) => e.id === r.nearestId);
                       return (
                         <div key={r.cardId} className="flex items-center gap-2 flex-wrap">
-                          <PixelThumb pixels={r.pixels} size={40} ring="#f3a1a1" />
+                          <PixelThumb pixels={r.pixels} size={40} ring="#f3a1a1" alt={`the ${classes.find((c) => c.id === r.expected)?.label ?? r.expected} card it got wrong`} />
                           <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>
                             it said {classes.find((c) => c.id === r.got)?.emoji}
                           </span>
                           {near && <>
                             <span className="text-[12px] font-bold" style={{ color: "#9b93b5" }}>because the closest card it remembers is</span>
-                            <PixelThumb pixels={near.pixels} size={40} ring="#e6e0f4" />
+                            <PixelThumb pixels={near.pixels} size={40} ring="#e6e0f4" alt={`the closest card it remembers, from the ${classes.find((c) => c.id === near.classId)?.label ?? near.classId} bucket`} />
                             <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>
                               from the {classes.find((c) => c.id === near.classId)?.emoji} bucket
                             </span>
@@ -1182,7 +1303,7 @@ function SuccessStrip({ line, onAdvance, stars = 3, nudge }: { line: string; onA
           type="button"
           onClick={onAdvance}
           className="press-bounce rounded-full font-extrabold text-[13px] ml-auto"
-          style={{ padding: "8px 18px", background: "linear-gradient(135deg, #22c55e, #5dd47e)", color: "#0b3d1e", border: "none", boxShadow: "0 4px 0 #0a8f5f" }}
+          style={{ padding: "12px 20px", minHeight: 44, background: "linear-gradient(135deg, #22c55e, #5dd47e)", color: "#0b3d1e", border: "none", boxShadow: "0 4px 0 #0a8f5f" }}
         >
           Next step →
         </button>
@@ -1231,7 +1352,7 @@ function TaskStrip({ goal, rows, hints, onStartOver }: {
               onClick={() => setHelpOpen((o) => !o)}
               className="press-bounce rounded-full text-[12px] font-extrabold shrink-0"
               aria-expanded={helpOpen}
-              style={{ padding: "5px 11px", background: helpOpen ? "#8839ef" : "#f3ecff", color: helpOpen ? "#fff" : "#8839ef", border: "1px solid #ddc9f6" }}
+              style={{ padding: "11px 15px", minHeight: 44, background: helpOpen ? "#8839ef" : "#f3ecff", color: helpOpen ? "#fff" : "#8839ef", border: "1px solid #ddc9f6" }}
             >💡 Stuck?</button>
           )}
           {onStartOver && (
@@ -1241,7 +1362,7 @@ function TaskStrip({ goal, rows, hints, onStartOver }: {
               title="Start this bench over"
               aria-label="Start this bench over"
               className="press-bounce rounded-full text-[13px] font-black shrink-0"
-              style={{ width: 30, height: 30, background: "#f0edf9", color: "#6f688c", border: "1px solid #e2dbf2" }}
+              style={{ width: 44, height: 44, background: "#f0edf9", color: "#6f688c", border: "1px solid #e2dbf2" }}
             >↺</button>
           )}
         </div>
@@ -1275,12 +1396,16 @@ function TaskStrip({ goal, rows, hints, onStartOver }: {
   );
 }
 
-/** The child names their Blip in step 1 (a `character-sheet` CTA writes
- *  `blipName`), and it has to be that name on the bench, in the tray line and
- *  in the rail for the rest of the module — "your Blip" for 45 minutes is the
- *  ownership the whole world is built on, dropped. Same shape as
- *  resolveStrikerConfig (shootoutSim.ts:207): the sheet decides, the stage
- *  stays a pure function of its config. */
+/** Goal, hints and the child's carried drawings, folded into the stage config.
+ *  Same shape as resolveStrikerConfig (shootoutSim.ts:207): the caller
+ *  decides, the stage stays a pure function of its config.
+ *
+ *  It used to read `characterSheet.blipName` and rename the bot with it, from
+ *  when children named their own. They do not any more — the bot is Hatch for
+ *  everyone, validate-lessons fails on the old names, and no lesson writes the
+ *  sheet key — so honouring a leftover value in a saved blob could only ever
+ *  put a banned name in front of a child. `characterSheet` stays in the
+ *  signature for the callers that already pass it. */
 export function resolveTrainerConfig(
   config: TrainerConfig,
   characterSheet: Record<string, string> | undefined,
@@ -1288,8 +1413,7 @@ export function resolveTrainerConfig(
   goal?: string,
   hints?: string[],
 ): TrainerConfig {
-  const named = (characterSheet?.blipName ?? "").trim();
-  let out: TrainerConfig = named ? { ...config, blipName: named } : config;
+  let out: TrainerConfig = config;
   if (goal) out = { ...out, goal };
   if (hints?.length) out = { ...out, hints };
   if (!config?.carryDrawings || !saved?.length) return out;

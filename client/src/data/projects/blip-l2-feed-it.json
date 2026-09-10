@@ -35,9 +35,6 @@
       ],
       "instructions": "Read what turned up overnight.",
       "teacherNote": "Yesterday Hatch learned two things you handed it. Today the job is bigger and nobody hands you anything.",
-      "teacherKey": {
-        "teaches": "A new job needs new examples, nobody has fed these in yet."
-      },
       "stageType": "teach",
       "theory": {
         "title": "The Drop",
@@ -78,7 +75,7 @@
         "training-data"
       ],
       "instructions": "Sort the pile by hand first, before any machine touches it.",
-      "teacherNote": "Prep, about ten minutes the night before: roughly twenty small drawings per table, mixed rockets, robots and donuts, plus three labelled sheets of paper for the piles. Scrap paper drawn by hand is fine and better than printed. Slip in one deliberate troublemaker per table: a rocket with a square body and two little arms. Hands before screens. When they reach that card, do not resolve it for them, let the table argue.",
+      "teacherNote": "Prep, five minutes: three labelled sheets of paper per table for the piles, and one troublemaker card per table that you draw yourself, a rocket with a square body and two little arms. The rest of the drawings are the children's job, two or three each at the top of the lesson, rockets, robots and donuts on scrap paper. Twenty per table is plenty, and hand-drawn beats printed. Hands before screens. When they reach the troublemaker, do not resolve it for them, let the table argue.",
       "teacherKey": {
         "teaches": "Sorting into named piles by hand is the same job the machine does."
       },
@@ -112,14 +109,14 @@
           {
             "type": "concept",
             "caption": "A pile with a name is a **dataset**.",
-            "say": "What you just built has a name. Examples, sorted into piles, with a name on every pile. Grown-ups call that a dataset. You have made collections in Python before. This is one, where every item carries a label.",
-            "teacherNote": "Name it AFTER they built it, never before. They already own the idea from Python collections, this is a bridge and not a new thing.",
+            "say": "What you just built has a name. Examples, sorted into piles, with a name on every pile. Grown-ups call that a dataset. The three piles on your desk are one. You made it by hand.",
+            "teacherNote": "Name it AFTER they built it, never before. They already own the idea from the piles on the desk, so this is a name for a thing they made and not a new thing.",
             "explainer": {
               "term": "That has a name: a DATASET 🗂️",
               "text": "Examples, sorted into piles, with a name on every pile.",
               "points": [
                 "The picture is the example. The pile is the label.",
-                "You have made collections in Python. This is one where every item carries a name."
+                "You built one by hand today, before any machine touched it."
               ],
               "diagram": "blip-dataset"
             }
@@ -329,7 +326,7 @@
               "text": "Hatch has to choose one of its buckets for every single card.",
               "points": [
                 "There is no not-sure bucket on this bench.",
-                "So an empty bucket does not stay quiet. Its cards land on the neighbours."
+                "So an empty bucket does not stay quiet. Its cards land in the other buckets."
               ],
               "diagram": "blip-empty-bucket"
             }
@@ -458,7 +455,7 @@
       "intendedSolution": "Run the tray for a before, draw a rocket with fat side boosters, a robot that is all circles and a donut with a bite taken out, add each to its bucket, then run the tray again.",
       "commonError": "Drawing three neat copies of a card the buckets already hold.",
       "hints": [
-        "Press Show before you add a card. It reads your drawing without filing it.",
+        "Pull TRAIN, then press Show Hatch 👀 before you add a card. It reads your drawing without filing it.",
         "If your three drawings all look the same, they only teach one thing."
       ],
       "teacherNote": "The buckets arrive full from step 5, so the before is already the top score and there is nowhere up. That is the point of this step: the question is whether their hardest drawings survive it. The Show button classifies whatever is on the pad WITHOUT adding it, so a table can watch the bars split between rocket and robot before they decide which bucket the card belongs in. There is no score floor on this step, so a drawing that costs them a card is information, not a failure. The third star asks only that the after is not below the before.",
@@ -524,7 +521,7 @@
               "term": "Show, then decide 👀",
               "text": "Show reads the drawing on the pad without putting it in any bucket.",
               "points": [
-                "Two tall bars mean the card sits on the edge between two kinds.",
+                "Two long bars mean the card sits on the edge between two kinds.",
                 "You choose the bucket. That choice is the teaching."
               ]
             }
@@ -745,9 +742,6 @@
         "Look at the drawing first, then at the bin. Then decide."
       ],
       "teacherNote": "The set they built is good and still gets one wrong. That is not a failure, it is what every model is like, and catching it is the skill.",
-      "teacherKey": {
-        "teaches": "A good set still makes mistakes, and you are the one who finds them."
-      },
       "stageType": "trainer",
       "stageConfig": {
         "classes": [
@@ -785,12 +779,12 @@
             "type": "concept",
             "caption": "Six cards. **Nobody** has fed it these.",
             "say": "Six drawings come off the belt. Not one is in your buckets. Hatch calls each one, and you check it: Right or Wrong. It will not tell you when it is wrong.",
-            "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the whole step is about watching rather than fiddling.",
+            "teacherNote": "Read the controls out loud before they start. Two buttons, Right and Wrong, and the child presses one for every card. The step is about looking at each card, not about watching the belt.",
             "explainer": {
               "term": "The shift 📦",
-              "text": "Six cards Hatch has never seen, and one press each.",
+              "text": "Six cards Hatch has never seen. You call every one.",
               "points": [
-                "Green tick, red cross. The score builds as you press.",
+                "A green tick means you called it right. The score is your calls, not Hatch's.",
                 "Watch WHICH kind it gets wrong. That is tomorrow's question."
               ]
             }
@@ -971,9 +965,6 @@
         "training-data"
       ],
       "instructions": "Say it back in your own words.",
-      "teacherKey": {
-        "teaches": "The dataset is the thing you make, and it decides what the model can do."
-      },
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
@@ -997,14 +988,15 @@
           {
             "type": "concept",
             "caption": "Every AI that makes **pictures** did this.",
-            "say": "When you type words and an AI draws a picture, somebody built a set exactly like yours first. Millions of pictures, each with words a person put on it. Same job. Bigger pile.",
+            "say": "Type words, and an AI draws a picture. Somebody built a set first: millions of pictures, each with words a person put on them. It does not sort them into buckets. It makes new ones. The same part: people chose what it learned from.",
             "teacherNote": "Keep it to things in their pocket. Photos, not self-driving cars.",
             "explainer": {
               "term": "You have seen this before 📱",
               "text": "An AI that draws a picture from your words was shown millions of pictures first.",
               "points": [
                 "Each one had words put on it by a person, same as your piles.",
-                "Same job as today. Much bigger pile."
+                "It does not sort pictures into buckets. It makes new ones.",
+                "The same part: people chose what it learned from."
               ],
               "diagram": "blip-real-world"
             }
@@ -1022,9 +1014,6 @@
         "training-data"
       ],
       "instructions": "You built a dataset.",
-      "teacherKey": {
-        "teaches": "Tomorrow: how do we KNOW it learned?"
-      },
       "stageType": "teach",
       "theory": {
         "title": "Set Built",

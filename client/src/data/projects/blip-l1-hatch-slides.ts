@@ -59,8 +59,8 @@ export const BLIP_L1_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/blip/eye-lit.jpg",
-    caption: "Name it. Teach it. Watch it get things wrong.",
-    narration: "By the end of today it is yours, it has a name, and it can sort a pile of cards it has never seen. Getting it wrong is part of the job.",
+    caption: "Teach it. Test it. Watch it get things wrong.",
+    narration: "By the end of today Hatch is yours, and it can sort a pile of cards it has never seen. Getting it wrong is part of the job.",
     emoji: "👁️",
     bg: "linear-gradient(180deg, #12202a 0%, #145c68 55%, #35c2b0 110%)",
     cta: "Open the crate 📦",

@@ -49,7 +49,7 @@
           {
             "type": "story",
             "caption": "Somebody has been at the **crates**.",
-            "say": "The crates are wrong this morning. Cards in the wrong boxes. Biro scribbled through drawings. A delivery slip on the lid says SlopWorks. Nobody touched Hatch. They only changed what it eats.",
+            "say": "The crates are wrong this morning. Cards in the wrong boxes. Pen scribbled through drawings. A delivery slip on the lid says SlopWorks. Nobody touched Hatch. They only changed what it eats.",
             "teacherNote": "This is the first time a child hears the name SlopWorks, so say it like it matters. SlopWorks does not hack. It floods. That is scarier and more realistic.",
             "image": "/tiny/blip/l5-overnight.jpg",
             "imageDescription": "The crates disturbed in the night, drawings scattered and scrawled on. Mood: quiet wrongness, nobody there."
@@ -85,7 +85,7 @@
         "errors-match-the-cause"
       ],
       "instructions": "One team poisons a paper set in secret. The other works out what was done, from the mistakes alone.",
-      "teacherNote": "MATERIALS, per pair of teams: three labelled piles of about twenty hand-drawn cards, plus five unlabelled test cards kept aside as the tray. Making them is a five-minute job at the end of the previous lesson. Budget the whole ten minutes and protect it. Forming teams, swapping cards in secret, running the five test cards and arguing about the evidence all take real time, and this is the best value ten minutes in the lesson.",
+      "teacherNote": "MATERIALS, per pair of teams: three labelled piles of about twenty hand-drawn cards, plus five unlabelled test cards kept aside as the tray. THE CHILDREN DRAW THESE, in Lesson 4's spare minutes, not you: a class of 25 is six teams, three pairs, and about two hundred cards. That is ten cheerful minutes of theirs and an evening of yours, so do not carry it. If they never got drawn, run it on three piles of ten and keep all five test cards, and say out loud that the piles are small. Budget the whole ten minutes and protect it. Forming teams, swapping cards in secret, running the five test cards and arguing about the evidence all take real time, and this is the best value ten minutes in the lesson.",
       "teacherKey": {
         "teaches": "You can work out what was done to a set by the pattern of its mistakes."
       },
@@ -113,7 +113,7 @@
     },
     {
       "id": "poison-it",
-      "title": "Poison It Yourself",
+      "title": "What the Poison Did",
       "stepType": "guided",
       "estimatedMinutes": 5,
       "track": "core",
@@ -129,13 +129,13 @@
       ],
       "instructions": "Pull TRAIN, run the tray, then tap the card Hatch was least sure about.",
       "success": "You ran the poisoned crates and found the card Hatch was least sure about.",
-      "intendedSolution": "Pull TRAIN, run the tray, read that every robot comes out as a rocket, then tap the tray card with the shortest bars.",
+      "intendedSolution": "Pull TRAIN, run the tray, read that every robot comes out as a rocket, then tap the tray card whose word is lowest.",
       "commonError": "Reading only the score and not which kind went where.",
       "hints": [
         "Look at every tray card, not just the number. All three mistakes are the same shape.",
-        "It is NOT one of the mistakes. The card it was least sure about is one Hatch got right, so hunt for the shortest bars, not for a red cross."
+        "Under each card is a word, not a number. Find the lowest word, and do not be surprised: it is one Hatch got RIGHT."
       ],
-      "teacherNote": "The errors are not random and that is the whole point: three robots filed as rockets, and every robot on the tray comes out as a rocket. Nothing else moves. The wall question is a separate job and it catches people out, because the least-sure card is one Hatch got RIGHT. Send them to the bars, never to the crosses.",
+      "teacherNote": "The errors are not random and that is the whole point: three robots filed as rockets, and every robot on the tray comes out as a rocket. Nothing else moves. The wall question is a separate job and it catches people out, because the least-sure card is one Hatch got RIGHT. Send them to the word under each card, never to the crosses.",
       "teacherKey": {
         "teaches": "Wrong labels teach wrong rules, and the mistakes match the poison."
       },
@@ -171,7 +171,7 @@
         }
       },
       "theory": {
-        "title": "Poison It Yourself",
+        "title": "What the Poison Did",
         "body": "The mistakes point straight back.",
         "beats": [
           {
@@ -182,19 +182,33 @@
             "teacherNote": "Same bug as Lesson 2, but deliberate and repeated. Repetition is what makes it bite."
           },
           {
-            "type": "concept",
-            "caption": "Every mistake is the **same** mistake.",
-            "say": "Run the tray. Every robot comes out as a rocket. The donuts are fine. The rockets are fine. Only the one pair moves, and it moves exactly the way the poison said it would.",
-            "teacherNote": "Have a child read the pattern aloud before you name it. The pattern is the evidence.",
-            "explainer": {
-              "term": "The errors match the poison 🎯",
-              "text": "Three robots filed as rockets. Every robot on the tray comes out as a rocket.",
-              "points": [
-                "The donuts are fine. The rockets are fine. Only the one pair moves.",
-                "That pattern is not a coincidence. It is the evidence."
-              ],
-              "diagram": "blip-junk-in"
-            }
+            "type": "question",
+            "caption": "What will the tray **show**?",
+            "say": "Three robot drawings are sitting in the Rockets bucket. Before you run anything: what do you think the tray will do? Lock in an answer, then run it and find out.",
+            "concept": "garbage-in-garbage-out",
+            "level": "apply",
+            "objective": "Predict the shape of the damage before measuring it.",
+            "options": [
+              {
+                "label": "Every robot will come out as a rocket",
+                "feedback": "Locked in. Now go and read the tray."
+              },
+              {
+                "label": "A bit of everything will go wrong",
+                "feedback": "Locked in. Now go and read the tray."
+              },
+              {
+                "label": "The donuts will break too",
+                "feedback": "Locked in. Now go and read the tray."
+              },
+              {
+                "label": "Nothing. Three cards is too few.",
+                "feedback": "Locked in. Now go and read the tray."
+              }
+            ],
+            "reveal": "Nobody knows yet. Run the tray and read every card, not just the number.",
+            "commit": true,
+            "teacherNote": "No correct answer on purpose. Take a show of hands, then send them to the tray. Measured on this set: three robots filed as rockets, and every robot on the tray comes out a rocket, nothing else moves. Have a child read that pattern aloud before you name it. The old slide printed the answer here, and blip-junk-in drew one donut and a 12-card tray, neither of which is this step."
           }
         ]
       }
@@ -261,6 +275,18 @@
         "beats": [
           {
             "type": "concept",
+            "caption": "You called it. **Look what happened.**",
+            "say": "Before you ran it, you said this. Every robot on the tray came out as a rocket. Three cards went in wrong and one whole kind broke.",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "poison-it",
+              "fromBeat": 1,
+              "prefix": "Before you ran it, you said:"
+            },
+            "teacherNote": "Read two or three calls out loud, right ones and wrong ones. A child who predicted the pattern has the lesson. A child who predicted mush has not, yet."
+          },
+          {
+            "type": "concept",
             "scene": "blip-junk",
             "caption": "Robots going to rockets means look in **rockets**.",
             "say": "The mistake tells you the bucket. Robots are coming out as rockets, so something robot-shaped is sitting in the Rockets bucket. Go and look.",
@@ -284,7 +310,7 @@
       ],
       "instructions": "This time the bad cards are scribbled on. Find all three.",
       "success": "All three scribbled cards are out and the tray is back to full marks.",
-      "intendedSolution": "Run the tray, see the single miss, then hunt all three buckets by eye for the biro-scribbled cards and take them out.",
+      "intendedSolution": "Run the tray, see the single miss, then hunt all three buckets by eye for the pen-scribbled cards and take them out.",
       "commonError": "Stopping after the one card the mistake points at.",
       "hints": [
         "One scribbled card is costing you a tray card. The other two are not, and you still have to find them.",
@@ -332,11 +358,11 @@
           {
             "type": "concept",
             "caption": "Scribbled over, and still **teaching**.",
-            "say": "These are not wrong names. They are ruined drawings, biro straight through them, and they are sitting in your buckets. Hatch cannot tell ruined from real. It learns from them just the same.",
+            "say": "These are not wrong names. They are ruined drawings with pen scribbled straight through them, and they are sitting in your buckets. Hatch cannot tell ruined from real. It learns from them just the same.",
             "teacherNote": "It does not judge. It matches. Keep saying it.",
             "explainer": {
               "term": "Ruined ink teaches too 🖊️",
-              "text": "These are not wrong names. They are good drawings with biro scrawled through them.",
+              "text": "These are not wrong names. They are good drawings with pen scribbled through them.",
               "points": [
                 "Hatch cannot tell ruined from real. It learns from both the same.",
                 "The mistakes only point at one of them. Your eyes have to find the rest."
@@ -425,8 +451,7 @@
               "points": [
                 "The bad cards go, and so does every good drawing in there.",
                 "That kind has nothing left to match against, so it starts failing instead."
-              ],
-              "diagram": "blip-aim-not-sweep"
+              ]
             }
           }
         ]
@@ -556,7 +581,7 @@
         "The mistakes disagree. One robot reads rocket AND one rocket reads robot, so one bucket will never be enough.",
         "No scribble, no mess. Look for a robot that is a bit rocket-shaped, and a rocket that is a bit robot-shaped."
       ],
-      "teacherNote": "Hardest hunt of the module, and this time the billing is true. Two cards, no biro on either, both clean drawings a child would be pleased with, and both sit on the line between rocket and robot: l5-subtle-1 is a robot in a pointed hat filed under Rockets, l5-subtle-2 is a rocket standing on landing legs filed under Robots. Because the errors point in opposite directions, follow-the-arrow runs out. Measured: pulling either card on its own leaves the tray one short, and only both together restore full marks.",
+      "teacherNote": "Hardest hunt of the module, and this time the billing is true. Two cards, no pen scribble on either, both clean drawings a child would be pleased with, and both sit on the line between rocket and robot: l5-subtle-1 is a robot in a pointed hat filed under Rockets, l5-subtle-2 is a rocket standing on landing legs filed under Robots. Because the errors point in opposite directions, follow-the-arrow runs out. Measured: pulling either card on its own leaves the tray one short, and only both together restore full marks.",
       "teacherKey": {
         "teaches": "The hardest bad data is the kind that almost belongs."
       },
@@ -605,24 +630,23 @@
               "text": "Obvious junk is easy to spot. A card that nearly fits is not.",
               "points": [
                 "Nobody notices it, and it quietly bends the line between two kinds.",
-                "This is why Lesson 8 builds a map of every mistake it has ever made."
+                "You will not spot it by looking for a mess. You have to follow the mistakes."
               ],
               "diagram": "blip-subtle-junk"
             }
           },
           {
             "type": "concept",
-            "caption": "This time the arrows **disagree**.",
-            "say": "Every hunt so far, the mistakes all pointed at one bucket. Not now. One robot comes out as a rocket, and one rocket comes out as a robot. The two arrows point at each other, so you have to search both buckets.",
-            "teacherNote": "Let them discover this rather than telling them. Measured: take out only the card in Rockets, or only the card in Robots, and the tray is still one short either way.",
+            "caption": "Read the arrows **again**.",
+            "say": "Every hunt so far, all the mistakes pointed at one bucket. Do not assume this one does. Run the tray and read where each mistake goes, one card at a time, before you open anything.",
+            "teacherNote": "Let them discover this rather than telling them: the slide no longer names the two directions, and the bench hint does, for the pair that needs it. Measured: take out only the card in Rockets, or only the card in Robots, and the tray is still one short either way.",
             "explainer": {
-              "term": "When the arrows disagree 🔀",
-              "text": "One robot reads rocket. One rocket reads robot. The arrows point both ways.",
+              "term": "Read each arrow 🔀",
+              "text": "Every hunt so far pointed at one bucket. Do not assume this one does.",
               "points": [
-                "Follow one arrow and you fix half of it.",
-                "Two directions means two buckets. Search both."
-              ],
-              "diagram": "blip-trace-back"
+                "Read each mistake on its own: which kind came out as which?",
+                "If two mistakes point different ways, one bucket will never be enough."
+              ]
             }
           }
         ]
@@ -638,12 +662,12 @@
       "conceptIds": [
         "garbage-in-garbage-out"
       ],
-      "instructions": "Clean crates, real shift. Check every card Hatch sorts: Right or Wrong.",
-      "success": "You checked all six cards on a repaired Hatch and caught the one it missed.",
+      "instructions": "Fresh, clean crates and a real shift. Check every card Hatch sorts: Right or Wrong.",
+      "success": "You checked all six cards on a clean Hatch and caught the one it missed.",
       "intendedSolution": "Look at each drawing and the bin it went into, then tap Right or Wrong.",
-      "commonError": "Assuming a repaired Hatch is a perfect one.",
+      "commonError": "Assuming a clean Hatch is a perfect one.",
       "hints": [
-        "You cleaned the crates. That fixed the poison, not every mistake.",
+        "These crates are clean. Clean is not the same as perfect.",
         "Nobody sabotaged this card. It is just wrong, and only you will notice."
       ],
       "teacherNote": "The last beat of the lesson: even with clean data and no saboteur, it still gets one wrong and still says nothing. That is the habit to leave the room with.",
@@ -687,12 +711,12 @@
             "type": "concept",
             "caption": "Last shift. **Clean** crates this time.",
             "say": "One last shift. Nothing planted, nothing scribbled on. Six cards ride the belt past Hatch, one at a time. It calls each one, and you check every call.",
-            "teacherNote": "Name what is NOT here: no crate, no TRAIN lever, no test tray. This board has one button. Hatch walks onto a shift with whatever it already knows, which is the point of the whole module.",
+            "teacherNote": "Name what is NOT here: no crate, no TRAIN lever, no test tray. Two buttons, Right and Wrong, and both are theirs. Hatch walks onto a shift with whatever it already knows, which is the point of the whole module.",
             "explainer": {
               "term": "The shift 🏭",
               "text": "Six cards ride the belt past Hatch, one at a time.",
               "points": [
-                "Press the button once for each card. The bins fill with what it decided.",
+                "Hatch calls each card. You say Right or Wrong, six calls, all yours.",
                 "There is no lever on a shift. It goes in with what it already knows."
               ]
             }
@@ -711,7 +735,7 @@
       ],
       "instructions": "Five questions.",
       "teacherKey": {
-        "teaches": "Bad data, error patterns, and targeted repair."
+        "teaches": "Wrong labels and junk both break it, and repair pulls the bad cards, not the bucket."
       },
       "stageType": "teach",
       "theory": {
@@ -743,7 +767,7 @@
               }
             ],
             "reveal": "Change nothing but the data and you can break it completely.",
-            "teacherNote": "This is the concept in one line."
+            "teacherNote": "Nobody edited a line of code all lesson. They moved three cards. Make that the callback before you take any answers."
           },
           {
             "type": "question",
@@ -932,7 +956,7 @@
             "choices": [
               "Robots into the Rockets bucket",
               "Rockets into the Robots bucket",
-              "Biro through some drawings",
+              "Pen scribbled through some drawings",
               "Empty a whole bucket"
             ]
           },

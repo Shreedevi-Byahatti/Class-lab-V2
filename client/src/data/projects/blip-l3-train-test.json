@@ -34,7 +34,7 @@
         "accuracy-testing"
       ],
       "instructions": "Read what is at stake today.",
-      "teacherNote": "The stakes are real work, not a quiz. The drop has to go out.",
+      "teacherNote": "BEFORE THE LESSON: step 2 needs hand-made envelopes of ten cards, one per table of four. Full spec in that step's note, and it is about twenty minutes the night before, not five on the morning. The stakes are real work, not a quiz. The drop has to go out.",
       "teacherKey": {
         "teaches": "You cannot see learning happen, so you have to test for it."
       },
@@ -79,7 +79,7 @@
         "accuracy-testing"
       ],
       "instructions": "Score a partner's sorting by hand, out of ten.",
-      "teacherNote": "PREP, about five minutes before the lesson: one envelope per pair holding ten small cards, each one drawn as a rocket, a robot or a donut, plus an answer key strip listing what card 1 to card 10 really are. Number the backs so the key still works after they are shuffled. Nothing here is printed by the app, and it does not need to be. Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word until they have written one.",
+      "teacherNote": "PREP, the night before, about twenty minutes: one envelope per TABLE OF FOUR, not per pair. Each holds ten small cards, drawn as a rocket, a robot or a donut, plus an answer key strip listing what cards 1 to 10 really are. Number the backs so the key still works after they are shuffled. A class of 25 is seven envelopes, seventy cards and seven strips, so this is not a five-minute job on the morning. At the table, one pair sorts while the other pair holds the key, then they swap. Nothing here is printed by the app, and it does not need to be. Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word until they have written one.",
       "teacherKey": {
         "teaches": "Accuracy is how many it got right out of how many you tried."
       },
@@ -104,7 +104,7 @@
               "term": "That has a name: ACCURACY 🎯",
               "text": "How many it got right, out of how many you tried.",
               "points": [
-                "Seven out of ten. Nine out of twelve. Always a fraction of the tray.",
+                "Ten right out of twelve tried. That is the accuracy.",
                 "You have been doing this since your first spelling test."
               ],
               "diagram": "blip-accuracy"
@@ -208,6 +208,20 @@
               ],
               "diagram": "blip-new-cards"
             }
+          },
+          {
+            "type": "concept",
+            "caption": "This is what Hatch **sees**.",
+            "say": "One more thing before you run it. Hatch never sees a rocket. Every drawing gets shrunk to a small tray of light and dark squares, and that is all it ever compares.",
+            "teacherNote": "Point at any tray tile: that IS the picture, at the size the machine reads it. This one beat explains Lesson 1's wobbly star and Lesson 4's memoriser, and it costs thirty seconds.",
+            "explainer": {
+              "term": "Not a rocket 🔲",
+              "text": "Hatch never sees a rocket. It sees a little tray of light and dark squares.",
+              "points": [
+                "Your drawing gets shrunk down to that tray, every time.",
+                "Close means the squares line up. That is the whole trick."
+              ]
+            }
           }
         ]
       }
@@ -284,8 +298,7 @@
               "points": [
                 "Read the tray one card at a time.",
                 "Under each miss it shows the closest card it remembers. That is the reason."
-              ],
-              "diagram": "blip-which-failing"
+              ]
             }
           },
           {
@@ -407,7 +420,7 @@
         "Say the number out loud first. Out loud counts.",
         "Then pull TRAIN, run the tray, and see how close you were."
       ],
-      "teacherNote": "These are the buckets after the robot top-up, so this is what Hatch looks like once it is repaired. Measured through the engine on this tray, it comes back 12 of 12. Take the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing, and the ones who can say why are the ones who know. Keep the board: tomorrow's commit beat wants these guesses.",
+      "teacherNote": "These are the buckets after the robot top-up, so this is what Hatch looks like once it is repaired. Measured through the engine on this tray, it comes back 12 of 12. Take the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing, and the ones who can say why are the ones who know. Their pick is recorded, and Quick Check reads it back. Keep the board too: tomorrow's commit beat in Lesson 4 wants these guesses.",
       "teacherKey": {
         "teaches": "Guessing your score is not the same as testing it."
       },
@@ -443,18 +456,33 @@
         "body": "Guess first. Then find out.",
         "beats": [
           {
-            "type": "concept",
+            "type": "question",
             "caption": "Say the number **before** you look.",
-            "say": "Out loud, right now: how many out of twelve? Say it before you touch anything. Then pull TRAIN, run the tray, and see.",
-            "teacherNote": "Write the guesses on the board. Tomorrow you will need them.",
-            "explainer": {
-              "term": "Say it before you look 🗣️",
-              "text": "Out loud, right now: how many out of twelve?",
-              "points": [
-                "Saying it first turns a guess into something you can be wrong about.",
-                "Then run the tray and find out how close you were."
-              ]
-            }
+            "say": "Out loud, right now: how many out of twelve? Lock it in before you touch anything. Then pull TRAIN, run the tray, and see how close you were.",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Commit to a score before measuring, so the guess becomes something that can be wrong.",
+            "options": [
+              {
+                "label": "All twelve",
+                "feedback": "Locked in. Now go and find out."
+              },
+              {
+                "label": "Ten or eleven",
+                "feedback": "Locked in. Now go and find out."
+              },
+              {
+                "label": "Eight or nine",
+                "feedback": "Locked in. Now go and find out."
+              },
+              {
+                "label": "Fewer than eight",
+                "feedback": "Locked in. Now go and find out."
+              }
+            ],
+            "reveal": "Saying it first turns a guess into something you can be wrong about.",
+            "commit": true,
+            "teacherNote": "No correct answer here on purpose. Take the room's numbers on the board as well, and keep them: the next step reads their call back to them."
           },
           {
             "type": "concept",
@@ -482,15 +510,27 @@
       "conceptIds": [
         "accuracy-testing"
       ],
-      "instructions": "Answer the three questions.",
+      "instructions": "Check your call, then answer the three questions.",
       "teacherKey": {
-        "teaches": "Testing on unseen cards, reading the fraction, fixing the weak class."
+        "teaches": "Testing needs new cards, and the score says how many are wrong, never which."
       },
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
         "body": "Three questions.",
         "beats": [
+          {
+            "type": "concept",
+            "caption": "You called it. **Were you right?**",
+            "say": "Before you ran the tray you picked a number. Here it is. Say whether you were high, low or spot on, and then say why you picked it.",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "speed-round",
+              "fromBeat": 0,
+              "prefix": "Before you ran it, you said:"
+            },
+            "teacherNote": "Only the why matters. A child who called twelve because the robot bucket got fed knows something. A child who called twelve because twelve sounds good does not."
+          },
           {
             "type": "question",
             "caption": "Why must test cards be **new**?",
@@ -719,12 +759,12 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Six cards. **One** press each.",
+            "caption": "Six cards. **You** call each one.",
             "say": "Six drawings come off the belt, none of them in your buckets. Your best Hatch calls each one. You check every call: Right or Wrong.",
-            "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the step is about watching rather than fiddling.",
+            "teacherNote": "Read the controls out loud before they start: two buttons, Right and Wrong, and the step scores THEIR calls, not Hatch's. Tapping through without looking fails it.",
             "explainer": {
               "term": "The shift 📦",
-              "text": "Six cards nobody has fed it, and one press each.",
+              "text": "Six cards nobody has fed it. Hatch calls each one, and you say Right or Wrong.",
               "points": [
                 "There is no lever here. This is what your buckets can already do.",
                 "The three bars show how close each bucket is before it decides."
@@ -738,7 +778,7 @@
             "teacherNote": "Both belt robots are the cards the thin bucket loses, measured. If a child asks whether they could have got there by feeding everything, the answer is yes and it would have taken five times as many cards. Aim beats shovel.",
             "explainer": {
               "term": "What the loop bought 🔧",
-              "text": "The two cards that would have gone in the wrong bin are robots.",
+              "text": "Two of the cards it would have lost are robots.",
               "points": [
                 "Train, test, read the misses, feed those, train again.",
                 "That loop is the only reason this shift looks different."
@@ -760,7 +800,7 @@
       ],
       "instructions": "Five questions.",
       "teacherKey": {
-        "teaches": "The train-test-fix loop and what a score can and cannot tell you."
+        "teaches": "Train, test on cards it never saw, feed what the misses name, and go again."
       },
       "stageType": "teach",
       "theory": {
@@ -941,13 +981,13 @@
           {
             "type": "concept",
             "caption": "Every AI you use was **scored** like this.",
-            "say": "The AI that answers your questions, the filter that finds your face in a video: somebody put every one of them through this exact loop, over and over, until the number was good enough.",
+            "say": "The AI that answers your questions, the filter that finds your face in a video: somebody put every one of them through a loop like this one, much bigger, over and over, until the number was good enough.",
             "teacherNote": "Their pocket, not a laboratory.",
             "explainer": {
               "term": "Everything was scored like this 📱",
               "text": "The AI that answers your questions. The filter that finds your face in a video.",
               "points": [
-                "Somebody ran this exact loop, over and over, until it was good enough.",
+                "Somebody ran a loop like this one, much bigger, until it was good enough.",
                 "Nobody could see it learning either. They tested it, same as you."
               ],
               "diagram": "blip-real-world"

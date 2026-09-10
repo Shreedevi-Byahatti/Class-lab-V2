@@ -173,7 +173,11 @@ const FLAVOUR: Record<string, Flavour> = {
     },
   },
 };
-const flavourOf = (projectId?: string): Flavour => FLAVOUR[projectId ?? ""] ?? L1_FLAVOUR;
+/** Exported for BlipDiagrams: the coded SVG teaching pictures are shared
+ *  across the module too, and had the same defect these scenes were fixed for
+ *  — Lesson 1's ⭐/💛 world drawn on a lesson about rockets and donuts. One
+ *  flavour table, read by both renderers. */
+export const flavourOf = (projectId?: string): Flavour => FLAVOUR[projectId ?? ""] ?? L1_FLAVOUR;
 
 /** The three trainers whose cards L4 is built on. The lesson names them out
  *  loud (blip-l4-new-eyes swap-day: "Vik, Juno and Bo") and then never shows
@@ -694,7 +698,13 @@ const BlipLoop: React.FC<{ projectId?: string }> = ({ projectId }) => {
   return (
   <Teach>
     <Head fallback="Feed, **train**, test. That is training." />
-    <div className="flex items-center gap-2.5">
+    {/* WRAPS. This is the module's only DOM-layout teach scene (every other
+        picture is an SVG that scales), and as a fixed-width row it was clipped
+        by the card's overflow-hidden below ~500px: measured on l3 the-loop at
+        400px, 22px gone — the 🚀 sliced in half on the left and the tray score
+        cut from "?/12" to "?/". Wrapping costs a second line on a phone and
+        keeps every stage of the loop on screen. */}
+    <div className="flex items-center justify-center gap-2.5 flex-wrap">
       <Stage label="feed">
         <div className="rounded-xl px-2.5 py-2 flex gap-1.5" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
           {f.cards.map((g, i) => <Card key={i} glyph={g} size={30} ring="#ecd9b0" />)}
@@ -754,7 +764,7 @@ const BlipTwoTrays: React.FC<{ projectId?: string }> = ({ projectId }) => {
       <div className="flex items-center justify-center gap-3 flex-wrap">
         <TrayBox tag="✍️ your hand" cards={f.cards} ring="#cfeed8" bg="#f5fbf7" foot="the cards it learned from" />
         <span style={{ fontSize: 17, color: "#b9aede", fontWeight: 900 }}>→</span>
-        <div className="rounded-full text-white font-extrabold self-center" style={{ padding: "9px 15px", fontSize: 12.5, background: "linear-gradient(135deg,#8839ef,#FF2D87)", boxShadow: "0 6px 16px -6px rgba(136,57,239,.7)" }}>ONE BLIP</div>
+        <div className="rounded-full text-white font-extrabold self-center" style={{ padding: "9px 15px", fontSize: 12.5, background: "linear-gradient(135deg,#8839ef,#FF2D87)", boxShadow: "0 6px 16px -6px rgba(136,57,239,.7)" }}>ONE HATCH</div>
         <span style={{ fontSize: 17, color: "#b9aede", fontWeight: 900 }}>→</span>
         <TrayBox tag="✍️ yours" cards={f.cards} ring="#cfeed8" bg="#f5fbf7" foot="your hand again" mark="?" />
         <TrayBox tag="🙋 theirs" cards={f.cards} ring="#ecd9b0" bg="#fff8ec" foot="hands it has never seen" tilt mark="?" />

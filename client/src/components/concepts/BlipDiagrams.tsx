@@ -22,6 +22,7 @@
  */
 import type { ComponentType, ReactNode } from "react";
 import { Frame, fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, LOOP_ORANGE } from "./LessonDiagrams"; // relative, not "@/": validate-lessons imports this headless, where no vite alias resolves
+import { flavourOf } from "./scenes/blipScenes"; // same reason: relative
 
 /* ─── the kit ─────────────────────────────────────────────────────────────── */
 
@@ -44,7 +45,7 @@ function Card({
   );
 }
 
-/** A labelled bucket — one class the Blip can answer with. `n` draws the count
+/** A labelled bucket — one class Hatch can answer with. `n` draws the count
  *  chip the shelf shows, because "how many examples" is the whole lesson. */
 function Bucket({
   x, y, w = 104, h = 62, glyph, label, n, tone = BLOCK_PURPLE, warn, inset, insetTone,
@@ -54,7 +55,7 @@ function Bucket({
       <path d={`M ${x} ${y} L ${x + w} ${y} L ${x + w - 9} ${y + h} L ${x + 9} ${y + h} Z`}
         fill="#faf8ff" stroke={warn ? COVER_RED : tone} strokeWidth={warn ? 3 : 2.4} />
       {/* A card sitting IN the bucket takes the emoji's place rather than being
-          dropped on top of it — otherwise it covers the bucket's own label. */}
+          dropped on top of it, otherwise it covers the bucket's own label. */}
       {inset
         ? <Card x={x + w / 2 - 17} y={y + 6} s={34} glyph={inset} tone={insetTone} tilt={-8} />
         : <text x={x + w / 2} y={y + 30} textAnchor="middle" fontSize={22}>{glyph}</text>}
@@ -83,7 +84,7 @@ function Bar({
 }
 
 /** A score, the way the bench states it: "8 / 12". */
-function Score({ cx, y, got, of, tone = INK, big }: { cx: number; y: number; got: number; of: number; tone?: string; big?: boolean }) {
+function Score({ cx, y, got, of, tone = INK, big }: { cx: number; y: number; got: number | string; of: number; tone?: string; big?: boolean }) {
   const fs = big ? 26 : 19;
   return (
     <text x={cx} y={y} textAnchor="middle" fontSize={fs} fontWeight="800" fill={tone}>
@@ -92,8 +93,8 @@ function Score({ cx, y, got, of, tone = INK, big }: { cx: number; y: number; got
   );
 }
 
-/** The Blip: a casing and one big projector eye. `mood` lights the eye. */
-function Blip({ x, y, s = 1, mood = "on" }: { x: number; y: number; s?: number; mood?: "on" | "blank" | "happy" | "sad" }) {
+/** Hatch itself: a casing and one big projector eye. `mood` lights the eye. */
+function HatchBot({ x, y, s = 1, mood = "on" }: { x: number; y: number; s?: number; mood?: "on" | "blank" | "happy" | "sad" }) {
   const eye = mood === "blank" ? "#2d2a45" : mood === "happy" ? "#fff6d8" : mood === "sad" ? "#f3e2e4" : "#fffdf2";
   const ring = mood === "happy" ? "#e8b93a" : mood === "sad" ? COVER_RED : CHROME_DK;
   const face = mood === "blank" ? "" : mood === "happy" ? "^ ^" : mood === "sad" ? "· ·" : "• •";
@@ -144,7 +145,7 @@ function Training() {
       <g style={fx("ld-rise", 0.16)}><Card x={112} y={44} glyph="💛" tilt={-3} /></g>
       <g style={fx("ld-rise", 0.24)}><Card x={162} y={66} glyph="💛" tilt={8} /></g>
       <Flow d="M 218 82 L 262 82" delay={0.34} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.42)}><Blip x={272} y={56} mood="on" /></g>
+      <g style={fx("ld-pop", 0.42)}><HatchBot x={272} y={56} mood="on" /></g>
       <Flow d="M 340 82 L 384 82" delay={0.6} tone={BLOCK_PURPLE} />
       <g style={fx("ld-pop", 0.68)}>
         <rect x={388} y={58} width={100} height={48} rx={11} fill="#faf8ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
@@ -175,12 +176,16 @@ function OneVsMany() {
       {[0, 1, 2, 3].map((i) => (
         <g key={`b${i}`} style={fx("ld-pop", 0.36 + i * 0.05)}><Card x={300 + i * 42} y={66} s={36} glyph="⭐" tilt={i % 2 ? -6 : 4} /></g>
       ))}
-      <g style={fx("ld-rise", 0.5)}><Bar x={64} y={112} w={116} p={0.52} glyph="⭐" faint /></g>
-      <g style={fx("ld-rise", 0.56)}><Bar x={64} y={134} w={116} p={0.48} glyph="💛" faint /></g>
+      {/* Both exactly 0.5. They used to be 0.52 and 0.48 — four pixels apart,
+          but plainly unequal at this width — under a caption that calls them
+          tied, on the one slide that teaches "the longer bar is its answer".
+          A tie has to LOOK like a tie or the reading rule is taught wrong. */}
+      <g style={fx("ld-rise", 0.5)}><Bar x={64} y={112} w={116} p={0.5} glyph="⭐" faint /></g>
+      <g style={fx("ld-rise", 0.56)}><Bar x={64} y={134} w={116} p={0.5} glyph="💛" faint /></g>
       <g style={fx("ld-rise", 0.62)}><Bar x={324} y={112} w={116} p={0.94} glyph="⭐" tone={OPEN_GREEN} /></g>
       <g style={fx("ld-rise", 0.68)}><Bar x={324} y={134} w={116} p={0.12} glyph="💛" faint /></g>
       <g style={fx("ld-rise", 0.8)}>
-        <Caption cx={118} y={180} text="it cannot tell — the bars tie" fs={11} />
+        <Caption cx={118} y={180} text="it cannot tell, the bars tie" fs={11} />
         <Caption cx={378} y={180} text="now it is sure" fs={11} />
       </g>
       <line x1={250} y1={14} x2={250} y2={190} stroke={EDGE} strokeWidth={2} strokeDasharray="4 5" />
@@ -192,7 +197,7 @@ function OneVsMany() {
 function NoWords() {
   return (
     <D h={190}>
-      <g style={fx("ld-pop", 0)}><Blip x={40} y={62} mood="on" /></g>
+      <g style={fx("ld-pop", 0)}><HatchBot x={40} y={62} mood="on" /></g>
       <g style={fx("ld-rise", 0.14)}>
         <rect x={116} y={44} width={124} height={38} rx={19} fill="#faf8ff" stroke={EDGE} strokeWidth={2} />
         <text x={178} y={68} textAnchor="middle" fontSize={12} fontWeight="700" fill={MUTED}>"it's a star"</text>
@@ -217,41 +222,57 @@ function BarMeaning() {
     <D h={190}>
       <g style={fx("ld-rise", 0)}><Bar x={116} y={34} w={230} p={0.92} glyph="⭐" tone={OPEN_GREEN} /></g>
       <g style={fx("ld-rise", 0.12)}><Bar x={116} y={66} w={230} p={0.2} glyph="💛" faint /></g>
-      <g style={fx("ld-pop", 0.3)}><TagPill cx={400} y={40} label="VERY SURE" color={OPEN_GREEN} fs={10} /></g>
-      <g style={fx("ld-pop", 0.38)}><TagPill cx={400} y={72} label="not sure" color={MUTED} fs={10} /></g>
+      <g style={fx("ld-pop", 0.3)}><TagPill cx={400} y={40} label="VERY CLOSE" color={OPEN_GREEN} fs={10} /></g>
+      <g style={fx("ld-pop", 0.38)}><TagPill cx={400} y={72} label="not close" color={MUTED} fs={10} /></g>
       <g style={fx("ld-rise", 0.5)}>
         <Flow d="M 120 108 L 344 108" tone={BLOCK_PURPLE} delay={0.5} />
         <text x={232} y={130} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>longer bar = surer</text>
       </g>
       <g style={fx("ld-rise", 0.66)}>
-        <Caption cx={250} y={160} text="the tallest bar is the answer it gives" fs={11.5} />
+        <Caption cx={250} y={160} text="the longest bar is the answer it gives" fs={11.5} />
       </g>
     </D>
   );
 }
 
-/** Score first, THEN add cards, THEN score again — or you learned nothing. */
-function BeforeAfter() {
+/** Score first, THEN add cards, THEN score again — or you learned nothing.
+ *
+ *  Reads its lesson, like the scenes do. It used to draw ⭐/💛 cards and a
+ *  fixed "6 / 12 → 10 / 12" on every step that used it — including L2's
+ *  donut-bucket (rockets, robots, donuts; a 9-card tray) and L3's
+ *  which-is-failing and best-model (12), where the sibling loop scene on the
+ *  same slide correctly renders "? / 9". A child was shown cards that are not
+ *  theirs and a denominator that is not their tray's.
+ *
+ *  The scores are "?" for the same reason BlipLoop's is (blipScenes.tsx:31-36,
+ *  TrainerStage.tsx:23-27): the tray SIZE is a measured config fact and may be
+ *  drawn; its RESULT is produced by the engine when the child runs it, and is
+ *  never authored onto a slide. "?" is also the truer picture here — the whole
+ *  reason this step wants a BEFORE is that nobody knows either number until
+ *  the tray runs. */
+function BeforeAfter({ projectId }: { projectId?: string }) {
+  const f = flavourOf(projectId);
+  const of = f.trayOf;
   return (
     <D h={196}>
       <g style={fx("ld-pop", 0)}>
         <rect x={22} y={44} width={116} height={72} rx={12} fill="#faf8ff" stroke={EDGE} strokeWidth={2.2} />
         <text x={80} y={66} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={MUTED}>BEFORE</text>
-        <Score cx={80} y={98} got={6} of={12} />
+        <Score cx={80} y={98} got="?" of={of} />
       </g>
       <Flow d="M 148 80 L 196 80" delay={0.2} tone={BLOCK_PURPLE} />
       <g style={fx("ld-rise", 0.28)}>
-        <Card x={202} y={40} s={38} glyph="⭐" tilt={-6} />
-        <Card x={202} y={84} s={38} glyph="💛" tilt={5} />
+        <Card x={202} y={40} s={38} glyph={f.buckets[0][1]} tilt={-6} />
+        <Card x={202} y={84} s={38} glyph={f.buckets[1][1]} tilt={5} />
         <text x={221} y={140} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={INK}>+ your cards</text>
       </g>
       <Flow d="M 252 80 L 300 80" delay={0.5} tone={BLOCK_PURPLE} />
       <g style={fx("ld-pop", 0.6)}>
         <rect x={306} y={44} width={116} height={72} rx={12} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.6} />
         <text x={364} y={66} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={OPEN_GREEN}>AFTER</text>
-        <Score cx={364} y={98} got={10} of={12} tone={OPEN_GREEN} />
+        <Score cx={364} y={98} got="?" of={of} tone={OPEN_GREEN} />
       </g>
-      <g style={fx("ld-pop", 0.78)}><TagPill cx={455} y={82} label="+4" color={OPEN_GREEN} fs={12} /></g>
+      <g style={fx("ld-pop", 0.78)}><TagPill cx={455} y={82} label="compare" color={OPEN_GREEN} fs={10.5} /></g>
       <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={176} text="no BEFORE, no way to know it helped" fs={11.5} /></g>
     </D>
   );
@@ -266,7 +287,7 @@ function BelievesJunk() {
       <g style={fx("ld-pop", 0.2)}><TagPill cx={52} y={150} label="a scribble" color={COVER_RED} fs={10} /></g>
       <Flow d="M 92 60 Q 150 60 176 78" delay={0.26} tone={MUTED} />
       <Flow d="M 92 116 Q 150 116 176 96" delay={0.32} tone={COVER_RED} />
-      <g style={fx("ld-pop", 0.42)}><Blip x={186} y={62} mood="on" /></g>
+      <g style={fx("ld-pop", 0.42)}><HatchBot x={186} y={62} mood="on" /></g>
       <g style={fx("ld-rise", 0.56)}>
         <rect x={272} y={50} width={200} height={72} rx={12} fill="#faf8ff" stroke={EDGE} strokeWidth={2.2} />
         <text x={372} y={74} textAnchor="middle" fontSize={11.5} fontWeight="700" fill={INK}>both went in.</text>
@@ -277,7 +298,7 @@ function BelievesJunk() {
   );
 }
 
-/** The belt: a card arrives, the Blip answers, it lands in a bucket. */
+/** The belt: a card arrives, Hatch answers, it lands in a bucket. */
 function Belt() {
   return (
     <D h={196}>
@@ -289,7 +310,7 @@ function Belt() {
       </g>
       <g style={fx("ld-fly", 0.14)}><Card x={30} y={64} glyph="⭐" tilt={-5} /></g>
       <Flow d="M 84 88 L 140 88" delay={0.32} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.4)}><Blip x={150} y={62} mood="on" /></g>
+      <g style={fx("ld-pop", 0.4)}><HatchBot x={150} y={62} mood="on" /></g>
       <Flow d="M 218 88 L 274 88" delay={0.58} tone={BLOCK_PURPLE} />
       <g style={fx("ld-pop", 0.66)}><Bucket x={286} y={52} glyph="⭐" label="Stars" n={1} tone={OPEN_GREEN} /></g>
       <g style={fx("ld-pop", 0.74)}><Bucket x={396} y={52} glyph="💛" label="Hearts" n={0} /></g>
@@ -321,7 +342,7 @@ function RulesVsExamples() {
         <text x={378} y={98} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={BLOCK_PURPLE}>you show it examples</text>
       </g>
       <g style={fx("ld-pop", 0.7)}><TagPill cx={250} y={150} label="THAT is what AI means" color={BLOCK_PURPLE} fs={10.5} /></g>
-      <g style={fx("ld-rise", 0.8)}><Caption cx={250} y={182} text="nobody wrote its rule down — it worked one out" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.8)}><Caption cx={250} y={182} text="nobody wrote its rule down, it worked one out" fs={11.5} /></g>
     </D>
   );
 }
@@ -337,7 +358,7 @@ function TrainerJob() {
       <g style={fx("ld-pop", 0.12)}><Card x={140} y={22} s={38} glyph="⭐" tilt={-6} /></g>
       <g style={fx("ld-pop", 0.18)}><Card x={140} y={70} s={38} glyph="💛" tilt={5} /></g>
       <Flow d="M 188 60 L 240 60" delay={0.3} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.4)}><Blip x={250} y={34} mood="happy" /></g>
+      <g style={fx("ld-pop", 0.4)}><HatchBot x={250} y={34} mood="happy" /></g>
       <g style={fx("ld-rise", 0.56)}>
         <rect x={330} y={30} width={150} height={60} rx={12} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.4} />
         <text x={405} y={54} textAnchor="middle" fontSize={11} fontWeight="700" fill={INK}>it only knows</text>
@@ -394,16 +415,16 @@ function DrawAndName() {
 function EmptyBucket() {
   return (
     <D h={196}>
-      <g style={fx("ld-pop", 0)}><Bucket x={34} y={34} glyph="🚀" label="Rockets" n={10} /></g>
-      <g style={fx("ld-pop", 0.08)}><Bucket x={148} y={34} glyph="🤖" label="Robots" n={0} warn /></g>
-      <g style={fx("ld-pop", 0.16)}><Bucket x={262} y={34} glyph="🍩" label="Donuts" n={9} /></g>
-      <g style={fx("ld-fly", 0.3)}><Card x={404} y={38} glyph="🤖" tone={COVER_RED} /></g>
-      <g style={fx("ld-rise", 0.42)}><Caption cx={426} y={110} text="you show it a robot" fs={10.5} /></g>
+      <g style={fx("ld-pop", 0)}><Bucket x={34} y={34} glyph="🚀" label="Rockets" n={8} /></g>
+      <g style={fx("ld-pop", 0.08)}><Bucket x={148} y={34} glyph="🤖" label="Robots" n={8} /></g>
+      <g style={fx("ld-pop", 0.16)}><Bucket x={262} y={34} glyph="🍩" label="Donuts" n={0} warn /></g>
+      <g style={fx("ld-fly", 0.3)}><Card x={404} y={38} glyph="🍩" tone={COVER_RED} /></g>
+      <g style={fx("ld-rise", 0.42)}><Caption cx={426} y={110} text="you show it a donut" fs={10.5} /></g>
       <g style={fx("ld-rise", 0.54)}>
-        <Bar x={176} y={126} w={180} p={0.62} glyph="🚀" tone={COVER_RED} />
-        <Bar x={176} y={148} w={180} p={0.38} glyph="🍩" faint />
+        <Bar x={176} y={126} w={180} p={0.62} glyph="🤖" tone={COVER_RED} />
+        <Bar x={176} y={148} w={180} p={0.38} glyph="🚀" faint />
       </g>
-      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={186} text="it must pick a bucket it HAS — so it says rocket" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={186} text="it must pick a bucket it HAS, so it says robot" fs={11.5} /></g>
     </D>
   );
 }
@@ -421,7 +442,7 @@ function TrickyOnes() {
         <Bar x={196} y={122} w={124} p={0.52} glyph="🚀" faint />
         <Bar x={196} y={144} w={124} p={0.48} glyph="🤖" faint />
       </g>
-      <g style={fx("ld-rise", 0.72)}><Caption cx={250} y={186} text="feed the ones it nearly gets wrong — they move it most" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.72)}><Caption cx={250} y={186} text="feed the ones it nearly gets wrong, they move it most" fs={11.5} /></g>
     </D>
   );
 }
@@ -430,18 +451,18 @@ function TrickyOnes() {
 function Mislabel() {
   return (
     <D h={200}>
-      <g style={fx("ld-pop", 0)}><Bucket x={40} y={38} w={130} h={80} glyph="🤖" label="Robots" n={10} warn inset="🚀" insetTone={COVER_RED} /></g>
-      <g style={fx("ld-pop", 0.3)}><TagPill cx={105} y={136} label="a rocket, named robot" color={COVER_RED} fs={9.5} /></g>
+      <g style={fx("ld-pop", 0)}><Bucket x={40} y={38} w={130} h={80} glyph="🚀" label="Rockets" n={10} warn inset="🤖" insetTone={COVER_RED} /></g>
+      <g style={fx("ld-pop", 0.3)}><TagPill cx={105} y={136} label="a robot, named rocket" color={COVER_RED} fs={9.5} /></g>
       <Flow d="M 182 76 L 232 76" delay={0.42} tone={COVER_RED} />
-      <g style={fx("ld-pop", 0.5)}><Blip x={242} y={50} mood="sad" /></g>
+      <g style={fx("ld-pop", 0.5)}><HatchBot x={242} y={50} mood="sad" /></g>
       <Flow d="M 310 76 L 358 76" delay={0.62} tone={COVER_RED} />
       <g style={fx("ld-rise", 0.7)}>
-        <Card x={366} y={40} s={36} glyph="🚀" />
-        <text x={412} y={64} fontSize={13} fontWeight="800" fill={COVER_RED}>→ 🤖</text>
-        <Card x={366} y={84} s={36} glyph="🚀" />
-        <text x={412} y={108} fontSize={13} fontWeight="800" fill={COVER_RED}>→ 🤖</text>
+        <Card x={366} y={40} s={36} glyph="🤖" />
+        <text x={412} y={64} fontSize={13} fontWeight="800" fill={COVER_RED}>→ 🚀</text>
+        <Card x={366} y={84} s={36} glyph="🤖" />
+        <text x={412} y={108} fontSize={13} fontWeight="800" fill={COVER_RED}>→ 🚀</text>
       </g>
-      <g style={fx("ld-rise", 0.84)}><Caption cx={250} y={178} text="one wrong name, and every rocket starts reading robot" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.84)}><Caption cx={250} y={178} text="one wrong name, and robots start reading rocket" fs={11.5} /></g>
     </D>
   );
 }
@@ -525,13 +546,13 @@ function Accuracy() {
 /** Which bucket is failing? Read the misses, not the total. */
 function WhichFailing() {
   const rows = [
-    { g: "🚀", p: 0.92, s: "4 / 4", tone: OPEN_GREEN },
-    { g: "🤖", p: 0.25, s: "1 / 4", tone: COVER_RED },
-    { g: "🍩", p: 0.92, s: "4 / 4", tone: OPEN_GREEN },
+    { g: "🚀", p: 0.95, s: "4 / 4", tone: OPEN_GREEN },
+    { g: "🤖", p: 0.72, s: "3 / 4", tone: COVER_RED },
+    { g: "🍩", p: 0.95, s: "4 / 4", tone: OPEN_GREEN },
   ];
   return (
     <D h={196}>
-      <g style={fx("ld-rise", 0)}><Caption cx={250} y={26} text="the same 9 / 12, read three ways" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0)}><Caption cx={250} y={26} text="the same 11 / 12, read three ways" fs={11.5} /></g>
       {rows.map((r, i) => (
         <g key={r.g} style={fx("ld-rise", 0.12 + i * 0.12)}>
           <Bar x={132} y={48 + i * 34} w={214} p={r.p} glyph={r.g} tone={r.tone} />
@@ -539,7 +560,7 @@ function WhichFailing() {
         </g>
       ))}
       <g style={fx("ld-pop", 0.6)}><TagPill cx={430} y={82} label="THIS ONE" color={COVER_RED} fs={10} /></g>
-      <g style={fx("ld-rise", 0.72)}><Caption cx={250} y={174} text="the total hides it — the rows show you where to feed" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.72)}><Caption cx={250} y={174} text="the total hides it, the rows show you where to feed" fs={11.5} /></g>
     </D>
   );
 }
@@ -566,13 +587,13 @@ function OwnVsCrew() {
       <g style={fx("ld-rise", 0.56)}><Caption cx={378} y={104} text="wobbly, tilted, tiny, huge" fs={10.5} /></g>
       <g style={fx("ld-pop", 0.68)}>
         <rect x={40} y={126} width={164} height={38} rx={19} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.4} />
-        <Score cx={122} y={152} got={12} of={12} tone={OPEN_GREEN} />
+        <Score cx={122} y={152} got={6} of={6} tone={OPEN_GREEN} />
       </g>
       <g style={fx("ld-pop", 0.78)}>
         <rect x={296} y={126} width={164} height={38} rx={19} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.6} />
         <Score cx={378} y={152} got={5} of={12} tone={COVER_RED} />
       </g>
-      <g style={fx("ld-rise", 0.9)}><Caption cx={250} y={190} text="same Blip, same day — the cards changed, not the Blip" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.9)}><Caption cx={250} y={190} text="same Hatch, same day, the cards changed, not Hatch" fs={11.5} /></g>
     </D>
   );
 }
@@ -581,18 +602,18 @@ function OwnVsCrew() {
 function Memorizer() {
   return (
     <D h={200}>
-      <g style={fx("ld-pop", 0)}><Blip x={216} y={20} mood="on" /></g>
+      <g style={fx("ld-pop", 0)}><HatchBot x={216} y={20} mood="on" /></g>
       <Flow d="M 232 76 Q 190 100 148 116" delay={0.2} tone={OPEN_GREEN} />
       <Flow d="M 262 76 Q 304 100 346 116" delay={0.26} tone={COVER_RED} />
       <g style={fx("ld-rise", 0.34)}>
         <rect x={38} y={116} width={186} height={62} rx={12} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.4} />
         <text x={131} y={138} textAnchor="middle" fontSize={11} fontWeight="800" fill={OPEN_GREEN}>cards it studied</text>
-        <Score cx={131} y={166} got={12} of={12} tone={OPEN_GREEN} />
+        <Score cx={131} y={166} got={6} of={6} tone={OPEN_GREEN} />
       </g>
       <g style={fx("ld-rise", 0.44)}>
         <rect x={276} y={116} width={186} height={62} rx={12} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.6} />
         <text x={369} y={138} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>anything new</text>
-        <Score cx={369} y={166} got={4} of={12} tone={COVER_RED} />
+        <Score cx={369} y={166} got={6} of={12} tone={COVER_RED} />
       </g>
       <g style={fx("ld-pop", 0.6)}><TagPill cx={250} y={98} label="IT MEMORISED" color={COVER_RED} fs={10.5} /></g>
     </D>
@@ -623,7 +644,7 @@ function Variety() {
         <Caption cx={119} y={152} text="it only knows this corner" fs={11} />
         <Caption cx={375} y={152} text="it can handle a new one" fs={11} />
       </g>
-      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={180} text="each dot is one example — spread them out" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={180} text="each dot is one example, spread them out" fs={11.5} /></g>
     </D>
   );
 }
@@ -641,16 +662,16 @@ function JunkIn() {
       <Flow d="M 196 92 L 244 92" delay={0.5} tone={COVER_RED} />
       <g style={fx("ld-pop", 0.58)}>
         <rect x={252} y={64} width={96} height={56} rx={12} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.2} />
-        <Score cx={300} y={100} got={11} of={12} tone={OPEN_GREEN} />
+        <Score cx={300} y={100} got={9} of={9} tone={OPEN_GREEN} />
       </g>
       <g style={fx("ld-pop", 0.72)}>
         <text x={366} y={100} textAnchor="middle" fontSize={20} fontWeight="800" fill={COVER_RED}>→</text>
       </g>
       <g style={fx("ld-pop", 0.8)}>
         <rect x={386} y={64} width={96} height={56} rx={12} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.6} />
-        <Score cx={434} y={100} got={6} of={12} tone={COVER_RED} />
+        <Score cx={434} y={100} got={6} of={9} tone={COVER_RED} />
       </g>
-      <g style={fx("ld-rise", 0.92)}><Caption cx={250} y={196} text="nothing else changed — one bad card did that" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.92)}><Caption cx={250} y={196} text="nothing else changed, one bad card did that" fs={11.5} /></g>
     </D>
   );
 }
@@ -665,7 +686,7 @@ function TraceBack() {
       </g>
       <g style={fx("ld-pop", 0.16)}><Tick x={452} y={54} ok={false} /></g>
       <Flow d="M 372 66 L 306 66" delay={0.3} tone={COVER_RED} />
-      <g style={fx("ld-pop", 0.4)}><Blip x={238} y={40} mood="sad" /></g>
+      <g style={fx("ld-pop", 0.4)}><HatchBot x={238} y={40} mood="sad" /></g>
       <Flow d="M 228 66 L 162 66" delay={0.52} tone={COVER_RED} />
       <g style={fx("ld-pop", 0.62)}><Bucket x={22} y={30} w={132} h={78} glyph="🚀" label="Rockets" warn inset="🍩" insetTone={COVER_RED} /></g>
       <g style={fx("ld-pop", 0.86)}><TagPill cx={88} y={126} label="HERE IT IS" color={COVER_RED} fs={10} /></g>
@@ -682,11 +703,11 @@ function Repair() {
       <g style={fx("ld-pop", 0.3)}><text x={176} y={52} textAnchor="middle" fontSize={26}>🗑️</text></g>
       <Flow d="M 110 44 Q 148 20 172 32" delay={0.36} tone={COVER_RED} />
       <Flow d="M 198 80 L 244 80" delay={0.5} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.58)}><Blip x={252} y={54} mood="happy" /></g>
+      <g style={fx("ld-pop", 0.58)}><HatchBot x={252} y={54} mood="happy" /></g>
       <Flow d="M 320 80 L 364 80" delay={0.7} tone={OPEN_GREEN} />
       <g style={fx("ld-pop", 0.78)}>
         <rect x={372} y={52} width={100} height={56} rx={12} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.6} />
-        <Score cx={422} y={88} got={11} of={12} tone={OPEN_GREEN} />
+        <Score cx={422} y={88} got={9} of={9} tone={OPEN_GREEN} />
       </g>
       <g style={fx("ld-rise", 0.9)}><Caption cx={250} y={166} text="take the junk out, train again, and it comes back" fs={11.5} /></g>
     </D>
@@ -694,7 +715,7 @@ function Repair() {
 }
 
 /** HOW it decides: the new card is matched against every memory it has, and
- *  the CLOSEST one hands over its name. This is the engine, drawn — nothing
+ *  the CLOSEST one hands over its name. This is the engine, drawn, nothing
  *  else in the module shows a child why more examples help. */
 function Nearest() {
   return (
@@ -724,7 +745,7 @@ function Nearest() {
         <text x={434} y={84} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={OPEN_GREEN}>it answers</text>
         <text x={434} y={104} textAnchor="middle" fontSize={17}>🚀</text>
       </g>
-      <g style={fx("ld-rise", 1.02)}><Caption cx={250} y={186} text="the closest memory wins — so give it more to match against" fs={11.5} /></g>
+      <g style={fx("ld-rise", 1.02)}><Caption cx={250} y={186} text="the closest memory wins, so give it more to match against" fs={11.5} /></g>
     </D>
   );
 }
@@ -790,7 +811,7 @@ function TenCopies() {
 function NoWarning() {
   return (
     <D h={196}>
-      <g style={fx("ld-pop", 0)}><Blip x={40} y={58} mood="happy" /></g>
+      <g style={fx("ld-pop", 0)}><HatchBot x={40} y={58} mood="happy" /></g>
       <g style={fx("ld-rise", 0.14)}><Card x={132} y={54} glyph="🤖" /></g>
       <Flow d="M 190 76 L 232 76" delay={0.28} tone={MUTED} />
       <g style={fx("ld-rise", 0.36)}>
@@ -840,10 +861,10 @@ function AimNotSweep() {
       <g style={fx("ld-rise", 0.42)}><text x={378} y={22} textAnchor="middle" fontSize={11} fontWeight="800" fill={OPEN_GREEN}>take the ONE card</text></g>
       <g style={fx("ld-pop", 0.5)}><Bucket x={312} y={32} w={132} h={70} glyph="🚀" label="Rockets" n={9} tone={OPEN_GREEN} /></g>
       <g style={fx("ld-pop", 0.6)}><text x={468} y={56} textAnchor="middle" fontSize={17}>🗑️</text></g>
-      <g style={fx("ld-rise", 0.68)}><Caption cx={378} y={124} text="only the bad one left" fs={10} /></g>
+      <g style={fx("ld-rise", 0.68)}><Caption cx={378} y={124} text="the bad one is gone, the rest stayed" fs={10} /></g>
       <g style={fx("ld-pop", 0.76)}>
         <rect x={312} y={136} width={132} height={34} rx={17} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.6} />
-        <Score cx={378} y={160} got={11} of={12} tone={OPEN_GREEN} />
+        <Score cx={378} y={160} got={9} of={9} tone={OPEN_GREEN} />
       </g>
       <line x1={250} y1={16} x2={250} y2={178} stroke={EDGE} strokeWidth={2} strokeDasharray="4 5" />
     </D>
@@ -911,11 +932,11 @@ function RealWorld() {
   );
 }
 
-/** Open it up and there is no rulebook — only the cards it was shown. */
+/** Open it up and there is no rulebook, only the cards it was shown. */
 function NoRuleInside() {
   return (
     <D h={196}>
-      <g style={fx("ld-pop", 0)}><Blip x={38} y={62} mood="on" /></g>
+      <g style={fx("ld-pop", 0)}><HatchBot x={38} y={62} mood="on" /></g>
       <g style={fx("ld-rise", 0.14)}><Caption cx={67} y={140} text="open it up…" fs={11} /></g>
       <Flow d="M 110 88 L 156 88" delay={0.24} tone={MUTED} />
       <g style={fx("ld-rise", 0.34)}>
@@ -934,14 +955,17 @@ function NoRuleInside() {
           <Card x={344 + (i % 2) * 60} y={i < 2 ? 68 : 100} s={28} glyph={["⭐", "💛", "💛", "⭐"][i]} />
         </g>
       ))}
-      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={176} text="nothing is written down — so you cannot read it, only test it" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={176} text="nothing is written down, so you cannot read it, only test it" fs={11.5} /></g>
     </D>
   );
 }
 
 /* ─── registry ───────────────────────────────────────────────────────────── */
 
-export const BLIP_DIAGRAMS: Record<string, ComponentType> = {
+/* Typed WITH projectId, like BLIP_SCENES (blipScenes.tsx:1020): the renderer
+   passes it (ConceptBeats.tsx:2020), and a shared picture needs to know which
+   lesson's world it is being drawn in. A diagram that ignores it is unchanged. */
+export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
   // lesson 1 — shown, not told
   "blip-training": Training,
   "blip-one-vs-many": OneVsMany,

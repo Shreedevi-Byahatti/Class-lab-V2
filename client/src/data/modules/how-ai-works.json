@@ -8,7 +8,7 @@
   "subtitle": "Nine lessons for Grades 3-5. A blank little bot washes up behind school and it cannot be told anything — it can only be shown. You raise it, test it, break it, and find out what it gets wrong. 📦",
   "ageBand": "3-5",
   "world": "The Hatch",
-  "hero": "Your Blip",
+  "hero": "Hatch",
   "estimatedWeeks": 5,
   "emoji": "📦",
   "lessons": [
@@ -32,7 +32,7 @@
       "title": "Feed It Examples",
       "concept": "Training Data",
       "wing": "Collector",
-      "summary": "The town's sticker drop needs sorting: rockets, robots and donuts. Your Blip knows none of them, so you build its whole world out of examples you choose and name yourself.",
+      "summary": "The town's sticker drop needs sorting: rockets, robots and donuts. Hatch knows none of them, so you build its whole world out of examples you choose and name yourself.",
       "objectives": [
         "Build your own set of examples, three kinds deep",
         "Put the right name on every example",
@@ -62,7 +62,7 @@
       "title": "The New-Eyes Test",
       "concept": "New Eyes",
       "wing": "Explorer",
-      "summary": "Your Blip aces every card you drew. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what YOUR rockets look like.",
+      "summary": "Hatch aces every card you drew. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what YOUR rockets look like.",
       "objectives": [
         "Predict a score before you measure it",
         "Test on drawings by someone else",
@@ -77,7 +77,7 @@
       "title": "Break It on Purpose",
       "concept": "Bad Data In, Bad Answers Out",
       "wing": "Breaker",
-      "summary": "Somebody put wrong cards in your crates overnight. You break a Blip yourself, on purpose, so you can recognise it when it happens to you — and you follow every mistake back to the card that caused it.",
+      "summary": "Somebody put wrong cards in your crates overnight. You break a Hatch yourself, on purpose, so you can recognise it when it happens to you — and you follow every mistake back to the card that caused it.",
       "objectives": [
         "Break a model on purpose and predict how",
         "Read an error pattern back to its cause",
@@ -120,7 +120,7 @@
       "title": "The Ghost Map",
       "concept": "Error Analysis",
       "wing": "Mapmaker",
-      "summary": "Every mistake your Blip has ever made, on one grid. Find the worst pair, repair it, and prove the repair with numbers.",
+      "summary": "Every mistake your Hatch has ever made, on one grid. Find the worst pair, repair it, and prove the repair with numbers.",
       "objectives": [
         "Build a confusion grid from real results",
         "Find the worst pair on it",
@@ -134,7 +134,7 @@
       "title": "Drop Day",
       "concept": "All eight, together",
       "wing": "Showrunner",
-      "summary": "Ship day. An audience plays the Drop Sorter on YOUR Blip, you train a new class live on a visitor's drawing, and any ghost that shows up gets explained, not hidden.",
+      "summary": "Ship day. An audience plays the Drop Sorter on Hatch, you train a new class live on a visitor's drawing, and any ghost that shows up gets explained, not hidden.",
       "objectives": [
         "Run your model for a real audience",
         "Train a new class live",

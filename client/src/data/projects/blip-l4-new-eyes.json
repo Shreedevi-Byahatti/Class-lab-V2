@@ -55,7 +55,7 @@
             "type": "concept",
             "caption": "Hatch has only ever seen **your** hand.",
             "say": "Think about what Hatch has actually seen. Your rockets. Your robots. Your donuts. It has never once seen a card drawn by Vik, or Juno, or Bo.",
-            "teacherNote": "Let the worry build. Step 3 cashes it in.",
+            "teacherNote": "Let the worry build. Step 4 cashes it in, when the crew tray actually runs.",
             "explainer": {
               "term": "One hand 🖐️",
               "text": "Your rockets. Your robots. Your donuts. That is all it has ever seen.",
@@ -63,7 +63,7 @@
                 "Every test it has passed used cards out of your own crate.",
                 "Vik, Juno and Bo draw the same three things a different way."
               ],
-              "diagram": "blip-own-vs-crew"
+              "diagram": "blip-variety"
             }
           }
         ]
@@ -106,8 +106,7 @@
               "points": [
                 "You know what a rocket IS, not just what yours look like.",
                 "Grown-ups call that generalising. It is the hard part for a machine."
-              ],
-              "diagram": "blip-own-vs-crew"
+              ]
             }
           }
         ]
@@ -129,9 +128,9 @@
         "new-eyes",
         "test-set-must-be-foreign"
       ],
-      "instructions": "Run your own tray, then say what Hatch will score on the crew's twelve.",
-      "success": "Your own tray came back 6 of 6, and your call for the crew's twelve is locked in.",
-      "intendedSolution": "Pull TRAIN, run your own tray, then pick the number you honestly believe for the crew's cards.",
+      "instructions": "Say what Hatch will score on the crew's twelve. Then pull TRAIN and run your own tray.",
+      "success": "Your call for the crew's twelve is locked in, and your own tray came back 6 of 6.",
+      "intendedSolution": "Pick the number you honestly believe for the crew's cards, then pull TRAIN and run your own tray.",
       "commonError": "Expecting the crew's cards to go the same way as your own.",
       "hints": [
         "Your own tray is six cards, drawn in your hand.",
@@ -191,7 +190,7 @@
                 "Both trays are fresh: no card on either has ever sat in a bucket.",
                 "Only one of them was drawn by strangers."
               ],
-              "diagram": "blip-own-vs-crew"
+              "diagram": "blip-new-cards"
             }
           },
           {
@@ -289,14 +288,14 @@
           {
             "type": "concept",
             "caption": "Here is your call, in your **own** words.",
-            "say": "You said this before anyone ran anything. Watch the crew's twelve go through. Then say it out loud: were you high, low, or spot on? Guessing high is the normal thing to do.",
+            "say": "You said this before anyone ran anything. Watch the crew's twelve go through. Then say it out loud: were you high, low, or spot on?",
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-prediction",
               "fromBeat": 2,
               "prefix": "Before you ran it, you said:"
             },
-            "teacherNote": "Nobody is wrong here. Over-predicting is the normal mistake and it is the whole reason for the beat."
+            "teacherNote": "Nobody is wrong here. Measured, the crew tray comes back 10 of 12, so a child who called ten or eleven had it: the drop is real and it is small. Do not sell it as a collapse. The collapse is the memoriser bench, later today."
           },
           {
             "type": "concept",
@@ -510,108 +509,6 @@
       }
     },
     {
-      "id": "quick-check",
-      "title": "Quick Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "conceptIds": [
-        "generalization"
-      ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "New eyes, and why variety beats volume."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Why did it miss on the **crew's** drawings?",
-            "say": "Why did it miss?",
-            "concept": "generalization",
-            "level": "recognize",
-            "objective": "Attribute the drop to a one-hand training set.",
-            "options": [
-              {
-                "label": "It only ever saw drawings by one person",
-                "correct": true,
-                "feedback": "Yes. Yours."
-              },
-              {
-                "label": "The crew draws badly",
-                "feedback": "The crew draws normally. The drop is real.",
-                "misconception": "blames the data for being real"
-              },
-              {
-                "label": "It got tired",
-                "feedback": "It does not get tired, it matches.",
-                "misconception": "gives the machine a body"
-              }
-            ],
-            "reveal": "A model trained on one hand knows one hand.",
-            "teacherNote": "Do not let bad drawings stand as an answer."
-          },
-          {
-            "type": "question",
-            "caption": "Ten **identical** drawings, or three very different ones?",
-            "say": "Which would you rather feed it?",
-            "concept": "generalization",
-            "level": "apply",
-            "objective": "Choose variety over volume.",
-            "options": [
-              {
-                "label": "The three different ones",
-                "correct": true,
-                "feedback": "Different examples cover more ground."
-              },
-              {
-                "label": "The ten identical ones, more is more",
-                "feedback": "Ten copies is one drawing, ten times.",
-                "misconception": "counts instead of judging"
-              },
-              {
-                "label": "Neither helps once it is trained",
-                "feedback": "Every new example changes what it matches against.",
-                "misconception": "thinks training is a one-off event"
-              }
-            ],
-            "reveal": "Three different examples beat ten copies, every time.",
-            "teacherNote": "They saw this happen on their own screen."
-          },
-          {
-            "type": "question",
-            "caption": "Every card right on **your** tray, misses on the **crew's**. What is that?",
-            "say": "What is it doing?",
-            "concept": "generalization",
-            "level": "reason",
-            "objective": "Recognise memorising from the gap between two trays.",
-            "options": [
-              {
-                "label": "Remembering your drawings, not learning the shapes",
-                "correct": true,
-                "feedback": "That gap is the giveaway."
-              },
-              {
-                "label": "Learning well, the crew tray is just unfair",
-                "feedback": "The crew tray is the real world.",
-                "misconception": "protects a good self-score"
-              },
-              {
-                "label": "Broken, and needs starting again",
-                "feedback": "Nothing is broken. It learned exactly what you showed it.",
-                "misconception": "treats a data problem as a fault"
-              }
-            ],
-            "reveal": "A gap between your tray and someone else's means memorising.",
-            "teacherNote": "This is the sentence for the next step."
-          }
-        ]
-      }
-    },
-    {
       "id": "the-memorizer",
       "title": "The Memoriser",
       "stepType": "debug",
@@ -707,6 +604,108 @@
       }
     },
     {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "generalization"
+      ],
+      "instructions": "Answer the three questions.",
+      "teacherKey": {
+        "teaches": "A model trained on one hand knows one hand, and variety is what widens it."
+      },
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Three questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Why did it miss on the **crew's** drawings?",
+            "say": "Why did it miss?",
+            "concept": "generalization",
+            "level": "recognize",
+            "objective": "Attribute the drop to a one-hand training set.",
+            "options": [
+              {
+                "label": "It only ever saw drawings by one person",
+                "correct": true,
+                "feedback": "Yes. Yours."
+              },
+              {
+                "label": "The crew draws badly",
+                "feedback": "The crew draws normally. The drop is real.",
+                "misconception": "blames the data for being real"
+              },
+              {
+                "label": "It got tired",
+                "feedback": "It does not get tired, it matches.",
+                "misconception": "gives the machine a body"
+              }
+            ],
+            "reveal": "A model trained on one hand knows one hand.",
+            "teacherNote": "Do not let bad drawings stand as an answer."
+          },
+          {
+            "type": "question",
+            "caption": "Ten **identical** drawings, or three very different ones?",
+            "say": "Which would you rather feed it?",
+            "concept": "generalization",
+            "level": "apply",
+            "objective": "Choose variety over volume.",
+            "options": [
+              {
+                "label": "The three different ones",
+                "correct": true,
+                "feedback": "Different examples cover more ground."
+              },
+              {
+                "label": "The ten identical ones, more is more",
+                "feedback": "Ten copies is one drawing, ten times.",
+                "misconception": "counts instead of judging"
+              },
+              {
+                "label": "Neither helps once it is trained",
+                "feedback": "Every new example changes what it matches against.",
+                "misconception": "thinks training is a one-off event"
+              }
+            ],
+            "reveal": "Three different examples beat ten copies, every time.",
+            "teacherNote": "They saw this happen on their own screen."
+          },
+          {
+            "type": "question",
+            "caption": "Every card right on **your** tray, misses on the **crew's**. What is that?",
+            "say": "What is it doing?",
+            "concept": "generalization",
+            "level": "reason",
+            "objective": "Recognise memorising from the gap between two trays.",
+            "options": [
+              {
+                "label": "Remembering your drawings, not learning the shapes",
+                "correct": true,
+                "feedback": "That gap is the giveaway."
+              },
+              {
+                "label": "Learning well, the crew tray is just unfair",
+                "feedback": "The crew tray is the real world.",
+                "misconception": "protects a good self-score"
+              },
+              {
+                "label": "Broken, and needs starting again",
+                "feedback": "Nothing is broken. It learned exactly what you showed it.",
+                "misconception": "treats a data problem as a fault"
+              }
+            ],
+            "reveal": "A gap between your tray and someone else's means memorising.",
+            "teacherNote": "They watched this one step ago: a bucket of thirty copies scored six of twelve on the crew tray, and the slide told them it would still ace a tray drawn in their own hand."
+          }
+        ]
+      }
+    },
+    {
       "id": "crew-ready",
       "title": "Crew-Ready",
       "stepType": "create",
@@ -722,7 +721,7 @@
       "commonError": "Trusting it because it passed the crew tray earlier.",
       "hints": [
         "These are new drawings again. Passing one test does not make it right every time.",
-        "One card is in the wrong bin. Look at the drawing, not at the bars."
+        "At least one card is in the wrong bin, and your own cards can add another. Check all six, and look at the drawing, not at the bars."
       ],
       "teacherNote": "It handles other people's hands now and it still slips once. Passing a test is not the same as never being wrong, and that is the bridge to the ghosts in Lesson 7.",
       "teacherKey": {
@@ -769,9 +768,9 @@
             "teacherNote": "Read the belt with them before the first tap: the slots along the top are the six cards, the bins below are where they land.",
             "explainer": {
               "term": "The shift 📦",
-              "text": "Six cards from hands Hatch has never seen. No lever, one button.",
+              "text": "Six cards from hands Hatch has never seen. No lever. Two buttons: Right and Wrong.",
               "points": [
-                "Tap the button once for each card and watch the bin it drops into.",
+                "Look at the card, look at the bin Hatch chose, then tap Right or Wrong.",
                 "The cards you drew are in there, so this shift is yours."
               ]
             }
@@ -787,8 +786,7 @@
               "points": [
                 "Passing your own tray was never the test.",
                 "Passing somebody else's is."
-              ],
-              "diagram": "blip-own-vs-crew"
+              ]
             }
           }
         ]
@@ -805,7 +803,7 @@
       ],
       "instructions": "Five questions.",
       "teacherKey": {
-        "teaches": "Generalisation, memorising, and the two-tray habit."
+        "teaches": "A model that only passes your own tray memorised your hand instead of learning the shape."
       },
       "stageType": "teach",
       "theory": {
@@ -1033,7 +1031,7 @@
             "type": "cliffhanger",
             "caption": "Those were **honest** mistakes.",
             "say": "Everything that went wrong today was an accident. Nobody was trying to break Hatch. Tomorrow, somebody is.",
-            "teacherNote": "SlopWorks arrives in Lesson 5.",
+            "teacherNote": "SlopWorks arrives in Lesson 5. BEFORE THEN, and the CHILDREN make them, not you: every table needs three labelled piles of about twenty drawn cards, plus five unlabelled test cards kept aside as a tray. Lesson 5's sabotage game runs ten minutes and cannot start without them, and there is no time to draw them on the day. If today finishes early, that is what the spare minutes are for.",
             "image": "/tiny/blip/l4-crew-ready.jpg",
             "imageDescription": "The robot sorting for a small ring of watching children. Mood: trusted by strangers, and unaware of what is coming."
           }

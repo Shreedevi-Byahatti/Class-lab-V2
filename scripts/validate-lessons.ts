@@ -132,6 +132,46 @@ function main(): number {
   const conceptIds = loadConceptIds();
 
   let errorCount = validateConceptRegistry();
+
+  // ---- the banned name, EVERYWHERE a child can read it (HARD error) ----
+  // Every blocker the QA pass found had cleared all nine gates, because the
+  // gates read lesson JSON and bench behaviour. The name leaked back in through
+  // four files none of them scan: the onboarding slides, the concept bodies a
+  // child opens from the NEW-CONCEPT card, the module page (its route is not
+  // behind a student check), and copy rendered from components. So scan those
+  // too, for the one product fact this module cannot get wrong.
+  {
+    const OLD = /\b(Blips?|Blorp)\b|\{[bB]lipName\}/;
+    const files = [
+      "client/src/data/projects/blip-l1-hatch-slides.ts",
+      "client/src/data/concepts/registry.json",
+      "client/src/data/modules/how-ai-works.json",
+      "client/src/components/concepts/BlipDiagrams.tsx",
+      "client/src/components/concepts/scenes/blipScenes.tsx",
+      "client/src/components/concepts/LessonInteractions.tsx",
+      "client/src/lib/blockly/stages/TrainerStage.tsx",
+    ];
+    const leaks: string[] = [];
+    for (const f of files) {
+      const path = resolve(HERE, "..", f);
+      if (!existsSync(path)) continue;
+      readFileSync(path, "utf8").split("\n").forEach((line, i) => {
+        // A comment explaining the rename is not a leak; a rendered string is.
+        // Only what a child could READ: the contents of a string literal.
+        // An identifier or a component named Blip is machinery, like the ids.
+        const code = line.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "");
+        const strings = code.match(/"[^"]*"|'[^']*'|`[^`]*`/g) ?? [];
+        if (strings.some((str) => OLD.test(str))) leaks.push(`${f}:${i + 1}  ${line.trim().slice(0, 76)}`);
+      });
+    }
+    if (leaks.length) {
+      console.log(`${RED("✗")} the bot is called Hatch, but these reach a child as "Blip"/"Blorp":`);
+      for (const l of leaks) console.log(`    · ${l}`);
+      console.log("");
+      errorCount++;
+    }
+  }
+
   let warnCount = 0;
 
   console.log(DIM(`Validating ${slugs.length} project(s) from index.json…\n`));

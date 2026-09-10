@@ -368,16 +368,16 @@
         ]
       },
       {
-        "id": "quick-check",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
         "id": "the-memorizer",
         "conceptIds": [
           "generalization",
           "debugging"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "generalization"
         ]
       },
       {

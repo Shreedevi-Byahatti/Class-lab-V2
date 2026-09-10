@@ -143,7 +143,7 @@ for (const lessonId of LESSONS) {
           const slots = p.locator('div[title*="you missed it"]');
           let idx = -1;
           if (await slots.count()) {
-            const all = await p.locator('div[title*="the Blip sorted"]').all();
+            const all = await p.locator('div[title*=" sorted this "]').all();
             for (let i = 0; i < all.length; i++) {
               const t = (await all[i].getAttribute("title")) ?? "";
               if (/you missed it/.test(t)) { idx = i; break; }

@@ -41,7 +41,7 @@
         "beats": [
           {
             "type": "story",
-            "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. It has no name and no buttons, just one battered old book on top.",
+            "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. No buttons, no switches, just one battered old book on top.",
             "teacherNote": "Hold on this picture. Ask what they think is inside before you tap on.",
             "caption": "A crate washed up behind the **school**.",
             "image": "/tiny/blip/crate-found.jpg",
@@ -49,9 +49,9 @@
           },
           {
             "type": "story",
-            "say": "The book calls this little bot Hatch, and this one is yours. Think of a name for it and say it out loud. Everything it will ever know, you will teach it.",
-            "teacherNote": "Its name is on the crate: HATCH. Say it out loud with the class once — from here on every screen calls it Hatch, so the children should too.",
-            "caption": "It knows **nothing** yet. Name it.",
+            "say": "The book calls this little bot Hatch, and this one is yours. Say the name out loud with the class. Everything it will ever know, you will teach it.",
+            "teacherNote": "Its name is on the crate: HATCH. Say it out loud with the class once. From here on every screen calls it Hatch, so the children should too.",
+            "caption": "It knows **nothing** yet. Its name is Hatch.",
             "image": "/tiny/blip/blip-asleep.jpg",
             "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
           }
@@ -71,6 +71,7 @@
         "examples-teach"
       ],
       "instructions": "Play the no-words game with a partner. One of you IS Hatch.",
+      "teacherNote": "Pairs, one device between two. Decide who is Trainer and who is Hatch before you hand the device over, because the screen shows the secret rule to the Trainer only. Done means the three fresh cards have been guessed and marked and the panel has revealed the rule. There is no replay button, so a second round with the roles swapped means opening this step again.",
       "stageType": "teach",
       "theory": {
         "title": "Be Hatch",
@@ -95,7 +96,7 @@
             "type": "demo",
             "interaction": "blip-blorp-game",
             "say": "Your turn. The screen tells each of you what to do.",
-            "teacherNote": "Silence is the whole point, so police it. Any rule works: alive or not, has wheels or not, food or not. The three fresh cards at the end are the test, not the sorting. Play it twice so both children are Hatch once."
+            "teacherNote": "Silence is the whole point, so police it. The Trainer taps one of the three secret rules on screen: it is alive, it has wheels, it is a fruit. The three fresh cards at the end are the test, not the sorting."
           },
           {
             "type": "unplugged",
@@ -187,14 +188,14 @@
             "type": "concept",
             "explainer": {
               "term": "That has a name: TRAINING 🏋️",
-              "text": "You gave it examples. It worked out the rule ITSELF.",
+              "text": "You gave it examples. It made its own way of deciding.",
               "points": [
                 "Every card you feed it becomes one of its memories.",
                 "You never typed the rule, and you cannot read it either."
               ],
               "diagram": "blip-training"
             },
-            "say": "What you just did has a name. Training. You gave it examples and it worked out the rule itself. Every card you feed it becomes one of its memories. You never typed the rule, and you cannot read it either.",
+            "say": "What you just did has a name. Training. You gave it examples and it made its own way of deciding. Every card you feed it becomes one of its memories. You never typed the rule, and you cannot read it either.",
             "teacherNote": "Training is the module's first new word, and it only makes sense against the coding they have done. You typed rules. Here you choose examples, and the rule appears on its own."
           },
           {
@@ -331,7 +332,7 @@
       "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one it was least sure about.",
       "commonError": "Watching the score only and skipping the word under each card, which is the whole answer this step asks for.",
       "hints": [
-        "The taller, glowing bar is the class Hatch picked.",
+        "The longer, glowing bar is the class Hatch picked.",
         "Under each card is a word, not a number: very close, close, or not close."
       ],
       "teacherNote": "Vocabulary step: guess, bar, how close, score. Ask kids to call the guess out loud before each card lands. All six come back right here, so the least sure card is not a mistake. It is the one nothing in the buckets looks much like.",
@@ -375,11 +376,11 @@
               "text": "Hatch has no voice. It projects two bars instead.",
               "points": [
                 "One bar for stars, one for hearts.",
-                "The taller bar is its answer."
+                "The longer bar is its answer."
               ],
               "diagram": "blip-no-words"
             },
-            "say": "Hatch has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
+            "say": "Hatch has no voice. It projects two bars instead, one for stars and one for hearts. The longer bar is its answer.",
             "teacherNote": "Point at the bars before anyone touches the bench. They are the only way Hatch can tell you anything."
           },
           {
@@ -388,12 +389,12 @@
               "term": "What a bar means 📏",
               "text": "A bar is how CLOSE the closest card it remembers is.",
               "points": [
-                "Looks just like one it knows? Tall bar.",
+                "Looks just like one it knows? Long bar.",
                 "Wobbly, and nothing it knows is close? Short bar."
               ],
               "diagram": "blip-bar-meaning"
             },
-            "say": "A bar is not a mood. It is how close the closest card it remembers is. A card that looks just like one it knows gets a tall bar. A wobbly one, where nothing it remembers is close, gets a short bar.",
+            "say": "A bar is not a mood. It is how close the closest card it remembers is. A card that looks just like one it knows gets a long bar. A wobbly one, where nothing it remembers is close, gets a short bar.",
             "teacherNote": "This is the step's real idea. Sure is not the same as right: it can be very sure and still wrong, which Lesson 7 turns into a whole lesson."
           },
           {
@@ -712,7 +713,7 @@
       ],
       "instructions": "Hatch sorts the six belt cards. You check every one: tap Right or Wrong.",
       "success": "You checked all six cards and got every call right.",
-      "teacherNote": "Hatch does the sorting, the child does the checking. Exactly one card is misread, so agreeing with everything scores five of six and does not pass. If somebody misses it, start over and let them look again.",
+      "teacherNote": "Hatch does the sorting, the child does the checking. This belt runs on the child's own carried drawings, so how many cards Hatch misreads is not fixed. Tell them to look at every card rather than hunt for one. If somebody miscalls one, start over and let them look again.",
       "stageType": "trainer",
       "stageConfig": {
         "mode": "game",
@@ -749,7 +750,7 @@
               "text": "Six cards ride the belt. Hatch sorts every one.",
               "points": [
                 "You built the sorter. Not by writing rules, by TEACHING.",
-                "Start the belt and watch it sort, card by card."
+                "Hatch calls each card. You tap Right or Wrong."
               ],
               "diagram": "blip-belt"
             },
@@ -773,15 +774,12 @@
         ]
       },
       "difficulty": "easy",
-      "intendedSolution": "Look at the card, look at the bin Hatch chose, then tap Right or Wrong. One of the six is wrong.",
+      "intendedSolution": "Look at the card, look at the bin Hatch chose, then tap Right or Wrong. Some of the six may be wrong.",
       "hints": [
         "Hatch never says when it is wrong. Look at the card yourself.",
-        "One of these six is in the wrong bin. Find it and tap Wrong."
+        "Any of these six could be in the wrong bin. Check every card before you tap."
       ],
-      "commonError": "Tapping Right on every card without looking, which passes five and fails the sixth.",
-      "teacherKey": {
-        "teaches": "It never tells you when it is wrong, so checking is your job."
-      }
+      "commonError": "Tapping Right on every card without looking, which fails on any card Hatch got wrong."
     },
     {
       "id": "big-check",
@@ -983,7 +981,7 @@
               "points": [
                 "Nobody typed a rule for what a good answer is.",
                 "Somebody showed it a LOT of examples.",
-                "Hatch finds the closest thing it remembers. Big AIs learn other ways — but all of them learn from examples."
+                "Hatch finds the closest card it remembers. Big AIs are built differently and still learn from examples."
               ],
               "diagram": "blip-real-world"
             },
