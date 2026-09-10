@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { OptImage } from "@/components/shared/OptImage";
 import { useStore } from "@/store";
 import { avatarStyle } from "@/lib/profile";
+import { getLesson } from "@/lib/catalog";
 import { Confetti } from "./Confetti";
 
 /**
@@ -194,7 +195,7 @@ export function ProjectCompletionCelebration() {
             <div className="text-center text-[12px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
               <span style={{ color: "var(--snap-pink)" }} className="font-bold">+100 XP</span>
               {" earned. "}
-              <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{project.projectId.replace(/-/g, " ")}</span>
+              <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{getLesson(project.projectId)?.title ?? project.projectId.replace(/-/g, " ")}</span>
               {" is now in your portfolio."}
             </div>
 
