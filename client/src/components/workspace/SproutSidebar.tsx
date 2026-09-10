@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
+import { resolveBlipName } from "@/lib/blipCarry";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -171,17 +172,14 @@ export function SproutSidebar({
    *  `characterSheet` is a PER-PROJECT store slot (store.ts:110) and every
    *  lesson of the module is its own projectId, so read per lesson this rail
    *  said "Your Blip" from L2 on. The name belongs to the Blip, not to a
-   *  lesson: any "blip-" project falls back to L1's sheet. If L1 was never
-   *  played on this device the slot is simply absent and "Your Blip" stays the
-   *  last word. Same resolution as ProjectWorkspacePage.tsx (BLIP_SHEET_HOME);
-   *  keep the two in step. The selector returns a plain string, so the rail
-   *  does not re-render on unrelated project writes. */
-  const blipName = useStore((s) => {
-    if (!lesson.id.startsWith("blip-")) return "";
-    const own = s.projects[lesson.id]?.characterSheet?.blipName;
-    const home = s.projects["blip-l1-hatch"]?.characterSheet?.blipName;
-    return ((own ?? "").trim() || (home ?? "").trim());
-  }) || "Your Blip";
+   *  lesson: any "blip-" project falls back to L1's sheet. If it has never been
+   *  named anywhere the slot is simply absent and "Your Blip" stays the last
+   *  word. Shared resolution with the workspace and the bench
+   *  (lib/blipCarry.ts) — including the sibling lessons fetched from the
+   *  server, so the rail does not say "Your Blip" on a second device. The
+   *  selector returns a plain string, so the rail does not re-render on
+   *  unrelated project writes. */
+  const blipName = useStore((s) => resolveBlipName(lesson.id, s.projects, s.blipCarry)) || "Your Blip";
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
   // Tasks the stage has actually emitted a 'win' for. The 'I did it!'

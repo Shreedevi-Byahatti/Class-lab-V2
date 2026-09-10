@@ -52,36 +52,13 @@ function fillTemplate(tmpl: string, sheet: Record<string, string>): string {
 }
 
 /* ── AI Studio Module 7: the child raises ONE Blip, across nine lessons ─────
- * Every lesson of the module is its own projectId ("blip-l1-hatch",
- * "blip-l2-feed-it", ...), and BOTH store slots the bench depends on are
- * PER-PROJECT: `characterSheet` (store.ts:110) and `aiStudioDrawings`
- * (store.ts:117). Read per project, nothing the child makes survives the
- * lesson that made it:
- *   - `blipName` is written once, by L1's character-sheet CTA, so from L2 on
- *     the bench, the tray line and the rail all said "Your Blip"
- *     (TrainerStage.tsx:592, :602) - the exact failure the doc comment at
- *     TrainerStage.tsx:1215-1221 was written to prevent.
- *   - a `carryDrawings` step could only ever see cards drawn in an EARLIER
- *     STEP OF THE SAME LESSON, so the six cards a child draws in L2 were
- *     unreachable from L3 onward.
- * The name and the cards belong to the Blip, not to a lesson, so any project
- * whose id starts with "blip-" reads the whole module. A project outside the
- * module resolves to exactly its own slots, so nothing else in the app moves.
+ * Every lesson is its own projectId and both slots the bench depends on are
+ * per-project, so the name and the cards have to be gathered across the whole
+ * module on every read — and gathered from the SERVER, not just this device's
+ * store. lib/blipCarry.ts holds that logic and the reasoning behind it; this
+ * page is one of its three readers (SproutSidebar and the bench are the
+ * others), and they must resolve identically.
  */
-const BLIP_PREFIX = "blip-";
-/** Where the character-sheet CTA writes `blipName` (blip-l1-hatch.json). */
-const BLIP_SHEET_HOME = "blip-l1-hatch";
-/** The same ceiling the store keeps per project (store.ts:1040): the newest
- *  24 cards. Pooling five lessons must not grow the bench without limit. */
-const BLIP_CARRY_MAX = 24;
-
-/** Lesson number out of the id ("blip-l3-train-test" -> 3), so pooled cards
- *  stay in the order the child drew them. An unrecognised id sorts last. */
-function blipLessonIndex(id: string): number {
-  const m = /^blip-l(\d+)\b/.exec(id);
-  return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
-}
-
 /** Only the cards labelled with a class THIS bench actually has.
  *
  *  The buckets draw `examples.filter((e) => e.classId === c.id)`
@@ -111,6 +88,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
+import { resolveBlipSheet, resolveBlipCards } from "@/lib/blipCarry";
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -195,6 +173,7 @@ export function ProjectWorkspacePage() {
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const toggleLeftSidebar = useStore((s) => s.toggleLeftSidebar);
   const loadProject = useStore((s) => s.loadProject);
+  const loadBlipCarry = useStore((s) => s.loadBlipCarry);
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
@@ -214,38 +193,21 @@ export function ProjectWorkspacePage() {
   const spendCredits = useStore((s) => s.spendCredits);
   const canAfford = useStore((s) => s.canAfford);
 
-  /** The Blip's character sheet, resolved module-wide (see BLIP_PREFIX above).
-   *  This lesson's own sheet still wins wherever it has a value; L1's fills
-   *  the gaps. If L1 was never played on this device there is nothing to
-   *  merge, the sheet stays as it was, and the bench's own "Your Blip"
-   *  fallback (TrainerStage.tsx:602) is the last word - no crash, no
-   *  "undefined" on screen. */
-  const blipSheet = useMemo(() => {
-    const own = project?.characterSheet;
-    if (!projectId.startsWith(BLIP_PREFIX)) return own;
-    const home = allProjects[BLIP_SHEET_HOME]?.characterSheet;
-    if (!home) return own;
-    // An empty value means "not filled in", exactly as fillTemplate above
-    // reads it, so a blank field in this lesson never shadows L1's answer.
-    const merged: Record<string, string> = { ...home };
-    for (const [k, v] of Object.entries(own ?? {})) if (v) merged[k] = v;
-    return merged;
-  }, [projectId, project, allProjects]);
-
-  /** Every card the child has drawn and labelled anywhere in the module, in
-   *  lesson order, newest last - so this lesson's own cards are the ones that
-   *  survive the 24-card cap. A step still has to opt in with `carryDrawings`:
-   *  resolveTrainerConfig returns without them otherwise
-   *  (TrainerStage.tsx:1232). */
-  const blipDrawings = useMemo(() => {
-    const own = project?.aiStudioDrawings;
-    if (!projectId.startsWith(BLIP_PREFIX)) return own;
-    return Object.keys(allProjects)
-      .filter((id) => id.startsWith(BLIP_PREFIX))
-      .sort((a, b) => blipLessonIndex(a) - blipLessonIndex(b) || a.localeCompare(b))
-      .flatMap((id) => allProjects[id]?.aiStudioDrawings ?? [])
-      .slice(-BLIP_CARRY_MAX);
-  }, [projectId, project, allProjects]);
+  /** The two module-wide reads, over this device's rows AND the sibling
+   *  lessons fetched from the server (store.blipCarry). Without the second
+   *  half a child who named their Blip on yesterday's iPad meets "Your Blip"
+   *  on today's. If neither has anything the sheet stays as it was and the
+   *  bench's own fallback (TrainerStage.tsx:602) is the last word — no crash,
+   *  no "undefined" on screen. */
+  const blipCarry = useStore((s) => s.blipCarry);
+  const blipSheet = useMemo(
+    () => resolveBlipSheet(projectId, project?.characterSheet, allProjects, blipCarry),
+    [projectId, project, allProjects, blipCarry],
+  );
+  const blipDrawings = useMemo(
+    () => resolveBlipCards(projectId, project?.aiStudioDrawings, allProjects, blipCarry),
+    [projectId, project, allProjects, blipCarry],
+  );
 
   // Default top-tab is the Chatbot, students land in conversation mode, not
   // staring at a CodeMirror buffer.
@@ -328,6 +290,10 @@ export function ProjectWorkspacePage() {
     // student-view flash. settle on both success and failure (the store
     // falls back to local state on network error, so it's still "ready").
     setStateReady(false);
+    // The Blip's name and cards live in the SIBLING lessons' rows, which
+    // loadProject never fetches (it takes one id). Fire alongside, not after:
+    // it feeds a fallback, so nothing waits on it and a failure costs nothing.
+    void loadBlipCarry(projectId);
     loadProject(projectId).finally(() => {
       // wipe-guard W1: if a save was blocked while this project was still
       // hydrating, flush it once now that it's hydrated (see lib/wipeGuard.ts).
@@ -403,7 +369,7 @@ export function ProjectWorkspacePage() {
         console.error("failed to load lesson:", e);
       }
     })();
-  }, [projectId, ensureProject, loadProject, putAssets, setCurrentTask, startTimer]);
+  }, [projectId, ensureProject, loadProject, loadBlipCarry, putAssets, setCurrentTask, startTimer]);
 
   // Warm Pyodide on workspace entry. Moved off the global App mount so
   // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only

@@ -7,10 +7,11 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
-import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
+import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
+import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, type BlipSlots } from "./lib/blipCarry";
 import {
   AvatarId,
   BadgeId,
@@ -390,8 +391,17 @@ export type StoreState = {
   startTimer(projectId: string, taskId: string): void;
   stopTimer(projectId: string, taskId: string): void;
 
+  /** AI Studio: the OTHER lessons of Module 7 as the server has them, keyed by
+   *  projectId — the Blip's name and its cards, which the child built in a
+   *  lesson this device may never have opened. Read-only reference data; see
+   *  lib/blipCarry.ts for why it is not a `projects` row and not persisted. */
+  blipCarry: Record<string, BlipSlots>;
+
   // persistence
   loadProject(projectId: string): Promise<void>;
+  /** Fetch the sibling lessons' Blip slots so the module reads whole on a
+   *  device that only ever opened this one lesson. Never throws. */
+  loadBlipCarry(projectId: string): Promise<void>;
   saveProject(projectId: string): Promise<void>;
 };
 
@@ -554,6 +564,7 @@ export const useStore = create<StoreState>()(
       pendingGenerations: [],
       assets: {},
       projects: {},
+      blipCarry: {},
       rightSidebarOpen: false,
       leftSidebarOpen: false,
       chatbotOpen: false,
@@ -1433,7 +1444,7 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
-                  aiStudioDrawings: local?.aiStudioDrawings ?? serverState.aiStudioDrawings,
+                  aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1464,7 +1475,7 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
-                  aiStudioDrawings: local?.aiStudioDrawings ?? serverState.aiStudioDrawings,
+                  aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1525,7 +1536,7 @@ export const useStore = create<StoreState>()(
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
-              aiStudioDrawings: local?.aiStudioDrawings ?? serverState.aiStudioDrawings,
+              aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
@@ -1547,6 +1558,65 @@ export const useStore = create<StoreState>()(
           console.warn("[store] loadProject network failed, using local:", e);
         }
         markHydrated(projectId); // wipe-guard: safe to persist after load settles
+      },
+
+      loadBlipCarry: async (projectId) => {
+        // Module 7 only. Every other project in the catalog reads exactly its
+        // own row and must not pay for a single extra request.
+        if (!isBlipProject(projectId)) return;
+        const siblings = BLIP_LESSON_IDS.filter((id) => id !== projectId);
+        if (!siblings.length) return;
+
+        // A teacher previewing inside a room has no per-lesson API to address
+        // (apiGetRoomTeacherProgress is room-scoped, one row), and is not
+        // raising a Blip anyway — so the local rows stay the whole story there.
+        const inRoomAsTeacher = !!getRoomContext() && !isStudentSession();
+        if (inRoomAsTeacher) return;
+
+        const found: Record<string, BlipSlots> = {};
+        const keep = (id: string, slots: BlipSlots | null | undefined) => {
+          if (!slots) return;
+          const { characterSheet, aiStudioDrawings } = slots;
+          if (!characterSheet && !aiStudioDrawings) return;
+          found[id] = { characterSheet, aiStudioDrawings };
+        };
+
+        if (isStudentSession()) {
+          // /api/play/progress/all carries no state blobs (play.routes.ts:135),
+          // so the child's rows have to be asked for one at a time. Settled,
+          // not all: one lesson's row failing must not cost the child the other
+          // four, and a total failure (offline) is the same as having no
+          // siblings — the local rows still render.
+          const rows = await Promise.allSettled(
+            siblings.map(async (id) => {
+              const { progress } = await apiPlayProgressGet(id);
+              // maybeSingle() server-side (play.routes.ts:154): a lesson never
+              // started is null, not an error.
+              if (!progress || progress.project_id !== id) return null;
+              return (progress.extra ?? null) as BlipSlots | null;
+            }),
+          );
+          rows.forEach((r, i) => keep(siblings[i], r.status === "fulfilled" ? r.value : null));
+        } else {
+          // The teacher/account path has a list endpoint, so the whole module
+          // costs ONE request however many lessons it grows to. This is the
+          // branch that runs today: the blip lessons are still
+          // status:"teacher-preview", which isStudentVisible gates a student
+          // out of (catalog.ts:103).
+          try {
+            const { projectStates } = await apiListStates();
+            const wanted = new Set(siblings);
+            for (const row of projectStates ?? []) {
+              if (wanted.has(row.project_id)) keep(row.project_id, row.state as BlipSlots | null);
+            }
+          } catch (e) {
+            // Signed out, or offline. Local rows are already in place.
+            console.warn("[store] loadBlipCarry list failed, using local:", e);
+          }
+        }
+
+        if (!Object.keys(found).length) return;
+        set((s) => ({ blipCarry: { ...s.blipCarry, ...found } }));
       },
 
       saveProject: async (projectId) => {

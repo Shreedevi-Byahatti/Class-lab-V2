@@ -19,6 +19,8 @@ try { ({ chromium } = await import("playwright")); }
 catch { console.error("needs Playwright: npm i -g playwright && npx playwright install chromium"); process.exit(2); }
 
 const PORT = process.env.PORT || "5174";
+const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
+await requirePreviewServer(PORT);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
