@@ -266,10 +266,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "A score says **how much**, not **what**.",
             "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Two robots came out as rockets. Now you know what to feed.",
-            "teacherNote": "Make one child read the two failing cards aloud before anybody touches a bucket."
+            "teacherNote": "Make one child read the two failing cards aloud before anybody touches a bucket.",
+            "explainer": {
+              "term": "How much, not what 🔎",
+              "text": "Ten out of twelve tells you two are wrong. It does not tell you which two.",
+              "points": [
+                "For that you read the tray one card at a time.",
+                "Two robots came out as rockets. Now you know what to feed."
+              ]
+            }
           }
         ]
       }
@@ -397,10 +404,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Say the number **before** you look.",
             "say": "Out loud, right now: how many out of twelve? Say it before you touch anything. Then run the tray and see.",
-            "teacherNote": "Write the guesses on the board. Tomorrow you will need them."
+            "teacherNote": "Write the guesses on the board. Tomorrow you will need them.",
+            "explainer": {
+              "term": "Say it before you look 🗣️",
+              "text": "Out loud, right now: how many out of twelve?",
+              "points": [
+                "Saying it first turns a guess into something you can be wrong about.",
+                "Then run the tray and find out how close you were."
+              ]
+            }
           }
         ]
       }
@@ -870,17 +884,10 @@
         "beats": [
           {
             "type": "celebrate",
+            "scene": "blip-eye",
             "caption": "You made the number move **on purpose**.",
             "say": "Not by luck, and not by feeding it everything. You found what was failing and fed exactly that.",
-            "teacherNote": "Badge: Tester.",
-            "explainer": {
-              "term": "On purpose, not by luck 🎯",
-              "text": "You found the class that was failing and fed exactly that.",
-              "points": [
-                "Feeding everything would have worked too, eventually, and taught you nothing.",
-                "Tomorrow: it aced YOUR cards. Whose cards has it never seen?"
-              ]
-            }
+            "teacherNote": "Badge: Tester."
           },
           {
             "type": "cliffhanger",

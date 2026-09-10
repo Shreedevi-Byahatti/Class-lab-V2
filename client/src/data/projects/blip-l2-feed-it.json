@@ -264,10 +264,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "An **empty** bucket is a wrong answer waiting.",
             "say": "Your Blip can only ever answer with a bucket that has something in it. Leave the donut bucket empty and every donut on the tray has to come out wrong. Not because it is stupid. Because you never showed it one.",
-            "teacherNote": "Blame the data, never the machine. It is the habit the whole module is building."
+            "teacherNote": "Blame the data, never the machine. It is the habit the whole module is building.",
+            "explainer": {
+              "term": "An empty bucket 🕳️",
+              "text": "Your Blip can only ever answer with a bucket that has something in it.",
+              "points": [
+                "Leave the donut bucket empty and every donut has to come out wrong.",
+                "Not because it is stupid. Because you never showed it one."
+              ]
+            }
           }
         ]
       }
@@ -399,10 +406,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-blorp",
             "caption": "Feed it the **hard** ones on purpose.",
             "say": "Remember the troublemaker card from the desk? Draw some. A rocket with fat side boosters. A robot that is all circles. Those are the drawings that teach your Blip where one kind stops and the next begins.",
-            "teacherNote": "Run the tray BEFORE they draw, and again after. The gate makes them, but the comparison is the point."
+            "teacherNote": "Run the tray BEFORE they draw, and again after. The gate makes them, but the comparison is the point.",
+            "explainer": {
+              "term": "Feed it the hard ones 🤨",
+              "text": "A rocket with fat side boosters. A robot that is all circles.",
+              "points": [
+                "Those drawings teach where one kind stops and the next begins.",
+                "A neat copy of a card it already has teaches it nothing at all."
+              ]
+            }
           }
         ]
       }
@@ -844,10 +858,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Every app that sorts **your** photos did this.",
             "say": "When your photos app finds all the pictures of a dog, somebody built a set exactly like yours. Thousands of dog pictures, each one labelled dog by a person. Same job. Bigger pile.",
-            "teacherNote": "Keep it to things in their pocket. Photos, not self-driving cars."
+            "teacherNote": "Keep it to things in their pocket. Photos, not self-driving cars.",
+            "explainer": {
+              "term": "You have seen this before 📱",
+              "text": "When your photos app finds every picture of a dog, somebody built a set like yours.",
+              "points": [
+                "Thousands of dog pictures, each one labelled dog by a person.",
+                "Same job as today. Much bigger pile."
+              ]
+            }
           }
         ]
       }
@@ -872,17 +893,10 @@
         "beats": [
           {
             "type": "celebrate",
+            "scene": "blip-eye",
             "caption": "You built its whole **world**.",
             "say": "Everything your Blip knows about rockets, robots and donuts, you put there. All of it.",
-            "teacherNote": "Badge: Collector.",
-            "explainer": {
-              "term": "You built its whole world 🌍",
-              "text": "Every rocket, robot and donut it knows, you put there.",
-              "points": [
-                "Nobody handed you the set. You made it.",
-                "Tomorrow you find out whether it actually learned any of it."
-              ]
-            }
+            "teacherNote": "Badge: Collector."
           },
           {
             "type": "cliffhanger",

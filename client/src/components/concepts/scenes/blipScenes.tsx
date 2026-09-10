@@ -93,6 +93,17 @@ const FLAVOUR: Record<string, Flavour> = {
 };
 const flavourOf = (projectId?: string): Flavour => FLAVOUR[projectId ?? ""] ?? L1_FLAVOUR;
 
+/**
+ * The scenes that render inside <Frame>, i.e. the tinted cabinet. Exported so
+ * scripts/validate-lessons.ts can FAIL a lesson that puts one on a teaching
+ * beat — the rule below was written down here and then broken 10 times in one
+ * afternoon, which is what a comment gets you instead of a check.
+ * Keep in sync when a scene changes its wrapper.
+ */
+export const BOXED_BLIP_SCENES = [
+  "blip-crate", "blip-wake", "blip-blorp", "blip-eye", "blip-next-crates",
+] as const;
+
 /** STORY beats only — the tinted cabinet is the place. Never wrap a teach
  *  scene in this; use <Teach> below. */
 const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = "#f3f0fb" }) => (

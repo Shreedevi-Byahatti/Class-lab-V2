@@ -200,10 +200,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Now **run** it.",
             "say": "Twelve drawings from the crew. Same three kinds. Different hands. Run the tray and watch.",
-            "teacherNote": "Let the room react. The drop is real, it is not a trick."
+            "teacherNote": "Let the room react. The drop is real, it is not a trick.",
+            "explainer": {
+              "term": "Now run it ▶️",
+              "text": "Twelve drawings from the crew. Same three kinds, completely different hands.",
+              "points": [
+                "Nobody in the room knows the number yet, including your teacher.",
+                "Whatever happens next is real, not a trick."
+              ]
+            }
           }
         ]
       }
@@ -348,10 +355,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-blorp",
             "caption": "Draw it like **someone else** would.",
             "say": "Do not draw your rocket again. Draw somebody else's. Round instead of pointy. Fat instead of thin. Every drawing that is unlike the ones already in there is teaching your Blip something it does not know.",
-            "teacherNote": "Run the crew tray before and after. The gate insists, and the comparison is what they take away."
+            "teacherNote": "Run the crew tray before and after. The gate insists, and the comparison is what they take away.",
+            "explainer": {
+              "term": "Draw it like someone else 🖍️",
+              "text": "Do not draw your rocket again. Draw somebody else's.",
+              "points": [
+                "Round instead of pointy. Fat instead of thin. Wonky on purpose.",
+                "Every drawing unlike the ones already in there teaches something new."
+              ]
+            }
           }
         ]
       }
@@ -861,10 +875,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Ask what it was **tested** on.",
             "say": "Whenever anybody tells you a machine is right almost every time, you now know the only question that matters. Tested on what? Drawn by who?",
-            "teacherNote": "This is the module's most transferable habit. Say it twice."
+            "teacherNote": "This is the module's most transferable habit. Say it twice.",
+            "explainer": {
+              "term": "The question to keep ❓",
+              "text": "Whenever somebody says a machine is right almost every time:",
+              "points": [
+                "Tested on what? Drawn by who?",
+                "Those two questions are most of what you learned today."
+              ]
+            }
           }
         ]
       }
@@ -889,17 +910,10 @@
         "beats": [
           {
             "type": "celebrate",
+            "scene": "blip-eye",
             "caption": "It works for **strangers** now.",
             "say": "This morning it worked for one person. Now it works for people it has never met.",
-            "teacherNote": "Badge: Explorer.",
-            "explainer": {
-              "term": "Good enough to give away 🎁",
-              "text": "This morning it worked for one person. Now it works for people it has never met.",
-              "points": [
-                "That is a different, better thing than what you had at breakfast.",
-                "Today's mistakes were accidents. Tomorrow somebody is trying."
-              ]
-            }
+            "teacherNote": "Badge: Explorer."
           },
           {
             "type": "cliffhanger",

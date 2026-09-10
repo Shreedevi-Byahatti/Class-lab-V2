@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 import { ProjectSchema } from "../client/src/data/projects/schema.ts";
+import { BOXED_BLIP_SCENES } from "../client/src/components/concepts/scenes/blipScenes.tsx";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECTS_DIR = resolve(HERE, "../client/src/data/projects");
@@ -178,6 +179,34 @@ function main(): number {
       if (bare.length) {
         console.log(`${RED("✗")} ${slug}  ${RED(`${bare.length} beat(s) with no visual`)}`);
         console.log(`    ${RED("•")} renders the 🐲 placeholder: ${bare.join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- no tinted-cabinet placeholder on a teaching beat (HARD error) ----
+    // <Frame> scenes are the module's stand-in for art that does not exist yet.
+    // blipScenes.tsx says a teach diagram wrapped in one "reads as an empty
+    // panel with a small picture in it — the box that has no business on a
+    // lesson slide", and then ten of them shipped onto concept beats anyway.
+    // Allowed on story / celebrate / cliffhanger, where they stand in for a
+    // photograph until one exists.
+    {
+      const boxed = new Set<string>(BOXED_BLIP_SCENES);
+      const OK_TYPES = new Set(["story", "celebrate", "cliffhanger"]);
+      const offenders: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => {
+          const scene = typeof beat.scene === "string" ? beat.scene : null;
+          if (scene && boxed.has(scene) && !OK_TYPES.has(String(beat.type))) {
+            offenders.push(`${task.id}.beats.${i} (${scene}, type=${String(beat.type)})`);
+          }
+        });
+      }
+      if (offenders.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED(`${offenders.length} boxed scene(s) on a teaching beat`)}`);
+        console.log(`    ${RED("•")} use an explainer or real art: ${offenders.join(", ")}`);
         console.log("");
         errorCount++;
         continue;

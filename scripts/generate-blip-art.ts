@@ -92,7 +92,8 @@ const STYLE =
   "16:9 widescreen, the subject small in a big world with generous negative space. " +
   "Absolutely no text, no words, no letters, no numbers, no logos, no watermark, no UI.";
 
-type Shot = { file: string; beat: string; caption: string; prompt: string; spec: string };
+/** `lesson` defaults to L1, so the original six shots are untouched. */
+type Shot = { file: string; lesson?: string; beat: string; caption: string; prompt: string; spec: string };
 
 const SHOTS: Shot[] = [
   {
@@ -172,6 +173,120 @@ const SHOTS: Shot[] = [
       `noticeably bigger than a single small crate resting beside them. Mist and long dawn shadows, ` +
       `a few birds on a wire above. Nobody in frame. Mood: tomorrow is going to be bigger. ${STYLE}`,
   },
+
+/* ── Lessons 2-5. Eleven story and celebrate beats, which are the only beats
+ *    that still render the tinted <Frame> placeholder instead of a picture.
+ *    Same character sheet and same house style as the six above, so the child
+ *    meets ONE Blip across the module rather than five different robots. ── */
+
+  {
+    file: "l2-drop-arrives.png", lesson: "blip-l2-feed-it", beat: "the-drop/0",
+    caption: "The whole town sent **stickers**.",
+    spec: "A mountain of children's sticker drawings spilling out of crates in a schoolyard at morning. Mood: a lovely, unsortable mess.",
+    prompt:
+      `A schoolyard at bright morning. Several open wooden crates have overflowed, spilling hundreds of children's ` +
+      `hand-drawn paper stickers across the ground in a huge cheerful drift — simple crayon drawings of rockets, ` +
+      `boxy robots and ring-shaped donuts, all in different childish hands. A small robot stands at the edge of the ` +
+      `drift looking up at it, dwarfed. ${BLIP_SHEET}. Its eyes glow a soft warm gold. Mood: a wonderful, ` +
+      `impossible mess that somebody has to sort. ${STYLE}`,
+  },
+  {
+    file: "l2-badge-set.png", lesson: "blip-l2-feed-it", beat: "done/0",
+    caption: "You built its whole **world**.",
+    spec: "A second socket on the robot's chest lighting up, warm gold, as it sits among its three stacks. Mood: an upgrade earned by work.",
+    prompt:
+      `Close on a small robot's chest panel in a dim room: a row of four small round sockets, the second one just ` +
+      `flaring to life with warm gold light while the others stay dark. ${BLIP_SHEET}. Its two eyes glow softly. ` +
+      `Behind it, out of focus, three neat stacks of children's paper drawings. Mood: an upgrade earned, not given. ${STYLE}`,
+  },
+  {
+    file: "l3-badge-score.png", lesson: "blip-l3-train-test", beat: "done/0",
+    caption: "You made the number move **on purpose**.",
+    spec: "A third socket lighting, with a chalk tally climbing behind. Mood: measured progress.",
+    prompt:
+      `Close on a small robot's chest panel: a row of four small round sockets, the third one flaring warm gold, ` +
+      `the first two already lit, the last dark. ${BLIP_SHEET}. Behind it, softly out of focus, a chalkboard of ` +
+      `tally marks stepping upward. Warm workshop light. Mood: progress you can point at. ${STYLE}`,
+  },
+  {
+    file: "l4-badge-eyes.png", lesson: "blip-l4-new-eyes", beat: "done/0",
+    caption: "It works for **strangers** now.",
+    spec: "The fourth socket lighting while unfamiliar drawings sit sorted around it. Mood: ready for other people.",
+    prompt:
+      `Close on a small robot's chest panel: a row of four small round sockets, all four now lit warm gold, the last ` +
+      `one brightest and freshly flared. ${BLIP_SHEET}. Its two eyes glow steady gold. Around it, softly out of ` +
+      `focus, neatly sorted piles of children's drawings in several different handwriting styles. ` +
+      `Mood: finished, and ready for people it has never met. ${STYLE}`,
+  },
+  {
+    file: "l2-set-built.png", lesson: "blip-l2-feed-it", beat: "done/1",
+    caption: "But how do you **know** it learned?",
+    spec: "The robot in front of three neat labelled stacks it did not make, looking pleased and slightly untested. Mood: a job done, a question unasked.",
+    prompt:
+      `Evening in a tidy classroom corner. A small robot sits proudly in front of three neat, separate stacks of ` +
+      `children's paper drawings, each stack squared off. ${BLIP_SHEET}. Its eyes glow warm gold. Behind it, ` +
+      `through a window, dusk. One single drawing lies apart on the floor, unsorted, catching the light. ` +
+      `Mood: a good day's work, and one quiet unanswered question. ${STYLE}`,
+  },
+  {
+    file: "l3-shift-opens.png", lesson: "blip-l3-train-test", beat: "the-shift/0",
+    caption: "The drop goes out **today**.",
+    spec: "A small sorting line about to start, the robot at its post, morning light through high windows. Mood: real work, real stakes.",
+    prompt:
+      `A workshop-like sorting room at early morning, tall dusty windows throwing long shafts of light. A simple ` +
+      `wooden conveyor belt runs across the frame, loaded with children's paper drawings waiting to move. A small ` +
+      `robot stands at its post beside the belt, alert. ${BLIP_SHEET}. Its eyes glow warm gold. Nobody else in ` +
+      `frame yet. Mood: the moment before a real shift begins. ${STYLE}`,
+  },
+  {
+    file: "l3-tested.png", lesson: "blip-l3-train-test", beat: "done/1",
+    caption: "It aced **your** cards. What about theirs?",
+    spec: "The robot beside a chalkboard of climbing tally marks. Mood: earned progress, with a horizon.",
+    prompt:
+      `A small robot stands beside a large chalkboard covered in rows of hand-drawn tally marks and ticks that step ` +
+      `visibly upward left to right, like a score improving over a day. ${BLIP_SHEET}. Its eyes glow warm gold. ` +
+      `Warm late-afternoon light. On a desk nearby sits a second, untouched pile of drawings in a different ` +
+      `handwriting. Mood: proud, with something still coming. ${STYLE}`,
+  },
+  {
+    file: "l4-swap-day.png", lesson: "blip-l4-new-eyes", beat: "swap-day/0",
+    caption: "The drop is from the **whole town**.",
+    spec: "Two children swapping stacks of their own drawings across a desk, the robot watching. Mood: an exchange, and a test coming.",
+    prompt:
+      `Two children sit facing each other across a school desk, each sliding a stack of their own crayon drawings ` +
+      `toward the other in a swap. Their drawing styles are visibly different — one scratchy, one round and bold. ` +
+      `A small robot sits at the end of the desk watching the exchange. ${BLIP_SHEET}. Its eyes glow warm gold. ` +
+      `Soft window light. Mood: a friendly trade that is about to become a test. ${STYLE}`,
+  },
+  {
+    file: "l4-crew-ready.png", lesson: "blip-l4-new-eyes", beat: "done/1",
+    caption: "Those were **honest** mistakes.",
+    spec: "The robot sorting for a small ring of watching children. Mood: trusted by strangers, and unaware of what is coming.",
+    prompt:
+      `A small ring of children of different ages crouch in a circle watching a small robot sort a scatter of their ` +
+      `own paper drawings into three piles on the floor. ${BLIP_SHEET}. Its eyes glow warm gold. Warm indoor ` +
+      `evening light, faces lit with interest. At the very edge of frame, one drawing lies face down in shadow. ` +
+      `Mood: earned trust, with something unseen at the edge. ${STYLE}`,
+  },
+  {
+    file: "l5-overnight.png", lesson: "blip-l5-break-it", beat: "overnight/0",
+    caption: "Somebody has been at the **crates**.",
+    spec: "The crates disturbed in the night, drawings scattered and scrawled on. Mood: quiet wrongness, nobody there.",
+    prompt:
+      `Night in the same storeroom. The wooden crates have been disturbed — lids ajar, children's paper drawings ` +
+      `scattered across the floor, several with heavy biro scrawled straight through them. Cold blue moonlight from ` +
+      `a high window, one warm lamp still on in the corner. Nobody in frame. A small robot sleeps powered down on a ` +
+      `shelf, eyes dark, unaware. ${BLIP_SHEET}. Mood: something quietly wrong, discovered too late. ${STYLE}`,
+  },
+  {
+    file: "l5-repaired.png", lesson: "blip-l5-break-it", beat: "done/0",
+    caption: "You broke it. Then you **fixed** it.",
+    spec: "A child lifting one bad card out of a pile while the robot's eyes come back to steady gold. Mood: relief, and competence.",
+    prompt:
+      `A child's hands lift one scribbled-over paper drawing out of an otherwise clean stack, holding it up to the ` +
+      `light. Beside them a small robot's two round eyes shift from a flickering uncertain glow to steady warm gold. ` +
+      `${BLIP_SHEET}. Warm workshop light, calm after trouble. Mood: relief, and knowing exactly what you did. ${STYLE}`,
+  },
 ];
 
 async function exists(p: string) {
@@ -206,23 +321,34 @@ async function generate(shot: Shot) {
 
 /** Point the lesson's story beats at the finished art (scene → image). */
 function wire() {
-  const p = join(ROOT, "client", "src", "data", "projects", "blip-l1-hatch.json");
-  const lesson = JSON.parse(readFileSync(p, "utf8"));
-  let n = 0;
+  // Shots are grouped by lesson so one --wire pass covers the whole module.
+  const byLesson = new Map<string, Shot[]>();
   for (const shot of SHOTS) {
-    const [taskId, idxStr] = shot.beat.split("/");
-    const task = lesson.tasks.find((t: { id: string }) => t.id === taskId);
-    const beat = task?.theory?.beats?.[Number(idxStr)];
-    if (!beat) { console.warn(`[wire] no beat ${shot.beat}`); continue; }
-    delete beat.scene;
-    delete beat.explainer;
-    beat.image = `/tiny/blip/${shot.file}`;
-    beat.imageDescription = shot.spec;
-    beat.caption = shot.caption;
-    n++;
+    const id = shot.lesson ?? "blip-l1-hatch";
+    byLesson.set(id, [...(byLesson.get(id) ?? []), shot]);
   }
-  writeFileSync(p, JSON.stringify(lesson, null, 2) + "\n");
-  console.log(`\n[wire] ${n} story beats now use the generated art.`);
+  let total = 0;
+  for (const [lessonId, shots] of byLesson) {
+    const p = join(ROOT, "client", "src", "data", "projects", `${lessonId}.json`);
+    const lesson = JSON.parse(readFileSync(p, "utf8"));
+    let n = 0;
+    for (const shot of shots) {
+      const [taskId, idxStr] = shot.beat.split("/");
+      const task = lesson.tasks.find((t: { id: string }) => t.id === taskId);
+      const beat = task?.theory?.beats?.[Number(idxStr)];
+      if (!beat) { console.warn(`[wire] ${lessonId}: no beat ${shot.beat}`); continue; }
+      delete beat.scene;
+      delete beat.explainer;
+      beat.image = `/tiny/blip/${shot.file}`;
+      beat.imageDescription = shot.spec;
+      beat.caption = shot.caption;
+      n++;
+    }
+    writeFileSync(p, JSON.stringify(lesson, null, 2) + "\n");
+    console.log(`[wire] ${lessonId}: ${n} beat(s) now use generated art.`);
+    total += n;
+  }
+  console.log(`\n[wire] ${total} story beats wired across ${byLesson.size} lesson(s).`);
 }
 
 async function run() {
