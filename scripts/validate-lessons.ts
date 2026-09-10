@@ -157,6 +157,33 @@ function main(): number {
       }
     }
 
+    // ---- every beat needs a visual (HARD error) ----
+    // A beat with no image / scene / interaction / figure / explainer / recipe
+    // and no options is not a plain caption slide: ConceptBeats.tsx:558 falls
+    // through to a 96px floating DRAGON with the caption underneath. It is an
+    // on-brand placeholder for an unfinished beat, and it validates, typechecks
+    // and builds clean — so nothing caught it until somebody looked at the
+    // slide. Twenty-seven of them nearly shipped inside Module 7.
+    {
+      const bare: string[] = [];
+      for (const task of project.tasks) {
+        const beats = task.theory?.beats ?? [];
+        beats.forEach((beat: Record<string, unknown>, i: number) => {
+          const hasVisual =
+            beat.image || beat.scene || beat.interaction || beat.figure ||
+            beat.explainer || beat.recipe || beat.options;
+          if (!hasVisual) bare.push(`${task.id}.beats.${i}`);
+        });
+      }
+      if (bare.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED(`${bare.length} beat(s) with no visual`)}`);
+        console.log(`    ${RED("•")} renders the 🐲 placeholder: ${bare.join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
     // ---- soft warnings (do not fail the build) ----
     const warnings: string[] = [];
     if (project.id !== slug) {

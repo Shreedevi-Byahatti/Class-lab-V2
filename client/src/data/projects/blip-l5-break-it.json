@@ -52,10 +52,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-junk",
             "caption": "It has no idea anything is **wrong**.",
             "say": "Here is the horrible part. Your Blip does not know. It will sort all day, confidently, getting things wrong, and never once tell you something is off.",
-            "teacherNote": "Confidence without correctness. Lesson 7 is built entirely on this."
+            "teacherNote": "Confidence without correctness. Lesson 7 is built entirely on this.",
+            "explainer": {
+              "term": "It will not warn you 🤐",
+              "text": "Your Blip has no idea anything is wrong. It will sort all day, confidently, getting it wrong.",
+              "points": [
+                "There is no alarm, no warning light, no refusing to answer.",
+                "Checking is your job. It always will be."
+              ]
+            }
           }
         ]
       }
@@ -88,10 +95,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-manual",
             "caption": "Same hunt as **Debug It**. New place to look.",
             "say": "You have done this before. In Module 3 you found bugs by re-reading the lines you typed. There are no lines here. So you re-read the cards you fed. Same hunt, different place.",
-            "teacherNote": "This callback is the single most useful sentence in the lesson for this cohort."
+            "teacherNote": "This callback is the single most useful sentence in the lesson for this cohort.",
+            "explainer": {
+              "term": "Same hunt as Debug It 🐛",
+              "text": "In Module 3 you found bugs by re-reading the lines you typed.",
+              "points": [
+                "There are no lines here, so you re-read the cards you fed.",
+                "Same hunt. New place to look."
+              ]
+            }
           }
         ]
       }
@@ -168,10 +182,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Every mistake is the **same** mistake.",
             "say": "Run the tray. Every robot comes out as a rocket. The donuts are fine. The rockets are fine. Only the one pair moves, and it moves exactly the way the poison said it would.",
-            "teacherNote": "Have a child read the pattern aloud before you name it. The pattern is the evidence."
+            "teacherNote": "Have a child read the pattern aloud before you name it. The pattern is the evidence.",
+            "explainer": {
+              "term": "The errors match the poison 🎯",
+              "text": "Three robots filed as rockets. Every robot on the tray comes out as a rocket.",
+              "points": [
+                "The donuts are fine. The rockets are fine. Only the one pair moves.",
+                "That pattern is not a coincidence. It is the evidence."
+              ]
+            }
           }
         ]
       }
@@ -302,10 +323,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-junk",
             "caption": "Scribbled over, and still **teaching**.",
             "say": "These are not wrong names. They are ruined drawings, biro straight through them, and they are sitting in your buckets. Your Blip cannot tell ruined from real. It learns from them just the same.",
-            "teacherNote": "It does not judge. It matches. Keep saying it."
+            "teacherNote": "It does not judge. It matches. Keep saying it.",
+            "explainer": {
+              "term": "Ruined ink teaches too 🖊️",
+              "text": "These are not wrong names. They are good drawings with biro scrawled through them.",
+              "points": [
+                "Your Blip cannot tell ruined from real. It learns from both the same.",
+                "Whatever bucket junk lands in, that bucket learns something that is not there."
+              ]
+            }
           }
         ]
       }
@@ -539,10 +567,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-junk",
             "caption": "The worst ones **almost** belong.",
             "say": "Obvious junk is easy. The dangerous cards are the ones that nearly fit, because nobody notices them and they quietly bend the line between two kinds.",
-            "teacherNote": "This is exactly why Lesson 8's confusion grid exists. Foreshadow it."
+            "teacherNote": "This is exactly why Lesson 8's confusion grid exists. Foreshadow it.",
+            "explainer": {
+              "term": "The worst ones almost belong 🫥",
+              "text": "Obvious junk is easy to spot. A card that nearly fits is not.",
+              "points": [
+                "Nobody notices it, and it quietly bends the line between two kinds.",
+                "This is why Lesson 8 builds a map of every mistake it has ever made."
+              ]
+            }
           }
         ]
       }
@@ -786,10 +821,17 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "blip-loop",
             "caption": "Bad cards in. **Bad answers** out.",
             "say": "Nobody touched your Blip today. They touched its cards, and that was enough to break it completely. And every single mistake it made pointed straight back at the card that caused it.",
-            "teacherNote": "Screens off."
+            "teacherNote": "Screens off.",
+            "explainer": {
+              "term": "Bad cards in. Bad answers out. 🗑️",
+              "text": "Nobody touched your Blip today. They touched its food.",
+              "points": [
+                "Change nothing but the data and you can break it completely.",
+                "Every mistake it made pointed straight back at the card that caused it."
+              ]
+            }
           },
           {
             "type": "concept",
@@ -828,10 +870,17 @@
           },
           {
             "type": "cliffhanger",
-            "scene": "blip-next-crates",
             "caption": "Next: nobody did anything **wrong**.",
             "say": "Today somebody was trying to break it. Next time, everybody does everything right, is perfectly fair, and it still treats one kind worse than the others.",
-            "teacherNote": "Lesson 6, the unfair machine, and nobody is the villain."
+            "teacherNote": "Lesson 6, the unfair machine, and nobody is the villain.",
+            "explainer": {
+              "term": "Next: nobody does anything wrong 😨",
+              "text": "Today somebody was trying to break it. That is the easy case.",
+              "points": [
+                "Next time everybody is careful, everybody is fair, and it is still unfair.",
+                "Nobody will be the villain. That is what makes it hard."
+              ]
+            }
           }
         ]
       }

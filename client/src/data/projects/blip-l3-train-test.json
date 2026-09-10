@@ -52,10 +52,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-no-slot",
             "caption": "You **cannot** look inside.",
             "say": "You cannot open its head and read the rule. There is no rule to read. The only thing you can do is give it cards it has never seen, and count.",
-            "teacherNote": "Callback to yesterday: the rule is hidden, and it stays hidden forever."
+            "teacherNote": "Callback to yesterday: the rule is hidden, and it stays hidden forever.",
+            "explainer": {
+              "term": "You cannot look inside 🔒",
+              "text": "There is no rule written down anywhere, so there is nothing to read.",
+              "points": [
+                "The only way in is from the outside: give it new cards and count.",
+                "That counting has a name, and you are about to do it by hand first."
+              ]
+            }
           }
         ]
       }
@@ -88,17 +95,31 @@
           },
           {
             "type": "concept",
-            "scene": "blip-manual",
             "caption": "That fraction is called **accuracy**.",
             "say": "What you just wrote has a name. Right out of total. Grown-ups call it accuracy. You have been doing it since your first spelling test.",
-            "teacherNote": "Name it after they wrote it. Never before."
+            "teacherNote": "Name it after they wrote it. Never before.",
+            "explainer": {
+              "term": "That has a name: ACCURACY 🎯",
+              "text": "How many it got right, out of how many you tried.",
+              "points": [
+                "Seven out of ten. Nine out of twelve. Always a fraction of the tray.",
+                "You have been doing this since your first spelling test."
+              ]
+            }
           },
           {
             "type": "concept",
-            "scene": "blip-loop",
             "caption": "The cards must be **new**.",
             "say": "One rule, and it matters more than anything else today. The test cards have to be ones they never saw while learning. Testing someone on the exact questions you taught them proves nothing at all.",
-            "teacherNote": "Ask why. Someone will say they could just remember. That is the right answer and it is Lesson 4's whole lesson."
+            "teacherNote": "Ask why. Someone will say they could just remember. That is the right answer and it is Lesson 4's whole lesson.",
+            "explainer": {
+              "term": "The cards must be NEW 🆕",
+              "text": "Testing on the cards it learned from measures memory, not learning.",
+              "points": [
+                "A card that went into a bucket can never test anything again.",
+                "This one rule decides whether a score means anything at all."
+              ]
+            }
           }
         ]
       }
@@ -171,10 +192,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Twelve cards it has **never seen**.",
             "say": "The tray is twelve drawings from the drop. None of them are in your buckets. That is what makes the score mean something.",
-            "teacherNote": "If a child asks whether they can put tray cards in their bucket, that is a brilliant question, and Lesson 4 answers it."
+            "teacherNote": "If a child asks whether they can put tray cards in their bucket, that is a brilliant question, and Lesson 4 answers it.",
+            "explainer": {
+              "term": "Twelve it has never seen 🧪",
+              "text": "None of the tray cards are in your buckets. That is what makes the number honest.",
+              "points": [
+                "A high score on familiar cards proves nothing.",
+                "A low score on new cards tells you exactly where to work."
+              ]
+            }
           }
         ]
       }
@@ -602,10 +630,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-loop",
             "caption": "Round and round until it is **good**.",
             "say": "Train, test, read the misses, feed those, train again. Keep going until the number stops climbing. Then send it to work.",
-            "teacherNote": "Have them count their loops. Three is normal, one is not enough."
+            "teacherNote": "Have them count their loops. Three is normal, one is not enough.",
+            "explainer": {
+              "term": "Round and round ♻️",
+              "text": "Train, test, read the misses, feed those, train again.",
+              "points": [
+                "Each loop should teach you something, or you are guessing.",
+                "Stop when the number stops climbing, not at the first pass."
+              ]
+            }
           }
         ]
       }
@@ -786,17 +821,31 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "blip-loop",
             "caption": "Train. Test. Read. **Fix.** Again.",
             "say": "You did the loop five times today. Train it, test it on cards it has never seen, read which ones failed, feed those, go again.",
-            "teacherNote": "Screens off for this one."
+            "teacherNote": "Screens off for this one.",
+            "explainer": {
+              "term": "Train. Test. Read. Fix. ♻️",
+              "text": "You ran that loop five times today.",
+              "points": [
+                "The score says HOW MUCH is wrong. The cards say WHAT.",
+                "A stuck score is a data problem, not a quantity problem."
+              ]
+            }
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Every app you use was **scored** like this.",
             "say": "The app that guesses your next word, the one that spots a face in a photo, every one of them was put through this exact loop by someone, over and over, until the number was good enough to ship.",
-            "teacherNote": "Their pocket, not a laboratory."
+            "teacherNote": "Their pocket, not a laboratory.",
+            "explainer": {
+              "term": "Everything was scored like this 📱",
+              "text": "The app that guesses your next word. The one that finds a face in a photo.",
+              "points": [
+                "Somebody ran this exact loop, over and over, until it was good enough.",
+                "Nobody could see it learning either. They tested it, same as you."
+              ]
+            }
           }
         ]
       }
@@ -821,10 +870,17 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "You made the number move **on purpose**.",
             "say": "Not by luck, and not by feeding it everything. You found what was failing and fed exactly that.",
-            "teacherNote": "Badge: Tester."
+            "teacherNote": "Badge: Tester.",
+            "explainer": {
+              "term": "On purpose, not by luck 🎯",
+              "text": "You found the class that was failing and fed exactly that.",
+              "points": [
+                "Feeding everything would have worked too, eventually, and taught you nothing.",
+                "Tomorrow: it aced YOUR cards. Whose cards has it never seen?"
+              ]
+            }
           },
           {
             "type": "cliffhanger",

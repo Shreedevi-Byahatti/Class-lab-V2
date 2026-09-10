@@ -52,10 +52,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Your Blip has only ever seen **your** hand.",
             "say": "Think about what your Blip has actually seen. Your rockets. Your robots. Your donuts. It has never once seen anybody else's.",
-            "teacherNote": "Let the worry build. The next step cashes it in."
+            "teacherNote": "Let the worry build. The next step cashes it in.",
+            "explainer": {
+              "term": "One hand 🖐️",
+              "text": "Your rockets. Your robots. Your donuts. That is all it has ever seen.",
+              "points": [
+                "Every test you have run came out of your own crate.",
+                "The drop is drawn by hundreds of kids, and none of them draw like you."
+              ]
+            }
           }
         ]
       }
@@ -88,10 +95,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-manual",
             "caption": "You know what a rocket **is**, not what one **looks like**.",
             "say": "You did that in seconds because you know what a rocket is, not just what your rockets look like. Grown-ups call that generalising. Around here we call it new eyes.",
-            "teacherNote": "Their word, in their language. Generalise is a bonus, new eyes is the working name."
+            "teacherNote": "Their word, in their language. Generalise is a bonus, new eyes is the working name.",
+            "explainer": {
+              "term": "That has a name: NEW EYES 👀",
+              "text": "You sorted a stranger's drawings in seconds, having never seen one before.",
+              "points": [
+                "You know what a rocket IS, not just what your rockets look like.",
+                "Grown-ups call it generalising. Doing it is the hard part for a machine."
+              ]
+            }
           }
         ]
       }
@@ -579,10 +593,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Full marks can be **bad** news.",
             "say": "From now on, when a machine scores perfectly, your first question is not how clever is it. It is: what did you test it on?",
-            "teacherNote": "Give them the question in those words. They will use it for years."
+            "teacherNote": "Give them the question in those words. They will use it for years.",
+            "explainer": {
+              "term": "Full marks, bad news ⚠️",
+              "text": "Ten copies of one drawing scores perfectly on its own tray and falls apart on anyone else's.",
+              "points": [
+                "A perfect self-score is the symptom, not the prize.",
+                "From now on: when a machine scores perfectly, ask what it was tested on."
+              ]
+            }
           }
         ]
       }
@@ -826,10 +847,17 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "blip-loop",
             "caption": "Remembering is **not** learning.",
             "say": "A Blip that scores full marks on cards it has already seen has remembered them. A Blip that does well on drawings from strangers has learned something. Only one of those is worth having.",
-            "teacherNote": "Screens off."
+            "teacherNote": "Screens off.",
+            "explainer": {
+              "term": "Remembering is not learning 🧠",
+              "text": "One of those is worth having. The other just looks like it.",
+              "points": [
+                "Full marks on cards it has seen = memory.",
+                "Good marks on drawings by strangers = it learned the idea."
+              ]
+            }
           },
           {
             "type": "concept",
@@ -861,10 +889,17 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "It works for **strangers** now.",
             "say": "This morning it worked for one person. Now it works for people it has never met.",
-            "teacherNote": "Badge: Explorer."
+            "teacherNote": "Badge: Explorer.",
+            "explainer": {
+              "term": "Good enough to give away 🎁",
+              "text": "This morning it worked for one person. Now it works for people it has never met.",
+              "points": [
+                "That is a different, better thing than what you had at breakfast.",
+                "Today's mistakes were accidents. Tomorrow somebody is trying."
+              ]
+            }
           },
           {
             "type": "cliffhanger",

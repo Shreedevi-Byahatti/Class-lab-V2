@@ -52,10 +52,17 @@
           },
           {
             "type": "story",
-            "scene": "blip-wake",
             "caption": "It knows stars and hearts. **Nothing else.**",
             "say": "Your Blip is good at stars and hearts now. Ask it about a rocket and it has nothing. It has never seen one. Not one single example.",
-            "teacherNote": "Ask: whose job is it to teach it? There is no answer except theirs. That is the whole lesson."
+            "teacherNote": "Ask: whose job is it to teach it? There is no answer except theirs. That is the whole lesson.",
+            "explainer": {
+              "term": "It knows two things 🃏",
+              "text": "Stars and hearts. That is the whole of what your Blip knows.",
+              "points": [
+                "Rockets, robots and donuts mean nothing to it yet.",
+                "Nobody is coming to teach it. That job is yours."
+              ]
+            }
           }
         ]
       }
@@ -88,17 +95,31 @@
           },
           {
             "type": "unplugged",
-            "scene": "blip-blorp",
             "caption": "Some drawings are **troublemakers**.",
             "say": "Now here is a hard one. Someone drew a rocket with a square body and two little arms. Is it a rocket or a robot? Argue about it. Then pick a pile and stick to it.",
-            "teacherNote": "This is the beat that matters. Hard examples are not mistakes, they are the examples that teach the most. Whatever the table decides, the decision has to be consistent."
+            "teacherNote": "This is the beat that matters. Hard examples are not mistakes, they are the examples that teach the most. Whatever the table decides, the decision has to be consistent.",
+            "explainer": {
+              "term": "Hard examples 🤨",
+              "text": "A rocket with a square body and two little arms. Rocket, or robot?",
+              "points": [
+                "There is no right answer. There is only the answer you pick.",
+                "Pick one and stick to it. Changing your mind halfway teaches nonsense."
+              ]
+            }
           },
           {
             "type": "concept",
-            "scene": "blip-manual",
             "caption": "A pile with a name is a **dataset**.",
             "say": "What you just built has a name. Examples, sorted into piles, with a name on every pile. Grown-ups call that a dataset. You have made collections in Python before. This is one, where every item carries a label.",
-            "teacherNote": "Name it AFTER they built it, never before. They already own the idea from Python collections, this is a bridge and not a new thing."
+            "teacherNote": "Name it AFTER they built it, never before. They already own the idea from Python collections, this is a bridge and not a new thing.",
+            "explainer": {
+              "term": "That has a name: a DATASET 🗂️",
+              "text": "Examples, sorted into piles, with a name on every pile.",
+              "points": [
+                "The picture is the example. The pile is the label.",
+                "You have made collections in Python. This is one where every item carries a name."
+              ]
+            }
           }
         ]
       }
@@ -172,10 +193,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-loop",
             "caption": "Every example wears a **label**.",
             "say": "When you drop a card in the Rockets bucket you are doing two things at once. You are giving it an example, and you are telling it what that example is called. The picture is the example. The bucket is the label.",
-            "teacherNote": "Picture plus name. Say it in those words and point at both. This is the sentence step 8 will pay off."
+            "teacherNote": "Picture plus name. Say it in those words and point at both. This is the sentence step 8 will pay off.",
+            "explainer": {
+              "term": "Two things at once 🏷️",
+              "text": "Dropping a card in a bucket gives it an example AND tells it what that example is called.",
+              "points": [
+                "Picture plus name. Never one without the other.",
+                "Put the picture in the wrong bucket and you have taught it a lie."
+              ]
+            }
           }
         ]
       }
@@ -548,10 +576,17 @@
           },
           {
             "type": "concept",
-            "scene": "blip-eye",
             "caption": "Read the mistakes. They **point** at the bucket.",
             "say": "Run the tray and look at what goes wrong. Robots coming out as rockets. That tells you where to search: something robot-shaped is sitting in the rocket bucket.",
-            "teacherNote": "Do not let them delete their way to a pass. The gate wants the junk out, the third star wants nothing else out."
+            "teacherNote": "Do not let them delete their way to a pass. The gate wants the junk out, the third star wants nothing else out.",
+            "explainer": {
+              "term": "Read the mistakes 🔍",
+              "text": "Robots coming out as rockets means something robot-shaped sits in the rocket bucket.",
+              "points": [
+                "The errors name the bucket. Start there, not everywhere.",
+                "Same hunt as Debug It. In Python you re-read your lines; here you re-read your cards."
+              ]
+            }
           }
         ]
       }
@@ -795,10 +830,17 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "blip-loop",
             "caption": "Examples in. **Names** on. Rule out.",
             "say": "Three buckets. Eight or more in each. A name on every single one. That set is now the most valuable thing you own, because everything your Blip can do comes out of it.",
-            "teacherNote": "Have them say the loop back without looking at the screen."
+            "teacherNote": "Have them say the loop back without looking at the screen.",
+            "explainer": {
+              "term": "Examples in. Names on. Rule out. ♻️",
+              "text": "Three buckets, eight or more in each, a name on every single one.",
+              "points": [
+                "Everything your Blip can do comes out of that set.",
+                "You never typed a rule. You chose examples."
+              ]
+            }
           },
           {
             "type": "concept",
@@ -830,10 +872,17 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "You built its whole **world**.",
             "say": "Everything your Blip knows about rockets, robots and donuts, you put there. All of it.",
-            "teacherNote": "Badge: Collector."
+            "teacherNote": "Badge: Collector.",
+            "explainer": {
+              "term": "You built its whole world 🌍",
+              "text": "Every rocket, robot and donut it knows, you put there.",
+              "points": [
+                "Nobody handed you the set. You made it.",
+                "Tomorrow you find out whether it actually learned any of it."
+              ]
+            }
           },
           {
             "type": "cliffhanger",

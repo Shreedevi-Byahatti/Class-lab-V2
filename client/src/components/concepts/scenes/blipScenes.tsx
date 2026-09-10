@@ -30,6 +30,69 @@ import { BeatCaptionContext } from "./tinyScenes";
  * three different robots.
  */
 
+/**
+ * PER-LESSON FLAVOUR. These scenes are shared across the module, and shared
+ * used to mean "shows Lesson 1's things". L2-L5 were drawing ⭐ Stars and
+ * 💛 Hearts on lessons about rockets, robots and donuts, captioning a page of
+ * the manual with L1's law, and lighting "THE EYE" on Lesson 5 — the picture
+ * contradicting the sentence under it. Every scene that draws a class card, a
+ * manual page or a badge now reads its lesson instead, off the projectId the
+ * beat renderer already passes in (ConceptBeats.tsx:555).
+ *
+ * A lesson missing here falls back to L1, which is how it behaved before.
+ */
+type Flavour = {
+  /** the class cards this lesson's bench actually holds */
+  cards: string[];
+  /** two buckets for the mislabel/junk scene: [label, glyph] */
+  buckets: [string, string][];
+  /** the Hatch Manual page this lesson opens */
+  manual: { title: string; sub: string };
+  /** what the Blip gains, for the badge scene */
+  socket: { glyph: string; label: string };
+  /** the tray score the loop diagram shows */
+  trayOf: number;
+};
+const L1_FLAVOUR: Flavour = {
+  cards: ["⭐", "💛", "⭐"],
+  buckets: [["⭐ Stars", "⭐"], ["💛 Hearts", "💛"]],
+  manual: { title: "FEED IT\nEXAMPLES.", sub: "It eats nothing else." },
+  socket: { glyph: "👁️", label: "THE EYE · LIT" },
+  trayOf: 6,
+};
+const FLAVOUR: Record<string, Flavour> = {
+  "blip-l1-hatch": L1_FLAVOUR,
+  "blip-l2-feed-it": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "A COLLECTION\nWITH NAMES.", sub: "That is a dataset." },
+    socket: { glyph: "🗂️", label: "THE SET · BUILT" },
+    trayOf: 9,
+  },
+  "blip-l3-train-test": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "NEVER TRUST\nA BRIGHT GUESS.", sub: "Test it, then believe it." },
+    socket: { glyph: "🎯", label: "THE SCORE · READ" },
+    trayOf: 12,
+  },
+  "blip-l4-new-eyes": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "NEW EYES\nTELL THE TRUTH.", sub: "Your own tray flatters you." },
+    socket: { glyph: "👀", label: "NEW EYES · PASSED" },
+    trayOf: 12,
+  },
+  "blip-l5-break-it": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "TO GUARD IT,\nBREAK IT YOURSELF.", sub: "Then you will know the signs." },
+    socket: { glyph: "🛡️", label: "THE GUARD · SET" },
+    trayOf: 9,
+  },
+};
+const flavourOf = (projectId?: string): Flavour => FLAVOUR[projectId ?? ""] ?? L1_FLAVOUR;
+
 /** STORY beats only — the tinted cabinet is the place. Never wrap a teach
  *  scene in this; use <Teach> below. */
 const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = "#f3f0fb" }) => (
@@ -204,7 +267,10 @@ const BlipWake = () => (
 /* ── 3 · the Hatch Manual, page one (TEACH — the module's law) ──────────── */
 // The page is the object, so it gets a spine, a leaf behind it and a page
 // number rather than a border: a real thing on the desk, not a bordered box.
-const BlipManual = () => (
+const BlipManual: React.FC<{ projectId?: string }> = ({ projectId }) => {
+  const f = flavourOf(projectId);
+  const page = Math.max(1, ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"].indexOf(projectId ?? "") + 1);
+  return (
   <Teach>
     <Head fallback="Page one: **feed it examples**." />
     <div style={{ position: "relative" }}>
@@ -217,25 +283,28 @@ const BlipManual = () => (
         <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: ".16em", color: "#b08b3a" }}>THE HATCH MANUAL</div>
         <div style={{ height: 1, background: "#eadfc2", margin: "7px 0 10px" }} />
         <div style={{ fontSize: 18, fontWeight: 900, color: "#5a4514", lineHeight: 1.22, letterSpacing: "-.01em" }}>
-          FEED IT<br />EXAMPLES.
+          {f.manual.title.split("\n").map((l, i) => <React.Fragment key={i}>{i ? <br /> : null}{l}</React.Fragment>)}
         </div>
-        <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 800, color: "#8a6a2f" }}>It eats nothing else.</div>
+        <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 800, color: "#8a6a2f" }}>{f.manual.sub}</div>
         {[0, 1, 2].map((i) => <div key={i} aria-hidden style={{ height: 1, background: "#f2e9d4", marginTop: i ? 8 : 13 }} />)}
-        <div style={{ position: "absolute", bottom: 5, right: 11, fontSize: 9, fontWeight: 800, color: "#cdbb8e" }}>1</div>
+        <div style={{ position: "absolute", bottom: 5, right: 11, fontSize: 9, fontWeight: 800, color: "#cdbb8e" }}>{page}</div>
       </div>
     </div>
-    <Line>You cannot tell your Blip a rule. Every single thing it will ever know, you have to show it.</Line>
+    <Line>One page of the manual per lesson. This is the law you are working under today.</Line>
   </Teach>
-);
+  );
+};
 
 /* ── 4 · teach Blorp with cards, no words ──────────────────────────────── */
-const BlipBlorp = () => (
+const BlipBlorp: React.FC<{ projectId?: string }> = ({ projectId }) => {
+  const [a, b] = flavourOf(projectId).buckets;
+  return (
   <Frame bg="#e7f3ec">
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
       <div style={{ fontSize: 42 }}>🧒</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <div style={{ display: "flex", gap: 5 }}><Card glyph="⭐" size={34} tilt={-4} /><Card glyph="⭐" size={34} tilt={3} /></div>
-        <div style={{ display: "flex", gap: 5 }}><Card glyph="💛" size={34} tilt={2} /><Card glyph="💛" size={34} tilt={-3} /></div>
+        <div style={{ display: "flex", gap: 5 }}><Card glyph={a[1]} size={34} tilt={-4} /><Card glyph={a[1]} size={34} tilt={3} /></div>
+        <div style={{ display: "flex", gap: 5 }}><Card glyph={b[1]} size={34} tilt={2} /><Card glyph={b[1]} size={34} tilt={-3} /></div>
       </div>
       <div style={{ fontSize: 42 }}>👽</div>
     </div>
@@ -244,7 +313,8 @@ const BlipBlorp = () => (
     </div>
     <Cap color="#2f6b4a">Show the cards. Never say the rule.</Cap>
   </Frame>
-);
+  );
+};
 
 /* ── 5 · a program has a rule slot, a Blip does not (TEACH) ─────────────── */
 // The left half is PYTHON, not blocks. By class 66 this child has finished
@@ -286,32 +356,36 @@ const BlipNoSlot = () => (
 /* ── 6 · the junk card hiding in a bucket (TEACH) ───────────────────────── */
 // Both buckets, drawn as the bench draws them, so the child can see the hunt
 // they are about to do rather than a picture of the answer.
-const BlipJunk = () => (
+const BlipJunk: React.FC<{ projectId?: string }> = ({ projectId }) => {
+  const f = flavourOf(projectId);
+  const [[aLabel, aGlyph], [bLabel, bGlyph]] = f.buckets;
+  return (
   <Teach>
     <Head fallback="One card does **not** belong here." />
     <div className="flex items-start gap-3">
-      <Bucket label="⭐ Stars" cards={[{ glyph: "⭐" }, { glyph: "⭐" }, { glyph: "💛", bad: true }, { glyph: "⭐" }]} />
-      <Bucket label="💛 Hearts" cards={[{ glyph: "💛" }, { glyph: "💛" }, { glyph: "💛" }]} dim />
+      <Bucket label={aLabel} cards={[{ glyph: aGlyph }, { glyph: aGlyph }, { glyph: bGlyph, bad: true }, { glyph: aGlyph }]} />
+      <Bucket label={bLabel} cards={[{ glyph: bGlyph }, { glyph: bGlyph }, { glyph: bGlyph }]} dim />
     </div>
     <Line>Your Blip keeps missing the same tray card. Read the miss, then hunt the buckets for the card in the wrong home.</Line>
     <style>{"@keyframes blip-wobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}"}</style>
   </Teach>
-);
+  );
+};
 
 /* ── 7 · feed → train → test, the loop the module runs on (TEACH) ───────── */
 // Not three generic icons: the crate, the TRAIN lever and the test tray, each
 // lifted from the bench (crate #fff8ec/#ecd9b0, lever #8839ef→#FF2D87, tray
 // #faf8ff — TrainerStage.tsx:468, :500, :583), so the recap names things the
 // child physically tapped ten minutes ago.
-const BlipLoop = () => (
+const BlipLoop: React.FC<{ projectId?: string }> = ({ projectId }) => {
+  const f = flavourOf(projectId);
+  return (
   <Teach>
     <Head fallback="Feed, **train**, test. That is training." />
     <div className="flex items-center gap-2.5">
       <Stage label="feed">
         <div className="rounded-xl px-2.5 py-2 flex gap-1.5" style={{ background: "#fff8ec", border: "1.5px dashed #ecd9b0" }}>
-          <Card glyph="⭐" size={30} ring="#ecd9b0" />
-          <Card glyph="💛" size={30} ring="#ecd9b0" />
-          <Card glyph="⭐" size={30} ring="#ecd9b0" />
+          {f.cards.map((g, i) => <Card key={i} glyph={g} size={30} ring="#ecd9b0" />)}
         </div>
       </Stage>
       <Arrow />
@@ -323,23 +397,26 @@ const BlipLoop = () => (
         <div className="rounded-xl px-2.5 py-2 flex items-center gap-2" style={{ background: "#faf8ff", border: "1.5px solid #eee9f8" }}>
           <Card glyph="✅" size={30} ring="#7fd292" />
           <Card glyph="✅" size={30} ring="#7fd292" />
-          <span style={{ fontSize: 15, fontWeight: 900, color: "#38324f" }}>6<span style={{ fontSize: 11, color: "#9b93b5" }}>/6</span></span>
+          <span style={{ fontSize: 15, fontWeight: 900, color: "#38324f" }}>{f.trayOf}<span style={{ fontSize: 11, color: "#9b93b5" }}>/{f.trayOf}</span></span>
         </div>
       </Stage>
     </div>
     <div style={{ fontSize: 11.5, fontWeight: 800, color: "#8839ef" }}>↻ again, and again</div>
-    <Line>One card flops. About eight good ones work. Running the tray is the only way to see what it actually learned.</Line>
+    <Line>Running the tray is the only way to see what it actually learned.</Line>
     <style>{"@keyframes blip-lever{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}"}</style>
   </Teach>
-);
+  );
+};
 
 /* ── 8 · the Eye lights: one of four sockets ───────────────────────────── */
-const BlipEye = () => (
+const BlipEye: React.FC<{ projectId?: string }> = ({ projectId }) => {
+  const f = flavourOf(projectId);
+  return (
   <Frame bg="#efe9fb">
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <BlipHead size={104} eyes="happy" />
       <div style={{ display: "flex", gap: 9, alignItems: "center" }}>
-        {["👁️", "", "", ""].map((g, i) => (
+        {[f.socket.glyph, "", "", ""].map((g, i) => (
           <div key={i} style={{
             width: 34, height: 34, borderRadius: 999,
             background: i === 0 ? "#fff3cf" : "#ddd4f0",
@@ -350,12 +427,13 @@ const BlipEye = () => (
           }}>{g}</div>
         ))}
       </div>
-      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".14em", color: "#9b93b5" }}>THE EYE · LIT</div>
+      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".14em", color: "#9b93b5" }}>{f.socket.label}</div>
     </div>
     <Cap>One socket lit today: the Eye.</Cap>
     <style>{"@keyframes blip-socket{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}"}</style>
   </Frame>
-);
+  );
+};
 
 /* ── 9 · three crates coming (the next lesson) ─────────────────────────── */
 const BlipNextCrates = () => (
@@ -373,7 +451,9 @@ const BlipNextCrates = () => (
   </Frame>
 );
 
-export const BLIP_SCENES: Record<string, React.ComponentType> = {
+// Typed WITH projectId: the renderer passes it (ConceptBeats.tsx:555) and the
+// shared scenes need it to draw the right lesson.
+export const BLIP_SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
   "blip-crate": BlipCrate,
   "blip-wake": BlipWake,
   "blip-manual": BlipManual,
