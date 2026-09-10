@@ -1334,6 +1334,12 @@ export function ProjectWorkspacePage() {
        * ideas its entire second half exists to teach. */
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
     }
+    /* quietWin steps: the board's own held celebration (stamp, sweep, coach
+     * cheer) IS the payoff — no full-screen splash. The step is already marked
+     * complete above, so the rail's Next button arms and advances. Keeps the
+     * splash special for a lesson's finale board instead of firing the same
+     * modal after every mid-lesson win. */
+    if ((winTask as { quietWin?: boolean } | undefined)?.quietWin) return;
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete, unlockConcepts]);
 

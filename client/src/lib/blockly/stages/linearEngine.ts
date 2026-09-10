@@ -67,13 +67,13 @@ export const yAt = (l: Line, x: number) => l.m * x + l.b;
  * has no triangles (whole-line comparisons), so y may compress to fit falling
  * lines; x keeps the same scale so the plot never changes width. */
 
-export type Window = { x0: number; x1: number; y0: number; y1: number; xScale: number; yScale: number };
+export type Window = { x0: number; x1: number; y0: number; y1: number; xScale: number; yScale: number; xPad?: number };
 
 export const TRIANGLE_WINDOW: Window = { x0: 0, x1: 12, y0: 8, y1: 34, xScale: 21, yScale: 21 };
 /* Round 3 compares steepness (ghost against live), so it stays EQUAL-AXIS too:
  * a smaller px-per-unit zooms out without changing any angle. y dips just far
  * enough below zero for a falling line to read as falling. */
-export const CONTROL_WINDOW: Window = { x0: 0, x1: 12, y0: -6, y1: 36, xScale: 13, yScale: 13 };
+export const CONTROL_WINDOW: Window = { x0: 0, x1: 12, y0: -6, y1: 36, xScale: 13, yScale: 13, xPad: 36 };
 /* The rate scene shows no triangle, and the fee toggle's whole point is the
  * line landing on y = 0 — so its window starts at 0 and compresses y alone. */
 export const RATE_WINDOW: Window = { x0: 0, x1: 12, y0: 0, y1: 34, xScale: 21, yScale: 546 / 34 };
@@ -82,7 +82,9 @@ export const RATE_WINDOW: Window = { x0: 0, x1: 12, y0: 0, y1: 34, xScale: 21, y
 export const PLOT = { left: 130, bottom: 652 } as const;
 
 export const toPx = (w: Window, x: number, y: number) => ({
-  x: PLOT.left + (x - w.x0) * w.xScale,
+  /* xPad centres a narrow equal-axis plot in the panel instead of leaving a
+     40% blank gutter on the right (the CONTROL window is 13px/unit) */
+  x: PLOT.left + (w.xPad ?? 0) + (x - w.x0) * w.xScale,
   y: PLOT.bottom - (y - w.y0) * w.yScale,
 });
 
