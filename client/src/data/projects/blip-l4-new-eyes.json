@@ -256,13 +256,12 @@
             "emoji": "🍩"
           }
         ],
-        "crate": "blip-l2-crate",
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-crew",
         "k": 1,
         "allowDraw": false,
         "gates": {
-          "trayMin": 9,
+          "trayMin": 8,
           "readWall": true,
           "star3": {
             "wallFirstTry": true
@@ -342,7 +341,7 @@
         "allowDraw": true,
         "gates": {
           "drawnPerClass": 2,
-          "trayMin": 9,
+          "trayMin": 8,
           "beforeAfter": true,
           "star3": {
             "keepScore": true
@@ -411,17 +410,17 @@
             "emoji": "🍩"
           }
         ],
-        "crate": "blip-l2-crate",
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-crew",
         "k": 1,
         "allowDraw": false,
         "gates": {
-          "trayMin": 10,
+          "trayMin": 8,
           "star3": {
-            "trayMin": 11
+            "trayMin": 9
           }
-        }
+        },
+        "carryDrawings": true
       },
       "theory": {
         "title": "Both Trays",
@@ -588,10 +587,7 @@
         "allowDraw": false,
         "gates": {
           "trayMin": 8,
-          "beforeAfter": true,
-          "star3": {
-            "trayMin": 10
-          }
+          "beforeAfter": true
         }
       },
       "theory": {

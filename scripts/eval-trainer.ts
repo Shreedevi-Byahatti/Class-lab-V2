@@ -6,6 +6,7 @@
  *
  * FAIL = an authored set-piece does not teach what its lesson claims.
  */
+import { readFileSync } from "node:fs";
 import { classify, makeExample, scoreTray, type Example } from "../client/src/lib/trainer/engine";
 import { PACKS, packExample } from "../client/src/lib/trainer/packs";
 import { rasterize, vary } from "../client/src/lib/trainer/raster";
@@ -225,6 +226,89 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   const clean = scoreTray(ex3("blip-l5-junk").filter((e) => e.tag !== "junk"), C3, tr3("blip-l5-tray"), K1);
   check("L5 junk costs a card, removing it restores", dirty.right < clean.right && clean.right === clean.total,
     `junked ${dirty.right}/${dirty.total} -> cleaned ${clean.right}/${clean.total}`);
+}
+
+/* ══ STEP GATES: can a child actually finish? ══════════════════════════════
+ * Everything above proves a PACK teaches its idea. None of it opens a lesson,
+ * so none of it could see that four steps had gates no play could satisfy —
+ * two of them unwinnable by ANY input, and all four green through typecheck,
+ * validate:lessons and eval:trainer.
+ *
+ * This reconstructs each trainer step's start state the way TrainerStage does
+ * (seedPack / seedCards, minus what the crate can add) and refuses a gate that
+ * asks for more than the step can reach by feeding.
+ *
+ * KNOWN LIMIT, stated rather than hidden: reachability here is seed + the whole
+ * crate. It does NOT model deletions or the child's own drawings, so it can
+ * only prove a gate UNREACHABLE, never prove one fair. A step that passes here
+ * still needs a play-through.
+ */
+{
+  const lessonIds = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"];
+  const problems: string[] = [];
+  let audited = 0;
+
+  for (const id of lessonIds) {
+    const lesson = JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
+    for (const task of lesson.tasks ?? []) {
+      if (task.stageType !== "trainer") continue;
+      const sc = task.stageConfig ?? {};
+      const g = sc.gates ?? {};
+      const where = `${id}/${task.id}`;
+      audited++;
+
+      const classIds: string[] = (sc.classes ?? []).map((c: { id: string }) => c.id);
+      const seedPack = sc.seedPack ? PACKS[sc.seedPack] : null;
+      const cratePack = sc.crate ? PACKS[sc.crate] : null;
+      const trayPack = sc.tray ? PACKS[sc.tray] : null;
+
+      const seedCards = sc.seedCards
+        ? (cratePack?.cards ?? []).filter((c) => sc.seedCards.includes(c.id))
+        : (seedPack?.cards ?? []);
+      // TrainerStage hides a crate card that is already seeded (crateLeft).
+      const seededIds = new Set(seedCards.map((c) => c.id));
+      const feedable = (cratePack?.cards ?? []).filter((c) => !seededIds.has(c.id));
+
+      // A step with beforeAfter needs SOME way to add an example.
+      if (g.beforeAfter && sc.allowDraw === false && feedable.length === 0) {
+        problems.push(`${where}: beforeAfter with no draw pad and nothing feedable — unwinnable`);
+      }
+      if (g.drawnPerClass && sc.allowDraw === false) {
+        problems.push(`${where}: drawnPerClass with allowDraw:false — unwinnable`);
+      }
+      if (g.cleanupTagged && !seedCards.some((c) => c.tag)) {
+        problems.push(`${where}: cleanupTagged but nothing tagged is seeded — nothing to find`);
+      }
+      if (sc.crate && cratePack && feedable.length === 0) {
+        problems.push(`${where}: crate "${sc.crate}" is fully seeded — the crate panel renders empty`);
+      }
+
+      // Score gates against the best a child can reach with the moves this step
+      // OFFERS. Feeding is one; on a cleanup step REMOVING the planted card is
+      // the move, and a ceiling that ignores deletion calls every debug step in
+      // the module unpassable — which is exactly what the first draft of this
+      // check did.
+      if (trayPack && classIds.length) {
+        const tray = trayPack.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
+        const kept = g.cleanupTagged ? seedCards.filter((c) => !c.tag) : seedCards;
+        const ceilingSet = [...kept, ...feedable].map(packExample);
+        const ceiling = ceilingSet.length ? scoreTray(ceilingSet, classIds, tray, sc.k ?? 1).right : 0;
+        // A pad or carried-in drawings can move the score by means this audit
+        // cannot simulate, so it must not call those steps unpassable.
+        const drawable = sc.allowDraw !== false || sc.carryDrawings === true;
+        for (const [label, want] of [["trayMin", g.trayMin], ["star3.trayMin", g.star3?.trayMin]] as const) {
+          if (typeof want === "number" && want > ceiling && !drawable) {
+            problems.push(`${where}: ${label} ${want} > ${ceiling}/${tray.length} reachable by feeding — unpassable`);
+          }
+        }
+        if (typeof g.trayMin === "number" && g.trayMin > tray.length) {
+          problems.push(`${where}: trayMin ${g.trayMin} exceeds the ${tray.length}-card tray`);
+        }
+      }
+    }
+  }
+  check(`step gates are reachable (${audited} trainer steps audited)`, problems.length === 0,
+    problems.length ? `\n      ${problems.join("\n      ")}` : "no unreachable gate");
 }
 
 // Sanity: the engine is deterministic — same input, same verdict, twice.

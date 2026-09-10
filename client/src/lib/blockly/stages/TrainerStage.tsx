@@ -313,6 +313,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     return px;
   };
 
+  /** The before/after gate asks "did adding examples change the score?", and
+   *  ADDING is not only drawing. This was written inside addDrawing alone, so
+   *  a step with `beforeAfter` and `allowDraw: false` had no reachable way to
+   *  set it: the pad is the only caller of addDrawing and it does not render.
+   *  Two steps shipped that way (L3 wrong-fix, L4 the-memorizer) and could
+   *  never fire onWin — a child would sit on them forever. */
+  const noteFirstAddition = () => setFirstDrawAtRun((n) => (n === null ? trayHistory.length : n));
+
   const addDrawing = (classId: string) => {
     const px = capture();
     if (!px) return;
@@ -320,7 +328,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     playPaintSfx();
     const ex = makeExample(`draw-${classId}-${Date.now()}`, classId, px, "draw");
     setExamples((xs) => [...xs, ex]);
-    setFirstDrawAtRun((n) => (n === null ? trayHistory.length : n));
+    noteFirstAddition();
     onDrawing?.(classId, px);
     setNote(null);
     clearCanvas();
@@ -330,7 +338,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     const card = crate?.cards.find((c) => c.id === cardId);
     if (!card) return;
     playPaintSfx();
-    setExamples((xs) => (xs.some((e) => e.id === card.id) ? xs : [...xs, packExample(card)]));
+    setExamples((xs) => {
+      if (xs.some((e) => e.id === card.id)) return xs;
+      noteFirstAddition();
+      return [...xs, packExample(card)];
+    });
   };
 
   const removeExample = (id: string) => {
@@ -437,6 +449,10 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   // "add to bucket" buttons until there is a before, exactly as the flop step
   // shuts the crate. The pad still draws, and Show me still works.
   const addLocked = !!gates.beforeAfter && trayHistory.length === 0;
+  /** Feeding is an addition too, so the before/after gate has to hold the crate
+   *  shut until there IS a before — otherwise the comparison can be satisfied
+   *  backwards, which is the thing the gate exists to prevent. */
+  const feedLocked = crateLocked || addLocked;
   const gateRows: { label: string; ok: boolean }[] = [];
   if (gates.minPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
   if (gates.drawnPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
@@ -766,9 +782,9 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
             </div>
           ))}
           {crate && crateLeft.length > 0 && (
-            <div className="rounded-2xl p-2.5" style={{ background: crateLocked ? "#f4f1fb" : "#fff8ec", border: `1.5px dashed ${crateLocked ? "#d9d0ee" : "#ecd9b0"}` }}>
-              <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: crateLocked ? "#8a83a8" : "#8a6a2f" }}>
-                {crateLocked ? "🔒 Crate shut. Test it first." : "📦 Tap a card to feed it"}
+            <div className="rounded-2xl p-2.5" style={{ background: feedLocked ? "#f4f1fb" : "#fff8ec", border: `1.5px dashed ${feedLocked ? "#d9d0ee" : "#ecd9b0"}` }}>
+              <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: feedLocked ? "#8a83a8" : "#8a6a2f" }}>
+                {feedLocked ? "🔒 Crate shut. Run the tray first." : "📦 Tap a card to feed it"}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {crateLeft.map((card) => (
@@ -776,12 +792,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                     key={card.id}
                     type="button"
                     onClick={() => feedCard(card.id)}
-                    disabled={crateLocked}
-                    className={crateLocked ? undefined : "press-bounce"}
-                    style={{ background: "none", border: "none", padding: 0, cursor: crateLocked ? "not-allowed" : "pointer", opacity: crateLocked ? 0.4 : 1 }}
+                    disabled={feedLocked}
+                    className={feedLocked ? undefined : "press-bounce"}
+                    style={{ background: "none", border: "none", padding: 0, cursor: feedLocked ? "not-allowed" : "pointer", opacity: feedLocked ? 0.4 : 1 }}
                     aria-label="feed card"
                   >
-                    <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={crateLocked ? "#ded6f0" : "#ecd9b0"} />
+                    <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={feedLocked ? "#ded6f0" : "#ecd9b0"} />
                   </button>
                 ))}
               </div>
