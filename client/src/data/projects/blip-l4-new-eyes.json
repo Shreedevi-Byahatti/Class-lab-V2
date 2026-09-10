@@ -45,10 +45,11 @@
         "beats": [
           {
             "type": "story",
-            "scene": "blip-crate",
             "caption": "The drop is from the **whole town**.",
             "say": "Every card you have ever tested came out of your crate, and everything in your crate was drawn the way you draw. But the drop is from everybody. Hundreds of kids. None of them draw like you.",
-            "teacherNote": "Get them to describe how they draw a robot. Then ask a neighbour. The differences are the lesson."
+            "teacherNote": "Get them to describe how they draw a robot. Then ask a neighbour. The differences are the lesson.",
+            "image": "/tiny/blip/l4-swap-day.jpg",
+            "imageDescription": "Two children swapping stacks of their own drawings across a desk, the robot watching. Mood: an exchange, and a test coming."
           },
           {
             "type": "concept",
@@ -906,17 +907,19 @@
         "beats": [
           {
             "type": "celebrate",
-            "scene": "blip-eye",
             "caption": "It works for **strangers** now.",
             "say": "This morning it worked for one person. Now it works for people it has never met.",
-            "teacherNote": "Badge: Explorer."
+            "teacherNote": "Badge: Explorer.",
+            "image": "/tiny/blip/l4-badge-eyes.jpg",
+            "imageDescription": "The fourth socket lighting while unfamiliar drawings sit sorted around it. Mood: ready for other people."
           },
           {
             "type": "cliffhanger",
-            "scene": "blip-next-crates",
             "caption": "Those were **honest** mistakes.",
             "say": "Everything that went wrong today was an accident. Nobody was trying to break your Blip. Tomorrow, somebody is.",
-            "teacherNote": "SlopWorks arrives in Lesson 5."
+            "teacherNote": "SlopWorks arrives in Lesson 5.",
+            "image": "/tiny/blip/l4-crew-ready.jpg",
+            "imageDescription": "The robot sorting for a small ring of watching children. Mood: trusted by strangers, and unaware of what is coming."
           }
         ]
       }
