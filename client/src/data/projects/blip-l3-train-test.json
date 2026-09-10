@@ -940,12 +940,12 @@
           },
           {
             "type": "concept",
-            "caption": "Every app you use was **scored** like this.",
-            "say": "The app that guesses your next word, the one that spots a face in a photo, every one of them was put through this exact loop by someone, over and over, until the number was good enough to ship.",
+            "caption": "Every AI you use was **scored** like this.",
+            "say": "The AI that answers your questions, the filter that finds your face in a video: somebody put every one of them through this exact loop, over and over, until the number was good enough.",
             "teacherNote": "Their pocket, not a laboratory.",
             "explainer": {
               "term": "Everything was scored like this 📱",
-              "text": "The app that guesses your next word. The one that finds a face in a photo.",
+              "text": "The AI that answers your questions. The filter that finds your face in a video.",
               "points": [
                 "Somebody ran this exact loop, over and over, until it was good enough.",
                 "Nobody could see it learning either. They tested it, same as you."

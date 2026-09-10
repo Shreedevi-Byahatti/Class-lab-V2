@@ -871,27 +871,42 @@ function SubtleJunk() {
   );
 }
 
-/** Where they have already met this: the same trick, in their pocket. */
+/** Where they have already met this: the same trick, in their pocket.
+ *
+ *  Drew face detection until the copy it sits under was re-pointed at the AI a
+ *  2026 eight-year-old actually meets. A picture of a photo app under a
+ *  sentence about a chatbot teaches the child that those are the same thing. */
 function RealWorld() {
   return (
-    <D h={196}>
+    <D h={200}>
       <g style={fx("ld-pop", 0)}>
-        <rect x={54} y={22} width={92} height={150} rx={16} fill="#faf8ff" stroke={CHROME} strokeWidth={3} />
-        <rect x={84} y={28} width={32} height={6} rx={3} fill={CHROME} />
-        <text x={100} y={92} textAnchor="middle" fontSize={34}>🧑</text>
-        <rect x={76} y={62} width={48} height={48} rx={8} fill="none" stroke={OPEN_GREEN} strokeWidth={3} />
-        <text x={100} y={140} textAnchor="middle" fontSize={10} fontWeight="800" fill={OPEN_GREEN}>1 face found</text>
+        <rect x={40} y={20} width={100} height={158} rx={16} fill="#faf8ff" stroke={CHROME} strokeWidth={3} />
+        <rect x={74} y={26} width={32} height={6} rx={3} fill={CHROME} />
+        {/* the child's question */}
+        <rect x={78} y={48} width={52} height={22} rx={11} fill={BLOCK_PURPLE} />
+        <text x={104} y={64} textAnchor="middle" fontSize={13} fontWeight="800" fill="#fff">why?</text>
+        {/* the answer coming back */}
+        <rect x={50} y={80} width={72} height={44} rx={11} fill="#eee9fa" />
+        {[0, 1, 2].map((i) => (
+          <rect key={i} x={58} y={90 + i * 11} width={i === 2 ? 34 : 56} height={5} rx={2.5} fill={MUTED} />
+        ))}
+        <text x={90} y={148} textAnchor="middle" fontSize={10} fontWeight="800" fill={BLOCK_PURPLE}>it answers you</text>
       </g>
-      <Flow d="M 160 96 L 210 96" delay={0.32} tone={BLOCK_PURPLE} />
+      <Flow d="M 154 100 L 204 100" delay={0.32} tone={BLOCK_PURPLE} />
       <g style={fx("ld-rise", 0.42)}>
-        <rect x={222} y={44} width={254} height={104} rx={14} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
-        <text x={349} y={70} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={BLOCK_PURPLE}>somebody trained it</text>
+        <rect x={216} y={44} width={260} height={110} rx={14} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
+        <text x={346} y={68} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={BLOCK_PURPLE}>somebody trained it</text>
       </g>
-      {["🧑", "🧑", "🧑", "🧑"].map((g, i) => (
-        <g key={i} style={fx("ld-pop", 0.5 + i * 0.05)}><Card x={244 + i * 52} y={82} s={40} glyph={g} /></g>
+      {/* each card is one example: something asked, something answered */}
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i} style={fx("ld-pop", 0.5 + i * 0.05)}>
+          <rect x={234 + i * 58} y={80} width={44} height={40} rx={8} fill={PAPER} stroke={EDGE} strokeWidth={2} />
+          <rect x={241 + i * 58} y={88} width={20} height={8} rx={4} fill={BLOCK_PURPLE} />
+          <rect x={249 + i * 58} y={101} width={22} height={8} rx={4} fill={MUTED} />
+        </g>
       ))}
-      <g style={fx("ld-rise", 0.74)}><Caption cx={349} y={140} text="thousands of examples, same as yours" fs={10} /></g>
-      <g style={fx("ld-rise", 0.84)}><Caption cx={250} y={186} text="you have been using trained machines all along" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0.76)}><Caption cx={346} y={142} text="millions of examples, put there by people" fs={10} /></g>
+      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={190} text="you have been using trained machines all along" fs={11.5} /></g>
     </D>
   );
 }

@@ -996,14 +996,14 @@
           },
           {
             "type": "concept",
-            "caption": "Every app that sorts **your** photos did this.",
-            "say": "When your photos app finds all the pictures of a dog, somebody built a set exactly like yours. Thousands of dog pictures, each one labelled dog by a person. Same job. Bigger pile.",
+            "caption": "Every AI that makes **pictures** did this.",
+            "say": "When you type words and an AI draws a picture, somebody built a set exactly like yours first. Millions of pictures, each with words a person put on it. Same job. Bigger pile.",
             "teacherNote": "Keep it to things in their pocket. Photos, not self-driving cars.",
             "explainer": {
               "term": "You have seen this before 📱",
-              "text": "When your photos app finds every picture of a dog, somebody built a set like yours.",
+              "text": "An AI that draws a picture from your words was shown millions of pictures first.",
               "points": [
-                "Thousands of dog pictures, each one labelled dog by a person.",
+                "Each one had words put on it by a person, same as your piles.",
                 "Same job as today. Much bigger pile."
               ],
               "diagram": "blip-real-world"

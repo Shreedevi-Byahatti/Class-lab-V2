@@ -895,7 +895,7 @@
           },
           {
             "type": "question",
-            "caption": "A face app works on your face but **nobody else's**. What happened?",
+            "caption": "A video filter works on your face but **nobody else's**. What happened?",
             "say": "What happened there?",
             "concept": "generalization",
             "level": "reason",

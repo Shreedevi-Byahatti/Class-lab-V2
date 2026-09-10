@@ -892,14 +892,14 @@
           {
             "type": "concept",
             "caption": "This happens for **real**.",
-            "say": "People do this to real systems on purpose. They feed them bad examples until they learn something wrong. The defence is the same one you used today: watch the mistakes, and follow them back to the food.",
+            "say": "People do this to real systems on purpose. They have fed chatbots bad examples until the chatbot answered wrong. The defence is the one you used today: watch the mistakes, and follow them back to the food.",
             "teacherNote": "True, and stated at the right size for this age group. No horror stories.",
             "explainer": {
               "term": "People really do this 🌍",
               "text": "Feeding a system bad examples on purpose, until it learns something wrong.",
               "points": [
-                "It has a name and grown-ups get paid to defend against it.",
-                "The defence is the one you used today: watch the mistakes, follow them back to the food."
+                "People have done it to real chatbots, to make them answer wrong.",
+                "The defence is yours from today: watch the mistakes, follow them back to the food."
               ],
               "diagram": "blip-junk-in"
             }

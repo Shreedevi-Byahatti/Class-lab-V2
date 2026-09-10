@@ -979,14 +979,15 @@
             "type": "concept",
             "explainer": {
               "term": "You have met this before 📱",
-              "text": "Photo apps that find faces were trained the same way.",
+              "text": "The chatbot you ask questions was trained the same way.",
               "points": [
-                "Nobody typed a rule for what a face is.",
-                "Somebody showed it a LOT of examples."
+                "Nobody typed a rule for what a good answer is.",
+                "Somebody showed it a LOT of examples.",
+                "Hatch finds the closest thing it remembers. Big AIs learn other ways — but all of them learn from examples."
               ],
               "diagram": "blip-real-world"
             },
-            "say": "You have met this before. A photo app that finds faces was trained the same way. Nobody typed a rule for what a face looks like. Somebody showed it a lot of examples.",
+            "say": "You have met this before. The chatbot you ask questions was trained the same way. Nobody typed a rule for what a good answer looks like. Somebody showed it a huge pile of examples.",
             "teacherNote": "Ask what else might be trained rather than programmed. Expect voice assistants and video suggestions. Both are, and both learn from examples somebody chose."
           },
           {
