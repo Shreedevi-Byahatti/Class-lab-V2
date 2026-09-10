@@ -2,6 +2,7 @@
   "id": "linear-plans-g8",
   "title": "Two Plans, One Choice",
   "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
+  "status": "published",
   "ageBand": "8",
   "estimatedMinutes": 45,
   "stage": "linear",
@@ -109,7 +110,7 @@
           }
         ]
       },
-      "teacherNote": "Runs 1:1 on devices; commits and challenges are individual. Projector-led works too: have the class vote before each lock. The opening choice is never marked — do not react to it."
+      "teacherNote": "Runs 1:1 on devices; commits and challenges are individual. Projector-led works too: have the class vote before each lock. The opening choice is never marked. Do not react to it."
     },
     {
       "id": "watch-it-change",
@@ -122,7 +123,7 @@
       "conceptIds": [
         "rate-of-change"
       ],
-      "teacherNote": "Board key: the cost climbs $2 every month — that repeated +$2 is the rate. The fee toggle slides the whole line and never tilts it. Stuck child: tap the pulsing month; the table row fills itself.",
+      "teacherNote": "Board key: the cost climbs $2 every month: that repeated +$2 is the rate. The fee toggle slides the whole line and never tilts it. Stuck child: tap the pulsing month; the table row fills itself.",
       "stageConfig": {
         "scene": "rate",
         "plan": {
@@ -176,7 +177,7 @@
       "conceptIds": [
         "slope"
       ],
-      "teacherNote": "Board key: every triangle size gives rise ÷ run = 2. Compare round: Line B wins, 3/1 beats 1/1 (starting higher is not climbing faster). Stuck child: drag a handle, RELEASE, then read the ratio chip — sizes only count on release.",
+      "teacherNote": "Board key: every triangle size gives rise ÷ run = 2. Compare round: Line B wins, 3/1 beats 1/1 (starting higher is not climbing faster). Stuck child: drag a handle, RELEASE, then read the ratio chip. Sizes only count on release.",
       "stageConfig": {
         "scene": "triangle",
         "plan": {
@@ -213,7 +214,7 @@
             "type": "concept",
             "explainer": {
               "term": "Rate of change → slope 📐",
-              "text": "You found it on the board: the cost climbs **$2 every month** — a constant **rate of change**. On a graph, that rate is called **slope**, written **m**: m = change in y ÷ change in x.",
+              "text": "You found it on the board: the cost climbs **$2 every month**: a constant **rate of change**. On a graph, that rate is called **slope**, written **m**: m = change in y ÷ change in x.",
               "points": [
                 "**Rise**: the change in y. **Run**: the change in x",
                 "For Plan A: rise 2 ÷ run 1, so the slope is m = 2",
@@ -473,7 +474,7 @@
         "y-intercept",
         "multiple-representations"
       ],
-      "teacherNote": "Board key: steeper = ▲ tilt only · slide = ● start only · falling = drag ▲ until m is negative · flat = ▲ until m = 0. A missed check names the handle that moved — read it aloud to the stuck child.",
+      "teacherNote": "Board key: steeper = ▲ tilt only · slide = ● start only · falling = drag ▲ until m is negative · flat = ▲ until m = 0. A missed check names the handle that moved. Read it aloud to the stuck child.",
       "stageConfig": {
         "scene": "handles",
         "plan": {
@@ -763,7 +764,7 @@
       "conceptIds": [
         "multiple-representations"
       ],
-      "teacherNote": "Board key — Ana: table $4,$7,$10 · graph starting at $4 · y = 3x + 4. Ben (round 2): table $2,$7,$12 · graph starting at $2 · y = 5x + 2. Proof clue: rate AND start must both match. Round 2 has no hints by design.",
+      "teacherNote": "Board key. Ana: table $4,$7,$10 · graph starting at $4 · y = 3x + 4. Ben (round 2): table $2,$7,$12 · graph starting at $2 · y = 5x + 2. Proof clue: rate AND start must both match. Round 2 has no hints by design.",
       "stageConfig": {
         "scene": "matcher",
         "plan": {
@@ -1086,7 +1087,7 @@
               {
                 "label": "B starts cheaper, and B also grows faster",
                 "correct": true,
-                "feedback": "b: $2 beats $10. m: $4 beats $2. Both at once — that is the whole tension."
+                "feedback": "b: $2 beats $10. m: $4 beats $2. Both at once. That is the whole tension."
               },
               {
                 "label": "A starts cheaper; B grows faster",

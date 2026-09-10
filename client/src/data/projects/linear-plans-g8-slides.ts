@@ -65,4 +65,5 @@ export const LINEAR_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🏁", label: "Tell m from b, and use both" },
   { icon: "🧱", label: "Build y = mx + b from a real situation" },
   { icon: "🔀", label: "Match a story, a table, a graph and an equation" },
+  { icon: "⚖️", label: "Compare two plans over time" },
 ];

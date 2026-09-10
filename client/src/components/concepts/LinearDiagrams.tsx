@@ -178,21 +178,9 @@ const InterceptDiagram = () => (
   />
 );
 
-/* Parallel lines stay parallel under any axis scaling, so this one may
- * compress too: the subject is the gap, not a ratio. */
-const SameRateDifferentStartDiagram = () => (
-  <LinearGraphFigure maxH={170}
-    window={{ x0: 0, x1: 8, y0: 0, y1: 28 }}
-    xLabel="Months" yLabel="Cost ($)"
-    lines={[
-      { m: 2, b: 10, tone: "plan", label: "y = 2x + 10" },
-      { m: 2, b: 0, tone: "alt", label: "y = 2x" },
-    ]}
-  />
-);
-
-/* The objectives board: the same six rows at minute 0 (unticked) and on the
- * report card (ticked) — the G7 SkillsBoard loop, in the linear palette. */
+/* The six skills, in the same words the onboarding chips use — objectives
+ * board at the start, ticked report card at the end (the G7 SkillsBoard
+ * loop, in the linear palette). */
 const SKILLS = [
   "Find a constant rate in a table",
   "Read slope from any two points",
@@ -201,6 +189,7 @@ const SKILLS = [
   "Match a story, a table, a graph and an equation",
   "Compare two plans over time",
 ];
+
 function SkillsBoard({ done }: { done?: boolean }) {
   const W = 430, ROW = 30, H = SKILLS.length * ROW + 14;
   return (
@@ -229,7 +218,6 @@ const RecapBoard = () => <SkillsBoard done />;
 export const LINEAR_DIAGRAMS: Record<string, ComponentType> = {
   "linear-slope-triangle": SlopeTriangleDiagram,
   "linear-intercept": InterceptDiagram,
-  "linear-same-rate": SameRateDifferentStartDiagram,
   "linear-objectives": ObjectivesBoard,
   "linear-recap": RecapBoard,
 };

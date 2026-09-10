@@ -495,8 +495,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     useEffect(() => {
       if (passNow && !passWas.current && !wonRef.current) {
         const react: Record<string, string> = {
-          steeper: "Steeper — and the start never moved. ✓",
-          shift: "It slid — and the tilt never changed. ✓",
+          steeper: "Steeper, and the start never moved. ✓",
+          shift: "It slid, and the tilt never changed. ✓",
           falling: "Falling: y drops as x grows. ✓",
           flat: "Flat: the value never changes. ✓",
         };
@@ -682,8 +682,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       }
       switch (scene) {
         case "rate":
-          if (phase.k === "r-predict") return { do: "Month 0 costs $10. What will month 1 cost?", sub: "Tap your prediction below — it is never marked." };
-          if (phase.k === "r-steps") return { do: `Tap month ${Math.min(stepped + 1, 6)} on the graph`, sub: `${6 - stepped} tap${6 - stepped === 1 ? "" : "s"} to go — watch the table` };
+          if (phase.k === "r-predict") return { do: "Month 0 costs $10. What will month 1 cost?", sub: "Tap your prediction below. It is never marked." };
+          if (phase.k === "r-steps") return { do: `Tap month ${Math.min(stepped + 1, 6)} on the graph`, sub: `${6 - stepped} tap${6 - stepped === 1 ? "" : "s"} to go. Watch the table.` };
           if (phase.k === "r-lock") return { do: "Six equal steps of $2. Lock the rate in." };
           if (phase.k === "r-toggle") return { do: "Flip the $10 fee. Watch what moves.", sub: "Dashed green = no fee (y = 2x). Indigo = the real Plan A. Flip it at least twice." };
           return { do: "So: what did the fee change?", sub: "Dashed green = no fee. Indigo = the real Plan A." };
@@ -701,12 +701,12 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             : { do: challenge?.text ?? "", sub: "Drag your handle until the line does it." };
           return { do: "All four locked. Finish it." };
         case "matcher":
-          if (phase.k === "m-match") return { do: "Pick the table, the graph and the equation for THIS story.", sub: `${sel.length}/3 picked — tap a card again to put it back` };
+          if (phase.k === "m-match") return { do: "Pick the table, the graph and the equation for THIS story.", sub: `${sel.length}/3 picked. Tap a card again to put it back.` };
           return { do: "Which clue PROVES your set?", sub: "Only one of these is real evidence." };
         default:
           return buildMatched
             ? { do: "It matches. Send it to Ria." }
-            : { do: target ? `Drag the line until it IS ${target.label}` : (config.orderText ?? ""), sub: target ? `${target.label}: $${target.b} to start, $${target.m} each month — ● slides, ▲ tilts` : undefined };
+            : { do: target ? `Drag the line until it IS ${target.label}` : (config.orderText ?? ""), sub: target ? `${target.label}: $${target.b} to start, $${target.m} each month. ● slides, ▲ tilts.` : undefined };
       }
     })();
 
@@ -1307,7 +1307,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                             setMRound(2);
                             setSel([]);
                             setPhase({ k: "m-match" });
-                            setCoach({ text: `Proof accepted: rate $${matcher?.m}, start $${matcher?.b}. One more story — faster this time, no hints.`, tone: "good" });
+                            setCoach({ text: `Proof accepted: rate $${matcher?.m}, start $${matcher?.b}. One more story: faster this time, no hints.`, tone: "good" });
                           } else {
                             setCoach({ text: `Rate $${matcher?.m} each ${matcher?.unit} and start $${matcher?.b}: both match on all four cards. That is the proof.`, tone: "good" });
                             solve();
