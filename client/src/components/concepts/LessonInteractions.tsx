@@ -595,25 +595,44 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
 }
 
 /* ── blip-blorp-game (AI Studio M7 L1, step 2 unplugged) ──────────────────
- *  The unplugged step used to be a screen of prose telling a teacher to run a
- *  card game, and hand them nothing to run it with — 5 of the lesson's 45
- *  minutes with no materials. There is no print support anywhere in the client
- *  (checked), so the cards are dealt HERE and the pair shares one device.
+ *  Two children, one device. Child A picks a secret rule and sorts eight cards
+ *  into two piles IN SILENCE. Child B (Blorp) then places three cards nobody
+ *  has seen, from the piles alone. Child A marks them. Examples in, rule out,
+ *  with no machine involved — the thing the bench does for the rest of the
+ *  lesson.
  *
- *  The game is the whole module in ninety seconds. Child A picks a secret rule
- *  and sorts eight cards into two piles IN SILENCE. Child B (Blorp) then sorts
- *  three cards nobody has seen, from the piles alone. Child A marks them. That
- *  is examples in, rule out, with no machine involved — and it is the thing
- *  the bench does for the rest of the lesson.
+ *  The first build of this panel put one 15px line of instruction on screen and
+ *  left everything else on the PREVIOUS slide, which by then had scrolled away:
+ *  who "Trainer" and "Blorp" were, that there were two of you, that you swap.
+ *  It also never captured the rule, so its own payoff line ("Blorp worked it
+ *  out") was an assertion the screen could not show; the swap it promised never
+ *  visibly happened; and a placed test card became indistinguishable from a
+ *  deck card, so the finished piles could not be read back. Worst of all,
+ *  nothing steered the child toward a rule that actually SPLITS the deck — an
+ *  unguided pair taps eight cards at random and the piles teach nothing, which
+ *  is exactly what came back from the classroom.
  *
- *  The cards carry several attributes on purpose (alive / wheels / food / sky),
- *  so the rule is the CHILD'S to choose and Blorp genuinely has to infer it. A
- *  single-attribute deck would give the answer away and teach nothing. */
-const BLORP_DECK = ["🍎", "🐟", "🚗", "⭐", "🍌", "🐦", "🚲", "🌙"];
-const BLORP_FRESH = ["🍇", "🐝", "🛹"];
+ *  So: the rule is CHOSEN from three that each split this deck cleanly and
+ *  differently (the same eight cards, three different right answers — that IS
+ *  the lesson), it is hidden while Blorp plays, and it is read back at the end
+ *  beside the score. Every phase says who is holding the device.
+ */
+const BLORP_DECK = ["🍎", "🍌", "🍇", "🐟", "🐦", "🐝", "🚗", "🚲"];
+const BLORP_FRESH = ["🍒", "🐛", "🛹"];
+/** Each rule splits the deck AND the three fresh cards with no argument — an
+ *  8-year-old does not debate whether a bee is alive or a skateboard has
+ *  wheels. `yes` is the side the rule is true of; which PILE that becomes is
+ *  the trainer's choice, so Blorp still has to read the piles, not the rule. */
+const BLORP_RULES = [
+  { id: "alive", label: "It is alive", yes: ["🐟", "🐦", "🐝", "🐛"] },
+  { id: "wheels", label: "It has wheels", yes: ["🚗", "🚲", "🛹"] },
+  { id: "fruit", label: "It is a fruit", yes: ["🍎", "🍌", "🍇", "🍒"] },
+];
 
 function BlorpGamePanel({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState<"sort" | "guess" | "done">("sort");
+  const [phase, setPhase] = useState<"pick" | "sort" | "swap" | "guess" | "mark" | "done">("pick");
+  const [rule, setRule] = useState<(typeof BLORP_RULES)[number] | null>(null);
+  const [peek, setPeek] = useState(false);
   const [piles, setPiles] = useState<Record<string, "L" | "R">>({});
   const [guesses, setGuesses] = useState<Record<string, "L" | "R">>({});
   const [marks, setMarks] = useState<Record<string, boolean>>({});
@@ -623,38 +642,73 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
   const marked = BLORP_FRESH.filter((c) => marks[c] !== undefined);
   const right = BLORP_FRESH.filter((c) => marks[c]).length;
 
+  /** Who is holding the device, said out loud on every phase. */
+  const Role = ({ who, sub }: { who: string; sub: string }) => (
+    <div className="text-center">
+      <div className="inline-block rounded-full font-black" style={{ fontSize: 11, letterSpacing: 0.6, padding: "3px 12px", background: who === "BLORP" ? "#8839ef" : who === "SWAP SEATS" ? "#e8862f" : "#1c7c3c", color: "#fff" }}>{who}</div>
+      <div className="font-extrabold" style={{ fontSize: 14.5, marginTop: 4, color: "var(--ctp-text)" }}>{sub}</div>
+    </div>
+  );
+
+  /** A test card keeps a dashed ring wherever it lands, so the finished piles
+   *  can still be read: eight cards you sorted, three Blorp placed. */
+  const Chip = ({ c, fresh, dim }: { c: string; fresh?: boolean; dim?: boolean }) => (
+    <span style={{
+      fontSize: 24, lineHeight: 1, padding: fresh ? "2px 4px" : 0, opacity: dim ? 0.3 : 1,
+      borderRadius: 8, border: fresh ? "2px dashed #8839ef" : "none",
+    }}>{c}</span>
+  );
+
   const Pile = ({ side, label }: { side: "L" | "R"; label: string }) => (
     <div className="flex-1 rounded-xl p-2" style={{ background: "#f5f2fc", border: "2px dashed #cfc4ea", minHeight: 84 }}>
       <div className="text-[11px] font-black mb-1" style={{ color: "#8a83a8" }}>{label}</div>
-      <div className="flex flex-wrap gap-1">
-        {BLORP_DECK.filter((c) => piles[c] === side).map((c) => <span key={c} style={{ fontSize: 26 }}>{c}</span>)}
+      <div className="flex flex-wrap gap-1 items-center">
+        {BLORP_DECK.filter((c) => piles[c] === side).map((c) => <Chip key={c} c={c} />)}
         {BLORP_FRESH.filter((c) => guesses[c] === side).map((c) => (
-          <span key={c} style={{ fontSize: 26, opacity: marks[c] === undefined ? 1 : marks[c] ? 1 : 0.35 }}>{c}</span>
+          <Chip key={c} c={c} fresh dim={marks[c] === false} />
         ))}
       </div>
     </div>
   );
 
+  const Cta = ({ on, children, disabled }: { on: () => void; children: React.ReactNode; disabled?: boolean }) => (
+    <button type="button" disabled={disabled} onClick={on} className="press-bounce rounded-full font-extrabold text-[13px]"
+      style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none", opacity: disabled ? 0.45 : 1 }}>
+      {children}
+    </button>
+  );
+
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
       <style>{LI_KEYFRAMES}</style>
-      <div className="text-[15px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
-        {phase === "sort"
-          ? "Trainer: pick a secret rule and sort all 8. No talking!"
-          : phase === "guess"
-            ? "Blorp: sort these 3 using ONLY the piles."
-            : `Blorp got ${right} of 3 from your examples alone.`}
-      </div>
 
-      {/* Capped, or the two piles stretch the whole width of a full-bleed
-          stage and the eight cards read as unrelated to them. */}
-      <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
-        <Pile side="L" label="PILE 1" />
-        <Pile side="R" label="PILE 2" />
-      </div>
+      {phase === "pick" && (
+        <>
+          <Role who="TRAINER ONLY" sub="Blorp — look away! 🙈" />
+          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 420 }}>
+            Pick a secret rule. You will sort the cards by it, but you must never say it.
+          </div>
+          <div className="flex flex-col gap-2" style={{ width: "100%", maxWidth: 300 }}>
+            {BLORP_RULES.map((r) => (
+              <button key={r.id} type="button" onClick={() => { setRule(r); setPhase("sort"); }}
+                className="press-bounce rounded-xl font-extrabold text-[14px]"
+                style={{ padding: "11px 14px", background: "#fff", color: "#3d3660", border: "2px solid #d9d2ee" }}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {phase === "sort" && (
         <>
+          <Role who="TRAINER" sub="Sort all 8 into two piles" />
+          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)" }}>
+            No talking. Do not say your rule — just show it.
+          </div>
+          <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
+            <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
+          </div>
           <div className="flex flex-wrap justify-center gap-1.5">
             {BLORP_DECK.filter((c) => !piles[c]).map((c) => (
               <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
@@ -664,49 +718,87 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
               </span>
             ))}
           </div>
-          <button type="button" disabled={sorted.length < BLORP_DECK.length} onClick={() => setPhase("guess")} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none", opacity: sorted.length < BLORP_DECK.length ? 0.45 : 1 }}>
-            {sorted.length < BLORP_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Now swap seats →"}
+          {/* Peek, not display: the rule has to stay off screen while the other
+              child is sitting right there. */}
+          <button type="button" onClick={() => setPeek((v) => !v)} className="text-[11px] font-bold" style={{ background: "none", border: "none", color: "#8a83a8" }}>
+            {peek ? `🔓 your rule: ${rule?.label}` : "🔒 peek at my rule"}
           </button>
+          <Cta disabled={sorted.length < BLORP_DECK.length} on={() => { setPeek(false); setPhase("swap"); }}>
+            {sorted.length < BLORP_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Sorted — hide my rule →"}
+          </Cta>
+        </>
+      )}
+
+      {phase === "swap" && (
+        <>
+          <div style={{ fontSize: 40 }}>🔄</div>
+          <Role who="SWAP SEATS" sub="Blorp's turn now" />
+          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 400 }}>
+            Pass the device across. Trainer: no talking, no pointing, no faces.
+          </div>
+          <Cta on={() => setPhase("guess")}>I am Blorp →</Cta>
         </>
       )}
 
       {phase === "guess" && (
         <>
+          <Role who="BLORP" sub="Where do these 3 go?" />
+          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 430 }}>
+            Nobody told you the rule. Look at the two piles and work it out.
+          </div>
+          <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
+            <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
+          </div>
           <div className="flex flex-wrap justify-center gap-1.5">
             {BLORP_FRESH.filter((c) => !guesses[c]).map((c) => (
-              <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
+              <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "2px dashed #8839ef" }}>
                 <span style={{ fontSize: 24 }}>{c}</span>
                 <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Blorp puts ${c} in pile 1`}>1</button>
                 <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Blorp puts ${c} in pile 2`}>2</button>
               </span>
             ))}
           </div>
-          {guessed.length === BLORP_FRESH.length && (
-            <div className="flex flex-col items-center gap-1.5">
-              <div className="text-[12.5px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>Trainer: was Blorp right?</div>
-              <div className="flex gap-2">
-                {BLORP_FRESH.map((c) => (
-                  <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
-                    <span style={{ fontSize: 22 }}>{c}</span>
-                    <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: true }))} className="press-bounce rounded text-[12px]" style={{ padding: "2px 6px", background: marks[c] === true ? "#1c7c3c" : "#eef7f0", color: marks[c] === true ? "#fff" : "#1c7c3c", border: "none" }} aria-label={`${c} correct`}>✓</button>
-                    <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: false }))} className="press-bounce rounded text-[12px]" style={{ padding: "2px 6px", background: marks[c] === false ? "#c02626" : "#fdf3f3", color: marks[c] === false ? "#fff" : "#c02626", border: "none" }} aria-label={`${c} wrong`}>✗</button>
-                  </span>
-                ))}
-              </div>
-              {marked.length === BLORP_FRESH.length && (
-                <button type="button" onClick={() => { setPhase("done"); if (!doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 700); } }} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none" }}>
-                  See what happened →
-                </button>
-              )}
-            </div>
+          {guessed.length === BLORP_FRESH.length && <Cta on={() => setPhase("mark")}>Done — Trainer, check me →</Cta>}
+        </>
+      )}
+
+      {phase === "mark" && (
+        <>
+          <Role who="TRAINER" sub="Did Blorp get them right?" />
+          <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)" }}>
+            Your rule was: <strong>{rule?.label}</strong>
+          </div>
+          {/* Blorp's choice is printed beside each card — the first build asked
+              the trainer to remember it. */}
+          <div className="flex flex-col gap-1.5">
+            {BLORP_FRESH.map((c) => (
+              <span key={c} className="flex items-center gap-2 rounded-lg px-2 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
+                <span style={{ fontSize: 24 }}>{c}</span>
+                <span className="text-[11.5px] font-bold" style={{ color: "#6f688c", minWidth: 74 }}>→ PILE {guesses[c] === "L" ? 1 : 2}</span>
+                <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: true }))} className="press-bounce rounded text-[13px]" style={{ padding: "2px 8px", background: marks[c] === true ? "#1c7c3c" : "#eef7f0", color: marks[c] === true ? "#fff" : "#1c7c3c", border: "none" }} aria-label={`${c} correct`}>✓</button>
+                <button type="button" onClick={() => setMarks((m) => ({ ...m, [c]: false }))} className="press-bounce rounded text-[13px]" style={{ padding: "2px 8px", background: marks[c] === false ? "#c02626" : "#fdf3f3", color: marks[c] === false ? "#fff" : "#c02626", border: "none" }} aria-label={`${c} wrong`}>✗</button>
+              </span>
+            ))}
+          </div>
+          {marked.length === BLORP_FRESH.length && (
+            <Cta on={() => { setPhase("done"); if (!doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 700); } }}>See what happened →</Cta>
           )}
         </>
       )}
 
       {phase === "done" && (
-        <StatusPill tone={right >= 2 ? "good" : "idle"}>
-          Nobody said the rule out loud. Blorp worked it out from your examples.
-        </StatusPill>
+        <>
+          <div className="text-center">
+            <div className="text-[11px] font-black" style={{ letterSpacing: 0.6, color: "#8a83a8" }}>THE SECRET RULE WAS</div>
+            <div className="font-black" style={{ fontSize: 20, color: "#8839ef", marginTop: 2 }}>{rule?.label}</div>
+          </div>
+          <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
+            <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
+          </div>
+          <StatusPill tone={right >= 2 ? "good" : "idle"}>
+            You never said it out loud. Blorp got {right} of 3 from your piles alone.
+          </StatusPill>
+        </>
       )}
     </div>
   );

@@ -92,16 +92,16 @@
         "beats": [
           {
             "type": "unplugged",
-            "say": "The battered book has one law on the first page. Feed it examples. It eats nothing else. Let us feel what that means, with no screens.",
-            "teacherNote": "Read the law aloud dramatically. The book itself comes back at this point in every lesson, with a different law on the page each time. This is page one.",
+            "say": "The book has one law on page one: FEED IT EXAMPLES. An example is one thing, plus what it is called. This apple, called fruit. That is one example. You cannot explain anything to it, ever. You can only show it more. Right now, no screens: you are going to feel what that is like.",
+            "teacherNote": "Read the law aloud dramatically, then the definition slowly: one thing, plus what it is called. Children will try to explain things to the Blip all module; page one is what you point back at. The book returns every lesson with a new law.",
             "scene": "blip-manual",
-            "caption": "Page one: **feed it examples**."
+            "caption": "You cannot tell it. You can only **show** it."
           },
           {
             "type": "unplugged",
-            "say": "One of you is Blorp the alien. Blorp knows no Earth words. Sort picture cards into two piles while Blorp watches, with no talking. Then Blorp sorts three new cards alone. Swap and play again.",
-            "teacherNote": "Stars and hearts on paper are perfect. Enforce the silence rule hard, it makes the point.",
-            "caption": "Show the cards. Never **say** the rule.",
+            "say": "Blorp is an alien who knows no Earth words at all. One of you is the Trainer: you pick a secret rule and sort eight cards by it, in total silence. The other of you is Blorp, and you watch. Then Blorp gets three cards nobody has sorted yet, and has to place them from the piles alone.",
+            "teacherNote": "The silence rule is the whole point, so enforce it hard. If a Trainer explains their rule the activity has taught the opposite lesson. The screen deals the cards and walks the pair through each turn.",
+            "caption": "One of you is the alien. **No talking.**",
             "image": "/tiny/blip/cards-table.jpg",
             "imageDescription": "Two children at a classroom table sorting hand-drawn picture cards into two neat piles, mid-game, no speaking. Mood: a game that teaches without words."
           },
