@@ -727,17 +727,17 @@
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Start the belt and press through all six cards. Watch which kind it gets wrong.",
-      "success": "Your Blip sorted the shift, and you saw where it slipped.",
-      "intendedSolution": "Press Start the belt, then press once for each card, and read the ticks and the bins at the end.",
-      "commonError": "Expecting six out of six from drawings it has never seen.",
+      "instructions": "Your set goes to work. Check every card your Blip sorts: Right or Wrong.",
+      "success": "You checked all six and caught the one it got wrong.",
+      "intendedSolution": "For each card, compare the drawing with the bin your Blip chose, then tap Right or Wrong.",
+      "commonError": "Trusting the Blip because the set was carefully built.",
       "hints": [
-        "One press per card. The button says what your Blip decided.",
-        "The slots above the bins turn green for right and red for wrong."
+        "You built this set, and it is still not perfect. One card is in the wrong bin.",
+        "Look at the drawing first, then at the bin. Then decide."
       ],
-      "teacherNote": "Six cards nobody has ever fed it. There is no lever on this board, no crate and no pad: the shift is what their set can do, and the button just steps through it. Measured through the engine on the set this lesson builds: 5 of 6, and the miss is a robot read as a rocket, the same pair they argued about at the desk in step 2. The shift needs 4, so a Blip built the way the lesson asked will pass and an under-taught one would not. Do not let the miss read as failure. It is Lesson 3's whole question: how would you have known that, without me telling you?",
+      "teacherNote": "The set they built is good and still gets one wrong. That is not a failure, it is what every model is like, and catching it is the skill.",
       "teacherKey": {
-        "teaches": "You chose the examples, so you taught the machine."
+        "teaches": "A good set still makes mistakes, and you are the one who finds them."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -765,7 +765,7 @@
         "allowDraw": false,
         "gates": {
           "finishRound": true,
-          "roundMin": 4
+          "roundMin": 6
         }
       },
       "theory": {

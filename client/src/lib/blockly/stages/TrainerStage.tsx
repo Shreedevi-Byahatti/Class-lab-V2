@@ -478,12 +478,36 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   // Every card the belt has already handled: which bin it went into and
   // whether that was right. The shift is a SHIFT — the child should be able to
   // see the pile they built, not just a counter.
-  const [beltLog, setBeltLog] = useState<{ cardId: string; got: string; ok: boolean; pixels: Float32Array }[]>([]);
-  const beltNext = () => {
+  const [beltLog, setBeltLog] = useState<{ cardId: string; got: string; ok: boolean; judgedRight: boolean; pixels: Float32Array }[]>([]);
+  /** How many the BLIP got right. Shown at the end beside the child's own
+   *  score, because "your Blip got 5, and you caught all 6" is the ending
+   *  this module has been building to. */
+  const [beltModelRight, setBeltModelRight] = useState(0);
+
+  /**
+   * THE SHIFT IS AN INSPECTION, and this is the fix for a real defect: the
+   * belt used to score the MODEL while the child clicked "next card". Model
+   * and belt are both authored, so the score was identical for every child on
+   * every run — no bar could pass one and fail another, and three finales were
+   * unlosable. The child contributed nothing but clicks.
+   *
+   * Now the Blip sorts and the CHILD checks its work, which is the habit the
+   * whole module argues for: it never tells you it is wrong, so checking is
+   * your job (blip-l5-break-it, Quick Check Q3). The score is the child's
+   * judging accuracy. Every belt carries at least one card the model gets
+   * wrong — proven in eval-trainer — so agreeing with everything fails.
+   *
+   * It also removes a dead end: the child's carried cards can change what the
+   * Blip answers, but never whether they can judge it, so a shift can no
+   * longer be lost to work they did two lessons ago.
+   */
+  const beltJudge = (childSaysRight: boolean) => {
     if (!beltCard || !beltVerdict) return;
-    const ok = beltVerdict.classId === beltCard.classId;
-    if (ok) setBeltScore((s) => s + 1);
-    setBeltLog((l) => [...l, { cardId: beltCard.id, got: beltVerdict.classId, ok, pixels: rasterize(beltCard.doodle) }]);
+    const modelWasRight = beltVerdict.classId === beltCard.classId;
+    const judgedRight = childSaysRight === modelWasRight;
+    if (judgedRight) setBeltScore((s) => s + 1);
+    if (modelWasRight) setBeltModelRight((n) => n + 1);
+    setBeltLog((l) => [...l, { cardId: beltCard.id, got: beltVerdict.classId, ok: modelWasRight, judgedRight, pixels: rasterize(beltCard.doodle) }]);
     if (beltIdx + 1 >= beltCards.length) setBeltDone(true);
     else setBeltIdx((i) => i + 1);
   };
@@ -554,15 +578,16 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
       ok: left === 0,
     });
   }
-  if (gates.finishRound) gateRows.push({ label: beltDone ? `Shift done: ${beltScore}/${beltCards.length} sorted right` : `Run the shift: ${beltIdx}/${beltCards.length}`, ok: beltDone });
-  // The belt's COMPETENCE bar. `finishRound` passes for pressing the button
-  // once per card, which is why every finale in the module paid three stars
-  // whatever the Blip did. Scored off the belt because a game step mounts no
-  // tray at all, so the `trayMin` row can never apply to it.
+  if (gates.finishRound) gateRows.push({ label: beltDone ? `Shift checked: all ${beltCards.length} cards` : `Check every card: ${beltIdx}/${beltCards.length}`, ok: beltDone });
+  // The INSPECTION bar. `finishRound` passes for pressing a button once per
+  // card, which is why every finale paid three stars whatever happened. This
+  // scores what the CHILD decided, not what the Blip did — the Blip's answers
+  // are authored and identical for everyone, so a bar on them cannot
+  // discriminate, while a bar on the checking can.
   if (gates.roundMin) gateRows.push({
     label: beltDone
-      ? `Shift score: ${beltScore} of ${beltCards.length} right (needs ${gates.roundMin})`
-      : `Sort at least ${gates.roundMin} of ${beltCards.length} right: ${beltScore} so far`,
+      ? `You judged ${beltScore} of ${beltCards.length} correctly (needs ${gates.roundMin})`
+      : `Judge at least ${gates.roundMin} of ${beltCards.length} correctly: ${beltScore} so far`,
     ok: beltDone && beltScore >= gates.roundMin,
   });
   const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
@@ -580,7 +605,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const afterScore = trayHistory.length ? trayHistory[trayHistory.length - 1] : null;
   const starMisses: string[] = [];
   if (s3?.trayMin && (trayBest ?? 0) < s3.trayMin) starMisses.push(`get ${s3.trayMin} of ${tray?.cards.length ?? 6} right`);
-  if (s3?.roundMin && beltScore < s3.roundMin) starMisses.push(`sort ${s3.roundMin} of ${beltCards.length} right on the belt`);
+  if (s3?.roundMin && beltScore < s3.roundMin) starMisses.push(`catch all ${s3.roundMin} of ${beltCards.length} on the shift`);
   if (s3?.wallFirstTry && wallMisses > 0) starMisses.push("find the least-sure card first try");
   if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push(`take out ONLY the ${plantedNoun}`);
   if (s3?.keepScore && beforeScore !== null && afterScore !== null && afterScore < beforeScore) starMisses.push("keep the score up with your own cards");
@@ -637,7 +662,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
         </div>
         {beltDone && allOk ? (
           <div style={{ width: "min(560px, 92%)" }}>
-            <SuccessStrip line={`Shift complete! ${name} sorted ${beltScore} of ${beltCards.length} right.`} onAdvance={onAdvance} stars={stars} />
+            <SuccessStrip line={`Shift done. ${name} got ${beltModelRight} of ${beltCards.length} right, and you caught all ${beltScore}.`} onAdvance={onAdvance} stars={stars} />
           </div>
         ) : beltDone ? (
           /* The belt ran to the end and came up short of `roundMin`. Printing
@@ -648,22 +673,52 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
              what would actually change it. */
           <div className="rounded-xl px-3 py-2.5 flex flex-col gap-1" style={{ width: "min(560px, 92%)", background: "#fff8ec", border: "1.5px solid #ecd9b0" }}>
             <span className="text-[14px] font-extrabold" style={{ color: "#8a6a2f" }}>
-              Shift over. {name} sorted {beltScore} of {beltCards.length} right{gates.roundMin ? `, and this shift needs ${gates.roundMin}` : ""}.
+              Shift over. {name} got {beltModelRight} of {beltCards.length} right, and you spotted {beltScore} of {beltCards.length}{gates.roundMin ? `, which needs to be ${gates.roundMin}` : ""}.
             </span>
             <span className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>
-              Running the same belt again gives the same answers. A Blip that misses on the shift needs better examples.
+              It never says when it is wrong. Look at the card, then at the bin it chose, then decide.
             </span>
+            {/* The recovery, where the child is actually looking. Telling them
+                to start over while the only control is a 30px glyph at the top
+                of the page is the same as not offering one. */}
+            {onStartOver && (
+              <button
+                type="button"
+                onClick={onStartOver}
+                className="press-bounce rounded-full font-extrabold text-[13px] self-start mt-1"
+                style={{ padding: "8px 18px", background: "#8a6a2f", color: "#fff", border: "none" }}
+              >↺ Run the shift again</button>
+            )}
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={beltNext}
-            disabled={!trained}
-            className="press-bounce rounded-full font-extrabold text-[15px]"
-            style={{ padding: "12px 30px", background: "linear-gradient(135deg, #8839ef, #FF2D87)", color: "#fff", border: "none", opacity: trained ? 1 : 0.5 }}
-          >
-            {beltVerdict ? `${name} says ${classes.find((c) => c.id === beltVerdict.classId)?.emoji ?? "?"} — next card →` : "Start the belt →"}
-          </button>
+          /* The child's two moves. The Blip's answer is stated above the
+             buttons rather than inside them, so the question being asked is
+             "is that right?" and not "which button advances?". */
+          <div className="flex flex-col items-center gap-2.5">
+            <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
+              {beltVerdict
+                ? <>{name} says <span style={{ color: "#8839ef" }}>{classes.find((c) => c.id === beltVerdict.classId)?.emoji} {classes.find((c) => c.id === beltVerdict.classId)?.label}</span>. Is that right?</>
+                : "Pull the lever to start the shift."}
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => beltJudge(true)}
+                disabled={!trained || !beltVerdict}
+                aria-label="the Blip got this card right"
+                className="press-bounce rounded-full font-extrabold text-[15px]"
+                style={{ padding: "12px 26px", background: "#1c7c3c", color: "#fff", border: "none", opacity: trained && beltVerdict ? 1 : 0.45 }}
+              >✓ Right</button>
+              <button
+                type="button"
+                onClick={() => beltJudge(false)}
+                disabled={!trained || !beltVerdict}
+                aria-label="the Blip got this card wrong"
+                className="press-bounce rounded-full font-extrabold text-[15px]"
+                style={{ padding: "12px 26px", background: "#c02626", color: "#fff", border: "none", opacity: trained && beltVerdict ? 1 : 0.45 }}
+              >✗ Wrong</button>
+            </div>
+          </div>
         )}
 
         {/* THE BELT, drawn. The step's story is "six cards ride the belt", and
@@ -678,20 +733,26 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
               const now = !beltDone && i === beltIdx;
               const rec = beltLog[i];
               return (
+                /* The slot shows YOUR call, because that is what is scored.
+                   What the Blip decided is in the bins underneath. A slot the
+                   child mis-judged stays visible to the end of the shift, so
+                   the miss can be talked about rather than just counted. */
                 <div
                   key={c.id}
-                  title={done ? (rec?.ok ? "sorted right" : "sorted wrong") : now ? "on the reader now" : "still to come"}
+                  title={done
+                    ? `${rec?.ok ? "the Blip sorted this right" : "the Blip sorted this wrong"} — you ${rec?.judgedRight ? "spotted it" : "missed it"}`
+                    : now ? "on the reader now" : "still to come"}
                   style={{
                     width: 40, height: 40, borderRadius: 9, display: "grid", placeItems: "center",
-                    background: done ? (rec?.ok ? "#eefaf0" : "#fdf3f3") : "#fff",
-                    border: `2px solid ${now ? "#8839ef" : done ? (rec?.ok ? "#7fd292" : "#f3a1a1") : "#ddd4f0"}`,
+                    background: done ? (rec?.judgedRight ? "#eefaf0" : "#fdf3f3") : "#fff",
+                    border: `2px solid ${now ? "#8839ef" : done ? (rec?.judgedRight ? "#7fd292" : "#f3a1a1") : "#ddd4f0"}`,
                     transform: now ? "translateY(-6px) scale(1.12)" : "none",
                     boxShadow: now ? "0 8px 16px -8px rgba(136,57,239,.75)" : "none",
                     transition: "transform 200ms ease",
                     fontSize: 15, fontWeight: 900, color: "#9b93b5",
                   }}
                 >
-                  {done ? (rec?.ok ? "✓" : "✗") : now ? "👁️" : i + 1}
+                  {done ? (rec?.judgedRight ? "✓" : "✗") : now ? "👁️" : i + 1}
                 </div>
               );
             })}
@@ -1177,6 +1238,7 @@ function TaskStrip({ goal, rows, hints, onStartOver }: {
               type="button"
               onClick={onStartOver}
               title="Start this bench over"
+              aria-label="Start this bench over"
               className="press-bounce rounded-full text-[13px] font-black shrink-0"
               style={{ width: 30, height: 30, background: "#f0edf9", color: "#6f688c", border: "1px solid #e2dbf2" }}
             >↺</button>

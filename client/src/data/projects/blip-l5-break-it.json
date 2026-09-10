@@ -631,17 +631,17 @@
       "conceptIds": [
         "garbage-in-garbage-out"
       ],
-      "instructions": "Start the belt and call every card on the shift.",
-      "success": "Your Blip worked the whole shift and sorted enough of the belt right.",
-      "intendedSolution": "Press the button once for each card on the belt and watch the bins fill up.",
-      "commonError": "Tapping straight through without looking at which bin each card lands in.",
+      "instructions": "Clean crates, real shift. Check every card your Blip sorts: Right or Wrong.",
+      "success": "You checked all six cards on a repaired Blip and caught the one it missed.",
+      "intendedSolution": "Look at each drawing and the bin it went into, then tap Right or Wrong.",
+      "commonError": "Assuming a repaired Blip is a perfect one.",
       "hints": [
-        "Press the button once for every card. The bins underneath show what your Blip decided.",
-        "Watch the three bars while a card is on the reader. That is how close its match was."
+        "You cleaned the crates. That fixed the poison, not every mistake.",
+        "Nobody sabotaged this card. It is just wrong, and only you will notice."
       ],
-      "teacherNote": "The belt IS the exam and there is no lever on this board: no crate, no TRAIN, no tray, nothing to re-test with. Do not send them looking for one. Be straight about whose Blip this is if a child asks: it is a fresh clean set, not the one they personally repaired, because a shift with no lever has to run on data we have measured or the step could be unfinishable. What is true is the state, and clean is the state every repair today ended in. The shift is also a real bar now rather than a participation tick, so a Blip that misses gets an honest amber strip and no Next button. Ask the saboteur question here out loud and take three answers. They write theirs down two steps from now, on What We Learned.",
+      "teacherNote": "The last beat of the lesson: even with clean data and no saboteur, it still gets one wrong and still says nothing. That is the habit to leave the room with.",
       "teacherKey": {
-        "teaches": "A clean set is what a working shift looks like."
+        "teaches": "Clean data is not a promise. Checking never stops being your job."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -669,10 +669,7 @@
         "allowDraw": false,
         "gates": {
           "finishRound": true,
-          "roundMin": 5,
-          "star3": {
-            "roundMin": 6
-          }
+          "roundMin": 6
         }
       },
       "theory": {

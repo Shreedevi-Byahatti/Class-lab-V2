@@ -663,17 +663,17 @@
       "conceptIds": [
         "accuracy-testing"
       ],
-      "instructions": "Start the belt. Your Blip calls each card on its own. Press once per card and watch.",
-      "success": "Your Blip worked the shift the lesson opened with.",
-      "intendedSolution": "Press Start the belt, then press once for each of the six cards, and read the slots and the bins at the end.",
-      "commonError": "Looking for the TRAIN lever. There is none on the belt, the training is already done.",
+      "instructions": "Your best Blip works the shift. Check each card it sorts: Right or Wrong.",
+      "success": "You checked all six cards and every call was correct.",
+      "intendedSolution": "Read each card and the bin it went into, then tap Right or Wrong. One card is misread.",
+      "commonError": "Assuming a Blip that scored well on the tray cannot be wrong on the belt.",
       "hints": [
-        "One press per card. The button says what your Blip decided before you press it.",
-        "The three bars show how close each bucket is. Watch them on the robot cards."
+        "A high tray score is not a promise about the next card it sees.",
+        "One of the six is wrong. The bars will not tell you which, only the drawing will."
       ],
-      "teacherNote": "The shift the lesson opened with. There is no lever on this board: no crate, no pad, no TRAIN, so what happens is exactly what the buckets can do. Measured through the engine on this belt: the topped-up Blip sorts 6 of 6, and the thin robot bucket they started the lesson on sorts 4, losing both robot cards. The shift needs 5, so the repair is the difference between finishing this shift and not. Ask who can say WHY the robots go in the right bin now.",
+      "teacherNote": "This is the point of the whole lesson turned around: they made the number climb, and the number still does not mean every answer is right.",
       "teacherKey": {
-        "teaches": "The loop you ran today is what makes a Blip fit to work."
+        "teaches": "A good score is not a promise about the next card."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -701,10 +701,7 @@
         "allowDraw": false,
         "gates": {
           "finishRound": true,
-          "roundMin": 5,
-          "star3": {
-            "roundMin": 6
-          }
+          "roundMin": 6
         }
       },
       "theory": {

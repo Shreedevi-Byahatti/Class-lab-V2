@@ -120,11 +120,37 @@ for (const lessonId of LESSONS) {
       }
 
       if (sc.mode === "game" || g.finishRound) {
-        for (let i = 0; i < 12; i++) {
-          const b = p.getByText(/next card →|Start the belt →|Start the shift →/i).first();
-          if (!(await b.count())) break;
-          await b.click({ timeout: 4000 }).catch(() => {});
-          await p.waitForTimeout(420);
+        // The shift is an INSPECTION: the Blip sorts, the child says whether
+        // each answer is right. Exactly one card per belt is misread, and a
+        // child cannot know which until they look — so this does what a
+        // careful child does: judge, see which slot turns red, start over,
+        // and get it right the second time.
+        const judgeAll = async (wrongAt) => {
+          for (let i = 0; i < 12; i++) {
+            const yes = p.getByRole("button", { name: /got this card right/ });
+            const no = p.getByRole("button", { name: /got this card wrong/ });
+            if (!(await yes.count()) || (await yes.isDisabled().catch(() => true))) break;
+            await (i === wrongAt ? no : yes).click({ timeout: 4000 }).catch(() => {});
+            await p.waitForTimeout(300);
+          }
+          await p.waitForTimeout(500);
+        };
+        await judgeAll(-1);                       // first pass: agree with everything
+        if (!(await p.locator('[aria-label$="of 3 stars"]').count())) {
+          // Find the card we got wrong from the slot that turned red.
+          const slots = p.locator('div[title*="you missed it"]');
+          let idx = -1;
+          if (await slots.count()) {
+            const all = await p.locator('div[title*="the Blip sorted"]').all();
+            for (let i = 0; i < all.length; i++) {
+              const t = (await all[i].getAttribute("title")) ?? "";
+              if (/you missed it/.test(t)) { idx = i; break; }
+            }
+          }
+          const over = p.getByRole("button", { name: /Run the shift again|Start this bench over/i }).first();
+          if (await over.count()) { await over.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); }
+          await judgeAll(idx);
+          note.push(`inspected; the misread card was #${idx + 1}`);
         }
       }
       await p.waitForTimeout(600);

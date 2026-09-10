@@ -11,6 +11,7 @@
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { TrainerScene } from "@/lib/blockly/stages/TrainerStage";
 import type { TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
@@ -47,6 +48,7 @@ const interaction = INTERACTIONS.find((i) => i.id === want);
 const step = steps.find((s) => s.id === want) ?? steps[0];
 
 function App() {
+  const [resetKey, setResetKey] = useState(0);
   return (
     <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", background: "#faf8ff" }}>
       <div style={{ display: "flex", gap: 6, padding: "6px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #f0ebfa" }}>
@@ -86,10 +88,15 @@ function App() {
           </div>
         ) : (
           <TrainerScene
-            key={step.id}
+            key={`${step.id}:${resetKey}`}
             config={{ ...step.config, blipName: "Bolt" }}
             onWin={() => console.log("WIN", step.id)}
             onAdvance={() => console.log("ADVANCE", step.id)}
+            /* AppLabPanel gives the real stage a reset that REMOUNTS the scene
+             * (TrainerStage.tsx:1327). Without it here the ↺ never renders, so
+             * this harness could not test the one recovery a child has after a
+             * shift comes up short. */
+            onStartOver={() => setResetKey((n) => n + 1)}
           />
         )}
       </div>

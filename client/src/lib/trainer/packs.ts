@@ -340,7 +340,12 @@ export const PACKS: Record<string, Pack> = {
     cards: [
       { id: "belt-star-1", classId: "star", doodle: vary(STAR, 20000) },
       { id: "belt-star-2", classId: "star", doodle: vary(SPARKLE, 20100) },
-      { id: "belt-star-3", classId: "star", doodle: vary(STAR, 20200) },
+      // THE ONE THE BLIP GETS WRONG. A shift the model aces is a shift the
+      // child can pass by agreeing with everything, so every belt in the
+      // module carries at least one card its own model misreads — proven in
+      // eval-trainer. Wild hand, but plainly a star to a person: the Blip is
+      // fooled and the inspector is not, which is the entire job.
+      { id: "belt-star-3", classId: "star", doodle: vary(STAR, 220137, { rot: 2.20, scale: [0.48, 0.74], jitter: 0.090, shift: 0.06 }) },
       { id: "belt-heart-1", classId: "heart", doodle: vary(HEART, 21000) },
       { id: "belt-heart-2", classId: "heart", doodle: vary(BUBBLE_HEART, 21100) },
       { id: "belt-heart-3", classId: "heart", doodle: vary(HEART, 21200) },
@@ -460,9 +465,12 @@ export const PACKS: Record<string, Pack> = {
     id: "blip-l3-conveyor",
     title: "The shift",
     cards: beltCards("l3belt", [
-      ["rocket", "base", 220000, "steady"],
+      // the card this lesson's own model misreads — see the note on L1's belt.
+      // A wild ROCKET, not a robot: it must be a class the thin-robot model also
+      // gets right, or swapping it in closes the good-vs-weak gap this belt exists to show.
+      ["rocket", "base", 220033, "wild"],
       ["rocket", "alt", 220007, "steady"],
-      ["robot", "base", 221013, "steady"],
+      ["robot", "base", 231210, "steady"],
       ["robot", "alt", 221020, "steady"],
       ["donut", "base", 222026, "steady"],
       ["donut", "alt", 222033, "steady"],
@@ -546,7 +554,8 @@ export const PACKS: Record<string, Pack> = {
     cards: beltCards("l4belt", [
       ["rocket", "base", 231970, "tilted"],
       ["rocket", "alt", 231583, "tilted"],
-      ["robot", "base", 231210, "tilted"],
+      // the card this lesson's own model misreads — see the note on L1's belt
+      ["robot", "base", 220411, "wild"],
       ["robot", "alt", 231414, "tilted"],
       ["donut", "base", 232223, "tilted"],
       ["donut", "alt", 232033, "tilted"],
@@ -646,7 +655,8 @@ export const PACKS: Record<string, Pack> = {
     cards: beltCards("l5belt", [
       ["rocket", "base", 240000, "steady"],
       ["rocket", "alt", 240007, "steady"],
-      ["robot", "base", 241407, "steady"],
+      // the card this lesson's own model misreads — see the note on L1's belt
+      ["robot", "base", 220039, "wild"],
       ["robot", "alt", 241020, "steady"],
       ["donut", "base", 242026, "steady"],
       ["donut", "alt", 242033, "steady"],

@@ -717,9 +717,9 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Run the shift. Your Blip sorts all six belt cards, and the ones you drew are part of it. All six right is the third star.",
-      "success": "The whole belt has run on your trained Blip, and you counted how many of the six it got right.",
-      "teacherNote": "Celebration step, their trained model is now a machine that DOES something. The ribbon at the top names the cards they drew earlier, so this belt is running on their Blip and not a demo one. Running the shift is the pass; a full six is the third star. The shift is deliberately NOT scored pass-or-fail: this belt runs on a model that includes the cards this child drew two steps ago, the board has no lever to change it with, and a bar the child cannot recover from is not a bar. Expect a few fives in the room and treat them as interesting, not wrong. Score talk stays light here, lesson 3 makes it precise.",
+      "instructions": "Your Blip sorts the six belt cards. You check every one: tap Right or Wrong.",
+      "success": "You checked all six cards and got every call right.",
+      "teacherNote": "The Blip does the sorting, the child does the checking. Exactly one card is misread, so agreeing with everything scores five of six and does not pass. If somebody misses it, start over and let them look again.",
       "stageType": "trainer",
       "stageConfig": {
         "mode": "game",
@@ -741,9 +741,7 @@
         "allowDraw": false,
         "gates": {
           "finishRound": true,
-          "star3": {
-            "roundMin": 6
-          }
+          "roundMin": 6
         },
         "carryDrawings": true
       },
@@ -780,11 +778,15 @@
         ]
       },
       "difficulty": "easy",
-      "intendedSolution": "Start the belt, then tap the button once for each of the six cards and watch which bin your Blip drops it in.",
+      "intendedSolution": "Look at the card, look at the bin your Blip chose, then tap Right or Wrong. One of the six is wrong.",
       "hints": [
-        "Your Blip is already trained. There is no lever on the belt, just the big button.",
-        "Tap the big button to send each card through, and watch the bins fill up."
-      ]
+        "Your Blip never says when it is wrong. Look at the card yourself.",
+        "One of these six is in the wrong bin. Find it and tap Wrong."
+      ],
+      "commonError": "Tapping Right on every card without looking, which passes five and fails the sixth.",
+      "teacherKey": {
+        "teaches": "It never tells you when it is wrong, so checking is your job."
+      }
     },
     {
       "id": "big-check",

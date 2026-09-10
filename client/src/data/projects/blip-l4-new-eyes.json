@@ -706,18 +706,17 @@
       "conceptIds": [
         "generalization"
       ],
-      "instructions": "Run the shift. Six cards ride the belt, and the cards you drew are part of the Blip reading them. All six in the right bin is the third star.",
-      "success": "The whole belt has run on a Blip that is partly your own hand, and you counted what it got right.",
-      "intendedSolution": "Tap the big button once for each of the six cards and watch which bin your Blip drops it in.",
-      "commonError": "Hunting for a TRAIN lever. There is no lever on the belt.",
+      "instructions": "Your crew-ready Blip sorts the drop. Check every card: Right or Wrong.",
+      "success": "You checked all six cards on new drawings and got every call right.",
+      "intendedSolution": "Compare each drawing with the bin your Blip chose, then tap Right or Wrong.",
+      "commonError": "Trusting it because it passed the crew tray earlier.",
       "hints": [
-        "There is no lever here. Your Blip is already trained, and the cards you drew are in it.",
-        "Tap the big button once per card, and watch the bins fill up.",
-        "A card the belt gets wrong is not a mistake you have to undo here. It is what your Blip is like today."
+        "These are new drawings again. Passing one test does not make it right every time.",
+        "One card is in the wrong bin. Look at the drawing, not at the bars."
       ],
-      "teacherNote": "Badge moment: Explorer. These six cards come from hands nobody at the bench has seen, and the model running the belt includes the cards THIS child drew, so no two shifts in the room are identical. That is also why the shift itself is not scored to pass or fail: measured against simulated child cards, a 12-card carry drops this belt below 4 of 6 in roughly 1 run in 30, and a game board has no lever to fix it with. Running the shift is the pass; six of six is the third star, and a room where scores differ is the lesson, not a fault. A Blip built out of copies sorts none of these six.",
+      "teacherNote": "It handles other people's hands now and it still slips once. Passing a test is not the same as never being wrong, and that is the bridge to the ghosts in Lesson 7.",
       "teacherKey": {
-        "teaches": "A model you can hand to someone else is a different, better thing."
+        "teaches": "Passing a test is not the same as never being wrong."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -745,9 +744,7 @@
         "allowDraw": false,
         "gates": {
           "finishRound": true,
-          "star3": {
-            "roundMin": 6
-          }
+          "roundMin": 6
         },
         "carryDrawings": true
       },

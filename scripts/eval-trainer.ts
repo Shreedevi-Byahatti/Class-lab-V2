@@ -527,34 +527,27 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
         }
       }
 
-      // ── GAME MODE: the belt is the whole board ──────────────────────────
-      // A conveyor step mounts no tray, no crate, no pad and no bucket list,
-      // so there is NO lever: the model is whatever it was seeded with, the
-      // belt is deterministic, and "Start over" replays the same six answers.
-      // A roundMin above what that model actually scores is therefore a step
-      // no child can ever finish, with no way out. Measure it, always.
+      // ── GAME MODE: the belt is an INSPECTION ────────────────────────────
+      // roundMin used to score the MODEL, and this block rightly refused a bar
+      // above what the seeded model sorts — on a board with no lever, that was
+      // a step no child could finish. The shift now scores the CHILD's
+      // judgement of each answer instead, which changes both halves of that:
+      // the ceiling is a perfect inspection (the belt length, always
+      // reachable), and a short shift is recoverable because starting over
+      // genuinely changes the outcome. What still has to hold is that the bar
+      // sits ABOVE blind agreement — checked in the inspection block below.
       if (sc.mode === "game" && sc.conveyor && classIds.length) {
         const belt = PACKS[sc.conveyor];
         if (!belt) {
           problems.push(`${where}: conveyor "${sc.conveyor}" does not exist`);
         } else {
-          const model = seedCards.map(packExample);
-          const scored = scoreTray(model, classIds, belt.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId })), sc.k ?? 1).right;
           for (const [label, want] of [["roundMin", g.roundMin], ["star3.roundMin", g.star3?.roundMin]] as const) {
-            if (typeof want === "number" && want > scored) {
-              problems.push(`${where}: ${label} ${want} > ${scored}/${belt.cards.length} the seeded model actually sorts — unreachable, and a game board has no lever`);
+            if (typeof want === "number" && want > belt.cards.length) {
+              problems.push(`${where}: ${label} ${want} exceeds the ${belt.cards.length}-card belt`);
             }
           }
-          // A hard PASS bar plus the child's own cards is the one combination
-          // that cannot be proven here: carryDrawings puts examples in the
-          // model that no harness can see, they can only push the belt DOWN,
-          // and the board offers nothing to take them back out with. Measured
-          // on blip-l4-conveyor with simulated child cards, a 12-card carry
-          // drops it below 4 of 6 in roughly 1 run in 30. Such a step must
-          // carry its belt bar as star3.roundMin, which costs a star instead
-          // of stranding the child.
-          if (sc.carryDrawings === true && typeof g.roundMin === "number") {
-            problems.push(`${where}: roundMin ${g.roundMin} is a PASS bar on a game step that carries the child's own drawings — unprovable and unrecoverable (no lever on a belt); move it to star3.roundMin`);
+          if (!g.roundMin && !g.star3?.roundMin) {
+            problems.push(`${where}: a finale with no roundMin passes for pressing a button once per card`);
           }
         }
       }
@@ -562,6 +555,53 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   }
   check(`step gates are reachable (${audited} trainer steps audited)`, problems.length === 0,
     problems.length ? `\n      ${problems.join("\n      ")}` : "no unreachable gate");
+}
+
+/* ══ THE SHIFT IS AN INSPECTION ════════════════════════════════════════════
+ * The finale used to score the MODEL while the child clicked "next card".
+ * Model and belt are both authored, so every child got the same number and no
+ * bar could pass one and fail another — three finales were unlosable. Now the
+ * Blip sorts and the CHILD judges each answer, which is the habit the module
+ * argues for. That only works if agreeing with everything LOSES, so every
+ * belt must carry at least one card its own lesson's model gets wrong.
+ */
+{
+  const problems: string[] = [];
+  const seen = new Map<string, string>();
+  for (const id of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"]) {
+    const lesson = JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
+    for (const task of lesson.tasks ?? []) {
+      const sc = task.stageConfig;
+      if (!sc || sc.mode !== "game" || !sc.conveyor || !sc.seedPack) continue;
+      const cls: string[] = sc.classes.map((c: { id: string }) => c.id);
+      const model = PACKS[sc.seedPack].cards.map(packExample);
+      const belt = PACKS[sc.conveyor].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
+      const s = scoreTray(model, cls, belt, sc.k ?? 1);
+      const wrong = s.total - s.right;
+      const where = `${id}/${task.id}`;
+      if (wrong < 1) {
+        problems.push(`${where}: the Blip aces this belt ${s.right}/${s.total}, so "agree with everything" is a winning strategy`);
+      }
+      // The inspection bar is on the CHILD. Blind agreement scores
+      // (total - wrong); the bar must sit above that or it cannot discriminate.
+      const blind = s.total - wrong;
+      for (const [label, want] of [["roundMin", sc.gates?.roundMin], ["star3.roundMin", sc.gates?.star3?.roundMin]] as const) {
+        if (typeof want === "number" && want <= blind) {
+          problems.push(`${where}: ${label} ${want} <= ${blind} scored by agreeing with everything — unlosable`);
+        }
+        if (typeof want === "number" && want > s.total) {
+          problems.push(`${where}: ${label} ${want} exceeds the ${s.total}-card belt`);
+        }
+      }
+      for (const c of PACKS[sc.conveyor].cards) {
+        const prev = seen.get(c.id);
+        if (prev) problems.push(`${where}: belt card ${c.id} is also on ${prev}`);
+        else seen.set(c.id, where);
+      }
+    }
+  }
+  check("every finale can be failed by a careless inspector", problems.length === 0,
+    problems.length ? `\n      ${problems.join("\n      ")}` : "all 5 belts carry a card the Blip misreads, and no bar is met by blind agreement");
 }
 
 // Sanity: the engine is deterministic — same input, same verdict, twice.
