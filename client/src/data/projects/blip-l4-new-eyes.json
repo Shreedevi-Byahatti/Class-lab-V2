@@ -1,7 +1,7 @@
 {
   "id": "blip-l4-new-eyes",
   "title": "Lesson 4 · The New-Eyes Test",
-  "subtitle": "Your Blip aces every card you drew. Today it meets drawings by people who draw nothing like you, and you find out what it really learned.",
+  "subtitle": "Hatch aces every card you drew. Today it meets drawings by people who draw nothing like you, and you find out what it really learned.",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "trainer",
@@ -46,15 +46,15 @@
           {
             "type": "story",
             "caption": "The drop is from the **whole town**.",
-            "say": "Every card {blipName} has ever been tested on came out of your crate, and you drew everything in your crate. Today's drop is from everybody. Twelve cards, sent in by three trainers across town: Vik, Juno and Bo.",
+            "say": "Every card Hatch has ever been tested on came out of your crate, and you drew everything in your crate. Today's drop is from everybody. Twelve cards, sent in by three trainers across town: Vik, Juno and Bo.",
             "teacherNote": "Get them to describe how they draw a robot. Then ask a neighbour. The differences are the lesson.",
             "image": "/tiny/blip/l4-swap-day.jpg",
             "imageDescription": "Two children swapping stacks of their own drawings across a desk, the robot watching. Mood: an exchange, and a test coming."
           },
           {
             "type": "concept",
-            "caption": "{BlipName} has only ever seen **your** hand.",
-            "say": "Think about what {blipName} has actually seen. Your rockets. Your robots. Your donuts. It has never once seen a card drawn by Vik, or Juno, or Bo.",
+            "caption": "Hatch has only ever seen **your** hand.",
+            "say": "Think about what Hatch has actually seen. Your rockets. Your robots. Your donuts. It has never once seen a card drawn by Vik, or Juno, or Bo.",
             "teacherNote": "Let the worry build. Step 3 cashes it in.",
             "explainer": {
               "term": "One hand 🖐️",
@@ -129,7 +129,7 @@
         "new-eyes",
         "test-set-must-be-foreign"
       ],
-      "instructions": "Run your own tray, then say what {blipName} will score on the crew's twelve.",
+      "instructions": "Run your own tray, then say what Hatch will score on the crew's twelve.",
       "success": "Your own tray came back 6 of 6, and your call for the crew's twelve is locked in.",
       "intendedSolution": "Pull TRAIN, run your own tray, then pick the number you honestly believe for the crew's cards.",
       "commonError": "Expecting the crew's cards to go the same way as your own.",
@@ -175,14 +175,14 @@
           {
             "type": "concept",
             "caption": "Two trays today. Only **one** of them is a real test.",
-            "say": "Here is the whole of today in one picture. One Blip, and two trays going into it. The cards on the left are in your hand, the same hand that filled its buckets. The cards on the right came from three people it has never met. Nobody knows either number yet.",
+            "say": "Here is the whole of today in one picture. One Hatch, and two trays going into it. The cards on the left are in your hand, the same hand that filled its buckets. The cards on the right came from three people it has never met. Nobody knows either number yet.",
             "teacherNote": "Put this on the wall for the rest of the lesson. Ask which tray they would trust, and make them say why before you move on. Nothing on this slide is a score: both trays show a question mark because nothing has been run.",
             "scene": "blip-two-trays"
           },
           {
             "type": "concept",
             "caption": "Two trays today. **Yours** first.",
-            "say": "Your tray is six cards drawn in your hand, and {blipName} has never seen a single one of them. Run it and watch. Then the crew's twelve are next, and those come from Vik, Juno and Bo.",
+            "say": "Your tray is six cards drawn in your hand, and Hatch has never seen a single one of them. Run it and watch. Then the crew's twelve are next, and those come from Vik, Juno and Bo.",
             "teacherNote": "Point at the six greyed-out cards beside the tray before they run. Fresh cards, their hand.",
             "explainer": {
               "term": "Your tray, then theirs 🧪",
@@ -239,7 +239,7 @@
       "facets": [
         "new-eyes"
       ],
-      "instructions": "Run the crew's twelve, compare it with your call, then tap the card {blipName} was least sure about.",
+      "instructions": "Run the crew's twelve, compare it with your call, then tap the card Hatch was least sure about.",
       "success": "You ran the crew tray, compared it with your call, and found the card it was least sure about.",
       "intendedSolution": "Pull TRAIN, run the crew tray, read the word under every card, then tap the least sure one.",
       "commonError": "Tapping a card with a red cross. Least sure is not the same as wrong.",
@@ -301,7 +301,7 @@
           {
             "type": "concept",
             "caption": "It never learned **robot**. It learned **your** robots.",
-            "say": "When the twelve have run, look at the cards it got wrong. Are the mistakes spread all over, or are they all the same kind? {BlipName} did not learn what a robot is. It learned what your robots look like, and Vik and Juno do not draw yours.",
+            "say": "When the twelve have run, look at the cards it got wrong. Are the mistakes spread all over, or are they all the same kind? Hatch did not learn what a robot is. It learned what your robots look like, and Vik and Juno do not draw yours.",
             "teacherNote": "This sentence is the lesson. Put it on the wall.",
             "explainer": {
               "term": "Your hand, not the idea 🚀",
@@ -395,7 +395,7 @@
           {
             "type": "concept",
             "caption": "Draw it like **someone else** would.",
-            "say": "Do not draw your rocket again. Draw somebody else's. Round instead of pointy. Fat instead of thin. Every drawing that is unlike the ones already in there is teaching {blipName} something it does not know.",
+            "say": "Do not draw your rocket again. Draw somebody else's. Round instead of pointy. Fat instead of thin. Every drawing that is unlike the ones already in there is teaching Hatch something it does not know.",
             "teacherNote": "Run the crew tray before and after. The gate insists, and the comparison is what they take away.",
             "explainer": {
               "term": "Draw it like someone else 🖍️",
@@ -410,7 +410,7 @@
           {
             "type": "concept",
             "caption": "Your card can be the **wrong** memory.",
-            "say": "{BlipName} answers with the closest card it remembers. Add a wobbly rocket, and from now on one of Vik's robots might land closest to that. That is why a single drawing can move the score, up or down.",
+            "say": "Hatch answers with the closest card it remembers. Add a wobbly rocket, and from now on one of Vik's robots might land closest to that. That is why a single drawing can move the score, up or down.",
             "teacherNote": "This is the honest half. A card of theirs that pulls the score down is not a mistake to hide, it is the clearest proof in the lesson that data causes behaviour.",
             "explainer": {
               "term": "Closest memory wins 🧲",
@@ -489,7 +489,7 @@
             "type": "concept",
             "scene": "blip-loop",
             "caption": "Never mark your **own** homework.",
-            "say": "From today {blipName} has two tests, not one. Yours, and somebody else's. You passed yours back in step 3. Passing your own and failing theirs is not passing.",
+            "say": "From today Hatch has two tests, not one. Yours, and somebody else's. You passed yours back in step 3. Passing your own and failing theirs is not passing.",
             "teacherNote": "This rule outlives the lesson. Say it as a rule."
           },
           {
@@ -633,7 +633,7 @@
         "Look at the cards in the buckets. Do they look... familiar?",
         "Feed a spread from all three kinds, then pull TRAIN and run the tray again."
       ],
-      "teacherNote": "The most important five minutes in the module so far. A perfect self-score is the symptom, not the goal. Give this Blip a tray drawn in the child's own hand and it gets every card right, which is exactly what hides the problem, and the crew tray is where it falls over. The third star needs most of the crate fed in, not a handful.",
+      "teacherNote": "The most important five minutes in the module so far. A perfect self-score is the symptom, not the goal. Give this Hatch a tray drawn in the child's own hand and it gets every card right, which is exactly what hides the problem, and the crew tray is where it falls over. The third star needs most of the crate fed in, not a handful.",
       "teacherKey": {
         "teaches": "A perfect self-score can hide a memoriser."
       },
@@ -716,9 +716,9 @@
       "conceptIds": [
         "generalization"
       ],
-      "instructions": "Your crew-ready Blip sorts the drop. Check every card: Right or Wrong.",
+      "instructions": "Your crew-ready Hatch sorts the drop. Check every card: Right or Wrong.",
       "success": "You checked all six cards on new drawings and got every call right.",
-      "intendedSolution": "Compare each drawing with the bin {blipName} chose, then tap Right or Wrong.",
+      "intendedSolution": "Compare each drawing with the bin Hatch chose, then tap Right or Wrong.",
       "commonError": "Trusting it because it passed the crew tray earlier.",
       "hints": [
         "These are new drawings again. Passing one test does not make it right every time.",
@@ -765,11 +765,11 @@
           {
             "type": "concept",
             "caption": "Six cards. **Nobody** here drew them.",
-            "say": "Six cards ride the belt, and not one of them was drawn by anybody at this bench. There is no lever on the belt and no tray to run. One button, one card at a time, and the bins fill up with whatever {blipName} decides.",
+            "say": "Six cards ride the belt, and not one of them was drawn by anybody at this bench. There is no lever on the belt and no tray to run. One button, one card at a time, and the bins fill up with whatever Hatch decides.",
             "teacherNote": "Read the belt with them before the first tap: the slots along the top are the six cards, the bins below are where they land.",
             "explainer": {
               "term": "The shift 📦",
-              "text": "Six cards from hands {blipName} has never seen. No lever, one button.",
+              "text": "Six cards from hands Hatch has never seen. No lever, one button.",
               "points": [
                 "Tap the button once for each card and watch the bin it drops into.",
                 "The cards you drew are in there, so this shift is yours."
@@ -779,11 +779,11 @@
           {
             "type": "concept",
             "caption": "Crew-ready means **someone else** can use it.",
-            "say": "Name this version out loud: crew-ready. This morning {blipName} worked for one person in the world. The one running this belt was built to work for people it has never met.",
+            "say": "Name this version out loud: crew-ready. This morning Hatch worked for one person in the world. The one running this belt was built to work for people it has never met.",
             "teacherNote": "Badge moment. Explorer. It is the first thing they have made that works for other people.",
             "explainer": {
               "term": "Crew-ready 🏷️",
-              "text": "A Blip that only works for you is a Blip you cannot give away.",
+              "text": "A Hatch that only works for one person is no use to the crew.",
               "points": [
                 "Passing your own tray was never the test.",
                 "Passing somebody else's is."
@@ -974,7 +974,7 @@
           {
             "type": "recap",
             "caption": "Remembering is **not** learning.",
-            "say": "A Blip that gets every card right on cards it has already seen has remembered them. A Blip that does well on drawings by strangers has learned something. Only one of those is worth having.",
+            "say": "A Hatch that gets every card right on cards it has already seen has remembered them. Hatch that does well on drawings by strangers has learned something. Only one of those is worth having.",
             "teacherNote": "Screens off.",
             "explainer": {
               "term": "Remembering is not learning 🧠",
@@ -1032,7 +1032,7 @@
           {
             "type": "cliffhanger",
             "caption": "Those were **honest** mistakes.",
-            "say": "Everything that went wrong today was an accident. Nobody was trying to break {blipName}. Tomorrow, somebody is.",
+            "say": "Everything that went wrong today was an accident. Nobody was trying to break Hatch. Tomorrow, somebody is.",
             "teacherNote": "SlopWorks arrives in Lesson 5.",
             "image": "/tiny/blip/l4-crew-ready.jpg",
             "imageDescription": "The robot sorting for a small ring of watching children. Mood: trusted by strangers, and unaware of what is coming."

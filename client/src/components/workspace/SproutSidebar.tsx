@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
-import { resolveBlipName } from "@/lib/blipCarry";
+import { HATCH_NAME } from "@/lib/blipCarry";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -168,18 +168,10 @@ export function SproutSidebar({
   onReplayStory?: () => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
-  /** The name the child gave their Blip in AI Studio Module 7's first lesson.
-   *  `characterSheet` is a PER-PROJECT store slot (store.ts:110) and every
-   *  lesson of the module is its own projectId, so read per lesson this rail
-   *  said "Your Blip" from L2 on. The name belongs to the Blip, not to a
-   *  lesson: any "blip-" project falls back to L1's sheet. If it has never been
-   *  named anywhere the slot is simply absent and "Your Blip" stays the last
-   *  word. Shared resolution with the workspace and the bench
-   *  (lib/blipCarry.ts) — including the sibling lessons fetched from the
-   *  server, so the rail does not say "Your Blip" on a second device. The
-   *  selector returns a plain string, so the rail does not re-render on
-   *  unrelated project writes. */
-  const blipName = useStore((s) => resolveBlipName(lesson.id, s.projects, s.blipCarry)) || "Your Blip";
+  /** The bot's name. Fixed for every child (lib/blipCarry.ts), so the rail,
+   *  the bench and the lesson copy cannot drift apart the way they did when
+   *  each child named their own. */
+  const blipName = HATCH_NAME;
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
   // Tasks the stage has actually emitted a 'win' for. The 'I did it!'

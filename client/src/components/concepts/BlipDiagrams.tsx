@@ -310,7 +310,7 @@ function RulesVsExamples() {
         <text x={122} y={98} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={MUTED}>a person writes the rule</text>
       </g>
       <g style={fx("ld-rise", 0.18)}>
-        <text x={378} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={BLOCK_PURPLE}>your Blip</text>
+        <text x={378} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={BLOCK_PURPLE}>Hatch</text>
         <rect x={282} y={30} width={192} height={92} rx={12} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.6} />
       </g>
       <g style={fx("ld-pop", 0.3)}><Card x={298} y={42} s={34} glyph="⭐" tilt={-6} /></g>

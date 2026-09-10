@@ -601,7 +601,7 @@ const BlipManual: React.FC<{ projectId?: string }> = ({ projectId }) => {
   );
 };
 
-/* ── 4 · teach Blorp with cards, no words ──────────────────────────────── */
+/* ── 4 · be Hatch: cards, no words ──────────────────────────────── */
 const BlipBlorp: React.FC<{ projectId?: string }> = ({ projectId }) => {
   const [a, b] = flavourOf(projectId).buckets;
   return (
@@ -655,7 +655,7 @@ const BlipNoSlot = () => (
         <span style={{ fontSize: 11.5, fontWeight: 800, color: "#8839ef" }}>no rule slot</span>
       </div>
     </div>
-    <Line>Your code does exactly what you typed. Your Blip has nowhere to type a rule at all. The only way in is the cards you feed it.</Line>
+    <Line>Your code does exactly what you typed. Hatch has nowhere to type a rule at all. The only way in is the cards you feed it.</Line>
   </Teach>
 );
 
@@ -672,7 +672,7 @@ const BlipJunk: React.FC<{ projectId?: string }> = ({ projectId }) => {
       <Bucket label={aLabel} cards={[{ glyph: aGlyph }, { glyph: aGlyph }, { glyph: bGlyph, bad: true }, { glyph: aGlyph }]} />
       <Bucket label={bLabel} cards={[{ glyph: bGlyph }, { glyph: bGlyph }, { glyph: bGlyph }]} dim />
     </div>
-    <Line>Your Blip keeps missing the same tray card. Read the miss, then hunt the buckets for the card in the wrong home.</Line>
+    <Line>Hatch keeps missing the same tray card. Read the miss, then hunt the buckets for the card in the wrong home.</Line>
     <Keyframes />
   </Teach>
   );

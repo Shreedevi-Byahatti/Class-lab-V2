@@ -207,56 +207,32 @@ function main(): number {
       }
     }
 
-    // ---- {blipName} only where something fills it (HARD error) ----
-    // The Blip's name is substituted into the lesson ONCE, in the workspace
-    // (ProjectWorkspacePage's `lesson` memo -> fillBlipCopy). Six other places
-    // import the same lesson JSON and render it with nothing filling anything:
-    // the projects grid and the brief page show `subtitle`, the brief's
-    // Timeline shows `tasks[].title` and `whatYoullLearn`, and TopNav, the room
-    // pages and PeekPanel show titles. A token in one of those fields reaches a
-    // child as the literal text "{BlipName}" — worse than the generic phrase it
-    // replaced. Keep the phrase spelled out in these four.
+    // ---- the bot has ONE name (HARD error) ----
+    // Children used to name the bot themselves, and the name then had to be
+    // threaded through 93 copy sites, three components and two devices. It was
+    // not: a child who called it Bolt met "your Blip" a step later and an alien
+    // called "Blorp" a step after that. One fixed name, everywhere, and the
+    // old ones cannot come back. Ids (blip-l1-hatch, blip-blorp-game) are not
+    // copy and no child sees them, so only child-facing strings are checked.
     {
-      const TOKEN = /\{[bB]lipName\}/;
-      const leaks: string[] = [];
-      if (TOKEN.test(project.title ?? "")) leaks.push("title (TopNav, rooms list, room detail)");
-      if (TOKEN.test(project.subtitle ?? "")) leaks.push("subtitle (projects grid, brief page)");
-      for (const task of project.tasks) {
-        if (TOKEN.test(task.title ?? "")) leaks.push(`${task.id}.title (brief timeline, PeekPanel, room detail)`);
-        if (TOKEN.test((task as { whatYoullLearn?: string }).whatYoullLearn ?? "")) leaks.push(`${task.id}.whatYoullLearn (brief timeline)`);
-      }
-      // A near-miss token is the author error this system invites: {blipname},
-      // {BLIPNAME} or {blipName } all render as themselves, straight to a child.
-      const NEAR = /\{\s*[bB][lL][iI][pP][nN][aA][mM][eE]\s*\}/g;
-      const typos: string[] = [];
+      const OLD = /\b(Blips?|Blorp)\b|\{[bB]lipName\}/;
+      const stale: string[] = [];
       const scan = (v: unknown, where: string): void => {
-        if (typeof v === "string") {
-          for (const m of v.match(NEAR) ?? []) {
-            if (m !== "{blipName}" && m !== "{BlipName}") typos.push(`${where}: ${m}`);
-          }
-          return;
-        }
+        if (typeof v === "string") { if (OLD.test(v)) stale.push(`${where}: "${v.slice(0, 60)}"`); return; }
         if (Array.isArray(v)) { v.forEach((x, i) => scan(x, `${where}[${i}]`)); return; }
         if (v && typeof v === "object") {
-          for (const [k, x] of Object.entries(v as Record<string, unknown>)) scan(x, where ? `${where}.${k}` : k);
+          for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+            // ids and asset paths are machinery, not words a child reads
+            if (k === "id" || k === "interaction" || k === "scene" || k === "image" || k === "diagram") continue;
+            scan(x, where ? `${where}.${k}` : k);
+          }
         }
       };
       scan(project, "");
-      if (typos.length) {
+      if (stale.length) {
         console.log(`${RED("✗")} ${slug}`);
-        console.log(RED("  a mis-cased Blip token — only {blipName} and {BlipName} are substituted,"));
-        console.log(RED("  the rest reach a child as literal text:"));
-        for (const t of typos) console.log(`    · ${t}`);
-        console.log("");
-        errorCount++;
-        continue;
-      }
-
-      if (leaks.length) {
-        console.log(`${RED("✗")} ${slug}`);
-        console.log(RED("  {blipName} in a field rendered OUTSIDE the workspace, where nothing fills it —"));
-        console.log(RED("  a child would read the literal token. Spell the words out in:"));
-        for (const l of leaks) console.log(`    · ${l}`);
+        console.log(RED("  the bot is called Hatch — this copy still says Blip/Blorp:"));
+        for (const t of stale.slice(0, 8)) console.log(`    · ${t}`);
         console.log("");
         errorCount++;
         continue;

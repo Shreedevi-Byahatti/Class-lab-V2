@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
+import { HATCH_NAME } from "@/lib/blipCarry";
 import type { MazeStageRef } from "./MazeStage";
 import {
   classify,
@@ -161,7 +162,7 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
     <div
       className="flex flex-col items-center"
       style={happy ? { animation: "blip-cheer 620ms ease-in-out 2" } : undefined}
-      aria-label={happy ? "Your Blip is happy" : trained ? `The Blip guesses ${guess?.label ?? "nothing yet"}` : "The Blip is untrained"}
+      aria-label={happy ? `${HATCH_NAME} is happy` : trained ? `${HATCH_NAME} guesses ${guess?.label ?? "nothing yet"}` : `${HATCH_NAME} is untrained`}
     >
       <style>{"@keyframes blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(-3px)}}"}</style>
       <div style={{ width: 6, height: 14, background: "#b9aede", borderRadius: 3 }} />
@@ -614,8 +615,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   // Say what they actually achieved, in their Blip's terms — never a generic
   // "complete!". The number here is the real tray score, same as the wall.
   const successLine = tray && trayBest != null
-    ? `Nice! ${config.blipName ?? "Your Blip"} got ${trayBest} of ${tray.cards.length} right.`
-    : `Nice! ${config.blipName ?? "Your Blip"} did it.`;
+    ? `Nice! ${config.blipName ?? HATCH_NAME} got ${trayBest} of ${tray.cards.length} right.`
+    : `Nice! ${config.blipName ?? HATCH_NAME} did it.`;
   useEffect(() => {
     if (allOk && !wonRef.current) {
       wonRef.current = true;
@@ -624,7 +625,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     }
   }, [allOk, onWin]);
 
-  const name = config.blipName ?? "Your Blip";
+  const name = config.blipName ?? HATCH_NAME;
 
   /* ── layout ── */
   if (config.mode === "game") {

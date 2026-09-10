@@ -14,7 +14,7 @@
  *
  * Open /preview-blipcarry.html, or let scripts/blipcarry-check.mjs drive it.
  */
-import { resolveBlipName, resolveBlipCards, type BlipCard } from "./lib/blipCarry";
+import { resolveBlipCards, type BlipCard } from "./lib/blipCarry";
 
 const lines: string[] = [];
 let failures = 0;
@@ -84,16 +84,12 @@ async function main() {
   st().ensureProject("blip-l2-feed-it");
   calls = [];
 
-  const nameBefore = resolveBlipName("blip-l2-feed-it", st().projects, st().blipCarry);
   const cardsBefore = resolveBlipCards("blip-l2-feed-it", undefined, st().projects, st().blipCarry) ?? [];
-  check("before the fetch this device knows nothing", nameBefore === "" && cardsBefore.length === 0,
-    `name="${nameBefore}" cards=${cardsBefore.length}`);
+  check("before the fetch this device has no cards", cardsBefore.length === 0, `${cardsBefore.length}`);
 
   await st().loadBlipCarry("blip-l2-feed-it");
-  const nameAfter = resolveBlipName("blip-l2-feed-it", st().projects, st().blipCarry);
   const cardsAfter = resolveBlipCards("blip-l2-feed-it", undefined, st().projects, st().blipCarry) ?? [];
-  check("the Blip keeps its name on a second device", nameAfter === "Bolt", `got "${nameAfter}"`);
-  check("its cards come with it", cardsAfter.length === 3, `${cardsAfter.length} of 3`);
+  check("the cards a child drew reach a second device", cardsAfter.length === 3, `${cardsAfter.length} of 3`);
   check("it asked for the four siblings and only those",
     calls.length === 4 && !calls.some((c) => c.includes("blip-l2-feed-it")),
     calls.join(" | "));
@@ -167,29 +163,10 @@ async function main() {
   };
   calls = [];
   await st().loadBlipCarry("blip-l2-feed-it");
-  const teacherName = resolveBlipName("blip-l2-feed-it", st().projects, st().blipCarry);
   const teacherCards = resolveBlipCards("blip-l2-feed-it", undefined, st().projects, st().blipCarry) ?? [];
-  check("a signed-in teacher gets the carry too", teacherName === "Nova", `got "${teacherName}"`);
-  check("with the cards", teacherCards.length === 2, `${teacherCards.length} of 2`);
+  check("a signed-in teacher gets the carry too", teacherCards.length === 2, `${teacherCards.length} of 2`);
   check("in ONE request, not one per lesson", calls.length === 1 && calls[0] === "GET /api/state", calls.join(" | "));
   check("and no other project leaks into the module", !st().blipCarry["tiny-l3-loops"]);
-
-  // ── H. The lesson copy speaks the child's name ───────────────────────────
-  // The bench already used the name; the PROSE could not, because the
-  // workspace's fillTemplate runs over starter code and prompt templates and
-  // never over instructions, hints or beat captions. Checked over the real
-  // lesson JSON, not a fixture.
-  const { fillBlipCopy } = await import("./lib/blipCarry");
-  const l2 = (await import("./data/projects/blip-l2-feed-it.json")).default;
-  const named = JSON.stringify(fillBlipCopy(l2, "Bolt"));
-  const unnamed = JSON.stringify(fillBlipCopy(l2, ""));
-  check("named: every token becomes the child's name",
-    !/\{[bB]lipName\}/.test(named) && named.includes("Bolt is good at stars"),
-    `${(named.match(/Bolt/g) || []).length} uses`);
-  check("unnamed: the copy falls back to the words it shipped with",
-    !/\{[bB]lipName\}/.test(unnamed) && unnamed.includes("Your Blip is good at stars"));
-  check("a name with a quote in it does not break the lesson",
-    JSON.stringify(fillBlipCopy(l2, 'Bo"lt')).includes('Bo\\"lt is good at stars'));
 
   lines.push("", failures === 0 ? "— logic: all pass —" : `— logic: ${failures} FAILED —`);
   out.textContent = lines.join("\n");

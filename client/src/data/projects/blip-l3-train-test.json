@@ -46,7 +46,7 @@
           {
             "type": "story",
             "caption": "The drop goes out **today**.",
-            "say": "Real stickers, real people waiting. {BlipName} has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
+            "say": "Real stickers, real people waiting. Hatch has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
             "teacherNote": "Sit in the not-knowing for a moment before offering the fix.",
             "image": "/tiny/blip/l3-shift-opens.jpg",
             "imageDescription": "A small sorting line about to start, the robot at its post, morning light through high windows. Mood: real work, real stakes."
@@ -145,11 +145,11 @@
         "accuracy-is-a-fraction"
       ],
       "instructions": "Pull TRAIN, run the 12-card tray, and read your score out of twelve.",
-      "success": "You trained {blipName} and read an honest score off a tray it has never seen.",
+      "success": "You trained Hatch and read an honest score off a tray it has never seen.",
       "intendedSolution": "Pull TRAIN, press Run the tray, and read the fraction.",
       "commonError": "Hunting for a crate to fix it with. There is none on this bench yet.",
       "hints": [
-        "Pull the big TRAIN lever first. The tray needs a trained Blip to test.",
+        "Pull the big TRAIN lever first. The tray needs a trained Hatch to test.",
         "Read it as a fraction: how many right, out of twelve."
       ],
       "teacherNote": "No crate and no pad on this bench, on purpose: today's first job is a number, not a fix. Measured through the engine on these buckets and this tray, it comes back 10 of 12, and both misses are robots read as rockets. Do not name the failing kind yet. Step 4 is where they find it themselves.",
@@ -276,7 +276,7 @@
           {
             "type": "concept",
             "caption": "A score says **how much**, not **what**.",
-            "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Find the red crosses, and read what {blipName} called them instead.",
+            "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Find the red crosses, and read what Hatch called them instead.",
             "teacherNote": "Make one child read the two failing cards aloud before anybody touches a bucket.",
             "explainer": {
               "term": "How much, not what 🔎",
@@ -407,7 +407,7 @@
         "Say the number out loud first. Out loud counts.",
         "Then pull TRAIN, run the tray, and see how close you were."
       ],
-      "teacherNote": "These are the buckets after the robot top-up, so this is what a repaired Blip looks like. Measured through the engine on this tray, it comes back 12 of 12. Take the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing, and the ones who can say why are the ones who know. Keep the board: tomorrow's commit beat wants these guesses.",
+      "teacherNote": "These are the buckets after the robot top-up, so this is what Hatch looks like once it is repaired. Measured through the engine on this tray, it comes back 12 of 12. Take the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing, and the ones who can say why are the ones who know. Keep the board: tomorrow's commit beat wants these guesses.",
       "teacherKey": {
         "teaches": "Guessing your score is not the same as testing it."
       },
@@ -595,7 +595,7 @@
       "commonError": "Feeding more and more robots into buckets that already have plenty.",
       "hints": [
         "Feed some robots and run again. If the number does not move, feeding is not the problem.",
-        "Under the tray, Why it missed shows the closest card {blipName} remembers. Look at which bucket that card is sitting in."
+        "Under the tray, Why it missed shows the closest card Hatch remembers. Look at which bucket that card is sitting in."
       ],
       "teacherNote": "Not the same puzzle as Lesson 2. There the buckets were half built and the question was which kind is thin. Here every bucket is full, so thin is not the answer, and feeding is a dead end they get to walk all the way down before they turn round. Measured through the engine on this pack, this crate and this tray: it comes back 11 of 12, feeding the ENTIRE thirty card crate leaves it at 11, taking out the planted card is the only single removal that reaches 12, and taking out a good card drops it to 10. The third star counts every extra removal, so a sweep costs them.",
       "teacherKey": {
@@ -647,7 +647,7 @@
           {
             "type": "concept",
             "caption": "Read the miss. It **names** the bucket.",
-            "say": "Under the tray, {blipName} shows you the closest card it remembers for every miss, and which bucket that card lives in. Follow it. Then open that bucket and look for the card that does not belong.",
+            "say": "Under the tray, Hatch shows you the closest card it remembers for every miss, and which bucket that card lives in. Follow it. Then open that bucket and look for the card that does not belong.",
             "teacherNote": "This is the whole thinking move of the module: a wrong answer is traceable to one card you fed it. Nobody has to guess.",
             "explainer": {
               "term": "The miss names the bucket 🪣",
@@ -672,10 +672,10 @@
       "conceptIds": [
         "accuracy-testing"
       ],
-      "instructions": "Your best Blip works the shift. Check each card it sorts: Right or Wrong.",
+      "instructions": "Your best Hatch works the shift. Check each card it sorts: Right or Wrong.",
       "success": "You checked all six cards and every call was correct.",
       "intendedSolution": "Read each card and the bin it went into, then tap Right or Wrong. One card is misread.",
-      "commonError": "Assuming a Blip that scored well on the tray cannot be wrong on the belt.",
+      "commonError": "Assuming a Hatch that scored well on the tray cannot be wrong on the belt.",
       "hints": [
         "A high tray score is not a promise about the next card it sees.",
         "One of the six is wrong. The bars will not tell you which, only the drawing will."
@@ -720,7 +720,7 @@
           {
             "type": "concept",
             "caption": "Six cards. **One** press each.",
-            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and {blipName} decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
+            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and Hatch decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
             "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the step is about watching rather than fiddling.",
             "explainer": {
               "term": "The shift 📦",
@@ -985,7 +985,7 @@
           {
             "type": "cliffhanger",
             "caption": "It aced **your** cards. What about theirs?",
-            "say": "Every card you tested came from your crate, drawn your way. Tomorrow {blipName} meets drawings by people who draw nothing like you.",
+            "say": "Every card you tested came from your crate, drawn your way. Tomorrow Hatch meets drawings by people who draw nothing like you.",
             "teacherNote": "Say it ominously. It deserves it.",
             "image": "/tiny/blip/l3-tested.jpg",
             "imageDescription": "The robot beside a chalkboard of climbing tally marks. Mood: earned progress, with a horizon."

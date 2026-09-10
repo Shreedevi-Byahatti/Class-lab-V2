@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Can a pair of children actually get through the Blorp game?
+ * Can a pair of children actually get through the Be-Hatch game?
  *
  * Lesson 1 step 2 is a five-minute partner activity with six phases and two
  * people sharing one device. Nothing else in the repo touches it: typecheck,
@@ -49,16 +49,16 @@ check("the rule can be peeked at without being said aloud", await seen(/peek at 
 await page.getByRole("button", { name: /Sorted/ }).click();
 await new Promise((r) => setTimeout(r, 400));
 check("the swap is a screen of its own, not a button that changes nothing",
-  (await seen(/SWAP SEATS/)) && (await seen(/no talking, no pointing/)));
+  (await seen(/SWAP SEATS/)) && (await seen(/[Nn]o talking, no pointing/)));
 
-await page.getByRole("button", { name: /I am Blorp/ }).click();
+await page.getByRole("button", { name: /I am Hatch/ }).click();
 await new Promise((r) => setTimeout(r, 400));
-check("Blorp is told it never heard the rule", await seen(/Nobody told you the rule/));
+check("whoever is Hatch is told they never heard the rule", await seen(/You never heard the rule/));
 
-for (const [c, n] of [["🐛", 1], ["🍒", 2], ["🛹", 2]]) await tap(`Blorp puts ${c} in pile ${n}`);
+for (const [c, n] of [["🐛", 1], ["🍒", 2], ["🛹", 2]]) await tap(`Hatch puts ${c} in pile ${n}`);
 await page.getByRole("button", { name: /Trainer, check me/ }).click();
 await new Promise((r) => setTimeout(r, 400));
-check("marking shows WHERE Blorp put each card, so nobody has to remember",
+check("marking shows WHERE Hatch put each card, so nobody has to remember",
   await seen(/→ PILE [12]/));
 
 for (const c of ["🍒", "🐛", "🛹"]) await tap(`${c} correct`);
@@ -66,10 +66,10 @@ await page.getByRole("button", { name: /See what happened/ }).click();
 await new Promise((r) => setTimeout(r, 1200));
 const end = await page.evaluate(() => document.body.innerText);
 check("the reveal names the rule that was never spoken", /THE SECRET RULE WAS/.test(end) && /It is alive/.test(end));
-check("and scores the three test cards", /Blorp got 3 of 3 from your piles alone/.test(end),
-  (end.match(/Blorp got .* alone\./) || ["not found"])[0]);
+check("and scores the three test cards", /Hatch got 3 of 3 from your piles/.test(end),
+  (end.match(/Hatch got .* piles\./) || ["not found"])[0]);
 check("no page errors", errs.length === 0, errs.join(" | "));
 
 await browser.close();
-console.log(failed ? `\n${failed} FAILED` : "\nA PAIR CAN PLAY THE BLORP GAME END TO END");
+console.log(failed ? `\n${failed} FAILED` : "\nA PAIR CAN PLAY THE BE-HATCH GAME END TO END");
 process.exit(failed ? 1 : 0);

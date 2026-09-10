@@ -88,7 +88,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
-import { fillBlipCopy, isBlipProject, resolveBlipSheet, resolveBlipCards } from "@/lib/blipCarry";
+import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -153,7 +153,7 @@ export function ProjectWorkspacePage() {
       projectId.startsWith("tiny-") &&
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
-  const [lessonRaw, setLesson] = useState<LessonProject | null>(null);
+  const [lesson, setLesson] = useState<LessonProject | null>(null);
 
   const navigate = useNavigate();
   const markProjectComplete = useStore((s) => s.markProjectComplete);
@@ -193,35 +193,14 @@ export function ProjectWorkspacePage() {
   const spendCredits = useStore((s) => s.spendCredits);
   const canAfford = useStore((s) => s.canAfford);
 
-  /** The two module-wide reads, over this device's rows AND the sibling
-   *  lessons fetched from the server (store.blipCarry). Without the second
-   *  half a child who named their Blip on yesterday's iPad meets "Your Blip"
-   *  on today's. If neither has anything the sheet stays as it was and the
-   *  bench's own fallback (TrainerStage.tsx:602) is the last word — no crash,
-   *  no "undefined" on screen. */
+  /** The cards the child has drawn anywhere in the module, over this device's
+   *  rows AND the sibling lessons fetched from the server. The Blip's NAME
+   *  used to be resolved here too; the bot is called Hatch for everyone now,
+   *  so only the drawings still have to travel. */
   const blipCarry = useStore((s) => s.blipCarry);
-  const blipSheet = useMemo(
-    () => resolveBlipSheet(projectId, project?.characterSheet, allProjects, blipCarry),
-    [projectId, project, allProjects, blipCarry],
-  );
   const blipDrawings = useMemo(
     () => resolveBlipCards(projectId, project?.aiStudioDrawings, allProjects, blipCarry),
     [projectId, project, allProjects, blipCarry],
-  );
-
-  /** The lesson, speaking the child's own name for their Blip.
-   *
-   *  Substituting HERE, once, is why no consumer had to change: the beats
-   *  panel, all three sidebars and every derived task read `lesson` and get
-   *  the filled copy. `fillTemplate` above could never do this job — it runs
-   *  over starter code and prompt templates, never over prose. With no name
-   *  yet (a child mid-way through lesson one) the tokens fall back to the
-   *  exact words the copy used before them, so nothing moves. */
-  const lesson = useMemo(
-    () => (lessonRaw && isBlipProject(projectId)
-      ? fillBlipCopy(lessonRaw, blipSheet?.blipName ?? "")
-      : lessonRaw),
-    [lessonRaw, projectId, blipSheet],
   );
 
   // Default top-tab is the Chatbot, students land in conversation mode, not
@@ -1784,7 +1763,7 @@ export function ProjectWorkspacePage() {
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
-            config={resolveTrainerConfig(trainerCfg, blipSheet, blipCardsForBench(blipDrawings, trainerCfg), mathBoardTask?.instructions, mathBoardTask?.hints)}
+            config={resolveTrainerConfig(trainerCfg, project?.characterSheet, blipCardsForBench(blipDrawings, trainerCfg), mathBoardTask?.instructions, mathBoardTask?.hints)}
             onDrawing={(classId, pixels) => addAiStudioDrawing(projectId, classId, packPixels(pixels))}
             onWin={handleMazeWin}
             onAdvance={() => {
@@ -1889,7 +1868,7 @@ export function ProjectWorkspacePage() {
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🤖</div>
           <div className="text-lg font-extrabold" style={{ color: "#38324f" }}>
-            {blipSheet?.blipName?.trim() ? `${blipSheet.blipName.trim()} is snoozing` : "Your Blip is snoozing"}
+            {`${HATCH_NAME} is snoozing`}
           </div>
           <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
             Read the story on the left. When there's training to do, tap{" "}

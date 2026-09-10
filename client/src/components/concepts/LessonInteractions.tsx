@@ -596,15 +596,15 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
 
 /* ── blip-blorp-game (AI Studio M7 L1, step 2 unplugged) ──────────────────
  *  Two children, one device. Child A picks a secret rule and sorts eight cards
- *  into two piles IN SILENCE. Child B (Blorp) then places three cards nobody
+ *  into two piles IN SILENCE. Child B (playing Hatch) then places three cards nobody
  *  has seen, from the piles alone. Child A marks them. Examples in, rule out,
  *  with no machine involved — the thing the bench does for the rest of the
  *  lesson.
  *
  *  The first build of this panel put one 15px line of instruction on screen and
  *  left everything else on the PREVIOUS slide, which by then had scrolled away:
- *  who "Trainer" and "Blorp" were, that there were two of you, that you swap.
- *  It also never captured the rule, so its own payoff line ("Blorp worked it
+ *  who "Trainer" was, that there were two of you, that you swap.
+ *  It also never captured the rule, so its own payoff line ("Hatch worked it
  *  out") was an assertion the screen could not show; the swap it promised never
  *  visibly happened; and a placed test card became indistinguishable from a
  *  deck card, so the finished piles could not be read back. Worst of all,
@@ -614,44 +614,44 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
  *
  *  So: the rule is CHOSEN from three that each split this deck cleanly and
  *  differently (the same eight cards, three different right answers — that IS
- *  the lesson), it is hidden while Blorp plays, and it is read back at the end
+ *  the lesson), it is hidden while Hatch plays, and it is read back at the end
  *  beside the score. Every phase says who is holding the device.
  */
-const BLORP_DECK = ["🍎", "🍌", "🍇", "🐟", "🐦", "🐝", "🚗", "🚲"];
-const BLORP_FRESH = ["🍒", "🐛", "🛹"];
+const HATCH_DECK = ["🍎", "🍌", "🍇", "🐟", "🐦", "🐝", "🚗", "🚲"];
+const HATCH_FRESH = ["🍒", "🐛", "🛹"];
 /** Each rule splits the deck AND the three fresh cards with no argument — an
  *  8-year-old does not debate whether a bee is alive or a skateboard has
  *  wheels. `yes` is the side the rule is true of; which PILE that becomes is
- *  the trainer's choice, so Blorp still has to read the piles, not the rule. */
-const BLORP_RULES = [
+ *  the trainer's choice, so Hatch still has to read the piles, not the rule. */
+const HATCH_RULES = [
   { id: "alive", label: "It is alive", yes: ["🐟", "🐦", "🐝", "🐛"] },
   { id: "wheels", label: "It has wheels", yes: ["🚗", "🚲", "🛹"] },
   { id: "fruit", label: "It is a fruit", yes: ["🍎", "🍌", "🍇", "🍒"] },
 ];
 
-function BlorpGamePanel({ onDone }: { onDone: () => void }) {
+function HatchGamePanel({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<"pick" | "sort" | "swap" | "guess" | "mark" | "done">("pick");
-  const [rule, setRule] = useState<(typeof BLORP_RULES)[number] | null>(null);
+  const [rule, setRule] = useState<(typeof HATCH_RULES)[number] | null>(null);
   const [peek, setPeek] = useState(false);
   const [piles, setPiles] = useState<Record<string, "L" | "R">>({});
   const [guesses, setGuesses] = useState<Record<string, "L" | "R">>({});
   const [marks, setMarks] = useState<Record<string, boolean>>({});
   const doneRef = useRef(false);
-  const sorted = BLORP_DECK.filter((c) => piles[c]);
-  const guessed = BLORP_FRESH.filter((c) => guesses[c]);
-  const marked = BLORP_FRESH.filter((c) => marks[c] !== undefined);
-  const right = BLORP_FRESH.filter((c) => marks[c]).length;
+  const sorted = HATCH_DECK.filter((c) => piles[c]);
+  const guessed = HATCH_FRESH.filter((c) => guesses[c]);
+  const marked = HATCH_FRESH.filter((c) => marks[c] !== undefined);
+  const right = HATCH_FRESH.filter((c) => marks[c]).length;
 
   /** Who is holding the device, said out loud on every phase. */
   const Role = ({ who, sub }: { who: string; sub: string }) => (
     <div className="text-center">
-      <div className="inline-block rounded-full font-black" style={{ fontSize: 11, letterSpacing: 0.6, padding: "3px 12px", background: who === "BLORP" ? "#8839ef" : who === "SWAP SEATS" ? "#e8862f" : "#1c7c3c", color: "#fff" }}>{who}</div>
+      <div className="inline-block rounded-full font-black" style={{ fontSize: 11, letterSpacing: 0.6, padding: "3px 12px", background: who === "HATCH" ? "#8839ef" : who === "SWAP SEATS" ? "#e8862f" : "#1c7c3c", color: "#fff" }}>{who}</div>
       <div className="font-extrabold" style={{ fontSize: 14.5, marginTop: 4, color: "var(--ctp-text)" }}>{sub}</div>
     </div>
   );
 
   /** A test card keeps a dashed ring wherever it lands, so the finished piles
-   *  can still be read: eight cards you sorted, three Blorp placed. */
+   *  can still be read: eight cards you sorted, three Hatch placed. */
   const Chip = ({ c, fresh, dim }: { c: string; fresh?: boolean; dim?: boolean }) => (
     <span style={{
       fontSize: 24, lineHeight: 1, padding: fresh ? "2px 4px" : 0, opacity: dim ? 0.3 : 1,
@@ -663,8 +663,8 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
     <div className="flex-1 rounded-xl p-2" style={{ background: "#f5f2fc", border: "2px dashed #cfc4ea", minHeight: 84 }}>
       <div className="text-[11px] font-black mb-1" style={{ color: "#8a83a8" }}>{label}</div>
       <div className="flex flex-wrap gap-1 items-center">
-        {BLORP_DECK.filter((c) => piles[c] === side).map((c) => <Chip key={c} c={c} />)}
-        {BLORP_FRESH.filter((c) => guesses[c] === side).map((c) => (
+        {HATCH_DECK.filter((c) => piles[c] === side).map((c) => <Chip key={c} c={c} />)}
+        {HATCH_FRESH.filter((c) => guesses[c] === side).map((c) => (
           <Chip key={c} c={c} fresh dim={marks[c] === false} />
         ))}
       </div>
@@ -684,12 +684,12 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
 
       {phase === "pick" && (
         <>
-          <Role who="TRAINER ONLY" sub="Blorp — look away! 🙈" />
+          <Role who="TRAINER ONLY" sub="Hatch — look away! 🙈" />
           <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 420 }}>
-            Pick a secret rule. You will sort the cards by it, but you must never say it.
+            Pick a secret rule. Never say it out loud.
           </div>
           <div className="flex flex-col gap-2" style={{ width: "100%", maxWidth: 300 }}>
-            {BLORP_RULES.map((r) => (
+            {HATCH_RULES.map((r) => (
               <button key={r.id} type="button" onClick={() => { setRule(r); setPhase("sort"); }}
                 className="press-bounce rounded-xl font-extrabold text-[14px]"
                 style={{ padding: "11px 14px", background: "#fff", color: "#3d3660", border: "2px solid #d9d2ee" }}>
@@ -704,13 +704,13 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
         <>
           <Role who="TRAINER" sub="Sort all 8 into two piles" />
           <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)" }}>
-            No talking. Do not say your rule — just show it.
+            No talking! Show your rule. Never say it.
           </div>
           <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
             <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">
-            {BLORP_DECK.filter((c) => !piles[c]).map((c) => (
+            {HATCH_DECK.filter((c) => !piles[c]).map((c) => (
               <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
                 <span style={{ fontSize: 24 }}>{c}</span>
                 <button type="button" onClick={() => setPiles((p) => ({ ...p, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`put ${c} in pile 1`}>1</button>
@@ -723,8 +723,8 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
           <button type="button" onClick={() => setPeek((v) => !v)} className="text-[11px] font-bold" style={{ background: "none", border: "none", color: "#8a83a8" }}>
             {peek ? `🔓 your rule: ${rule?.label}` : "🔒 peek at my rule"}
           </button>
-          <Cta disabled={sorted.length < BLORP_DECK.length} on={() => { setPeek(false); setPhase("swap"); }}>
-            {sorted.length < BLORP_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Sorted — hide my rule →"}
+          <Cta disabled={sorted.length < HATCH_DECK.length} on={() => { setPeek(false); setPhase("swap"); }}>
+            {sorted.length < HATCH_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Sorted — hide my rule →"}
           </Cta>
         </>
       )}
@@ -732,46 +732,46 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
       {phase === "swap" && (
         <>
           <div style={{ fontSize: 40 }}>🔄</div>
-          <Role who="SWAP SEATS" sub="Blorp's turn now" />
+          <Role who="SWAP SEATS" sub="Hatch's turn now" />
           <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 400 }}>
-            Pass the device across. Trainer: no talking, no pointing, no faces.
+            Pass the screen over. No talking, no pointing.
           </div>
-          <Cta on={() => setPhase("guess")}>I am Blorp →</Cta>
+          <Cta on={() => setPhase("guess")}>I am Hatch →</Cta>
         </>
       )}
 
       {phase === "guess" && (
         <>
-          <Role who="BLORP" sub="Where do these 3 go?" />
+          <Role who="HATCH" sub="Where do these 3 go?" />
           <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 430 }}>
-            Nobody told you the rule. Look at the two piles and work it out.
+            You never heard the rule. Just look at the piles.
           </div>
           <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
             <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">
-            {BLORP_FRESH.filter((c) => !guesses[c]).map((c) => (
+            {HATCH_FRESH.filter((c) => !guesses[c]).map((c) => (
               <span key={c} className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: "2px dashed #8839ef" }}>
                 <span style={{ fontSize: 24 }}>{c}</span>
-                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Blorp puts ${c} in pile 1`}>1</button>
-                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Blorp puts ${c} in pile 2`}>2</button>
+                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "L" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Hatch puts ${c} in pile 1`}>1</button>
+                <button type="button" onClick={() => setGuesses((g) => ({ ...g, [c]: "R" }))} className="press-bounce rounded text-[10px] font-black" style={{ padding: "3px 6px", background: "#ece7f8", color: "#6f688c", border: "none" }} aria-label={`Hatch puts ${c} in pile 2`}>2</button>
               </span>
             ))}
           </div>
-          {guessed.length === BLORP_FRESH.length && <Cta on={() => setPhase("mark")}>Done — Trainer, check me →</Cta>}
+          {guessed.length === HATCH_FRESH.length && <Cta on={() => setPhase("mark")}>Done — Trainer, check me →</Cta>}
         </>
       )}
 
       {phase === "mark" && (
         <>
-          <Role who="TRAINER" sub="Did Blorp get them right?" />
+          <Role who="TRAINER" sub="Did Hatch get them right?" />
           <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)" }}>
             Your rule was: <strong>{rule?.label}</strong>
           </div>
-          {/* Blorp's choice is printed beside each card — the first build asked
+          {/* Hatch's choice is printed beside each card — the first build asked
               the trainer to remember it. */}
           <div className="flex flex-col gap-1.5">
-            {BLORP_FRESH.map((c) => (
+            {HATCH_FRESH.map((c) => (
               <span key={c} className="flex items-center gap-2 rounded-lg px-2 py-1" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
                 <span style={{ fontSize: 24 }}>{c}</span>
                 <span className="text-[11.5px] font-bold" style={{ color: "#6f688c", minWidth: 74 }}>→ PILE {guesses[c] === "L" ? 1 : 2}</span>
@@ -780,7 +780,7 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
               </span>
             ))}
           </div>
-          {marked.length === BLORP_FRESH.length && (
+          {marked.length === HATCH_FRESH.length && (
             <Cta on={() => { setPhase("done"); if (!doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 700); } }}>See what happened →</Cta>
           )}
         </>
@@ -796,7 +796,7 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
             <Pile side="L" label="PILE 1" /><Pile side="R" label="PILE 2" />
           </div>
           <StatusPill tone={right >= 2 ? "good" : "idle"}>
-            You never said it out loud. Blorp got {right} of 3 from your piles alone.
+            Nobody said the rule. Hatch got {right} of 3 from your piles.
           </StatusPill>
         </>
       )}
@@ -809,7 +809,7 @@ function BlorpGamePanel({ onDone }: { onDone: () => void }) {
  *  key not found here. */
 export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> = {
   "blip-first-train": BlipFirstTrainPanel,
-  "blip-blorp-game": BlorpGamePanel,
+  "blip-blorp-game": HatchGamePanel,
   "shootout-pick-lane": PickLanePanel,
   "shootout-whistle": WhistlePanel,
   "shootout-read-jump": ReadJumpPanel,

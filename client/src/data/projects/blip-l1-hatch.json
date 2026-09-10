@@ -33,7 +33,7 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Read the story, then give {blipName} a name.",
+      "instructions": "Read the story of what turned up behind the school.",
       "stageType": "teach",
       "theory": {
         "title": "The Crate",
@@ -49,32 +49,18 @@
           },
           {
             "type": "story",
-            "say": "The book calls this little bot a Blip, and this one is yours. Think of a name for it and say it out loud. Everything it will ever know, you will teach it.",
-            "teacherNote": "Go round the room fast, every child names their Blip aloud. Ownership is the whole game this module.",
+            "say": "The book calls this little bot Hatch, and this one is yours. Think of a name for it and say it out loud. Everything it will ever know, you will teach it.",
+            "teacherNote": "Its name is on the crate: HATCH. Say it out loud with the class once — from here on every screen calls it Hatch, so the children should too.",
             "caption": "It knows **nothing** yet. Name it.",
             "image": "/tiny/blip/blip-asleep.jpg",
             "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
-          }
-        ]
-      },
-      "cta": {
-        "action": "character-sheet",
-        "label": "Name my Blip",
-        "kicker": "It is yours",
-        "title": "Name {blipName} 🤖",
-        "fields": [
-          {
-            "key": "blipName",
-            "label": "What will you call it?",
-            "placeholder": "Pixel, Bolt, Noodle…",
-            "maxLength": 14
           }
         ]
       }
     },
     {
       "id": "teach-blorp",
-      "title": "Teach Blorp",
+      "title": "Be Hatch",
       "stepType": "unplugged",
       "estimatedMinutes": 5,
       "track": "core",
@@ -84,46 +70,46 @@
       "facets": [
         "examples-teach"
       ],
-      "instructions": "Play the no-words teaching game with a partner.",
+      "instructions": "Play the no-words game with a partner. One of you IS Hatch.",
       "stageType": "teach",
       "theory": {
-        "title": "Teach Blorp",
+        "title": "Be Hatch",
         "body": "Teach a partner a sorting rule using ONLY example cards.",
         "beats": [
           {
             "type": "unplugged",
-            "say": "The book has one law on page one: FEED IT EXAMPLES. An example is one thing, plus what it is called. This apple, called fruit. That is one example. You cannot explain anything to it, ever. You can only show it more. Right now, no screens: you are going to feel what that is like.",
-            "teacherNote": "Read the law aloud dramatically, then the definition slowly: one thing, plus what it is called. Children will try to explain things to the Blip all module; page one is what you point back at. The book returns every lesson with a new law.",
+            "say": "Page one of the book says: FEED IT EXAMPLES. An example is a thing with its name on it. You can never explain anything to Hatch. You can only show it.",
+            "teacherNote": "Read the law aloud, then the definition: a thing with its name on it. Children will try to explain things to Hatch all module. Page one is what you point back at.",
             "scene": "blip-manual",
             "caption": "You cannot tell it. You can only **show** it."
           },
           {
             "type": "unplugged",
-            "say": "Blorp is an alien who knows no Earth words at all. One of you is the Trainer: you pick a secret rule and sort eight cards by it, in total silence. The other of you is Blorp, and you watch. Then Blorp gets three cards nobody has sorted yet, and has to place them from the piles alone.",
-            "teacherNote": "The silence rule is the whole point, so enforce it hard. If a Trainer explains their rule the activity has taught the opposite lesson. The screen deals the cards and walks the pair through each turn.",
-            "caption": "One of you is the alien. **No talking.**",
+            "say": "One of you is the Trainer. One of you is Hatch. The Trainer sorts cards by a secret rule, in silence. Hatch never hears the rule. It only sees the piles.",
+            "teacherNote": "Trainer is the job title this whole module is about, and this is where the class first hears it. Say it out loud. The silence rule is the point: a Trainer who explains has taught the opposite lesson.",
+            "caption": "One of you **is** Hatch. No talking.",
             "image": "/tiny/blip/cards-table.jpg",
             "imageDescription": "Two children at a classroom table sorting hand-drawn picture cards into two neat piles, mid-game, no speaking. Mood: a game that teaches without words."
           },
           {
             "type": "demo",
             "interaction": "blip-blorp-game",
-            "say": "One of you is the Trainer and one is Blorp. Trainer, pick a secret rule in your head and sort all eight cards into two piles, with no talking at all. Then Blorp sorts three cards nobody has seen, using only your piles. Then swap seats and play it again.",
-            "teacherNote": "Silence is the whole point, so police it. Any rule works: alive or not, has wheels or not, food or not. The three fresh cards at the end are the test, not the sorting. Play it twice so both children are Blorp once."
+            "say": "Your turn. The screen tells each of you what to do.",
+            "teacherNote": "Silence is the whole point, so police it. Any rule works: alive or not, has wheels or not, food or not. The three fresh cards at the end are the test, not the sorting. Play it twice so both children are Hatch once."
           },
           {
             "type": "unplugged",
             "explainer": {
               "term": "What just happened? 🤔",
-              "text": "Blorp learned a rule and nobody SAID the rule.",
+              "text": "You worked out the rule. Nobody ever said it.",
               "points": [
-                "Showing beat telling.",
-                "{BlipName} learns exactly like Blorp. Examples in, rule out."
+                "Showing beats telling.",
+                "The Hatch in your crate learns the same way you just did."
               ],
               "diagram": "blip-training"
             },
-            "say": "Blorp learned a rule and nobody said the rule. Showing beat telling. {BlipName} learns exactly like Blorp. Examples in, rule out.",
-            "teacherNote": "Ask: could Blorp learn from ONE card? Most say no. Hold that thought, it comes back on the bench."
+            "say": "Hatch learned a rule and nobody said the rule. Showing beats telling. Your own Hatch learns the same way.",
+            "teacherNote": "Ask: could Hatch learn from ONE card? Most say no. Hold that thought, it comes back on the bench."
           }
         ]
       }
@@ -146,7 +132,7 @@
         "rule-is-hidden"
       ],
       "instructions": "Feed 3 stars and 3 hearts from the crate, pull TRAIN, then run the tray.",
-      "success": "{BlipName} is trained on 3 cards per bucket and the test tray has run.",
+      "success": "Hatch is trained on 3 cards per bucket and the test tray has run.",
       "intendedSolution": "Tap 3 star cards and 3 heart cards from the crate into their buckets, pull the TRAIN lever, then tap Run the tray.",
       "commonError": "Reaching for TRAIN before the buckets are full. The lever refuses and names the bucket that is short.",
       "hints": [
@@ -155,7 +141,7 @@
       ],
       "teacherNote": "The moment the bars light up is the lesson. Point at the wall: nobody typed a rule, it MADE one from the six cards.",
       "teacherKey": {
-        "teaches": "A Blip learns the rule from examples, nobody types the rule in."
+        "teaches": "Hatch learns the rule from examples, nobody types the rule in."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -186,7 +172,7 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Look all over {blipName}. There is nowhere to type a rule. Every program you have written so far, in blocks, in JavaScript, in Python, does exactly what you typed. This does not. It has no rule slot at all. It can only be shown.",
+            "say": "Look all over Hatch. There is nowhere to type a rule. Every program you have written so far, in blocks, in JavaScript, in Python, does exactly what you typed. This does not. It has no rule slot at all. It can only be shown.",
             "teacherNote": "Lean on what they already own: sixty-five classes of telling a computer exactly what to do, by hand. That is what makes this moment strange. Ask how they would write a rule for what a star looks like. Let them try, and fail, out loud.",
             "scene": "blip-no-slot",
             "caption": "Nowhere to type a rule. Only **show** it."
@@ -194,7 +180,7 @@
           {
             "type": "demo",
             "interaction": "blip-first-train",
-            "say": "Feed the little Blip every card. Then show it a mystery card it has never seen, and watch its eyes.",
+            "say": "Feed little Hatch every card. Then show it a mystery card it has never seen, and watch its eyes.",
             "teacherNote": "The answer in its eyes is a real answer from a real model, not an animation. Say so, kids can tell when things are faked."
           },
           {
@@ -283,14 +269,14 @@
             "type": "concept",
             "explainer": {
               "term": "One lonely card 🃏",
-              "text": "{BlipName} only has ONE star and ONE heart this time.",
+              "text": "Hatch only has ONE star and ONE heart this time.",
               "points": [
                 "Train it. Test it. Watch what happens.",
                 "Then feed the whole crate and test again."
               ],
               "diagram": "blip-one-vs-many"
             },
-            "say": "{BlipName} only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
+            "say": "Hatch only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
             "teacherNote": "Do not spoil the flop. The score dropping is the memorable part, let it land."
           },
           {
@@ -322,7 +308,7 @@
               ]
             },
             "say": "Train it, run the tray, and read the score. Then read why it missed, the bench shows you the card it remembered. Only then feed the whole crate and run again.",
-            "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card. Both misses are stars, and for both of them the closest card the Blip has is the single heart. One star cannot cover two ways of drawing a star."
+            "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card. Both misses are stars, and for both of them the closest card Hatch has is the single heart. One star cannot cover two ways of drawing a star."
           }
         ]
       }
@@ -340,12 +326,12 @@
       "facets": [
         "rule-is-hidden"
       ],
-      "instructions": "Run the tray, read every guess, then tap the card {blipName} was LEAST sure about.",
-      "success": "The tray scores 6 of 6 and you found the card {blipName} was least sure about.",
+      "instructions": "Run the tray, read every guess, then tap the card Hatch was LEAST sure about.",
+      "success": "The tray scores 6 of 6 and you found the card Hatch was least sure about.",
       "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one it was least sure about.",
       "commonError": "Watching the score only and skipping the word under each card, which is the whole answer this step asks for.",
       "hints": [
-        "The taller, glowing bar is the class {blipName} picked.",
+        "The taller, glowing bar is the class Hatch picked.",
         "Under each card is a word, not a number: very close, close, or not close."
       ],
       "teacherNote": "Vocabulary step: guess, bar, how close, score. Ask kids to call the guess out loud before each card lands. All six come back right here, so the least sure card is not a mistake. It is the one nothing in the buckets looks much like.",
@@ -380,21 +366,21 @@
       },
       "theory": {
         "title": "Read the Wall",
-        "body": "The projector eyes show everything the Blip thinks.",
+        "body": "The projector eyes show everything Hatch thinks.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "It cannot talk 📽️",
-              "text": "{BlipName} has no voice. It projects two bars instead.",
+              "text": "Hatch has no voice. It projects two bars instead.",
               "points": [
                 "One bar for stars, one for hearts.",
                 "The taller bar is its answer."
               ],
               "diagram": "blip-no-words"
             },
-            "say": "{BlipName} has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
-            "teacherNote": "Point at the bars before anyone touches the bench. They are the only way a Blip can tell you anything."
+            "say": "Hatch has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
+            "teacherNote": "Point at the bars before anyone touches the bench. They are the only way Hatch can tell you anything."
           },
           {
             "type": "concept",
@@ -420,7 +406,7 @@
                 "very close, close, not close. Find the least sure one."
               ]
             },
-            "say": "Run the tray, then find the card it was least sure about. Under each card {blipName} writes a word, not a number: very close, close, or not close. Find the least sure one and tap it.",
+            "say": "Run the tray, then find the card it was least sure about. Under each card Hatch writes a word, not a number: very close, close, or not close. Find the least sure one and tap it.",
             "teacherNote": "One card is deliberately wobbly, and it is the only one whose word comes back lower than the rest. Ask why that one, before they tap."
           }
         ]
@@ -546,10 +532,10 @@
         "beats": [
           {
             "type": "question",
-            "caption": "How do you **teach** a Blip?",
+            "caption": "How do you **teach** Hatch?",
             "concept": "learning-from-examples",
             "level": "recognize",
-            "objective": "Recall that a Blip is taught by showing examples.",
+            "objective": "Recall that Hatch is taught by showing examples.",
             "options": [
               {
                 "label": "Show it examples",
@@ -567,13 +553,13 @@
                 "misconception": "confuses telling with showing"
               }
             ],
-            "reveal": "A Blip has no rule slot. You feed it example cards and it finds its own rule. That is training.",
-            "say": "How do you teach a Blip?",
+            "reveal": "Hatch has no rule slot. You feed it example cards and it finds its own rule. That is training.",
+            "say": "How do you teach Hatch?",
             "teacherNote": "If anyone picks the rule option, replay the crate moment, where would the rule even go?"
           },
           {
             "type": "question",
-            "caption": "You saw the real score. What **fixed** the one-card Blip?",
+            "caption": "You saw the real score. What **fixed** the one-card Hatch?",
             "concept": "learning-from-examples",
             "level": "apply",
             "objective": "Connect the flop to feeding more good examples.",
@@ -590,7 +576,7 @@
               },
               {
                 "label": "Waiting for it to grow up",
-                "feedback": "A Blip never learns on its own, only from what you feed it.",
+                "feedback": "Hatch never learns on its own, only from what you feed it.",
                 "misconception": "thinks the model improves without new data"
               }
             ],
@@ -606,7 +592,7 @@
           },
           {
             "type": "question",
-            "caption": "Can you **read** the rule {blipName} made?",
+            "caption": "Can you **read** the rule Hatch made?",
             "concept": "learning-from-examples",
             "level": "reason",
             "objective": "Reason that the learned rule is hidden and only testable.",
@@ -618,7 +604,7 @@
               },
               {
                 "label": "Yes, it is written inside",
-                "feedback": "Nobody can open a Blip and read its rule, not even its trainer.",
+                "feedback": "Nobody can open Hatch and read its rule. Not even you.",
                 "misconception": "expects a readable rule inside the model"
               },
               {
@@ -627,8 +613,8 @@
                 "misconception": "thinks adults have special access to the rule"
               }
             ],
-            "reveal": "The rule a Blip learns is hidden, nobody can read it. Testing on cards is the only way to know what it learned.",
-            "say": "Can you read the rule {blipName} made?",
+            "reveal": "The rule Hatch learns is hidden, nobody can read it. Testing on cards is the only way to know what it learned.",
+            "say": "Can you read the rule Hatch made?",
             "teacherNote": "This is the deep one. It sets up lesson 3, testing as the only truth."
           }
         ]
@@ -693,7 +679,7 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Overnight, a junk card slipped into a bucket. {BlipName} keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
+            "say": "Overnight, a junk card slipped into a bucket. Hatch keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
             "teacherNote": "Resist pointing at the junk. The error pattern points at it, that is the skill.",
             "scene": "blip-junk",
             "caption": "One card does **not** belong here."
@@ -702,14 +688,14 @@
             "type": "concept",
             "explainer": {
               "term": "It believes everything 🫤",
-              "text": "A Blip cannot tell junk from a real star.",
+              "text": "Hatch cannot tell junk from a real star.",
               "points": [
                 "Every card in a bucket becomes a memory.",
                 "This is a bug, but the bug is in the DATA, not the code."
               ],
               "diagram": "blip-believes-junk"
             },
-            "say": "A Blip cannot tell junk from a real star. Every card in a bucket becomes one of its memories. This is a bug, just like the ones you hunted in Debug It, but this bug is in the data, not in the code.",
+            "say": "Hatch cannot tell junk from a real star. Every card in a bucket becomes one of its memories. This is a bug, just like the ones you hunted in Debug It, but this bug is in the data, not in the code.",
             "teacherNote": "They have written bug reports before. Same job, new place to look. In a Python bug you read the lines you typed; here there are no lines, so you read the cards you fed it."
           }
         ]
@@ -724,9 +710,9 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "{BlipName} sorts the six belt cards. You check every one: tap Right or Wrong.",
+      "instructions": "Hatch sorts the six belt cards. You check every one: tap Right or Wrong.",
       "success": "You checked all six cards and got every call right.",
-      "teacherNote": "The Blip does the sorting, the child does the checking. Exactly one card is misread, so agreeing with everything scores five of six and does not pass. If somebody misses it, start over and let them look again.",
+      "teacherNote": "Hatch does the sorting, the child does the checking. Exactly one card is misread, so agreeing with everything scores five of six and does not pass. If somebody misses it, start over and let them look again.",
       "stageType": "trainer",
       "stageConfig": {
         "mode": "game",
@@ -754,20 +740,20 @@
       },
       "theory": {
         "title": "First Shift",
-        "body": "{BlipName}'s first real job.",
+        "body": "Hatch's first real job.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "The belt 📦",
-              "text": "Six cards ride the belt. {BlipName} sorts every one.",
+              "text": "Six cards ride the belt. Hatch sorts every one.",
               "points": [
                 "You built the sorter. Not by writing rules, by TEACHING.",
                 "Start the belt and watch it sort, card by card."
               ],
               "diagram": "blip-belt"
             },
-            "say": "Six cards ride the belt and {blipName} sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
+            "say": "Six cards ride the belt and Hatch sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
             "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
           },
           {
@@ -787,9 +773,9 @@
         ]
       },
       "difficulty": "easy",
-      "intendedSolution": "Look at the card, look at the bin {blipName} chose, then tap Right or Wrong. One of the six is wrong.",
+      "intendedSolution": "Look at the card, look at the bin Hatch chose, then tap Right or Wrong. One of the six is wrong.",
       "hints": [
-        "{BlipName} never says when it is wrong. Look at the card yourself.",
+        "Hatch never says when it is wrong. Look at the card yourself.",
         "One of these six is in the wrong bin. Find it and tap Wrong."
       ],
       "commonError": "Tapping Right on every card without looking, which passes five and fails the sixth.",
@@ -844,7 +830,7 @@
           },
           {
             "type": "question",
-            "caption": "{BlipName} keeps **missing** cards. First fix?",
+            "caption": "Hatch keeps **missing** cards. First fix?",
             "concept": "learning-from-examples",
             "level": "apply",
             "objective": "Choose feeding more good examples as the first repair.",
@@ -861,12 +847,12 @@
               },
               {
                 "label": "Tell it to try harder",
-                "feedback": "A Blip has no ears for pep talks, only eyes for examples.",
+                "feedback": "Hatch has no ears for pep talks, only eyes for examples.",
                 "misconception": "treats the model as a person who can be motivated"
               }
             ],
-            "reveal": "A Blip only changes when its examples change. Feed better cards, then retrain.",
-            "say": "{BlipName} keeps missing cards. What is the first fix?",
+            "reveal": "Hatch only changes when its examples change. Feed better cards, then retrain.",
+            "say": "Hatch keeps missing cards. What is the first fix?",
             "teacherNote": "The pep talk distractor is the fun one, let them laugh, then land the point."
           },
           {
@@ -883,7 +869,7 @@
               },
               {
                 "label": "Nothing, it skips junk",
-                "feedback": "A Blip trusts every card you feed it, junk included.",
+                "feedback": "Hatch trusts every card you feed it, junk included.",
                 "misconception": "assumes the model filters bad data by itself"
               },
               {
@@ -892,7 +878,7 @@
                 "misconception": "confuses examples with classes"
               }
             ],
-            "reveal": "A Blip believes its buckets completely. One junk card in stars quietly bends the star rule, which is why trainers check their data.",
+            "reveal": "Hatch believes its buckets completely. One junk card in stars quietly bends the star rule, which is why trainers check their data.",
             "say": "A scribble got into the star bucket. What happens?",
             "teacherNote": "Direct callback to the debug step, ask who found the junk by the error pattern."
           },
@@ -946,7 +932,7 @@
                 "misconception": "sees testing as difficulty instead of evidence"
               }
             ],
-            "reveal": "If you test on the training cards, the Blip can just remember them. Fresh cards show whether it learned the IDEA of a star.",
+            "reveal": "If you test on the training cards, Hatch can just remember them. Fresh cards show whether it learned the IDEA of a star.",
             "say": "Why do we test with cards it never saw?",
             "teacherNote": "The word honest does the work here. Fresh test, honest answer."
           }
@@ -970,7 +956,7 @@
         "beats": [
           {
             "type": "recap",
-            "say": "A Blip learns from examples, and only from examples. Feed it, train it, test it. One card flops, about eight good ones work. The rule stays hidden, and testing is the only window.",
+            "say": "Hatch learns from examples, and only from examples. Feed it, train it, test it. One card flops, about eight good ones work. The rule stays hidden, and testing is the only window.",
             "teacherNote": "Have kids finish the motto aloud, feed it examples, it eats nothing else.",
             "scene": "blip-loop",
             "caption": "Feed, **train**, test. That is training."
@@ -1007,14 +993,14 @@
             "type": "recap",
             "explainer": {
               "term": "That job has a name: TRAINER 🎖️",
-              "text": "The Blip found the rule. Every choice was yours.",
+              "text": "Hatch found the rule. Every choice was yours.",
               "points": [
                 "You chose the examples, caught the junk, read the tests.",
-                "By the end of this module you hand in a report of where YOUR Blip gets confused."
+                "By the end of this module you hand in a report of where Hatch gets confused."
               ],
               "diagram": "blip-trainer-job"
             },
-            "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where {blipName} gets confused.",
+            "say": "Hatch found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where Hatch gets confused.",
             "teacherNote": "Naming the destination now gives the nine lessons a shape, the way the maze game did in Logic and Steps. The report is what this module ships."
           }
         ]
@@ -1032,7 +1018,7 @@
       "instructions": "Take the badge, Trainer.",
       "stageType": "teach",
       "finaleTitle": "The Eye begins to glow",
-      "finaleBody": "{BlipName} opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
+      "finaleBody": "Hatch opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
       "finaleKicker": "Next time: the crew's sticker drop arrives, and the buckets get REAL.",
       "finaleEmoji": "🤖",
       "theory": {
@@ -1041,7 +1027,7 @@
         "beats": [
           {
             "type": "celebrate",
-            "say": "This morning that crate was silent. Now there is a trained Blip inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell lit up today. The eye.",
+            "say": "This morning that crate was silent. Now there is a trained Hatch inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell lit up today. The eye.",
             "teacherNote": "Award the badge with ceremony. Nine lessons, nine badges, and four sockets across the whole module.",
             "caption": "One socket lit today: the **Eye**.",
             "image": "/tiny/blip/eye-lit.jpg",
@@ -1049,7 +1035,7 @@
           },
           {
             "type": "cliffhanger",
-            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. {BlipName} will need much bigger buckets. And by the end of this module you will hand in something no one else can write for you: a report of exactly where YOUR Blip gets confused.",
+            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Hatch will need much bigger buckets. And by the end of this module you will hand in something no one else can write for you: a report of exactly where Hatch gets confused.",
             "teacherNote": "The confusion report is what this module ships. Naming it now gives the nine lessons a destination, the same way the maze game did in Logic and Steps.",
             "caption": "Tomorrow: **three** whole crates arrive.",
             "image": "/tiny/blip/three-crates.jpg",

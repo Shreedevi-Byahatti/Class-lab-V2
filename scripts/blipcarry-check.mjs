@@ -74,10 +74,7 @@ console.log("");
       if (!url.startsWith("/api")) return real(input, init);
       const json = (b) => new Response(JSON.stringify(b), { status: 200, headers: { "Content-Type": "application/json" } });
       // The account holds lesson one: the Blip was named there, on another device.
-      if (url === "/api/state") return json({ projectStates: [{
-        id: "blip-l1-hatch", user_id: "u", project_id: "blip-l1-hatch",
-        state: { characterSheet: { blipName: "Bolt" } }, started_at: "", completed_at: null, total_cost_cents: 0,
-      }] });
+      if (url === "/api/state") return json({ projectStates: [] });
       if (url.startsWith("/api/state/")) return json({ projectState: null });
       return json({});
     };
@@ -98,11 +95,11 @@ console.log("");
     // Lesson two's opening beat is authored "{BlipName} is good at stars…".
   }));
   await page.close();
-  const ok = seen.opened && seen.snooze.includes("Bolt is snoozing") && errs.length === 0;
+  const ok = seen.opened && seen.snooze.includes("Hatch is snoozing") && errs.length === 0;
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  the real lesson-two page shows the name set on another device — ${JSON.stringify(seen.snooze)}${errs.length ? " errors: " + errs.join(" | ") : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  the real lesson-two page calls the bot Hatch — ${JSON.stringify(seen.snooze)}${errs.length ? " errors: " + errs.join(" | ") : ""}`);
   if (seen.literals.length) failed++;
-  console.log(`${seen.literals.length ? "FAIL" : "PASS"}  no unfilled {blipName} token reaches the screen — ${seen.literals.length ? JSON.stringify(seen.literals) : "none"}`);
+  console.log(`${seen.literals.length ? "FAIL" : "PASS"}  no "Blip" or "Blorp" reaches the screen — ${seen.literals.length ? JSON.stringify(seen.literals) : "none"}`);
 }
 
 await browser.close();
