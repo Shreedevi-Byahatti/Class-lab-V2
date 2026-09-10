@@ -11,13 +11,15 @@ import "./fonts-noto-emoji.css";
 import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide } from "@/components/concepts/ConceptBeats";
+import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide, SlideDensityCtx } from "@/components/concepts/ConceptBeats";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 
-const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
+const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
 import pizzaProject from "@/data/projects/pizza-fractions.json";
 import probProject from "@/data/projects/probability-claims-g7.json";
+import linearProject from "@/data/projects/linear-plans-g8.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
@@ -28,7 +30,7 @@ const onlyTask = params.get("task");
 // Accepts the lesson id (what staging's richer harness uses) or the short alias,
 // so the same URL works on both branches.
 const wanted = params.get("lesson");
-const project = wanted === "prob" || wanted === "probability-claims-g7" ? probProject : pizzaProject;
+const project = wanted === "prob" || wanted === "probability-claims-g7" ? probProject : wanted === "linear" || wanted === "linear-plans-g8" ? linearProject : pizzaProject;
 const PROJECT_ID = (project as { id: string }).id;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -59,7 +61,7 @@ function Frame({ children }: { children: ReactNode }) {
           backgroundSize: "24px 24px",
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full"><SlideDensityCtx.Provider value={(project as { slideLayout?: string }).slideLayout === "filled" ? "filled" : "classic"}>{children}</SlideDensityCtx.Provider></div>
     </div>
   );
 }

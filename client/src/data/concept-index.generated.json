@@ -419,6 +419,88 @@
     ]
   },
   {
+    "id": "linear-plans-g8",
+    "tasks": [
+      {
+        "id": "the-choice",
+        "conceptIds": [
+          "linear-relationship"
+        ]
+      },
+      {
+        "id": "watch-it-change",
+        "conceptIds": [
+          "rate-of-change"
+        ]
+      },
+      {
+        "id": "the-triangle",
+        "conceptIds": [
+          "slope"
+        ]
+      },
+      {
+        "id": "slope-check",
+        "conceptIds": [
+          "slope",
+          "rate-of-change"
+        ]
+      },
+      {
+        "id": "the-handles",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "multiple-representations"
+        ]
+      },
+      {
+        "id": "use-it",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "linear-relationship"
+        ]
+      },
+      {
+        "id": "the-matcher",
+        "conceptIds": [
+          "multiple-representations"
+        ]
+      },
+      {
+        "id": "the-transfer",
+        "conceptIds": [
+          "slope",
+          "y-intercept",
+          "rate-of-change"
+        ]
+      },
+      {
+        "id": "build-plan-b",
+        "conceptIds": [
+          "linear-relationship",
+          "slope",
+          "y-intercept"
+        ]
+      },
+      {
+        "id": "answer-ria",
+        "conceptIds": [
+          "linear-relationship",
+          "slope",
+          "y-intercept"
+        ]
+      },
+      {
+        "id": "next-mission",
+        "conceptIds": [
+          "linear-relationship"
+        ]
+      }
+    ]
+  },
+  {
     "id": "maya-tower-crew",
     "tasks": [
       {

@@ -556,7 +556,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -853,7 +853,7 @@ export function SproutSidebar({
             // have no program to run — the child plays the board directly. On
             // pizza, candy, tower, bridge and probability it told them to do
             // something the lesson never asks for.
-            const directPlay = ["pizza", "candy", "tower", "bridge", "probability"].includes(currentTask.stageType ?? "");
+            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear"].includes(currentTask.stageType ?? "");
             const lockedLabel = directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {

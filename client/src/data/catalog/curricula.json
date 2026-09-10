@@ -1,142 +1,152 @@
 [
-  {
-    "id": "coding-gk-2-demo",
-    "course": "coding",
-    "gradeBand": "K-2",
-    "audience": "demo",
-    "title": "Coding · Grades K-2 (Demo)",
-    "moduleIds": [
-      "robo-adventures"
-    ]
-  },
-  {
-    "id": "coding-g1-2-demo",
-    "course": "coding",
-    "gradeBand": "1-2",
-    "audience": "demo",
-    "title": "Coding · Grades 1-2 (Demo)",
-    "moduleIds": [
-      "coding-taster"
-    ]
-  },
-  {
-    "id": "coding-g1-2-paid",
-    "course": "coding",
-    "gradeBand": "1-2",
-    "audience": "paid",
-    "title": "Coding Fundamentals · Grades 1-2",
-    "moduleIds": [
-      "coding-fundamentals"
-    ]
-  },
-  {
-    "id": "coding-g3-5-demo",
-    "course": "coding",
-    "gradeBand": "3-5",
-    "audience": "demo",
-    "title": "Coding · Grades 3-5 (Demo)",
-    "moduleIds": [
-      "game-makers"
-    ]
-  },
-  {
-    "id": "coding-g5-6-demo",
-    "course": "coding",
-    "gradeBand": "5-6",
-    "audience": "demo",
-    "title": "Coding · Grades 5-6 (Demo)",
-    "moduleIds": [
-      "hero-arcade"
-    ]
-  },
-  {
-    "id": "coding-g7-8-demo",
-    "course": "coding",
-    "gradeBand": "7-8",
-    "audience": "demo",
-    "title": "Coding · Grades 7-8 (Demo)",
-    "moduleIds": [
-      "python-studio"
-    ]
-  },
-  {
-    "id": "coding-g5-7-demo",
-    "course": "coding",
-    "gradeBand": "5-7",
-    "audience": "demo",
-    "title": "Coding · Grades 5-7 (Demo)",
-    "moduleIds": [
-      "web-builders"
-    ]
-  },
-  {
-    "id": "math-g1-demo",
-    "course": "math",
-    "gradeBand": "1",
-    "audience": "demo",
-    "title": "Math · Grade 1 (Demo)",
-    "moduleIds": [
-      "number-bonds"
-    ]
-  },
-  {
-    "id": "math-g2-demo",
-    "course": "math",
-    "gradeBand": "2",
-    "audience": "demo",
-    "title": "Math · Grade 2 (Demo)",
-    "moduleIds": [
-      "place-value"
-    ]
-  },
-  {
-    "id": "math-g3-demo",
-    "course": "math",
-    "gradeBand": "3",
-    "audience": "demo",
-    "title": "Math · Grade 3 (Demo)",
-    "moduleIds": [
-      "fractions"
-    ]
-  },
-  {
-    "id": "math-g4-demo",
-    "course": "math",
-    "gradeBand": "4",
-    "audience": "demo",
-    "title": "Math · Grade 4 (Demo)",
-    "moduleIds": [
-      "fraction-operations"
-    ]
-  },
-  {
-    "id": "math-g5-demo",
-    "course": "math",
-    "gradeBand": "5",
-    "audience": "demo",
-    "title": "Math · Grade 5 (Demo)",
-    "moduleIds": [
-      "coordinate-plane"
-    ]
-  },
-  {
-    "id": "math-g6-demo",
-    "course": "math",
-    "gradeBand": "6",
-    "audience": "demo",
-    "title": "Math · Grade 6 (Demo)",
-    "moduleIds": [
-      "four-quadrant-plane"
-    ]
-  },
-  {
-    "id": "math-g7-demo",
-    "course": "math",
-    "gradeBand": "7",
-    "audience": "demo",
-    "title": "Maths · Grade 7 (Demo)",
-    "moduleIds": [
-      "probability-simple-events"
-    ]
-  }
+ {
+  "id": "coding-gk-2-demo",
+  "course": "coding",
+  "gradeBand": "K-2",
+  "audience": "demo",
+  "title": "Coding · Grades K-2 (Demo)",
+  "moduleIds": [
+   "robo-adventures"
+  ]
+ },
+ {
+  "id": "coding-g1-2-demo",
+  "course": "coding",
+  "gradeBand": "1-2",
+  "audience": "demo",
+  "title": "Coding · Grades 1-2 (Demo)",
+  "moduleIds": [
+   "coding-taster"
+  ]
+ },
+ {
+  "id": "coding-g1-2-paid",
+  "course": "coding",
+  "gradeBand": "1-2",
+  "audience": "paid",
+  "title": "Coding Fundamentals · Grades 1-2",
+  "moduleIds": [
+   "coding-fundamentals"
+  ]
+ },
+ {
+  "id": "coding-g3-5-demo",
+  "course": "coding",
+  "gradeBand": "3-5",
+  "audience": "demo",
+  "title": "Coding · Grades 3-5 (Demo)",
+  "moduleIds": [
+   "game-makers"
+  ]
+ },
+ {
+  "id": "coding-g5-6-demo",
+  "course": "coding",
+  "gradeBand": "5-6",
+  "audience": "demo",
+  "title": "Coding · Grades 5-6 (Demo)",
+  "moduleIds": [
+   "hero-arcade"
+  ]
+ },
+ {
+  "id": "coding-g7-8-demo",
+  "course": "coding",
+  "gradeBand": "7-8",
+  "audience": "demo",
+  "title": "Coding · Grades 7-8 (Demo)",
+  "moduleIds": [
+   "python-studio"
+  ]
+ },
+ {
+  "id": "coding-g5-7-demo",
+  "course": "coding",
+  "gradeBand": "5-7",
+  "audience": "demo",
+  "title": "Coding · Grades 5-7 (Demo)",
+  "moduleIds": [
+   "web-builders"
+  ]
+ },
+ {
+  "id": "math-g1-demo",
+  "course": "math",
+  "gradeBand": "1",
+  "audience": "demo",
+  "title": "Math · Grade 1 (Demo)",
+  "moduleIds": [
+   "number-bonds"
+  ]
+ },
+ {
+  "id": "math-g2-demo",
+  "course": "math",
+  "gradeBand": "2",
+  "audience": "demo",
+  "title": "Math · Grade 2 (Demo)",
+  "moduleIds": [
+   "place-value"
+  ]
+ },
+ {
+  "id": "math-g3-demo",
+  "course": "math",
+  "gradeBand": "3",
+  "audience": "demo",
+  "title": "Math · Grade 3 (Demo)",
+  "moduleIds": [
+   "fractions"
+  ]
+ },
+ {
+  "id": "math-g4-demo",
+  "course": "math",
+  "gradeBand": "4",
+  "audience": "demo",
+  "title": "Math · Grade 4 (Demo)",
+  "moduleIds": [
+   "fraction-operations"
+  ]
+ },
+ {
+  "id": "math-g5-demo",
+  "course": "math",
+  "gradeBand": "5",
+  "audience": "demo",
+  "title": "Math · Grade 5 (Demo)",
+  "moduleIds": [
+   "coordinate-plane"
+  ]
+ },
+ {
+  "id": "math-g6-demo",
+  "course": "math",
+  "gradeBand": "6",
+  "audience": "demo",
+  "title": "Math · Grade 6 (Demo)",
+  "moduleIds": [
+   "four-quadrant-plane"
+  ]
+ },
+ {
+  "id": "math-g7-demo",
+  "course": "math",
+  "gradeBand": "7",
+  "audience": "demo",
+  "title": "Maths · Grade 7 (Demo)",
+  "moduleIds": [
+   "probability-simple-events"
+  ]
+ },
+ {
+  "id": "math-g8-demo",
+  "course": "math",
+  "gradeBand": "8",
+  "audience": "demo",
+  "title": "Maths · Grade 8 (Demo)",
+  "moduleIds": [
+   "linear-relationships"
+  ]
+ }
 ]
