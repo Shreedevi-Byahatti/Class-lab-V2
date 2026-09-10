@@ -1606,6 +1606,12 @@ const Task = z
     facets: z.array(z.string()).optional(),
     /** Estimated challenge of a coding step, validated later vs telemetry. */
     difficulty: z.enum(["easy", "medium", "hard"]).optional(),
+    /** A board win completes the step WITHOUT the full-screen level splash —
+     *  the stage's own held celebration is the payoff and the rail's Next
+     *  button advances. Used mid-lesson so the splash stays special for the
+     *  finale board (five identical modals spend the celebration budget on
+     *  its least specific asset). */
+    quietWin: z.boolean().optional(),
     /** core = everyone · bonus = Challenge-Bank (fast finishers). */
     track: z.enum(["core", "bonus"]).optional(),
     /** The win condition in words (coding steps). */
