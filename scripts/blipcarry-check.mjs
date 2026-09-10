@@ -92,11 +92,17 @@ console.log("");
   const seen = await page.evaluate(() => ({
     snooze: (document.body.innerText.match(/\S+ is snoozing/g) || []),
     opened: !document.body.innerText.includes("This project isn't available"),
+    // A token that reached the screen unfilled is worse than the phrase it
+    // replaced, so look for the literal anywhere on the page.
+    literals: (document.body.innerText.match(/\{[bB]lipName\}/g) || []),
+    // Lesson two's opening beat is authored "{BlipName} is good at stars…".
   }));
   await page.close();
   const ok = seen.opened && seen.snooze.includes("Bolt is snoozing") && errs.length === 0;
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  the real lesson-two page shows the name set on another device — ${JSON.stringify(seen.snooze)}${errs.length ? " errors: " + errs.join(" | ") : ""}`);
+  if (seen.literals.length) failed++;
+  console.log(`${seen.literals.length ? "FAIL" : "PASS"}  no unfilled {blipName} token reaches the screen — ${seen.literals.length ? JSON.stringify(seen.literals) : "none"}`);
 }
 
 await browser.close();

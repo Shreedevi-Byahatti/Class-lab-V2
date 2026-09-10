@@ -50,17 +50,17 @@
             "type": "story",
             "scene": "blip-crate",
             "caption": "Somebody has been at the **crates**.",
-            "say": "This morning the crates are wrong. Cards in the wrong boxes. Drawings with biro scribbled straight through them. There is a delivery slip sitting on the lid with a logo on it: SlopWorks. Nobody broke into your Blip. Nobody changed one single thing about how it works. They only changed what it eats.",
+            "say": "This morning the crates are wrong. Cards in the wrong boxes. Drawings with biro scribbled straight through them. There is a delivery slip sitting on the lid with a logo on it: SlopWorks. Nobody broke into {blipName}. Nobody changed one single thing about how it works. They only changed what it eats.",
             "teacherNote": "This is the first time a child hears the name SlopWorks, so say it like it matters. SlopWorks does not hack. It floods. That is scarier and more realistic."
           },
           {
             "type": "concept",
             "caption": "It has no idea anything is **wrong**.",
-            "say": "Here is the horrible part. Your Blip does not know. It will sort all day, confidently, getting things wrong, and never once tell you something is off.",
+            "say": "Here is the horrible part. {BlipName} does not know. It will sort all day, confidently, getting things wrong, and never once tell you something is off.",
             "teacherNote": "Confidence without correctness. Lesson 7 is built entirely on this.",
             "explainer": {
               "term": "It will not warn you 🤐",
-              "text": "Your Blip has no idea anything is wrong. It will sort all day, confidently, getting it wrong.",
+              "text": "{BlipName} has no idea anything is wrong. It will sort all day, confidently, getting it wrong.",
               "points": [
                 "There is no alarm, no warning light, no refusing to answer.",
                 "Checking is your job. It always will be."
@@ -103,7 +103,7 @@
             "type": "concept",
             "scene": "blip-no-slot",
             "caption": "Same hunt as **Debug It**. New place to look.",
-            "say": "You have done this before. In Module 3 you found bugs by re-reading the lines you typed. Your Blip has no lines to re-read. There is nowhere in it to type a rule at all. So you re-read the cards you fed it instead. Same hunt, new place to look.",
+            "say": "You have done this before. In Module 3 you found bugs by re-reading the lines you typed. {BlipName} has no lines to re-read. There is nowhere in it to type a rule at all. So you re-read the cards you fed it instead. Same hunt, new place to look.",
             "teacherNote": "This callback is the single most useful sentence in the lesson for this cohort. The diagram beside it is the reason the hunt moved: their Python has a rule they wrote, and their Blip has no rule slot at all."
           }
         ]
@@ -125,13 +125,13 @@
         "bad-labels-bad-rules",
         "errors-match-the-cause"
       ],
-      "instructions": "Pull TRAIN, run the tray, then tap the card your Blip was least sure about.",
-      "success": "You ran the poisoned crates and found the card your Blip was least sure about.",
+      "instructions": "Pull TRAIN, run the tray, then tap the card {blipName} was least sure about.",
+      "success": "You ran the poisoned crates and found the card {blipName} was least sure about.",
       "intendedSolution": "Pull TRAIN, run the tray, read that every robot comes out as a rocket, then tap the tray card with the shortest bars.",
       "commonError": "Reading only the score and not which kind went where.",
       "hints": [
         "Look at every tray card, not just the number. All three mistakes are the same shape.",
-        "It is NOT one of the mistakes. The card it was least sure about is one your Blip got right, so hunt for the shortest bars, not for a red cross."
+        "It is NOT one of the mistakes. The card it was least sure about is one {blipName} got right, so hunt for the shortest bars, not for a red cross."
       ],
       "teacherNote": "The errors are not random and that is the whole point: three robots filed as rockets, and every robot on the tray comes out as a rocket. Nothing else moves. The wall question is a separate job and it catches people out, because the least-sure card is one the Blip got RIGHT. Send them to the bars, never to the crosses.",
       "teacherKey": {
@@ -176,7 +176,7 @@
             "type": "concept",
             "scene": "blip-junk",
             "caption": "Three robots, filed as **rockets**.",
-            "say": "Somebody put three robot drawings into the Rockets bucket. Not junk. Good drawings, wrong name. Your Blip has been told, three times, that this shape is called a rocket.",
+            "say": "Somebody put three robot drawings into the Rockets bucket. Not junk. Good drawings, wrong name. {BlipName} has been told, three times, that this shape is called a rocket.",
             "teacherNote": "Same bug as Lesson 2, but deliberate and repeated. Repetition is what makes it bite."
           },
           {
@@ -329,13 +329,13 @@
           {
             "type": "concept",
             "caption": "Scribbled over, and still **teaching**.",
-            "say": "These are not wrong names. They are ruined drawings, biro straight through them, and they are sitting in your buckets. Your Blip cannot tell ruined from real. It learns from them just the same.",
+            "say": "These are not wrong names. They are ruined drawings, biro straight through them, and they are sitting in your buckets. {BlipName} cannot tell ruined from real. It learns from them just the same.",
             "teacherNote": "It does not judge. It matches. Keep saying it.",
             "explainer": {
               "term": "Ruined ink teaches too 🖊️",
               "text": "These are not wrong names. They are good drawings with biro scrawled through them.",
               "points": [
-                "Your Blip cannot tell ruined from real. It learns from both the same.",
+                "{BlipName} cannot tell ruined from real. It learns from both the same.",
                 "The mistakes only point at one of them. Your eyes have to find the rest."
               ]
             }
@@ -501,7 +501,7 @@
           },
           {
             "type": "question",
-            "caption": "Your Blip is confidently **wrong**. What does it tell you?",
+            "caption": "{BlipName} is confidently **wrong**. What does it tell you?",
             "say": "What does it tell you?",
             "concept": "garbage-in-garbage-out",
             "level": "reason",
@@ -631,7 +631,7 @@
       "conceptIds": [
         "garbage-in-garbage-out"
       ],
-      "instructions": "Clean crates, real shift. Check every card your Blip sorts: Right or Wrong.",
+      "instructions": "Clean crates, real shift. Check every card {blipName} sorts: Right or Wrong.",
       "success": "You checked all six cards on a repaired Blip and caught the one it missed.",
       "intendedSolution": "Look at each drawing and the bin it went into, then tap Right or Wrong.",
       "commonError": "Assuming a repaired Blip is a perfect one.",
@@ -679,11 +679,11 @@
           {
             "type": "concept",
             "caption": "Last shift. **Clean** crates this time.",
-            "say": "One last shift. Nothing is planted in these crates and nothing is scribbled on. Six cards ride the belt past your Blip, one at a time, and it calls each one into a bin. Watch the bars while each card is on the reader.",
+            "say": "One last shift. Nothing is planted in these crates and nothing is scribbled on. Six cards ride the belt past {blipName}, one at a time, and it calls each one into a bin. Watch the bars while each card is on the reader.",
             "teacherNote": "Name what is NOT here: no crate, no TRAIN lever, no test tray. This board has one button. A Blip walks onto a shift with whatever it already knows, which is the point of the whole module.",
             "explainer": {
               "term": "The shift 🏭",
-              "text": "Six cards ride the belt past your Blip, one at a time.",
+              "text": "Six cards ride the belt past {blipName}, one at a time.",
               "points": [
                 "Press the button once for each card. The bins fill with what it decided.",
                 "There is no lever on a shift. It goes in with what it already knows."
@@ -790,7 +790,7 @@
               }
             ],
             "reveal": "Errors point at their cause. Start there, every time.",
-            "teacherNote": "The middle option is the important one, and it is a callback: feeding the weak kind DID work in Lesson 3. It does nothing here, because your Blip only ever asks which single card is closest, and the bad card still wins that. Measured: adding forty more good robot cards leaves the tray exactly where it was."
+            "teacherNote": "The middle option is the important one, and it is a callback: feeding the weak kind DID work in Lesson 3. It does nothing here, because {blipName} only ever asks which single card is closest, and the bad card still wins that. Measured: adding forty more good robot cards leaves the tray exactly where it was."
           },
           {
             "type": "question",
@@ -870,11 +870,11 @@
           {
             "type": "recap",
             "caption": "Bad cards in. **Bad answers** out.",
-            "say": "Nobody touched your Blip today. They touched its cards, and that was enough to break it completely. And every single mistake it made pointed straight back at the card that caused it.",
+            "say": "Nobody touched {blipName} today. They touched its cards, and that was enough to break it completely. And every single mistake it made pointed straight back at the card that caused it.",
             "teacherNote": "Screens off.",
             "explainer": {
               "term": "Bad cards in. Bad answers out. 🗑️",
-              "text": "Nobody touched your Blip today. They touched its food.",
+              "text": "Nobody touched {blipName} today. They touched its food.",
               "points": [
                 "Change nothing but the data and you can break it completely.",
                 "Every mistake it made pointed straight back at the card that caused it."

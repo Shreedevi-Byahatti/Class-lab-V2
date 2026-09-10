@@ -174,6 +174,23 @@ async function main() {
   check("in ONE request, not one per lesson", calls.length === 1 && calls[0] === "GET /api/state", calls.join(" | "));
   check("and no other project leaks into the module", !st().blipCarry["tiny-l3-loops"]);
 
+  // ── H. The lesson copy speaks the child's name ───────────────────────────
+  // The bench already used the name; the PROSE could not, because the
+  // workspace's fillTemplate runs over starter code and prompt templates and
+  // never over instructions, hints or beat captions. Checked over the real
+  // lesson JSON, not a fixture.
+  const { fillBlipCopy } = await import("./lib/blipCarry");
+  const l2 = (await import("./data/projects/blip-l2-feed-it.json")).default;
+  const named = JSON.stringify(fillBlipCopy(l2, "Bolt"));
+  const unnamed = JSON.stringify(fillBlipCopy(l2, ""));
+  check("named: every token becomes the child's name",
+    !/\{[bB]lipName\}/.test(named) && named.includes("Bolt is good at stars"),
+    `${(named.match(/Bolt/g) || []).length} uses`);
+  check("unnamed: the copy falls back to the words it shipped with",
+    !/\{[bB]lipName\}/.test(unnamed) && unnamed.includes("Your Blip is good at stars"));
+  check("a name with a quote in it does not break the lesson",
+    JSON.stringify(fillBlipCopy(l2, 'Bo"lt')).includes('Bo\\"lt is good at stars'));
+
   lines.push("", failures === 0 ? "— logic: all pass —" : `— logic: ${failures} FAILED —`);
   out.textContent = lines.join("\n");
   (window as any).__blipCarryDone = { failures, lines };

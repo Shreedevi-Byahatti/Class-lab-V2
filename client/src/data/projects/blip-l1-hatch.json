@@ -33,7 +33,7 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Read the story, then give your Blip a name.",
+      "instructions": "Read the story, then give {blipName} a name.",
       "stageType": "teach",
       "theory": {
         "title": "The Crate",
@@ -61,7 +61,7 @@
         "action": "character-sheet",
         "label": "Name my Blip",
         "kicker": "It is yours",
-        "title": "Name your Blip 🤖",
+        "title": "Name {blipName} 🤖",
         "fields": [
           {
             "key": "blipName",
@@ -118,10 +118,10 @@
               "text": "Blorp learned a rule and nobody SAID the rule.",
               "points": [
                 "Showing beat telling.",
-                "Your Blip learns exactly like Blorp. Examples in, rule out."
+                "{BlipName} learns exactly like Blorp. Examples in, rule out."
               ]
             },
-            "say": "Blorp learned a rule and nobody said the rule. Showing beat telling. Your Blip learns exactly like Blorp. Examples in, rule out.",
+            "say": "Blorp learned a rule and nobody said the rule. Showing beat telling. {BlipName} learns exactly like Blorp. Examples in, rule out.",
             "teacherNote": "Ask: could Blorp learn from ONE card? Most say no. Hold that thought, it comes back on the bench."
           }
         ]
@@ -145,7 +145,7 @@
         "rule-is-hidden"
       ],
       "instructions": "Feed 3 stars and 3 hearts from the crate, pull TRAIN, then run the tray.",
-      "success": "Your Blip is trained on 3 cards per bucket and the test tray has run.",
+      "success": "{BlipName} is trained on 3 cards per bucket and the test tray has run.",
       "intendedSolution": "Tap 3 star cards and 3 heart cards from the crate into their buckets, pull the TRAIN lever, then tap Run the tray.",
       "commonError": "Reaching for TRAIN before the buckets are full. The lever refuses and names the bucket that is short.",
       "hints": [
@@ -185,7 +185,7 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Look all over your Blip. There is nowhere to type a rule. Every program you have written so far, in blocks, in JavaScript, in Python, does exactly what you typed. This does not. It has no rule slot at all. It can only be shown.",
+            "say": "Look all over {blipName}. There is nowhere to type a rule. Every program you have written so far, in blocks, in JavaScript, in Python, does exactly what you typed. This does not. It has no rule slot at all. It can only be shown.",
             "teacherNote": "Lean on what they already own: sixty-five classes of telling a computer exactly what to do, by hand. That is what makes this moment strange. Ask how they would write a rule for what a star looks like. Let them try, and fail, out loud.",
             "scene": "blip-no-slot",
             "caption": "Nowhere to type a rule. Only **show** it."
@@ -281,13 +281,13 @@
             "type": "concept",
             "explainer": {
               "term": "One lonely card 🃏",
-              "text": "Your Blip only has ONE star and ONE heart this time.",
+              "text": "{BlipName} only has ONE star and ONE heart this time.",
               "points": [
                 "Train it. Test it. Watch what happens.",
                 "Then feed the whole crate and test again."
               ]
             },
-            "say": "Your Blip only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
+            "say": "{BlipName} only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
             "teacherNote": "Do not spoil the flop. The score dropping is the memorable part, let it land."
           },
           {
@@ -337,12 +337,12 @@
       "facets": [
         "rule-is-hidden"
       ],
-      "instructions": "Run the tray, read every guess, then tap the card your Blip was LEAST sure about.",
-      "success": "The tray scores 6 of 6 and you found the card your Blip was least sure about.",
+      "instructions": "Run the tray, read every guess, then tap the card {blipName} was LEAST sure about.",
+      "success": "The tray scores 6 of 6 and you found the card {blipName} was least sure about.",
       "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one it was least sure about.",
       "commonError": "Watching the score only and skipping the word under each card, which is the whole answer this step asks for.",
       "hints": [
-        "The taller, glowing bar is the class your Blip picked.",
+        "The taller, glowing bar is the class {blipName} picked.",
         "Under each card is a word, not a number: very close, close, or not close."
       ],
       "teacherNote": "Vocabulary step: guess, bar, how close, score. Ask kids to call the guess out loud before each card lands. All six come back right here, so the least sure card is not a mistake. It is the one nothing in the buckets looks much like.",
@@ -383,13 +383,13 @@
             "type": "concept",
             "explainer": {
               "term": "It cannot talk 📽️",
-              "text": "Your Blip has no voice. It projects two bars instead.",
+              "text": "{BlipName} has no voice. It projects two bars instead.",
               "points": [
                 "One bar for stars, one for hearts.",
                 "The taller bar is its answer."
               ]
             },
-            "say": "Your Blip has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
+            "say": "{BlipName} has no voice. It projects two bars instead, one for stars and one for hearts. The taller bar is its answer.",
             "teacherNote": "Point at the bars before anyone touches the bench. They are the only way a Blip can tell you anything."
           },
           {
@@ -415,7 +415,7 @@
                 "very close, close, not close. Find the least sure one."
               ]
             },
-            "say": "Run the tray, then find the card it was least sure about. Under each card your Blip writes a word, not a number: very close, close, or not close. Find the least sure one and tap it.",
+            "say": "Run the tray, then find the card it was least sure about. Under each card {blipName} writes a word, not a number: very close, close, or not close. Find the least sure one and tap it.",
             "teacherNote": "One card is deliberately wobbly, and it is the only one whose word comes back lower than the rest. Ask why that one, before they tap."
           }
         ]
@@ -600,7 +600,7 @@
           },
           {
             "type": "question",
-            "caption": "Can you **read** the rule your Blip made?",
+            "caption": "Can you **read** the rule {blipName} made?",
             "concept": "learning-from-examples",
             "level": "reason",
             "objective": "Reason that the learned rule is hidden and only testable.",
@@ -622,7 +622,7 @@
               }
             ],
             "reveal": "The rule a Blip learns is hidden, nobody can read it. Testing on cards is the only way to know what it learned.",
-            "say": "Can you read the rule your Blip made?",
+            "say": "Can you read the rule {blipName} made?",
             "teacherNote": "This is the deep one. It sets up lesson 3, testing as the only truth."
           }
         ]
@@ -687,7 +687,7 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Overnight, a junk card slipped into a bucket. Your Blip keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
+            "say": "Overnight, a junk card slipped into a bucket. {BlipName} keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
             "teacherNote": "Resist pointing at the junk. The error pattern points at it, that is the skill.",
             "scene": "blip-junk",
             "caption": "One card does **not** belong here."
@@ -717,7 +717,7 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Your Blip sorts the six belt cards. You check every one: tap Right or Wrong.",
+      "instructions": "{BlipName} sorts the six belt cards. You check every one: tap Right or Wrong.",
       "success": "You checked all six cards and got every call right.",
       "teacherNote": "The Blip does the sorting, the child does the checking. Exactly one card is misread, so agreeing with everything scores five of six and does not pass. If somebody misses it, start over and let them look again.",
       "stageType": "trainer",
@@ -747,19 +747,19 @@
       },
       "theory": {
         "title": "First Shift",
-        "body": "Your Blip's first real job.",
+        "body": "{BlipName}'s first real job.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
               "term": "The belt 📦",
-              "text": "Six cards ride the belt. Your Blip sorts every one.",
+              "text": "Six cards ride the belt. {BlipName} sorts every one.",
               "points": [
                 "You built the sorter. Not by writing rules, by TEACHING.",
                 "Start the belt and watch it sort, card by card."
               ]
             },
-            "say": "Six cards ride the belt and your Blip sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
+            "say": "Six cards ride the belt and {blipName} sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
             "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
           },
           {
@@ -778,9 +778,9 @@
         ]
       },
       "difficulty": "easy",
-      "intendedSolution": "Look at the card, look at the bin your Blip chose, then tap Right or Wrong. One of the six is wrong.",
+      "intendedSolution": "Look at the card, look at the bin {blipName} chose, then tap Right or Wrong. One of the six is wrong.",
       "hints": [
-        "Your Blip never says when it is wrong. Look at the card yourself.",
+        "{BlipName} never says when it is wrong. Look at the card yourself.",
         "One of these six is in the wrong bin. Find it and tap Wrong."
       ],
       "commonError": "Tapping Right on every card without looking, which passes five and fails the sixth.",
@@ -835,7 +835,7 @@
           },
           {
             "type": "question",
-            "caption": "Your Blip keeps **missing** cards. First fix?",
+            "caption": "{BlipName} keeps **missing** cards. First fix?",
             "concept": "learning-from-examples",
             "level": "apply",
             "objective": "Choose feeding more good examples as the first repair.",
@@ -857,7 +857,7 @@
               }
             ],
             "reveal": "A Blip only changes when its examples change. Feed better cards, then retrain.",
-            "say": "Your Blip keeps missing cards. What is the first fix?",
+            "say": "{BlipName} keeps missing cards. What is the first fix?",
             "teacherNote": "The pep talk distractor is the fun one, let them laugh, then land the point."
           },
           {
@@ -1002,7 +1002,7 @@
                 "By the end of this module you hand in a report of where YOUR Blip gets confused."
               ]
             },
-            "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where your Blip gets confused.",
+            "say": "The Blip found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where {blipName} gets confused.",
             "teacherNote": "Naming the destination now gives the nine lessons a shape, the way the maze game did in Logic and Steps. The report is what this module ships."
           }
         ]
@@ -1020,7 +1020,7 @@
       "instructions": "Take the badge, Trainer.",
       "stageType": "teach",
       "finaleTitle": "The Eye begins to glow",
-      "finaleBody": "Your Blip opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
+      "finaleBody": "{BlipName} opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
       "finaleKicker": "Next time: the crew's sticker drop arrives, and the buckets get REAL.",
       "finaleEmoji": "🤖",
       "theory": {
@@ -1037,7 +1037,7 @@
           },
           {
             "type": "cliffhanger",
-            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Your Blip will need much bigger buckets. And by the end of this module you will hand in something no one else can write for you: a report of exactly where YOUR Blip gets confused.",
+            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. {BlipName} will need much bigger buckets. And by the end of this module you will hand in something no one else can write for you: a report of exactly where YOUR Blip gets confused.",
             "teacherNote": "The confusion report is what this module ships. Naming it now gives the nine lessons a destination, the same way the maze game did in Logic and Steps.",
             "caption": "Tomorrow: **three** whole crates arrive.",
             "image": "/tiny/blip/three-crates.jpg",

@@ -88,7 +88,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
-import { resolveBlipSheet, resolveBlipCards } from "@/lib/blipCarry";
+import { fillBlipCopy, isBlipProject, resolveBlipSheet, resolveBlipCards } from "@/lib/blipCarry";
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -153,7 +153,7 @@ export function ProjectWorkspacePage() {
       projectId.startsWith("tiny-") &&
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
-  const [lesson, setLesson] = useState<LessonProject | null>(null);
+  const [lessonRaw, setLesson] = useState<LessonProject | null>(null);
 
   const navigate = useNavigate();
   const markProjectComplete = useStore((s) => s.markProjectComplete);
@@ -207,6 +207,21 @@ export function ProjectWorkspacePage() {
   const blipDrawings = useMemo(
     () => resolveBlipCards(projectId, project?.aiStudioDrawings, allProjects, blipCarry),
     [projectId, project, allProjects, blipCarry],
+  );
+
+  /** The lesson, speaking the child's own name for their Blip.
+   *
+   *  Substituting HERE, once, is why no consumer had to change: the beats
+   *  panel, all three sidebars and every derived task read `lesson` and get
+   *  the filled copy. `fillTemplate` above could never do this job — it runs
+   *  over starter code and prompt templates, never over prose. With no name
+   *  yet (a child mid-way through lesson one) the tokens fall back to the
+   *  exact words the copy used before them, so nothing moves. */
+  const lesson = useMemo(
+    () => (lessonRaw && isBlipProject(projectId)
+      ? fillBlipCopy(lessonRaw, blipSheet?.blipName ?? "")
+      : lessonRaw),
+    [lessonRaw, projectId, blipSheet],
   );
 
   // Default top-tab is the Chatbot, students land in conversation mode, not

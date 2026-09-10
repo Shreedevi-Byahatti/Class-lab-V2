@@ -148,3 +148,58 @@ export function resolveBlipCards(
   }
   return mergeBlipCards(pooled);
 }
+
+/* ── The child's name for their Blip, in the lesson copy ────────────────────
+ *
+ * The bench already speaks the name (resolveTrainerConfig injects it into the
+ * stage config), but the LESSON PROSE could not: `fillTemplate` in the
+ * workspace runs over starter code, prompt templates and block seeds — never
+ * over instructions, hints or beat captions. So 87 child-facing lines said
+ * "your Blip" to a child who had named it Bolt in lesson one, which is the one
+ * thing this module is built not to do.
+ *
+ * Two tokens, because English needs the capital:
+ *   {blipName} → "Bolt", or "your Blip" if it has never been named
+ *   {BlipName} → "Bolt", or "Your Blip" (sentence start)
+ * The unnamed fallbacks are the exact words the copy used BEFORE the token, so
+ * an un-named Blip renders character-for-character what shipped. That makes
+ * the sweep provably a no-op until a child names theirs — and it keeps lesson
+ * one, where the naming happens partway through, correct on both sides of it.
+ *
+ * A recursive walk, not a JSON round-trip: a child could name their Blip with
+ * a quote or a backslash in it, and stringify/replace/parse would then throw
+ * on their own lesson.
+ */
+// Built per call, and never used with .test(): a /g/ regex carries lastIndex
+// between calls, so a shared one would skip every other string it is asked
+// about. `replace` is the only thing it is given.
+const blipToken = () => /\{(b|B)lipName\}/g;
+
+export function fillBlipCopy<T>(node: T, name: string): T {
+  const named = (name ?? "").trim();
+  const lower = named || "your Blip";
+  const upper = named || "Your Blip";
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string") {
+      const out = v.replace(blipToken(), (_m, c: string) => (c === "B" ? upper : lower));
+      return out === v ? v : out;
+    }
+    if (Array.isArray(v)) {
+      let changed = false;
+      const out = v.map((x) => { const y = walk(x); if (y !== x) changed = true; return y; });
+      return changed ? out : v;
+    }
+    if (v && typeof v === "object") {
+      let changed = false;
+      const out: Record<string, unknown> = {};
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+        const y = walk(x);
+        if (y !== x) changed = true;
+        out[k] = y;
+      }
+      return changed ? out : v;
+    }
+    return v;
+  };
+  return walk(node) as T;
+}

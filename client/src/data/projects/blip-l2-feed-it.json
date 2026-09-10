@@ -53,11 +53,11 @@
           {
             "type": "story",
             "caption": "It knows stars and hearts. **Nothing else.**",
-            "say": "Your Blip is good at stars and hearts now. Ask it about a rocket and it has nothing. It has never seen one. Not one single example.",
+            "say": "{BlipName} is good at stars and hearts now. Ask it about a rocket and it has nothing. It has never seen one. Not one single example.",
             "teacherNote": "Ask whose job it is to teach it. There is no answer except theirs. That is the whole lesson.",
             "explainer": {
               "term": "It knows two things 🃏",
-              "text": "Stars and hearts. That is the whole of what your Blip knows.",
+              "text": "Stars and hearts. That is the whole of what {blipName} knows.",
               "points": [
                 "Rockets, robots and donuts mean nothing to it yet.",
                 "Nobody is coming to teach it. That job is yours."
@@ -250,7 +250,7 @@
         "Robots stand on two legs with an antenna on top. Some heads are round, some square.",
         "Leave the Donuts bucket empty again, then read what the donuts come back as."
       ],
-      "teacherNote": "The donut bucket really is empty here, and the gate does not ask them to fill it, so you can say so out loud without it being a lie. Measured through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts come back as ROBOTS, because robot is now the closest thing your Blip has ever been shown. Ask why they went to robots this time and rockets last time. If a table fills the donut bucket early they have done step 5, so make them predict the donut answer first.",
+      "teacherNote": "The donut bucket really is empty here, and the gate does not ask them to fill it, so you can say so out loud without it being a lie. Measured through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts come back as ROBOTS, because robot is now the closest thing {blipName} has ever been shown. Ask why they went to robots this time and rockets last time. If a table fills the donut bucket early they have done step 5, so make them predict the donut answer first.",
       "teacherKey": {
         "teaches": "A class with no examples can never be answered right."
       },
@@ -303,11 +303,11 @@
           {
             "type": "concept",
             "caption": "An **empty** bucket is a wrong answer waiting.",
-            "say": "Your Blip can only ever answer with a bucket that has something in it. Leave the donut bucket empty and every donut on the tray has to come out wrong. Not because it is stupid. Because you never showed it one.",
+            "say": "{BlipName} can only ever answer with a bucket that has something in it. Leave the donut bucket empty and every donut on the tray has to come out wrong. Not because it is stupid. Because you never showed it one.",
             "teacherNote": "Blame the data, never the machine. It is the habit the whole module is building.",
             "explainer": {
               "term": "An empty bucket 🕳️",
-              "text": "Your Blip can only ever answer with a bucket that has something in it.",
+              "text": "{BlipName} can only ever answer with a bucket that has something in it.",
               "points": [
                 "Leave the donut bucket empty and every donut has to come out wrong.",
                 "Not because it is stupid. Because you never showed it one."
@@ -317,11 +317,11 @@
           {
             "type": "concept",
             "caption": "It has to answer with a bucket it **has**.",
-            "say": "Watch where the donuts go. Not nowhere. Your Blip cannot shrug and it cannot leave a card sitting on the tray. For every card it picks the closest thing it has ever been shown, and once the robots go in, the closest thing to a donut is a robot.",
+            "say": "Watch where the donuts go. Not nowhere. {BlipName} cannot shrug and it cannot leave a card sitting on the tray. For every card it picks the closest thing it has ever been shown, and once the robots go in, the closest thing to a donut is a robot.",
             "teacherNote": "This is the honest mental model of a classifier: it always answers, and it answers from what it holds. Worth a full minute.",
             "explainer": {
               "term": "It cannot say nothing 🤷",
-              "text": "Your Blip has to choose one of its buckets for every single card.",
+              "text": "{BlipName} has to choose one of its buckets for every single card.",
               "points": [
                 "There is no not-sure bucket on this bench.",
                 "So an empty bucket does not stay quiet. Its cards land on the neighbours."
@@ -350,7 +350,7 @@
       "commonError": "Stopping at three or four donuts because donuts look easy to tell apart.",
       "hints": [
         "Donuts are the round ones with a hole. Same eight as the others.",
-        "Nothing about your Blip has changed today. Only what is in the buckets."
+        "Nothing about {blipName} has changed today. Only what is in the buckets."
       ],
       "teacherNote": "Write the three scores on the board as they happen. Measured through the engine on this crate and tray, and true for every choice of cards a child can make: rockets only 3 of 9, rockets and robots 6 of 9, all three 9 of 9. Then ask what changed to move the number. The answer has to be the examples, and it has to come from them, not from you.",
       "teacherKey": {
@@ -413,7 +413,7 @@
             "type": "concept",
             "scene": "blip-loop",
             "caption": "Fill the third bucket. **Watch the score.**",
-            "say": "Fill the last bucket and run the tray one more time. Nothing about your Blip has changed all lesson. Not one part of it. The only thing that moved is what is in the buckets, and the score moved with it.",
+            "say": "Fill the last bucket and run the tray one more time. Nothing about {blipName} has changed all lesson. Not one part of it. The only thing that moved is what is in the buckets, and the score moved with it.",
             "teacherNote": "Get them to say out loud what changed. The answer must be the data, and it must come from them."
           },
           {
@@ -510,7 +510,7 @@
           {
             "type": "concept",
             "caption": "Show it your card **before** you file it.",
-            "say": "Draw the troublemaker, the rocket with a square body and two little arms. Press Show. The bars split, because your Blip genuinely cannot tell. Now you decide which bucket it goes in, and from that moment on that is what your Blip believes.",
+            "say": "Draw the troublemaker, the rocket with a square body and two little arms. Press Show. The bars split, because {blipName} genuinely cannot tell. Now you decide which bucket it goes in, and from that moment on that is what {blipName} believes.",
             "teacherNote": "This is the step's best thirty seconds and it is easy to miss. Show reads the pad and moves the bars without filing anything. Get one table to do it on the board so the whole room sees a split.",
             "explainer": {
               "term": "Show, then decide 👀",
@@ -604,7 +604,7 @@
           },
           {
             "type": "question",
-            "caption": "Which drawing teaches your Blip **more**?",
+            "caption": "Which drawing teaches {blipName} **more**?",
             "say": "Which one teaches it more?",
             "concept": "training-data",
             "level": "apply",
@@ -697,13 +697,13 @@
             "type": "concept",
             "scene": "blip-junk",
             "caption": "The card is fine. The **name** is wrong.",
-            "say": "This is not a junk drawing. It is a perfectly good robot. Someone just dropped it in the Rockets bucket, so your Blip has been told a robot is called a rocket. Now it believes it.",
+            "say": "This is not a junk drawing. It is a perfectly good robot. Someone just dropped it in the Rockets bucket, so {blipName} has been told a robot is called a rocket. Now it believes it.",
             "teacherNote": "The distinction matters: nothing is wrong with the picture. This is a labelling bug, not a drawing bug."
           },
           {
             "type": "concept",
             "caption": "**One** red cross. It names the bucket.",
-            "say": "Run the tray before you touch a single card, and count the crosses. There is one. A robot came back a rocket. That is not a random slip, it is a signpost. Something robot-shaped is sitting in the Rockets bucket, and your Blip has been told that thing is a rocket.",
+            "say": "Run the tray before you touch a single card, and count the crosses. There is one. A robot came back a rocket. That is not a random slip, it is a signpost. Something robot-shaped is sitting in the Rockets bucket, and {blipName} has been told that thing is a rocket.",
             "teacherNote": "Do not let them delete their way to a pass. The gate wants the wrong card out, the third star wants nothing else out.",
             "explainer": {
               "term": "Read the miss 🔍",
@@ -727,9 +727,9 @@
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Your set goes to work. Check every card your Blip sorts: Right or Wrong.",
+      "instructions": "Your set goes to work. Check every card {blipName} sorts: Right or Wrong.",
       "success": "You checked all six and caught the one it got wrong.",
-      "intendedSolution": "For each card, compare the drawing with the bin your Blip chose, then tap Right or Wrong.",
+      "intendedSolution": "For each card, compare the drawing with the bin {blipName} chose, then tap Right or Wrong.",
       "commonError": "Trusting the Blip because the set was carefully built.",
       "hints": [
         "You built this set, and it is still not perfect. One card is in the wrong bin.",
@@ -775,11 +775,11 @@
           {
             "type": "concept",
             "caption": "Six cards. **Nobody** has fed it these.",
-            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and your Blip decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
+            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and {blipName} decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
             "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the whole step is about watching rather than fiddling.",
             "explainer": {
               "term": "The shift 📦",
-              "text": "Six cards your Blip has never seen, and one press each.",
+              "text": "Six cards {blipName} has never seen, and one press each.",
               "points": [
                 "Green tick, red cross. The score builds as you press.",
                 "Watch WHICH kind it gets wrong. That is tomorrow's question."
@@ -892,7 +892,7 @@
                 "misconception": "thinks the machine hedges instead of choosing"
               }
             ],
-            "reveal": "Your Blip must pick one of its buckets for every card. An untaught kind does not vanish, it lands on its nearest neighbour.",
+            "reveal": "{BlipName} must pick one of its buckets for every card. An untaught kind does not vanish, it lands on its nearest neighbour.",
             "teacherNote": "They watched this in step 4: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and every donut came back a robot. Ask why robot and not rocket."
           },
           {
@@ -924,7 +924,7 @@
           },
           {
             "type": "question",
-            "caption": "Your Blip keeps missing donuts. **Best** fix?",
+            "caption": "{BlipName} keeps missing donuts. **Best** fix?",
             "say": "What is the best fix?",
             "concept": "training-data",
             "level": "reason",
@@ -973,13 +973,13 @@
           {
             "type": "recap",
             "caption": "Examples in. **Names** on. Rule out.",
-            "say": "Three buckets. Eight or more in each. A name on every single one. That set is now the most valuable thing you own, because everything your Blip can do comes out of it.",
+            "say": "Three buckets. Eight or more in each. A name on every single one. That set is now the most valuable thing you own, because everything {blipName} can do comes out of it.",
             "teacherNote": "Have them say the loop back without looking at the screen.",
             "explainer": {
               "term": "Examples in. Names on. Rule out. ♻️",
               "text": "Three buckets, eight or more in each, a name on every single one.",
               "points": [
-                "Everything your Blip can do comes out of that set.",
+                "Everything {blipName} can do comes out of that set.",
                 "You never typed a rule. You chose examples."
               ]
             }
@@ -1023,14 +1023,14 @@
             "type": "celebrate",
             "scene": "blip-eye",
             "caption": "You built its whole **world**.",
-            "say": "Everything your Blip knows about rockets, robots and donuts, you put there. All of it.",
+            "say": "Everything {blipName} knows about rockets, robots and donuts, you put there. All of it.",
             "teacherNote": "Badge: Collector."
           },
           {
             "type": "cliffhanger",
             "scene": "blip-next-crates",
             "caption": "You saw it slip. How would you **know**?",
-            "say": "Your Blip did a real shift with a set you built, and you watched it slip on one kind. You think it learned. You do not know it learned, not for certain, and not in a number you could show anybody else. Tomorrow you find out, with a test it has never seen.",
+            "say": "{BlipName} did a real shift with a set you built, and you watched it slip on one kind. You think it learned. You do not know it learned, not for certain, and not in a number you could show anybody else. Tomorrow you find out, with a test it has never seen.",
             "teacherNote": "Ends on the question Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer is Lesson 3."
           }
         ]

@@ -47,7 +47,7 @@
             "type": "story",
             "scene": "blip-crate",
             "caption": "The drop goes out **today**.",
-            "say": "Real stickers, real people waiting. Your Blip has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
+            "say": "Real stickers, real people waiting. {BlipName} has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
             "teacherNote": "Sit in the not-knowing for a moment before offering the fix."
           },
           {
@@ -141,7 +141,7 @@
         "accuracy-is-a-fraction"
       ],
       "instructions": "Pull TRAIN, run the 12-card tray, and read your score out of twelve.",
-      "success": "You trained your Blip and read an honest score off a tray it has never seen.",
+      "success": "You trained {blipName} and read an honest score off a tray it has never seen.",
       "intendedSolution": "Pull TRAIN, press Run the tray, and read the fraction.",
       "commonError": "Hunting for a crate to fix it with. There is none on this bench yet.",
       "hints": [
@@ -271,7 +271,7 @@
           {
             "type": "concept",
             "caption": "A score says **how much**, not **what**.",
-            "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Find the red crosses, and read what your Blip called them instead.",
+            "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Find the red crosses, and read what {blipName} called them instead.",
             "teacherNote": "Make one child read the two failing cards aloud before anybody touches a bucket.",
             "explainer": {
               "term": "How much, not what 🔎",
@@ -587,7 +587,7 @@
       "commonError": "Feeding more and more robots into buckets that already have plenty.",
       "hints": [
         "Feed some robots and run again. If the number does not move, feeding is not the problem.",
-        "Under the tray, Why it missed shows the closest card your Blip remembers. Look at which bucket that card is sitting in."
+        "Under the tray, Why it missed shows the closest card {blipName} remembers. Look at which bucket that card is sitting in."
       ],
       "teacherNote": "Not the same puzzle as Lesson 2. There the buckets were half built and the question was which kind is thin. Here every bucket is full, so thin is not the answer, and feeding is a dead end they get to walk all the way down before they turn round. Measured through the engine on this pack, this crate and this tray: it comes back 11 of 12, feeding the ENTIRE thirty card crate leaves it at 11, taking out the planted card is the only single removal that reaches 12, and taking out a good card drops it to 10. The third star counts every extra removal, so a sweep costs them.",
       "teacherKey": {
@@ -639,7 +639,7 @@
           {
             "type": "concept",
             "caption": "Read the miss. It **names** the bucket.",
-            "say": "Under the tray, your Blip shows you the closest card it remembers for every miss, and which bucket that card lives in. Follow it. Then open that bucket and look for the card that does not belong.",
+            "say": "Under the tray, {blipName} shows you the closest card it remembers for every miss, and which bucket that card lives in. Follow it. Then open that bucket and look for the card that does not belong.",
             "teacherNote": "This is the whole thinking move of the module: a wrong answer is traceable to one card you fed it. Nobody has to guess.",
             "explainer": {
               "term": "The miss names the bucket 🪣",
@@ -711,7 +711,7 @@
           {
             "type": "concept",
             "caption": "Six cards. **One** press each.",
-            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and your Blip decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
+            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and {blipName} decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
             "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the step is about watching rather than fiddling.",
             "explainer": {
               "term": "The shift 📦",
@@ -973,7 +973,7 @@
             "type": "cliffhanger",
             "scene": "blip-next-crates",
             "caption": "It aced **your** cards. What about theirs?",
-            "say": "Every card you tested came from your crate, drawn your way. Tomorrow your Blip meets drawings by people who draw nothing like you.",
+            "say": "Every card you tested came from your crate, drawn your way. Tomorrow {blipName} meets drawings by people who draw nothing like you.",
             "teacherNote": "Say it ominously. It deserves it."
           }
         ]
