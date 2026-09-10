@@ -49,7 +49,7 @@
           {
             "type": "story",
             "caption": "Somebody has been at the **crates**.",
-            "say": "This morning the crates are wrong. Cards in the wrong boxes. Drawings with biro scribbled straight through them. There is a delivery slip sitting on the lid with a logo on it: SlopWorks. Nobody broke into Hatch. Nobody changed one single thing about how it works. They only changed what it eats.",
+            "say": "The crates are wrong this morning. Cards in the wrong boxes. Biro scribbled through drawings. A delivery slip on the lid says SlopWorks. Nobody touched Hatch. They only changed what it eats.",
             "teacherNote": "This is the first time a child hears the name SlopWorks, so say it like it matters. SlopWorks does not hack. It floods. That is scarier and more realistic.",
             "image": "/tiny/blip/l5-overnight.jpg",
             "imageDescription": "The crates disturbed in the night, drawings scattered and scrawled on. Mood: quiet wrongness, nobody there."
@@ -105,7 +105,7 @@
             "type": "concept",
             "scene": "blip-no-slot",
             "caption": "Same hunt as **Debug It**. New place to look.",
-            "say": "You have done this before. In Module 3 you found bugs by re-reading the lines you typed. Hatch has no lines to re-read. There is nowhere in it to type a rule at all. So you re-read the cards you fed it instead. Same hunt, new place to look.",
+            "say": "You have done this before. In Module 3 you found bugs by re-reading your lines. Hatch has no lines. So you re-read the cards you fed it instead. Same hunt, new place to look.",
             "teacherNote": "This callback is the single most useful sentence in the lesson for this cohort. The diagram beside it is the reason the hunt moved: their Python has a rule they wrote, and their Hatch has no rule slot at all."
           }
         ]
@@ -686,7 +686,7 @@
           {
             "type": "concept",
             "caption": "Last shift. **Clean** crates this time.",
-            "say": "One last shift. Nothing is planted in these crates and nothing is scribbled on. Six cards ride the belt past Hatch, one at a time, and it calls each one into a bin. Watch the bars while each card is on the reader.",
+            "say": "One last shift. Nothing planted, nothing scribbled on. Six cards ride the belt past Hatch, one at a time. It calls each one, and you check every call.",
             "teacherNote": "Name what is NOT here: no crate, no TRAIN lever, no test tray. This board has one button. Hatch walks onto a shift with whatever it already knows, which is the point of the whole module.",
             "explainer": {
               "term": "The shift 🏭",
@@ -907,7 +907,7 @@
           {
             "type": "concept",
             "caption": "Now **you** be the saboteur.",
-            "say": "Last job of the day, and it is the hardest one. If you wanted to wreck somebody else's Hatch, and the only thing you were allowed to touch was the cards, what would you do? And what exactly would we see go wrong afterwards? Write down both. If you can predict the damage, you can guard against it.",
+            "say": "Hardest job of the day. You may only touch someone's cards. How would you wreck their Hatch? What would we see go wrong? Write both down. Predict the damage and you can guard against it.",
             "teacherNote": "This is the real assessment of the lesson, which is why it gets written down instead of only spoken. Read three of them out loud. Grade nothing. What you are listening for is a specific cause paired with a specific symptom, and a child who can do that has understood the whole lesson.",
             "explainer": {
               "term": "Predict the damage 🕵️",

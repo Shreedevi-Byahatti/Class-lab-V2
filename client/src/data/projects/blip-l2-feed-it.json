@@ -91,7 +91,7 @@
             "type": "unplugged",
             "scene": "blip-manual",
             "caption": "Page two: **a collection with names.**",
-            "say": "Open the Hatch Manual at page two. It is one line long. A collection with names on it. That is a dataset. Today you build one, and you build it by hand first. Three piles on the desk: rockets here, robots here, donuts here. Every single drawing goes in exactly one pile.",
+            "say": "Page two of the manual, one line long: a collection with names on it. That is a dataset. Today you build one by hand. Three piles on the desk. Every drawing goes in exactly one.",
             "teacherNote": "The manual is the module's running law, one page a lesson. Read page two out loud before you hand out the cards, then let them work."
           },
           {
@@ -322,7 +322,7 @@
           {
             "type": "concept",
             "caption": "It has to answer with a bucket it **has**.",
-            "say": "Watch where the donuts go. Not nowhere. Hatch cannot shrug and it cannot leave a card sitting on the tray. For every card it picks the closest thing it has ever been shown, and once the robots go in, the closest thing to a donut is a robot.",
+            "say": "Watch where the donuts go. Hatch cannot shrug. It cannot leave a card on the tray. Every card gets the closest thing it has ever been shown, and that is a robot.",
             "teacherNote": "This is the honest mental model of a classifier: it always answers, and it answers from what it holds. Worth a full minute.",
             "explainer": {
               "term": "It cannot say nothing 🤷",
@@ -711,7 +711,7 @@
           {
             "type": "concept",
             "caption": "**One** red cross. It names the bucket.",
-            "say": "Run the tray before you touch a single card, and count the crosses. There is one. A robot came back a rocket. That is not a random slip, it is a signpost. Something robot-shaped is sitting in the Rockets bucket, and Hatch has been told that thing is a rocket.",
+            "say": "Run the tray before you touch a card. Count the crosses: there is one. A robot came back a rocket. That is a signpost. Something robot-shaped is sitting in the Rockets bucket.",
             "teacherNote": "Do not let them delete their way to a pass. The gate wants the wrong card out, the third star wants nothing else out.",
             "explainer": {
               "term": "Read the miss 🔍",
@@ -784,7 +784,7 @@
           {
             "type": "concept",
             "caption": "Six cards. **Nobody** has fed it these.",
-            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and Hatch decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
+            "say": "Six drawings come off the belt. Not one is in your buckets. Hatch calls each one, and you check it: Right or Wrong. It will not tell you when it is wrong.",
             "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the whole step is about watching rather than fiddling.",
             "explainer": {
               "term": "The shift 📦",
@@ -799,7 +799,7 @@
             "type": "concept",
             "scene": "blip-no-slot",
             "caption": "You never wrote a **rule**. Not one.",
-            "say": "Look back at today. You did not type a single rule about what a rocket is. You chose examples and you put names on them, and the machine did the rest. That is the job, and you have just watched it do a real shift.",
+            "say": "Look back at today. You typed no rule about what a rocket is. You chose examples and put names on them, and the machine did the rest. That is the job.",
             "teacherNote": "This is the sentence to leave the room with."
           }
         ]
@@ -1041,7 +1041,7 @@
           {
             "type": "cliffhanger",
             "caption": "You saw it slip. How would you **know**?",
-            "say": "Hatch did a real shift with a set you built, and you watched it slip on one kind. You think it learned. You do not know it learned, not for certain, and not in a number you could show anybody else. Tomorrow you find out, with a test it has never seen.",
+            "say": "Hatch worked a real shift on the set you built, and slipped on one kind. You think it learned. You do not know. Tomorrow you find out, with a test it has never seen.",
             "teacherNote": "Ends on the question Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer is Lesson 3.",
             "image": "/tiny/blip/l2-set-built.jpg",
             "imageDescription": "The robot in front of three neat labelled stacks it did not make, looking pleased and slightly untested. Mood: a job done, a question unasked."

@@ -753,7 +753,7 @@
               ],
               "diagram": "blip-belt"
             },
-            "say": "Six cards ride the belt and Hatch sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
+            "say": "Six cards ride the belt. Hatch calls each one. Your job is to check it: tap Right or Wrong on every card. It never tells you when it is wrong.",
             "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
           },
           {
@@ -972,7 +972,7 @@
               ],
               "diagram": "blip-rules-vs-examples"
             },
-            "say": "People say the letters A I all the time and almost nobody says what they mean. Here is one honest answer. A machine that learns its rule from examples, instead of being told the rule. Until today you typed every rule yourself. Today you typed none. You chose the cards.",
+            "say": "Everyone says A I. Almost nobody says what it means. Here is one honest answer: a machine that learns its rule from examples, instead of being told it. Today you typed no rules. You chose cards.",
             "teacherNote": "This is the first time AI is named in the whole programme, and it lands only because they have spent sixty-five classes writing rules by hand. Ask what is still the same: it is a computer, it does what its instructions say. What changed is where the instructions came from."
           },
           {
@@ -1000,7 +1000,7 @@
               ],
               "diagram": "blip-trainer-job"
             },
-            "say": "Hatch found the rule, but every choice was yours. You chose the examples, you caught the junk, you read the tests. That job has a name. Trainer. And by the end of this module you will hand in something nobody else can write for you: a report of exactly where Hatch gets confused.",
+            "say": "Hatch found the rule. Every choice was yours. You picked the examples, you caught the junk, you read the tests. That job has a name: Trainer.",
             "teacherNote": "Naming the destination now gives the nine lessons a shape, the way the maze game did in Logic and Steps. The report is what this module ships."
           }
         ]
@@ -1035,7 +1035,7 @@
           },
           {
             "type": "cliffhanger",
-            "say": "Tomorrow, three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Hatch will need much bigger buckets. And by the end of this module you will hand in something no one else can write for you: a report of exactly where Hatch gets confused.",
+            "say": "Tomorrow three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Hatch will need much bigger buckets. By the end of this module you hand in a report of exactly where Hatch gets confused.",
             "teacherNote": "The confusion report is what this module ships. Naming it now gives the nine lessons a destination, the same way the maze game did in Logic and Steps.",
             "caption": "Tomorrow: **three** whole crates arrive.",
             "image": "/tiny/blip/three-crates.jpg",

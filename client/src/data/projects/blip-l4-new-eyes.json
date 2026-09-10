@@ -104,8 +104,8 @@
               "term": "That has a name: NEW EYES 👀",
               "text": "You sorted a stranger's drawings in seconds, having never seen one before.",
               "points": [
-                "You know what a rocket IS, not just what your rockets look like.",
-                "Grown-ups call it generalising. Doing it is the hard part for a machine."
+                "You know what a rocket IS, not just what yours look like.",
+                "Grown-ups call that generalising. It is the hard part for a machine."
               ],
               "diagram": "blip-own-vs-crew"
             }
@@ -175,7 +175,7 @@
           {
             "type": "concept",
             "caption": "Two trays today. Only **one** of them is a real test.",
-            "say": "Here is the whole of today in one picture. One Hatch, and two trays going into it. The cards on the left are in your hand, the same hand that filled its buckets. The cards on the right came from three people it has never met. Nobody knows either number yet.",
+            "say": "Today in one picture: one Hatch, two trays. The left tray is in your hand, the hand that filled its buckets. The right tray came from three people it has never met.",
             "teacherNote": "Put this on the wall for the rest of the lesson. Ask which tray they would trust, and make them say why before you move on. Nothing on this slide is a score: both trays show a question mark because nothing has been run.",
             "scene": "blip-two-trays"
           },
@@ -289,7 +289,7 @@
           {
             "type": "concept",
             "caption": "Here is your call, in your **own** words.",
-            "say": "Before anybody ran anything, you said this. Keep it in your head while the crew's twelve go through, then say out loud whether you were high, low, or right on the money. Guessing high here is the normal, human thing to do, and writing it down first is what makes it worth something.",
+            "say": "You said this before anyone ran anything. Watch the crew's twelve go through. Then say it out loud: were you high, low, or spot on? Guessing high is the normal thing to do.",
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-prediction",
@@ -301,7 +301,7 @@
           {
             "type": "concept",
             "caption": "It never learned **robot**. It learned **your** robots.",
-            "say": "When the twelve have run, look at the cards it got wrong. Are the mistakes spread all over, or are they all the same kind? Hatch did not learn what a robot is. It learned what your robots look like, and Vik and Juno do not draw yours.",
+            "say": "Look at the cards it got wrong. Are the mistakes spread out, or all the same kind? Hatch never learned what a robot is. It learned what YOUR robots look like.",
             "teacherNote": "This sentence is the lesson. Put it on the wall.",
             "explainer": {
               "term": "Your hand, not the idea 🚀",
@@ -676,7 +676,7 @@
           {
             "type": "concept",
             "caption": "Thirty cards. **Three** drawings.",
-            "say": "Look in these buckets. Ten rockets, and every one of them is the same rocket. Ten robots, all the same robot. Somebody fed it one drawing over and over. Give it a tray in your own hand and it would get every card right. Watch what it does with the crew's.",
+            "say": "Look in these buckets. Ten rockets, all the same rocket. Ten robots, all the same robot. Somebody fed it one drawing over and over. Watch what it does with the crew's cards.",
             "teacherNote": "Hold here until somebody in the room says the bucket cards look identical. That noticing is the step.",
             "explainer": {
               "term": "Ten copies, one drawing 🖨️",
@@ -765,7 +765,7 @@
           {
             "type": "concept",
             "caption": "Six cards. **Nobody** here drew them.",
-            "say": "Six cards ride the belt, and not one of them was drawn by anybody at this bench. There is no lever on the belt and no tray to run. One button, one card at a time, and the bins fill up with whatever Hatch decides.",
+            "say": "Six cards ride the belt, and not one was drawn at this bench. No lever, no tray. Hatch calls each card and you check it: Right or Wrong.",
             "teacherNote": "Read the belt with them before the first tap: the slots along the top are the six cards, the bins below are where they land.",
             "explainer": {
               "term": "The shift 📦",

@@ -207,6 +207,31 @@ function main(): number {
       }
     }
 
+    // ---- a slide a child can actually read (HARD error, Module 7) ----
+    // Grades 3-5. The module shipped with eighteen slides over 45 words, the
+    // worst at 66, several of them describing a procedure the activity was
+    // about to walk the child through anyway. 45 is roughly the point where a
+    // narration stops being read and starts being skipped; the module now
+    // averages 25. Scoped to blip-* so it does not retro-fail other lessons.
+    if (slug.startsWith("blip-")) {
+      const wordy: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
+          const say = typeof beat.say === "string" ? beat.say : "";
+          const n = say.split(/\s+/).filter(Boolean).length;
+          if (n > 45) wordy.push(`${task.id} beat ${bi}: ${n} words`);
+        });
+      }
+      if (wordy.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  a slide is too long to read aloud to an 8-year-old (max 45 words):"));
+        for (const w of wordy) console.log(`    · ${w}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
     // ---- the bot has ONE name (HARD error) ----
     // Children used to name the bot themselves, and the name then had to be
     // threaded through 93 copy sites, three components and two devices. It was

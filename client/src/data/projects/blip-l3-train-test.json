@@ -92,7 +92,7 @@
             "type": "unplugged",
             "scene": "blip-manual",
             "caption": "Ten cards. **Tick or cross.**",
-            "say": "Give your partner the ten cards from the envelope. They sort them into three piles. You hold the answer key, so you know the right answers. Tick the ones they got right, cross the ones they missed, and write the score at the bottom: how many right, out of ten.",
+            "say": "Give your partner the ten cards. They sort them into three piles. You hold the answer key. Tick what they got right, cross what they missed, then write the score out of ten.",
             "teacherNote": "Insist on the fraction written down. Seven out of ten, not seventy percent, they do not meet percent until Grade 6."
           },
           {
@@ -191,7 +191,7 @@
             "type": "concept",
             "scene": "blip-loop",
             "caption": "Train. Test. **Fix.** Again.",
-            "say": "Here is the loop you will use for the rest of your life with these machines. Train it on what you have. Test it on cards it has never seen. Look at what failed. Feed that. Train again. You run it five times today, and three of those you make the number move. This step is the first one, and it stops halfway: train, and test.",
+            "say": "Train on what you have. Test on cards it has never seen. Look at what it got wrong. Feed that. Train again. That is the loop. Today's step does the first half: train, then test.",
             "teacherNote": "Draw the loop on the board and leave it up all lesson. Every bench step today is one lap of it."
           },
           {
@@ -282,8 +282,8 @@
               "term": "How much, not what 🔎",
               "text": "Ten out of twelve tells you two are wrong. It does not tell you which two.",
               "points": [
-                "For that you read the tray one card at a time.",
-                "Under the tray it shows the closest card it remembers for every miss. That is the reason."
+                "Read the tray one card at a time.",
+                "Under each miss it shows the closest card it remembers. That is the reason."
               ],
               "diagram": "blip-which-failing"
             }
@@ -720,7 +720,7 @@
           {
             "type": "concept",
             "caption": "Six cards. **One** press each.",
-            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and Hatch decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
+            "say": "Six drawings come off the belt, none of them in your buckets. Your best Hatch calls each one. You check every call: Right or Wrong.",
             "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the step is about watching rather than fiddling.",
             "explainer": {
               "term": "The shift 📦",
