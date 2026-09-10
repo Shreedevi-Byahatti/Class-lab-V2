@@ -54,7 +54,7 @@
             "type": "story",
             "caption": "It knows stars and hearts. **Nothing else.**",
             "say": "Your Blip is good at stars and hearts now. Ask it about a rocket and it has nothing. It has never seen one. Not one single example.",
-            "teacherNote": "Ask: whose job is it to teach it? There is no answer except theirs. That is the whole lesson.",
+            "teacherNote": "Ask whose job it is to teach it. There is no answer except theirs. That is the whole lesson.",
             "explainer": {
               "term": "It knows two things 🃏",
               "text": "Stars and hearts. That is the whole of what your Blip knows.",
@@ -77,7 +77,7 @@
         "training-data"
       ],
       "instructions": "Sort the pile by hand first, before any machine touches it.",
-      "teacherNote": "Hands before screens. When they hit the troublemaker card, do not resolve it for them, let the table argue.",
+      "teacherNote": "Prep, about ten minutes the night before: roughly twenty small drawings per table, mixed rockets, robots and donuts, plus three labelled sheets of paper for the piles. Scrap paper drawn by hand is fine and better than printed. Slip in one deliberate troublemaker per table: a rocket with a square body and two little arms. Hands before screens. When they reach that card, do not resolve it for them, let the table argue.",
       "teacherKey": {
         "teaches": "Sorting into named piles by hand is the same job the machine does."
       },
@@ -89,9 +89,9 @@
           {
             "type": "unplugged",
             "scene": "blip-manual",
-            "caption": "Three piles. **One name** each.",
-            "say": "Before the Blip touches anything, you do it. Make three piles on the desk: rockets here, robots here, donuts here. Every single drawing goes in exactly one pile.",
-            "teacherNote": "Paper or on screen, either works. What matters is that a name gets attached to every drawing by a person."
+            "caption": "Page two: **a collection with names.**",
+            "say": "Open the Hatch Manual at page two. It is one line long. A collection with names on it. That is a dataset. Today you build one, and you build it by hand first. Three piles on the desk: rockets here, robots here, donuts here. Every single drawing goes in exactly one pile.",
+            "teacherNote": "The manual is the module's running law, one page a lesson. Read page two out loud before you hand out the cards, then let them work."
           },
           {
             "type": "unplugged",
@@ -140,17 +140,17 @@
         "examples-carry-labels",
         "enough-examples"
       ],
-      "instructions": "Feed 8 rockets into the Rockets bucket, then train and run the tray.",
-      "success": "The Rockets bucket has 8 examples and the tray has run.",
-      "intendedSolution": "Tap rocket cards from the crate into the Rockets bucket until it has 8, then pull TRAIN and run the tray.",
-      "commonError": "Feeding whatever card is nearest instead of reading what it is.",
+      "instructions": "Feed 8 rockets into the Rockets bucket. Only rockets. Then pull TRAIN and run the tray.",
+      "success": "Eight rockets are in, and the tray has run on all nine cards.",
+      "intendedSolution": "Tap 8 rocket cards from the crate into the Rockets bucket, pull TRAIN, then run the tray and read what came back for the robots and the donuts.",
+      "commonError": "Filling the other two buckets as well, which hides what one bucket on its own can do.",
       "hints": [
-        "The crate is at the bottom. Every card shows what it is.",
-        "Eight is the number that made stars work yesterday. Same here."
+        "The crate panel says Tap a card to feed it. A rocket lands in the Rockets bucket.",
+        "Leave the Robots and Donuts buckets empty on purpose. That is the experiment."
       ],
-      "teacherNote": "They are building the thing the machine will copy. Ask what happens if one card goes in the wrong bucket, then hold that thought for step 8.",
+      "teacherNote": "The gate asks for rockets and nothing else, so TRAIN fires with two empty buckets. That is deliberate, and it is the demonstration. Measured through the engine on this crate and this tray: rockets only scores 3 of 9, rockets 3 of 3, robots 0 of 3, donuts 0 of 3, and every robot and every donut comes back a rocket. Take the prediction beat seriously, it is quoted back to them in the Quick Check. If a table races ahead and fills all three buckets they have done step 5 early, so send them back to the prediction and start again.",
       "teacherKey": {
-        "teaches": "A dataset is examples sorted into named classes, about ten each."
+        "teaches": "A bucket with no examples in it can never be an answer."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -177,12 +177,15 @@
         "allowDraw": false,
         "gates": {
           "minPerClass": 8,
-          "trayMin": 6
+          "gateClasses": [
+            "rocket"
+          ],
+          "trayMin": 3
         }
       },
       "theory": {
         "title": "The Rocket Bucket",
-        "body": "Examples in, labels on, rule out.",
+        "body": "One bucket taught. Two left empty on purpose.",
         "beats": [
           {
             "type": "concept",
@@ -204,6 +207,24 @@
                 "Put the picture in the wrong bucket and you have taught it a lie."
               ]
             }
+          },
+          {
+            "type": "question",
+            "commit": true,
+            "caption": "Only **rockets** go in. What will it call a robot?",
+            "options": [
+              {
+                "label": "A rocket. It has no other bucket."
+              },
+              {
+                "label": "A robot. It will work that one out."
+              },
+              {
+                "label": "Nothing. It will skip that card."
+              }
+            ],
+            "say": "Lock in your answer. Now feed the rockets and go and find out.",
+            "teacherNote": "Give no hint and no reaction, all three answers are treated the same. Their pick comes back on screen in the Quick Check, so make them say it out loud to the table first."
           }
         ]
       }
@@ -218,15 +239,18 @@
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Now fill the Robots bucket to 8, and run the tray again.",
-      "success": "Both Rockets and Robots have 8 examples.",
-      "intendedSolution": "Feed 8 robot cards, pull TRAIN, run the tray.",
-      "commonError": "Expecting the score to jump before the third bucket is taught at all.",
-      "hints": [
-        "Robots have a square head and an antenna.",
-        "The tray is testing all three kinds. One empty bucket cannot score."
+      "facets": [
+        "enough-examples"
       ],
-      "teacherNote": "The score will still be poor. That is honest, the donut bucket is empty. Say so.",
+      "instructions": "Your rockets are still in. Fill the Robots bucket to 8, train, and run the tray again.",
+      "success": "Rockets and Robots both hold 8, and the tray has run again.",
+      "intendedSolution": "Feed 8 robot cards into the Robots bucket, pull TRAIN, run the tray, then read what the donuts came back as.",
+      "commonError": "Expecting the donuts to come right too, when nothing has been fed into their bucket.",
+      "hints": [
+        "Robots stand on two legs with an antenna on top. Some heads are round, some square.",
+        "Leave the Donuts bucket empty again, then read what the donuts come back as."
+      ],
+      "teacherNote": "The donut bucket really is empty here, and the gate does not ask them to fill it, so you can say so out loud without it being a lie. Measured through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts come back as ROBOTS, because robot is now the closest thing your Blip has ever been shown. Ask why they went to robots this time and rockets last time. If a table fills the donut bucket early they have done step 5, so make them predict the donut answer first.",
       "teacherKey": {
         "teaches": "A class with no examples can never be answered right."
       },
@@ -250,11 +274,25 @@
           }
         ],
         "crate": "blip-l2-crate",
+        "seedCards": [
+          "l2-rocket-1",
+          "l2-rocket-2",
+          "l2-rocket-3",
+          "l2-rocket-4",
+          "l2-rocket-5",
+          "l2-rocket-6",
+          "l2-rocket-7",
+          "l2-rocket-8"
+        ],
         "tray": "blip-l2-tray",
         "k": 1,
         "allowDraw": false,
         "gates": {
           "minPerClass": 8,
+          "gateClasses": [
+            "rocket",
+            "robot"
+          ],
           "trayMin": 6
         }
       },
@@ -275,6 +313,20 @@
                 "Not because it is stupid. Because you never showed it one."
               ]
             }
+          },
+          {
+            "type": "concept",
+            "caption": "It has to answer with a bucket it **has**.",
+            "say": "Watch where the donuts go. Not nowhere. Your Blip cannot shrug and it cannot leave a card sitting on the tray. For every card it picks the closest thing it has ever been shown, and once the robots go in, the closest thing to a donut is a robot.",
+            "teacherNote": "This is the honest mental model of a classifier: it always answers, and it answers from what it holds. Worth a full minute.",
+            "explainer": {
+              "term": "It cannot say nothing 🤷",
+              "text": "Your Blip has to choose one of its buckets for every single card.",
+              "points": [
+                "There is no not-sure bucket on this bench.",
+                "So an empty bucket does not stay quiet. Its cards land on the neighbours."
+              ]
+            }
           }
         ]
       }
@@ -289,15 +341,18 @@
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Fill the Donuts bucket to 8, then train and test.",
-      "success": "All three buckets have 8 examples and the tray scores 8 or more.",
-      "intendedSolution": "Feed 8 donut cards, pull TRAIN, run the tray.",
-      "commonError": "Stopping at a few donuts because they look easy.",
-      "hints": [
-        "Donuts are the round ones with a hole.",
-        "Same number as the others. Fair shares."
+      "facets": [
+        "enough-examples"
       ],
-      "teacherNote": "Watch the score jump when the third bucket fills. Ask what changed, the machine or the examples.",
+      "instructions": "Fill the Donuts bucket to 8, then train and run the tray one last time.",
+      "success": "All three buckets hold 8 and the tray score has climbed again.",
+      "intendedSolution": "Feed 8 donut cards, pull TRAIN, run the tray, and compare it with the two scores before it.",
+      "commonError": "Stopping at three or four donuts because donuts look easy to tell apart.",
+      "hints": [
+        "Donuts are the round ones with a hole. Same eight as the others.",
+        "Nothing about your Blip has changed today. Only what is in the buckets."
+      ],
+      "teacherNote": "Write the three scores on the board as they happen. Measured through the engine on this crate and tray, and true for every choice of cards a child can make: rockets only 3 of 9, rockets and robots 6 of 9, all three 9 of 9. Then ask what changed to move the number. The answer has to be the examples, and it has to come from them, not from you.",
       "teacherKey": {
         "teaches": "Every class needs its own examples, no class comes for free."
       },
@@ -321,6 +376,24 @@
           }
         ],
         "crate": "blip-l2-crate",
+        "seedCards": [
+          "l2-rocket-1",
+          "l2-rocket-2",
+          "l2-rocket-3",
+          "l2-rocket-4",
+          "l2-rocket-5",
+          "l2-rocket-6",
+          "l2-rocket-7",
+          "l2-rocket-8",
+          "l2-robot-1",
+          "l2-robot-2",
+          "l2-robot-3",
+          "l2-robot-4",
+          "l2-robot-5",
+          "l2-robot-6",
+          "l2-robot-7",
+          "l2-robot-8"
+        ],
         "tray": "blip-l2-tray",
         "k": 1,
         "allowDraw": false,
@@ -340,8 +413,22 @@
             "type": "concept",
             "scene": "blip-loop",
             "caption": "Fill the third bucket. **Watch the score.**",
-            "say": "Fill the last bucket and run the tray one more time. The number should jump. Nothing about your Blip changed. Only what you fed it.",
+            "say": "Fill the last bucket and run the tray one more time. Nothing about your Blip has changed all lesson. Not one part of it. The only thing that moved is what is in the buckets, and the score moved with it.",
             "teacherNote": "Get them to say out loud what changed. The answer must be the data, and it must come from them."
+          },
+          {
+            "type": "concept",
+            "caption": "Three numbers, one **cause**.",
+            "say": "Rockets only. Then rockets and robots. Then all three. Every time that score moved, it moved because you put something in a bucket. Nobody touched the machine. That is the whole of what training is.",
+            "teacherNote": "Point at the three numbers on the board while you say it. This is the sentence the Big Check grades.",
+            "explainer": {
+              "term": "You moved the score 📈",
+              "text": "The machine never changed. The buckets did.",
+              "points": [
+                "Rockets only, and every single card came back a rocket.",
+                "All three full, and every kind has somewhere to be matched."
+              ]
+            }
           }
         ]
       }
@@ -350,21 +437,24 @@
       "id": "tricky-ones",
       "title": "The Tricky Ones",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "track": "core",
       "difficulty": "medium",
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Draw two hard examples of your own for each kind, and add them.",
-      "success": "You have drawn and added 2 of your own for every bucket.",
-      "intendedSolution": "Draw a rocket with side boosters, a round robot, a donut with a bite, and add each to its bucket.",
-      "commonError": "Drawing three neat copies of the same picture.",
-      "hints": [
-        "Draw the odd ones. A fat rocket. A robot with no legs.",
-        "If your three drawings look the same, they only teach one thing."
+      "facets": [
+        "hard-examples"
       ],
-      "teacherNote": "Push for weird. A tidy copy of a card the Blip already has teaches it nothing new.",
+      "instructions": "Run the tray for a before. Then draw 2 hard examples for each kind, add them, and run it again.",
+      "success": "Six of your own drawings are in the buckets, and you have a before and an after.",
+      "intendedSolution": "Run the tray for a before, draw a rocket with fat side boosters, a robot that is all circles and a donut with a bite taken out, add each to its bucket, then run the tray again.",
+      "commonError": "Drawing three neat copies of a card the buckets already hold.",
+      "hints": [
+        "Press Show before you add a card. It reads your drawing without filing it.",
+        "If your three drawings all look the same, they only teach one thing."
+      ],
+      "teacherNote": "The buckets arrive full from step 5, so the before is already the top score and there is nowhere up. That is the point of this step: the question is whether their hardest drawings survive it. The Show button classifies whatever is on the pad WITHOUT adding it, so a table can watch the bars split between rocket and robot before they decide which bucket the card belongs in. There is no score floor on this step, so a drawing that costs them a card is information, not a failure. The third star asks only that the after is not below the before.",
       "teacherKey": {
         "teaches": "Hard examples teach the edges of a class, easy ones only repeat it."
       },
@@ -393,7 +483,6 @@
         "allowDraw": true,
         "gates": {
           "drawnPerClass": 2,
-          "trayMin": 8,
           "beforeAfter": true,
           "star3": {
             "keepScore": true
@@ -407,14 +496,28 @@
           {
             "type": "concept",
             "caption": "Feed it the **hard** ones on purpose.",
-            "say": "Remember the troublemaker card from the desk? Draw some. A rocket with fat side boosters. A robot that is all circles. Those are the drawings that teach your Blip where one kind stops and the next begins.",
-            "teacherNote": "Run the tray BEFORE they draw, and again after. The gate makes them, but the comparison is the point.",
+            "say": "Remember the troublemaker card from the desk? Draw some. A rocket with fat side boosters. A robot that is all circles. Those are the drawings that sit right on the line where one kind stops and the next begins.",
+            "teacherNote": "Push for weird. A tidy copy of a card the buckets already hold teaches it nothing new, and at k=1 a copy behaves exactly like the card it copies.",
             "explainer": {
               "term": "Feed it the hard ones 🤨",
               "text": "A rocket with fat side boosters. A robot that is all circles.",
               "points": [
-                "Those drawings teach where one kind stops and the next begins.",
+                "Those drawings sit on the line between two kinds.",
                 "A neat copy of a card it already has teaches it nothing at all."
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "caption": "Show it your card **before** you file it.",
+            "say": "Draw the troublemaker, the rocket with a square body and two little arms. Press Show. The bars split, because your Blip genuinely cannot tell. Now you decide which bucket it goes in, and from that moment on that is what your Blip believes.",
+            "teacherNote": "This is the step's best thirty seconds and it is easy to miss. Show reads the pad and moves the bars without filing anything. Get one table to do it on the board so the whole room sees a split.",
+            "explainer": {
+              "term": "Show, then decide 👀",
+              "text": "Show reads the drawing on the pad without putting it in any bucket.",
+              "points": [
+                "Two tall bars mean the card sits on the edge between two kinds.",
+                "You choose the bucket. That choice is the teaching."
               ]
             }
           }
@@ -468,30 +571,36 @@
           },
           {
             "type": "question",
-            "caption": "You left the **donut** bucket empty. What happens?",
-            "say": "What happens if a bucket stays empty?",
+            "caption": "You fed it rockets and nothing else. What **happened**?",
+            "say": "Your rocket-only Blip. What came back?",
             "concept": "training-data",
             "level": "apply",
-            "objective": "Predict that a class with no examples can never be answered.",
+            "objective": "Connect an empty bucket to the answers it forces.",
+            "figure": {
+              "kind": "commitRecall",
+              "fromTask": "rocket-bucket",
+              "fromBeat": 2,
+              "prefix": "Before you fed it you said:"
+            },
             "options": [
               {
-                "label": "It can never call anything a donut",
+                "label": "Every card came back a rocket",
                 "correct": true,
-                "feedback": "Right. It can only answer with a bucket it has seen."
+                "feedback": "Yes. One bucket taught, so one possible answer."
               },
               {
-                "label": "It works out donuts by itself",
-                "feedback": "It has no way to. It has literally never seen one.",
-                "misconception": "thinks the machine knows things nobody showed it"
+                "label": "The robots and donuts came back blank",
+                "feedback": "Look at the tray. Nine cards in, nine answers out.",
+                "misconception": "thinks a classifier can decline to answer"
               },
               {
-                "label": "It calls everything a donut",
-                "feedback": "The opposite. It cannot say donut at all.",
-                "misconception": "reverses the effect of an empty class"
+                "label": "It guessed the robots and donuts",
+                "feedback": "It never guesses. Same cards, same answer, every run.",
+                "misconception": "expects randomness from a deterministic machine"
               }
             ],
-            "reveal": "A Blip can only answer with a bucket that has examples in it. Empty bucket, impossible answer.",
-            "teacherNote": "Have them look at their own wall. The empty bucket had no bar at all."
+            "reveal": "With one bucket taught, every card has to come back as that one kind. There is nowhere else for it to go.",
+            "teacherNote": "Their own prediction is on screen above the question. To anyone who said it would work the robots out, ask where it could possibly have learned what a robot is. To anyone who said it would skip the card, point at the tray: nine cards in, nine answers out."
           },
           {
             "type": "question",
@@ -508,7 +617,7 @@
               },
               {
                 "label": "A neat copy of a rocket already in the bucket",
-                "feedback": "It already knows that one. Nothing new.",
+                "feedback": "It already holds that one. Nothing new to match.",
                 "misconception": "thinks more examples always means more learning"
               },
               {
@@ -529,22 +638,25 @@
       "stepType": "debug",
       "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "conceptIds": [
         "training-data",
         "debugging"
       ],
+      "facets": [
+        "wrong-label"
+      ],
       "instructions": "One drawing is in the wrong bucket. The tray will tell you which bucket to search.",
       "success": "The mislabelled card is out and the tray is back to full marks.",
-      "intendedSolution": "Run the tray, see robots being called rockets, find the robot sitting in the Rockets bucket, remove it, retrain.",
-      "commonError": "Deleting several good cards while hunting.",
+      "intendedSolution": "Run the tray, find the robot that came back a rocket, hunt the Rockets bucket for the robot-shaped card, take it out, and train again.",
+      "commonError": "Deleting good cards while hunting, which the third star counts.",
       "hints": [
-        "Run the tray first. The mistakes point at the bucket.",
-        "Robots going to rockets means something robot-shaped is in the rocket bucket."
+        "Run the tray first. The one red cross names the bucket to search.",
+        "A robot came back a rocket, so something robot-shaped is in the Rockets bucket."
       ],
-      "teacherNote": "Same job as Debug It in Module 3. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed.",
+      "teacherNote": "Same job as Debug It in Module 3. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Measured through the engine on this pack: the tray comes back 8 of 9 with exactly one miss, a robot read as a rocket, and taking out the planted card is the ONLY single removal that reaches 9 of 9. Deleting good cards cannot help, and the third star counts every one of them.",
       "teacherKey": {
-        "teaches": "A wrong label teaches the wrong class, move it and retrain."
+        "teaches": "A wrong label teaches the wrong class, take it out and train again."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -579,7 +691,7 @@
       },
       "theory": {
         "title": "The Wrong Name",
-        "body": "The mistakes tell you where to look.",
+        "body": "The mistake tells you where to look.",
         "beats": [
           {
             "type": "concept",
@@ -590,15 +702,15 @@
           },
           {
             "type": "concept",
-            "caption": "Read the mistakes. They **point** at the bucket.",
-            "say": "Run the tray and look at what goes wrong. Robots coming out as rockets. That tells you where to search: something robot-shaped is sitting in the rocket bucket.",
-            "teacherNote": "Do not let them delete their way to a pass. The gate wants the junk out, the third star wants nothing else out.",
+            "caption": "**One** red cross. It names the bucket.",
+            "say": "Run the tray before you touch a single card, and count the crosses. There is one. A robot came back a rocket. That is not a random slip, it is a signpost. Something robot-shaped is sitting in the Rockets bucket, and your Blip has been told that thing is a rocket.",
+            "teacherNote": "Do not let them delete their way to a pass. The gate wants the wrong card out, the third star wants nothing else out.",
             "explainer": {
-              "term": "Read the mistakes 🔍",
-              "text": "Robots coming out as rockets means something robot-shaped sits in the rocket bucket.",
+              "term": "Read the miss 🔍",
+              "text": "A robot coming back a rocket means something robot-shaped sits in the Rockets bucket.",
               "points": [
-                "The errors name the bucket. Start there, not everywhere.",
-                "Same hunt as Debug It. In Python you re-read your lines; here you re-read your cards."
+                "The mistake names the bucket. Start there, not everywhere.",
+                "Same hunt as Debug It. In Python you re-read your lines, here you re-read your cards."
               ]
             }
           }
@@ -609,20 +721,21 @@
       "id": "name-your-set",
       "title": "Your Set",
       "stepType": "create",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "track": "core",
+      "difficulty": "medium",
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Run your finished set on the belt and watch it sort the drop.",
-      "success": "Your Blip sorted a full shift using the set you built.",
-      "intendedSolution": "Run the belt through all six cards.",
-      "commonError": "Expecting a perfect score on drawings it has never seen.",
+      "instructions": "Start the belt and press through all six cards. Watch which kind it gets wrong.",
+      "success": "Your Blip sorted the shift, and you saw where it slipped.",
+      "intendedSolution": "Press Start the belt, then press once for each card, and read the ticks and the bins at the end.",
+      "commonError": "Expecting six out of six from drawings it has never seen.",
       "hints": [
-        "This is the set YOU built. Nobody handed it to you.",
-        "Watch which kind it gets wrong. That is tomorrow's job."
+        "One press per card. The button says what your Blip decided.",
+        "The slots above the bins turn green for right and red for wrong."
       ],
-      "teacherNote": "They wrote no rules today and the machine does a real job. Say that out loud, it is the point of the module.",
+      "teacherNote": "Six cards nobody has ever fed it. There is no lever on this board, no crate and no pad: the shift is what their set can do, and the button just steps through it. Measured through the engine on the set this lesson builds: 5 of 6, and the miss is a robot read as a rocket, the same pair they argued about at the desk in step 2. The shift needs 4, so a Blip built the way the lesson asked will pass and an under-taught one would not. Do not let the miss read as failure. It is Lesson 3's whole question: how would you have known that, without me telling you?",
       "teacherKey": {
         "teaches": "You chose the examples, so you taught the machine."
       },
@@ -646,12 +759,13 @@
           }
         ],
         "seedPack": "blip-l2-crate",
-        "conveyor": "blip-l3-conveyor",
+        "conveyor": "blip-l2-conveyor",
         "mode": "game",
         "k": 1,
         "allowDraw": false,
         "gates": {
-          "finishRound": true
+          "finishRound": true,
+          "roundMin": 4
         }
       },
       "theory": {
@@ -660,9 +774,23 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "blip-loop",
+            "caption": "Six cards. **Nobody** has fed it these.",
+            "say": "The belt brings six drawings straight off the drop. Not one of them is in your buckets. Press once for each card and your Blip decides on the spot, from the closest thing it remembers. Watch the slots above the bins: green for right, red for wrong.",
+            "teacherNote": "Read the controls out loud before they start. There is one button on this board and it does one thing, which is why the whole step is about watching rather than fiddling.",
+            "explainer": {
+              "term": "The shift 📦",
+              "text": "Six cards your Blip has never seen, and one press each.",
+              "points": [
+                "Green tick, red cross. The score builds as you press.",
+                "Watch WHICH kind it gets wrong. That is tomorrow's question."
+              ]
+            }
+          },
+          {
+            "type": "concept",
+            "scene": "blip-no-slot",
             "caption": "You never wrote a **rule**. Not one.",
-            "say": "Look back at today. You did not type a single rule about what a rocket is. You picked examples and put names on them. That is the whole job, and the machine did the rest.",
+            "say": "Look back at today. You did not type a single rule about what a rocket is. You chose examples and you put names on them, and the machine did the rest. That is the job, and you have just watched it do a real shift.",
             "teacherNote": "This is the sentence to leave the room with."
           }
         ]
@@ -679,7 +807,7 @@
       ],
       "instructions": "Five questions.",
       "teacherKey": {
-        "teaches": "Data quality, labels and class balance decide what a model can do."
+        "teaches": "Data quality, labels and empty classes decide what a model can do."
       },
       "stageType": "teach",
       "theory": {
@@ -724,11 +852,11 @@
               {
                 "label": "Robots start coming out as rockets",
                 "correct": true,
-                "feedback": "Yes, and only robots. The errors match the bad label."
+                "feedback": "Yes, and only robots. The mistake matches the bad label."
               },
               {
                 "label": "Everything goes wrong at once",
-                "feedback": "One wrong label moves one pair, not the whole board.",
+                "feedback": "Your tray lost one card, not the board.",
                 "misconception": "expects diffuse failure from a specific cause"
               },
               {
@@ -738,34 +866,34 @@
               }
             ],
             "reveal": "A wrong label makes a matching mistake, which is exactly how you find it.",
-            "teacherNote": "Call back to their own tray in step 8."
+            "teacherNote": "Call back to their own tray in step 8: one red cross, on a robot, pointing at the Rockets bucket."
           },
           {
             "type": "question",
-            "caption": "Eight rockets, eight robots, **two** donuts. What now?",
-            "say": "Which one will be worst?",
+            "caption": "Rockets and robots taught. **No** donuts. Where do donuts go?",
+            "say": "The donut bucket is empty. Where do the donuts go?",
             "concept": "training-data",
             "level": "apply",
-            "objective": "Predict the effect of an under-taught class.",
+            "objective": "Predict that an untaught class lands on its nearest taught neighbour.",
             "options": [
               {
-                "label": "Donuts will be the worst class",
+                "label": "Into whichever taught bucket looks closest",
                 "correct": true,
-                "feedback": "Right. The thin bucket is the weak one."
+                "feedback": "Yes. On your tray all three went to robots."
               },
               {
-                "label": "All three will be equally good",
-                "feedback": "They were not fed equally.",
-                "misconception": "assumes the machine evens out unequal data"
+                "label": "They wait, unsorted, until donuts are taught",
+                "feedback": "There is no waiting bin. Every card gets an answer.",
+                "misconception": "thinks a classifier can decline to answer"
               },
               {
-                "label": "Rockets will get worse",
-                "feedback": "Rockets were taught fine.",
-                "misconception": "cannot localise an effect to its class"
+                "label": "It splits each donut between the two",
+                "feedback": "It picks one bucket per card. Always exactly one.",
+                "misconception": "thinks the machine hedges instead of choosing"
               }
             ],
-            "reveal": "The class with fewest examples is usually the class that fails.",
-            "teacherNote": "Hold this. Lesson 6 is built on it."
+            "reveal": "Your Blip must pick one of its buckets for every card. An untaught kind does not vanish, it lands on its nearest neighbour.",
+            "teacherNote": "They watched this in step 4: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and every donut came back a robot. Ask why robot and not rocket."
           },
           {
             "type": "question",
@@ -778,7 +906,7 @@
               {
                 "label": "No, ten copies teach one drawing",
                 "correct": true,
-                "feedback": "Exactly. It is one example, ten times."
+                "feedback": "Exactly. It is one example, ten times over."
               },
               {
                 "label": "Yes, ten is more than eight",
@@ -809,7 +937,7 @@
               },
               {
                 "label": "Add more rockets and robots",
-                "feedback": "Those are already fine, this makes donuts relatively thinner.",
+                "feedback": "Those two are already fine. The donut bucket is the one with nothing new in it.",
                 "misconception": "adds data without targeting the failure"
               },
               {
@@ -901,9 +1029,9 @@
           {
             "type": "cliffhanger",
             "scene": "blip-next-crates",
-            "caption": "But how do you **know** it learned?",
-            "say": "You think it learned. You do not know it learned. Tomorrow you find out for certain, with a test it has never seen.",
-            "teacherNote": "Ends on the question Lesson 3 answers."
+            "caption": "You saw it slip. How would you **know**?",
+            "say": "Your Blip did a real shift with a set you built, and you watched it slip on one kind. You think it learned. You do not know it learned, not for certain, and not in a number you could show anybody else. Tomorrow you find out, with a test it has never seen.",
+            "teacherNote": "Ends on the question Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer is Lesson 3."
           }
         ]
       }

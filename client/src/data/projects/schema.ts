@@ -957,6 +957,25 @@ const TrainerConfig = z
     blipName: z.string().optional(),
     gates: z.object({
       minPerClass: z.number().int().positive().max(20).optional(),
+      /** Which class ids `minPerClass` and `drawnPerClass` apply to. OMIT IT
+       *  and they apply to every class, exactly as before — that is the plain
+       *  form and every step outside L2 uses it.
+       *
+       *  Naming a subset does two things: only those buckets get a gate row,
+       *  and TRAIN stops refusing over the buckets that are NOT named, so the
+       *  step can train on a half-empty shelf on purpose. That is the lever
+       *  L2's three bucket steps need: gate rockets, then rockets+robots, then
+       *  all three, and the tray tells the story (measured through the engine
+       *  on blip-l2-crate → blip-l2-tray: 3/9, then 6/9, then 9/9). With the
+       *  all-classes form those three steps are one 24-tap chore and step 4's
+       *  teacherNote scripts the adult to narrate an empty donut bucket the
+       *  software has just made them fill.
+       *
+       *  Every id must be one of this step's `classes`, and a step's `trayMin`
+       *  has to be reachable from the REQUIRED buckets alone: rockets-only
+       *  tops out at 3 of 9 on blip-l2-tray, so a trayMin of 6 there would
+       *  quietly force the child to fill the buckets the gate just excused. */
+      gateClasses: z.array(z.string().min(1)).min(1).optional(),
       trayMin: z.number().int().positive().max(24).optional(),
       requireFailFirst: z.boolean().optional(),
       readWall: z.boolean().optional(),
@@ -973,6 +992,9 @@ const TrainerConfig = z
       star3: z.object({
         /** score bar — only where the tray genuinely discriminates */
         trayMin: z.number().int().positive().max(24).optional(),
+        /** belt bar — game mode's only 3★ criterion (no tray, no buckets, no
+         *  pad, so none of the others can apply to a conveyor step) */
+        roundMin: z.number().int().positive().max(24).optional(),
         /** found the least-sure card with the FIRST tap, not by guessing */
         wallFirstTry: z.boolean().optional(),
         /** removed the junk and nothing else — debugging, not deleting */
@@ -984,6 +1006,14 @@ const TrainerConfig = z
       drawnPerClass: z.number().int().positive().max(10).optional(),
       cleanupTagged: z.boolean().optional(),
       finishRound: z.boolean().optional(),
+      /** GAME MODE's competence bar: the shift must sort at least this many of
+       *  the conveyor's cards into the right bin. `finishRound` alone passes
+       *  for pressing the button once per card, so a finale carrying only that
+       *  cannot be failed and pays 3★ whatever the Blip does. Scored off the
+       *  belt because a game step mounts no tray, so `trayMin` cannot cover it.
+       *  Prove the number first: the belt is deterministic, so a bar above what
+       *  the step's model actually scores is a step no child can finish. */
+      roundMin: z.number().int().positive().max(24).optional(),
     }).strict().optional(),
   })
   .strict()
@@ -996,6 +1026,28 @@ const TrainerConfig = z
     }
     if (c.gates?.finishRound && c.mode !== "game") {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "finishRound gate is game-mode only", path: ["gates"] });
+    }
+    if (c.gates?.roundMin && c.mode !== "game") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "roundMin gate is game-mode only (it scores the conveyor belt)", path: ["gates", "roundMin"] });
+    }
+    if (c.gates?.star3?.roundMin && c.mode !== "game") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "star3.roundMin is game-mode only (it scores the conveyor belt)", path: ["gates", "star3", "roundMin"] });
+    }
+    // A gateClasses typo would silently make a required gate vacuous — the
+    // child would be waved past a bucket the lesson meant to force.
+    if (c.gates?.gateClasses) {
+      const known = new Set(c.classes.map((k) => k.id));
+      for (const id of c.gates.gateClasses) {
+        if (!known.has(id)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `gateClasses names "${id}", which is not one of this step's classes (${[...known].join(", ")})`, path: ["gates", "gateClasses"] });
+        }
+      }
+      if (new Set(c.gates.gateClasses).size !== c.gates.gateClasses.length) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "gateClasses repeats a class id", path: ["gates", "gateClasses"] });
+      }
+      if (!c.gates.minPerClass && !c.gates.drawnPerClass) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "gateClasses does nothing without minPerClass or drawnPerClass", path: ["gates", "gateClasses"] });
+      }
     }
   });
 

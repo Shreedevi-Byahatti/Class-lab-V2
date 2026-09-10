@@ -7,9 +7,9 @@
  * FAIL = an authored set-piece does not teach what its lesson claims.
  */
 import { readFileSync } from "node:fs";
-import { classify, makeExample, scoreTray, type Example } from "../client/src/lib/trainer/engine";
-import { PACKS, packExample } from "../client/src/lib/trainer/packs";
-import { rasterize, vary } from "../client/src/lib/trainer/raster";
+import { classify, makeExample, matchWord, scoreTray, type Example } from "../client/src/lib/trainer/engine";
+import { PACKS, packExample, type PackCard } from "../client/src/lib/trainer/packs";
+import { rasterize, vary, type Doodle } from "../client/src/lib/trainer/raster";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail: string) {
@@ -128,7 +128,13 @@ const FLOP_PAIR: Example[] = [
   const messy: Example[] = ["star", "heart"].flatMap((cls, ci) =>
     [0, 1].map((j) => {
       const src = PACKS["blip-l1-crate"].cards.filter((c) => c.classId === cls)[j];
-      return makeExample(`kid-${cls}-${j}`, rasterize(vary(src.doodle, 4400 + ci * 17 + j, { rot: 1.1, scale: [0.5, 0.62], jitter: 0.07 })), cls);
+      // NB: (id, classId, pixels, source). This call had `pixels` and
+      // `classId` swapped, so every "messy kid card" embedded to an all-zero
+      // vector with a Float32Array for a label — cosine 0 against everything,
+      // never anyone's nearest, no effect on the score. The check was green
+      // and vacuous for its whole life. tsc catches it; nothing typechecks
+      // scripts/ (it is in neither workspace's tsconfig), so nothing did.
+      return makeExample(`kid-${cls}-${j}`, cls, rasterize(vary(src.doodle, 4400 + ci * 17 + j, { rot: 1.1, scale: [0.5, 0.62], jitter: 0.07 })), "draw");
     }));
   const before = scoreTray(crate, CLASSES, tray, K1);
   const after = scoreTray([...crate, ...messy], CLASSES, tray, K1);
@@ -228,6 +234,207 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
     `junked ${dirty.right}/${dirty.total} -> cleaned ${clean.right}/${clean.total}`);
 }
 
+/* ══ THE SECOND-DRAFT SET-PIECES ═══════════════════════════════════════════
+ * A 9-lens QA pass diffed every stageConfig in the module and found SEVEN
+ * pairs of steps running byte-identical set-ups — including a step billed as
+ * "the hardest hunt of the module so far" that loaded the pack the child had
+ * cleaned fifteen minutes earlier. Everything below is a pack authored to
+ * break one of those repeats, and a claim its lesson is allowed to make to a
+ * child only because the number under it came out of the engine here.
+ */
+
+/** Cosine between two authored doodles, through the real feature pipeline. */
+function simOf(a: Doodle, b: Doodle): number {
+  const fa = makeExample("a", "a", rasterize(a), "pack").feat;
+  const fb = makeExample("b", "b", rasterize(b), "pack").feat;
+  let s = 0;
+  for (let i = 0; i < fa.length; i++) s += fa[i] * fb[i];
+  return s;
+}
+
+/** How far a planted card sticks out of the bucket it was FILED in: 1 minus
+ *  its closest similarity to an HONEST card in that bucket. This is the only
+ *  measurable stand-in for "how hard is this to spot by eye" — a child
+ *  scanning a bucket of thumbnails is doing exactly this comparison — and it
+ *  is what lets "subtle" be a claim instead of an adjective. Other planted
+ *  cards are excluded: L5's three poison cards are near-twins of each OTHER,
+ *  which flattered them by 0.08 when I first measured this. */
+function oddness(card: PackCard, pack: PackCard[]): number {
+  let best = 0;
+  for (const other of pack) {
+    if (other.id === card.id || other.tag || other.classId !== card.classId) continue;
+    const s = simOf(other.doodle, card.doodle);
+    if (s > best) best = s;
+  }
+  return 1 - best;
+}
+
+/** Every planted card in the module, with the pack it hides in. */
+const PLANTED: { id: string; pack: string; odd: number }[] = [
+  "blip-l1-debug", "blip-l2-mislabel", "blip-l5-poisoned", "blip-l5-junk", "blip-l5-repair", "blip-l3-stuck", "blip-l5-subtle",
+].flatMap((p) => PACKS[p].cards.filter((c) => c.tag).map((c) => ({ id: c.id, pack: p, odd: oddness(c, PACKS[p].cards) })));
+
+// ── (c) L3 gets its own crate. The old one was blip-l2-crate on top of
+// blip-l3-thin, and most of it was already in the buckets: feeding it was the
+// child watching photocopies change nothing.
+{
+  const seeded = PACKS["blip-l3-thin"].cards;
+  const crate = PACKS["blip-l3-crate"].cards;
+  const twins = (from: PackCard[]) => from.filter((c) => seeded.some((s) => simOf(s.doodle, c.doodle) > 0.9999)).length;
+  const oldTwins = twins(PACKS["blip-l2-crate"].cards);
+  const newTwins = twins(crate);
+  let worst = 0;
+  for (const c of crate) for (const s of seeded) worst = Math.max(worst, simOf(s.doodle, c.doodle));
+  check("L3 crate is not a photocopy of the buckets", newTwins === 0,
+    `blip-l3-crate: ${newTwins}/${crate.length} pixel-identical to a seeded card (worst match ${worst.toFixed(4)}); the crate it replaces: ${oldTwins}/${PACKS["blip-l2-crate"].cards.length}`);
+
+  const thin = ex3("blip-l3-thin");
+  const l3tray = tr3("blip-l3-tray");
+  const byClass = (cls: string) => crate.filter((c) => c.classId === cls).map(packExample);
+  const base = scoreTray(thin, C3, l3tray, K1).right;
+  const fedRobots = scoreTray([...thin, ...byClass("robot")], C3, l3tray, K1).right;
+  const fedRockets = scoreTray([...thin, ...byClass("rocket")], C3, l3tray, K1).right;
+  check("L3 crate can actually fix the thin class", fedRobots === l3tray.length,
+    `thin ${base}/${l3tray.length} + the crate's robots -> ${fedRobots}/${l3tray.length}`);
+  check("L3 crate cannot fix it the WRONG way", fedRockets === base,
+    `thin + the crate's rockets -> ${fedRockets}/${l3tray.length}, unmoved from ${base}`);
+}
+
+// ── (c) L3's debug step stops being L2's, byte for byte. L2's bug hides in
+// half-built buckets; L3's hides in FULL ones, and the tell is that feeding
+// more of the failing class does nothing at all.
+{
+  const stuck = ex3("blip-l3-stuck");
+  const l3tray = tr3("blip-l3-tray");
+  const crate = PACKS["blip-l3-crate"].cards.map(packExample);
+  const dirty = scoreTray(stuck, C3, l3tray, K1);
+  const clean = scoreTray(stuck.filter((e) => e.tag !== "mislabel"), C3, l3tray, K1);
+  const fed = scoreTray([...stuck, ...crate], C3, l3tray, K1);
+  check("L3 stuck-score: the mislabel costs a card", dirty.right < clean.right && clean.right === clean.total,
+    `dirty ${dirty.right}/${dirty.total} -> pulled ${clean.right}/${clean.total}`);
+  check("L3 stuck-score: feeding cannot fix it (the step's own claim)", fed.right === dirty.right,
+    `dirty ${dirty.right}/${dirty.total}, and still ${fed.right}/${fed.total} after feeding the ENTIRE ${crate.length}-card crate`);
+  const same = PACKS["blip-l3-stuck"].cards.length === PACKS["blip-l2-mislabel"].cards.length
+    && PACKS["blip-l3-stuck"].cards.every((c, i) => simOf(c.doodle, PACKS["blip-l2-mislabel"].cards[i].doodle) > 0.9999);
+  check("L3 stuck-score is not L2's mislabel pack", !same,
+    `blip-l3-stuck ${PACKS["blip-l3-stuck"].cards.length} cards on a ${l3tray.length}-card tray vs blip-l2-mislabel ${PACKS["blip-l2-mislabel"].cards.length} on ${PACKS["blip-l2-tray"].cards.length}`);
+}
+
+// ── (b) L5's repair drill is not L5's poison hunt replayed. Same shape of
+// bug, mirrored: the arrows point the other way, so the hunt has to be done
+// rather than remembered.
+{
+  const rep = ex3("blip-l5-repair");
+  const l5tray = tr3("blip-l5-tray");
+  const dirty = scoreTray(rep, C3, l5tray, K1);
+  const clean = scoreTray(rep.filter((e) => e.tag !== "poison"), C3, l5tray, K1);
+  const wrongWay = dirty.perCard.filter((c) => c.expected === "rocket" && c.got === "robot").length;
+  const others = dirty.perCard.filter((c) => c.got !== c.expected && !(c.expected === "rocket" && c.got === "robot")).length;
+  const hunt = scoreTray(ex3("blip-l5-poisoned"), C3, l5tray, K1);
+  const huntWay = hunt.perCard.filter((c) => c.expected === "robot" && c.got === "rocket").length;
+  check("L5 repair-race breaks it past the gate", dirty.right <= dirty.total * 0.7, `${dirty.right}/${dirty.total}`);
+  check("L5 repair-race errors run the OPPOSITE way to the poison hunt",
+    wrongWay === dirty.total - dirty.right && others === 0 && huntWay > 0,
+    `repair: ${wrongWay} rocket→robot, ${others} other; poison-hunt: ${huntWay} robot→rocket`);
+  check("L5 repair-race cleaning restores a full tray", clean.right === clean.total, `${clean.right}/${clean.total}`);
+}
+
+// ── (a) The hardest hunt in the module, and the first time that is true.
+// TWO cards, no scribble, one filed each way, and both blending into their
+// bucket better than any other planted card in Module 7.
+{
+  const cards = PACKS["blip-l5-subtle"].cards;
+  const tagged = cards.filter((c) => c.tag);
+  const sub = cards.map(packExample);
+  const l5tray = tr3("blip-l5-tray");
+  const dirty = scoreTray(sub, C3, l5tray, K1);
+  const clean = scoreTray(sub.filter((e) => !e.tag), C3, l5tray, K1);
+  const misses = dirty.perCard.filter((c) => c.got !== c.expected);
+  const robotWay = misses.filter((c) => c.expected === "robot" && c.got === "rocket" && c.nearestId === "l5-subtle-1").length;
+  const rocketWay = misses.filter((c) => c.expected === "rocket" && c.got === "robot" && c.nearestId === "l5-subtle-2").length;
+  check("L5 subtle-poison is TWO cards", tagged.length === 2, `${tagged.length} tagged: ${tagged.map((c) => c.id).join(", ")}`);
+  check("L5 subtle-poison costs tray marks, and both cards bite",
+    dirty.right < clean.right && robotWay === 1 && rocketWay === 1 && misses.length === 2,
+    `${dirty.right}/${dirty.total} -> pulled ${clean.right}/${clean.total}; 1 robot→rocket (l5-subtle-1), 1 rocket→robot (l5-subtle-2)`);
+  check("L5 subtle-poison names no bucket to search",
+    new Set(misses.map((c) => c.expected)).size === 2,
+    `the error pattern points BOTH ways (${misses.map((c) => `${c.expected}→${c.got}`).join(", ")}), so one bucket is never enough`);
+  // The claim the step makes out loud: harder to spot than the pack the child
+  // already hunted. Not an adjective — a number, against every planted card
+  // in five lessons.
+  const mine = PLANTED.filter((p) => p.pack === "blip-l5-subtle");
+  const rest = PLANTED.filter((p) => p.pack !== "blip-l5-subtle");
+  const worstMine = Math.max(...mine.map((p) => p.odd));
+  const bestRest = Math.min(...rest.map((p) => p.odd));
+  check("L5 subtle-poison blends in better than every other planted card", worstMine < bestRest,
+    `subtle worst ${worstMine.toFixed(4)} < best of the other ${rest.length} planted cards ${bestRest.toFixed(4)} (${rest.find((p) => p.odd === bestRest)?.id}); poison-hunt's three sit at ${PLANTED.filter((p) => p.pack === "blip-l5-poisoned").map((p) => p.odd.toFixed(3)).join("/")}`);
+  // The visible tell in blip-l5-junk is one long straight biro slash across
+  // the drawing — the exact thing step 5 trains the child to look for. A
+  // "subtle" pack that wears it is step 5 again with a harder label on it.
+  const slash = (d: Doodle) => Math.max(0, ...d.filter((st) => st.length === 2).map((st) => Math.hypot(st[1][0] - st[0][0], st[1][1] - st[0][1])));
+  const mySlash = Math.max(...tagged.map((c) => slash(c.doodle)));
+  const junkSlash = Math.min(...PACKS["blip-l5-junk"].cards.filter((c) => c.tag).map((c) => slash(c.doodle)));
+  check("L5 subtle-poison wears no biro", mySlash < junkSlash,
+    `longest straight stroke: subtle ${mySlash.toFixed(3)} vs ${junkSlash.toFixed(3)} on the least-scrawled junk card`);
+}
+
+// ── (f) L4's crew tray, retuned. The wall is the whole gate on that step and
+// it was unreadable: NINE of twelve cards read "not close" and the lowest two
+// sat 0.066 apart, so "tap the one it was least sure about" was a one-in-nine
+// guess that also cost the third star.
+{
+  const crewCards = PACKS["blip-l4-crew"].cards;
+  const crew = tr3("blip-l4-crew");
+  const s = scoreTray(ex3("blip-l2-crate"), C3, crew, K1);
+  const rows = s.perCard.map((c, i) => ({ id: crewCards[i].id, right: c.got === c.expected, cf: c.confidence }));
+  const sorted = [...rows].sort((a, b) => a.cf - b.cf);
+  const bottom = rows.filter((r) => matchWord(r.cf) === "not close");
+  const gap = sorted[1].cf - sorted[0].cf;
+  check("L4 crew wall has ONE least-sure card", bottom.length === 1 && bottom[0].id === sorted[0].id,
+    `${bottom.length} card(s) read "not close": ${bottom.map((b) => b.id).join(", ")}`);
+  check("L4 crew wall is readable by eye", gap > 0.12,
+    `lowest ${sorted[0].cf.toFixed(3)} (${sorted[0].id}) vs next ${sorted[1].cf.toFixed(3)} — gap ${gap.toFixed(3)}, where L1's is 0.163`);
+  // If the least-sure card were also a WRONG one, a child could find it by
+  // hunting for the red cross and never read a bar. L1's tray gets this right
+  // by accident (it aces the tray); L4's has to get it right on purpose.
+  check("L4 crew wall cannot be answered by looking for the red cross", sorted[0].right,
+    `the least-sure card (${sorted[0].id}) is one the Blip got RIGHT, at ${sorted[0].cf.toFixed(3)}; the ${rows.filter((r) => !r.right).length} it got wrong all read higher`);
+}
+
+// ── (d) FOUR belts, one per lesson. The single belt L2-L5 shared scored 6/6
+// on blip-l2-crate, blip-l3-fixed, blip-l4-memorizer AND blip-l5-poisoned —
+// it could not fail, so `finishRound` was a ribbon. Each belt below has to
+// separate the model its lesson builds from the model its lesson is about.
+{
+  const oneEach = C3.map((cls) => PACKS["blip-l2-crate"].cards.find((c) => c.classId === cls)!).map(packExample);
+  const l5clean = PACKS["blip-l5-poisoned"].cards.filter((c) => !c.tag).map(packExample);
+  const belts: { belt: string; goodName: string; good: Example[]; weakName: string; weak: Example[]; sep: number }[] = [
+    { belt: "blip-l2-conveyor", goodName: "three full buckets", good: ex3("blip-l2-crate"), weakName: "one example each", weak: oneEach, sep: 3 },
+    { belt: "blip-l3-conveyor", goodName: "robots topped up", good: ex3("blip-l3-fixed"), weakName: "thin robot bucket", weak: ex3("blip-l3-thin"), sep: 2 },
+    { belt: "blip-l4-conveyor", goodName: "a varied set", good: ex3("blip-l2-crate"), weakName: "the memoriser", weak: ex3("blip-l4-memorizer"), sep: 3 },
+    { belt: "blip-l5-conveyor", goodName: "crates cleaned", good: l5clean, weakName: "still poisoned", weak: ex3("blip-l5-poisoned"), sep: 2 },
+  ];
+  for (const b of belts) {
+    const t = tr3(b.belt);
+    const g = scoreTray(b.good, C3, t, K1);
+    const w = scoreTray(b.weak, C3, t, K1);
+    check(`${b.belt} is a real exam`, g.right >= t.length - 1 && g.right - w.right >= b.sep,
+      `${b.goodName} ${g.right}/${t.length} vs ${b.weakName} ${w.right}/${t.length} (need a gap of ${b.sep}); the weak model drops [${w.perCard.filter((c) => c.got !== c.expected).map((c) => `${c.expected}→${c.got}`).join(", ")}]`);
+  }
+  // and no two of them are the same six cards again
+  const ids = ["blip-l1-conveyor", ...belts.map((b) => b.belt)];
+  const dupes: string[] = [];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = PACKS[ids[i]].cards, c = PACKS[ids[j]].cards;
+    if (a.length === c.length && a.every((x, n) => simOf(x.doodle, c[n].doodle) > 0.9999)) dupes.push(`${ids[i]}==${ids[j]}`);
+  }
+  check("every lesson's belt is its own", dupes.length === 0, dupes.length ? dupes.join(", ") : `${ids.length} distinct belts`);
+  // a belt is a TEST: none of its cards may already be in a bucket
+  const trainingCards = ["blip-l1-crate", "blip-l2-crate", "blip-l3-thin", "blip-l3-fixed", "blip-l3-crate", "blip-l4-memorizer", "blip-l5-poisoned"].flatMap((p) => PACKS[p].cards);
+  const leaked = ids.flatMap((id) => PACKS[id].cards.filter((c) => trainingCards.some((t) => simOf(t.doodle, c.doodle) > 0.9999)).map((c) => `${id}/${c.id}`));
+  check("no belt card is already in a bucket", leaked.length === 0, leaked.length ? leaked.join(", ") : "all 30 belt cards are fresh");
+}
+
 /* ══ STEP GATES: can a child actually finish? ══════════════════════════════
  * Everything above proves a PACK teaches its idea. None of it opens a lesson,
  * so none of it could see that four steps had gates no play could satisfy —
@@ -303,6 +510,52 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
         }
         if (typeof g.trayMin === "number" && g.trayMin > tray.length) {
           problems.push(`${where}: trayMin ${g.trayMin} exceeds the ${tray.length}-card tray`);
+        }
+
+        // THE gateClasses TRAP. Naming a subset of buckets excuses the child
+        // from filling the rest — so the step's own trayMin has to be reachable
+        // from the REQUIRED buckets alone. Set it higher and the gate quietly
+        // forces the very buckets it just excused, which is L2's original
+        // three-steps-in-one defect wearing the new field. (Measured on
+        // blip-l2-crate -> blip-l2-tray: rockets-only tops out at 3 of 9.)
+        if (Array.isArray(g.gateClasses) && typeof g.trayMin === "number") {
+          const required = [...kept, ...feedable.filter((c) => g.gateClasses.includes(c.classId))].map(packExample);
+          const reach = required.length ? scoreTray(required, classIds, tray, sc.k ?? 1).right : 0;
+          if (g.trayMin > reach && sc.allowDraw === false) {
+            problems.push(`${where}: trayMin ${g.trayMin} > ${reach}/${tray.length} reachable from the gated buckets (${g.gateClasses.join("+")}) alone — the gate excuses buckets the score then forces`);
+          }
+        }
+      }
+
+      // ── GAME MODE: the belt is the whole board ──────────────────────────
+      // A conveyor step mounts no tray, no crate, no pad and no bucket list,
+      // so there is NO lever: the model is whatever it was seeded with, the
+      // belt is deterministic, and "Start over" replays the same six answers.
+      // A roundMin above what that model actually scores is therefore a step
+      // no child can ever finish, with no way out. Measure it, always.
+      if (sc.mode === "game" && sc.conveyor && classIds.length) {
+        const belt = PACKS[sc.conveyor];
+        if (!belt) {
+          problems.push(`${where}: conveyor "${sc.conveyor}" does not exist`);
+        } else {
+          const model = seedCards.map(packExample);
+          const scored = scoreTray(model, classIds, belt.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId })), sc.k ?? 1).right;
+          for (const [label, want] of [["roundMin", g.roundMin], ["star3.roundMin", g.star3?.roundMin]] as const) {
+            if (typeof want === "number" && want > scored) {
+              problems.push(`${where}: ${label} ${want} > ${scored}/${belt.cards.length} the seeded model actually sorts — unreachable, and a game board has no lever`);
+            }
+          }
+          // A hard PASS bar plus the child's own cards is the one combination
+          // that cannot be proven here: carryDrawings puts examples in the
+          // model that no harness can see, they can only push the belt DOWN,
+          // and the board offers nothing to take them back out with. Measured
+          // on blip-l4-conveyor with simulated child cards, a 12-card carry
+          // drops it below 4 of 6 in roughly 1 run in 30. Such a step must
+          // carry its belt bar as star3.roundMin, which costs a star instead
+          // of stranding the child.
+          if (sc.carryDrawings === true && typeof g.roundMin === "number") {
+            problems.push(`${where}: roundMin ${g.roundMin} is a PASS bar on a game step that carries the child's own drawings — unprovable and unrecoverable (no lever on a belt); move it to star3.roundMin`);
+          }
         }
       }
     }

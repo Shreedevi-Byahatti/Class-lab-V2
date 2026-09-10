@@ -35,13 +35,25 @@ export type TrainerClass = { id: string; label: string; emoji: string };
 export type TrainerGates = {
   /** every class bucket needs at least this many examples before TRAIN */
   minPerClass?: number;
+  /** Which class ids the PER-CLASS gates (`minPerClass`, `drawnPerClass`) apply
+   *  to. Omit it and they apply to every class, which is the plain form and is
+   *  unchanged. Naming a subset does two things: only those buckets get a gate
+   *  row, and TRAIN stops refusing over the buckets that are NOT named, so a
+   *  step can deliberately train on a half-empty shelf.
+   *
+   *  That is L2's whole spine: fill rockets, train, watch the tray come back
+   *  3/9 with robots and donuts at 0/3; then robots, 6/9; then donuts, 9/9.
+   *  With the all-classes form its three bucket steps collapse into one 24-tap
+   *  chore, and step 4's teacherNote scripts the adult to narrate an empty
+   *  donut bucket that the software has just forced them to fill. */
+  gateClasses?: string[];
   /** the scripted tray must score at least this many right */
   trayMin?: number;
   /** the child must FIRST experience a failing tray (the flop step) */
   requireFailFirst?: boolean;
   /** The excellence bar above the pass gates — see schema.ts. Every named
    *  criterion must be met for 3★; naming none means the step is pass-only. */
-  star3?: { trayMin?: number; wallFirstTry?: boolean; noExtraRemovals?: boolean; keepScore?: boolean };
+  star3?: { trayMin?: number; roundMin?: number; wallFirstTry?: boolean; noExtraRemovals?: boolean; keepScore?: boolean };
   /** The child must READ the wall, not just beat a score: after a run they
    *  pick the card their Blip was least sure about. A score gate alone lets
    *  them hit 6/6 without ever looking at a confidence bar. */
@@ -56,6 +68,12 @@ export type TrainerGates = {
   cleanupTagged?: boolean;
   /** finish a full conveyor round (game mode) */
   finishRound?: boolean;
+  /** Game mode's COMPETENCE bar: the shift must sort at least this many of the
+   *  belt's cards into the right bin. `finishRound` on its own passes for
+   *  pressing the button once per card, so without this a finale cannot be
+   *  failed and pays three stars whatever the Blip does. Scored off the belt:
+   *  a game step mounts no tray, so `trayMin` can never cover it. */
+  roundMin?: number;
 };
 export type TrainerConfig = {
   mode?: "train" | "game";
@@ -196,6 +214,19 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
 
 type TrayResult = { cardId: string; expected: string; got: string; confidence: number; pixels: Float32Array; nearestId?: string };
 
+/** What a planted card is CALLED, in the words the lessons already use with
+ *  children: L1 says "junk card", L2's own success line says "the mislabelled
+ *  card", L5 says "poisoned card". The cleanup chip has to use the same noun
+ *  the step does, or it sends the child hunting for the wrong thing. Keyed by
+ *  the pack card's `tag`; "" is the fallback for a tag with no vocabulary. */
+const TAG_WORDS: Record<string, { one: string; many: string }> = {
+  junk: { one: "junk card", many: "junk cards" },
+  mislabel: { one: "mislabelled card", many: "mislabelled cards" },
+  poison: { one: "poisoned card", many: "poisoned cards" },
+  "": { one: "bad card", many: "bad cards" },
+};
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Exported for the local preview harness (client/src/preview-trainer.tsx),
  *  which mounts the bench directly with an authored stageConfig so every gate
  *  and star path can be exercised without walking eight steps first. */
@@ -205,6 +236,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const k = config.k ?? 1;
   const gates: TrainerGates = config.gates ?? {};
   const ink = config.inkThreshold ?? 0.015;
+  /** The classes the PER-CLASS gates actually police. Omitting `gateClasses`
+   *  keeps the every-bucket behaviour every step outside L2 was written
+   *  against, so nothing else on the bench changes. */
+  const gatedClasses = gates.gateClasses?.length
+    ? classes.filter((c) => gates.gateClasses!.includes(c.id))
+    : classes;
 
   // buckets: preloaded seed examples + whatever the child adds
   const [examples, setExamples] = useState<Example[]>(() => {
@@ -253,6 +290,20 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const wonRef = useRef(false);
+  /** The planted cards this bench OPENED with: how many, and what kind. The
+   *  cleanup chip used to say "a junk card", singular, over three poisoned
+   *  cards, and over L2/L3's single MISLABEL whose own teacherNote insists it
+   *  is a labelling bug and not junk. Captured on the first render because
+   *  `examples` shrinks as the child cleans up. */
+  const plantedRef = useRef<{ total: number; tag: string } | null>(null);
+  if (plantedRef.current === null) {
+    const tagged = examples.filter((e) => e.tag);
+    const kinds = new Set(tagged.map((e) => e.tag!));
+    plantedRef.current = { total: tagged.length, tag: kinds.size === 1 ? [...kinds][0] : "" };
+  }
+  const planted = plantedRef.current;
+  const plantedWords = TAG_WORDS[planted.tag] ?? TAG_WORDS[""];
+  const plantedNoun = planted.total > 1 ? plantedWords.many : plantedWords.one;
 
   const crate = config.crate ? getPack(config.crate) : undefined;
   const tray = config.tray ? getPack(config.tray) : undefined;
@@ -356,7 +407,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
 
   const doTrain = () => {
     const min = gates.minPerClass ?? 1;
-    const short = classes.filter((c) => countBy(c.id) < min);
+    // Only the GATED buckets can hold TRAIN back. A step that names a subset is
+    // asking to train on a half-empty shelf on purpose, and the tray coming
+    // back wrong for the empty buckets is the whole lesson: measured on
+    // blip-l2-crate against blip-l2-tray, 8 rockets alone score 3/9, plus 8
+    // robots 6/9, plus 8 donuts 9/9.
+    const short = gatedClasses.filter((c) => countBy(c.id) < min);
     if (short.length && !config.seedCards) {
       setNote(`Feed more examples first: ${short.map((c) => `${c.emoji} needs ${min - countBy(c.id)} more`).join(" · ")}`);
       return;
@@ -454,16 +510,21 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
    *  backwards, which is the thing the gate exists to prevent. */
   const feedLocked = crateLocked || addLocked;
   const gateRows: { label: string; ok: boolean }[] = [];
-  if (gates.minPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
-  if (gates.drawnPerClass) for (const c of classes) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
+  if (gates.minPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
+  if (gates.drawnPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
   if (gates.requireFailFirst) gateRows.push({ label: failedOnce ? "You saw what one card does" : "Run the tray first, see what ONE card can do", ok: failedOnce });
   if (gates.trayMin && tray) gateRows.push({ label: `Test tray: ${trayBest ?? 0}/${tray.cards.length} right (need ${gates.trayMin})`, ok: (trayBest ?? 0) >= gates.trayMin });
   // The wall gate is answered FROM the run that is on screen, so it can only
   // be satisfied by looking at the bars.
   const trayDone = !!trayResults && !!tray && trayResults.length === tray.cards.length && !runningTray;
-  const leastSureId = trayDone
-    ? trayResults!.reduce((a, b) => (b.confidence < a.confidence ? b : a)).cardId
-    : null;
+  const leastSure = trayDone ? trayResults!.reduce((a, b) => (b.confidence < a.confidence ? b : a)) : null;
+  const leastSureId = leastSure?.cardId ?? null;
+  // The cue word has to be the band that card ACTUALLY prints, because the
+  // tile prints matchWord() and nothing else. Hardcoding "not close" sent L5's
+  // class hunting for a word no card on that tray shows: measured on
+  // blip-l5-poisoned + blip-l5-tray, the least-sure card reads "close" and is
+  // the only one of the nine that does.
+  const leastSureWord = leastSure ? matchWord(leastSure.confidence) : null;
   const wallOk = !!wallPick && wallPick === leastSureId;
   if (gates.readWall) gateRows.push({ label: wallOk ? "You read the wall" : "Find the card it was least sure about", ok: wallOk });
   // The before/after gate needs a run, then their cards, then another run.
@@ -480,9 +541,30 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   }
   if (gates.cleanupTagged) {
     const left = examples.filter((e) => e.tag).length;
-    gateRows.push({ label: left ? "A junk card is hiding in a bucket…" : "Junk card found and removed", ok: left === 0 });
+    gateRows.push({
+      label: planted.total === 0
+        ? "Nothing is planted in these buckets"
+        : left === 0
+          ? planted.total > 1
+            ? `All ${planted.total} ${plantedWords.many} found and taken out`
+            : `${cap(plantedWords.one)} found and taken out`
+          : planted.total > 1
+            ? `${left} of ${planted.total} ${plantedWords.many} still in the buckets…`
+            : `A ${plantedWords.one} is hiding in a bucket…`,
+      ok: left === 0,
+    });
   }
   if (gates.finishRound) gateRows.push({ label: beltDone ? `Shift done: ${beltScore}/${beltCards.length} sorted right` : `Run the shift: ${beltIdx}/${beltCards.length}`, ok: beltDone });
+  // The belt's COMPETENCE bar. `finishRound` passes for pressing the button
+  // once per card, which is why every finale in the module paid three stars
+  // whatever the Blip did. Scored off the belt because a game step mounts no
+  // tray at all, so the `trayMin` row can never apply to it.
+  if (gates.roundMin) gateRows.push({
+    label: beltDone
+      ? `Shift score: ${beltScore} of ${beltCards.length} right (needs ${gates.roundMin})`
+      : `Sort at least ${gates.roundMin} of ${beltCards.length} right: ${beltScore} so far`,
+    ok: beltDone && beltScore >= gates.roundMin,
+  });
   const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
   // Every other activity in the product rates the child's work
   // (LevelCompleteSplash.tsx:152 draws 3 gold for the smart way, else 2 and a
@@ -498,8 +580,9 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const afterScore = trayHistory.length ? trayHistory[trayHistory.length - 1] : null;
   const starMisses: string[] = [];
   if (s3?.trayMin && (trayBest ?? 0) < s3.trayMin) starMisses.push(`get ${s3.trayMin} of ${tray?.cards.length ?? 6} right`);
+  if (s3?.roundMin && beltScore < s3.roundMin) starMisses.push(`sort ${s3.roundMin} of ${beltCards.length} right on the belt`);
   if (s3?.wallFirstTry && wallMisses > 0) starMisses.push("find the least-sure card first try");
-  if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push("take out ONLY the junk card");
+  if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push(`take out ONLY the ${plantedNoun}`);
   if (s3?.keepScore && beforeScore !== null && afterScore !== null && afterScore < beforeScore) starMisses.push("keep the score up with your own cards");
   const stars = !allOk ? 0 : starMisses.length === 0 ? 3 : 2;
   const starNudge = stars === 2 ? `Three stars next time: ${starMisses[0]}.` : undefined;
@@ -552,9 +635,24 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
             })}
           </div>
         </div>
-        {beltDone ? (
+        {beltDone && allOk ? (
           <div style={{ width: "min(560px, 92%)" }}>
             <SuccessStrip line={`Shift complete! ${name} sorted ${beltScore} of ${beltCards.length} right.`} onAdvance={onAdvance} stars={stars} />
+          </div>
+        ) : beltDone ? (
+          /* The belt ran to the end and came up short of `roundMin`. Printing
+             "Shift complete!" over that, with a Next button and a star strip,
+             is exactly the fabricated pass this module argues against. And the
+             belt is deterministic — same cards, same model, same answers — so
+             "have another go" would be a second lie. Say what happened, and
+             what would actually change it. */
+          <div className="rounded-xl px-3 py-2.5 flex flex-col gap-1" style={{ width: "min(560px, 92%)", background: "#fff8ec", border: "1.5px solid #ecd9b0" }}>
+            <span className="text-[14px] font-extrabold" style={{ color: "#8a6a2f" }}>
+              Shift over. {name} sorted {beltScore} of {beltCards.length} right{gates.roundMin ? `, and this shift needs ${gates.roundMin}` : ""}.
+            </span>
+            <span className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>
+              Running the same belt again gives the same answers. A Blip that misses on the shift needs better examples.
+            </span>
           </div>
         ) : (
           <button
@@ -704,7 +802,10 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
           {/* The projection, thrown on the wall right beside the Blip that makes it. */}
           <div className="rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ flex: "2 1 300px", minWidth: 260, background: "linear-gradient(180deg,#2c2350,#211a3c)", border: "1.5px solid #4a3f77", boxShadow: "inset 0 0 26px rgba(136,57,239,.35)" }}>
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-extrabold" style={{ color: "#d9cffa" }}>💭 {name} thinks…</span>
+              {/* Not "thinks". Five lessons argue that it does not think, it
+                  matches the closest card it remembers, and this panel draws
+                  exactly that: how close the nearest card in each bucket is. */}
+              <span className="text-[12.5px] font-extrabold" style={{ color: "#d9cffa" }}>🔎 {name} matches it against…</span>
               {lastInput && (
                 <span className="flex items-center gap-1.5">
                   <span className="text-[11px] font-bold" style={{ color: "#9b8fd0" }}>looking at:</span>
@@ -765,15 +866,34 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {examples.filter((e) => e.classId === c.id).map((e) => (
-                  <button key={e.id} type="button" onClick={() => setSelectedId(selectedId === e.id ? null : e.id)} style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: "pointer" }} aria-label={`example in ${c.label}`}>
-                    <PixelThumb pixels={e.pixels} size={48} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#7fd292" : "#e6e0f4"} />
+                  /* The ✕ is a SIBLING button, not a <span onClick> nested
+                     inside the card button. Nested interactives are invalid
+                     HTML, and the span carried no role, tabIndex or key
+                     handler — so on the seven steps that gate on
+                     cleanupTagged, taking the planted card out was impossible
+                     with a keyboard, i.e. the step could not be finished at
+                     all without a mouse. */
+                  <div key={e.id} style={{ position: "relative", lineHeight: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(selectedId === e.id ? null : e.id)}
+                      // Unchanged on purpose: scripts/trainer-playtest.mjs
+                      // addresses these tiles by this exact name.
+                      aria-label={`example in ${c.label}`}
+                      aria-pressed={selectedId === e.id}
+                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer", lineHeight: 0 }}
+                    >
+                      <PixelThumb pixels={e.pixels} size={48} ring={selectedId === e.id ? "#FF2D87" : e.source === "draw" ? "#7fd292" : "#e6e0f4"} />
+                    </button>
                     {selectedId === e.id && (
-                      <span
-                        onClick={(ev) => { ev.stopPropagation(); removeExample(e.id); }}
-                        style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}
-                      >✕</span>
+                      <button
+                        type="button"
+                        onClick={() => removeExample(e.id)}
+                        aria-label={`Take this card out of ${c.label}`}
+                        style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center", border: "none", padding: 0, cursor: "pointer", lineHeight: 1 }}
+                      >✕</button>
                     )}
-                  </button>
+                  </div>
                 ))}
                 {countBy(c.id) === 0 && (
                   <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty — feed it examples</span>
@@ -874,7 +994,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                         <span className="text-[12px] font-black" style={{ color: ok ? "#1c7c3c" : "#c02626" }}>
                           {ok ? "✓" : "✗"} {classes.find((c) => c.id === r.got)?.emoji ?? "?"}
                         </span>
-                        <span className="text-[11px] font-bold" style={{ color: "#9b93b5" }}>{matchWord(r.confidence)}</span>
+                        {/* This word is the ENTIRE answer channel for the
+                            readWall gate, so it has to be legible: #9b93b5 on
+                            these tiles measures 2.7:1, well under the 4.5 AA
+                            bar. #6f688c is this palette's darker step and
+                            measures 4.8:1 on the same two backgrounds. */}
+                        <span className="text-[11px] font-bold" style={{ color: "#6f688c" }}>{matchWord(r.confidence)}</span>
                       </div>
                     );
                     return picking ? (
@@ -889,7 +1014,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                           if (r.cardId !== leastSureId) setWallMisses((n) => n + 1);
                           // No percentages: percent is a Grade 6 idea and this
                           // wall speaks in words, so the hint must too.
-                          setNote(r.cardId === leastSureId ? null : `Not that one. Find the card ${name} was NOT CLOSE on.`);
+                          setNote(r.cardId === leastSureId ? null : `Not that one. Look for the card that says "${leastSureWord}".`);
                         }}
                       >{tile}</button>
                     ) : <div key={r.cardId}>{tile}</div>;
@@ -908,7 +1033,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                     child answers a question only the bars can answer. */}
                 {gates.readWall && trayDone && !wallOk && (
                   <div className="rounded-xl px-3 py-2 text-[13px] font-extrabold" style={{ background: "#f3ecff", border: "1px solid #ddc9f6", color: "#8839ef" }}>
-                    👆 Tap the card {name} was LEAST sure about. Look for "not close".
+                    👆 Tap the card {name} was LEAST sure about. Look for the one that says "{leastSureWord}".
                   </div>
                 )}
 

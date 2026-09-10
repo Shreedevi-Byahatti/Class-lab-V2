@@ -93,7 +93,7 @@
           {
             "type": "unplugged",
             "say": "The battered book has one law on the first page. Feed it examples. It eats nothing else. Let us feel what that means, with no screens.",
-            "teacherNote": "Read the law aloud dramatically. It is the module's motto and comes back every lesson.",
+            "teacherNote": "Read the law aloud dramatically. The book itself comes back at this point in every lesson, with a different law on the page each time. This is page one.",
             "scene": "blip-manual",
             "caption": "Page one: **feed it examples**."
           },
@@ -147,9 +147,9 @@
       "instructions": "Feed 3 stars and 3 hearts from the crate, pull TRAIN, then run the tray.",
       "success": "Your Blip is trained on 3 cards per bucket and the test tray has run.",
       "intendedSolution": "Tap 3 star cards and 3 heart cards from the crate into their buckets, pull the TRAIN lever, then tap Run the tray.",
-      "commonError": "Pulling TRAIN before feeding any cards, the Blip has nothing to learn from.",
+      "commonError": "Reaching for TRAIN before the buckets are full. The lever refuses and names the bucket that is short.",
       "hints": [
-        "The crate cards at the bottom left are tappable. Feed each bucket.",
+        "The crate sits under the buckets on the left. Tap a card to feed it.",
         "The TRAIN lever only works after every bucket has enough cards."
       ],
       "teacherNote": "The moment the bars light up is the lesson. Point at the wall: nobody typed a rule, it MADE one from the six cards.",
@@ -194,7 +194,7 @@
             "type": "demo",
             "interaction": "blip-first-train",
             "say": "Feed the little Blip every card. Then show it a mystery card it has never seen, and watch its eyes.",
-            "teacherNote": "The percentage on screen is a real answer from a real model, not an animation. Say so, kids can tell when things are faked."
+            "teacherNote": "The answer in its eyes is a real answer from a real model, not an animation. Say so, kids can tell when things are faked."
           },
           {
             "type": "concept",
@@ -234,9 +234,9 @@
         "examples-teach"
       ],
       "instructions": "Run the tray with ONE card per bucket. Watch the flop. Then feed all 8 and fix it.",
-      "success": "You saw the one-example model flop, then reached 5 of 6 on the tray with full buckets.",
+      "success": "You saw the one-example model flop, then filled both buckets and ran the tray back up to 6 of 6.",
       "intendedSolution": "Train on the single pre-loaded pair, run the tray to see the low score, then feed the rest of the crate to 8 per bucket, retrain and pass.",
-      "commonError": "Feeding all the cards before running the flop tray, the step asks you to SEE the flop first.",
+      "commonError": "Reaching for the crate before the flop. It stays shut, and says so, until the tray has run once.",
       "hints": [
         "Train and run the tray FIRST, with just the two lonely cards.",
         "After the flop, feed everything in the crate and pull TRAIN again."
@@ -319,7 +319,7 @@
               ]
             },
             "say": "Train it, run the tray, and read the score. Then read why it missed, the bench shows you the card it remembered. Only then feed the whole crate and run again.",
-            "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card."
+            "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card. Both misses are stars, and for both of them the closest card the Blip has is the single heart. One star cannot cover two ways of drawing a star."
           }
         ]
       }
@@ -337,15 +337,15 @@
       "facets": [
         "rule-is-hidden"
       ],
-      "instructions": "Run the tray and read every guess on the wall. Get a perfect 6.",
-      "success": "The tray scores 6 of 6 and you can say what each bar means.",
-      "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read each card's guess and percent on the projection wall.",
-      "commonError": "Watching the score only and skipping the bars, the bars are the Blip thinking out loud.",
+      "instructions": "Run the tray, read every guess, then tap the card your Blip was LEAST sure about.",
+      "success": "The tray scores 6 of 6 and you found the card your Blip was least sure about.",
+      "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one it was least sure about.",
+      "commonError": "Watching the score only and skipping the word under each card, which is the whole answer this step asks for.",
       "hints": [
-        "The purple bar is the class your Blip picked.",
-        "The percent says how SURE it is, watch it change card by card."
+        "The taller, glowing bar is the class your Blip picked.",
+        "Under each card is a word, not a number: very close, close, or not close."
       ],
-      "teacherNote": "Vocabulary step. Guess, bar, percent, score. Ask kids to call the guess out loud before each card lands.",
+      "teacherNote": "Vocabulary step: guess, bar, how close, score. Ask kids to call the guess out loud before each card lands. All six come back right here, so the least sure card is not a mistake. It is the one nothing in the buckets looks much like.",
       "teacherKey": {
         "teaches": "The wall shows the guess and how sure it is, the score counts right answers."
       },
@@ -411,12 +411,12 @@
               "term": "Your turn 👀",
               "text": "Run the tray, then find the card it was LEAST sure about.",
               "points": [
-                "Read the number under each card.",
-                "The smallest number wins."
+                "Under each card is a word, not a number.",
+                "very close, close, not close. Find the least sure one."
               ]
             },
-            "say": "Run the tray, then find the card it was least sure about. Read the number under each card. The smallest number wins.",
-            "teacherNote": "One card is deliberately wobbly and scores far lower than the rest. Ask why that one, before they tap."
+            "say": "Run the tray, then find the card it was least sure about. Under each card your Blip writes a word, not a number: very close, close, or not close. Find the least sure one and tap it.",
+            "teacherNote": "One card is deliberately wobbly, and it is the only one whose word comes back lower than the rest. Ask why that one, before they tap."
           }
         ]
       }
@@ -434,11 +434,12 @@
       "facets": [
         "try-and-test"
       ],
-      "instructions": "Draw 2 stars and 2 hearts of your own, feed them in, and keep the tray at 5 or more.",
-      "success": "Four of YOUR drawings are in the buckets and the tray still scores at least 5.",
-      "intendedSolution": "Draw a star, add it to the star bucket, repeat for four drawings total, retrain, run the tray.",
+      "instructions": "Run the tray for a BEFORE score, draw 2 stars and 2 hearts, add them, then run the tray again.",
+      "success": "Four of YOUR drawings are in the buckets, and you have a before score and an after score to compare.",
+      "intendedSolution": "Run the tray once for a before score, draw a star and add it to the star bucket, repeat for four drawings, pull TRAIN, run the tray again.",
       "commonError": "Drawing a tiny faint doodle, the bench refuses nearly blank cards.",
       "hints": [
+        "The Add buttons stay locked until you run the tray once, so you have a before.",
         "Draw BIG and bold, fill the box.",
         "Add each drawing to its bucket, then pull TRAIN again before the tray."
       ],
@@ -589,7 +590,7 @@
             ],
             "reveal": "The flop happened because one example cannot show what stars are like. More good examples fixed it, not more lever pulls.",
             "say": "One card was not enough. What fixed it?",
-            "teacherNote": "Their own guess is on screen. Whoever said all six was wrong in a useful way, and whoever said none was too: it got four. Ask what four out of six tells you about one card.",
+            "teacherNote": "Their own guess is on screen, and it got four. To the ones who said all six or none: ask what four out of six tells you that their answer does not. To the ones who said about four: they were right, so make them earn it. Ask which two cards they think it missed, and why those two.",
             "figure": {
               "kind": "commitRecall",
               "fromTask": "the-flop",
@@ -647,7 +648,8 @@
       "commonError": "Removing good cards at random instead of tracing WHICH tray card fails and what it looks like.",
       "hints": [
         "Run the tray first. Which card misses, and what does the wall guess?",
-        "Now look in the star bucket. One card is not a star at all."
+        "Now look in the star bucket. One card is not a star at all.",
+        "Tap that card, then tap the red cross to take it out. Then pull TRAIN again and run the tray."
       ],
       "teacherNote": "The planted card is heart shaped but sits in stars. The miss it causes matches it, that is the detective logic to narrate.",
       "teacherKey": {
@@ -715,9 +717,9 @@
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Run the sorting belt. Your Blip does the sorting, you run the show.",
-      "success": "The whole belt has run on your trained Blip.",
-      "teacherNote": "Celebration step, their trained model is now a machine that DOES something. Score talk stays light, lesson 3 makes it precise.",
+      "instructions": "Run the shift. Your Blip sorts all six belt cards, and the ones you drew are part of it. All six right is the third star.",
+      "success": "The whole belt has run on your trained Blip, and you counted how many of the six it got right.",
+      "teacherNote": "Celebration step, their trained model is now a machine that DOES something. The ribbon at the top names the cards they drew earlier, so this belt is running on their Blip and not a demo one. Running the shift is the pass; a full six is the third star. The shift is deliberately NOT scored pass-or-fail: this belt runs on a model that includes the cards this child drew two steps ago, the board has no lever to change it with, and a bar the child cannot recover from is not a bar. Expect a few fives in the room and treat them as interesting, not wrong. Score talk stays light here, lesson 3 makes it precise.",
       "stageType": "trainer",
       "stageConfig": {
         "mode": "game",
@@ -738,7 +740,10 @@
         "k": 1,
         "allowDraw": false,
         "gates": {
-          "finishRound": true
+          "finishRound": true,
+          "star3": {
+            "roundMin": 6
+          }
         },
         "carryDrawings": true
       },
@@ -753,10 +758,10 @@
               "text": "Six cards ride the belt. Your Blip sorts every one.",
               "points": [
                 "You built the sorter. Not by writing rules, by TEACHING.",
-                "Pull TRAIN, then start the belt and watch it work."
+                "Start the belt and watch it sort, card by card."
               ]
             },
-            "say": "Six cards ride the belt and your Blip sorts every one. You built the sorter, not by writing rules, by teaching. Pull train, then start the belt and watch it work.",
+            "say": "Six cards ride the belt and your Blip sorts every one. You built the sorter, not by writing rules, by teaching. Start the belt and watch it sort, card by card.",
             "teacherNote": "Say the sentence back to them: you did not program a sorter, you trained one. That distinction is the whole lesson."
           },
           {
@@ -775,10 +780,10 @@
         ]
       },
       "difficulty": "easy",
-      "intendedSolution": "Pull TRAIN on the full buckets, then tap through all six belt cards and watch your Blip sort each one.",
+      "intendedSolution": "Start the belt, then tap the button once for each of the six cards and watch which bin your Blip drops it in.",
       "hints": [
-        "Pull the TRAIN lever before starting the belt.",
-        "Tap the big button to send each card through."
+        "Your Blip is already trained. There is no lever on the belt, just the big button.",
+        "Tap the big button to send each card through, and watch the bins fill up."
       ]
     },
     {

@@ -167,6 +167,21 @@ export function SproutSidebar({
   onReplayStory?: () => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
+  /** The name the child gave their Blip in AI Studio Module 7's first lesson.
+   *  `characterSheet` is a PER-PROJECT store slot (store.ts:110) and every
+   *  lesson of the module is its own projectId, so read per lesson this rail
+   *  said "Your Blip" from L2 on. The name belongs to the Blip, not to a
+   *  lesson: any "blip-" project falls back to L1's sheet. If L1 was never
+   *  played on this device the slot is simply absent and "Your Blip" stays the
+   *  last word. Same resolution as ProjectWorkspacePage.tsx (BLIP_SHEET_HOME);
+   *  keep the two in step. The selector returns a plain string, so the rail
+   *  does not re-render on unrelated project writes. */
+  const blipName = useStore((s) => {
+    if (!lesson.id.startsWith("blip-")) return "";
+    const own = s.projects[lesson.id]?.characterSheet?.blipName;
+    const home = s.projects["blip-l1-hatch"]?.characterSheet?.blipName;
+    return ((own ?? "").trim() || (home ?? "").trim());
+  }) || "Your Blip";
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
   // Tasks the stage has actually emitted a 'win' for. The 'I did it!'
@@ -657,9 +672,9 @@ export function SproutSidebar({
                 </div>
                 <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
                   {(() => {
-                    // The name the child gave it in step 1, if they gave one.
-                    const blip = (ps?.characterSheet?.blipName ?? "").trim() || "Your Blip";
-                    return cheering ? "Nice work, Trainer!" : jobsDone ? `${blip} is learning` : `${blip} is brand new`;
+                    // The name the child gave it in L1, resolved module-wide
+                    // (see blipName above), never just this lesson's slot.
+                    return cheering ? "Nice work, Trainer!" : jobsDone ? `${blipName} is learning` : `${blipName} is brand new`;
                   })()}
                 </div>
                 {/* The Eye filling up, one pip per training job — the child's

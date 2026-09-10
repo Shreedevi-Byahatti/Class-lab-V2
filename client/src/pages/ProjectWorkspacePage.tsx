@@ -50,6 +50,56 @@ function fillTemplate(tmpl: string, sheet: Record<string, string>): string {
   }
   return out;
 }
+
+/* ── AI Studio Module 7: the child raises ONE Blip, across nine lessons ─────
+ * Every lesson of the module is its own projectId ("blip-l1-hatch",
+ * "blip-l2-feed-it", ...), and BOTH store slots the bench depends on are
+ * PER-PROJECT: `characterSheet` (store.ts:110) and `aiStudioDrawings`
+ * (store.ts:117). Read per project, nothing the child makes survives the
+ * lesson that made it:
+ *   - `blipName` is written once, by L1's character-sheet CTA, so from L2 on
+ *     the bench, the tray line and the rail all said "Your Blip"
+ *     (TrainerStage.tsx:592, :602) - the exact failure the doc comment at
+ *     TrainerStage.tsx:1215-1221 was written to prevent.
+ *   - a `carryDrawings` step could only ever see cards drawn in an EARLIER
+ *     STEP OF THE SAME LESSON, so the six cards a child draws in L2 were
+ *     unreachable from L3 onward.
+ * The name and the cards belong to the Blip, not to a lesson, so any project
+ * whose id starts with "blip-" reads the whole module. A project outside the
+ * module resolves to exactly its own slots, so nothing else in the app moves.
+ */
+const BLIP_PREFIX = "blip-";
+/** Where the character-sheet CTA writes `blipName` (blip-l1-hatch.json). */
+const BLIP_SHEET_HOME = "blip-l1-hatch";
+/** The same ceiling the store keeps per project (store.ts:1040): the newest
+ *  24 cards. Pooling five lessons must not grow the bench without limit. */
+const BLIP_CARRY_MAX = 24;
+
+/** Lesson number out of the id ("blip-l3-train-test" -> 3), so pooled cards
+ *  stay in the order the child drew them. An unrecognised id sorts last. */
+function blipLessonIndex(id: string): number {
+  const m = /^blip-l(\d+)\b/.exec(id);
+  return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+}
+
+/** Only the cards labelled with a class THIS bench actually has.
+ *
+ *  The buckets draw `examples.filter((e) => e.classId === c.id)`
+ *  (TrainerStage.tsx:868) and `classify` only ever answers from `classOrder`
+ *  (engine.ts:174-183) - so an example wearing a class the bench does not
+ *  list would be invisible on screen and still able to win the k=1 nearest-
+ *  neighbour vote, which then falls through to whichever class is listed
+ *  first, for a reason no child can see. L1's buckets are stars and hearts;
+ *  L2-L5's are rockets, robots and donuts, so pooling the module without this
+ *  filter would put a child's star into a rocket bench. */
+function blipCardsForBench(
+  saved: { classId: string; b64: string }[] | undefined,
+  config: TrainerConfig | undefined,
+): { classId: string; b64: string }[] | undefined {
+  if (!saved?.length) return saved;
+  const ids = new Set((config?.classes ?? []).map((c) => c.id));
+  return saved.filter((d) => ids.has(d.classId));
+}
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
@@ -163,6 +213,39 @@ export function ProjectWorkspacePage() {
   const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
   const canAfford = useStore((s) => s.canAfford);
+
+  /** The Blip's character sheet, resolved module-wide (see BLIP_PREFIX above).
+   *  This lesson's own sheet still wins wherever it has a value; L1's fills
+   *  the gaps. If L1 was never played on this device there is nothing to
+   *  merge, the sheet stays as it was, and the bench's own "Your Blip"
+   *  fallback (TrainerStage.tsx:602) is the last word - no crash, no
+   *  "undefined" on screen. */
+  const blipSheet = useMemo(() => {
+    const own = project?.characterSheet;
+    if (!projectId.startsWith(BLIP_PREFIX)) return own;
+    const home = allProjects[BLIP_SHEET_HOME]?.characterSheet;
+    if (!home) return own;
+    // An empty value means "not filled in", exactly as fillTemplate above
+    // reads it, so a blank field in this lesson never shadows L1's answer.
+    const merged: Record<string, string> = { ...home };
+    for (const [k, v] of Object.entries(own ?? {})) if (v) merged[k] = v;
+    return merged;
+  }, [projectId, project, allProjects]);
+
+  /** Every card the child has drawn and labelled anywhere in the module, in
+   *  lesson order, newest last - so this lesson's own cards are the ones that
+   *  survive the 24-card cap. A step still has to opt in with `carryDrawings`:
+   *  resolveTrainerConfig returns without them otherwise
+   *  (TrainerStage.tsx:1232). */
+  const blipDrawings = useMemo(() => {
+    const own = project?.aiStudioDrawings;
+    if (!projectId.startsWith(BLIP_PREFIX)) return own;
+    return Object.keys(allProjects)
+      .filter((id) => id.startsWith(BLIP_PREFIX))
+      .sort((a, b) => blipLessonIndex(a) - blipLessonIndex(b) || a.localeCompare(b))
+      .flatMap((id) => allProjects[id]?.aiStudioDrawings ?? [])
+      .slice(-BLIP_CARRY_MAX);
+  }, [projectId, project, allProjects]);
 
   // Default top-tab is the Chatbot, students land in conversation mode, not
   // staring at a CodeMirror buffer.
@@ -1710,6 +1793,9 @@ export function ProjectWorkspacePage() {
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
   const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer") && !!mathBoardTask?.stageConfig;
+  // Hoisted so the Blip's own cards can be filtered against this bench's
+  // buckets before they are handed to the stage (see blipCardsForBench).
+  const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
   const mathBoardNode = isMathStage ? (
     <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : "#2a1a12" }}>
       {isMathPuzzle ? (
@@ -1717,7 +1803,7 @@ export function ProjectWorkspacePage() {
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
-            config={resolveTrainerConfig(mathBoardTask?.stageConfig as unknown as TrainerConfig, project?.characterSheet, project?.aiStudioDrawings, mathBoardTask?.instructions, mathBoardTask?.hints)}
+            config={resolveTrainerConfig(trainerCfg, blipSheet, blipCardsForBench(blipDrawings, trainerCfg), mathBoardTask?.instructions, mathBoardTask?.hints)}
             onDrawing={(classId, pixels) => addAiStudioDrawing(projectId, classId, packPixels(pixels))}
             onWin={handleMazeWin}
             onAdvance={() => {
@@ -1822,7 +1908,7 @@ export function ProjectWorkspacePage() {
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🤖</div>
           <div className="text-lg font-extrabold" style={{ color: "#38324f" }}>
-            {project?.characterSheet?.blipName ? `${project.characterSheet.blipName} is snoozing` : "Your Blip is snoozing"}
+            {blipSheet?.blipName?.trim() ? `${blipSheet.blipName.trim()} is snoozing` : "Your Blip is snoozing"}
           </div>
           <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
             Read the story on the left. When there's training to do, tap{" "}
