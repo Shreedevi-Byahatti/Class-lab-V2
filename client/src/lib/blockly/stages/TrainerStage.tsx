@@ -298,6 +298,18 @@ const TAG_WORDS: Record<string, { one: string; many: string }> = {
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/* Per-class colour identity, by class INDEX (packs carry no colour). The bin,
+ * its label plate and its Add-to button all wear the same ink, so "which bin
+ * does this belong to" is answerable by colour before it is answerable by
+ * reading — the sorting-bin convention every classroom already has. */
+const CLASS_INKS = [
+  { ink: "#2563eb", tint: "#eaf1fe", edge: "#b9d0f8" },
+  { ink: "#0e9488", tint: "#e6f6f4", edge: "#b0ddd7" },
+  { ink: "#b45309", tint: "#fdf1e0", edge: "#eed3a4" },
+  { ink: "#7c3aed", tint: "#f1eafe", edge: "#d4c2f5" },
+];
+const classInk = (i: number) => CLASS_INKS[i % CLASS_INKS.length];
+
 /** Exported for the local preview harness (client/src/preview-trainer.tsx),
  *  which mounts the bench directly with an authored stageConfig so every gate
  *  and star path can be exercised without walking eight steps first. */
@@ -1125,21 +1137,24 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
       {/* THE BENCH — the wooden surface everything else stands on. A flow
           section, not an absolute band, so the floor line lands under the
           machine at every panel height instead of cutting through a bin. */}
-      <div className="flex items-start gap-3 flex-wrap px-3 pt-3 pb-4 flex-1" style={{
-        background: "linear-gradient(180deg,#7d5636 0%,#63452a 5%,#4a3220 100%)",
-        boxShadow: "inset 0 3px 0 rgba(255,222,176,.38), inset 0 14px 26px -14px rgba(0,0,0,.8)",
+      <div className="flex items-start gap-3 flex-wrap px-3 pt-3 pb-4" style={{
+        background:
+          "repeating-linear-gradient(93deg, rgba(0,0,0,.06) 0px, rgba(0,0,0,.06) 2px, transparent 2px, transparent 54px)," +
+          "repeating-linear-gradient(1deg, rgba(255,226,180,.05) 0px, rgba(255,226,180,.05) 1px, transparent 1px, transparent 11px)," +
+          "linear-gradient(180deg,#7d5636 0%,#63452a 5%,#4a3220 100%)",
+        boxShadow: "inset 0 3px 0 rgba(255,222,176,.38), inset 0 14px 26px -14px rgba(0,0,0,.8), 0 22px 34px -12px rgba(0,0,0,.75)",
       }}>
 
         {/* ── LEFT · WHAT IT HAS EATEN — buckets, the crate, the pad. Every
                 input the child has lives in one column. ───────────────── */}
-        <div className="flex flex-col gap-2" style={{ flex: "1 1 270px", minWidth: 250 }}>
-          {classes.map((c) => (
-            <div key={c.id} className="rounded-2xl p-2.5" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
-              <div className="flex items-center justify-between px-0.5 mb-1.5">
-                <span className="text-[14px] font-extrabold" style={{ color: "#38324f" }}>{c.emoji} {c.label}</span>
-                <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: "#6f688c", background: "#f3f0fb" }}>{countBy(c.id)}</span>
+        <div className="flex flex-col gap-2" style={{ flex: "0 1 330px", minWidth: 260 }}>
+          {classes.map((c, ci) => { const ik = classInk(ci); return (
+            <div key={c.id} className="rounded-2xl p-2" style={{ background: ik.tint, border: `2px solid ${ik.edge}`, boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -4px 0 rgba(0,0,0,.08)" }}>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[13px] font-extrabold rounded-full" style={{ background: ik.ink, color: "#fff", padding: "3px 11px" }}>{c.emoji} {c.label}</span>
+                <span className="text-[13px] font-black tabular-nums px-2 py-0.5 rounded-full" style={{ color: ik.ink, background: "#fff" }}>{countBy(c.id)}</span>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 rounded-xl p-1.5" style={{ background: "rgba(255,255,255,.6)", boxShadow: "inset 0 2px 6px rgba(0,0,0,.09)", minHeight: 62 }}>
                 {examples.filter((e) => e.classId === c.id).map((e, i) => (
                   /* The ✕ is a SIBLING button, not a <span onClick> nested
                      inside the card button. Nested interactives are invalid
@@ -1178,86 +1193,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   </div>
                 ))}
                 {countBy(c.id) === 0 && (
-                  <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty. Feed it examples</span>
+                  <span className="text-[12px] px-1 py-2" style={{ color: "#8a83a8" }}>empty. Feed it examples</span>
                 )}
               </div>
             </div>
-          ))}
-          {crate && crateLeft.length > 0 && (
-            <div className="rounded-2xl p-2.5" style={{ background: feedLocked ? "#f4f1fb" : "#fff8ec", border: `1.5px dashed ${feedLocked ? "#d9d0ee" : "#ecd9b0"}` }}>
-              <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: feedLocked ? "#8a83a8" : "#8a6a2f" }}>
-                {feedLocked ? "🔒 Crate shut. Run the tray first." : "📦 Tap a card to feed it"}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {crateLeft.map((card) => (
-                  <button
-                    key={card.id}
-                    type="button"
-                    onClick={() => feedCard(card.id)}
-                    disabled={feedLocked}
-                    className={feedLocked ? undefined : "press-bounce"}
-                    style={{ background: "none", border: "none", padding: 0, cursor: feedLocked ? "not-allowed" : "pointer", opacity: feedLocked ? 0.4 : 1 }}
-                    // The NAME has to stay exactly "feed card":
-                    // scripts/trainer-playtest.mjs:70,106 and
-                    // scripts/module-7-playthrough.mjs:57-59 address these
-                    // with the CSS selector `button[aria-label="feed card"]`,
-                    // which is an exact match. Sixteen identically-named
-                    // buttons is still the defect it always was, so what the
-                    // card IS goes in the accessible DESCRIPTION instead —
-                    // announced right after the name, and free of the
-                    // selector. Fold it back into the name the day those two
-                    // scripts move to `[aria-label^="feed card"]`.
-                    aria-label="feed card"
-                    aria-describedby={`feed-${card.id}`}
-                  >
-                    <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={feedLocked ? "#ded6f0" : "#ecd9b0"} />
-                    <span id={`feed-${card.id}`} className="sr-only">
-                      {classes.find((k) => k.id === card.classId)?.label ?? card.classId} card
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {config.allowDraw !== false && (
-            <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
-              <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#38324f" }}>
-                {addLocked ? "🔒 Run the tray first, for a before" : `✍️ Draw your own${examples.filter((e) => e.source === "draw").length ? ` · ${examples.filter((e) => e.source === "draw").length} by you` : ""}`}
-              </div>
-              <canvas
-                ref={canvasRef}
-                // The pad is the one canvas on this bench a child interacts with;
-                // every other one is a thumbnail. Naming it gives it an
-                // accessible name and makes it addressable.
-                aria-label="Draw a card"
-                width={CANVAS}
-                height={CANVAS}
-                className="mx-auto w-full"
-                style={{ maxWidth: 208, aspectRatio: "1 / 1", height: "auto", borderRadius: 12, border: "2px solid #e6e0f4", touchAction: "none", cursor: "crosshair", background: "#fff" }}
-                onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
-                onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
-                onPointerUp={() => { drawingRef.current = false; }}
-              />
-              <div className="grid grid-cols-2 gap-1.5">
-                {classes.map((c) => (
-                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "12px 6px", minHeight: 44, background: "#eef7f0", color: "#1c7c3c", border: "1px solid #bfe4c8", opacity: hasInk && !addLocked ? 1 : 0.45 }}>
-                    Add to {c.emoji}
-                  </button>
-                ))}
-                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
-                  Show {name} 👀
-                </button>
-                <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "12px 6px", minHeight: 44, background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
-              </div>
-            </div>
-          )}
+          );})}
         </div>
 
         {/* ── RIGHT · THE MACHINE AND WHAT IT DID ───────────────────────── */}
         <div className="flex flex-col gap-2.5" style={{ flex: "1.7 1 420px", minWidth: 330 }}>
 
           {tray && (
-            <div className="rounded-2xl p-3 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#f6f4fb,#e8e3f4)", border: "1.5px solid #bfb3dd", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.85)" }}>
+            <div className="rounded-2xl p-3 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#f1f3f8,#d8dde9)", border: "1.5px solid #9aa4bd", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -3px 0 rgba(70,80,110,.18)" }}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
                 <div className="flex items-center gap-2">
@@ -1347,11 +1294,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                     ) : <div key={r.cardId}>{tile}</div>;
                   })}
                   {!runningTray && trayResults.length === tray.cards.length && (
-                    <div className="self-center ml-auto text-right pr-1">
-                      <div className="text-[30px] font-black tabular-nums leading-none" style={{ color: "#38324f" }}>
+                    /* The score is a counter on the MACHINE, not a number in
+                       the margin — same dark glass as the projection wall, so
+                       the tray and the wall read as one instrument. */
+                    <div className="self-center ml-auto rounded-xl px-3.5 py-2 text-center" style={{ background: "linear-gradient(180deg,#2c2350,#211a3c)", border: "1.5px solid #4a3f77", boxShadow: "inset 0 0 16px rgba(136,57,239,.35)" }}>
+                      <div className="text-[27px] font-black tabular-nums leading-none" style={{ color: "#ffd166", textShadow: "0 0 12px rgba(255,209,102,.5)" }}>
                         {trayResults.filter((r) => r.got === r.expected).length}/{tray.cards.length}
                       </div>
-                      <div className="text-[11.5px] font-bold" style={{ color: "#9b93b5" }}>right</div>
+                      <div className="text-[10.5px] font-bold" style={{ color: "#9b8fd0" }}>right</div>
                     </div>
                   )}
                 </div>
@@ -1422,8 +1372,99 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
 
           {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge}
             celebrate={stars === 3 || (!!tray && trayBest === tray.cards.length)} />}
+
+          {/* THE PAD — beside the tray it feeds. Left is what Hatch REMEMBERS,
+              right is everything the child DOES: run the test, draw a card.
+              With the pad in the memory column, fourteen of the module's steps
+              carried a half-empty bench to the right of it. */}
+          {config.allowDraw !== false && (
+            <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#fffdf6,#faf4e6)", border: "1.5px solid #e0d5b8", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.14)" }}>
+              <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#5a4a28" }}>
+                {addLocked ? "🔒 Run the tray first, for a before" : `✍️ Draw your own${examples.filter((e) => e.source === "draw").length ? ` · ${examples.filter((e) => e.source === "draw").length} by you` : ""}`}
+              </div>
+              <div className="flex items-center gap-3 flex-wrap">
+              <div style={{ position: "relative", width: "min(190px, 46%)", minWidth: 150, flexShrink: 0 }}>
+                <canvas
+                  ref={canvasRef}
+                  // The pad is the one canvas on this bench a child interacts with;
+                  // every other one is a thumbnail. Naming it gives it an
+                  // accessible name and makes it addressable.
+                  aria-label="Draw a card"
+                  width={CANVAS}
+                  height={CANVAS}
+                  className="w-full"
+                  style={{ aspectRatio: "1 / 1", height: "auto", borderRadius: 12, border: "2px solid #e0d7c2", touchAction: "none", cursor: "crosshair", background: "#fff" }}
+                  onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
+                  onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
+                  onPointerUp={() => { drawingRef.current = false; }}
+                />
+                {!hasInk && !addLocked && (
+                  <div aria-hidden style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", color: "#c6bda2", fontWeight: 800, fontSize: 13.5 }}>✏️ draw here</div>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 flex-1" style={{ minWidth: 200 }}>
+                {classes.map((c, ci) => { const ik = classInk(ci); return (
+                  <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "12px 6px", minHeight: 44, background: ik.tint, color: ik.ink, border: `1px solid ${ik.edge}`, opacity: hasInk && !addLocked ? 1 : 0.45 }}>
+                    Add to {c.emoji}
+                  </button>
+                );})}
+                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                  Show {name} 👀
+                </button>
+                <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "12px 6px", minHeight: 44, background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
+              </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+        {/* THE SUPPLY CRATE — on the bench floor, full width. In the left
+            column it stacked the page twice as tall as the tray while the
+            right half of the bench sat bare; as a floor crate it fills the
+            room and keeps the feeding loop one glance away from the bins. */}
+        {crate && crateLeft.length > 0 && (
+            <div className="rounded-2xl p-2.5" style={{ flexBasis: "100%",
+              background:
+                "repeating-linear-gradient(0deg, rgba(0,0,0,.11) 0px, rgba(0,0,0,.11) 2px, transparent 2px, transparent 24px)," +
+                (feedLocked ? "linear-gradient(180deg,#6b5540,#57432f)" : "linear-gradient(180deg,#8a6238,#6f4c29)"),
+              border: "2px solid #4c331b",
+              boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,226,180,.28)",
+            }}>
+              <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: feedLocked ? "#d9cbb4" : "#f8ead0" }}>
+                {feedLocked ? "🔒 Crate shut. Run the tray first." : "📦 Tap a card to feed it"}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {crateLeft.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => feedCard(card.id)}
+                    disabled={feedLocked}
+                    className={feedLocked ? undefined : "press-bounce"}
+                    style={{ background: "none", border: "none", padding: 0, cursor: feedLocked ? "not-allowed" : "pointer", opacity: feedLocked ? 0.4 : 1 }}
+                    // The NAME has to stay exactly "feed card":
+                    // scripts/trainer-playtest.mjs:70,106 and
+                    // scripts/module-7-playthrough.mjs:57-59 address these
+                    // with the CSS selector `button[aria-label="feed card"]`,
+                    // which is an exact match. Sixteen identically-named
+                    // buttons is still the defect it always was, so what the
+                    // card IS goes in the accessible DESCRIPTION instead —
+                    // announced right after the name, and free of the
+                    // selector. Fold it back into the name the day those two
+                    // scripts move to `[aria-label^="feed card"]`.
+                    aria-label="feed card"
+                    aria-describedby={`feed-${card.id}`}
+                  >
+                    <PixelThumb pixels={rasterize(card.doodle)} size={48} ring={feedLocked ? "#8a7a62" : "#c9a76a"} />
+                    <span id={`feed-${card.id}`} className="sr-only">
+                      {classes.find((k) => k.id === card.classId)?.label ?? card.classId} card
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+        )}
 
     </div>
     </div>
