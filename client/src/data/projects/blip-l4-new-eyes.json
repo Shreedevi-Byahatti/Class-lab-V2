@@ -911,7 +911,8 @@
               }
             ],
             "reveal": "Every machine you meet has this problem. It only knows what it was shown.",
-            "teacherNote": "This really happens, and it leads into Lesson 6."
+            "teacherNote": "This really happens, and it leads into Lesson 6.",
+            "transfer": true
           },
           {
             "type": "question",
@@ -979,15 +980,17 @@
           {
             "type": "concept",
             "caption": "Ask what it was **tested** on.",
-            "say": "Whenever anybody tells you a machine is right almost every time, you now know the only question that matters. Tested on what? Drawn by who?",
+            "say": "Whenever anybody tells you a machine is right almost every time, you now know the only question that matters. Tested on what? Drawn by who? The filter that finds your face was tested on faces. Whose faces?",
             "teacherNote": "This is the most useful habit in the module, and it works outside class too. Say it twice.",
             "explainer": {
               "term": "The question to keep ❓",
               "text": "Whenever somebody says a machine is right almost every time:",
               "points": [
                 "Tested on what? Drawn by who?",
+                "The filter that finds your face was tested on faces. Whose?",
                 "Those two questions are most of what you learned today."
-              ]
+              ],
+              "diagram": "blip-same-machine-tested-on-whom"
             }
           }
         ]

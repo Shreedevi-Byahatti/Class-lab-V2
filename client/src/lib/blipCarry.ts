@@ -42,10 +42,16 @@ export const BLIP_PREFIX = "blip-";
 export const BLIP_CARRY_MAX = 24;
 
 export type BlipCard = { classId: string; b64: string };
-/** The only two slots the Blip's identity lives in. */
+/** The slots the Blip's identity and memory live in, and the only ones the
+ *  carry moves between devices. `trainerBest` and `trainerMisses` joined when
+ *  the rail became Hatch's Mind: the ship-day confusion report pools every
+ *  lesson's misread cards, and on a shared classroom iPad most of those
+ *  lessons were played on a different device. */
 export type BlipSlots = {
   characterSheet?: Record<string, string>;
   aiStudioDrawings?: BlipCard[];
+  trainerBest?: Record<string, number>;
+  trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
 };
 
 export function isBlipProject(id: string): boolean {

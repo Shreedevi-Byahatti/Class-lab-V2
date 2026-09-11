@@ -333,6 +333,21 @@
             "teacherNote": "The change of role is the lesson: all lesson they cleaned up bad data, and now they make some. Breaking it yourself is how you learn what breaks it."
           },
           {
+            "type": "concept",
+            "caption": "Take out the **fake**. Not the bucket.",
+            "say": "When you repair your sabotage, take out exactly the card you planted. Do not empty the bucket. Empty it and every good drawing goes too, and that kind has nothing left to match against, so it starts failing instead.",
+            "teacherNote": "Some children will want to empty the whole bucket. Let one try it on the bench: the score does not come back. Then take out only the fake.",
+            "explainer": {
+              "term": "Aim. Do not sweep 🎯",
+              "text": "When you repair, take out exactly the fake. Not the bucket.",
+              "points": [
+                "Empty the bucket and every good drawing goes with it.",
+                "That kind has nothing left to match against, so it starts failing instead."
+              ],
+              "diagram": "blip-aim-not-sweep"
+            }
+          },
+          {
             "type": "question",
             "commit": true,
             "caption": "Predict: can ONE fake card drop a clean score?",
@@ -388,7 +403,10 @@
           "l2-donut-2",
           "l2-donut-3"
         ]
-      }
+      },
+      "facets": [
+        "aim-do-not-sweep"
+      ]
     },
     {
       "id": "quick-check",
@@ -504,7 +522,8 @@
         "debugging"
       ],
       "facets": [
-        "bad-labels-bad-rules"
+        "bad-labels-bad-rules",
+        "junk-cards"
       ],
       "instructions": "Two bad cards this time, and neither of them looks wrong. Find both.",
       "success": "Both hidden cards are out and the tray is back to full marks.",
@@ -580,6 +599,21 @@
                 "Read each mistake on its own: which kind came out as which?",
                 "If two mistakes point different ways, one bucket will never be enough."
               ]
+            }
+          },
+          {
+            "type": "concept",
+            "caption": "Scribbled over, and still **teaching**.",
+            "say": "Wrong names are one way in. Junk is the other: a drawing with pen scrawled through it, sitting in a bucket. Hatch cannot tell ruined from real. Not every junk card shows in the score, so your eyes find the rest.",
+            "teacherNote": "This beat carries the junk idea now that the Junk bench is gone. Ask: if a scribbled card sits in the Rockets bucket, what does Hatch learn from it? The same as from a real one.",
+            "explainer": {
+              "term": "Ruined ink teaches too 🖊️",
+              "text": "A card with pen scrawled through it is junk. Hatch cannot tell ruined from real.",
+              "points": [
+                "It learns from a ruined card just the same.",
+                "Junk is the other way in. Only some of it shows in the score. Your eyes find the rest."
+              ],
+              "diagram": "blip-ruined-ink"
             }
           }
         ]
@@ -805,7 +839,8 @@
               }
             ],
             "reveal": "When a learning machine goes strange, look at its food first.",
-            "teacherNote": "This is the habit they should take away from the lesson."
+            "teacherNote": "This is the habit they should take away from the lesson.",
+            "transfer": true
           }
         ]
       }
@@ -852,7 +887,7 @@
                 "People have done it to real chatbots, to make them answer wrong.",
                 "The defence is yours from today: watch the mistakes, follow them back to the food."
               ],
-              "diagram": "blip-junk-in"
+              "diagram": "blip-same-machine-poisoned"
             }
           },
           {

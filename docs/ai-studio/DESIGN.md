@@ -333,6 +333,28 @@ right-answer step carries a `teacherKey`, and almost none of it renders,
 because `lesson.stage === "trainer"` classifies these as math stages. The
 audit, the mechanism and the L6-L9 rule are in `module-7-lessons.md` §5.
 
+**The same-machine bridge (2026-09-11).** The module's title is a claim about
+the AI a child meets outside class, and five lessons taught the mechanism on
+Hatch while mentioning the chatbot, the picture-maker or the face filter once
+each, in the last beat, each under a different drawing. Two validate rules now
+make the bridge a contract: every lesson carries one `blip-same-machine*`
+diagram (one four-column map, Hatch beside the chatbot, the photo app and the
+video feed, with that lesson's row lit: `BlipDiagrams.tsx` SameMachine), and
+every big check carries one question flagged `transfer: true` that asks about
+a real AI, not Hatch. Lesson one opens with the promise on its story step and
+the module subtitle states it. No brand names in child copy; Hatch stays the
+only named AI.
+
+**Lesson five, as rebuilt (2026-09-11).** The Junk and Repair Race benches were
+retired as near-duplicates of The Hunt and The Sneaky Ones (QA 10 Sep) and
+Be the Saboteur took their slot. The two core facets they carried,
+`junk-cards` and `aim-do-not-sweep`, now live on The Sneaky Ones and Be the
+Saboteur as concept beats, so `node scripts/eval-lesson.mjs` coverage holds and
+the big check's questions about junk and about emptying a bucket are still
+taught. The rail's confusion report pools misses from the carry as well as
+this device (`blipCarry.ts` BlipSlots now moves `trainerMisses` and
+`trainerBest`), so a shared iPad shows the whole module.
+
 ## E. The trainer stage (Module 7's engineering, design level)
 
 **`stageType: "trainer"`** — a sibling of the tap-driven no-blocks family

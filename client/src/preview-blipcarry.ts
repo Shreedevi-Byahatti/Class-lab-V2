@@ -168,6 +168,24 @@ async function main() {
   check("in ONE request, not one per lesson", calls.length === 1 && calls[0] === "GET /api/state", calls.join(" | "));
   check("and no other project leaks into the module", !st().blipCarry["tiny-l3-loops"]);
 
+  // ── H. The rail's confusion report pools the module: the ledger travels too ──
+  // The ship-day report reads every lesson's misread cards. On a shared iPad
+  // most of those lessons were played elsewhere, so the carry has to bring
+  // the ledger along with the drawings, or the report is one device's story.
+  useStore.setState({ blipCarry: {} });
+  serverRows = {
+    "blip-l2-feed-it": {
+      aiStudioDrawings: [card("rocket", 1)],
+      trainerBest: { "tricky-ones": 7 },
+      trainerMisses: { "l2tray-robot-2": { n: 3, gotEmoji: "🚀", expEmoji: "🤖" } },
+    },
+  };
+  calls = [];
+  await st().loadBlipCarry("blip-l5-break-it");
+  const carriedMisses = st().blipCarry["blip-l2-feed-it"]?.trainerMisses ?? {};
+  check("a lesson's misread cards travel with its drawings", carriedMisses["l2tray-robot-2"]?.n === 3, JSON.stringify(carriedMisses));
+  check("and so do its best tray scores", st().blipCarry["blip-l2-feed-it"]?.trainerBest?.["tricky-ones"] === 7);
+
   lines.push("", failures === 0 ? "— logic: all pass —" : `— logic: ${failures} FAILED —`);
   out.textContent = lines.join("\n");
   (window as any).__blipCarryDone = { failures, lines };

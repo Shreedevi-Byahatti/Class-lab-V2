@@ -1261,6 +1261,12 @@ const TheoryBeat = z.object({
    *  corrects a wrong pick on the spot, which destroys the moment before the
    *  evidence arrives. Use it ONLY where the wrong answer is the lesson. */
   commit: z.boolean().optional(),
+  /** TRANSFER question (Module 7): asks about an AI the child meets outside
+   *  the lesson (the chatbot, the photo app, the video feed) rather than about
+   *  Hatch, so the bridge from the bench to the world is tested, not hoped for.
+   *  validate-lessons requires one per blip big check, and refuses the flag on
+   *  a beat that is not a question. */
+  transfer: z.boolean().optional(),
   /** QUESTION beats: what the child READS once the retry is spent and the right
    *  answer is highlighted for them. Without it the panel falls back to "The
    *  answer is highlighted above 👆" — a POINTER, not a reason, at the one moment

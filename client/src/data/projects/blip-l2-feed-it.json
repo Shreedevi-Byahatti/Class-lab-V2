@@ -820,30 +820,31 @@
         "beats": [
           {
             "type": "question",
-            "caption": "What did you actually **do** today?",
-            "say": "What did you do today?",
+            "transfer": true,
+            "caption": "An AI draws a picture from your words. What was built **first**?",
+            "say": "An AI draws a picture from your words. What was built first?",
             "concept": "training-data",
-            "level": "recognize",
-            "objective": "Identify choosing and labelling examples as the act of teaching.",
+            "level": "apply",
+            "objective": "Transfer the dataset idea to an AI the child has seen.",
             "options": [
               {
-                "label": "Chose examples and named them",
+                "label": "Millions of pictures, each with words on",
                 "correct": true,
-                "feedback": "That is training data, and that is teaching."
+                "feedback": "A pile of examples with names on. Same as your buckets, much bigger."
               },
               {
-                "label": "Wrote rules for each shape",
-                "feedback": "You never typed one rule all lesson.",
+                "label": "A rule for every kind of picture",
+                "feedback": "Nobody could write one. It was shown examples, same as Hatch.",
                 "misconception": "cannot let go of rule-writing"
               },
               {
-                "label": "Fixed the machine's code",
-                "feedback": "You never touched any code.",
-                "misconception": "thinks learning happens in the program"
+                "label": "Nothing, it makes them from scratch",
+                "feedback": "It only knows what a cat looks like because it was shown thousands.",
+                "misconception": "thinks a picture-maker needs no training data"
               }
             ],
-            "reveal": "Choosing and labelling the examples IS the teaching.",
-            "teacherNote": "Ask them to point at where a rule would even go."
+            "reveal": "Every AI learned from a pile somebody built and named first.",
+            "teacherNote": "Ask them to point at where a rule would even go. Then: who chose those millions of pictures? People did."
           },
           {
             "type": "question",
@@ -988,18 +989,18 @@
           },
           {
             "type": "concept",
-            "caption": "Every AI that makes **pictures** did this.",
-            "say": "Type words, and an AI draws a picture. Somebody built a set first: millions of pictures, each with words a person put on them. It does not sort them into buckets. It makes new ones. The same part: people chose what it learned from.",
+            "caption": "Every AI you use was **fed** by somebody.",
+            "say": "The chatbot, the photo app, the video feed: somebody built a pile of examples for each one and put a name on every example, same as your three piles. Even the AI that draws pictures learned from millions of pictures with words on them.",
             "teacherNote": "Use examples from their daily life, like phone photos. Do not use self-driving cars.",
             "explainer": {
-              "term": "You have seen this before 📱",
-              "text": "An AI that draws a picture from your words was shown millions of pictures first.",
+              "term": "Somebody chose its examples 📱",
+              "text": "The chatbot, the photo app, the video feed: each was shown a pile of examples, and a person put a name on every one.",
               "points": [
-                "Each one had words put on it by a person, same as your piles.",
-                "It does not sort pictures into buckets. It makes new ones.",
-                "The same part: people chose what it learned from."
+                "Same as your piles: examples in, names on.",
+                "Even the AI that draws pictures learned from millions of pictures with words on them.",
+                "People chose what every one of them learned from."
               ],
-              "diagram": "blip-real-world-pictures"
+              "diagram": "blip-same-machine-chosen"
             }
           }
         ]

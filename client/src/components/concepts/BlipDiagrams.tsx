@@ -913,42 +913,89 @@ function SubtleJunk() {
   );
 }
 
-/** Where they have already met this: the same trick, in their pocket.
+/** THE SAME MACHINE, BIGGER — the module's one promise, drawn once and shown
+ *  in every lesson. Hatch beside the three AIs a 2026 eight-year-old actually
+ *  meets: the chatbot, the photo app that finds faces, the feed that picks the
+ *  next video. Every column is the same shape (examples in, a rule it found,
+ *  an answer out), so the picture accumulates instead of resetting: by lesson
+ *  five the child has seen the map five times with a different row lit.
  *
- *  Drew face detection until the copy it sits under was re-pointed at the AI a
- *  2026 eight-year-old actually meets. A picture of a photo app under a
- *  sentence about a chatbot teaches the child that those are the same thing. */
-function RealWorld() {
+ *  `variant` lights the row that lesson's idea lives in. It replaced three
+ *  one-off "real world" drawings (a chatbot, a picture-maker, a scored loop)
+ *  that each pointed the child at a different machine and never repeated. */
+type SameMachineVariant = "rule" | "chosen" | "scored" | "tested-on-whom" | "poisoned";
+
+const MACHINES: { glyph: string; name: string; examples: string[]; answer: string }[] = [
+  { glyph: "🤖", name: "Hatch", examples: ["🚀", "🤖", "🍩"], answer: "🚀 rocket" },
+  { glyph: "💬", name: "chatbot", examples: ["📝", "📝", "📝"], answer: "the next word" },
+  { glyph: "📷", name: "photo app", examples: ["🙂", "👵", "🧒"], answer: "that's you" },
+  { glyph: "▶️", name: "video feed", examples: ["🎬", "🎬", "🎬"], answer: "show this next" },
+];
+
+const VARIANT_LINE: Record<SameMachineVariant, string> = {
+  rule: "no rule slot in any of them: shown, never told",
+  chosen: "somebody chose every example, and put a name on it",
+  scored: "somebody tested every one on things it had never seen",
+  "tested-on-whom": "tested on what? drawn by who?",
+  poisoned: "spoil the pile, and any of them learns it",
+};
+
+function SameMachine({ variant }: { variant: SameMachineVariant }) {
+  const litExamples = variant === "chosen" || variant === "tested-on-whom" || variant === "poisoned";
+  const litRule = variant === "rule";
+  const litAnswer = variant === "scored";
+  const lit = (on: boolean) => (on ? BLOCK_PURPLE : EDGE);
   return (
-    <D h={200}>
-      <g style={fx("ld-pop", 0)}>
-        <rect x={40} y={20} width={100} height={158} rx={16} fill="#faf8ff" stroke={CHROME} strokeWidth={3} />
-        <rect x={74} y={26} width={32} height={6} rx={3} fill={CHROME} />
-        {/* the child's question */}
-        <rect x={78} y={48} width={52} height={22} rx={11} fill={BLOCK_PURPLE} />
-        <text x={104} y={64} textAnchor="middle" fontSize={13} fontWeight="800" fill="#fff">why?</text>
-        {/* the answer coming back */}
-        <rect x={50} y={80} width={72} height={44} rx={11} fill="#eee9fa" />
-        {[0, 1, 2].map((i) => (
-          <rect key={i} x={58} y={90 + i * 11} width={i === 2 ? 34 : 56} height={5} rx={2.5} fill={MUTED} />
-        ))}
-        <text x={90} y={148} textAnchor="middle" fontSize={10} fontWeight="800" fill={BLOCK_PURPLE}>it answers you</text>
-      </g>
-      <Flow d="M 154 100 L 204 100" delay={0.32} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-rise", 0.42)}>
-        <rect x={216} y={44} width={260} height={110} rx={14} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
-        <text x={346} y={68} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={BLOCK_PURPLE}>somebody trained it</text>
-      </g>
-      {/* each card is one example: something asked, something answered */}
-      {[0, 1, 2, 3].map((i) => (
-        <g key={i} style={fx("ld-pop", 0.5 + i * 0.05)}>
-          <rect x={234 + i * 58} y={80} width={44} height={40} rx={8} fill={PAPER} stroke={EDGE} strokeWidth={2} />
-          <rect x={241 + i * 58} y={88} width={20} height={8} rx={4} fill={BLOCK_PURPLE} />
-          <rect x={249 + i * 58} y={101} width={22} height={8} rx={4} fill={MUTED} />
-        </g>
-      ))}
-      <g style={fx("ld-rise", 0.76)}><Caption cx={346} y={142} text="millions of examples, put there by people" fs={10} /></g>
-      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={190} text="you have been using trained machines all along" fs={11.5} /></g>
+    <D h={224}>
+      {MACHINES.map((m, i) => {
+        const x = 14 + i * 120, w = 112;
+        const cx = x + w / 2;
+        const d = i * 0.06;
+        return (
+          <g key={m.name}>
+            {/* the machine */}
+            <g style={fx("ld-pop", d)}>
+              <rect x={x} y={8} width={w} height={30} rx={10} fill={i === 0 ? BLOCK_PURPLE : "#f7f3ff"} stroke={BLOCK_PURPLE} strokeWidth={2} />
+              <text x={x + 12} y={28} fontSize={15}>{m.glyph}</text>
+              <text x={x + 34} y={28} fontSize={10.5} fontWeight="800" fill={i === 0 ? "#fff" : BLOCK_PURPLE}>{m.name}</text>
+            </g>
+            {/* examples in */}
+            <g style={fx("ld-pop", 0.3 + d)}>
+              <rect x={x} y={48} width={w} height={54} rx={9} fill={litExamples ? "#f7f3ff" : PAPER} stroke={lit(litExamples)} strokeWidth={litExamples ? 2.6 : 1.8} />
+              {m.examples.map((g, j) => {
+                const spoiled = variant === "poisoned" && j === 1;
+                return (
+                  <g key={j}>
+                    <Card x={x + 8 + j * 33} y={54} s={26} glyph={spoiled ? "✗" : g} tone={spoiled ? COVER_RED : variant === "chosen" ? BLOCK_PURPLE : undefined} />
+                    {variant === "chosen" && (
+                      <rect x={x + 11 + j * 33} y={83} width={20} height={6} rx={3} fill={BLOCK_PURPLE} />
+                    )}
+                  </g>
+                );
+              })}
+              <text x={cx} y={97} textAnchor="middle" fontSize={8.5} fontWeight="800" fill={litExamples ? BLOCK_PURPLE : MUTED}>
+                {variant === "tested-on-whom" ? "whose examples?" : "examples in"}
+              </text>
+            </g>
+            <Flow d={`M ${cx} 106 L ${cx} 118`} delay={0.5 + d} tone={MUTED} />
+            {/* the rule it found: never readable */}
+            <g style={fx("ld-pop", 0.6 + d)}>
+              <rect x={x + 18} y={120} width={w - 36} height={28} rx={8} fill={litRule ? "#f7f3ff" : "#faf8ff"} stroke={lit(litRule)} strokeWidth={litRule ? 2.6 : 1.8} />
+              <text x={cx} y={139} textAnchor="middle" fontSize={11} fontWeight="800" fill={litRule ? BLOCK_PURPLE : MUTED}>?</text>
+              {litRule && <line x1={x + 22} y1={146} x2={x + w - 22} y2={122} stroke={COVER_RED} strokeWidth={2.6} strokeLinecap="round" />}
+            </g>
+            <Flow d={`M ${cx} 152 L ${cx} 164`} delay={0.7 + d} tone={MUTED} />
+            {/* answer out */}
+            <g style={fx("ld-rise", 0.8 + d)}>
+              <rect x={x} y={166} width={w} height={24} rx={12} fill={litAnswer ? OPEN_GREEN : "#f4f1fb"} />
+              <text x={cx} y={182} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={litAnswer ? "#fff" : INK}>
+                {variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped") : m.answer}
+              </text>
+            </g>
+          </g>
+        );
+      })}
+      <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={214} text={VARIANT_LINE[variant]} fs={11.5} /></g>
     </D>
   );
 }
@@ -977,84 +1024,6 @@ function NoRuleInside() {
         </g>
       ))}
       <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={176} text="nothing is written down, so you cannot read it, only test it" fs={11.5} /></g>
-    </D>
-  );
-}
-
-/** L2's hook, the AI that draws from words. The same part as the child's
- *  piles (every picture it learned from had words a person put on it) and a
- *  different job: it makes a NEW picture, it does not sort them into buckets.
- *  The chatbot drawing above sat under this copy and contradicted it. */
-function RealWorldPictures() {
-  return (
-    <D h={200}>
-      <g style={fx("ld-pop", 0)}>
-        <rect x={22} y={56} width={118} height={30} rx={15} fill={BLOCK_PURPLE} />
-        <text x={81} y={76} textAnchor="middle" fontSize={11.5} fontWeight="800" fill="#fff">a cat in a hat</text>
-        <text x={81} y={104} textAnchor="middle" fontSize={10} fontWeight="700" fill={MUTED}>you type words</text>
-      </g>
-      <Flow d="M 150 70 L 190 70" delay={0.3} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.42)}>
-        <rect x={200} y={30} width={80} height={80} rx={12} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.6} />
-        <text x={240} y={54} textAnchor="middle" fontSize={20}>🎩</text>
-        <text x={240} y={90} textAnchor="middle" fontSize={32}>🐱</text>
-        <text x={240} y={128} textAnchor="middle" fontSize={10} fontWeight="800" fill={BLOCK_PURPLE}>a NEW picture</text>
-      </g>
-      <g style={fx("ld-rise", 0.56)}>
-        <rect x={300} y={22} width={184} height={118} rx={14} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
-        <text x={392} y={42} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>what it learned from</text>
-      </g>
-      {[["🐶", "dog"], ["🌧️", "rain"], ["🚲", "bike"], ["🐱", "cat"]].map(([g, w], i) => (
-        <g key={w} style={fx("ld-pop", 0.64 + i * 0.05)}>
-          <Card x={310 + i * 43} y={52} s={34} glyph={g} />
-          <rect x={312 + i * 43} y={92} width={30} height={13} rx={6.5} fill={BLOCK_PURPLE} />
-          <text x={327 + i * 43} y={102} textAnchor="middle" fontSize={8.5} fontWeight="800" fill="#fff">{w}</text>
-        </g>
-      ))}
-      <g style={fx("ld-rise", 0.9)}>
-        <Caption cx={392} y={121} text="millions of them," fs={9} />
-        <Caption cx={392} y={133} text="each with words a person wrote" fs={9} />
-      </g>
-      <g style={fx("ld-rise", 1)}><Caption cx={250} y={186} text="same part as your piles: people chose what it learned from" fs={11.5} /></g>
-    </D>
-  );
-}
-
-/** L3's hook: every AI in their pocket went through the same loop, much
- *  bigger, until the number was good enough. Nobody watched it learn; they
- *  tested it. L3's own loop (blip-loop) drawn small, with the score climbing. */
-function RealWorldScored() {
-  const runs = [{ got: 6, of: 12 }, { got: 9, of: 12 }, { got: 11, of: 12 }];
-  return (
-    <D h={200}>
-      <g style={fx("ld-pop", 0)}>
-        <rect x={30} y={36} width={84} height={120} rx={14} fill="#faf8ff" stroke={CHROME} strokeWidth={3} />
-        <rect x={58} y={42} width={28} height={5} rx={2.5} fill={CHROME} />
-        <rect x={44} y={60} width={44} height={20} rx={10} fill={BLOCK_PURPLE} />
-        <text x={66} y={74} textAnchor="middle" fontSize={11} fontWeight="800" fill="#fff">why?</text>
-        <rect x={40} y={90} width={64} height={38} rx={10} fill="#eee9fa" />
-        {[0, 1, 2].map((i) => (
-          <rect key={i} x={47} y={98 + i * 10} width={i === 2 ? 28 : 50} height={5} rx={2.5} fill={MUTED} />
-        ))}
-        <text x={72} y={172} textAnchor="middle" fontSize={10} fontWeight="800" fill={BLOCK_PURPLE}>the AI in your pocket</text>
-      </g>
-      <Flow d="M 124 96 L 160 96" delay={0.3} tone={BLOCK_PURPLE} />
-      {["TRAIN", "TEST", "READ", "FIX"].map((l, i) => (
-        <g key={l} style={fx("ld-pop", 0.4 + i * 0.08)}>
-          <rect x={172 + i * 54} y={40} width={46} height={30} rx={9} fill="#faf8ff" stroke={i === 3 ? OPEN_GREEN : BLOCK_PURPLE} strokeWidth={2.2} />
-          <text x={195 + i * 54} y={60} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={i === 3 ? OPEN_GREEN : BLOCK_PURPLE}>{l}</text>
-        </g>
-      ))}
-      <Flow d="M 380 80 Q 392 108 285 108 Q 178 108 190 80" delay={0.8} tone={OPEN_GREEN} />
-      <g style={fx("ld-pop", 0.9)}><TagPill cx={285} y={124} label="much bigger, many more times" color={OPEN_GREEN} fs={9.5} /></g>
-      {runs.map((r, i) => (
-        <g key={i} style={fx("ld-rise", 1 + i * 0.12)}>
-          <Score cx={196 + i * 90} y={166} got={r.got} of={r.of} tone={i === 2 ? OPEN_GREEN : INK} />
-        </g>
-      ))}
-      <Flow d="M 226 160 L 250 160" delay={1.1} tone={MUTED} />
-      <Flow d="M 316 160 L 340 160" delay={1.22} tone={MUTED} />
-      <g style={fx("ld-rise", 1.4)}><Caption cx={250} y={192} text="nobody saw it learn · they tested it, same as you" fs={11.5} /></g>
     </D>
   );
 }
@@ -1101,9 +1070,11 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-ruined-ink": RuinedInk,
   "blip-aim-not-sweep": AimNotSweep,
   "blip-subtle-junk": SubtleJunk,
-  // shared across lessons
-  "blip-real-world": RealWorld,
-  "blip-real-world-pictures": RealWorldPictures,
-  "blip-real-world-scored": RealWorldScored,
+  // shared across lessons — the module's promise, one picture, five lightings
+  "blip-same-machine": () => <SameMachine variant="rule" />,
+  "blip-same-machine-chosen": () => <SameMachine variant="chosen" />,
+  "blip-same-machine-scored": () => <SameMachine variant="scored" />,
+  "blip-same-machine-tested-on-whom": () => <SameMachine variant="tested-on-whom" />,
+  "blip-same-machine-poisoned": () => <SameMachine variant="poisoned" />,
   "blip-no-rule-inside": NoRuleInside,
 };

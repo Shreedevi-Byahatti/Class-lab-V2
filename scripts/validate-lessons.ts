@@ -415,6 +415,38 @@ function main(): number {
       }
     }
 
+    // ---- the module's promise is in every lesson (HARD error) ----
+    // "How AI Actually Works" is a claim about the AI a child meets outside
+    // class. Five lessons taught the mechanism on Hatch and mentioned the
+    // chatbot, the picture-maker or the face filter once each, in the last
+    // beat, each under a different drawing, so nothing accumulated and a
+    // child could finish without knowing Hatch is the same kind of machine as
+    // the one on their tablet. Two rules make the bridge a contract L6-L9
+    // inherit: one same-machine picture per lesson (the recurring map, that
+    // lesson's row lit), and one transfer question per big check (asked about
+    // a real AI, not Hatch), so the transfer is tested rather than hoped for.
+    if (slug.startsWith("blip-")) {
+      const tasks = project.tasks as { id: string; theory?: { beats?: Record<string, unknown>[] } }[];
+      const beatsOf = (t: (typeof tasks)[number]) => t.theory?.beats ?? [];
+      const diagramOf = (b: Record<string, unknown>) => String((b.explainer as { diagram?: string } | undefined)?.diagram ?? "");
+      const hasMap = tasks.some((t) => beatsOf(t).some((b) => diagramOf(b).startsWith("blip-same-machine")));
+      const big = tasks.find((t) => t.id === "big-check");
+      const transfer = big ? beatsOf(big).filter((b) => b.transfer === true && Array.isArray(b.options)) : [];
+      const problems: string[] = [];
+      for (const t of tasks) beatsOf(t).forEach((b, i) => { if (b.transfer === true && !Array.isArray(b.options)) problems.push(`transfer: true on a beat that is not a question: ${t.id} beat ${i + 1}`); });
+      if (!hasMap) problems.push("no beat carries a blip-same-machine diagram (the promise: Hatch is the same kind of machine as the chatbot, the photo app and the video feed)");
+      if (!big) problems.push("no big-check step");
+      else if (!transfer.length) problems.push("the big check has no question flagged transfer: true (one must ask about a real AI, not Hatch)");
+      if (problems.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  the same-machine bridge is a contract on every Module 7 lesson:"));
+        for (const x of problems) console.log(`    · ${x}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
     // ---- every beat needs a visual (HARD error) ----
     // A beat with no image / scene / interaction / figure / explainer / recipe
     // and no options is not a plain caption slide: ConceptBeats.tsx:558 falls

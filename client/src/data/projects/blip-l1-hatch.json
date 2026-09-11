@@ -55,6 +55,21 @@
             "caption": "It knows **nothing** yet. Its name is Hatch.",
             "image": "/tiny/blip/blip-asleep.jpg",
             "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
+          },
+          {
+            "type": "concept",
+            "caption": "Every AI you have ever used **started like this**.",
+            "say": "Every AI you have ever used started exactly like this: knowing nothing, then shown examples. The chatbot, the photo app that finds faces, the feed that picks your next video. Hatch is the small one, so you can watch it happen.",
+            "teacherNote": "Name the three machines they use and stop there. This is the module's promise: Hatch is the same kind of machine as the AI on their tablet, small enough to see inside.",
+            "explainer": {
+              "term": "Every AI started like this 📱",
+              "text": "Knowing nothing. Then shown examples. That is how the chatbot, the photo app and the video feed were made.",
+              "points": [
+                "Nobody typed their rules either.",
+                "Hatch is the small one, so you can watch it happen."
+              ],
+              "diagram": "blip-same-machine"
+            }
           }
         ]
       }
@@ -829,30 +844,31 @@
           },
           {
             "type": "question",
-            "caption": "Hatch keeps **missing** cards. First fix?",
+            "transfer": true,
+            "caption": "The **chatbot** you ask questions. Where did its answers come from?",
             "concept": "learning-from-examples",
             "level": "apply",
-            "objective": "Choose feeding more good examples as the first repair.",
+            "objective": "Transfer learning-from-examples from Hatch to a chatbot the child uses.",
             "options": [
               {
-                "label": "Feed more good examples, retrain",
+                "label": "Examples somebody showed it",
                 "correct": true,
-                "feedback": "That is the trainer's move."
+                "feedback": "Same as Hatch. Nobody typed its answers. It was shown a huge pile of them."
               },
               {
-                "label": "Pull TRAIN five times fast",
-                "feedback": "Same cards make the same rule, five pulls change nothing.",
-                "misconception": "thinks repetition without new data improves the model"
+                "label": "Rules somebody typed in",
+                "feedback": "Nobody could type a rule for every question in the world. It was shown examples.",
+                "misconception": "thinks big AIs are programmed with rules"
               },
               {
-                "label": "Tell it to try harder",
-                "feedback": "Hatch has no ears for pep talks, only eyes for examples.",
-                "misconception": "treats the model as a person who can be motivated"
+                "label": "It looks them up in a book",
+                "feedback": "There is no book inside, same as there is no rulebook inside Hatch.",
+                "misconception": "thinks the AI retrieves stored answers"
               }
             ],
-            "reveal": "Hatch only changes when its examples change. Feed better cards, then retrain.",
-            "say": "Hatch keeps missing cards. What is the first fix?",
-            "teacherNote": "The answer about telling it to try harder is the funny one. Let them laugh, then make the point clear: Hatch only changes when its examples change."
+            "reveal": "The chatbot learned the way Hatch did: shown examples, never told a rule.",
+            "say": "The chatbot you ask questions. Where did its answers come from?",
+            "teacherNote": "The first transfer question of the module. If they say rules, point back at Hatch: no rule slot, not in any of them."
           },
           {
             "type": "question",
@@ -984,7 +1000,7 @@
                 "Somebody showed it a LOT of examples.",
                 "Hatch finds the closest card it remembers. Big AIs are built differently and still learn from examples."
               ],
-              "diagram": "blip-real-world"
+              "diagram": "blip-same-machine"
             },
             "say": "You have met this before. The chatbot you ask questions was trained the same way. Nobody typed a rule for what a good answer looks like. Somebody showed it a huge pile of examples.",
             "teacherNote": "Ask what else might be trained instead of programmed. Expect voice assistants and video suggestions. Both are trained, and both learn from examples somebody chose."

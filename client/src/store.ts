@@ -1606,9 +1606,9 @@ export const useStore = create<StoreState>()(
         const found: Record<string, BlipSlots> = {};
         const keep = (id: string, slots: BlipSlots | null | undefined) => {
           if (!slots) return;
-          const { characterSheet, aiStudioDrawings } = slots;
-          if (!characterSheet && !aiStudioDrawings) return;
-          found[id] = { characterSheet, aiStudioDrawings };
+          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses } = slots;
+          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses) return;
+          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses };
         };
 
         if (isStudentSession()) {

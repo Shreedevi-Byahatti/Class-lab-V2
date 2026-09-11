@@ -662,14 +662,21 @@ export function SproutSidebar({
              * every lesson's ledger on this device into the ship-day report:
              * the cards Hatch still gets wrong, most-missed first. */
             const isShipDay = lesson.id === BLIP_LESSON_IDS[BLIP_LESSON_IDS.length - 1];
-            const missPool: { cardId: string; n: number; gotEmoji: string; expEmoji: string }[] = [];
-            for (const [pid, row] of Object.entries(allRows)) {
-              if (!pid.startsWith("blip-")) continue;
-              if (!isShipDay && pid !== lesson.id) continue;
-              for (const [cardId, m] of Object.entries(row.trainerMisses ?? {})) {
-                missPool.push({ cardId, ...m });
+            /* Pooled from this device's rows AND the carry (the sibling rows
+             * loadBlipCarry fetched), because on a shared classroom iPad most
+             * of the module was played somewhere else. Per card the larger
+             * count wins, so a lesson seen both ways is never counted twice. */
+            const byCard: Record<string, { n: number; gotEmoji: string; expEmoji: string }> = {};
+            const pool = (pid: string, misses: Record<string, { n: number; gotEmoji: string; expEmoji: string }> | undefined) => {
+              if (!pid.startsWith("blip-") || !misses) return;
+              if (!isShipDay && pid !== lesson.id) return;
+              for (const [cardId, m] of Object.entries(misses)) {
+                if (!byCard[cardId] || m.n > byCard[cardId].n) byCard[cardId] = m;
               }
-            }
+            };
+            for (const [pid, row] of Object.entries(allRows)) pool(pid, row.trainerMisses);
+            for (const [pid, slots] of Object.entries(carrySlots)) pool(pid, slots?.trainerMisses);
+            const missPool = Object.entries(byCard).map(([cardId, m]) => ({ cardId, ...m }));
             missPool.sort((a, b) => b.n - a.n);
             const missCardPixels = (cardId: string) => {
               for (const pack of Object.values(PACKS)) {

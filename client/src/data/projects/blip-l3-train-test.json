@@ -916,30 +916,31 @@
           },
           {
             "type": "question",
-            "caption": "Why does the score go **up** when you feed the weak kind?",
-            "say": "Why does it go up?",
-            "concept": "training-data",
-            "level": "reason",
-            "objective": "Explain the causal link between the examples fed and the behaviour seen.",
+            "transfer": true,
+            "caption": "The filter that finds your **face**. How did anyone know it works?",
+            "say": "The filter that finds your face. How did anyone know it works?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Transfer the honest test to an AI in the child's pocket.",
             "options": [
               {
-                "label": "It now has closer examples to match against",
+                "label": "They tested it on faces it had never seen",
                 "correct": true,
-                "feedback": "Yes. More of the right memories to compare with."
+                "feedback": "Same as your tray. Cards it never learned from, scored."
               },
               {
-                "label": "It tries harder when it has more cards",
-                "feedback": "It does not try. It matches.",
-                "misconception": "gives the machine effort and intention"
+                "label": "It said it was sure",
+                "feedback": "Sure is not the same as right. Only a test shows right.",
+                "misconception": "trusts confidence as proof"
               },
               {
-                "label": "The tray gets easier",
-                "feedback": "The tray never changes.",
-                "misconception": "attributes the change to the test"
+                "label": "It was trained on lots of faces",
+                "feedback": "Training tells you nothing on its own. Only the test does.",
+                "misconception": "confuses training with testing"
               }
             ],
-            "reveal": "The score moved because the memories moved. Nothing else can move it.",
-            "teacherNote": "This is Lesson 2's idea, asked in Lesson 3's words. Keep bringing them back to matching, never trying."
+            "reveal": "Nobody could see it learning either. They tested it on new faces, same as your tray.",
+            "teacherNote": "This replaces a question that repeated Lesson 2. Watch for children who pick trained on lots of faces: that is the memoriser trap Lesson 4 opens."
           }
         ]
       }
@@ -986,7 +987,7 @@
                 "Somebody ran a loop like this one, much bigger, until it was good enough.",
                 "Nobody could see it learning either. They tested it, same as you."
               ],
-              "diagram": "blip-real-world-scored"
+              "diagram": "blip-same-machine-scored"
             }
           }
         ]
