@@ -180,18 +180,53 @@ function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Array; si
 /** The Blip: a friendly bot head whose projector eyes show what it thinks.
  *  `happy` is the completion reaction — on this board the creature reacting IS
  *  the celebration, which is why the step needs no full-screen splash. */
-function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean }) {
+function BlipFace({ verdict, classes, trained, thinking, happy, ingest }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean; ingest?: Float32Array[] | null }) {
   const guess = verdict ? classes.find((c) => c.id === verdict.classId) : null;
   const eye = happy ? "^" : !trained ? "…" : thinking ? "◌" : guess?.emoji ?? "?";
+  /* THE GULP: while training, the eyes strobe through the cards being
+     swallowed — learning is visibly made OF the examples */
+  const [strobe, setStrobe] = useState(0);
+  useEffect(() => {
+    if (!ingest?.length) return;
+    const t = window.setInterval(() => setStrobe((n) => n + 1), 90);
+    return () => window.clearInterval(t);
+  }, [ingest]);
+  const gulping = !!ingest?.length;
+  const strobePx = gulping ? ingest![strobe % ingest!.length] : null;
   return (
     <div
       className="flex flex-col items-center"
-      style={happy ? { animation: "blip-cheer 620ms ease-in-out 2" } : undefined}
-      aria-label={happy ? `${HATCH_NAME} is happy` : trained ? `${HATCH_NAME} guesses ${guess?.label ?? "nothing yet"}` : `${HATCH_NAME} is untrained`}
+      style={{ position: "relative", ...(happy ? { animation: "blip-cheer 620ms ease-in-out 2" } : {}) }}
+      aria-label={gulping ? `${HATCH_NAME} is learning the cards` : happy ? `${HATCH_NAME} is happy` : trained ? `${HATCH_NAME} guesses ${guess?.label ?? "nothing yet"}` : `${HATCH_NAME} is untrained`}
     >
-      <style>{"@keyframes blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(-3px)}}"}</style>
+      <style>{`
+@keyframes blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(-3px)}}
+@keyframes blip-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes blip-blink{0%,93%,100%{opacity:0}95%,97%{opacity:1}}
+@keyframes blip-gulp{0%{transform:translate(var(--gx),var(--gy)) scale(1);opacity:.95}70%{opacity:.9}100%{transform:translate(0,6px) scale(.12);opacity:0}}
+@keyframes blip-antenna{0%,100%{opacity:.55}50%{opacity:1}}
+`}</style>
+      {/* flying cards, spiralling into the head */}
+      {gulping && (
+        <div aria-hidden style={{ position: "absolute", left: "50%", top: 56, width: 0, height: 0, zIndex: 5 }}>
+          {ingest!.slice(0, 12).map((px, i) => {
+            const a = (i / Math.min(12, ingest!.length)) * Math.PI * 2;
+            const r = 96 + (i % 3) * 22;
+            return (
+              <div key={i} style={{
+                position: "absolute", left: -17, top: -17,
+                ["--gx" as string]: `${Math.round(Math.cos(a) * r)}px`,
+                ["--gy" as string]: `${Math.round(Math.sin(a) * r * 0.7)}px`,
+                animation: `blip-gulp 560ms ease-in ${i * 95}ms both`,
+              }}>
+                <PixelThumb pixels={px} size={34} alt="" />
+              </div>
+            );
+          })}
+        </div>
+      )}
       <div style={{ width: 6, height: 14, background: "#b9aede", borderRadius: 3 }} />
-      <div style={{ width: 14, height: 14, background: "#8839ef", borderRadius: 999, marginTop: -4, boxShadow: trained ? "0 0 10px rgba(136,57,239,0.55)" : "none" }} />
+      <div style={{ width: 14, height: 14, background: "#8839ef", borderRadius: 999, marginTop: -4, boxShadow: trained ? "0 0 10px rgba(136,57,239,0.55)" : "none", animation: gulping ? "blip-antenna 300ms ease-in-out infinite" : "blip-antenna 3.2s ease-in-out infinite" }} />
       <div
         style={{
           width: 132,
@@ -205,29 +240,39 @@ function BlipFace({ verdict, classes, trained, thinking, happy }: { verdict: Ver
           gap: 12,
           marginTop: 2,
           boxShadow: "0 8px 20px -8px rgba(74,67,112,0.6)",
+          transformOrigin: "bottom center",
+          animation: happy || gulping ? undefined : "blip-breathe 3.4s ease-in-out infinite",
         }}
       >
         {[0, 1].map((i) => (
           <div
             key={i}
             style={{
+              position: "relative",
               width: 42,
               height: 42,
               borderRadius: 999,
-              background: happy ? "#fff6d8" : trained ? "#fffdf2" : "#2d2a45",
-              border: `3px solid ${happy ? "#e8b93a" : "#38324f"}`,
+              overflow: "hidden",
+              background: gulping ? "#efe9ff" : happy ? "#fff6d8" : trained ? "#fffdf2" : "#2d2a45",
+              border: `3px solid ${happy ? "#e8b93a" : gulping ? "#8839ef" : "#38324f"}`,
               display: "grid",
               placeItems: "center",
               fontSize: 20,
               color: "#38324f",
-              boxShadow: happy
-                ? "0 0 22px rgba(232,185,58,0.85)"
-                : trained ? "0 0 14px rgba(255,235,170,0.8)" : "inset 0 2px 6px rgba(0,0,0,0.5)",
+              boxShadow: gulping
+                ? "0 0 18px rgba(136,57,239,0.8)"
+                : happy
+                  ? "0 0 22px rgba(232,185,58,0.85)"
+                  : trained ? "0 0 14px rgba(255,235,170,0.8)" : "inset 0 2px 6px rgba(0,0,0,0.5)",
               transition: "background 240ms ease",
             }}
             aria-hidden
           >
-            {eye}
+            {strobePx ? <PixelThumb pixels={strobePx} size={34} alt="" /> : eye}
+            {/* an idle blink keeps the machine alive between taps */}
+            {trained && !thinking && !happy && !gulping && (
+              <div style={{ position: "absolute", inset: 0, background: "#5c5482", animation: `blip-blink ${4.4 + i * 0.3}s linear infinite` }} />
+            )}
           </div>
         ))}
       </div>
@@ -298,6 +343,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const trained = trainedCount > 0;
   const dirty = examples.length !== trainedCount;
   const [training, setTraining] = useState(false);
+  /** the cards mid-gulp (train animation); null when not training */
+  const [ingest, setIngest] = useState<Float32Array[] | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [lastInput, setLastInput] = useState<Float32Array | null>(null);
   const [trayResults, setTrayResults] = useState<TrayResult[] | null>(null);
@@ -457,12 +504,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
     setTraining(true);
     setNote(null);
     playLaunchSfx();
+    /* THE GULP: training is the module's title event, so it is an EVENT —
+       the fed cards visibly fly into the head while the eyes strobe through
+       them. A shuffled sample, so every pull looks alive. */
+    const sample = [...examples].sort((a, b) => (a.id < b.id ? -1 : 1)).filter((_, i, xs) => i % Math.max(1, Math.floor(xs.length / 12)) === 0).slice(0, 12);
+    setIngest(sample.map((e) => e.pixels));
     window.setTimeout(() => {
+      setIngest(null);
       setTraining(false);
       setTrainedCount(examples.length);
       setVerdict(null);
       setTrayResults(null);
-    }, 700);
+    }, 1700);
   };
 
   const showBlip = () => {
@@ -743,7 +796,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
         </div>
         {beltDone && allOk ? (
           <div style={{ width: "min(560px, 92%)" }}>
-            <SuccessStrip line={`Shift done. ${name} got ${beltModelRight} of ${beltCards.length} right, and you called all ${beltScore} correctly.`} onAdvance={onAdvance} stars={stars} />
+            <SuccessStrip line={`Shift done. ${name} got ${beltModelRight} of ${beltCards.length} right, and you called all ${beltScore} correctly.`} onAdvance={onAdvance} stars={stars}
+              celebrate={stars === 3 || beltScore === beltCards.length} />
           </div>
         ) : beltDone ? (
           /* The belt ran to the end and came up short of `roundMin`. Printing
@@ -945,20 +999,29 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
               stacked under the face; laid out as a strip the Blip, the state
               and the one action the child needs read in a single line. */}
           <div className="rounded-2xl p-3 flex items-center gap-3 flex-wrap" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
-            <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} />
+            <BlipFace verdict={verdict} classes={classes} trained={trained} thinking={training || runningTray} happy={allOk} ingest={ingest} />
             <div className="flex flex-col gap-1" style={{ flex: "1 1 160px", minWidth: 150 }}>
-              <div className="text-[13.5px] font-bold" style={{ color: trained ? "#6f688c" : "#8839ef", lineHeight: 1.4 }}>
-                {crateLocked
-                  ? `Pull TRAIN, then run the tray. See what ONE card can do.`
-                  : !trained
-                    ? hasCrate
-                      ? `${name} knows NOTHING yet. Feed it, then pull TRAIN.`
-                      : `${name} knows NOTHING yet. Pull TRAIN to teach it.`
-                    : dirty
-                      ? "New examples in the buckets. Pull TRAIN again."
-                      : `${name} is trained and ready.`}
+              {/* ONE voice: Hatch speaks its own state (the candy-customer
+                  pattern) instead of a status strip narrating from nowhere */}
+              <div style={{ position: "relative", background: "#fff", border: "2px solid #ddd4f0", borderRadius: 14, padding: "8px 12px" }}>
+                <div aria-hidden style={{ position: "absolute", left: -7, top: 16, width: 12, height: 12, background: "#fff", borderLeft: "2px solid #ddd4f0", borderBottom: "2px solid #ddd4f0", transform: "rotate(45deg)" }} />
+                <div className="text-[13.5px] font-bold" style={{ color: trained ? "#6f688c" : "#8839ef", lineHeight: 1.4 }}>
+                  {ingest
+                    ? "Learning your cards…"
+                    : crateLocked
+                      ? `Pull TRAIN, then run the tray. See what ONE card can do.`
+                      : !trained
+                        ? hasCrate
+                          ? `I know NOTHING yet. Feed me, then pull TRAIN.`
+                          : `I know NOTHING yet. Pull TRAIN to teach me.`
+                        : dirty
+                          ? "New cards in my buckets. Pull TRAIN again."
+                          : allOk
+                            ? "That was a good shift, Trainer."
+                            : "I am trained and ready."}
+                </div>
+                {note && <div className="text-[12px] font-bold" style={{ color: "#b45309", marginTop: 3 }}>{note}</div>}
               </div>
-              {note && <div className="text-[12px] font-bold" style={{ color: "#b45309" }}>{note}</div>}
               {/* The module's spine, small and secondary — it says where you are
                   in the cycle, not what this step wants. The task strip above
                   carries the job. */}
@@ -990,7 +1053,17 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
               </div>
             </div>
           {/* The projection, thrown on the wall right beside the Blip that makes it. */}
-          <div className="rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ flex: "2 1 300px", minWidth: 260, background: "linear-gradient(180deg,#2c2350,#211a3c)", border: "1.5px solid #4a3f77", boxShadow: "inset 0 0 26px rgba(136,57,239,.35)" }}>
+          <div className="rounded-2xl p-2.5 flex flex-col gap-1.5" style={{ position: "relative", overflow: "hidden", flex: "2 1 300px", minWidth: 260, background: "linear-gradient(180deg,#2c2350,#211a3c)", border: "1.5px solid #4a3f77", boxShadow: "inset 0 0 26px rgba(136,57,239,.35)" }}>
+            <style>{`
+@keyframes wall-flash{0%{opacity:0}18%{opacity:.55}100%{opacity:0}}
+@keyframes wall-scan{0%{transform:translateY(-30px)}100%{transform:translateY(140px)}}
+`}</style>
+            {/* a slow scanline keeps the wall alive; a one-shot flash marks
+                the moment a gulp becomes a trained model */}
+            <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: 26, background: "linear-gradient(180deg, transparent, rgba(165,107,255,.14), transparent)", animation: "wall-scan 7.5s linear infinite" }} />
+            {trainedCount > 0 && trainedCount !== Number.MAX_SAFE_INTEGER && (
+              <div key={trainedCount} aria-hidden style={{ position: "absolute", inset: 0, background: "radial-gradient(80% 80% at 50% 50%, rgba(255,209,102,.5), transparent 70%)", animation: "wall-flash 750ms ease-out both", pointerEvents: "none" }} />
+            )}
             <div className="flex items-center justify-between">
               {/* Not "thinks". Five lessons argue that it does not think, it
                   matches the closest card it remembers, and this panel draws
@@ -1335,7 +1408,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
             </div>
           )}
 
-          {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} />}
+          {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge}
+            celebrate={stars === 3 || (!!tray && trayBest === tray.cards.length)} />}
         </div>
       </div>
 
@@ -1348,13 +1422,35 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
  *  verdicts, confidence bars, score) stays fully readable behind nothing at
  *  all, and this strip both congratulates and carries them forward. The rail's
  *  CTA is the same action in the place every other lesson puts it. */
-function SuccessStrip({ line, onAdvance, stars = 3, nudge }: { line: string; onAdvance?: () => void; stars?: number; nudge?: string }) {
+function SuccessStrip({ line, onAdvance, stars = 3, nudge, celebrate }: { line: string; onAdvance?: () => void; stars?: number; nudge?: string; celebrate?: boolean }) {
+  const CONF = ["#8839ef", "#FF2D87", "#ffd166", "#22c55e", "#5b8def"];
   return (
     <div
       className="rounded-xl px-3 py-2.5 flex items-center gap-3 flex-wrap"
-      style={{ background: "#eefaf0", border: "1.5px solid #b7e0c0", animation: "trainer-rise 220ms ease both" }}
+      style={{
+        position: "relative",
+        background: "#eefaf0",
+        border: `1.5px solid ${celebrate ? "#e8b93a" : "#b7e0c0"}`,
+        boxShadow: celebrate ? "0 0 0 3px rgba(232,185,58,0.35), 0 6px 18px -6px rgba(232,185,58,0.5)" : undefined,
+        animation: "trainer-rise 220ms ease both",
+      }}
     >
-      <style>{"@keyframes trainer-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}"}</style>
+      <style>{`
+@keyframes trainer-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes trainer-conf{0%{transform:translateY(-6px) rotate(0deg);opacity:1}100%{transform:translateY(120px) rotate(320deg);opacity:0}}
+`}</style>
+      {celebrate && (
+        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: 0, pointerEvents: "none" }}>
+          {Array.from({ length: 18 }, (_, i) => (
+            <span key={i} style={{
+              position: "absolute", left: `${4 + ((i * 5.4) % 92)}%`, top: -4,
+              width: 7 + (i % 3) * 3, height: 10 + ((i * 2) % 3) * 3,
+              background: CONF[i % CONF.length], borderRadius: 2,
+              animation: `trainer-conf ${0.9 + (i % 5) * 0.18}s ease-in ${(i % 7) * 0.06}s both`,
+            }} />
+          ))}
+        </div>
+      )}
       <span className="flex items-center gap-0.5" aria-label={`${stars} of 3 stars`}>
         {[0, 1, 2].map((i) => (
           <span key={i} style={{ fontSize: 17, filter: i < stars ? "none" : "grayscale(1)", opacity: i < stars ? 1 : 0.35 }}>⭐</span>
