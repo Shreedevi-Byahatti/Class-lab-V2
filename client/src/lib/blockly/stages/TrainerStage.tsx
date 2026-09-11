@@ -88,6 +88,11 @@ export type TrainerGates = {
 };
 export type TrainerConfig = {
   mode?: "train" | "game";
+  /** A guided, one-card-at-a-time sorting turn. The child chooses the label;
+   *  the pack card's class remains the engine's ground truth. */
+  mission?: "collect";
+  /** The one class this collecting turn is building. Required by `collect`. */
+  collectionClass?: string;
   classes: TrainerClass[];
   /** pack whose cards sit in the crate strip for the child to feed in */
   crate?: string;
@@ -391,6 +396,9 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const [runningTray, setRunningTray] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  /** Collection feedback belongs beside the card a child just labelled, not
+   *  in Hatch's speech bubble half a screen away. */
+  const [collectionNote, setCollectionNote] = useState<string | null>(null);
   /** The read-the-wall correction. Separate from `note` on purpose: `note`
    *  renders up in the machine strip, ~700px away from the tray a child has
    *  just tapped, at 12px, and the panel they were looking at did not change
@@ -419,6 +427,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const crateLeft = (crate?.cards ?? []).filter((c) => !examples.some((e) => e.id === c.id));
   const drawnBy = (cid: string) => examples.filter((e) => e.classId === cid && e.source === "draw").length;
   const countBy = (cid: string) => examples.filter((e) => e.classId === cid).length;
+  // L2's Label Lab is a sorting turn, not a 30-card vending machine. Only
+  // reveal the one kind of card this step asks a child to build, and stop at
+  // the gate's exact count. The buttons below make the child's label choice;
+  // `feedCard` records that card under its real pack class for the ML engine.
+  const collectionClass = config.mission === "collect" ? config.collectionClass : undefined;
+  const collectionTarget = collectionClass ? classes.find((c) => c.id === collectionClass) : undefined;
+  const collectionNeeded = collectionTarget
+    ? Math.max(0, (gates.minPerClass ?? 0) - countBy(collectionTarget.id))
+    : 0;
+  const collectionCards = collectionTarget
+    ? crateLeft.filter((card) => card.classId === collectionTarget.id).slice(0, collectionNeeded)
+    : [];
 
   /* drawing canvas */
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -502,6 +522,17 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
       noteFirstAddition();
       return [...xs, packExample(card)];
     });
+  };
+
+  const labelCollectionCard = (labelId: string) => {
+    const card = collectionCards[0];
+    if (!card || feedLocked) return;
+    if (labelId !== card.classId) {
+      setCollectionNote("Not that bucket. Compare the card's shape with the bucket names, then try again.");
+      return;
+    }
+    feedCard(card.id);
+    setCollectionNote(`Yes! That belongs in ${collectionTarget?.emoji} ${collectionTarget?.label}.`);
   };
 
   const removeExample = (id: string) => {
@@ -654,7 +685,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // escape hatch matters: if the child empties the buckets they can no longer
   // train or test, so the crate re-opens rather than trapping them.
   const crateLocked = !!gates.requireFailFirst && trayHistory.length === 0 && examples.length > 0;
-  const hasCrate = !!crate && crateLeft.length > 0;
+  const hasCrate = !!crate && (collectionTarget ? collectionCards.length > 0 : crateLeft.length > 0);
   const carriedCount = config.carryDrawings ? (config.carriedDrawings?.length ?? 0) : 0;
   // beforeAfter needs a tray run BEFORE the first drawing, and that gate reads
   // history — so a child who draws first could never satisfy it. Shut the
@@ -1068,6 +1099,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   // that is not there.
                   gates.drawnPerClass
                     ? { n: 1, label: "Draw your own, add them", on: classes.some((c) => drawnBy(c.id) < (gates.drawnPerClass ?? 0)) }
+                    : collectionTarget
+                      ? { n: 1, label: `Label ${collectionTarget.label}`, on: !feedLocked && collectionCards.length > 0 }
                     : hasCrate
                       ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
                       : { n: 1, label: "Examples already in the buckets", on: false },
@@ -1153,6 +1186,68 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
           "linear-gradient(180deg,#7d5636 0%,#63452a 5%,#4a3220 100%)",
         boxShadow: "inset 0 3px 0 rgba(255,222,176,.38), inset 0 14px 26px -14px rgba(0,0,0,.8), 0 22px 34px -12px rgba(0,0,0,.75)",
       }}>
+
+        {/* L2 · LABEL LAB. The old full crate asked a child to find the eight
+            right cards among thirty and then silently used the authored label.
+            This panel puts the learning action first: look at ONE card, say
+            which bucket it belongs in, then see the pile grow. */}
+        {collectionTarget && (
+          <section
+            aria-label="Label the next card"
+            className="rounded-2xl p-3 flex items-center gap-3 flex-wrap"
+            style={{
+              flexBasis: "100%",
+              background: "linear-gradient(135deg,#fff9ea,#fdf1e0)",
+              border: "2px solid #e8bb6d",
+              boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.9)",
+            }}
+          >
+            <div className="flex flex-col gap-0.5" style={{ minWidth: 138 }}>
+              <span className="text-[13px] font-black" style={{ color: "#7c4a08" }}>🏷️ LABEL LAB</span>
+              <span className="text-[12px] font-bold" style={{ color: "#95631d" }}>
+                {collectionCards.length
+                  ? `${collectionNeeded} card${collectionNeeded === 1 ? "" : "s"} left for ${collectionTarget.label}`
+                  : `${gates.minPerClass ?? 0} ${collectionTarget.label} are ready.`}
+              </span>
+            </div>
+            {collectionCards[0] ? (
+              <>
+                <div className="rounded-2xl p-2" style={{ background: "#fff", border: "2px solid #f2d39a", lineHeight: 0 }}>
+                  <PixelThumb pixels={rasterize(collectionCards[0].doodle)} size={72} ring="#e8bb6d" alt="The next sticker card from the drop" />
+                </div>
+                <div className="flex flex-col gap-1.5" style={{ flex: "1 1 320px" }}>
+                  <span className="text-[14px] font-extrabold" style={{ color: "#4d3518" }}>Which bucket does this sticker belong in?</span>
+                  <div className="flex gap-2 flex-wrap" role="group" aria-label="Choose a label for this card">
+                    {classes.map((c, ci) => {
+                      const colour = classInk(ci);
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => labelCollectionCard(c.id)}
+                          disabled={feedLocked}
+                          aria-label={`Label as ${c.label}`}
+                          className="press-bounce rounded-xl text-[14px] font-black"
+                          style={{ minHeight: 48, padding: "10px 16px", background: colour.tint, color: colour.ink, border: `2px solid ${colour.edge}`, opacity: feedLocked ? 0.45 : 1 }}
+                        >{c.emoji} {c.label}</button>
+                      );
+                    })}
+                  </div>
+                  {collectionNote && (
+                    <span role="status" className="text-[12.5px] font-bold" style={{ color: collectionNote.startsWith("Yes!") ? "#1c7c3c" : "#b45309" }}>
+                      {collectionNote}
+                    </span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 text-[14px] font-extrabold" style={{ color: "#1c7c3c" }}>
+                <span aria-hidden style={{ fontSize: 25 }}>✓</span>
+                The bucket has what it needs. Pull TRAIN and test Hatch.
+              </div>
+            )}
+          </section>
+        )}
 
         {/* ── LEFT · WHAT IT HAS EATEN — buckets, the crate, the pad. Every
                 input the child has lives in one column. ───────────────── */}
@@ -1432,7 +1527,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
             column it stacked the page twice as tall as the tray while the
             right half of the bench sat bare; as a floor crate it fills the
             room and keeps the feeding loop one glance away from the bins. */}
-        {crate && crateLeft.length > 0 && (
+        {!collectionTarget && crate && crateLeft.length > 0 && (
             <div className="rounded-2xl p-2.5" style={{ flexBasis: "100%",
               background:
                 "repeating-linear-gradient(0deg, rgba(0,0,0,.11) 0px, rgba(0,0,0,.11) 2px, transparent 2px, transparent 24px)," +

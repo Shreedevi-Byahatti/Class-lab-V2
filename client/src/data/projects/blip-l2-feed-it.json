@@ -173,6 +173,8 @@
           }
         ],
         "crate": "blip-l2-crate",
+        "mission": "collect",
+        "collectionClass": "rocket",
         "tray": "blip-l2-tray",
         "k": 1,
         "allowDraw": false,
@@ -276,6 +278,8 @@
           }
         ],
         "crate": "blip-l2-crate",
+        "mission": "collect",
+        "collectionClass": "robot",
         "seedCards": [
           "l2-rocket-1",
           "l2-rocket-2",
@@ -380,6 +384,8 @@
           }
         ],
         "crate": "blip-l2-crate",
+        "mission": "collect",
+        "collectionClass": "donut",
         "seedCards": [
           "l2-rocket-1",
           "l2-rocket-2",

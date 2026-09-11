@@ -175,6 +175,38 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   return { right: s.right, total: s.total, crossed: s.perCard.filter((c) => c.expected === from && c.got === to).length };
 }
 
+// L2 is no longer a 30-card crate to tap. Its first three benches are a
+// child-sized label decision: one card at a time, three named buckets, and
+// only the eight cards each step actually needs. Keep that authored contract
+// close to the engine proof so a future edit cannot silently turn Label Lab
+// back into a tapping chore.
+{
+  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l2-feed-it.json", import.meta.url), "utf8")) as {
+    tasks: { id: string; stageConfig?: { crate?: string; seedCards?: string[]; mission?: string; collectionClass?: string; gates?: { minPerClass?: number } } }[];
+  };
+  const wanted = [
+    ["rocket-bucket", "rocket"],
+    ["robot-bucket", "robot"],
+    ["donut-bucket", "donut"],
+  ] as const;
+  for (const [stepId, classId] of wanted) {
+    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
+    const available = step?.crate ? PACKS[step.crate]?.cards.filter((card) => card.classId === classId) ?? [] : [];
+    const alreadyThere = step?.seedCards?.filter((id) => id.startsWith(`l2-${classId}-`)).length ?? 0;
+    const needed = Math.max(0, (step?.gates?.minPerClass ?? 0) - alreadyThere);
+    check(
+      `L2 ${stepId} is a real label decision`,
+      step?.mission === "collect" && step.collectionClass === classId,
+      `mission ${step?.mission ?? "missing"}, target ${step?.collectionClass ?? "missing"}`,
+    );
+    check(
+      `L2 ${stepId} queue has exactly its needed cards`,
+      needed === 8 && available.length >= needed,
+      `${needed} needed from ${available.length} available ${classId} cards`,
+    );
+  }
+}
+
 // The designed pair. rocket vs robot must be the confusable one and donut the
 // easy win — L6's bias lesson and L8's confusion grid both rest on it.
 {

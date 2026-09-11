@@ -27,6 +27,9 @@ const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
 const LESSONS = process.env.LESSON ? [process.env.LESSON] : ALL;
+// STEP=rocket-bucket narrows a lesson to one bench while authoring a focused
+// interaction. The lesson sweep remains the release check.
+const STEP = process.env.STEP || null;
 const proj = (id) => JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
 // Where the planted cards sit. Derived from packs.ts at run time rather than
 // read from a checked-in file, so it can never drift from the real packs.
@@ -42,6 +45,7 @@ const browser = await chromium.launch({ executablePath: EXEC, headless: true });
 for (const lessonId of LESSONS) {
   for (const task of proj(lessonId).tasks) {
     if (task.stageType !== "trainer") continue;
+    if (STEP && task.id !== STEP) continue;
     const sc = task.stageConfig, g = sc.gates ?? {}, classes = sc.classes.map((c) => c.label);
     const p = await browser.newPage({ viewport: { width: 1440, height: 980 } });
     const errs = [];
@@ -71,6 +75,16 @@ for (const lessonId of LESSONS) {
       };
       const tray = async () => { const b = p.getByText(/Run the tray →/).first(); if (await b.count()) { await b.click({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(430 * 14 + 900); } };
       const feedAll = async () => { let n = 0;
+        if (sc.mission === "collect") {
+          const target = sc.classes.find((c) => c.id === sc.collectionClass);
+          if (!target) return n;
+          const choice = p.getByRole("button", { name: `Label as ${target.label}` });
+          for (; (await choice.count()) > 0 && !(await choice.first().isDisabled().catch(() => true)) && n < 20; n++) {
+            await choice.first().click({ timeout: 4000 }).catch(() => {});
+            await p.waitForTimeout(80);
+          }
+          return n;
+        }
         for (let c = await p.locator('button[aria-label="feed card"]:not([disabled])').count(); c > 0 && n < 60;
              c = await p.locator('button[aria-label="feed card"]:not([disabled])').count()) {
           await p.locator('button[aria-label="feed card"]:not([disabled])').first().click({ timeout: 4000 }).catch(() => {});

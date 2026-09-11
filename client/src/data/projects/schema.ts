@@ -930,6 +930,10 @@ const ProbabilityConfig = z
 const TrainerConfig = z
   .object({
     mode: z.enum(["train", "game"]).optional(),
+    /** A guided, one-card-at-a-time label choice. The class is the pack's
+     *  ground truth; this simply chooses which collection turn to render. */
+    mission: z.literal("collect").optional(),
+    collectionClass: z.string().min(1).optional(),
     /** 2-4 named classes; the class ids are the label vocabulary. */
     classes: z.array(z.object({
       id: z.string().min(1),
@@ -1028,6 +1032,21 @@ const TrainerConfig = z
     }
     if (c.gates?.trayMin && !c.tray) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "trayMin gate needs a tray pack", path: ["tray"] });
+    }
+    if (c.mission === "collect") {
+      if (!c.crate) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a crate pack", path: ["crate"] });
+      }
+      if (!c.collectionClass) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a collectionClass", path: ["collectionClass"] });
+      } else if (!c.classes.some((klass) => klass.id === c.collectionClass)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collectionClass must name one of this step's classes", path: ["collectionClass"] });
+      }
+      if (!c.gates?.minPerClass) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a minPerClass gate", path: ["gates", "minPerClass"] });
+      }
+    } else if (c.collectionClass) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collectionClass only applies to a collect mission", path: ["collectionClass"] });
     }
     if (c.gates?.finishRound && c.mode !== "game") {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "finishRound gate is game-mode only", path: ["gates"] });
