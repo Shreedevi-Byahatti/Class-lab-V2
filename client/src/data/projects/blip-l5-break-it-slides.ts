@@ -21,6 +21,7 @@ export const BLIP_L5_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/blip/slopworks.jpg",
     caption: "Across town: SlopWorks.",
     sub: "A million cards a day. Every one the same.",
     narration: "It does not hack. It floods. Last night some of its cards got into your crates.",
