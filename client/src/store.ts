@@ -119,6 +119,11 @@ export type ProjectStateLocal = {
   /** Best tray score per trainer step (Module 7): the rail's score ladder.
    *  Rides in the project blob like the drawings above. */
   trainerBest?: Record<string, number>;
+  /** Where it went wrong, per tray card (Module 7): how often this card was
+   *  misread, and what it was misread AS (emoji resolved at record time, so
+   *  the rail never needs a cross-lesson class registry). Feeds the take-home
+   *  card and the ship-day confusion report. */
+  trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -326,6 +331,8 @@ export type StoreState = {
   /** Keep one doodle the child drew and labelled on the AI Studio bench. */
   addAiStudioDrawing(projectId: string, classId: string, b64: string): void;
   noteTrainerScore(projectId: string, taskId: string, right: number): void;
+  /** Count a misread tray card (Module 7), keeping what it was misread as. */
+  noteTrayMisses(projectId: string, misses: { cardId: string; gotEmoji: string; expEmoji: string }[]): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -1045,6 +1052,17 @@ export const useStore = create<StoreState>()(
               [projectId]: { ...p, notesPerTask: { ...(p.notesPerTask ?? {}), [taskId]: notes } },
             },
           };
+        }),
+
+      noteTrayMisses: (projectId, misses) =>
+        set((s) => {
+          if (!misses.length) return {};
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const next = { ...(p.trainerMisses ?? {}) };
+          for (const m of misses) {
+            next[m.cardId] = { n: (next[m.cardId]?.n ?? 0) + 1, gotEmoji: m.gotEmoji, expEmoji: m.expEmoji };
+          }
+          return { projects: { ...s.projects, [projectId]: { ...p, trainerMisses: next } } };
         }),
 
       noteTrainerScore: (projectId, taskId, right) =>

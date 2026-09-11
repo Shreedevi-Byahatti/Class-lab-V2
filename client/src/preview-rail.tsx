@@ -12,6 +12,7 @@ import { useStore } from "@/store";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import pizza from "@/data/projects/pizza-fractions.json";
 import blipL2 from "@/data/projects/blip-l2-feed-it.json";
+import blipL5 from "@/data/projects/blip-l5-break-it.json";
 import { getPack } from "@/lib/trainer/packs";
 import { rasterize } from "@/lib/trainer/raster";
 import { packPixels } from "@/lib/blockly/stages/TrainerStage";
@@ -70,6 +71,12 @@ useStore.setState((s: any) => ({
         ...cardFor("blip-l2-crate", "donut", 2),
       ],
       trainerBest: { "rocket-bucket": 9, "robot-bucket": 7, "donut-bucket": 9, "tricky-ones": 5 },
+      trainerMisses: { "l2tray-robot-2": { n: 3, gotEmoji: "🚀", expEmoji: "🤖" } },
+    },
+    "blip-l5-break-it": {
+      ...baseEntry("blip-l5-break-it", "poison-it", [], []),
+      trainerBest: { "poison-it": 6 },
+      trainerMisses: { "l5tray-rocket-2": { n: 2, gotEmoji: "🤖", expEmoji: "🚀" } },
     },
     "blip-l1-hatch": {
       ...baseEntry("blip-l1-hatch", "first-shift", [], []),
@@ -77,6 +84,7 @@ useStore.setState((s: any) => ({
         ...cardFor("blip-l1-crate", "star", 2),
         ...cardFor("blip-l1-crate", "heart", 2),
       ],
+      trainerMisses: { "tray-heart-3": { n: 1, gotEmoji: "⭐", expEmoji: "❤️" } },
     },
   },
 }));
@@ -110,6 +118,7 @@ function App() {
       <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
         <Rail lesson={doneLesson} title="order-the-family · DONE (completed)" />
         <Rail lesson={blipLesson} title="blip-l2 · HATCH'S MIND (3 jobs won, 7 own cards, +4 carried)" />
+        <Rail lesson={blipL5 as any} title="blip-l5 · SHIP DAY (the confusion report pools every lesson)" />
       </div>
     </div>
   );

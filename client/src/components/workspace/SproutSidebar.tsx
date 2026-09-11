@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 import { BlipFace, PixelThumb, unpackPixels } from "@/lib/blockly/stages/TrainerStage";
-import { getPack } from "@/lib/trainer/packs";
+import { getPack, PACKS } from "@/lib/trainer/packs";
+import { rasterize } from "@/lib/trainer/raster";
+import { BLIP_LESSON_IDS } from "@/lib/blipCarry";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -653,6 +655,61 @@ export function SproutSidebar({
               return { id: t.id, title: t.title, size, best: ps?.trainerBest?.[t.id] ?? null };
             }).filter((r) => r.size !== null);
             const badge = (lesson as { badge?: string }).badge ?? "The Eye";
+            /* THE TAKE-HOME CARD -> THE CONFUSION REPORT. Every tray run logs
+             * which cards were misread and what they were misread AS
+             * (store.trainerMisses, written by the bench). Mid-module the card
+             * shows THIS lesson's hardest card; on the last lesson it pools
+             * every lesson's ledger on this device into the ship-day report:
+             * the cards Hatch still gets wrong, most-missed first. */
+            const isShipDay = lesson.id === BLIP_LESSON_IDS[BLIP_LESSON_IDS.length - 1];
+            const missPool: { cardId: string; n: number; gotEmoji: string; expEmoji: string }[] = [];
+            for (const [pid, row] of Object.entries(allRows)) {
+              if (!pid.startsWith("blip-")) continue;
+              if (!isShipDay && pid !== lesson.id) continue;
+              for (const [cardId, m] of Object.entries(row.trainerMisses ?? {})) {
+                missPool.push({ cardId, ...m });
+              }
+            }
+            missPool.sort((a, b) => b.n - a.n);
+            const missCardPixels = (cardId: string) => {
+              for (const pack of Object.values(PACKS)) {
+                const card = pack.cards.find((c) => c.id === cardId);
+                if (card) return rasterize(card.doodle);
+              }
+              return null;
+            };
+            const hardest = missPool.slice(0, isShipDay ? 3 : 1)
+              .map((m) => ({ ...m, pixels: missCardPixels(m.cardId) }))
+              .filter((m) => m.pixels !== null);
+            const bestOfLadder = ladder.filter((r) => r.best !== null);
+            /* Mid-module this is a ticket stub at the bottom of the rail; on
+             * ship day the report IS the artifact, so it renders first — the
+             * bottom of a scrolling rail is where L6's win banner went to die. */
+            const takeHome = (hardest.length > 0 || bestOfLadder.length > 0) ? (
+              <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1.5" style={{ background: "#fff", border: `1.5px solid ${isShipDay ? "#f6d5d5" : "#ddd4f0"}` }}>
+                <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: isShipDay ? "#c02626" : "#8839ef" }}>
+                  {isShipDay ? `🕵️ Where ${blipName} gets confused` : `🎟️ My ${blipName} card`}
+                </div>
+                {!isShipDay && bestOfLadder.length > 0 && (
+                  <div className="text-[12px] font-bold text-left" style={{ color: "#6f688c" }}>
+                    {mindCards.length} card{mindCards.length === 1 ? "" : "s"} drawn by me · best{" "}
+                    {Math.max(...bestOfLadder.map((r) => r.best ?? 0))}/{bestOfLadder[0].size}
+                  </div>
+                )}
+                {hardest.length === 0 ? (
+                  <div className="text-[12px] font-bold text-left" style={{ color: "#9b93b5" }}>
+                    No confusions caught yet. Run the tray to find them.
+                  </div>
+                ) : hardest.map((m) => (
+                  <div key={m.cardId} className="flex items-center gap-2">
+                    <PixelThumb pixels={m.pixels!} size={34} ring="#f3a1a1" alt={`a card ${blipName} gets wrong`} />
+                    <span className="text-[12px] font-bold text-left" style={{ color: "#6f688c" }}>
+                      says {m.gotEmoji}, it is {m.expEmoji} · missed {m.n}×
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null;
             return (
               <div className="w-full h-full flex flex-col min-h-0 overflow-y-auto thin-scroll">
               <div
@@ -664,6 +721,8 @@ export function SproutSidebar({
                 <div className="text-[14.5px] font-extrabold" style={{ color: "#38324f" }}>
                   {cheering ? "Nice work, Trainer!" : jobsDone ? `${blipName} is learning` : `${blipName} is brand new`}
                 </div>
+
+                {isShipDay && takeHome}
 
                 {/* HATCH'S MEMORY — the cards the child drew, whole module */}
                 <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1.5" style={{ background: "#fff", border: "1.5px solid #ddd4f0" }}>
@@ -739,6 +798,8 @@ export function SproutSidebar({
                     Badge: {badge} · {jobsDone} of {jobs.length}
                   </div>
                 </div>
+
+                {!isShipDay && takeHome}
               </div>
               </div>
             );

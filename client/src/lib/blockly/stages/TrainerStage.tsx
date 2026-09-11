@@ -313,7 +313,9 @@ const classInk = (i: number) => CLASS_INKS[i % CLASS_INKS.length];
 /** Exported for the local preview harness (client/src/preview-trainer.tsx),
  *  which mounts the bench directly with an authored stageConfig so every gate
  *  and star path can be exercised without walking eight steps first. */
-export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number) => void; onStartOver?: () => void }) {
+export type TrayMiss = { cardId: string; got: string; expected: string; gotEmoji: string; expEmoji: string };
+
+export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onStartOver?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -564,13 +566,17 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
         setLastInput(px);
         if (i === cards.length - 1) {
           setRunningTray(false);
-          const right = cards.filter((c, j) => {
-            void j;
+          const marks = cards.map((c) => {
             const vv = classify(examples, classOrder, rasterize(c.doodle), k);
-            return vv?.classId === c.classId;
-          }).length;
+            return { c, ok: vv?.classId === c.classId, got: vv?.classId ?? "" };
+          });
+          const right = marks.filter((m) => m.ok).length;
+          const emoji = (id: string) => classes.find((x) => x.id === id)?.emoji ?? "❓";
           setTrayHistory((h) => [...h, right]);
-          onTrayScore?.(right);
+          onTrayScore?.(right, marks.filter((m) => !m.ok).map((m) => ({
+            cardId: m.c.id, got: m.got, expected: m.c.classId,
+            gotEmoji: emoji(m.got), expEmoji: emoji(m.c.classId),
+          })));
           const own = examples.filter((e) => e.id.startsWith("draw-")).length;
           setRunMeta((m) => [...m, { right, own }]);
           baselineRef.current ??= right;
@@ -1654,7 +1660,7 @@ export function unpackPixels(b64: string): Float32Array {
 
 /* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
 
-export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number) => void }>(
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void }>(
   function TrainerStage({ config, onWin, onAdvance, onDrawing, onTrayScore }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
