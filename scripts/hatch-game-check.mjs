@@ -40,11 +40,25 @@ await page.getByRole("button", { name: "It is alive" }).click();
 await new Promise((r) => setTimeout(r, 400));
 check("picking a rule hands over to sorting", await seen(/Sort all 8 into two piles/));
 
-// Sort by the chosen rule: alive to pile 1, everything else to pile 2.
+// Sort by the chosen rule: alive to pile 1, everything else to pile 2. One
+// way to place a card: tap it, then tap its pile.
+const SHOTS = process.env.SHOTS || "";
 const ALIVE = ["🐟", "🐦", "🐝"];
+check("before a card is picked, the line says what to do", await seen(/Tap a card, then tap its pile/));
 for (const c of ["🍎", "🍌", "🍇", "🐟", "🐦", "🐝", "🚗", "🚲"]) {
-  await tap(`put ${c} in pile ${ALIVE.includes(c) ? 1 : 2}`);
+  await tap(`pick ${c}`);
+  if (c === "🍎") {
+    check("picking a card says where it goes next, and both piles offer to take it",
+      (await seen(/Now tap the pile 🍎 goes in\./)) && (await page.getByText("put 🍎 here").count()) === 2);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/hatch-game-picked.png` });
+  }
+  await tap(`drop ${c} in pile ${ALIVE.includes(c) ? 1 : 2}`);
 }
+// a placed card is not final: pick it back up (a fruit is not alive, so the
+// apple sits in pile 2), then put it back
+await tap("pick 🍎 up from pile 2");
+check("a placed card can be picked back up and moved", await seen(/Now tap the pile 🍎 goes in\./));
+await tap("drop 🍎 in pile 2");
 check("the rule can be peeked at without being said aloud", await seen(/peek at my rule/));
 await page.getByRole("button", { name: /Sorted/ }).click();
 await new Promise((r) => setTimeout(r, 400));
@@ -55,7 +69,7 @@ await page.getByRole("button", { name: /I am Hatch/ }).click();
 await new Promise((r) => setTimeout(r, 400));
 check("whoever is Hatch is told they never heard the rule", await seen(/You never heard the rule/));
 
-for (const [c, n] of [["🐛", 1], ["🍒", 2], ["🛹", 2]]) await tap(`Hatch puts ${c} in pile ${n}`);
+for (const [c, n] of [["🐛", 1], ["🍒", 2], ["🛹", 2]]) { await tap(`pick ${c}`); await tap(`drop ${c} in pile ${n}`); }
 await page.getByRole("button", { name: /Trainer, check me/ }).click();
 await new Promise((r) => setTimeout(r, 400));
 check("marking shows WHERE Hatch put each card, so nobody has to remember",

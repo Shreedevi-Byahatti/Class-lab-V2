@@ -687,13 +687,14 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
   const [piles, setPiles] = useState<Record<string, "L" | "R">>({});
   const [guesses, setGuesses] = useState<Record<string, "L" | "R">>({});
   const [marks, setMarks] = useState<Record<string, boolean>>({});
-  /** The card the child has in their hand. The two big dashed boxes were the
-   *  first thing anyone reached for and they accepted nothing — a plain div,
-   *  no onClick, no drop handler, no role — while the only working control was
-   *  a 16x21px chip underneath them. So the piles are real targets now: tap a
-   *  card, tap a pile. The numbered chips still work (and are now a proper
-   *  size), because on a shared device one child often points while the other
-   *  taps. */
+  /** The card the child has in their hand. ONE way to place a card: tap it,
+   *  then tap the pile it goes in. The first build also put a "1" and a "2"
+   *  chip beside every card, with the piles sitting somewhere else on the
+   *  screen: a child tapped a card, and nothing said where it should go next,
+   *  while two bare digits offered a second route nobody had explained. Now
+   *  the moment a card is picked the line says which move is next and both
+   *  piles say "put 🍎 here", and a placed card can be picked up again, so a
+   *  mistake is a tap away from fixed rather than final. */
   const [picked, setPicked] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const doneRef = useRef(false);
@@ -724,16 +725,41 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
 
   const Pile = ({ side, label, place }: { side: "L" | "R"; label: string; place?: (c: string, side: "L" | "R") => void }) => {
     const live = !!place && !!picked;
+    /** A card already in this pile. While its OWN phase is live the card is a
+     *  control too: tap it to pick it back up and move it. Deck cards move only
+     *  while the trainer sorts, test cards only while Hatch guesses; otherwise
+     *  Hatch could lift a sorted card and re-file it as a guess. */
+    const Placed = ({ c, fresh }: { c: string; fresh?: boolean }) => place && (fresh ? phase === "guess" : phase === "sort") ? (
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setPicked(picked === c ? null : c); setHint(null); }}
+        aria-pressed={picked === c}
+        aria-label={`pick ${c} up from ${label.toLowerCase()}`}
+        className="press-bounce rounded-lg"
+        style={{ minWidth: 40, minHeight: 40, display: "grid", placeItems: "center", padding: 0, cursor: "pointer", background: picked === c ? "#efe7ff" : "transparent", border: picked === c ? "2px solid #8839ef" : "2px solid transparent" }}
+      ><Chip c={c} fresh={fresh} /></button>
+    ) : <Chip c={c} fresh={fresh} dim={marks[c] === false} />;
     const body = (
       <>
-        {/* #8a83a8 on #f5f2fc measures 3.2:1 at 11px — under the 4.5 AA bar,
+        {/* #8a83a8 on #f5f2fc measures 3.2:1 at 11px, under the 4.5 AA bar,
             and this is the label that says which pile you are looking at. */}
-        <div className="text-[11px] font-black mb-1" style={{ color: "#5c5677" }}>{label}</div>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <div className="text-[11px] font-black" style={{ color: "#5c5677" }}>{label}</div>
+          {live && (
+            <button
+              type="button"
+              aria-label={`drop ${picked} in ${label.toLowerCase()}`}
+              onClick={(e) => { e.stopPropagation(); place!(picked!, side); setPicked(null); setHint(null); }}
+              className="press-bounce rounded-full font-black text-[12px]"
+              style={{ padding: "4px 12px", minHeight: 32, background: "#8839ef", color: "#fff", border: "none", cursor: "pointer", animation: "li-pop .35s cubic-bezier(.34,1.56,.64,1) both" }}
+            >
+              put {picked} here
+            </button>
+          )}
+        </div>
         <div className="flex flex-wrap gap-1 items-center">
-          {HATCH_DECK.filter((c) => piles[c] === side).map((c) => <Chip key={c} c={c} />)}
-          {HATCH_FRESH.filter((c) => guesses[c] === side).map((c) => (
-            <Chip key={c} c={c} fresh dim={marks[c] === false} />
-          ))}
+          {HATCH_DECK.filter((c) => piles[c] === side).map((c) => <Placed key={c} c={c} />)}
+          {HATCH_FRESH.filter((c) => guesses[c] === side).map((c) => <Placed key={c} c={c} fresh />)}
         </div>
       </>
     );
@@ -742,14 +768,14 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
         <div className="flex-1 rounded-xl p-2" style={{ background: "#f5f2fc", border: "2px dashed #cfc4ea", minHeight: 84 }}>{body}</div>
       );
     }
+    // A plain box, not a <button>: the placed cards inside it are buttons of
+    // their own, and a button inside a button is invalid HTML that the
+    // accessibility tree drops. The "put 🍎 here" pill above is the real drop
+    // control; the box itself also accepts a tap, because a child aims at the
+    // pile, not at a pill.
     return (
-      <button
-        type="button"
+      <div
         className="flex-1 rounded-xl p-2 text-left"
-        /* NOT "put <card> in pile 1" — that is the card chip's own name, and
-           two controls answering to one name is both an accessibility smell
-           and a strict-mode ambiguity for anything driving this panel. */
-        aria-label={picked ? `drop ${picked} in ${label.toLowerCase()}` : `${label}: pick a card first`}
         style={{
           background: live ? "#efe7ff" : "#f5f2fc",
           border: live ? "2px solid #8839ef" : "2px dashed #cfc4ea",
@@ -761,31 +787,27 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
           setPicked(null);
           setHint(null);
         }}
-      >{body}</button>
+      >{body}</div>
     );
   };
 
-  /** A card waiting to be placed. The card itself is the control now — 44px,
-   *  which is the published floor for a child's finger — and the numbered
-   *  chips beside it are the same size. */
-  const Hand = ({ c, fresh, one, two, place }: { c: string; fresh?: boolean; one: string; two: string; place: (c: string, side: "L" | "R") => void }) => (
-    <span className="flex items-center gap-1 rounded-lg px-1.5 py-1" style={{ background: "#fff", border: fresh ? "2px dashed #8839ef" : "1.5px solid #e6e0f4" }}>
-      <button
-        type="button"
-        onClick={() => { setPicked(picked === c ? null : c); setHint(null); }}
-        aria-pressed={picked === c}
-        aria-label={`pick ${c}`}
-        className="press-bounce rounded-lg"
-        style={{
-          minWidth: 44, minHeight: 44, display: "grid", placeItems: "center", fontSize: 24,
-          background: picked === c ? "#efe7ff" : "transparent",
-          border: picked === c ? "2px solid #8839ef" : "2px solid transparent",
-          cursor: "pointer", padding: 0,
-        }}
-      >{c}</button>
-      <button type="button" onClick={() => { place(c, "L"); setPicked(null); setHint(null); }} className="press-bounce rounded text-[13px] font-black" style={{ minWidth: 44, minHeight: 44, background: "#ece7f8", color: "#4a4370", border: "none" }} aria-label={one}>1</button>
-      <button type="button" onClick={() => { place(c, "R"); setPicked(null); setHint(null); }} className="press-bounce rounded text-[13px] font-black" style={{ minWidth: 44, minHeight: 44, background: "#ece7f8", color: "#4a4370", border: "none" }} aria-label={two}>2</button>
-    </span>
+  /** A card waiting to be placed. The card itself is the only control, 52px,
+   *  above the published 44px floor for a child's finger. */
+  const Hand = ({ c, fresh }: { c: string; fresh?: boolean }) => (
+    <button
+      type="button"
+      onClick={() => { setPicked(picked === c ? null : c); setHint(null); }}
+      aria-pressed={picked === c}
+      aria-label={`pick ${c}`}
+      className="press-bounce rounded-xl"
+      style={{
+        minWidth: 52, minHeight: 52, display: "grid", placeItems: "center", fontSize: 26, padding: 0, cursor: "pointer",
+        background: picked === c ? "#efe7ff" : "#fff",
+        border: picked === c ? "2px solid #8839ef" : fresh ? "2px dashed #8839ef" : "1.5px solid #e6e0f4",
+        boxShadow: picked === c ? "0 6px 16px rgba(136,57,239,0.25)" : "none",
+        transform: picked === c ? "translateY(-3px)" : "none",
+      }}
+    >{c}</button>
   );
 
   const Cta = ({ on, children, disabled }: { on: () => void; children: React.ReactNode; disabled?: boolean }) => (
@@ -828,16 +850,14 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
       {phase === "sort" && (
         <>
           <Role who="TRAINER" sub="Sort all 8 into two piles" />
-          <div className="text-[12.5px] text-center font-bold" style={{ color: hint ? "#8839ef" : "var(--ctp-subtext0)" }}>
-            {hint ?? "No talking! Show your rule. Never say it."}
+          <div className="text-[12.5px] text-center font-bold" style={{ color: hint || picked ? "#8839ef" : "var(--ctp-subtext0)" }}>
+            {hint ?? (picked ? `Now tap the pile ${picked} goes in.` : "Tap a card, then tap its pile. No talking!")}
           </div>
           <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
             <Pile side="L" label="PILE 1" place={placeDeck} /><Pile side="R" label="PILE 2" place={placeDeck} />
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">
-            {HATCH_DECK.filter((c) => !piles[c]).map((c) => (
-              <Hand key={c} c={c} one={`put ${c} in pile 1`} two={`put ${c} in pile 2`} place={placeDeck} />
-            ))}
+            {HATCH_DECK.filter((c) => !piles[c]).map((c) => <Hand key={c} c={c} />)}
           </div>
           {/* Peek, not display: the rule has to stay off screen while the other
               child is sitting right there. */}
@@ -868,14 +888,14 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
         <>
           <Role who="HATCH" sub="Where do these 3 go?" />
           <div className="text-[12.5px] text-center font-bold" style={{ color: hint ? "#8839ef" : "var(--ctp-subtext0)", maxWidth: 430 }}>
-            {hint ?? "You never heard the rule. Just look at the piles."}
+            {hint ?? (picked ? `Now tap the pile ${picked} goes in.` : "You never heard the rule. Look at the piles, then tap a card and its pile.")}
           </div>
           <div className="flex gap-2 w-full" style={{ maxWidth: 560 }}>
             <Pile side="L" label="PILE 1" place={placeFresh} /><Pile side="R" label="PILE 2" place={placeFresh} />
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">
             {HATCH_FRESH.filter((c) => !guesses[c]).map((c) => (
-              <Hand key={c} c={c} fresh one={`Hatch puts ${c} in pile 1`} two={`Hatch puts ${c} in pile 2`} place={placeFresh} />
+              <Hand key={c} c={c} fresh />
             ))}
           </div>
           {guessed.length === HATCH_FRESH.length && <Cta on={() => setPhase("mark")}>Done. Trainer, check me →</Cta>}
