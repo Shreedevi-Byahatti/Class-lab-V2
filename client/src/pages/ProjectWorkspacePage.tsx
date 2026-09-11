@@ -1765,6 +1765,7 @@ export function ProjectWorkspacePage() {
             ref={mazeStageRef}
             config={resolveTrainerConfig(trainerCfg, project?.characterSheet, blipCardsForBench(blipDrawings, trainerCfg), mathBoardTask?.instructions, mathBoardTask?.hints)}
             onDrawing={(classId, pixels) => addAiStudioDrawing(projectId, classId, packPixels(pixels))}
+            onTrayScore={(right) => { if (mathBoardTask) useStore.getState().noteTrainerScore(projectId, mathBoardTask.id, right); }}
             onWin={handleMazeWin}
             onAdvance={() => {
               // The board's own forward door (the rail CTA is the other one).

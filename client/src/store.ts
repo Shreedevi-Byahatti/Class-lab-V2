@@ -116,6 +116,9 @@ export type ProjectStateLocal = {
    *  blob as the rest of the project state. Persisted locally (partialize) and
    *  in the server blob, same as characterSheet. */
   aiStudioDrawings?: { classId: string; b64: string }[];
+  /** Best tray score per trainer step (Module 7): the rail's score ladder.
+   *  Rides in the project blob like the drawings above. */
+  trainerBest?: Record<string, number>;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -322,6 +325,7 @@ export type StoreState = {
   setCharacterField(projectId: string, key: string, value: string): void;
   /** Keep one doodle the child drew and labelled on the AI Studio bench. */
   addAiStudioDrawing(projectId: string, classId: string, b64: string): void;
+  noteTrainerScore(projectId: string, taskId: string, right: number): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -1041,6 +1045,14 @@ export const useStore = create<StoreState>()(
               [projectId]: { ...p, notesPerTask: { ...(p.notesPerTask ?? {}), [taskId]: notes } },
             },
           };
+        }),
+
+      noteTrainerScore: (projectId, taskId, right) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.trainerBest?.[taskId] ?? -1;
+          if (right <= prev) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, trainerBest: { ...(p.trainerBest ?? {}), [taskId]: right } } } };
         }),
 
       addAiStudioDrawing: (projectId, classId, b64) =>

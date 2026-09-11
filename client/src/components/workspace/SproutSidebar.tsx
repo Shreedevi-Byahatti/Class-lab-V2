@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
-import { HATCH_NAME } from "@/lib/blipCarry";
+import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+import { BlipFace, PixelThumb, unpackPixels } from "@/lib/blockly/stages/TrainerStage";
+import { getPack } from "@/lib/trainer/packs";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -628,50 +630,105 @@ export function SproutSidebar({
           }
           if (!currentTask?.stageConfig) return renderFinaleCard();
           if (activeStageType === "trainer") {
-            // Trainer (AI Studio): the bench itself lives on the big centre
-            // board, so the rail does what it does in every world lesson —
-            // it keeps the CHARACTER alive and shows how far they have come.
-            // A static card here would waste the one panel a child looks at
-            // between every step.
+            // Trainer (AI Studio): the rail is HATCH'S MIND — the one lesson
+            // whose progress IS a growing memory shows that memory. Everything
+            // here binds to what the child actually built: the shelf holds
+            // the cards THEY drew (whole module, via blipCarry), the ladder
+            // holds their real best tray scores, the socket charges toward
+            // this lesson's badge. The candy-shop rule (scenery bound to
+            // lesson-wide progress) applied to a machine made of memories.
             const jobs = lesson.tasks.filter((t) => t.stageType === "trainer" && !!t.stageConfig);
             const jobsDone = jobs.filter((t) => won.has(t.id)).length;
             const cheering = won.has(currentTask.id);
+            const allRows = useStore.getState().projects;
+            const carrySlots = useStore.getState().blipCarry;
+            const mindCards = resolveBlipCards(lesson.id, ps?.aiStudioDrawings, allRows, carrySlots) ?? [];
+            const lessonClasses: { id: string; label: string; emoji: string }[] =
+              ((jobs[0]?.stageConfig as { classes?: { id: string; label: string; emoji: string }[] } | undefined)?.classes ?? []);
+            const classIds = new Set(lessonClasses.map((c) => c.id));
+            const elsewhere = mindCards.filter((c) => !classIds.has(c.classId)).length;
+            const ladder = jobs.map((t) => {
+              const cfg = t.stageConfig as { tray?: string } | undefined;
+              const size = cfg?.tray ? (getPack(cfg.tray)?.cards.length ?? null) : null;
+              return { id: t.id, title: t.title, size, best: ps?.trainerBest?.[t.id] ?? null };
+            }).filter((r) => r.size !== null);
+            const badge = (lesson as { badge?: string }).badge ?? "The Eye";
             return (
-              // The bench step behaves like every other stage step: the chips
-              // sit collapsed in the header, the character sits in the slot,
-              // and the full step list lives behind the chevron. This used to
-              // ALSO render the whole-lesson list under the character to fill
-              // the space, which put three copies of the same step list on one
-              // screen (dots, drawer, list) while the header said "collapsed".
-              // The card is sized to its content; the space under it is empty
-              // on purpose, the way the maze slot is empty around the maze.
-              <div className="w-full h-full flex flex-col min-h-0">
+              <div className="w-full h-full flex flex-col min-h-0 overflow-y-auto thin-scroll">
               <div
-                className="w-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-3 px-6 py-5 text-center shrink-0"
+                className="w-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center gap-3 px-4 py-4 text-center shrink-0"
                 style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
               >
-                <style>{"@keyframes rail-blip-cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-10px)}70%{transform:translateY(-3px)}}"}</style>
-                <div className="flex flex-col items-center" style={cheering ? { animation: "rail-blip-cheer 700ms ease-in-out 2" } : undefined}>
-                  <div style={{ width: 7, height: 16, background: "#b9aede", borderRadius: 3 }} />
-                  <div style={{ width: 16, height: 16, background: "#8839ef", borderRadius: 999, marginTop: -4, boxShadow: jobsDone ? "0 0 12px rgba(136,57,239,0.6)" : "none" }} />
-                  <div style={{ width: 152, height: 112, borderRadius: 28, background: "linear-gradient(180deg,#7d74a8,#5c5482)", border: "3px solid #4a4370", display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 2, boxShadow: "0 10px 24px -10px rgba(74,67,112,0.6)" }}>
-                    {[0, 1].map((i) => (
-                      <div key={i} aria-hidden style={{ width: 48, height: 48, borderRadius: 999, background: cheering ? "#fff6d8" : jobsDone ? "#fffdf2" : "#2d2a45", border: `3px solid ${cheering ? "#e8b93a" : "#38324f"}`, display: "grid", placeItems: "center", fontSize: 22, color: "#38324f", boxShadow: cheering ? "0 0 22px rgba(232,185,58,0.85)" : jobsDone ? "0 0 14px rgba(255,235,170,0.75)" : "inset 0 2px 6px rgba(0,0,0,0.5)" }}>
-                        {cheering ? "^" : jobsDone ? "•" : ""}
-                      </div>
-                    ))}
+                {/* the SAME face as the bench — one Hatch, not a drifting fork */}
+                <BlipFace verdict={null} classes={[]} trained={jobsDone > 0} thinking={false} happy={cheering} />
+                <div className="text-[14.5px] font-extrabold" style={{ color: "#38324f" }}>
+                  {cheering ? "Nice work, Trainer!" : jobsDone ? `${blipName} is learning` : `${blipName} is brand new`}
+                </div>
+
+                {/* HATCH'S MEMORY — the cards the child drew, whole module */}
+                <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1.5" style={{ background: "#fff", border: "1.5px solid #ddd4f0" }}>
+                  <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: "#8839ef" }}>
+                    🧠 What {blipName} remembers <span style={{ whiteSpace: "nowrap" }}>· drawn by YOU</span>
                   </div>
-                  <div style={{ width: 46, height: 9, background: "#4a4370", borderRadius: 4, marginTop: 3 }} />
+                  {mindCards.length === 0 ? (
+                    <div className="text-[12px] font-bold text-left" style={{ color: "#9b93b5", border: "1.5px dashed #ddd4f0", borderRadius: 10, padding: "8px 10px" }}>
+                      Nothing yet. Cards you draw on the bench live here, for the whole module.
+                    </div>
+                  ) : (
+                    <>
+                      {lessonClasses.map((c) => {
+                        const mine = mindCards.filter((k) => k.classId === c.id);
+                        return (
+                          <div key={c.id} className="flex items-center gap-1.5">
+                            <span className="text-[15px] w-6 text-left" aria-hidden>{c.emoji}</span>
+                            {mine.length === 0 ? (
+                              <span className="text-[11px] font-bold" style={{ color: "#b3abcb" }}>none yet</span>
+                            ) : (
+                              <>
+                                {mine.slice(-5).map((k, i) => (
+                                  <PixelThumb key={i} pixels={unpackPixels(k.b64)} size={26} ring="#22c55e" alt={`a ${c.label} card you drew`} />
+                                ))}
+                                <span className="text-[11px] font-black" style={{ color: "#6f688c" }}>×{mine.length}</span>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {elsewhere > 0 && (
+                        <div className="text-[10.5px] font-bold text-left" style={{ color: "#9b93b5" }}>
+                          +{elsewhere} from earlier lessons
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
-                <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
-                  {(() => {
-                    // The name the child gave it in L1, resolved module-wide
-                    // (see blipName above), never just this lesson's slot.
-                    return cheering ? "Nice work, Trainer!" : jobsDone ? `${blipName} is learning` : `${blipName} is brand new`;
-                  })()}
-                </div>
-                {/* The Eye filling up, one pip per training job — the child's
-                    progress toward this lesson's badge, always in view. */}
+
+                {/* THE SCORE LADDER — real best tray scores, this lesson */}
+                {ladder.length > 0 && (
+                  <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1" style={{ background: "#fff", border: "1.5px solid #ddd4f0" }}>
+                    <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: "#8839ef" }}>
+                      📈 Tray scores
+                    </div>
+                    <div className="flex items-end gap-2 justify-center" style={{ minHeight: 56 }}>
+                      {ladder.map((r) => {
+                        const frac = r.best !== null && r.size ? r.best / r.size : 0;
+                        const run = r.best !== null;
+                        return (
+                          <div key={r.id} className="flex flex-col items-center gap-0.5" title={r.title}>
+                            <div style={{ width: 22, height: 44, borderRadius: 6, background: "#f0ecfa", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
+                              <div style={{ width: "100%", height: `${Math.max(run ? 8 : 0, Math.round(frac * 100))}%`, background: frac >= 1 ? "linear-gradient(180deg,#ffd166,#e8b93a)" : "linear-gradient(180deg,#a56bff,#8839ef)", transition: "height 300ms ease" }} />
+                            </div>
+                            <span className="text-[9.5px] font-black tabular-nums" style={{ color: run ? "#6f688c" : "#c9c2de" }}>
+                              {run ? `${r.best}/${r.size}` : "·"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* THE BADGE SOCKET — this lesson's badge, charging */}
                 <div className="flex flex-col items-center gap-1.5">
                   <div className="flex items-center gap-1.5">
                     {jobs.map((t, i) => (
@@ -679,7 +736,7 @@ export function SproutSidebar({
                     ))}
                   </div>
                   <div className="text-[11.5px] font-bold uppercase tracking-[0.12em]" style={{ color: "#9b93b5" }}>
-                    The Eye · {jobsDone} of {jobs.length}
+                    Badge: {badge} · {jobsDone} of {jobs.length}
                   </div>
                 </div>
               </div>

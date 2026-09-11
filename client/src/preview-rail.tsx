@@ -11,6 +11,10 @@ import { createRoot } from "react-dom/client";
 import { useStore } from "@/store";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import pizza from "@/data/projects/pizza-fractions.json";
+import blipL2 from "@/data/projects/blip-l2-feed-it.json";
+import { getPack } from "@/lib/trainer/packs";
+import { rasterize } from "@/lib/trainer/raster";
+import { packPixels } from "@/lib/blockly/stages/TrainerStage";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const baseEntry = (projectId: string, currentTaskId: string, done: string[], won: string[]): any => ({
@@ -43,6 +47,40 @@ useStore.setState((s: any) => ({
   projects: { ...s.projects, [DONE_ID]: baseEntry(DONE_ID, "order-the-family", ["order-the-family"], ["order-the-family"]) },
 }));
 
+// The trainer rail: HATCH'S MIND mid-module. Real cards (crate doodles
+// rasterized exactly as the bench does), real best-scores, three jobs won.
+const cardFor = (packId: string, classId: string, n: number) =>
+  (getPack(packId)?.cards ?? [])
+    .filter((c) => c.classId === classId)
+    .slice(0, n)
+    .map((c) => ({ classId, b64: packPixels(rasterize(c.doodle, 1.8)) }));
+
+const BLIP_ID = "blip-l2-feed-it";
+const blipLesson = blipL2 as any;
+useStore.setState((s: any) => ({
+  projects: {
+    ...s.projects,
+    [BLIP_ID]: {
+      ...baseEntry(BLIP_ID, "tricky-ones",
+        ["rocket-bucket", "robot-bucket", "donut-bucket"],
+        ["rocket-bucket", "robot-bucket", "donut-bucket"]),
+      aiStudioDrawings: [
+        ...cardFor("blip-l2-crate", "rocket", 3),
+        ...cardFor("blip-l2-crate", "robot", 2),
+        ...cardFor("blip-l2-crate", "donut", 2),
+      ],
+      trainerBest: { "rocket-bucket": 9, "robot-bucket": 7, "donut-bucket": 9, "tricky-ones": 5 },
+    },
+    "blip-l1-hatch": {
+      ...baseEntry("blip-l1-hatch", "first-shift", [], []),
+      aiStudioDrawings: [
+        ...cardFor("blip-l1-crate", "star", 2),
+        ...cardFor("blip-l1-crate", "heart", 2),
+      ],
+    },
+  },
+}));
+
 const noop = () => {};
 
 function Rail({ lesson, title }: { lesson: any; title: string }) {
@@ -71,6 +109,7 @@ function App() {
       <p className="sub" style={{ color: "#8a8f98", fontSize: 13 }}>Bottom CTA should read "Next order →" (advance), NOT a dead-end "Done!".</p>
       <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
         <Rail lesson={doneLesson} title="order-the-family · DONE (completed)" />
+        <Rail lesson={blipLesson} title="blip-l2 · HATCH'S MIND (3 jobs won, 7 own cards, +4 carried)" />
       </div>
     </div>
   );
