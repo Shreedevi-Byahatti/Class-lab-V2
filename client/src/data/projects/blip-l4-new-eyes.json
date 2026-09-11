@@ -2,6 +2,7 @@
   "id": "blip-l4-new-eyes",
   "title": "Lesson 4 · The New-Eyes Test",
   "subtitle": "Hatch aces every card you drew. Today it meets drawings by people who draw nothing like you, and you find out what it really learned.",
+  "badge": "Explorer",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "trainer",
@@ -52,7 +53,7 @@
             "type": "concept",
             "caption": "Hatch has only ever seen **your** hand.",
             "say": "Think about what Hatch has actually seen. Your rockets. Your robots. Your donuts. It has never once seen a card drawn by Vik, or Juno, or Bo.",
-            "teacherNote": "Let the worry build. Step 4 cashes it in, when the crew tray actually runs.",
+            "teacherNote": "Let the worry grow. Do not calm it down. Step 4 uses this worry, when the crew tray actually runs.",
             "explainer": {
               "term": "One hand 🖐️",
               "text": "Your rockets. Your robots. Your donuts. That is all it has ever seen.",
@@ -76,7 +77,7 @@
         "generalization"
       ],
       "instructions": "Trade paper drawings with your partner and sort theirs into three piles.",
-      "teacherNote": "Materials: six scraps of paper and a pencil each, nothing printed. Prep, two minutes: every child draws two rockets, two robots and two donuts, one per scrap, while you read step 1 aloud. Then partners swap the whole set. They will sort a stranger's six in about ten seconds, and that ease is the point.",
+      "teacherNote": "Materials: six scraps of paper and a pencil each, nothing printed. Prep, two minutes: every child draws two rockets, two robots and two donuts, one per scrap, while you read step 1 aloud. Then partners swap the whole set. They will sort their partner's six cards in about ten seconds. That easiness is the point.",
       "teacherKey": {
         "teaches": "People handle new drawings easily, machines have to be taught to."
       },
@@ -96,7 +97,7 @@
             "type": "concept",
             "caption": "You know what a rocket **is**, not what one **looks like**.",
             "say": "You did that in seconds because you know what a rocket is, not just what your rockets look like. Grown-ups call that generalising. Around here we call it new eyes.",
-            "teacherNote": "Their word, in their language. Generalise is a bonus, new eyes is the working name.",
+            "teacherNote": "Use the class's own words. Generalise is a bonus word. New eyes is the everyday name to use.",
             "explainer": {
               "term": "That has a name: NEW EYES 👀",
               "text": "You sorted a stranger's drawings in seconds, having never seen one before.",
@@ -133,7 +134,7 @@
         "Your own tray is six cards, drawn in your hand.",
         "Nobody knows the crew number yet, not even your teacher. Say what you think."
       ],
-      "teacherNote": "Do not hint. The whole beat depends on them committing to a number out loud. Write the room's votes on the board before anyone runs the crew tray in the next step.",
+      "teacherNote": "Do not hint. The whole step depends on each child saying a number out loud first. Write the room's votes on the board before anyone runs the crew tray in the next step.",
       "teacherKey": {
         "teaches": "A real test uses drawings the model never saw, by hands it never saw."
       },
@@ -179,7 +180,7 @@
             "type": "concept",
             "caption": "Two trays today. **Yours** first.",
             "say": "Your tray is six cards drawn in your hand, and Hatch has never seen a single one of them. Run it and watch. Then the crew's twelve are next, and those come from Vik, Juno and Bo.",
-            "teacherNote": "Point at the six greyed-out cards beside the tray before they run. Fresh cards, their hand.",
+            "teacherNote": "Point at the six greyed-out cards beside the tray before they run it. These are fresh cards, drawn in their own hand.",
             "explainer": {
               "term": "Your tray, then theirs 🧪",
               "text": "Six cards in your hand. Then twelve in three hands that are not yours.",
@@ -243,7 +244,7 @@
         "You wrote a call down last step. Was the real score higher or lower?",
         "Under every card is a word, not a number: very close, close, or not close."
       ],
-      "teacherNote": "Teacher key for this bench: every card it gets wrong is a robot, and it calls every one of them a rocket. The card it is least sure about is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Push back: the drop is real, and real is what it has to work on.",
+      "teacherNote": "Key facts for this bench: every card it gets wrong is a robot, and it calls every one of them a rocket. The card it is least sure about is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
       "teacherKey": {
         "teaches": "A model that only knows one hand fails on every other hand."
       },
@@ -292,7 +293,7 @@
               "fromBeat": 2,
               "prefix": "Before you ran it, you said:"
             },
-            "teacherNote": "Nobody is wrong here. Measured, the crew tray comes back 10 of 12, so a child who called ten or eleven had it: the drop is real and it is small. Do not sell it as a collapse. The collapse is the memoriser bench, later today."
+            "teacherNote": "Nobody is wrong here. Tested, the crew tray comes back 10 of 12, so a child who said ten or eleven was right: the score does drop, and the drop is small. Do not present it as a disaster. The real fall comes at the memoriser bench, later today."
           },
           {
             "type": "concept",
@@ -348,7 +349,7 @@
         "Draw it the way the person next to you draws it, not the way you do.",
         "If one of your new cards causes a miss, the Why it missed panel names it."
       ],
-      "teacherNote": "Have them copy a partner's style on purpose. Expect some after scores to go DOWN, and do not treat that as failure: it means their new card became the closest memory for a crew card and got it wrong. Read the Why it missed panel out loud when it happens, it is the most useful thing on the screen. The third star goes to the ones whose own cards held the score up.",
+      "teacherNote": "Have them copy a partner's style on purpose. Expect some after scores to go DOWN, and do not treat that as failure: it means their new card became the closest memory for a crew card and got it wrong. Read the Why it missed panel out loud when that happens. It is the most useful thing on the screen. The third star goes to children whose own cards kept the score up.",
       "teacherKey": {
         "teaches": "Varied examples teach the idea, copies teach one drawing."
       },
@@ -392,7 +393,7 @@
             "type": "concept",
             "caption": "Draw it like **someone else** would.",
             "say": "Do not draw your rocket again. Draw somebody else's. Round instead of pointy. Fat instead of thin. Every drawing that is unlike the ones already in there is teaching Hatch something it does not know.",
-            "teacherNote": "Run the crew tray before and after. The gate insists, and the comparison is what they take away.",
+            "teacherNote": "Run the crew tray before and after. The step requires it, and the comparison is what they will remember.",
             "explainer": {
               "term": "Draw it like someone else 🖍️",
               "text": "Do not draw your rocket again. Draw somebody else's.",
@@ -407,7 +408,7 @@
             "type": "concept",
             "caption": "Your card can be the **wrong** memory.",
             "say": "Hatch answers with the closest card it remembers. Add a wobbly rocket, and from now on one of Vik's robots might land closest to that. That is why a single drawing can move the score, up or down.",
-            "teacherNote": "This is the honest half. A card of theirs that pulls the score down is not a mistake to hide, it is the clearest proof in the lesson that data causes behaviour.",
+            "teacherNote": "This is the honest part. A card of theirs that pulls the score down is not a mistake to hide. It is the clearest proof in the lesson that data causes behaviour.",
             "explainer": {
               "term": "Closest memory wins 🧲",
               "text": "Every card you add is a new memory it can match against.",
@@ -442,7 +443,7 @@
         "Two trays, not one. Yours passed already, this one is theirs.",
         "If a card of yours is causing a miss, tap it and take that one card out."
       ],
-      "teacherNote": "Never grade yourself on your own homework: two trays, and both have to pass. Their own cards ride in from the last step, so this score is not the same for everyone in the room. The third star is the score these buckets reach with no card of theirs getting in the way.",
+      "teacherNote": "The rule: never mark your own homework. Two trays, and both have to pass. Their own cards carry over from the last step, so this score is not the same for everyone in the room. The third star is the score these buckets reach when no card of theirs causes a miss.",
       "teacherKey": {
         "teaches": "A model has to work on your data and on everyone else's."
       },
@@ -486,7 +487,7 @@
             "scene": "blip-loop",
             "caption": "Never mark your **own** homework.",
             "say": "From today Hatch has two tests, not one. Yours, and somebody else's. You passed yours back in step 3. Passing your own and failing theirs is not passing.",
-            "teacherNote": "This rule outlives the lesson. Say it as a rule."
+            "teacherNote": "This rule matters beyond this lesson. Say it as a rule."
           },
           {
             "type": "concept",
@@ -527,7 +528,7 @@
         "Look at the cards in the buckets. Do they look... familiar?",
         "Feed a spread from all three kinds, then pull TRAIN and run the tray again."
       ],
-      "teacherNote": "The most important five minutes in the module so far. A perfect self-score is the symptom, not the goal. Give this Hatch a tray drawn in the child's own hand and it gets every card right, which is exactly what hides the problem, and the crew tray is where it falls over. The third star needs most of the crate fed in, not a handful.",
+      "teacherNote": "The most important five minutes in the module so far. A perfect score on its own cards is the warning sign, not the goal. Give this Hatch a tray drawn in the child's own hand and it gets every card right. That is exactly what hides the problem. The crew tray is where it fails. The third star needs most of the crate fed in, not a small handful.",
       "teacherKey": {
         "teaches": "A perfect self-score can hide a memoriser."
       },
@@ -571,7 +572,7 @@
             "type": "concept",
             "caption": "Thirty cards. **Three** drawings.",
             "say": "Look in these buckets. Ten rockets, all the same rocket. Ten robots, all the same robot. Somebody fed it one drawing over and over. Watch what it does with the crew's cards.",
-            "teacherNote": "Hold here until somebody in the room says the bucket cards look identical. That noticing is the step.",
+            "teacherNote": "Wait on this slide until somebody in the room says the bucket cards all look the same. That noticing is the whole step.",
             "explainer": {
               "term": "Ten copies, one drawing 🖨️",
               "text": "Ten rockets in that bucket, and they are all the same rocket.",
@@ -643,7 +644,7 @@
               }
             ],
             "reveal": "A model trained on one hand knows one hand.",
-            "teacherNote": "Do not let bad drawings stand as an answer."
+            "teacherNote": "Do not accept the answer that the crew draws badly."
           },
           {
             "type": "question",
@@ -697,7 +698,7 @@
               }
             ],
             "reveal": "A gap between your tray and someone else's means memorising.",
-            "teacherNote": "They watched this one step ago: a bucket of thirty copies scored six of twelve on the crew tray, and the slide told them it would still ace a tray drawn in their own hand."
+            "teacherNote": "They watched this one step ago: a bucket of thirty copies scored six of twelve on the crew tray, and the slide told them it would still get every card right on a tray drawn in their own hand."
           }
         ]
       }
@@ -720,7 +721,7 @@
         "These are new drawings again. Passing one test does not make it right every time.",
         "At least one card is in the wrong bin, and your own cards can add another. Check all six, and look at the drawing, not at the bars."
       ],
-      "teacherNote": "It handles other people's hands now and it still slips once. Passing a test is not the same as never being wrong, and that is the bridge to the ghosts in Lesson 7.",
+      "teacherNote": "It handles other people's drawings now, and it still gets one wrong. Passing a test is not the same as never being wrong. That idea sets up the ghosts in Lesson 7.",
       "stageType": "trainer",
       "stageConfig": {
         "classes": [
@@ -773,7 +774,7 @@
             "type": "concept",
             "caption": "Crew-ready means **someone else** can use it.",
             "say": "Name this version out loud: crew-ready. This morning Hatch worked for one person in the world. The one running this belt was built to work for people it has never met.",
-            "teacherNote": "Badge moment. Explorer. It is the first thing they have made that works for other people.",
+            "teacherNote": "This is the badge moment: Explorer. It is the first thing they have made that works for other people.",
             "explainer": {
               "term": "Crew-ready 🏷️",
               "text": "A Hatch that only works for one person is no use to the crew.",
@@ -829,7 +830,7 @@
               }
             ],
             "reveal": "New eyes means it works on drawings from hands it never learned from.",
-            "teacherNote": "Their word, keep using it."
+            "teacherNote": "New eyes is the class's own word. Keep using it."
           },
           {
             "type": "question",
@@ -856,7 +857,7 @@
               }
             ],
             "reveal": "If it only works on your own drawings, it is not finished.",
-            "teacherNote": "Connect forward: Drop Day is real people."
+            "teacherNote": "Point ahead: on Drop Day, real people will use it."
           },
           {
             "type": "question",
@@ -910,7 +911,7 @@
               }
             ],
             "reveal": "Every machine you meet has this problem. It only knows what it was shown.",
-            "teacherNote": "Real, and it is Lesson 6's doorway."
+            "teacherNote": "This really happens, and it leads into Lesson 6."
           },
           {
             "type": "question",
@@ -937,7 +938,7 @@
               }
             ],
             "reveal": "Unseen AND from many hands. Either one alone is not enough.",
-            "teacherNote": "Both halves. Make them say both."
+            "teacherNote": "The answer has two parts: unseen cards, and cards from many hands. Make them say both."
           }
         ]
       }
@@ -979,7 +980,7 @@
             "type": "concept",
             "caption": "Ask what it was **tested** on.",
             "say": "Whenever anybody tells you a machine is right almost every time, you now know the only question that matters. Tested on what? Drawn by who?",
-            "teacherNote": "This is the module's most transferable habit. Say it twice.",
+            "teacherNote": "This is the most useful habit in the module, and it works outside class too. Say it twice.",
             "explainer": {
               "term": "The question to keep ❓",
               "text": "Whenever somebody says a machine is right almost every time:",
@@ -1019,7 +1020,7 @@
             "type": "cliffhanger",
             "caption": "Those were **honest** mistakes.",
             "say": "Everything that went wrong today was an accident. Nobody was trying to break Hatch. Tomorrow, somebody is.",
-            "teacherNote": "SlopWorks arrives in Lesson 5. BEFORE THEN, and the CHILDREN make them, not you: every table needs three labelled piles of about twenty drawn cards, plus five unlabelled test cards kept aside as a tray. Lesson 5's sabotage game runs ten minutes and cannot start without them, and there is no time to draw them on the day. If today finishes early, that is what the spare minutes are for.",
+            "teacherNote": "SlopWorks arrives in Lesson 5. BEFORE THEN, the CHILDREN make these, not you: every table needs three labelled piles of about twenty drawn cards, plus five unlabelled test cards kept aside as a tray. Lesson 5's sabotage game takes ten minutes and cannot start without them, and there is no time to draw them on the day. If today finishes early, use the spare minutes for this.",
             "image": "/tiny/blip/l4-crew-ready.jpg",
             "imageDescription": "The robot sorting for a small ring of watching children. Mood: trusted by strangers, and unaware of what is coming."
           }

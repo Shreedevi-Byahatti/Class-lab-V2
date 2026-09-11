@@ -48,12 +48,28 @@ for (const lessonId of LESSONS) {
     p.on("pageerror", (e) => errs.push(e.message.slice(0, 110)));
     const note = [];
     try {
-      await p.goto(`http://127.0.0.1:${PORT}/preview-trainer.html?lesson=${lessonId}&step=${task.id}`,
+      await p.goto(`http://localhost:${PORT}/preview-trainer.html?lesson=${lessonId}&step=${task.id}`,
         { waitUntil: "domcontentloaded", timeout: 60000 });
       await p.waitForTimeout(1800);
 
-      const train = async () => { const b = p.getByText(/^⚡ TRAIN$/).first(); if (await b.count()) { await b.click({ timeout: 6000 }).catch(() => {}); await p.waitForTimeout(1100); } };
-      const tray = async () => { const b = p.getByText(/Run the tray →/).first(); if (await b.count()) { await b.click({ timeout: 6000 }).catch(() => {}); await p.waitForTimeout(430 * 14 + 900); } };
+      // SHOT_DIR=<dir> saves evidence screenshots at the arc's key moments
+      const SHOTS = process.env.SHOT_DIR || null;
+      const shot = async (name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${lessonId}--${task.id}--${name}.png` }).catch(() => {}); };
+      const train = async () => {
+        const b = p.getByText(/^⚡ TRAIN$/).first();
+        if (!(await b.count())) return;
+        await b.click({ timeout: 6000 }).catch(() => {});
+        await p.waitForTimeout(750); await shot("gulp-mid");
+        // The Gulp's length is an animation, not a contract: wait for the
+        // tray door to actually open (`trained` enables the button) instead
+        // of a fixed pause — under CPU load the fixed 2100ms lost the race.
+        await p.waitForFunction(() => {
+          const run = [...document.querySelectorAll("button")].find((e) => /Run the tray|Testing…/.test(e.textContent || ""));
+          return !run || !run.disabled;
+        }, { timeout: 12000 }).catch(() => {});
+        await p.waitForTimeout(450);
+      };
+      const tray = async () => { const b = p.getByText(/Run the tray →/).first(); if (await b.count()) { await b.click({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(430 * 14 + 900); } };
       const feedAll = async () => { let n = 0;
         for (let c = await p.locator('button[aria-label="feed card"]:not([disabled])').count(); c > 0 && n < 60;
              c = await p.locator('button[aria-label="feed card"]:not([disabled])').count()) {
@@ -75,7 +91,7 @@ for (const lessonId of LESSONS) {
       // Two gates deliberately hold the crate shut until the child has RUN the
       // tray once: beforeAfter wants a "before", requireFailFirst wants them to
       // feel the flop. Feeding before that run silently does nothing.
-      if (g.beforeAfter || g.requireFailFirst) { await train(); await tray(); }
+      if (g.beforeAfter || g.requireFailFirst || g.sabotage) { await train(); await tray(); }
       const fed = await feedAll();
 
       if (g.drawnPerClass) {
@@ -108,7 +124,75 @@ for (const lessonId of LESSONS) {
         note.push(`removed ${planted.length} planted`);
       }
 
+      // ── SABOTAGE: doodle a circle (a donut, near enough) into the FIRST
+      //    bucket, prove the drop, then remove own cards and prove recovery.
+      if (g.sabotage) {
+        const gateDone = async (text) => (await p.locator(`text=${text}`).count()) > 0 &&
+          !(await p.locator(`text=/^⬜.*${text}/`).count());
+        // trace the tray's first card (the stuck-child move: an exact copy
+        // always wins the closest-match race), file it in a WRONG bucket
+        const victims = TAGS[`__cards:${sc.tray}`] ?? [];
+        let victim = null, wrongIdx = 0;
+        const trace = async () => {
+          const cv = p.locator('canvas[width="200"]').first();
+          if (!(await cv.count()) || !victim) return false;
+          const b = await cv.boundingBox(); if (!b) return false;
+          // three passes with tiny offsets: the pad pen (12px) is thinner
+          // than authored ink, and similarity cares about stroke weight
+          for (const [ox, oy] of [[0, 0], [3, 1], [-2, 3]]) {
+            for (const stroke of victim.doodle) {
+              if (!stroke.length) continue;
+              const px = (pt) => ({ x: b.x + pt[0] * b.width + ox, y: b.y + pt[1] * b.height + oy });
+              const p0 = px(stroke[0]);
+              await p.mouse.move(p0.x, p0.y); await p.mouse.down();
+              for (const pt of stroke.slice(1)) { const q = px(pt); await p.mouse.move(q.x, q.y, { steps: 2 }); }
+              await p.mouse.up(); await p.waitForTimeout(25);
+            }
+          }
+          await p.waitForTimeout(140); return true;
+        };
+        for (let attempt = 0; attempt < Math.min(6, victims.length); attempt++) {
+          victim = victims[attempt];
+          wrongIdx = Math.max(0, sc.classes.findIndex((c) => c.id !== victim.classId));
+          if (!(await trace())) break;
+          const add = p.getByText(/^Add to /).nth(wrongIdx);
+          if (await add.count()) { await add.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(200); }
+          await train(); await tray();
+          if (await p.locator('text=/Damage proven: the score DROPPED/').count()) { await shot("damage-proven"); break; }
+        }
+        note.push("sabotaged");
+        // repair is SURGICAL: the fakes are the only thumbs whose label says
+        // "you drew it" — pull every one, never a seed card, then run once
+        for (let r = 0; r < 10; r++) {
+          const fake = p.getByRole("button", { name: /you drew it/ }).first();
+          if (!(await fake.count())) break;
+          await fake.click({ timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(180);
+          const x = p.getByRole("button", { name: /Take this card out/ }).first();
+          if (!(await x.count())) break;
+          await x.click({ timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(200);
+        }
+        await train(); await tray();
+        if (await p.locator('text=/Repaired: fake out, score back/').count()) { note.push("repaired"); await shot("repaired"); }
+      }
+
       await train(); await tray();
+
+      if (g.readWallWrong) {
+        // the confident-lying hunt: among the ✗ tiles, tap the BRIGHTEST band
+        const tiles = p.getByRole("button", { name: /^tray card, / });
+        const labels = [];
+        for (let i = 0; i < (await tiles.count()); i++) labels.push((await tiles.nth(i).getAttribute("aria-label")) ?? "");
+        const bright = (l) => (/very close/.test(l) ? 3 : /(?<!not )close/.test(l) ? 2 : 1);
+        let best = -1;
+        for (let i = 0; i < labels.length; i++) {
+          if (!/wrong$/.test(labels[i])) continue;
+          if (best === -1 || bright(labels[i]) > bright(labels[best])) best = i;
+        }
+        if (best >= 0) { await tiles.nth(best).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(700); note.push("bright-wrong found"); }
+        else note.push("NO WRONG TILE ON WALL");
+      }
 
       if (g.readWall) {
         const tiles = p.getByRole("button", { name: /^tray card, / });

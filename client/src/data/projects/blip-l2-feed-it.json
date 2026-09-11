@@ -2,6 +2,7 @@
   "id": "blip-l2-feed-it",
   "title": "Lesson 2 · Feed It Examples",
   "subtitle": "The town's sticker drop needs sorting. Hatch knows stars and hearts. Now it has to learn three things it has never seen.",
+  "badge": "Collector",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "trainer",
@@ -75,7 +76,7 @@
         "training-data"
       ],
       "instructions": "Sort the pile by hand first, before any machine touches it.",
-      "teacherNote": "Prep, five minutes: three labelled sheets of paper per table for the piles, and one troublemaker card per table that you draw yourself, a rocket with a square body and two little arms. The rest of the drawings are the children's job, two or three each at the top of the lesson, rockets, robots and donuts on scrap paper. Twenty per table is plenty, and hand-drawn beats printed. Hands before screens. When they reach the troublemaker, do not resolve it for them, let the table argue.",
+      "teacherNote": "Prep, five minutes: three labelled sheets of paper per table for the piles, and one troublemaker card per table that you draw yourself: a rocket with a square body and two little arms. The children draw the rest, two or three each at the start of the lesson: rockets, robots and donuts on scrap paper. Twenty per table is enough, and hand-drawn cards work better than printed ones. Do the paper sorting before any screen work. When they reach the troublemaker card, do not give them the answer. Let the table argue and decide.",
       "teacherKey": {
         "teaches": "Sorting into named piles by hand is the same job the machine does."
       },
@@ -89,13 +90,13 @@
             "scene": "blip-manual",
             "caption": "Page two: **a collection with names.**",
             "say": "Page two of the manual, one line long: a collection with names on it. That is a dataset. Today you build one by hand. Three piles on the desk. Every drawing goes in exactly one.",
-            "teacherNote": "The manual is the module's running law, one page a lesson. Read page two out loud before you hand out the cards, then let them work."
+            "teacherNote": "The manual gives the module its rules, one page per lesson. Read page two out loud before you hand out the cards, then let them work."
           },
           {
             "type": "unplugged",
             "caption": "Some drawings are **troublemakers**.",
             "say": "Now here is a hard one. Someone drew a rocket with a square body and two little arms. Is it a rocket or a robot? Argue about it. Then pick a pile and stick to it.",
-            "teacherNote": "This is the beat that matters. Hard examples are not mistakes, they are the examples that teach the most. Whatever the table decides, the decision has to be consistent.",
+            "teacherNote": "This is the most important moment in the step. Hard examples are not mistakes. They are the examples that teach the most. Whatever the table decides, they must keep the same decision every time.",
             "explainer": {
               "term": "Hard examples 🤨",
               "text": "A rocket with a square body and two little arms. Rocket, or robot?",
@@ -110,7 +111,7 @@
             "type": "concept",
             "caption": "A pile with a name is a **dataset**.",
             "say": "What you just built has a name. Examples, sorted into piles, with a name on every pile. Grown-ups call that a dataset. The three piles on your desk are one. You made it by hand.",
-            "teacherNote": "Name it AFTER they built it, never before. They already own the idea from the piles on the desk, so this is a name for a thing they made and not a new thing.",
+            "teacherNote": "Say the word dataset AFTER they built it, never before. They already understand the idea from the piles on the desk. So this is a name for a thing they made, not a new thing.",
             "explainer": {
               "term": "That has a name: a DATASET 🗂️",
               "text": "Examples, sorted into piles, with a name on every pile.",
@@ -148,7 +149,7 @@
         "The crate panel says Tap a card to feed it. A rocket lands in the Rockets bucket.",
         "Leave the Robots and Donuts buckets empty on purpose. That is the experiment."
       ],
-      "teacherNote": "The gate asks for rockets and nothing else, so TRAIN fires with two empty buckets. That is deliberate, and it is the demonstration. Measured through the engine on this crate and this tray: rockets only scores 3 of 9, rockets 3 of 3, robots 0 of 3, donuts 0 of 3, and every robot and every donut comes back a rocket. Take the prediction beat seriously, it is quoted back to them in the Quick Check. If a table races ahead and fills all three buckets they have done step 5 early, so send them back to the prediction and start again.",
+      "teacherNote": "The step asks for rockets and nothing else, so TRAIN works with two empty buckets. That is on purpose, and it is the demonstration. Tested through the engine on this crate and this tray: rockets only scores 3 of 9. Rockets 3 of 3, robots 0 of 3, donuts 0 of 3, and every robot and every donut comes back a rocket. Treat the prediction question seriously: their answer is shown back to them in the Quick Check. If a table rushes ahead and fills all three buckets, they have done step 5 early. Send them back to the prediction and start again.",
       "teacherKey": {
         "teaches": "A bucket with no examples in it can never be an answer."
       },
@@ -198,7 +199,7 @@
             "type": "concept",
             "caption": "Every example wears a **label**.",
             "say": "When you drop a card in the Rockets bucket you are doing two things at once. You are giving it an example, and you are telling it what that example is called. The picture is the example. The bucket is the label.",
-            "teacherNote": "Picture plus name. Say it in those words and point at both. This is the sentence step 8 will pay off.",
+            "teacherNote": "Picture plus name. Say it in those words and point at both. Step 8 uses this sentence again.",
             "explainer": {
               "term": "Two things at once 🏷️",
               "text": "Dropping a card in a bucket gives it an example AND tells it what that example is called.",
@@ -225,7 +226,7 @@
               }
             ],
             "say": "Lock in your answer. Now feed the rockets and go and find out.",
-            "teacherNote": "Give no hint and no reaction, all three answers are treated the same. Their pick comes back on screen in the Quick Check, so make them say it out loud to the table first."
+            "teacherNote": "Give no hint and no reaction. All three answers are treated the same. Their pick comes back on screen in the Quick Check, so ask them to say it out loud to the table first."
           }
         ]
       }
@@ -251,7 +252,7 @@
         "Robots stand on two legs with an antenna on top. Some heads are round, some square.",
         "Leave the Donuts bucket empty again, then read what the donuts come back as."
       ],
-      "teacherNote": "The donut bucket really is empty here, and the gate does not ask them to fill it, so you can say so out loud without it being a lie. Measured through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts come back as ROBOTS, because robot is now the closest thing Hatch has ever been shown. Ask why they went to robots this time and rockets last time. If a table fills the donut bucket early they have done step 5, so make them predict the donut answer first.",
+      "teacherNote": "The donut bucket really is empty here, and the step does not ask them to fill it, so you can say so out loud. Tested through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts come back as ROBOTS, because a robot is now the closest thing Hatch has ever been shown. Ask why the donuts went to robots this time and to rockets last time. If a table fills the donut bucket early, they have done step 5 early. Ask them to predict the donut answer first.",
       "teacherKey": {
         "teaches": "A class with no examples can never be answered right."
       },
@@ -320,7 +321,7 @@
             "type": "concept",
             "caption": "It has to answer with a bucket it **has**.",
             "say": "Watch where the donuts go. Hatch cannot shrug. It cannot leave a card on the tray. Every card gets the closest thing it has ever been shown, and that is a robot.",
-            "teacherNote": "This is the honest mental model of a classifier: it always answers, and it answers from what it holds. Worth a full minute.",
+            "teacherNote": "This is the true picture of how a classifier works: it always answers, and it answers from what it holds. Spend a full minute on it.",
             "explainer": {
               "term": "It cannot say nothing 🤷",
               "text": "Hatch has to choose one of its buckets for every single card.",
@@ -355,7 +356,7 @@
         "Donuts are the round ones with a hole. Same eight as the others.",
         "Nothing about Hatch has changed today. Only what is in the buckets."
       ],
-      "teacherNote": "Write the three scores on the board as they happen. Measured through the engine on this crate and tray, and true for every choice of cards a child can make: rockets only 3 of 9, rockets and robots 6 of 9, all three 9 of 9. Then ask what changed to move the number. The answer has to be the examples, and it has to come from them, not from you.",
+      "teacherNote": "Write the three scores on the board as they happen. Tested through the engine on this crate and tray, and true for every choice of cards a child can make: rockets only 3 of 9, rockets and robots 6 of 9, all three 9 of 9. Then ask what changed to move the number. The answer must be the examples, and it must come from them, not from you.",
       "teacherKey": {
         "teaches": "Every class needs its own examples, no class comes for free."
       },
@@ -423,7 +424,7 @@
             "type": "concept",
             "caption": "Three numbers, one **cause**.",
             "say": "Rockets only. Then rockets and robots. Then all three. Every time that score moved, it moved because you put something in a bucket. Nobody touched the machine. That is the whole of what training is.",
-            "teacherNote": "Point at the three numbers on the board while you say it. This is the sentence the Big Check grades.",
+            "teacherNote": "Point at the three numbers on the board while you say it. The Big Check tests this exact sentence.",
             "explainer": {
               "term": "You moved the score 📈",
               "text": "The machine never changed. The buckets did.",
@@ -458,7 +459,7 @@
         "Pull TRAIN, then press Show Hatch 👀 before you add a card. It reads your drawing without filing it.",
         "If your three drawings all look the same, they only teach one thing."
       ],
-      "teacherNote": "The buckets arrive full from step 5, so the before is already the top score and there is nowhere up. That is the point of this step: the question is whether their hardest drawings survive it. The Show button classifies whatever is on the pad WITHOUT adding it, so a table can watch the bars split between rocket and robot before they decide which bucket the card belongs in. There is no score floor on this step, so a drawing that costs them a card is information, not a failure. The third star asks only that the after is not below the before.",
+      "teacherNote": "The buckets arrive full from step 5, so the before score is already the top score and it cannot go higher. That is the point of this step: the question is whether their hardest drawings keep the score up. The Show button reads whatever is on the pad WITHOUT adding it, so a table can watch the bars split between rocket and robot before they decide which bucket the card belongs in. There is no minimum score on this step, so a drawing that costs them a card is useful information, not a failure. The third star only asks that the after score is not below the before score.",
       "teacherKey": {
         "teaches": "Hard examples teach the edges of a class, easy ones only repeat it."
       },
@@ -501,7 +502,7 @@
             "type": "concept",
             "caption": "Feed it the **hard** ones on purpose.",
             "say": "Remember the troublemaker card from the desk? Draw some. A rocket with fat side boosters. A robot that is all circles. Those are the drawings that sit right on the line where one kind stops and the next begins.",
-            "teacherNote": "Push for weird. A tidy copy of a card the buckets already hold teaches it nothing new, and at k=1 a copy behaves exactly like the card it copies.",
+            "teacherNote": "Ask for strange, different drawings. A tidy copy of a card the buckets already hold teaches nothing new, and at k=1 a copy behaves exactly like the card it copies.",
             "explainer": {
               "term": "Feed it the hard ones 🤨",
               "text": "A rocket with fat side boosters. A robot that is all circles.",
@@ -516,7 +517,7 @@
             "type": "concept",
             "caption": "Show it your card **before** you file it.",
             "say": "Draw the troublemaker, the rocket with a square body and two little arms. Press Show. The bars split, because Hatch genuinely cannot tell. Now you decide which bucket it goes in, and from that moment on that is what Hatch believes.",
-            "teacherNote": "This is the step's best thirty seconds and it is easy to miss. Show reads the pad and moves the bars without filing anything. Get one table to do it on the board so the whole room sees a split.",
+            "teacherNote": "This is the best moment of the step and it is easy to miss. Show reads the pad and moves the bars without adding the card to any bucket. Ask one table to do it on the board so the whole room sees the bars split.",
             "explainer": {
               "term": "Show, then decide 👀",
               "text": "Show reads the drawing on the pad without putting it in any bucket.",
@@ -659,7 +660,7 @@
         "Run the tray first. The one red cross names the bucket to search.",
         "A robot came back a rocket, so something robot-shaped is in the Rockets bucket."
       ],
-      "teacherNote": "Same job as Debug It in Module 3. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Measured through the engine on this pack: the tray comes back 8 of 9 with exactly one miss, a robot read as a rocket, and taking out the planted card is the ONLY single removal that reaches 9 of 9. Deleting good cards cannot help, and the third star counts every one of them.",
+      "teacherNote": "Same job as Debug It in Module 3. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Tested through the engine on this pack: the tray comes back 8 of 9 with exactly one miss, a robot read as a rocket. Taking out the planted card is the ONLY single removal that reaches 9 of 9. Deleting good cards cannot help, and the third star counts every deleted good card.",
       "teacherKey": {
         "teaches": "A wrong label teaches the wrong class, take it out and train again."
       },
@@ -709,7 +710,7 @@
             "type": "concept",
             "caption": "**One** red cross. It names the bucket.",
             "say": "Run the tray before you touch a card. Count the crosses: there is one. A robot came back a rocket. That is a signpost. Something robot-shaped is sitting in the Rockets bucket.",
-            "teacherNote": "Do not let them delete their way to a pass. The gate wants the wrong card out, the third star wants nothing else out.",
+            "teacherNote": "Do not let them pass by deleting many cards. The step wants the wrong card taken out. The third star wants nothing else taken out.",
             "explainer": {
               "term": "Read the miss 🔍",
               "text": "A robot coming back a rocket means something robot-shaped sits in the Rockets bucket.",
@@ -794,7 +795,7 @@
             "scene": "blip-no-slot",
             "caption": "You never wrote a **rule**. Not one.",
             "say": "Look back at today. You typed no rule about what a rocket is. You chose examples and put names on them, and the machine did the rest. That is the job.",
-            "teacherNote": "This is the sentence to leave the room with."
+            "teacherNote": "End the lesson with this sentence."
           }
         ]
       }
@@ -869,7 +870,7 @@
               }
             ],
             "reveal": "A wrong label makes a matching mistake, which is exactly how you find it.",
-            "teacherNote": "Call back to their own tray in step 8: one red cross, on a robot, pointing at the Rockets bucket."
+            "teacherNote": "Remind them of their own tray in step 8: one red cross, on a robot, pointing at the Rockets bucket."
           },
           {
             "type": "question",
@@ -923,7 +924,7 @@
               }
             ],
             "reveal": "Ten copies of one drawing is one example wearing a disguise.",
-            "teacherNote": "Lesson 4 makes this one hurt properly."
+            "teacherNote": "Lesson 4 shows them this problem for real."
           },
           {
             "type": "question",
@@ -989,7 +990,7 @@
             "type": "concept",
             "caption": "Every AI that makes **pictures** did this.",
             "say": "Type words, and an AI draws a picture. Somebody built a set first: millions of pictures, each with words a person put on them. It does not sort them into buckets. It makes new ones. The same part: people chose what it learned from.",
-            "teacherNote": "Keep it to things in their pocket. Photos, not self-driving cars.",
+            "teacherNote": "Use examples from their daily life, like phone photos. Do not use self-driving cars.",
             "explainer": {
               "term": "You have seen this before 📱",
               "text": "An AI that draws a picture from your words was shown millions of pictures first.",
@@ -1031,7 +1032,7 @@
             "type": "cliffhanger",
             "caption": "You saw it slip. How would you **know**?",
             "say": "Hatch worked a real shift on the set you built, and slipped on one kind. You think it learned. You do not know. Tomorrow you find out, with a test it has never seen.",
-            "teacherNote": "Ends on the question Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer is Lesson 3.",
+            "teacherNote": "The lesson ends on the question that Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer comes in Lesson 3.",
             "image": "/tiny/blip/l2-set-built.jpg",
             "imageDescription": "The robot in front of three neat labelled stacks it did not make, looking pleased and slightly untested. Mood: a job done, a question unasked."
           }

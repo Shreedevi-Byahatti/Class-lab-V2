@@ -148,7 +148,7 @@ const NOOP: StageHandlers = {
  *  would hand over the answer the child is being asked to judge — the card on
  *  the reader — the name says only where the card is. An unnamed thumb is
  *  explicitly decorative and hidden, rather than announced as "canvas". */
-function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Array; size?: number; ring?: string; alt?: string }) {
+export function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Array; size?: number; ring?: string; alt?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -180,7 +180,7 @@ function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Array; si
 /** The Blip: a friendly bot head whose projector eyes show what it thinks.
  *  `happy` is the completion reaction — on this board the creature reacting IS
  *  the celebration, which is why the step needs no full-screen splash. */
-function BlipFace({ verdict, classes, trained, thinking, happy, ingest }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean; ingest?: Float32Array[] | null }) {
+export function BlipFace({ verdict, classes, trained, thinking, happy, ingest }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean; ingest?: Float32Array[] | null }) {
   const guess = verdict ? classes.find((c) => c.id === verdict.classId) : null;
   const eye = happy ? "^" : !trained ? "…" : thinking ? "◌" : guess?.emoji ?? "?";
   /* THE GULP: while training, the eyes strobe through the cards being
@@ -301,7 +301,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Exported for the local preview harness (client/src/preview-trainer.tsx),
  *  which mounts the bench directly with an authored stageConfig so every gate
  *  and star path can be exercised without walking eight steps first. */
-export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onStartOver?: () => void }) {
+export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number) => void; onStartOver?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -318,10 +318,17 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const [examples, setExamples] = useState<Example[]>(() => {
     const out: Example[] = [];
     const seedPack = config.seedPack ? getPack(config.seedPack) : undefined;
-    if (seedPack) out.push(...seedPack.cards.map(packExample));
-    if (config.seedCards?.length) {
-      for (const pid of Object.keys({ ...(config.crate ? { [config.crate]: 1 } : {}), ...(config.tray ? {} : {}) })) void pid;
-      const source = getPack(config.crate ?? "") ?? seedPack;
+    /* seedPack alone: the whole pack. seedPack WITH seedCards: just that
+       SUBSET of the pack (the saboteur bench seeds a deliberately thin model
+       so a child's honest copy can win a nearest-match race). seedCards with
+       a crate (no seedPack): the authored flop pair, as before. */
+    if (seedPack && config.seedCards?.length) {
+      out.push(...seedPack.cards.filter((c) => config.seedCards!.includes(c.id)).map(packExample));
+    } else if (seedPack) {
+      out.push(...seedPack.cards.map(packExample));
+    }
+    if (!seedPack && config.seedCards?.length) {
+      const source = getPack(config.crate ?? "");
       for (const id of config.seedCards) {
         const card = source?.cards.find((c) => c.id === id) ?? getPack("blip-l1-crate")?.cards.find((c) => c.id === id);
         if (card && !out.some((e) => e.id === card.id)) out.push(packExample(card));
@@ -551,13 +558,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
             return vv?.classId === c.classId;
           }).length;
           setTrayHistory((h) => [...h, right]);
+          onTrayScore?.(right);
           const own = examples.filter((e) => e.id.startsWith("draw-")).length;
           setRunMeta((m) => [...m, { right, own }]);
           baselineRef.current ??= right;
           // the saboteur's dead-end escape: a harmless fake never drops the
           // score, so say HOW to make one that does instead of going quiet
           if (gates.sabotage && own > 0 && baselineRef.current !== null && right >= baselineRef.current) {
-            setNote("No damage yet! Make your fake look MORE like a real tray card, add it, and run again.");
+            setNote("No damage yet! Make your fake look MORE like a real tray card, or copy a DIFFERENT one, and run again.");
           }
         }
       }, 420 * (i + 1));
@@ -658,7 +666,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const wrongOnes = trayDone ? trayResults!.filter((r) => r.got !== r.expected) : [];
   const brightWrong = wrongOnes.length ? wrongOnes.reduce((a, b) => (b.confidence > a.confidence ? b : a)) : null;
   const brightWrongWord = brightWrong ? matchWord(brightWrong.confidence) : null;
-  const wallWrongOk = !!wallPick && brightWrong !== null && wallPick === brightWrong.cardId;
+  /* the child can only read the PRINTED WORD, so any miss wearing the
+     brightest band passes — targeting raw confidence would fail a child on
+     a difference the wall does not show */
+  const wallWrongOk = !!wallPick && brightWrongWord !== null &&
+    wrongOnes.some((r) => r.cardId === wallPick && matchWord(r.confidence) === brightWrongWord);
   if (gates.readWallWrong) gateRows.push({
     label: wallWrongOk
       ? "Caught it: bright AND wrong"
@@ -1304,7 +1316,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                         onClick={() => {
                           setWallPick(r.cardId);
                           if (gates.readWallWrong) {
-                            if (brightWrong && r.cardId === brightWrong.cardId) { setWallNote(null); return; }
+                            if (brightWrongWord && r.got !== r.expected && matchWord(r.confidence) === brightWrongWord) { setWallNote(null); return; }
                             const missesW = wallMisses + 1;
                             setWallMisses(missesW);
                             setWallNote(missesW >= 3
@@ -1601,8 +1613,8 @@ export function unpackPixels(b64: string): Float32Array {
 
 /* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
 
-export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void }>(
-  function TrainerStage({ config, onWin, onAdvance, onDrawing }, ref) {
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number) => void }>(
+  function TrainerStage({ config, onWin, onAdvance, onDrawing, onTrayScore }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
     const solve = useCallback(() => {
@@ -1621,7 +1633,7 @@ export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; on
     );
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onStartOver={reset} />
+        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onTrayScore={onTrayScore} onStartOver={reset} />
       </div>
     );
   },

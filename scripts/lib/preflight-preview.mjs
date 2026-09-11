@@ -9,7 +9,7 @@
  */
 export async function requirePreviewServer(port) {
   try {
-    await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(4000) });
+    await fetch(`http://localhost:${port}/`, { signal: AbortSignal.timeout(4000) });
   } catch {
     console.error(
       `\nNo preview server on port ${port}.\n` +

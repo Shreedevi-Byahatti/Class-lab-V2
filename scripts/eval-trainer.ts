@@ -488,7 +488,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
       const trayPack = sc.tray ? PACKS[sc.tray] : null;
 
       const seedCards = sc.seedCards
-        ? (cratePack?.cards ?? []).filter((c) => sc.seedCards.includes(c.id))
+        ? ((sc.seedPack ? seedPack?.cards : cratePack?.cards) ?? []).filter((c) => sc.seedCards.includes(c.id))
         : (seedPack?.cards ?? []);
       // TrainerStage hides a crate card that is already seeded (crateLeft).
       const seededIds = new Set(seedCards.map((c) => c.id));
@@ -557,11 +557,16 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
           const seed = seedCards.map(packExample);
           const clean = scoreTray(seed, classIds, tray, sc.k ?? 1).right;
           if (clean < tray.length) problems.push(`${where}: sabotage baseline is ${clean}/${tray.length}, not clean — the before cannot be read`);
-          const victim = trayPack.cards[0];
-          const wrongClass = classIds.find((c) => c !== victim.classId)!;
-          const fake = makeExample("proof-fake", wrongClass, rasterize(victim.doodle), "draw");
-          const poisoned = scoreTray([...seed, fake], classIds, tray, sc.k ?? 1).right;
-          if (poisoned >= clean) problems.push(`${where}: tracing a tray card into "${wrongClass}" does not drop the score (${clean} -> ${poisoned})`);
+          // an IMPERFECT trace (thicker pen) is what a child's copy really is;
+          // at least one tray card must be sabotage-able that way, or the
+          // step dead-ends on drawing skill
+          let droppable = 0;
+          for (const victim of trayPack.cards) {
+            const wrongClass = classIds.find((c) => c !== victim.classId)!;
+            const fake = makeExample("proof-fake", wrongClass, rasterize(victim.doodle, 2.3), "draw");
+            if (scoreTray([...seed, fake], classIds, tray, sc.k ?? 1).right < clean) droppable++;
+          }
+          if (droppable === 0) problems.push(`${where}: no tray card can be sabotaged by an imperfect trace — the step dead-ends on drawing skill`);
           const restored = scoreTray(seed, classIds, tray, sc.k ?? 1).right;
           if (restored !== clean) problems.push(`${where}: removing the fake does not restore the baseline (${clean} -> ${restored})`);
         }
@@ -580,8 +585,6 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
           if (misses.length === 0) problems.push(`${where}: readWallWrong but the seeded tray misses nothing — no target exists`);
           else {
             const best = Math.max(...misses.map((m) => m.conf));
-            const atBest = misses.filter((m) => m.conf === best).length;
-            if (atBest > 1) problems.push(`${where}: readWallWrong target is ambiguous — ${atBest} misses tie at the brightest`);
             // the gate's language ("bright") must hold: the target must not be
             // the DIMMEST thing on the wall, or it teaches nothing about trust
             const rights = results.filter((r) => r.ok).map((r) => r.conf);

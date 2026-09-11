@@ -2,6 +2,7 @@
   "id": "blip-l3-train-test",
   "title": "Lesson 3 · Train It, Test It",
   "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+  "badge": "Tester",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "trainer",
@@ -34,7 +35,7 @@
         "accuracy-testing"
       ],
       "instructions": "Read what is at stake today.",
-      "teacherNote": "BEFORE THE LESSON: step 2 needs hand-made envelopes of ten cards, one per table of four. Full spec in that step's note, and it is about twenty minutes the night before, not five on the morning. The stakes are real work, not a quiz. The drop has to go out.",
+      "teacherNote": "BEFORE THE LESSON: step 2 needs hand-made envelopes of ten cards, one per table of four. The full details are in that step's note. Making them takes about twenty minutes the night before, not five minutes in the morning. Tell the class this is real work, not a quiz: the drop has to go out today.",
       "stageType": "teach",
       "theory": {
         "title": "First Real Shift",
@@ -44,7 +45,7 @@
             "type": "story",
             "caption": "The drop goes out **today**.",
             "say": "Real stickers, real people waiting. Hatch has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
-            "teacherNote": "Sit in the not-knowing for a moment before offering the fix.",
+            "teacherNote": "Pause here. Let the class feel that they do not know how good Hatch is. Do not give the fix yet.",
             "image": "/tiny/blip/l3-shift-opens.jpg",
             "imageDescription": "A small sorting line about to start, the robot at its post, morning light through high windows. Mood: real work, real stakes."
           },
@@ -52,7 +53,7 @@
             "type": "concept",
             "caption": "You **cannot** look inside.",
             "say": "You cannot open its head and read the rule. There is no rule to read. The only thing you can do is give it cards it has never seen, and count.",
-            "teacherNote": "Callback to yesterday: the rule is hidden, and it stays hidden forever.",
+            "teacherNote": "Remind them of yesterday: the rule is hidden, and it stays hidden forever.",
             "explainer": {
               "term": "You cannot look inside 🔒",
               "text": "There is no rule written down anywhere, so there is nothing to read.",
@@ -76,7 +77,7 @@
         "accuracy-testing"
       ],
       "instructions": "Score a partner's sorting by hand, out of ten.",
-      "teacherNote": "PREP, the night before, about twenty minutes: one envelope per TABLE OF FOUR, not per pair. Each holds ten small cards, drawn as a rocket, a robot or a donut, plus an answer key strip listing what cards 1 to 10 really are. Number the backs so the key still works after they are shuffled. A class of 25 is seven envelopes, seventy cards and seven strips, so this is not a five-minute job on the morning. At the table, one pair sorts while the other pair holds the key, then they swap. Nothing here is printed by the app, and it does not need to be. Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word until they have written one.",
+      "teacherNote": "PREP, the night before, about twenty minutes: one envelope per TABLE OF FOUR, not per pair. Each holds ten small cards, each drawn as a rocket, a robot or a donut, plus an answer key strip listing what cards 1 to 10 really are. Number the backs so the key still works after the cards are shuffled. A class of 25 needs seven envelopes, seventy cards and seven strips, so do not leave this for the morning. At the table, one pair sorts while the other pair holds the key, then they swap. The app prints nothing here, and it does not need to. Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word accuracy until they have written one.",
       "teacherKey": {
         "teaches": "Accuracy is how many it got right out of how many you tried."
       },
@@ -90,7 +91,7 @@
             "scene": "blip-manual",
             "caption": "Ten cards. **Tick or cross.**",
             "say": "Give your partner the ten cards. They sort them into three piles. You hold the answer key. Tick what they got right, cross what they missed, then write the score out of ten.",
-            "teacherNote": "Insist on the fraction written down. Seven out of ten, not seventy percent, they do not meet percent until Grade 6."
+            "teacherNote": "Make them write the score as a fraction. Seven out of ten, not seventy percent. They do not learn percent until Grade 6."
           },
           {
             "type": "concept",
@@ -149,7 +150,7 @@
         "Pull the big TRAIN lever first. The tray needs a trained Hatch to test.",
         "Read it as a fraction: how many right, out of twelve."
       ],
-      "teacherNote": "No crate and no pad on this bench, on purpose: today's first job is a number, not a fix. Measured through the engine on these buckets and this tray, it comes back 10 of 12, and both misses are robots read as rockets. Do not name the failing kind yet. Step 4 is where they find it themselves.",
+      "teacherNote": "There is no crate and no pad on this bench, on purpose: the first job today is a number, not a fix. Tested through the engine on these buckets and this tray, the score comes back 10 of 12, and both misses are robots read as rockets. Do not name the failing kind yet. In step 4 they find it themselves.",
       "teacherKey": {
         "teaches": "You cannot see learning, you test it. Accuracy is right out of total."
       },
@@ -189,7 +190,7 @@
             "scene": "blip-loop",
             "caption": "Train. Test. **Fix.** Again.",
             "say": "Train on what you have. Test on cards it has never seen. Look at what it got wrong. Feed that. Train again. That is the loop. Today's step does the first half: train, then test.",
-            "teacherNote": "Draw the loop on the board and leave it up all lesson. Every bench step today is one lap of it."
+            "teacherNote": "Draw the loop on the board and leave it up all lesson. Every bench step today goes around the loop once."
           },
           {
             "type": "concept",
@@ -210,7 +211,7 @@
             "type": "concept",
             "caption": "This is what Hatch **sees**.",
             "say": "One more thing before you run it. Hatch never sees a rocket. Every drawing gets shrunk to a small tray of light and dark squares, and that is all it ever compares.",
-            "teacherNote": "Point at any tray tile: that IS the picture, at the size the machine reads it. This one beat explains Lesson 1's wobbly star and Lesson 4's memoriser, and it costs thirty seconds.",
+            "teacherNote": "Point at any tray tile: that IS the picture, at the size the machine reads it. This one moment explains Lesson 1's wobbly star and Lesson 4's memoriser, and it takes only thirty seconds.",
             "explainer": {
               "term": "Not a rocket 🔲",
               "text": "Hatch never sees a rocket. It sees a little tray of light and dark squares.",
@@ -244,7 +245,7 @@
         "The crate stays shut until you pull TRAIN and run the tray once. Read the crosses while it is shut.",
         "Both crosses are the same kind. Now count the cards in each bucket and compare."
       ],
-      "teacherNote": "The score alone does not tell you what to do. The card by card does, and that is the habit worth building. The crate is shut until the tray has run once, so nobody can feed blind: the before score is the thing they are about to move. Measured through the engine on these buckets, this crate and this tray: it starts at 10 of 12 with both misses robots, three robots from the crate takes it to 11, six takes it to 12, and rockets or donuts move it not one card. The pass is 11 and the third star is full marks, so a child who stops as soon as it climbs has passed and can still see where they left something on the table.",
+      "teacherNote": "The score alone does not tell you what to do. Reading the tray card by card does, and that is the habit to build. The crate stays shut until the tray has run once, so nobody can feed cards blindly: the before score is the number they are about to move. Tested through the engine on these buckets, this crate and this tray: it starts at 10 of 12 and both misses are robots. Three robots from the crate take it to 11. Six take it to 12. Rockets or donuts do not move it at all. The pass is 11 and the third star is full marks, so a child who stops as soon as the score climbs has passed, and can still see that more was possible.",
       "teacherKey": {
         "teaches": "Add examples to the class that misses, the tray shows which."
       },
@@ -306,7 +307,7 @@
             "type": "concept",
             "caption": "Feed the kind that is **missing**.",
             "say": "Once you know which kind is failing, the crate is right there. Feed that kind, pull TRAIN, and run the tray again. The bench keeps your first score and stands it next to your new one, so you can see whether you actually helped.",
-            "teacherNote": "Ask how many cards it took them. The count is worth as much as the score, and it is the difference between aiming and shovelling.",
+            "teacherNote": "Ask how many cards it took them. The count matters as much as the score. Fixing with a few well-chosen cards is better than feeding many cards without a plan.",
             "explainer": {
               "term": "Before and after 📊",
               "text": "The bench keeps the score you had before you fed anything.",
@@ -341,7 +342,7 @@
         "The crate stays shut until you pull TRAIN and run the tray once. You need a before.",
         "Feed five rockets and run again. If the number sits still, that is your answer. Now feed robots."
       ],
-      "teacherNote": "Let them do the useless thing on purpose. A prediction that fails in front of them is worth ten that are told to them. Measured through the engine on these buckets, this crate and this tray: five rockets move it not one card, ten rockets do not either, and neither do ten donuts. Only robots move it. The gate is full marks, so the wrong fix cannot get anybody out of this step, and the before and after row keeps the comparison on screen while they argue about it.",
+      "teacherNote": "Let them try the useless fix on purpose. A prediction that fails in front of them teaches more than ten explanations. Tested through the engine on these buckets, this crate and this tray: five rockets do not move the score at all. Ten rockets do not move it either, and ten donuts do not move it either. Only robots move it. The step needs full marks, so the wrong fix cannot get anybody out of this step. The before and after row keeps the comparison on screen while they discuss it.",
       "teacherKey": {
         "teaches": "More data does not help unless it is the data that is missing."
       },
@@ -383,13 +384,13 @@
             "scene": "blip-loop",
             "caption": "More cards is not the same as **better**.",
             "say": "Feed it five more rockets. Rockets were already fine. Run the tray. The number does not move, and now you know something plenty of grown-ups get wrong: more data only helps if it is the data you were missing.",
-            "teacherNote": "This one lands hardest when they choose it themselves. Do not warn them off."
+            "teacherNote": "This lesson works best when they choose the wrong fix themselves. Do not warn them."
           },
           {
             "type": "concept",
             "caption": "**More** is what everyone reaches for.",
             "say": "When something is not working, the first idea is always more. More cards, more time, more everything. Five extra rockets, and your before and after row shows them buying nothing at all. More of the wrong thing is not more.",
-            "teacherNote": "This is the sentence to hang on the wall. Every grown-up argument about these machines starts with somebody asking for more data, and almost nobody asks what is missing first.",
+            "teacherNote": "Put this sentence on the classroom wall. Every adult argument about these machines starts with somebody asking for more data, and almost nobody asks what is missing first.",
             "explainer": {
               "term": "Ask what is missing 🎯",
               "text": "Five rockets bought nothing at all. Robots bought both of the missing cards.",
@@ -421,7 +422,7 @@
         "Say the number out loud first. Out loud counts.",
         "Then pull TRAIN, run the tray, and see how close you were."
       ],
-      "teacherNote": "These are the buckets after the robot top-up, so this is what Hatch looks like once it is repaired. Measured through the engine on this tray, it comes back 12 of 12. Take the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing, and the ones who can say why are the ones who know. Their pick is recorded, and Quick Check reads it back. Keep the board too: tomorrow's commit beat in Lesson 4 wants these guesses.",
+      "teacherNote": "These are the buckets after the robot top-up, so this is Hatch after the repair. Tested through the engine on this tray, it comes back 12 of 12. Write the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing. The children who can say why are the ones who know. Their pick is saved, and the Quick Check shows it back to them. Keep the board notes too: a prediction question in Lesson 4 uses these guesses again.",
       "teacherKey": {
         "teaches": "Guessing your score is not the same as testing it."
       },
@@ -483,13 +484,13 @@
             ],
             "reveal": "Saying it first turns a guess into something you can be wrong about.",
             "commit": true,
-            "teacherNote": "No correct answer here on purpose. Take the room's numbers on the board as well, and keep them: the next step reads their call back to them."
+            "teacherNote": "No correct answer here, on purpose. Write the room's numbers on the board as well, and keep them: the next step shows their pick back to them."
           },
           {
             "type": "concept",
             "caption": "Right by luck, or right for a **reason**?",
             "say": "If you guessed high, say why. The robot bucket got fed, and robots were the only kind failing. That is a reason. A reason is what turns a guess into knowing.",
-            "teacherNote": "Two children can call the same number and only one of them knows anything. Make them say the why out loud, it is the whole point of the step.",
+            "teacherNote": "Two children can say the same number, and only one of them knows why. Make them say the why out loud. That is the whole point of the step.",
             "explainer": {
               "term": "A guess with a reason 🧠",
               "text": "Anyone can guess a number. Not everyone can say why.",
@@ -557,7 +558,7 @@
               }
             ],
             "reveal": "Testing on cards it learned from tests memory, not learning.",
-            "teacherNote": "Callback to the partner test on paper."
+            "teacherNote": "Remind them of the partner test on paper."
           },
           {
             "type": "question",
@@ -638,7 +639,7 @@
         "Feed some robots and run again. If the number does not move, feeding is not the problem.",
         "Under the tray, Why it missed shows the closest card Hatch remembers. Look at which bucket that card is sitting in."
       ],
-      "teacherNote": "Not the same puzzle as Lesson 2. There the buckets were half built and the question was which kind is thin. Here every bucket is full, so thin is not the answer, and feeding is a dead end they get to walk all the way down before they turn round. Measured through the engine on this pack, this crate and this tray: it comes back 11 of 12, feeding the ENTIRE thirty card crate leaves it at 11, taking out the planted card is the only single removal that reaches 12, and taking out a good card drops it to 10. The third star counts every extra removal, so a sweep costs them.",
+      "teacherNote": "This is not the same puzzle as Lesson 2. There the buckets were half built, and the question was which kind had too few cards. Here every bucket is full, so too few is not the answer. Feeding more cards does not work, and they should try it and see that for themselves. Tested through the engine on this pack, this crate and this tray: it comes back 11 of 12. Feeding the ENTIRE thirty card crate leaves it at 11. Taking out the planted card is the only single removal that reaches 12. Taking out a good card drops it to 10. The third star counts every extra removal, so removing many cards costs the star.",
       "teacherKey": {
         "teaches": "A stuck score means bad data, not more data."
       },
@@ -683,13 +684,13 @@
             "scene": "blip-junk",
             "caption": "Feeding more will **not** fix this.",
             "say": "Every bucket is full. Feed it more robots, train, and run the tray again: the same number comes back. When good cards stop helping, stop feeding. Something already in there is sitting closer to that card than anything you can add.",
-            "teacherNote": "Give them time to try feeding before you say a word. The dead end is the lesson, and it is much cheaper here than it will be in real life."
+            "teacherNote": "Give them time to try feeding before you say anything. Watching the fix fail IS the lesson, and it is much safer to learn this here than in real life."
           },
           {
             "type": "concept",
             "caption": "Read the miss. It **names** the bucket.",
             "say": "Under the tray, Hatch shows you the closest card it remembers for every miss, and which bucket that card lives in. Follow it. Then open that bucket and look for the card that does not belong.",
-            "teacherNote": "This is the whole thinking move of the module: a wrong answer is traceable to one card you fed it. Nobody has to guess.",
+            "teacherNote": "This is the key thinking skill of the module: a wrong answer can be traced back to one card you fed it. Nobody has to guess.",
             "explainer": {
               "term": "The miss names the bucket 🪣",
               "text": "A wrong answer at the tray points straight back at the card that caused it.",
@@ -721,7 +722,7 @@
         "A high tray score is not a promise about the next card it sees.",
         "One of the six is wrong. The bars will not tell you which, only the drawing will."
       ],
-      "teacherNote": "This is the point of the whole lesson turned around: they made the number climb, and the number still does not mean every answer is right.",
+      "teacherNote": "This step shows the other side of the lesson: they made the number climb, and the number still does not mean every answer is right.",
       "stageType": "trainer",
       "stageConfig": {
         "classes": [
@@ -773,7 +774,7 @@
             "type": "concept",
             "caption": "The robot cards are the **test**.",
             "say": "The buckets you started today with would have lost both robot cards on this belt. You read the misses, you found the failing kind, and you fed it. Watch those two cards go past and see what that bought.",
-            "teacherNote": "Both belt robots are the cards the thin bucket loses, measured. If a child asks whether they could have got there by feeding everything, the answer is yes and it would have taken five times as many cards. Aim beats shovel.",
+            "teacherNote": "Both robot cards on the belt are the cards the thin bucket loses. This is tested. If a child asks whether feeding everything would also have worked, the answer is yes, but it would have taken five times as many cards. Choosing the right cards beats adding many cards.",
             "explainer": {
               "term": "What the loop bought 🔧",
               "text": "Two of the cards it would have lost are robots.",
@@ -857,7 +858,7 @@
               }
             ],
             "reveal": "A score only counts on cards the model never saw.",
-            "teacherNote": "Tomorrow this becomes painful. Good."
+            "teacherNote": "In Lesson 4 they will see this problem for real. Plant the idea now."
           },
           {
             "type": "question",
@@ -884,7 +885,7 @@
               }
             ],
             "reveal": "A stuck score is a data problem, not a quantity problem.",
-            "teacherNote": "They lived this in step 8. Lesson 2 met the same bug from the other end and called it a wrong name. Same card, found a different way."
+            "teacherNote": "They saw this themselves in step 8. Lesson 2 had the same bug, found from the other side, and called it a wrong name. Same kind of card, found a different way."
           },
           {
             "type": "question",
@@ -911,7 +912,7 @@
               }
             ],
             "reveal": "Once a card goes in a bucket it can never test anything again.",
-            "teacherNote": "The third option is the subtle one, spend time there."
+            "teacherNote": "The third option is the tricky one. Spend time on it."
           },
           {
             "type": "question",
@@ -938,7 +939,7 @@
               }
             ],
             "reveal": "The score moved because the memories moved. Nothing else can move it.",
-            "teacherNote": "Lesson 2's idea, asked in Lesson 3's words. Keep pulling them back to matching, never trying."
+            "teacherNote": "This is Lesson 2's idea, asked in Lesson 3's words. Keep bringing them back to matching, never trying."
           }
         ]
       }
@@ -977,7 +978,7 @@
             "type": "concept",
             "caption": "Every AI you use was **scored** like this.",
             "say": "The AI that answers your questions, the filter that finds your face in a video: somebody put every one of them through a loop like this one, much bigger, over and over, until the number was good enough.",
-            "teacherNote": "Their pocket, not a laboratory.",
+            "teacherNote": "Use examples from their own phones and apps, not from a laboratory.",
             "explainer": {
               "term": "Everything was scored like this 📱",
               "text": "The AI that answers your questions. The filter that finds your face in a video.",
@@ -1018,7 +1019,7 @@
             "type": "cliffhanger",
             "caption": "It aced **your** cards. What about theirs?",
             "say": "Every card you tested came from your crate, drawn your way. Tomorrow Hatch meets drawings by people who draw nothing like you.",
-            "teacherNote": "Say it ominously. It deserves it.",
+            "teacherNote": "Read this line slowly and in a serious voice. It sets up tomorrow's lesson.",
             "image": "/tiny/blip/l3-tested.jpg",
             "imageDescription": "The robot beside a chalkboard of climbing tally marks. Mood: earned progress, with a horizon."
           }

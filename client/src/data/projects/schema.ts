@@ -1770,6 +1770,9 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** Module 7: the lesson's badge name, shown on the rail's badge socket
+   *  ("Badge: Collector · 4 of 6"). One or two words. */
+  badge: z.string().max(24).optional(),
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child
