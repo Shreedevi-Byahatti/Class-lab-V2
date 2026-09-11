@@ -737,7 +737,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
             <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
               {beltVerdict
                 ? <>{name} says <span style={{ color: "#8839ef" }}>{classes.find((c) => c.id === beltVerdict.classId)?.emoji} {classes.find((c) => c.id === beltVerdict.classId)?.label}</span>. Is that right?</>
-                : "No cards in the buckets — this shift cannot run."}
+                : "No cards in the buckets, so this shift cannot run."}
             </div>
             <div className="flex gap-3">
               <button
@@ -840,7 +840,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                               pixels={r.pixels}
                               size={34}
                               ring={r.ok ? "#7fd292" : "#f3a1a1"}
-                              alt={`a card ${name} put in the ${c.label} bin — ${r.ok ? "right" : "wrong"}`}
+                              alt={`a card ${name} put in the ${c.label} bin, ${r.ok ? "right" : "wrong"}`}
                             />
                             <span
                               aria-hidden
@@ -1046,7 +1046,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                   </div>
                 ))}
                 {countBy(c.id) === 0 && (
-                  <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty — feed it examples</span>
+                  <span className="text-[12px] px-1 py-2" style={{ color: "#9b93b5" }}>empty. Feed it examples</span>
                 )}
               </div>
             </div>

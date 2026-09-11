@@ -698,7 +698,7 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
         /* NOT "put <card> in pile 1" — that is the card chip's own name, and
            two controls answering to one name is both an accessibility smell
            and a strict-mode ambiguity for anything driving this panel. */
-        aria-label={picked ? `drop ${picked} in ${label.toLowerCase()}` : `${label} — pick a card first`}
+        aria-label={picked ? `drop ${picked} in ${label.toLowerCase()}` : `${label}: pick a card first`}
         style={{
           background: live ? "#efe7ff" : "#f5f2fc",
           border: live ? "2px solid #8839ef" : "2px dashed #cfc4ea",
@@ -758,7 +758,7 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
 
       {phase === "pick" && (
         <>
-          <Role who="TRAINER ONLY" sub="Hatch — look away! 🙈" />
+          <Role who="TRAINER ONLY" sub="Hatch, look away! 🙈" />
           <div className="text-[12.5px] text-center" style={{ color: "var(--ctp-subtext0)", maxWidth: 420 }}>
             Pick a secret rule. Never say it out loud.
           </div>
@@ -797,7 +797,7 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
             {peek ? `🔓 your rule: ${rule?.label}` : "🔒 peek at my rule"}
           </button>
           <Cta disabled={sorted.length < HATCH_DECK.length} on={() => { setPeek(false); setPicked(null); setHint(null); setPhase("swap"); }}>
-            {sorted.length < HATCH_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Sorted — hide my rule →"}
+            {sorted.length < HATCH_DECK.length ? `Sort all 8 (${sorted.length}/8)` : "Sorted. Hide my rule →"}
           </Cta>
         </>
       )}
@@ -827,7 +827,7 @@ function HatchGamePanel({ onDone }: { onDone: () => void }) {
               <Hand key={c} c={c} fresh one={`Hatch puts ${c} in pile 1`} two={`Hatch puts ${c} in pile 2`} place={placeFresh} />
             ))}
           </div>
-          {guessed.length === HATCH_FRESH.length && <Cta on={() => setPhase("mark")}>Done — Trainer, check me →</Cta>}
+          {guessed.length === HATCH_FRESH.length && <Cta on={() => setPhase("mark")}>Done. Trainer, check me →</Cta>}
         </>
       )}
 

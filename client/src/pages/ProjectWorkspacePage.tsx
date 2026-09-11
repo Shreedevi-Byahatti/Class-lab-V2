@@ -2142,9 +2142,9 @@ export function ProjectWorkspacePage() {
                     </div>
                     <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
                       {bottomTab === "problems" ? (
-                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉 — errors from a run show up here." />
+                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉. Errors from a run show up here." />
                       ) : (
-                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
                     </div>
                   </div>
@@ -2158,9 +2158,9 @@ export function ProjectWorkspacePage() {
                           .filter((t) => t.say || t.note)}
                       />
                     ) : bottomTab === "problems" ? (
-                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉 — errors from a run show up here." />
+                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
                     ) : (
-                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
                   </div>
                 )}

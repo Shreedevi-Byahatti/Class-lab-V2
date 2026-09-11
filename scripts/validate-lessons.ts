@@ -172,6 +172,66 @@ function main(): number {
     }
   }
 
+  // ---- no em-dashes in anything a child reads, EVERYWHERE (HARD error) ----
+  // The copy convention (no em-dashes in kid copy) was enforced on lesson JSON
+  // and then leaked through the same door the name did: strings rendered from
+  // components, the module page and the rail. A child met "empty — feed it
+  // examples" on the bench and "Sorted — hide my rule" in the game while every
+  // lesson file was clean. So the rule scans the rendered sources too. Comments
+  // are stripped first (a comment is not copy), and the bare "—" glyph the wall
+  // shows in an empty score slot is a placeholder, not prose, so it is allowed.
+  {
+    const files = [
+      "client/src/data/projects/blip-l1-hatch-slides.ts",
+      "client/src/data/concepts/registry.json",
+      "client/src/data/modules/how-ai-works.json",
+      "client/src/components/concepts/BlipDiagrams.tsx",
+      "client/src/components/concepts/scenes/blipScenes.tsx",
+      "client/src/components/concepts/LessonInteractions.tsx",
+      "client/src/lib/blockly/stages/TrainerStage.tsx",
+      "client/src/components/workspace/SproutSidebar.tsx",
+      "client/src/pages/ProjectWorkspacePage.tsx",
+    ];
+    const dashes: string[] = [];
+    // The concept registry is shared with every live module, and their authors
+    // keep their own punctuation: only the concepts a Module 7 lesson credits
+    // (its `conceptIds`) are this module's copy.
+    const blipConceptIds = new Set<string>();
+    for (const slug of slugs) {
+      if (!slug.startsWith("blip-")) continue;
+      const lesson = readJson(resolve(PROJECTS_DIR, `${slug}.json`)) as { tasks?: { conceptIds?: string[] }[] };
+      for (const t of lesson.tasks ?? []) for (const c of t.conceptIds ?? []) blipConceptIds.add(c);
+    }
+    for (const f of files) {
+      const path = resolve(HERE, "..", f);
+      if (!existsSync(path)) continue;
+      if (f.endsWith("registry.json")) {
+        const reg = readJson(path) as { concepts?: ({ id: string } & Record<string, unknown>)[] };
+        for (const c of reg.concepts ?? []) {
+          if (!blipConceptIds.has(c.id)) continue;
+          for (const [k, v] of Object.entries(c)) {
+            if (typeof v === "string" && /[—–]/.test(v)) dashes.push(`${f} ${c.id}.${k}  ${v.slice(0, 76)}`);
+            if (Array.isArray(v)) v.forEach((x, i) => { if (typeof x === "string" && /[—–]/.test(x)) dashes.push(`${f} ${c.id}.${k}[${i}]  ${x.slice(0, 76)}`); });
+          }
+        }
+        continue;
+      }
+      const src = readFileSync(path, "utf8");
+      const noBlock = f.endsWith(".json") ? src : src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+      noBlock.split("\n").forEach((line, i) => {
+        const code = f.endsWith(".json") ? line : line.replace(/\/\/.*$/, "");
+        const copy = code.replace(/["'\`]—["'\`]/g, "");
+        if (/[—–]/.test(copy)) dashes.push(`${f}:${i + 1}  ${line.trim().slice(0, 76)}`);
+      });
+    }
+    if (dashes.length) {
+      console.log(`${RED("✗")} no em-dashes in kid copy, but these rendered strings carry one:`);
+      for (const l of dashes) console.log(`    · ${l}`);
+      console.log("");
+      errorCount++;
+    }
+  }
+
   let warnCount = 0;
 
   console.log(DIM(`Validating ${slugs.length} project(s) from index.json…\n`));
@@ -295,6 +355,28 @@ function main(): number {
         console.log(`${RED("✗")} ${slug}`);
         console.log(RED("  a teacher key on a step with nothing to be right about:"));
         for (const x of stray) console.log(`    · ${x}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- no em-dashes anywhere in a Module 7 lesson (HARD error) ----
+    // Same convention as above, on the lesson file itself: every string, the
+    // teacher's read-aloud included, because `say` is spoken to the room.
+    // Scoped to blip-* so a live lesson keeps its own author's punctuation.
+    if (slug.startsWith("blip-")) {
+      const hits: string[] = [];
+      const scanDash = (v: unknown, where: string): void => {
+        if (typeof v === "string") { if (/[—–]/.test(v)) hits.push(`${where}: "${v.slice(0, 60)}"`); return; }
+        if (Array.isArray(v)) { v.forEach((x, i) => scanDash(x, `${where}[${i}]`)); return; }
+        if (v && typeof v === "object") for (const [k, x] of Object.entries(v as Record<string, unknown>)) scanDash(x, where ? `${where}.${k}` : k);
+      };
+      scanDash(project, "");
+      if (hits.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  em-dashes in the lesson file:"));
+        for (const h of hits.slice(0, 8)) console.log(`    · ${h}`);
         console.log("");
         errorCount++;
         continue;

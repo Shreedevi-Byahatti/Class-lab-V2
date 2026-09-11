@@ -486,7 +486,7 @@ export function SproutSidebar({
                   }}
                   onMouseEnter={(e) => { if (!current) e.currentTarget.style.transform = "scale(1.3)"; }}
                   onMouseLeave={(e) => { if (!current) e.currentTarget.style.transform = "scale(1)"; }}
-                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}${current ? " — you are here" : ""}`}
+                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}${current ? ", you are here" : ""}`}
                   aria-label={`Step ${i + 1}: ${t.title}`}
                   aria-current={current ? "step" : undefined}
                 />
@@ -637,12 +637,15 @@ export function SproutSidebar({
             const jobsDone = jobs.filter((t) => won.has(t.id)).length;
             const cheering = won.has(currentTask.id);
             return (
-              // The Blip card is SIZED TO ITS CONTENT and the step list fills
-              // the rest. Stretched to h-full it left ~450px of empty gradient
-              // under the character on a 900px screen — the rail is the panel a
-              // child looks at between every step, so it has to carry the
-              // lesson, not just the mascot.
-              <div className="w-full h-full flex flex-col gap-2.5 min-h-0">
+              // The bench step behaves like every other stage step: the chips
+              // sit collapsed in the header, the character sits in the slot,
+              // and the full step list lives behind the chevron. This used to
+              // ALSO render the whole-lesson list under the character to fill
+              // the space, which put three copies of the same step list on one
+              // screen (dots, drawer, list) while the header said "collapsed".
+              // The card is sized to its content; the space under it is empty
+              // on purpose, the way the maze slot is empty around the maze.
+              <div className="w-full h-full flex flex-col min-h-0">
               <div
                 className="w-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center justify-center gap-3 px-6 py-5 text-center shrink-0"
                 style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
@@ -679,9 +682,6 @@ export function SproutSidebar({
                     The Eye · {jobsDone} of {jobs.length}
                   </div>
                 </div>
-              </div>
-              <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl p-2.5 space-y-2 thin-scroll" style={{ background: "#fff", border: "1.5px solid #ece7f8" }}>
-                {tocItems()}
               </div>
               </div>
             );
