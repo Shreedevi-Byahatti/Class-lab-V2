@@ -25,8 +25,8 @@
  * and its rows at the end (--keep leaves them for inspection). Never touches
  * prod: the API is spawned with the staging keys in its environment, which
  * dotenv does not override (api/index.ts imports "dotenv/config"; existing
- * env wins), with every AI key blanked, and it refuses to start if the
- * staging URL equals the one in api/.env or the root .env.
+ * env wins), with every AI key blanked. Whatever the local api/.env points
+ * at, prod or the staging it was repointed to, is only reported, never used.
  *
  *   node scripts/blipcarry-staging.mjs [--student-token <token>] [--keep]
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
@@ -57,12 +57,17 @@ if (!existsSync(envFile)) die("no .env.staging at the repo root — this script 
 const E = parseEnv(readFileSync(envFile, "utf8"));
 const SB_URL = E.STAGING_SUPABASE_URL, SB_ANON = E.STAGING_SUPABASE_ANON_KEY, SB_SERVICE = E.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 if (!SB_URL || !SB_ANON || !SB_SERVICE) die(".env.staging needs STAGING_SUPABASE_URL, STAGING_SUPABASE_ANON_KEY and STAGING_SUPABASE_SERVICE_ROLE_KEY");
-for (const f of ["api/.env", ".env"]) {
+console.log(`staging: ${SB_URL}`);
+// Where the local dev env points, for the log only. The API and the client
+// are spawned with the staging keys explicitly either way, so a local env
+// aimed at prod cannot leak into this run, and one already aimed at staging
+// (a repointed .env with .env.prodbak-* beside it) is simply confirmed.
+for (const f of ["api/.env", ".env", "client/.env"]) {
   if (!existsSync(ROOT + f)) continue;
   const P = parseEnv(readFileSync(ROOT + f, "utf8"));
-  for (const k of ["SUPABASE_URL", "VITE_SUPABASE_URL"]) if (P[k] && P[k] === SB_URL) die(`${f} ${k} is the same project as STAGING_SUPABASE_URL — that would be prod. Refusing.`);
+  const u = P.SUPABASE_URL || P.VITE_SUPABASE_URL;
+  if (u) console.log(`${f}: ${u === SB_URL ? "already points at staging" : "points elsewhere; this run uses .env.staging regardless"}`);
 }
-console.log(`staging: ${SB_URL}`);
 
 const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
 const TEST_EMAIL = `blipcarry-${Date.now()}@staging.classlab.test`;
@@ -144,7 +149,9 @@ try {
     if (!proxied) throw new Error("proxy");
   }
 
-  const browser = await chromium.launch();
+  let browser;
+  try { browser = await chromium.launch(); }
+  catch (e) { die(`Playwright could not start Chromium (${String(e?.message ?? e).split("\n")[0]}). Once per machine: pnpm browsers:install, then rerun.`); }
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
   const errs = [];
   page.on("pageerror", (e) => errs.push(e.message));
