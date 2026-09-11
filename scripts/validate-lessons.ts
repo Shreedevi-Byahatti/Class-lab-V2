@@ -144,6 +144,10 @@ function main(): number {
     const OLD = /\b(Blips?|Blorp)\b|\{[bB]lipName\}/;
     const files = [
       "client/src/data/projects/blip-l1-hatch-slides.ts",
+      "client/src/data/projects/blip-l2-feed-it-slides.ts",
+      "client/src/data/projects/blip-l3-train-test-slides.ts",
+      "client/src/data/projects/blip-l4-new-eyes-slides.ts",
+      "client/src/data/projects/blip-l5-break-it-slides.ts",
       "client/src/data/concepts/registry.json",
       "client/src/data/modules/how-ai-works.json",
       "client/src/components/concepts/BlipDiagrams.tsx",
@@ -183,6 +187,10 @@ function main(): number {
   {
     const files = [
       "client/src/data/projects/blip-l1-hatch-slides.ts",
+      "client/src/data/projects/blip-l2-feed-it-slides.ts",
+      "client/src/data/projects/blip-l3-train-test-slides.ts",
+      "client/src/data/projects/blip-l4-new-eyes-slides.ts",
+      "client/src/data/projects/blip-l5-break-it-slides.ts",
       "client/src/data/concepts/registry.json",
       "client/src/data/modules/how-ai-works.json",
       "client/src/components/concepts/BlipDiagrams.tsx",

@@ -292,7 +292,7 @@ try {
     await sleep(500);
     const text = await onScreen();
     if (/ClassLab is invite-only/.test(text)) gate = "refused";
-    else if (!(await page.locator('input[type="password"]').count()) && /Let's gooo|Tricky Ones/.test(text)) gate = "in";
+    else if (!(await page.locator('input[type="password"]').count()) && /skip story|Let's gooo|Tricky Ones/i.test(text)) gate = "in";
   }
   const loginName = "the teacher signed in through AuthGate and passed whoami on staging";
   if (gate === "in") report(true, loginName, `${TEST_EMAIL}, whoami HTTP ${whoami.at(-1) ?? "?"}`);
@@ -301,24 +301,27 @@ try {
     : `not in the lesson after 30 s (whoami: ${whoami.join(",") || "never called"}; page errors: ${errs.slice(0, 2).join(" | ") || "none"})`, "login");
   if (gate !== "in") throw new Error("login");
 
-  // A lesson opened for the first time shows ProjectIntroOverlay
-  // (project.introSeen false, ProjectWorkspacePage.tsx:1147) once its row has
-  // loaded, which can be a beat AFTER the rail is on screen, and a cold vite
-  // compiles the workspace on first request. So: wait for the workspace, then
-  // give the overlay a few seconds to show, and close it if it does. Lesson
-  // one is the only blip lesson with the storyboard onboarding instead
-  // (onboarding.ts:getOnboarding), and this script never opens it.
+  // A lesson opened for the first time shows its storyboard onboarding
+  // (onboarding.ts, RoboOnboardingOverlay) once its row has loaded, which can
+  // be a beat AFTER the rail is on screen, and a cold vite compiles the
+  // workspace on first request. So: wait for the workspace, then give the
+  // overlay a few seconds to show, and skip it if it does. A lesson without a
+  // deck shows the plain intro card and its "Let's gooo" button instead.
+  const skip = () => page.getByText(/skip story/i).first();
   const intro = () => page.getByRole("button", { name: /Let's gooo/i });
   const settle = async () => {
     await Promise.race([
+      skip().waitFor({ state: "visible", timeout: 60000 }),
       intro().waitFor({ state: "visible", timeout: 60000 }),
       page.getByText("The Bench", { exact: true }).first().waitFor({ state: "visible", timeout: 60000 }),
     ]).catch(() => {});
     for (let i = 0; i < 12; i++) {
-      if (await intro().isVisible().catch(() => false)) {
-        await intro().click({ timeout: 5000 }).catch(() => {});
-        await intro().waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
-        return;
+      for (const el of [skip(), intro()]) {
+        if (await el.isVisible().catch(() => false)) {
+          await el.click({ timeout: 5000 }).catch(() => {});
+          await el.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
+          return;
+        }
       }
       await sleep(500);
     }

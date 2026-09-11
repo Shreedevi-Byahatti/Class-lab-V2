@@ -82,8 +82,11 @@ console.log("");
   });
   await page.goto(`http://localhost:${PORT}/projects/blip-l2-feed-it`);
   await sleep(5000);
-  // A project opens on its brief; the workspace is behind it.
-  try { await page.getByRole("button", { name: /Let's gooo/i }).click({ timeout: 5000 }); } catch {}
+  // A lesson opens on its storyboard (onboarding.ts); the workspace is behind
+  // it. Skip the story. The plain intro card is the fallback for a lesson
+  // without a deck.
+  try { await page.getByText(/skip story/i).first().click({ timeout: 5000 }); }
+  catch { try { await page.getByRole("button", { name: /Let's gooo/i }).click({ timeout: 3000 }); } catch {} }
   await sleep(5000);
   try { await page.getByText("The Bench", { exact: true }).first().click({ timeout: 5000 }); } catch {}
   await sleep(3000);
