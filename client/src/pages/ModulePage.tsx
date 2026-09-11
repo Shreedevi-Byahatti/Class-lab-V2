@@ -1,199 +1,226 @@
-import { Link, useParams, Navigate } from "react-router-dom";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
-import howAiWorks from "@/data/modules/how-ai-works.json";
+/**
+ * /modules/:moduleId — one module: its hero with the resume block, the
+ * lesson list in fixed columns (state said once, in the status column), and
+ * the rail (progress, what you will learn, the next module pinned to the
+ * bottom). Built to the CodeAI Studio design sheet (2026-09-11); see
+ * studioDashboard.css for the places it departs from the sheet on purpose.
+ *
+ * Paid curriculum modules are teacher + admin only: students reach paid
+ * lessons via a backend-scheduled room, never by browsing the module page.
+ */
+import { useMemo } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
-
-/** A structured, multi-lesson course (net-new layer above projects). One module
- *  groups N ordered lessons; each "open" lesson points at a project JSON that
- *  renders in the normal workspace. Placeholders carry metadata only (the real
- *  lesson content lands later). Rendered in the native Catppuccin design. */
-
-type Lesson = {
-  n: number;
-  title: string;
-  concept: string;
-  wing: string;
-  summary: string;
-  objectives: string[];
-  status: string; // "open" | "placeholder"
-  projectId?: string;
-};
-type ModuleData = {
-  id: string;
-  title: string;
-  subtitle: string;
-  ageBand: string;
-  courseTitle: string;
-  curriculumTitle: string;
-  world: string;
-  hero: string;
-  emoji: string;
-  estimatedWeeks: number;
-  lessons: Lesson[];
-};
-
-const MODULES: Record<string, ModuleData> = {
-  "coding-fundamentals": codingFundamentals as ModuleData,
-  "how-ai-works": howAiWorks as ModuleData,
-};
+import { getModuleManifest, MODULE_MANIFESTS } from "@/data/modules";
+import { trackOfModule } from "@/data/tracks";
+import { moduleView, trackView, pad2, type LessonView, type TrackModuleView } from "@/lib/modules";
+import { Bar, Btn, LockIcon, NumBadge, Pill, Ring, stateLabel } from "@/components/modules/DashboardKit";
+import "./studioDashboard.css";
 
 export function ModulePage() {
   const { moduleId } = useParams();
   const projects = useStore((s) => s.projects);
-  const mod = moduleId ? MODULES[moduleId] : undefined;
-  if (!mod) return <Navigate to="/projects" replace />;
-  // Paid curriculum modules are teacher + admin only, students reach paid
-  // lessons via a backend-scheduled room, never by browsing the module page.
+  const manifest = moduleId ? getModuleManifest(moduleId) : undefined;
+  const view = useMemo(() => (manifest ? moduleView(manifest, projects) : null), [manifest, projects]);
+  const track = manifest ? trackOfModule(manifest.id) : undefined;
+  const tv = useMemo(() => (track ? trackView(track, MODULE_MANIFESTS, projects) : null), [track, projects]);
+  if (!manifest || !view) return <Navigate to="/modules" replace />;
   if (isStudentSession()) return <Navigate to="/projects" replace />;
 
-  const readyCount = mod.lessons.filter((l) => l.status === "open").length;
-  const doneCount = mod.lessons.filter(
-    (l) => l.projectId && projects[l.projectId]?.completedAt,
-  ).length;
+  const tm = tv?.modules.find((m) => m.moduleId === manifest.id) ?? null;
+  const idx = tv && tm ? tv.modules.indexOf(tm) : -1;
+  const nextMod = tv && idx >= 0 ? (tv.modules[idx + 1] ?? null) : null;
+  const cur = view.current;
+  const art = tm?.art ?? view.lessons.find((l) => l.thumbnail)?.thumbnail ?? undefined;
+  const minutes = view.lessons.find((l) => l.minutes)?.minutes ?? null;
+  const started = view.lessons.some((l) => l.state === "inprogress" || l.state === "done");
+  const coming = view.total - view.open;
 
   return (
-    <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <div className="max-w-4xl mx-auto px-8 py-10">
-        {/* breadcrumb */}
-        <div className="text-[12px] mb-3" style={{ color: "var(--ctp-overlay1)" }}>
-          <Link to="/projects" style={{ color: "var(--ctp-subtext0)" }}>
-            Projects
-          </Link>
-          <span>{` / ${mod.curriculumTitle} / ${mod.courseTitle}`}</span>
-        </div>
+    <div className="sd-root">
+      {track?.backdrop && <div className="sd-bg" style={{ backgroundImage: `url(${track.backdrop})` }} aria-hidden />}
+      <div className="sd-wrap">
+        <Link to="/modules" className="sd-back">
+          ← Back to modules
+        </Link>
 
-        {/* module header */}
-        <div
-          className="rounded-lg p-6 mb-8 flex items-start gap-4"
-          style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-        >
-          <div
-            className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
-            style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-          >
-            {mod.emoji}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div
-              className="text-[10px] uppercase tracking-wider font-bold mb-1"
-              style={{ color: "var(--ctp-mauve)" }}
-            >
-              {`Module · ${mod.lessons.length} lessons · Grade ${mod.ageBand}`}
+        <section className="sd-hero" aria-label={manifest.title}>
+          <div className="sd-hero-art" style={art ? { backgroundImage: `url(${art})` } : undefined} />
+          <div className="sd-hero-body">
+            <div className="sd-eyebrow">
+              {tm ? `Module ${pad2(tm.n)}` : "Module"}
+              {track ? ` · ${track.title}` : ""}
+              {tm?.classes ? ` · Classes ${tm.classes[0]}-${tm.classes[1]}` : ""}
             </div>
-            <h1 className="text-2xl font-extrabold" style={{ color: "var(--ctp-text)" }}>
-              {mod.title}
-            </h1>
-            <p className="text-[14px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {mod.subtitle}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-              <Pill>{`${mod.emoji} World: ${mod.world}`}</Pill>
-              <Pill>{`✅ ${doneCount} done`}</Pill>
-              <Pill>{`▶ ${readyCount} ready`}</Pill>
-              <Pill>{`🔒 ${mod.lessons.length - readyCount} coming soon`}</Pill>
+            <h1>{manifest.title}</h1>
+            <p className="sd-hero-desc">{manifest.subtitle}</p>
+            <div className="sd-meta">
+              <span>{view.total} lessons</span>
+              {minutes && <span>{minutes} min each</span>}
+              <span>Grades {manifest.ageBand}</span>
+              <span>World: {manifest.world}</span>
             </div>
           </div>
-        </div>
+          <div className="sd-hero-resume">
+            <div className="sd-resume-k">{started ? "Pick up where you left off" : "Start here"}</div>
+            {cur ? (
+              <>
+                <div className="sd-resume-t">
+                  {pad2(cur.n)} · {cur.title}
+                </div>
+                <div className="sd-resume-s">
+                  {cur.step && cur.taskCount
+                    ? `Step ${cur.step} of ${cur.taskCount}`
+                    : `${cur.taskCount ?? "?"} steps · ${cur.minutes ?? 45} min`}
+                </div>
+                <Btn to={`/projects/${cur.projectId}`} variant="primary" size="lg" pulse>
+                  {cur.state === "inprogress" ? "Continue lesson" : "Start lesson"}
+                </Btn>
+              </>
+            ) : (
+              <div className="sd-resume-s">{view.open ? "Every open lesson is done." : "No lessons are open yet."}</div>
+            )}
+          </div>
+        </section>
 
-        {/* lessons */}
-        <h2
-          className="text-[12px] font-bold uppercase tracking-wider mb-3"
-          style={{ color: "var(--ctp-subtext0)" }}
-        >
-          Lessons
-        </h2>
-        <div className="space-y-2">
-          {mod.lessons.map((l) => (
-            <LessonRow
-              key={l.n}
-              lesson={l}
-              done={!!(l.projectId && projects[l.projectId]?.completedAt)}
-            />
-          ))}
+        <div className="sd-cols">
+          <section className="sd-panel" aria-label="Lessons">
+            <div className="sd-panel-h">
+              <h2>Lessons in this module</h2>
+              <span className="n">
+                {view.open} ready{coming > 0 ? ` · ${coming} coming` : ""}
+              </span>
+            </div>
+            <div className="sd-rows">
+              {view.lessons.map((l) => (
+                <LessonRow key={l.n} l={l} />
+              ))}
+            </div>
+          </section>
+
+          <aside className="sd-rail" aria-label="Module progress">
+            <div className="sd-panel">
+              <h3>Module progress</h3>
+              <Bar pct={view.pct} green label="Module progress" />
+              <div className="sd-frac">
+                <span>
+                  {view.done} <span className="dim">/ {view.total} lessons</span>
+                </span>
+                <span className="dim">
+                  {view.stepsDone} / {view.stepsTotal} steps
+                </span>
+              </div>
+            </div>
+            <div className="sd-panel">
+              <h3>What you will learn</h3>
+              <ul className="sd-skills">
+                {view.lessons.map((l) => (
+                  <li key={l.n} className={l.state === "done" ? "done" : l.state === "coming" ? "coming" : ""}>
+                    <span className="tick" aria-hidden>
+                      {l.state === "done" ? "✓" : ""}
+                    </span>
+                    {l.concept}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {nextMod && <NextModule m={nextMod} />}
+          </aside>
         </div>
       </div>
     </div>
   );
 }
 
-function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
-  const open = lesson.status === "open";
-  const inner = (
-    <div
-      className="flex items-start gap-4 p-4 rounded-lg transition-all"
-      style={{
-        backgroundColor: "var(--ctp-mantle)",
-        border: "1px solid var(--ctp-surface0)",
-        opacity: open ? 1 : 0.6,
-      }}
-    >
-      <div
-        className="w-10 h-10 rounded-xl grid place-items-center font-extrabold shrink-0"
-        style={{
-          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
-          color: open ? "#11111b" : "var(--ctp-overlay1)",
-        }}
-      >
-        {done ? "✓" : lesson.n}
+/** Fixed columns: 30 badge · 92 thumb · title + chips + summary · 170 status · 104 action.
+ *  The status column is a two-row grid with a fixed label row, so every row's
+ *  label shares one baseline whether or not a detail line sits under it. */
+function LessonRow({ l }: { l: LessonView }) {
+  const coming = l.state === "coming";
+  const tone = l.current && l.state === "inprogress" ? "current" : l.state;
+  const cls = `sd-row is-${tone}`;
+  const summary = l.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "");
+  const mins = l.minutes ? `${l.minutes} min` : "";
+  const detail =
+    l.state === "inprogress" && l.step && l.taskCount
+      ? `Step ${l.step} of ${l.taskCount}`
+      : coming
+        ? "Not written yet"
+        : mins;
+  const action =
+    l.state === "inprogress" ? (
+      <span className="sd-btn sm">Continue</span>
+    ) : l.state === "next" ? (
+      <span className="sd-btn sm amber">Start</span>
+    ) : l.state === "done" ? (
+      <span className="sd-btn sm">Replay</span>
+    ) : coming ? null : (
+      <span className="sd-chev" aria-hidden>
+        ›
+      </span>
+    );
+  const body = (
+    <>
+      <NumBadge n={l.n} state={l.state} current={l.current} />
+      <div className="sd-row-thumb" style={l.thumbnail ? { backgroundImage: `url(${l.thumbnail})` } : undefined} aria-hidden />
+      <div className="sd-row-body">
+        <div className="sd-row-title">
+          <span>{l.title}</span>
+          <span className="sd-chip">{l.concept}</span>
+          {l.wing && <span className="sd-chip quiet">{l.wing}</span>}
+        </div>
+        <p className="sd-row-sum">{summary}</p>
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span
-            className="text-[10px] uppercase tracking-wider font-bold"
-            style={{ color: open ? "var(--ctp-mauve)" : "var(--ctp-overlay1)" }}
-          >
-            {`Lesson ${lesson.n} · ${lesson.concept}`}
+      <div className={`sd-status ${l.state}`}>
+        {l.state === "inprogress" ? (
+          <Ring pct={l.taskCount ? l.tasksDone / l.taskCount : 0} />
+        ) : (
+          <span className="ic" aria-hidden>
+            {l.state === "done" ? "✓" : coming ? <LockIcon /> : ""}
           </span>
-          {!open && (
-            <span
-              className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase"
-              style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-overlay1)" }}
-            >
-              Coming soon
-            </span>
-          )}
-        </div>
-        <div className="text-[15px] font-semibold mt-0.5" style={{ color: "var(--ctp-text)" }}>
-          {lesson.title}
-        </div>
-        <p className="text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>
-          {/* Strip the author "PLACEHOLDER," draft marker so a child never sees
-              it on the post-lesson module screen (mirrors RoomDetailPage). */}
-          {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
-        </p>
-      </div>
-      {/* right column, wing badge + Play stacked & right-aligned so they line up */}
-      <div className="shrink-0 self-center flex flex-col items-end gap-2">
-        <span
-          className="text-[11px] px-2 py-0.5 rounded font-bold"
-          style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-yellow)" }}
-        >
-          {`${lesson.wing} 🏅`}
-        </span>
-        {open && lesson.projectId && (
-          <Link
-            to={`/projects/${lesson.projectId}`}
-            className="inline-block px-6 py-2.5 rounded-full font-extrabold text-[13px] text-center press-bounce"
-            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
-          >
-            ▶ Play
-          </Link>
         )}
+        <span className="lab">{stateLabel(l.state)}</span>
+        <span className="det">{detail}</span>
       </div>
-    </div>
+      <div className="sd-action">{action}</div>
+    </>
   );
-
-  return <div className={open ? "" : "cursor-not-allowed"}>{inner}</div>;
+  return coming || !l.projectId ? (
+    <div className={cls} aria-disabled="true">
+      {body}
+    </div>
+  ) : (
+    <Link to={`/projects/${l.projectId}`} className={cls}>
+      {body}
+    </Link>
+  );
 }
 
-function Pill({ children }: { children: React.ReactNode }) {
+/** Pinned to the rail's bottom edge: what comes after this module, in words. */
+function NextModule({ m }: { m: TrackModuleView }) {
+  const isComing = m.state === "coming";
   return (
-    <span
-      className="px-2 py-0.5 rounded font-medium"
-      style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
-    >
-      {children}
-    </span>
+    <div className="sd-panel sd-nextmod">
+      <div className="head">
+        <span className="k">Next module</span>
+        <Pill state={isComing ? "coming" : "todo"}>{isComing ? "Coming soon" : "Up next"}</Pill>
+      </div>
+      <div className="body">
+        <div className="art" style={m.art ? { backgroundImage: `url(${m.art})` } : undefined} aria-hidden />
+        <div>
+          <div className="k">Module {pad2(m.n)}</div>
+          <div className="t">{m.title}</div>
+          <div className="s">
+            {m.classesTotal} classes{m.classes ? ` · ${m.classes[0]}-${m.classes[1]}` : ""}
+          </div>
+        </div>
+      </div>
+      {isComing && (
+        <div className="u">
+          <LockIcon /> Coming after Module {m.unlockAfter}
+        </div>
+      )}
+    </div>
   );
 }

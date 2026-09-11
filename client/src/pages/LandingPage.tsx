@@ -863,7 +863,9 @@ export function LandingPage() {
                    *  room, never by browsing. */}
                   {mode === "teacher" && groups.length > 0 && (
                     <div className="mshelf">
-                      <div className="mshelf-h">Modules</div>
+                      <div className="mshelf-h">
+                        <Link to="/modules">Modules · see all →</Link>
+                      </div>
                       <div className="mshelf-row">
                         {groups.map((g) => {
                           const ready = g.lessons.length;

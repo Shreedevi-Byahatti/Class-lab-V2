@@ -1,0 +1,15 @@
+{
+  "id": "coding-fundamentals",
+  "title": "Coding Fundamentals",
+  "curriculumId": "coding-g1-2-paid",
+  "gradeBand": "1-2",
+  "modules": [
+    {
+      "n": 1,
+      "moduleId": "coding-fundamentals",
+      "title": "Coding Fundamentals",
+      "art": "/tiny/l1/hook-follow-light.webp",
+      "status": "open"
+    }
+  ]
+}
