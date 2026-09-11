@@ -979,6 +979,11 @@ const TrainerConfig = z
       trayMin: z.number().int().positive().max(24).optional(),
       requireFailFirst: z.boolean().optional(),
       readWall: z.boolean().optional(),
+      /** find the MISS with the brightest match word (confident-lying, felt) */
+      readWallWrong: z.boolean().optional(),
+      /** the child breaks it themselves: clean before, drawn poison, measured
+       *  drop, then their own repair (module bullet 4 done, not narrated) */
+      sabotage: z.boolean().optional(),
       /** The EXCELLENCE bar, above the pass gates. Meeting every required gate
        *  is a pass (2★); also meeting EVERY criterion named here is 3★. Unlike
        *  the blocks path, which BLOCKS a 2★ because forcing is the whole point

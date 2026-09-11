@@ -1147,7 +1147,7 @@
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "teacher-preview",
-      "taskCount": 12,
+      "taskCount": 11,
       "concepts": [
         "debugging",
         "garbage-in-garbage-out",

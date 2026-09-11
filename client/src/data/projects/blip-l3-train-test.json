@@ -236,7 +236,7 @@
       "facets": [
         "read-the-misses"
       ],
-      "instructions": "Read the tray card by card, find the kind that is failing, and feed it from the crate.",
+      "instructions": "Read the tray card by card, find the kind that is failing, then DRAW two of your own and top up from the crate if it needs more.",
       "success": "You found the failing kind, fed it, and watched the score climb.",
       "intendedSolution": "Run the tray for a before, read the red crosses, feed robots from the crate, pull TRAIN, and run again.",
       "commonError": "Feeding a bit of everything instead of the one kind that is failing.",
@@ -271,13 +271,17 @@
         "seedPack": "blip-l3-thin",
         "tray": "blip-l3-tray",
         "k": 1,
-        "allowDraw": false,
+        "allowDraw": true,
         "gates": {
           "trayMin": 11,
           "beforeAfter": true,
           "star3": {
             "trayMin": 12
-          }
+          },
+          "drawnPerClass": 2,
+          "gateClasses": [
+            "robot"
+          ]
         }
       },
       "theory": {

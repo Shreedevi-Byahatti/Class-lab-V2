@@ -60,6 +60,15 @@ export type TrainerGates = {
    *  pick the card their Blip was least sure about. A score gate alone lets
    *  them hit 6/6 without ever looking at a confidence bar. */
   readWall?: boolean;
+  /** The confident-lying gate (module bullet 6, felt not narrated): after a
+   *  tray run with at least one miss, the child must tap the MISS whose match
+   *  word reads brightest. Bright is not the same as right — found by hand. */
+  readWallWrong?: boolean;
+  /** The saboteur gate (module bullet 4, the child DOES the breaking):
+   *  run the tray clean for a before → draw a fake and file it in the WRONG
+   *  bucket → run again and watch the score DROP → then repair your own
+   *  poison and watch it come back. All four phases are engine-measured. */
+  sabotage?: boolean;
   /** Forces the before/after comparison the step is named for: run the tray,
    *  THEN add your own cards, THEN run again. Adding cards and scoring well
    *  proves nothing about whether your cards changed anything. */
@@ -293,6 +302,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const [lastInput, setLastInput] = useState<Float32Array | null>(null);
   const [trayResults, setTrayResults] = useState<TrayResult[] | null>(null);
   const [trayHistory, setTrayHistory] = useState<number[]>([]);
+  /** One entry per tray run: the score AND how many of the child's own
+   *  drawings were in the buckets for that run. The sabotage gate is derived
+   *  from this — never from what the child claims they drew. */
+  const [runMeta, setRunMeta] = useState<{ right: number; own: number }[]>([]);
+  const baselineRef = useRef<number | null>(null);
   // readWall: which tray card the child says it was least sure about.
   const [wallPick, setWallPick] = useState<string | null>(null);
   // What separates a read from a guess, and a repair from a purge. Counted,
@@ -484,6 +498,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
             return vv?.classId === c.classId;
           }).length;
           setTrayHistory((h) => [...h, right]);
+          const own = examples.filter((e) => e.id.startsWith("draw-")).length;
+          setRunMeta((m) => [...m, { right, own }]);
+          baselineRef.current ??= right;
+          // the saboteur's dead-end escape: a harmless fake never drops the
+          // score, so say HOW to make one that does instead of going quiet
+          if (gates.sabotage && own > 0 && baselineRef.current !== null && right >= baselineRef.current) {
+            setNote("No damage yet! Make your fake look MORE like a real tray card, add it, and run again.");
+          }
         }
       }, 420 * (i + 1));
     });
@@ -556,7 +578,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   // history — so a child who draws first could never satisfy it. Shut the
   // "add to bucket" buttons until there is a before, exactly as the flop step
   // shuts the crate. The pad still draws, and Show me still works.
-  const addLocked = !!gates.beforeAfter && trayHistory.length === 0;
+  const addLocked = (!!gates.beforeAfter || !!gates.sabotage) && trayHistory.length === 0;
   /** Feeding is an addition too, so the before/after gate has to hold the crate
    *  shut until there IS a before — otherwise the comparison can be satisfied
    *  backwards, which is the thing the gate exists to prevent. */
@@ -579,6 +601,31 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const leastSureWord = leastSure ? matchWord(leastSure.confidence) : null;
   const wallOk = !!wallPick && wallPick === leastSureId;
   if (gates.readWall) gateRows.push({ label: wallOk ? "You read the wall" : "Find the card it was least sure about", ok: wallOk });
+  // readWallWrong: the target is the WRONG answer with the brightest word
+  const wrongOnes = trayDone ? trayResults!.filter((r) => r.got !== r.expected) : [];
+  const brightWrong = wrongOnes.length ? wrongOnes.reduce((a, b) => (b.confidence > a.confidence ? b : a)) : null;
+  const brightWrongWord = brightWrong ? matchWord(brightWrong.confidence) : null;
+  const wallWrongOk = !!wallPick && brightWrong !== null && wallPick === brightWrong.cardId;
+  if (gates.readWallWrong) gateRows.push({
+    label: wallWrongOk
+      ? "Caught it: bright AND wrong"
+      : trayDone && wrongOnes.length === 0
+        ? "Run the tray until a miss shows up"
+        : "Find the MISS with the brightest match word",
+    ok: wallWrongOk,
+  });
+  // sabotage: four measured phases (before → poison → drop → repair)
+  if (gates.sabotage) {
+    const ownNow = examples.filter((e) => e.id.startsWith("draw-")).length;
+    const base = runMeta.length ? runMeta[0].right : null;
+    const sawDrop = base !== null && runMeta.some((m, i) => i > 0 && m.own > 0 && m.right < base);
+    const lastRun = runMeta.length ? runMeta[runMeta.length - 1] : null;
+    const repaired = sawDrop && lastRun !== null && lastRun.own === 0 && base !== null && lastRun.right >= base;
+    gateRows.push({ label: base === null ? "Run the tray CLEAN first, for a before" : `Clean score saved: ${base}/${tray?.cards.length ?? 9}`, ok: base !== null });
+    gateRows.push({ label: ownNow > 0 || sawDrop ? "Fake planted in the wrong bucket" : "Draw a fake and file it in the WRONG bucket", ok: ownNow > 0 || sawDrop });
+    gateRows.push({ label: sawDrop ? "Damage proven: the score DROPPED" : "Run the tray again. Did your fake do damage?", ok: sawDrop });
+    gateRows.push({ label: repaired ? "Repaired: fake out, score back" : "Now repair it: take your fake out, run again", ok: repaired });
+  }
   // The before/after gate needs a run, then their cards, then another run.
   const beforeAfterOk = firstDrawAtRun !== null && firstDrawAtRun >= 1 && trayHistory.length > firstDrawAtRun;
   if (gates.beforeAfter) {
@@ -1090,7 +1137,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
           {config.allowDraw !== false && (
             <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#fffdf9,#f4eefc)", border: "1.5px solid #cbbfe6", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.18)" }}>
               <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#38324f" }}>
-                {addLocked ? "🔒 Run the tray first, for a before" : "✍️ Draw your own"}
+                {addLocked ? "🔒 Run the tray first, for a before" : `✍️ Draw your own${examples.filter((e) => e.source === "draw").length ? ` · ${examples.filter((e) => e.source === "draw").length} by you` : ""}`}
               </div>
               <canvas
                 ref={canvasRef}
@@ -1146,7 +1193,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                 <div className="flex flex-wrap items-start gap-2.5">
                   {trayResults.map((r) => {
                     const ok = r.got === r.expected;
-                    const picking = !!gates.readWall && trayDone && !wallOk;
+                    const picking = (!!gates.readWall && trayDone && !wallOk)
+                      || (!!gates.readWallWrong && trayDone && !wallWrongOk && wrongOnes.length > 0);
                     const picked = wallPick === r.cardId;
                     const tile = (
                       <div className="flex flex-col items-center gap-1 rounded-lg p-1.5" style={{
@@ -1182,6 +1230,17 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
                         aria-label={`tray card, ${matchWord(r.confidence)}, a ${classes.find((c) => c.id === r.expected)?.label ?? r.expected} card, ${name} said ${classes.find((c) => c.id === r.got)?.label ?? "nothing"}, ${ok ? "right" : "wrong"}`}
                         onClick={() => {
                           setWallPick(r.cardId);
+                          if (gates.readWallWrong) {
+                            if (brightWrong && r.cardId === brightWrong.cardId) { setWallNote(null); return; }
+                            const missesW = wallMisses + 1;
+                            setWallMisses(missesW);
+                            setWallNote(missesW >= 3
+                              ? `Not that one. You want a ✗ card whose word says "${brightWrongWord}".`
+                              : r.got === r.expected
+                                ? "That one is RIGHT. You are hunting a miss that still reads bright."
+                                : "A miss, yes, but not the brightest one. Compare the words under the ✗ cards.");
+                            return;
+                          }
                           if (r.cardId === leastSureId) { setWallNote(null); return; }
                           // Escalating, not answering. The correction used to
                           // repeat the target word on the very first miss, and

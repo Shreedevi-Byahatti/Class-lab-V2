@@ -596,25 +596,25 @@
             "caption": "Can you **read** the rule Hatch made?",
             "concept": "learning-from-examples",
             "level": "reason",
-            "objective": "Reason that the learned rule is hidden and only testable.",
+            "objective": "Reason that the learned rule has no words to read, yet every answer is traceable to a remembered card.",
             "options": [
               {
                 "label": "No, you can only test it",
                 "correct": true,
-                "feedback": "Exactly. The test is where the truth lives."
+                "feedback": "Right. There is no rule written in words. Testing, and tracing a miss to the card that caused it, is how you see what it learned."
               },
               {
                 "label": "Yes, it is written inside",
-                "feedback": "Nobody can open Hatch and read its rule. Not even you.",
+                "feedback": "There is no rule written in words inside. But every answer can be traced to a card it remembers, and you will do exactly that.",
                 "misconception": "expects a readable rule inside the model"
               },
               {
                 "label": "Yes, but only teachers can",
-                "feedback": "Not even teachers. Testing is the only window anyone has.",
+                "feedback": "Not even teachers. Everyone learns the same way: test it, and trace its answers back to the cards.",
                 "misconception": "thinks adults have special access to the rule"
               }
             ],
-            "reveal": "The rule Hatch learns is hidden, nobody can read it. Testing on cards is the only way to know what it learned.",
+            "reveal": "Hatch writes no rule in words, so there is nothing to open and read. But it is not magic: every answer traces back to a card it remembers, and testing shows what it learned.",
             "say": "Can you read the rule Hatch made?",
             "teacherNote": "This is the deep one. It sets up lesson 3, testing as the only truth."
           }

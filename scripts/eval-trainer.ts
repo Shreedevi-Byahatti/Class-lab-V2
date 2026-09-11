@@ -545,6 +545,52 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
         }
       }
 
+      // ── SABOTAGE: the saboteur's guaranteed move must actually work ─────
+      // The bench promises: trace a tray card into the WRONG bucket and the
+      // score drops (at k=1 an exact copy wins the closest-match race). If an
+      // authored seed/tray pair breaks that promise, the step can dead-end.
+      if (g.sabotage) {
+        if (sc.allowDraw === false) problems.push(`${where}: sabotage with allowDraw:false — the saboteur cannot draw`);
+        if (!trayPack || !seedPack) problems.push(`${where}: sabotage needs a seedPack and a tray`);
+        else {
+          const tray = trayPack.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
+          const seed = seedCards.map(packExample);
+          const clean = scoreTray(seed, classIds, tray, sc.k ?? 1).right;
+          if (clean < tray.length) problems.push(`${where}: sabotage baseline is ${clean}/${tray.length}, not clean — the before cannot be read`);
+          const victim = trayPack.cards[0];
+          const wrongClass = classIds.find((c) => c !== victim.classId)!;
+          const fake = makeExample("proof-fake", wrongClass, rasterize(victim.doodle), "draw");
+          const poisoned = scoreTray([...seed, fake], classIds, tray, sc.k ?? 1).right;
+          if (poisoned >= clean) problems.push(`${where}: tracing a tray card into "${wrongClass}" does not drop the score (${clean} -> ${poisoned})`);
+          const restored = scoreTray(seed, classIds, tray, sc.k ?? 1).right;
+          if (restored !== clean) problems.push(`${where}: removing the fake does not restore the baseline (${clean} -> ${restored})`);
+        }
+      }
+
+      // ── readWallWrong: a bright miss must exist, uniquely, on run one ────
+      if (g.readWallWrong) {
+        if (!trayPack || seedCards.length === 0) problems.push(`${where}: readWallWrong needs seeded buckets and a tray`);
+        else {
+          const seed = seedCards.map(packExample);
+          const results = trayPack.cards.map((c) => {
+            const v = classify(seed, classIds, rasterize(c.doodle), sc.k ?? 1);
+            return { ok: v?.classId === c.classId, conf: v?.confidence ?? 0 };
+          });
+          const misses = results.filter((r) => !r.ok);
+          if (misses.length === 0) problems.push(`${where}: readWallWrong but the seeded tray misses nothing — no target exists`);
+          else {
+            const best = Math.max(...misses.map((m) => m.conf));
+            const atBest = misses.filter((m) => m.conf === best).length;
+            if (atBest > 1) problems.push(`${where}: readWallWrong target is ambiguous — ${atBest} misses tie at the brightest`);
+            // the gate's language ("bright") must hold: the target must not be
+            // the DIMMEST thing on the wall, or it teaches nothing about trust
+            const rights = results.filter((r) => r.ok).map((r) => r.conf);
+            if (rights.length && best <= Math.min(...rights) && matchWord(best) !== matchWord(Math.max(...rights)))
+              problems.push(`${where}: the brightest miss reads dimmer than every hit — "bright and wrong" is not on this tray`);
+          }
+        }
+      }
+
       // ── GAME MODE: the belt is an INSPECTION ────────────────────────────
       // roundMin used to score the MODEL, and this block rightly refused a bar
       // above what the seeded model sorts — on a board with no lever, that was
