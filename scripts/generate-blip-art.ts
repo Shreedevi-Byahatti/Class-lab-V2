@@ -20,8 +20,15 @@
  *     pnpm art:blip --wire    # …and point the lesson beats at them
  *     pnpm art:optimize       # REQUIRED: shrink to JPEG + write the .webp twins
  *
- * Cost: 6 images on nano-banana-pro. Re-running overwrites; delete a file and
- * re-run to redo just that one (existing files are skipped).
+ * Cost: one image per shot on nano-banana-pro, and existing files are SKIPPED,
+ * so adding a shot to SHOTS and re-running costs exactly that one image.
+ * Delete a file and re-run to redo just that one.
+ *
+ *     pnpm art:blip --dry-run         # list the shots and what --wire would touch; no key, no cost
+ *
+ * A shot can target a lesson beat (`beat`) or an onboarding storyboard slide
+ * (`slide`): the slide's file is TypeScript, so --wire inserts the image line
+ * above the slide's caption, pointing at the .jpg that art:optimize produces.
  */
 import { fal } from "@fal-ai/client";
 import { writeFile, mkdir, access } from "node:fs/promises";
@@ -61,8 +68,9 @@ function isUsable(v: string | undefined): boolean {
   return !!v && v.length > 8 && /^[\x20-\x7e]+$/.test(v);
 }
 
-const FAL_KEY = resolveFalKey();
-if (!FAL_KEY) {
+const DRY = process.argv.includes("--dry-run");
+const FAL_KEY = DRY ? null : resolveFalKey();
+if (!DRY && !FAL_KEY) {
   console.error(
     "\nNo usable FAL_KEY found.\n" +
     "  • Expected it in api/.env as   FAL_KEY=your_real_key\n" +
@@ -72,7 +80,7 @@ if (!FAL_KEY) {
   );
   process.exit(1);
 }
-fal.config({ credentials: FAL_KEY });
+if (FAL_KEY) fal.config({ credentials: FAL_KEY });
 
 const ENDPOINT = process.env.FAL_ENDPOINT ?? "fal-ai/nano-banana-pro";
 const WIRE = process.argv.includes("--wire");
@@ -92,8 +100,14 @@ const STYLE =
   "16:9 widescreen, the subject small in a big world with generous negative space. " +
   "Absolutely no text, no words, no letters, no numbers, no logos, no watermark, no UI.";
 
-/** `lesson` defaults to L1, so the original six shots are untouched. */
-type Shot = { file: string; lesson?: string; beat: string; caption: string; prompt: string; spec: string };
+/** `lesson` defaults to L1, so the original six shots are untouched. A shot
+ *  targets either a lesson beat (`beat`: "<stepId>/<index>") or an onboarding
+ *  storyboard slide (`slide`: the slides file and the slide's exact caption). */
+type Shot = {
+  file: string; lesson?: string; caption: string; prompt: string; spec: string;
+  beat?: string;
+  slide?: { file: string; caption: string };
+};
 
 const SHOTS: Shot[] = [
   {
@@ -287,15 +301,43 @@ const SHOTS: Shot[] = [
       `light. Beside them a small robot's two round eyes shift from a flickering uncertain glow to steady warm gold. ` +
       `${BLIP_SHEET}. Warm workshop light, calm after trouble. Mood: relief, and knowing exactly what you did. ${STYLE}`,
   },
+
+/* ── The one picture the module still lacks: SlopWorks itself. Lesson five's
+ *    storyboard shows it as an emoji on a gradient until this exists. The
+ *    lesson beat keeps its coded scene (blip-slopworks); only the slide is
+ *    wired. No robot in frame: Hatch has never been there. ── */
+
+  {
+    file: "slopworks.png", lesson: "blip-l5-break-it",
+    slide: { file: "client/src/data/projects/blip-l5-break-it-slides.ts", caption: "Across town: SlopWorks." },
+    caption: "Across town: SlopWorks.",
+    spec: "The SlopWorks factory at night, seen from across a sleeping town: conveyor belts pouring an endless river of identical paper cards into overflowing bins, no people. Mood: not evil, just endless.",
+    prompt:
+      `Seen from a hill across a small sleeping town at night: a vast automated factory of sharp sawtooth roofs and ` +
+      `tall chimneys, every window lit the same cold white. From its loading doors, long conveyor belts pour out an ` +
+      `endless river of small identical paper cards, thousands and thousands, all exactly alike, spilling into ` +
+      `overflowing bins and drifting into the street like snow. No people anywhere, no robot in frame. Cold white ` +
+      `and sodium light against deep blue night; the town's few warm little windows tiny in the foreground. ` +
+      `Mood: not evil, just endless and indifferent. ${STYLE}`,
+  },
 ];
 
 async function exists(p: string) {
   try { await access(p); return true; } catch { return false; }
 }
 
+/** A shot is DONE if its PNG is here OR the JPEG art:optimize made from it is:
+ *  the optimizer deletes the PNG, so checking the PNG alone read every finished
+ *  still as missing and a re-run would have regenerated, and overwritten, the
+ *  whole module's approved art. */
+async function done(shot: Shot) {
+  const png = join(OUT_DIR, shot.file);
+  return (await exists(png)) || (await exists(png.replace(/\.png$/, ".jpg")));
+}
+
 async function generate(shot: Shot) {
   const out = join(OUT_DIR, shot.file);
-  if (await exists(out)) { console.log(`[skip] ${shot.file} already exists`); return; }
+  if (await done(shot)) { console.log(`[skip] ${shot.file} already exists (png or its jpg)`); return; }
   console.log(`\n[gen] ${shot.file} → ${ENDPOINT}`);
   const { request_id } = await fal.queue.submit(ENDPOINT, {
     input: { prompt: shot.prompt, num_images: 1, output_format: "png", aspect_ratio: "16:9" },
@@ -319,6 +361,24 @@ async function generate(shot: Shot) {
   throw new Error(`timed out waiting for ${shot.file}`);
 }
 
+/** Point an onboarding slide at the finished art. The slides file is
+ *  TypeScript, so this is a text edit: the image line goes in above the
+ *  slide's caption, naming the .jpg that art:optimize will produce from the
+ *  PNG. Idempotent: a slide that already has the line is left alone. */
+function wireSlide(shot: Shot): boolean {
+  const target = shot.slide!;
+  const p = join(ROOT, target.file);
+  const src = readFileSync(p, "utf8");
+  const jpg = `/tiny/blip/${shot.file.replace(/\.png$/, ".jpg")}`;
+  if (src.includes(`"${jpg}"`)) { console.log(`[wire] ${target.file}: slide already points at ${jpg}`); return false; }
+  const anchor = `    caption: ${JSON.stringify(target.caption)},\n`;
+  if (!src.includes(anchor)) { console.warn(`[wire] ${target.file}: no slide captioned ${JSON.stringify(target.caption)}`); return false; }
+  if (DRY) { console.log(`[wire] would insert image: ${JSON.stringify(jpg)} above the slide ${JSON.stringify(target.caption)} in ${target.file}`); return true; }
+  writeFileSync(p, src.replace(anchor, `    image: ${JSON.stringify(jpg)},\n${anchor}`));
+  console.log(`[wire] ${target.file}: the slide ${JSON.stringify(target.caption)} now uses ${jpg}`);
+  return true;
+}
+
 /** Point the lesson's story beats at the finished art (scene → image). */
 function wire() {
   // Shots are grouped by lesson so one --wire pass covers the whole module.
@@ -327,16 +387,21 @@ function wire() {
     const id = shot.lesson ?? "blip-l1-hatch";
     byLesson.set(id, [...(byLesson.get(id) ?? []), shot]);
   }
-  let total = 0;
+  let total = 0, already = 0;
   for (const [lessonId, shots] of byLesson) {
     const p = join(ROOT, "client", "src", "data", "projects", `${lessonId}.json`);
     const lesson = JSON.parse(readFileSync(p, "utf8"));
     let n = 0;
     for (const shot of shots) {
+      if (shot.slide) { if (wireSlide(shot)) total++; continue; }
+      if (!shot.beat) { console.warn(`[wire] ${shot.file}: no beat and no slide to wire`); continue; }
       const [taskId, idxStr] = shot.beat.split("/");
       const task = lesson.tasks.find((t: { id: string }) => t.id === taskId);
       const beat = task?.theory?.beats?.[Number(idxStr)];
       if (!beat) { console.warn(`[wire] ${lessonId}: no beat ${shot.beat}`); continue; }
+      // Already wired: leave it. The lesson's copy has moved on since the shot
+      // was written, and re-stamping the shot's caption would roll it back.
+      if (typeof beat.image === "string" && beat.image.startsWith("/tiny/blip/")) { already++; continue; }
       delete beat.scene;
       delete beat.explainer;
       beat.image = `/tiny/blip/${shot.file}`;
@@ -344,15 +409,26 @@ function wire() {
       beat.caption = shot.caption;
       n++;
     }
-    writeFileSync(p, JSON.stringify(lesson, null, 2) + "\n");
-    console.log(`[wire] ${lessonId}: ${n} beat(s) now use generated art.`);
+    if (n && !DRY) writeFileSync(p, JSON.stringify(lesson, null, 2) + "\n");
+    console.log(`[wire] ${lessonId}: ${n} beat(s) ${DRY ? "would" : "now"} use generated art.`);
     total += n;
   }
-  console.log(`\n[wire] ${total} story beats wired across ${byLesson.size} lesson(s).`);
+  console.log(`\n[wire] ${total} target(s) ${DRY ? "would be" : ""} wired across ${byLesson.size} lesson(s); ${already} beat(s) already had art and were left alone.`);
 }
 
 async function run() {
   await mkdir(OUT_DIR, { recursive: true });
+  if (DRY) {
+    let missing = 0;
+    for (const shot of SHOTS) {
+      const have = await done(shot);
+      if (!have) missing++;
+      console.log(`[dry] ${have ? "have   " : "MISSING"} ${shot.file}  →  ${shot.slide ? `slide ${JSON.stringify(shot.slide.caption)}` : `beat ${shot.lesson ?? "blip-l1-hatch"}/${shot.beat}`}`);
+    }
+    console.log(`\n[dry] a real run would generate ${missing} image(s) on ${ENDPOINT}.`);
+    if (WIRE) wire();
+    return;
+  }
   for (const shot of SHOTS) await generate(shot);
   if (WIRE) wire();
   else console.log("\nDone. Re-run with --wire to point the lesson beats at these files.");

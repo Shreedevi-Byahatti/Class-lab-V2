@@ -4,8 +4,9 @@
  *
  * The one idea: nobody touched Hatch, they touched what it eats, and it will
  * keep sorting, sure of itself and wrong, without ever saying so. The child
- * finds the poison, fixes it, then plants a fake of their own. SlopWorks gets
- * the deck's only placeholder slide on purpose: a factory nobody has seen.
+ * finds the poison, fixes it, then plants a fake of their own. The SlopWorks
+ * slide shows the factory emoji on a gradient until `pnpm art:blip --wire`
+ * generates slopworks.png and points the slide at it (generate-blip-art.ts).
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
