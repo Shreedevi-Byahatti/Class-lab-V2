@@ -35,9 +35,6 @@
       ],
       "instructions": "Read what happens today.",
       "teacherNote": "Pair them up now. They swap paper cards in the next step, so sit partners together before you start reading.",
-      "teacherKey": {
-        "teaches": "A model is only tested when the drawings come from somewhere else."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Swap Day",
@@ -724,9 +721,6 @@
         "At least one card is in the wrong bin, and your own cards can add another. Check all six, and look at the drawing, not at the bars."
       ],
       "teacherNote": "It handles other people's hands now and it still slips once. Passing a test is not the same as never being wrong, and that is the bridge to the ghosts in Lesson 7.",
-      "teacherKey": {
-        "teaches": "Passing a test is not the same as never being wrong."
-      },
       "stageType": "trainer",
       "stageConfig": {
         "classes": [
@@ -961,9 +955,6 @@
         "tested-on-what"
       ],
       "instructions": "Say it back.",
-      "teacherKey": {
-        "teaches": "Learning is working on the unseen, and variety is how you get there."
-      },
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
@@ -1011,9 +1002,6 @@
         "generalization"
       ],
       "instructions": "You built one that works for other people.",
-      "teacherKey": {
-        "teaches": "Tomorrow: honest mistakes hurt. What about mistakes on purpose?"
-      },
       "stageType": "teach",
       "theory": {
         "title": "New Eyes",

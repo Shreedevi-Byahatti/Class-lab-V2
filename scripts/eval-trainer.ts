@@ -564,10 +564,41 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
  * Blip sorts and the CHILD judges each answer, which is the habit the module
  * argues for. That only works if agreeing with everything LOSES, so every
  * belt must carry at least one card its own lesson's model gets wrong.
+ *
+ * That guarantee is only as wide as the model it is measured against. Two of
+ * the five finales set `carryDrawings`, so the child arrives with their own
+ * cards ADDED to the authored seed — and a richer model classifies better,
+ * which is the thesis of the entire module. Measured here: L1's belt goes 6/6
+ * for some carried sets, and blind agreement then meets roundMin 6.
+ *
+ * A search for a belt card that stays misread across the whole carried space
+ * came back empty at any jitter a child could still read (and the card that
+ * shipped is not legible either, which is its own defect). So the honest
+ * statement is the one below: authoring guarantees the miss against the SEED
+ * model, which is what authoring controls, and the carried space is measured
+ * and printed rather than claimed. A child whose own cards make Hatch perfect
+ * has not cheated — six correct judgements of six correct calls is the right
+ * answer — but the step stops teaching "catch it out", so the number matters
+ * and is now visible.
  */
 {
   const problems: string[] = [];
   const seen = new Map<string, string>();
+  const carried: string[] = [];
+  /** Cards a child could plausibly arrive with: the other lessons' packs,
+   *  varied, filtered to the classes this bench actually has. */
+  const donorCards = (cls: string[], n: number, seed: number) => {
+    const out: ReturnType<typeof makeExample>[] = [];
+    let i = 0;
+    for (const pk of ["blip-l2-crate", "blip-l3-tray", "blip-l1-crate", "blip-l4-crew"]) {
+      for (const c of PACKS[pk]?.cards ?? []) {
+        if (!cls.includes(c.classId) || out.length >= n) continue;
+        out.push(makeExample(`carried-${i}`, c.classId, rasterize(vary(c.doodle, seed + i * 37)), "draw"));
+        i++;
+      }
+    }
+    return out;
+  };
   for (const id of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"]) {
     const lesson = JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
     for (const task of lesson.tasks ?? []) {
@@ -598,10 +629,33 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
         if (prev) problems.push(`${where}: belt card ${c.id} is also on ${prev}`);
         else seen.set(c.id, where);
       }
+
+      // carryDrawings finales: measure how much of the plausible carried space
+      // still leaves Hatch something to be caught on. Authoring cannot force
+      // this, so it is reported, not asserted - except the floor, because a
+      // belt aced everywhere has a misread card doing no work at all.
+      if (sc.carryDrawings) {
+        let aced = 0, tried = 0;
+        for (const n of [2, 4, 8, 12, 16, 24]) {
+          for (const sd of [101, 202, 303, 404, 505]) {
+            const withCards = [...model, ...donorCards(cls, n, sd)];
+            const sc2 = scoreTray(withCards, cls, belt, sc.k ?? 1);
+            tried++;
+            if (sc2.right === sc2.total) aced++;
+          }
+        }
+        const pct = Math.round((aced / tried) * 100);
+        carried.push(`${where}: Hatch aces the belt for ${aced}/${tried} carried sets (${pct}%)`);
+        if (aced === tried) {
+          problems.push(`${where}: EVERY carried set aces this belt, so its misread card does nothing once a child brings their own cards`);
+        }
+      }
     }
   }
-  check("every finale can be failed by a careless inspector", problems.length === 0,
-    problems.length ? `\n      ${problems.join("\n      ")}` : "all 5 belts carry a card the Blip misreads, and no bar is met by blind agreement");
+  check("every finale carries a card the SEED model misreads, and no bar is met by blind agreement",
+    problems.length === 0,
+    problems.length ? `\n      ${problems.join("\n      ")}`
+      : `all 5 belts, against the authored seed model\n      ${carried.join("\n      ")}`);
 }
 
 // Sanity: the engine is deterministic — same input, same verdict, twice.

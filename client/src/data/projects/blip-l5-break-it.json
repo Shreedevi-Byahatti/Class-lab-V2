@@ -38,9 +38,6 @@
       ],
       "instructions": "Read what happened to the crates.",
       "teacherNote": "Nobody touched Hatch. Somebody touched the cards. Keep that distinction sharp all lesson.",
-      "teacherKey": {
-        "teaches": "Attacking a machine like this means attacking what it was fed."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Overnight",
@@ -671,9 +668,6 @@
         "Nobody sabotaged this card. It is just wrong, and only you will notice."
       ],
       "teacherNote": "The last beat of the lesson: even with clean data and no saboteur, it still gets one wrong and still says nothing. That is the habit to leave the room with.",
-      "teacherKey": {
-        "teaches": "Clean data is not a promise. Checking never stops being your job."
-      },
       "stageType": "trainer",
       "stageConfig": {
         "classes": [
@@ -890,9 +884,6 @@
         "garbage-in-garbage-out"
       ],
       "instructions": "Say it back, then write down how you would break one.",
-      "teacherKey": {
-        "teaches": "Bad data in, bad answers out, and the errors lead you home."
-      },
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
@@ -979,9 +970,6 @@
         "garbage-in-garbage-out"
       ],
       "instructions": "You broke it, then fixed it.",
-      "teacherKey": {
-        "teaches": "Tomorrow: a mistake nobody meant to make at all."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Breaker",

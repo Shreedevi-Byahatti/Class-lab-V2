@@ -272,6 +272,35 @@ function main(): number {
       }
     }
 
+    // ---- a teacher key only where an answer can be right or wrong ----
+    // .claude/skills/teacher-key/SKILL.md: the key is what a teacher opens
+    // one-handed mid-class. It belongs on a step with a solution or a quiz, and
+    // NEVER on a story, a celebration or a recap - there is nothing to be right
+    // about, so the card opens on a bare line. hasTeacherKey
+    // (TeacherKeyCard.tsx:88) suppresses only `create`, so nine of these really
+    // rendered, three of them cliffhanger teasers rather than teaches lines.
+    // Unplugged steps keep theirs: the partner activity has a right answer in
+    // the room, and the line is a teacher's only guide to an off-screen task.
+    // Scoped to Module 7. One live lesson (probability-claims-g7) has three of
+    // these too; retiring a key on a lesson already in front of teachers is a
+    // separate call for its author, not a side effect of this module's work.
+    if (slug.startsWith("blip-")) {
+      const NEVER = new Set(["story", "reflect", "celebrate", "create"]);
+      const stray: string[] = [];
+      for (const task of project.tasks) {
+        const t = task as { id: string; stepType?: string; teacherKey?: unknown };
+        if (t.teacherKey && NEVER.has(t.stepType ?? "")) stray.push(`${t.id} (${t.stepType})`);
+      }
+      if (stray.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  a teacher key on a step with nothing to be right about:"));
+        for (const x of stray) console.log(`    · ${x}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
     // ---- the bot has ONE name (HARD error) ----
     // Children used to name the bot themselves, and the name then had to be
     // threaded through 93 copy sites, three components and two devices. It was

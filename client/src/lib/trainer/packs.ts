@@ -340,11 +340,21 @@ export const PACKS: Record<string, Pack> = {
     cards: [
       { id: "belt-star-1", classId: "star", doodle: vary(STAR, 20000) },
       { id: "belt-star-2", classId: "star", doodle: vary(SPARKLE, 20100) },
-      // THE ONE THE BLIP GETS WRONG. A shift the model aces is a shift the
-      // child can pass by agreeing with everything, so every belt in the
-      // module carries at least one card its own model misreads — proven in
-      // eval-trainer. Wild hand, but plainly a star to a person: the Blip is
-      // fooled and the inspector is not, which is the entire job.
+      // THE ONE THE SEED MODEL GETS WRONG. A shift the model aces is a shift
+      // the child can pass by agreeing with everything, so every belt carries
+      // at least one card the authored seed misreads — proven in eval-trainer,
+      // which also prints how much of the carried-drawings space still leaves
+      // something to catch (37% here, because a child's own cards make Hatch
+      // better, which is the module's whole thesis).
+      //
+      // KNOWN DEFECT, not yet fixed: this shape is NOT legible as a star. It
+      // was authored on the premise "wild hand, but plainly a star to a
+      // person", and rendering it disproves that. A search over the readable
+      // space (jitter <= 0.012, geometry doing the work) found NO star that is
+      // both legible and robustly misread, so this needs either art authored
+      // by hand or a run-time belt that picks a card the child's OWN model
+      // gets wrong. Until then a child is asked to judge a shape they cannot
+      // classify either.
       { id: "belt-star-3", classId: "star", doodle: vary(STAR, 220137, { rot: 2.20, scale: [0.48, 0.74], jitter: 0.090, shift: 0.06 }) },
       { id: "belt-heart-1", classId: "heart", doodle: vary(HEART, 21000) },
       { id: "belt-heart-2", classId: "heart", doodle: vary(BUBBLE_HEART, 21100) },

@@ -35,9 +35,6 @@
       ],
       "instructions": "Read what is at stake today.",
       "teacherNote": "BEFORE THE LESSON: step 2 needs hand-made envelopes of ten cards, one per table of four. Full spec in that step's note, and it is about twenty minutes the night before, not five on the morning. The stakes are real work, not a quiz. The drop has to go out.",
-      "teacherKey": {
-        "teaches": "You cannot see learning happen, so you have to test for it."
-      },
       "stageType": "teach",
       "theory": {
         "title": "First Real Shift",
@@ -721,9 +718,6 @@
         "One of the six is wrong. The bars will not tell you which, only the drawing will."
       ],
       "teacherNote": "This is the point of the whole lesson turned around: they made the number climb, and the number still does not mean every answer is right.",
-      "teacherKey": {
-        "teaches": "A good score is not a promise about the next card."
-      },
       "stageType": "trainer",
       "stageConfig": {
         "classes": [
@@ -955,9 +949,6 @@
         "accuracy-testing"
       ],
       "instructions": "Say the loop back without looking.",
-      "teacherKey": {
-        "teaches": "Train, test on unseen, read the misses, fix, repeat."
-      },
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
@@ -1006,9 +997,6 @@
         "accuracy-testing"
       ],
       "instructions": "You made the number move on purpose.",
-      "teacherKey": {
-        "teaches": "Tomorrow: it aced YOUR cards. What about everyone else's?"
-      },
       "stageType": "teach",
       "theory": {
         "title": "Tested",
