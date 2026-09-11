@@ -116,9 +116,15 @@ export type ProjectStateLocal = {
    *  blob as the rest of the project state. Persisted locally (partialize) and
    *  in the server blob, same as characterSheet. */
   aiStudioDrawings?: { classId: string; b64: string }[];
-  /** Best tray score per trainer step (Module 7): the rail's score ladder.
-   *  Rides in the project blob like the drawings above. */
+  /** Best tray score per trainer step (Module 7): the high-water mark the
+   *  rail's ladder draws as a tick. Rides in the project blob like the
+   *  drawings above. */
   trainerBest?: Record<string, number>;
+  /** The LATEST tray score per step: what the ladder's bars show. Best-ever
+   *  hid the one thing this module is about, a run that got WORSE because a
+   *  bucket was poisoned, so the bar follows the last run and the tick keeps
+   *  where it once stood. */
+  trainerLast?: Record<string, number>;
   /** Where it went wrong, per tray card (Module 7): how often this card was
    *  misread, and what it was misread AS (emoji resolved at record time, so
    *  the rail never needs a cross-lesson class registry). Feeds the take-home
@@ -1068,9 +1074,17 @@ export const useStore = create<StoreState>()(
       noteTrainerScore: (projectId, taskId, right) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
-          const prev = p.trainerBest?.[taskId] ?? -1;
-          if (right <= prev) return {};
-          return { projects: { ...s.projects, [projectId]: { ...p, trainerBest: { ...(p.trainerBest ?? {}), [taskId]: right } } } };
+          const best = Math.max(p.trainerBest?.[taskId] ?? -1, right);
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                trainerBest: { ...(p.trainerBest ?? {}), [taskId]: best },
+                trainerLast: { ...(p.trainerLast ?? {}), [taskId]: right },
+              },
+            },
+          };
         }),
 
       addAiStudioDrawing: (projectId, classId, b64) =>

@@ -71,6 +71,8 @@ useStore.setState((s: any) => ({
         ...cardFor("blip-l2-crate", "donut", 2),
       ],
       trainerBest: { "rocket-bucket": 9, "robot-bucket": 7, "donut-bucket": 9, "tricky-ones": 5 },
+      // tricky-ones got WORSE on its last run: the bar drops, the tick stays
+      trainerLast: { "rocket-bucket": 9, "robot-bucket": 7, "donut-bucket": 9, "tricky-ones": 3 },
       trainerMisses: { "l2tray-robot-2": { n: 3, gotEmoji: "🚀", expEmoji: "🤖" } },
     },
     "blip-l5-break-it": {

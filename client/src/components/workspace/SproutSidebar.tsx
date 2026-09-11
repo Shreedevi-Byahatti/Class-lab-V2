@@ -652,7 +652,9 @@ export function SproutSidebar({
             const ladder = jobs.map((t) => {
               const cfg = t.stageConfig as { tray?: string } | undefined;
               const size = cfg?.tray ? (getPack(cfg.tray)?.cards.length ?? null) : null;
-              return { id: t.id, title: t.title, size, best: ps?.trainerBest?.[t.id] ?? null };
+              // rows saved before trainerLast existed fall back to their best
+              const best = ps?.trainerBest?.[t.id] ?? null;
+              return { id: t.id, title: t.title, size, best, last: ps?.trainerLast?.[t.id] ?? best };
             }).filter((r) => r.size !== null);
             const badge = (lesson as { badge?: string }).badge ?? "The Eye";
             /* THE TAKE-HOME CARD -> THE CONFUSION REPORT. Every tray run logs
@@ -724,7 +726,7 @@ export function SproutSidebar({
                 style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
               >
                 {/* the SAME face as the bench — one Hatch, not a drifting fork */}
-                <BlipFace verdict={null} classes={[]} trained={jobsDone > 0} thinking={false} happy={cheering} />
+                <BlipFace verdict={null} classes={[]} trained={jobsDone > 0} thinking={false} happy={cheering} idle />
                 <div className="text-[14.5px] font-extrabold" style={{ color: "#38324f" }}>
                   {cheering ? "Nice work, Trainer!" : jobsDone ? `${blipName} is learning` : `${blipName} is brand new`}
                 </div>
@@ -773,19 +775,23 @@ export function SproutSidebar({
                 {ladder.length > 0 && (
                   <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1" style={{ background: "#fff", border: "1.5px solid #ddd4f0" }}>
                     <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: "#8839ef" }}>
-                      📈 Tray scores
+                      📈 Latest tray scores
                     </div>
                     <div className="flex items-end gap-2 justify-center" style={{ minHeight: 56 }}>
                       {ladder.map((r) => {
-                        const frac = r.best !== null && r.size ? r.best / r.size : 0;
-                        const run = r.best !== null;
+                        const run = r.last !== null;
+                        const frac = run && r.size ? (r.last ?? 0) / r.size : 0;
+                        const bestFrac = r.best !== null && r.size ? r.best / r.size : 0;
+                        const dropped = run && r.best !== null && (r.last ?? 0) < r.best;
                         return (
-                          <div key={r.id} className="flex flex-col items-center gap-0.5" title={r.title}>
-                            <div style={{ width: 22, height: 44, borderRadius: 6, background: "#f0ecfa", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
+                          <div key={r.id} className="flex flex-col items-center gap-0.5" title={dropped ? `${r.title}: now ${r.last}/${r.size}, best ${r.best}/${r.size}` : r.title}>
+                            <div style={{ position: "relative", width: 22, height: 44, borderRadius: 6, background: "#f0ecfa", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
                               <div style={{ width: "100%", height: `${Math.max(run ? 8 : 0, Math.round(frac * 100))}%`, background: frac >= 1 ? "linear-gradient(180deg,#ffd166,#e8b93a)" : "linear-gradient(180deg,#a56bff,#8839ef)", transition: "height 300ms ease" }} />
+                              {/* the high-water mark: where this step once stood, so a poisoned run reads as a drop */}
+                              {dropped && <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: `calc(${Math.round(bestFrac * 100)}% - 2px)`, height: 2, background: "#e8b93a" }} />}
                             </div>
                             <span className="text-[9.5px] font-black tabular-nums" style={{ color: run ? "#6f688c" : "#c9c2de" }}>
-                              {run ? `${r.best}/${r.size}` : "·"}
+                              {run ? `${r.last}/${r.size}` : "·"}
                             </span>
                           </div>
                         );

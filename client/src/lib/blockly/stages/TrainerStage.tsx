@@ -180,9 +180,12 @@ export function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Ar
 /** The Blip: a friendly bot head whose projector eyes show what it thinks.
  *  `happy` is the completion reaction — on this board the creature reacting IS
  *  the celebration, which is why the step needs no full-screen splash. */
-export function BlipFace({ verdict, classes, trained, thinking, happy, ingest }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean; ingest?: Float32Array[] | null }) {
+export function BlipFace({ verdict, classes, trained, thinking, happy, ingest, idle }: { verdict: Verdict | null; classes: TrainerClass[]; trained: boolean; thinking: boolean; happy?: boolean; ingest?: Float32Array[] | null; idle?: boolean }) {
   const guess = verdict ? classes.find((c) => c.id === verdict.classId) : null;
-  const eye = happy ? "^" : !trained ? "…" : thinking ? "◌" : guess?.emoji ?? "?";
+  /* "?" is the bench's "trained, show me a card" prompt. The rail has no card
+     to show, so there its trained face rests with lit eyes instead of looking
+     puzzled under "Hatch is learning". */
+  const eye = happy ? "^" : !trained ? "…" : thinking ? "◌" : guess ? guess.emoji : idle ? "•" : "?";
   /* THE GULP: while training, the eyes strobe through the cards being
      swallowed — learning is visibly made OF the examples */
   const [strobe, setStrobe] = useState(0);
