@@ -90,7 +90,7 @@ export type TrainerConfig = {
   mode?: "train" | "game";
   /** A guided, one-card-at-a-time sorting turn. The child chooses the label;
    *  the pack card's class remains the engine's ground truth. */
-  mission?: "collect";
+  mission?: "collect" | "test";
   /** The one class this collecting turn is building. Required by `collect`. */
   collectionClass?: string;
   classes: TrainerClass[];
@@ -439,6 +439,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const collectionCards = collectionTarget
     ? crateLeft.filter((card) => card.classId === collectionTarget.id).slice(0, collectionNeeded)
     : [];
+  const isTestMission = config.mission === "test";
 
   /* drawing canvas */
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -1324,6 +1325,31 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   </button>
                 </div>
               </div>
+              {isTestMission && (
+                <div className="rounded-xl px-3 py-2 flex flex-col gap-1.5" style={{ background: "linear-gradient(135deg,#eef4ff,#f5f0ff)", border: "1.5px solid #c9d8f7" }}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[12px] font-black" style={{ color: "#36589b" }}>🧪 TEST LOG</span>
+                    <span className="text-[11.5px] font-bold" style={{ color: "#6576a0" }}>{tray.cards.length} fresh cards - Hatch has never seen these</span>
+                  </div>
+                  {trayHistory.length ? (
+                    <div className="flex items-center gap-1.5 flex-wrap" aria-label="Test score history">
+                      {trayHistory.map((score, i) => (
+                        <span key={`${score}-${i}`} className="rounded-lg px-2 py-1 text-[12px] font-black tabular-nums" style={{ color: "#2f477b", background: "#fff", border: "1px solid #c9d8f7" }}>
+                          Run {i + 1}: {score}/{tray.cards.length}
+                        </span>
+                      ))}
+                      {trayHistory.length > 1 && (() => {
+                        const change = trayHistory[trayHistory.length - 1] - trayHistory[0];
+                        return <span className="text-[12px] font-extrabold" style={{ color: change > 0 ? "#1c7c3c" : "#9b6517" }}>
+                          {change > 0 ? `↑ ${change} more right` : "↔ No change yet"}
+                        </span>;
+                      })()}
+                    </div>
+                  ) : (
+                    <span className="text-[12.5px] font-bold" style={{ color: "#58698e" }}>Train Hatch, then run the tray to save your first honest number.</span>
+                  )}
+                </div>
+              )}
               {trayResults?.length ? (
                 <>
                 <div className="flex flex-wrap items-start gap-2.5">

@@ -932,7 +932,7 @@ const TrainerConfig = z
     mode: z.enum(["train", "game"]).optional(),
     /** A guided, one-card-at-a-time label choice. The class is the pack's
      *  ground truth; this simply chooses which collection turn to render. */
-    mission: z.literal("collect").optional(),
+    mission: z.enum(["collect", "test"]).optional(),
     collectionClass: z.string().min(1).optional(),
     /** 2-4 named classes; the class ids are the label vocabulary. */
     classes: z.array(z.object({

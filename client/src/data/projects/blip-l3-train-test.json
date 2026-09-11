@@ -142,9 +142,9 @@
         "test-on-unseen",
         "accuracy-is-a-fraction"
       ],
-      "instructions": "Pull TRAIN, run the 12-card tray, and read your score out of twelve.",
-      "success": "You trained Hatch and read an honest score off a tray it has never seen.",
-      "intendedSolution": "Pull TRAIN, press Run the tray, and read the fraction.",
+      "instructions": "Pull TRAIN, run the 12 new cards, and save your first score in the Test Log.",
+      "success": "You trained Hatch and saved an honest score from cards it has never seen.",
+      "intendedSolution": "Pull TRAIN, press Run the tray, then read the first fraction in the Test Log.",
       "commonError": "Hunting for a crate to fix it with. There is none on this bench yet.",
       "hints": [
         "Pull the big TRAIN lever first. The tray needs a trained Hatch to test.",
@@ -175,6 +175,7 @@
         ],
         "seedPack": "blip-l3-thin",
         "tray": "blip-l3-tray",
+        "mission": "test",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -237,7 +238,7 @@
       "facets": [
         "read-the-misses"
       ],
-      "instructions": "Read the tray card by card, find the kind that is failing, then DRAW two of your own and top up from the crate if it needs more.",
+      "instructions": "Save a before score, find the kind that is failing, then DRAW two of your own and top up the right bucket.",
       "success": "You found the failing kind, fed it, and watched the score climb.",
       "intendedSolution": "Run the tray for a before, read the red crosses, feed robots from the crate, pull TRAIN, and run again.",
       "commonError": "Feeding a bit of everything instead of the one kind that is failing.",
@@ -271,6 +272,7 @@
         "crate": "blip-l3-crate",
         "seedPack": "blip-l3-thin",
         "tray": "blip-l3-tray",
+        "mission": "test",
         "k": 1,
         "allowDraw": true,
         "gates": {
@@ -334,7 +336,7 @@
       "facets": [
         "feed-the-weak-kind"
       ],
-      "instructions": "Pull TRAIN and run the tray for a before. Then try fixing the robots with rockets, and watch.",
+      "instructions": "Save a before score. Then try fixing the robots with rockets and watch the Test Log stay still.",
       "success": "You saw rockets do nothing, then fed robots and took it back to full marks.",
       "intendedSolution": "Run the tray for a before, feed five rockets and run again to watch it sit still, then feed robots until it is full marks.",
       "commonError": "Believing more data is always better, whatever kind it is.",
@@ -368,6 +370,7 @@
         "crate": "blip-l3-crate",
         "seedPack": "blip-l3-thin",
         "tray": "blip-l3-tray",
+        "mission": "test",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -414,7 +417,7 @@
       "conceptIds": [
         "accuracy-testing"
       ],
-      "instructions": "Say your score out loud BEFORE you run anything. Then pull TRAIN and run the tray.",
+      "instructions": "Say your score out loud BEFORE you run anything. Then measure it in the Test Log.",
       "success": "You said your number out loud, then tested it.",
       "intendedSolution": "Say a number out loud, pull TRAIN, run the tray, and compare.",
       "commonError": "Running first and then claiming you knew all along.",
@@ -447,6 +450,7 @@
         ],
         "seedPack": "blip-l3-fixed",
         "tray": "blip-l3-tray",
+        "mission": "test",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -631,7 +635,7 @@
       "facets": [
         "stuck-score-is-data"
       ],
-      "instructions": "Your buckets are full and the score has stopped moving. Find out what is stopping it.",
+      "instructions": "Your buckets are full and the Test Log has stopped moving. Find out what is stopping it.",
       "success": "You stopped feeding, found the card in the wrong bucket, took it out, and the score moved.",
       "intendedSolution": "Run the tray, feed robots and run again to watch it sit still, read Why it missed to find the robot filed under Rockets, take that one card out, then train and run again.",
       "commonError": "Feeding more and more robots into buckets that already have plenty.",
@@ -665,6 +669,7 @@
         "crate": "blip-l3-crate",
         "seedPack": "blip-l3-stuck",
         "tray": "blip-l3-tray",
+        "mission": "test",
         "k": 1,
         "allowDraw": false,
         "gates": {

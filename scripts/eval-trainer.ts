@@ -207,6 +207,24 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   }
 }
 
+// L3 is the test lesson. The Test Log treatment belongs only on benches whose
+// result is a tray score; keep every score-and-retest step in that visual
+// language instead of letting a future content edit collapse the arc back to
+// a generic tray.
+{
+  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l3-train-test.json", import.meta.url), "utf8")) as {
+    tasks: { id: string; stageConfig?: { mission?: string; tray?: string } }[];
+  };
+  for (const stepId of ["the-loop", "which-is-failing", "wrong-fix", "speed-round", "stuck-score"]) {
+    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
+    check(
+      `L3 ${stepId} keeps a visible Test Log`,
+      step?.mission === "test" && !!step.tray,
+      `mission ${step?.mission ?? "missing"}, tray ${step?.tray ?? "missing"}`,
+    );
+  }
+}
+
 // The designed pair. rocket vs robot must be the confusable one and donut the
 // easy win — L6's bias lesson and L8's confusion grid both rest on it.
 {
