@@ -126,9 +126,9 @@
         "new-eyes",
         "test-set-must-be-foreign"
       ],
-      "instructions": "Say what Hatch will score on the crew's twelve. Then pull TRAIN and run your own tray.",
-      "success": "Your call for the crew's twelve is locked in, and your own tray came back 6 of 6.",
-      "intendedSolution": "Pick the number you honestly believe for the crew's cards, then pull TRAIN and run your own tray.",
+      "instructions": "Make a call for the crew's twelve. Then run the six cards from your own hand.",
+      "success": "Your crew call is locked in, and your own-hand tray came back 6 of 6.",
+      "intendedSolution": "Pick the number you believe for the crew's cards, then pull TRAIN and run your own-hand tray.",
       "commonError": "Expecting the crew's cards to go the same way as your own.",
       "hints": [
         "Your own tray is six cards, drawn in your hand.",
@@ -159,6 +159,8 @@
         ],
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-own-tray",
+        "mission": "new-eyes",
+        "testSource": "mine",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -236,7 +238,7 @@
       "facets": [
         "new-eyes"
       ],
-      "instructions": "Run the crew's twelve, compare it with your call, then tap the card Hatch was least sure about.",
+      "instructions": "Run the crew's twelve in New Eyes Check, compare it with your call, then find the least-sure card.",
       "success": "You ran the crew tray, compared it with your call, and found the card it was least sure about.",
       "intendedSolution": "Pull TRAIN, run the crew tray, read the word under every card, then tap the least sure one.",
       "commonError": "Tapping a card with a red cross. Least sure is not the same as wrong.",
@@ -269,6 +271,8 @@
         ],
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-crew",
+        "mission": "new-eyes",
+        "testSource": "crew",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -341,7 +345,7 @@
       "facets": [
         "variety-not-volume"
       ],
-      "instructions": "Run the tray for a before score, then draw two cards per kind the way somebody else would, and run it again.",
+      "instructions": "Save a crew-tray before score, then draw two cards per kind the way somebody else would and run it again.",
       "success": "Six of your own cards are in the buckets, and you have a before score and an after score to compare.",
       "intendedSolution": "Run the crew tray once for a before score, draw a rocket unlike your rocket and add it, keep going to two per kind, pull TRAIN, run the tray again.",
       "commonError": "Drawing your usual one, slightly bigger.",
@@ -374,6 +378,8 @@
         ],
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-crew",
+        "mission": "new-eyes",
+        "testSource": "crew",
         "k": 1,
         "allowDraw": true,
         "gates": {
@@ -435,7 +441,7 @@
       "facets": [
         "test-set-must-be-foreign"
       ],
-      "instructions": "Your own cards are in the buckets now. Run the crew tray and see what they did to it.",
+      "instructions": "Your own cards are in the buckets now. Run the crew's New Eyes Check and see what they did to it.",
       "success": "You ran the crew tray with your own cards in the buckets and got at least 9 of the 12 right.",
       "intendedSolution": "Pull TRAIN, run the crew tray, and if one of your own cards is causing a miss, tap that card and take it out.",
       "commonError": "Fixing the crew score by emptying a whole bucket.",
@@ -468,6 +474,8 @@
         ],
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-crew",
+        "mission": "new-eyes",
+        "testSource": "crew",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -520,7 +528,7 @@
       "facets": [
         "memorising-vs-learning"
       ],
-      "instructions": "These buckets hold thirty cards and three drawings. Run the crew tray, then feed real variety from the crate.",
+      "instructions": "These buckets hold thirty cards but only three drawings. Run the crew check, then feed real variety from the crate.",
       "success": "You saw what thirty copies score on the crew tray, then fed varied cards and ran it back up to at least 8 of 12.",
       "intendedSolution": "Run the crew tray for a before score, feed a wide spread out of the crate, pull TRAIN, run the tray again.",
       "commonError": "Trusting a bucket because it looks full.",
@@ -554,6 +562,8 @@
         "crate": "blip-l2-crate",
         "seedPack": "blip-l4-memorizer",
         "tray": "blip-l4-crew",
+        "mission": "new-eyes",
+        "testSource": "crew",
         "k": 1,
         "allowDraw": false,
         "gates": {

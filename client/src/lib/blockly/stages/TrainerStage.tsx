@@ -90,9 +90,11 @@ export type TrainerConfig = {
   mode?: "train" | "game";
   /** A guided, one-card-at-a-time sorting turn. The child chooses the label;
    *  the pack card's class remains the engine's ground truth. */
-  mission?: "collect" | "test";
+  mission?: "collect" | "test" | "new-eyes";
   /** The one class this collecting turn is building. Required by `collect`. */
   collectionClass?: string;
+  /** Which group drew this new-eyes test tray. Required by `new-eyes`. */
+  testSource?: "mine" | "crew";
   classes: TrainerClass[];
   /** pack whose cards sit in the crate strip for the child to feed in */
   crate?: string;
@@ -440,6 +442,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     ? crateLeft.filter((card) => card.classId === collectionTarget.id).slice(0, collectionNeeded)
     : [];
   const isTestMission = config.mission === "test";
+  const newEyesSource = config.mission === "new-eyes" ? config.testSource : undefined;
+  const trainReady = config.seedCards !== undefined || gatedClasses.every((c) => countBy(c.id) >= (gates.minPerClass ?? 1));
 
   /* drawing canvas */
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -784,6 +788,26 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     ok: beltDone && beltScore >= gates.roundMin,
   });
   const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
+  // In the narrow, two-column lesson workspace the physical TRAIN lever can
+  // be above the fold once a Label Lab card collapses into its “ready” state.
+  // This is deliberately the same action and eligibility as that lever — a
+  // compact, sticky way back to the next learning move, not a shortcut around
+  // the gates.
+  const compactAction = (!trained || dirty)
+    ? trainReady
+      ? {
+          label: training ? "TRAINING…" : trained ? "⚡ TRAIN AGAIN" : "⚡ TRAIN HATCH",
+          onClick: doTrain,
+          disabled: training,
+        }
+      : undefined
+    : tray
+      ? {
+          label: runningTray ? "TESTING…" : "🧪 RUN TEST TRAY",
+          onClick: runTray,
+          disabled: runningTray,
+        }
+      : undefined;
   // Every other activity in the product rates the child's work
   // (LevelCompleteSplash.tsx:152 draws 3 gold for the smart way, else 2 and a
   // nudge). This stage deliberately has no splash — it buries the result the
@@ -1049,7 +1073,30 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    * took several passes to get right are untouched — but they are now objects
    * in a room instead of cards on a background. */
   return (
-    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#1e1830" }}>
+    <div className="trainer-stage w-full h-full overflow-y-auto thin-scroll" style={{ background: "#1e1830", containerType: "inline-size" }}>
+      {/* The whole workspace is sometimes a two-column lesson, not a full
+          browser window. At that width the old row wrapped into “all three
+          buckets, then the tray”, hiding the next action below a long scroll.
+          Keep the real feed → train → test loop together in the visible
+          portion; the bucket bank remains immediately below as the evidence
+          the child can inspect when they need it. Container queries follow the
+          actual Bench width rather than guessing from browser width. */}
+      <style>{`
+@container (max-width: 680px) {
+  .trainer-stage .trainer-bench { align-items: stretch; }
+  .trainer-stage .trainer-compact-action { display: inline-flex !important; }
+  .trainer-stage .trainer-results {
+    order: 1 !important;
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+  .trainer-stage .trainer-bucket-bank {
+    order: 2 !important;
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+}
+`}</style>
     <div className="flex flex-col mx-auto" style={{ maxWidth: 1200 }}>
 
       {/* THE WALL — dark, with the Blip's own light pooling on it. */}
@@ -1058,7 +1105,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
           "radial-gradient(120% 90% at 50% 96%, rgba(136,57,239,.34) 0%, rgba(136,57,239,0) 64%)," +
           "linear-gradient(180deg,#2b2247 0%,#241d3a 100%)",
       }}>
-      <TaskStrip goal={config.goal} rows={gateRows} hints={config.hints} onStartOver={onStartOver} />
+      <TaskStrip goal={config.goal} rows={gateRows} hints={config.hints} onStartOver={onStartOver} action={compactAction} />
 
           {/* The lever, across. It was a narrow 244px column with the button
               stacked under the face; laid out as a strip the Blip, the state
@@ -1180,7 +1227,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
       {/* THE BENCH — the wooden surface everything else stands on. A flow
           section, not an absolute band, so the floor line lands under the
           machine at every panel height instead of cutting through a bin. */}
-      <div className="flex items-start gap-3 flex-wrap px-3 pt-3 pb-4" style={{
+      <div className="trainer-bench flex items-start gap-3 flex-wrap px-3 pt-3 pb-4" style={{
         background:
           "repeating-linear-gradient(93deg, rgba(0,0,0,.06) 0px, rgba(0,0,0,.06) 2px, transparent 2px, transparent 54px)," +
           "repeating-linear-gradient(1deg, rgba(255,226,180,.05) 0px, rgba(255,226,180,.05) 1px, transparent 1px, transparent 11px)," +
@@ -1252,7 +1299,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
 
         {/* ── LEFT · WHAT IT HAS EATEN — buckets, the crate, the pad. Every
                 input the child has lives in one column. ───────────────── */}
-        <div className="flex flex-col gap-2" style={{ flex: "0 1 330px", minWidth: 260 }}>
+        <div className="trainer-bucket-bank flex flex-col gap-2" style={{ flex: "0 1 330px", minWidth: 260 }}>
           {classes.map((c, ci) => { const ik = classInk(ci); return (
             <div key={c.id} className="rounded-2xl p-2" style={{ background: ik.tint, border: `2px solid ${ik.edge}`, boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -4px 0 rgba(0,0,0,.08)" }}>
               <div className="flex items-center justify-between mb-1.5">
@@ -1306,12 +1353,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
         </div>
 
         {/* ── RIGHT · THE MACHINE AND WHAT IT DID ───────────────────────── */}
-        <div className="flex flex-col gap-2.5" style={{ flex: "1.7 1 420px", minWidth: 330 }}>
+        <div className="trainer-results flex flex-col gap-2.5" style={{ flex: "1.7 1 420px", minWidth: 330 }}>
 
           {tray && (
             <div className="rounded-2xl p-3 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#f1f3f8,#d8dde9)", border: "1.5px solid #9aa4bd", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -3px 0 rgba(70,80,110,.18)" }}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-[13px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
+                <span className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>🧪 Test tray</span>
                 <div className="flex items-center gap-2">
                   {/* These are SCORES, not a count of attempts — "tries: 6"
                       read as six tries. It only earns its space once there is
@@ -1320,7 +1367,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   {trayHistory.length > 1 && (
                     <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>right each run: {trayHistory.join(" → ")}</span>
                   )}
-                  <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[13px] font-extrabold" style={{ padding: "12px 20px", minHeight: 44, background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
+                  <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[15px] font-extrabold" style={{ padding: "12px 20px", minHeight: 48, background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
                     {runningTray ? "Testing…" : "Run the tray →"}
                   </button>
                 </div>
@@ -1328,26 +1375,55 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
               {isTestMission && (
                 <div className="rounded-xl px-3 py-2 flex flex-col gap-1.5" style={{ background: "linear-gradient(135deg,#eef4ff,#f5f0ff)", border: "1.5px solid #c9d8f7" }}>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-[12px] font-black" style={{ color: "#36589b" }}>🧪 TEST LOG</span>
-                    <span className="text-[11.5px] font-bold" style={{ color: "#6576a0" }}>{tray.cards.length} fresh cards - Hatch has never seen these</span>
+                    <span className="text-[14px] font-black" style={{ color: "#36589b" }}>🧪 TEST LOG</span>
+                    <span className="text-[13px] font-bold" style={{ color: "#6576a0" }}>{tray.cards.length} fresh cards - Hatch has never seen these</span>
                   </div>
                   {trayHistory.length ? (
                     <div className="flex items-center gap-1.5 flex-wrap" aria-label="Test score history">
                       {trayHistory.map((score, i) => (
-                        <span key={`${score}-${i}`} className="rounded-lg px-2 py-1 text-[12px] font-black tabular-nums" style={{ color: "#2f477b", background: "#fff", border: "1px solid #c9d8f7" }}>
+                        <span key={`${score}-${i}`} className="rounded-lg px-2 py-1 text-[13px] font-black tabular-nums" style={{ color: "#2f477b", background: "#fff", border: "1px solid #c9d8f7" }}>
                           Run {i + 1}: {score}/{tray.cards.length}
                         </span>
                       ))}
                       {trayHistory.length > 1 && (() => {
                         const change = trayHistory[trayHistory.length - 1] - trayHistory[0];
-                        return <span className="text-[12px] font-extrabold" style={{ color: change > 0 ? "#1c7c3c" : "#9b6517" }}>
+                        return <span className="text-[13px] font-extrabold" style={{ color: change > 0 ? "#1c7c3c" : "#9b6517" }}>
                           {change > 0 ? `↑ ${change} more right` : "↔ No change yet"}
                         </span>;
                       })()}
                     </div>
                   ) : (
-                    <span className="text-[12.5px] font-bold" style={{ color: "#58698e" }}>Train Hatch, then run the tray to save your first honest number.</span>
+                    <span className="text-[14px] font-bold" style={{ color: "#58698e", lineHeight: 1.4 }}>Train Hatch, then run the tray to save your first honest number.</span>
                   )}
+                </div>
+              )}
+              {newEyesSource && (
+                <div className="rounded-xl px-3 py-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(135deg,#f0f8f5,#eff4ff)", border: "1.5px solid #b9dfd0" }}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[14px] font-black" style={{ color: "#167665" }}>👀 NEW EYES CHECK</span>
+                    <span className="text-[13px] font-bold" style={{ color: "#4b7f73" }}>These cards are new either way. The hands that drew them matter.</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      { id: "mine", icon: "✍️", title: "MY HAND", detail: "Fresh cards I drew" },
+                      { id: "crew", icon: "🧑‍🤝‍🧑", title: "CREW'S 3 HANDS", detail: "Fresh cards other people drew" },
+                    ] as const).map((source) => {
+                      const active = source.id === newEyesSource;
+                      return (
+                        <div key={source.id} className="rounded-lg px-2.5 py-2 flex items-center gap-2" style={{ background: active ? "#fff" : "rgba(255,255,255,.52)", border: `2px solid ${active ? "#25a48c" : "transparent"}`, boxShadow: active ? "0 2px 7px rgba(22,118,101,.15)" : "none" }}>
+                          <span aria-hidden style={{ fontSize: 19 }}>{source.icon}</span>
+                          <span className="flex flex-col min-w-0">
+                            <span className="text-[13px] font-black" style={{ color: active ? "#167665" : "#648b82" }}>{source.title}</span>
+                            <span className="text-[12px] font-bold" style={{ color: "#63877f" }}>{source.detail}</span>
+                          </span>
+                          {active && <span className="ml-auto text-[12px] font-black" style={{ color: "#167665" }}>NOW</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <span className="text-[14px] font-bold" style={{ color: "#426d63", lineHeight: 1.4 }}>
+                    {newEyesSource === "crew" ? "The crew tray asks whether Hatch learned more than one person's drawing style." : "Your tray is a warm-up. The crew tray comes next."}
+                  </span>
                 </div>
               )}
               {trayResults?.length ? (
@@ -1666,11 +1742,12 @@ function SuccessStrip({ line, onAdvance, stars = 3, nudge, celebrate }: { line: 
  *  the middle of the screen is not reading. And the gate list, the one place
  *  the bench states a goal, sat 881px down: measured at 1330x760 and 1330x620
  *  it is below the fold, so on a laptop it is simply never seen. */
-function TaskStrip({ goal, rows, hints, onStartOver }: {
+function TaskStrip({ goal, rows, hints, onStartOver, action }: {
   goal?: string;
   rows: { label: string; ok: boolean }[];
   hints?: string[];
   onStartOver?: () => void;
+  action?: { label: string; onClick: () => void; disabled?: boolean };
 }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const left = rows.filter((r) => !r.ok).length;
@@ -1683,7 +1760,7 @@ function TaskStrip({ goal, rows, hints, onStartOver }: {
       {goal && (
         <div className="flex items-start gap-2">
           <span aria-hidden style={{ fontSize: 15, lineHeight: 1.3 }}>🎯</span>
-          <span className="text-[14px] font-extrabold flex-1" style={{ color: "#38324f", lineHeight: 1.4 }}>{goal}</span>
+          <span className="text-[16px] font-extrabold flex-1" style={{ color: "#38324f", lineHeight: 1.4 }}>{goal}</span>
           {/* The two controls every sibling stage gives a child and this one
               did not: help, and a way back. CandyStage.tsx:1092 puts ↺ right
               in the scene; the blocks toolbar carries 💡 and ↺ together
@@ -1716,6 +1793,16 @@ function TaskStrip({ goal, rows, hints, onStartOver }: {
             <span key={i} className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>💡 {h}</span>
           ))}
         </div>
+      )}
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          disabled={action.disabled}
+          aria-label={action.label}
+          className="trainer-compact-action press-bounce rounded-xl text-[15px] font-black items-center justify-center"
+          style={{ display: "none", minHeight: 48, padding: "11px 16px", background: action.disabled ? "#b9aede" : "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none", boxShadow: action.disabled ? "none" : "0 7px 16px -8px rgba(136,57,239,.7)" }}
+        >{action.label}</button>
       )}
       {rows.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">

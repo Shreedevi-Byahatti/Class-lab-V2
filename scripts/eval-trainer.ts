@@ -225,6 +225,31 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   }
 }
 
+// L4's point is not that the tray is merely new. It is new EYES: the same
+// model has to face drawings from its own hand and from the crew. Keep that
+// source visible in every relevant bench, or the lesson's central comparison
+// collapses into another generic test score.
+{
+  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l4-new-eyes.json", import.meta.url), "utf8")) as {
+    tasks: { id: string; stageConfig?: { mission?: string; testSource?: string; tray?: string } }[];
+  };
+  const wanted = [
+    ["the-prediction", "mine"],
+    ["the-drop-hurts", "crew"],
+    ["variety-fix", "crew"],
+    ["both-trays", "crew"],
+    ["the-memorizer", "crew"],
+  ] as const;
+  for (const [stepId, source] of wanted) {
+    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
+    check(
+      `L4 ${stepId} names whose eyes are testing`,
+      step?.mission === "new-eyes" && step.testSource === source && !!step.tray,
+      `mission ${step?.mission ?? "missing"}, source ${step?.testSource ?? "missing"}, tray ${step?.tray ?? "missing"}`,
+    );
+  }
+}
+
 // The designed pair. rocket vs robot must be the confusable one and donut the
 // easy win — L6's bias lesson and L8's confusion grid both rest on it.
 {

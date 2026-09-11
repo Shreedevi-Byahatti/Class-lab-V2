@@ -932,8 +932,9 @@ const TrainerConfig = z
     mode: z.enum(["train", "game"]).optional(),
     /** A guided, one-card-at-a-time label choice. The class is the pack's
      *  ground truth; this simply chooses which collection turn to render. */
-    mission: z.enum(["collect", "test"]).optional(),
+    mission: z.enum(["collect", "test", "new-eyes"]).optional(),
     collectionClass: z.string().min(1).optional(),
+    testSource: z.enum(["mine", "crew"]).optional(),
     /** 2-4 named classes; the class ids are the label vocabulary. */
     classes: z.array(z.object({
       id: z.string().min(1),
@@ -1047,6 +1048,16 @@ const TrainerConfig = z
       }
     } else if (c.collectionClass) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collectionClass only applies to a collect mission", path: ["collectionClass"] });
+    }
+    if (c.mission === "new-eyes") {
+      if (!c.tray) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "new-eyes mission needs a tray pack", path: ["tray"] });
+      }
+      if (!c.testSource) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "new-eyes mission needs a testSource", path: ["testSource"] });
+      }
+    } else if (c.testSource) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "testSource only applies to a new-eyes mission", path: ["testSource"] });
     }
     if (c.gates?.finishRound && c.mode !== "game") {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "finishRound gate is game-mode only", path: ["gates"] });
