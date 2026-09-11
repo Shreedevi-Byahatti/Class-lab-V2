@@ -181,7 +181,7 @@
           {
             "type": "demo",
             "interaction": "blip-first-train",
-            "say": "Feed little Hatch every card. Then show it a mystery card it has never seen, and watch its eyes.",
+            "say": "Feed little Hatch every card. Then guess what it will say about a card it has never seen, and watch its eyes.",
             "teacherNote": "The answer in its eyes is a real answer from a real model, not an animation. Say so, kids can tell when things are faked."
           },
           {

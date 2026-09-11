@@ -13,7 +13,7 @@ import { CLUB_KEEPER_POSE, FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE, STRIKE
 import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
 import { useStore } from "@/store";
 import { classify } from "@/lib/trainer/engine";
-import { getPack, packExample } from "@/lib/trainer/packs";
+import { getPack, packExample, L1_FIRST_LOOK, type PackCard } from "@/lib/trainer/packs";
 import { rasterize } from "@/lib/trainer/raster";
 
 const LI_KEYFRAMES = `
@@ -489,29 +489,60 @@ function PvFillTowerPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
-/* ── blip-first-train (AI Studio M7 L1) — feed real example cards to a mini
- *  Blip and watch it learn. Runs the REAL trainer engine (lib/trainer) on
- *  the lesson's actual pack cards, so even this 10-second demo never fakes a
- *  number: the confidence on screen is a genuine k=1 verdict. */
+/* ── blip-first-train (AI Studio M7 L1) — the first look. Feed four real
+ *  crate cards to a mini Hatch, then, TWICE, guess what it will say about a
+ *  card it has never seen and watch it answer. Runs the REAL engine (k=1) on
+ *  the lesson's own pack cards, so nothing here is an animation: the answer,
+ *  and the memory it matched, are the model's.
+ *
+ *  The first build fed four cards, showed ONE probe that looked exactly like
+ *  a fed star, and printed "It found the rule by ITSELF." Nobody could say
+ *  what had happened: no guess to be right or wrong about, no comparison on
+ *  screen, a "never seen" card that looked seen. So now the child predicts
+ *  before every answer; the memory Hatch matched lights up beside the answer
+ *  (at k=1 that match IS the rule, and it is the same wall the bench shows
+ *  next); the probes are a star with a tail and a small tilted heart; and
+ *  there are two, so the child sees it choose differently, not just agree.
+ *  eval-trainer proves the four-card model reads both probes right. */
 function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
   const [fedIds, setFedIds] = useState<string[]>([]);
-  const [asked, setAsked] = useState(false);
+  const [probeIdx, setProbeIdx] = useState(0);
+  const [guess, setGuess] = useState<"star" | "heart" | null>(null);
   const doneRef = useRef(false);
-  const pack = getPack("blip-l1-crate");
-  const menu = pack ? [pack.cards[0], pack.cards[8], pack.cards[1], pack.cards[9]] : [];
-  const probeCard = getPack("blip-l1-tray")?.cards[0]; // a fresh star it never saw
+  const crate = getPack("blip-l1-crate");
+  const menu = L1_FIRST_LOOK.fed
+    .map((id) => crate?.cards.find((c) => c.id === id))
+    .filter((c): c is PackCard => !!c);
+  const probes = getPack(L1_FIRST_LOOK.probes)?.cards ?? [];
+  const probe = probes[probeIdx];
+  const last = probeIdx >= probes.length - 1;
   const fed = menu.filter((c) => fedIds.includes(c.id));
-  const ready = fed.length >= 4;
-  const verdict = asked && probeCard
-    ? classify(fed.map(packExample), ["star", "heart"], rasterize(probeCard.doodle), 1)
+  const ready = menu.length > 0 && fed.length >= menu.length;
+  const verdict = ready && guess && probe
+    ? classify(fed.map(packExample), ["star", "heart"], rasterize(probe.doodle), 1)
     : null;
-  const thumb = (doodle: Parameters<typeof rasterize>[0], size: number, ring: string) => {
+  const says = verdict?.classId;
+  const glyph = (cls?: string) => (cls === "star" ? "⭐" : "💛");
+  const headline = !ready
+    ? "Tap every card to FEED Hatch."
+    : !guess
+      ? "A card it has NEVER seen. What will Hatch say?"
+      : says === guess
+        ? `It says ${glyph(says)}, same as you.`
+        : `You said ${glyph(guess)}. It says ${glyph(says)}.`;
+  const answer = (cls: "star" | "heart") => {
+    setGuess(cls);
+    // The beat completes on the LAST answer: the child has now seen it choose
+    // twice, from memories they fed it themselves.
+    if (last && !doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 900); }
+  };
+  const thumb = (doodle: Parameters<typeof rasterize>[0], size: number, ring: string, width = 2) => {
     const px = rasterize(doodle);
     return (
       <canvas
         width={32}
         height={32}
-        style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 8, border: `2px solid ${ring}`, background: "#fff" }}
+        style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 8, border: `${width}px solid ${ring}`, background: "#fff" }}
         ref={(cv) => {
           if (!cv) return;
           const ctx = cv.getContext("2d")!;
@@ -525,28 +556,49 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
       />
     );
   };
+  const pill = (label: string, aria: string, on: () => void, primary = false) => (
+    <button
+      type="button"
+      onClick={on}
+      aria-label={aria}
+      className="press-bounce rounded-full font-extrabold text-[13px]"
+      style={primary
+        ? { padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none" }
+        : { padding: "8px 18px", background: "#fff", color: "#38324f", border: "2px solid #cfc6e6" }}
+    >
+      {label}
+    </button>
+  );
   return (
     // Same root as every other panel in this file: the stage is full-bleed, so
     // a panel that does not fill and center it sits in the top-left corner.
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
-      <div className="text-[15px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>
-        {ready ? (asked ? "It found the rule by ITSELF." : "Now show it a card it has NEVER seen.") : "Tap every card to FEED Hatch."}
-      </div>
+      <div className="text-[15px] font-extrabold text-center" style={{ color: "var(--ctp-text)" }}>{headline}</div>
       <div className="flex items-center gap-4">
-        <div className="flex flex-wrap gap-2" style={{ width: 130 }}>
-          {menu.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              disabled={fedIds.includes(c.id)}
-              onClick={() => setFedIds((xs) => [...xs, c.id])}
-              className="press-bounce"
-              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", opacity: fedIds.includes(c.id) ? 0.25 : 1 }}
-              aria-label={`feed a ${c.classId} card`}
-            >
-              {thumb(c.doodle, 52, "#e6e0f4")}
-            </button>
-          ))}
+        {/* the four cards, then its four memories, then the one it matched */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex flex-wrap gap-2" style={{ width: 130 }}>
+            {menu.map((c) => {
+              const isFed = fedIds.includes(c.id);
+              const nearest = !!verdict && verdict.nearestId === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  disabled={isFed}
+                  onClick={() => setFedIds((xs) => [...xs, c.id])}
+                  className="press-bounce"
+                  style={{ background: "none", border: "none", padding: 0, cursor: isFed ? "default" : "pointer", opacity: isFed && !nearest ? 0.25 : 1 }}
+                  aria-label={isFed ? (nearest ? `closest memory: a ${c.classId} card` : `fed: a ${c.classId} card`) : `feed a ${c.classId} card`}
+                >
+                  {thumb(c.doodle, 52, nearest ? "#1c7c3c" : "#e6e0f4", nearest ? 3 : 2)}
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-[11px] font-bold" style={{ color: verdict ? "#1c7c3c" : "var(--ctp-subtext0)" }}>
+            {verdict ? "closest memory ↑" : ready ? "its 4 memories" : `fed ${fed.length} of ${menu.length}`}
+          </div>
         </div>
         <div style={{ fontSize: 34 }} aria-hidden>➡️</div>
         <div className="flex flex-col items-center gap-1">
@@ -559,36 +611,35 @@ function BlipFirstTrainPanel({ onDone }: { onDone: () => void }) {
           >
             {[0, 1].map((i) => (
               <div key={i} style={{ width: 24, height: 24, borderRadius: 999, background: fed.length ? "#fffdf2" : "#2d2a45", border: "2px solid #38324f", display: "grid", placeItems: "center", fontSize: 12 }} aria-hidden>
-                {verdict ? (verdict.classId === "star" ? "⭐" : "💛") : fed.length ? "•" : ""}
+                {verdict ? glyph(says) : fed.length ? "•" : ""}
               </div>
             ))}
           </div>
-          <div className="text-[11px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>fed {fed.length}/4</div>
+          <div className="text-[11px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>Hatch</div>
         </div>
-        {asked && probeCard && (
-          <>
-            <div style={{ fontSize: 34 }} aria-hidden>👀</div>
-            <div className="flex flex-col items-center gap-1">
-              {thumb(probeCard.doodle, 56, verdict?.classId === "star" ? "#7fd292" : "#f3a1a1")}
-              <div className="text-[12px] font-black" style={{ color: verdict?.classId === "star" ? "#1c7c3c" : "#c02626" }}>
-                {verdict ? `it says ${verdict.classId === "star" ? "⭐" : "💛"}` : ""}
-              </div>
+        {ready && probe && (
+          <div className="flex flex-col items-center gap-1">
+            {thumb(probe.doodle, 56, verdict ? "#1c7c3c" : "#b9aede", verdict ? 3 : 2)}
+            <div className="text-[12px] font-black" style={{ color: verdict ? "#1c7c3c" : "#6f688c" }}>
+              {verdict ? `it says ${glyph(says)}` : "never seen"}
             </div>
-          </>
+          </div>
         )}
       </div>
-      {ready && !asked && (
-        <button
-          type="button"
-          onClick={() => {
-            setAsked(true);
-            if (!doneRef.current) { doneRef.current = true; window.setTimeout(onDone, 900); }
-          }}
-          className="press-bounce rounded-full font-extrabold text-[13px]"
-          style={{ padding: "8px 20px", background: "linear-gradient(135deg,#8839ef,#FF2D87)", color: "#fff", border: "none" }}
-        >
-          Show it a mystery card →
-        </button>
+      {ready && !guess && (
+        <div className="flex gap-2">
+          {pill("⭐ Star", "Hatch will say star", () => answer("star"))}
+          {pill("💛 Heart", "Hatch will say heart", () => answer("heart"))}
+        </div>
+      )}
+      {verdict && !last && (
+        <>
+          <div className="text-[13px] font-bold text-center" style={{ color: "#6f688c" }}>It picked the closest memory. Nobody typed a rule.</div>
+          {pill("Show it another →", "Show it another card", () => { setProbeIdx((i) => i + 1); setGuess(null); }, true)}
+        </>
+      )}
+      {verdict && last && (
+        <div className="text-[13px] font-bold text-center" style={{ color: "#6f688c" }}>It found the rule by ITSELF. You never typed it.</div>
       )}
     </div>
   );

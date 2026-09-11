@@ -18,6 +18,7 @@
     "check:blipcarry:staging": "node scripts/blipcarry-staging.mjs",
     "check:blipart": "node scripts/blip-diagram-check.mjs",
     "check:hatchgame": "node scripts/hatch-game-check.mjs",
+    "check:firsttrain": "node scripts/first-train-check.mjs",
     "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
     "art:optimize": "node scripts/optimize-blip-art.mjs"
   },

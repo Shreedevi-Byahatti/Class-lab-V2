@@ -9,6 +9,7 @@
  *   blip-l1-tray     the scripted 6-card test tray (fresh variants)
  *   blip-l1-debug    starter set with ONE tagged scribble hiding in stars
  *   blip-l1-conveyor first-shift game cards (6, fresh variants, + 3 spares)
+ *   blip-l1-probe    the first look: two cards a four-card Hatch has never seen
  *
  * L2-L5 share three classes (rocket 🚀 · robot 🤖 · donut 🍩) but NOT their
  * set-pieces. Each lesson owns its crate, its debug set and its belt, because
@@ -338,11 +339,33 @@ const CRATE_CARDS: PackCard[] = [
   ...styledCards("heart", HEART, BUBBLE_HEART, 500, 8, 3, "crate"),
 ];
 
+/** The first look (L1 step 3's teaching beat, LessonInteractions.tsx): the four
+ *  crate cards the child feeds a mini Hatch, and the pack of two cards it then
+ *  meets for the first time. Both probes are read right by that four-card k=1
+ *  model with a same-class nearest memory, asserted in eval-trainer, so the
+ *  demo's answer is the engine's and never a script. */
+export const L1_FIRST_LOOK = {
+  fed: ["crate-star-1", "crate-heart-1", "crate-star-2", "crate-heart-2"],
+  probes: "blip-l1-probe",
+} as const;
+
 export const PACKS: Record<string, Pack> = {
   "blip-l1-crate": {
     id: "blip-l1-crate",
     title: "Starter cards from the crate",
     cards: CRATE_CARDS,
+  },
+  "blip-l1-probe": {
+    id: "blip-l1-probe",
+    title: "Two cards it has never seen",
+    cards: [
+      // A star with a tail, then a heart drawn small and tilted: plainly what
+      // they are, and plainly not one of the four plain cards just fed. The
+      // first build probed with a plain star, and "a card it has NEVER seen"
+      // looked exactly like a card it had.
+      { id: "probe-star", classId: "star", doodle: vary(SHOOTING_STAR, 7222, { rot: 0.5, scale: [0.78, 0.95], jitter: 0.015, shift: 0.12 }) },
+      { id: "probe-heart", classId: "heart", doodle: vary(HEART, 7544, { rot: 1.2, scale: [0.5, 0.62], jitter: 0.015, shift: 0.1 }) },
+    ],
   },
   "blip-l1-tray": {
     id: "blip-l1-tray",

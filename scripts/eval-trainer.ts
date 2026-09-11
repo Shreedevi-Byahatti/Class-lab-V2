@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { classify, makeExample, matchWord, scoreTray, type Example } from "../client/src/lib/trainer/engine";
-import { PACKS, packExample, type PackCard } from "../client/src/lib/trainer/packs";
+import { PACKS, packExample, L1_FIRST_LOOK, type PackCard } from "../client/src/lib/trainer/packs";
 import { pickBelt } from "../client/src/lib/trainer/belt";
 import { rasterize, vary, type Doodle } from "../client/src/lib/trainer/raster";
 
@@ -29,6 +29,22 @@ const K1 = 1;
 {
   const s = scoreTray(crate, CLASSES, tray, K1);
   check("L1 full crate → tray", s.right >= Math.ceil(s.total * 0.9), `${s.right}/${s.total} (need ≥90%)`);
+}
+
+// L1 first look (the teaching beat before the first bench): four crate cards
+// fed, then two cards it has never seen. The demo shows the engine's answer
+// AND the memory it matched, so from four memories the engine must read both
+// probes right, and the matched memory must be of the probe's class.
+{
+  const fed = L1_FIRST_LOOK.fed.map((id) => crate.find((e) => e.id === id)!);
+  const probes = PACKS[L1_FIRST_LOOK.probes].cards;
+  const rows = probes.map((p) => {
+    const v = classify(fed, CLASSES, rasterize(p.doodle), K1)!;
+    const near = fed.find((e) => e.id === v.nearestId);
+    return { id: p.id, ok: v.classId === p.classId && near?.classId === p.classId, says: v.classId, near: v.nearestId };
+  });
+  check("L1 first look: four fed cards read both never-seen cards right, nearest memory of the same class",
+    fed.every(Boolean) && rows.every((r) => r.ok), rows.map((r) => `${r.id}: says ${r.says}, nearest ${r.near}`).join("; "));
 }
 
 // L1 practice-1 flop: the AUTHORED one-example pair (the flop step seeds
