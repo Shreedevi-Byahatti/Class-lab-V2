@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { classify, makeExample, matchWord, scoreTray, type Example } from "../client/src/lib/trainer/engine";
 import { PACKS, packExample, type PackCard } from "../client/src/lib/trainer/packs";
+import { pickBelt } from "../client/src/lib/trainer/belt";
 import { rasterize, vary, type Doodle } from "../client/src/lib/trainer/raster";
 
 let failures = 0;
@@ -431,8 +432,9 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   check("every lesson's belt is its own", dupes.length === 0, dupes.length ? dupes.join(", ") : `${ids.length} distinct belts`);
   // a belt is a TEST: none of its cards may already be in a bucket
   const trainingCards = ["blip-l1-crate", "blip-l2-crate", "blip-l3-thin", "blip-l3-fixed", "blip-l3-crate", "blip-l4-memorizer", "blip-l5-poisoned"].flatMap((p) => PACKS[p].cards);
-  const leaked = ids.flatMap((id) => PACKS[id].cards.filter((c) => trainingCards.some((t) => simOf(t.doodle, c.doodle) > 0.9999)).map((c) => `${id}/${c.id}`));
-  check("no belt card is already in a bucket", leaked.length === 0, leaked.length ? leaked.join(", ") : "all 30 belt cards are fresh");
+  const beltCards = (id: string) => [...PACKS[id].cards, ...(PACKS[id].spare ?? [])];
+  const leaked = ids.flatMap((id) => beltCards(id).filter((c) => trainingCards.some((t) => simOf(t.doodle, c.doodle) > 0.9999)).map((c) => `${id}/${c.id}`));
+  check("no belt card is already in a bucket", leaked.length === 0, leaked.length ? leaked.join(", ") : `all ${ids.reduce((n, id) => n + beltCards(id).length, 0)} belt cards (spares included) are fresh`);
 }
 
 /* ══ STEP GATES: can a child actually finish? ══════════════════════════════
@@ -606,7 +608,8 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
       if (!sc || sc.mode !== "game" || !sc.conveyor || !sc.seedPack) continue;
       const cls: string[] = sc.classes.map((c: { id: string }) => c.id);
       const model = PACKS[sc.seedPack].cards.map(packExample);
-      const belt = PACKS[sc.conveyor].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
+      const pack = PACKS[sc.conveyor];
+      const belt = pack.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
       const s = scoreTray(model, cls, belt, sc.k ?? 1);
       const wrong = s.total - s.right;
       const where = `${id}/${task.id}`;
@@ -624,28 +627,38 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
           problems.push(`${where}: ${label} ${want} exceeds the ${s.total}-card belt`);
         }
       }
-      for (const c of PACKS[sc.conveyor].cards) {
+      for (const c of [...pack.cards, ...(pack.spare ?? [])]) {
         const prev = seen.get(c.id);
         if (prev) problems.push(`${where}: belt card ${c.id} is also on ${prev}`);
         else seen.set(c.id, where);
       }
+      // A spare only earns its place if it is a live catch on its own: one the
+      // seed already reads right can never stand in for anything (belt.ts).
+      for (const c of pack.spare ?? []) {
+        const v = classify(model, cls, rasterize(c.doodle), sc.k ?? 1);
+        if (v?.classId === c.classId) problems.push(`${where}: spare ${c.id} is read RIGHT by the seed model, so it can never stand in`);
+      }
 
       // carryDrawings finales: measure how much of the plausible carried space
-      // still leaves Hatch something to be caught on. Authoring cannot force
+      // still leaves Hatch something to be caught on, through the SAME belt
+      // pick the bench makes (belt.ts: a spare stands in for the bait once the
+      // carried cards have taught Hatch past all six). Authoring cannot force
       // this, so it is reported, not asserted - except the floor, because a
       // belt aced everywhere has a misread card doing no work at all.
       if (sc.carryDrawings) {
-        let aced = 0, tried = 0;
+        let aced = 0, tried = 0, stood = 0;
         for (const n of [2, 4, 8, 12, 16, 24]) {
           for (const sd of [101, 202, 303, 404, 505]) {
             const withCards = [...model, ...donorCards(cls, n, sd)];
-            const sc2 = scoreTray(withCards, cls, belt, sc.k ?? 1);
+            const picked = pickBelt(pack, withCards, cls, sc.k ?? 1);
+            if (picked !== pack.cards) stood++;
+            const sc2 = scoreTray(withCards, cls, picked.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId })), sc.k ?? 1);
             tried++;
             if (sc2.right === sc2.total) aced++;
           }
         }
         const pct = Math.round((aced / tried) * 100);
-        carried.push(`${where}: Hatch aces the belt for ${aced}/${tried} carried sets (${pct}%)`);
+        carried.push(`${where}: Hatch aces the belt for ${aced}/${tried} carried sets (${pct}%); a spare stood in for the bait ${stood} times`);
         if (aced === tried) {
           problems.push(`${where}: EVERY carried set aces this belt, so its misread card does nothing once a child brings their own cards`);
         }

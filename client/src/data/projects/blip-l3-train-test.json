@@ -981,7 +981,7 @@
                 "Somebody ran a loop like this one, much bigger, until it was good enough.",
                 "Nobody could see it learning either. They tested it, same as you."
               ],
-              "diagram": "blip-real-world"
+              "diagram": "blip-real-world-scored"
             }
           }
         ]

@@ -715,7 +715,7 @@
               "text": "A robot coming back a rocket means something robot-shaped sits in the Rockets bucket.",
               "points": [
                 "The mistake names the bucket. Start there, not everywhere.",
-                "Same hunt as Debug It. In Python you re-read your lines, here you re-read your cards."
+                "Same hunt as Debug It. There are no lines to re-read here, so you re-read the cards."
               ],
               "diagram": "blip-mislabel"
             }
@@ -998,7 +998,7 @@
                 "It does not sort pictures into buckets. It makes new ones.",
                 "The same part: people chose what it learned from."
               ],
-              "diagram": "blip-real-world"
+              "diagram": "blip-real-world-pictures"
             }
           }
         ]

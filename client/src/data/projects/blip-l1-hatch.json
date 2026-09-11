@@ -766,7 +766,7 @@
                 "You chose the cards.",
                 "The rule came out of the cards."
               ],
-              "diagram": "blip-belt"
+              "diagram": "blip-rules-vs-examples"
             },
             "say": "You never wrote a single rule for this machine. You chose the cards, and the rule came out of the cards. That is what a trainer does.",
             "teacherNote": "Contrast it with BlockLab out loud: there they wrote the steps, here they chose the examples. Same child, two different jobs."

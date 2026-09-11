@@ -123,36 +123,37 @@ for (const lessonId of LESSONS) {
 
       if (sc.mode === "game" || g.finishRound) {
         // The shift is an INSPECTION: the Blip sorts, the child says whether
-        // each answer is right. Exactly one card per belt is misread, and a
-        // child cannot know which until they look — so this does what a
-        // careful child does: judge, see which slot turns red, start over,
-        // and get it right the second time.
+        // each answer is right. At least one card per belt is misread (two,
+        // when the carried cards tip a second one), and a child cannot know
+        // which until they look — so this does what a careful child does:
+        // judge, see which slots turn red, start over, and get them right the
+        // second time.
         const judgeAll = async (wrongAt) => {
           for (let i = 0; i < 12; i++) {
             const yes = p.getByRole("button", { name: /got this card right/ });
             const no = p.getByRole("button", { name: /got this card wrong/ });
             if (!(await yes.count()) || (await yes.isDisabled().catch(() => true))) break;
-            await (i === wrongAt ? no : yes).click({ timeout: 4000 }).catch(() => {});
+            await (wrongAt.has(i) ? no : yes).click({ timeout: 4000 }).catch(() => {});
             await p.waitForTimeout(300);
           }
           await p.waitForTimeout(500);
         };
-        await judgeAll(-1);                       // first pass: agree with everything
+        await judgeAll(new Set());                // first pass: agree with everything
         if (!(await p.locator('[aria-label$="of 3 stars"]').count())) {
-          // Find the card we got wrong from the slot that turned red.
+          // Find every card we got wrong from the slots that turned red.
           const slots = p.locator('div[title*="you missed it"]');
-          let idx = -1;
+          const idx = new Set();
           if (await slots.count()) {
             const all = await p.locator('div[title*=" sorted this "]').all();
             for (let i = 0; i < all.length; i++) {
               const t = (await all[i].getAttribute("title")) ?? "";
-              if (/you missed it/.test(t)) { idx = i; break; }
+              if (/you missed it/.test(t)) idx.add(i);
             }
           }
           const over = p.getByRole("button", { name: /Run the shift again|Start this bench over/i }).first();
           if (await over.count()) { await over.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); }
           await judgeAll(idx);
-          note.push(`inspected; the misread card was #${idx + 1}`);
+          note.push(`inspected; misread card${idx.size === 1 ? "" : "s"} ${[...idx].map((i) => `#${i + 1}`).join(", ") || "none found"}`);
         }
       }
       await p.waitForTimeout(600);

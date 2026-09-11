@@ -363,14 +363,21 @@ reads this list as a menu, and half of it is not on the menu.
   confusion matrix) are **NOT BUILT**.
 - **The finale is an INSPECTION, not a cutscene.** In `game` mode Hatch calls
   each belt card and the CHILD taps ✓ Right / ✗ Wrong
-  (`TrainerStage.tsx:527-533`, buttons at `:745` and `:753`); the score is what
-  the CHILD called correctly, not what the model got right (`:694`). Every
-  belt carries at least one card the model misreads, so blind agreement fails.
-  Asserted in CI: *"every finale can be failed by a careless inspector — all 5
-  belts carry a card the Blip misreads, and no bar is met by blind
-  agreement"* (`pnpm eval:trainer`). **Author every L6-L9 finale this way.**
-  It is the module's consumer stance in one interaction: the child is the
-  judge of the machine, not its audience.
+  (`TrainerStage.tsx:532-538`, buttons at `:750` and `:758`); the score is what
+  the CHILD called correctly, not what the model got right (`:699`). Every
+  belt carries at least one card the authored seed model misreads, so blind
+  agreement fails, and that card has to be one a child can READ (a shooting
+  star, a small upright robot), never a scribble: a child cannot judge a call
+  on a shape they cannot classify either. Where a finale also carries the
+  child's own drawings (`carryDrawings`), the pack lists SPARES, cards in
+  geometry the bait does not use, each misread by the seed on its own; the
+  bench swaps one in for the bait only when the child's model reads all six
+  right (`client/src/lib/trainer/belt.ts`, `pickBelt`). Asserted in CI:
+  *"every finale carries a card the SEED model misreads, and no bar is met by
+  blind agreement"*, which also prints how much of the carried space still
+  leaves something to catch (`pnpm eval:trainer`). **Author every L6-L9
+  finale this way.** It is the module's consumer stance in one interaction:
+  the child is the judge of the machine, not its audience.
 - **Modes** (`stageConfig.mode`): `train` · `game` (the Drop Sorter conveyor),
   and **that is all of them**. `sabotage` and `grid` were designed and
   **NOT BUILT**: the enum is `z.enum(["train", "game"])` (`schema.ts:932`).

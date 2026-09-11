@@ -52,6 +52,13 @@
             "imageDescription": "The crates disturbed in the night, drawings scattered and scrawled on. Mood: quiet wrongness, nobody there."
           },
           {
+            "type": "story",
+            "scene": "blip-slopworks",
+            "caption": "Across town: **SlopWorks**.",
+            "say": "SlopWorks is a factory. It makes a million cards a day, and every one is the same. It does not hack. It floods. Last night, some of its cards got into your crates.",
+            "teacherNote": "The factory, on screen once. Not a villain with a plan: a machine with no taste, printing the same card a million times. The only defence is a person who can tell a good card from junk, and that person is the child in front of you."
+          },
+          {
             "type": "concept",
             "caption": "It has no idea anything is **wrong**.",
             "say": "Here is the horrible part. Hatch does not know. It will sort all day, confidently, getting things wrong, and never once tell you something is off.",

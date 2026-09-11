@@ -12,7 +12,8 @@ import {
   type Verdict,
   matchWord,
 } from "@/lib/trainer/engine";
-import { getPack, packExample } from "@/lib/trainer/packs";
+import { getPack, packExample, type PackCard } from "@/lib/trainer/packs";
+import { pickBelt } from "@/lib/trainer/belt";
 import { rasterize } from "@/lib/trainer/raster";
 import { playPaintSfx, playLaunchSfx, playRailTick, playSettleJingle } from "@/lib/sfx";
 
@@ -492,7 +493,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onStartOver 
   const [beltIdx, setBeltIdx] = useState(0);
   const [beltScore, setBeltScore] = useState(0);
   const [beltDone, setBeltDone] = useState(false);
-  const beltCards = conveyor?.cards ?? [];
+  // Fixed at mount: the authored six, or a spare in place of the bait when the
+  // child's own carried cards taught Hatch past every one of them (belt.ts).
+  // Game mode has no crate and no pad, so the model cannot change under the
+  // belt; freezing it here is what keeps card 3 of 6 the same card all shift.
+  const [beltCards] = useState<PackCard[]>(() => (conveyor ? pickBelt(conveyor, examples, classOrder, k) : []));
   const beltCard = beltCards[beltIdx];
   const beltVerdict = useMemo(
     () => (beltCard && trained ? classify(examples, classOrder, rasterize(beltCard.doodle), k) : null),

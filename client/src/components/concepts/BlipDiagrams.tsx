@@ -298,23 +298,44 @@ function BelievesJunk() {
   );
 }
 
-/** The belt: a card arrives, Hatch answers, it lands in a bucket. */
+/** The shift is an INSPECTION (TrainerStage.tsx, beltJudge): Hatch calls each
+ *  card and the child says whether the call is right. So this is the bench: a
+ *  star on the reader, Hatch calling it a heart, and the two buttons the child
+ *  actually taps, with ✗ Wrong the correct one here. Drawn that way round on
+ *  purpose. The one thing to take from it is that the call can be wrong and
+ *  nobody but the child will say so. */
 function Belt() {
   return (
-    <D h={196}>
+    <D h={206}>
       <g style={fx("ld-rise", 0)}>
         <rect x={16} y={116} width={468} height={14} rx={7} fill="#eee9fa" />
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <rect key={i} x={30 + i * 58} y={130} width={16} height={8} rx={4} fill={EDGE} />
         ))}
       </g>
-      <g style={fx("ld-fly", 0.14)}><Card x={30} y={64} glyph="⭐" tilt={-5} /></g>
-      <Flow d="M 84 88 L 140 88" delay={0.32} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.4)}><HatchBot x={150} y={62} mood="on" /></g>
-      <Flow d="M 218 88 L 274 88" delay={0.58} tone={BLOCK_PURPLE} />
-      <g style={fx("ld-pop", 0.66)}><Bucket x={286} y={52} glyph="⭐" label="Stars" n={1} tone={OPEN_GREEN} /></g>
-      <g style={fx("ld-pop", 0.74)}><Bucket x={396} y={52} glyph="💛" label="Hearts" n={0} /></g>
-      <g style={fx("ld-rise", 0.86)}><Caption cx={250} y={168} text="one card in · one answer out · every time" fs={11.5} /></g>
+      <g style={fx("ld-pop", 0.08)}><Card x={20} y={66} s={36} glyph="💛" tilt={-4} dim /></g>
+      <g style={fx("ld-pop", 0.14)}><Card x={62} y={66} s={36} glyph="⭐" tilt={5} dim /></g>
+      <g style={fx("ld-fly", 0.22)}><Card x={116} y={60} glyph="⭐" tilt={-5} tone={BLOCK_PURPLE} /></g>
+      <Flow d="M 168 82 L 204 82" delay={0.36} tone={BLOCK_PURPLE} />
+      <g style={fx("ld-pop", 0.44)}><HatchBot x={212} y={54} mood="on" /></g>
+      {/* its call */}
+      <g style={fx("ld-pop", 0.6)}>
+        <text x={330} y={40} textAnchor="middle" fontSize={10} fontWeight="800" fill={MUTED}>Hatch says</text>
+        <rect x={284} y={48} width={92} height={30} rx={15} fill={BLOCK_PURPLE} />
+        <text x={330} y={68} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#fff">💛 Hearts</text>
+      </g>
+      {/* the two buttons the bench draws, in its words ("✓ Right" / "✗ Wrong") */}
+      <g style={fx("ld-pop", 0.74)}>
+        <text x={438} y={32} textAnchor="middle" fontSize={16}>🧑‍🔧</text>
+        <rect x={392} y={44} width={92} height={28} rx={14} fill={PAPER} stroke={OPEN_GREEN} strokeWidth={2.2} />
+        <text x={438} y={63} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={OPEN_GREEN}>✓ Right</text>
+      </g>
+      <g style={fx("ld-pop", 0.84)}>
+        <rect x={392} y={80} width={92} height={28} rx={14} fill={COVER_RED} />
+        <text x={438} y={99} textAnchor="middle" fontSize={11.5} fontWeight="800" fill="#fff">✗ Wrong</text>
+      </g>
+      <g style={fx("ld-rise", 0.96)}><Caption cx={250} y={162} text="a star, called a heart · it never says when it is wrong" fs={11.5} /></g>
+      <g style={fx("ld-pop", 1.06)}><TagPill cx={250} y={188} label="you are the checker" color={COVER_RED} fs={10.5} /></g>
     </D>
   );
 }
@@ -960,6 +981,84 @@ function NoRuleInside() {
   );
 }
 
+/** L2's hook, the AI that draws from words. The same part as the child's
+ *  piles (every picture it learned from had words a person put on it) and a
+ *  different job: it makes a NEW picture, it does not sort them into buckets.
+ *  The chatbot drawing above sat under this copy and contradicted it. */
+function RealWorldPictures() {
+  return (
+    <D h={200}>
+      <g style={fx("ld-pop", 0)}>
+        <rect x={22} y={56} width={118} height={30} rx={15} fill={BLOCK_PURPLE} />
+        <text x={81} y={76} textAnchor="middle" fontSize={11.5} fontWeight="800" fill="#fff">a cat in a hat</text>
+        <text x={81} y={104} textAnchor="middle" fontSize={10} fontWeight="700" fill={MUTED}>you type words</text>
+      </g>
+      <Flow d="M 150 70 L 190 70" delay={0.3} tone={BLOCK_PURPLE} />
+      <g style={fx("ld-pop", 0.42)}>
+        <rect x={200} y={30} width={80} height={80} rx={12} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.6} />
+        <text x={240} y={54} textAnchor="middle" fontSize={20}>🎩</text>
+        <text x={240} y={90} textAnchor="middle" fontSize={32}>🐱</text>
+        <text x={240} y={128} textAnchor="middle" fontSize={10} fontWeight="800" fill={BLOCK_PURPLE}>a NEW picture</text>
+      </g>
+      <g style={fx("ld-rise", 0.56)}>
+        <rect x={300} y={22} width={184} height={118} rx={14} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
+        <text x={392} y={42} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>what it learned from</text>
+      </g>
+      {[["🐶", "dog"], ["🌧️", "rain"], ["🚲", "bike"], ["🐱", "cat"]].map(([g, w], i) => (
+        <g key={w} style={fx("ld-pop", 0.64 + i * 0.05)}>
+          <Card x={310 + i * 43} y={52} s={34} glyph={g} />
+          <rect x={312 + i * 43} y={92} width={30} height={13} rx={6.5} fill={BLOCK_PURPLE} />
+          <text x={327 + i * 43} y={102} textAnchor="middle" fontSize={8.5} fontWeight="800" fill="#fff">{w}</text>
+        </g>
+      ))}
+      <g style={fx("ld-rise", 0.9)}>
+        <Caption cx={392} y={121} text="millions of them," fs={9} />
+        <Caption cx={392} y={133} text="each with words a person wrote" fs={9} />
+      </g>
+      <g style={fx("ld-rise", 1)}><Caption cx={250} y={186} text="same part as your piles: people chose what it learned from" fs={11.5} /></g>
+    </D>
+  );
+}
+
+/** L3's hook: every AI in their pocket went through the same loop, much
+ *  bigger, until the number was good enough. Nobody watched it learn; they
+ *  tested it. L3's own loop (blip-loop) drawn small, with the score climbing. */
+function RealWorldScored() {
+  const runs = [{ got: 6, of: 12 }, { got: 9, of: 12 }, { got: 11, of: 12 }];
+  return (
+    <D h={200}>
+      <g style={fx("ld-pop", 0)}>
+        <rect x={30} y={36} width={84} height={120} rx={14} fill="#faf8ff" stroke={CHROME} strokeWidth={3} />
+        <rect x={58} y={42} width={28} height={5} rx={2.5} fill={CHROME} />
+        <rect x={44} y={60} width={44} height={20} rx={10} fill={BLOCK_PURPLE} />
+        <text x={66} y={74} textAnchor="middle" fontSize={11} fontWeight="800" fill="#fff">why?</text>
+        <rect x={40} y={90} width={64} height={38} rx={10} fill="#eee9fa" />
+        {[0, 1, 2].map((i) => (
+          <rect key={i} x={47} y={98 + i * 10} width={i === 2 ? 28 : 50} height={5} rx={2.5} fill={MUTED} />
+        ))}
+        <text x={72} y={172} textAnchor="middle" fontSize={10} fontWeight="800" fill={BLOCK_PURPLE}>the AI in your pocket</text>
+      </g>
+      <Flow d="M 124 96 L 160 96" delay={0.3} tone={BLOCK_PURPLE} />
+      {["TRAIN", "TEST", "READ", "FIX"].map((l, i) => (
+        <g key={l} style={fx("ld-pop", 0.4 + i * 0.08)}>
+          <rect x={172 + i * 54} y={40} width={46} height={30} rx={9} fill="#faf8ff" stroke={i === 3 ? OPEN_GREEN : BLOCK_PURPLE} strokeWidth={2.2} />
+          <text x={195 + i * 54} y={60} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={i === 3 ? OPEN_GREEN : BLOCK_PURPLE}>{l}</text>
+        </g>
+      ))}
+      <Flow d="M 380 80 Q 392 108 285 108 Q 178 108 190 80" delay={0.8} tone={OPEN_GREEN} />
+      <g style={fx("ld-pop", 0.9)}><TagPill cx={285} y={124} label="much bigger, many more times" color={OPEN_GREEN} fs={9.5} /></g>
+      {runs.map((r, i) => (
+        <g key={i} style={fx("ld-rise", 1 + i * 0.12)}>
+          <Score cx={196 + i * 90} y={166} got={r.got} of={r.of} tone={i === 2 ? OPEN_GREEN : INK} />
+        </g>
+      ))}
+      <Flow d="M 226 160 L 250 160" delay={1.1} tone={MUTED} />
+      <Flow d="M 316 160 L 340 160" delay={1.22} tone={MUTED} />
+      <g style={fx("ld-rise", 1.4)}><Caption cx={250} y={192} text="nobody saw it learn · they tested it, same as you" fs={11.5} /></g>
+    </D>
+  );
+}
+
 /* ─── registry ───────────────────────────────────────────────────────────── */
 
 /* Typed WITH projectId, like BLIP_SCENES (blipScenes.tsx:1020): the renderer
@@ -1004,5 +1103,7 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-subtle-junk": SubtleJunk,
   // shared across lessons
   "blip-real-world": RealWorld,
+  "blip-real-world-pictures": RealWorldPictures,
+  "blip-real-world-scored": RealWorldScored,
   "blip-no-rule-inside": NoRuleInside,
 };

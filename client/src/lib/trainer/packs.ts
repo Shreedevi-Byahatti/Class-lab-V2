@@ -8,7 +8,7 @@
  *   blip-l1-crate    the crate's starter cards the child feeds in (8 + 8)
  *   blip-l1-tray     the scripted 6-card test tray (fresh variants)
  *   blip-l1-debug    starter set with ONE tagged scribble hiding in stars
- *   blip-l1-conveyor first-shift game cards (6, fresh variants)
+ *   blip-l1-conveyor first-shift game cards (6, fresh variants, + 3 spares)
  *
  * L2-L5 share three classes (rocket 🚀 · robot 🤖 · donut 🍩) but NOT their
  * set-pieces. Each lesson owns its crate, its debug set and its belt, because
@@ -55,6 +55,20 @@ const SPARKLE: Doodle = (() => {
     pts.push([0.5 + Math.cos(ang) * rad, 0.5 + Math.sin(ang) * rad]);
   }
   return [pts];
+})();
+
+/** A star with a tail — the most-drawn star there is, and a THIRD style the
+ *  crate never shows: the tail is ink no crate star carries, which is what
+ *  makes it the card Hatch gets wrong on the first shift (see the belt). */
+const SHOOTING_STAR: Doodle = (() => {
+  const place = (d: Doodle, sc: number, dx: number, dy: number): Doodle =>
+    d.map((s) => s.map(([x, y]) => [0.5 + (x - 0.5) * sc + dx, 0.5 + (y - 0.5) * sc + dy] as [number, number]));
+  return [
+    ...place(STAR, 0.62, 0.15, -0.14),
+    [[0.30, 0.60], [0.06, 0.84]],
+    [[0.38, 0.70], [0.16, 0.92]],
+    [[0.22, 0.50], [0.02, 0.70]],
+  ];
 })();
 
 /** Bubbly two-lobe heart — a second STYLE of heart. */
@@ -197,8 +211,22 @@ const ROBOT_CONEHEAD: Doodle = [
   [[0.60, 0.76], [0.60, 0.92]],
 ];
 
-export type PackCard = { id: string; classId: string; doodle: Doodle; tag?: string };
-export type Pack = { id: string; title: string; cards: PackCard[] };
+export type PackCard = {
+  id: string;
+  classId: string;
+  doodle: Doodle;
+  tag?: string;
+  /** conveyor packs: the card authored to be misread, the one a spare replaces (belt.ts) */
+  bait?: boolean;
+};
+export type Pack = {
+  id: string;
+  title: string;
+  cards: PackCard[];
+  /** conveyor packs only: stand-ins for the bait once the child's own cards
+   *  have taught Hatch past it, each misread by the seed on its own (belt.ts) */
+  spare?: PackCard[];
+};
 
 /** Mix of base + alt style, seeded — a class IS its variety. */
 function styledCards(classId: string, base: Doodle, alt: Doodle, seedBase: number, n: number, altEvery: number, prefix: string): PackCard[] {
@@ -263,7 +291,16 @@ const HAND = {
   wild: { rot: 2.20, scale: [0.48, 0.74] as [number, number], jitter: 0.090, shift: 0.06 },
 };
 
-type BeltSpec = [classId: DropClass, style: "base" | "alt", seed: number, hand: keyof typeof HAND];
+/** The crew's steady hand (blip-l4-crew). Named because the L4 and L5 belt
+ *  baits are drawn FROM one of those cards, and they must stay the same
+ *  drawing the crew wall shows. */
+const CREW_HAND = { rot: 0.30, scale: [0.70, 0.95] as [number, number], jitter: 0.050, shift: 0.04 };
+/** l4crew-robot-2, exactly as the crew wall draws it (ci 1, i 1 below): the
+ *  robot both L4's and L5's belts put in front of the child, small and
+ *  upright, because a robot that size is a shape no crate ever showed Hatch. */
+const L4_CREW_ROBOT_2: Doodle = vary(ROBOT, 90000 + 1 * 777 + 1 * 131, CREW_HAND);
+
+type BeltSpec = [classId: DropClass, style: "base" | "alt", seed: number, hand: keyof typeof HAND] | PackCard;
 
 /** Six cards for one conveyor shift, authored ONE AT A TIME. A belt is an
  *  exam, and every lesson's exam has to be able to fail: which card goes on
@@ -272,7 +309,13 @@ type BeltSpec = [classId: DropClass, style: "base" | "alt", seed: number, hand: 
  *  The formula belt L2-L5 shared scored 6/6 on every model in the module. */
 const beltCards = (prefix: string, specs: BeltSpec[]): PackCard[] => {
   const seen: Record<string, number> = {};
-  return specs.map(([classId, style, seed, hand]) => {
+  return specs.map((spec) => {
+    if (!Array.isArray(spec)) {
+      // a card written out by hand (a bait) still counts toward its class's ids
+      seen[spec.classId] = (seen[spec.classId] ?? 0) + 1;
+      return spec;
+    }
+    const [classId, style, seed, hand] = spec;
     const shape = DROP_BY_ID[classId];
     seen[classId] = (seen[classId] ?? 0) + 1;
     return {
@@ -340,25 +383,29 @@ export const PACKS: Record<string, Pack> = {
     cards: [
       { id: "belt-star-1", classId: "star", doodle: vary(STAR, 20000) },
       { id: "belt-star-2", classId: "star", doodle: vary(SPARKLE, 20100) },
-      // THE ONE THE SEED MODEL GETS WRONG. A shift the model aces is a shift
-      // the child can pass by agreeing with everything, so every belt carries
-      // at least one card the authored seed misreads — proven in eval-trainer,
-      // which also prints how much of the carried-drawings space still leaves
-      // something to catch (37% here, because a child's own cards make Hatch
-      // better, which is the module's whole thesis).
-      //
-      // KNOWN DEFECT, not yet fixed: this shape is NOT legible as a star. It
-      // was authored on the premise "wild hand, but plainly a star to a
-      // person", and rendering it disproves that. A search over the readable
-      // space (jitter <= 0.012, geometry doing the work) found NO star that is
-      // both legible and robustly misread, so this needs either art authored
-      // by hand or a run-time belt that picks a card the child's OWN model
-      // gets wrong. Until then a child is asked to judge a shape they cannot
-      // classify either.
-      { id: "belt-star-3", classId: "star", doodle: vary(STAR, 220137, { rot: 2.20, scale: [0.48, 0.74], jitter: 0.090, shift: 0.06 }) },
+      // THE ONE HATCH GETS WRONG. A shift the model aces is a shift the child
+      // can pass by agreeing with everything, so every belt carries a card the
+      // authored seed misreads, proven in eval-trainer. It has to be a card a
+      // child can READ, or they are asked to judge a shape they cannot classify
+      // either, which is what the scribble that used to sit here did. A
+      // shooting star is the most-drawn star there is, and its tail is ink no
+      // crate star carries: the seed misreads it, and so does every carried set
+      // eval-trainer sweeps, because the geometry does the work rather than
+      // the jitter (0.015, a steady hand).
+      { id: "belt-star-3", classId: "star", doodle: vary(SHOOTING_STAR, 308561, { rot: 0.5, scale: [0.78, 0.95], jitter: 0.015, shift: 0.12 }), bait: true },
       { id: "belt-heart-1", classId: "heart", doodle: vary(HEART, 21000) },
       { id: "belt-heart-2", classId: "heart", doodle: vary(BUBBLE_HEART, 21100) },
       { id: "belt-heart-3", classId: "heart", doodle: vary(HEART, 21200) },
+    ],
+    // A child is asked to draw stars, and some will draw this one; then the
+    // bait reads right and the shift has nothing to catch. These stand in, one
+    // at a time (belt.ts), in geometry the bait does not use: small and
+    // tilted, which the crate never showed it. Each is misread by the seed on
+    // its own, asserted in eval-trainer.
+    spare: [
+      { id: "belt-spare-heart-1", classId: "heart", doodle: vary(HEART, 316796, { rot: 1.2, scale: [0.58, 0.70], jitter: 0.015, shift: 0.12 }) },
+      { id: "belt-spare-heart-2", classId: "heart", doodle: vary(HEART, 308864, { rot: 1.2, scale: [0.44, 0.52], jitter: 0.015, shift: 0.02 }) },
+      { id: "belt-spare-star-1", classId: "star", doodle: vary(SHOOTING_STAR, 316484, { rot: 0.5, scale: [0.78, 0.95], jitter: 0.015, shift: 0.22 }) },
     ],
   },
 
@@ -521,7 +568,7 @@ export const PACKS: Record<string, Pack> = {
           ci === 0 && i === 2 ? vary(ROCKET_LEGGED, 501137, { rot: 0.30, scale: [0.72, 0.96], jitter: 0.035, shift: 0.04 })
           : ci === 1 && i === 2 ? vary(ROBOT_CONEHEAD, 501538, { rot: 0.30, scale: [0.72, 0.96], jitter: 0.035, shift: 0.04 })
           : n === 3 ? vary(c.base, 400613, { rot: 2.9, scale: [0.55, 0.75], jitter: 0.09, shift: 0.05 })
-          : vary(i % 2 === 0 ? c.alt : c.base, 90000 + ci * 777 + i * 131, { rot: 0.30, scale: [0.70, 0.95], jitter: 0.050, shift: 0.04 });
+          : vary(i % 2 === 0 ? c.alt : c.base, 90000 + ci * 777 + i * 131, CREW_HAND);
         return { id: `l4crew-${c.id}-${i + 1}`, classId: c.id, doodle };
       }),
     ),
@@ -564,12 +611,25 @@ export const PACKS: Record<string, Pack> = {
     cards: beltCards("l4belt", [
       ["rocket", "base", 231970, "tilted"],
       ["rocket", "alt", 231583, "tilted"],
-      // the card this lesson's own model misreads — see the note on L1's belt
-      ["robot", "base", 220411, "wild"],
+      // THE ONE HATCH GETS WRONG — see the note on L1's belt. It used to be a
+      // "wild"-hand robot (jitter 0.09) that rendered as a blob nobody could
+      // call a robot, the same defect as L1's old star. Now it is one of the
+      // crew's own robots drawn small and upright: plainly a robot to a child,
+      // misread by the seed and by every carried set eval-trainer sweeps,
+      // because a robot that size is a shape the crate never showed it.
+      { id: "l4belt-robot-1", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 404309, { rot: 0.3, scale: [0.55, 0.68], jitter: 0.02, shift: 0.12 }), bait: true },
       ["robot", "alt", 231414, "tilted"],
       ["donut", "base", 232223, "tilted"],
       ["donut", "alt", 232033, "tilted"],
     ]),
+    // Stand-ins for the bait once the child's carried cards cover it (belt.ts):
+    // the same crew robot at another tilt, and a small tilted rocket from L5's
+    // tray. Each misread by the seed on its own, asserted in eval-trainer.
+    spare: [
+      { id: "l4belt-spare-robot-1", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 404619, { rot: 1.0, scale: [0.55, 0.68], jitter: 0.02, shift: 0.2 }) },
+      { id: "l4belt-spare-rocket-1", classId: "rocket", doodle: vary(L5_TRAY_CARDS.find((c) => c.id === "l5tray-rocket-3")!.doodle, 412245, { rot: 1.0, scale: [0.72, 0.88], jitter: 0.02, shift: 0.2 }) },
+      { id: "l4belt-spare-robot-2", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 404557, { rot: 1.0, scale: [0.55, 0.68], jitter: 0.02, shift: 0.03 }) },
+    ],
   },
 
   /* ── L5 · Break It on Purpose — the poisoned crates ────────────────────── */
@@ -665,8 +725,12 @@ export const PACKS: Record<string, Pack> = {
     cards: beltCards("l5belt", [
       ["rocket", "base", 240000, "steady"],
       ["rocket", "alt", 240007, "steady"],
-      // the card this lesson's own model misreads — see the note on L1's belt
-      ["robot", "base", 220039, "wild"],
+      // THE ONE HATCH GETS WRONG — see the note on L1's belt. Like L1's and
+      // L4's, this was a "wild"-hand blob; it is now the crew's robot drawn
+      // upright, a robot to anyone. The cleaned crates still read it right and
+      // the poisoned ones still drop it, so the exam this belt exists for (six
+      // for a cleaned set, four for a poisoned one, both misses robots) holds.
+      { id: "l5belt-robot-1", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 500765, { rot: 0.3, scale: [0.66, 0.80], jitter: 0.02, shift: 0.03 }), bait: true },
       ["robot", "alt", 241020, "steady"],
       ["donut", "base", 242026, "steady"],
       ["donut", "alt", 242033, "steady"],
