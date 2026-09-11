@@ -435,13 +435,7 @@
         ]
       },
       {
-        "id": "junk-in-the-crates",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "repair-race",
+        "id": "be-the-saboteur",
         "conceptIds": [
           "garbage-in-garbage-out"
         ]

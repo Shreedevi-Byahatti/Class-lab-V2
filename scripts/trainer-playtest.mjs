@@ -43,7 +43,7 @@ try {
 const PORT = process.env.PORT || "5199";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
-const BASE = `http://127.0.0.1:${PORT}/preview-trainer.html`;
+const BASE = `http://localhost:${PORT}/preview-trainer.html`;
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 
 let failures = 0;

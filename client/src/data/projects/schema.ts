@@ -979,6 +979,11 @@ const TrainerConfig = z
       trayMin: z.number().int().positive().max(24).optional(),
       requireFailFirst: z.boolean().optional(),
       readWall: z.boolean().optional(),
+      /** find the MISS with the brightest match word (confident-lying, felt) */
+      readWallWrong: z.boolean().optional(),
+      /** the child breaks it themselves: clean before, drawn poison, measured
+       *  drop, then their own repair (module bullet 4 done, not narrated) */
+      sabotage: z.boolean().optional(),
       /** The EXCELLENCE bar, above the pass gates. Meeting every required gate
        *  is a pass (2★); also meeting EVERY criterion named here is 3★. Unlike
        *  the blocks path, which BLOCKS a 2★ because forcing is the whole point
@@ -1765,6 +1770,9 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** Module 7: the lesson's badge name, shown on the rail's badge socket
+   *  ("Badge: Collector · 4 of 6"). One or two words. */
+  badge: z.string().max(24).optional(),
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child

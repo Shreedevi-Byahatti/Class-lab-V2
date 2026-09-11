@@ -488,7 +488,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
       const trayPack = sc.tray ? PACKS[sc.tray] : null;
 
       const seedCards = sc.seedCards
-        ? (cratePack?.cards ?? []).filter((c) => sc.seedCards.includes(c.id))
+        ? ((sc.seedPack ? seedPack?.cards : cratePack?.cards) ?? []).filter((c) => sc.seedCards.includes(c.id))
         : (seedPack?.cards ?? []);
       // TrainerStage hides a crate card that is already seeded (crateLeft).
       const seededIds = new Set(seedCards.map((c) => c.id));
@@ -541,6 +541,55 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
           const reach = required.length ? scoreTray(required, classIds, tray, sc.k ?? 1).right : 0;
           if (g.trayMin > reach && sc.allowDraw === false) {
             problems.push(`${where}: trayMin ${g.trayMin} > ${reach}/${tray.length} reachable from the gated buckets (${g.gateClasses.join("+")}) alone — the gate excuses buckets the score then forces`);
+          }
+        }
+      }
+
+      // ── SABOTAGE: the saboteur's guaranteed move must actually work ─────
+      // The bench promises: trace a tray card into the WRONG bucket and the
+      // score drops (at k=1 an exact copy wins the closest-match race). If an
+      // authored seed/tray pair breaks that promise, the step can dead-end.
+      if (g.sabotage) {
+        if (sc.allowDraw === false) problems.push(`${where}: sabotage with allowDraw:false — the saboteur cannot draw`);
+        if (!trayPack || !seedPack) problems.push(`${where}: sabotage needs a seedPack and a tray`);
+        else {
+          const tray = trayPack.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
+          const seed = seedCards.map(packExample);
+          const clean = scoreTray(seed, classIds, tray, sc.k ?? 1).right;
+          if (clean < tray.length) problems.push(`${where}: sabotage baseline is ${clean}/${tray.length}, not clean — the before cannot be read`);
+          // an IMPERFECT trace (thicker pen) is what a child's copy really is;
+          // at least one tray card must be sabotage-able that way, or the
+          // step dead-ends on drawing skill
+          let droppable = 0;
+          for (const victim of trayPack.cards) {
+            const wrongClass = classIds.find((c) => c !== victim.classId)!;
+            const fake = makeExample("proof-fake", wrongClass, rasterize(victim.doodle, 2.3), "draw");
+            if (scoreTray([...seed, fake], classIds, tray, sc.k ?? 1).right < clean) droppable++;
+          }
+          if (droppable === 0) problems.push(`${where}: no tray card can be sabotaged by an imperfect trace — the step dead-ends on drawing skill`);
+          const restored = scoreTray(seed, classIds, tray, sc.k ?? 1).right;
+          if (restored !== clean) problems.push(`${where}: removing the fake does not restore the baseline (${clean} -> ${restored})`);
+        }
+      }
+
+      // ── readWallWrong: a bright miss must exist, uniquely, on run one ────
+      if (g.readWallWrong) {
+        if (!trayPack || seedCards.length === 0) problems.push(`${where}: readWallWrong needs seeded buckets and a tray`);
+        else {
+          const seed = seedCards.map(packExample);
+          const results = trayPack.cards.map((c) => {
+            const v = classify(seed, classIds, rasterize(c.doodle), sc.k ?? 1);
+            return { ok: v?.classId === c.classId, conf: v?.confidence ?? 0 };
+          });
+          const misses = results.filter((r) => !r.ok);
+          if (misses.length === 0) problems.push(`${where}: readWallWrong but the seeded tray misses nothing — no target exists`);
+          else {
+            const best = Math.max(...misses.map((m) => m.conf));
+            // the gate's language ("bright") must hold: the target must not be
+            // the DIMMEST thing on the wall, or it teaches nothing about trust
+            const rights = results.filter((r) => r.ok).map((r) => r.conf);
+            if (rights.length && best <= Math.min(...rights) && matchWord(best) !== matchWord(Math.max(...rights)))
+              problems.push(`${where}: the brightest miss reads dimmer than every hit — "bright and wrong" is not on this tray`);
           }
         }
       }

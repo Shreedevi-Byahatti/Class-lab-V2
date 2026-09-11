@@ -16,4 +16,10 @@ for (const [id, pack] of Object.entries(PACKS)) {
     return { classId: c.classId, indexInClass: sameClass.findIndex((x) => x.id === c.id), tag: c.tag! };
   });
 }
-console.log(JSON.stringify(out, null, 1));
+// The saboteur driver traces a real tray card (the stuck-child move). Emit
+// each pack's first card so scripts can replay its strokes on the pad.
+const cardsOf: Record<string, { classId: string; doodle: [number, number][][] }[]> = {};
+for (const [id, pack] of Object.entries(PACKS)) {
+  cardsOf[`__cards:${id}`] = pack.cards.map((c) => ({ classId: c.classId, doodle: c.doodle as [number, number][][] }));
+}
+console.log(JSON.stringify({ ...out, ...cardsOf }, null, 1));
