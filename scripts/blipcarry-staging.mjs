@@ -143,9 +143,16 @@ try {
   for (let i = 0; i < 120 && !vup; i++) await sleep(500);
   if (!vup) throw new Error("vite never came up on :" + CLIENT_PORT);
   {
-    let proxied = false;
-    try { const r = await fetch(`http://127.0.0.1:${CLIENT_PORT}/api/state`); proxied = r.status === 401; } catch {}
-    report(proxied, "the client proxies /api to the staging-keyed API", proxied ? "401 through the proxy" : "proxy did not reach the API");
+    // Vite binds `localhost`, which on macOS with Node 17+ resolves to ::1
+    // first, so a probe at 127.0.0.1 can be refused while the browser (which
+    // also says localhost) gets through. Ask the way the browser will, and
+    // say what actually came back.
+    let proxied = false; const tried = [];
+    for (const host of ["localhost", "127.0.0.1"]) {
+      try { const r = await fetch(`http://${host}:${CLIENT_PORT}/api/state`); tried.push(`${host}: HTTP ${r.status}`); if (r.status === 401) { proxied = true; break; } }
+      catch (e) { tried.push(`${host}: ${e?.cause?.code ?? e?.message ?? e}`); }
+    }
+    report(proxied, "the client proxies /api to the staging-keyed API", proxied ? `401 through the proxy (${tried.at(-1)})` : `no 401 through the proxy: ${tried.join(" | ")}`);
     if (!proxied) throw new Error("proxy");
   }
 
