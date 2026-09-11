@@ -29,6 +29,7 @@
  * staging URL equals the one in api/.env or the root .env.
  *
  *   node scripts/blipcarry-staging.mjs [--student-token <token>] [--keep]
+ *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";

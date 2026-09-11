@@ -12,6 +12,7 @@
  *
  * Needs a preview server:  cd client && npx vite --port 5199 --strictPort
  *   node scripts/first-train-check.mjs          (SHOTS=<dir> to save screenshots)
+ *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
 import { chromium } from "playwright";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");

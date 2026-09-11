@@ -16,6 +16,7 @@
  * not touch, and the vite dev server proxies /api to a port nothing listens on.
  *
  *   pnpm check:blipcarry
+ *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";

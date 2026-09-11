@@ -10,6 +10,7 @@
  * Needs Playwright (not a repo dependency) and the client dev server:
  *   pnpm -F @class-lab/client dev          # or npx vite --port 5174
  *   PORT=5174 node scripts/module-7-playthrough.mjs
+ *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";

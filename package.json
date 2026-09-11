@@ -16,6 +16,7 @@
     "playtest:module7": "node scripts/module-7-playthrough.mjs",
     "check:blipcarry": "node scripts/blipcarry-check.mjs",
     "check:blipcarry:staging": "node scripts/blipcarry-staging.mjs",
+    "browsers:install": "playwright install chromium",
     "check:blipart": "node scripts/blip-diagram-check.mjs",
     "check:hatchgame": "node scripts/hatch-game-check.mjs",
     "check:firsttrain": "node scripts/first-train-check.mjs",
@@ -23,7 +24,8 @@
     "art:optimize": "node scripts/optimize-blip-art.mjs"
   },
   "devDependencies": {
-    "concurrently": "^9.0.1"
+    "concurrently": "^9.0.1",
+    "playwright": "1.56.1"
   },
   "pnpm": {
     "overrides": {

@@ -24,6 +24,7 @@
  *
  * Static-green is not played-working: typecheck and eval:trainer both passed
  * while the flop step was unwinnable, because nothing had pressed the buttons.
+ *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
 // Resolved at runtime, so a missing Playwright says what to install instead of
 // throwing ERR_MODULE_NOT_FOUND at whoever runs the repo's scripts in order.
