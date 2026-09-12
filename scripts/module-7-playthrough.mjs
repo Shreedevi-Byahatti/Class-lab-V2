@@ -66,6 +66,13 @@ for (const lessonId of LESSONS) {
         if (!(await explanation.count())) { fails++; note.push("MISSING label-to-memory explanation"); }
       }
 
+      if (lessonId === "blip-l1-hatch" && task.id === "first-train") {
+        const heading = p.getByRole("heading", { name: "Show Hatch 3 stars and 3 hearts." });
+        const explanation = p.getByText("Each card you show becomes one small memory for Hatch.", { exact: true });
+        if (!(await heading.count())) { fails++; note.push("MISSING first-memory heading"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING first-memory explanation"); }
+      }
+
       // L3's first simple test must make the separation visible before any
       // result exists: these are cards Hatch did not get to study.
       if (lessonId === "blip-l3-train-test" && (task.id === "the-loop" || task.id === "speed-round")) {
@@ -86,16 +93,20 @@ for (const lessonId of LESSONS) {
       const SHOTS = process.env.SHOT_DIR || null;
       const shot = async (name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${lessonId}--${task.id}--${name}.png` }).catch(() => {}); };
       const train = async () => {
-        const b = p.getByText(/^⚡ TRAIN$/).first();
+        // Buttons expose their accessible name more reliably than an exact
+        // emoji/text node match (the lightning glyph may carry a variation
+        // selector depending on the browser font). The action is still the
+        // visible TRAIN button the learner presses.
+        const b = p.getByRole("button", { name: /TRAIN/ }).first();
         if (!(await b.count())) return;
         await b.click({ timeout: 6000 }).catch(() => {});
         await p.waitForTimeout(750); await shot("gulp-mid");
         // The Gulp's length is an animation, not a contract: wait for the
-        // tray door to actually open (`trained` enables the button) instead
-        // of a fixed pause — under CPU load the fixed 2100ms lost the race.
+        // tray door to actually appear *and* open (`trained` enables it)
+        // instead of a fixed pause. A focused learning flow may hide the tray
+        // entirely while Hatch is studying, so `!run` is not readiness.
         await p.waitForFunction(() => {
-          const run = [...document.querySelectorAll("button")].find((e) => /Run the tray|Testing…/.test(e.textContent || ""));
-          return !run || !run.disabled;
+          return [...document.querySelectorAll("button")].some((e) => /Run the tray|Testing…/.test(e.textContent || "") && !e.disabled);
         }, { timeout: 12000 }).catch(() => {});
         await p.waitForTimeout(450);
       };
@@ -133,6 +144,7 @@ for (const lessonId of LESSONS) {
       // feel the flop. Feeding before that run silently does nothing.
       if (g.beforeAfter || g.requireFailFirst || g.sabotage) { await train(); await tray(); }
       const fed = await feedAll();
+      await shot("fed");
 
       if (g.drawnPerClass) {
         for (let ci = 0; ci < classes.length; ci++) {

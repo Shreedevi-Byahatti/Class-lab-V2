@@ -849,6 +849,42 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    * way: `const blipName = HATCH_NAME`. */
   const name = HATCH_NAME;
 
+  /* Lesson 1 is the child’s first encounter with training. The full Bench is
+   * useful later, when there is evidence to diagnose, but here it asks a new
+   * learner to decode three dashboards before they have seen one memory form.
+   * This narrow route is deliberately pinned to the authored first crate:
+   * three stars and three hearts, then the same real trainer and tray. */
+  const focusedFirstTraining = config.crate === "blip-l1-crate"
+    && !config.seedPack
+    && config.seedCards === undefined
+    && config.allowDraw === false
+    && !gates.requireFailFirst;
+  if (focusedFirstTraining) {
+    return (
+      <FirstTrainingBench
+        name={name}
+        classes={classes}
+        examples={examples}
+        crateCards={crate?.cards ?? []}
+        targetCount={gates.minPerClass ?? 3}
+        onFeed={feedCard}
+        trained={trained}
+        dirty={dirty}
+        training={training}
+        onTrain={doTrain}
+        trayCards={tray?.cards ?? []}
+        runningTray={runningTray}
+        onRunTray={runTray}
+        trayResults={trayResults}
+        allOk={allOk}
+        successLine={successLine}
+        stars={stars}
+        starNudge={starNudge}
+        onAdvance={onAdvance}
+      />
+    );
+  }
+
   /* Lesson 2 is the first time a child gives an example a label. It needs a
    * deliberately small scene: one card, one question, and an actual shelf
    * that grows. The general-purpose Bench remains available for later,
@@ -2022,6 +2058,181 @@ function CollectionBench({
               </div>;
             })}
           </div>
+        </details>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Lesson 1's first concrete training turn. A child should be able to point to
+ * the exact six memories Hatch is allowed to make before they see a train
+ * button, score, or unfamiliar Bench control. It calls the same feed/train/
+ * tray functions as the full Bench; this is an explanation of the action, not
+ * a pretend version of it.
+ */
+function FirstTrainingBench({
+  name,
+  classes,
+  examples,
+  crateCards,
+  targetCount,
+  onFeed,
+  trained,
+  dirty,
+  training,
+  onTrain,
+  trayCards,
+  runningTray,
+  onRunTray,
+  trayResults,
+  allOk,
+  successLine,
+  stars,
+  starNudge,
+  onAdvance,
+}: {
+  name: string;
+  classes: TrainerClass[];
+  examples: Example[];
+  crateCards: PackCard[];
+  targetCount: number;
+  onFeed: (cardId: string) => void;
+  trained: boolean;
+  dirty: boolean;
+  training: boolean;
+  onTrain: () => void;
+  trayCards: PackCard[];
+  runningTray: boolean;
+  onRunTray: () => void;
+  trayResults: TrayResult[] | null;
+  allOk: boolean;
+  successLine: string;
+  stars: number;
+  starNudge?: string;
+  onAdvance?: () => void;
+}) {
+  const rememberedIds = new Set(examples.map((example) => example.id));
+  const memoriesFor = (classId: string) => examples.filter((example) => example.classId === classId);
+  const readyToTrain = classes.every((item) => memoriesFor(item.id).length >= targetCount) && (!trained || dirty);
+  const readyToCheck = trained && !dirty && !runningTray && !trayResults;
+  const hasResult = !!trayResults?.length && !runningTray;
+  const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
+  const rememberedTotal = classes.reduce((total, item) => total + Math.min(memoriesFor(item.id).length, targetCount), 0);
+
+  return (
+    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f7f4fc", color: "#30283f" }}>
+      <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
+        <header className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #dfd6ee", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
+          <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#f0e8ff", fontSize: 24 }}>🧠</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#7454a8" }}>Hatch’s memory shelves</span>
+            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `First check · ${right}/${trayCards.length}` : `${rememberedTotal}/6 memories`}</span>
+          </span>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-black" style={{ color: "#643c9c", background: "#f2ebff", border: "1px solid #dbc8f5" }}>first training</span>
+        </header>
+
+        {!readyToTrain && !readyToCheck && !hasResult && !runningTray && (
+          <main className="flex flex-col gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #dfd6ee", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div>
+              <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#643c9c", background: "#f2ebff", border: "1px solid #dbc8f5" }}>1 picture → 1 memory</span>
+              <h2 className="m-2 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>Show Hatch 3 stars and 3 hearts.</h2>
+              <p className="m-0 text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Each card you show becomes one small memory for Hatch.</p>
+            </div>
+
+            <div className="grid gap-2 text-left sm:grid-cols-2">
+              {classes.map((item, index) => {
+                const colour = classInk(index);
+                const memories = memoriesFor(item.id);
+                const nextCard = crateCards.find((card) => card.classId === item.id && !rememberedIds.has(card.id));
+                const complete = memories.length >= targetCount;
+                return (
+                  <section key={item.id} className="rounded-2xl p-2.5" style={{ background: colour.tint, border: `1.5px solid ${colour.edge}` }} aria-label={`${item.label} memory shelf`}>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="text-[15px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label}</span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-black" style={{ color: colour.ink }}>{Math.min(memories.length, targetCount)}/{targetCount}</span>
+                    </div>
+                    <div className="flex min-h-[44px] flex-wrap gap-1 rounded-xl p-1" style={{ background: "rgba(255,255,255,.72)", boxShadow: "inset 0 -4px 0 rgba(85,54,20,.1)" }}>
+                      {memories.map((memory) => <PixelThumb key={memory.id} pixels={memory.pixels} size={34} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase().replace(/s$/, "")} card`} />)}
+                      {!memories.length && <span className="self-center px-1 text-[12px] font-bold" style={{ color: colour.ink }}>empty shelf</span>}
+                    </div>
+                    {nextCard && !complete ? (
+                      <button
+                        type="button"
+                        onClick={() => onFeed(nextCard.id)}
+                        aria-label="feed card"
+                        aria-describedby={`first-memory-${item.id}`}
+                        className="press-bounce mt-2 flex w-full items-center justify-center gap-2 rounded-xl text-[14px] font-black"
+                        style={{ minHeight: 48, padding: "8px 10px", background: "#fff", color: colour.ink, border: `1.5px solid ${colour.edge}`, boxShadow: `0 3px 0 ${colour.edge}` }}
+                      >
+                        <PixelThumb pixels={rasterize(nextCard.doodle)} size={28} ring={colour.edge} alt={`the next ${item.label.toLowerCase().replace(/s$/, "")} card`} />
+                        Show Hatch this {item.emoji}
+                      </button>
+                    ) : (
+                      <p id={`first-memory-${item.id}`} className="m-0 mt-2 text-center text-[12px] font-black" style={{ minHeight: 32, color: colour.ink }}>{complete ? `✓ ${targetCount} memories saved` : "No card left"}</p>
+                    )}
+                    {nextCard && !complete && <span id={`first-memory-${item.id}`} className="sr-only">Show Hatch a {item.label.toLowerCase().replace(/s$/, "")} card.</span>}
+                  </section>
+                );
+              })}
+            </div>
+          </main>
+        )}
+
+        {readyToTrain && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #dfd6ee", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#1c7c3c", background: "#eefaf0", border: "1px solid #c7e9cf" }}>✓ six memories are ready</span>
+            <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Now Hatch can study the pattern.</h2>
+            <p className="m-0 max-w-[530px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Training means Hatch looks through these six memories and makes a rule it can use on a new picture.</p>
+            <div className="flex flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f5f0fd", border: "1px solid #e2d7f2" }}>
+              {examples.map((memory) => <PixelThumb key={memory.id} pixels={memory.pixels} size={44} ring="#cdb8eb" alt="a memory Hatch will study" />)}
+            </div>
+            <button type="button" onClick={onTrain} disabled={training} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: training ? "#b9aede" : "#713cc6", color: "#fff", border: "none", boxShadow: "0 5px 0 #472181", opacity: training ? 0.7 : 1 }}>{training ? "TRAINING…" : "⚡ TRAIN"}</button>
+            {training && <span role="status" className="text-[14px] font-bold" style={{ color: "#6c568e" }}>{name} is studying its six memories…</span>}
+          </main>
+        )}
+
+        {readyToCheck && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #dfd6ee", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>new pictures</span>
+            <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Let’s see what Hatch remembers.</h2>
+            <p className="m-0 max-w-[530px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>These cards were not used for training. Hatch must use its six memories to name them.</p>
+            <div className="flex flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f0f4f9", border: "1px solid #c8d2e2" }}>{trayCards.map((card) => <PixelThumb key={card.id} pixels={rasterize(card.doodle)} size={42} ring="#aebbd0" alt="a new picture for Hatch to name" />)}</div>
+            <button type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
+          </main>
+        )}
+
+        {runningTray && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-5 text-center" style={{ background: "#fff", border: "2px solid #dfd6ee" }}>
+            <span aria-hidden className="text-[38px]">🧠</span>
+            <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{name} is using its memories…</h2>
+            <p role="status" className="m-0 text-[15px] font-bold" style={{ color: "#645a72" }}>For every new picture, it looks for the memory that seems most similar.</p>
+          </main>
+        )}
+
+        {hasResult && (
+          <main className="flex flex-col gap-3 rounded-3xl p-4" style={{ background: "#fff", border: "2px solid #dfd6ee", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div className="flex items-start justify-between gap-3">
+              <div><span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#36589b" }}>first check</span><h2 className="m-1 text-[22px] font-black" style={{ color: "#30283f" }}>Here is what Hatch remembered.</h2></div>
+              <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{trayResults?.map((result) => {
+              const expected = classes.find((item) => item.id === result.expected);
+              const got = classes.find((item) => item.id === result.got);
+              const correct = result.expected === result.got;
+              return <div key={result.cardId} className="flex flex-col items-center gap-1 rounded-xl p-1.5 text-center" style={{ background: correct ? "#f0fbf2" : "#fff3f1", border: `1.5px solid ${correct ? "#bfe5c5" : "#f2c6be"}` }}><PixelThumb pixels={result.pixels} size={46} ring={correct ? "#78bd86" : "#e39689"} alt={`a ${expected?.label ?? "new"} card`} /><span className="text-[11px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : `said ${got?.emoji ?? "?"}`}</span></div>;
+            })}</div>
+            {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} celebrate={stars === 3 || right === trayCards.length} />}
+          </main>
+        )}
+
+        <details className="rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #dfd6ee" }}>
+          <summary className="cursor-pointer text-[14px] font-black" style={{ color: "#51445f" }}>See every memory</summary>
+          <div className="mt-2 grid grid-cols-2 gap-2">{classes.map((item, index) => {
+            const colour = classInk(index);
+            const memories = memoriesFor(item.id);
+            return <div key={item.id} className="rounded-xl p-2" style={{ background: colour.tint, border: `1px solid ${colour.edge}` }}><div className="text-[12px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {memories.length}</div><div className="mt-1 flex min-h-[28px] flex-wrap gap-1">{memories.map((memory) => <PixelThumb key={memory.id} pixels={memory.pixels} size={25} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase()} card`} />)}</div></div>;
+          })}</div>
         </details>
       </div>
     </div>
