@@ -66,6 +66,15 @@ for (const lessonId of LESSONS) {
         if (!(await explanation.count())) { fails++; note.push("MISSING label-to-memory explanation"); }
       }
 
+      // L3's first simple test must make the separation visible before any
+      // result exists: these are cards Hatch did not get to study.
+      if (lessonId === "blip-l3-train-test" && (task.id === "the-loop" || task.id === "speed-round")) {
+        const heading = p.getByRole("heading", { name: "Twelve new cards wait in the test tray." });
+        const explanation = p.getByText("Hatch did not see these while it learned. That makes this a fair check.", { exact: true });
+        if (!(await heading.count())) { fails++; note.push("MISSING focused fresh-tray heading"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING train-test explanation"); }
+      }
+
       // SHOT_DIR=<dir> saves evidence screenshots at the arc's key moments
       const SHOTS = process.env.SHOT_DIR || null;
       const shot = async (name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${lessonId}--${task.id}--${name}.png` }).catch(() => {}); };

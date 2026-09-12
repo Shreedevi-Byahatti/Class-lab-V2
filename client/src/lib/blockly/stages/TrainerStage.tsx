@@ -885,6 +885,34 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     );
   }
 
+  /* L3 begins with the cleanest possible testing move: a prepared memory
+   * shelf and a sealed tray. Keep that lesson out of the diagnostic Bench so
+   * the child can first see what "new card" actually means. Steps that ask
+   * for a repair still use the full Bench, because their controls are the
+   * evidence the child has to investigate. */
+  if (isTestMission && !crate && config.allowDraw === false) {
+    return (
+      <FreshTrayBench
+        name={name}
+        classes={classes}
+        examples={examples}
+        trained={trained}
+        dirty={dirty}
+        training={training}
+        onTrain={doTrain}
+        trayCards={tray?.cards ?? []}
+        runningTray={runningTray}
+        onRunTray={runTray}
+        trayResults={trayResults}
+        allOk={allOk}
+        successLine={successLine}
+        stars={stars}
+        starNudge={starNudge}
+        onAdvance={onAdvance}
+      />
+    );
+  }
+
   /* ── layout ── */
   if (config.mode === "game") {
     return (
@@ -1989,6 +2017,151 @@ function CollectionBench({
               return <div key={item.id} className="rounded-xl p-2" style={{ background: colour.tint, border: `1px solid ${colour.edge}` }}>
                 <div className="flex items-center justify-between text-[12px] font-black" style={{ color: colour.ink }}><span>{item.emoji} {item.label}</span><span>{cards.length}</span></div>
                 <div className="mt-1 flex min-h-[28px] flex-wrap gap-1">{cards.length ? cards.map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase()} card`} />) : <span className="text-[11px] font-bold" style={{ color: colour.ink }}>no cards yet</span>}</div>
+              </div>;
+            })}
+          </div>
+        </details>
+      </div>
+    </div>
+  );
+}
+
+/** A clean first test: study shelf cards on one side, untouched tray cards on
+ * the other. It is a separate surface from the repair Bench on purpose. A
+ * child should learn why a test is fair before being asked to diagnose it. */
+function FreshTrayBench({
+  name,
+  classes,
+  examples,
+  trained,
+  dirty,
+  training,
+  onTrain,
+  trayCards,
+  runningTray,
+  onRunTray,
+  trayResults,
+  allOk,
+  successLine,
+  stars,
+  starNudge,
+  onAdvance,
+}: {
+  name: string;
+  classes: TrainerClass[];
+  examples: Example[];
+  trained: boolean;
+  dirty: boolean;
+  training: boolean;
+  onTrain: () => void;
+  trayCards: PackCard[];
+  runningTray: boolean;
+  onRunTray: () => void;
+  trayResults: TrayResult[] | null;
+  allOk: boolean;
+  successLine: string;
+  stars: number;
+  starNudge?: string;
+  onAdvance?: () => void;
+}) {
+  const trainNeeded = !trained || dirty;
+  const hasResult = !!trayResults?.length && !runningTray;
+  const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
+  const missesByKind = classes.flatMap((item) => {
+    const missed = trayResults?.filter((result) => result.expected === item.id && result.got !== result.expected).length ?? 0;
+    if (!missed) return [];
+    return [{ item, missed, remembered: examples.filter((example) => example.classId === item.id).length }];
+  });
+
+  return (
+    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f4f7fb", color: "#30283f" }}>
+      <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
+        <header className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #d9e0ed", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
+          <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#e9f1ff", fontSize: 24 }}>🧪</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#49699a" }}>Hatch’s fair-check station</span>
+            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `Test Log · ${right}/${trayCards.length}` : "Train first. Test second."}</span>
+          </span>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>{trayCards.length} new cards</span>
+        </header>
+
+        {!hasResult && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #d9e0ed", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>the test stays sealed</span>
+            <h2 className="m-0 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>{trayCards.length} new cards wait in the test tray.</h2>
+            <p className="m-0 max-w-[540px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Hatch did not see these while it learned. That makes this a fair check.</p>
+
+            <div className="grid w-full gap-2 text-left sm:grid-cols-2">
+              <section className="rounded-2xl p-2.5" style={{ background: "#f7f3ff", border: "1.5px solid #d9cbed" }} aria-label="Cards Hatch may study">
+                <div className="mb-1 flex items-center gap-1.5 text-[13px] font-black" style={{ color: "#6e4ca1" }}><span aria-hidden>📚</span> Hatch may study these</div>
+                <div className="flex flex-col gap-1.5">
+                  {classes.map((item, index) => {
+                    const colour = classInk(index);
+                    const cards = examples.filter((example) => example.classId === item.id);
+                    return <div key={item.id} className="flex items-center gap-1.5 rounded-xl px-1.5 py-1" style={{ background: "rgba(255,255,255,.68)" }}>
+                      <span className="w-[80px] text-[11px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {cards.length}</span>
+                      <span className="flex flex-wrap gap-1">{cards.slice(0, 4).map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase()} card`} />)}</span>
+                    </div>;
+                  })}
+                </div>
+              </section>
+              <section className="rounded-2xl p-2.5" style={{ background: "#f0f4f9", border: "1.5px solid #c8d2e2" }} aria-label="Cards Hatch may not study">
+                <div className="mb-1 flex items-center gap-1.5 text-[13px] font-black" style={{ color: "#36589b" }}><span aria-hidden>🔒</span> Hatch may not study these</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {trayCards.map((card) => <span key={card.id} style={{ opacity: 0.72, filter: "grayscale(.85)" }}><PixelThumb pixels={rasterize(card.doodle)} size={34} ring="#aebbd0" alt="a sealed new card" /></span>)}
+                </div>
+              </section>
+            </div>
+
+            {training ? (
+              <div role="status" className="rounded-2xl px-4 py-3 text-[16px] font-black" style={{ color: "#fff", background: "#713cc6" }}>{name} is studying only the shelf cards…</div>
+            ) : trainNeeded ? (
+              <button type="button" onClick={onTrain} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#713cc6", color: "#fff", border: "none", boxShadow: "0 5px 0 #472181" }}>⚡ TRAIN</button>
+            ) : (
+              <button type="button" onClick={onRunTray} disabled={runningTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70", opacity: runningTray ? 0.65 : 1 }}>{runningTray ? "CHECKING…" : "Run the tray →"}</button>
+            )}
+          </main>
+        )}
+
+        {hasResult && (
+          <main className="flex flex-col gap-3 rounded-3xl p-4" style={{ background: "#fff", border: "2px solid #d9e0ed", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#36589b" }}>test log</span>
+                <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>The first honest number.</h2>
+                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>New cards in. A measured answer out.</p>
+              </div>
+              <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
+            </div>
+            {!!missesByKind.length && (
+              <p className="m-0 rounded-xl px-3 py-2 text-[14px] font-bold leading-snug" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>
+                Look at the shelves: {missesByKind.map(({ item, missed, remembered }) => `${missed} ${item.label.toLowerCase()} card${missed === 1 ? "" : "s"} missed, and it had only ${remembered} ${item.label.toLowerCase().replace(/s$/, "")} card${remembered === 1 ? "" : "s"} to compare`).join(" · ")}.
+              </p>
+            )}
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {trayResults?.map((result) => {
+                const expected = classes.find((item) => item.id === result.expected);
+                const got = classes.find((item) => item.id === result.got);
+                const correct = result.got === result.expected;
+                return <div key={result.cardId} className="flex flex-col items-center gap-1 rounded-xl p-1.5 text-center" style={{ background: correct ? "#f0fbf2" : "#fff3f1", border: `1.5px solid ${correct ? "#bfe5c5" : "#f2c6be"}` }}>
+                  <PixelThumb pixels={result.pixels} size={43} ring={correct ? "#78bd86" : "#e39689"} alt={`a ${expected?.label ?? "new"} card`} />
+                  <span className="text-[10.5px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : `said ${got?.emoji ?? "?"}`}</span>
+                </div>;
+              })}
+            </div>
+            {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} celebrate={stars === 3 || right === trayCards.length} />}
+          </main>
+        )}
+
+        <details className="rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #d9e0ed" }}>
+          <summary className="cursor-pointer text-[14px] font-black" style={{ color: "#51445f" }}>See every card Hatch studied</summary>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {classes.map((item, index) => {
+              const colour = classInk(index);
+              const cards = examples.filter((example) => example.classId === item.id);
+              return <div key={item.id} className="rounded-xl p-2" style={{ background: colour.tint, border: `1px solid ${colour.edge}` }}>
+                <div className="flex items-center justify-between text-[12px] font-black" style={{ color: colour.ink }}><span>{item.emoji} {item.label}</span><span>{cards.length}</span></div>
+                <div className="mt-1 flex min-h-[28px] flex-wrap gap-1">{cards.map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a studied ${item.label.toLowerCase()} card`} />)}</div>
               </div>;
             })}
           </div>
