@@ -731,7 +731,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // the only one of the nine that does.
   const leastSureWord = leastSure ? matchWord(leastSure.confidence) : null;
   const wallOk = !!wallPick && wallPick === leastSureId;
-  if (gates.readWall) gateRows.push({ label: wallOk ? "You read the wall" : "Find the card it was least sure about", ok: wallOk });
+  if (gates.readWall) gateRows.push({ label: wallOk ? "You read the wall" : "Find the card with the weakest match word", ok: wallOk });
   // readWallWrong: the target is the WRONG answer with the brightest word
   const wrongOnes = trayDone ? trayResults!.filter((r) => r.got !== r.expected) : [];
   const brightWrong = wrongOnes.length ? wrongOnes.reduce((a, b) => (b.confidence > a.confidence ? b : a)) : null;
@@ -854,7 +854,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   if (s3?.wallFirstTry && wallMisses > 0) {
     starMisses.push(gates.readWallWrong
       ? "find a bright wrong answer first try"
-      : "find the least-sure card first try");
+      : "find the weakest-match card first try");
   }
   if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push(`take out ONLY the ${plantedNoun}`);
   if (s3?.keepScore && beforeScore !== null && afterScore !== null && afterScore < beforeScore) starMisses.push("keep the score up with your own cards");
@@ -1565,7 +1565,23 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   )}
                 </div>
               )}
-              {newEyesSource && (
+              {/* When the pad is on this bench, drawing is the next action, and
+                  the two-card panel below pushed the pad past the fold once the
+                  tray's results were up (L4 variety-fix: pad at 1078px in a
+                  968px bench). Say the source in one line instead. */}
+              {newEyesSource && config.allowDraw !== false && (
+                <div className="rounded-xl px-3 py-2 flex items-center justify-between gap-2 flex-wrap" style={{ background: "linear-gradient(135deg,#f0f8f5,#eff4ff)", border: "1.5px solid #b9dfd0" }}>
+                  <span className="text-[14px] font-black" style={{ color: "#167665" }}>👀 NEW EYES CHECK</span>
+                  <span className="text-[13px] font-bold" style={{ color: "#4b7f73" }}>
+                    {newEyesSource === "crew"
+                      ? "🧑‍🤝‍🧑 Crew's 3 hands · fresh cards other people drew"
+                      : newEyesSource === "mine"
+                        ? "✍️ My hand · fresh cards I drew"
+                        : "🗂️ Starter hand · fresh cards from the starter set"}
+                  </span>
+                </div>
+              )}
+              {newEyesSource && config.allowDraw === false && (
                 <div className="rounded-xl px-3 py-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(135deg,#f0f8f5,#eff4ff)", border: "1.5px solid #b9dfd0" }}>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-[14px] font-black" style={{ color: "#167665" }}>👀 NEW EYES CHECK</span>
@@ -1662,7 +1678,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                           setWallMisses(misses);
                           setWallNote(misses >= 3
                             ? `Not that one. The card you want is the one that says "${leastSureWord}".`
-                            : "Not that one. Read the word under each card, and find the one it was least sure about.");
+                            : "Not that one. Read the word under each card, and find the one with the weakest match word.");
                         }}
                       >{tile}</button>
                     ) : <div key={r.cardId}>{tile}</div>;
@@ -1685,7 +1701,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                 {gates.readWall && trayDone && !wallOk && (
                   <div className="rounded-xl px-3 py-2 flex flex-col gap-1" style={{ background: "#f3ecff", border: "1px solid #ddc9f6" }}>
                     <span className="text-[13px] font-extrabold" style={{ color: "#8839ef" }}>
-                      👆 Which card was {name} LEAST sure about? Read the word under each card, then tap that card.
+                      👆 Which card has the WEAKEST match word? Read the word under each card, then tap that one.
                     </span>
                     {wallNote && (
                       <span className="text-[12.5px] font-bold" style={{ color: "#b45309" }}>{wallNote}</span>

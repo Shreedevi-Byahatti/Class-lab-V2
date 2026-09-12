@@ -65,7 +65,7 @@
             "type": "concept",
             "caption": "It has no idea anything is **wrong**.",
             "say": "Here is the hard part. Hatch does not know. It will keep choosing a bucket, even when it is getting things wrong, and it will not tell you something is off.",
-            "teacherNote": "The idea here: Hatch can find a strong match and still be wrong. Lesson 5 is built entirely on this.",
+            "teacherNote": "The idea here: Hatch can find a strong match and still be wrong. This whole lesson is built on it.",
             "explainer": {
               "term": "It will not warn you 🤐",
               "text": "Hatch has no idea anything is wrong. It will keep choosing a bucket, even when the answer is wrong.",

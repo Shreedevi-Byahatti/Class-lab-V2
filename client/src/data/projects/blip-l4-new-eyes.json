@@ -240,15 +240,15 @@
       "facets": [
         "new-eyes"
       ],
-      "instructions": "Run the crew's twelve in New Eyes Check, compare it with your call, then find the least-sure card.",
-      "success": "You ran the crew tray, compared it with your call, and found the card it was least sure about.",
-      "intendedSolution": "Pull TRAIN, run the crew tray, read the word under every card, then tap the least sure one.",
-      "commonError": "Tapping a card with a red cross. Least sure is not the same as wrong.",
+      "instructions": "Run the crew's twelve in New Eyes Check, compare it with your call, then find the card with the weakest match word.",
+      "success": "You ran the crew tray, compared it with your call, and found the card with the weakest match word.",
+      "intendedSolution": "Pull TRAIN, run the crew tray, read the word under every card, then tap the one with the weakest match word.",
+      "commonError": "Tapping a card with a red cross. The weakest match is not the same as wrong.",
       "hints": [
         "You wrote a call down last step. Was the real score higher or lower?",
         "Under every card is a word, not a number: very close, close, or not close."
       ],
-      "teacherNote": "Key facts for this bench: every card it gets wrong is a robot, and it calls every one of them a rocket. The card it is least sure about is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
+      "teacherNote": "Key facts for this bench: every card it gets wrong is a robot, and it calls every one of them a rocket. The card with the weakest match word is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
       "teacherKey": {
         "teaches": "Examples from one drawing style can miss cards drawn in a new style."
       },
@@ -318,15 +318,15 @@
           },
           {
             "type": "concept",
-            "caption": "Least sure is not the same as **wrong**.",
+            "caption": "The weakest match is not the same as **wrong**.",
             "say": "Under every card is one of three words: very close, close, not close. That word is how close the nearest card in its memory was. Find the card whose word sits lowest, and do not be surprised if it is one it got right.",
-            "teacherNote": "They met these three words in Lesson 1. The trap here is hunting for a red cross, and on this tray the least sure card carries a green tick.",
+            "teacherNote": "They met these three words in Lesson 1. The trap here is hunting for a red cross, and on this tray the weakest-match card carries a green tick.",
             "explainer": {
               "term": "The three words 📏",
               "text": "very close · close · not close. The lowest word wins this hunt.",
               "points": [
                 "The word is how close its closest memory was.",
-                "A card can be right and still be the one it was least sure about."
+                "A card can be right and still have the weakest match."
               ],
               "diagram": "blip-closeness"
             }

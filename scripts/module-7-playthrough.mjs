@@ -154,6 +154,11 @@ for (const lessonId of LESSONS) {
       const doodle = async (kind) => {
         const cv = p.locator('canvas[width="200"]').first();
         if (!(await cv.count())) return false;
+        // The pad can sit below the fold once a tray's results are on screen
+        // (L4 variety-fix at 1440x980 put it at 1078px in a 968px bench). A
+        // child scrolls to it; mouse strokes aimed off-screen draw nothing and
+        // reported a completable step as UNFINISHED. Scroll first, then draw.
+        await cv.scrollIntoViewIfNeeded().catch(() => {});
         const b = await cv.boundingBox(); if (!b) return false;
         const cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = b.width * 0.32;
         await p.mouse.move(cx, cy - r); await p.mouse.down();

@@ -647,7 +647,7 @@ const BlipNoSlot = () => (
           <div><span style={{ color: "#c792ea" }}>else</span><span style={{ color: "#f7f4ff" }}>:</span></div>
           <div style={{ paddingLeft: 16, color: "#82aaff" }}>put_right()</div>
         </div>
-        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#64748b" }}>the rule YOU typed</span>
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#64748b" }}>a rule somebody typed</span>
       </div>
       <span style={{ fontSize: 15, fontWeight: 900, color: "#94a3b8" }}>vs</span>
       <div className="flex flex-col items-center gap-2">
@@ -659,7 +659,7 @@ const BlipNoSlot = () => (
         <span style={{ fontSize: 11.5, fontWeight: 800, color: "#8839ef" }}>no rule slot</span>
       </div>
     </div>
-    <Line>Your code does exactly what you typed. Hatch has nowhere to type a rule at all. The only way in is the cards you feed it.</Line>
+    <Line>A typed rule does exactly what it says. Hatch has nowhere to type a rule at all. The only way in is the cards you feed it.</Line>
   </Teach>
 );
 

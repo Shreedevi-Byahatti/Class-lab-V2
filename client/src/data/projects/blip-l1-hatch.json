@@ -68,7 +68,7 @@
               "text": "Many AI tools learn from examples. Hatch is a small one you can inspect.",
               "points": [
                 "Hatch saves labelled memories.",
-                "Bigger AI tools are built differently."
+                "Bigger AI tools are far more complicated inside, but they learned from examples too."
               ],
               "diagram": "blip-same-machine"
             }
@@ -345,15 +345,15 @@
       "facets": [
         "rule-is-hidden"
       ],
-      "instructions": "Run the tray, read every guess, then tap the card Hatch was LEAST sure about.",
-      "success": "The tray scores 6 of 6 and you found the card Hatch was least sure about.",
-      "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one it was least sure about.",
+      "instructions": "Run the tray, read every guess, then tap the card with the WEAKEST match word.",
+      "success": "The tray scores 6 of 6 and you found the card with the weakest match word.",
+      "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one with the weakest match word.",
       "commonError": "Watching the score only and skipping the word under each card, which is the whole answer this step asks for.",
       "hints": [
         "The longer, glowing bar is the class Hatch picked.",
         "Under each card is a word, not a number: very close, close, or not close."
       ],
-      "teacherNote": "This step teaches the words: guess, bar, how close, score. Ask kids to say the guess out loud before each card lands. All six cards come back right here, so the least sure card is not a mistake. It is the card that does not look much like anything in the buckets.",
+      "teacherNote": "This step teaches the words: guess, bar, how close, score. Ask kids to say the guess out loud before each card lands. All six cards come back right here, so the weakest-match card is not a mistake. It is the card that does not look much like anything in the buckets.",
       "teacherKey": {
         "teaches": "The wall shows the guess and closest-memory match; the score counts right answers."
       },
@@ -419,13 +419,13 @@
             "type": "concept",
             "explainer": {
               "term": "Your turn 👀",
-              "text": "Run the tray, then find the card it was LEAST sure about.",
+              "text": "Run the tray, then find the card with the WEAKEST match word.",
               "points": [
                 "Under each card is a word, not a number.",
-                "very close, close, not close. Find the least sure one."
+                "very close, close, not close. Find the weakest one."
               ]
             },
-            "say": "Run the tray, then find the card it was least sure about. Under each card Hatch writes a word, not a number: very close, close, or not close. Find the least sure one and tap it.",
+            "say": "Run the tray, then find the card with the weakest match word. Under each card Hatch writes a word, not a number: very close, close, or not close. Find the weakest one and tap it.",
             "teacherNote": "One card is drawn wobbly on purpose, and it is the only one whose word comes back lower than the rest. Before they tap, ask why that one."
           }
         ]
@@ -996,15 +996,15 @@
             "type": "concept",
             "explainer": {
               "term": "You have met this before 📱",
-              "text": "Chatbots are much bigger and built differently, but many AI tools learn from examples.",
+              "text": "Chatbots are far bigger and more complicated inside, but they learned from examples too.",
               "points": [
                 "Nobody typed a rule for what a good answer is.",
                 "Somebody showed it a LOT of examples.",
-                "Hatch finds the closest card it remembers. Big AIs are built differently and still learn from examples."
+                "Hatch finds the closest card it remembers. Big AIs work differently inside, and still learned from examples."
               ],
               "diagram": "blip-same-machine"
             },
-            "say": "You have met bigger AI tools before. Chatbots are built very differently from Hatch, but many AI tools learn patterns from examples. Hatch is small enough for us to inspect its memories.",
+            "say": "You have met bigger AI tools before. Chatbots are far bigger and more complicated inside than Hatch, but they learned from examples too. Hatch is small enough for us to inspect its memories.",
             "teacherNote": "Ask what else might learn from examples. Voice assistants and video suggestions are useful examples, but do not claim they work exactly like Hatch."
           },
           {
