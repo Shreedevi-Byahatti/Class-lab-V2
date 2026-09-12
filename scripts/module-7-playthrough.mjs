@@ -56,6 +56,16 @@ for (const lessonId of LESSONS) {
         { waitUntil: "domcontentloaded", timeout: 60000 });
       await p.waitForTimeout(1800);
 
+      // Collection is the first moment a child learns what a label DOES. It
+      // must lead with one pictured card and an explanation of the memory it
+      // creates, rather than dropping them into the full Bench dashboard.
+      if (sc.mission === "collect") {
+        const question = p.getByRole("heading", { name: "Which name fits this picture?" });
+        const explanation = p.getByText("Hatch saves each named card on its matching shelf.", { exact: true });
+        if (!(await question.count())) { fails++; note.push("MISSING focused label question"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING label-to-memory explanation"); }
+      }
+
       // SHOT_DIR=<dir> saves evidence screenshots at the arc's key moments
       const SHOTS = process.env.SHOT_DIR || null;
       const shot = async (name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${lessonId}--${task.id}--${name}.png` }).catch(() => {}); };

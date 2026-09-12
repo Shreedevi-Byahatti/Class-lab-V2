@@ -849,6 +849,42 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    * way: `const blipName = HATCH_NAME`. */
   const name = HATCH_NAME;
 
+  /* Lesson 2 is the first time a child gives an example a label. It needs a
+   * deliberately small scene: one card, one question, and an actual shelf
+   * that grows. The general-purpose Bench remains available for later,
+   * messier investigations; putting its whole dashboard in front of this
+   * first move makes the important cause-and-effect almost impossible to see.
+   */
+  if (collectionTarget && config.mission === "collect") {
+    return (
+      <CollectionBench
+        name={name}
+        target={collectionTarget}
+        classes={classes}
+        examples={examples}
+        currentCard={collectionCards[0]}
+        cardsLeft={collectionNeeded}
+        targetCount={gates.minPerClass ?? 0}
+        note={collectionNote}
+        labelsDisabled={feedLocked}
+        onLabel={labelCollectionCard}
+        trained={trained}
+        dirty={dirty}
+        training={training}
+        onTrain={doTrain}
+        trayCards={tray?.cards ?? []}
+        runningTray={runningTray}
+        onRunTray={runTray}
+        trayResults={trayResults}
+        allOk={allOk}
+        successLine={successLine}
+        stars={stars}
+        starNudge={starNudge}
+        onAdvance={onAdvance}
+      />
+    );
+  }
+
   /* ── layout ── */
   if (config.mode === "game") {
     return (
@@ -1727,6 +1763,237 @@ function SuccessStrip({ line, onAdvance, stars = 3, nudge, celebrate }: { line: 
           Next step →
         </button>
       )}
+    </div>
+  );
+}
+
+/**
+ * The first Bench a Grade 3–5 child meets. This is intentionally not a
+ * shrunken version of the full dashboard: its job is to make one new idea
+ * visible — a label saves a picture on a shelf, and that shelf is what Hatch
+ * can use later. The data, engine, gates, and tray are the same real ones the
+ * general Bench uses above; only the order and visual framing differ.
+ */
+function CollectionBench({
+  name,
+  target,
+  classes,
+  examples,
+  currentCard,
+  cardsLeft,
+  targetCount,
+  note,
+  labelsDisabled,
+  onLabel,
+  trained,
+  dirty,
+  training,
+  onTrain,
+  trayCards,
+  runningTray,
+  onRunTray,
+  trayResults,
+  allOk,
+  successLine,
+  stars,
+  starNudge,
+  onAdvance,
+}: {
+  name: string;
+  target: TrainerClass;
+  classes: TrainerClass[];
+  examples: Example[];
+  currentCard?: PackCard;
+  cardsLeft: number;
+  targetCount: number;
+  note: string | null;
+  labelsDisabled: boolean;
+  onLabel: (classId: string) => void;
+  trained: boolean;
+  dirty: boolean;
+  training: boolean;
+  onTrain: () => void;
+  trayCards: PackCard[];
+  runningTray: boolean;
+  onRunTray: () => void;
+  trayResults: TrayResult[] | null;
+  allOk: boolean;
+  successLine: string;
+  stars: number;
+  starNudge?: string;
+  onAdvance?: () => void;
+}) {
+  const targetCards = examples.filter((example) => example.classId === target.id);
+  const collecting = !!currentCard;
+  const readyToTrain = !collecting && (!trained || dirty);
+  const readyToCheck = !collecting && trained && !dirty && !runningTray && !trayResults;
+  const hasResult = !!trayResults?.length && !runningTray;
+  const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
+  const targetIndex = classes.findIndex((item) => item.id === target.id);
+  const targetColour = classInk(targetIndex < 0 ? 0 : targetIndex);
+  const targetName = target.label.toLowerCase();
+
+  return (
+    <div
+      className="w-full h-full overflow-y-auto thin-scroll"
+      style={{ background: "#f7f5ef", color: "#30283f" }}
+    >
+      <style>{`
+@keyframes collection-card-in { from { opacity: 0; transform: translateY(8px) rotate(-2deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+@keyframes collection-shelf-glow { 0%,100% { box-shadow: inset 0 -5px 0 rgba(85,54,20,.18); } 50% { box-shadow: inset 0 -5px 0 rgba(85,54,20,.18), 0 0 0 4px rgba(255,209,102,.26); } }
+`}</style>
+      <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
+        <header
+          className="flex items-center gap-3 rounded-2xl px-3 py-2"
+          style={{ background: "#fff", border: "1.5px solid #e4ddcf", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}
+        >
+          <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#fff1c9", fontSize: 24 }}>🏷️</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#80612d" }}>Hatch’s label shelf</span>
+            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{target.emoji} {target.label} · {targetCards.length}/{targetCount} saved</span>
+          </span>
+          <span
+            className="rounded-full px-2.5 py-1 text-[12px] font-black"
+            style={{ color: targetColour.ink, background: targetColour.tint, border: `1px solid ${targetColour.edge}` }}
+          >
+            {collecting ? `${cardsLeft} to name` : "shelf ready"}
+          </span>
+        </header>
+
+        {collecting && currentCard && (
+          <main className="grid items-center gap-3 rounded-3xl p-4" style={{ background: "#fffdf8", border: "2px solid #eadfca", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)", gridTemplateColumns: "minmax(0, 1fr)" }}>
+            <div className="flex flex-col gap-1 text-center">
+              <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#80612d" }}>Give this picture a name</span>
+              <h2 className="m-0 text-[22px] font-black leading-tight" style={{ color: "#30283f" }}>Which name fits this picture?</h2>
+              <p className="m-0 text-[15px] font-bold leading-snug" style={{ color: "#645a72" }}>Hatch saves each named card on its matching shelf.</p>
+            </div>
+
+            <div className="grid items-center gap-3" style={{ gridTemplateColumns: "minmax(116px, .8fr) minmax(0, 1fr)" }}>
+              <div className="flex flex-col items-center gap-1.5">
+                <div className="rounded-3xl p-2.5" style={{ background: "#fff", border: "3px solid #e7c77f", boxShadow: "0 7px 0 #c7943e" }}>
+                  <PixelThumb pixels={rasterize(currentCard.doodle)} size={118} ring="#fff0c7" alt="A new picture to give a name" />
+                </div>
+                <span className="text-[12px] font-bold" style={{ color: "#80612d" }}>new picture</span>
+              </div>
+              <div className="flex flex-col gap-2">
+                <span aria-hidden className="hidden text-center text-[28px] sm:block" style={{ color: "#c7943e" }}>→</span>
+                <div
+                  className="rounded-2xl p-2.5"
+                  style={{ background: targetColour.tint, border: `2px solid ${targetColour.edge}`, animation: note?.startsWith("Yes!") ? "collection-shelf-glow 650ms ease" : undefined }}
+                >
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[14px] font-black" style={{ color: targetColour.ink }}>{target.emoji} {target.label} shelf</span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-black" style={{ color: targetColour.ink }}>{targetCards.length}/{targetCount}</span>
+                  </div>
+                  <div className="flex min-h-[46px] flex-wrap gap-1 rounded-xl p-1" style={{ background: "rgba(255,255,255,.7)", boxShadow: "inset 0 -4px 0 rgba(85,54,20,.12)" }}>
+                    {targetCards.map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={35} ring={targetColour.edge} alt={`a remembered ${targetName} card`} />)}
+                    {!targetCards.length && <span className="self-center px-1 text-[12px] font-bold" style={{ color: targetColour.ink }}>waiting for its first card</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Choose a name for this picture">
+              {classes.map((item, index) => {
+                const colour = classInk(index);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onLabel(item.id)}
+                    disabled={labelsDisabled}
+                    aria-label={`Label as ${item.label}`}
+                    className="press-bounce rounded-2xl text-[16px] font-black"
+                    style={{ minHeight: 54, padding: "12px 14px", background: colour.tint, color: colour.ink, border: `2px solid ${colour.edge}`, opacity: labelsDisabled ? 0.45 : 1 }}
+                  >{item.emoji} {item.label}</button>
+                );
+              })}
+            </div>
+            {note && <p role="status" className="m-0 rounded-xl px-3 py-2 text-center text-[14px] font-bold" style={{ color: note.startsWith("Yes!") ? "#1c7c3c" : "#9a5c08", background: note.startsWith("Yes!") ? "#eefaf0" : "#fff3dd" }}>{note}</p>}
+          </main>
+        )}
+
+        {readyToTrain && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fffdf8", border: "2px solid #eadfca", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: targetColour.ink, background: targetColour.tint, border: `1px solid ${targetColour.edge}` }}>✓ {targetCount} {targetName} cards are saved</div>
+            <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Your {targetName} shelf is ready.</h2>
+            <p className="m-0 max-w-[510px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Hatch will look through the named cards on its shelves. Then it will meet new cards.</p>
+            <div className="flex flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f5f1e8", border: "1px solid #e8dfce" }}>
+              {targetCards.map((card) => <span key={card.id} style={{ animation: "collection-card-in 260ms ease both" }}><PixelThumb pixels={card.pixels} size={46} ring={targetColour.edge} alt={`a remembered ${targetName} card`} /></span>)}
+            </div>
+            <button
+              type="button"
+              onClick={onTrain}
+              disabled={training}
+              className="press-bounce rounded-2xl text-[17px] font-black"
+              style={{ minHeight: 54, padding: "14px 28px", background: training ? "#b9aede" : "#713cc6", color: "#fff", border: "none", boxShadow: "0 5px 0 #472181", opacity: training ? 0.7 : 1 }}
+            >{training ? "TRAINING…" : "⚡ TRAIN"}</button>
+            {training && <span role="status" className="text-[14px] font-bold" style={{ color: "#6c568e" }}>{name} is saving the pictures as memories…</span>}
+          </main>
+        )}
+
+        {readyToCheck && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fffdf8", border: "2px solid #eadfca", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>🧪 fair check</span>
+            <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Time for a fair check.</h2>
+            <p className="m-0 max-w-[510px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>These cards did not sit on any shelf. They are new to {name}.</p>
+            <div className="flex max-w-[500px] flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f1f4f9", border: "1px solid #d1d8e6" }} aria-label="New cards in the test tray">
+              {trayCards.map((card) => <span key={card.id} style={{ filter: "grayscale(.8)", opacity: .78 }}><PixelThumb pixels={rasterize(card.doodle)} size={42} ring="#aebbd0" alt="a new card for Hatch to check" /></span>)}
+            </div>
+            <button type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
+          </main>
+        )}
+
+        {runningTray && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-5 text-center" style={{ background: "#fffdf8", border: "2px solid #eadfca" }}>
+            <span aria-hidden className="text-[38px]">🧪</span>
+            <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{name} is checking the new cards…</h2>
+            <p role="status" className="m-0 text-[15px] font-bold" style={{ color: "#645a72" }}>It can only compare each one with the cards saved on its shelves.</p>
+            <div className="flex flex-wrap justify-center gap-1.5">{trayCards.map((card) => <PixelThumb key={card.id} pixels={rasterize(card.doodle)} size={39} ring="#d7dbe4" alt="a card being checked" />)}</div>
+          </main>
+        )}
+
+        {hasResult && (
+          <main className="flex flex-col gap-3 rounded-3xl p-4" style={{ background: "#fffdf8", border: "2px solid #eadfca", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#36589b" }}>the result</span>
+                <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>Here is {name}’s check.</h2>
+              </div>
+              <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
+            </div>
+            <p className="m-0 text-[15px] font-bold leading-snug" style={{ color: "#645a72" }}>{right === trayCards.length ? `${name} had examples for every kind of card.` : `${name} could only compare new cards with the names on its shelves.`}</p>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {trayResults?.map((result) => {
+                const expected = classes.find((item) => item.id === result.expected);
+                const got = classes.find((item) => item.id === result.got);
+                const correct = result.expected === result.got;
+                return (
+                  <div key={result.cardId} className="flex flex-col items-center gap-1 rounded-xl p-1.5 text-center" style={{ background: correct ? "#f0fbf2" : "#fff3f1", border: `1.5px solid ${correct ? "#bfe5c5" : "#f2c6be"}` }}>
+                    <PixelThumb pixels={result.pixels} size={46} ring={correct ? "#78bd86" : "#e39689"} alt={`a ${expected?.label ?? "new"} card`} />
+                    <span className="text-[11px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : `said ${got?.emoji ?? "?"}`}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} celebrate={stars === 3 || right === trayCards.length} />}
+          </main>
+        )}
+
+        <details className="rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #e4ddcf" }}>
+          <summary className="cursor-pointer text-[14px] font-black" style={{ color: "#51445f" }}>See every shelf</summary>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {classes.map((item, index) => {
+              const colour = classInk(index);
+              const cards = examples.filter((example) => example.classId === item.id);
+              return <div key={item.id} className="rounded-xl p-2" style={{ background: colour.tint, border: `1px solid ${colour.edge}` }}>
+                <div className="flex items-center justify-between text-[12px] font-black" style={{ color: colour.ink }}><span>{item.emoji} {item.label}</span><span>{cards.length}</span></div>
+                <div className="mt-1 flex min-h-[28px] flex-wrap gap-1">{cards.length ? cards.map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase()} card`} />) : <span className="text-[11px] font-bold" style={{ color: colour.ink }}>no cards yet</span>}</div>
+              </div>;
+            })}
+          </div>
+        </details>
+      </div>
     </div>
   );
 }
