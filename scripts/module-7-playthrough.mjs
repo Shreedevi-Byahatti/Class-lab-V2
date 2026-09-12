@@ -52,6 +52,16 @@ for (const lessonId of LESSONS) {
     p.on("pageerror", (e) => errs.push(e.message.slice(0, 110)));
     const note = [];
     try {
+      // L5's evidence question has one live contract: a child must choose a
+      // WRONG card in the strongest printed match band. Keep the directions,
+      // hint, solution and teacher note in that same contract; a prior edit
+      // made the Bench accept one answer while the written lesson taught its
+      // opposite.
+      if (lessonId === "blip-l5-break-it" && task.id === "poison-it") {
+        const targetCopy = [task.instructions, task.success, task.intendedSolution, ...(task.hints ?? []), task.teacherNote].join(" ");
+        if (/least sure|lowest/i.test(targetCopy)) { fails++; note.push("L5 COPY CONTRADICTS bright-wrong gate"); }
+        if (!/wrong/i.test(targetCopy) || !/very close/i.test(targetCopy)) { fails++; note.push("L5 COPY MISSING wrong + very-close evidence"); }
+      }
       await p.goto(`http://localhost:${PORT}/preview-trainer.html?lesson=${lessonId}&step=${task.id}`,
         { waitUntil: "domcontentloaded", timeout: 60000 });
       await p.waitForTimeout(1800);
@@ -76,24 +86,24 @@ for (const lessonId of LESSONS) {
       // L3's first simple test must make the separation visible before any
       // result exists: these are cards Hatch did not get to study.
       if (lessonId === "blip-l3-train-test" && (task.id === "the-loop" || task.id === "speed-round")) {
-        const heading = p.getByRole("heading", { name: "Twelve new cards wait in the test tray." });
+        const heading = p.getByRole("heading", { name: "12 new cards wait in the test tray." });
         const explanation = p.getByText("Hatch did not see these while it learned. That makes this a fair check.", { exact: true });
         if (!(await heading.count())) { fails++; note.push("MISSING focused fresh-tray heading"); }
         if (!(await explanation.count())) { fails++; note.push("MISSING train-test explanation"); }
       }
 
       if (lessonId === "blip-l4-new-eyes" && task.id === "the-prediction") {
-        const heading = p.getByRole("heading", { name: "6 new cards from your hand wait in the test tray." });
-        const explanation = p.getByText("They are new to Hatch, and they were drawn by your hand.", { exact: true });
-        if (!(await heading.count())) { fails++; note.push("MISSING own-hand tray heading"); }
-        if (!(await explanation.count())) { fails++; note.push("MISSING own-hand tray explanation"); }
+        const heading = p.getByRole("heading", { name: "6 new cards from the starter hand wait in the test tray." });
+        const explanation = p.getByText("They are new to Hatch, and they came from the starter hand.", { exact: true });
+        if (!(await heading.count())) { fails++; note.push("MISSING starter-hand tray heading"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING starter-hand tray explanation"); }
       }
 
       if (lessonId === "blip-l5-break-it" && task.id === "poison-it") {
-        const heading = p.getByRole("heading", { name: "Find the bright wrong answer." });
-        const explanation = p.getByText("A bright answer can still be wrong. Read both the tick or cross and the word.", { exact: true });
-        if (!(await heading.count())) { fails++; note.push("MISSING bright-wrong heading"); }
-        if (!(await explanation.count())) { fails++; note.push("MISSING bright-is-not-right explanation"); }
+        const heading = p.getByRole("heading", { name: "First, train Hatch on these saved memories." });
+        const explanation = p.getByText("Training lets Hatch save the shelf cards before it checks anything new.", { exact: true });
+        if (!(await heading.count())) { fails++; note.push("MISSING train-first heading"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING train-first explanation"); }
       }
 
       // SHOT_DIR=<dir> saves evidence screenshots at the arc's key moments
@@ -116,6 +126,13 @@ for (const lessonId of LESSONS) {
           return [...document.querySelectorAll("button")].some((e) => /Run the tray|Testing…/.test(e.textContent || "") && !e.disabled);
         }, { timeout: 12000 }).catch(() => {});
         await p.waitForTimeout(450);
+        if ((lessonId === "blip-l1-hatch" && task.id === "first-train") ||
+            (lessonId === "blip-l3-train-test" && (task.id === "the-loop" || task.id === "speed-round")) ||
+            (lessonId === "blip-l4-new-eyes" && task.id === "the-prediction") ||
+            (lessonId === "blip-l5-break-it" && task.id === "poison-it")) {
+          const focusMoved = await p.evaluate(() => /Run the tray/.test(document.activeElement?.textContent || ""));
+          if (!focusMoved) { fails++; note.push("FOCUS LOST after TRAIN"); }
+        }
       };
       const tray = async () => { const b = p.getByText(/Run the tray →/).first(); if (await b.count()) { await b.click({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(430 * 14 + 900); } };
       const feedAll = async () => { let n = 0;

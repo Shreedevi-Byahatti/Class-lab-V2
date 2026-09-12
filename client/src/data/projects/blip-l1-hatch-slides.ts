@@ -3,10 +3,9 @@
  * Mirrors the ROBO_SLIDES / PROB_SLIDES shape so the shared overlay renders it.
  *
  * This deck carries a job no other lesson's deck has: it is the FIRST AI in
- * the whole 150-class programme. The child arrives after sixty-five classes of
- * telling computers exactly what to do — if/else, variables, a debugger, then
- * JavaScript and Python typed by hand — and the one thing this deck has to land
- * is that the machine in the crate CANNOT BE TOLD. So the turn is deliberately
+ * the programme. It never assumes children have already coded. The one thing
+ * this deck has to land is that the machine in the crate cannot be told what
+ * every shape looks like; it has to be shown labelled examples. So the turn is deliberately
  * withheld until slide 3: crate, then a thing that knows nothing, and only then
  * the reveal that there is nowhere to type a rule.
  *
@@ -42,17 +41,17 @@ export const BLIP_L1_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/blip/cards-table.jpg",
-    caption: "There is nowhere to type a rule.",
-    sub: "You have never met a machine like this.",
-    narration: "You have coded for sixty five classes. Every time, you told the computer what to do. This one has no place to put your rule. It only has a slot for cards.",
+    caption: "There is nowhere to type what a star must look like.",
+    sub: "Hatch learns from labelled cards.",
+    narration: "Some computer programs follow rules people type. Hatch has no place to type every possible star shape. It has labelled cards to save as memories.",
     emoji: "🃏",
     bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
     cta: "So how do I teach it? →",
   },
   {
     image: "/tiny/blip/blip-first-light.jpg",
-    caption: "You show it. It works the rest out.",
-    narration: "Show it enough stars and enough hearts, and it makes up its own way to tell them apart. You will never get to read that rule. You can only test it.",
+    caption: "You show it labelled cards. It compares later.",
+    narration: "Show Hatch stars and hearts with their names. It saves those pictures as memories. For this tiny AI, the closest memory helps it choose a name for a new card. You can test what happens.",
     emoji: "✨",
     bg: "linear-gradient(180deg, #171225 0%, #4b3a1d 55%, #b98a2e 110%)",
     cta: "Next →",
@@ -70,7 +69,7 @@ export const BLIP_L1_SLIDES: RoboSlide[] = [
 /** The four outcomes, in the same words the lesson's report card uses. */
 export const BLIP_L1_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🃏", label: "Teach a machine by showing it examples" },
-  { icon: "📊", label: "Read how sure it is, not just what it said" },
+  { icon: "📊", label: "Read its closest-memory match, not just what it said" },
   { icon: "🔍", label: "Find the example that caused a wrong answer" },
   { icon: "🧹", label: "Fix a machine by fixing what you fed it" },
 ];

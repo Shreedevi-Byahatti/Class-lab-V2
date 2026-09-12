@@ -93,8 +93,9 @@ export type TrainerConfig = {
   mission?: "collect" | "test" | "new-eyes";
   /** The one class this collecting turn is building. Required by `collect`. */
   collectionClass?: string;
-  /** Which group drew this new-eyes test tray. Required by `new-eyes`. */
-  testSource?: "mine" | "crew";
+  /** Which group supplied this new-eyes test tray. Required by `new-eyes`.
+   * `starter` is an authored sample hand, not a claim that the child drew it. */
+  testSource?: "mine" | "crew" | "starter";
   classes: TrainerClass[];
   /** pack whose cards sit in the crate strip for the child to feed in */
   crate?: string;
@@ -182,6 +183,18 @@ export function PixelThumb({ pixels, size = 44, ring, alt }: { pixels: Float32Ar
       style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 8, border: `2px solid ${ring ?? "#e6e0f4"}`, background: "#fff" }}
     />
   );
+}
+
+/** When TRAIN replaces itself with the next move, keep keyboard learners on
+ * that move instead of dropping focus onto the page body. */
+function useFocusWhenReady(ready: boolean) {
+  const nextActionRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const frame = requestAnimationFrame(() => nextActionRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
+  return nextActionRef;
 }
 
 /** The Blip: a friendly bot head whose projector eyes show what it thinks.
@@ -838,7 +851,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const starMisses: string[] = [];
   if (s3?.trayMin && (trayBest ?? 0) < s3.trayMin) starMisses.push(`get ${s3.trayMin} of ${tray?.cards.length ?? 6} right`);
   if (s3?.roundMin && beltScore < s3.roundMin) starMisses.push(`catch all ${s3.roundMin} of ${beltCards.length} on the shift`);
-  if (s3?.wallFirstTry && wallMisses > 0) starMisses.push("find the least-sure card first try");
+  if (s3?.wallFirstTry && wallMisses > 0) {
+    starMisses.push(gates.readWallWrong
+      ? "find a bright wrong answer first try"
+      : "find the least-sure card first try");
+  }
   if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push(`take out ONLY the ${plantedNoun}`);
   if (s3?.keepScore && beforeScore !== null && afterScore !== null && afterScore < beforeScore) starMisses.push("keep the score up with your own cards");
   const stars = !allOk ? 0 : starMisses.length === 0 ? 3 : 2;
@@ -865,7 +882,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const name = HATCH_NAME;
 
   /* Lesson 5 begins by making an unsettling but essential distinction: a
-   * model can sound confident and still be wrong. Keep the poisoned shelves,
+   * model can find a strong match and still be wrong. Keep the poisoned shelves,
    * the real new-card tray, and the exact bright-wrong gate—only remove the
    * dashboard clutter that hides the evidence a child has to compare. */
   const focusedPoisonCheck = config.seedPack === "blip-l5-poisoned"
@@ -2165,6 +2182,7 @@ function FirstTrainingBench({
   const memoriesFor = (classId: string) => examples.filter((example) => example.classId === classId);
   const readyToTrain = classes.every((item) => memoriesFor(item.id).length >= targetCount) && (!trained || dirty);
   const readyToCheck = trained && !dirty && !runningTray && !trayResults;
+  const nextActionRef = useFocusWhenReady(readyToCheck);
   const hasResult = !!trayResults?.length && !runningTray;
   const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
   const rememberedTotal = classes.reduce((total, item) => total + Math.min(memoriesFor(item.id).length, targetCount), 0);
@@ -2232,7 +2250,7 @@ function FirstTrainingBench({
           <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #dfd6ee", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
             <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#1c7c3c", background: "#eefaf0", border: "1px solid #c7e9cf" }}>✓ six memories are ready</span>
             <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Now Hatch can study the pattern.</h2>
-            <p className="m-0 max-w-[530px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Training means Hatch looks through these six memories and makes a rule it can use on a new picture.</p>
+            <p className="m-0 max-w-[530px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Training saves these labelled memories. For this tiny Hatch, the closest memory helps it choose a name for a new picture.</p>
             <div className="flex flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f5f0fd", border: "1px solid #e2d7f2" }}>
               {examples.map((memory) => <PixelThumb key={memory.id} pixels={memory.pixels} size={44} ring="#cdb8eb" alt="a memory Hatch will study" />)}
             </div>
@@ -2247,7 +2265,8 @@ function FirstTrainingBench({
             <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Let’s see what Hatch remembers.</h2>
             <p className="m-0 max-w-[530px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>These cards were not used for training. Hatch must use its six memories to name them.</p>
             <div className="flex flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f0f4f9", border: "1px solid #c8d2e2" }}>{trayCards.map((card) => <PixelThumb key={card.id} pixels={rasterize(card.doodle)} size={42} ring="#aebbd0" alt="a new picture for Hatch to name" />)}</div>
-            <button type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
+            <span role="status" className="sr-only">{name} is trained. Run the tray now.</span>
+            <button ref={nextActionRef} type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
           </main>
         )}
 
@@ -2340,6 +2359,8 @@ function PoisonCheckBench({
 }) {
   const trainNeeded = !trained || dirty;
   const hasResult = !!trayResults?.length && !runningTray;
+  const readyToCheck = !trainNeeded && !hasResult && !runningTray;
+  const nextActionRef = useFocusWhenReady(readyToCheck);
   const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
 
   return (
@@ -2358,8 +2379,8 @@ function PoisonCheckBench({
           <main className="flex flex-col gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #e7dbc2", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
             <div>
               <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>check the evidence</span>
-              <h2 className="m-2 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>{trainNeeded ? "Find the bright wrong answer." : "Test the poisoned memories."}</h2>
-              <p className="m-0 text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>{trainNeeded ? "A bright answer can still be wrong. Read both the tick or cross and the word." : `These cards are new to ${name}. The shelves are the only evidence it may use.`}</p>
+              <h2 className="m-2 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>{trainNeeded ? `First, train ${name} on these saved memories.` : `Now check ${trayCards.length} new cards.`}</h2>
+              <p className="m-0 text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>{trainNeeded ? `Training lets ${name} save the shelf cards before it checks anything new.` : `These cards are new to ${name}. The shelves are the only evidence it may use.`}</p>
             </div>
 
             <div className="grid gap-2 text-left sm:grid-cols-2">
@@ -2388,7 +2409,7 @@ function PoisonCheckBench({
             ) : trainNeeded ? (
               <button type="button" onClick={onTrain} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#8a651f", color: "#fff", border: "none", boxShadow: "0 5px 0 #5c4314" }}>⚡ TRAIN</button>
             ) : (
-              <button type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
+              <><span role="status" className="sr-only">{name} is trained. Run the tray now.</span><button ref={nextActionRef} type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button></>
             )}
           </main>
         )}
@@ -2397,7 +2418,7 @@ function PoisonCheckBench({
           <main className="flex flex-col items-center gap-3 rounded-3xl p-5 text-center" style={{ background: "#fff", border: "2px solid #e7dbc2" }}>
             <span aria-hidden className="text-[38px]">🔎</span>
             <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{name} is making its calls…</h2>
-            <p role="status" className="m-0 text-[15px] font-bold" style={{ color: "#645a72" }}>A bright match word only means a card looks like one memory. It does not prove the answer is right.</p>
+            <p role="status" className="m-0 text-[15px] font-bold" style={{ color: "#645a72" }}>A strong match word only means a card looks like one memory. It does not prove the answer is right.</p>
           </main>
         )}
 
@@ -2406,8 +2427,8 @@ function PoisonCheckBench({
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#8a651f" }}>evidence, not a guess</span>
-                <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{wallSolved ? "You caught the bright wrong answer." : "Which bright answer is wrong?"}</h2>
-                <p className="m-0 text-[14px] font-bold leading-snug" style={{ color: "#645a72" }}>First find a ✗. Then compare only the words under the ✗ cards.</p>
+                <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{wallSolved ? "You caught a strong wrong answer." : "Which wrong card has the strongest match word?"}</h2>
+                <p className="m-0 text-[14px] font-bold leading-snug" style={{ color: "#645a72" }}>First find a ✗. Then find one ✗ card whose word says <strong>very close</strong>.</p>
               </div>
               <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
             </div>
@@ -2419,9 +2440,9 @@ function PoisonCheckBench({
                 const picked = pickedId === result.cardId;
                 const tile = <div className="flex h-full flex-col items-center gap-1 rounded-xl p-1.5 text-center" style={{ background: correct ? "#f0fbf2" : "#fff3f1", border: `1.5px solid ${picked ? "#8839ef" : correct ? "#bfe5c5" : "#f2c6be"}`, boxShadow: picked ? "0 0 0 2px rgba(136,57,239,.25)" : "none" }}>
                   <PixelThumb pixels={result.pixels} size={43} ring={correct ? "#78bd86" : "#e39689"} alt={`a ${expected?.label ?? "new"} card`} />
-                  <span className="text-[11px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : "✗ wrong"}</span>
-                  <span className="rounded-full px-1.5 py-0.5 text-[10.5px] font-black" style={{ color: "#51445f", background: "#f4f0fb" }}>{matchWord(result.confidence)}</span>
-                  <span className="text-[10px] font-bold" style={{ color: "#6f688c" }}>{name} said {got?.emoji ?? "?"}</span>
+                  <span className="text-[12px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : "✗ wrong"}</span>
+                  <span className="rounded-full px-1.5 py-0.5 text-[12.5px] font-black" style={{ color: "#51445f", background: "#f4f0fb" }}>{matchWord(result.confidence)}</span>
+                  <span className="text-[11px] font-bold" style={{ color: "#6f688c" }}>{name} said {got?.emoji ?? "?"}</span>
                 </div>;
                 return wallSolved ? <div key={result.cardId}>{tile}</div> : (
                   <button
@@ -2435,7 +2456,8 @@ function PoisonCheckBench({
                 );
               })}
             </div>
-            {!wallSolved && <div className="rounded-xl px-3 py-2 text-[14px] font-bold leading-snug" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>👆 A bright answer can still be wrong. Read both the tick or cross and the word.{wallNote && <span className="block mt-1" style={{ color: "#b45309" }}>{wallNote}</span>}</div>}
+            <div className="rounded-xl px-3 py-2 text-[13px] font-bold leading-snug" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>Match words: <strong>very close</strong> = strongest match · <strong>close</strong> = less strong · <strong>not close</strong> = weakest match.</div>
+            {!wallSolved && <div className="rounded-xl px-3 py-2 text-[14px] font-bold leading-snug" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>👆 A strong match can still be wrong. Read both the tick or cross and the word.{wallNote && <span className="block mt-1" style={{ color: "#b45309" }}>{wallNote}</span>}</div>}
             {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} celebrate={stars === 3} />}
           </main>
         )}
@@ -2478,7 +2500,7 @@ function FreshTrayBench({
   name: string;
   classes: TrainerClass[];
   examples: Example[];
-  testSource?: "mine" | "crew";
+  testSource?: "mine" | "crew" | "starter";
   trained: boolean;
   dirty: boolean;
   training: boolean;
@@ -2495,13 +2517,27 @@ function FreshTrayBench({
 }) {
   const trainNeeded = !trained || dirty;
   const hasResult = !!trayResults?.length && !runningTray;
+  const readyToCheck = !trainNeeded && !hasResult && !runningTray;
+  const nextActionRef = useFocusWhenReady(readyToCheck);
   const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
-  const sourcePhrase = testSource === "mine" ? "your hand" : "three crew hands";
+  const sourcePhrase = testSource === "mine"
+    ? "your hand"
+    : testSource === "starter"
+      ? "the starter hand"
+      : "three crew hands";
+  const sourceLabel = testSource === "mine"
+    ? "Your hand"
+    : testSource === "starter"
+      ? "Starter hand"
+      : "Crew hands";
+  const sourceOrigin = testSource === "starter"
+    ? "came from the starter hand"
+    : `were drawn by ${sourcePhrase}`;
   const freshHeading = testSource
     ? `${trayCards.length} new cards from ${sourcePhrase} wait in the test tray.`
     : `${trayCards.length} new cards wait in the test tray.`;
   const freshExplanation = testSource
-    ? `They are new to ${name}, and they were drawn by ${sourcePhrase}.`
+    ? `They are new to ${name}, and they ${sourceOrigin}.`
     : `${name} did not see these while it learned. That makes this a fair check.`;
   const missesByKind = classes.flatMap((item) => {
     const missed = trayResults?.filter((result) => result.expected === item.id && result.got !== result.expected).length ?? 0;
@@ -2516,7 +2552,7 @@ function FreshTrayBench({
           <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#e9f1ff", fontSize: 24 }}>🧪</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#49699a" }}>Hatch’s fair-check station</span>
-            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `Test Log · ${right}/${trayCards.length}` : testSource ? `${testSource === "mine" ? "Your hand" : "Crew hands"} check` : "Train first. Test second."}</span>
+            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `Test Log · ${right}/${trayCards.length}` : testSource ? `${sourceLabel} check` : "Train first. Test second."}</span>
           </span>
           <span className="rounded-full px-2.5 py-1 text-[12px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>{trayCards.length} new cards</span>
         </header>
@@ -2543,7 +2579,7 @@ function FreshTrayBench({
               </section>
               <section className="rounded-2xl p-2.5" style={{ background: "#f0f4f9", border: "1.5px solid #c8d2e2" }} aria-label="Cards Hatch may not study">
                 <div className="mb-1 flex items-center gap-1.5 text-[13px] font-black" style={{ color: "#36589b" }}><span aria-hidden>🔒</span> Hatch may not study these</div>
-                {testSource && <div className="mb-1 text-[11px] font-bold" style={{ color: "#5873a1" }}>drawn by {sourcePhrase}</div>}
+                {testSource && <div className="mb-1 text-[11px] font-bold" style={{ color: "#5873a1" }}>{testSource === "starter" ? "from the starter hand" : `drawn by ${sourcePhrase}`}</div>}
                 <div className="flex flex-wrap gap-1.5">
                   {trayCards.map((card) => <span key={card.id} style={{ opacity: 0.72, filter: "grayscale(.85)" }}><PixelThumb pixels={rasterize(card.doodle)} size={34} ring="#aebbd0" alt="a sealed new card" /></span>)}
                 </div>
@@ -2555,7 +2591,7 @@ function FreshTrayBench({
             ) : trainNeeded ? (
               <button type="button" onClick={onTrain} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#713cc6", color: "#fff", border: "none", boxShadow: "0 5px 0 #472181" }}>⚡ TRAIN</button>
             ) : (
-              <button type="button" onClick={onRunTray} disabled={runningTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70", opacity: runningTray ? 0.65 : 1 }}>{runningTray ? "CHECKING…" : "Run the tray →"}</button>
+              <><span role="status" className="sr-only">{name} is trained. Run the tray now.</span><button ref={nextActionRef} type="button" onClick={onRunTray} disabled={runningTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70", opacity: runningTray ? 0.65 : 1 }}>{runningTray ? "CHECKING…" : "Run the tray →"}</button></>
             )}
           </main>
         )}
@@ -2566,13 +2602,13 @@ function FreshTrayBench({
               <div className="flex flex-col gap-1">
                 <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#36589b" }}>test log</span>
                 <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>The first honest number.</h2>
-                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>{testSource ? `Fresh cards from ${sourcePhrase}. A measured answer out.` : "New cards in. A measured answer out."}</p>
+                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>{testSource ? `Fresh cards from ${sourcePhrase}. A measured answer out.` : `${trayCards.length - right} card${trayCards.length - right === 1 ? "" : "s"} missed. Save the number; find the kind next.`}</p>
               </div>
               <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
             </div>
-            {!!missesByKind.length && (
+            {!!testSource && !!missesByKind.length && (
               <p className="m-0 rounded-xl px-3 py-2 text-[14px] font-bold leading-snug" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>
-                Look at the shelves: {missesByKind.map(({ item, missed, remembered }) => `${missed} ${item.label.toLowerCase()} card${missed === 1 ? "" : "s"} missed, and it had only ${remembered} ${item.label.toLowerCase().replace(/s$/, "")} card${remembered === 1 ? "" : "s"} to compare`).join(" · ")}.
+                Look at the shelves: {missesByKind.map(({ item, missed, remembered }) => `${missed} ${item.label.toLowerCase().replace(/s$/, "")} card${missed === 1 ? "" : "s"} missed, and it had only ${remembered} ${item.label.toLowerCase().replace(/s$/, "")} card${remembered === 1 ? "" : "s"} to compare`).join(" · ")}.
               </p>
             )}
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -2582,7 +2618,7 @@ function FreshTrayBench({
                 const correct = result.got === result.expected;
                 return <div key={result.cardId} className="flex flex-col items-center gap-1 rounded-xl p-1.5 text-center" style={{ background: correct ? "#f0fbf2" : "#fff3f1", border: `1.5px solid ${correct ? "#bfe5c5" : "#f2c6be"}` }}>
                   <PixelThumb pixels={result.pixels} size={43} ring={correct ? "#78bd86" : "#e39689"} alt={`a ${expected?.label ?? "new"} card`} />
-                  <span className="text-[10.5px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : `said ${got?.emoji ?? "?"}`}</span>
+                  <span className="text-[12px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : testSource ? `${expected?.emoji ?? "?"} → ${got?.emoji ?? "?"}` : "✗ missed"}</span>
                 </div>;
               })}
             </div>

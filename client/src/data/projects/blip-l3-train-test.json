@@ -7,6 +7,8 @@
   "estimatedMinutes": 45,
   "stage": "trainer",
   "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
   "status": "teacher-preview",
   "thumbnail": "/tiny/blip/blip-first-light.jpg",
   "outcomes": {
@@ -825,9 +827,9 @@
                 "feedback": "Right out of total."
               },
               {
-                "label": "How sure the machine feels",
-                "feedback": "That is a different thing, and it lies sometimes.",
-                "misconception": "confuses confidence with correctness"
+                "label": "How closely the card matched a memory",
+                "feedback": "That is a different clue, and a close match can still be wrong.",
+                "misconception": "confuses match strength with correctness"
               },
               {
                 "label": "How many examples you fed it",
@@ -934,9 +936,9 @@
                 "feedback": "Same as your tray. Cards it never learned from, scored."
               },
               {
-                "label": "It said it was sure",
-                "feedback": "Sure is not the same as right. Only a test shows right.",
-                "misconception": "trusts confidence as proof"
+                "label": "It found a close match",
+                "feedback": "A close match is not the same as right. Only a test shows right.",
+                "misconception": "trusts match strength as proof"
               },
               {
                 "label": "It was trained on lots of faces",

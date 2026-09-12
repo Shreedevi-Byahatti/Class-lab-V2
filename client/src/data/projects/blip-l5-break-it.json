@@ -7,6 +7,8 @@
   "estimatedMinutes": 45,
   "stage": "trainer",
   "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
   "status": "teacher-preview",
   "thumbnail": "/tiny/blip/blip-asleep.jpg",
   "outcomes": {
@@ -62,11 +64,11 @@
           {
             "type": "concept",
             "caption": "It has no idea anything is **wrong**.",
-            "say": "Here is the horrible part. Hatch does not know. It will sort all day, confidently, getting things wrong, and never once tell you something is off.",
-            "teacherNote": "The idea here: Hatch can be confident and wrong at the same time. Lesson 7 is built entirely on this.",
+            "say": "Here is the hard part. Hatch does not know. It will keep choosing a bucket, even when it is getting things wrong, and it will not tell you something is off.",
+            "teacherNote": "The idea here: Hatch can find a strong match and still be wrong. Lesson 5 is built entirely on this.",
             "explainer": {
               "term": "It will not warn you 🤐",
-              "text": "Hatch has no idea anything is wrong. It will sort all day, confidently, getting it wrong.",
+              "text": "Hatch has no idea anything is wrong. It will keep choosing a bucket, even when the answer is wrong.",
               "points": [
                 "There is no alarm, no warning light, no refusing to answer.",
                 "Checking is your job. It always will be."
@@ -132,15 +134,15 @@
         "bad-labels-bad-rules",
         "errors-match-the-cause"
       ],
-      "instructions": "Run the tray on the poisoned model. Then find the miss that reads BRIGHT: close is not the same as right.",
-      "success": "You ran the poisoned crates and found the card Hatch was least sure about.",
-      "intendedSolution": "Pull TRAIN, run the tray, read that every robot comes out as a rocket, then tap the tray card whose word is lowest.",
+      "instructions": "Run the tray on the poisoned model. Then find one WRONG answer with the strongest match word: very close is not the same as right.",
+      "success": "You ran the poisoned crates and found one wrong card that says very close.",
+      "intendedSolution": "Pull TRAIN, run the tray, notice that robots come out as rockets, then tap any wrong tray card whose word says very close.",
       "commonError": "Reading only the score and not which kind went where.",
       "hints": [
         "Look at every tray card, not just the number. All three mistakes are the same shape.",
-        "Under each card is a word, not a number. Find the lowest word, and do not be surprised: it is one Hatch got RIGHT."
+        "Under each card is a word, not a number. First find a red cross. Then choose a crossed card whose word says very close."
       ],
-      "teacherNote": "The errors are not random, and that is the whole point: three robots are filed as rockets, and every robot on the tray comes out as a rocket. Nothing else changes. The wall question is a separate job and it tricks many children, because the least-sure card is one Hatch got RIGHT. Send them to the word under each card, never to the crosses.",
+      "teacherNote": "The errors are not random, and that is the whole point: three robots are filed as rockets, and every robot on the tray comes out as a rocket. Nothing else changes. The wall question needs two clues: first a red cross, then the strongest printed match word, very close. A strong match can still be wrong, so children need both clues.",
       "teacherKey": {
         "teaches": "Wrong labels teach wrong rules, and the mistakes match the poison."
       },
@@ -482,7 +484,7 @@
           },
           {
             "type": "question",
-            "caption": "Hatch is confidently **wrong**. What does it tell you?",
+            "caption": "Hatch has a strong match and is **wrong**. What does it tell you?",
             "say": "What does it tell you?",
             "concept": "garbage-in-garbage-out",
             "level": "reason",
@@ -500,11 +502,11 @@
               },
               {
                 "label": "It refuses to answer",
-                "feedback": "It always answers. Always.",
+                "feedback": "This Hatch always chooses a bucket. Other AI tools can be designed to ask for help too.",
                 "misconception": "expects an abstain option that does not exist"
               }
             ],
-            "reveal": "It never warns you. Checking is your job, and it always will be.",
+            "reveal": "This Hatch does not warn you. Checking its answers is your job.",
             "teacherNote": "Make this idea stick now. Lesson 7 builds on it completely."
           }
         ]
@@ -574,7 +576,7 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "**The worst ones almost belong.** A miss can read very close and still be wrong. Bright is not the same as right.",
+            "caption": "**The worst ones almost belong.** A miss can read very close and still be wrong. A strong match is not the same as right.",
             "say": "Obvious junk is easy. The dangerous cards are the ones that nearly fit, because nobody notices them and they quietly bend the line between two kinds.",
             "teacherNote": "This is exactly why Lesson 8's confusion grid exists. Tell the class that it is coming.",
             "explainer": {

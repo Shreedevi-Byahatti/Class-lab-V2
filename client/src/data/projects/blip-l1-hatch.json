@@ -7,11 +7,13 @@
   "estimatedMinutes": 45,
   "stage": "trainer",
   "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
   "status": "teacher-preview",
   "outcomes": {
     "skills": [
       "Train a real classifier from example cards",
-      "Read a confidence bar",
+      "Read a match-strength bar",
       "Test a model and read a score",
       "Trace a mistake back to a junk example"
     ],
@@ -58,15 +60,15 @@
           },
           {
             "type": "concept",
-            "caption": "Every AI you have ever used **started like this**.",
-            "say": "Every AI you have ever used started exactly like this: knowing nothing, then shown examples. The chatbot, the photo app that finds faces, the feed that picks your next video. Hatch is the small one, so you can watch it happen.",
-            "teacherNote": "Name the three machines they use and stop there. This is the module's promise: Hatch is the same kind of machine as the AI on their tablet, small enough to see inside.",
+            "caption": "Many AI tools learn from **examples**.",
+            "say": "Many AI tools learn patterns from examples: photo apps, video feeds and chatbots. Hatch is a tiny kind of AI, small enough to inspect. Bigger AI tools are built in more complicated ways.",
+            "teacherNote": "Name familiar tools and stop there. Hatch is a deliberately small, inspectable example of one way an AI can learn from examples; do not claim it works exactly like a chatbot.",
             "explainer": {
-              "term": "Every AI started like this 📱",
-              "text": "Knowing nothing. Then shown examples. That is how the chatbot, the photo app and the video feed were made.",
+              "term": "Examples can teach patterns 📱",
+              "text": "Many AI tools learn from examples. Hatch is a small one you can inspect.",
               "points": [
-                "Nobody typed their rules either.",
-                "Hatch is the small one, so you can watch it happen."
+                "Hatch saves labelled memories.",
+                "Bigger AI tools are built differently."
               ],
               "diagram": "blip-same-machine"
             }
@@ -104,7 +106,7 @@
             "type": "unplugged",
             "say": "One of you is the Trainer. One of you is Hatch. The Trainer sorts cards by a secret rule, in silence. Hatch never hears the rule. It only sees the piles.",
             "teacherNote": "Trainer is the job name for this whole module, and the class hears it here for the first time. Say it out loud. Keep the silence rule: if the Trainer explains the rule in words, the game teaches the opposite lesson.",
-            "caption": "One of you **is** Hatch. No talking.",
+            "caption": "One of you **is** Hatch. Keep the rule secret.",
             "image": "/tiny/blip/cards-table.jpg",
             "imageDescription": "Two children at a classroom table sorting hand-drawn picture cards into two neat piles, mid-game, no speaking. Mood: a game that teaches without words."
           },
@@ -121,11 +123,11 @@
               "text": "You worked out the rule. Nobody ever said it.",
               "points": [
                 "Showing beats telling.",
-                "The Hatch in your crate learns the same way you just did."
+                "Tiny Hatch saves labelled cards as memories."
               ],
               "diagram": "blip-training"
             },
-            "say": "Hatch learned a rule and nobody said the rule. Showing beats telling. Your own Hatch learns the same way.",
+            "say": "The game showed why examples matter. Tiny Hatch saves the labelled cards as memories, then compares a new picture with them.",
             "teacherNote": "Ask: could Hatch learn from ONE card? Most children say no. Remember their answer. It comes back on the bench in a later step."
           }
         ]
@@ -156,7 +158,7 @@
         "The crate sits under the buckets on the left. Tap a card to feed it.",
         "The TRAIN lever only works after every bucket has enough cards."
       ],
-      "teacherNote": "The moment the bars light up is the key moment. Point at the wall and say: nobody typed a rule, Hatch MADE one from the six cards.",
+      "teacherNote": "The moment the bars light up is the key moment. Point at the wall and say: nobody typed what a star looks like. Hatch saved six labelled memories and now compares a new card with them.",
       "teacherKey": {
         "teaches": "Hatch learns the rule from examples, nobody types the rule in."
       },
@@ -189,8 +191,8 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Look all over Hatch. There is nowhere to type a rule. Every program you have written so far, in blocks, in JavaScript, in Python, does exactly what you typed. This does not. It has no rule slot at all. It can only be shown.",
-            "teacherNote": "Remind them of what they already know: sixty-five classes of telling a computer exactly what to do, by hand. That is what makes this moment strange. Ask how they would write a rule for what a star looks like. Let them try out loud. They will not manage it, and that is the point.",
+            "say": "Look all over Hatch. There is nowhere to type what a star must look like. Some computer programs follow rules people type. Hatch learns from labelled pictures instead.",
+            "teacherNote": "Do not assume prior coding classes. Show the contrast: a typed rule tells a computer exactly what to do; a labelled picture gives Hatch one memory to compare later. Ask how they would write every possible star shape as a rule.",
             "scene": "blip-no-slot",
             "caption": "Nowhere to type a rule. Only **show** it."
           },
@@ -204,20 +206,20 @@
             "type": "concept",
             "explainer": {
               "term": "That has a name: TRAINING 🏋️",
-              "text": "You gave it examples. It made its own way of deciding.",
+              "text": "You gave it labelled memories. It compares a new picture with them.",
               "points": [
                 "Every card you feed it becomes one of its memories.",
-                "You never typed the rule, and you cannot read it either."
+                "You did not type what a star or heart must look like."
               ],
               "diagram": "blip-training"
             },
-            "say": "What you just did has a name. Training. You gave it examples and it made its own way of deciding. Every card you feed it becomes one of its memories. You never typed the rule, and you cannot read it either.",
-            "teacherNote": "Training is the first new word of the module. It makes sense because of the coding they have done before. There, you typed rules. Here, you choose examples and the rule appears on its own."
+            "say": "What you just did has a name: training. You gave Hatch labelled pictures. Every card you feed it becomes a memory it can compare with a new picture. You did not type what a star or heart must look like.",
+            "teacherNote": "Training is the first new word of the module. Define it from the screen: choosing labelled examples for Hatch to remember and compare. No prior coding knowledge is needed."
           },
           {
             "type": "demo",
             "say": "The real bench is waiting. Feed three stars and three hearts from the crate, pull the train lever, then run the test tray and watch the wall.",
-            "teacherNote": "Let them work on their own. With only 3 cards per bucket, the tray may miss one card. That is fine. The next step explains why.",
+            "teacherNote": "Let them work on their own. This first six-card check is deliberately clean. The next Bench makes one-card training fail so children can compare the two experiments.",
             "image": "/tiny/blip/blip-first-light.jpg",
             "imageDescription": "The robot's eyes lighting for the first time, warm gold spilling onto a child's hands holding a small picture card. Mood: the first spark of learning.",
             "caption": "**Your turn!** Feed 3 stars and 3 hearts."
@@ -353,7 +355,7 @@
       ],
       "teacherNote": "This step teaches the words: guess, bar, how close, score. Ask kids to say the guess out loud before each card lands. All six cards come back right here, so the least sure card is not a mistake. It is the card that does not look much like anything in the buckets.",
       "teacherKey": {
-        "teaches": "The wall shows the guess and how sure it is, the score counts right answers."
+        "teaches": "The wall shows the guess and closest-memory match; the score counts right answers."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -411,7 +413,7 @@
               "diagram": "blip-bar-meaning"
             },
             "say": "A bar is not a mood. It is how close the closest card it remembers is. A card that looks just like one it knows gets a long bar. A wobbly one, where nothing it remembers is close, gets a short bar.",
-            "teacherNote": "This is the main idea of the step. Sure is not the same as right: Hatch can be very sure and still wrong. Lesson 7 is a whole lesson about this."
+            "teacherNote": "This is the main idea of the step. A strong closest-memory match is not the same as right: Hatch can find a very similar memory and still be wrong. Lesson 5 returns to this."
           },
           {
             "type": "concept",
@@ -987,14 +989,14 @@
               ],
               "diagram": "blip-rules-vs-examples"
             },
-            "say": "Everyone says A I. Almost nobody says what it means. Here is one honest answer: a machine that learns its rule from examples, instead of being told it. Today you typed no rules. You chose cards.",
-            "teacherNote": "This is the first time AI is named in the whole programme. It makes sense to them because they have spent sixty-five classes writing rules by hand. Ask what is still the same: it is a computer, it does what its instructions say. What changed is where the instructions came from."
+            "say": "Everyone says A I. Here is one honest answer: a machine that learns patterns from examples instead of being told every rule. Today you chose labelled cards; you did not type what a star must look like.",
+            "teacherNote": "This is the first time AI is named in the programme. Do not assume prior coding classes. Contrast a typed rule with the labelled cards on screen, and ask what changed: where Hatch gets its examples."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "You have met this before 📱",
-              "text": "The chatbot you ask questions was trained the same way.",
+              "text": "Chatbots are much bigger and built differently, but many AI tools learn from examples.",
               "points": [
                 "Nobody typed a rule for what a good answer is.",
                 "Somebody showed it a LOT of examples.",
@@ -1002,8 +1004,8 @@
               ],
               "diagram": "blip-same-machine"
             },
-            "say": "You have met this before. The chatbot you ask questions was trained the same way. Nobody typed a rule for what a good answer looks like. Somebody showed it a huge pile of examples.",
-            "teacherNote": "Ask what else might be trained instead of programmed. Expect voice assistants and video suggestions. Both are trained, and both learn from examples somebody chose."
+            "say": "You have met bigger AI tools before. Chatbots are built very differently from Hatch, but many AI tools learn patterns from examples. Hatch is small enough for us to inspect its memories.",
+            "teacherNote": "Ask what else might learn from examples. Voice assistants and video suggestions are useful examples, but do not claim they work exactly like Hatch."
           },
           {
             "type": "recap",

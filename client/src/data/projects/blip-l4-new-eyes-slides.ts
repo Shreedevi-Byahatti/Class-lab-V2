@@ -2,9 +2,9 @@
  * Onboarding storyboard for "The New-Eyes Test" (blip-l4-new-eyes), Module 7
  * lesson 4. Same shape as blip-l1-hatch-slides.ts.
  *
- * The one idea: every card Hatch was ever tested on came out of the child's own
- * crate. Today it meets drawings by people who draw nothing like them, and the
- * child finds out whether it learned rockets or memorised their hand. Art: the
+ * The one idea: every early check used an authored starter set. Today Hatch
+ * meets drawings in more styles, and the child finds out whether it learned
+ * rockets or memorised those examples. Art: the
  * lesson's own fal stills, plus the lit-eye still from lesson one.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
@@ -21,9 +21,9 @@ export const BLIP_L4_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/blip/eye-lit.jpg",
-    caption: "Hatch has only ever seen your hand.",
-    sub: "Your rockets. Your robots. Your donuts.",
-    narration: "Every card it was ever tested on came out of your crate. Make your call: how many of the twelve will it get right?",
+    caption: "Hatch has only seen one starter set.",
+    sub: "Starter rockets. Starter robots. Starter donuts.",
+    narration: "Every early check used cards close to the starter set. Make your call: how many of the twelve crew cards will it get right?",
     emoji: "✋",
     bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",
     cta: "Make my call →",
@@ -31,8 +31,8 @@ export const BLIP_L4_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/blip/l4-crew-ready.jpg",
     caption: "Remembering is not learning.",
-    sub: "Strangers' drawings are the real test.",
-    narration: "A Hatch that gets every one of your cards right may only have memorised your hand. Cards drawn by other people show what it really learned.",
+    sub: "More drawing styles make a tougher check.",
+    narration: "A Hatch that gets every starter card right may only have memorised those examples. Crew cards show whether it can handle more ways of drawing the same things.",
     emoji: "🧠",
     bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
     cta: "Next →",
@@ -49,8 +49,8 @@ export const BLIP_L4_SLIDES: RoboSlide[] = [
 
 /** The four outcomes, in the lesson's own words. */
 export const BLIP_L4_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔮", label: "Predict its score on strangers' drawings" },
+  { icon: "🔮", label: "Predict its score on new drawing styles" },
   { icon: "🧠", label: "Tell a memoriser from a learner" },
   { icon: "🎨", label: "Fix it with variety, not more of the same" },
-  { icon: "❓", label: "Ask: tested on what, drawn by who?" },
+  { icon: "❓", label: "Ask: tested on what examples and styles?" },
 ];

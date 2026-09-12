@@ -934,7 +934,7 @@ const TrainerConfig = z
      *  ground truth; this simply chooses which collection turn to render. */
     mission: z.enum(["collect", "test", "new-eyes"]).optional(),
     collectionClass: z.string().min(1).optional(),
-    testSource: z.enum(["mine", "crew"]).optional(),
+    testSource: z.enum(["mine", "crew", "starter"]).optional(),
     /** 2-4 named classes; the class ids are the label vocabulary. */
     classes: z.array(z.object({
       id: z.string().min(1),

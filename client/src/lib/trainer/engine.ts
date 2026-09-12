@@ -41,7 +41,8 @@ export type Example = {
 export type Verdict = {
   /** best class id — a classifier MUST answer from its classes */
   classId: string;
-  /** vote share 0..1 for the best class (the confidence bar) */
+  /** Display match strength 0..1 for the best class. `confidence` is a
+   * legacy field name; it is nearest-memory similarity, not a probability. */
   confidence: number;
   /** per-class vote share, same order as the classes given */
   shares: Record<string, number>;

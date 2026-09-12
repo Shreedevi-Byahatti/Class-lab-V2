@@ -1,12 +1,14 @@
 {
   "id": "blip-l4-new-eyes",
   "title": "Lesson 4 · The New-Eyes Test",
-  "subtitle": "Hatch aces every card you drew. Today it meets drawings by people who draw nothing like you, and you find out what it really learned.",
+  "subtitle": "Hatch aces its starter set. Today it meets drawings in more styles, and you find out what it really learned.",
   "badge": "Explorer",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "trainer",
   "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
   "status": "teacher-preview",
   "thumbnail": "/tiny/blip/eye-lit.jpg",
   "outcomes": {
@@ -44,21 +46,21 @@
           {
             "type": "story",
             "caption": "The drop is from the **whole town**.",
-            "say": "Every card Hatch has ever been tested on came out of your crate, and you drew everything in your crate. Today's drop is from everybody. Twelve cards, sent in by three trainers across town: Vik, Juno and Bo.",
+            "say": "Every card Hatch has checked so far came from one starter set. Today's drop has more styles: twelve cards sent in by three trainers across town, Vik, Juno and Bo.",
             "teacherNote": "Get them to describe how they draw a robot. Then ask a neighbour. The differences are the lesson.",
             "image": "/tiny/blip/l4-swap-day.jpg",
             "imageDescription": "Two children swapping stacks of their own drawings across a desk, the robot watching. Mood: an exchange, and a test coming."
           },
           {
             "type": "concept",
-            "caption": "Hatch has only ever seen **your** hand.",
-            "say": "Think about what Hatch has actually seen. Your rockets. Your robots. Your donuts. It has never once seen a card drawn by Vik, or Juno, or Bo.",
+            "caption": "Hatch has only seen a **starter set**.",
+            "say": "Think about what Hatch has actually seen: one starter set of rockets, robots and donuts. It has never seen a card drawn by Vik, Juno or Bo.",
             "teacherNote": "Let the worry grow. Do not calm it down. Step 4 uses this worry, when the crew tray actually runs.",
             "explainer": {
-              "term": "One hand 🖐️",
-              "text": "Your rockets. Your robots. Your donuts. That is all it has ever seen.",
+              "term": "One starter set 🗂️",
+              "text": "One starter set of rockets, robots and donuts. That is all it has ever seen.",
               "points": [
-                "Every test it has passed used cards out of your own crate.",
+                "Every earlier check used cards close to the starter set.",
                 "Vik, Juno and Bo draw the same three things a different way."
               ],
               "diagram": "blip-variety"
@@ -126,17 +128,17 @@
         "new-eyes",
         "test-set-must-be-foreign"
       ],
-      "instructions": "Make a call for the crew's twelve. Then run the six cards from your own hand.",
-      "success": "Your crew call is locked in, and your own-hand tray came back 6 of 6.",
-      "intendedSolution": "Pick the number you believe for the crew's cards, then pull TRAIN and run your own-hand tray.",
-      "commonError": "Expecting the crew's cards to go the same way as your own.",
+      "instructions": "Make a call for the crew's twelve. Then run the six cards from the starter hand.",
+      "success": "Your crew call is locked in, and the starter-hand tray came back 6 of 6.",
+      "intendedSolution": "Pick the number you believe for the crew's cards, then pull TRAIN and run the starter-hand tray.",
+      "commonError": "Expecting the crew's cards to go exactly like the starter cards.",
       "hints": [
-        "Your own tray is six cards, drawn in your hand.",
+        "The starter tray is six new cards from the same starter hand.",
         "Nobody knows the crew number yet, not even your teacher. Say what you think."
       ],
       "teacherNote": "Do not hint. The whole step depends on each child saying a number out loud first. Write the room's votes on the board before anyone runs the crew tray in the next step.",
       "teacherKey": {
-        "teaches": "A real test uses drawings the model never saw, by hands it never saw."
+        "teaches": "A fair test uses cards the model never saw; more drawing styles make a tougher check."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -160,7 +162,7 @@
         "seedPack": "blip-l2-crate",
         "tray": "blip-l4-own-tray",
         "mission": "new-eyes",
-        "testSource": "mine",
+        "testSource": "starter",
         "k": 1,
         "allowDraw": false,
         "gates": {
@@ -173,22 +175,22 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Two trays today. Only **one** of them is a real test.",
-            "say": "Today in one picture: one Hatch, two trays. The left tray is in your hand, the hand that filled its buckets. The right tray came from three people it has never met.",
-            "teacherNote": "Put this on the wall for the rest of the lesson. Ask which tray they would trust, and make them say why before you move on. Nothing on this slide is a score: both trays show a question mark because nothing has been run.",
+            "caption": "Two trays today. Both are **fair checks**.",
+            "say": "Today in one picture: one Hatch, two fresh trays. The starter tray has cards close to the examples it studied. The crew tray has more drawing styles from three people it has never met.",
+            "teacherNote": "Put this on the wall for the rest of the lesson. Ask which tray may be easier and why. Both trays are fair because Hatch has not studied either one; the crew tray is a tougher variation check.",
             "scene": "blip-two-trays"
           },
           {
             "type": "concept",
-            "caption": "Two trays today. **Yours** first.",
-            "say": "Your tray is six cards drawn in your hand, and Hatch has never seen a single one of them. Run it and watch. Then the crew's twelve are next, and those come from Vik, Juno and Bo.",
-            "teacherNote": "Point at the six greyed-out cards beside the tray before they run it. These are fresh cards, drawn in their own hand.",
+            "caption": "Two trays today. **Starter** first.",
+            "say": "The starter tray has six cards Hatch has never seen, but they resemble its starter memories. Run it and watch. Then the crew's twelve come from Vik, Juno and Bo.",
+            "teacherNote": "Point at the six greyed-out cards beside the tray before they run it. These are fresh cards from the starter hand, not cards the child drew.",
             "explainer": {
-              "term": "Your tray, then theirs 🧪",
-              "text": "Six cards in your hand. Then twelve in three hands that are not yours.",
+              "term": "Starter tray, then crew tray 🧪",
+              "text": "Six cards from the starter hand. Then twelve in three crew hands.",
               "points": [
                 "Both trays are fresh: no card on either has ever sat in a bucket.",
-                "Only one of them was drawn by strangers."
+                "The crew tray has more drawing styles."
               ],
               "diagram": "blip-new-cards"
             }
@@ -196,13 +198,13 @@
           {
             "type": "question",
             "caption": "What will it get on the crew's **twelve**?",
-            "say": "Your own tray goes first, and you will watch how that goes. The crew's twelve are the real question. Say your number now, before anybody runs anything.",
+            "say": "The starter tray goes first, and you will watch how that goes. The crew's twelve are the harder question. Say your number now, before anybody runs anything.",
             "concept": "generalization",
             "level": "apply",
             "objective": "Commit to a prediction before measuring, so the gap can teach.",
             "options": [
               {
-                "label": "All twelve, the same as my own tray",
+                "label": "All twelve, the same as the starter tray",
                 "feedback": "Noted. Hold on to that."
               },
               {
@@ -248,7 +250,7 @@
       ],
       "teacherNote": "Key facts for this bench: every card it gets wrong is a robot, and it calls every one of them a rocket. The card it is least sure about is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
       "teacherKey": {
-        "teaches": "A model that only knows one hand fails on every other hand."
+        "teaches": "Examples from one drawing style can miss cards drawn in a new style."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -301,14 +303,14 @@
           },
           {
             "type": "concept",
-            "caption": "It never learned **robot**. It learned **your** robots.",
-            "say": "Look at the cards it got wrong. Are the mistakes spread out, or all the same kind? Hatch never learned what a robot is. It learned what YOUR robots look like.",
+            "caption": "It never learned **robot**. It learned its **starter** robots.",
+            "say": "Look at the cards it got wrong. Are the mistakes spread out, or all the same kind? Hatch never learned what a robot is. It learned what its starter robots look like.",
             "teacherNote": "This sentence is the lesson. Put it on the wall.",
             "explainer": {
-              "term": "Your hand, not the idea 🚀",
+              "term": "Starter examples, not the idea 🚀",
               "text": "Read the Why it missed panel. It names the card that caused each mistake.",
               "points": [
-                "Every miss points back at a card in your own buckets.",
+                "Every miss points back at a card in the starter buckets.",
                 "Nothing is broken. It learned exactly what you showed it."
               ],
               "diagram": "blip-trace-back"
@@ -588,7 +590,7 @@
               "text": "Ten rockets in that bucket, and they are all the same rocket.",
               "points": [
                 "A copy teaches nothing the first one did not already teach.",
-                "It would still ace a tray drawn in your hand."
+                "It would still ace a tray from the starter hand."
               ],
               "diagram": "blip-ten-copies"
             }
@@ -808,7 +810,7 @@
       ],
       "instructions": "Five questions.",
       "teacherKey": {
-        "teaches": "A model that only passes your own tray memorised your hand instead of learning the shape."
+        "teaches": "A model that only passes the starter tray memorised examples instead of learning the shape."
       },
       "stageType": "teach",
       "theory": {

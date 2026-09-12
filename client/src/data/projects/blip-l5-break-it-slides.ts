@@ -3,7 +3,7 @@
  * lesson 5. Same shape as blip-l1-hatch-slides.ts.
  *
  * The one idea: nobody touched Hatch, they touched what it eats, and it will
- * keep sorting, sure of itself and wrong, without ever saying so. The child
+ * keep choosing a bucket, even when it is wrong, without ever saying so. The child
  * finds the poison, fixes it, then plants a fake of their own. The SlopWorks
  * slide shows the factory emoji on a gradient until `pnpm art:blip --wire`
  * generates slopworks.png and points the slide at it (generate-blip-art.ts).
@@ -32,8 +32,8 @@ export const BLIP_L5_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/blip/blip-first-light.jpg",
     caption: "It has no idea anything is wrong.",
-    sub: "It will sort all day. Sure of itself. Wrong.",
-    narration: "Hatch does not know. It will keep sorting, sure of itself, getting things wrong, and never once tell you. Checking is your job.",
+    sub: "It will keep choosing a bucket. Even when it is wrong.",
+    narration: "Hatch does not know. It will keep choosing a bucket even when it gets things wrong, and it will not tell you. Checking is your job.",
     emoji: "😶",
     bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
     cta: "So what do I do? →",
@@ -51,7 +51,7 @@ export const BLIP_L5_SLIDES: RoboSlide[] = [
 /** The four outcomes, in the lesson's own words. */
 export const BLIP_L5_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔍", label: "Trace a wrong answer back to its card" },
-  { icon: "💡", label: "Find the miss that reads bright" },
+  { icon: "💡", label: "Find a wrong card with a strong match word" },
   { icon: "🕵️", label: "Plant a fake and measure the damage" },
   { icon: "🎯", label: "Repair with aim: the card, not the bucket" },
 ];

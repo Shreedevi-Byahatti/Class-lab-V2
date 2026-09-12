@@ -226,15 +226,16 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
 }
 
 // L4's point is not that the tray is merely new. It is new EYES: the same
-// model has to face drawings from its own hand and from the crew. Keep that
-// source visible in every relevant bench, or the lesson's central comparison
+// model first faces an authored starter hand, then a crew hand. The starter
+// tray is deliberately named as a sample rather than falsely claiming that a
+// child drew it. Keep those sources visible, or the central comparison
 // collapses into another generic test score.
 {
   const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l4-new-eyes.json", import.meta.url), "utf8")) as {
     tasks: { id: string; stageConfig?: { mission?: string; testSource?: string; tray?: string } }[];
   };
   const wanted = [
-    ["the-prediction", "mine"],
+    ["the-prediction", "starter"],
     ["the-drop-hurts", "crew"],
     ["variety-fix", "crew"],
     ["both-trays", "crew"],
