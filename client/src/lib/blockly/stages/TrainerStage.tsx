@@ -1264,6 +1264,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     min-width: 0 !important;
   }
 }
+/* On a New Eyes draw step, the child has earned the right to draw only
+   after seeing the first tray. Put that live next action at the top of the
+   results column. The comparison and the evidence remain available directly
+   below it; they must not be sacrificed merely to make the pad reachable. */
+.trainer-stage .trainer-draw-pad--next { order: -1; }
 `}</style>
     <div className="flex flex-col mx-auto" style={{ maxWidth: 1200 }}>
 
@@ -1565,23 +1570,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   )}
                 </div>
               )}
-              {/* When the pad is on this bench, drawing is the next action, and
-                  the two-card panel below pushed the pad past the fold once the
-                  tray's results were up (L4 variety-fix: pad at 1078px in a
-                  968px bench). Say the source in one line instead. */}
-              {newEyesSource && config.allowDraw !== false && (
-                <div className="rounded-xl px-3 py-2 flex items-center justify-between gap-2 flex-wrap" style={{ background: "linear-gradient(135deg,#f0f8f5,#eff4ff)", border: "1.5px solid #b9dfd0" }}>
-                  <span className="text-[14px] font-black" style={{ color: "#167665" }}>👀 NEW EYES CHECK</span>
-                  <span className="text-[13px] font-bold" style={{ color: "#4b7f73" }}>
-                    {newEyesSource === "crew"
-                      ? "🧑‍🤝‍🧑 Crew's 3 hands · fresh cards other people drew"
-                      : newEyesSource === "mine"
-                        ? "✍️ My hand · fresh cards I drew"
-                        : "🗂️ Starter hand · fresh cards from the starter set"}
-                  </span>
-                </div>
-              )}
-              {newEyesSource && config.allowDraw === false && (
+              {/* The two illustrated sources make New Eyes visible: the same
+                  test can be fresh from MY hand or from the CREW'S hands.
+                  Draw steps keep this explanation; the pad itself moves above
+                  the tray evidence once drawing is the learner's next move. */}
+              {newEyesSource && (
                 <div className="rounded-xl px-3 py-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(135deg,#f0f8f5,#eff4ff)", border: "1.5px solid #b9dfd0" }}>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-[14px] font-black" style={{ color: "#167665" }}>👀 NEW EYES CHECK</span>
@@ -1763,12 +1756,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
           {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge}
             celebrate={stars === 3 || (!!tray && trayBest === tray.cards.length)} />}
 
-          {/* THE PAD — beside the tray it feeds. Left is what Hatch REMEMBERS,
-              right is everything the child DOES: run the test, draw a card.
-              With the pad in the memory column, fourteen of the module's steps
-              carried a half-empty bench to the right of it. */}
+          {/* THE PAD — once a New Eyes tray has run, this becomes the child's
+              immediate next move. Its conditional order lifts it above the
+              completed result wall, while keeping the illustrated comparison
+              and traceable evidence on the same Bench below. */}
           {config.allowDraw !== false && (
-            <div className="rounded-2xl p-2.5 flex flex-col gap-2" style={{ background: "linear-gradient(180deg,#fffdf6,#faf4e6)", border: "1.5px solid #e0d5b8", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.14)" }}>
+            <div className={`trainer-draw-pad rounded-2xl p-2.5 flex flex-col gap-2${newEyesSource && trayResults?.length && !addLocked ? " trainer-draw-pad--next" : ""}`} style={{ background: "linear-gradient(180deg,#fffdf6,#faf4e6)", border: "1.5px solid #e0d5b8", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.14)" }}>
               <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#5a4a28" }}>
                 {addLocked ? "🔒 Run the tray first, for a before" : `✍️ Draw your own${examples.filter((e) => e.source === "draw").length ? ` · ${examples.filter((e) => e.source === "draw").length} by you` : ""}`}
               </div>
