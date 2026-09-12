@@ -728,6 +728,21 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
      a difference the wall does not show */
   const wallWrongOk = !!wallPick && brightWrongWord !== null &&
     wrongOnes.some((r) => r.cardId === wallPick && matchWord(r.confidence) === brightWrongWord);
+  const pickBrightWrong = (cardId: string) => {
+    setWallPick(cardId);
+    const picked = trayResults?.find((result) => result.cardId === cardId);
+    if (picked && brightWrongWord && picked.got !== picked.expected && matchWord(picked.confidence) === brightWrongWord) {
+      setWallNote(null);
+      return;
+    }
+    const misses = wallMisses + 1;
+    setWallMisses(misses);
+    setWallNote(misses >= 3
+      ? `Find a ✗ card whose word says “${brightWrongWord}.”`
+      : picked?.got === picked?.expected
+        ? "That card is right. Find a card with a ✗ first."
+        : "That card is wrong, but compare its word with the other ✗ cards.");
+  };
   if (gates.readWallWrong) gateRows.push({
     label: wallWrongOk
       ? "Caught it: bright AND wrong"
@@ -848,6 +863,40 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    * old names outright. SproutSidebar.tsx:174 already resolved this the same
    * way: `const blipName = HATCH_NAME`. */
   const name = HATCH_NAME;
+
+  /* Lesson 5 begins by making an unsettling but essential distinction: a
+   * model can sound confident and still be wrong. Keep the poisoned shelves,
+   * the real new-card tray, and the exact bright-wrong gate—only remove the
+   * dashboard clutter that hides the evidence a child has to compare. */
+  const focusedPoisonCheck = config.seedPack === "blip-l5-poisoned"
+    && config.allowDraw === false
+    && !!gates.readWallWrong;
+  if (focusedPoisonCheck) {
+    return (
+      <PoisonCheckBench
+        name={name}
+        classes={classes}
+        examples={examples}
+        trained={trained}
+        dirty={dirty}
+        training={training}
+        onTrain={doTrain}
+        trayCards={tray?.cards ?? []}
+        runningTray={runningTray}
+        onRunTray={runTray}
+        trayResults={trayResults}
+        onPick={pickBrightWrong}
+        pickedId={wallPick}
+        wallSolved={wallWrongOk}
+        wallNote={wallNote}
+        allOk={allOk}
+        successLine={successLine}
+        stars={stars}
+        starNudge={starNudge}
+        onAdvance={onAdvance}
+      />
+    );
+  }
 
   /* Lesson 1 is the child’s first encounter with training. The full Bench is
    * useful later, when there is evidence to diagnose, but here it asks a new
@@ -2232,6 +2281,171 @@ function FirstTrainingBench({
             const colour = classInk(index);
             const memories = memoriesFor(item.id);
             return <div key={item.id} className="rounded-xl p-2" style={{ background: colour.tint, border: `1px solid ${colour.edge}` }}><div className="text-[12px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {memories.length}</div><div className="mt-1 flex min-h-[28px] flex-wrap gap-1">{memories.map((memory) => <PixelThumb key={memory.id} pixels={memory.pixels} size={25} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase()} card`} />)}</div></div>;
+          })}</div>
+        </details>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Lesson 5's first evidence investigation. This is intentionally not a score
+ * dashboard: the child has one question that requires two pieces of evidence
+ * at once—the tick/cross says whether Hatch was right; the word says how much
+ * its nearest memory looked like the new card. The data and the gate are the
+ * original ones, including the poisoned shelves.
+ */
+function PoisonCheckBench({
+  name,
+  classes,
+  examples,
+  trained,
+  dirty,
+  training,
+  onTrain,
+  trayCards,
+  runningTray,
+  onRunTray,
+  trayResults,
+  onPick,
+  pickedId,
+  wallSolved,
+  wallNote,
+  allOk,
+  successLine,
+  stars,
+  starNudge,
+  onAdvance,
+}: {
+  name: string;
+  classes: TrainerClass[];
+  examples: Example[];
+  trained: boolean;
+  dirty: boolean;
+  training: boolean;
+  onTrain: () => void;
+  trayCards: PackCard[];
+  runningTray: boolean;
+  onRunTray: () => void;
+  trayResults: TrayResult[] | null;
+  onPick: (cardId: string) => void;
+  pickedId: string | null;
+  wallSolved: boolean;
+  wallNote: string | null;
+  allOk: boolean;
+  successLine: string;
+  stars: number;
+  starNudge?: string;
+  onAdvance?: () => void;
+}) {
+  const trainNeeded = !trained || dirty;
+  const hasResult = !!trayResults?.length && !runningTray;
+  const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
+
+  return (
+    <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f8f6f0", color: "#30283f" }}>
+      <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
+        <header className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #e7dbc2", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
+          <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#fff1cf", fontSize: 24 }}>🔎</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#8a651f" }}>Hatch’s evidence wall</span>
+            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `Evidence · ${right}/${trayCards.length} right` : `${examples.length} saved memories`}</span>
+          </span>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-black" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>poison check</span>
+        </header>
+
+        {!hasResult && !runningTray && (
+          <main className="flex flex-col gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #e7dbc2", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div>
+              <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>check the evidence</span>
+              <h2 className="m-2 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>{trainNeeded ? "Find the bright wrong answer." : "Test the poisoned memories."}</h2>
+              <p className="m-0 text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>{trainNeeded ? "A bright answer can still be wrong. Read both the tick or cross and the word." : `These cards are new to ${name}. The shelves are the only evidence it may use.`}</p>
+            </div>
+
+            <div className="grid gap-2 text-left sm:grid-cols-2">
+              <section className="rounded-2xl p-2.5" style={{ background: "#fff9ed", border: "1.5px solid #eed9a5" }} aria-label="Cards Hatch studied">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black" style={{ color: "#80521d" }}><span aria-hidden>📚</span> Hatch studied these shelves</div>
+                <div className="flex flex-col gap-1.5">
+                  {classes.map((item, index) => {
+                    const colour = classInk(index);
+                    const cards = examples.filter((example) => example.classId === item.id);
+                    return <div key={item.id} className="flex items-center gap-1.5 rounded-xl px-1.5 py-1" style={{ background: "rgba(255,255,255,.72)" }}>
+                      <span className="w-[80px] text-[11px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {cards.length}</span>
+                      <span className="flex flex-wrap gap-1">{cards.slice(0, 6).map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a saved ${item.label.toLowerCase()} card`} />)}</span>
+                    </div>;
+                  })}
+                </div>
+              </section>
+              <section className="rounded-2xl p-2.5" style={{ background: "#f0f4f9", border: "1.5px solid #c8d2e2" }} aria-label="New cards for the check">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black" style={{ color: "#36589b" }}><span aria-hidden>🔒</span> Hatch may not study these</div>
+                <p className="m-0 mb-1.5 text-[11px] font-bold leading-snug" style={{ color: "#5873a1" }}>They stay new until the check begins.</p>
+                <div className="flex flex-wrap gap-1.5">{trayCards.map((card) => <span key={card.id} style={{ opacity: 0.72, filter: "grayscale(.82)" }}><PixelThumb pixels={rasterize(card.doodle)} size={34} ring="#aebbd0" alt="a sealed new card" /></span>)}</div>
+              </section>
+            </div>
+
+            {training ? (
+              <div role="status" className="rounded-2xl px-4 py-3 text-[16px] font-black" style={{ color: "#fff", background: "#8a651f" }}>{name} is studying the saved shelves…</div>
+            ) : trainNeeded ? (
+              <button type="button" onClick={onTrain} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#8a651f", color: "#fff", border: "none", boxShadow: "0 5px 0 #5c4314" }}>⚡ TRAIN</button>
+            ) : (
+              <button type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
+            )}
+          </main>
+        )}
+
+        {runningTray && (
+          <main className="flex flex-col items-center gap-3 rounded-3xl p-5 text-center" style={{ background: "#fff", border: "2px solid #e7dbc2" }}>
+            <span aria-hidden className="text-[38px]">🔎</span>
+            <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{name} is making its calls…</h2>
+            <p role="status" className="m-0 text-[15px] font-bold" style={{ color: "#645a72" }}>A bright match word only means a card looks like one memory. It does not prove the answer is right.</p>
+          </main>
+        )}
+
+        {hasResult && (
+          <main className="flex flex-col gap-3 rounded-3xl p-4" style={{ background: "#fff", border: "2px solid #e7dbc2", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#8a651f" }}>evidence, not a guess</span>
+                <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>{wallSolved ? "You caught the bright wrong answer." : "Which bright answer is wrong?"}</h2>
+                <p className="m-0 text-[14px] font-bold leading-snug" style={{ color: "#645a72" }}>First find a ✗. Then compare only the words under the ✗ cards.</p>
+              </div>
+              <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {trayResults?.map((result) => {
+                const expected = classes.find((item) => item.id === result.expected);
+                const got = classes.find((item) => item.id === result.got);
+                const correct = result.got === result.expected;
+                const picked = pickedId === result.cardId;
+                const tile = <div className="flex h-full flex-col items-center gap-1 rounded-xl p-1.5 text-center" style={{ background: correct ? "#f0fbf2" : "#fff3f1", border: `1.5px solid ${picked ? "#8839ef" : correct ? "#bfe5c5" : "#f2c6be"}`, boxShadow: picked ? "0 0 0 2px rgba(136,57,239,.25)" : "none" }}>
+                  <PixelThumb pixels={result.pixels} size={43} ring={correct ? "#78bd86" : "#e39689"} alt={`a ${expected?.label ?? "new"} card`} />
+                  <span className="text-[11px] font-black" style={{ color: correct ? "#1c7c3c" : "#b34835" }}>{correct ? "✓ right" : "✗ wrong"}</span>
+                  <span className="rounded-full px-1.5 py-0.5 text-[10.5px] font-black" style={{ color: "#51445f", background: "#f4f0fb" }}>{matchWord(result.confidence)}</span>
+                  <span className="text-[10px] font-bold" style={{ color: "#6f688c" }}>{name} said {got?.emoji ?? "?"}</span>
+                </div>;
+                return wallSolved ? <div key={result.cardId}>{tile}</div> : (
+                  <button
+                    key={result.cardId}
+                    type="button"
+                    onClick={() => onPick(result.cardId)}
+                    aria-label={`tray card, ${matchWord(result.confidence)}, a ${expected?.label ?? result.expected} card, ${name} said ${got?.label ?? "nothing"}, ${correct ? "right" : "wrong"}`}
+                    className="press-bounce"
+                    style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                  >{tile}</button>
+                );
+              })}
+            </div>
+            {!wallSolved && <div className="rounded-xl px-3 py-2 text-[14px] font-bold leading-snug" style={{ color: "#80521d", background: "#fff5e5", border: "1px solid #f0d6a2" }}>👆 A bright answer can still be wrong. Read both the tick or cross and the word.{wallNote && <span className="block mt-1" style={{ color: "#b45309" }}>{wallNote}</span>}</div>}
+            {allOk && <SuccessStrip line={successLine} onAdvance={onAdvance} stars={stars} nudge={starNudge} celebrate={stars === 3} />}
+          </main>
+        )}
+
+        <details className="rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #e7dbc2" }}>
+          <summary className="cursor-pointer text-[14px] font-black" style={{ color: "#51445f" }}>See every saved shelf card</summary>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">{classes.map((item, index) => {
+            const colour = classInk(index);
+            const cards = examples.filter((example) => example.classId === item.id);
+            return <div key={item.id} className="rounded-xl p-2" style={{ background: colour.tint, border: `1px solid ${colour.edge}` }}><div className="flex justify-between text-[12px] font-black" style={{ color: colour.ink }}><span>{item.emoji} {item.label}</span><span>{cards.length}</span></div><div className="mt-1 flex min-h-[28px] flex-wrap gap-1">{cards.map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a saved ${item.label.toLowerCase()} card`} />)}</div></div>;
           })}</div>
         </details>
       </div>

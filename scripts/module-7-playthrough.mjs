@@ -89,6 +89,13 @@ for (const lessonId of LESSONS) {
         if (!(await explanation.count())) { fails++; note.push("MISSING own-hand tray explanation"); }
       }
 
+      if (lessonId === "blip-l5-break-it" && task.id === "poison-it") {
+        const heading = p.getByRole("heading", { name: "Find the bright wrong answer." });
+        const explanation = p.getByText("A bright answer can still be wrong. Read both the tick or cross and the word.", { exact: true });
+        if (!(await heading.count())) { fails++; note.push("MISSING bright-wrong heading"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING bright-is-not-right explanation"); }
+      }
+
       // SHOT_DIR=<dir> saves evidence screenshots at the arc's key moments
       const SHOTS = process.env.SHOT_DIR || null;
       const shot = async (name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${lessonId}--${task.id}--${name}.png` }).catch(() => {}); };
