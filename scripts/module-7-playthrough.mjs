@@ -75,6 +75,13 @@ for (const lessonId of LESSONS) {
         if (!(await explanation.count())) { fails++; note.push("MISSING train-test explanation"); }
       }
 
+      if (lessonId === "blip-l4-new-eyes" && task.id === "the-prediction") {
+        const heading = p.getByRole("heading", { name: "6 new cards from your hand wait in the test tray." });
+        const explanation = p.getByText("They are new to Hatch, and they were drawn by your hand.", { exact: true });
+        if (!(await heading.count())) { fails++; note.push("MISSING own-hand tray heading"); }
+        if (!(await explanation.count())) { fails++; note.push("MISSING own-hand tray explanation"); }
+      }
+
       // SHOT_DIR=<dir> saves evidence screenshots at the arc's key moments
       const SHOTS = process.env.SHOT_DIR || null;
       const shot = async (name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${lessonId}--${task.id}--${name}.png` }).catch(() => {}); };

@@ -890,12 +890,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    * the child can first see what "new card" actually means. Steps that ask
    * for a repair still use the full Bench, because their controls are the
    * evidence the child has to investigate. */
-  if (isTestMission && !crate && config.allowDraw === false) {
+  const focusedFreshTray = (isTestMission || newEyesSource) && !crate && config.allowDraw === false && !gates.readWall;
+  if (focusedFreshTray) {
     return (
       <FreshTrayBench
         name={name}
         classes={classes}
         examples={examples}
+        testSource={newEyesSource}
         trained={trained}
         dirty={dirty}
         training={training}
@@ -2033,6 +2035,7 @@ function FreshTrayBench({
   name,
   classes,
   examples,
+  testSource,
   trained,
   dirty,
   training,
@@ -2050,6 +2053,7 @@ function FreshTrayBench({
   name: string;
   classes: TrainerClass[];
   examples: Example[];
+  testSource?: "mine" | "crew";
   trained: boolean;
   dirty: boolean;
   training: boolean;
@@ -2067,6 +2071,13 @@ function FreshTrayBench({
   const trainNeeded = !trained || dirty;
   const hasResult = !!trayResults?.length && !runningTray;
   const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
+  const sourcePhrase = testSource === "mine" ? "your hand" : "three crew hands";
+  const freshHeading = testSource
+    ? `${trayCards.length} new cards from ${sourcePhrase} wait in the test tray.`
+    : `${trayCards.length} new cards wait in the test tray.`;
+  const freshExplanation = testSource
+    ? `They are new to ${name}, and they were drawn by ${sourcePhrase}.`
+    : `${name} did not see these while it learned. That makes this a fair check.`;
   const missesByKind = classes.flatMap((item) => {
     const missed = trayResults?.filter((result) => result.expected === item.id && result.got !== result.expected).length ?? 0;
     if (!missed) return [];
@@ -2080,7 +2091,7 @@ function FreshTrayBench({
           <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#e9f1ff", fontSize: 24 }}>🧪</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#49699a" }}>Hatch’s fair-check station</span>
-            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `Test Log · ${right}/${trayCards.length}` : "Train first. Test second."}</span>
+            <span className="text-[16px] font-black" style={{ color: "#30283f" }}>{hasResult ? `Test Log · ${right}/${trayCards.length}` : testSource ? `${testSource === "mine" ? "Your hand" : "Crew hands"} check` : "Train first. Test second."}</span>
           </span>
           <span className="rounded-full px-2.5 py-1 text-[12px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>{trayCards.length} new cards</span>
         </header>
@@ -2088,8 +2099,8 @@ function FreshTrayBench({
         {!hasResult && (
           <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #d9e0ed", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
             <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#36589b", background: "#edf4ff", border: "1px solid #c9d8f7" }}>the test stays sealed</span>
-            <h2 className="m-0 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>{trayCards.length} new cards wait in the test tray.</h2>
-            <p className="m-0 max-w-[540px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Hatch did not see these while it learned. That makes this a fair check.</p>
+            <h2 className="m-0 text-[23px] font-black leading-tight" style={{ color: "#30283f" }}>{freshHeading}</h2>
+            <p className="m-0 max-w-[540px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>{freshExplanation}</p>
 
             <div className="grid w-full gap-2 text-left sm:grid-cols-2">
               <section className="rounded-2xl p-2.5" style={{ background: "#f7f3ff", border: "1.5px solid #d9cbed" }} aria-label="Cards Hatch may study">
@@ -2107,6 +2118,7 @@ function FreshTrayBench({
               </section>
               <section className="rounded-2xl p-2.5" style={{ background: "#f0f4f9", border: "1.5px solid #c8d2e2" }} aria-label="Cards Hatch may not study">
                 <div className="mb-1 flex items-center gap-1.5 text-[13px] font-black" style={{ color: "#36589b" }}><span aria-hidden>🔒</span> Hatch may not study these</div>
+                {testSource && <div className="mb-1 text-[11px] font-bold" style={{ color: "#5873a1" }}>drawn by {sourcePhrase}</div>}
                 <div className="flex flex-wrap gap-1.5">
                   {trayCards.map((card) => <span key={card.id} style={{ opacity: 0.72, filter: "grayscale(.85)" }}><PixelThumb pixels={rasterize(card.doodle)} size={34} ring="#aebbd0" alt="a sealed new card" /></span>)}
                 </div>
@@ -2129,7 +2141,7 @@ function FreshTrayBench({
               <div className="flex flex-col gap-1">
                 <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#36589b" }}>test log</span>
                 <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>The first honest number.</h2>
-                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>New cards in. A measured answer out.</p>
+                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>{testSource ? `Fresh cards from ${sourcePhrase}. A measured answer out.` : "New cards in. A measured answer out."}</p>
               </div>
               <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
             </div>
