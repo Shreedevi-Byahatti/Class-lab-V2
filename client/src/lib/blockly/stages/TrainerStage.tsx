@@ -2031,7 +2031,7 @@ function CollectionBench({
         {collecting && currentCard && (
           <main className="grid items-center gap-3 rounded-3xl p-4" style={{ background: "#fffdf8", border: "2px solid #eadfca", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)", gridTemplateColumns: "minmax(0, 1fr)" }}>
             <div className="flex flex-col gap-1 text-center">
-              <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#80612d" }}>Give this picture a name</span>
+              <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#80612d" }}>{batching ? `Give these ${batchCards.length} pictures a name` : "Give this picture a name"}</span>
               <h2 className="m-0 text-[22px] font-black leading-tight" style={{ color: "#30283f" }}>{batching ? "You spotted the pattern." : "Which name fits this picture?"}</h2>
               <p className="m-0 text-[15px] font-bold leading-snug" style={{ color: "#645a72" }}>
                 {batching
