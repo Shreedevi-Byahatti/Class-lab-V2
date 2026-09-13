@@ -122,6 +122,14 @@
     ]
   },
   {
+    "id": "linear-relationships",
+    "curriculum": "math-g8-demo",
+    "title": "Linear Relationships",
+    "lessonIds": [
+      "linear-plans-g8"
+    ]
+  },
+  {
     "id": "how-ai-works",
     "curriculum": "coding-g3-5-paid",
     "title": "How AI Actually Works",

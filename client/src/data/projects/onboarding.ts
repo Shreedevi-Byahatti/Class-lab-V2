@@ -30,6 +30,7 @@ import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
 import { COORD_G5_SLIDES, COORD_G5_CONCEPT_CHIPS } from "./coord-city-g5-slides";
 import { COORD_G6_SLIDES, COORD_G6_CONCEPT_CHIPS } from "./coord-city-g6-slides";
 import { PROB_SLIDES, PROB_CONCEPT_CHIPS } from "./probability-claims-g7-slides";
+import { LINEAR_SLIDES, LINEAR_CONCEPT_CHIPS } from "./linear-plans-g8-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -293,6 +294,15 @@ const BLIP_L5: Onboarding = {
   ctaLabel: "Find the poison 🕵️",
 };
 
+const LINEAR: Onboarding = {
+  slides: LINEAR_SLIDES,
+  chips: LINEAR_CONCEPT_CHIPS,
+  titleEmoji: "📱",
+  kicker: "Two plans. One cousin waiting on you.",
+  storyLabel: "Two Plans, One Choice",
+  ctaLabel: "Pick her plan 📱",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "maya-tower-crew") return TOWER;
@@ -322,5 +332,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;
   if (projectId === "blip-l5-break-it") return BLIP_L5;
+  if (projectId === "linear-plans-g8") return LINEAR;
   return null;
 }

@@ -11,12 +11,13 @@ import "./fonts-noto-emoji.css";
 import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide, SCENES } from "@/components/concepts/ConceptBeats";
+import { ExplainerSlide, QuestionPanel, ImageSlide, FigureSlide, SCENES, SlideDensityCtx } from "@/components/concepts/ConceptBeats";
 import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 
-const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
+const ALL_I = { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS } as Record<string, React.ComponentType<{ onDone: () => void; projectId?: string }>>;
 import pizzaProject from "@/data/projects/pizza-fractions.json";
 import probProject from "@/data/projects/probability-claims-g7.json";
 import blipL1 from "@/data/projects/blip-l1-hatch.json";
@@ -24,6 +25,7 @@ import blipL2 from "@/data/projects/blip-l2-feed-it.json";
 import blipL3 from "@/data/projects/blip-l3-train-test.json";
 import blipL4 from "@/data/projects/blip-l4-new-eyes.json";
 import blipL5 from "@/data/projects/blip-l5-break-it.json";
+import linearProject from "@/data/projects/linear-plans-g8.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
@@ -44,6 +46,7 @@ const LESSONS: Record<string, unknown> = {
   "blip-l3-train-test": blipL3, l3: blipL3,
   "blip-l4-new-eyes": blipL4, l4: blipL4,
   "blip-l5-break-it": blipL5, l5: blipL5,
+  "linear-plans-g8": linearProject, linear: linearProject,
 };
 const project = (wanted && LESSONS[wanted]) ?? pizzaProject;
 const PROJECT_ID = (project as { id: string }).id;
@@ -76,7 +79,7 @@ function Frame({ children }: { children: ReactNode }) {
           backgroundSize: "24px 24px",
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full"><SlideDensityCtx.Provider value={(project as { slideLayout?: string }).slideLayout === "filled" ? "filled" : "classic"}>{children}</SlideDensityCtx.Provider></div>
     </div>
   );
 }

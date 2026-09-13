@@ -1,20 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { AVATARS, AvatarId, avatarStyle, sanitizeHandle } from "@/lib/profile";
 import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
 
 /**
- * Shown on first sign-in (when profile.onboarded === false). Student picks
- * an avatar and confirms / customizes their gamertag.
- *
- * Play-link students skip the name step entirely: their name was set by
- * the teacher when the room was created, and letting the kid retype it
- * would desync them from the teacher's roster. They only pick an avatar.
- *
- * Layout: header (sticky) + scrollable body + sticky footer with primary CTA,
- * capped to 92vh so it never escapes the viewport on small screens.
+ * First-run identity. The blocking avatar/name picker is RETIRED (product
+ * call, 2026-09-10: "skip character selection, get straight to the lesson" —
+ * the picker cost a screen before any learning). A first-time visitor is now
+ * onboarded silently: a random avatar, the roster name when a teacher set
+ * one (play-link kids must stay in sync with the roster), else the default
+ * handle. The picker UI below is kept for an explicit future re-entry point
+ * (e.g. a profile page "change avatar"), mounted via `force`.
  */
-export function OnboardingModal() {
+export function OnboardingModal({ force }: { force?: boolean } = {}) {
   const handle = useStore((s) => s.profile.handle);
   const tag = useStore((s) => s.profile.tag);
   const onboarded = useStore((s) => s.profile.onboarded);
@@ -28,6 +26,17 @@ export function OnboardingModal() {
   const [name, setName] = useState(handle || "coder");
   const [step, setStep] = useState<"avatar" | "name">("avatar");
 
+  /* silent onboarding: no gate between the child and the lesson */
+  useEffect(() => {
+    if (onboarded || force) return;
+    const pick = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    setAvatar(pick.id);
+    if (studentName) setHandle(studentName);
+    finishOnboarding();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboarded, force]);
+
+  if (!force) return null;
   if (onboarded) return null;
 
   function next() {

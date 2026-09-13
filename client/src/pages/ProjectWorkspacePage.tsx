@@ -19,6 +19,7 @@ import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
@@ -1385,7 +1386,7 @@ export function ProjectWorkspacePage() {
     // Serving correctly IS completing the step: mark it done now (idempotent +
     // XP-guarded) so the step checks off and XP credits whether the kid advances
     // via the splash "Next" or the rail CTA.
-    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord" || lesson?.stage === "probability") {
+    if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "bridge" || lesson?.stage === "coord" || lesson?.stage === "probability" || lesson?.stage === "linear") {
       markTaskComplete(projectId, tid);
       /* markTaskComplete alone does NOT credit the step's concepts — every other
        * completion path in this file pairs the two, and this one never did. On a
@@ -1395,6 +1396,12 @@ export function ProjectWorkspacePage() {
        * ideas its entire second half exists to teach. */
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
     }
+    /* quietWin steps: the board's own held celebration (stamp, sweep, coach
+     * cheer) IS the payoff — no full-screen splash. The step is already marked
+     * complete above, so the rail's Next button arms and advances. Keeps the
+     * splash special for a lesson's finale board instead of firing the same
+     * modal after every mid-lesson win. */
+    if ((winTask as { quietWin?: boolean } | undefined)?.quietWin) return;
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete, unlockConcepts]);
 
@@ -1607,6 +1614,7 @@ export function ProjectWorkspacePage() {
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
+        slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step
@@ -1735,7 +1743,8 @@ export function ProjectWorkspacePage() {
   const isCoordStage = lesson.stage === "coord";
   const isProbStage = lesson.stage === "probability";
   const isTrainerStage = lesson.stage === "trainer";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage;
+  const isLinearStage = lesson.stage === "linear";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
   // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
@@ -1752,12 +1761,12 @@ export function ProjectWorkspacePage() {
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
   // Hoisted so the Blip's own cards can be filtered against this bench's
   // buckets before they are handed to the stage (see blipCardsForBench).
   const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isLinearStage ? "#101432" : "#2a1a12" }}>
       {isMathPuzzle ? (
         isTrainerStage ? (
           <TrainerStage
@@ -1780,6 +1789,13 @@ export function ProjectWorkspacePage() {
               const nextT = lesson.tasks[idx + 1];
               if (nextT) selectTask(nextT.id);
             }}
+          />
+        ) : isLinearStage ? (
+          <LinearStage
+            key={mathBoardTask?.id ?? "linear-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as LinearConfig}
+            onWin={handleMazeWin}
           />
         ) : isProbStage ? (
           <ProbabilityStage
@@ -1841,6 +1857,15 @@ export function ProjectWorkspacePage() {
             Read Maya's story on the left. When an order comes in, tap{" "}
             <b style={{ color: "#0E7C7B" }}>Let's try! →</b> to run the crane and build the number.
           </div>
+        </div>
+      ) : isLinearStage ? (
+        /* the calm desk world (ambient scene): every teach step lives in the
+           same world the Lab plays in, instead of a blank rail */
+        <div className="relative w-full h-full">
+          <LinearStage
+            key="linear-ambient"
+            config={{ scene: "ambient", plan: { m: 2, b: 10, label: "Plan A" }, xMax: 12 }}
+          />
         </div>
       ) : isProbStage ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
@@ -2058,6 +2083,8 @@ export function ProjectWorkspacePage() {
                           ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : isLinearStage
+                              ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"
                               ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
                               // Every world names its own workspace — the candy
@@ -2311,7 +2338,7 @@ export function ProjectWorkspacePage() {
             // "tap to redo" → PIZZA ONLY: reset the board so the rail customer
             // returns to WAITING (not celebrating). Live L1-L5/robo mazes must NOT
             // reset here (prod leaves the solved board in place on a redo tap).
-            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability") mazeStageRef.current?.reset?.();
+            if (lesson?.stage === "pizza" || lesson?.stage === "candy" || lesson?.stage === "tower" || lesson?.stage === "probability" || lesson?.stage === "linear") mazeStageRef.current?.reset?.();
           }}
           onOpenConcept={(task) => {
             // 📚 Learn button → open the concept DRAWER (the same ConceptDetail
@@ -2518,7 +2545,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : lesson?.stage === "linear" ? "📈" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

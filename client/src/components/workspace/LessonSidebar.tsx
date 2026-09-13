@@ -142,6 +142,7 @@ export type LessonTheoryBeat = {
     term?: string;
     text: string;
     image?: string;
+    layout?: "wide";
     points?: string[];
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
@@ -183,7 +184,9 @@ export type LessonTheoryBeat = {
     | { kind: "countBag"; balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }
     | { kind: "dataTable"; cols: string[]; rows: string[][]; caption?: string; highlight?: number }
     | { kind: "probObject"; object: "cap" | "sealedBox" | "twoClaims" | "coinAndDie" | "spinner8"; label?: string }
-    | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string };
+    | { kind: "commitRecall"; fromTask: string; fromBeat: number; prefix?: string }
+    /* Linear kit (G8) — schema.ts is the contract this mirrors. */
+    | { kind: "linearGraph"; window: { x0: number; x1: number; y0: number; y1: number }; equalAxis?: boolean; xLabel?: string; yLabel?: string; lines: { m: number; b: number; tone?: "plan" | "alt" | "fall" | "ghost"; label?: string; labelAt?: "start" | "end"; dash?: boolean }[]; triangles?: { line: number; x1: number; x2: number }[]; points?: { x: number; y: number; label?: string }[] };
   /** REAL Blockly code figure on a question beat: a workspace serialization
    *  (same shape as solutionBlocks; may hold several top-level stacks, loose
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
@@ -255,7 +258,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "shootout" | "archery" | "trainer";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -330,7 +333,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "shootout" | "archery" | "trainer";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
@@ -361,6 +364,7 @@ export type LessonProject = {
    *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
   focusMode?: boolean;
   railCollapsible?: boolean;
+  slideLayout?: "filled";
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live
    *  preview). Omit = "python". */

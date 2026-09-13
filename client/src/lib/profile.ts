@@ -102,7 +102,7 @@ export const BADGES: Record<BadgeId, { name: string; emoji: string; description:
   "first-image":   { name: "First Vision",   emoji: "🎨", description: "Generated your first AI image" },
   "first-video":   { name: "Director",       emoji: "🎬", description: "Generated your first AI video" },
   "first-pdf":     { name: "Published",      emoji: "📕", description: "Shipped your first PDF" },
-  "first-code":    { name: "First Run",      emoji: "💻", description: "Ran your first code task" },
+  "first-code":    { name: "First Run",      emoji: "💻", description: "Completed your first task" },
   "first-project": { name: "Shipper",        emoji: "🚀", description: "Completed your first project" },
   "ai-wizard":     { name: "AI Wizard",      emoji: "✨", description: "Used 10 AI assists" },
   "streak-3":      { name: "On Fire",        emoji: "🔥", description: "3-day coding streak" },

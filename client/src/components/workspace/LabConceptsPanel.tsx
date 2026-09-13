@@ -142,6 +142,7 @@ export function LabConceptsPanel({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  slideDensity,
   earnedConceptIds,
 }: {
   content: LabConceptsContent;
@@ -172,6 +173,7 @@ export function LabConceptsPanel({
   showFinish?: boolean;
   /** codeLab only: beats display their `say` narration as on-screen story text. */
   showNarration?: boolean;
+  slideDensity?: "filled";
   /** Concept ids earned in EARLIER completed steps of this lesson — the 22px
    *  medallion trail stacking left of the current concept (beats mode). */
   earnedConceptIds?: string[];
@@ -180,7 +182,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} earnedConceptIds={earnedConceptIds} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -548,6 +550,7 @@ function TheoryBody({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  slideDensity,
   immersive,
   buildStep = false,
   goal,
@@ -586,6 +589,7 @@ function TheoryBody({
   showFinish?: boolean;
   /** codeLab: beats show their narration as on-screen story text. */
   showNarration?: boolean;
+  slideDensity?: "filled";
   /** Earned-concept medallion trail (see LabConceptsPanel). */
   earnedConceptIds?: string[];
 }) {
@@ -815,7 +819,7 @@ function TheoryBody({
          *  edge. The 🗝️ teacher key floats in the stage's top-right corner:
          *  a check step's answers belong where its questions are. */}
         <div className="relative flex-1 min-h-0 flex flex-col">
-          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
+          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
           {/* The 🗝️ teacher key shows only on question beats — a story slide
            *  has no answers to reveal. */}
           {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (

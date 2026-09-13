@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
 import { useStore } from "@/store";
@@ -18,6 +18,8 @@ import { TowerLearnBoard } from "./TowerLearnBoard";
 import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
+import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
+import { LINEAR_DIAGRAMS, LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
@@ -39,10 +41,15 @@ const SUB = "#475069";
    of LessonDiagrams and ProbabilityDiagrams) merge in unchanged. Module 7's
    are SHARED across five lessons and have to know which one they are drawing
    for — the same reason BLIP_SCENES takes it. */
-const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...BLIP_DIAGRAMS };
+/** Slide density. "filled" (opt-in per lesson via `slideLayout`) renders every
+ *  slide at full-board scale: production BLOWS UP the authored 420px card, so
+ *  sparse authoring becomes a sparse board — the G8 2/10 layout lesson. */
+export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
+
+const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
-  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS };
+  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -145,6 +152,7 @@ const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; 
 };
 
 export function ConceptBeatsPlayer({
+  density,
   beats,
   projectId,
   taskId,
@@ -166,6 +174,7 @@ export function ConceptBeatsPlayer({
   /** codeLab: display each beat's `say` as readable story text under the
    *  caption. Voice is disabled product-wide, so without this the narrative
    *  never reaches the student and beats read as disconnected captions. */
+  density?: "classic" | "filled";
   showNarration?: boolean;
   /** Lesson + task ids, used to tag persisted quiz-answer telemetry. */
   projectId?: string;
@@ -466,6 +475,7 @@ export function ConceptBeatsPlayer({
   );
 
   const stage = (
+    <SlideDensityCtx.Provider value={density ?? "classic"}>
       <div
         key={safeIdx}
         className={`relative overflow-hidden ${classicFit ? "" : "w-full"} ${immersive || classicFit ? "" : "rounded-2xl border"} ${fill && !classicFit ? "flex-1 min-h-0" : ""}`}
@@ -569,6 +579,7 @@ export function ConceptBeatsPlayer({
           )}
         </div>
       </div>
+    </SlideDensityCtx.Provider>
   );
 
   return (
@@ -1097,19 +1108,20 @@ function HandBondFig({ whole, a, b }: { whole: number; a: number; b: number }) {
  *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
  *  so it isn't scaled up. */
 export function FigureSlide({ figure, caption, say, projectId }: { figure: NonNullable<LessonTheoryBeat["figure"]>; caption?: string; say?: string; projectId?: string }) {
+  const filled = useContext(SlideDensityCtx) === "filled";
   // Matches the platform's concept-slide house style (ExplainerSlide): text-forward,
   // centered, fills the board (inset-0), NO background/box of its own, title + say in
   // --ctp- design tokens, and a MODEST supporting figure that never dominates.
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {caption ? (
-        <div className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: 620 }}>{renderCaption(caption)}</div>
+        <div className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: "var(--ctp-text)", textWrap: "balance", maxWidth: filled ? 760 : 620 }}>{renderCaption(caption)}</div>
       ) : null}
       {/* 250 was a single budget for every figure, but a slide WITHOUT narration
           has that room going spare — and squeezing a tall figure into 250 is what
           forced the bond staircase into a 10px gutter. Give the space back when
           there is no `say` under it. */}
-      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: say ? 250 : 320 }}>
+      <div className="grid place-items-center overflow-auto thin-scroll" style={{ maxWidth: "100%", maxHeight: filled ? (say ? 290 : 320) : say ? 250 : 320 }}>
         <QuestionFigure figure={figure} projectId={projectId} />
       </div>
       {say ? (
@@ -1466,6 +1478,7 @@ export function QuestionFigure({ figure, compact, projectId }: { figure: NonNull
   }
   if (figure.kind === "countBag") return <CountBagFig balls={figure.balls} caption={figure.caption} />;
   if (figure.kind === "commitRecall") return <CommitRecallFig projectId={projectId} fromTask={figure.fromTask} fromBeat={figure.fromBeat} prefix={figure.prefix} />;
+  if (figure.kind === "linearGraph") return <LinearGraphFigure window={figure.window} equalAxis={figure.equalAxis} xLabel={figure.xLabel} yLabel={figure.yLabel} lines={figure.lines} triangles={figure.triangles} points={figure.points} compact={compact} />;
   // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
   const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;
   if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} sentence={ex.sentence} token={ex.token} inQuestion={compact} />;
@@ -1664,6 +1677,8 @@ export function QuestionPanel({
     }
   };
 
+  /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
+  const filled = useContext(SlideDensityCtx) === "filled";
   return (
     <div className="h-full w-full flex flex-col items-center p-4 overflow-y-auto">
       {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
@@ -1676,8 +1691,8 @@ export function QuestionPanel({
        *  balanced wrap keeps it to tidy lines. */}
       {beat.caption ? (
         <p
-          className="text-center font-extrabold leading-snug px-2 max-w-[620px]"
-          style={{ color: "var(--lc-ink)", fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
+          className="text-center font-extrabold leading-snug px-2"
+          style={{ color: "var(--lc-ink)", maxWidth: filled ? 760 : 620, fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
         >
           {renderCaption(beat.caption)}
         </p>
@@ -1686,7 +1701,9 @@ export function QuestionPanel({
           number line), never floating text. */}
       {beat.figure ? (
         <div className="w-full flex justify-center overflow-x-auto thin-scroll" style={{ maxWidth: "100%" }}>
-          <QuestionFigure figure={beat.figure} compact projectId={projectId} />
+          <div style={filled ? { transform: "scale(1.05)", transformOrigin: "center", margin: "2px 0" } : undefined}>
+            <QuestionFigure figure={beat.figure} compact projectId={projectId} />
+          </div>
         </div>
       ) : null}
       {/* REAL Blockly code figure (the L9 trace items): the actual blocks the
@@ -1696,7 +1713,7 @@ export function QuestionPanel({
           (chip/stem collision, option 3 clipped). 150px keeps every figure
           question inside the fit-box formula; Learn beats keep the full size. */}
       {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
-      <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
+      <div className={twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"} style={{ gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
         {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
@@ -1722,7 +1739,7 @@ export function QuestionPanel({
               disabled={locked}
               onClick={() => pick(i)}
               className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
-              style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1, boxShadow: showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)" }}
+              style={{ background: bg, borderColor: border, color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1, boxShadow: showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)" }}
             >
               <span className="flex items-start gap-2">
                 <span aria-hidden style={{ flexShrink: 0, color: showState ? undefined : "var(--lc-opt-glyph)" }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : "○"}</span>
@@ -2014,9 +2031,12 @@ export function ExplainerSlide({
   counter,
   accent,
   projectId,
+  layout,
 }: {
   term?: string;
   text: string;
+  /** "wide": diagram-dominant two-column slide (see schema). */
+  layout?: "wide";
   /** Title colour override (fraction lessons pass a warm accent so the title
    *  matches the figures; undefined keeps the mauve house colour). */
   accent?: string;
@@ -2045,12 +2065,49 @@ export function ExplainerSlide({
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
   const DiagramCmp = diagram ? ALL_DIAGRAMS[diagram] : undefined;
   const journey = pointsLayout === "journey" && !!points?.length;
+  const filled = useContext(SlideDensityCtx) === "filled";
+
+  /* WIDE: the diagram dominates the left, the words sit beside it — the slide
+   * fills the board instead of floating small in its centre. Opt-in per beat
+   * (shipped lessons keep the centered column). */
+  if (layout === "wide" && (DiagramCmp || image)) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center gap-8 px-8 py-6 overflow-hidden">
+        <div className="flex items-center justify-center" style={{ flex: "1 1 55%", minWidth: 0, maxWidth: "56%" }}>
+          {DiagramCmp ? <div style={{ width: "100%" }}><DiagramCmp /></div>
+            : <img src={image} alt="" style={{ maxWidth: "100%", maxHeight: 340, objectFit: "contain" }} draggable={false} />}
+        </div>
+        <div className="flex flex-col items-start text-left gap-3" style={{ flex: "1 1 42%", minWidth: 0 }}>
+          {term ? (
+            <div className="flex items-center gap-2">
+              <span style={{ fontSize: 24 }} aria-hidden>📖</span>
+              <span className="font-extrabold leading-tight" style={{ fontSize: 21, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+            </div>
+          ) : null}
+          {text ? (
+            <p className="font-semibold" style={{ fontSize: 15.5, lineHeight: 1.6, color: "var(--ctp-text)", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
+          ) : null}
+          {points?.length ? (
+            <ul className="flex flex-col gap-2.5" style={{ marginTop: 2 }}>
+              {points.map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5 font-semibold" style={{ fontSize: 14.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>
+                  <span aria-hidden style={{ color: "#16a34a", fontWeight: 900, marginTop: 1 }}>✓</span>
+                  <span>{renderCaption(pt)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {/* pre-line: an authored line break becomes a real one. The review asked
@@ -2058,7 +2115,7 @@ export function ExplainerSlide({
           2/3 readers lose their place in a solid block — and without this the
           break rendered as a literal backslash-n in front of the child. */}
       {text ? (
-        <p className="font-semibold max-w-[620px]" style={{ fontSize: 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
+        <p className="font-semibold" style={{ maxWidth: filled ? 720 : 620, fontSize: filled ? 16 : 15.5, lineHeight: 1.55, color: "var(--ctp-text)", textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(text)}</p>
       ) : null}
 
       {image ? (
