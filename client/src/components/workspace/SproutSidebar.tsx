@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
+import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+import { BlipFace, PixelThumb, unpackPixels } from "@/lib/blockly/stages/TrainerStage";
+import { getPack, PACKS } from "@/lib/trainer/packs";
+import { rasterize } from "@/lib/trainer/raster";
+import { BLIP_LESSON_IDS } from "@/lib/blipCarry";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -167,6 +172,10 @@ export function SproutSidebar({
   onReplayStory?: () => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
+  /** The bot's name. Fixed for every child (lib/blipCarry.ts), so the rail,
+   *  the bench and the lesson copy cannot drift apart the way they did when
+   *  each child named their own. */
+  const blipName = HATCH_NAME;
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
   // Tasks the stage has actually emitted a 'win' for. The 'I did it!'
@@ -481,7 +490,7 @@ export function SproutSidebar({
                   }}
                   onMouseEnter={(e) => { if (!current) e.currentTarget.style.transform = "scale(1.3)"; }}
                   onMouseLeave={(e) => { if (!current) e.currentTarget.style.transform = "scale(1)"; }}
-                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}${current ? " — you are here" : ""}`}
+                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}${current ? ", you are here" : ""}`}
                   aria-label={`Step ${i + 1}: ${t.title}`}
                   aria-current={current ? "step" : undefined}
                 />
@@ -622,6 +631,192 @@ export function SproutSidebar({
             );
           }
           if (!currentTask?.stageConfig) return renderFinaleCard();
+          if (activeStageType === "trainer") {
+            // Trainer (AI Studio): the rail is HATCH'S MIND — the one lesson
+            // whose progress IS a growing memory shows that memory. Everything
+            // here binds to what the child actually built: the shelf holds
+            // the cards THEY drew (whole module, via blipCarry), the ladder
+            // holds their real best tray scores, the socket charges toward
+            // this lesson's badge. The candy-shop rule (scenery bound to
+            // lesson-wide progress) applied to a machine made of memories.
+            const jobs = lesson.tasks.filter((t) => t.stageType === "trainer" && !!t.stageConfig);
+            const jobsDone = jobs.filter((t) => won.has(t.id)).length;
+            const cheering = won.has(currentTask.id);
+            const allRows = useStore.getState().projects;
+            const carrySlots = useStore.getState().blipCarry;
+            const mindCards = resolveBlipCards(lesson.id, ps?.aiStudioDrawings, allRows, carrySlots) ?? [];
+            const lessonClasses: { id: string; label: string; emoji: string }[] =
+              ((jobs[0]?.stageConfig as { classes?: { id: string; label: string; emoji: string }[] } | undefined)?.classes ?? []);
+            const classIds = new Set(lessonClasses.map((c) => c.id));
+            const elsewhere = mindCards.filter((c) => !classIds.has(c.classId)).length;
+            const ladder = jobs.map((t) => {
+              const cfg = t.stageConfig as { tray?: string } | undefined;
+              const size = cfg?.tray ? (getPack(cfg.tray)?.cards.length ?? null) : null;
+              // rows saved before trainerLast existed fall back to their best
+              const best = ps?.trainerBest?.[t.id] ?? null;
+              return { id: t.id, title: t.title, size, best, last: ps?.trainerLast?.[t.id] ?? best };
+            }).filter((r) => r.size !== null);
+            const badge = (lesson as { badge?: string }).badge ?? "The Eye";
+            /* THE TAKE-HOME CARD -> THE CONFUSION REPORT. Every tray run logs
+             * which cards were misread and what they were misread AS
+             * (store.trainerMisses, written by the bench). Mid-module the card
+             * shows THIS lesson's hardest card; on the last lesson it pools
+             * every lesson's ledger on this device into the ship-day report:
+             * the cards Hatch still gets wrong, most-missed first. */
+            const isShipDay = lesson.id === BLIP_LESSON_IDS[BLIP_LESSON_IDS.length - 1];
+            /* Pooled from this device's rows AND the carry (the sibling rows
+             * loadBlipCarry fetched), because on a shared classroom iPad most
+             * of the module was played somewhere else. Per card the larger
+             * count wins, so a lesson seen both ways is never counted twice. */
+            const byCard: Record<string, { n: number; gotEmoji: string; expEmoji: string }> = {};
+            const pool = (pid: string, misses: Record<string, { n: number; gotEmoji: string; expEmoji: string }> | undefined) => {
+              if (!pid.startsWith("blip-") || !misses) return;
+              if (!isShipDay && pid !== lesson.id) return;
+              for (const [cardId, m] of Object.entries(misses)) {
+                if (!byCard[cardId] || m.n > byCard[cardId].n) byCard[cardId] = m;
+              }
+            };
+            for (const [pid, row] of Object.entries(allRows)) pool(pid, row.trainerMisses);
+            for (const [pid, slots] of Object.entries(carrySlots)) pool(pid, slots?.trainerMisses);
+            const missPool = Object.entries(byCard).map(([cardId, m]) => ({ cardId, ...m }));
+            missPool.sort((a, b) => b.n - a.n);
+            const missCardPixels = (cardId: string) => {
+              for (const pack of Object.values(PACKS)) {
+                const card = pack.cards.find((c) => c.id === cardId);
+                if (card) return rasterize(card.doodle);
+              }
+              return null;
+            };
+            const hardest = missPool.slice(0, isShipDay ? 3 : 1)
+              .map((m) => ({ ...m, pixels: missCardPixels(m.cardId) }))
+              .filter((m) => m.pixels !== null);
+            const bestOfLadder = ladder.filter((r) => r.best !== null);
+            /* Mid-module this is a ticket stub at the bottom of the rail; on
+             * ship day the report IS the artifact, so it renders first — the
+             * bottom of a scrolling rail is where L6's win banner went to die. */
+            const takeHome = (hardest.length > 0 || bestOfLadder.length > 0) ? (
+              <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1.5" style={{ background: "#fff", border: `1.5px solid ${isShipDay ? "#f6d5d5" : "#ddd4f0"}` }}>
+                <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: isShipDay ? "#c02626" : "#8839ef" }}>
+                  {isShipDay ? `🕵️ Where ${blipName} gets confused` : `🎟️ My ${blipName} card`}
+                </div>
+                {!isShipDay && bestOfLadder.length > 0 && (
+                  <div className="text-[12px] font-bold text-left" style={{ color: "#6f688c" }}>
+                    {mindCards.length} card{mindCards.length === 1 ? "" : "s"} drawn by me · best{" "}
+                    {Math.max(...bestOfLadder.map((r) => r.best ?? 0))}/{bestOfLadder[0].size}
+                  </div>
+                )}
+                {hardest.length === 0 ? (
+                  <div className="text-[12px] font-bold text-left" style={{ color: "#9b93b5" }}>
+                    No confusions caught yet. Run the tray to find them.
+                  </div>
+                ) : hardest.map((m) => (
+                  <div key={m.cardId} className="flex items-center gap-2">
+                    <PixelThumb pixels={m.pixels!} size={34} ring="#f3a1a1" alt={`a card ${blipName} gets wrong`} />
+                    <span className="text-[12px] font-bold text-left" style={{ color: "#6f688c" }}>
+                      says {m.gotEmoji}, it is {m.expEmoji} · missed {m.n}×
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null;
+            return (
+              <div className="w-full h-full flex flex-col min-h-0 overflow-y-auto thin-scroll">
+              <div
+                className="w-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative flex flex-col items-center gap-3 px-4 py-4 text-center shrink-0"
+                style={{ background: "linear-gradient(180deg, #f7f4ff 0%, #ece6fa 100%)", border: "1.5px solid #ddd4f0" }}
+              >
+                {/* the SAME face as the bench — one Hatch, not a drifting fork */}
+                <BlipFace verdict={null} classes={[]} trained={jobsDone > 0} thinking={false} happy={cheering} idle />
+                <div className="text-[14.5px] font-extrabold" style={{ color: "#38324f" }}>
+                  {cheering ? "Nice work, Trainer!" : jobsDone ? `${blipName} is learning` : `${blipName} is brand new`}
+                </div>
+
+                {isShipDay && takeHome}
+
+                {/* HATCH'S MEMORY — the cards the child drew, whole module */}
+                <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1.5" style={{ background: "#fff", border: "1.5px solid #ddd4f0" }}>
+                  <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: "#8839ef" }}>
+                    🧠 What {blipName} remembers <span style={{ whiteSpace: "nowrap" }}>· drawn by YOU</span>
+                  </div>
+                  {mindCards.length === 0 ? (
+                    <div className="text-[12px] font-bold text-left" style={{ color: "#9b93b5", border: "1.5px dashed #ddd4f0", borderRadius: 10, padding: "8px 10px" }}>
+                      Nothing yet. Cards you draw on the bench live here, for the whole module.
+                    </div>
+                  ) : (
+                    <>
+                      {lessonClasses.map((c) => {
+                        const mine = mindCards.filter((k) => k.classId === c.id);
+                        return (
+                          <div key={c.id} className="flex items-center gap-1.5">
+                            <span className="text-[15px] w-6 text-left" aria-hidden>{c.emoji}</span>
+                            {mine.length === 0 ? (
+                              <span className="text-[11px] font-bold" style={{ color: "#b3abcb" }}>none yet</span>
+                            ) : (
+                              <>
+                                {mine.slice(-5).map((k, i) => (
+                                  <PixelThumb key={i} pixels={unpackPixels(k.b64)} size={26} ring="#22c55e" alt={`a ${c.label} card you drew`} />
+                                ))}
+                                <span className="text-[11px] font-black" style={{ color: "#6f688c" }}>×{mine.length}</span>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {elsewhere > 0 && (
+                        <div className="text-[10.5px] font-bold text-left" style={{ color: "#9b93b5" }}>
+                          +{elsewhere} from earlier lessons
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {/* THE SCORE LADDER — real best tray scores, this lesson */}
+                {ladder.length > 0 && (
+                  <div className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1" style={{ background: "#fff", border: "1.5px solid #ddd4f0" }}>
+                    <div className="text-[11px] font-black uppercase tracking-[0.1em] text-left" style={{ color: "#8839ef" }}>
+                      📈 Latest tray scores
+                    </div>
+                    <div className="flex items-end gap-2 justify-center" style={{ minHeight: 56 }}>
+                      {ladder.map((r) => {
+                        const run = r.last !== null;
+                        const frac = run && r.size ? (r.last ?? 0) / r.size : 0;
+                        const bestFrac = r.best !== null && r.size ? r.best / r.size : 0;
+                        const dropped = run && r.best !== null && (r.last ?? 0) < r.best;
+                        return (
+                          <div key={r.id} className="flex flex-col items-center gap-0.5" title={dropped ? `${r.title}: now ${r.last}/${r.size}, best ${r.best}/${r.size}` : r.title}>
+                            <div style={{ position: "relative", width: 22, height: 44, borderRadius: 6, background: "#f0ecfa", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
+                              <div style={{ width: "100%", height: `${Math.max(run ? 8 : 0, Math.round(frac * 100))}%`, background: frac >= 1 ? "linear-gradient(180deg,#ffd166,#e8b93a)" : "linear-gradient(180deg,#a56bff,#8839ef)", transition: "height 300ms ease" }} />
+                              {/* the high-water mark: where this step once stood, so a poisoned run reads as a drop */}
+                              {dropped && <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: `calc(${Math.round(bestFrac * 100)}% - 2px)`, height: 2, background: "#e8b93a" }} />}
+                            </div>
+                            <span className="text-[9.5px] font-black tabular-nums" style={{ color: run ? "#6f688c" : "#c9c2de" }}>
+                              {run ? `${r.last}/${r.size}` : "·"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* THE BADGE SOCKET — this lesson's badge, charging */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="flex items-center gap-1.5">
+                    {jobs.map((t, i) => (
+                      <span key={t.id} title={t.title} style={{ width: 13, height: 13, borderRadius: 999, background: i < jobsDone ? "#8839ef" : "#dcd4ef", boxShadow: i < jobsDone ? "0 0 8px rgba(136,57,239,0.5)" : "none" }} />
+                    ))}
+                  </div>
+                  <div className="text-[11.5px] font-bold uppercase tracking-[0.12em]" style={{ color: "#9b93b5" }}>
+                    Badge: {badge} · {jobsDone} of {jobs.length}
+                  </div>
+                </div>
+
+                {!isShipDay && takeHome}
+              </div>
+              </div>
+            );
+          }
           if (activeStageType === "sky") {
             return (
               <SkyStage
@@ -853,8 +1048,13 @@ export function SproutSidebar({
             // have no program to run — the child plays the board directly. On
             // pizza, candy, tower, bridge and probability it told them to do
             // something the lesson never asks for.
-            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear"].includes(currentTask.stageType ?? "");
-            const lockedLabel = directPlay ? "Finish the activity first" : "Run your program first";
+            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear", "trainer"].includes(currentTask.stageType ?? "");
+            // A trainer step has no program and no Run button, so the generic
+            // "Run your program first" sent children hunting for a control
+            // that does not exist on this board.
+            const lockedLabel = currentTask.stageType === "trainer"
+              ? "Finish the training first"
+              : directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {
               return (
@@ -862,7 +1062,9 @@ export function SproutSidebar({
                   type="button"
                   disabled
                   aria-disabled
-                  title={directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
+                  title={currentTask.stageType === "trainer"
+                    ? "Finish the training on the board first."
+                    : directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
                 >

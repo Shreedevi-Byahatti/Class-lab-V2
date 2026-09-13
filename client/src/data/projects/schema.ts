@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -921,6 +921,171 @@ const ProbabilityConfig = z
     }
   });
 
+/** Trainer (AI Studio Module 7) — the "raise your Blip" board. REAL
+ *  in-browser machine learning (lib/trainer/engine.ts): every number on the
+ *  board comes out of the engine running on actual example data. Authors
+ *  control DATASETS (pack ids into lib/trainer/packs.ts) and GATES (the
+ *  concept-forcing analog of maxBlocks/requireBlockType), never results.
+ *  Set-piece packs must be proven by scripts/eval-trainer.ts before ship. */
+const TrainerConfig = z
+  .object({
+    mode: z.enum(["train", "game"]).optional(),
+    /** A guided, one-card-at-a-time label choice. The class is the pack's
+     *  ground truth; this simply chooses which collection turn to render. */
+    mission: z.enum(["collect", "test", "new-eyes"]).optional(),
+    collectionClass: z.string().min(1).optional(),
+    testSource: z.enum(["mine", "crew", "starter"]).optional(),
+    /** 2-4 named classes; the class ids are the label vocabulary. */
+    classes: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      emoji: z.string().min(1),
+    }).strict()).min(2).max(4),
+    /** pack of cards the child can tap-feed into the buckets */
+    crate: z.string().optional(),
+    /** preload a whole pack into the buckets (debug steps) */
+    seedPack: z.string().optional(),
+    /** preload exactly these card ids (the authored one-example flop pair) */
+    seedCards: z.array(z.string()).optional(),
+    /** the scripted test tray pack */
+    tray: z.string().optional(),
+    /** conveyor pack, game mode only */
+    conveyor: z.string().optional(),
+    /** nearest-memory count. L1 teaches k=1: "closest memory wins". */
+    k: z.number().int().positive().max(9).optional(),
+    allowDraw: z.boolean().optional(),
+    /** Bring the drawings this child made on an EARLIER step of the lesson into
+     *  this bench's buckets. The module's promise is that the Blip is theirs;
+     *  a step that carries nothing forward hands them a stranger's model. */
+    carryDrawings: z.boolean().optional(),
+    inkThreshold: z.number().positive().max(0.2).optional(),
+    blipName: z.string().optional(),
+    gates: z.object({
+      minPerClass: z.number().int().positive().max(20).optional(),
+      /** Which class ids `minPerClass` and `drawnPerClass` apply to. OMIT IT
+       *  and they apply to every class, exactly as before — that is the plain
+       *  form and every step outside L2 uses it.
+       *
+       *  Naming a subset does two things: only those buckets get a gate row,
+       *  and TRAIN stops refusing over the buckets that are NOT named, so the
+       *  step can train on a half-empty shelf on purpose. That is the lever
+       *  L2's three bucket steps need: gate rockets, then rockets+robots, then
+       *  all three, and the tray tells the story (measured through the engine
+       *  on blip-l2-crate → blip-l2-tray: 3/9, then 6/9, then 9/9). With the
+       *  all-classes form those three steps are one 24-tap chore and step 4's
+       *  teacherNote scripts the adult to narrate an empty donut bucket the
+       *  software has just made them fill.
+       *
+       *  Every id must be one of this step's `classes`, and a step's `trayMin`
+       *  has to be reachable from the REQUIRED buckets alone: rockets-only
+       *  tops out at 3 of 9 on blip-l2-tray, so a trayMin of 6 there would
+       *  quietly force the child to fill the buckets the gate just excused. */
+      gateClasses: z.array(z.string().min(1)).min(1).optional(),
+      trayMin: z.number().int().positive().max(24).optional(),
+      requireFailFirst: z.boolean().optional(),
+      readWall: z.boolean().optional(),
+      /** find the MISS with the brightest match word (confident-lying, felt) */
+      readWallWrong: z.boolean().optional(),
+      /** the child breaks it themselves: clean before, drawn poison, measured
+       *  drop, then their own repair (module bullet 4 done, not narrated) */
+      sabotage: z.boolean().optional(),
+      /** The EXCELLENCE bar, above the pass gates. Meeting every required gate
+       *  is a pass (2★); also meeting EVERY criterion named here is 3★. Unlike
+       *  the blocks path, which BLOCKS a 2★ because forcing is the whole point
+       *  there (AppLabPanel.tsx:664), a trainer step's required gates already
+       *  did the forcing — so 2★ passes here and 3★ is headroom.
+       *  Name only what actually separates a strong run from a scraped one ON
+       *  THIS STEP. A bar nearly everyone clears is a participation ribbon
+       *  wearing a star: L1's tray, for instance, scores 6/6 on every dataset
+       *  a child can build (scripts/eval-trainer.ts), so `trayMin` would be
+       *  meaningless there and the read/repair criteria carry the rating. */
+      star3: z.object({
+        /** score bar — only where the tray genuinely discriminates */
+        trayMin: z.number().int().positive().max(24).optional(),
+        /** belt bar — game mode's only 3★ criterion (no tray, no buckets, no
+         *  pad, so none of the others can apply to a conveyor step) */
+        roundMin: z.number().int().positive().max(24).optional(),
+        /** found the least-sure card with the FIRST tap, not by guessing */
+        wallFirstTry: z.boolean().optional(),
+        /** removed the junk and nothing else — debugging, not deleting */
+        noExtraRemovals: z.boolean().optional(),
+        /** their own examples held the score up (after >= before) */
+        keepScore: z.boolean().optional(),
+      }).strict().optional(),
+      beforeAfter: z.boolean().optional(),
+      drawnPerClass: z.number().int().positive().max(10).optional(),
+      cleanupTagged: z.boolean().optional(),
+      finishRound: z.boolean().optional(),
+      /** GAME MODE's competence bar: the shift must sort at least this many of
+       *  the conveyor's cards into the right bin. `finishRound` alone passes
+       *  for pressing the button once per card, so a finale carrying only that
+       *  cannot be failed and pays 3★ whatever the Blip does. Scored off the
+       *  belt because a game step mounts no tray, so `trayMin` cannot cover it.
+       *  Prove the number first: the belt is deterministic, so a bar above what
+       *  the step's model actually scores is a step no child can finish. */
+      roundMin: z.number().int().positive().max(24).optional(),
+    }).strict().optional(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    if (c.mode === "game" && !c.conveyor) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "trainer game mode needs a conveyor pack", path: ["conveyor"] });
+    }
+    if (c.gates?.trayMin && !c.tray) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "trayMin gate needs a tray pack", path: ["tray"] });
+    }
+    if (c.mission === "collect") {
+      if (!c.crate) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a crate pack", path: ["crate"] });
+      }
+      if (!c.collectionClass) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a collectionClass", path: ["collectionClass"] });
+      } else if (!c.classes.some((klass) => klass.id === c.collectionClass)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collectionClass must name one of this step's classes", path: ["collectionClass"] });
+      }
+      if (!c.gates?.minPerClass) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a minPerClass gate", path: ["gates", "minPerClass"] });
+      }
+    } else if (c.collectionClass) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collectionClass only applies to a collect mission", path: ["collectionClass"] });
+    }
+    if (c.mission === "new-eyes") {
+      if (!c.tray) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "new-eyes mission needs a tray pack", path: ["tray"] });
+      }
+      if (!c.testSource) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "new-eyes mission needs a testSource", path: ["testSource"] });
+      }
+    } else if (c.testSource) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "testSource only applies to a new-eyes mission", path: ["testSource"] });
+    }
+    if (c.gates?.finishRound && c.mode !== "game") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "finishRound gate is game-mode only", path: ["gates"] });
+    }
+    if (c.gates?.roundMin && c.mode !== "game") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "roundMin gate is game-mode only (it scores the conveyor belt)", path: ["gates", "roundMin"] });
+    }
+    if (c.gates?.star3?.roundMin && c.mode !== "game") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "star3.roundMin is game-mode only (it scores the conveyor belt)", path: ["gates", "star3", "roundMin"] });
+    }
+    // A gateClasses typo would silently make a required gate vacuous — the
+    // child would be waved past a bucket the lesson meant to force.
+    if (c.gates?.gateClasses) {
+      const known = new Set(c.classes.map((k) => k.id));
+      for (const id of c.gates.gateClasses) {
+        if (!known.has(id)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `gateClasses names "${id}", which is not one of this step's classes (${[...known].join(", ")})`, path: ["gates", "gateClasses"] });
+        }
+      }
+      if (new Set(c.gates.gateClasses).size !== c.gates.gateClasses.length) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "gateClasses repeats a class id", path: ["gates", "gateClasses"] });
+      }
+      if (!c.gates.minPerClass && !c.gates.drawnPerClass) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "gateClasses does nothing without minPerClass or drawnPerClass", path: ["gates", "gateClasses"] });
+      }
+    }
+  });
+
 const LinearConfig = z
   .object({
     /* One scene per BOARD STEP (the ladder grammar: boards carry the learning):
@@ -1043,6 +1208,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
   probability: ProbabilityConfig,
+  trainer: TrainerConfig,
   linear: LinearConfig,
 };
 
@@ -1265,6 +1431,12 @@ const TheoryBeat = z.object({
    *  corrects a wrong pick on the spot, which destroys the moment before the
    *  evidence arrives. Use it ONLY where the wrong answer is the lesson. */
   commit: z.boolean().optional(),
+  /** TRANSFER question (Module 7): asks about an AI the child meets outside
+   *  the lesson (the chatbot, the photo app, the video feed) rather than about
+   *  Hatch, so the bridge from the bench to the world is tested, not hoped for.
+   *  validate-lessons requires one per blip big check, and refuses the flag on
+   *  a beat that is not a question. */
+  transfer: z.boolean().optional(),
   /** QUESTION beats: what the child READS once the retry is spent and the right
    *  answer is highlighted for them. Without it the panel falls back to "The
    *  answer is highlighted above 👆" — a POINTER, not a reason, at the one moment
@@ -1785,6 +1957,9 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** Module 7: the lesson's badge name, shown on the rail's badge socket
+   *  ("Badge: Collector · 4 of 6"). One or two words. */
+  badge: z.string().max(24).optional(),
   /** "filled": slides render at full-board density (bigger type, wider stems,
    *  figures scaled up). Opt-in per lesson so the seven shipped lessons keep
    *  their authored look. The G8 2/10 layout lesson: content authored for a

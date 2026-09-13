@@ -11,6 +11,7 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
+import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
@@ -25,6 +26,7 @@ import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
+import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
@@ -35,12 +37,16 @@ import { ROBO_JR_SCENES } from "./roboJrScenes";
  *  went white. Typecheck passed on it. */
 const SUB = "#475069";
 
+/* `projectId` is optional on every entry, so the diagrams that ignore it (all
+   of LessonDiagrams and ProbabilityDiagrams) merge in unchanged. Module 7's
+   are SHARED across five lessons and have to know which one they are drawing
+   for — the same reason BLIP_SCENES takes it. */
 /** Slide density. "filled" (opt-in per lesson via `slideLayout`) renders every
  *  slide at full-board scale: production BLOWS UP the authored 420px card, so
  *  sparse authoring becomes a sparse board — the G8 2/10 layout lesson. */
 export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 
-const ALL_DIAGRAMS: Record<string, ComponentType> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS };
+const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
   { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS };
@@ -558,7 +564,7 @@ export function ConceptBeatsPlayer({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} projectId={projectId} />
           ) : beat.explainer ? (
-            <ExplainerSlide {...beat.explainer} accent={titleAccent} />
+            <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -1411,13 +1417,30 @@ function ProbObjectFig({ object, label }: { object: "cap" | "sealedBox" | "twoCl
  *  has to say it, and it has to say THEIR answer , a generic "you may have
  *  guessed 1/2" is not the same beat at all.
  *
- *  Renders NOTHING when the source beat was never answered. A child who somehow
- *  reached this beat without committing gets a slightly emptier slide, never a
- *  crash and never an empty speech bubble. */
+ *  When the source beat was never answered it does NOT return null. "A
+ *  slightly emptier slide" is true only where the beat carries something else;
+ *  on a beat whose figure is its only visual (blip-l4-new-eyes the-drop-hurts
+ *  beat 0 — no options, no explainer, no scene) returning null leaves a card
+ *  reading "Here is your call, in your own words" over blank space, and the
+ *  validator's blank-beat guard cannot catch it because `figure` counts as a
+ *  visual (validate-lessons.ts:280). So say the honest thing instead, and give
+ *  the child something to do. Still never fabricates an answer. */
 function CommitRecallFig({ projectId, fromTask, fromBeat, prefix }: { projectId?: string; fromTask: string; fromBeat: number; prefix?: string }) {
   const saved = getQuizAnswer(quizKey(projectId, fromTask, fromBeat));
   const label = saved?.label;
-  if (!label) return null;
+  if (!label) return (
+    <div
+      className="flex flex-col items-center gap-1 rounded-2xl px-5 py-3"
+      style={{ background: "#f5f3ff", border: "2px dashed #c7d2fe", maxWidth: 520 }}
+    >
+      <span style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: ".06em", textTransform: "uppercase", color: "#6366f1" }}>
+        {prefix ?? "You said"}
+      </span>
+      <span className="text-center" style={{ fontSize: 15, fontWeight: 800, color: "#4c46a8", lineHeight: 1.35 }}>
+        No answer saved. Say your call out loud now, then watch what happens.
+      </span>
+    </div>
+  );
   return (
     <div
       className="flex flex-col items-center gap-1 rounded-2xl px-5 py-3"
@@ -2007,6 +2030,7 @@ export function ExplainerSlide({
   share,
   counter,
   accent,
+  projectId,
   layout,
 }: {
   term?: string;
@@ -2021,6 +2045,10 @@ export function ExplainerSlide({
   pointsLayout?: string;
   /** A coded concept diagram (World Cup) keyed into LESSON_DIAGRAMS. */
   diagram?: string;
+  /** Which lesson is being drawn. Module 7's diagrams are shared across five
+   *  lessons and read their cards and tray size off it (BlipDiagrams
+   *  BeforeAfter); every other diagram ignores it. */
+  projectId?: string;
   /** An authored diagram PNG (comic lessons) shown in the same slot as
    *  `diagram` — contained, never cropped, no story-caption pill. */
   image?: string;
@@ -2106,7 +2134,7 @@ export function ExplainerSlide({
       {blocks ? <BlockBeat blocks={blocks} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
-      {DiagramCmp ? <DiagramCmp /> : null}
+      {DiagramCmp ? <DiagramCmp projectId={projectId} /> : null}
 
       {/* the coded model:
           · model + numberLine → area pizza + NUMBER LINE side by side (compact); the
@@ -2388,7 +2416,7 @@ export function InteractionPanel({ onDone }: { kind: string; onDone: () => void 
  *  SCENE REGISTRY
  * ═══════════════════════════════════════════════════════════════════════ */
 
-const SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
+export const SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
   // World Cup Shootout — the champions finale hero.
   "wc-champions": WcChampionsScene,
   // Events (slide 1)
@@ -2450,6 +2478,7 @@ const SCENES: Record<string, React.ComponentType<{ projectId?: string }>> = {
   ...COMMANDS_SCENES,
   // Game Maker · Module 1, clean emoji/CSS beat scenes.
   ...GAME_MAKER_SCENES,
+  ...BLIP_SCENES,
   // Tiny & the Giant World · Module 1, clean emoji/CSS beat scenes.
   ...TINY_SCENES,
   // Build Your Planner · Grade 7-8, coded/animated web-dev beat scenes.

@@ -1,5 +1,6 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import howAiWorks from "@/data/modules/how-ai-works.json";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
 
@@ -34,6 +35,7 @@ type ModuleData = {
 
 const MODULES: Record<string, ModuleData> = {
   "coding-fundamentals": codingFundamentals as ModuleData,
+  "how-ai-works": howAiWorks as ModuleData,
 };
 
 export function ModulePage() {

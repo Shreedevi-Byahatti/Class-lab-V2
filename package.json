@@ -10,10 +10,22 @@
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
     "validate:lessons": "node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
-    "check:teacher-key": "node scripts/teacher-key-check.mjs"
+    "check:teacher-key": "node scripts/teacher-key-check.mjs",
+    "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts",
+    "playtest:trainer": "node scripts/trainer-playtest.mjs",
+    "playtest:module7": "node scripts/module-7-playthrough.mjs",
+    "check:blipcarry": "node scripts/blipcarry-check.mjs",
+    "check:blipcarry:staging": "node scripts/blipcarry-staging.mjs",
+    "browsers:install": "playwright install chromium",
+    "check:blipart": "node scripts/blip-diagram-check.mjs",
+    "check:hatchgame": "node scripts/hatch-game-check.mjs",
+    "check:firsttrain": "node scripts/first-train-check.mjs",
+    "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
+    "art:optimize": "node scripts/optimize-blip-art.mjs"
   },
   "devDependencies": {
-    "concurrently": "^9.0.1"
+    "concurrently": "^9.0.1",
+    "playwright": "1.56.1"
   },
   "pnpm": {
     "overrides": {
