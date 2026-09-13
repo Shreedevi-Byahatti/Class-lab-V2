@@ -139,10 +139,23 @@ for (const lessonId of LESSONS) {
         if (sc.mission === "collect") {
           const target = sc.classes.find((c) => c.id === sc.collectionClass);
           if (!target) return n;
-          const choice = p.getByRole("button", { name: `Label as ${target.label}` });
-          for (; (await choice.count()) > 0 && !(await choice.first().isDisabled().catch(() => true)) && n < 20; n++) {
+          let sawBatch = false;
+          for (; n < 20; n++) {
+            const batch = p.getByRole("button", { name: new RegExp(`^Add these \\d+ ${target.label} cards$`) });
+            if ((await batch.count()) > 0 && !(await batch.first().isDisabled().catch(() => true))) {
+              sawBatch = true;
+              await batch.first().click({ timeout: 4000 }).catch(() => {});
+              await p.waitForTimeout(80);
+              continue;
+            }
+            const choice = p.getByRole("button", { name: `Label as ${target.label}` });
+            if (!(await choice.count()) || await choice.first().isDisabled().catch(() => true)) break;
             await choice.first().click({ timeout: 4000 }).catch(() => {});
             await p.waitForTimeout(80);
+          }
+          if (!sawBatch) { fails++; note.push("MISSING label batch action after the first decision"); }
+          if (!(await p.getByText(`${g.minPerClass}/${g.minPerClass} saved`).count())) {
+            fails++; note.push("LABEL BATCH DID NOT SAVE EVERY REQUIRED CARD");
           }
           return n;
         }

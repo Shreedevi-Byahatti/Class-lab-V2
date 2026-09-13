@@ -454,6 +454,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const collectionCards = collectionTarget
     ? crateLeft.filter((card) => card.classId === collectionTarget.id).slice(0, collectionNeeded)
     : [];
+  // Naming the first and the last card makes the child look closely twice.
+  // Between those two moments, two small, visible batches let them practise a
+  // genuine data-lab move — giving several clearly similar examples the same
+  // label — without asking for twenty-four identical button presses.
+  const collectionBatchCards = collectionTarget && countBy(collectionTarget.id) > 0 && collectionCards.length > 1
+    ? collectionCards.slice(0, Math.min(3, collectionCards.length))
+    : [];
   const isTestMission = config.mission === "test";
   const newEyesSource = config.mission === "new-eyes" ? config.testSource : undefined;
   const trainReady = config.seedCards !== undefined || gatedClasses.every((c) => countBy(c.id) >= (gates.minPerClass ?? 1));
@@ -551,6 +558,19 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     }
     feedCard(card.id);
     setCollectionNote(`Yes! That belongs in ${collectionTarget?.emoji} ${collectionTarget?.label}.`);
+  };
+
+  const addCollectionBatch = () => {
+    if (!collectionTarget || !collectionBatchCards.length || feedLocked) return;
+    const cards = collectionBatchCards;
+    playPaintSfx();
+    setExamples((xs) => {
+      const newCards = cards.filter((card) => !xs.some((example) => example.id === card.id));
+      if (!newCards.length) return xs;
+      noteFirstAddition();
+      return [...xs, ...newCards.map(packExample)];
+    });
+    setCollectionNote(`Yes! All ${cards.length} belong on the ${collectionTarget.label} shelf.`);
   };
 
   const removeExample = (id: string) => {
@@ -965,11 +985,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
         classes={classes}
         examples={examples}
         currentCard={collectionCards[0]}
+        batchCards={collectionBatchCards}
         cardsLeft={collectionNeeded}
         targetCount={gates.minPerClass ?? 0}
         note={collectionNote}
         labelsDisabled={feedLocked}
         onLabel={labelCollectionCard}
+        onBatch={addCollectionBatch}
         trained={trained}
         dirty={dirty}
         training={training}
@@ -1921,11 +1943,13 @@ function CollectionBench({
   classes,
   examples,
   currentCard,
+  batchCards,
   cardsLeft,
   targetCount,
   note,
   labelsDisabled,
   onLabel,
+  onBatch,
   trained,
   dirty,
   training,
@@ -1945,11 +1969,13 @@ function CollectionBench({
   classes: TrainerClass[];
   examples: Example[];
   currentCard?: PackCard;
+  batchCards: PackCard[];
   cardsLeft: number;
   targetCount: number;
   note: string | null;
   labelsDisabled: boolean;
   onLabel: (classId: string) => void;
+  onBatch: () => void;
   trained: boolean;
   dirty: boolean;
   training: boolean;
@@ -1966,6 +1992,7 @@ function CollectionBench({
 }) {
   const targetCards = examples.filter((example) => example.classId === target.id);
   const collecting = !!currentCard;
+  const batching = batchCards.length > 1;
   const readyToTrain = !collecting && (!trained || dirty);
   const readyToCheck = !collecting && trained && !dirty && !runningTray && !trayResults;
   const hasResult = !!trayResults?.length && !runningTray;
@@ -2005,16 +2032,22 @@ function CollectionBench({
           <main className="grid items-center gap-3 rounded-3xl p-4" style={{ background: "#fffdf8", border: "2px solid #eadfca", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)", gridTemplateColumns: "minmax(0, 1fr)" }}>
             <div className="flex flex-col gap-1 text-center">
               <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#80612d" }}>Give this picture a name</span>
-              <h2 className="m-0 text-[22px] font-black leading-tight" style={{ color: "#30283f" }}>Which name fits this picture?</h2>
-              <p className="m-0 text-[15px] font-bold leading-snug" style={{ color: "#645a72" }}>Hatch saves each named card on its matching shelf.</p>
+              <h2 className="m-0 text-[22px] font-black leading-tight" style={{ color: "#30283f" }}>{batching ? "You spotted the pattern." : "Which name fits this picture?"}</h2>
+              <p className="m-0 text-[15px] font-bold leading-snug" style={{ color: "#645a72" }}>
+                {batching
+                  ? `These new pictures have the same important parts. Give all ${batchCards.length} the ${target.label} label.`
+                  : "Hatch saves each named card on its matching shelf."}
+              </p>
             </div>
 
             <div className="grid items-center gap-3" style={{ gridTemplateColumns: "minmax(116px, .8fr) minmax(0, 1fr)" }}>
               <div className="flex flex-col items-center gap-1.5">
-                <div className="rounded-3xl p-2.5" style={{ background: "#fff", border: "3px solid #e7c77f", boxShadow: "0 7px 0 #c7943e" }}>
-                  <PixelThumb pixels={rasterize(currentCard.doodle)} size={118} ring="#fff0c7" alt="A new picture to give a name" />
+                <div className="flex flex-wrap justify-center gap-1.5 rounded-3xl p-2.5" style={{ background: "#fff", border: "3px solid #e7c77f", boxShadow: "0 7px 0 #c7943e" }}>
+                  {(batching ? batchCards : [currentCard]).map((card) => (
+                    <PixelThumb key={card.id} pixels={rasterize(card.doodle)} size={batching ? 62 : 118} ring="#fff0c7" alt={batching ? "A new picture with the same label" : "A new picture to give a name"} />
+                  ))}
                 </div>
-                <span className="text-[12px] font-bold" style={{ color: "#80612d" }}>new picture</span>
+                <span className="text-[12px] font-bold" style={{ color: "#80612d" }}>{batching ? `${batchCards.length} new pictures` : "new picture"}</span>
               </div>
               <div className="flex flex-col gap-2">
                 <span aria-hidden className="hidden text-center text-[28px] sm:block" style={{ color: "#c7943e" }}>→</span>
@@ -2034,22 +2067,33 @@ function CollectionBench({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Choose a name for this picture">
-              {classes.map((item, index) => {
-                const colour = classInk(index);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onLabel(item.id)}
-                    disabled={labelsDisabled}
-                    aria-label={`Label as ${item.label}`}
-                    className="press-bounce rounded-2xl text-[16px] font-black"
-                    style={{ minHeight: 54, padding: "12px 14px", background: colour.tint, color: colour.ink, border: `2px solid ${colour.edge}`, opacity: labelsDisabled ? 0.45 : 1 }}
-                  >{item.emoji} {item.label}</button>
-                );
-              })}
-            </div>
+            {batching ? (
+              <button
+                type="button"
+                onClick={onBatch}
+                disabled={labelsDisabled}
+                aria-label={`Add these ${batchCards.length} ${target.label} cards`}
+                className="press-bounce rounded-2xl text-[16px] font-black"
+                style={{ minHeight: 54, padding: "12px 14px", background: targetColour.ink, color: "#fff", border: `2px solid ${targetColour.edge}`, boxShadow: "0 4px 0 rgba(47,39,62,.24)", opacity: labelsDisabled ? 0.45 : 1 }}
+              >{target.emoji} Add these {batchCards.length} {target.label} cards</button>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Choose a name for this picture">
+                {classes.map((item, index) => {
+                  const colour = classInk(index);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onLabel(item.id)}
+                      disabled={labelsDisabled}
+                      aria-label={`Label as ${item.label}`}
+                      className="press-bounce rounded-2xl text-[16px] font-black"
+                      style={{ minHeight: 54, padding: "12px 14px", background: colour.tint, color: colour.ink, border: `2px solid ${colour.edge}`, opacity: labelsDisabled ? 0.45 : 1 }}
+                    >{item.emoji} {item.label}</button>
+                  );
+                })}
+              </div>
+            )}
             {note && <p role="status" className="m-0 rounded-xl px-3 py-2 text-center text-[14px] font-bold" style={{ color: note.startsWith("Yes!") ? "#1c7c3c" : "#9a5c08", background: note.startsWith("Yes!") ? "#eefaf0" : "#fff3dd" }}>{note}</p>}
           </main>
         )}

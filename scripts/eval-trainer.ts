@@ -175,11 +175,10 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   return { right: s.right, total: s.total, crossed: s.perCard.filter((c) => c.expected === from && c.got === to).length };
 }
 
-// L2 is no longer a 30-card crate to tap. Its first three benches are a
-// child-sized label decision: one card at a time, three named buckets, and
-// only the eight cards each step actually needs. Keep that authored contract
-// close to the engine proof so a future edit cannot silently turn Label Lab
-// back into a tapping chore.
+// L2 is no longer a 30-card crate to tap. Its first three benches make a
+// child-sized label decision, then show small visible batches of same-labelled
+// examples. Keep the eight-example contract close to the engine proof so a
+// future edit cannot silently turn Label Lab back into a tapping chore.
 {
   const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l2-feed-it.json", import.meta.url), "utf8")) as {
     tasks: { id: string; stageConfig?: { crate?: string; seedCards?: string[]; mission?: string; collectionClass?: string; gates?: { minPerClass?: number } } }[];
