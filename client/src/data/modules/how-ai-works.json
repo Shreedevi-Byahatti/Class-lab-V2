@@ -17,7 +17,7 @@
       "title": "The Hatch",
       "concept": "Learning from Examples",
       "wing": "Trainer",
-      "summary": "A crate washes up behind the school. Inside is a bot with no rule slot at all. After sixty-five classes of telling computers exactly what to do, here is one that can only be shown.",
+      "summary": "A crate washes up behind the school. Inside is a bot with no rule slot at all. Every computer so far did exactly what it was told. Here is one that can only be shown.",
       "objectives": [
         "Teach a machine by showing it examples",
         "Read how sure it is, not just what it said",
@@ -62,7 +62,7 @@
       "title": "The New-Eyes Test",
       "concept": "New Eyes",
       "wing": "Explorer",
-      "summary": "Hatch aces every card you drew. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what YOUR rockets look like.",
+      "summary": "Hatch aces cards drawn like its starter set. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what its starter rockets look like.",
       "objectives": [
         "Predict a score before you measure it",
         "Test on drawings by someone else",

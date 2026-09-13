@@ -166,26 +166,26 @@ function OneVsMany() {
   return (
     <D h={210}>
       <g style={fx("ld-rise", 0)}>
-        <text x={118} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={MUTED}>ONE example</text>
-        <text x={378} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={OPEN_GREEN}>EIGHT examples</text>
+        <text x={118} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={MUTED}>ONE of each</text>
+        <text x={378} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={OPEN_GREEN}>EIGHT of each</text>
       </g>
-      <g style={fx("ld-pop", 0.1)}><Card x={96} y={32} glyph="⭐" /></g>
+      {/* The flop is not a tie: with one star and one heart fed, a wobbly new
+          star's closest memory is the heart, so the heart bar wins and it is
+          confidently wrong (engine: 4/6, both misses star read as heart). */}
+      <g style={fx("ld-pop", 0.1)}><Card x={70} y={32} glyph="⭐" /></g>
+      <g style={fx("ld-pop", 0.14)}><Card x={124} y={32} glyph="💛" /></g>
       {[0, 1, 2, 3].map((i) => (
         <g key={`a${i}`} style={fx("ld-pop", 0.16 + i * 0.05)}><Card x={300 + i * 42} y={26} s={36} glyph="⭐" tilt={i % 2 ? 6 : -5} /></g>
       ))}
       {[0, 1, 2, 3].map((i) => (
         <g key={`b${i}`} style={fx("ld-pop", 0.36 + i * 0.05)}><Card x={300 + i * 42} y={66} s={36} glyph="⭐" tilt={i % 2 ? -6 : 4} /></g>
       ))}
-      {/* Both exactly 0.5. They used to be 0.52 and 0.48 — four pixels apart,
-          but plainly unequal at this width — under a caption that calls them
-          tied, on the one slide that teaches "the longer bar is its answer".
-          A tie has to LOOK like a tie or the reading rule is taught wrong. */}
-      <g style={fx("ld-rise", 0.5)}><Bar x={64} y={112} w={116} p={0.5} glyph="⭐" faint /></g>
-      <g style={fx("ld-rise", 0.56)}><Bar x={64} y={134} w={116} p={0.5} glyph="💛" faint /></g>
+      <g style={fx("ld-rise", 0.5)}><Bar x={64} y={112} w={116} p={0.34} glyph="⭐" faint /></g>
+      <g style={fx("ld-rise", 0.56)}><Bar x={64} y={134} w={116} p={0.66} glyph="💛" tone={COVER_RED} /></g>
       <g style={fx("ld-rise", 0.62)}><Bar x={324} y={112} w={116} p={0.94} glyph="⭐" tone={OPEN_GREEN} /></g>
       <g style={fx("ld-rise", 0.68)}><Bar x={324} y={134} w={116} p={0.12} glyph="💛" faint /></g>
       <g style={fx("ld-rise", 0.8)}>
-        <Caption cx={118} y={180} text="it cannot tell, the bars tie" fs={11} />
+        <Caption cx={118} y={180} text="the heart is its closest memory, so it says heart" fs={11} />
         <Caption cx={378} y={180} text="now it is sure" fs={11} />
       </g>
       <line x1={250} y1={14} x2={250} y2={190} stroke={EDGE} strokeWidth={2} strokeDasharray="4 5" />
@@ -283,8 +283,8 @@ function BelievesJunk() {
   return (
     <D h={196}>
       <g style={fx("ld-rise", 0)}><Card x={30} y={38} glyph="⭐" /></g>
-      <g style={fx("ld-rise", 0.08)}><Card x={30} y={94} glyph="✏️" tone={COVER_RED} /></g>
-      <g style={fx("ld-pop", 0.2)}><TagPill cx={52} y={150} label="a scribble" color={COVER_RED} fs={10} /></g>
+      <g style={fx("ld-rise", 0.08)}><Card x={30} y={94} glyph="💛" tone={COVER_RED} /></g>
+      <g style={fx("ld-pop", 0.2)}><TagPill cx={52} y={150} label="a heart, named star" color={COVER_RED} fs={10} /></g>
       <Flow d="M 92 60 Q 150 60 176 78" delay={0.26} tone={MUTED} />
       <Flow d="M 92 116 Q 150 116 176 96" delay={0.32} tone={COVER_RED} />
       <g style={fx("ld-pop", 0.42)}><HatchBot x={186} y={62} mood="on" /></g>
@@ -345,7 +345,7 @@ function RulesVsExamples() {
   return (
     <D h={206}>
       <g style={fx("ld-rise", 0)}>
-        <text x={122} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={MUTED}>the OLD way</text>
+        <text x={122} y={20} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={MUTED}>a typed rule</text>
         <rect x={26} y={30} width={192} height={92} rx={12} fill="#faf8ff" stroke={EDGE} strokeWidth={2.2} />
         <text x={122} y={54} textAnchor="middle" fontSize={11} fontWeight="700" fill={INK}>if it has 5 points</text>
         <text x={122} y={72} textAnchor="middle" fontSize={11} fontWeight="700" fill={INK}>then say STAR</text>
@@ -568,12 +568,12 @@ function Accuracy() {
 function WhichFailing() {
   const rows = [
     { g: "🚀", p: 0.95, s: "4 / 4", tone: OPEN_GREEN },
-    { g: "🤖", p: 0.72, s: "3 / 4", tone: COVER_RED },
+    { g: "🤖", p: 0.5, s: "2 / 4", tone: COVER_RED },
     { g: "🍩", p: 0.95, s: "4 / 4", tone: OPEN_GREEN },
   ];
   return (
     <D h={196}>
-      <g style={fx("ld-rise", 0)}><Caption cx={250} y={26} text="the same 11 / 12, read three ways" fs={11.5} /></g>
+      <g style={fx("ld-rise", 0)}><Caption cx={250} y={26} text="the same 10 / 12, read three ways" fs={11.5} /></g>
       {rows.map((r, i) => (
         <g key={r.g} style={fx("ld-rise", 0.12 + i * 0.12)}>
           <Bar x={132} y={48 + i * 34} w={214} p={r.p} glyph={r.g} tone={r.tone} />
@@ -877,7 +877,7 @@ function AimNotSweep() {
       <g style={fx("ld-rise", 0.2)}><Caption cx={122} y={124} text="everything it knew went too" fs={10} /></g>
       <g style={fx("ld-pop", 0.3)}>
         <rect x={56} y={136} width={132} height={34} rx={17} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.4} />
-        <Score cx={122} y={160} got={3} of={12} tone={COVER_RED} />
+        <Score cx={122} y={160} got={6} of={9} tone={COVER_RED} />
       </g>
       <g style={fx("ld-rise", 0.42)}><text x={378} y={22} textAnchor="middle" fontSize={11} fontWeight="800" fill={OPEN_GREEN}>take the ONE card</text></g>
       <g style={fx("ld-pop", 0.5)}><Bucket x={312} y={32} w={132} h={70} glyph="🚀" label="Rockets" n={9} tone={OPEN_GREEN} /></g>

@@ -23,7 +23,7 @@
       "Testing and Accuracy"
     ],
     "tools": [
-      "The Trainer bench"
+      "Lab"
     ]
   },
   "tasks": [
@@ -80,9 +80,6 @@
       ],
       "instructions": "Trade paper drawings with your partner and sort theirs into three piles.",
       "teacherNote": "Materials: six scraps of paper and a pencil each, nothing printed. Prep, two minutes: every child draws two rockets, two robots and two donuts, one per scrap, while you read step 1 aloud. Then partners swap the whole set. They will sort their partner's six cards in about ten seconds. That easiness is the point.",
-      "teacherKey": {
-        "teaches": "People handle new drawings easily, machines have to be taught to."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Swap By Hand",
@@ -248,7 +245,7 @@
         "You wrote a call down last step. Was the real score higher or lower?",
         "Under every card is a word, not a number: very close, close, or not close."
       ],
-      "teacherNote": "Key facts for this bench: every card it gets wrong is a robot, and it calls every one of them a rocket. The card with the weakest match word is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
+      "teacherNote": "Key facts for this step: every card it gets wrong is a robot, and it calls every one of them a rocket. The card with the weakest match word is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
       "teacherKey": {
         "teaches": "Examples from one drawing style can miss cards drawn in a new style."
       },
@@ -299,7 +296,7 @@
               "fromBeat": 2,
               "prefix": "Before you ran it, you said:"
             },
-            "teacherNote": "Nobody is wrong here. Tested, the crew tray comes back 10 of 12, so a child who said ten or eleven was right: the score does drop, and the drop is small. Do not present it as a disaster. The real fall comes at the memoriser bench, later today."
+            "teacherNote": "Nobody is wrong here. Tested, the crew tray comes back 10 of 12, so a child who said ten or eleven was right: the score does drop, and the drop is small. Do not present it as a disaster. The real fall comes at the memoriser step, later today."
           },
           {
             "type": "concept",
@@ -313,7 +310,7 @@
                 "Every miss points back at a card in the starter buckets.",
                 "Nothing is broken. It learned exactly what you showed it."
               ],
-              "diagram": "blip-trace-back"
+              "diagram": "blip-nearest"
             }
           },
           {
@@ -771,7 +768,7 @@
           {
             "type": "concept",
             "caption": "Six cards. **Nobody** here drew them.",
-            "say": "Six cards ride the belt, and not one was drawn at this bench. No lever, no tray. Hatch calls each card and you check it: Right or Wrong.",
+            "say": "Six cards ride the belt, and not one was drawn here in the Lab. No lever, no tray. Hatch calls each card and you check it: Right or Wrong.",
             "teacherNote": "Read the belt with them before the first tap: the slots along the top are the six cards, the bins below are where they land.",
             "explainer": {
               "term": "The shift 📦",
@@ -896,7 +893,7 @@
               }
             ],
             "reveal": "You fix a memoriser by giving it something new to remember.",
-            "teacherNote": "They did exactly this on the memoriser bench, and the score moved."
+            "teacherNote": "They did exactly this on the memoriser step, and the score moved."
           },
           {
             "type": "question",

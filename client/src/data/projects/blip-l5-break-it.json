@@ -23,7 +23,7 @@
       "Debugging"
     ],
     "tools": [
-      "The Trainer bench"
+      "Lab"
     ]
   },
   "tasks": [
@@ -93,9 +93,6 @@
       ],
       "instructions": "One team poisons a paper set in secret. The other works out what was done, from the mistakes alone.",
       "teacherNote": "MATERIALS, per pair of teams: three labelled piles of about twenty hand-drawn cards, plus five unlabelled test cards kept aside as the tray. THE CHILDREN DRAW THESE, in Lesson 4's spare minutes, not you. A class of 25 makes six teams, three pairs of teams, and about two hundred cards. For the children that is ten fun minutes. For you alone it would be a whole evening, so do not do it yourself. If the cards never got drawn, run the game on three piles of ten and keep all five test cards, and tell the class the piles are small. Give this game the full ten minutes and protect that time. Forming teams, swapping cards in secret, running the five test cards and discussing the evidence all take real time, and this is the most valuable ten minutes in the lesson.",
-      "teacherKey": {
-        "teaches": "You can work out what was done to a set by the pattern of its mistakes."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Sabotage",
@@ -112,8 +109,8 @@
             "type": "concept",
             "scene": "blip-no-slot",
             "caption": "Same hunt as **Debug It**. New place to look.",
-            "say": "You have done this before. In Module 3 you found bugs by re-reading your lines. Hatch has no lines. So you re-read the cards you fed it instead. Same hunt, new place to look.",
-            "teacherNote": "This link back to Debug It is the most useful sentence in the lesson for this class. The diagram beside it shows why the hunt moved: their Python has a rule they wrote, and their Hatch has no rule slot at all."
+            "say": "You have done this before. When code goes wrong, you find the bug by re-reading your lines. Hatch has no lines. So you re-read the cards you fed it instead. Same hunt, new place to look.",
+            "teacherNote": "This link back to bug hunting in code is the most useful sentence in the lesson for this class. The diagram beside it shows why the hunt moved: code has a rule they wrote, and Hatch has no rule slot at all."
           }
         ]
       }
@@ -215,7 +212,7 @@
             ],
             "reveal": "Nobody knows yet. Run the tray and read every card, not just the number.",
             "commit": true,
-            "teacherNote": "No correct answer on purpose. Take a show of hands, then send them to the tray. Tested on this set: three robots are filed as rockets, and every robot on the tray comes out a rocket. Nothing else changes. Have a child read that pattern out loud before you name it. The old slide printed the answer here, and the blip-junk-in diagram showed one donut and a 12-card tray. Neither of those fits this step."
+            "teacherNote": "No correct answer on purpose. Take a show of hands, then send them to the tray. Tested on this set: three robots are filed as rockets, and every robot on the tray comes out a rocket. Nothing else changes. Have a child read that pattern out loud before you name it."
           }
         ]
       }
@@ -310,13 +307,20 @@
       "track": "core",
       "estimatedMinutes": 6,
       "instructions": "Run the tray clean for a before. Then draw a ROBOT and file it under Rockets. Prove the damage, then repair it.",
+      "difficulty": "medium",
+      "success": "Your fake dropped the clean score, and taking out only that card brought it back.",
+      "intendedSolution": "Run the tray clean for a before. Draw a robot that looks like a tray robot, add it to the Rockets bucket, pull TRAIN and run the tray to see the drop. Take out only your fake, train again, and run it back to the before score.",
+      "hints": [
+        "If the score will not drop, make your robot look more like the tray robots.",
+        "The repair is one card. Tap your fake to bring up its ✕, and leave every other card alone."
+      ],
       "conceptIds": [
         "garbage-in-garbage-out"
       ],
       "teacherKey": {
-        "teaches": "One wrong-bucket card can flip a test answer. Fastest sabotage: copy a tray card onto the pad and file it in the wrong bucket. The repair is surgical: take out exactly that card."
+        "teaches": "One card in the wrong bucket can flip a test answer, and the repair is that one card."
       },
-      "teacherNote": "If the score will not drop, say: make your robot look MORE like the tray robots, or copy one of them. Hatch here knows only 3 cards per bucket, so a good copy wins. The repair is exact: take out only the fake.",
+      "teacherNote": "If the score will not drop, say: make your robot look MORE like the tray robots, or copy one of them (cheating on purpose: a copy of a test card is the fastest poison). Hatch here knows only 3 cards per bucket, so a good copy wins. The repair is exact: take out only the fake.",
       "theory": {
         "title": "Be the Saboteur",
         "beats": [
@@ -338,7 +342,7 @@
             "type": "concept",
             "caption": "Take out the **fake**. Not the bucket.",
             "say": "When you repair your sabotage, take out exactly the card you planted. Do not empty the bucket. Empty it and every good drawing goes too, and that kind has nothing left to match against, so it starts failing instead.",
-            "teacherNote": "Some children will want to empty the whole bucket. Let one try it on the bench: the score does not come back. Then take out only the fake.",
+            "teacherNote": "Some children will want to empty the whole bucket. Let one try it in the Lab: the score does not come back. Then take out only the fake.",
             "explainer": {
               "term": "Aim. Do not sweep 🎯",
               "text": "When you repair, take out exactly the fake. Not the bucket.",
@@ -353,6 +357,7 @@
             "type": "question",
             "commit": true,
             "caption": "Predict: can ONE fake card drop a clean score?",
+            "teacherNote": "No correct answer on purpose. Take a show of hands, then let the Lab settle it in the next run.",
             "options": [
               {
                 "label": "Yes, one card is enough"
@@ -364,7 +369,7 @@
                 "label": "Only if the fake looks like a real card"
               }
             ],
-            "say": "Locked in. Now prove your answer on the bench."
+            "say": "Locked in. Now prove your answer in the Lab."
           }
         ],
         "body": "You cleaned other people's poison all lesson. Now you make some, watch it do damage, and repair it yourself."
@@ -497,7 +502,7 @@
               },
               {
                 "label": "It shows a warning",
-                "feedback": "There is no warning anywhere on the bench.",
+                "feedback": "There is no warning anywhere in the Lab.",
                 "misconception": "expects the machine to police itself"
               },
               {
@@ -535,7 +540,7 @@
         "The mistakes disagree. One robot reads rocket AND one rocket reads robot, so one bucket will never be enough.",
         "No scribble, no mess. Look for a robot that is a bit rocket-shaped, and a rocket that is a bit robot-shaped."
       ],
-      "teacherNote": "The hardest hunt of the module, and this time that is really true. Two bad cards, and no pen scribble on either. Both are clean drawings a child would be pleased with, and both sit on the line between rocket and robot: l5-subtle-1 is a robot in a pointed hat filed under Rockets, l5-subtle-2 is a rocket standing on landing legs filed under Robots. The errors point in opposite directions, so following one arrow is not enough. Tested: removing either card on its own leaves the tray one short. Only both together bring back full marks.",
+      "teacherNote": "The hardest hunt of the module, and this time that is really true. Two bad cards, and no pen scribble on either. Both are clean drawings a child would be pleased with, and both sit on the line between rocket and robot: one is a robot in a pointed hat filed under Rockets, the other is a rocket standing on landing legs filed under Robots. The errors point in opposite directions, so following one arrow is not enough. Tested: removing either card on its own leaves the tray one short. Only both together bring back full marks.",
       "teacherKey": {
         "teaches": "The hardest bad data is the kind that almost belongs."
       },
@@ -576,7 +581,7 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "**The worst ones almost belong.** A miss can read very close and still be wrong. A strong match is not the same as right.",
+            "caption": "**The worst ones almost belong.**",
             "say": "Obvious junk is easy. The dangerous cards are the ones that nearly fit, because nobody notices them and they quietly bend the line between two kinds.",
             "teacherNote": "This is exactly why Lesson 8's confusion grid exists. Tell the class that it is coming.",
             "explainer": {
@@ -593,7 +598,7 @@
             "type": "concept",
             "caption": "Read the arrows **again**.",
             "say": "Every hunt so far, all the mistakes pointed at one bucket. Do not assume this one does. Run the tray and read where each mistake goes, one card at a time, before you open anything.",
-            "teacherNote": "Let them discover this instead of telling them. The slide no longer names the two directions. The bench hint names them, for a pair that needs help. Tested: take out only the card in Rockets, or only the card in Robots, and the tray is still one short either way.",
+            "teacherNote": "Let them discover this instead of telling them. The Lab hint names them, for a pair that needs help. Tested: take out only the card in Rockets, or only the card in Robots, and the tray is still one short either way.",
             "explainer": {
               "term": "Read each arrow 🔀",
               "text": "Every hunt so far pointed at one bucket. Do not assume this one does.",
@@ -607,7 +612,7 @@
             "type": "concept",
             "caption": "Scribbled over, and still **teaching**.",
             "say": "Wrong names are one way in. Junk is the other: a drawing with pen scrawled through it, sitting in a bucket. Hatch cannot tell ruined from real. Not every junk card shows in the score, so your eyes find the rest.",
-            "teacherNote": "This beat carries the junk idea now that the Junk bench is gone. Ask: if a scribbled card sits in the Rockets bucket, what does Hatch learn from it? The same as from a real one.",
+            "teacherNote": "Ask: if a scribbled card sits in the Rockets bucket, what does Hatch learn from it? The same as from a real one.",
             "explainer": {
               "term": "Ruined ink teaches too 🖊️",
               "text": "A card with pen scrawled through it is junk. Hatch cannot tell ruined from real.",

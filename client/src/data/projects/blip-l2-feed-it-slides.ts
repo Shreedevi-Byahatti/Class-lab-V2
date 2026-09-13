@@ -22,7 +22,7 @@ export const BLIP_L2_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/blip/three-crates.jpg",
-    caption: "Three crates. All empty.",
+    caption: "Three buckets. All empty.",
     sub: "Hatch knows stars and hearts. Nothing else.",
     narration: "Ask Hatch about a rocket and it has nothing. It has never seen one. Not a single example.",
     emoji: "📦",
@@ -53,7 +53,7 @@ export const BLIP_L2_SLIDES: RoboSlide[] = [
     narration: "By the end of today Hatch sorts three things it had never seen, and every one of them came from you.",
     emoji: "🎖️",
     bg: "linear-gradient(180deg, #12202a 0%, #145c68 55%, #35c2b0 110%)",
-    cta: "Open the crates 📦",
+    cta: "Fill the buckets 🗂️",
   },
 ];
 

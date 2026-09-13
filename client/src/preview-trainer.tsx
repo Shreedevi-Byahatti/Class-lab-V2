@@ -28,7 +28,7 @@ const project = LESSONS.find((l) => l.id === wantLesson) ?? LESSONS[0];
 
 const steps = project.tasks
   .filter((t) => t.stageType === "trainer")
-  .map((t) => ({ id: t.id as string, title: t.title as string, config: t.stageConfig as unknown as TrainerConfig }));
+  .map((t) => ({ id: t.id as string, title: t.title as string, config: t.stageConfig as unknown as TrainerConfig, goal: t.instructions as string | undefined, hints: t.hints as string[] | undefined }));
 
 // The lesson's own beat interactions, shown at the size the beat canvas
 // actually gives them in the workspace (measured: 1015x683 at a 1440x900
@@ -62,7 +62,7 @@ function App() {
         <span style={{ fontSize: 12, fontWeight: 700, color: "#6b6478" }}>{project.title}</span>
       </div>
       <div style={{ display: "flex", gap: 8, padding: "8px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
-        <strong style={{ fontSize: 13 }}>Trainer bench:</strong>
+        <strong style={{ fontSize: 13 }}>Lab step:</strong>
         {[...steps, ...INTERACTIONS].map((s) => {
           const on = interaction ? s.id === interaction.id : s.id === step.id;
           return (
@@ -89,7 +89,9 @@ function App() {
         ) : (
           <TrainerScene
             key={`${step.id}:${resetKey}`}
-            config={{ ...step.config, blipName: "Bolt" }}
+            /* the workspace injects the step's own instructions and hints, so
+             * the harness must too, or the 🎯 strip never shows here */
+            config={{ ...step.config, blipName: "Bolt", goal: step.goal, hints: step.hints }}
             onWin={() => console.log("WIN", step.id)}
             onAdvance={() => console.log("ADVANCE", step.id)}
             /* AppLabPanel gives the real stage a reset that REMOUNTS the scene
