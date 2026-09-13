@@ -740,7 +740,7 @@ export function SproutSidebar({
                   </div>
                   {mindCards.length === 0 ? (
                     <div className="text-[12px] font-bold text-left" style={{ color: "#9b93b5", border: "1.5px dashed #ddd4f0", borderRadius: 10, padding: "8px 10px" }}>
-                      Nothing yet. Cards you draw on the bench live here, for the whole module.
+                      Nothing yet. Cards you draw in the Lab live here, for the whole module.
                     </div>
                   ) : (
                     <>

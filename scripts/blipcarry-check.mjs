@@ -88,7 +88,7 @@ console.log("");
   try { await page.getByText(/skip story/i).first().click({ timeout: 5000 }); }
   catch { try { await page.getByRole("button", { name: /Let's gooo/i }).click({ timeout: 3000 }); } catch {} }
   await sleep(5000);
-  try { await page.getByText("The Bench", { exact: true }).first().click({ timeout: 5000 }); } catch {}
+  try { await page.getByText("Lab", { exact: true }).first().click({ timeout: 5000 }); } catch {}
   await sleep(3000);
   const seen = await page.evaluate(() => ({
     snooze: (document.body.innerText.match(/\S+ is snoozing/g) || []),

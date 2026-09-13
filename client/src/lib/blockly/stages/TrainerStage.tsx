@@ -409,6 +409,9 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // own card. Needed to prove the comparison actually happened in that order.
   const [firstDrawAtRun, setFirstDrawAtRun] = useState<number | null>(null);
   const [runningTray, setRunningTray] = useState(false);
+  // Keyboard learners: when TRAIN finishes, land on "Run the tray" instead of
+  // dropping focus onto the page body (the focused benches already do this).
+  const fullTrayRef = useFocusWhenReady(trained && !training && !dirty);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   /** Collection feedback belongs beside the card a child just labelled, not
@@ -583,6 +586,9 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   };
 
   const doTrain = () => {
+    // One thing at a time: a re-train while the tray is still running would
+    // null the results mid-run and leave a half-filled wall (QA 2026-09-13).
+    if (training || runningTray) return;
     const min = gates.minPerClass ?? 1;
     // Only the GATED buckets can hold TRAIN back. A step that names a subset is
     // asking to train on a half-empty shelf on purpose, and the tray coming
@@ -621,6 +627,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   };
 
   const runTray = () => {
+    if (training || runningTray) return;
     if (!trained || !tray) { setNote("Pull the TRAIN lever first!"); return; }
     setRunningTray(true);
     setWallPick(null);
@@ -736,7 +743,10 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const feedLocked = crateLocked || addLocked;
   const gateRows: { label: string; ok: boolean }[] = [];
   if (gates.minPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
-  if (gates.drawnPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
+  // A step that gates ONE class ("draw two of the failing kind") must not print
+  // that class before the child has read the tray and found it themselves.
+  const hideGatedClass = gatedClasses.length < classes.length && trayHistory.length === 0;
+  if (gates.drawnPerClass) for (const c of gatedClasses) gateRows.push({ label: hideGatedClass ? `draw ${gates.drawnPerClass} of the failing kind: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}` : `${c.emoji} draw your own: ${Math.min(drawnBy(c.id), gates.drawnPerClass)}/${gates.drawnPerClass}`, ok: drawnBy(c.id) >= gates.drawnPerClass });
   if (gates.requireFailFirst) gateRows.push({ label: failedOnce ? "You saw what one card does" : "Run the tray first, see what ONE card can do", ok: failedOnce });
   if (gates.trayMin && tray) gateRows.push({ label: `Test tray: ${trayBest ?? 0}/${tray.cards.length} right (need ${gates.trayMin})`, ok: (trayBest ?? 0) >= gates.trayMin });
   // The wall gate is answered FROM the run that is on screen, so it can only
@@ -831,8 +841,8 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // discriminate, while a bar on the checking can.
   if (gates.roundMin) gateRows.push({
     label: beltDone
-      ? `You judged ${beltScore} of ${beltCards.length} correctly (needs ${gates.roundMin})`
-      : `Judge at least ${gates.roundMin} of ${beltCards.length} correctly: ${beltScore} so far`,
+      ? `You caught ${beltScore} of ${beltCards.length}. You need ${gates.roundMin}.`
+      : `Catch at least ${gates.roundMin} of ${beltCards.length}: ${beltScore} so far`,
     ok: beltDone && beltScore >= gates.roundMin,
   });
   const allOk = gateRows.length > 0 && gateRows.every((g) => g.ok);
@@ -882,9 +892,14 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   const starNudge = stars === 2 ? `Three stars next time: ${starMisses[0]}.` : undefined;
   // Say what they actually achieved, in their Blip's terms — never a generic
   // "complete!". The number here is the real tray score, same as the wall.
-  const successLine = tray && trayBest != null
-    ? `Nice! ${HATCH_NAME} got ${trayBest} of ${tray.cards.length} right.`
-    : `Nice! ${HATCH_NAME} did it.`;
+  // A collect step is passed with a LOW score on purpose (8 rockets alone read
+  // 3 of 9): say the number and why, never "Nice!" over a 3.
+  const partialCollect = !!collectionTarget && !!tray && trayBest != null && trayBest < tray.cards.length;
+  const successLine = partialCollect
+    ? `${HATCH_NAME} got ${trayBest} of ${tray!.cards.length} right. It can only answer from the buckets it has.`
+    : tray && trayBest != null
+      ? `Nice! ${HATCH_NAME} got ${trayBest} of ${tray.cards.length} right.`
+      : `Nice! ${HATCH_NAME} did it.`;
   useEffect(() => {
     if (allOk && !wonRef.current) {
       wonRef.current = true;
@@ -1014,7 +1029,9 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    * the child can first see what "new card" actually means. Steps that ask
    * for a repair still use the full Bench, because their controls are the
    * evidence the child has to investigate. */
-  const focusedFreshTray = (isTestMission || newEyesSource) && !crate && config.allowDraw === false && !gates.readWall;
+  // A carried-in card can sink the tray, and the fresh-tray bench has no way to
+  // take one out (no ✕, no ↺). Carry steps get the full bench, which has both.
+  const focusedFreshTray = (isTestMission || newEyesSource) && !crate && config.allowDraw === false && !gates.readWall && !config.carryDrawings;
   if (focusedFreshTray) {
     return (
       <FreshTrayBench
@@ -1317,6 +1334,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                     ? "Learning your cards…"
                     : crateLocked
                       ? `Pull TRAIN, then run the tray. See what ONE card can do.`
+                      : addLocked
+                        // before/after steps open with the crate and pad shut:
+                        // the first job is a number, not a card
+                        ? (trained ? "Run the tray for a before. Then you can add cards." : "Pull TRAIN, then run the tray for a before.")
+                      : gates.requireFailFirst && failedOnce && crateLeft.length > 0 && !dirty
+                        ? "Now feed me the whole crate, then pull TRAIN."
                       : !trained
                         ? hasCrate
                           ? `I know NOTHING yet. Feed me, then pull TRAIN.`
@@ -1341,11 +1364,11 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   // it" in any of those sends the child hunting for a control
                   // that is not there.
                   gates.drawnPerClass
-                    ? { n: 1, label: "Draw your own, add them", on: classes.some((c) => drawnBy(c.id) < (gates.drawnPerClass ?? 0)) }
+                    ? { n: 1, label: "Draw your own, add them", on: !addLocked && classes.some((c) => drawnBy(c.id) < (gates.drawnPerClass ?? 0)) }
                     : collectionTarget
                       ? { n: 1, label: `Label ${collectionTarget.label}`, on: !feedLocked && collectionCards.length > 0 }
                     : hasCrate
-                      ? { n: 1, label: "Feed it examples", on: !crateLocked && (!trained || dirty) }
+                      ? { n: 1, label: "Feed it examples", on: !feedLocked && (!trained || dirty || (!!gates.requireFailFirst && failedOnce && crateLeft.length > 0)) }
                       : { n: 1, label: "Examples already in the buckets", on: false },
                   { n: 2, label: "Pull TRAIN", on: dirty || !trained },
                   { n: 3, label: "Test what it learned", on: trained && !dirty },
@@ -1402,7 +1425,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
             <button
               type="button"
               onClick={doTrain}
-              disabled={training || (!dirty && trained)}
+              disabled={training || runningTray || (!dirty && trained)}
               className="press-bounce rounded-2xl font-black text-[17px]"
               style={{
                 padding: "16px 26px",
@@ -1534,7 +1557,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                         type="button"
                         onClick={() => removeExample(e.id)}
                         aria-label={`Take this card out of ${c.label}`}
-                        style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center", border: "none", padding: 0, cursor: "pointer", lineHeight: 1 }}
+                        style={{ position: "absolute", top: -10, right: -10, width: 28, height: 28, borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 15, fontWeight: 800, display: "grid", placeItems: "center", border: "2px solid #fff", padding: 0, cursor: "pointer", lineHeight: 1, boxShadow: "0 2px 6px rgba(0,0,0,0.25)" }}
                       >✕</button>
                     )}
                   </div>
@@ -1562,7 +1585,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   {trayHistory.length > 1 && (
                     <span className="text-[11.5px] font-bold tabular-nums" style={{ color: "#6f688c" }}>right each run: {trayHistory.join(" → ")}</span>
                   )}
-                  <button type="button" onClick={runTray} disabled={runningTray || !trained} className="press-bounce rounded-full text-[15px] font-extrabold" style={{ padding: "12px 20px", minHeight: 48, background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || !trained ? 0.45 : 1 }}>
+                  <button type="button" ref={fullTrayRef} onClick={runTray} disabled={runningTray || training || !trained} className="press-bounce rounded-full text-[15px] font-extrabold" style={{ padding: "12px 20px", minHeight: 48, background: "#8839ef", color: "#fff", border: "none", opacity: runningTray || training || !trained ? 0.45 : 1 }}>
                     {runningTray ? "Testing…" : "Run the tray →"}
                   </button>
                 </div>
@@ -1588,7 +1611,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                       })()}
                     </div>
                   ) : (
-                    <span className="text-[14px] font-bold" style={{ color: "#58698e", lineHeight: 1.4 }}>Train Hatch, then run the tray to save your first honest number.</span>
+                    <span className="text-[14px] font-bold" style={{ color: "#58698e", lineHeight: 1.4 }}>Train Hatch, then run the tray. Your first honest number goes in the Test Log.</span>
                   )}
                 </div>
               )}
@@ -1799,9 +1822,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   height={CANVAS}
                   className="w-full"
                   style={{ aspectRatio: "1 / 1", height: "auto", borderRadius: 12, border: "2px solid #e0d7c2", touchAction: "none", cursor: "crosshair", background: "#fff" }}
-                  onPointerDown={(e) => { drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
-                  onPointerMove={(e) => { if (!drawingRef.current) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
-                  onPointerUp={() => { drawingRef.current = false; }}
+                  /* iPad: only the primary pointer draws (a resting palm is a second
+                     pointer), and a cancelled or lost pointer ends the stroke. */
+                  onPointerDown={(e) => { if (!e.isPrimary || drawingRef.current) return; drawingRef.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); const p = pos(e); strokeTo(p.x, p.y, true); }}
+                  onPointerMove={(e) => { if (!drawingRef.current || !e.isPrimary) return; const p = pos(e); strokeTo(p.x, p.y, false); }}
+                  onPointerUp={(e) => { if (e.isPrimary) drawingRef.current = false; }}
+                  onPointerCancel={() => { drawingRef.current = false; }}
+                  onLostPointerCapture={() => { drawingRef.current = false; }}
                 />
                 {!hasInk && !addLocked && (
                   <div aria-hidden style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", color: "#c6bda2", fontWeight: 800, fontSize: 13.5 }}>✏️ draw here</div>
@@ -1882,8 +1909,15 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
  *  CTA is the same action in the place every other lesson puts it. */
 function SuccessStrip({ line, onAdvance, stars = 3, nudge, celebrate }: { line: string; onAdvance?: () => void; stars?: number; nudge?: string; celebrate?: boolean }) {
   const CONF = ["#8839ef", "#FF2D87", "#ffd166", "#22c55e", "#5b8def"];
+  // On the full bench the strip renders under the tray and the wall, which on
+  // a 768px-tall classroom screen is below the fold: bring it into view.
+  const selfRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    selfRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, []);
   return (
     <div
+      ref={selfRef}
       className="rounded-xl px-3 py-2.5 flex items-center gap-3 flex-wrap"
       style={{
         position: "relative",
@@ -1995,6 +2029,7 @@ function CollectionBench({
   const batching = batchCards.length > 1;
   const readyToTrain = !collecting && (!trained || dirty);
   const readyToCheck = !collecting && trained && !dirty && !runningTray && !trayResults;
+  const nextActionRef = useFocusWhenReady(readyToCheck);
   const hasResult = !!trayResults?.length && !runningTray;
   const right = trayResults?.filter((result) => result.got === result.expected).length ?? 0;
   const targetIndex = classes.findIndex((item) => item.id === target.id);
@@ -2125,7 +2160,7 @@ function CollectionBench({
             <div className="flex max-w-[500px] flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f1f4f9", border: "1px solid #d1d8e6" }} aria-label="New cards in the test tray">
               {trayCards.map((card) => <span key={card.id} style={{ filter: "grayscale(.8)", opacity: .78 }}><PixelThumb pixels={rasterize(card.doodle)} size={42} ring="#aebbd0" alt="a new card for Hatch to check" /></span>)}
             </div>
-            <button type="button" onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
+            <button type="button" ref={nextActionRef} onClick={onRunTray} className="press-bounce rounded-2xl text-[17px] font-black" style={{ minHeight: 54, padding: "14px 28px", background: "#36589b", color: "#fff", border: "none", boxShadow: "0 5px 0 #233d70" }}>Run the tray →</button>
           </main>
         )}
 
@@ -2444,7 +2479,7 @@ function PoisonCheckBench({
                     const colour = classInk(index);
                     const cards = examples.filter((example) => example.classId === item.id);
                     return <div key={item.id} className="flex items-center gap-1.5 rounded-xl px-1.5 py-1" style={{ background: "rgba(255,255,255,.72)" }}>
-                      <span className="w-[80px] text-[11px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {cards.length}</span>
+                      <span className="w-[92px] whitespace-nowrap text-[11px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {cards.length}</span>
                       <span className="flex flex-wrap gap-1">{cards.slice(0, 6).map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a saved ${item.label.toLowerCase()} card`} />)}</span>
                     </div>;
                   })}
@@ -2624,7 +2659,7 @@ function FreshTrayBench({
                     const colour = classInk(index);
                     const cards = examples.filter((example) => example.classId === item.id);
                     return <div key={item.id} className="flex items-center gap-1.5 rounded-xl px-1.5 py-1" style={{ background: "rgba(255,255,255,.68)" }}>
-                      <span className="w-[80px] text-[11px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {cards.length}</span>
+                      <span className="w-[92px] whitespace-nowrap text-[11px] font-black" style={{ color: colour.ink }}>{item.emoji} {item.label} · {cards.length}</span>
                       <span className="flex flex-wrap gap-1">{cards.slice(0, 4).map((card) => <PixelThumb key={card.id} pixels={card.pixels} size={25} ring={colour.edge} alt={`a remembered ${item.label.toLowerCase()} card`} />)}</span>
                     </div>;
                   })}
@@ -2655,7 +2690,7 @@ function FreshTrayBench({
               <div className="flex flex-col gap-1">
                 <span className="text-[13px] font-black uppercase tracking-[.08em]" style={{ color: "#36589b" }}>test log</span>
                 <h2 className="m-0 text-[22px] font-black" style={{ color: "#30283f" }}>The first honest number.</h2>
-                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>{testSource ? `Fresh cards from ${sourcePhrase}. A measured answer out.` : `${trayCards.length - right} card${trayCards.length - right === 1 ? "" : "s"} missed. Save the number; find the kind next.`}</p>
+                <p className="m-0 text-[14px] font-bold" style={{ color: "#645a72" }}>{testSource ? `Fresh cards from ${sourcePhrase}. A measured answer out.` : `${trayCards.length - right} card${trayCards.length - right === 1 ? "" : "s"} missed. The number is in the Test Log; find the kind next.`}</p>
               </div>
               <span className="rounded-2xl px-3 py-2 text-center" style={{ color: "#233d70", background: "#edf4ff", border: "2px solid #c9d8f7" }}><strong className="block text-[24px] leading-none">{right}/{trayCards.length}</strong><span className="text-[11px] font-black">right</span></span>
             </div>
@@ -2745,8 +2780,8 @@ function TaskStrip({ goal, rows, hints, onStartOver, action }: {
             <button
               type="button"
               onClick={onStartOver}
-              title="Start this bench over"
-              aria-label="Start this bench over"
+              title="Start this step over"
+              aria-label="Start this step over"
               className="press-bounce rounded-full text-[13px] font-black shrink-0"
               style={{ width: 44, height: 44, background: "#f0edf9", color: "#6f688c", border: "1px solid #e2dbf2" }}
             >↺</button>
@@ -2813,7 +2848,14 @@ export function resolveTrainerConfig(
   if (goal) out = { ...out, goal };
   if (hints?.length) out = { ...out, hints };
   if (!config?.carryDrawings || !saved?.length) return out;
-  return { ...out, carriedDrawings: saved.map((d) => ({ classId: d.classId, pixels: unpackPixels(d.b64) })) };
+  // The saved rows come off the server unvalidated: a corrupt card drops out
+  // here, never the whole lesson page (atob throws inside render otherwise).
+  const carried: { classId: string; pixels: Float32Array }[] = [];
+  for (const d of saved) {
+    if (typeof d?.classId !== "string" || typeof d?.b64 !== "string") continue;
+    try { carried.push({ classId: d.classId, pixels: unpackPixels(d.b64) }); } catch { /* skip the corrupt card */ }
+  }
+  return carried.length ? { ...out, carriedDrawings: carried } : out;
 }
 
 /* ── the child's doodles, small enough to keep ──────────────────────────────

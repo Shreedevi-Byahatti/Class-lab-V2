@@ -16,10 +16,11 @@ test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 8 total; paid G1-2 holds coding-fundamentals; math has 1", () => {
-  assert.equal(getCurricula().length, 8);
+test("curricula: 16 total; paid G1-2 holds coding-fundamentals; math has 8", () => {
+  // Counts follow catalog/curricula.json: 8 coding (6 demo + 2 paid) + 8 maths demos.
+  assert.equal(getCurricula().length, 16);
   assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals"]);
-  assert.equal(getCurricula({ course: "math" }).length, 1);
+  assert.equal(getCurricula({ course: "math" }).length, 8);
   assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals"]);
 });
 
