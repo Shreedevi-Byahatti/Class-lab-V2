@@ -2,7 +2,7 @@
   "id": "blip-l1-hatch",
   "title": "Lesson 1 · The Hatch",
   "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
-  "badge": "The Eye",
+  "badge": "Trainer",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
   "stage": "trainer",
@@ -22,7 +22,7 @@
       "Training vs testing"
     ],
     "tools": [
-      "The Trainer bench"
+      "Lab"
     ]
   },
   "thumbnail": "/tiny/blip/crate-found.webp",
@@ -53,7 +53,7 @@
           {
             "type": "story",
             "say": "The book calls this little bot Hatch, and this one is yours. Say the name out loud with the class. Everything it will ever know, you will teach it.",
-            "teacherNote": "Its name is on the crate: HATCH. Say it out loud with the class once. Every screen after this calls it Hatch, so the children should too.",
+            "teacherNote": "Its name is in the book: HATCH. Say it out loud with the class once. Every screen after this calls it Hatch, so the children should too.",
             "caption": "It knows **nothing** yet. Its name is Hatch.",
             "image": "/tiny/blip/blip-asleep.jpg",
             "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
@@ -128,7 +128,7 @@
               "diagram": "blip-training"
             },
             "say": "The game showed why examples matter. Tiny Hatch saves the labelled cards as memories, then compares a new picture with them.",
-            "teacherNote": "Ask: could Hatch learn from ONE card? Most children say no. Remember their answer. It comes back on the bench in a later step."
+            "teacherNote": "Ask: could Hatch learn from ONE card? Most children say no. Remember their answer. It comes back in the Lab in a later step."
           }
         ]
       }
@@ -218,8 +218,8 @@
           },
           {
             "type": "demo",
-            "say": "The real bench is waiting. Feed three stars and three hearts from the crate, pull the train lever, then run the test tray and watch the wall.",
-            "teacherNote": "Let them work on their own. This first six-card check is deliberately clean. The next Bench makes one-card training fail so children can compare the two experiments.",
+            "say": "The real Lab is waiting. Feed three stars and three hearts from the crate, pull the train lever, then run the test tray and watch the wall.",
+            "teacherNote": "Let them work on their own. This first six-card check is deliberately clean. The next step makes one-card training fail so children can compare the two experiments.",
             "image": "/tiny/blip/blip-first-light.jpg",
             "imageDescription": "The robot's eyes lighting for the first time, warm gold spilling onto a child's hands holding a small picture card. Mood: the first spark of learning.",
             "caption": "**Your turn!** Feed 3 stars and 3 hearts."
@@ -322,11 +322,11 @@
               "term": "Your turn 🔧",
               "text": "Train it, run the tray, and read the score.",
               "points": [
-                "Then read WHY it missed. The bench shows the card it remembered.",
+                "Then read WHY it missed. The Lab shows the card it remembered.",
                 "Only then feed the whole crate and run the tray again."
               ]
             },
-            "say": "Train it, run the tray, and read the score. Then read why it missed, the bench shows you the card it remembered. Only then feed the whole crate and run again.",
+            "say": "Train it, run the tray, and read the score. Then read why it missed, the Lab shows you the card it remembered. Only then feed the whole crate and run again.",
             "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card. Both misses are stars, and for both of them the closest card Hatch has is the single heart. One star cannot cover two ways of drawing a star."
           }
         ]
@@ -399,7 +399,7 @@
               "diagram": "blip-no-words"
             },
             "say": "Hatch has no voice. It projects two bars instead, one for stars and one for hearts. The longer bar is its answer.",
-            "teacherNote": "Point at the bars before anyone touches the bench. They are the only way Hatch can tell you anything."
+            "teacherNote": "Point at the bars before anyone touches the Lab. They are the only way Hatch can tell you anything."
           },
           {
             "type": "concept",
@@ -447,7 +447,7 @@
       "instructions": "Run the tray for a BEFORE score, draw 2 stars and 2 hearts, add them, then run the tray again.",
       "success": "Four of YOUR drawings are in the buckets, and you have a before score and an after score to compare.",
       "intendedSolution": "Run the tray once for a before score, draw a star and add it to the star bucket, repeat for four drawings, pull TRAIN, run the tray again.",
-      "commonError": "Drawing a tiny faint doodle, the bench refuses nearly blank cards.",
+      "commonError": "Drawing a tiny faint doodle, the Lab refuses nearly blank cards.",
       "hints": [
         "The Add buttons stay locked until you run the tray once, so you have a before.",
         "Draw BIG and bold, fill the box.",
@@ -707,14 +707,14 @@
             "type": "concept",
             "explainer": {
               "term": "It believes everything 🫤",
-              "text": "Hatch cannot tell junk from a real star.",
+              "text": "Hatch cannot tell a wrong card from a real star.",
               "points": [
                 "Every card in a bucket becomes a memory.",
                 "This is a bug, but the bug is in the DATA, not the code."
               ],
               "diagram": "blip-believes-junk"
             },
-            "say": "Hatch cannot tell junk from a real star. Every card in a bucket becomes one of its memories. This is a bug, just like the ones you hunted in Debug It, but this bug is in the data, not in the code.",
+            "say": "Hatch cannot tell a wrong card from a real star. Every card in a bucket becomes one of its memories. This is a bug, like the ones you have hunted in code before, but this bug is in the data, not in the code.",
             "teacherNote": "They have written bug reports before. Same job, new place to look. In a Python bug you read the lines you typed; here there are no lines, so you read the cards you fed it."
           }
         ]
@@ -868,13 +868,13 @@
                 "misconception": "thinks the AI retrieves stored answers"
               }
             ],
-            "reveal": "The chatbot learned the way Hatch did: shown examples, never told a rule.",
+            "reveal": "The chatbot learned from examples, like Hatch: it was shown examples, never told a rule.",
             "say": "The chatbot you ask questions. Where did its answers come from?",
             "teacherNote": "The first transfer question of the module. If they say rules, point back at Hatch: no rule slot, not in any of them."
           },
           {
             "type": "question",
-            "caption": "A **scribble** got into the star bucket. So?",
+            "caption": "A **heart** got into the star bucket. So?",
             "concept": "learning-from-examples",
             "level": "apply",
             "objective": "Predict that junk data teaches a junk rule.",
@@ -885,7 +885,7 @@
                 "feedback": "Exactly what your junk hunt showed."
               },
               {
-                "label": "Nothing, it skips junk",
+                "label": "Nothing, it skips the odd one out",
                 "feedback": "Hatch trusts every card you feed it, junk included.",
                 "misconception": "assumes the model filters bad data by itself"
               },
@@ -984,7 +984,7 @@
               "term": "So THAT is what AI means 🤖",
               "text": "A machine that learns its rule from examples instead of being told.",
               "points": [
-                "Until today, you typed every rule yourself.",
+                "Until today, a computer only did what somebody typed.",
                 "Today you typed none. You chose the cards."
               ],
               "diagram": "blip-rules-vs-examples"
@@ -1019,7 +1019,7 @@
               "diagram": "blip-trainer-job"
             },
             "say": "Hatch found the rule. Every choice was yours. You picked the examples, you caught the junk, you read the tests. That job has a name: Trainer.",
-            "teacherNote": "Naming the end goal now helps the nine lessons feel like one journey, the way the maze game did in Logic and Steps. The report is the final product of this module."
+            "teacherNote": "Naming the end goal now helps the nine lessons feel like one journey. The report is the final product of this module."
           }
         ]
       }
@@ -1037,7 +1037,7 @@
       "stageType": "teach",
       "finaleTitle": "The Eye begins to glow",
       "finaleBody": "Hatch opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
-      "finaleKicker": "Next time: the crew's sticker drop arrives, and the buckets get REAL.",
+      "finaleKicker": "Next time: the town's sticker drop arrives, and the buckets get REAL.",
       "finaleEmoji": "🤖",
       "theory": {
         "title": "You Did It!",
@@ -1053,8 +1053,8 @@
           },
           {
             "type": "cliffhanger",
-            "say": "Tomorrow three whole crates arrive from the crew's sticker drop. Rockets, robots, donuts, hundreds of them. Hatch will need much bigger buckets. By the end of this module you hand in a report of exactly where Hatch gets confused.",
-            "teacherNote": "The confusion report is the final product of this module. Naming it now gives the nine lessons a clear end goal, the same way the maze game did in Logic and Steps.",
+            "say": "Tomorrow three whole crates arrive from the town's sticker drop. Rockets, robots, donuts, hundreds of them. Hatch will need much bigger buckets. By the end of this module you hand in a report of exactly where Hatch gets confused.",
+            "teacherNote": "The confusion report is the final product of this module. Naming it now gives the nine lessons a clear end goal.",
             "caption": "Tomorrow: **three** whole crates arrive.",
             "image": "/tiny/blip/three-crates.jpg",
             "imageDescription": "Three new crates waiting in morning light by the school door, far bigger than the first. Mood: tomorrow is bigger."

@@ -23,7 +23,7 @@
       "Learning from Examples"
     ],
     "tools": [
-      "The Trainer bench"
+      "Lab"
     ]
   },
   "tasks": [
@@ -79,9 +79,6 @@
       ],
       "instructions": "Sort the pile by hand first, before any machine touches it.",
       "teacherNote": "Prep, five minutes: three labelled sheets of paper per table for the piles, and one troublemaker card per table that you draw yourself: a rocket with a square body and two little arms. The children draw the rest, two or three each at the start of the lesson: rockets, robots and donuts on scrap paper. Twenty per table is enough, and hand-drawn cards work better than printed ones. Do the paper sorting before any screen work. When they reach the troublemaker card, do not give them the answer. Let the table argue and decide.",
-      "teacherKey": {
-        "teaches": "Sorting into named piles by hand is the same job the machine does."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Three Piles",
@@ -256,7 +253,7 @@
         "Robots stand on two legs with an antenna on top. Some heads are round, some square.",
         "Leave the Donuts bucket empty again, then read what the donuts come back as."
       ],
-      "teacherNote": "The donut bucket really is empty here, and the step does not ask them to fill it, so you can say so out loud. Tested through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts come back as ROBOTS, because a robot is now the closest thing Hatch has ever been shown. Ask why the donuts went to robots this time and to rockets last time. If a table fills the donut bucket early, they have done step 5 early. Ask them to predict the donut answer first.",
+      "teacherNote": "The donut bucket really is empty here, and the step does not ask them to fill it, so you can say so out loud. Tested through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts land in the same taught bucket, usually robots, sometimes rockets, depending on which cards were fed. Ask why they all go to one bucket and never to donuts. If a table fills the donut bucket early, they have done step 5 early. Ask them to predict the donut answer first.",
       "teacherKey": {
         "teaches": "A class with no examples can never be answered right."
       },
@@ -332,7 +329,7 @@
               "term": "It cannot say nothing 🤷",
               "text": "Hatch has to choose one of its buckets for every single card.",
               "points": [
-                "There is no not-sure bucket on this bench.",
+                "There is no not-sure bucket in the Lab.",
                 "So an empty bucket does not stay quiet. Its cards land in the other buckets."
               ],
               "diagram": "blip-empty-bucket"
@@ -461,11 +458,11 @@
       ],
       "instructions": "Run the tray for a before. Then draw 2 hard examples for each kind, add them, and run it again.",
       "success": "Six of your own drawings are in the buckets, and you have a before and an after.",
-      "intendedSolution": "Run the tray for a before, draw a rocket with fat side boosters, a robot that is all circles and a donut with a bite taken out, add each to its bucket, then run the tray again.",
+      "intendedSolution": "Run the tray for a before, then draw two hard examples of each kind (a rocket with fat side boosters, a robot that is all circles, a donut with a bite taken out, and one more of each), add each to its bucket, pull TRAIN, and run the tray again.",
       "commonError": "Drawing three neat copies of a card the buckets already hold.",
       "hints": [
         "Pull TRAIN, then press Show Hatch 👀 before you add a card. It reads your drawing without filing it.",
-        "If your three drawings all look the same, they only teach one thing."
+        "If your six drawings all look the same, they only teach one thing."
       ],
       "teacherNote": "The buckets arrive full from step 5, so the before score is already the top score and it cannot go higher. That is the point of this step: the question is whether their hardest drawings keep the score up. The Show button reads whatever is on the pad WITHOUT adding it, so a table can watch the bars split between rocket and robot before they decide which bucket the card belongs in. There is no minimum score on this step, so a drawing that costs them a card is useful information, not a failure. The third star only asks that the after score is not below the before score.",
       "teacherKey": {
@@ -668,7 +665,7 @@
         "Run the tray first. The one red cross names the bucket to search.",
         "A robot came back a rocket, so something robot-shaped is in the Rockets bucket."
       ],
-      "teacherNote": "Same job as Debug It in Module 3. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Tested through the engine on this pack: the tray comes back 8 of 9 with exactly one miss, a robot read as a rocket. Taking out the planted card is the ONLY single removal that reaches 9 of 9. Deleting good cards cannot help, and the third star counts every deleted good card.",
+      "teacherNote": "Same job as hunting a bug in code. There you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Tested through the engine on this pack: the tray comes back 8 of 9 with exactly one miss, a robot read as a rocket. Taking out the planted card is the ONLY single removal that reaches 9 of 9. Deleting good cards cannot help, and the third star counts every deleted good card.",
       "teacherKey": {
         "teaches": "A wrong label teaches the wrong class, take it out and train again."
       },
@@ -724,7 +721,7 @@
               "text": "A robot coming back a rocket means something robot-shaped sits in the Rockets bucket.",
               "points": [
                 "The mistake names the bucket. Start there, not everywhere.",
-                "Same hunt as Debug It. There are no lines to re-read here, so you re-read the cards."
+                "Same hunt as finding a bug in code. There are no lines to re-read here, so you re-read the cards."
               ],
               "diagram": "blip-mislabel"
             }
@@ -892,7 +889,7 @@
               {
                 "label": "Into whichever taught bucket looks closest",
                 "correct": true,
-                "feedback": "Yes. On your tray all three went to robots."
+                "feedback": "Yes. On your tray all three went to the same taught bucket."
               },
               {
                 "label": "They wait, unsorted, until donuts are taught",
@@ -906,7 +903,7 @@
               }
             ],
             "reveal": "Hatch must pick one of its buckets for every card. An untaught kind does not vanish, it lands on its nearest neighbour.",
-            "teacherNote": "They watched this in step 4: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and every donut came back a robot. Ask why robot and not rocket."
+            "teacherNote": "They watched this in step 4: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and every donut came back in the same taught bucket. Ask why one bucket, and never the donut bucket."
           },
           {
             "type": "question",
@@ -928,7 +925,7 @@
               },
               {
                 "label": "Yes, repeating helps it remember",
-                "feedback": "It is not memorising, it is matching.",
+                "feedback": "Ten copies give it one memory ten times over. Nothing new to match.",
                 "misconception": "imports rote-learning from human study habits"
               }
             ],

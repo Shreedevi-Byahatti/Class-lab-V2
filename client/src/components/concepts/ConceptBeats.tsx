@@ -1428,6 +1428,9 @@ function ProbObjectFig({ object, label }: { object: "cap" | "sealedBox" | "twoCl
 function CommitRecallFig({ projectId, fromTask, fromBeat, prefix }: { projectId?: string; fromTask: string; fromBeat: number; prefix?: string }) {
   const saved = getQuizAnswer(quizKey(projectId, fromTask, fromBeat));
   const label = saved?.label;
+  // The honest "no answer saved" box is Module 7's; the shipped G7/G8 lessons
+  // keep their original behaviour (nothing) so this branch changes no copy there.
+  if (!label && !projectId?.startsWith("blip-")) return null;
   if (!label) return (
     <div
       className="flex flex-col items-center gap-1 rounded-2xl px-5 py-3"

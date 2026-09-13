@@ -866,12 +866,16 @@ export function LandingPage() {
                       <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
                         {groups.map((g) => {
-                          const ready = g.lessons.length;
+                          // Teacher-preview lessons are listed for teachers but
+                          // students cannot open them, so never count them as
+                          // "ready": say what they are.
+                          const preview = g.lessons.filter((l) => l.status === "teacher-preview").length;
+                          const ready = g.lessons.length - preview;
                           return (
                             <Link key={g.id} to={`/modules/${g.id}`} className="mshelf-card">
                               <span className="mshelf-t">{g.title}</span>
                               <span className="mshelf-m">
-                                Grade {g.gradeBand} · {ready} lesson{ready === 1 ? "" : "s"} ready
+                                Grade {g.gradeBand} · {ready} lesson{ready === 1 ? "" : "s"} ready{preview > 0 ? ` · ${preview} in teacher preview` : ""}
                               </span>
                             </Link>
                           );

@@ -24,8 +24,8 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const BLIP_L1_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/blip/crate-found.jpg",
-    caption: "Something washed up behind school.",
-    narration: "A wooden crate, soaked through, wedged against the fence. No name on it. No note.",
+    caption: "Something washed up behind the school.",
+    narration: "A wooden crate, still wet from the sea. One battered old book on the lid. Nothing else.",
     emoji: "📦",
     bg: "linear-gradient(180deg, #0d1526 0%, #1e2b45 55%, #3b4d6b 110%)",
     cta: "Open it →",
@@ -33,7 +33,7 @@ export const BLIP_L1_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/blip/blip-asleep.jpg",
     caption: "Inside: something switched off.",
-    sub: "It knows nothing at all.",
+    sub: "Its name is Hatch. It knows nothing at all.",
     narration: "Not broken. Just empty. Nobody has taught it one single thing yet.",
     emoji: "😴",
     bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",

@@ -23,7 +23,7 @@
       "Training Data"
     ],
     "tools": [
-      "The Trainer bench"
+      "Lab"
     ]
   },
   "tasks": [
@@ -80,9 +80,6 @@
       ],
       "instructions": "Score a partner's sorting by hand, out of ten.",
       "teacherNote": "PREP, the night before, about twenty minutes: one envelope per TABLE OF FOUR, not per pair. Each holds ten small cards, each drawn as a rocket, a robot or a donut, plus an answer key strip listing what cards 1 to 10 really are. Number the backs so the key still works after the cards are shuffled. A class of 25 needs seven envelopes, seventy cards and seven strips, so do not leave this for the morning. At the table, one pair sorts while the other pair holds the key, then they swap. The app prints nothing here, and it does not need to. Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word accuracy until they have written one.",
-      "teacherKey": {
-        "teaches": "Accuracy is how many it got right out of how many you tried."
-      },
       "stageType": "teach",
       "theory": {
         "title": "Score It By Hand",
@@ -147,12 +144,12 @@
       "instructions": "Pull TRAIN, run the 12 new cards, and save your first score in the Test Log.",
       "success": "You trained Hatch and saved an honest score from cards it has never seen.",
       "intendedSolution": "Pull TRAIN, press Run the tray, then read the first fraction in the Test Log.",
-      "commonError": "Hunting for a crate to fix it with. There is none on this bench yet.",
+      "commonError": "Hunting for a crate to fix it with. There is none in the Lab yet.",
       "hints": [
         "Pull the big TRAIN lever first. The tray needs a trained Hatch to test.",
         "Read it as a fraction: how many right, out of twelve."
       ],
-      "teacherNote": "There is no crate and no pad on this bench, on purpose: the first job today is a number, not a fix. Tested through the engine on these buckets and this tray, the score comes back 10 of 12, and both misses are robots read as rockets. Do not name the failing kind yet. In step 4 they find it themselves.",
+      "teacherNote": "There is no crate and no pad in the Lab on this step, on purpose: the first job today is a number, not a fix. Tested through the engine on these buckets and this tray, the score comes back 10 of 12, and both misses are robots read as rockets. Do not name the failing kind yet. In step 4 they find it themselves.",
       "teacherKey": {
         "teaches": "You cannot see learning, you test it. Accuracy is right out of total."
       },
@@ -193,7 +190,7 @@
             "scene": "blip-loop",
             "caption": "Train. Test. **Fix.** Again.",
             "say": "Train on what you have. Test on cards it has never seen. Look at what it got wrong. Feed that. Train again. That is the loop. Today's step does the first half: train, then test.",
-            "teacherNote": "Draw the loop on the board and leave it up all lesson. Every bench step today goes around the loop once."
+            "teacherNote": "Draw the loop on the board and leave it up all lesson. Every Lab step today goes around the loop once."
           },
           {
             "type": "concept",
@@ -213,13 +210,13 @@
           {
             "type": "concept",
             "caption": "This is what Hatch **sees**.",
-            "say": "One more thing before you run it. Hatch never sees a rocket. Every drawing gets shrunk to a small tray of light and dark squares, and that is all it ever compares.",
-            "teacherNote": "Point at any tray tile: that IS the picture, at the size the machine reads it. This one moment explains Lesson 1's wobbly star and Lesson 4's memoriser, and it takes only thirty seconds.",
+            "say": "One more thing before you run it. Hatch never sees a rocket. Every drawing gets shrunk to a small grid of light and dark squares, and that is all it ever compares.",
+            "teacherNote": "Point at any grid tile: that IS the picture, at the size the machine reads it. This one moment explains Lesson 1's wobbly star and Lesson 4's memoriser, and it takes only thirty seconds.",
             "explainer": {
               "term": "Not a rocket 🔲",
-              "text": "Hatch never sees a rocket. It sees a little tray of light and dark squares.",
+              "text": "Hatch never sees a rocket. It sees a little grid of light and dark squares.",
               "points": [
-                "Your drawing gets shrunk down to that tray, every time.",
+                "Your drawing gets shrunk down to that grid, every time.",
                 "Close means the squares line up. That is the whole trick."
               ]
             }
@@ -242,13 +239,13 @@
       ],
       "instructions": "Save a before score, find the kind that is failing, then DRAW two of your own and top up the right bucket.",
       "success": "You found the failing kind, fed it, and watched the score climb.",
-      "intendedSolution": "Run the tray for a before, read the red crosses, feed robots from the crate, pull TRAIN, and run again.",
+      "intendedSolution": "Run the tray for a before, read the red crosses, draw two robots of your own and add them to the Robots bucket, feed more robots from the crate if the score is still short, pull TRAIN, and run again.",
       "commonError": "Feeding a bit of everything instead of the one kind that is failing.",
       "hints": [
         "The crate stays shut until you pull TRAIN and run the tray once. Read the crosses while it is shut.",
         "Both crosses are the same kind. Now count the cards in each bucket and compare."
       ],
-      "teacherNote": "The score alone does not tell you what to do. Reading the tray card by card does, and that is the habit to build. The crate stays shut until the tray has run once, so nobody can feed cards blindly: the before score is the number they are about to move. Tested through the engine on these buckets, this crate and this tray: it starts at 10 of 12 and both misses are robots. Three robots from the crate take it to 11. Six take it to 12. Rockets or donuts do not move it at all. The pass is 11 and the third star is full marks, so a child who stops as soon as the score climbs has passed, and can still see that more was possible.",
+      "teacherNote": "Both misses are robots, and the door needs two robots drawn by the child, not only crate cards. Tested through the engine: it starts at 10 of 12; two drawn robots plus three from the crate reach 11 (the pass), six reach 12 (the third star). Rockets or donuts move nothing. The crate stays shut until the tray has run once, so the before score is honest.",
       "teacherKey": {
         "teaches": "Add examples to the class that misses, the tray shows which."
       },
@@ -310,11 +307,11 @@
           {
             "type": "concept",
             "caption": "Feed the kind that is **missing**.",
-            "say": "Once you know which kind is failing, the crate is right there. Feed that kind, pull TRAIN, and run the tray again. The bench keeps your first score and stands it next to your new one, so you can see whether you actually helped.",
+            "say": "Once you know which kind is failing, the crate is right there. Feed that kind, pull TRAIN, and run the tray again. The Lab keeps your first score and stands it next to your new one, so you can see whether you actually helped.",
             "teacherNote": "Ask how many cards it took them. The count matters as much as the score. Fixing with a few well-chosen cards is better than feeding many cards without a plan.",
             "explainer": {
               "term": "Before and after 📊",
-              "text": "The bench keeps the score you had before you fed anything.",
+              "text": "The Lab keeps the score you had before you fed anything.",
               "points": [
                 "A number on its own does not prove that you helped.",
                 "Keep going while the number is still climbing."
@@ -401,7 +398,7 @@
               "text": "Five rockets bought nothing at all. Robots bought both of the missing cards.",
               "points": [
                 "Ask what is failing before you ask for more.",
-                "The bench settles it either way, in one run."
+                "The Lab settles it either way, in one run."
               ],
               "diagram": "blip-which-failing"
             }
@@ -427,7 +424,7 @@
         "Say the number out loud first. Out loud counts.",
         "Then pull TRAIN, run the tray, and see how close you were."
       ],
-      "teacherNote": "These are the buckets after the robot top-up, so this is Hatch after the repair. Tested through the engine on this tray, it comes back 12 of 12. Write the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing. The children who can say why are the ones who know. Their pick is saved, and the Quick Check shows it back to them. Keep the board notes too: a prediction question in Lesson 4 uses these guesses again.",
+      "teacherNote": "These are the buckets after the robot top-up, so this is Hatch after the repair. Tested through the engine on this tray, it comes back 12 of 12. Write the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing. The children who can say why are the ones who know. Their pick is saved, and the Quick Check shows it back to them.",
       "teacherKey": {
         "teaches": "Guessing your score is not the same as testing it."
       },
@@ -645,7 +642,7 @@
         "Feed some robots and run again. If the number does not move, feeding is not the problem.",
         "Under the tray, Why it missed shows the closest card Hatch remembers. Look at which bucket that card is sitting in."
       ],
-      "teacherNote": "This is not the same puzzle as Lesson 2. There the buckets were half built, and the question was which kind had too few cards. Here every bucket is full, so too few is not the answer. Feeding more cards does not work, and they should try it and see that for themselves. Tested through the engine on this pack, this crate and this tray: it comes back 11 of 12. Feeding the ENTIRE thirty card crate leaves it at 11. Taking out the planted card is the only single removal that reaches 12. Taking out a good card drops it to 10. The third star counts every extra removal, so removing many cards costs the star.",
+      "teacherNote": "This is not the same puzzle as step 4. There the buckets were half built, and the question was which kind had too few cards. Here every bucket is full, so too few is not the answer. Feeding more cards does not work, and they should try it and see that for themselves. Tested through the engine on this pack, this crate and this tray: it comes back 11 of 12. Feeding the ENTIRE thirty card crate leaves it at 11. Taking out the planted card is the only single removal that reaches 12. Taking out a good card can drop it to 10. The third star counts every extra removal, so removing many cards costs the star.",
       "teacherKey": {
         "teaches": "A stuck score means bad data, not more data."
       },
@@ -705,7 +702,7 @@
                 "Take out the card that does not belong. Only that one.",
                 "Taking out good cards can make the score worse, and it costs a star."
               ],
-              "diagram": "blip-which-failing"
+              "diagram": "blip-mislabel"
             }
           }
         ]
@@ -947,7 +944,7 @@
               }
             ],
             "reveal": "Nobody could see it learning either. They tested it on new faces, same as your tray.",
-            "teacherNote": "This replaces a question that repeated Lesson 2. Watch for children who pick trained on lots of faces: that is the memoriser trap Lesson 4 opens."
+            "teacherNote": "Watch for children who pick trained on lots of faces: that is the memoriser trap Lesson 4 opens."
           }
         ]
       }

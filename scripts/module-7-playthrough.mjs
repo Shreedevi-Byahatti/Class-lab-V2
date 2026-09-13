@@ -329,7 +329,7 @@ for (const lessonId of LESSONS) {
               if (/you missed it/.test(t)) idx.add(i);
             }
           }
-          const over = p.getByRole("button", { name: /Run the shift again|Start this bench over/i }).first();
+          const over = p.getByRole("button", { name: /Run the shift again|Start this step over/i }).first();
           if (await over.count()) { await over.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); }
           await judgeAll(idx);
           note.push(`inspected; misread card${idx.size === 1 ? "" : "s"} ${[...idx].map((i) => `#${i + 1}`).join(", ") || "none found"}`);

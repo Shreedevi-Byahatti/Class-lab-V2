@@ -264,7 +264,7 @@ const BLIP_L2: Onboarding = {
   titleEmoji: "🗂️",
   kicker: "Everything it will ever know comes out of your pile",
   storyLabel: "The Drop",
-  ctaLabel: "Open the crates 📦",
+  ctaLabel: "Fill the buckets 🗂️",
 };
 
 const BLIP_L3: Onboarding = {
@@ -289,7 +289,7 @@ const BLIP_L5: Onboarding = {
   slides: BLIP_L5_SLIDES,
   chips: BLIP_L5_CONCEPT_CHIPS,
   titleEmoji: "🕵️",
-  kicker: "Nobody touched Hatch. They touched what it eats",
+  kicker: "Nobody touched Hatch, only what it eats",
   storyLabel: "Overnight",
   ctaLabel: "Find the poison 🕵️",
 };

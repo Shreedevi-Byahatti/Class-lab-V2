@@ -125,7 +125,7 @@ function BeatCard({ beat, i, taskId }: { beat: Beat; i: number; taskId: string }
     );
   } else if (beat.explainer) {
     kind = "concept";
-    body = <ExplainerSlide {...beat.explainer} />;
+    body = <ExplainerSlide {...beat.explainer} projectId={PROJECT_ID} />;
   } else {
     // MIRROR PRODUCTION. A beat with no visual does not render its caption in
     // a tidy panel — ConceptBeats.tsx:558 draws a 96px floating dragon and the

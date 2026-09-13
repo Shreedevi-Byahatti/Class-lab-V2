@@ -760,16 +760,16 @@ const BlipTwoTrays: React.FC<{ projectId?: string }> = ({ projectId }) => {
   const f = flavourOf(projectId);
   return (
     <Teach>
-      <Head fallback="Two trays. Only **one** of them is a real test." />
+      <Head fallback="Two trays. **Both** fresh. One is harder." />
       <div className="flex items-center justify-center gap-3 flex-wrap">
-        <TrayBox tag="✍️ your hand" cards={f.cards} ring="#cfeed8" bg="#f5fbf7" foot="the cards it learned from" />
+        <TrayBox tag="✍️ your hand" cards={f.cards} ring="#cfeed8" bg="#f5fbf7" foot="the starter cards it studied" />
         <span style={{ fontSize: 17, color: "#b9aede", fontWeight: 900 }}>→</span>
         <div className="rounded-full text-white font-extrabold self-center" style={{ padding: "9px 15px", fontSize: 12.5, background: "linear-gradient(135deg,#8839ef,#FF2D87)", boxShadow: "0 6px 16px -6px rgba(136,57,239,.7)" }}>ONE HATCH</div>
         <span style={{ fontSize: 17, color: "#b9aede", fontWeight: 900 }}>→</span>
-        <TrayBox tag="✍️ yours" cards={f.cards} ring="#cfeed8" bg="#f5fbf7" foot="your hand again" mark="?" />
+        <TrayBox tag="🧪 starter" cards={f.cards} ring="#cfeed8" bg="#f5fbf7" foot="fresh, same hand" mark="?" />
         <TrayBox tag="🙋 theirs" cards={f.cards} ring="#ecd9b0" bg="#fff8ec" foot="hands it has never seen" tilt mark="?" />
       </div>
-      <Line>Marking your own homework is not a test. A tray from other hands is.</Line>
+      <Line>Both trays are fresh. One is drawn like its starter cards. One is drawn by hands it has never met.</Line>
     </Teach>
   );
 };

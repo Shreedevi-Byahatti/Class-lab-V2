@@ -1755,6 +1755,12 @@ export function ProjectWorkspacePage() {
     activeTabId !== PSEUDO_TAB.concepts;
   const consolePanelVisible =
     !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
+  // A trainer lesson has no console, but its teacher layer (step notes, the
+  // key line, the solution) still needs a home: the same bottom strip, with
+  // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
+  // every /play student, so a child never sees the strip on these lessons.
+  const teacherStripOnly = isTrainerStage && focusTeacherAllowed && onCodeSurface;
+  const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
@@ -1902,7 +1908,7 @@ export function ProjectWorkspacePage() {
           </div>
           <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
             Read the story on the left. When there's training to do, tap{" "}
-            <b style={{ color: "#8839ef" }}>Train time! →</b> and the bench opens here.
+            <b style={{ color: "#8839ef" }}>Train time! →</b> and the Lab opens here.
           </div>
         </div>
       ) : (
@@ -2091,7 +2097,7 @@ export function ProjectWorkspacePage() {
                               // shop, the gorge, Nonna's kitchen. The Hatch was
                               // the only one calling it "Activity".
                               : isTrainerStage
-                                ? { label: "🔧 The Hatch Bench", text: "The Bench", tint: "#8839ef" }
+                                ? { label: "🔧 Lab", text: "Lab", tint: "#8839ef" }
                                 : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
                   : undefined
             }
@@ -2138,7 +2144,7 @@ export function ProjectWorkspacePage() {
         {/* P0.1 SLICE: console visibility now driven by consolePanelVisible
          *  (was hard-gated off 2026-09-02). P0.2 extracts this into <CodePanel>
          *  with profile-driven panelMode; here it's the minimal un-gate. */}
-        {consolePanelVisible && (
+        {bottomStripVisible && (
           <div className="shrink-0 relative" style={{ zIndex: 60 }}>
             {/* Expanded body OVERLAYS the tab body (absolute bottom-full): it
              *  floats ON TOP of the blocks canvas / LabConcepts reader without
@@ -2182,12 +2188,27 @@ export function ProjectWorkspacePage() {
                   </div>
                 ) : (
                   <div className="flex-1 min-h-0 overflow-hidden">
-                    {bottomTab === "tips" ? (
+                    {bottomTab === "tips" || teacherStripOnly ? (
                       <TipsPanel
                         stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
-                        tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
-                          .map((b) => ({ say: b.say, note: b.teacherNote }))
-                          .filter((t) => t.say || t.note)}
+                        tips={(() => {
+                          const cur = lesson.tasks.find((x) => x.id === project?.currentTaskId) as
+                            | { theory?: { beats?: unknown[] }; teacherNote?: string; intendedSolution?: string; commonError?: string; teacherKey?: { teaches?: string } }
+                            | undefined;
+                          const beatTips = ((cur?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
+                            .map((b) => ({ say: b.say, note: b.teacherNote }))
+                            .filter((t) => t.say || t.note);
+                          if (!isTrainerStage || !cur) return beatTips;
+                          // Trainer steps: the step-level key line, note, solution and
+                          // watch-for have no other surface (no AppLabPanel key here),
+                          // so they lead the list, beat notes follow.
+                          const stepTips: { say?: string; note?: string }[] = [];
+                          if (cur.teacherKey?.teaches) stepTips.push({ note: `Key idea: ${cur.teacherKey.teaches}` });
+                          if (cur.teacherNote) stepTips.push({ note: cur.teacherNote });
+                          if (cur.intendedSolution) stepTips.push({ note: `Solution: ${cur.intendedSolution}` });
+                          if (cur.commonError) stepTips.push({ note: `Watch for: ${cur.commonError}` });
+                          return [...stepTips, ...beatTips];
+                        })()}
                       />
                     ) : bottomTab === "problems" ? (
                       <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
@@ -2211,14 +2232,16 @@ export function ProjectWorkspacePage() {
                 paddingRight: tinyDesign ? 12 : 0,
               }}
             >
-              <BottomTab
-                label="💻 Console"
-                active={bottomTab === "console" && consoleHeight > 80}
-                tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
-                light={tinyDesign}
-                onClick={() => toggleBottomPanel("console")}
-                badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
-              />
+              {!teacherStripOnly && (
+                <BottomTab
+                  label="💻 Console"
+                  active={bottomTab === "console" && consoleHeight > 80}
+                  tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
+                  light={tinyDesign}
+                  onClick={() => toggleBottomPanel("console")}
+                  badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+                />
+              )}
               {/* Problems only appears when there IS a problem — a real crash /
                *  error (stderr/traceback). Block lessons rarely produce one, so
                *  the tab stays hidden instead of sitting empty and confusing. */}

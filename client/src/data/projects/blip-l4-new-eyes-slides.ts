@@ -22,11 +22,11 @@ export const BLIP_L4_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/blip/eye-lit.jpg",
     caption: "Hatch has only seen one starter set.",
-    sub: "Starter rockets. Starter robots. Starter donuts.",
+    sub: "Starter rockets, robots and donuts. How many of the crew's twelve will it get right?",
     narration: "Every early check used cards close to the starter set. Make your call: how many of the twelve crew cards will it get right?",
     emoji: "✋",
     bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",
-    cta: "Make my call →",
+    cta: "Next →",
   },
   {
     image: "/tiny/blip/l4-crew-ready.jpg",

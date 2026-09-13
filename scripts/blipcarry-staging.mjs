@@ -313,7 +313,7 @@ try {
     await Promise.race([
       skip().waitFor({ state: "visible", timeout: 60000 }),
       intro().waitFor({ state: "visible", timeout: 60000 }),
-      page.getByText("The Bench", { exact: true }).first().waitFor({ state: "visible", timeout: 60000 }),
+      page.getByText("Lab", { exact: true }).first().waitFor({ state: "visible", timeout: 60000 }),
     ]).catch(() => {});
     for (let i = 0; i < 12; i++) {
       for (const el of [skip(), intro()]) {
@@ -337,7 +337,7 @@ try {
     try { await tile.click({ timeout: 10000 }); }
     catch { await settle(); await tile.click({ timeout: 10000 }); }
     await sleep(800);
-    await page.getByText("The Bench", { exact: true }).filter({ visible: true }).first().click({ timeout: 8000 });
+    await page.getByText("Lab", { exact: true }).filter({ visible: true }).first().click({ timeout: 8000 });
     await sleep(1500);
   };
   const clickText = (re) => page.getByText(re).filter({ visible: true }).first().click({ timeout: 8000 });
