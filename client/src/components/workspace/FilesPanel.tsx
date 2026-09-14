@@ -58,7 +58,13 @@ export function FilesSections({
         await apiPlayDeleteOutput(projectId, asset.filename);
         forgetOutputHash(projectId, asset.filename);
       } else {
-        await apiDeleteAsset(asset.id);
+        // Forget EVERY row that aliased the same storage object. Removing only
+        // the clicked one left a sibling in the panel pointing at bytes the
+        // delete had already removed.
+        const del = await apiDeleteAsset(asset.id);
+        for (const id of del.deletedIds ?? []) {
+          if (id !== asset.id) removeAsset(id);
+        }
       }
       removeAsset(asset.id);
       setPreview(null);

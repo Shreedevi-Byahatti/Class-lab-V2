@@ -377,7 +377,10 @@ export function apiListLibrary(filters: { kind?: string; source?: string; projec
 }
 
 export function apiDeleteAsset(assetId: string) {
-  return request<{ ok: true }>("DELETE", `/api/library/${assetId}`);
+  // `deletedIds` lists every row that aliased the same storage object, all of
+  // which the caller must forget: the object is gone, so a surviving sibling
+  // would reference bytes that no longer exist.
+  return request<{ ok: true; deletedIds?: string[] }>("DELETE", `/api/library/${assetId}`);
 }
 
 export function apiRenameAsset(assetId: string, filename: string) {
