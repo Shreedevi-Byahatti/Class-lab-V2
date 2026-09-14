@@ -1645,11 +1645,20 @@ export const useStore = create<StoreState>()(
               const keptIds = complete
                 ? p.outputIds.filter((id) => (isOwnOutput(id) ? returnedIds.has(id) : true))
                 : p.outputIds;
-              const droppedIds = complete ? p.outputIds.filter((id) => !keptIds.includes(id)) : [];
-              for (const id of droppedIds) {
-                const gone = s.assets[id];
-                if (gone?.filename) delete nextHashes[gone.filename];
+              for (const id of complete ? p.outputIds.filter((id2) => !keptIds.includes(id2)) : []) {
                 delete nextAssets[id];
+              }
+              // Drop stale hashes BY FILENAME, not by looking the id up in the
+              // assets cache: that cache is not persisted, so on a fresh page
+              // load it is empty and an id-based lookup silently found nothing,
+              // leaving the invalidated hash behind. A complete listing is
+              // authoritative about which filenames are stored, which is
+              // exactly what a hash claims.
+              if (complete) {
+                const storedNames = new Set(returned.map((a) => a.filename));
+                for (const fn of Object.keys(nextHashes)) {
+                  if (!storedNames.has(fn)) delete nextHashes[fn];
+                }
               }
               const outputIds = Array.from(new Set([...keptIds, ...returned.map((a) => a.id)]));
               return {
