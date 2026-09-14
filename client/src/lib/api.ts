@@ -203,7 +203,11 @@ export function apiSaveOutput(args: {
   // route and came back 401, so a student's program output never left the
   // browser. Same response shape, like apiGenerateImage above.
   if (isStudentSession()) {
-    return playRequest<{ asset: LibraryAsset }>("POST", "/api/play/output", {
+    // Same shape as the teacher branch. A student's save has no aliases to
+    // reconcile -- one stable path, one synthetic record -- so `assets` is
+    // simply absent, and the caller's `r.assets?.length` check falls through
+    // to the single-asset path.
+    return playRequest<{ asset: LibraryAsset; assets?: LibraryAsset[] }>("POST", "/api/play/output", {
       projectId: args.projectId,
       filename: args.filename,
       mimeType: args.mimeType,
@@ -211,7 +215,10 @@ export function apiSaveOutput(args: {
       kind: args.kind,
     });
   }
-  return request<{ asset: LibraryAsset }>("POST", "/api/tools/output", args);
+  // `assets` carries every row the save reconciled: a project can hold more
+  // than one row aliasing the same stored file, and refreshing only the first
+  // leaves the others serving the version before this correction.
+  return request<{ asset: LibraryAsset; assets?: LibraryAsset[] }>("POST", "/api/tools/output", args);
 }
 
 /** A student's saved code outputs for one project. The progress blob stores

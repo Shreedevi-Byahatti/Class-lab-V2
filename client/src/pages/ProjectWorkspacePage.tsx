@@ -233,6 +233,21 @@ export function ProjectWorkspacePage() {
    *  running without inputs. */
   const [assetsReady, setAssetsReady] = useState(false);
   const [assetsFailed, setAssetsFailed] = useState(false);
+  // Announce a library failure when it HAPPENS. It used to be reported only
+  // inside the pending-run guard, but that branch is skipped once hydration
+  // settles -- and the failure path deliberately sets assetsReady so Run is not
+  // dead forever, which meant the note could never render. A teacher would have
+  // seen a normal Run button and silently missing inputs.
+  const announcedAssetFailure = useRef(false);
+  useEffect(() => {
+    if (!assetsFailed || announcedAssetFailure.current) return;
+    announcedAssetFailure.current = true;
+    setOutput((c) => [...c, {
+      kind: "info",
+      text: "Your saved files could not be loaded, so a Run may not find them. Reload the page to try again.",
+      ts: Date.now(),
+    }]);
+  }, [assetsFailed]);
   const hydratedNow = useStore((s) => !!s.projectHydrated[projectId]);
   /** Both halves, because either alone leaves a run without its inputs. */
   const runReady = hydratedNow && assetsReady;
@@ -816,7 +831,10 @@ export function ProjectWorkspacePage() {
             kind: f.mimeType === "application/pdf" ? "pdf" : f.mimeType.startsWith("image/") ? "image" : "other",
             source: "code-output",
           });
-          putAsset(r.asset);
+          // Every reconciled row, not just the returned one: any other alias
+          // already in the cache still points at its old URL and would render
+          // the pre-correction version in the Files panel.
+          if (r.assets?.length) putAssets(r.assets); else putAsset(r.asset);
           addOutputToProject(projectId, r.asset.id);
           // Only after the upload RESOLVED: this hash is the promise that these
           // exact bytes are in storage, so it must never be recorded on a path
