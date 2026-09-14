@@ -336,12 +336,14 @@ router.post("/output", requireAuth, async (req, res) => {
           cost_cents: 0,
           metadata: {},
         });
-    // Multiple rows may be updated, so take the first of the returned set
-    // rather than .single(), which errors on anything but exactly one.
     const { data: rows, error } = await q.select();
     if (error) throw new Error(error.message);
-    const row = Array.isArray(rows) ? rows[0] : rows;
-    res.json({ asset: row });
+    const list = Array.isArray(rows) ? rows : rows ? [rows] : [];
+    // `asset` stays the first row so existing callers are unaffected, but the
+    // client needs ALL of them: updating every database row is not enough while
+    // the browser still holds the other aliases' previous URLs in its cache,
+    // and it would keep rendering the pre-correction version from one of them.
+    res.json({ asset: list[0], assets: list });
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
   }
