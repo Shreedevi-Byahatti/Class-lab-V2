@@ -2,6 +2,26 @@
 
 Deferred work — things intentionally postponed, with enough context to pick up later.
 
+## Rename the Module 7 lesson ids from `blip-l*` to `hatch-l*` (before publish)
+
+The five AI Studio lessons ship as `blip-l1-hatch` … `blip-l5-break-it`, so their
+URLs read `/projects/blip-l1-hatch` although the bot has been Hatch for weeks and
+no on-screen copy says blip. Suneet deferred the rename on 2026-09-14 so the
+production PR (#125) could merge as verified. It MUST happen before any of the
+five flips to `status: "published"`: ADR-001 freezes an id at first publish
+(`scripts/gen-catalog.mjs` tombstone rule), after which a rename needs an alias.
+
+Proposed ids: `hatch-l1-crate`, `hatch-l2-feed-it`, `hatch-l3-train-test`,
+`hatch-l4-new-eyes`, `hatch-l5-break-it`. Scope measured on 2026-09-14: 39 files,
+476 occurrences, 10 files renamed (`client/src/data/projects/blip-l*.json` and
+`*-slides.ts`), the catalog lock regenerated (`node scripts/gen-catalog.mjs`), the
+concept index regenerated, the sibling list in `client/src/lib/blipCarry.ts`, the
+`blip-` prefix gate in `ConceptBeats.tsx` (`CommitRecallFig`), the harness maps
+(`preview-beats.tsx`, `preview-key.tsx`, `preview-trainer.tsx`), the playthrough and
+check scripts, the onboarding routing, `how-ai-works.json`, and the staging
+`student_progress` rows keyed by the old ids (test data only). Then every gate again:
+`validate:lessons`, `eval:trainer`, the 29-step playthrough, the four browser checks.
+
 ## Clickable project chips in concept bodies
 
 The Markdown renderer (`client/src/lib/markdown.tsx`) recognizes `## In <Project>`
