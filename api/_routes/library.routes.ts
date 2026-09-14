@@ -54,6 +54,23 @@ router.delete("/:id", requireAuth, async (req, res) => {
   if (getErr) return res.status(500).json({ error: getErr.message });
   if (!row) return res.status(404).json({ error: "asset not found" });
 
+  // Rows can ALIAS one storage object: a code output saved before replacement
+  // existed left several rows on the same storage_path. Removing the object and
+  // then only the selected row left every sibling pointing at bytes that no
+  // longer exist -- a broken preview, and a reference the client still treats as
+  // stored. Gather the whole alias set first, keyed on the storage path.
+  const aliasIds: string[] = [req.params.id];
+  if (row.storage_path) {
+    const { data: siblings } = await supabase
+      .from("library_assets")
+      .select("id")
+      .eq("user_id", req.userId!)
+      .eq("storage_path", row.storage_path);
+    for (const sib of siblings ?? []) {
+      if (sib.id && !aliasIds.includes(sib.id)) aliasIds.push(sib.id);
+    }
+  }
+
   // Delete the storage object (best-effort — don't block on storage errors)
   if (row.storage_path) {
     try {
@@ -68,9 +85,10 @@ router.delete("/:id", requireAuth, async (req, res) => {
     .from("library_assets")
     .delete()
     .eq("user_id", req.userId!)
-    .eq("id", req.params.id);
+    .in("id", aliasIds);
   if (error) return res.status(500).json({ error: error.message });
-  res.json({ ok: true });
+  // The caller has to forget every alias, not just the one that was clicked.
+  res.json({ ok: true, deletedIds: aliasIds });
 });
 
 export default router;
