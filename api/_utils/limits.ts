@@ -33,6 +33,10 @@ export const LIMITS = {
   teacherDailySpendCapCents: () => envInt("TEACHER_DAILY_SPEND_CAP_CENTS", 600),
   teacherAiCallsPerHour: () => envInt("TEACHER_AI_CALLS_PER_HOUR", 60),
   studentUploadsPerHour: () => envInt("STUDENT_UPLOADS_PER_HOUR", 20),
+  /** Code outputs a student's own program saved. Its own bucket so saving a
+   *  comic page cannot exhaust the upload or AI allowance. No AI cost is
+   *  charged for these; this is a storage brake only. */
+  studentOutputsPerHour: () => envInt("STUDENT_OUTPUTS_PER_HOUR", 60),
   helloPerIpPerHour: () => envInt("PLAY_HELLO_PER_IP_PER_HOUR", 120),
 };
 

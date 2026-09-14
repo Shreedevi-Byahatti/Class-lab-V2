@@ -198,7 +198,30 @@ export function apiSaveOutput(args: {
   kind: LibraryAsset["kind"];
   source: "code-output" | "design-export";
 }) {
+  // Student sessions route through the play API (token auth, server-derived
+  // ownership). Without this branch the call went to the teacher-authenticated
+  // route and came back 401, so a student's program output never left the
+  // browser. Same response shape, like apiGenerateImage above.
+  if (isStudentSession()) {
+    return playRequest<{ asset: LibraryAsset }>("POST", "/api/play/output", {
+      projectId: args.projectId,
+      filename: args.filename,
+      mimeType: args.mimeType,
+      dataBase64: args.dataBase64,
+      kind: args.kind,
+    });
+  }
   return request<{ asset: LibraryAsset }>("POST", "/api/tools/output", args);
+}
+
+/** A student's saved code outputs for one project. The progress blob stores
+ *  only asset ids and student assets have no DB row, so a reload needs these
+ *  back before `outputIds` can resolve to anything. */
+export function apiPlayListOutputs(projectId: string) {
+  return playRequest<{ assets: LibraryAsset[] }>(
+    "GET",
+    `/api/play/outputs?projectId=${encodeURIComponent(projectId)}`,
+  );
 }
 
 /**
