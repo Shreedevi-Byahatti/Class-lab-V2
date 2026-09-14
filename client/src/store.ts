@@ -235,6 +235,12 @@ export type StoreState = {
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
+  /** Projects whose server state has finished loading. A run that stages
+   *  persisted outputs as its inputs must not start before this: after a reload
+   *  the editor is ready long before the Output files are restored, and a
+   *  program that opens one then dies on FileNotFoundError. Mirrors wipeGuard's
+   *  hydrated set, but as store state so the UI can react to it. */
+  projectHydrated: Record<string, boolean>;
 
   // per-project local state
   projects: Record<string, ProjectStateLocal>;
@@ -593,6 +599,7 @@ export const useStore = create<StoreState>()(
       toasts: [],
       pendingGenerations: [],
       assets: {},
+      projectHydrated: {},
       projects: {},
       blipCarry: {},
       rightSidebarOpen: false,
@@ -1573,6 +1580,8 @@ export const useStore = create<StoreState>()(
             console.warn("[store] teacher room loadProject failed, using local:", e);
           }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
+        set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
+          set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
         if (isStudentSession()) {
@@ -1673,11 +1682,17 @@ export const useStore = create<StoreState>()(
             console.warn("[store] student outputs rehydrate failed:", e);
           }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
+        set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
+          set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
         try {
           const { projectState } = await apiGetState(projectId);
-          if (!projectState?.state) { markHydrated(projectId); return; }
+          if (!projectState?.state) {
+            markHydrated(projectId);
+            set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
+            return;
+          }
           // Merge server state in. Per-field rules:
           //   assetIds + outputIds + completedTaskIds → UNION (preserve everything)
           //   codeBuffers + taskTimings              → key-merge, local wins
@@ -1758,6 +1773,7 @@ export const useStore = create<StoreState>()(
           console.warn("[store] loadProject network failed, using local:", e);
         }
         markHydrated(projectId); // wipe-guard: safe to persist after load settles
+        set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
       },
 
       loadBlipCarry: async (projectId) => {

@@ -224,6 +224,10 @@ export function ProjectWorkspacePage() {
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
+  // Gate Run on hydration: after a reload the editor is interactive long before
+  // the Output files are restored, and a program that opens one then fails with
+  // FileNotFoundError on inputs that were only moments away.
+  const hydratedNow = useStore((s) => !!s.projectHydrated[projectId]);
   // Block steps hide the Console, so their Check result shows in the WebBlockLab
   // header instead (green on pass, amber "not done yet" on a miss).
   const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -2096,6 +2100,7 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
+            restoring={!hydratedNow}
             /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
              * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
              * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */
