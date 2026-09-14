@@ -14,6 +14,11 @@ import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
 import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
+import { BLIP_L1_SLIDES, BLIP_L1_CONCEPT_CHIPS } from "./blip-l1-hatch-slides";
+import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides";
+import { BLIP_L3_SLIDES, BLIP_L3_CONCEPT_CHIPS } from "./blip-l3-train-test-slides";
+import { BLIP_L4_SLIDES, BLIP_L4_CONCEPT_CHIPS } from "./blip-l4-new-eyes-slides";
+import { BLIP_L5_SLIDES, BLIP_L5_CONCEPT_CHIPS } from "./blip-l5-break-it-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
@@ -241,6 +246,54 @@ const PROB: Onboarding = {
   ctaLabel: "Make the call 🪙",
 };
 
+const BLIP_L1: Onboarding = {
+  slides: BLIP_L1_SLIDES,
+  chips: BLIP_L1_CONCEPT_CHIPS,
+  titleEmoji: "📦",
+  kicker: "Meet a machine that cannot be told what to do",
+  storyLabel: "The Hatch",
+  ctaLabel: "Open the crate 📦",
+};
+
+// Lessons two to five each open on their own storyboard, the way the tiny
+// module does, instead of the generic intro card: a child who arrives at
+// "Feed It Examples" should meet the drop, not a bullet list.
+const BLIP_L2: Onboarding = {
+  slides: BLIP_L2_SLIDES,
+  chips: BLIP_L2_CONCEPT_CHIPS,
+  titleEmoji: "🗂️",
+  kicker: "Everything it will ever know comes out of your pile",
+  storyLabel: "The Drop",
+  ctaLabel: "Fill the buckets 🗂️",
+};
+
+const BLIP_L3: Onboarding = {
+  slides: BLIP_L3_SLIDES,
+  chips: BLIP_L3_CONCEPT_CHIPS,
+  titleEmoji: "🧪",
+  kicker: "The only honest score is on cards it has never seen",
+  storyLabel: "First Real Shift",
+  ctaLabel: "Run the tray 🧪",
+};
+
+const BLIP_L4: Onboarding = {
+  slides: BLIP_L4_SLIDES,
+  chips: BLIP_L4_CONCEPT_CHIPS,
+  titleEmoji: "👀",
+  kicker: "Does it work for people who draw nothing like you?",
+  storyLabel: "Swap Day",
+  ctaLabel: "Make your call 👀",
+};
+
+const BLIP_L5: Onboarding = {
+  slides: BLIP_L5_SLIDES,
+  chips: BLIP_L5_CONCEPT_CHIPS,
+  titleEmoji: "🕵️",
+  kicker: "Nobody touched Hatch, only what it eats",
+  storyLabel: "Overnight",
+  ctaLabel: "Find the poison 🕵️",
+};
+
 const LINEAR: Onboarding = {
   slides: LINEAR_SLIDES,
   chips: LINEAR_CONCEPT_CHIPS,
@@ -274,6 +327,11 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "planner-app") return PLANNER;
   if (projectId === "probability-claims-g7") return PROB;
+  if (projectId === "blip-l1-hatch") return BLIP_L1;
+  if (projectId === "blip-l2-feed-it") return BLIP_L2;
+  if (projectId === "blip-l3-train-test") return BLIP_L3;
+  if (projectId === "blip-l4-new-eyes") return BLIP_L4;
+  if (projectId === "blip-l5-break-it") return BLIP_L5;
   if (projectId === "linear-plans-g8") return LINEAR;
   return null;
 }

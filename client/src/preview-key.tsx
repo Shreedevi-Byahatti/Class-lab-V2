@@ -28,6 +28,11 @@ import roboJunior from "@/data/projects/robo-junior.json";
 import roboBigDay from "@/data/projects/robo-big-day-out.json";
 import comic from "@/data/projects/hero-comic-studio.json";
 import planner from "@/data/projects/planner-blocks.json";
+import blipL1 from "@/data/projects/blip-l1-hatch.json";
+import blipL2 from "@/data/projects/blip-l2-feed-it.json";
+import blipL3 from "@/data/projects/blip-l3-train-test.json";
+import blipL4 from "@/data/projects/blip-l4-new-eyes.json";
+import blipL5 from "@/data/projects/blip-l5-break-it.json";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const LESSONS: Record<string, any> = {
@@ -37,6 +42,11 @@ const LESSONS: Record<string, any> = {
   "robo-big-day-out": roboBigDay,
   "hero-comic-studio": comic,
   "planner-blocks": planner,
+  "blip-l1-hatch": blipL1,
+  "blip-l2-feed-it": blipL2,
+  "blip-l3-train-test": blipL3,
+  "blip-l4-new-eyes": blipL4,
+  "blip-l5-break-it": blipL5,
 };
 
 installBlocklyLocale();

@@ -16,15 +16,43 @@
  * Also emits non-blocking WARNINGS for things that aren't structural errors but are
  * almost always mistakes: a project id that doesn't match its filename/registry slug.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 import { ProjectSchema } from "../client/src/data/projects/schema.ts";
+import { BOXED_BLIP_SCENES } from "../client/src/components/concepts/scenes/blipScenes.tsx";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECTS_DIR = resolve(HERE, "../client/src/data/projects");
 const CONCEPTS_PATH = resolve(HERE, "../client/src/data/concepts/registry.json");
+
+/** Every diagram key ConceptBeats can render, read out of the three registry
+ *  source files. Importing them is not possible here — LessonDiagrams reaches
+ *  through the "@/" alias, which no script resolves — so the keys are lifted
+ *  from `export const X_DIAGRAMS = { "key": … }` textually. A registry whose
+ *  file moves simply yields no keys, and the check below turns itself off
+ *  rather than failing every lesson. */
+function readDiagramKeys(root: string): Set<string> {
+  const files = [
+    "client/src/components/concepts/LessonDiagrams.tsx",
+    "client/src/components/concepts/ProbabilityDiagrams.tsx",
+    "client/src/components/concepts/BlipDiagrams.tsx",
+    "client/src/components/concepts/LinearDiagrams.tsx",
+  ];
+  const keys = new Set<string>();
+  for (const f of files) {
+    const path = resolve(root, f);
+    if (!existsSync(path)) continue;
+    const src = readFileSync(path, "utf8");
+    const start = src.search(/export const [A-Z_]*DIAGRAMS[^=]*=\s*\{/);
+    if (start < 0) continue;
+    const body = src.slice(start);
+    const end = body.indexOf("\n};");
+    for (const m of body.slice(0, end < 0 ? undefined : end).matchAll(/^\s{2}"([^"]+)":/gm)) keys.add(m[1]);
+  }
+  return keys;
+}
 
 const RED = (s: string) => `\x1b[31m${s}\x1b[0m`;
 const GREEN = (s: string) => `\x1b[32m${s}\x1b[0m`;
@@ -100,10 +128,119 @@ function validateConceptRegistry(): number {
 }
 
 function main(): number {
+  const diagramKeys = readDiagramKeys(resolve(HERE, ".."));
   const slugs = readJson(resolve(PROJECTS_DIR, "index.json")) as string[];
   const conceptIds = loadConceptIds();
 
   let errorCount = validateConceptRegistry();
+
+  // ---- the banned name, EVERYWHERE a child can read it (HARD error) ----
+  // Every blocker the QA pass found had cleared all nine gates, because the
+  // gates read lesson JSON and bench behaviour. The name leaked back in through
+  // four files none of them scan: the onboarding slides, the concept bodies a
+  // child opens from the NEW-CONCEPT card, the module page (its route is not
+  // behind a student check), and copy rendered from components. So scan those
+  // too, for the one product fact this module cannot get wrong.
+  {
+    const OLD = /\b(Blips?|Blorp)\b|\{[bB]lipName\}/;
+    const files = [
+      "client/src/data/projects/blip-l1-hatch-slides.ts",
+      "client/src/data/projects/blip-l2-feed-it-slides.ts",
+      "client/src/data/projects/blip-l3-train-test-slides.ts",
+      "client/src/data/projects/blip-l4-new-eyes-slides.ts",
+      "client/src/data/projects/blip-l5-break-it-slides.ts",
+      "client/src/data/concepts/registry.json",
+      "client/src/data/modules/how-ai-works.json",
+      "client/src/components/concepts/BlipDiagrams.tsx",
+      "client/src/components/concepts/scenes/blipScenes.tsx",
+      "client/src/components/concepts/LessonInteractions.tsx",
+      "client/src/lib/blockly/stages/TrainerStage.tsx",
+    ];
+    const leaks: string[] = [];
+    for (const f of files) {
+      const path = resolve(HERE, "..", f);
+      if (!existsSync(path)) continue;
+      readFileSync(path, "utf8").split("\n").forEach((line, i) => {
+        // A comment explaining the rename is not a leak; a rendered string is.
+        // Only what a child could READ: the contents of a string literal.
+        // An identifier or a component named Blip is machinery, like the ids.
+        const code = line.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "");
+        const strings = code.match(/"[^"]*"|'[^']*'|`[^`]*`/g) ?? [];
+        if (strings.some((str) => OLD.test(str))) leaks.push(`${f}:${i + 1}  ${line.trim().slice(0, 76)}`);
+      });
+    }
+    if (leaks.length) {
+      console.log(`${RED("✗")} the bot is called Hatch, but these reach a child as "Blip"/"Blorp":`);
+      for (const l of leaks) console.log(`    · ${l}`);
+      console.log("");
+      errorCount++;
+    }
+  }
+
+  // ---- no em-dashes in anything a child reads, EVERYWHERE (HARD error) ----
+  // The copy convention (no em-dashes in kid copy) was enforced on lesson JSON
+  // and then leaked through the same door the name did: strings rendered from
+  // components, the module page and the rail. A child met "empty — feed it
+  // examples" on the bench and "Sorted — hide my rule" in the game while every
+  // lesson file was clean. So the rule scans the rendered sources too. Comments
+  // are stripped first (a comment is not copy), and the bare "—" glyph the wall
+  // shows in an empty score slot is a placeholder, not prose, so it is allowed.
+  {
+    const files = [
+      "client/src/data/projects/blip-l1-hatch-slides.ts",
+      "client/src/data/projects/blip-l2-feed-it-slides.ts",
+      "client/src/data/projects/blip-l3-train-test-slides.ts",
+      "client/src/data/projects/blip-l4-new-eyes-slides.ts",
+      "client/src/data/projects/blip-l5-break-it-slides.ts",
+      "client/src/data/concepts/registry.json",
+      "client/src/data/modules/how-ai-works.json",
+      "client/src/components/concepts/BlipDiagrams.tsx",
+      "client/src/components/concepts/scenes/blipScenes.tsx",
+      "client/src/components/concepts/LessonInteractions.tsx",
+      "client/src/lib/blockly/stages/TrainerStage.tsx",
+      "client/src/components/workspace/SproutSidebar.tsx",
+      "client/src/pages/ProjectWorkspacePage.tsx",
+    ];
+    const dashes: string[] = [];
+    // The concept registry is shared with every live module, and their authors
+    // keep their own punctuation: only the concepts a Module 7 lesson credits
+    // (its `conceptIds`) are this module's copy.
+    const blipConceptIds = new Set<string>();
+    for (const slug of slugs) {
+      if (!slug.startsWith("blip-")) continue;
+      const lesson = readJson(resolve(PROJECTS_DIR, `${slug}.json`)) as { tasks?: { conceptIds?: string[] }[] };
+      for (const t of lesson.tasks ?? []) for (const c of t.conceptIds ?? []) blipConceptIds.add(c);
+    }
+    for (const f of files) {
+      const path = resolve(HERE, "..", f);
+      if (!existsSync(path)) continue;
+      if (f.endsWith("registry.json")) {
+        const reg = readJson(path) as { concepts?: ({ id: string } & Record<string, unknown>)[] };
+        for (const c of reg.concepts ?? []) {
+          if (!blipConceptIds.has(c.id)) continue;
+          for (const [k, v] of Object.entries(c)) {
+            if (typeof v === "string" && /[—–]/.test(v)) dashes.push(`${f} ${c.id}.${k}  ${v.slice(0, 76)}`);
+            if (Array.isArray(v)) v.forEach((x, i) => { if (typeof x === "string" && /[—–]/.test(x)) dashes.push(`${f} ${c.id}.${k}[${i}]  ${x.slice(0, 76)}`); });
+          }
+        }
+        continue;
+      }
+      const src = readFileSync(path, "utf8");
+      const noBlock = f.endsWith(".json") ? src : src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+      noBlock.split("\n").forEach((line, i) => {
+        const code = f.endsWith(".json") ? line : line.replace(/\/\/.*$/, "");
+        const copy = code.replace(/["'\`]—["'\`]/g, "");
+        if (/[—–]/.test(copy)) dashes.push(`${f}:${i + 1}  ${line.trim().slice(0, 76)}`);
+      });
+    }
+    if (dashes.length) {
+      console.log(`${RED("✗")} no em-dashes in kid copy, but these rendered strings carry one:`);
+      for (const l of dashes) console.log(`    · ${l}`);
+      console.log("");
+      errorCount++;
+    }
+  }
+
   let warnCount = 0;
 
   console.log(DIM(`Validating ${slugs.length} project(s) from index.json…\n`));
@@ -151,6 +288,261 @@ function main(): number {
       if (unknown.size) {
         console.log(`${RED("✗")} ${slug}  ${RED(`${unknown.size} unknown concept id(s)`)}`);
         console.log(`    ${RED("•")} not in concept registry: ${[...unknown].join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- every explainer.diagram must name a real diagram (HARD error) ----
+    // ConceptBeats looks the key up in ALL_DIAGRAMS and renders NOTHING when it
+    // misses — a typo'd key is a blank slot on a child's screen that typecheck,
+    // build and the schema all pass clean.
+    if (diagramKeys.size) {
+      const unknown: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
+          const key = (beat.explainer as { diagram?: string } | undefined)?.diagram;
+          if (key && !diagramKeys.has(key)) unknown.push(`${task.id} beat ${bi}: "${key}"`);
+        });
+      }
+      if (unknown.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  explainer.diagram names a diagram that does not exist — the slide renders BLANK:"));
+        for (const u of unknown) console.log(`    · ${u}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- a slide a child can actually read (HARD error, Module 7) ----
+    // Grades 3-5. The module shipped with eighteen slides over 45 words, the
+    // worst at 66, several of them describing a procedure the activity was
+    // about to walk the child through anyway. 45 is roughly the point where a
+    // narration stops being read and starts being skipped; the module now
+    // averages 25. Scoped to blip-* so it does not retro-fail other lessons.
+    if (slug.startsWith("blip-")) {
+      const wordy: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
+          const say = typeof beat.say === "string" ? beat.say : "";
+          const n = say.split(/\s+/).filter(Boolean).length;
+          if (n > 45) wordy.push(`${task.id} beat ${bi}: ${n} words`);
+        });
+      }
+      if (wordy.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  a slide is too long to read aloud to an 8-year-old (max 45 words):"));
+        for (const w of wordy) console.log(`    · ${w}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- a teacher key only where an answer can be right or wrong ----
+    // .claude/skills/teacher-key/SKILL.md: the key is what a teacher opens
+    // one-handed mid-class. It belongs on a step with a solution or a quiz, and
+    // NEVER on a story, a celebration or a recap - there is nothing to be right
+    // about, so the card opens on a bare line. hasTeacherKey
+    // (TeacherKeyCard.tsx:88) suppresses only `create`, so nine of these really
+    // rendered, three of them cliffhanger teasers rather than teaches lines.
+    // Unplugged steps keep theirs: the partner activity has a right answer in
+    // the room, and the line is a teacher's only guide to an off-screen task.
+    // Scoped to Module 7. One live lesson (probability-claims-g7) has three of
+    // these too; retiring a key on a lesson already in front of teachers is a
+    // separate call for its author, not a side effect of this module's work.
+    if (slug.startsWith("blip-")) {
+      const NEVER = new Set(["story", "reflect", "celebrate", "create"]);
+      const stray: string[] = [];
+      for (const task of project.tasks) {
+        const t = task as { id: string; stepType?: string; teacherKey?: unknown };
+        if (t.teacherKey && NEVER.has(t.stepType ?? "")) stray.push(`${t.id} (${t.stepType})`);
+      }
+      if (stray.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  a teacher key on a step with nothing to be right about:"));
+        for (const x of stray) console.log(`    · ${x}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- no em-dashes anywhere in a Module 7 lesson (HARD error) ----
+    // Same convention as above, on the lesson file itself: every string, the
+    // teacher's read-aloud included, because `say` is spoken to the room.
+    // Scoped to blip-* so a live lesson keeps its own author's punctuation.
+    if (slug.startsWith("blip-")) {
+      const hits: string[] = [];
+      const scanDash = (v: unknown, where: string): void => {
+        if (typeof v === "string") { if (/[—–]/.test(v)) hits.push(`${where}: "${v.slice(0, 60)}"`); return; }
+        if (Array.isArray(v)) { v.forEach((x, i) => scanDash(x, `${where}[${i}]`)); return; }
+        if (v && typeof v === "object") for (const [k, x] of Object.entries(v as Record<string, unknown>)) scanDash(x, where ? `${where}.${k}` : k);
+      };
+      scanDash(project, "");
+      if (hits.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  em-dashes in the lesson file:"));
+        for (const h of hits.slice(0, 8)) console.log(`    · ${h}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- the bot has ONE name (HARD error) ----
+    // Children used to name the bot themselves, and the name then had to be
+    // threaded through 93 copy sites, three components and two devices. It was
+    // not: a child who called it Bolt met "your Blip" a step later and an alien
+    // called "Blorp" a step after that. One fixed name, everywhere, and the
+    // old ones cannot come back. Ids (blip-l1-hatch, blip-blorp-game) are not
+    // copy and no child sees them, so only child-facing strings are checked.
+    {
+      const OLD = /\b(Blips?|Blorp)\b|\{[bB]lipName\}/;
+      const stale: string[] = [];
+      const scan = (v: unknown, where: string): void => {
+        if (typeof v === "string") { if (OLD.test(v)) stale.push(`${where}: "${v.slice(0, 60)}"`); return; }
+        if (Array.isArray(v)) { v.forEach((x, i) => scan(x, `${where}[${i}]`)); return; }
+        if (v && typeof v === "object") {
+          for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+            // ids and asset paths are machinery, not words a child reads
+            if (k === "id" || k === "interaction" || k === "scene" || k === "image" || k === "diagram") continue;
+            scan(x, where ? `${where}.${k}` : k);
+          }
+        }
+      };
+      scan(project, "");
+      if (stale.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  the bot is called Hatch — this copy still says Blip/Blorp:"));
+        for (const t of stale.slice(0, 8)) console.log(`    · ${t}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- the module's promise is in every lesson (HARD error) ----
+    // "How AI Actually Works" is a claim about the AI a child meets outside
+    // class. Five lessons taught the mechanism on Hatch and mentioned the
+    // chatbot, the picture-maker or the face filter once each, in the last
+    // beat, each under a different drawing, so nothing accumulated and a
+    // child could finish without knowing Hatch is the same kind of machine as
+    // the one on their tablet. Two rules make the bridge a contract L6-L9
+    // inherit: one same-machine picture per lesson (the recurring map, that
+    // lesson's row lit), and one transfer question per big check (asked about
+    // a real AI, not Hatch), so the transfer is tested rather than hoped for.
+    if (slug.startsWith("blip-")) {
+      const tasks = project.tasks as { id: string; theory?: { beats?: Record<string, unknown>[] } }[];
+      const beatsOf = (t: (typeof tasks)[number]) => t.theory?.beats ?? [];
+      const diagramOf = (b: Record<string, unknown>) => String((b.explainer as { diagram?: string } | undefined)?.diagram ?? "");
+      const hasMap = tasks.some((t) => beatsOf(t).some((b) => diagramOf(b).startsWith("blip-same-machine")));
+      const big = tasks.find((t) => t.id === "big-check");
+      const transfer = big ? beatsOf(big).filter((b) => b.transfer === true && Array.isArray(b.options)) : [];
+      const problems: string[] = [];
+      for (const t of tasks) beatsOf(t).forEach((b, i) => { if (b.transfer === true && !Array.isArray(b.options)) problems.push(`transfer: true on a beat that is not a question: ${t.id} beat ${i + 1}`); });
+      if (!hasMap) problems.push("no beat carries a blip-same-machine diagram (the promise: Hatch is the same kind of machine as the chatbot, the photo app and the video feed)");
+      if (!big) problems.push("no big-check step");
+      else if (!transfer.length) problems.push("the big check has no question flagged transfer: true (one must ask about a real AI, not Hatch)");
+      if (problems.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  the same-machine bridge is a contract on every Module 7 lesson:"));
+        for (const x of problems) console.log(`    · ${x}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- every beat needs a visual (HARD error) ----
+    // A beat with no image / scene / interaction / figure / explainer / recipe
+    // and no options is not a plain caption slide: ConceptBeats.tsx:558 falls
+    // through to a 96px floating DRAGON with the caption underneath. It is an
+    // on-brand placeholder for an unfinished beat, and it validates, typechecks
+    // and builds clean — so nothing caught it until somebody looked at the
+    // slide. Twenty-seven of them nearly shipped inside Module 7.
+    {
+      const bare: string[] = [];
+      for (const task of project.tasks) {
+        const beats = task.theory?.beats ?? [];
+        beats.forEach((beat: Record<string, unknown>, i: number) => {
+          const hasVisual =
+            beat.image || beat.scene || beat.interaction || beat.figure ||
+            beat.explainer || beat.recipe || beat.options;
+          if (!hasVisual) bare.push(`${task.id}.beats.${i}`);
+        });
+      }
+      if (bare.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED(`${bare.length} beat(s) with no visual`)}`);
+        console.log(`    ${RED("•")} renders the 🐲 placeholder: ${bare.join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- no tinted-cabinet placeholder on a teaching beat (HARD error) ----
+    // <Frame> scenes are the module's stand-in for art that does not exist yet.
+    // blipScenes.tsx says a teach diagram wrapped in one "reads as an empty
+    // panel with a small picture in it — the box that has no business on a
+    // lesson slide", and then ten of them shipped onto concept beats anyway.
+    // Allowed on story / celebrate / cliffhanger, where they stand in for a
+    // photograph until one exists.
+    {
+      const boxed = new Set<string>(BOXED_BLIP_SCENES);
+      const OK_TYPES = new Set(["story", "celebrate", "cliffhanger"]);
+      const offenders: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => {
+          const scene = typeof beat.scene === "string" ? beat.scene : null;
+          if (scene && boxed.has(scene) && !OK_TYPES.has(String(beat.type))) {
+            offenders.push(`${task.id}.beats.${i} (${scene}, type=${String(beat.type)})`);
+          }
+        });
+      }
+      if (offenders.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED(`${offenders.length} boxed scene(s) on a teaching beat`)}`);
+        console.log(`    ${RED("•")} use an explainer or real art: ${offenders.join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- every beat image must exist, with its .webp twin (HARD error) ----
+    // Two ways a wired story beat silently shows nothing, both of which have
+    // now happened here:
+    //   1. The file is not there at all. art:optimize converts PNG -> JPEG and
+    //      DELETES the PNG, but its repointing step was hardcoded to L1 while
+    //      the generator wired five lessons — so 11 beats were left aimed at
+    //      PNGs that no longer existed.
+    //   2. The file is there but the .webp twin is not. OptImage.tsx:24 assumes
+    //      a twin for ANY absolute path without checking, and its own comment
+    //      says a <picture> whose .webp <source> 404s "does NOT fall back to
+    //      the <img>" — so the beat renders blank. bridge-builder shipped that
+    //      way on /tiny/bridge/span-build.jpg.
+    {
+      const publicDir = resolve(HERE, "..", "client", "public");
+      const gone: string[] = [];
+      const twinless: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => {
+          const src = typeof beat.image === "string" ? beat.image : null;
+          if (!src || !src.startsWith("/")) return;
+          const onDisk = resolve(publicDir, "." + src);
+          if (!existsSync(onDisk)) { gone.push(`${task.id}.beats.${i} → ${src}`); return; }
+          if (/\.(png|jpe?g)$/i.test(src)) {
+            const twin = onDisk.replace(/\.(png|jpe?g)$/i, ".webp");
+            if (!existsSync(twin)) twinless.push(`${task.id}.beats.${i} → ${src}`);
+          }
+        });
+      }
+      if (gone.length || twinless.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED(`${gone.length + twinless.length} broken beat image(s)`)}`);
+        for (const g of gone) console.log(`    ${RED("•")} file missing: ${g}`);
+        for (const t of twinless) console.log(`    ${RED("•")} no .webp twin (renders blank): ${t} — run: python3 scripts/gen-webp.py`);
         console.log("");
         errorCount++;
         continue;

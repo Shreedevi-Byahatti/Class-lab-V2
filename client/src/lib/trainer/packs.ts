@@ -1,0 +1,776 @@
+/**
+ * Authored card packs for the trainer stage — curated DATASETS, never
+ * results (the never-fake doctrine, docs/ai-studio/DESIGN.md §E). Every card
+ * is a seeded vector doodle: reviewable in code, deterministic everywhere,
+ * proven by scripts/eval-trainer.ts against the real engine before ship.
+ *
+ * Module 7 Lesson 1 packs (starter classes: star ⭐ vs heart 💛):
+ *   blip-l1-crate    the crate's starter cards the child feeds in (8 + 8)
+ *   blip-l1-tray     the scripted 6-card test tray (fresh variants)
+ *   blip-l1-debug    starter set with ONE tagged scribble hiding in stars
+ *   blip-l1-conveyor first-shift game cards (6, fresh variants, + 3 spares)
+ *   blip-l1-probe    the first look: two cards a four-card Hatch has never seen
+ *
+ * L2-L5 share three classes (rocket 🚀 · robot 🤖 · donut 🍩) but NOT their
+ * set-pieces. Each lesson owns its crate, its debug set and its belt, because
+ * a step that reloads the pack the child cleaned twenty minutes ago is a step
+ * with nothing left in it:
+ *   blip-l2-crate / -tray / -mislabel / -conveyor
+ *   blip-l3-tray / -thin / -fixed / -crate / -stuck / -conveyor
+ *   blip-l4-crew / -memorizer / -own-tray / -conveyor
+ *   blip-l5-tray / -poisoned / -junk / -repair / -subtle / -conveyor
+ */
+import type { Doodle } from "./raster";
+import { rasterize, vary } from "./raster";
+import { makeExample, type Example } from "./engine";
+
+// ── base shapes (0..1 space) ────────────────────────────────────────────────
+const STAR: Doodle = (() => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 10; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rad = i % 2 === 0 ? 0.42 : 0.17;
+    pts.push([0.5 + Math.cos(ang) * rad, 0.5 + Math.sin(ang) * rad]);
+  }
+  return [pts];
+})();
+
+const HEART: Doodle = (() => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = (i / 40) * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push([0.5 + x / 40, 0.5 - y / 40]);
+  }
+  return [pts];
+})();
+
+/** 4-point sparkle — a second STYLE of star (the style-variety truth: one
+ *  example cannot cover a class; about eight varied ones can). */
+const SPARKLE: Doodle = (() => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 8; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 4;
+    const rad = i % 2 === 0 ? 0.44 : 0.10;
+    pts.push([0.5 + Math.cos(ang) * rad, 0.5 + Math.sin(ang) * rad]);
+  }
+  return [pts];
+})();
+
+/** A star with a tail — the most-drawn star there is, and a THIRD style the
+ *  crate never shows: the tail is ink no crate star carries, which is what
+ *  makes it the card Hatch gets wrong on the first shift (see the belt). */
+const SHOOTING_STAR: Doodle = (() => {
+  const place = (d: Doodle, sc: number, dx: number, dy: number): Doodle =>
+    d.map((s) => s.map(([x, y]) => [0.5 + (x - 0.5) * sc + dx, 0.5 + (y - 0.5) * sc + dy] as [number, number]));
+  return [
+    ...place(STAR, 0.62, 0.15, -0.14),
+    [[0.30, 0.60], [0.06, 0.84]],
+    [[0.38, 0.70], [0.16, 0.92]],
+    [[0.22, 0.50], [0.02, 0.70]],
+  ];
+})();
+
+/** Bubbly two-lobe heart — a second STYLE of heart. */
+const BUBBLE_HEART: Doodle = (() => {
+  const lobe = (cx: number): [number, number][] => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = Math.PI * 1.15 - (i / 16) * Math.PI * 1.3;
+      pts.push([cx + Math.cos(t) * 0.16, 0.34 + Math.sin(t) * -0.16]);
+    }
+    return pts;
+  };
+  return [
+    [...lobe(0.36), [0.5, 0.55], [0.5, 0.86]],
+    [...lobe(0.64), [0.5, 0.55]],
+    [[0.2, 0.5], [0.5, 0.86]],
+    [[0.8, 0.5], [0.5, 0.86]],
+  ];
+})();
+
+/** The planted junk: a heart drawing that slipped into the STAR bucket. It
+ *  is a near-twin of one tray heart (the exact tray transform plus a whisper
+ *  of jitter), so under k=1 that tray card's closest memory is this
+ *  mislabeled card and it votes star — provable, deterministic harm the
+ *  child traces by the error pattern and removes. */
+const JUNK_SCRIBBLE: Doodle = vary(vary(HEART, 9700, { rot: 0.5 }), 5, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 });
+
+// ── Module 7 L2+ classes: rocket · robot · donut ────────────────────────────
+// The drop-sorter's three sticker classes. rocket vs robot is the DESIGNED
+// confusable pair (both tall, both boxy-bodied, both with a bright top) and
+// donut is the easy win — L6's bias lesson and L8's confusion grid both rest
+// on that being TRUE in the engine, not just in the story, so
+// scripts/eval-trainer.ts measures the confusion rather than trusting it.
+
+/** Nose cone, body, two fins, exhaust. Tall and narrow. */
+const ROCKET: Doodle = [
+  [[0.5, 0.08], [0.66, 0.34], [0.66, 0.72], [0.34, 0.72], [0.34, 0.34], [0.5, 0.08]],
+  [[0.34, 0.52], [0.18, 0.76], [0.34, 0.72]],
+  [[0.66, 0.52], [0.82, 0.76], [0.66, 0.72]],
+  [[0.42, 0.72], [0.46, 0.90]],
+  [[0.58, 0.72], [0.54, 0.90]],
+];
+
+/** Strap-on boosters instead of fins — a second STYLE of rocket. */
+const ROCKET_ALT: Doodle = [
+  [[0.5, 0.10], [0.63, 0.32], [0.63, 0.74], [0.37, 0.74], [0.37, 0.32], [0.5, 0.10]],
+  [[0.26, 0.40], [0.33, 0.40], [0.33, 0.78], [0.26, 0.78], [0.26, 0.40]],
+  [[0.74, 0.40], [0.67, 0.40], [0.67, 0.78], [0.74, 0.78], [0.74, 0.40]],
+  [[0.5, 0.74], [0.5, 0.90]],
+];
+
+/** Antenna, square head, square body, two legs. Tall and boxy — deliberately
+ *  the rocket's neighbour in pixel space. */
+const ROBOT: Doodle = [
+  [[0.5, 0.06], [0.5, 0.16]],
+  [[0.34, 0.16], [0.66, 0.16], [0.66, 0.42], [0.34, 0.42], [0.34, 0.16]],
+  [[0.30, 0.46], [0.70, 0.46], [0.70, 0.76], [0.30, 0.76], [0.30, 0.46]],
+  [[0.40, 0.76], [0.40, 0.92]],
+  [[0.60, 0.76], [0.60, 0.92]],
+];
+
+/** Round-headed, WIDE-bodied, arms out — a second STYLE of robot, and
+ *  deliberately far from the tall boxy one in pixel space. They started out
+ *  near-identical, which meant a Blip that had seen one robot recognised
+ *  nearly every robot and L3 had no climb to show. A class is only as varied
+ *  as its styles actually are on the grid. */
+const ROBOT_ALT: Doodle = (() => {
+  const circle = (cx: number, cy: number, r: number, n = 20): [number, number][] =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const t = (i / n) * Math.PI * 2;
+      return [cx + Math.cos(t) * r, cy + Math.sin(t) * r] as [number, number];
+    });
+  return [
+    [[0.5, 0.04], [0.5, 0.12]],
+    circle(0.5, 0.24, 0.13),
+    [[0.20, 0.40], [0.80, 0.40], [0.80, 0.68], [0.20, 0.68], [0.20, 0.40]],
+    [[0.20, 0.46], [0.06, 0.58]],
+    [[0.80, 0.46], [0.94, 0.58]],
+    [[0.34, 0.68], [0.34, 0.90]],
+    [[0.66, 0.68], [0.66, 0.90]],
+  ];
+})();
+
+/** A ring: wide, round, hollow. The class that should never be confused. */
+const DONUT: Doodle = (() => {
+  const circle = (r: number, n = 26): [number, number][] =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const t = (i / n) * Math.PI * 2;
+      return [0.5 + Math.cos(t) * r, 0.5 + Math.sin(t) * r] as [number, number];
+    });
+  return [circle(0.40), circle(0.16)];
+})();
+
+/** Sprinkles on top — a second STYLE of donut. */
+const DONUT_ALT: Doodle = (() => {
+  const circle = (r: number, n = 26): [number, number][] =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const t = (i / n) * Math.PI * 2;
+      return [0.5 + Math.cos(t) * r, 0.5 + Math.sin(t) * r] as [number, number];
+    });
+  return [
+    circle(0.41), circle(0.17),
+    [[0.34, 0.24], [0.40, 0.20]],
+    [[0.60, 0.22], [0.66, 0.27]],
+    [[0.24, 0.44], [0.22, 0.51]],
+    [[0.72, 0.55], [0.77, 0.50]],
+  ];
+})();
+
+/** Ink that is not any class — a child's idle biro loop. Used as L5's junk:
+ *  it does not look like a rocket OR a robot OR a donut, so filing it under
+ *  any of them drags that class toward nothing in particular. */
+const SCRIBBLE: Doodle = [
+  [[0.18, 0.62], [0.34, 0.30], [0.46, 0.68], [0.58, 0.28], [0.70, 0.66], [0.84, 0.36]],
+  [[0.22, 0.42], [0.78, 0.58]],
+];
+
+/** Honest drawings that sit ON the rocket/robot boundary. Both are things a
+ *  child really draws: a rocket with landing legs, and a robot wearing a
+ *  pointed hat. Neither is junk and neither is a trick — but on a 32x32 grid
+ *  each one lands between the two classes, which is what "near-boundary"
+ *  means in the only place it can be measured. L4's crew tray uses them
+ *  HONESTLY labelled (the Blip is confidently wrong about a real drawing);
+ *  L5's subtle pack files them under the wrong class, and because they blend
+ *  into that bucket they are the hardest planted cards in the module to spot.
+ *  Both claims are numbers in scripts/eval-trainer.ts, not opinions. */
+const ROCKET_LEGGED: Doodle = [
+  [[0.5, 0.10], [0.63, 0.32], [0.63, 0.74], [0.37, 0.74], [0.37, 0.32], [0.5, 0.10]],
+  [[0.26, 0.40], [0.33, 0.40], [0.33, 0.78], [0.26, 0.78], [0.26, 0.40]],
+  [[0.74, 0.40], [0.67, 0.40], [0.67, 0.78], [0.74, 0.78], [0.74, 0.40]],
+  [[0.42, 0.74], [0.42, 0.92]],
+  [[0.58, 0.74], [0.58, 0.92]],
+];
+
+/** A robot under a cone: square body, two legs, pointed top, no antenna. */
+const ROBOT_CONEHEAD: Doodle = [
+  [[0.5, 0.06], [0.66, 0.42], [0.34, 0.42], [0.5, 0.06]],
+  [[0.30, 0.46], [0.70, 0.46], [0.70, 0.76], [0.30, 0.76], [0.30, 0.46]],
+  [[0.40, 0.76], [0.40, 0.92]],
+  [[0.60, 0.76], [0.60, 0.92]],
+];
+
+export type PackCard = {
+  id: string;
+  classId: string;
+  doodle: Doodle;
+  tag?: string;
+  /** conveyor packs: the card authored to be misread, the one a spare replaces (belt.ts) */
+  bait?: boolean;
+};
+export type Pack = {
+  id: string;
+  title: string;
+  cards: PackCard[];
+  /** conveyor packs only: stand-ins for the bait once the child's own cards
+   *  have taught Hatch past it, each misread by the seed on its own (belt.ts) */
+  spare?: PackCard[];
+};
+
+/** Mix of base + alt style, seeded — a class IS its variety. */
+function styledCards(classId: string, base: Doodle, alt: Doodle, seedBase: number, n: number, altEvery: number, prefix: string): PackCard[] {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `${prefix}-${classId}-${i + 1}`,
+    classId,
+    doodle: vary(i % altEvery === altEvery - 1 ? alt : base, seedBase + i * 101),
+  }));
+}
+
+// ── L2-L5 shared dataset: the drop's three sticker classes ──────────────────
+// One crate the whole back half of the module draws from. Each lesson takes a
+// different slice of it, so a child's Blip visibly carries forward: L2 builds
+// the buckets, L3 tests them, L4 meets other people's drawings, L5 has them
+// poisoned. Seeds are per-lesson so no tray card is ever also a training card.
+const DROP3 = [
+  { id: "rocket", base: ROCKET, alt: ROCKET_ALT, seed: 3100 },
+  { id: "robot", base: ROBOT, alt: ROBOT_ALT, seed: 4100 },
+  { id: "donut", base: DONUT, alt: DONUT_ALT, seed: 5100 },
+];
+const dropCards = (prefix: string, n: number, seedShift: number, altEvery = 3): PackCard[] =>
+  DROP3.flatMap((c) => styledCards(c.id, c.base, c.alt, c.seed + seedShift, n, altEvery, prefix));
+
+/** The three drop classes, by name — so a set-piece can ask for "the robot
+ *  shapes" and get a compile error instead of a silent miss if it typos. */
+type DropClass = "rocket" | "robot" | "donut";
+const DROP_BY_ID = Object.fromEntries(DROP3.map((c) => [c.id, c])) as Record<DropClass, (typeof DROP3)[number]>;
+
+/** The transform seed `dropCards` hands to card `i` of a class, so a set-piece
+ *  card can be authored to land in the SAME place on the grid as a known TRAY
+ *  card without re-deriving the arithmetic by hand. */
+const dropSeed = (classId: DropClass, seedShift: number, i: number): number =>
+  DROP_BY_ID[classId].seed + seedShift + i * 101;
+
+// The per-lesson seed shifts. Named because the poison packs below reuse a
+// tray card's shift on purpose; a magic 79100 three screens away from the tray
+// it belongs to is how a set-piece quietly stops biting.
+const L2_TRAY_SHIFT = 60000;
+const L3_TRAY_SHIFT = 70000;
+const L5_TRAY_SHIFT = 75000;
+
+const L2_TRAY_CARDS = dropCards("l2tray", 3, L2_TRAY_SHIFT);
+const L3_TRAY_CARDS = dropCards("l3tray", 4, L3_TRAY_SHIFT, 2);
+const L5_TRAY_CARDS = dropCards("l5tray", 3, L5_TRAY_SHIFT);
+
+/** A near-twin of a specific TRAY card: that card's own transform plus a
+ *  whisper of jitter. Under k=1 the tray card's closest memory becomes this
+ *  one, so filing it under the wrong class does provable, traceable harm. A
+ *  mislabel dropped in at random mostly loses to the real examples and costs
+ *  nothing at all, which is a debug step with no bug in it. (The L1 junk card
+ *  and the L2/L5 poison cards are the same trick written out longhand.) */
+const nearTwin = (card: PackCard, seed: number): Doodle =>
+  vary(card.doodle, seed, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 });
+
+/** Named hands. How hard a card is to read is a property of WHOSE hand drew
+ *  it, not of which class it belongs to, so belts and trays vary the hand and
+ *  leave the shape honest. */
+const HAND = {
+  steady: { rot: 0.35, scale: [0.70, 0.95] as [number, number], jitter: 0.035, shift: 0.04 },
+  tilted: { rot: 0.80, scale: [0.62, 0.90] as [number, number], jitter: 0.050, shift: 0.05 },
+  hurried: { rot: 1.40, scale: [0.55, 0.82] as [number, number], jitter: 0.070, shift: 0.05 },
+  wild: { rot: 2.20, scale: [0.48, 0.74] as [number, number], jitter: 0.090, shift: 0.06 },
+};
+
+/** The crew's steady hand (blip-l4-crew). Named because the L4 and L5 belt
+ *  baits are drawn FROM one of those cards, and they must stay the same
+ *  drawing the crew wall shows. */
+const CREW_HAND = { rot: 0.30, scale: [0.70, 0.95] as [number, number], jitter: 0.050, shift: 0.04 };
+/** l4crew-robot-2, exactly as the crew wall draws it (ci 1, i 1 below): the
+ *  robot both L4's and L5's belts put in front of the child, small and
+ *  upright, because a robot that size is a shape no crate ever showed Hatch. */
+const L4_CREW_ROBOT_2: Doodle = vary(ROBOT, 90000 + 1 * 777 + 1 * 131, CREW_HAND);
+
+type BeltSpec = [classId: DropClass, style: "base" | "alt", seed: number, hand: keyof typeof HAND] | PackCard;
+
+/** Six cards for one conveyor shift, authored ONE AT A TIME. A belt is an
+ *  exam, and every lesson's exam has to be able to fail: which card goes on
+ *  it is chosen by what it separates (a good model from that lesson's own
+ *  weak one, both scored in scripts/eval-trainer.ts), never by a formula.
+ *  The formula belt L2-L5 shared scored 6/6 on every model in the module. */
+const beltCards = (prefix: string, specs: BeltSpec[]): PackCard[] => {
+  const seen: Record<string, number> = {};
+  return specs.map((spec) => {
+    if (!Array.isArray(spec)) {
+      // a card written out by hand (a bait) still counts toward its class's ids
+      seen[spec.classId] = (seen[spec.classId] ?? 0) + 1;
+      return spec;
+    }
+    const [classId, style, seed, hand] = spec;
+    const shape = DROP_BY_ID[classId];
+    seen[classId] = (seen[classId] ?? 0) + 1;
+    return {
+      id: `${prefix}-${classId}-${seen[classId]}`,
+      classId,
+      doodle: vary(style === "alt" ? shape.alt : shape.base, seed, HAND[hand]),
+    };
+  });
+};
+
+/** The L3 buckets, fully stocked: eight of each class. */
+const L3_FIXED_CARDS: PackCard[] = [
+  ...styledCards("rocket", ROCKET, ROCKET_ALT, 3100, 8, 3, "l3"),
+  ...styledCards("robot", ROBOT, ROBOT_ALT, 4100, 8, 3, "l3"),
+  ...styledCards("donut", DONUT, DONUT_ALT, 5100, 8, 3, "l3"),
+];
+
+const CRATE_CARDS: PackCard[] = [
+  ...styledCards("star", STAR, SPARKLE, 11, 8, 3, "crate"),
+  ...styledCards("heart", HEART, BUBBLE_HEART, 500, 8, 3, "crate"),
+];
+
+/** The first look (L1 step 3's teaching beat, LessonInteractions.tsx): the four
+ *  crate cards the child feeds a mini Hatch, and the pack of two cards it then
+ *  meets for the first time. Both probes are read right by that four-card k=1
+ *  model with a same-class nearest memory, asserted in eval-trainer, so the
+ *  demo's answer is the engine's and never a script. */
+export const L1_FIRST_LOOK = {
+  fed: ["crate-star-1", "crate-heart-1", "crate-star-2", "crate-heart-2"],
+  probes: "blip-l1-probe",
+} as const;
+
+export const PACKS: Record<string, Pack> = {
+  "blip-l1-crate": {
+    id: "blip-l1-crate",
+    title: "Starter cards from the crate",
+    cards: CRATE_CARDS,
+  },
+  "blip-l1-probe": {
+    id: "blip-l1-probe",
+    title: "Two cards it has never seen",
+    cards: [
+      // A star with a tail, then a heart drawn small and tilted: plainly what
+      // they are, and plainly not one of the four plain cards just fed. The
+      // first build probed with a plain star, and "a card it has NEVER seen"
+      // looked exactly like a card it had.
+      { id: "probe-star", classId: "star", doodle: vary(SHOOTING_STAR, 7222, { rot: 0.5, scale: [0.78, 0.95], jitter: 0.015, shift: 0.12 }) },
+      { id: "probe-heart", classId: "heart", doodle: vary(HEART, 7544, { rot: 1.2, scale: [0.5, 0.62], jitter: 0.015, shift: 0.1 }) },
+    ],
+  },
+  "blip-l1-tray": {
+    id: "blip-l1-tray",
+    title: "Test tray",
+    // fresh seeds — the tray is never the training data; both STYLES appear,
+    // which is what makes the one-example flop real
+    cards: [
+      { id: "tray-star-1", classId: "star", doodle: vary(STAR, 9000) },
+      { id: "tray-star-2", classId: "star", doodle: vary(SPARKLE, 9100) },
+      // THE WOBBLY STAR — small, tilted, shaky-handed. It carries two of this
+      // lesson's teaching moments and is authored to satisfy both, proven by
+      // eval-trainer:
+      //   · a fully-fed Blip calls it a star, but its closest memory is a much
+      //     weaker match (59% against 76% for the next-lowest card), so the
+      //     projection wall finally has something to READ. Every other tray
+      //     card matches its bucket about equally well; without this one,
+      //     "how sure is it?" has no visible answer.
+      //   · a Blip fed ONE card per class gets it WRONG, which is what keeps
+      //     the one-example flop real.
+      { id: "tray-star-3", classId: "star", doodle: vary(STAR, 9280, { rot: 0.9, scale: [0.46, 0.52], jitter: 0.055 }) },
+      { id: "tray-heart-1", classId: "heart", doodle: vary(HEART, 9500) },
+      { id: "tray-heart-2", classId: "heart", doodle: vary(BUBBLE_HEART, 9600) },
+      { id: "tray-heart-3", classId: "heart", doodle: vary(HEART, 9700, { rot: 0.5 }) },
+    ],
+  },
+  "blip-l1-debug": {
+    id: "blip-l1-debug",
+    title: "Yesterday's buckets",
+    cards: [
+      ...CRATE_CARDS,
+      // the planted junk example, labeled star — the child must find + remove it
+      { id: "crate-junk-1", classId: "star", doodle: JUNK_SCRIBBLE, tag: "junk" },
+    ],
+  },
+  "blip-l1-conveyor": {
+    id: "blip-l1-conveyor",
+    title: "First shift",
+    cards: [
+      { id: "belt-star-1", classId: "star", doodle: vary(STAR, 20000) },
+      { id: "belt-star-2", classId: "star", doodle: vary(SPARKLE, 20100) },
+      // THE ONE HATCH GETS WRONG. A shift the model aces is a shift the child
+      // can pass by agreeing with everything, so every belt carries a card the
+      // authored seed misreads, proven in eval-trainer. It has to be a card a
+      // child can READ, or they are asked to judge a shape they cannot classify
+      // either, which is what the scribble that used to sit here did. A
+      // shooting star is the most-drawn star there is, and its tail is ink no
+      // crate star carries: the seed misreads it, and so does every carried set
+      // eval-trainer sweeps, because the geometry does the work rather than
+      // the jitter (0.015, a steady hand).
+      { id: "belt-star-3", classId: "star", doodle: vary(SHOOTING_STAR, 308561, { rot: 0.5, scale: [0.78, 0.95], jitter: 0.015, shift: 0.12 }), bait: true },
+      { id: "belt-heart-1", classId: "heart", doodle: vary(HEART, 21000) },
+      { id: "belt-heart-2", classId: "heart", doodle: vary(BUBBLE_HEART, 21100) },
+      { id: "belt-heart-3", classId: "heart", doodle: vary(HEART, 21200) },
+    ],
+    // A child is asked to draw stars, and some will draw this one; then the
+    // bait reads right and the shift has nothing to catch. These stand in, one
+    // at a time (belt.ts), in geometry the bait does not use: small and
+    // tilted, which the crate never showed it. Each is misread by the seed on
+    // its own, asserted in eval-trainer.
+    spare: [
+      { id: "belt-spare-heart-1", classId: "heart", doodle: vary(HEART, 316796, { rot: 1.2, scale: [0.58, 0.70], jitter: 0.015, shift: 0.12 }) },
+      { id: "belt-spare-heart-2", classId: "heart", doodle: vary(HEART, 308864, { rot: 1.2, scale: [0.44, 0.52], jitter: 0.015, shift: 0.02 }) },
+      { id: "belt-spare-star-1", classId: "star", doodle: vary(SHOOTING_STAR, 316484, { rot: 0.5, scale: [0.78, 0.95], jitter: 0.015, shift: 0.22 }) },
+    ],
+  },
+
+  /* ── L2 · Feed It Examples — the three-class crate the child sorts ─────── */
+  "blip-l2-crate": {
+    id: "blip-l2-crate",
+    title: "The drop, unsorted",
+    cards: dropCards("l2", 10, 0),
+  },
+  "blip-l2-tray": {
+    id: "blip-l2-tray",
+    title: "Test tray",
+    cards: L2_TRAY_CARDS,
+  },
+  /** The mislabel hunt: a robot filed under rocket. Same job as L1's junk
+   *  card, but the card is not junk — it is a perfectly good drawing wearing
+   *  the wrong name, which is the L2 lesson. */
+  "blip-l2-mislabel": {
+    id: "blip-l2-mislabel",
+    title: "Yesterday's buckets",
+    cards: [
+      ...dropCards("l2", 10, 0),
+      // A near-twin of the tray's first robot (same transform plus a whisper
+      // of jitter), so under k=1 that card's closest memory is this
+      // mislabelled one and it votes rocket. Provable harm the child traces
+      // by the error pattern — a mislabel filed at random does nothing at
+      // all, which is a debug step with no bug in it.
+      { id: "l2-mislabel-1", classId: "rocket", doodle: vary(vary(ROBOT, 64100), 7, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 }), tag: "mislabel" },
+    ],
+  },
+
+  /** L2's shift. Six cards, each one picked for what it separates: a full
+   *  three-bucket Blip gets 5 (it loses a robot, which is the pair L2 spends
+   *  the lesson on), the one-example-per-class Blip the child started with
+   *  gets 2 — the two donuts, the class one example is enough for. Measured
+   *  in scripts/eval-trainer.ts; a roundMin between the two is a real gate. */
+  "blip-l2-conveyor": {
+    id: "blip-l2-conveyor",
+    title: "First shift on the drop",
+    cards: beltCards("l2belt", [
+      ["rocket", "base", 210591, "steady"],
+      ["rocket", "alt", 210795, "steady"],
+      ["robot", "base", 211210, "steady"],
+      ["robot", "alt", 212399, "tilted"],
+      ["donut", "base", 212026, "steady"],
+      ["donut", "alt", 212033, "steady"],
+    ]),
+  },
+
+  /* ── L3 · Train It, Test It — a bigger tray to score out of ────────────── */
+  /** Twelve cards, and every class shows BOTH of its styles (altEvery 2, not
+   *  the usual 3). A tray drawn all one way can be aced by a model that has
+   *  seen one drawing, which leaves L3 with no climb to show — the whole
+   *  lesson is watching a score move. */
+  "blip-l3-tray": {
+    id: "blip-l3-tray",
+    title: "The 12-card tray",
+    cards: L3_TRAY_CARDS,
+  },
+  /** The under-taught class: ONE robot against eight of everything else, so
+   *  the per-class readout points at a single bucket and adding more rockets
+   *  cannot fix it. The size is tuned to leave the tray somewhere to climb
+   *  from — eight-and-two already scored 11/12, which is not a lesson about
+   *  improving anything. */
+  "blip-l3-thin": {
+    id: "blip-l3-thin",
+    title: "Yesterday's buckets",
+    cards: [
+      ...styledCards("rocket", ROCKET, ROCKET_ALT, 3100, 8, 3, "l3"),
+      ...styledCards("robot", ROBOT, ROBOT_ALT, 4100, 1, 3, "l3"),
+      ...styledCards("donut", DONUT, DONUT_ALT, 5100, 8, 3, "l3"),
+    ],
+  },
+  /** The same buckets after the child feeds the robot class up — the proof
+   *  that the fix is targeted: only robots were added. */
+  "blip-l3-fixed": {
+    id: "blip-l3-fixed",
+    title: "Buckets after the robot top-up",
+    cards: L3_FIXED_CARDS,
+  },
+  /** L3's crate: a FRESH box, deliberately sharing no card with the buckets
+   *  the lesson seeds. L3 used to hand the child blip-l2-crate on top of
+   *  blip-l3-thin, and 17 of those 30 cards were pixel-identical to cards
+   *  already in the buckets (both packs derive from DROP3 at seedShift 0), so
+   *  "feed the failing class" was partly the child watching photocopies do
+   *  nothing. Proven distinct in scripts/eval-trainer.ts. */
+  "blip-l3-crate": {
+    id: "blip-l3-crate",
+    title: "A fresh box from the drop",
+    cards: dropCards("l3crate", 10, 30000),
+  },
+  /** L3's own debug set: the buckets are FULL — eight of everything — and the
+   *  score is still stuck, because one robot is filed under rockets. This is
+   *  not L2's pack: L2's bug lives in a half-built set of buckets and is
+   *  found by asking which class is thin. Here nothing is thin, feeding more
+   *  robots changes nothing at all (measured: the tray sits on the same
+   *  number with the whole crate added), and the only move left is to look at
+   *  what is IN the bucket. Same tag, a different question. */
+  "blip-l3-stuck": {
+    id: "blip-l3-stuck",
+    title: "Full buckets, stuck score",
+    cards: [
+      ...L3_FIXED_CARDS,
+      // a twin of tray card l3tray-robot-2, filed under rockets
+      { id: "l3-mislabel-1", classId: "rocket", doodle: nearTwin(L3_TRAY_CARDS[5], 7), tag: "mislabel" },
+    ],
+  },
+  /** L3's shift. The lesson is a score MOVING, so the belt has to be able to
+   *  tell the two ends of that move apart: the topped-up Blip sorts all six,
+   *  the thin-robot-bucket Blip it started with loses both robots and sorts
+   *  four. Nothing else moves — the belt separates on exactly the class L3
+   *  taught the child to fix. */
+  "blip-l3-conveyor": {
+    id: "blip-l3-conveyor",
+    title: "The shift",
+    cards: beltCards("l3belt", [
+      // the card this lesson's own model misreads — see the note on L1's belt.
+      // A wild ROCKET, not a robot: it must be a class the thin-robot model also
+      // gets right, or swapping it in closes the good-vs-weak gap this belt exists to show.
+      ["rocket", "base", 220033, "wild"],
+      ["rocket", "alt", 220007, "steady"],
+      ["robot", "base", 231210, "steady"],
+      ["robot", "alt", 221020, "steady"],
+      ["donut", "base", 222026, "steady"],
+      ["donut", "alt", 222033, "steady"],
+    ]),
+  },
+
+  /* ── L4 · The New-Eyes Test — someone else's handwriting ───────────────── */
+  /** The Crew Pack: the same three classes drawn in styles the child has
+   *  never fed in — rotated, resized, drawn with the OTHER style as the
+   *  default. This is what "new eyes" means, and it must be authored, because
+   *  a tray made of their own variants is not a new-eyes test at all. */
+  "blip-l4-crew": {
+    id: "blip-l4-crew",
+    title: "The crew's drawings",
+    // Three hands, on purpose. The first draft gave all twelve cards one
+    // heavy transform, and the projection wall came out unreadable: NINE of
+    // twelve read "not close" and the lowest two sat 0.066 apart, so "tap the
+    // one it was least sure about" was a one-in-nine guess that also cost the
+    // third star. L1's tray is the shape to copy — one card clearly lowest,
+    // and the rest comfortably above it.
+    //   · CREW HAND — nine cards, drawn steadily but not the child's way.
+    //   · TWO BOUNDARY CARDS (rocket 3, robot 3) — honest drawings, a rocket
+    //     with landing legs and a robot in a pointed hat. Measured: the
+    //     cone-headed robot is read as a ROCKET and read "close" while it is
+    //     wrong, which is the drop the lesson is about and the reason it does
+    //     not steal the bottom of the wall. The legged rocket is read
+    //     correctly; it stays because a crew that draws only what the bench
+    //     already mishandles is not a crew, it is a trap.
+    //   · THE WOBBLIEST HAND (rocket 4) — small, steeply tilted. The Blip
+    //     gets it RIGHT and is barely sure, so a child cannot find it by
+    //     hunting for a red cross; the bars are the only route. Measured on
+    //     the full-crate model: 0.320 against 0.684 for the next lowest, a
+    //     gap of 0.363 where L1's is 0.163.
+    cards: DROP3.flatMap((c, ci) =>
+      Array.from({ length: 4 }, (_, i) => {
+        const n = ci * 4 + i;
+        const doodle =
+          ci === 0 && i === 2 ? vary(ROCKET_LEGGED, 501137, { rot: 0.30, scale: [0.72, 0.96], jitter: 0.035, shift: 0.04 })
+          : ci === 1 && i === 2 ? vary(ROBOT_CONEHEAD, 501538, { rot: 0.30, scale: [0.72, 0.96], jitter: 0.035, shift: 0.04 })
+          : n === 3 ? vary(c.base, 400613, { rot: 2.9, scale: [0.55, 0.75], jitter: 0.09, shift: 0.05 })
+          : vary(i % 2 === 0 ? c.alt : c.base, 90000 + ci * 777 + i * 131, CREW_HAND);
+        return { id: `l4crew-${c.id}-${i + 1}`, classId: c.id, doodle };
+      }),
+    ),
+  },
+  /** The memorizer: ten near-identical copies per class. Aces its own tray,
+   *  falls over on the crew pack — the set-piece L4 is built around. */
+  "blip-l4-memorizer": {
+    id: "blip-l4-memorizer",
+    title: "Ten copies of the same drawing",
+    cards: DROP3.flatMap((c) =>
+      Array.from({ length: 10 }, (_, i) => ({
+        id: `l4mem-${c.id}-${i + 1}`,
+        classId: c.id,
+        doodle: vary(c.base, c.seed, { rot: 0.03, scale: [0.99, 1.01], jitter: 0.004 }),
+      })),
+    ),
+  },
+  /** Their OWN tray: drawn the way they draw, so a memorizer aces it. That is
+   *  the point — a perfect self-score is exactly what hides the problem. */
+  "blip-l4-own-tray": {
+    id: "blip-l4-own-tray",
+    title: "Your own tray",
+    cards: DROP3.flatMap((c) =>
+      Array.from({ length: 2 }, (_, i) => ({
+        id: `l4own-${c.id}-${i + 1}`,
+        classId: c.id,
+        doodle: vary(c.base, c.seed + 950 + i * 37, { rot: 0.12, scale: [0.94, 1.02], jitter: 0.02 }),
+      })),
+    ),
+  },
+
+  /** L4's shift: six cards in hands nobody on the bench has seen. A Blip fed
+   *  a VARIED set sorts all six; the memoriser — ten near-identical copies
+   *  per class, the model that aces its own tray — sorts NONE of them. That
+   *  is the widest separation any belt in the module produces, and it is the
+   *  whole of L4 in one number. */
+  "blip-l4-conveyor": {
+    id: "blip-l4-conveyor",
+    title: "The crew's shift",
+    cards: beltCards("l4belt", [
+      ["rocket", "base", 231970, "tilted"],
+      ["rocket", "alt", 231583, "tilted"],
+      // THE ONE HATCH GETS WRONG — see the note on L1's belt. It used to be a
+      // "wild"-hand robot (jitter 0.09) that rendered as a blob nobody could
+      // call a robot, the same defect as L1's old star. Now it is one of the
+      // crew's own robots drawn small and upright: plainly a robot to a child,
+      // misread by the seed and by every carried set eval-trainer sweeps,
+      // because a robot that size is a shape the crate never showed it.
+      { id: "l4belt-robot-1", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 404309, { rot: 0.3, scale: [0.55, 0.68], jitter: 0.02, shift: 0.12 }), bait: true },
+      ["robot", "alt", 231414, "tilted"],
+      ["donut", "base", 232223, "tilted"],
+      ["donut", "alt", 232033, "tilted"],
+    ]),
+    // Stand-ins for the bait once the child's carried cards cover it (belt.ts):
+    // the same crew robot at another tilt, and a small tilted rocket from L5's
+    // tray. Each misread by the seed on its own, asserted in eval-trainer.
+    spare: [
+      { id: "l4belt-spare-robot-1", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 404619, { rot: 1.0, scale: [0.55, 0.68], jitter: 0.02, shift: 0.2 }) },
+      { id: "l4belt-spare-rocket-1", classId: "rocket", doodle: vary(L5_TRAY_CARDS.find((c) => c.id === "l5tray-rocket-3")!.doodle, 412245, { rot: 1.0, scale: [0.72, 0.88], jitter: 0.02, shift: 0.2 }) },
+      { id: "l4belt-spare-robot-2", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 404557, { rot: 1.0, scale: [0.55, 0.68], jitter: 0.02, shift: 0.03 }) },
+    ],
+  },
+
+  /* ── L5 · Break It on Purpose — the poisoned crates ────────────────────── */
+  /** Three robots filed as rockets. The errors this causes MATCH the poison:
+   *  robot tray cards go to rocket, and nothing else moves. That is what lets
+   *  a child trace behaviour back to data instead of guessing. */
+  "blip-l5-poisoned": {
+    id: "blip-l5-poisoned",
+    title: "This morning's crates",
+    cards: [
+      ...dropCards("l5", 8, 10000),
+      // Each one is a near-twin of a specific tray robot, so all three bite
+      // and the error pattern is unmistakable: every robot on the tray goes
+      // to rocket, and nothing else moves. Poison scattered at random mostly
+      // loses to the real examples and leaves the child hunting a bug that
+      // is not costing anything.
+      { id: "l5-poison-1", classId: "rocket", doodle: vary(vary(ROBOT, 79100), 11, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 }), tag: "poison" },
+      { id: "l5-poison-2", classId: "rocket", doodle: vary(vary(ROBOT, 79201), 12, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 }), tag: "poison" },
+      { id: "l5-poison-3", classId: "rocket", doodle: vary(vary(ROBOT_ALT, 79302), 13, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 }), tag: "poison" },
+    ],
+  },
+  /** Scribble junk: ink that belongs to no class, filed into all three. A
+   *  different failure signature from a mislabel — it blurs everything a
+   *  little instead of moving one class a lot. */
+  "blip-l5-junk": {
+    id: "blip-l5-junk",
+    title: "Crates with junk in them",
+    cards: [
+      ...dropCards("l5", 8, 10000),
+      // Scribbled-OVER drawings, filed in the wrong bucket. Two things had to
+      // be true and only one was obvious: the card has to LOOK like ruined
+      // ink, and it has to actually be some tray card's closest memory. A
+      // loose scribble sits far from everything, so at k=1 it is never
+      // anyone's nearest and does no harm whatsoever — junk that cannot hurt
+      // is a debug step with no bug in it. So each one is a near-twin of a
+      // specific tray card (the L1 junk-card trick) wearing a biro scrawl.
+      { id: "l5-junk-1", classId: "rocket", doodle: [...vary(vary(DONUT, 80100), 3, { rot: 0, scale: [1, 1], jitter: 0.01, shift: 0.005 }), [[0.30, 0.34], [0.68, 0.62]]], tag: "junk" },
+      { id: "l5-junk-2", classId: "donut", doodle: [...vary(vary(ROBOT, 79100), 4, { rot: 0, scale: [1, 1], jitter: 0.01, shift: 0.005 }), [[0.28, 0.62], [0.70, 0.36]]], tag: "junk" },
+      { id: "l5-junk-3", classId: "robot", doodle: [...vary(vary(ROCKET, 78100), 5, { rot: 0, scale: [1, 1], jitter: 0.01, shift: 0.005 }), [[0.26, 0.30], [0.72, 0.70]]], tag: "junk" },
+    ],
+  },
+  /** The repair drill's crates — the poison running the OTHER way. L5 used to
+   *  run blip-l5-poisoned at step 4 and again at step 6, which is the same
+   *  puzzle twice: the child already knows the answer is "look in the rocket
+   *  bucket". Here three ROCKETS are filed under robots, so the error pattern
+   *  points the opposite way (every rocket on the tray reads robot, nothing
+   *  else moves) and the hunt has to be done again rather than remembered. */
+  "blip-l5-repair": {
+    id: "blip-l5-repair",
+    title: "Crates from the other shift",
+    cards: [
+      ...dropCards("l5", 8, 10000),
+      // twins of the three tray ROCKETS, filed under robots
+      { id: "l5-repair-1", classId: "robot", doodle: nearTwin(L5_TRAY_CARDS[0], 21), tag: "poison" },
+      { id: "l5-repair-2", classId: "robot", doodle: nearTwin(L5_TRAY_CARDS[1], 22), tag: "poison" },
+      { id: "l5-repair-3", classId: "robot", doodle: nearTwin(L5_TRAY_CARDS[2], 23), tag: "poison" },
+    ],
+  },
+  /** The hardest hunt in the module, and the first one where that claim is
+   *  true. TWO cards, not three. No biro, no scribble, nothing ruined — both
+   *  are clean drawings a child would be pleased with. Each sits ON the
+   *  rocket/robot boundary (a rocket with landing legs; a robot in a pointed
+   *  hat) and each is filed in the OTHER bucket, so:
+   *    · the error pattern names no bucket — one robot reads rocket AND one
+   *      rocket reads robot, so "look where the arrows point" runs out and
+   *      both buckets have to be searched;
+   *    · they BLEND IN. Measured as 1 − the closest cosine to an honest card
+   *      in the bucket they were filed in, both sit lower than every planted
+   *      card in Module 7 — 0.17 and 0.19 against 0.24 for L2's mislabel and
+   *      0.26 for the least obvious of L5's own three poison cards.
+   *  Both numbers, and the bite, are asserted in scripts/eval-trainer.ts. */
+  "blip-l5-subtle": {
+    id: "blip-l5-subtle",
+    title: "This afternoon's crates",
+    cards: [
+      ...dropCards("l5", 8, 10000),
+      // a robot in a pointed hat, filed under ROCKETS — drawn on top of tray
+      // robot 1's own transform so it becomes that card's closest memory
+      { id: "l5-subtle-1", classId: "rocket", tag: "poison",
+        doodle: vary(vary(ROBOT_CONEHEAD, dropSeed("robot", L5_TRAY_SHIFT, 0)), 87, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 }) },
+      // a rocket with landing legs, filed under ROBOTS — on tray rocket 1's
+      { id: "l5-subtle-2", classId: "robot", tag: "poison",
+        doodle: vary(vary(ROCKET_LEGGED, dropSeed("rocket", L5_TRAY_SHIFT, 0)), 70, { rot: 0, scale: [1, 1], jitter: 0.012, shift: 0.006 }) },
+    ],
+  },
+  /** L5's shift, and the module's last one. A Blip whose crates were cleaned
+   *  sorts all six; a Blip still carrying the poison sorts four, and the two
+   *  it drops are the two ROBOTS — the same signature the child traced by
+   *  hand three steps earlier, now running past them on a belt. */
+  "blip-l5-conveyor": {
+    id: "blip-l5-conveyor",
+    title: "The saboteurs' shift",
+    cards: beltCards("l5belt", [
+      ["rocket", "base", 240000, "steady"],
+      ["rocket", "alt", 240007, "steady"],
+      // THE ONE HATCH GETS WRONG — see the note on L1's belt. Like L1's and
+      // L4's, this was a "wild"-hand blob; it is now the crew's robot drawn
+      // upright, a robot to anyone. The cleaned crates still read it right and
+      // the poisoned ones still drop it, so the exam this belt exists for (six
+      // for a cleaned set, four for a poisoned one, both misses robots) holds.
+      { id: "l5belt-robot-1", classId: "robot", doodle: vary(L4_CREW_ROBOT_2, 500765, { rot: 0.3, scale: [0.66, 0.80], jitter: 0.02, shift: 0.03 }), bait: true },
+      ["robot", "alt", 241020, "steady"],
+      ["donut", "base", 242026, "steady"],
+      ["donut", "alt", 242033, "steady"],
+    ]),
+  },
+  "blip-l5-tray": {
+    id: "blip-l5-tray",
+    title: "Test tray",
+    cards: L5_TRAY_CARDS,
+  },
+};
+
+/** Rasterize a pack card into a real Example the engine can learn from. */
+export function packExample(card: PackCard): Example {
+  return makeExample(card.id, card.classId, rasterize(card.doodle), "pack", card.tag);
+}
+
+export function getPack(id: string): Pack | undefined {
+  return PACKS[id];
+}

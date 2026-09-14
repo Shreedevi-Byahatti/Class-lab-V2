@@ -1,7 +1,15 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import howAiWorks from "@/data/modules/how-ai-works.json";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
+import { getLesson } from "@/lib/catalog";
+
+/** An "open" lesson whose catalog status is teacher-preview: teachers can play
+ *  it, students are turned away at the door, so the page must say so. */
+function isTeacherPreview(projectId?: string): boolean {
+  return !!projectId && getLesson(projectId)?.status === "teacher-preview";
+}
 
 /** A structured, multi-lesson course (net-new layer above projects). One module
  *  groups N ordered lessons; each "open" lesson points at a project JSON that
@@ -34,6 +42,7 @@ type ModuleData = {
 
 const MODULES: Record<string, ModuleData> = {
   "coding-fundamentals": codingFundamentals as ModuleData,
+  "how-ai-works": howAiWorks as ModuleData,
 };
 
 export function ModulePage() {
@@ -46,6 +55,7 @@ export function ModulePage() {
   if (isStudentSession()) return <Navigate to="/projects" replace />;
 
   const readyCount = mod.lessons.filter((l) => l.status === "open").length;
+  const previewCount = mod.lessons.filter((l) => l.status === "open" && isTeacherPreview(l.projectId)).length;
   const doneCount = mod.lessons.filter(
     (l) => l.projectId && projects[l.projectId]?.completedAt,
   ).length;
@@ -88,7 +98,8 @@ export function ModulePage() {
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
               <Pill>{`${mod.emoji} World: ${mod.world}`}</Pill>
               <Pill>{`✅ ${doneCount} done`}</Pill>
-              <Pill>{`▶ ${readyCount} ready`}</Pill>
+              <Pill>{`▶ ${readyCount - previewCount} ready`}</Pill>
+              {previewCount > 0 && <Pill>{`👀 ${previewCount} teacher preview`}</Pill>}
               <Pill>{`🔒 ${mod.lessons.length - readyCount} coming soon`}</Pill>
             </div>
           </div>
@@ -117,6 +128,7 @@ export function ModulePage() {
 
 function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
   const open = lesson.status === "open";
+  const preview = open && isTeacherPreview(lesson.projectId);
   const inner = (
     <div
       className="flex items-start gap-4 p-4 rounded-lg transition-all"
@@ -151,6 +163,15 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
               Coming soon
             </span>
           )}
+          {preview && (
+            <span
+              className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase"
+              style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-peach)" }}
+              title="Teachers can open this lesson. Students cannot yet."
+            >
+              Teacher preview
+            </span>
+          )}
         </div>
         <div className="text-[15px] font-semibold mt-0.5" style={{ color: "var(--ctp-text)" }}>
           {lesson.title}
@@ -175,7 +196,7 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
             className="inline-block px-6 py-2.5 rounded-full font-extrabold text-[13px] text-center press-bounce"
             style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
           >
-            ▶ Play
+            {preview ? "▶ Preview" : "▶ Play"}
           </Link>
         )}
       </div>

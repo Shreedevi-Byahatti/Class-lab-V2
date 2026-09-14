@@ -24,7 +24,7 @@ export function deriveQuizAnswers(task?: { theory?: { beats?: unknown[] } } | nu
     // broken at exactly the beat where they most need to hold their nerve and
     // let a wrong answer stand.
     if (b.commit) {
-      out.push({ q: n, label: "Prediction — no right answer. Do not correct it; the evidence does that." });
+      out.push({ q: n, label: "Prediction, no right answer. Do not correct it; the evidence does that." });
       continue;
     }
     const correct = b.options.find((o) => o?.correct);

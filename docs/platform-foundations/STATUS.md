@@ -140,6 +140,14 @@ Behind us: student_progress composite PK.
 
 ## Change log
 - **v1 / v2 / v3** — see [PLAN.md](PLAN.md) (6→10 phases; six-expert ruling amendments; north-star wired).
+- **2026-09-13 — Module 7 "How AI Actually Works" (Hatch), lessons 1-5 built · teacher-preview:**
+  `blip-l1-hatch` … `blip-l5-break-it` (catalog `coding-g3-5-paid` › `how-ai-works`), a new
+  `trainer` stage (pure-TypeScript nearest-neighbour engine, proven headlessly by `eval:trainer`).
+  On `staging` since 2026-09-13; `status: "teacher-preview"` — teachers/admins open them, students
+  are turned away (`isStudentVisible`). Gates: `validate:lessons` 29/29 · `eval:trainer` ALL PROOFS
+  PASS · 29-step browser playthrough · six-reviewer QA pass (fixes landed the same day).
+  `check:teacher-key` skips non-published lessons, so their keys are gated only at publish time.
+  Production PR from `agent/ai-studio-module-7`; no migration.
 - **2026-08-09 — P2 catalog-as-data built (in review, PR #77):** B3 signed off (teacher = whole-subject
   `course`); catalog spine (2 courses · 7 curricula · 7 modules) behind the `lib/catalog.ts` accessor;
   `gen-catalog.mjs` guards (tombstone + import-rule + no-dangling) adversarially proven; zero runtime.

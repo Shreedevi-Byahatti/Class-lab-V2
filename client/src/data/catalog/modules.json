@@ -1,132 +1,144 @@
 [
- {
-  "id": "robo-adventures",
-  "curriculum": "coding-gk-2-demo",
-  "title": "Robo Adventures",
-  "lessonIds": [
-   "robo-junior",
-   "robo-big-day-out"
-  ]
- },
- {
-  "id": "coding-taster",
-  "curriculum": "coding-g1-2-demo",
-  "title": "Coding Taster",
-  "lessonIds": [
-   "tiny-l1-signal"
-  ]
- },
- {
-  "id": "coding-fundamentals",
-  "curriculum": "coding-g1-2-paid",
-  "title": "Coding Fundamentals",
-  "lessonIds": [
-   "tiny-l1-signal",
-   "tiny-l2-kitchen",
-   "tiny-l3-loops",
-   "tiny-l4-events",
-   "tiny-l5-conditionals",
-   "tiny-l6-variables",
-   "tiny-l7-nested",
-   "tiny-l8-combine",
-   "tiny-l9-synthesis"
-  ]
- },
- {
-  "id": "game-makers",
-  "curriculum": "coding-g3-5-demo",
-  "title": "Game Makers",
-  "lessonIds": [
-   "world-cup-penalties"
-  ]
- },
- {
-  "id": "hero-arcade",
-  "curriculum": "coding-g5-6-demo",
-  "title": "Hero Arcade",
-  "lessonIds": [
-   "archery-game"
-  ]
- },
- {
-  "id": "python-studio",
-  "curriculum": "coding-g7-8-demo",
-  "title": "Python Studio",
-  "lessonIds": [
-   "comic-origin",
-   "hero-comic-studio"
-  ]
- },
- {
-  "id": "web-builders",
-  "curriculum": "coding-g5-7-demo",
-  "title": "Web Builders",
-  "lessonIds": [
-   "planner-blocks"
-  ]
- },
- {
-  "id": "number-bonds",
-  "curriculum": "math-g1-demo",
-  "title": "Number Bonds",
-  "lessonIds": [
-   "candy-shop-combos"
-  ]
- },
- {
-  "id": "place-value",
-  "curriculum": "math-g2-demo",
-  "title": "Place Value",
-  "lessonIds": [
-   "maya-tower-crew"
-  ]
- },
- {
-  "id": "fractions",
-  "curriculum": "math-g3-demo",
-  "title": "Fractions",
-  "lessonIds": [
-   "pizza-fractions"
-  ]
- },
- {
-  "id": "fraction-operations",
-  "curriculum": "math-g4-demo",
-  "title": "Grade 4 Fractions",
-  "lessonIds": [
-   "bridge-builder"
-  ]
- },
- {
-  "id": "coordinate-plane",
-  "curriculum": "math-g5-demo",
-  "title": "The Coordinate Plane",
-  "lessonIds": [
-   "coord-city-g5"
-  ]
- },
- {
-  "id": "four-quadrant-plane",
-  "curriculum": "math-g6-demo",
-  "title": "The Four-Quadrant Plane",
-  "lessonIds": [
-   "coord-city-g6"
-  ]
- },
- {
-  "id": "probability-simple-events",
-  "curriculum": "math-g7-demo",
-  "title": "Probability of Simple Events",
-  "lessonIds": [
-   "probability-claims-g7"
-  ]
- },
- {
-  "id": "linear-relationships",
-  "curriculum": "math-g8-demo",
-  "title": "Linear Relationships",
-  "lessonIds": [
-   "linear-plans-g8"
-  ]
- }
+  {
+    "id": "robo-adventures",
+    "curriculum": "coding-gk-2-demo",
+    "title": "Robo Adventures",
+    "lessonIds": [
+      "robo-junior",
+      "robo-big-day-out"
+    ]
+  },
+  {
+    "id": "coding-taster",
+    "curriculum": "coding-g1-2-demo",
+    "title": "Coding Taster",
+    "lessonIds": [
+      "tiny-l1-signal"
+    ]
+  },
+  {
+    "id": "coding-fundamentals",
+    "curriculum": "coding-g1-2-paid",
+    "title": "Coding Fundamentals",
+    "lessonIds": [
+      "tiny-l1-signal",
+      "tiny-l2-kitchen",
+      "tiny-l3-loops",
+      "tiny-l4-events",
+      "tiny-l5-conditionals",
+      "tiny-l6-variables",
+      "tiny-l7-nested",
+      "tiny-l8-combine",
+      "tiny-l9-synthesis"
+    ]
+  },
+  {
+    "id": "game-makers",
+    "curriculum": "coding-g3-5-demo",
+    "title": "Game Makers",
+    "lessonIds": [
+      "world-cup-penalties"
+    ]
+  },
+  {
+    "id": "hero-arcade",
+    "curriculum": "coding-g5-6-demo",
+    "title": "Hero Arcade",
+    "lessonIds": [
+      "archery-game"
+    ]
+  },
+  {
+    "id": "python-studio",
+    "curriculum": "coding-g7-8-demo",
+    "title": "Python Studio",
+    "lessonIds": [
+      "comic-origin",
+      "hero-comic-studio"
+    ]
+  },
+  {
+    "id": "web-builders",
+    "curriculum": "coding-g5-7-demo",
+    "title": "Web Builders",
+    "lessonIds": [
+      "planner-blocks"
+    ]
+  },
+  {
+    "id": "number-bonds",
+    "curriculum": "math-g1-demo",
+    "title": "Number Bonds",
+    "lessonIds": [
+      "candy-shop-combos"
+    ]
+  },
+  {
+    "id": "place-value",
+    "curriculum": "math-g2-demo",
+    "title": "Place Value",
+    "lessonIds": [
+      "maya-tower-crew"
+    ]
+  },
+  {
+    "id": "fractions",
+    "curriculum": "math-g3-demo",
+    "title": "Fractions",
+    "lessonIds": [
+      "pizza-fractions"
+    ]
+  },
+  {
+    "id": "fraction-operations",
+    "curriculum": "math-g4-demo",
+    "title": "Grade 4 Fractions",
+    "lessonIds": [
+      "bridge-builder"
+    ]
+  },
+  {
+    "id": "coordinate-plane",
+    "curriculum": "math-g5-demo",
+    "title": "The Coordinate Plane",
+    "lessonIds": [
+      "coord-city-g5"
+    ]
+  },
+  {
+    "id": "four-quadrant-plane",
+    "curriculum": "math-g6-demo",
+    "title": "The Four-Quadrant Plane",
+    "lessonIds": [
+      "coord-city-g6"
+    ]
+  },
+  {
+    "id": "probability-simple-events",
+    "curriculum": "math-g7-demo",
+    "title": "Probability of Simple Events",
+    "lessonIds": [
+      "probability-claims-g7"
+    ]
+  },
+  {
+    "id": "linear-relationships",
+    "curriculum": "math-g8-demo",
+    "title": "Linear Relationships",
+    "lessonIds": [
+      "linear-plans-g8"
+    ]
+  },
+  {
+    "id": "how-ai-works",
+    "curriculum": "coding-g3-5-paid",
+    "title": "How AI Actually Works",
+    "lessonIds": [
+      "blip-l1-hatch",
+      "blip-l2-feed-it",
+      "blip-l3-train-test",
+      "blip-l4-new-eyes",
+      "blip-l5-break-it"
+    ]
+  }
 ]

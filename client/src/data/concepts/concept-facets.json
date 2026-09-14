@@ -177,5 +177,103 @@
       "core": false,
       "explain": "The box never changes, or the number is wrong, find it and fix it."
     }
+  },
+  "learning-from-examples": {
+    "examples-teach": {
+      "core": true,
+      "explain": "You show examples, it finds its own rule. Feed cards, pull TRAIN."
+    },
+    "rule-is-hidden": {
+      "core": true,
+      "explain": "You cannot read the rule it made. You can only test it."
+    },
+    "try-and-test": {
+      "core": false,
+      "explain": "Feed, train, test, feed more. That loop IS how training works."
+    }
+  },
+  "training-data": {
+    "examples-carry-labels": {
+      "core": true,
+      "explain": "The picture is the example. The bucket is the label. Never one without the other."
+    },
+    "enough-examples": {
+      "core": true,
+      "explain": "Every bucket needs its own examples. Leave one empty and that kind has to come out wrong."
+    },
+    "wrong-label": {
+      "core": true,
+      "explain": "A good drawing in the wrong bucket. Nothing looks broken, so it is harder to spot than junk."
+    },
+    "hard-examples": {
+      "core": false,
+      "explain": "Feed the troublemakers on purpose. They teach it where one kind stops and the next begins."
+    }
+  },
+  "accuracy-testing": {
+    "test-on-unseen": {
+      "core": true,
+      "explain": "Test it on cards it has never seen. A card that went into a bucket can never test anything again."
+    },
+    "accuracy-is-a-fraction": {
+      "core": true,
+      "explain": "Right out of total, written as a fraction of the tray. Same as a spelling test."
+    },
+    "read-the-misses": {
+      "core": true,
+      "explain": "A score says HOW MUCH is wrong, not WHAT. Read the tray card by card to find the failing kind."
+    },
+    "feed-the-weak-kind": {
+      "core": false,
+      "explain": "Feed the kind that is failing. More of the kind that already works does not move the score."
+    },
+    "stuck-score-is-data": {
+      "core": false,
+      "explain": "When feeding more stops helping, stop feeding. Something bad is already in the buckets."
+    }
+  },
+  "generalization": {
+    "new-eyes": {
+      "core": true,
+      "explain": "It works on drawings by hands it has never seen. It knows what a rocket IS, not what yours look like."
+    },
+    "test-set-must-be-foreign": {
+      "core": true,
+      "explain": "The honest tray is drawn by somebody else. Passing your own and failing theirs is not passing."
+    },
+    "variety-not-volume": {
+      "core": true,
+      "explain": "Ten copies of one drawing teach one drawing. Three very different ones teach the idea."
+    },
+    "memorising-vs-learning": {
+      "core": true,
+      "explain": "Full marks on its own tray and poor marks on a stranger's means it remembered, it did not learn."
+    },
+    "tested-on-what": {
+      "core": false,
+      "explain": "When anyone says a machine is right almost every time, ask what it was tested on, and who drew it."
+    }
+  },
+  "garbage-in-garbage-out": {
+    "bad-labels-bad-rules": {
+      "core": true,
+      "explain": "A wrong name teaches a wrong rule. Nobody touched the machine. Only what it was fed changed."
+    },
+    "errors-match-the-cause": {
+      "core": true,
+      "explain": "The mistakes point back at their own cause. Robots going to rockets means look in rockets."
+    },
+    "junk-cards": {
+      "core": true,
+      "explain": "Junk is the other way in. A ruined drawing in any bucket, and it cannot tell ruined from real."
+    },
+    "aim-do-not-sweep": {
+      "core": true,
+      "explain": "Take out the bad cards, not the bucket. Empty the bucket and every good drawing goes with it."
+    },
+    "checking-is-your-job": {
+      "core": false,
+      "explain": "No alarm goes off. It answers confidently while it is wrong, so checking is always your job."
+    }
   }
 }

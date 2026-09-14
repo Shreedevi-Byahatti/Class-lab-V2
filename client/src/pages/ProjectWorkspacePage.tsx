@@ -22,6 +22,7 @@ import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/P
 import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
+import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -50,6 +51,33 @@ function fillTemplate(tmpl: string, sheet: Record<string, string>): string {
   }
   return out;
 }
+
+/* ── AI Studio Module 7: the child raises ONE Blip, across nine lessons ─────
+ * Every lesson is its own projectId and both slots the bench depends on are
+ * per-project, so the name and the cards have to be gathered across the whole
+ * module on every read — and gathered from the SERVER, not just this device's
+ * store. lib/blipCarry.ts holds that logic and the reasoning behind it; this
+ * page is one of its three readers (SproutSidebar and the bench are the
+ * others), and they must resolve identically.
+ */
+/** Only the cards labelled with a class THIS bench actually has.
+ *
+ *  The buckets draw `examples.filter((e) => e.classId === c.id)`
+ *  (TrainerStage.tsx:868) and `classify` only ever answers from `classOrder`
+ *  (engine.ts:174-183) - so an example wearing a class the bench does not
+ *  list would be invisible on screen and still able to win the k=1 nearest-
+ *  neighbour vote, which then falls through to whichever class is listed
+ *  first, for a reason no child can see. L1's buckets are stars and hearts;
+ *  L2-L5's are rockets, robots and donuts, so pooling the module without this
+ *  filter would put a child's star into a rocket bench. */
+function blipCardsForBench(
+  saved: { classId: string; b64: string }[] | undefined,
+  config: TrainerConfig | undefined,
+): { classId: string; b64: string }[] | undefined {
+  if (!saved?.length) return saved;
+  const ids = new Set((config?.classes ?? []).map((c) => c.id));
+  return saved.filter((d) => ids.has(d.classId));
+}
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
@@ -61,6 +89,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
+import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -145,6 +174,7 @@ export function ProjectWorkspacePage() {
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const toggleLeftSidebar = useStore((s) => s.toggleLeftSidebar);
   const loadProject = useStore((s) => s.loadProject);
+  const loadBlipCarry = useStore((s) => s.loadBlipCarry);
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
@@ -160,8 +190,19 @@ export function ProjectWorkspacePage() {
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
+  const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
   const canAfford = useStore((s) => s.canAfford);
+
+  /** The cards the child has drawn anywhere in the module, over this device's
+   *  rows AND the sibling lessons fetched from the server. The Blip's NAME
+   *  used to be resolved here too; the bot is called Hatch for everyone now,
+   *  so only the drawings still have to travel. */
+  const blipCarry = useStore((s) => s.blipCarry);
+  const blipDrawings = useMemo(
+    () => resolveBlipCards(projectId, project?.aiStudioDrawings, allProjects, blipCarry),
+    [projectId, project, allProjects, blipCarry],
+  );
 
   // Default top-tab is the Chatbot, students land in conversation mode, not
   // staring at a CodeMirror buffer.
@@ -244,6 +285,10 @@ export function ProjectWorkspacePage() {
     // student-view flash. settle on both success and failure (the store
     // falls back to local state on network error, so it's still "ready").
     setStateReady(false);
+    // The Blip's name and cards live in the SIBLING lessons' rows, which
+    // loadProject never fetches (it takes one id). Fire alongside, not after:
+    // it feeds a fallback, so nothing waits on it and a failure costs nothing.
+    void loadBlipCarry(projectId);
     loadProject(projectId).finally(() => {
       // wipe-guard W1: if a save was blocked while this project was still
       // hydrating, flush it once now that it's hydrated (see lib/wipeGuard.ts).
@@ -319,7 +364,7 @@ export function ProjectWorkspacePage() {
         console.error("failed to load lesson:", e);
       }
     })();
-  }, [projectId, ensureProject, loadProject, putAssets, setCurrentTask, startTimer]);
+  }, [projectId, ensureProject, loadProject, loadBlipCarry, putAssets, setCurrentTask, startTimer]);
 
   // Warm Pyodide on workspace entry. Moved off the global App mount so
   // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only
@@ -456,6 +501,11 @@ export function ProjectWorkspacePage() {
     }
     setCurrentTask(projectId, taskId);
     startTimer(projectId, taskId);
+    // AI Studio (trainer): every step opens with its beats and "Train time!"
+    // enters the bench, so changing step always returns to the teaching view.
+    // This is the handoff the win-splash's "Next Level" used to perform for
+    // puzzle lessons — the trainer suppresses that splash (see handleMazeWin).
+    if (lesson?.stage === "trainer") setActiveTabId(PSEUDO_TAB.concepts);
   }
 
   // runtime:"web" Run: assemble the 3 project files → render in the phone-frame
@@ -1316,6 +1366,18 @@ export function ProjectWorkspacePage() {
     // (now enabled because we marked won) will trigger the splash via
     // handleSidebarMarkDone below.
     if (winTask?.stageType === "workshop") return;
+    // TRAINER (AI Studio) — same decision as workshop, for a stronger reason.
+    // The step ASKS the child to read what their Blip did (tray verdicts,
+    // confidence bars, the score). A full-screen celebration blurs that
+    // evidence away and its only exit navigates off the step, so the child
+    // could never see their own result. Credit the step here (the record must
+    // not depend on which door they leave by), then stay put: the board's own
+    // success strip and the rail CTA carry them forward when they are ready.
+    if (winTask?.stageType === "trainer") {
+      markTaskComplete(projectId, tid);
+      unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
+      return;
+    }
     // Pizza (math) now gets the SAME "You did it!" celebration as every other
     // lesson. It used to opt out (the rail customer's cheer was meant to be
     // enough), but that left completion feeling flat with no clear handoff — the
@@ -1561,7 +1623,9 @@ export function ProjectWorkspacePage() {
           if (cur && cur.stageType && cur.stageType !== "teach") {
             // Math has no BlockLab, its activity IS the pizza kitchen, so name
             // it plainly ("Make the pizza") instead of the generic "Let's try".
-            return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
+            if (cur.stageType === "pizza") return "🍕 Make the pizza! →";
+            if (cur.stageType === "trainer") return "⚡ Train time! →";
+            return "Let's try! →";
           }
           // Block step: the finish button sends the kid to the canvas — it never
           // advances (completion is via ✓ Check), so name it "Build it".
@@ -1614,7 +1678,16 @@ export function ProjectWorkspacePage() {
           // On a teach step, "Let's try!" means "done reading" → mark it + go to
           // the next step (no Blockly puzzle to try). On a puzzle step, go build.
           const t = lesson.tasks.find((x) => x.id === project?.currentTaskId);
-          if (t?.stageType === "teach") {
+          // A teach step can still carry a TOOL action. The Character Sheet is
+          // the one that matters here: The Hatch tells the child to name their
+          // Blip on step 1, and without this the finish button just marked the
+          // step done and moved on, so the name was never captured and the
+          // whole module said "Your Blip" instead. The modal's onSaved does the
+          // complete + advance, so nothing is skipped. Only steps that opt in
+          // with cta.action take this path.
+          if (t?.stageType === "teach" && t.cta?.action === "character-sheet") {
+            handleTaskCta("character-sheet", t);
+          } else if (t?.stageType === "teach") {
             stopTimer(projectId, t.id);
             markTaskComplete(projectId, t.id);
             const idx = lesson.tasks.findIndex((x) => x.id === t.id);
@@ -1669,8 +1742,9 @@ export function ProjectWorkspacePage() {
   const isBridgeStage = lesson.stage === "bridge";
   const isCoordStage = lesson.stage === "coord";
   const isProbStage = lesson.stage === "probability";
+  const isTrainerStage = lesson.stage === "trainer";
   const isLinearStage = lesson.stage === "linear";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isLinearStage;
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
   // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
@@ -1681,17 +1755,48 @@ export function ProjectWorkspacePage() {
     activeTabId !== PSEUDO_TAB.concepts;
   const consolePanelVisible =
     !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
+  // A trainer lesson has no console, but its teacher layer (step notes, the
+  // key line, the solution) still needs a home: the same bottom strip, with
+  // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
+  // every /play student, so a child never sees the strip on these lessons.
+  const teacherStripOnly = isTrainerStage && focusTeacherAllowed && onCodeSurface;
+  const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
+  // Hoisted so the Blip's own cards can be filtered against this bench's
+  // buckets before they are handed to the stage (see blipCardsForBench).
+  const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isLinearStage ? "#101432" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isLinearStage ? "#101432" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isLinearStage ? (
+        isTrainerStage ? (
+          <TrainerStage
+            key={mathBoardTask?.id ?? "trainer-board"}
+            ref={mazeStageRef}
+            config={resolveTrainerConfig(trainerCfg, project?.characterSheet, blipCardsForBench(blipDrawings, trainerCfg), mathBoardTask?.instructions, mathBoardTask?.hints)}
+            onDrawing={(classId, pixels) => addAiStudioDrawing(projectId, classId, packPixels(pixels))}
+            onTrayScore={(right, misses) => {
+              if (!mathBoardTask) return;
+              useStore.getState().noteTrainerScore(projectId, mathBoardTask.id, right);
+              if (misses?.length) useStore.getState().noteTrayMisses(projectId, misses);
+            }}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              // The board's own forward door (the rail CTA is the other one).
+              // selectTask returns a trainer lesson to its beats, so the child
+              // lands on the next step's teaching, exactly where the puzzle
+              // lessons' "Next Level" used to put them.
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isLinearStage ? (
           <LinearStage
             key={mathBoardTask?.id ?? "linear-board"}
             ref={mazeStageRef}
@@ -1793,6 +1898,17 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#2f7a68", lineHeight: 1.5 }}>
             Read the story on the left. When there's a place to find, tap{" "}
             <b style={{ color: "#1f9e86" }}>Let's try! →</b> to read the grid and plot the point.
+          </div>
+        </div>
+      ) : isTrainerStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🤖</div>
+          <div className="text-lg font-extrabold" style={{ color: "#38324f" }}>
+            {`${HATCH_NAME} is snoozing`}
+          </div>
+          <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
+            Read the story on the left. When there's training to do, tap{" "}
+            <b style={{ color: "#8839ef" }}>Train time! →</b> and the Lab opens here.
           </div>
         </div>
       ) : (
@@ -1977,7 +2093,12 @@ export function ProjectWorkspacePage() {
                               ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"
                               ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" }
-                              : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
+                              // Every world names its own workspace — the candy
+                              // shop, the gorge, Nonna's kitchen. The Hatch was
+                              // the only one calling it "Activity".
+                              : isTrainerStage
+                                ? { label: "🔧 Lab", text: "Lab", tint: "#8839ef" }
+                                : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
                   : undefined
             }
             /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
@@ -2023,7 +2144,7 @@ export function ProjectWorkspacePage() {
         {/* P0.1 SLICE: console visibility now driven by consolePanelVisible
          *  (was hard-gated off 2026-09-02). P0.2 extracts this into <CodePanel>
          *  with profile-driven panelMode; here it's the minimal un-gate. */}
-        {consolePanelVisible && (
+        {bottomStripVisible && (
           <div className="shrink-0 relative" style={{ zIndex: 60 }}>
             {/* Expanded body OVERLAYS the tab body (absolute bottom-full): it
              *  floats ON TOP of the blocks canvas / LabConcepts reader without
@@ -2059,25 +2180,40 @@ export function ProjectWorkspacePage() {
                     </div>
                     <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
                       {bottomTab === "problems" ? (
-                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉 — errors from a run show up here." />
+                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉. Errors from a run show up here." />
                       ) : (
-                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
                     </div>
                   </div>
                 ) : (
                   <div className="flex-1 min-h-0 overflow-hidden">
-                    {bottomTab === "tips" ? (
+                    {bottomTab === "tips" || teacherStripOnly ? (
                       <TipsPanel
                         stepTitle={lesson.tasks.find((x) => x.id === project?.currentTaskId)?.title}
-                        tips={((lesson.tasks.find((x) => x.id === project?.currentTaskId)?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
-                          .map((b) => ({ say: b.say, note: b.teacherNote }))
-                          .filter((t) => t.say || t.note)}
+                        tips={(() => {
+                          const cur = lesson.tasks.find((x) => x.id === project?.currentTaskId) as
+                            | { theory?: { beats?: unknown[] }; teacherNote?: string; intendedSolution?: string; commonError?: string; teacherKey?: { teaches?: string } }
+                            | undefined;
+                          const beatTips = ((cur?.theory?.beats ?? []) as { teacherNote?: string; say?: string }[])
+                            .map((b) => ({ say: b.say, note: b.teacherNote }))
+                            .filter((t) => t.say || t.note);
+                          if (!isTrainerStage || !cur) return beatTips;
+                          // Trainer steps: the step-level key line, note, solution and
+                          // watch-for have no other surface (no AppLabPanel key here),
+                          // so they lead the list, beat notes follow.
+                          const stepTips: { say?: string; note?: string }[] = [];
+                          if (cur.teacherKey?.teaches) stepTips.push({ note: `Key idea: ${cur.teacherKey.teaches}` });
+                          if (cur.teacherNote) stepTips.push({ note: cur.teacherNote });
+                          if (cur.intendedSolution) stepTips.push({ note: `Solution: ${cur.intendedSolution}` });
+                          if (cur.commonError) stepTips.push({ note: `Watch for: ${cur.commonError}` });
+                          return [...stepTips, ...beatTips];
+                        })()}
                       />
                     ) : bottomTab === "problems" ? (
-                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉 — errors from a run show up here." />
+                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
                     ) : (
-                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet — drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
                   </div>
                 )}
@@ -2096,14 +2232,16 @@ export function ProjectWorkspacePage() {
                 paddingRight: tinyDesign ? 12 : 0,
               }}
             >
-              <BottomTab
-                label="💻 Console"
-                active={bottomTab === "console" && consoleHeight > 80}
-                tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
-                light={tinyDesign}
-                onClick={() => toggleBottomPanel("console")}
-                badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
-              />
+              {!teacherStripOnly && (
+                <BottomTab
+                  label="💻 Console"
+                  active={bottomTab === "console" && consoleHeight > 80}
+                  tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
+                  light={tinyDesign}
+                  onClick={() => toggleBottomPanel("console")}
+                  badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+                />
+              )}
               {/* Problems only appears when there IS a problem — a real crash /
                *  error (stderr/traceback). Block lessons rarely produce one, so
                *  the tab stays hidden instead of sitting empty and confusing. */}

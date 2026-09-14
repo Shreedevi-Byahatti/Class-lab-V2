@@ -11,7 +11,8 @@
         "coding-g3-5-demo",
         "coding-g5-6-demo",
         "coding-g5-7-demo",
-        "coding-g7-8-demo"
+        "coding-g7-8-demo",
+        "coding-g3-5-paid"
       ]
     },
     {
@@ -175,6 +176,16 @@
       "title": "Maths · Grade 8 (Demo)",
       "moduleIds": [
         "linear-relationships"
+      ]
+    },
+    {
+      "id": "coding-g3-5-paid",
+      "course": "coding",
+      "gradeBand": "3-5",
+      "audience": "paid",
+      "title": "AI Studio · Grades 3-5",
+      "moduleIds": [
+        "how-ai-works"
       ]
     }
   ],
@@ -352,6 +363,21 @@
       "title": "Linear Relationships",
       "lessonIds": [
         "linear-plans-g8"
+      ]
+    },
+    {
+      "id": "how-ai-works",
+      "curriculum": "coding-g3-5-paid",
+      "course": "coding",
+      "gradeBand": "3-5",
+      "audience": "paid",
+      "title": "How AI Actually Works",
+      "lessonIds": [
+        "blip-l1-hatch",
+        "blip-l2-feed-it",
+        "blip-l3-train-test",
+        "blip-l4-new-eyes",
+        "blip-l5-break-it"
       ]
     }
   ],
@@ -1024,6 +1050,142 @@
       ]
     },
     {
+      "id": "blip-l1-hatch",
+      "title": "Lesson 1 · The Hatch",
+      "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/crate-found.webp",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "ai-vs-rule-based",
+        "debugging",
+        "inference-vs-training",
+        "learning-from-examples"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "blip-l2-feed-it",
+      "title": "Lesson 2 · Feed It Examples",
+      "subtitle": "The town's sticker drop needs sorting. Hatch knows stars and hearts. Now it has to learn three things it has never seen.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/cards-table.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "debugging",
+        "learning-from-examples",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "blip-l3-train-test",
+      "title": "Lesson 3 · Train It, Test It",
+      "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/blip-first-light.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "accuracy-testing",
+        "debugging",
+        "inference-vs-training"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "blip-l4-new-eyes",
+      "title": "Lesson 4 · The New-Eyes Test",
+      "subtitle": "Hatch aces its starter set. Today it meets drawings in more styles, and you find out what it really learned.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/eye-lit.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "accuracy-testing",
+        "debugging",
+        "generalization"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "blip-l5-break-it",
+      "title": "Lesson 5 · Break It on Purpose",
+      "subtitle": "Somebody put wrong cards in your crates overnight. Today you break a Hatch yourself, on purpose, so you can recognise it when someone does it to you.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/blip-asleep.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 11,
+      "concepts": [
+        "debugging",
+        "garbage-in-garbage-out",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 5
+        }
+      ]
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -1054,6 +1216,11 @@
     }
   ],
   "conceptsUsed": {
+    "accuracy-testing": {
+      "title": "Testing and Accuracy",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "add-like-fractions": {
       "title": "Adding Like Fractions",
       "category": "math",
@@ -1061,6 +1228,11 @@
     },
     "ai-as-tool": {
       "title": "AI is a Tool",
+      "category": "gen-ai",
+      "level": "basic"
+    },
+    "ai-vs-rule-based": {
+      "title": "AI vs. Rule-Based",
       "category": "gen-ai",
       "level": "basic"
     },
@@ -1194,6 +1366,16 @@
       "category": "math",
       "level": "basic"
     },
+    "garbage-in-garbage-out": {
+      "title": "Bad Data In, Bad Answers Out",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
+    "generalization": {
+      "title": "New Eyes",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
     "html-structure": {
       "title": "HTML Tags",
       "category": "engineering",
@@ -1204,6 +1386,11 @@
       "category": "math",
       "level": "intermediate"
     },
+    "inference-vs-training": {
+      "title": "Inference vs. Training",
+      "category": "gen-ai",
+      "level": "basic"
+    },
     "input-vs-output": {
       "title": "Input vs. Output",
       "category": "engineering",
@@ -1213,6 +1400,11 @@
       "title": "Law of Large Numbers",
       "category": "math",
       "level": "advanced"
+    },
+    "learning-from-examples": {
+      "title": "Learning from Examples",
+      "category": "ml-basics",
+      "level": "basic"
     },
     "linear-relationship": {
       "title": "Linear Relationships",
@@ -1323,6 +1515,11 @@
       "title": "Theoretical Probability",
       "category": "math",
       "level": "intermediate"
+    },
+    "training-data": {
+      "title": "Training Data",
+      "category": "ml-basics",
+      "level": "basic"
     },
     "typography": {
       "title": "Typography",

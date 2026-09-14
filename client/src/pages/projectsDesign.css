@@ -908,3 +908,17 @@
    font the OS falls back to for the symbol. */
 .pd-root .qp-cta{gap:6px}
 .pd-root .qp-cta .g{font-size:.86em;line-height:1;margin-left:-1px;letter-spacing:0}
+
+/* Modules shelf — teacher only, last on the page. Deliberately quieter than a
+   project card: it is a way in to a course, not a thing you play right now. */
+.pd-root .mshelf{margin:34px 0 4px}
+.pd-root .mshelf-h{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 10px}
+.pd-root .mshelf-row{display:flex; gap:12px; flex-wrap:wrap}
+.pd-root .mshelf-card{
+  display:flex; flex-direction:column; gap:3px; min-width:230px; padding:13px 16px;
+  border-radius:14px; border:1px solid var(--line); background:rgba(20,18,34,.5);
+  text-decoration:none; transition:border-color .15s ease, transform .15s ease}
+.pd-root .mshelf-card:hover{border-color:rgba(136,57,239,.5); transform:translateY(-1px)}
+.pd-root .mshelf-t{font-size:14.5px; font-weight:800; color:var(--text)}
+.pd-root .mshelf-m{font-size:12px; font-weight:700; color:var(--muted)}
