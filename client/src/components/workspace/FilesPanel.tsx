@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
-import { apiDeleteAsset, apiRenameAsset, LibraryAsset } from "@/lib/api";
+import { apiDeleteAsset, apiRenameAsset, apiPlayDeleteOutput, LibraryAsset } from "@/lib/api";
+import { isStudentSession } from "@/lib/studentSession";
 import { Lightbox } from "@/components/shared/Lightbox";
 import { UploadModal } from "@/components/tools/UploadModal";
 import type { EditorTab } from "./EditorTabs";
@@ -38,14 +39,27 @@ export function FilesSections({
 
   const inputs = (project?.assetIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
   const outputs = (project?.outputIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
+  const forgetOutputHash = useStore((s) => s.forgetOutputHash);
 
   // Pending generations for THIS project, only ones still "in flight"
   const pendingForProject = pendingGenerations.filter((g) => g.projectId === projectId);
 
+  /** A student's saved code output has no library row, so the teacher route
+   *  this used to call answered 401 and the control did nothing. Route those to
+   *  the student endpoint, and drop the stored-content hash with them -- keeping
+   *  it would tell the persistence gate those bytes are still stored and
+   *  suppress the identical rerun that puts the file back. */
+  const isOwnOutput = (asset: LibraryAsset) => isStudentSession() && asset.id.startsWith("play-out-");
+
   async function handleDelete(asset: LibraryAsset) {
     if (!confirm(`Delete ${asset.filename}? This can't be undone.`)) return;
     try {
-      await apiDeleteAsset(asset.id);
+      if (isOwnOutput(asset)) {
+        await apiPlayDeleteOutput(projectId, asset.filename);
+        forgetOutputHash(projectId, asset.filename);
+      } else {
+        await apiDeleteAsset(asset.id);
+      }
       removeAsset(asset.id);
       setPreview(null);
     } catch (e: any) {
@@ -56,7 +70,16 @@ export function FilesSections({
   async function handleRename(asset: LibraryAsset, newName: string) {
     const trimmed = newName.trim();
     if (!trimmed || trimmed === asset.filename) return;
-    try {
+    // Explicit decision rather than a silently broken control: a student's
+    // output filename is the name their Python wrote and the key it is stored
+    // under, and the next step opens it by that name, so renaming it would
+    // break the lesson rather than help. There is deliberately no student
+    // rename route; say so instead of calling a teacher route that 401s.
+    if (isOwnOutput(asset)) {
+      alert("This file is named by your code. Change the name in your program, then Run again.");
+      return;
+    }
+    try{
       const r = await apiRenameAsset(asset.id, trimmed);
       putAsset(r.asset);
     } catch (e: any) {

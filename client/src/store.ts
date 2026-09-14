@@ -1620,19 +1620,46 @@ export const useStore = create<StoreState>()(
           // in outputIds. Failure here is not fatal -- the lesson still runs
           // from seed assets, it just cannot see earlier artifacts.
           try {
-            const { assets: savedOutputs } = await apiPlayListOutputs(projectId);
-            if (savedOutputs?.length) {
-              set((s) => {
-                const nextAssets = { ...s.assets };
-                for (const a of savedOutputs) nextAssets[a.id] = a;
-                const p = s.projects[projectId] ?? newProject(projectId);
-                const outputIds = Array.from(new Set([...p.outputIds, ...savedOutputs.map((a) => a.id)]));
-                return {
-                  assets: nextAssets,
-                  projects: { ...s.projects, [projectId]: { ...p, outputIds } },
-                };
-              });
-            }
+            const { assets: savedOutputs, complete } = await apiPlayListOutputs(projectId);
+            const returned = savedOutputs ?? [];
+            set((s) => {
+              const nextAssets = { ...s.assets };
+              for (const a of returned) nextAssets[a.id] = a;
+              const p = s.projects[projectId] ?? newProject(projectId);
+              const nextHashes = { ...(p.outputHashes ?? {}) };
+              const returnedIds = new Set(returned.map((a) => a.id));
+
+              // A COMPLETE listing is authoritative: an output the server does
+              // not have was deleted, and every trace of it has to go --
+              // including its stored-content hash, or the persistence gate
+              // would see "these bytes are stored" and skip the identical
+              // rerun that is exactly how a learner recovers. An empty list is
+              // the case that matters most and is not special.
+              //
+              // Two things it must NOT do. A TRUNCATED listing only says
+              // "here are some of your files", so absence proves nothing and
+              // nothing is dropped. And a FAILED request never reaches here at
+              // all (it throws to the catch below), so a network blip can never
+              // be read as a deletion.
+              const isOwnOutput = (id: string) => id.startsWith("play-out-");
+              const keptIds = complete
+                ? p.outputIds.filter((id) => (isOwnOutput(id) ? returnedIds.has(id) : true))
+                : p.outputIds;
+              const droppedIds = complete ? p.outputIds.filter((id) => !keptIds.includes(id)) : [];
+              for (const id of droppedIds) {
+                const gone = s.assets[id];
+                if (gone?.filename) delete nextHashes[gone.filename];
+                delete nextAssets[id];
+              }
+              const outputIds = Array.from(new Set([...keptIds, ...returned.map((a) => a.id)]));
+              return {
+                assets: nextAssets,
+                projects: {
+                  ...s.projects,
+                  [projectId]: { ...p, outputIds, outputHashes: Object.keys(nextHashes).length ? nextHashes : undefined },
+                },
+              };
+            });
           } catch (e) {
             console.warn("[store] student outputs rehydrate failed:", e);
           }
