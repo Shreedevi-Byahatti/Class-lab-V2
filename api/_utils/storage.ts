@@ -42,6 +42,13 @@ export async function listStorageFolder(
   return data ?? [];
 }
 
+/** Remove specific objects by full storage path. */
+export async function removeStorageObjects(paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  const { error } = await supabase.storage.from(BUCKET).remove(paths);
+  if (error) throw new Error(`Storage remove failed: ${error.message}`);
+}
+
 export async function deleteStorageFolder(prefix: string): Promise<void> {
   const { data: files } = await supabase.storage.from(BUCKET).list(prefix);
   if (files && files.length > 0) {

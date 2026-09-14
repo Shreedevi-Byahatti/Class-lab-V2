@@ -218,9 +218,21 @@ export function apiSaveOutput(args: {
  *  only asset ids and student assets have no DB row, so a reload needs these
  *  back before `outputIds` can resolve to anything. */
 export function apiPlayListOutputs(projectId: string) {
-  return playRequest<{ assets: LibraryAsset[] }>(
+  // `complete` is false when the listing was truncated. The caller may only
+  // treat an ABSENT file as deleted when the listing is complete.
+  return playRequest<{ assets: LibraryAsset[]; complete?: boolean }>(
     "GET",
     `/api/play/outputs?projectId=${encodeURIComponent(projectId)}`,
+  );
+}
+
+/** Delete one of the student's own saved outputs. The Files panel's delete
+ *  action used the teacher library route, which 401s for a student and has no
+ *  row to delete in any case. */
+export function apiPlayDeleteOutput(projectId: string, filename: string) {
+  return playRequest<{ ok: true; filename: string }>(
+    "DELETE",
+    `/api/play/output?projectId=${encodeURIComponent(projectId)}&filename=${encodeURIComponent(filename)}`,
   );
 }
 

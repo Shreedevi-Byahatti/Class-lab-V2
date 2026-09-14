@@ -9,7 +9,7 @@ import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
 import { chat, expandImagePrompt } from "../_generation/aiAssist.js";
-import { uploadToStorage, getPublicUrl, listStorageFolder } from "../_utils/storage.js";
+import { uploadToStorage, getPublicUrl, listStorageFolder, removeStorageObjects } from "../_utils/storage.js";
 import {
   LIMITS,
   rateLimit,
@@ -594,7 +594,12 @@ function outputAssetId(studentId: string, projectId: string, safeFilename: strin
  *  separators, but "." and ".." survive it and are relative segments, so they
  *  are rejected outright rather than normalised into something surprising. */
 function safeName(n: string): string {
-  const cleaned = n.replace(/[^a-zA-Z0-9._-]/g, "_");
+  let cleaned = n.replace(/[^a-zA-Z0-9._-]/g, "_");
+  // A leading dot would be stored happily and then filtered out of the listing,
+  // so a save could succeed and the file still vanish on reload. Fold leading
+  // dots away at the point of naming, so accepted names and returned names
+  // cannot disagree.
+  cleaned = cleaned.replace(/^\.+/, "_");
   if (cleaned === "." || cleaned === ".." || cleaned.length === 0) return "_";
   return cleaned;
 }
@@ -688,7 +693,8 @@ router.get("/outputs", requireStudent, async (req, res) => {
     if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
 
     const prefix = outputsPrefix(studentId, projectId);
-    const files = await listStorageFolder(prefix);
+    const LIST_LIMIT = 200;
+    const files = await listStorageFolder(prefix, LIST_LIMIT);
     const assets = files
       .filter((f) => f.name && !f.name.startsWith("."))
       .map((f) => {
@@ -707,10 +713,33 @@ router.get("/outputs", requireStudent, async (req, res) => {
           created_at: f.created_at ?? new Date().toISOString(),
         };
       });
-    res.json({ assets });
+    // `complete` is what makes it safe for the client to treat an ABSENT file as
+    // deleted. A truncated page means "these are some of your files", and
+    // deleting cached state on that basis would throw away a learner's work.
+    res.json({ assets, complete: files.length < LIST_LIMIT });
   } catch (e: any) {
     console.error("[/api/play/outputs] error:", String(e?.message ?? "failed"));
     res.status(400).json({ error: "could not load your saved files" });
+  }
+});
+
+/** P2: the Files panel's delete action. It previously called the teacher library
+ *  route, which 401s for a student and has no row to delete anyway, leaving an
+ *  actionable control that could not work. */
+router.delete("/output", requireStudent, async (req, res) => {
+  try {
+    const rawProject = String(req.query.projectId ?? "");
+    const rawFilename = String(req.query.filename ?? "");
+    if (!rawProject || !rawFilename) return res.status(400).json({ error: "projectId and filename required" });
+    const studentId = req.student!.id;
+    const projectId = canonicalProjectId(rawProject);
+    if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
+    const filename = safeName(rawFilename);
+    await removeStorageObjects([`${outputsPrefix(studentId, projectId)}/${filename}`]);
+    res.json({ ok: true, filename });
+  } catch (e: any) {
+    console.error("[/api/play/output DELETE] error:", String(e?.message ?? "failed"));
+    res.status(400).json({ error: "could not delete that file" });
   }
 });
 

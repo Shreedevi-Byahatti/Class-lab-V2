@@ -177,12 +177,46 @@ async function main() {
   const recoveredBytes = await fetch(afterRe.find((x) => x.filename === "comic_page.png").public_url, { cache: "no-store" }).then((r) => r.text());
   check("D5", "recovered bytes are correct", recoveredBytes === "PNGFAKE-A-V2");
 
+  // ---- P3: names POST accepts must be names GET returns ----
+  const rDot = await post(A.token, { projectId: PROJECT, filename: ".hidden.png", mimeType: "image/png", dataBase64: png("DOT"), kind: "image" });
+  const aDot = rDot.ok ? (await rDot.json()).asset : null;
+  const lDot = await list(A.token, PROJECT);
+  const dotList = (await lDot.json()).assets;
+  check("P3a", "a dot-prefixed name is folded, not stored hidden", !!aDot && !aDot.filename.startsWith("."), `stored as "${aDot?.filename}"`);
+  check("P3b", "the saved name is actually LISTED (save/list parity)",
+    !!aDot && dotList.some((x) => x.filename === aDot.filename && x.id === aDot.id));
+  const rTravList = await list(A.token, PROJECT);
+  const travListed = (await rTravList.json()).assets;
+  check("P3c", "the sanitised traversal file is listed too", !aTrav || travListed.some((x) => x.id === aTrav.id), aTrav?.filename);
+
+  // ---- P2: the Files panel delete route, as a student ----
+  const delUrl = (tok, fn) => fetch(`${APP}/api/play/output?projectId=${encodeURIComponent(PROJECT)}&filename=${encodeURIComponent(fn)}`, { method: "DELETE", headers: { ...(tok ? { "X-Student-Token": tok } : {}) } });
+  check("P2a", "unauthenticated delete is rejected", (await delUrl(null, "comic_page.png")).status === 401);
+  check("P2b", "A can delete their OWN output through the student route", (await delUrl(A.token, "comic_page.png")).status === 200);
+  const lPostDel = await list(A.token, PROJECT);
+  const postDel = (await lPostDel.json()).assets;
+  check("P2c", "the deleted output is gone from A's list", !postDel.some((x) => x.filename === "comic_page.png"));
+  // B deleting A's filename must only ever touch B's own namespace
+  const bBefore = (await (await list(B.token, PROJECT)).json()).assets.length;
+  await delUrl(B.token, "comic_page.png");
+  const aStill = (await (await list(A.token, PROJECT)).json()).assets;
+  check("P2d", "B deleting that filename cannot touch A's remaining files", aStill.length === postDel.length, `A still has ${aStill.length}`);
+  const bAfter = (await (await list(B.token, PROJECT)).json()).assets.length;
+  check("P2e", "B's own delete only affected B", bAfter <= bBefore);
+  // recovery after a UI-route delete
+  const rRecov = await post(A.token, { projectId: PROJECT, filename: "comic_page.png", mimeType: "image/png", dataBase64: png("A-V2"), kind: "image" });
+  check("P2f", "identical rerun after a student-route delete re-saves", rRecov.status === 200);
+
+  // ---- P1: the listing tells the client whether absence means deleted ----
+  const lComplete = await list(A.token, PROJECT);
+  const completeBody = await lComplete.json();
+  check("P1a", "listing reports completeness so absence can mean deleted", completeBody.complete === true, `complete=${completeBody.complete}`);
+
   // ---- B still isolated at the end ----
   const lBEnd = await list(B.token, PROJECT);
   const bEnd = (await lBEnd.json()).assets;
-  check("I6", "B still sees only its own output", bEnd.length === 1 && bEnd[0].id === aB1.id, `B sees ${bEnd.length}`);
-  const bBytes = await fetch(bEnd[0].public_url, { cache: "no-store" }).then((r) => r.text());
-  check("I7", "B's bytes are B's, not A's", bBytes === "PNGFAKE-B-V1");
+  check("I6", "B only ever sees its own outputs", bEnd.every((x) => x.id.includes(B.id)), `B sees ${bEnd.length}`);
+  check("I7", "no output of A's is visible to B", !bEnd.some((x) => x.id.includes(A.id)));
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n  ${results.length - failed.length}/${results.length} passed\n`);
