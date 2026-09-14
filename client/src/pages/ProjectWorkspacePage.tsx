@@ -227,7 +227,15 @@ export function ProjectWorkspacePage() {
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
   // FileNotFoundError on inputs that were only moments away.
+  /** Asset RECORDS restored (teacher library, or trivially true for students).
+   *  Run waits on this as well as project state: ids without records stage no
+   *  input files. `assetsFailed` keeps the failure visible instead of silently
+   *  running without inputs. */
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [assetsFailed, setAssetsFailed] = useState(false);
   const hydratedNow = useStore((s) => !!s.projectHydrated[projectId]);
+  /** Both halves, because either alone leaves a run without its inputs. */
+  const runReady = hydratedNow && assetsReady;
   // Block steps hide the Console, so their Check result shows in the WebBlockLab
   // header instead (green on pass, amber "not done yet" on a miss).
   const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -311,10 +319,25 @@ export function ProjectWorkspacePage() {
     // Supabase JWT, so calling this for a student session always 401s with
     // "missing Bearer token". Skip it entirely for students, there's nothing
     // to list, and it just adds a guaranteed-failing request on every load.
+    // Readiness must include THIS, not just loadProject. The project row
+    // restores the output IDS; this restores the asset records those ids point
+    // at. Gating Run on loadProject alone let a teacher run a program whose
+    // inputs had not arrived, which fails on a missing file for reasons that
+    // have nothing to do with their code. Settles on failure too, with a
+    // visible note, so a library outage degrades to "run anyway" instead of a
+    // permanently dead Run button.
     if (!isStudentSession()) {
       apiListLibrary({ projectId })
-        .then((r) => putAssets(r.assets))
-        .catch((e) => console.warn("[workspace] loadLibrary failed:", e));
+        .then((r) => { putAssets(r.assets); setAssetsReady(true); })
+        .catch((e) => {
+          console.warn("[workspace] loadLibrary failed:", e);
+          setAssetsFailed(true);
+          setAssetsReady(true);
+        });
+    } else {
+      // Students have no library; their saved outputs are restored inside
+      // loadProject via apiPlayListOutputs, so that flag already covers them.
+      setAssetsReady(true);
     }
 
     (async () => {
@@ -667,6 +690,20 @@ export function ProjectWorkspacePage() {
           ts: Date.now(),
         },
       ]);
+      return;
+    }
+    // Guard execution itself, not only the button: a keyboard shortcut or any
+    // other entry point would otherwise start a run whose inputs are still
+    // restoring, and fail on a missing file for reasons that are not the
+    // learner's code.
+    if (!runReady) {
+      setOutput((c) => [...c, {
+        kind: "info",
+        text: assetsFailed
+          ? "Your saved files could not be loaded. Reload the page, then Run again."
+          : "Still restoring your saved files — try Run again in a moment.",
+        ts: Date.now(),
+      }]);
       return;
     }
     setRunning(true);
@@ -2100,7 +2137,7 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
-            restoring={!hydratedNow}
+            restoring={!runReady}
             /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
              * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
              * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */

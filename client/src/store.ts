@@ -1580,7 +1580,6 @@ export const useStore = create<StoreState>()(
             console.warn("[store] teacher room loadProject failed, using local:", e);
           }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
-        set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
@@ -1682,7 +1681,6 @@ export const useStore = create<StoreState>()(
             console.warn("[store] student outputs rehydrate failed:", e);
           }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
-        set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
