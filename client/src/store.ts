@@ -8,7 +8,7 @@ import { create } from "zustand";
 import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
-import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
+import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
@@ -1611,6 +1611,30 @@ export const useStore = create<StoreState>()(
             }
           } catch (e) {
             console.warn("[store] student loadProject failed, using local:", e);
+          }
+          // Rehydrate the saved OUTPUTS. The blob stores only asset ids and a
+          // student's assets have no DB row, so without this the ids restored
+          // above resolve to nothing: the Output folder looks empty and the
+          // next step cannot open what the last step wrote. Ids are derived
+          // server-side from the storage path, so they match the ones already
+          // in outputIds. Failure here is not fatal -- the lesson still runs
+          // from seed assets, it just cannot see earlier artifacts.
+          try {
+            const { assets: savedOutputs } = await apiPlayListOutputs(projectId);
+            if (savedOutputs?.length) {
+              set((s) => {
+                const nextAssets = { ...s.assets };
+                for (const a of savedOutputs) nextAssets[a.id] = a;
+                const p = s.projects[projectId] ?? newProject(projectId);
+                const outputIds = Array.from(new Set([...p.outputIds, ...savedOutputs.map((a) => a.id)]));
+                return {
+                  assets: nextAssets,
+                  projects: { ...s.projects, [projectId]: { ...p, outputIds } },
+                };
+              });
+            }
+          } catch (e) {
+            console.warn("[store] student outputs rehydrate failed:", e);
           }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
           return;
