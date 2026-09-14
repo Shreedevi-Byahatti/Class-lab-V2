@@ -20,8 +20,11 @@ try { ({ chromium } = await import("playwright")); }
 catch { console.error("needs Playwright: pnpm browsers:install"); process.exit(2); }
 
 const PORT = process.env.PORT || "5186";
+// Vite may bind IPv6-only, where `localhost` can resolve to 127.0.0.1 and refuse.
+// HOST=127.0.0.1 (or ::1) pins it; default keeps existing behaviour.
+const HOST = process.env.HOST || "localhost";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
-await requirePreviewServer(PORT);
+await requirePreviewServer(PORT, HOST);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 
 // name -> { setup, program, expectProduced, expectTiny }
@@ -60,7 +63,7 @@ const results = [];
 for (const c of CASES) {
   const page = await browser.newPage();
   page.on("pageerror", (e) => errs.push(e.message.slice(0, 120)));
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForTimeout(1200);
   const r = await page.evaluate(async (cc) => {
     const { runPython } = await import("/src/lib/pyodide.ts");
