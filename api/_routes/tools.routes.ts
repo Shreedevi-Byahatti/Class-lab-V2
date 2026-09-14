@@ -306,10 +306,16 @@ router.post("/output", requireAuth, async (req, res) => {
       .eq("user_id", req.userId)
       .eq("source_project_id", body.projectId)
       .eq("filename", body.filename)
-      .eq("source", body.source)
-      .limit(1);
-    const priorId = Array.isArray(existing) && existing.length ? existing[0].id : null;
-    const q = priorId
+      .eq("source", body.source);
+    // EVERY matching row, not just one. A project saved before replacement
+    // existed can hold several rows aliasing the same storage object, and
+    // refreshing only one leaves the others pointing at a bare, cacheable URL
+    // that still serves the version before this correction. They are not
+    // harmless aliases: the stale sibling is what the Files panel may render.
+    // Metadata is reconciled rather than rows deleted, so nothing that
+    // references an existing id breaks.
+    const priorIds = Array.isArray(existing) ? existing.map((r) => r.id) : [];
+    const q = priorIds.length
       ? supabase.from("library_assets")
           .update({
             storage_path: stored.storagePath,
@@ -317,7 +323,7 @@ router.post("/output", requireAuth, async (req, res) => {
             mime_type: body.mimeType,
             kind: body.kind,
           })
-          .eq("id", priorId)
+          .in("id", priorIds)
       : supabase.from("library_assets").insert({
           user_id: req.userId,
           filename: body.filename,
@@ -330,8 +336,11 @@ router.post("/output", requireAuth, async (req, res) => {
           cost_cents: 0,
           metadata: {},
         });
-    const { data: row, error } = await q.select().single();
+    // Multiple rows may be updated, so take the first of the returned set
+    // rather than .single(), which errors on anything but exactly one.
+    const { data: rows, error } = await q.select();
     if (error) throw new Error(error.message);
+    const row = Array.isArray(rows) ? rows[0] : rows;
     res.json({ asset: row });
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
