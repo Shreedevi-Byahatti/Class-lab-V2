@@ -37,7 +37,10 @@ import { join } from "node:path";
 // TEACHER_KEY_DIR lets the eval run against a fixture copy, so the gate itself
 // can be mutation-tested (a check that has never failed is not a check).
 const DIR = process.env.TEACHER_KEY_DIR ?? "client/src/data/projects";
-const OUT_OF_SCOPE = new Set(["pizza-fractions", "cookie-jar", "merge-orchard", "ten-tower"]);
+// Maths lessons carry their own teaching model and are out of scope for the
+// key (see the teacher-key skill). The three below shipped after this list was
+// written and have been failing the gate on every push since PR #119.
+const OUT_OF_SCOPE = new Set(["pizza-fractions", "cookie-jar", "merge-orchard", "ten-tower", "bridge-builder", "candy-shop-combos", "maya-tower-crew"]);
 const strict = process.argv.includes("--strict");
 
 let fails = 0;
