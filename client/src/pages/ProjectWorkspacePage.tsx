@@ -82,6 +82,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
@@ -189,6 +190,8 @@ export function ProjectWorkspacePage() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
+  const noteOutputHash = useStore((s) => s.noteOutputHash);
+  const forgetOutputHash = useStore((s) => s.forgetOutputHash);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
   const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
@@ -751,7 +754,17 @@ export function ProjectWorkspacePage() {
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
-        // Persist to Supabase Output folder
+        // Persist to the Output folder unless we can positively establish that
+        // these exact bytes are the ones already stored under this name. A
+        // same-name output does NOT establish that: the input loader prefers a
+        // source asset over an output of the same name, so the program can
+        // rewrite source content A while output B sits in storage; and a failed
+        // replacement upload leaves an older same-name output in place. So the
+        // comparison is against the hash recorded on the last SUCCESSFUL upload,
+        // and anything unknown saves. See shouldPersist().
+        const storedPresent = (project?.outputIds ?? []).some((id) => assets[id]?.filename === f.name);
+        const storedHash = project?.outputHashes?.[f.name];
+        if (!shouldPersist({ producedHash: f.contentHash, storedHash, storedPresent })) continue;
         try {
           const dataBase64 = uint8ToBase64(f.bytes);
           const r = await apiSaveOutput({
@@ -764,7 +777,17 @@ export function ProjectWorkspacePage() {
           });
           putAsset(r.asset);
           addOutputToProject(projectId, r.asset.id);
+          // Only after the upload RESOLVED: this hash is the promise that these
+          // exact bytes are in storage, so it must never be recorded on a path
+          // where the save threw.
+          noteOutputHash(projectId, f.name, f.contentHash);
         } catch (e) {
+          // The save may have replaced the stored object before failing -- the
+          // teacher route uploads bytes BEFORE inserting the row, so a rejected
+          // call does not mean storage is untouched. Whatever we believed about
+          // this filename is no longer evidence; drop it so the next run saves
+          // rather than trusting a hash that may now describe nothing.
+          forgetOutputHash(projectId, f.name);
           console.warn("[run] failed to save output", f.name, e);
         }
       }
@@ -778,9 +801,14 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
-          // Grade against the WHOLE post-run FS: a re-run of a passed step
-          // re-feeds its own outputs as inputs, which drops them from newFiles
-          // and would falsely fail files_exist/png_valid.
+          // Grade against the WHOLE post-run FS because a step legitimately
+          // READS files earlier steps produced (assemble-page opens the four
+          // sealed panels it did not write), so files_exist/png_valid must see
+          // them. NOTE: this alone cannot establish that the CURRENT attempt
+          // succeeded -- a correct artifact left by an earlier attempt is also
+          // in here. Tying success to this run's own output is task 2
+          // (semantic validation), a separate slice; runPython now reports
+          // which files this execution produced (RunResult.newFiles).
           files: result.allFiles,
           code,
         });

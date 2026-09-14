@@ -7,9 +7,9 @@
  * the module is broken when the truth is that no server is running. A gate
  * that lies is worse than no gate, so check first and say what is wrong.
  */
-export async function requirePreviewServer(port) {
+export async function requirePreviewServer(port, host = process.env.HOST || "localhost") {
   try {
-    await fetch(`http://localhost:${port}/`, { signal: AbortSignal.timeout(4000) });
+    await fetch(`http://${host}:${port}/`, { signal: AbortSignal.timeout(8000) });
   } catch {
     console.error(
       `\nNo preview server on port ${port}.\n` +
