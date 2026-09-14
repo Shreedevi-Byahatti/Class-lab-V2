@@ -55,7 +55,6 @@ export function ModulePage() {
   if (isStudentSession()) return <Navigate to="/projects" replace />;
 
   const readyCount = mod.lessons.filter((l) => l.status === "open").length;
-  const previewCount = mod.lessons.filter((l) => l.status === "open" && isTeacherPreview(l.projectId)).length;
   const doneCount = mod.lessons.filter(
     (l) => l.projectId && projects[l.projectId]?.completedAt,
   ).length;
@@ -98,8 +97,7 @@ export function ModulePage() {
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
               <Pill>{`${mod.emoji} World: ${mod.world}`}</Pill>
               <Pill>{`✅ ${doneCount} done`}</Pill>
-              <Pill>{`▶ ${readyCount - previewCount} ready`}</Pill>
-              {previewCount > 0 && <Pill>{`👀 ${previewCount} teacher preview`}</Pill>}
+              <Pill>{`▶ ${readyCount} lesson${readyCount === 1 ? "" : "s"}`}</Pill>
               <Pill>{`🔒 ${mod.lessons.length - readyCount} coming soon`}</Pill>
             </div>
           </div>
