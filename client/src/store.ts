@@ -100,6 +100,13 @@ export type ProjectStateLocal = {
   totalElapsedMs: number;
   assetIds: string[]; // references to library_assets.id
   outputIds: string[];
+  /** filename -> content hash recorded when that output was last SUCCESSFULLY
+   *  uploaded. The persistence gate compares against this: "an output with this
+   *  name exists" does not establish that it holds the CURRENT bytes (a source
+   *  asset and an output can share a name, and a replacement upload can fail
+   *  leaving an older same-name output in place). Absent entry = unknown = save,
+   *  because the alternative is silently losing the learner's work. */
+  outputHashes?: Record<string, string>;
   codeBuffers: Record<string, string>;
   designCanvases: Record<string, { konvaJson: unknown; lastEditedAt: number }>;
   /** Markdown notes per lesson task. Empty string = no notes yet. */
@@ -391,6 +398,8 @@ export type StoreState = {
   addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): Promise<void>;
   addAssetToProject(projectId: string, assetId: string): void;
   addOutputToProject(projectId: string, assetId: string): void;
+  /** Record the hash of bytes just successfully uploaded for this filename. */
+  noteOutputHash(projectId: string, filename: string, hash: string): void;
   bumpCost(projectId: string, cents: number): void;
   markProjectComplete(projectId: string): void;
   /** Record that the full-screen completion finale has been shown for this
@@ -1329,6 +1338,29 @@ export const useStore = create<StoreState>()(
             },
           };
         }),
+
+      noteOutputHash: (projectId, filename, hash) =>
+
+        set((s) => {
+
+          const p = s.projects[projectId] ?? newProject(projectId);
+
+          if (p.outputHashes?.[filename] === hash) return {};
+
+          return {
+
+            projects: {
+
+              ...s.projects,
+
+              [projectId]: { ...p, outputHashes: { ...(p.outputHashes ?? {}), [filename]: hash } },
+
+            },
+
+          };
+
+        }),
+
 
       addOutputToProject: (projectId, assetId) =>
         set((s) => {

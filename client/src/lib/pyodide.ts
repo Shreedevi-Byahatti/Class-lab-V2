@@ -86,12 +86,13 @@ export type RunResult = {
   stdout: string;
   stderr: string;
   traceback?: string;
-  /** Files THIS execution actually produced (new, changed, or rewritten with
-   *  identical bytes). `contentChanged` is false for a byte-identical rewrite:
-   *  still the current run's result and still shown to the learner, but not
-   *  worth storing a second time. See runOutputs.ts for why name-vs-input was
-   *  not a sound test. */
-  newFiles: { name: string; bytes: Uint8Array; mimeType: string; contentChanged: boolean }[];
+  /** Files THIS execution actually WROTE (captured from the filesystem's write
+   *  funnel), plus any file that did not exist when the run began. `contentHash`
+   *  is the hash of these exact bytes; the caller compares it against the hash it
+   *  recorded on the last successful upload to decide whether storing is needed.
+   *  See runOutputs.ts for why name-vs-input, then changed-since-staging, then
+   *  same-name-exists were each unsound. */
+  newFiles: { name: string; bytes: Uint8Array; mimeType: string; contentHash: string }[];
   /** EVERY regular file in the FS after the run (inputs included). Grading a
    *  step's declared prerequisites still needs this, because a step legitimately
    *  reads files earlier steps produced. It must NOT be used on its own to
@@ -165,6 +166,34 @@ export async function runPython(
     /* dir may not exist on cold start */
   }
 
+  // Authoritative write provenance: wrap the filesystem's write funnel for the
+  // duration of this execution. Measured on Pyodide 0.26.4 — this captures PIL
+  // saves and plain open().write() alike, registers nothing for reads, and
+  // captures byte-identical rewrites within the same millisecond, which the
+  // mtime heuristic cannot. FS.trackingDelegate does not exist in this build;
+  // this is the hook that does. If anything about it fails we fall back to the
+  // snapshot heuristic rather than reporting no outputs at all.
+  const writtenPaths = new Set<string>();
+  let restoreWrite: (() => void) | null = null;
+  try {
+    const fs = py.FS;
+    if (typeof fs.write === "function") {
+      const origWrite = fs.write.bind(fs);
+      fs.write = (stream: { path?: string }, ...rest: unknown[]) => {
+        try {
+          const p = stream?.path;
+          if (typeof p === "string" && p.startsWith("/home/pyodide/")) {
+            writtenPaths.add(p.slice("/home/pyodide/".length));
+          }
+        } catch { /* never let bookkeeping break a learner's run */ }
+        return (origWrite as (...a: unknown[]) => unknown)(stream, ...rest);
+      };
+      restoreWrite = () => { fs.write = origWrite; };
+    }
+  } catch {
+    restoreWrite = null;
+  }
+
   let ok = true;
   let traceback: string | undefined;
   let timedOut = false;
@@ -216,6 +245,11 @@ export async function runPython(
     // Revoke the object URL we minted for the worker, one leaks per Run otherwise.
     if (interruptWorkerUrl) URL.revokeObjectURL(interruptWorkerUrl);
     if (interruptBuffer) interruptBuffer[0] = 0; // disarm for the next Run
+    // Unwrap the write funnel. Restoring here rather than after collection is
+    // deliberate: collection only READS, and leaving the wrapper installed
+    // would stack a new closure on every Run and keep the previous run's Set
+    // alive. Runs on the timeout/error path too, which is why it is in finally.
+    restoreWrite?.();
   }
 
   // newFiles = program outputs (for persistence/console); allFiles = the whole
@@ -233,12 +267,12 @@ export async function runPython(
       allFiles.push({ name, bytes, mimeType: mimeOf(name) });
       post.push({ name, bytes, mtimeMs: mtimeMsOf(stat) });
     }
-    for (const p of await classifyProduced(snapshot, post)) {
+    for (const p of await classifyProduced(snapshot, post, restoreWrite ? writtenPaths : null)) {
       newFiles.push({
         name: p.name,
         bytes: p.bytes,
         mimeType: mimeOf(p.name),
-        contentChanged: p.contentChanged,
+        contentHash: p.contentHash,
       });
     }
   } catch {

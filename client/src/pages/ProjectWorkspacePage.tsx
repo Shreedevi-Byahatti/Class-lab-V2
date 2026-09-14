@@ -190,6 +190,7 @@ export function ProjectWorkspacePage() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
+  const noteOutputHash = useStore((s) => s.noteOutputHash);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
   const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
@@ -752,15 +753,17 @@ export function ProjectWorkspacePage() {
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
-        // Persist to Supabase Output folder. A byte-identical rewrite is still
-        // this run's result and is still shown above, so re-uploading it would
-        // only add a duplicate Output row for a learner who ran correct code
-        // twice -- but ONLY if those bytes actually reached storage. A failed
-        // save, a deleted asset and Reset project all leave the interpreter
-        // holding correct bytes with an empty Output folder, and the learner's
-        // next identical run must still persist them. See shouldPersist().
-        const alreadyStored = (project?.outputIds ?? []).some((id) => assets[id]?.filename === f.name);
-        if (!shouldPersist({ contentChanged: f.contentChanged, alreadyStored })) continue;
+        // Persist to the Output folder unless we can positively establish that
+        // these exact bytes are the ones already stored under this name. A
+        // same-name output does NOT establish that: the input loader prefers a
+        // source asset over an output of the same name, so the program can
+        // rewrite source content A while output B sits in storage; and a failed
+        // replacement upload leaves an older same-name output in place. So the
+        // comparison is against the hash recorded on the last SUCCESSFUL upload,
+        // and anything unknown saves. See shouldPersist().
+        const storedPresent = (project?.outputIds ?? []).some((id) => assets[id]?.filename === f.name);
+        const storedHash = project?.outputHashes?.[f.name];
+        if (!shouldPersist({ producedHash: f.contentHash, storedHash, storedPresent })) continue;
         try {
           const dataBase64 = uint8ToBase64(f.bytes);
           const r = await apiSaveOutput({
@@ -773,6 +776,10 @@ export function ProjectWorkspacePage() {
           });
           putAsset(r.asset);
           addOutputToProject(projectId, r.asset.id);
+          // Only after the upload RESOLVED: this hash is the promise that these
+          // exact bytes are in storage, so it must never be recorded on a path
+          // where the save threw.
+          noteOutputHash(projectId, f.name, f.contentHash);
         } catch (e) {
           console.warn("[run] failed to save output", f.name, e);
         }
