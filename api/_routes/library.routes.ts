@@ -61,11 +61,19 @@ router.delete("/:id", requireAuth, async (req, res) => {
   // stored. Gather the whole alias set first, keyed on the storage path.
   const aliasIds: string[] = [req.params.id];
   if (row.storage_path) {
-    const { data: siblings } = await supabase
+    const { data: siblings, error: sibErr } = await supabase
       .from("library_assets")
       .select("id")
       .eq("user_id", req.userId!)
       .eq("storage_path", row.storage_path);
+    // A FAILED lookup is not an empty alias set. Ignoring this error meant a
+    // query failure read as "no siblings", after which the object was removed
+    // and one row deleted -- recreating the orphaned-sibling defect precisely
+    // under the failure conditions this route is meant to survive. Refuse
+    // before anything destructive happens; the caller can retry.
+    if (sibErr) {
+      return res.status(500).json({ error: "could not resolve related files; nothing was deleted" });
+    }
     for (const sib of siblings ?? []) {
       if (sib.id && !aliasIds.includes(sib.id)) aliasIds.push(sib.id);
     }
