@@ -73,11 +73,26 @@ export async function snapshotEntry(bytes: Uint8Array, mtimeMs: number): Promise
 /**
  * Files attributable to the current execution.
  *
- * `written` is the authoritative set of basenames the runtime observed being
- * written. Pass `null` ONLY when the write hook could not be installed; the
- * snapshot heuristic then stands in, with its documented same-millisecond gap.
- * A file absent from the snapshot counts as produced either way — it did not
- * exist when the run began, so this run created it.
+ * A UNION of two independent signals, because neither is complete on its own —
+ * measured in Pyodide 0.26.4, not assumed:
+ *
+ *   `written`   paths the write funnel reported AFTER a successful write. Sees a
+ *               byte-identical rewrite (even within one millisecond), which
+ *               content comparison cannot. Does NOT see mutations that bypass
+ *               FS.write: `open(f,'w').close()` truncating a file to empty, or
+ *               `os.replace(src, f)`. Recording only after the call returns is
+ *               what keeps a FAILED write (e.g. writing to a read-only fd) out
+ *               of the set.
+ *   content     bytes differ from the snapshot, or the timestamp advanced. Sees
+ *               truncation and replacement; cannot see an identical rewrite.
+ *
+ * Together they cover every case observed. What neither covers — and this is a
+ * real remaining gap, not a rounding error — is a mutation that bypasses
+ * FS.write AND leaves both the bytes and the mtime identical. That is
+ * indistinguishable from no mutation at all by any means available here.
+ *
+ * `written` may be null if the hook could not be installed; the content signal
+ * then stands alone, with its documented same-millisecond blind spot.
  */
 export async function classifyProduced(
   snapshot: RunSnapshot,
@@ -87,41 +102,17 @@ export async function classifyProduced(
   const produced: ProducedFile[] = [];
   for (const f of after) {
     const prev = snapshot.get(f.name);
+    const hash = await hashBytes(f.bytes);
     const isNew = !prev;
-    let didProduce: boolean;
-    if (written) {
-      didProduce = isNew || written.has(f.name);
-    } else {
-      // fallback only: bytes differ, or the timestamp moved
-      didProduce = isNew || (await hashBytes(f.bytes)) !== prev.hash || f.mtimeMs > prev.mtimeMs;
-    }
-    if (didProduce) {
-      produced.push({ name: f.name, bytes: f.bytes, contentHash: await hashBytes(f.bytes) });
+    const contentMoved = !isNew && (hash !== prev.hash || f.mtimeMs > prev.mtimeMs);
+    const observedWrite = written ? written.has(f.name) : false;
+    if (isNew || observedWrite || contentMoved) {
+      produced.push({ name: f.name, bytes: f.bytes, contentHash: hash });
     }
   }
   return produced;
 }
 
-/**
- * Should this produced file be uploaded to the Output folder?
- *
- * Skip ONLY when we can positively establish that these exact bytes are the ones
- * already stored under this name: a recorded hash from a SUCCESSFUL upload that
- * equals the produced bytes, and a stored record that still exists. Anything
- * else — no record, a different record, a record whose asset has since gone —
- * permits recovery, because the alternative is silently losing a learner's work.
- *
- * The paths this must survive, each of which leaves correct bytes in the
- * interpreter and the wrong thing (or nothing) in storage:
- *   - the upload failed; it is caught and only console.warn'd, so the learner is
- *     still told the step is complete;
- *   - a source asset and an output share a filename, the loader stages the source,
- *     and the program rewrites it (Codex's collision);
- *   - a replacement upload failed while an older same-name output remains;
- *   - the learner or teacher deleted the asset from the Files panel;
- *   - the teacher used Reset project, which empties the project without reloading
- *     the page, so the interpreter's files survive.
- */
 export function shouldPersist(args: {
   producedHash: string;
   /** hash recorded when this filename was last uploaded SUCCESSFULLY, if ever. */
@@ -132,4 +123,31 @@ export function shouldPersist(args: {
   if (!args.storedPresent) return true;
   if (args.storedHash === undefined) return true;
   return args.storedHash !== args.producedHash;
+}
+
+/**
+ * Keep only stored-content evidence whose subject can still be shown to exist.
+ *
+ * A hash asserts "these bytes are stored under this filename". Hydration merges
+ * two devices' claims, and one of them may name an output the other has since
+ * deleted. An entry survives when some surviving output id resolves to an asset
+ * with that filename; it is dropped when every surviving id resolves and none
+ * matches. If ids cannot be resolved yet (the asset cache has not loaded), the
+ * entry is KEPT rather than guessed away — the run-time gate re-checks presence
+ * anyway, so a stale entry there costs at most one extra upload, whereas
+ * discarding a valid one costs a duplicate on every reload.
+ */
+export function reconcileOutputHashes(
+  hashes: Record<string, string> | undefined,
+  outputIds: string[],
+  assets: Record<string, { filename: string } | undefined>,
+): Record<string, string> | undefined {
+  if (!hashes || Object.keys(hashes).length === 0) return undefined;
+  const anyUnresolved = outputIds.some((id) => !assets[id]);
+  const names = new Set(outputIds.map((id) => assets[id]?.filename).filter((n): n is string => !!n));
+  const out: Record<string, string> = {};
+  for (const [filename, hash] of Object.entries(hashes)) {
+    if (names.has(filename) || anyUnresolved) out[filename] = hash;
+  }
+  return Object.keys(out).length ? out : undefined;
 }

@@ -191,6 +191,7 @@ export function ProjectWorkspacePage() {
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
   const noteOutputHash = useStore((s) => s.noteOutputHash);
+  const forgetOutputHash = useStore((s) => s.forgetOutputHash);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
   const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
@@ -781,6 +782,12 @@ export function ProjectWorkspacePage() {
           // where the save threw.
           noteOutputHash(projectId, f.name, f.contentHash);
         } catch (e) {
+          // The save may have replaced the stored object before failing -- the
+          // teacher route uploads bytes BEFORE inserting the row, so a rejected
+          // call does not mean storage is untouched. Whatever we believed about
+          // this filename is no longer evidence; drop it so the next run saves
+          // rather than trusting a hash that may now describe nothing.
+          forgetOutputHash(projectId, f.name);
           console.warn("[run] failed to save output", f.name, e);
         }
       }

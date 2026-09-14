@@ -22,7 +22,8 @@
     "check:firsttrain": "node scripts/first-train-check.mjs",
     "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
     "art:optimize": "node scripts/optimize-blip-art.mjs",
-    "eval:outputs": "pnpm -F @class-lab/api exec tsx ../scripts/eval-output-freshness.ts"
+    "eval:outputs": "pnpm -F @class-lab/api exec tsx ../scripts/eval-output-freshness.ts",
+    "eval:provenance": "node scripts/eval-run-provenance.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1",

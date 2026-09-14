@@ -21,6 +21,7 @@
 import {
   classifyProduced,
   hashBytes,
+  reconcileOutputHashes,
   shouldPersist,
   snapshotEntry,
   type RunSnapshot,
@@ -304,6 +305,74 @@ async function main() {
     if (g2 !== c.expectPersist) supersededFails++;
     console.log(`  ${c.id.padEnd(5)} ${mark(g2 === c.expectPersist).padEnd(5)} ${mark(okNow).padEnd(5)} ${c.what}`);
     if (!okNow) console.log(`         expected persist=${c.expectPersist} got ${now}`);
+  }
+
+  // ---- suite E: lifecycle transitions ----
+  // Sequences, not preassembled maps. Each step applies the SAME expression the
+  // corresponding store reducer applies, and hydration uses the real
+  // reconcileOutputHashes export.
+  type World = { outputIds: string[]; hashes: Record<string, string>; assets: Record<string, { filename: string }> };
+  const saveOk = (w: World, id: string, filename: string, hash: string): World => ({
+    outputIds: [...w.outputIds, id],
+    assets: { ...w.assets, [id]: { filename } },
+    hashes: { ...w.hashes, [filename]: hash },           // noteOutputHash, only after success
+  });
+  const saveFailed = (w: World, filename: string): World => {
+    const h = { ...w.hashes }; delete h[filename];        // forgetOutputHash
+    return { ...w, hashes: h };
+  };
+  const removeAsset = (w: World, id: string): World => {  // store.removeAsset
+    const name = w.assets[id]?.filename;
+    const outputIds = w.outputIds.filter((x) => x !== id);
+    const assets = { ...w.assets }; delete assets[id];
+    const hashes = { ...w.hashes };
+    if (name && outputIds.length !== w.outputIds.length) delete hashes[name];
+    return { outputIds, assets, hashes };
+  };
+  const hydrate = (local: World, server: World): World => {
+    const outputIds = Array.from(new Set([...local.outputIds, ...server.outputIds]));
+    const assets = { ...server.assets, ...local.assets };
+    return {
+      outputIds, assets,
+      hashes: reconcileOutputHashes({ ...server.hashes, ...local.hashes }, outputIds, assets) ?? {},
+    };
+  };
+  const gate = (w: World, filename: string, producedHash: string) =>
+    shouldPersist({
+      producedHash,
+      storedHash: w.hashes[filename],
+      storedPresent: w.outputIds.some((id) => w.assets[id]?.filename === filename),
+    });
+
+  const EMPTY: World = { outputIds: [], hashes: {}, assets: {} };
+  const F = "comic_page.png";
+  const E: { id: string; what: string; run: () => boolean; expect: boolean }[] = [
+    { id: "E1", what: "save, then delete the output: identical rerun must re-save",
+      run: () => gate(removeAsset(saveOk(EMPTY, "o1", F, hA), "o1"), F, hA), expect: true },
+    { id: "E2", what: "save A, save B (duplicate row), delete one: rerun of B must re-save",
+      run: () => gate(removeAsset(saveOk(saveOk(EMPTY, "o1", F, hA), "o2", F, hB), "o2"), F, hB), expect: true },
+    { id: "E3", what: "failed save invalidates evidence: rerun must save",
+      run: () => gate(saveFailed(saveOk(EMPTY, "o1", F, hA), F), F, hA), expect: true },
+    { id: "E4", what: "steady state: identical rerun of a genuinely stored artifact must NOT duplicate",
+      run: () => gate(saveOk(EMPTY, "o1", F, hA), F, hA), expect: false },
+    { id: "E5", what: "hydration keeps evidence whose output survived (no duplicate on reload)",
+      run: () => gate(hydrate(saveOk(EMPTY, "o1", F, hA), EMPTY), F, hA), expect: false },
+    { id: "E6", what: "hydration drops evidence for an output another device deleted",
+      run: () => gate(hydrate({ outputIds: [], hashes: {}, assets: {} },
+                              { outputIds: [], hashes: { [F]: hA }, assets: {} }), F, hA), expect: true },
+    { id: "E7", what: "hydration keeps evidence it cannot yet evaluate (asset cache cold)",
+      run: () => gate(hydrate({ outputIds: ["o1"], hashes: { [F]: hA }, assets: {} },
+                              { outputIds: ["o1"], hashes: {}, assets: {} }), F, hA), expect: true },
+  ];
+  console.log("\nE · lifecycle transitions (sequences through the reducers' own expressions)\n");
+  console.log("  case  now   behaviour");
+  console.log("  " + "-".repeat(76));
+  for (const c of E) {
+    const got = c.run();
+    const ok = got === c.expect;
+    if (!ok) fails++;
+    console.log(`  ${c.id.padEnd(5)} ${mark(ok).padEnd(5)} ${c.what}`);
+    if (!ok) console.log(`         expected persist=${c.expect} got ${got}`);
   }
 
   console.log(`\n  superseded rules fail ${supersededFails} case(s) — the defects being fixed`);

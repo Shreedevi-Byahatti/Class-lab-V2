@@ -166,13 +166,14 @@ export async function runPython(
     /* dir may not exist on cold start */
   }
 
-  // Authoritative write provenance: wrap the filesystem's write funnel for the
-  // duration of this execution. Measured on Pyodide 0.26.4 — this captures PIL
-  // saves and plain open().write() alike, registers nothing for reads, and
-  // captures byte-identical rewrites within the same millisecond, which the
-  // mtime heuristic cannot. FS.trackingDelegate does not exist in this build;
-  // this is the hook that does. If anything about it fails we fall back to the
-  // snapshot heuristic rather than reporting no outputs at all.
+  // One of the two signals classifyProduced unions: wrap the filesystem's write
+  // funnel for this execution. Measured on Pyodide 0.26.4 — it captures PIL
+  // saves and plain open().write(), registers nothing for reads, and sees
+  // byte-identical rewrites within one millisecond, which content comparison
+  // cannot. It is NOT a complete mutation record: truncation via
+  // open(f,'w').close() and os.replace() both bypass it, which is why the
+  // content signal is always evaluated too and not merely a fallback.
+  // FS.trackingDelegate does not exist in this build.
   const writtenPaths = new Set<string>();
   let restoreWrite: (() => void) | null = null;
   try {
@@ -180,13 +181,18 @@ export async function runPython(
     if (typeof fs.write === "function") {
       const origWrite = fs.write.bind(fs);
       fs.write = (stream: { path?: string }, ...rest: unknown[]) => {
+        // Delegate FIRST and record only once it returns. A write that throws
+        // (e.g. to a read-only fd) must not be counted as a successful
+        // mutation -- recording before delegating reported an unchanged file
+        // as this run's output.
+        const result = (origWrite as (...a: unknown[]) => unknown)(stream, ...rest);
         try {
           const p = stream?.path;
           if (typeof p === "string" && p.startsWith("/home/pyodide/")) {
             writtenPaths.add(p.slice("/home/pyodide/".length));
           }
         } catch { /* never let bookkeeping break a learner's run */ }
-        return (origWrite as (...a: unknown[]) => unknown)(stream, ...rest);
+        return result;
       };
       restoreWrite = () => { fs.write = origWrite; };
     }
