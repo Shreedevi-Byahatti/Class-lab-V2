@@ -14,6 +14,7 @@
  */
 import {
   classifyProduced,
+  shouldPersist,
   snapshotEntry,
   type RunSnapshot,
   type PostRunFile,
@@ -154,6 +155,70 @@ const CASES: Case[] = [
   },
 ];
 
+/* ---- persistence gate -------------------------------------------------------
+ * classifyProduced says what the RUN produced; it cannot say what is STORED.
+ * An adversarial review of the first cut of this change found that gating the
+ * upload on contentChanged alone silently loses a learner's artifact in three
+ * reachable ways, all of which the pre-change rule accidentally self-healed.
+ * `gateWasContentChangedOnly` is that first cut, kept so these cases keep
+ * proving the regression. */
+function gateWasContentChangedOnly(a: { contentChanged: boolean; alreadyStored: boolean }): boolean {
+  return a.contentChanged;
+}
+
+type PersistCase = {
+  id: string;
+  what: string;
+  contentChanged: boolean;
+  alreadyStored: boolean;
+  expectPersist: boolean;
+};
+
+const PERSIST_CASES: PersistCase[] = [
+  {
+    id: "P1",
+    what: "run 1's upload failed; identical rerun must retry, not skip forever",
+    contentChanged: false,
+    alreadyStored: false,
+    expectPersist: true,
+  },
+  {
+    id: "P2",
+    what: "learner deleted the saved asset; identical rerun must recreate it",
+    contentChanged: false,
+    alreadyStored: false,
+    expectPersist: true,
+  },
+  {
+    id: "P3",
+    what: "Reset project emptied outputIds without reloading; identical rerun must persist",
+    contentChanged: false,
+    alreadyStored: false,
+    expectPersist: true,
+  },
+  {
+    id: "P4",
+    what: "R1 proper: identical rerun of already-stored bytes must NOT duplicate",
+    contentChanged: false,
+    alreadyStored: true,
+    expectPersist: false,
+  },
+  {
+    id: "P5",
+    what: "corrected rerun of stored bytes must persist the new version",
+    contentChanged: true,
+    alreadyStored: true,
+    expectPersist: true,
+  },
+  {
+    id: "P6",
+    what: "brand new output must persist",
+    contentChanged: true,
+    alreadyStored: false,
+    expectPersist: true,
+  },
+];
+
 const sorted = (a: string[]) => [...a].sort().join(",");
 
 async function main() {
@@ -206,8 +271,37 @@ async function main() {
   );
   console.log(`  current rule: ${currentFails} of ${CASES.length} cases fail\n`);
 
-  if (currentFails > 0) {
+  // ---- persistence gate ----
+  let persistFails = 0;
+  let oldGateFails = 0;
+  const prows: string[] = [];
+  for (const c of PERSIST_CASES) {
+    const got = shouldPersist({ contentChanged: c.contentChanged, alreadyStored: c.alreadyStored });
+    const old = gateWasContentChangedOnly({ contentChanged: c.contentChanged, alreadyStored: c.alreadyStored });
+    const okNow = got === c.expectPersist;
+    const okOld = old === c.expectPersist;
+    if (!okNow) persistFails++;
+    if (!okOld) oldGateFails++;
+    prows.push(
+      `  ${c.id.padEnd(4)} ${(okOld ? "pass" : "FAIL").padEnd(5)} ${(okNow ? "pass" : "FAIL").padEnd(5)} ${c.what}`,
+    );
+    if (!okNow) prows.push(`        expected persist=${c.expectPersist} got ${got}`);
+  }
+  console.log("persistence gate\n");
+  console.log("  case old   now    behaviour");
+  console.log("  " + "-".repeat(74));
+  console.log(prows.join("\n"));
+  console.log(
+    `\n  contentChanged-only gate: ${oldGateFails} of ${PERSIST_CASES.length} cases fail (the regression an adversarial review caught)`,
+  );
+  console.log(`  current gate: ${persistFails} of ${PERSIST_CASES.length} cases fail\n`);
+
+  if (currentFails > 0 || persistFails > 0) {
     console.error("OUTPUT-FRESHNESS FAILED");
+    process.exit(1);
+  }
+  if (oldGateFails === 0) {
+    console.error("SUSPICIOUS: the contentChanged-only gate passes every case; these no longer prove the regression");
     process.exit(1);
   }
   if (legacyFails === 0) {

@@ -98,3 +98,32 @@ export async function classifyProduced(
   }
   return produced;
 }
+
+/**
+ * Should this produced file be uploaded to the Output folder?
+ *
+ * `contentChanged` answers "did the filesystem change?" — NOT "are these bytes
+ * already saved?". Treating the two as the same silently loses work, because
+ * the Pyodide filesystem and the stored Output folder drift apart in three
+ * reachable ways, all of which leave correct bytes on the FS with nothing
+ * stored:
+ *
+ *   - the upload failed (dropped wifi, expired token, storage error). It is
+ *     caught and only console.warn'd, so the learner is told the step is
+ *     complete;
+ *   - the learner or teacher deleted the asset from the Files panel;
+ *   - the teacher used Reset project, which empties outputIds but does NOT
+ *     reload the page, so the singleton interpreter's files survive.
+ *
+ * In every case the learner re-runs the same correct code, the bytes are
+ * byte-identical, and a contentChanged-only gate would skip the upload
+ * forever. The pre-change rule accidentally self-healed all three (a file that
+ * is not a staged input was re-emitted every run), so gating on contentChanged
+ * alone is a REGRESSION, not merely an omission.
+ *
+ * So: skip only when the bytes are unchanged AND we can see them already
+ * stored. That is the comment's original premise, actually checked.
+ */
+export function shouldPersist(args: { contentChanged: boolean; alreadyStored: boolean }): boolean {
+  return args.contentChanged || !args.alreadyStored;
+}

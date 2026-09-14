@@ -82,6 +82,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
@@ -752,10 +753,14 @@ export function ProjectWorkspacePage() {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
         // Persist to Supabase Output folder. A byte-identical rewrite is still
-        // this run's result and is still shown above, but what is already
-        // stored IS those bytes, so re-uploading would only add a duplicate
-        // Output row for a learner who ran correct code twice.
-        if (!f.contentChanged) continue;
+        // this run's result and is still shown above, so re-uploading it would
+        // only add a duplicate Output row for a learner who ran correct code
+        // twice -- but ONLY if those bytes actually reached storage. A failed
+        // save, a deleted asset and Reset project all leave the interpreter
+        // holding correct bytes with an empty Output folder, and the learner's
+        // next identical run must still persist them. See shouldPersist().
+        const alreadyStored = (project?.outputIds ?? []).some((id) => assets[id]?.filename === f.name);
+        if (!shouldPersist({ contentChanged: f.contentChanged, alreadyStored })) continue;
         try {
           const dataBase64 = uint8ToBase64(f.bytes);
           const r = await apiSaveOutput({
