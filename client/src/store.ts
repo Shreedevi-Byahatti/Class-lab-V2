@@ -5,6 +5,7 @@
 // one iPad never collide. Computed once at module load, /play/:token does
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
+import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
 import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
@@ -100,6 +101,13 @@ export type ProjectStateLocal = {
   totalElapsedMs: number;
   assetIds: string[]; // references to library_assets.id
   outputIds: string[];
+  /** filename -> content hash recorded when that output was last SUCCESSFULLY
+   *  uploaded. The persistence gate compares against this: "an output with this
+   *  name exists" does not establish that it holds the CURRENT bytes (a source
+   *  asset and an output can share a name, and a replacement upload can fail
+   *  leaving an older same-name output in place). Absent entry = unknown = save,
+   *  because the alternative is silently losing the learner's work. */
+  outputHashes?: Record<string, string>;
   codeBuffers: Record<string, string>;
   designCanvases: Record<string, { konvaJson: unknown; lastEditedAt: number }>;
   /** Markdown notes per lesson task. Empty string = no notes yet. */
@@ -391,6 +399,11 @@ export type StoreState = {
   addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): Promise<void>;
   addAssetToProject(projectId: string, assetId: string): void;
   addOutputToProject(projectId: string, assetId: string): void;
+  /** Record the hash of bytes just successfully uploaded for this filename. */
+  noteOutputHash(projectId: string, filename: string, hash: string): void;
+  /** Drop stored-content evidence for a filename: its object may have changed or
+   *  gone (a failed/uncertain save, or a deleted output). Unknown must recover. */
+  forgetOutputHash(projectId: string, filename: string): void;
   bumpCost(projectId: string, cents: number): void;
   markProjectComplete(projectId: string): void;
   /** Record that the full-screen completion finale has been shown for this
@@ -901,6 +914,7 @@ export const useStore = create<StoreState>()(
       removeAsset: (assetId) =>
         set((s) => {
           // Drop from the assets cache
+          const removedName = s.assets[assetId]?.filename;
           const nextAssets = { ...s.assets };
           delete nextAssets[assetId];
           // Strip from every project's assetIds/outputIds
@@ -908,10 +922,21 @@ export const useStore = create<StoreState>()(
           for (const [pid, p] of Object.entries(s.projects)) {
             const a = p.assetIds.filter((id) => id !== assetId);
             const o = p.outputIds.filter((id) => id !== assetId);
-            nextProjects[pid] =
-              a.length !== p.assetIds.length || o.length !== p.outputIds.length
-                ? { ...p, assetIds: a, outputIds: o }
-                : p;
+            const touched = a.length !== p.assetIds.length || o.length !== p.outputIds.length;
+            // Deleting an output also destroys the stored-content evidence for
+            // its name. Duplicate rows can share one storage object and the
+            // delete removes that object, so a surviving same-name row does not
+            // mean the bytes we hashed are still there. Without this, the gate
+            // reads a stale hash as proof and refuses to re-save the learner's
+            // work.
+            let hashes = p.outputHashes;
+            if (touched && removedName && hashes && removedName in hashes) {
+              hashes = { ...hashes };
+              delete hashes[removedName];
+            }
+            nextProjects[pid] = touched
+              ? { ...p, assetIds: a, outputIds: o, outputHashes: hashes }
+              : p;
           }
           return { assets: nextAssets, projects: nextProjects };
         }),
@@ -1330,6 +1355,46 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      forgetOutputHash: (projectId, filename) =>
+
+        set((s) => {
+
+          const p = s.projects[projectId];
+
+          if (!p?.outputHashes || !(filename in p.outputHashes)) return {};
+
+          const next = { ...p.outputHashes };
+
+          delete next[filename];
+
+          return { projects: { ...s.projects, [projectId]: { ...p, outputHashes: next } } };
+
+        }),
+
+
+      noteOutputHash: (projectId, filename, hash) =>
+
+        set((s) => {
+
+          const p = s.projects[projectId] ?? newProject(projectId);
+
+          if (p.outputHashes?.[filename] === hash) return {};
+
+          return {
+
+            projects: {
+
+              ...s.projects,
+
+              [projectId]: { ...p, outputHashes: { ...(p.outputHashes ?? {}), [filename]: hash } },
+
+            },
+
+          };
+
+        }),
+
+
       addOutputToProject: (projectId, assetId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1489,6 +1554,15 @@ export const useStore = create<StoreState>()(
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // `...serverState` above would take the server's map whole,
+                  // resurrecting evidence a local deletion or failed save had
+                  // invalidated. Absence of a local key is treated as
+                  // invalidation on any device that has state for this project.
+                  outputHashes: reconcileOutputHashes(
+                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                    union(local?.outputIds, serverState.outputIds),
+                    s.assets,
+                  ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1520,6 +1594,15 @@ export const useStore = create<StoreState>()(
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // `...serverState` above would take the server's map whole,
+                  // resurrecting evidence a local deletion or failed save had
+                  // invalidated. Absence of a local key is treated as
+                  // invalidation on any device that has state for this project.
+                  outputHashes: reconcileOutputHashes(
+                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                    union(local?.outputIds, serverState.outputIds),
+                    s.assets,
+                  ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1558,6 +1641,19 @@ export const useStore = create<StoreState>()(
               completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
               assetIds:        union(local?.assetIds,        serverState.assetIds),
               outputIds:       union(local?.outputIds,       serverState.outputIds),
+              // Stored-content evidence survives hydration, reconciled against
+              // the outputs that actually survived. Dropping it entirely (the
+              // previous behaviour) re-uploaded every unchanged artifact on
+              // each reload; copying it blindly would resurrect a hash for an
+              // output another device deleted.
+              outputHashes: reconcileOutputHashes(
+                // NOT a spread-merge: a locally deleted key is not a tombstone,
+                // so an older server blob would resurrect evidence that a
+                // deletion or failed save had just invalidated.
+                mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                union(local?.outputIds, serverState.outputIds),
+                s.assets,
+              ),
               codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
               taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
               designCanvases: { ...(serverState.designCanvases ?? {}), ...(local?.designCanvases ?? {}) },

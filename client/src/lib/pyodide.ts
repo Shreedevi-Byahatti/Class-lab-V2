@@ -2,6 +2,7 @@
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
 import { parseValidatorRule } from "./validatorOps";
+import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 
 declare global {
   interface Window {
@@ -85,11 +86,18 @@ export type RunResult = {
   stdout: string;
   stderr: string;
   traceback?: string;
-  newFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
-  /** EVERY regular file in the FS after the run (inputs included). Graders must
-   *  use THIS, not newFiles: re-running an already-passed step re-feeds its own
-   *  outputs as inputs, which excludes them from newFiles and would falsely
-   *  fail files_exist / png_valid checks. Persistence still uses newFiles. */
+  /** Files THIS execution actually WROTE (captured from the filesystem's write
+   *  funnel), plus any file that did not exist when the run began. `contentHash`
+   *  is the hash of these exact bytes; the caller compares it against the hash it
+   *  recorded on the last successful upload to decide whether storing is needed.
+   *  See runOutputs.ts for why name-vs-input, then changed-since-staging, then
+   *  same-name-exists were each unsound. */
+  newFiles: { name: string; bytes: Uint8Array; mimeType: string; contentHash: string }[];
+  /** EVERY regular file in the FS after the run (inputs included). Grading a
+   *  step's declared prerequisites still needs this, because a step legitimately
+   *  reads files earlier steps produced. It must NOT be used on its own to
+   *  decide that the current attempt succeeded — see task 2 (semantic
+   *  validation), which is a separate slice. */
   allFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
 };
 
@@ -110,6 +118,14 @@ function mimeOf(name: string): string {
   return MIME_BY_EXT[ext] ?? "application/octet-stream";
 }
 
+/** Emscripten's FS.stat returns mtime as a Date (millisecond precision, measured
+ *  on Pyodide 0.26.4). Tolerate a plain number in case that ever changes. */
+function mtimeMsOf(stat: { mtime?: Date | number }): number {
+  const m = stat?.mtime;
+  if (m instanceof Date) return m.getTime();
+  return typeof m === "number" ? m : 0;
+}
+
 /**
  * Execute Python code in a fresh-ish Pyodide environment.
  * - `inputFiles`: written to /home/pyodide/ before execution.
@@ -127,19 +143,61 @@ export async function runPython(
   py.setStdout({ batched: (s: string) => (stdout += s + "\n") });
   py.setStderr({ batched: (s: string) => (stderr += s + "\n") });
 
-  // Snapshot existing files in /home/pyodide
-  const before = new Set<string>();
+  // Write inputs FIRST, then snapshot. The snapshot has to include the staged
+  // inputs at their staged mtime, otherwise every input looks freshly written.
+  for (const f of inputFiles) {
+    py.FS.writeFile(`/home/pyodide/${f.name}`, f.bytes);
+  }
+
+  // Snapshot every file in /home/pyodide with its mtime and a content hash.
+  // The interpreter is a session-wide singleton, so this directory also holds
+  // whatever earlier runs left behind; the snapshot is what stops those being
+  // re-emitted as if this run had produced them.
+  const snapshot: RunSnapshot = new Map();
   try {
     for (const name of py.FS.readdir("/home/pyodide")) {
-      if (name !== "." && name !== "..") before.add(name);
+      if (name === "." || name === "..") continue;
+      const path = `/home/pyodide/${name}`;
+      const st = py.FS.stat(path);
+      if (!st || (st.mode & 0o170000) !== 0o100000) continue; // regular files only
+      snapshot.set(name, await snapshotEntry(py.FS.readFile(path), mtimeMsOf(st)));
     }
   } catch {
     /* dir may not exist on cold start */
   }
 
-  // Write inputs
-  for (const f of inputFiles) {
-    py.FS.writeFile(`/home/pyodide/${f.name}`, f.bytes);
+  // One of the two signals classifyProduced unions: wrap the filesystem's write
+  // funnel for this execution. Measured on Pyodide 0.26.4 — it captures PIL
+  // saves and plain open().write(), registers nothing for reads, and sees
+  // byte-identical rewrites within one millisecond, which content comparison
+  // cannot. It is NOT a complete mutation record: truncation via
+  // open(f,'w').close() and os.replace() both bypass it, which is why the
+  // content signal is always evaluated too and not merely a fallback.
+  // FS.trackingDelegate does not exist in this build.
+  const writtenPaths = new Set<string>();
+  let restoreWrite: (() => void) | null = null;
+  try {
+    const fs = py.FS;
+    if (typeof fs.write === "function") {
+      const origWrite = fs.write.bind(fs);
+      fs.write = (stream: { path?: string }, ...rest: unknown[]) => {
+        // Delegate FIRST and record only once it returns. A write that throws
+        // (e.g. to a read-only fd) must not be counted as a successful
+        // mutation -- recording before delegating reported an unchanged file
+        // as this run's output.
+        const result = (origWrite as (...a: unknown[]) => unknown)(stream, ...rest);
+        try {
+          const p = stream?.path;
+          if (typeof p === "string" && p.startsWith("/home/pyodide/")) {
+            writtenPaths.add(p.slice("/home/pyodide/".length));
+          }
+        } catch { /* never let bookkeeping break a learner's run */ }
+        return result;
+      };
+      restoreWrite = () => { fs.write = origWrite; };
+    }
+  } catch {
+    restoreWrite = null;
   }
 
   let ok = true;
@@ -193,6 +251,11 @@ export async function runPython(
     // Revoke the object URL we minted for the worker, one leaks per Run otherwise.
     if (interruptWorkerUrl) URL.revokeObjectURL(interruptWorkerUrl);
     if (interruptBuffer) interruptBuffer[0] = 0; // disarm for the next Run
+    // Unwrap the write funnel. Restoring here rather than after collection is
+    // deliberate: collection only READS, and leaving the wrapper installed
+    // would stack a new closure on every Run and keep the previous run's Set
+    // alive. Runs on the timeout/error path too, which is why it is in finally.
+    restoreWrite?.();
   }
 
   // newFiles = program outputs (for persistence/console); allFiles = the whole
@@ -200,16 +263,23 @@ export async function runPython(
   const newFiles: RunResult["newFiles"] = [];
   const allFiles: RunResult["allFiles"] = [];
   try {
-    const after = py.FS.readdir("/home/pyodide");
-    for (const name of after) {
+    const post: PostRunFile[] = [];
+    for (const name of py.FS.readdir("/home/pyodide")) {
       if (name === "." || name === "..") continue;
       const path = `/home/pyodide/${name}`;
       const stat = py.FS.stat(path);
       if (!stat || (stat.mode & 0o170000) !== 0o100000) continue; // regular files only
       const bytes = py.FS.readFile(path);
       allFiles.push({ name, bytes, mimeType: mimeOf(name) });
-      if (inputFiles.some((f) => f.name === name)) continue; // don't re-emit inputs
-      newFiles.push({ name, bytes, mimeType: mimeOf(name) });
+      post.push({ name, bytes, mtimeMs: mtimeMsOf(stat) });
+    }
+    for (const p of await classifyProduced(snapshot, post, restoreWrite ? writtenPaths : null)) {
+      newFiles.push({
+        name: p.name,
+        bytes: p.bytes,
+        mimeType: mimeOf(p.name),
+        contentHash: p.contentHash,
+      });
     }
   } catch {
     /* ignore */
