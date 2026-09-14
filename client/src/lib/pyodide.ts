@@ -2,6 +2,7 @@
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
 import { parseValidatorRule } from "./validatorOps";
+import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 
 declare global {
   interface Window {
@@ -85,11 +86,17 @@ export type RunResult = {
   stdout: string;
   stderr: string;
   traceback?: string;
-  newFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
-  /** EVERY regular file in the FS after the run (inputs included). Graders must
-   *  use THIS, not newFiles: re-running an already-passed step re-feeds its own
-   *  outputs as inputs, which excludes them from newFiles and would falsely
-   *  fail files_exist / png_valid checks. Persistence still uses newFiles. */
+  /** Files THIS execution actually produced (new, changed, or rewritten with
+   *  identical bytes). `contentChanged` is false for a byte-identical rewrite:
+   *  still the current run's result and still shown to the learner, but not
+   *  worth storing a second time. See runOutputs.ts for why name-vs-input was
+   *  not a sound test. */
+  newFiles: { name: string; bytes: Uint8Array; mimeType: string; contentChanged: boolean }[];
+  /** EVERY regular file in the FS after the run (inputs included). Grading a
+   *  step's declared prerequisites still needs this, because a step legitimately
+   *  reads files earlier steps produced. It must NOT be used on its own to
+   *  decide that the current attempt succeeded — see task 2 (semantic
+   *  validation), which is a separate slice. */
   allFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
 };
 
@@ -110,6 +117,14 @@ function mimeOf(name: string): string {
   return MIME_BY_EXT[ext] ?? "application/octet-stream";
 }
 
+/** Emscripten's FS.stat returns mtime as a Date (millisecond precision, measured
+ *  on Pyodide 0.26.4). Tolerate a plain number in case that ever changes. */
+function mtimeMsOf(stat: { mtime?: Date | number }): number {
+  const m = stat?.mtime;
+  if (m instanceof Date) return m.getTime();
+  return typeof m === "number" ? m : 0;
+}
+
 /**
  * Execute Python code in a fresh-ish Pyodide environment.
  * - `inputFiles`: written to /home/pyodide/ before execution.
@@ -127,19 +142,27 @@ export async function runPython(
   py.setStdout({ batched: (s: string) => (stdout += s + "\n") });
   py.setStderr({ batched: (s: string) => (stderr += s + "\n") });
 
-  // Snapshot existing files in /home/pyodide
-  const before = new Set<string>();
+  // Write inputs FIRST, then snapshot. The snapshot has to include the staged
+  // inputs at their staged mtime, otherwise every input looks freshly written.
+  for (const f of inputFiles) {
+    py.FS.writeFile(`/home/pyodide/${f.name}`, f.bytes);
+  }
+
+  // Snapshot every file in /home/pyodide with its mtime and a content hash.
+  // The interpreter is a session-wide singleton, so this directory also holds
+  // whatever earlier runs left behind; the snapshot is what stops those being
+  // re-emitted as if this run had produced them.
+  const snapshot: RunSnapshot = new Map();
   try {
     for (const name of py.FS.readdir("/home/pyodide")) {
-      if (name !== "." && name !== "..") before.add(name);
+      if (name === "." || name === "..") continue;
+      const path = `/home/pyodide/${name}`;
+      const st = py.FS.stat(path);
+      if (!st || (st.mode & 0o170000) !== 0o100000) continue; // regular files only
+      snapshot.set(name, await snapshotEntry(py.FS.readFile(path), mtimeMsOf(st)));
     }
   } catch {
     /* dir may not exist on cold start */
-  }
-
-  // Write inputs
-  for (const f of inputFiles) {
-    py.FS.writeFile(`/home/pyodide/${f.name}`, f.bytes);
   }
 
   let ok = true;
@@ -200,16 +223,23 @@ export async function runPython(
   const newFiles: RunResult["newFiles"] = [];
   const allFiles: RunResult["allFiles"] = [];
   try {
-    const after = py.FS.readdir("/home/pyodide");
-    for (const name of after) {
+    const post: PostRunFile[] = [];
+    for (const name of py.FS.readdir("/home/pyodide")) {
       if (name === "." || name === "..") continue;
       const path = `/home/pyodide/${name}`;
       const stat = py.FS.stat(path);
       if (!stat || (stat.mode & 0o170000) !== 0o100000) continue; // regular files only
       const bytes = py.FS.readFile(path);
       allFiles.push({ name, bytes, mimeType: mimeOf(name) });
-      if (inputFiles.some((f) => f.name === name)) continue; // don't re-emit inputs
-      newFiles.push({ name, bytes, mimeType: mimeOf(name) });
+      post.push({ name, bytes, mtimeMs: mtimeMsOf(stat) });
+    }
+    for (const p of await classifyProduced(snapshot, post)) {
+      newFiles.push({
+        name: p.name,
+        bytes: p.bytes,
+        mimeType: mimeOf(p.name),
+        contentChanged: p.contentChanged,
+      });
     }
   } catch {
     /* ignore */

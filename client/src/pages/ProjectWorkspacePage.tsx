@@ -751,7 +751,11 @@ export function ProjectWorkspacePage() {
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
-        // Persist to Supabase Output folder
+        // Persist to Supabase Output folder. A byte-identical rewrite is still
+        // this run's result and is still shown above, but what is already
+        // stored IS those bytes, so re-uploading would only add a duplicate
+        // Output row for a learner who ran correct code twice.
+        if (!f.contentChanged) continue;
         try {
           const dataBase64 = uint8ToBase64(f.bytes);
           const r = await apiSaveOutput({
@@ -778,9 +782,14 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
-          // Grade against the WHOLE post-run FS: a re-run of a passed step
-          // re-feeds its own outputs as inputs, which drops them from newFiles
-          // and would falsely fail files_exist/png_valid.
+          // Grade against the WHOLE post-run FS because a step legitimately
+          // READS files earlier steps produced (assemble-page opens the four
+          // sealed panels it did not write), so files_exist/png_valid must see
+          // them. NOTE: this alone cannot establish that the CURRENT attempt
+          // succeeded -- a correct artifact left by an earlier attempt is also
+          // in here. Tying success to this run's own output is task 2
+          // (semantic validation), a separate slice; runPython now reports
+          // which files this execution produced (RunResult.newFiles).
           files: result.allFiles,
           code,
         });
