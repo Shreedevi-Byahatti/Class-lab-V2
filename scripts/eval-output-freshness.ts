@@ -21,6 +21,7 @@
 import {
   classifyProduced,
   hashBytes,
+  mergeStoredHashes,
   reconcileOutputHashes,
   shouldPersist,
   snapshotEntry,
@@ -329,12 +330,16 @@ async function main() {
     if (name && outputIds.length !== w.outputIds.length) delete hashes[name];
     return { outputIds, assets, hashes };
   };
-  const hydrate = (local: World, server: World): World => {
-    const outputIds = Array.from(new Set([...local.outputIds, ...server.outputIds]));
-    const assets = { ...server.assets, ...local.assets };
+  const hydrate = (local: World | null, server: World): World => {
+    const l = local ?? { outputIds: [], hashes: {}, assets: {} };
+    const outputIds = Array.from(new Set([...l.outputIds, ...server.outputIds]));
+    const assets = { ...server.assets, ...l.assets };
     return {
       outputIds, assets,
-      hashes: reconcileOutputHashes({ ...server.hashes, ...local.hashes }, outputIds, assets) ?? {},
+      hashes: reconcileOutputHashes(
+        mergeStoredHashes(l.hashes, server.hashes, local !== null),
+        outputIds, assets,
+      ) ?? {},
     };
   };
   const gate = (w: World, filename: string, producedHash: string) =>
@@ -360,6 +365,23 @@ async function main() {
     { id: "E6", what: "hydration drops evidence for an output another device deleted",
       run: () => gate(hydrate({ outputIds: [], hashes: {}, assets: {} },
                               { outputIds: [], hashes: { [F]: hA }, assets: {} }), F, hA), expect: true },
+    { id: "E8", what: "deletion invalidation then hydration: older server hash must NOT resurrect",
+      run: () => {
+        const afterDelete = removeAsset(saveOk(saveOk(EMPTY, "old", F, hA), "deleted", F, hB), "deleted");
+        const staleServer: World = { outputIds: ["old", "deleted"], hashes: { [F]: hB }, assets: { old: { filename: F }, deleted: { filename: F } } };
+        return gate(hydrate(afterDelete, staleServer), F, hB);
+      }, expect: true },
+    { id: "E9", what: "failed-save invalidation then hydration: older server hash must NOT resurrect",
+      run: () => {
+        const afterFail = saveFailed(saveOk(EMPTY, "o1", F, hA), F);
+        const staleServer: World = { outputIds: ["o1"], hashes: { [F]: hA }, assets: { o1: { filename: F } } };
+        return gate(hydrate(afterFail, staleServer), F, hA);
+      }, expect: true },
+    { id: "E10", what: "fresh device with NO local state still adopts server evidence (no duplicate storm)",
+      run: () => {
+        const server: World = { outputIds: ["o1"], hashes: { [F]: hA }, assets: { o1: { filename: F } } };
+        return gate(hydrate(null, server), F, hA);
+      }, expect: false },
     { id: "E7", what: "hydration keeps evidence it cannot yet evaluate (asset cache cold)",
       run: () => gate(hydrate({ outputIds: ["o1"], hashes: { [F]: hA }, assets: {} },
                               { outputIds: ["o1"], hashes: {}, assets: {} }), F, hA), expect: true },

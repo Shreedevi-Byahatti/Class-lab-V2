@@ -151,3 +151,31 @@ export function reconcileOutputHashes(
   }
   return Object.keys(out).length ? out : undefined;
 }
+
+/**
+ * Merge stored-content evidence across hydration.
+ *
+ * Deleting a key is not a tombstone. `{...server, ...local}` therefore lets an
+ * older server blob resurrect a hash that a local deletion or a failed save had
+ * just invalidated, and the gate then reads the resurrected value as proof and
+ * skips the save the invalidation existed to force.
+ *
+ * Absence of a local key cannot be told apart from deliberate invalidation, so
+ * it is treated as invalidation whenever this device HAS state for the project.
+ * Only a device with no local record at all — nothing that could have
+ * invalidated anything — adopts the server's map wholesale, which is what stops
+ * a fresh login re-uploading every artifact it loads.
+ *
+ * Cost of being wrong in the safe direction: a device that simply never saved a
+ * file re-saves it once. Cost of being wrong the other way is a learner's
+ * corrected work never reaching storage.
+ */
+export function mergeStoredHashes(
+  localHashes: Record<string, string> | undefined,
+  serverHashes: Record<string, string> | undefined,
+  hasLocalProject: boolean,
+): Record<string, string> | undefined {
+  const chosen = hasLocalProject ? localHashes : serverHashes;
+  if (!chosen || Object.keys(chosen).length === 0) return undefined;
+  return { ...chosen };
+}

@@ -5,7 +5,7 @@
 // one iPad never collide. Computed once at module load, /play/:token does
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
-import { reconcileOutputHashes } from "./lib/runOutputs";
+import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
 import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
@@ -1554,6 +1554,15 @@ export const useStore = create<StoreState>()(
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // `...serverState` above would take the server's map whole,
+                  // resurrecting evidence a local deletion or failed save had
+                  // invalidated. Absence of a local key is treated as
+                  // invalidation on any device that has state for this project.
+                  outputHashes: reconcileOutputHashes(
+                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                    union(local?.outputIds, serverState.outputIds),
+                    s.assets,
+                  ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1585,6 +1594,15 @@ export const useStore = create<StoreState>()(
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // `...serverState` above would take the server's map whole,
+                  // resurrecting evidence a local deletion or failed save had
+                  // invalidated. Absence of a local key is treated as
+                  // invalidation on any device that has state for this project.
+                  outputHashes: reconcileOutputHashes(
+                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                    union(local?.outputIds, serverState.outputIds),
+                    s.assets,
+                  ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1629,7 +1647,10 @@ export const useStore = create<StoreState>()(
               // each reload; copying it blindly would resurrect a hash for an
               // output another device deleted.
               outputHashes: reconcileOutputHashes(
-                { ...(serverState.outputHashes ?? {}), ...(local?.outputHashes ?? {}) },
+                // NOT a spread-merge: a locally deleted key is not a tombstone,
+                // so an older server blob would resurrect evidence that a
+                // deletion or failed save had just invalidated.
+                mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
                 union(local?.outputIds, serverState.outputIds),
                 s.assets,
               ),
