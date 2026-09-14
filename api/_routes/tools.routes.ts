@@ -286,23 +286,51 @@ router.post("/output", requireAuth, async (req, res) => {
       folder: "output",
       filename: body.filename,
     });
-    const stored = await uploadToStorage(storagePath, buffer, body.mimeType);
-    const { data: row, error } = await supabase
+    // Cache-Control 0 + a version marker, for the same reason the student route
+    // needs them: buildStoragePath is STABLE per (user, project, filename), so
+    // the upsert replaces the bytes while the public URL stays identical.
+    // Without both, a teacher who corrects their code keeps being served the
+    // PREVIOUS artifact from cache -- in the Files preview and, worse, as the
+    // input staged for the next program, so the correction silently does not
+    // take even though storage holds the new bytes.
+    const stored = await uploadToStorage(storagePath, buffer, body.mimeType, "0");
+    const publicUrl = `${stored.publicUrl}?v=${Date.now()}`;
+    // One artifact per (project, filename), matching the student contract: a
+    // corrected save REPLACES its row instead of adding a second entry for the
+    // same storage path. Two rows aliasing one object also left deletion and
+    // recovery ambiguous, and re-pointing the existing row is what refreshes a
+    // URL the browser has already cached.
+    const { data: existing } = await supabase
       .from("library_assets")
-      .insert({
-        user_id: req.userId,
-        filename: body.filename,
-        storage_path: stored.storagePath,
-        public_url: stored.publicUrl,
-        mime_type: body.mimeType,
-        kind: body.kind,
-        source: body.source,
-        source_project_id: body.projectId,
-        cost_cents: 0,
-        metadata: {},
-      })
-      .select()
-      .single();
+      .select("id")
+      .eq("user_id", req.userId)
+      .eq("source_project_id", body.projectId)
+      .eq("filename", body.filename)
+      .eq("source", body.source)
+      .limit(1);
+    const priorId = Array.isArray(existing) && existing.length ? existing[0].id : null;
+    const q = priorId
+      ? supabase.from("library_assets")
+          .update({
+            storage_path: stored.storagePath,
+            public_url: publicUrl,
+            mime_type: body.mimeType,
+            kind: body.kind,
+          })
+          .eq("id", priorId)
+      : supabase.from("library_assets").insert({
+          user_id: req.userId,
+          filename: body.filename,
+          storage_path: stored.storagePath,
+          public_url: publicUrl,
+          mime_type: body.mimeType,
+          kind: body.kind,
+          source: body.source,
+          source_project_id: body.projectId,
+          cost_cents: 0,
+          metadata: {},
+        });
+    const { data: row, error } = await q.select().single();
     if (error) throw new Error(error.message);
     res.json({ asset: row });
   } catch (e: any) {
