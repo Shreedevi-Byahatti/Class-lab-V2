@@ -349,6 +349,33 @@ async function main() {
       `rows=${ad.rows.length}, stored=${ad.objects.get(key)?.toString()}`);
   }
 
+  // S5 the EXISTING-row path: object write succeeds, metadata UPDATE fails,
+  //    identical retry repairs the record and the stored bytes are the retry's.
+  //    S2/S3 covered a fresh INSERT; a same-name row already present takes the
+  //    update branch, which is the one a corrected teacher save actually uses.
+  {
+    const ad = makeAdapter([], new Map());
+    let srv = await mountRoute(TOOLS, ad, "/api/tools");
+    await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(A_BYTES)) });
+    srv.close();
+    const rowIdBefore = ad.rows[0]?.id;
+    ad.faults.metadataWrite = true;                        // object will write; UPDATE will fail
+    srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const failed = await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(B_BYTES)) });
+    srv.close();
+    const key = [...ad.objects.keys()].find((k) => k.endsWith("page.png"));
+    const objAfterFail = ad.objects.get(key)?.toString();
+    const rowUrlAfterFail = ad.rows[0]?.public_url;
+    ad.faults.metadataWrite = false;
+    srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const retry = await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(B_BYTES)) });
+    srv.close();
+    check("S5", "existing row: object written, UPDATE fails → API error; row unchanged; identical retry repairs, one row, bytes B",
+      failed.status >= 400 && objAfterFail === "VERSION-B" && ad.rows.length === 1 && ad.rows[0].id === rowIdBefore
+        && retry.status === 200 && ad.rows.length === 1 && ad.objects.get(key).toString() === "VERSION-B" && ad.rows[0].public_url !== rowUrlAfterFail,
+      `fail HTTP ${failed.status}, objectAfterFail=${objAfterFail}, retry HTTP ${retry.status}, rows=${ad.rows.length}, sameRowId=${ad.rows[0]?.id === rowIdBefore}, urlRefreshed=${ad.rows[0]?.public_url !== rowUrlAfterFail}`);
+  }
+
   const failed = results.filter((r) => !r.ok);
   console.log(`\n  ${results.length - failed.length}/${results.length} passed\n`);
   if (failed.length) { console.error("HANDLER-FAULT CHECKS FAILED"); process.exit(1); }

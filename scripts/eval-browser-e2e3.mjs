@@ -7,281 +7,308 @@
  *   CHROMIUM=<chrome> HEADED=1 node scripts/eval-browser-e2e3.mjs
  *   CHROMIUM=<chrome> SMOKE=1  node scripts/eval-browser-e2e3.mjs   # reach staging, detect sign-in, exit
  *
- * Authentication is a RUN-TIME prerequisite, not part of this script: it
- * detects the normal sign-in screen and, when HEADED=1, pauses for interactive
- * sign-in by the operator. It never types credentials and never writes a
- * session to disk. STATE=<file> may supply an operator-created Playwright
- * storageState read-only.
+ * Authentication is a RUN-TIME prerequisite: the script detects the normal
+ * sign-in screen and, under HEADED=1, pauses for interactive sign-in. It never
+ * types credentials and never persists a session. STATE=<file> may supply an
+ * operator-created Playwright storageState, read-only.
  *
- * Controls (all via page.route, with barriers -- no guessed sleeps):
- *   gate(pattern)        hold matching responses until released
- *   fail(pattern, 500)   answer before the request reaches the server
- *   lose(pattern)        let the server COMMIT (route.fetch) then drop the reply
- * Native confirm() dialogs are captured by a handler installed BEFORE any
- * delete click; only the fixture file's confirmation is accepted.
- *
- * Emits one ledger: per case, the candidate bundle, control exercised,
- * observed HTTP/UI/storage outcome and post-reload readback, with state
- * "deployed live pass" | "fail" | "built/unrun (<why>)".
+ * Discipline (each was a review finding against the first draft):
+ *  - every case allocates a UNIQUE name from a run nonce and keeps the SAME
+ *    program, name and bytes across failure and retry -- recovery of THAT
+ *    identity is what is under test;
+ *  - every verdict comes from lib/e2e3-predicates.mjs, where the review's
+ *    counterexamples are shown to be rejected (eval-e2e3-predicates.mjs);
+ *  - controls are awaited on install, required to have intercepted, and
+ *    released in `finally`, so a fault cannot leak into the next case;
+ *  - runPython requires a per-run marker in the output and FAILS on timeout,
+ *    so stale accumulated console text can never satisfy a result;
+ *  - the alias to delete is chosen from OBSERVABLE UI metadata (the rendered
+ *    image's natural size), not DOM order, and UI removal is asserted BEFORE
+ *    any reload could hide broken client reconciliation.
  */
 import { chromium } from "playwright";
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { artifactMatches, pngInfo, delVerdict, rerunVerdict, lostVerdict, rejectVerdict, e2Verdict, e2FailureVerdict, resetVerdict } from "./lib/e2e3-predicates.mjs";
 
 const APP = process.env.APP || "https://class-lab-staging.vercel.app";
 const PROJECT = "hero-comic-studio";
 const FIXTURE = "alias_fixture.png";
-const SMOKE = !!process.env.SMOKE;
-const HEADED = !!process.env.HEADED;
-const RESET_OK = !!process.env.RESET_OK;          // reset WIPES the project; opt in
-const EXEC = process.env.CHROMIUM || undefined;
+const SMOKE = !!process.env.SMOKE, HEADED = !!process.env.HEADED, RESET_OK = !!process.env.RESET_OK;
+const NONCE = randomBytes(3).toString("hex");
+const uname = (c) => `${c}_${NONCE}.png`;                 // unique per case, per run
 
-const ledger = [];
-const row = (id, criterion, state, control, observed = {}) => {
-  ledger.push({ id, criterion, state, control, observed });
-  console.log(`  ${id.padEnd(9)} ${state.padEnd(38)} ${criterion}`);
+const CASES = {
+  E2a: "project state first: Run disabled until library arrives; exact known-file readback after release",
+  E2b: "library first: Run disabled until project state settles",
+  E2c: "library failure: visible explanation, Run becomes usable",
+  E3del: "delete one ALIAS (chosen by rendered size): set gone immediately from UI, listing and object; control state as expected",
+  E3rerun: "observed deletion of a unique artifact, then IDENTICAL rerun re-saves it; single row; decoded + Python reopen after reload",
+  E3reject: "save rejected before forwarding; IDENTICAL retry of the same name saves once with correct bytes",
+  E3lost: "server commits, reply dropped; IDENTICAL retry converges to one correct row",
+  E3reset: "save, reset in-app WITHOUT navigation, IDENTICAL rerun, reload: one correct row",
 };
-const unrun = (id, criterion, why) => row(id, criterion, `built/unrun (${why})`, "-", {});
+const ledger = [];
+const record = (id, state, control, observed = {}) => { ledger.push({ id, criterion: CASES[id] ?? id, state, control, observed }); console.log(`  ${id.padEnd(8)} ${state.padEnd(40)} ${CASES[id] ?? id}`); };
+const unrun = (id, why, control = "-") => record(id, `built/unrun (${why})`, control);
 
-const browser = await chromium.launch({ executablePath: EXEC, headless: !HEADED });
-const ctx = await browser.newContext(process.env.STATE && existsSync(process.env.STATE)
-  ? { storageState: process.env.STATE } : {});
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, headless: !HEADED });
+const ctx = await browser.newContext(process.env.STATE && existsSync(process.env.STATE) ? { storageState: process.env.STATE } : {});
 const page = await ctx.newPage();
 
-// ── dialogs: installed before anything can click delete ─────────────────────
+// ── dialogs: installed before anything can click delete; fixture + this run's names only
 const dialogs = [];
 page.on("dialog", async (d) => {
-  const accept = new RegExp(`Delete ${FIXTURE.replace(".", "\\.")}\\?`).test(d.message());
-  dialogs.push({ type: d.type(), message: d.message(), accepted: accept });
-  if (accept) await d.accept(); else await d.dismiss();
+  const ok = new RegExp(`Delete (${FIXTURE.replace(".", "\\.")}|\\w+_${NONCE}\\.png)\\?`).test(d.message());
+  dialogs.push({ type: d.type(), message: d.message(), accepted: ok });
+  if (ok) await d.accept(); else await d.dismiss();
 });
 
-// ── controls ─────────────────────────────────────────────────────────────────
-function gate(pattern) {
+// ── controls: awaited on install, tracked, released in finally ───────────────
+const live = new Set();
+async function gate(pattern) {
   let release; const held = new Promise((r) => (release = r)); let hits = 0;
   const h = async (route) => { hits++; await held; await route.continue(); };
-  page.route(pattern, h);
-  return { hits: () => hits, release: async () => { release(); await page.unroute(pattern, h); } };
+  await page.route(pattern, h);
+  const c = { hits: () => hits, release: async () => { release(); await page.unroute(pattern, h).catch(() => {}); live.delete(c); } };
+  live.add(c); return c;
 }
-function fail(pattern, status = 500) {
+async function fail(pattern, status = 500) {
   let hits = 0;
   const h = (route) => { hits++; route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ error: "injected" }) }); };
-  page.route(pattern, h);
-  return { hits: () => hits, off: () => page.unroute(pattern, h) };
+  await page.route(pattern, h);
+  const c = { hits: () => hits, release: async () => { await page.unroute(pattern, h).catch(() => {}); live.delete(c); } };
+  live.add(c); return c;
 }
-function lose(pattern) {
+async function lose(pattern) {
   let hits = 0, serverStatus = null;
   const h = async (route) => { hits++; const r = await route.fetch(); serverStatus = r.status(); await route.abort("failed"); };
-  page.route(pattern, h);
-  return { hits: () => hits, serverStatus: () => serverStatus, off: () => page.unroute(pattern, h) };
+  await page.route(pattern, h);
+  const c = { hits: () => hits, serverStatus: () => serverStatus, release: async () => { await page.unroute(pattern, h).catch(() => {}); live.delete(c); } };
+  live.add(c); return c;
 }
+const releaseAll = async () => { for (const c of [...live]) await c.release(); };
 
 // ── page helpers ─────────────────────────────────────────────────────────────
 const runBtn = () => page.locator("button").filter({ hasText: /^(Run|Restoring…|Running…)$/ }).first();
-async function runState() {
-  const b = runBtn(); if (!(await b.count())) return null;
-  return { label: (await b.textContent())?.trim(), disabled: await b.isDisabled() };
-}
+async function runState() { const b = runBtn(); if (!(await b.count())) return null; return { label: (await b.textContent())?.trim(), disabled: await b.isDisabled() }; }
 async function openCodeStep() {
-  const gooo = page.getByRole("button", { name: /Let's gooo/ });
-  if (await gooo.count()) await gooo.first().click().catch(() => {});
-  const s4 = page.locator('[aria-label^="Step 4:"]').first();
-  if (await s4.count()) await s4.click().catch(() => {});
-  const f = page.locator("button").filter({ hasText: /first-code\.py/ }).first();
-  if (await f.count()) await f.click().catch(() => {});
+  const g = page.getByRole("button", { name: /Let's gooo/ }); if (await g.count()) await g.first().click().catch(() => {});
+  const s4 = page.locator('[aria-label^="Step 4:"]').first(); if (await s4.count()) await s4.click().catch(() => {});
+  const f = page.locator("button").filter({ hasText: /first-code\.py/ }).first(); if (await f.count()) await f.click().catch(() => {});
   await page.locator(".cm-content").first().waitFor({ timeout: 15000 });
 }
-async function runPython(code) {
+/** Runs code and returns ONLY the output line carrying this run's marker.
+ *  Throws (explicit fail) if the run does not complete. */
+async function runPython(code, caseId) {
+  const mark = `MK-${NONCE}-${caseId}-${Date.now() % 1e5}`;
   await openCodeStep();
   await page.locator(".cm-content").first().click();
   await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
-  await page.evaluate((c) => document.execCommand("insertText", false, c), code);
-  const before = (await page.locator("body").innerText()).length;
+  await page.evaluate((c) => document.execCommand("insertText", false, c), `${code}\nprint('${mark}', END)\n`.replace("END", "'END'"));
+  const st = await runState(); if (!st || st.disabled) throw new Error(`Run not available (${JSON.stringify(st)})`);
   await runBtn().click();
-  await page.waitForFunction((n) => document.body.innerText.length > n && /✓ Task|Not done yet|Error|Traceback|Still restoring|could not be loaded/.test(document.body.innerText.slice(n)), before, { timeout: 45000 }).catch(() => {});
-  return (await page.locator("body").innerText()).split("OUTPUT").pop() ?? "";
+  await page.waitForFunction((m) => document.body.innerText.includes(m) || /Traceback|Error:/.test(document.body.innerText.split("▶️ Running…").pop() ?? ""), mark, { timeout: 45000 });
+  const text = await page.locator("body").innerText();
+  const line = text.split("\n").find((l) => l.includes(mark));
+  if (!line) throw new Error(`run did not complete: ${(text.split("▶️ Running…").pop() ?? "").slice(0, 200)}`);
+  return line.replace(mark, "").replace("END", "").trim();          // e.g. "READ (12, 6) (255, 0, 255)"
 }
-/** Reload and capture the library listing the app itself requests. */
 async function reloadAndList() {
   const p = page.waitForResponse((r) => r.url().includes("/api/library") && r.request().method() === "GET", { timeout: 30000 }).catch(() => null);
   await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" });
-  const r = await p;
-  const assets = r ? ((await r.json()).assets ?? []) : null;
-  return assets;
+  const r = await p; return r ? ((await r.json()).assets ?? []) : null;
 }
-const bytesOf = async (url) => page.evaluate(async (u) => { const r = await fetch(u, { cache: "no-store" }); const b = new Uint8Array(await r.arrayBuffer()); return { len: b.length, ok: r.ok }; }, url);
-
-const CASES = {
-  E2a: "project state first: Run disabled until library assets arrive; then reads correct file",
-  E2b: "library first: Run disabled until project state settles",
-  E2c: "library failure: visible explanation, Run becomes usable (not permanently pending)",
-  E3del: "delete one alias: whole alias set gone from UI+listing, object absent, control intact",
-  E3rerun: "identical rerun after deletion re-saves; reload resolves it; single row",
-  E3reject: "save rejected before forwarding: no stored evidence; retry succeeds; reload uses it",
-  E3lost: "response lost after commit: retry converges to one row, correct bytes",
-  E3reset: "reset the disposable project; identical rerun persists and survives reload",
-};
-
-// ── boot: reach the app, detect sign-in ─────────────────────────────────────
-await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" });
-const html = await page.content();
-const bundle = (html.match(/\/assets\/index-[A-Za-z0-9._-]+\.js/) || ["?"])[0];
-console.log(`\nbrowser E2/E3 — ${APP}  bundle ${bundle}\n`);
-
-const signInVisible = async () =>
-  (await page.getByText("Sign in with your teacher account.").count()) > 0 ||
-  (await page.locator('input[type="password"]').count()) > 0;
-
-if (await signInVisible()) {
-  row("AUTH", "teacher sign-in screen detected", SMOKE ? "built/unrun (no teacher session in this environment)" : "waiting for interactive sign-in", "detect", { bundle });
-  if (SMOKE) {
-    for (const [id, c] of Object.entries(CASES)) unrun(id, c, "no teacher session in this environment");
-    await finish();
-  }
-  if (!HEADED) { console.error("\n✗ sign-in required: re-run with HEADED=1 and sign in when the window opens (this script never types credentials)\n"); await finish(2); }
-  console.log("\n  → sign in in the open window. Waiting up to 10 minutes; nothing is typed for you.\n");
-  const t0 = Date.now();
-  while (await signInVisible()) { if (Date.now() - t0 > 600000) { console.error("✗ sign-in not completed"); await finish(2); } await page.waitForTimeout(2000); }
-  await page.waitForTimeout(3000);
+const fetchBytes = async (url) => Buffer.from(await page.evaluate(async (u) => { const r = await fetch(u, { cache: "no-store" }); return Array.from(new Uint8Array(await r.arrayBuffer())); }, url));
+const rowsNamed = (assets, name) => (assets ?? []).filter((a) => a.filename === name);
+/** Save a known artifact through the real Run path and return its expected identity. */
+async function saveKnown(caseId, name, w, h, rgb) {
+  const code = `from PIL import Image\nImage.new('RGB',(${w},${h}),(${rgb.join(",")})).save('${name}')`;
+  await runPython(code, caseId);
+  const rows = rowsNamed(await reloadAndList(), name);
+  const blob = rows[0] ? await fetchBytes(rows[0].public_url) : Buffer.alloc(0);
+  return { code, rows, expected: { width: w, height: h, sha256: pngInfo(blob).ok ? pngInfo(blob).sha256 : undefined }, blob };
 }
-
-// ── cases ────────────────────────────────────────────────────────────────────
-
+const readbackCode = (name) => `from PIL import Image\nim=Image.open('${name}')\nprint('READ', im.size, im.getpixel((0,0)))`;
+const expectRead = (w, h, [r, g, b]) => `READ (${w}, ${h}) (${r}, ${g}, ${b})`;
 
 async function finish(code = 0) {
+  await releaseAll();
+  const cases = ledger.filter((l) => l.id in CASES);
+  const n = (s) => cases.filter((l) => l.state.startsWith(s)).length;
   console.log("\n  dialogs captured:", JSON.stringify(dialogs));
-  console.log("\nLEDGER_JSON " + JSON.stringify({ app: APP, bundle, ledger, dialogs }));
-  const fails = ledger.filter((l) => l.state === "fail").length;
-  console.log(`\n  ${ledger.filter((l) => l.state === "deployed live pass").length} live pass · ${fails} fail · ${ledger.filter((l) => l.state.startsWith("built/unrun")).length} built/unrun\n`);
-  await browser.close();
-  // Awaited by every caller, so nothing below a finish() call ever runs.
-  process.exit(code || (fails ? 1 : 0));
+  console.log("\nLEDGER_JSON " + JSON.stringify({ app: APP, bundle, nonce: NONCE, ledger, dialogs }));
+  console.log(`\n  cases: ${n("deployed live pass")} live pass · ${n("fail")} fail · ${n("built/unrun")} built/unrun   (AUTH is a precondition row, not a case)\n`);
+  await browser.close(); process.exit(code || (n("fail") ? 1 : 0));
 }
 
-// fixture discovery from the listing the app itself makes
-const listing0 = await reloadAndList();
-const fx = (assets) => {
-  const rows = (assets ?? []).filter((a) => a.filename === FIXTURE);
-  const byPath = {}; for (const a of rows) (byPath[(a.public_url || "").split("?")[0]] ??= []).push(a);
-  const groups = Object.values(byPath);
-  return { rows, aliases: groups.find((g) => g.length > 1) ?? [], control: groups.find((g) => g.length === 1)?.[0] ?? null };
-};
-const f0 = fx(listing0);
+// ── boot ─────────────────────────────────────────────────────────────────────
+await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" });
+const bundle = ((await page.content()).match(/\/assets\/index-[A-Za-z0-9._-]+\.js/) || ["?"])[0];
+console.log(`\nbrowser E2/E3 — ${APP}  bundle ${bundle}  run ${NONCE}\n`);
+const signInVisible = async () => (await page.getByText("Sign in with your teacher account.").count()) > 0 || (await page.locator('input[type="password"]').count()) > 0;
+if (await signInVisible()) {
+  record("AUTH", SMOKE ? "built/unrun (no teacher session in this environment)" : "waiting for interactive sign-in", "detect sign-in screen", { bundle });
+  if (SMOKE) { for (const id of Object.keys(CASES)) unrun(id, "no teacher session in this environment"); await finish(); }
+  if (!HEADED) { console.error("\n✗ sign-in required: re-run with HEADED=1 and sign in when the window opens (nothing is typed for you)\n"); await finish(2); }
+  console.log("\n  → sign in in the open window (10-minute cap; nothing is typed for you)\n");
+  const t0 = Date.now(); while (await signInVisible()) { if (Date.now() - t0 > 600000) { console.error("✗ sign-in not completed"); await finish(2); } await page.waitForTimeout(2000); }
+  await page.waitForTimeout(3000);
+} else record("AUTH", "session present", "detect sign-in screen", { bundle });
 
-// E2a — project first, library held
+// ── E2a: project first, library held; exact known-file readback ─────────────
 try {
-  const g = gate("**/api/library**");
-  const stateP = page.waitForResponse((r) => r.url().includes(`/api/state/${PROJECT}`), { timeout: 30000 });
+  const known = await saveKnown("E2a", uname("e2a"), 12, 6, [255, 0, 255]);
+  const g = await gate("**/api/library**");
+  const stateDone = page.waitForResponse((r) => r.url().includes(`/api/state/${PROJECT}`), { timeout: 30000 }).then(() => true).catch(() => false);
   await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" });
-  await stateP; await openCodeStep().catch(() => {});
-  const whileHeld = await runState();
+  const otherCompleted = await stateDone; await openCodeStep().catch(() => {});
+  const whileHeld = await runState(); const heldHits = g.hits();
   await g.release();
-  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Run" && !b.disabled), null, { timeout: 30000 });
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Run" && !b.disabled), null, { timeout: 30000 }).catch(() => {});
   const after = await runState();
-  const target = f0.control ?? f0.aliases[0];
-  const out = target ? await runPython(`from PIL import Image\nim=Image.open('${FIXTURE}')\nprint('E2a READ', im.size)\n`) : "";
-  const ok = whileHeld && whileHeld.disabled && whileHeld.label === "Restoring…" && after && !after.disabled && (!target || /E2a READ \(\d+, \d+\)/.test(out));
-  row("E2a", CASES.E2a, ok ? "deployed live pass" : "fail", `gate ${g.hits()}× /api/library`, { whileHeld, after, readback: (out.match(/E2a READ[^\n]*/) || [""])[0] });
-} catch (e) { row("E2a", CASES.E2a, "fail", "gate /api/library", { error: String(e).slice(0, 160) }); }
+  const readback = await runPython(readbackCode(uname("e2a")), "E2a").catch((e) => `ERR ${e.message.slice(0, 80)}`);
+  const v = e2Verdict({ heldHits, otherCompleted, whileHeld, after, readback, expectedReadback: expectRead(12, 6, [255, 0, 255]) });
+  record("E2a", v.ok ? "deployed live pass" : "fail", `gate /api/library (${heldHits} held) while /api/state completed`, { whileHeld, after, readback, why: v.why, savedRows: known.rows.length });
+} catch (e) { record("E2a", "fail", "gate /api/library", { error: String(e).slice(0, 200) }); } finally { await releaseAll(); }
 
-// E2b — library first, project state held
+// ── E2b: library first, project state held ──────────────────────────────────
 try {
-  const g = gate(`**/api/state/${PROJECT}`);
-  const libP = page.waitForResponse((r) => r.url().includes("/api/library") && r.request().method() === "GET", { timeout: 30000 });
+  const g = await gate(`**/api/state/${PROJECT}`);
+  const libDone = page.waitForResponse((r) => r.url().includes("/api/library") && r.request().method() === "GET", { timeout: 30000 }).then(() => true).catch(() => false);
   await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" });
-  await libP; await openCodeStep().catch(() => {});
-  const whileHeld = await runState();
+  const otherCompleted = await libDone; await openCodeStep().catch(() => {});
+  const whileHeld = await runState(); const heldHits = g.hits();
   await g.release();
-  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Run" && !b.disabled), null, { timeout: 30000 });
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Run" && !b.disabled), null, { timeout: 30000 }).catch(() => {});
   const after = await runState();
-  const ok = whileHeld && whileHeld.disabled && after && !after.disabled;
-  row("E2b", CASES.E2b, ok ? "deployed live pass" : "fail", `gate ${g.hits()}× /api/state`, { whileHeld, after });
-} catch (e) { row("E2b", CASES.E2b, "fail", "gate /api/state", { error: String(e).slice(0, 160) }); }
+  const v = e2Verdict({ heldHits, otherCompleted, whileHeld, after });
+  record("E2b", v.ok ? "deployed live pass" : "fail", `gate /api/state (${heldHits} held) while /api/library completed`, { whileHeld, after, why: v.why });
+} catch (e) { record("E2b", "fail", "gate /api/state", { error: String(e).slice(0, 200) }); } finally { await releaseAll(); }
 
-// E2c — library failure
+// ── E2c: library failure ─────────────────────────────────────────────────────
 try {
-  const f = fail("**/api/library**", 500);
-  await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" });
-  await openCodeStep().catch(() => {});
-  const note = await page.getByText(/could not be loaded/).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
-  const usable = await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Run" && !b.disabled), null, { timeout: 20000 }).then(() => true).catch(() => false);
-  await f.off();
-  row("E2c", CASES.E2c, note && usable ? "deployed live pass" : "fail", `fail ${f.hits()}× /api/library → 500`, { visibleNote: note, runUsable: usable });
-} catch (e) { row("E2c", CASES.E2c, "fail", "fail /api/library", { error: String(e).slice(0, 160) }); }
+  const f = await fail("**/api/library**", 500);
+  await page.goto(`${APP}/projects/${PROJECT}`, { waitUntil: "domcontentloaded" }); await openCodeStep().catch(() => {});
+  const visibleNote = await page.getByText(/could not be loaded/).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+  const runUsable = await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Run" && !b.disabled), null, { timeout: 20000 }).then(() => true).catch(() => false);
+  const hits = f.hits(); await f.release();
+  const v = e2FailureVerdict({ interceptedHits: hits, visibleNote, runUsable });
+  record("E2c", v.ok ? "deployed live pass" : "fail", `fail /api/library → 500 (${hits} intercepted)`, { visibleNote, runUsable, why: v.why });
+} catch (e) { record("E2c", "fail", "fail /api/library", { error: String(e).slice(0, 200) }); } finally { await releaseAll(); }
 
-// E3del — delete an alias through the real Files panel
-if (f0.aliases.length < 2) unrun("E3del", CASES.E3del, `fixture has ${f0.aliases.length} alias rows; run staging-alias-fixture.mjs --create`);
-else try {
-  let listing = await reloadAndList(); let cur = fx(listing); let outcome = null;
-  for (let attempt = 0; attempt < 3 && !outcome; attempt++) {
-    const before = new Set(cur.rows.map((a) => a.id));
-    const btn = page.locator(`[aria-label="Delete ${FIXTURE}"]`).first();
-    if (!(await btn.count())) { outcome = { error: "no delete control rendered for the fixture" }; break; }
-    const del = page.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/api/library/"), { timeout: 20000 });
-    await btn.click({ force: true });
-    const dr = await del; const body = await dr.json().catch(() => ({}));
-    listing = await reloadAndList(); const next = fx(listing);
-    const removed = [...before].filter((id) => !new Set(next.rows.map((a) => a.id)).has(id));
-    const aliasIds = cur.aliases.map((a) => a.id);
-    if (aliasIds.length && aliasIds.every((id) => removed.includes(id))) {
-      const obj = await bytesOf(cur.aliases[0].public_url.split("?")[0]);
-      const ctl = cur.control ? await bytesOf(cur.control.public_url) : { ok: true };
-      outcome = { pass: !obj.ok && ctl.ok && !!next.control, http: dr.status(), deletedIds: body.deletedIds, removed, sharedObjectAbsent: !obj.ok, controlIntact: ctl.ok && !!next.control };
-    } else if (cur.control && removed.length === 1 && removed[0] === cur.control.id) {
-      row("E3del·c", "deleting the same-name CONTROL touched only itself (aliases intact)", aliasIds.every((id) => next.rows.some((a) => a.id === id)) ? "deployed live pass" : "fail", "click Delete (control row first in DOM)", { removed });
-      cur = next;
-    } else { outcome = { pass: false, http: dr.status(), removed, deletedIds: body.deletedIds }; }
+// ── E3del: choose an ALIAS by its rendered size, delete, assert immediately ──
+try {
+  const listing = await reloadAndList(); const fixtureRows = rowsNamed(listing, FIXTURE);
+  const byPath = {}; for (const a of fixtureRows) (byPath[(a.public_url || "").split("?")[0]] ??= []).push(a);
+  const aliasGroup = Object.values(byPath).find((g) => g.length > 1) ?? []; const control = Object.values(byPath).find((g) => g.length === 1)?.[0] ?? null;
+  if (aliasGroup.length < 2) { unrun("E3del", `fixture has ${aliasGroup.length} alias rows; run fixture:alias --create`); }
+  else {
+    const aliasDims = pngInfo(await fetchBytes(aliasGroup[0].public_url)); // observable identity of the alias object
+    // classify each rendered row by the natural size of the image it shows
+    const delBtns = page.locator(`[aria-label="Delete ${FIXTURE}"]`); const n = await delBtns.count();
+    let targetIdx = -1;
+    for (let i = 0; i < n && targetIdx < 0; i++) {
+      const rowEl = delBtns.nth(i).locator("xpath=ancestor::*[self::li or self::div][1]");
+      let dims = await rowEl.locator("img").first().evaluate((im) => ({ w: im.naturalWidth, h: im.naturalHeight })).catch(() => null);
+      if (!dims || !dims.w) {                               // no thumbnail: open the preview to read it
+        await rowEl.click().catch(() => {});
+        dims = await page.locator('[role="dialog"] img, .lightbox img, img[src*="alias_fixture"]').last().evaluate((im) => ({ w: im.naturalWidth, h: im.naturalHeight })).catch(() => null);
+        await page.keyboard.press("Escape").catch(() => {});
+      }
+      if (dims && dims.w === aliasDims.width && dims.h === aliasDims.height) targetIdx = i;
+    }
+    if (targetIdx < 0) { unrun("E3del", "could not identify an alias row from rendered image size", "classify rows by natural image size"); }
+    else {
+      const before = await delBtns.count(); const dialogsBefore = dialogs.length;
+      const delP = page.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/api/library/"), { timeout: 20000 });
+      await delBtns.nth(targetIdx).click({ force: true });
+      const dr = await delP; const body = await dr.json().catch(() => ({}));
+      await page.waitForTimeout(500);
+      const after = await page.locator(`[aria-label="Delete ${FIXTURE}"]`).count();     // BEFORE any reload
+      const next = rowsNamed(await reloadAndList(), FIXTURE);
+      const sharedObj = await fetchBytes(aliasGroup[0].public_url.split("?")[0]).then((b) => b.length > 0).catch(() => false);
+      const ctlObj = control ? await fetchBytes(control.public_url).then((b) => b.length > 0).catch(() => false) : false;
+      const v = delVerdict({ dialogAccepted: dialogs.slice(dialogsBefore).some((d) => d.accepted), http: dr.status(), aliasIds: aliasGroup.map((a) => a.id), deletedIds: body.deletedIds, removedFromListing: fixtureRows.map((a) => a.id).filter((id) => !next.some((r) => r.id === id)), uiDeleteButtonsBefore: before, uiDeleteButtonsAfter: after, sharedObjectPresent: sharedObj, controlId: control?.id, controlDeletedEarlier: false, controlObjectPresent: ctlObj, nextRows: next });
+      record("E3del", v.ok ? "deployed live pass" : "fail", `click Delete on row #${targetIdx} (rendered ${aliasDims.width}×${aliasDims.height}) + native confirm`, { http: dr.status(), deletedIds: body.deletedIds, uiBefore: before, uiAfter: after, why: v.why });
+    }
   }
-  row("E3del", CASES.E3del, outcome?.pass ? "deployed live pass" : "fail", "click Delete + native confirm accepted", outcome ?? {});
-} catch (e) { row("E3del", CASES.E3del, "fail", "click Delete", { error: String(e).slice(0, 160) }); }
+} catch (e) { record("E3del", "fail", "click Delete", { error: String(e).slice(0, 200) }); }
 
-// E3rerun — identical rerun after deletion re-saves
+// ── E3rerun: observed deletion of a UNIQUE artifact, then identical rerun ────
 try {
-  const code = `from PIL import Image\nImage.new('RGB',(12,6),(255,0,255)).save('${FIXTURE}')\nprint('E3 RERUN saved')\n`;
-  await runPython(code);
-  const l1 = fx(await reloadAndList()); const one = l1.rows.filter((a) => a.id.length);
-  await runPython(code);                                   // identical again
-  const l2 = fx(await reloadAndList());
-  const b = l2.rows[0] ? await bytesOf(l2.rows[0].public_url) : { ok: false, len: 0 };
-  const ok = l1.rows.length >= 1 && l2.rows.length === l1.rows.length && b.ok && b.len > 0;
-  row("E3rerun", CASES.E3rerun, ok ? "deployed live pass" : "fail", "runPython ×2 identical + reload", { rowsAfterFirst: l1.rows.length, rowsAfterSecond: l2.rows.length, bytes: b.len });
-  void one;
-} catch (e) { row("E3rerun", CASES.E3rerun, "fail", "runPython", { error: String(e).slice(0, 160) }); }
+  const name = uname("rerun"), w = 12, h = 6, rgb = [255, 0, 255];
+  const k = await saveKnown("E3rerun", name, w, h, rgb);
+  let deletionEstablished = false;
+  if (k.rows.length === 1) {
+    const btn = page.locator(`[aria-label="Delete ${name}"]`).first();
+    if (await btn.count()) {
+      const delP = page.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/api/library/"), { timeout: 20000 });
+      await btn.click({ force: true }); const dr = await delP;
+      deletionEstablished = dr.status() === 200 && rowsNamed(await reloadAndList(), name).length === 0;
+    }
+  }
+  await runPython(k.code, "E3rerun");                               // IDENTICAL program, name, bytes
+  const rows = rowsNamed(await reloadAndList(), name);
+  const blob = rows[0] ? await fetchBytes(rows[0].public_url) : Buffer.alloc(0);
+  const pythonReadback = await runPython(readbackCode(name), "E3rerun").catch((e) => `ERR ${e.message.slice(0, 60)}`);
+  const v = rerunVerdict({ deletionEstablished, name, rowsForName: rows.length, blob, expected: k.expected, pythonReadback, expectedReadback: expectRead(w, h, rgb) });
+  record("E3rerun", v.unrun ? "built/unrun (prerequisite deletion not established)" : v.ok ? "deployed live pass" : "fail", "save → observed UI delete → identical rerun → reload", { deletionEstablished, rows: rows.length, pythonReadback, why: v.why });
+} catch (e) { record("E3rerun", "fail", "save/delete/rerun", { error: String(e).slice(0, 200) }); }
 
-// E3reject — save rejected before forwarding
+// ── E3reject: rejected before forwarding, IDENTICAL retry of the same name ──
 try {
-  const f = fail("**/api/tools/output", 500);
-  const out1 = await runPython(`from PIL import Image\nImage.new('RGB',(9,9),'red').save('rej_${Date.now() % 1e6}.png')\nprint('REJ run')\n`);
-  const hits = f.hits(); await f.off();
-  const before = (await reloadAndList() ?? []).filter((a) => /^rej_/.test(a.filename)).length;
-  const out2 = await runPython(`from PIL import Image\nImage.new('RGB',(9,9),'red').save('rej_retry.png')\nprint('REJ retry')\n`);
-  const after = (await reloadAndList() ?? []).filter((a) => a.filename === "rej_retry.png");
-  row("E3reject", CASES.E3reject, hits > 0 && before === 0 && after.length === 1 ? "deployed live pass" : "fail", `fail ${hits}× POST /api/tools/output → 500, then unroute`, { rejectedRowsPersisted: before, retryRows: after.length });
-  void out1; void out2;
-} catch (e) { row("E3reject", CASES.E3reject, "fail", "fail POST /output", { error: String(e).slice(0, 160) }); }
+  const name = uname("reject"), w = 9, h = 9, rgb = [255, 0, 0];
+  const code = `from PIL import Image\nImage.new('RGB',(${w},${h}),(${rgb.join(",")})).save('${name}')`;
+  const f = await fail("**/api/tools/output", 500);
+  await runPython(code, "E3reject").catch(() => {});
+  const hits = f.hits(); await f.release();
+  const rowsAfterRejection = rowsNamed(await reloadAndList(), name).length;
+  await runPython(code, "E3reject");                                  // SAME program, SAME name
+  const rows = rowsNamed(await reloadAndList(), name);
+  const blob = rows[0] ? await fetchBytes(rows[0].public_url) : Buffer.alloc(0);
+  const v = rejectVerdict({ interceptedHits: hits, rowsAfterRejection, rowsAfterRetry: rows.length, blob, expected: { width: w, height: h } });
+  record("E3reject", v.ok ? "deployed live pass" : "fail", `fail POST /api/tools/output → 500 (${hits} intercepted), then identical retry`, { rowsAfterRejection, rowsAfterRetry: rows.length, why: v.why });
+} catch (e) { record("E3reject", "fail", "fail POST /output", { error: String(e).slice(0, 200) }); } finally { await releaseAll(); }
 
-// E3lost — server commits, page never sees the reply
+// ── E3lost: server commits, reply dropped, IDENTICAL retry ──────────────────
 try {
-  const l = lose("**/api/tools/output");
-  await runPython(`from PIL import Image\nImage.new('RGB',(7,7),'blue').save('lost.png')\nprint('LOST first')\n`);
-  const serverStatus = l.serverStatus(); await l.off();
-  await runPython(`from PIL import Image\nImage.new('RGB',(7,7),'blue').save('lost.png')\nprint('LOST retry')\n`);
-  const rows = (await reloadAndList() ?? []).filter((a) => a.filename === "lost.png");
-  const b = rows[0] ? await bytesOf(rows[0].public_url) : { ok: false, len: 0 };
-  row("E3lost", CASES.E3lost, serverStatus === 200 && rows.length === 1 && b.ok ? "deployed live pass" : "fail", `lose ${l.hits()}× (server ${serverStatus}, reply dropped), then retry`, { serverStatus, rowsAfterRetry: rows.length, bytes: b.len });
-} catch (e) { row("E3lost", CASES.E3lost, "fail", "lose POST /output", { error: String(e).slice(0, 160) }); }
+  const name = uname("lost"), w = 7, h = 7, rgb = [0, 0, 255];
+  const code = `from PIL import Image\nImage.new('RGB',(${w},${h}),(${rgb.join(",")})).save('${name}')`;
+  const l = await lose("**/api/tools/output");
+  await runPython(code, "E3lost").catch(() => {});
+  const hits = l.hits(), serverStatus = l.serverStatus(); await l.release();
+  await runPython(code, "E3lost");                                    // SAME program, SAME name
+  const rows = rowsNamed(await reloadAndList(), name);
+  const blob = rows[0] ? await fetchBytes(rows[0].public_url) : Buffer.alloc(0);
+  const v = lostVerdict({ interceptedHits: hits, serverStatus, rowsForName: rows.length, blob, expected: { width: w, height: h } });
+  record("E3lost", v.ok ? "deployed live pass" : "fail", `route.fetch then abort (server ${serverStatus}, ${hits} intercepted), then identical retry`, { serverStatus, rows: rows.length, why: v.why });
+} catch (e) { record("E3lost", "fail", "lose POST /output", { error: String(e).slice(0, 200) }); } finally { await releaseAll(); }
 
-// E3reset — opt-in: it wipes the project
-if (!RESET_OK) unrun("E3reset", CASES.E3reset, "RESET_OK=1 not set; reset wipes the disposable project");
+// ── E3reset: save, reset IN-APP without navigation, identical rerun ─────────
+if (!RESET_OK) unrun("E3reset", "RESET_OK=1 not set; reset wipes the disposable project");
 else try {
+  const name = uname("reset"), w = 5, h = 5, rgb = [0, 128, 0];
+  const k = await saveKnown("E3reset", name, w, h, rgb); const savedBeforeReset = k.rows.length === 1;
+  const urlBefore = page.url();
   await page.locator("header button, nav button").filter({ hasText: /#\w+/ }).first().click();
   await page.getByRole("button", { name: /Settings/ }).first().click();
   await page.getByRole("button", { name: /Reset…/ }).first().click();
-  await page.locator('input').last().fill("RESET");
+  await page.locator('[role="dialog"] input, input').last().fill("RESET");
   await page.getByRole("button", { name: /Yes, wipe everything/ }).click();
-  await page.waitForTimeout(2000);
-  await runPython(`from PIL import Image\nImage.new('RGB',(5,5),'green').save('after_reset.png')\nprint('RESET rerun')\n`);
-  const rows = (await reloadAndList() ?? []).filter((a) => a.filename === "after_reset.png");
-  row("E3reset", CASES.E3reset, rows.length === 1 ? "deployed live pass" : "fail", "Settings → Reset… → RESET → wipe, then runPython + reload", { rowsAfterReload: rows.length });
-} catch (e) { row("E3reset", CASES.E3reset, "fail", "reset flow", { error: String(e).slice(0, 160) }); }
+  await page.waitForTimeout(1500);
+  // Observed IN-APP, before any reload: the URL did not change (no navigation,
+  // so the interpreter singleton kept the file) and the Output folder no longer
+  // renders the artifact's row. The first draft evaluated `null` into an empty
+  // list here and was therefore always true -- a false pass.
+  const outputRowsAfterWipe = await page.locator(`[aria-label="Delete ${name}"]`).count();
+  const resetObservedWithoutNavigation = page.url() === urlBefore && outputRowsAfterWipe === 0;
+  await runPython(k.code, "E3reset");                                 // interpreter singleton kept the file; IDENTICAL rerun
+  const rows = rowsNamed(await reloadAndList(), name);
+  const blob = rows[0] ? await fetchBytes(rows[0].public_url) : Buffer.alloc(0);
+  const pythonReadback = await runPython(readbackCode(name), "E3reset").catch((e) => `ERR ${e.message.slice(0, 60)}`);
+  const v = resetVerdict({ savedBeforeReset, resetObservedWithoutNavigation, rowsAfterReload: rows.length, blob, expected: k.expected, pythonReadback, expectedReadback: expectRead(w, h, rgb) });
+  record("E3reset", v.ok ? "deployed live pass" : "fail", "save → Settings/Reset…/RESET/wipe (no navigation) → identical rerun → reload", { savedBeforeReset, rows: rows.length, pythonReadback, why: v.why });
+} catch (e) { record("E3reset", "fail", "reset flow", { error: String(e).slice(0, 200) }); }
 
 await finish();
