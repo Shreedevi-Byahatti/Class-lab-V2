@@ -99,7 +99,18 @@ math already lives in one place).
   rate is hidden until named, the fee answer is "The y-intercept", the compare
   verdict names 1 and 3, the round-2 coach line names Ana, the build win
   verifies 4(12) + 2 = 50), with a screenshot of every phase.
+- `node scripts/linear-workspace-playthrough.mjs` (new): plays the WHOLE lesson,
+  all 11 steps, in the real workspace page (`/projects/linear-plans-g8`):
+  onboarding, every slide, every question, both hands-on panels, every board
+  to its win inside the Line Lab tab, and the rail advancing each time, through
+  to "Finish". Zero non-API page errors.
 - Every changed slide was paged through in `preview-g8.html` and screenshotted.
+- Multi-agent QA before the PR: an adversarial coverage audit of all 50 review
+  entries against the shipped strings, an adversarial diff review, a
+  mathematics and register audit, and a regression sweep of other lessons
+  (typecheck, validate, teacher-key, eval, blip art/game/first-train checks, a
+  Module 7 lesson playthrough, runtime smoke of two other lessons and the
+  concept drawers). Every confirmed finding was fixed and is in this branch.
 
 ## Production compatibility (students already in the lesson)
 
