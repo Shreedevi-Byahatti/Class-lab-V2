@@ -1,0 +1,145 @@
+/**
+ * Pure reducers over one lesson's DoodleLedger. Each returns
+ *   { ok: true, ledger, id? }  or  { ok: false, reason }
+ * and never throws, never mutates. The store wraps them (doodleApply); the
+ * headless tests drive them directly. Refusals are FACTS the UI must show
+ * ("the tray is full, take one out first"), never silent drops.
+ */
+import {
+  CAPS, type ArtifactEvent, type DatasetReason, type DoodleCard, type DoodleLedger,
+  type EvidenceCard, type Judgment, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
+} from "./types";
+
+export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
+
+function next(l: DoodleLedger, prefix: string): { ledger: DoodleLedger; id: string } {
+  const seq = l.seq + 1;
+  return { ledger: { ...l, seq }, id: `${l.lessonId}:${prefix}${seq}` };
+}
+
+export type NewCard = Omit<DoodleCard, "id" | "lessonId" | "createdAt"> & { createdAt?: number };
+
+export function addCard(l: DoodleLedger, card: NewCard, now = Date.now()): Result<{ id: string }> {
+  if (card.source === "prepared" && !card.pack) return { ok: false, reason: "prepared_needs_pack" };
+  if (card.source !== "prepared" && !card.b64 && !card.ephemeral) return { ok: false, reason: "card_needs_bytes" };
+  const isGuest = card.source === "teacher-guest" || card.source === "family-guest";
+  if (isGuest && card.b64) {
+    const kept = l.cards.filter((c) => (c.source === "teacher-guest" || c.source === "family-guest") && c.b64).length;
+    if (kept >= CAPS.guestCardsPerLesson) return { ok: false, reason: "guest_cards_full" };
+  }
+  let cards = l.cards;
+  if (!isGuest && card.drawnAs !== "train") {
+    const nonTrain = cards.filter((c) => c.drawnAs !== "train" && c.source === "child");
+    if (nonTrain.length >= CAPS.testCardsPerLesson) {
+      // evict only an untouched practice card; anything judged or cited stays
+      const cited = new Set(l.trials.map((t) => t.cardId));
+      const victim = nonTrain.find((c) => c.drawnAs === "practice" && !cited.has(c.id));
+      if (!victim) return { ok: false, reason: "test_cards_full" };
+      cards = cards.filter((c) => c.id !== victim.id);
+    }
+  }
+  const { ledger, id } = next({ ...l, cards }, "c");
+  const full: DoodleCard = { ...card, id, lessonId: l.lessonId, createdAt: card.createdAt ?? now };
+  return { ok: true, ledger: { ...ledger, cards: [...ledger.cards, full] }, id };
+}
+
+export type MintDataset = {
+  cardIds: string[];
+  labels: Record<string, string>;
+  classOrder: string[];
+  reason: DatasetReason;
+  basedOn: string | null;
+};
+
+/** Freeze a training set. Same cards + same labels + same order as the latest
+ *  version → returns the EXISTING id (a deterministic engine on the same data
+ *  is the same model; "Teach" twice must not pretend otherwise). */
+export function mintDataset(l: DoodleLedger, d: MintDataset, now = Date.now()): Result<{ id: string; reused: boolean }> {
+  if (d.cardIds.length === 0) return { ok: false, reason: "empty_dataset" };
+  if (d.cardIds.length > CAPS.trainingCards) return { ok: false, reason: "training_full" };
+  if (new Set(d.cardIds).size !== d.cardIds.length) return { ok: false, reason: "duplicate_card" };
+  for (const c of d.cardIds) {
+    const label = d.labels[c];
+    if (!label) return { ok: false, reason: `unlabelled:${c}` };
+    if (!d.classOrder.includes(label)) return { ok: false, reason: `label_not_in_classes:${c}` };
+  }
+  const last = l.datasetVersions[l.datasetVersions.length - 1];
+  if (last && sameSet(last.cardIds, d.cardIds) && sameLabels(last.labels, d.labels, d.cardIds) && sameList(last.classOrder, d.classOrder)) {
+    return { ok: true, ledger: l, id: last.id, reused: true };
+  }
+  const { ledger, id } = next(l, "d");
+  const labels: Record<string, string> = {};
+  for (const c of d.cardIds) labels[c] = d.labels[c];
+  return {
+    ok: true, id, reused: false,
+    ledger: { ...ledger, datasetVersions: [...ledger.datasetVersions, { id, lessonId: l.lessonId, createdAt: now, cardIds: [...d.cardIds], labels, basedOn: d.basedOn, reason: d.reason, classOrder: [...d.classOrder] }] },
+  };
+}
+
+export function mintModel(l: DoodleLedger, m: { datasetId: string; k: number; classOrder: string[]; source: ModelVersion["source"] }, now = Date.now()): Result<{ id: string; reused: boolean }> {
+  const last = l.modelVersions[l.modelVersions.length - 1];
+  if (last && last.datasetId === m.datasetId && last.k === m.k && sameList(last.classOrder, m.classOrder)) {
+    return { ok: true, ledger: l, id: last.id, reused: true };
+  }
+  const { ledger, id } = next(l, "m");
+  return {
+    ok: true, id, reused: false,
+    ledger: { ...ledger, modelVersions: [...ledger.modelVersions, { id, lessonId: l.lessonId, createdAt: now, datasetId: m.datasetId, k: m.k, classOrder: [...m.classOrder], source: m.source }] },
+  };
+}
+
+export type NewTrial = {
+  modelId: string;
+  cardId: string | null;
+  inputHash?: string;
+  returned: string | null;
+  judgment: Judgment;
+  corrected?: string | null;
+  role: TrialRole;
+  guestSessionId?: string;
+  taskId?: string;
+};
+
+export function recordTrial(l: DoodleLedger, t: NewTrial, now = Date.now()): Result<{ id: string }> {
+  if (t.judgment === "no-result" && t.returned !== null) return { ok: false, reason: "no_result_with_label" };
+  if (t.judgment !== "no-result" && t.returned === null) return { ok: false, reason: "label_missing" };
+  if (t.judgment === "not-what-i-drew" && !t.corrected) return { ok: false, reason: "correction_missing" };
+  let trials = l.trials;
+  if (trials.length >= CAPS.trialsPerLesson) {
+    const idx = trials.findIndex((x) => x.role === "practice");
+    if (idx < 0) return { ok: false, reason: "trials_full" };
+    trials = trials.filter((_, i) => i !== idx);
+  }
+  const { ledger, id } = next({ ...l, trials }, "t");
+  const full: Trial = { ...t, id, lessonId: l.lessonId, at: now };
+  return { ok: true, ledger: { ...ledger, trials: [...ledger.trials, full] }, id };
+}
+
+export function addEvidence(l: DoodleLedger, e: Omit<EvidenceCard, "id" | "lessonId" | "at">, moduleEvidenceCount: number, now = Date.now()): Result<{ id: string }> {
+  if (moduleEvidenceCount >= CAPS.evidencePerModule) return { ok: false, reason: "evidence_full" };
+  if (e.kind === "mismatch" && e.trialIds.length === 0) return { ok: false, reason: "mismatch_needs_trial" };
+  if ((e.noticed?.length ?? 0) > CAPS.textMax || (e.nextTry?.length ?? 0) > CAPS.textMax) return { ok: false, reason: "text_too_long" };
+  const { ledger, id } = next(l, "e");
+  return { ok: true, ledger: { ...ledger, evidence: [...ledger.evidence, { ...e, id, lessonId: l.lessonId, at: now }] }, id };
+}
+
+export function setPlan(l: DoodleLedger, plan: Omit<WorldPlan, "at">, now = Date.now()): Result {
+  if (plan.a.world === plan.b.world) return { ok: false, reason: "worlds_must_differ" };
+  if (plan.a.classId === plan.b.classId) return { ok: false, reason: "classes_must_differ" };
+  return { ok: true, ledger: { ...l, plan: { ...plan, at: now } } };
+}
+
+export function noteProgram(l: DoodleLedger, p: { taskId: string; stack: "a" | "b"; checked?: boolean }, now = Date.now()): Result<{ id: string }> {
+  const { ledger, id } = next(l, "p");
+  return { ok: true, ledger: { ...ledger, programs: [...ledger.programs, { id, lessonId: l.lessonId, taskId: p.taskId, at: now, stack: p.stack, ...(p.checked ? { checkedAt: now } : {}) }] }, id };
+}
+
+export function artifactEvent(l: DoodleLedger, ev: Omit<Extract<ArtifactEvent, { kind: "state" }>, "at"> | Omit<Extract<ArtifactEvent, { kind: "alias" }>, "at"> | Omit<Extract<ArtifactEvent, { kind: "select" }>, "at">, now = Date.now()): Result {
+  if (ev.kind === "alias" && !/^[A-Za-z0-9 ]{1,16}$/.test(ev.alias)) return { ok: false, reason: "alias_invalid" };
+  return { ok: true, ledger: { ...l, artifactEvents: [...l.artifactEvents, { ...ev, at: now } as ArtifactEvent] } };
+}
+
+/* ── helpers ────────────────────────────────────────────────────────────── */
+function sameList(a: string[], b: string[]) { return a.length === b.length && a.every((x, i) => x === b[i]); }
+function sameSet(a: string[], b: string[]) { if (a.length !== b.length) return false; const s = new Set(a); return b.every((x) => s.has(x)); }
+function sameLabels(a: Record<string, string>, b: Record<string, string>, ids: string[]) { return ids.every((c) => a[c] === b[c]); }
