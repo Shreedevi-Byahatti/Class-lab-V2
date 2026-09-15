@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "@/store";
+import { useStore, type PendingGeneration } from "@/store";
+import { runImageGeneration } from "@/lib/imageGeneration";
 import { apiDeleteAsset, apiRenameAsset, apiPlayDeleteOutput, LibraryAsset } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { Lightbox } from "@/components/shared/Lightbox";
@@ -33,6 +34,7 @@ export function FilesSections({
   const removeAsset = useStore((s) => s.removeAsset);
   const putAsset = useStore((s) => s.putAsset);
   const deleteCodeFile = useStore((s) => s.deleteCodeFile);
+  const finishGeneration = useStore((s) => s.finishGeneration);
 
   const [preview, setPreview] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -54,6 +56,12 @@ export function FilesSections({
   async function handleDelete(asset: LibraryAsset) {
     if (!confirm(`Delete ${asset.filename}? This can't be undone.`)) return;
     try {
+      // The lesson's bundled sample art is a local row only (no server object).
+      if (asset.id.startsWith("seed-")) {
+        removeAsset(asset.id);
+        setPreview(null);
+        return;
+      }
       if (isOwnOutput(asset)) {
         await apiPlayDeleteOutput(projectId, asset.filename);
         forgetOutputHash(projectId, asset.filename);
@@ -116,7 +124,14 @@ export function FilesSections({
           </button>
         }
       >
-        {pendingForProject.map((g) => <PendingRow key={g.id} pending={g} />)}
+        {pendingForProject.map((g) => (
+          <PendingRow
+            key={g.id}
+            pending={g}
+            onDismiss={() => finishGeneration(g.id)}
+            onRetry={g.request ? () => void runImageGeneration(g.request!, { retryOf: g.id }) : undefined}
+          />
+        ))}
         {inputs.map((a) => (
           <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
         ))}
@@ -357,8 +372,9 @@ function Section({
   );
 }
 
-/** A row for an in-flight generation, shimmer dot + filename + tiny label. */
-function PendingRow({ pending }: { pending: { filename: string; error?: string } }) {
+/** A row for an in-flight generation, shimmer dot + filename + tiny label. A
+ *  FAILED row stays (no self-erase) and offers retry / dismiss right here. */
+function PendingRow({ pending, onDismiss, onRetry }: { pending: PendingGeneration; onDismiss: () => void; onRetry?: () => void }) {
   const failed = !!pending.error;
   return (
     <div
@@ -387,15 +403,36 @@ function PendingRow({ pending }: { pending: { filename: string; error?: string }
         )}
       </span>
       <span className="flex-1 min-w-0 truncate text-[13px] font-medium">{pending.filename}</span>
-      <span
-        className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
-        style={{
-          backgroundColor: failed ? "rgba(243,139,168,0.18)" : "rgba(203,166,247,0.18)",
-          color: failed ? "var(--ctp-red)" : "var(--ctp-mauve)",
-        }}
-      >
-        {failed ? "failed" : "gen…"}
-      </span>
+      {failed && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded"
+          style={{ backgroundColor: "rgba(166,227,161,0.22)", color: "var(--ctp-green)" }}
+          title="Ask for the same picture again"
+        >
+          retry
+        </button>
+      )}
+      {failed ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+          style={{ backgroundColor: "rgba(243,139,168,0.18)", color: "var(--ctp-red)" }}
+          title={`Failed: ${pending.error}. Dismiss.`}
+          aria-label={`Dismiss failed ${pending.filename}`}
+        >
+          failed ✕
+        </button>
+      ) : (
+        <span
+          className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+          style={{ backgroundColor: "rgba(203,166,247,0.18)", color: "var(--ctp-mauve)" }}
+        >
+          gen…
+        </span>
+      )}
     </div>
   );
 }

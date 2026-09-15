@@ -134,7 +134,7 @@ export function apiGenerateImage(args: {
       aspectRatio: args.aspectRatio,
       imageUrls: args.imageUrls,
       transparent: args.transparent,
-    });
+    }, { timeoutMs: PLAY_IMAGE_TIMEOUT_MS });
   }
   // `assets` carries every row a regeneration reconciled on the teacher path.
   return request<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/tools/image", args);
@@ -544,11 +544,18 @@ export type PlayProgress = {
  *  play.routes.ts), and nothing on this side ever gave up. 30s is far above a
  *  normal call — /hello answers in ~2s, AI generation has its own longer path. */
 const PLAY_TIMEOUT_MS = 30_000;
+/** Image generation is the one student call that legitimately runs long: the
+ *  server polls fal for up to ~120s and then downloads the result. Under the
+ *  30s ceiling the client declared failure (and the child saw a retry) while
+ *  the server finished, stored the picture and charged for it -- a late result
+ *  nobody owned. This bound sits above the server's own, so the client only
+ *  gives up after the server has. */
+export const PLAY_IMAGE_TIMEOUT_MS = 150_000;
 
-async function playRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function playRequest<T>(method: string, path: string, body?: unknown, opts: { timeoutMs?: number } = {}): Promise<T> {
   const token = getStudentToken();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), PLAY_TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? PLAY_TIMEOUT_MS);
   let r: Response;
   try {
     r = await fetch(path, {

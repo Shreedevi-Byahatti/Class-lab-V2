@@ -996,7 +996,12 @@ function TheoryBody({
                 <span>{passed ? "Nice, you've got it" : "Quick check — test yourself"}</span>
               </div>
               <div style={{ height: 360 }}>
+                {/* Keyed per step: QuestionPanel seeds its picked/revealed state
+                 *  from `saved` ONCE, at mount. Without the key this reader,
+                 *  which is reused across steps, carried step N's pick into
+                 *  step N+1's question, so quick checks arrived pre-answered. */}
                 <QuestionPanel
+                  key={`${projectId}::${taskId}`}
                   beat={{
                     caption: theory.check.question,
                     options: theory.check.options,

@@ -1868,6 +1868,18 @@ const Task = z
          *  PRE-SELECT as the remix source (image-to-image), e.g. "hero.png" so
          *  the strip is drawn from the student's own hero — likeness locked. */
         sourceAsset: z.string().optional(),
+        /** Image CTAs: the rail's "check the AI's work" card. Presence makes the
+         *  step's completion the LEARNER's decision (keep / make it again / use
+         *  the sample) instead of "a file by that name exists". `grid` overlays
+         *  a 2x2 grid so a panel count can be checked by eye. */
+        artCheck: z
+          .object({
+            title: z.string().optional(),
+            grid: z.enum(["2x2"]).optional(),
+            checks: z.array(z.string().min(1)).min(1).max(5),
+          })
+          .strict()
+          .optional(),
         /** action:"character-sheet" — the fields to capture into the Character
          *  Sheet (persisted per-project, reused into prompts + starter code). */
         fields: z

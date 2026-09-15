@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
 import { Wizard, WizardStep } from "../shared/Wizard";
-import { apiAiPrompt, apiGenerateImage, apiUploadAsset, LibraryAsset } from "@/lib/api";
+import { apiAiPrompt, apiUploadAsset, LibraryAsset } from "@/lib/api";
 import { CREDIT_COST, imageOpFor } from "@/lib/credits";
+import { runImageGeneration } from "@/lib/imageGeneration";
 import { useStore } from "@/store";
 
 /**
  * Top-level entry: picks the guided wizard (default) or the raw legacy modal
  * based on profile.useLegacyGenerate (toggleable in Settings).
  */
-export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string; forcedFilename?: string; seedIdea?: string; seedSourceUrls?: string[] }) {
+export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string; forcedFilename?: string; seedIdea?: string; seedSourceUrls?: string[]; seedPrompt?: string; seedAspect?: string }) {
   const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
-  // seedIdea / seedSourceUrls (Character-Sheet prompt + remix source) only feed
-  // the new wizard; the legacy modal keeps its original props unchanged.
-  const { seedIdea: _seed, seedSourceUrls: _src, ...legacyProps } = props;
+  // seedIdea / seedSourceUrls / seedPrompt (Character-Sheet prompt, remix
+  // source, the learner's previous words) only feed the new wizard; the legacy
+  // modal keeps its original props unchanged.
+  const { seedIdea: _seed, seedSourceUrls: _src, seedPrompt: _sp, seedAspect: _sa, ...legacyProps } = props;
   return useLegacy ? <LegacyGenerateImageModal {...legacyProps} /> : <ImageWizard {...props} />;
 }
 
@@ -53,15 +55,8 @@ function LegacyGenerateImageModal({
   const assets = useStore((s) => s.assets);
   const project = useStore((s) => s.projects[projectId]);
   const putAsset = useStore((s) => s.putAsset);
-  const putAssets = useStore((s) => s.putAssets);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
-  const bumpCost = useStore((s) => s.bumpCost);
-  const startGeneration = useStore((s) => s.startGeneration);
-  const failGeneration = useStore((s) => s.failGeneration);
-  const finishGeneration = useStore((s) => s.finishGeneration);
   const canAfford = useStore((s) => s.canAfford);
-  const spendCredits = useStore((s) => s.spendCredits);
-  const refundCredits = useStore((s) => s.refundCredits);
 
   const op = imageOpFor(model);
   const opCost = CREDIT_COST[op];
@@ -100,42 +95,24 @@ function LegacyGenerateImageModal({
       setErr("Write a prompt first (or click ✨ to expand a short idea).");
       return;
     }
-    if (!spendCredits(op)) {
+    if (!canAfford(op)) {
       setErr(`Not enough credits, this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
       return;
     }
     setBusy(true);
     setErr(null);
-    // Optimistic placeholder so the Assets folder shows a shimmer right away.
-    const tempId = startGeneration({ projectId, filename, kind: "image" });
-    // Close the modal immediately, the placeholder + final asset both
-    // surface in the left Assets folder so the student watches it happen.
+    // Close the modal immediately: the placeholder, the final asset and any
+    // failure all surface in the Assets folder / rail (imageGeneration.ts), so
+    // the student watches it happen there and a failure waits for them.
     onClose();
-    try {
-      const r = await apiGenerateImage({
-        prompt: prompt.trim(),
-        model,
-        imageUrls: sourceUrls.length > 0 ? sourceUrls : undefined,
-        aspectRatio: aspect,
-        projectId,
-        filename,
-      });
-      // Every reconciled row, not only the returned one: a regeneration on the
-      // teacher path REPLACES same-name rows, and any alias already cached would
-      // otherwise keep its previous URL and show the old picture.
-      if (r.assets?.length) putAssets(r.assets); else putAsset(r.asset);
-      addAssetToProject(projectId, r.asset.id);
-      bumpCost(projectId, r.costCents);
-      finishGeneration(tempId);
-    } catch (e: any) {
-      refundCredits(op, "Image gen failed");
-      failGeneration(tempId, e?.message ?? "Generation failed");
-      // After a few seconds, also remove the failed placeholder so it
-      // doesn't sit forever, student can retry from the modal.
-      setTimeout(() => finishGeneration(tempId), 6000);
-    } finally {
-      setBusy(false);
-    }
+    void runImageGeneration({
+      projectId,
+      filename,
+      prompt: prompt.trim(),
+      model,
+      imageUrls: sourceUrls.length > 0 ? sourceUrls : undefined,
+      aspectRatio: aspect,
+    });
   }
 
   return (
@@ -659,6 +636,8 @@ function ImageWizard({
   forcedFilename,
   seedIdea,
   seedSourceUrls,
+  seedPrompt,
+  seedAspect,
 }: {
   projectId: string;
   onClose: () => void;
@@ -670,11 +649,15 @@ function ImageWizard({
   /** Remix sources pre-selected by the lesson (cta.sourceAsset), e.g. the
    *  student's hero.png so the strip keeps their likeness. Deselectable. */
   seedSourceUrls?: string[];
+  /** The learner's PREVIOUS full prompt for this file (make it again / retry
+   *  after a failure), so their own words come back instead of the template. */
+  seedPrompt?: string;
+  seedAspect?: string;
 }) {
   const [shortDesc, setShortDesc] = useState(seedIdea ?? "");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(seedPrompt ?? "");
   const [style, setStyle] = useState<typeof STYLES[number]>("comic-book");
-  const [aspect, setAspect] = useState("1:1");
+  const [aspect, setAspect] = useState(seedAspect ?? "1:1");
   const [sourceUrls, setSourceUrls] = useState<string[]>(seedSourceUrls ?? []);
   const [filename, setFilename] = useState(() => forcedFilename ?? `image-${shortStamp()}.png`);
   const [filenameTouched, setFilenameTouched] = useState(!!forcedFilename);
@@ -689,14 +672,8 @@ function ImageWizard({
   const assets = useStore((s) => s.assets);
   const project = useStore((s) => s.projects[projectId]);
   const putAsset = useStore((s) => s.putAsset);
-  const putAssets = useStore((s) => s.putAssets);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
-  const bumpCost = useStore((s) => s.bumpCost);
-  const startGeneration = useStore((s) => s.startGeneration);
-  const failGeneration = useStore((s) => s.failGeneration);
-  const finishGeneration = useStore((s) => s.finishGeneration);
-  const spendCredits = useStore((s) => s.spendCredits);
-  const refundCredits = useStore((s) => s.refundCredits);
+  const canAfford = useStore((s) => s.canAfford);
 
   const op = imageOpFor(model);
   const opCost = CREDIT_COST[op];
@@ -737,37 +714,24 @@ function ImageWizard({
       setErr("Tell us what to draw first.");
       return;
     }
-    if (!spendCredits(op)) {
+    if (!canAfford(op)) {
       setErr(`Not enough credits, this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
       return;
     }
     setBusy(true);
     setErr(null);
-    const tempId = startGeneration({ projectId, filename, kind: "image" });
+    // Close now; the placeholder, the picture and any failure live in the
+    // Assets folder / rail (imageGeneration.ts), where a failure waits for the
+    // learner instead of erasing itself.
     onClose();
-    try {
-      const r = await apiGenerateImage({
-        prompt: finalPrompt,
-        model,
-        imageUrls: sourceUrls.length > 0 ? sourceUrls : undefined,
-        aspectRatio: aspect,
-        projectId,
-        filename,
-      });
-      // Every reconciled row, not only the returned one: a regeneration on the
-      // teacher path REPLACES same-name rows, and any alias already cached would
-      // otherwise keep its previous URL and show the old picture.
-      if (r.assets?.length) putAssets(r.assets); else putAsset(r.asset);
-      addAssetToProject(projectId, r.asset.id);
-      bumpCost(projectId, r.costCents);
-      finishGeneration(tempId);
-    } catch (e: any) {
-      refundCredits(op, "Image gen failed");
-      failGeneration(tempId, e?.message ?? "Generation failed");
-      setTimeout(() => finishGeneration(tempId), 6000);
-    } finally {
-      setBusy(false);
-    }
+    void runImageGeneration({
+      projectId,
+      filename,
+      prompt: finalPrompt,
+      model,
+      imageUrls: sourceUrls.length > 0 ? sourceUrls : undefined,
+      aspectRatio: aspect,
+    });
   }
 
   const steps: WizardStep[] = [
