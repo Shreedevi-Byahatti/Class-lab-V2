@@ -285,7 +285,7 @@
             "options": [
               {
                 "label": "It is straight, no reason needed",
-                "feedback": "A straight line alone does not explain the slope. Look at the rise/run ratios of the two triangles."
+                "feedback": "Straightness is the cause, but you must say what stays the same: rise ÷ run is the same for every triangle on the line."
               },
               {
                 "label": "Rise ÷ run is preserved at every size",
@@ -534,7 +534,7 @@
       },
       "theory": {
         "title": "Take the handles",
-        "body": "Where the line starts, and the rule that carries it.",
+        "body": "The y-intercept, and the slope that carries the line.",
         "beats": [
           {
             "type": "unplugged",
@@ -757,7 +757,7 @@
               },
               {
                 "label": "y = 15x + 6",
-                "feedback": "You switched the joining fee and the monthly rate. $15 is paid once; $6 is paid each month. Test it: month 1 gives $21, month 2 gives $36."
+                "feedback": "You switched the joining fee and the monthly rate. $15 is paid once; $6 is paid each month. Test it: month 2 gives $36, but the real bill is $27."
               },
               {
                 "label": "y = 21x",
@@ -932,7 +932,7 @@
                 "y1": 12
               },
               "xLabel": "Months",
-              "yLabel": "Saved ($)",
+              "yLabel": "Dollars saved",
               "lines": [],
               "points": [
                 {
@@ -1008,7 +1008,7 @@
                 "y1": 12
               },
               "xLabel": "Months",
-              "yLabel": "Dollars",
+              "yLabel": "Dollars saved",
               "lines": [
                 {
                   "m": 2,
@@ -1140,7 +1140,7 @@
               {
                 "label": "B starts cheaper, and B also grows faster",
                 "correct": true,
-                "feedback": "Correct! b = 2 < 10, so B starts cheaper, and m = 4 > 2, so B grows faster. Both at once: that is the whole tension."
+                "feedback": "Correct! b = 2 < 10, so B starts cheaper, and m = 4 > 2, so B grows faster. Both are true at once, and that is the problem."
               },
               {
                 "label": "A starts cheaper; B grows faster",
@@ -1162,11 +1162,11 @@
             "caption": "Test them. Which plan is cheaper after 1 month, and which after 10 months?",
             "options": [
               {
-                "label": "A wins both times",
+                "label": "A is cheaper both times",
                 "feedback": "A starts higher, so it is not cheaper at 1 month: A costs 2(1) + 10 = $12 while B costs 4(1) + 2 = $6."
               },
               {
-                "label": "B wins both times",
+                "label": "B is cheaper both times",
                 "feedback": "B is cheaper at 1 month, but its larger rate makes it more expensive by 10 months: B costs $42, A costs $30."
               },
               {
@@ -1296,7 +1296,7 @@
             "type": "celebrate",
             "image": "/tiny/linear/ria-thanks.jpg",
             "imageDescription": "Ria grinning with a thumbs up, phone in her other hand",
-            "caption": "🎉 **Ria has her answer, with proof.** At 1 month Plan B is cheaper ($6 vs $12). At 10 months Plan A is cheaper ($30 vs $42). B starts lower, but grows faster."
+            "caption": "🎉 **Ria has her answer, with proof.** At 1 month Plan B is cheaper ($6 vs $12). At 10 months Plan A is cheaper ($30 vs $42). B starts lower (b = 2) but grows faster (m = 4)."
           },
           {
             "type": "recap",
@@ -1311,7 +1311,7 @@
           {
             "type": "question",
             "commit": true,
-            "caption": "Fast finishers: y = 3x + 7 fits ALL three. Pick one and say why 3 is the rate and 7 the start.",
+            "caption": "Fast finishers: y = 3x + 7 fits ALL three. Pick one: why is 3 the rate and 7 the initial value?",
             "options": [
               {
                 "label": "A ride app: $7 base fare, $3 per km"

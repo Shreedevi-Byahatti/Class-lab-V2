@@ -51,7 +51,7 @@ export const LINEAR_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/linear/ria-waiting.jpg",
     caption: "Ria is waiting for your answer.",
-    narration: "At the end you tell her which plan, and you justify it with mathematics. No guessing by then.",
+    narration: "At the end you tell her which plan. By then, you justify your choice with mathematics.",
     emoji: "💬",
     bg: "linear-gradient(180deg, #1a1206 0%, #92400e 55%, #f59e0b 110%)",
     cta: "Pick her plan 📱",

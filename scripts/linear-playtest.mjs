@@ -211,7 +211,7 @@ await board("the-matcher", async ({ p, shot, expect, expectCoach }) => {
       let ok = false;
       if (cat === "equation") ok = txt.includes(`y = ${m}x + ${b}`);
       if (cat === "table") ok = txt.includes(`$${b}`) && txt.includes(`$${b + m}`) && txt.includes(`$${b + 2 * m}`);
-      if (cat === "graph") ok = (await c.locator("svg").getAttribute("aria-label"))?.includes(`starts at $${b}, rises $${m}`);
+      if (cat === "graph") ok = (await c.locator("svg").getAttribute("aria-label"))?.includes(`initial value $${b}, rate $${m}`);
       if (ok) await c.click();
     }
   };

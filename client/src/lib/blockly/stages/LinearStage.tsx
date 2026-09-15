@@ -390,11 +390,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       const rows = (rate: number, start: number) => [0, 1, 2].map((x) => [String(x), `$${start + rate * x}`]);
       const pool: MCard[] = [
         { cat: "table", v: rows(m, b), correct: true, mismatch: "" },
-        { cat: "table", v: rows(m - 1, b), correct: false, mismatch: `Check the jumps in that table: it grows $${m - 1} each ${unit}. The story grows $${m}.` },
+        { cat: "table", v: rows(m - 1, b), correct: false, mismatch: `Check the changes in that table: its rate is $${m - 1} per ${unit}. The story's rate is $${m} per ${unit}.` },
         { cat: "graph", v: { m, b }, correct: true, mismatch: "" },
-        { cat: "graph", v: { m, b: 0 }, correct: false, mismatch: `That line starts at $0. The story starts with $${b} already saved.` },
+        { cat: "graph", v: { m, b: 0 }, correct: false, mismatch: `That graph's initial value is $0. The story's initial value is $${b}.` },
         { cat: "equation", v: `y = ${m}x + ${b}`, correct: true, mismatch: "" },
-        { cat: "equation", v: `y = ${b}x + ${m}`, correct: false, mismatch: `y = ${b}x + ${m} starts at $${m} and grows $${b} each ${unit}. The numbers are swapped.` },
+        { cat: "equation", v: `y = ${b}x + ${m}`, correct: false, mismatch: `y = ${b}x + ${m} has initial value $${m} and rate $${b} per ${unit}. The numbers are swapped.` },
       ];
       const seed = m * 7 + b * 3;
       for (let i = pool.length - 1; i > 0; i--) {
@@ -437,7 +437,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
     const WIN_LINE: Record<string, string> = {
       rate: `Plan A in one line: the y-intercept is $${plan.b} (the cost at month 0) and the slope is $${plan.m} per month (the rate of change).`,
-      triangle: `Every pair of points on this line gives the same slope: rise ÷ run = ${plan.m}, so $${plan.m} per month. Slope belongs to the line, not to the triangle.`,
+      triangle: compare
+        ? `Every pair of points on the same line gives the same slope. Line A's slope is $${compare.a.m} per month and Line B's is $${compare.b.m} per month: slope belongs to the line, not to the triangle.`
+        : `Every pair of points on this line gives the same slope: rise ÷ run = ${plan.m}, so $${plan.m} per month. Slope belongs to the line, not to the triangle.`,
       handles: `${M_GLYPH} m controls the slope, the rate of change. ${B_GLYPH} b controls the y-intercept, the initial value. Changing one never changes the other.`,
       matcher: `${matcher ? `${mRound === 2 ? "Ben" : "Ana"}: rate of change $${matcher.m} per ${matcher.unit}, initial value $${matcher.b}. ` : ""}The four representations match because they share the same rate of change and the same initial value.`,
       build: target ? `That is ${target.label} exactly: y = ${target.m}x + ${target.b}. Check: at 12 months, ${target.m}(12) + ${target.b} = $${yAt(target, 12)}. Now I have both models. Thank you!` : "Built.",
@@ -733,7 +735,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           if (phase.k === "r-steps") return { do: `Tap month ${Math.min(stepped + 1, 6)} on the graph`, sub: `${6 - stepped} tap${6 - stepped === 1 ? "" : "s"} to go. Watch the table.` };
           if (phase.k === "r-mid") return { do: "Three months, three changes. What will month 6 cost?", sub: "Use the pattern in the table. Your prediction is never marked." };
           if (phase.k === "r-rate") return { do: "What is Plan A's constant rate of change?", sub: "The change in cost for every 1-month increase." };
-          if (phase.k === "r-toggle") return { do: "Remove the $10 starting fee. What changes?", sub: "Dashed green: y = 2x, no fee. Indigo: y = 2x + 10, the real Plan A. Remove it and put it back at least twice." };
+          if (phase.k === "r-toggle") return { do: "Remove the $10 starting fee. What changes?", sub: "Green: y = 2x, no fee. Indigo: y = 2x + 10, the real Plan A. Remove it and put it back at least twice." };
           return { do: "What did the starting fee change?", sub: "Both equations stay on the graph. Compare the two lines." };
         case "triangle":
           if (phase.k === "t-predict") return { do: "If the triangle changes size, what happens to rise ÷ run?", sub: "Predict below. It is never marked." };
@@ -754,7 +756,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
         default:
           return buildMatched
             ? { do: target ? `${target.label} matches: y = ${target.m}x + ${target.b}. Send it to Ria.` : "It matches. Send it to Ria." }
-            : { do: target ? `Change Plan A's line into ${target.label}` : (config.orderText ?? ""), sub: target ? `${target.label}: initial value $${target.b}, rate $${target.m} per month. ${B_GLYPH} b sets the y-intercept, ${M_GLYPH} m sets the slope.` : undefined };
+            : { do: target ? `Change Plan A's line into ${target.label}` : (config.orderText ?? ""), sub: target ? `Target: ${target.label} is y = ${target.m}x + ${target.b} (initial value $${target.b}, rate $${target.m} per month). ${B_GLYPH} b sets the y-intercept, ${M_GLYPH} m sets the slope.` : undefined };
       }
     })();
 
@@ -898,7 +900,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                          if (n === 1) setCoach({ text: `There it is: $12.${predicted && predicted !== "No way to tell yet" ? ` You said ${predicted}.` : ""} The table answered.`, tone: predicted === "$12" ? "good" : "info" });
                          else if (n === 3) { playDing(); setPhase({ k: "r-mid" }); setCoach({ text: "Three months, and the change was the same size every time. Before you tap on: predict month 6.", tone: "info" }); }
                          else if (n >= 6) { playDing(); setPhase({ k: "r-rate" }); setCoach({ text: `Month 6 is $${yAt(plan, 6)}.${predicted6 ? ` You predicted ${predicted6}.` : ""} Now name the rate.`, tone: predicted6 === `$${yAt(plan, 6)}` ? "good" : "info" }); }
-                         else if (n >= 2) setCoach({ text: `Up $2 again. That is ${n} months, ${n} changes of $2.`, tone: "info" });
+                         else if (n >= 2) setCoach({ text: `Month ${n}: $${yAt(plan, n)}. The change was the same size again.`, tone: "info" });
                        }}>
                       <circle cx={p.x} cy={p.y} r={20} fill="transparent" />
                       <g style={{ transformOrigin: `${p.x}px ${p.y}px`, animation: "lab-pulse 1.4s ease-in-out infinite" }}>
@@ -1197,6 +1199,12 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 )}
               </Card>
             )}
+            {/* the table follows the toggle (graph and table synchronised), and
+                now that the rate is named it shows the rate line and the
+                model's month-12 prediction */}
+            {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
+              liveTable(fee ? plan : { m: plan.m, b: 0 }, { maxMonth: 6 })
+            )}
 
             {/* TRIANGLE: predict → stretch → lock → compare predict → verdict */}
             {scene === "triangle" && phase.k === "t-predict" && (
@@ -1262,7 +1270,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <Head text={mission.do} />
                 <div style={{ fontSize: 16, color: PL.ink, lineHeight: 1.5 }}>
                   {predicted && <span>You picked <b>{predicted}</b>.{" "}</span>}
-                  Line A: rise {compare.a.m} ÷ run 1 = <b>{compare.a.m}</b>. Line B: rise {compare.b.m} ÷ run 1 = <b>{compare.b.m}</b>.
+                  Line A: rise {compare.a.m} ÷ run 1 = <b>{compare.a.m}</b>, so it rises ${compare.a.m} per month. Line B: rise {compare.b.m} ÷ run 1 = <b>{compare.b.m}</b>, so it rises ${compare.b.m} per month.
                   {" "}Since {compare.b.m} &gt; {compare.a.m}, <b>Line B has the greater slope.</b><br />
                   A line's position comes from its y-intercept. Its slope tells how fast y changes as x changes.
                 </div>
@@ -1297,7 +1305,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   <GraphBanner text={mission.do} sub={mission.sub} />
                 )}
                 {paramChips(line)}
-                {liveTable(line)}
+                {/* month 3 CAP: the child can drag this line to y = 4x + 2 (Plan B),
+                    and Plan B's month 4 is $18, the protected crossing value */}
+                {liveTable(line, { maxMonth: 3 })}
               </>
             )}
             {scene === "handles" && phase.k === "done" && !won && (
@@ -1376,7 +1386,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                           const gpx = (x: number) => padL + (x / 3) * (gw - padL - padR);
                           const y0 = Math.max(0, Math.min(yMax, g.b)), y3 = Math.max(0, Math.min(yMax, g.m * 3 + g.b));
                           return (
-                            <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`candidate graph ${kWithin + 1}: starts at $${g.b}, rises $${g.m} per ${matcher.unit}`}>
+                            <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`candidate graph ${kWithin + 1}: initial value $${g.b}, rate $${g.m} per ${matcher.unit}`}>
                               {[0, 1, 2, 3].map((x) => (
                                 <g key={`x${x}`}>
                                   <line x1={gpx(x)} y1={padT} x2={gpx(x)} y2={gh - padB} stroke={PL.grid} strokeWidth={1} />

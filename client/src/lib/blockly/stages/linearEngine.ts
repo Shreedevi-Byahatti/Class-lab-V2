@@ -148,7 +148,7 @@ export function gradeChallenge(id: ChallengeId, start: Line, now: Line): Verdict
   switch (id) {
     case "steeper": {
       if (Math.abs(now.m) > Math.abs(start.m) && !db)
-        return { pass: true, note: `The slope increased: ${M_GLYPH} m went ${start.m} to ${now.m}, while the y-intercept stayed ${start.b}. A larger slope is a steeper line.` };
+        return { pass: true, note: `The slope increased: ${M_GLYPH} m went ${start.m} to ${now.m}, while the y-intercept stayed ${start.b}. A slope further from 0 is a steeper line.` };
       if (!dm && db)
         return { pass: false, note: `${B_GLYPH} b went ${start.b} to ${now.b}: the line shifted vertically, but its slope is still ${start.m}. Steeper needs a larger slope, so change ${M_GLYPH} m.` };
       if (Math.abs(now.m) > Math.abs(start.m) && db)
@@ -159,7 +159,7 @@ export function gradeChallenge(id: ChallengeId, start: Line, now: Line): Verdict
     }
     case "shift": {
       if (!dm && db)
-        return { pass: true, note: `The y-intercept changed: ${B_GLYPH} b went ${start.b} to ${now.b}, while the slope remained ${now.m}. The line shifted vertically without tilting.` };
+        return { pass: true, note: `The y-intercept changed: ${B_GLYPH} b went ${start.b} to ${now.b}, while the slope remained ${now.m}. The line shifted vertically without changing its slope.` };
       if (dm && !db)
         return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: that changes the slope. Shifting the line without changing its slope is ${B_GLYPH} b's job.` };
       return { pass: false, note: `Both m and b changed, so the slope AND the y-intercept moved. Put ${M_GLYPH} m back to ${start.m}, then change only ${B_GLYPH} b.` };
