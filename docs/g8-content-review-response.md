@@ -100,3 +100,28 @@ math already lives in one place).
   verdict names 1 and 3, the round-2 coach line names Ana, the build win
   verifies 4(12) + 2 = 50), with a screenshot of every phase.
 - Every changed slide was paged through in `preview-g8.html` and screenshotted.
+
+## Production compatibility (students already in the lesson)
+
+Saved quiz answers are keyed `project::task::beatIndex` and store the picked
+option's ORIGINAL index (`client/src/lib/quizProgress.ts`), and a revisited
+question re-seeds from that record. So beat positions and correct-option
+positions were kept identical to the shipped lesson wherever a student could
+already hold an answer:
+
+- `use-it`: the new "For y = 3x + 7, what are m and b?" check is the LAST beat
+  (index 7), not the third, so the five shipped questions keep indices 2 to 6.
+- `the-transfer`: the correct equation stays in option slot 3; the rate and
+  initial-value questions keep their correct slots (1 and 2).
+- `slope-check`: the new zero-balance question sits at index 5, which was a
+  narration slide, so no student holds an answer there.
+- Every other question keeps its index and its correct-option slot (audited
+  against the shipped JSON, all "ok").
+
+One unavoidable shift: `the-choice` lost its duplicate opening beat, so the
+opening commit moved from index 2 to index 1. A student who committed BEFORE
+this deploys will not see that choice quoted back at the end (the recall figure
+renders nothing when no record exists, its existing behaviour for this lesson);
+they can re-commit on the step itself, and nothing is marked. Students who
+start after the deploy are unaffected. Task completion is keyed by task id and
+is untouched.

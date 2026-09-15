@@ -608,30 +608,6 @@
           },
           {
             "type": "question",
-            "caption": "For y = 3x + 7, what are m and b?",
-            "options": [
-              {
-                "label": "m = 7, b = 3",
-                "feedback": "The coefficient of x is the slope. In y = 3x + 7, the 3 multiplies x."
-              },
-              {
-                "label": "m = 3, b = 7",
-                "correct": true,
-                "feedback": "Correct! In y = 3x + 7, the coefficient of x is m = 3 and the constant term is b = 7."
-              },
-              {
-                "label": "m = 3x, b = 7",
-                "feedback": "m is the number multiplying x, not the whole term 3x. m = 3."
-              },
-              {
-                "label": "m = 10, b = 0",
-                "feedback": "Do not add the two numbers. They play different roles: one multiplies x, one stands alone."
-              }
-            ],
-            "reveal": "In y = mx + b: the coefficient of x is **m = 3** (the slope) and the constant term is **b = 7** (the y-intercept)."
-          },
-          {
-            "type": "question",
             "caption": "In the Lab you increased m from 2 to 4. What changed in the table?",
             "options": [
               {
@@ -794,6 +770,30 @@
             ],
             "reveal": "The rate multiplies x and the one-time fee stands alone: **y = 6x + 15**. Check: at 0 months y = 15; each month adds $6.",
             "teacherNote": "If they picked y = 15x + 6, do not correct it. Ask them to price month 1 and month 2 with that equation."
+          },
+          {
+            "type": "question",
+            "caption": "For y = 3x + 7, what are m and b?",
+            "options": [
+              {
+                "label": "m = 7, b = 3",
+                "feedback": "The coefficient of x is the slope. In y = 3x + 7, the 3 multiplies x."
+              },
+              {
+                "label": "m = 3, b = 7",
+                "correct": true,
+                "feedback": "Correct! In y = 3x + 7, the coefficient of x is m = 3 and the constant term is b = 7."
+              },
+              {
+                "label": "m = 3x, b = 7",
+                "feedback": "m is the number multiplying x, not the whole term 3x. m = 3."
+              },
+              {
+                "label": "m = 10, b = 0",
+                "feedback": "Do not add the two numbers. They play different roles: one multiplies x, one stands alone."
+              }
+            ],
+            "reveal": "In y = mx + b: the coefficient of x is **m = 3** (the slope) and the constant term is **b = 7** (the y-intercept)."
           }
         ]
       }
@@ -981,17 +981,17 @@
                 "feedback": "The rate is 2, but the initial value is 2, not 4. Look at the value when x = 0."
               },
               {
-                "label": "y = 2x + 2",
-                "correct": true,
-                "feedback": "Correct! m = 2 is the rate and b = 2 is the initial value: y = 2x + 2."
-              },
-              {
                 "label": "y = 4x + 2",
                 "feedback": "You switched the rate and the initial value. The coefficient of x is the rate, so m = 2."
               },
               {
                 "label": "y = 2x - 2",
                 "feedback": "The initial value is positive 2. At x = 0, y = 2."
+              },
+              {
+                "label": "y = 2x + 2",
+                "correct": true,
+                "feedback": "Correct! m = 2 is the rate and b = 2 is the initial value: y = 2x + 2."
               }
             ],
             "reveal": "**y = 2x + 2**, x in months, y in dollars. Check both points: 2(1) + 2 = 4 and 2(4) + 2 = 10. Both agree."
