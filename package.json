@@ -29,7 +29,8 @@
     "fixture:alias": "node scripts/staging-alias-fixture.mjs",
     "eval:predicates": "node scripts/eval-e2e3-predicates.mjs",
     "eval:grader": "pnpm -F @class-lab/api exec tsx ../scripts/eval-grader-semantics.ts",
-    "eval:grader:browser": "node scripts/eval-grader-browser.mjs"
+    "eval:grader:browser": "node scripts/eval-grader-browser.mjs",
+    "eval:art": "pnpm -F @class-lab/api exec tsx ../scripts/eval-art-review.ts"
   },
   "devDependencies": {
     "concurrently": "^9.0.1",

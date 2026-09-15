@@ -78,12 +78,21 @@
       "conceptIds": [
         "prompt-anatomy"
       ],
-      "instructions": "Tap Make my hero, add ONE word of your own to the prompt, then Generate.",
+      "instructions": "Tap Make my hero, add ONE word of your own to the prompt, then Generate. When the picture lands, check it: Looks right, or Make it again.",
       "estimatedMinutes": 4,
       "cta": {
         "action": "image",
         "label": "Make my hero",
         "saveAs": "hero.png",
+        "artCheck": {
+          "title": "Check the AI's work",
+          "checks": [
+            "ONE hero, full body, nothing cut off?",
+            "Can you spot your real detail from the sheet?",
+            "Is your signature colour in the picture?",
+            "No words or letters anywhere?"
+          ]
+        },
         "promptTemplate": "Superhero portrait of a teenager named {hero_name} whose power is {power}, with {detail}, in signature colour {color}, comic book style, dramatic lighting, full body, dynamic heroic pose, vibrant colours. No text, no words, no letters anywhere in the image"
       },
       "theory": {
@@ -121,12 +130,21 @@
       "conceptIds": [
         "batch-vs-single-call"
       ],
-      "instructions": "Tap Make my 4-panel strip, then Generate. Your hero picture is attached, so all four panels stay you.",
+      "instructions": "Tap Make my 4-panel strip, then Generate. Your hero picture is attached, so all four panels stay you. Then count the panels on the grid: exactly four, or Make it again.",
       "estimatedMinutes": 5,
       "cta": {
         "action": "image",
         "label": "Make my 4-panel strip",
         "saveAs": "strip.png",
+        "artCheck": {
+          "title": "Check the AI's work",
+          "grid": "2x2",
+          "checks": [
+            "Count the panels: exactly 4, one in each box of the grid?",
+            "Same face, hair and costume in all four?",
+            "No words, captions or labels?"
+          ]
+        },
         "sourceAsset": "hero.png",
         "promptTemplate": "ONE comic page divided into a clean even 2x2 grid of four panels with bold black borders, showing the EXACT SAME hero as the source image (same face, same hair, same costume, same colours) across four moments: confident pose, spotting danger, leaping into action, victory. The identical hero named {hero_name} in all four panels. Strictly no text, no words, no letters, no captions, no labels in any panel"
       },

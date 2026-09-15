@@ -82,13 +82,25 @@ export type ToastEntry =
 
 /** Optimistic placeholder for an asset that's mid-generation. Renders in
  *  FilesPanel as a shimmer + filename so the student sees progress. */
+/** Everything needed to ask for the same picture again (imageGeneration.ts). */
+export type ImageGenRequest = {
+  projectId: string;
+  filename: string;
+  prompt: string;
+  model: string;
+  imageUrls?: string[];
+  aspectRatio?: string;
+};
+
 export type PendingGeneration = {
   id: string;          // local temp id
   projectId: string;
   filename: string;
   kind: "image" | "video" | "audio" | "other";
   startedAt: number;
-  error?: string;      // non-null = failed; FilesPanel can offer a retry
+  error?: string;      // non-null = failed; stays until the learner acts on it
+  /** The request behind this row, so a failed row can be retried as-is. */
+  request?: ImageGenRequest;
 };
 
 export type ChatMessage = { role: "user" | "assistant"; content: string; ts: number };
@@ -117,6 +129,16 @@ export type ProjectStateLocal = {
    *  AI prompts + starter code so the artifact is genuinely THEIRS. Persists
    *  locally (partialize) + in the server jsonb blob. */
   characterSheet?: Record<string, string>;
+  /** AI art the learner CHOSE: filename -> asset id, set by the rail's
+   *  check-the-AI's-work card (or by taking the sample). Code inputs and remix
+   *  sources resolve a filename to this first, so a later or late-arriving
+   *  picture never replaces a chosen one silently (lib/artReview.ts). */
+  acceptedArt?: Record<string, string>;
+  /** Per-asset verdicts from that card, so a rejected picture stops asking. */
+  artDecisions?: Record<string, "keep" | "reject">;
+  /** The last generation request per filename: "make it again" and a retry
+   *  after a failure reopen with the learner's own words, not the template. */
+  artRequests?: Record<string, ImageGenRequest>;
   /** AI Studio: the doodles this child drew and labelled on the training bench,
    *  so a later step can put THEIR cards back in the buckets instead of a fresh
    *  authored set. Each is a 32x32 greyscale grid quantised to one byte per
@@ -317,6 +339,11 @@ export type StoreState = {
   startGeneration(p: Omit<PendingGeneration, "id" | "startedAt" | "error">): string;
   failGeneration(id: string, error: string): void;
   finishGeneration(id: string): void;
+  /** A failed row goes back to in-flight (same id, same request). */
+  retryGeneration(id: string): void;
+  acceptArt(projectId: string, filename: string, assetId: string): void;
+  decideArt(projectId: string, assetId: string, decision: "keep" | "reject"): void;
+  noteArtRequest(projectId: string, filename: string, req: ImageGenRequest): void;
 
   putAsset(asset: LibraryAsset): void;
   putAssets(assets: LibraryAsset[]): void;
@@ -894,6 +921,29 @@ export const useStore = create<StoreState>()(
         set((s) => ({
           pendingGenerations: s.pendingGenerations.filter((g) => g.id !== id),
         })),
+      retryGeneration: (id) =>
+        set((s) => ({
+          pendingGenerations: s.pendingGenerations.map((g) =>
+            g.id === id ? { ...g, error: undefined, startedAt: Date.now() } : g,
+          ),
+        })),
+      acceptArt: (projectId, filename, assetId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          if (p.acceptedArt?.[filename] === assetId) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, acceptedArt: { ...(p.acceptedArt ?? {}), [filename]: assetId } } } };
+        }),
+      decideArt: (projectId, assetId, decision) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          if (p.artDecisions?.[assetId] === decision) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, artDecisions: { ...(p.artDecisions ?? {}), [assetId]: decision } } } };
+        }),
+      noteArtRequest: (projectId, filename, req) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return { projects: { ...s.projects, [projectId]: { ...p, artRequests: { ...(p.artRequests ?? {}), [filename]: req } } } };
+        }),
       setPyodideReady: (ready) => set({ pyodideReady: ready }),
       toggleSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
       toggleLeftSidebar: () => set((s) => ({ leftSidebarOpen: !s.leftSidebarOpen })),
