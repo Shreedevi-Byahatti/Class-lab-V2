@@ -759,7 +759,13 @@ export function ProjectWorkspacePage() {
           console.warn("[run] could not fetch input", name, e);
         }
       };
-      for (const id of project?.assetIds ?? []) {
+      // NEWEST first. assetIds is appended in generation order and fetchInput is
+      // first-wins by filename, so walking it oldest-first handed Python the
+      // PREVIOUS strip after a regeneration -- the child fixed a bad strip, saw
+      // the good one in the preview, and the comic was still cut from the bad
+      // one. The remix picker already takes the newest (mine[mine.length-1]);
+      // staging now agrees with it.
+      for (const id of [...(project?.assetIds ?? [])].reverse()) {
         const a = assets[id];
         if (a) await fetchInput(a.public_url, a.filename);
       }

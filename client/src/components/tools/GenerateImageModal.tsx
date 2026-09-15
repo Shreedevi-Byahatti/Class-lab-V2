@@ -53,6 +53,7 @@ function LegacyGenerateImageModal({
   const assets = useStore((s) => s.assets);
   const project = useStore((s) => s.projects[projectId]);
   const putAsset = useStore((s) => s.putAsset);
+  const putAssets = useStore((s) => s.putAssets);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
   const bumpCost = useStore((s) => s.bumpCost);
   const startGeneration = useStore((s) => s.startGeneration);
@@ -119,7 +120,10 @@ function LegacyGenerateImageModal({
         projectId,
         filename,
       });
-      putAsset(r.asset);
+      // Every reconciled row, not only the returned one: a regeneration on the
+      // teacher path REPLACES same-name rows, and any alias already cached would
+      // otherwise keep its previous URL and show the old picture.
+      if (r.assets?.length) putAssets(r.assets); else putAsset(r.asset);
       addAssetToProject(projectId, r.asset.id);
       bumpCost(projectId, r.costCents);
       finishGeneration(tempId);
@@ -685,6 +689,7 @@ function ImageWizard({
   const assets = useStore((s) => s.assets);
   const project = useStore((s) => s.projects[projectId]);
   const putAsset = useStore((s) => s.putAsset);
+  const putAssets = useStore((s) => s.putAssets);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
   const bumpCost = useStore((s) => s.bumpCost);
   const startGeneration = useStore((s) => s.startGeneration);
@@ -749,7 +754,10 @@ function ImageWizard({
         projectId,
         filename,
       });
-      putAsset(r.asset);
+      // Every reconciled row, not only the returned one: a regeneration on the
+      // teacher path REPLACES same-name rows, and any alias already cached would
+      // otherwise keep its previous URL and show the old picture.
+      if (r.assets?.length) putAssets(r.assets); else putAsset(r.asset);
       addAssetToProject(projectId, r.asset.id);
       bumpCost(projectId, r.costCents);
       finishGeneration(tempId);

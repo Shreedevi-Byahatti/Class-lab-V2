@@ -30,6 +30,8 @@ process.on("exit", () => { for (const d of histDirs) { try { rmSync(d, { recursi
 const express = createRequire(new URL("../api/package.json", HERE))("express");
 const SUPABASE_MOD = new URL("../api/_utils/supabase.ts", HERE).href;
 const AUTH_MOD = new URL("../api/_utils/auth.ts", HERE).href;
+const STORAGE_MOD = new URL("../api/_utils/storage.ts", HERE).href;
+const USERKEYS_MOD = new URL("../api/_utils/userKeys.ts", HERE).href;
 
 const TEACHER = "teacher-under-test";
 const OTHER = "a-different-teacher";
@@ -40,6 +42,8 @@ const OTHER = "a-different-teacher";
  * set of paths. Nothing here talks to a network. */
 function makeAdapter(rows, objects, faults = {}) {
   const calls = [];
+  // exposed so the mocked storage module can see the same switches/state
+  const self = { rows, objects, faults, calls };
   const note = (action, detail) => calls.push({ action, ...detail });
 
   function table(name) {
@@ -112,7 +116,7 @@ function makeAdapter(rows, objects, faults = {}) {
             note("storage_upload", { path: p, failed: true });
             return { error: { message: "injected storage upload failure" } };
           }
-          objects.add(p); note("storage_upload", { path: p });
+          objects.set(p, Buffer.alloc(0)); note("storage_upload", { path: p });
           return { error: null };
         },
         async remove(paths) {
@@ -125,7 +129,8 @@ function makeAdapter(rows, objects, faults = {}) {
       };
     },
   };
-  return { client: { from: table, storage }, calls };
+  self.client = { from: table, storage };
+  return self;
 }
 
 /* ── mount a real route module on a real express app ───────────────────────
@@ -140,6 +145,24 @@ mock.module(SUPABASE_MOD, {
   defaultExport: delegating,
   namedExports: { supabaseAdmin: delegating, supabaseAuth: null },
 });
+mock.module(STORAGE_MOD, {
+  namedExports: {
+    buildStoragePath: ({ userId, projectId, folder, filename }) =>
+      `users/${userId}/projects/${projectId}/${folder}/${filename}`,
+    uploadToStorage: async (p, buf) => {
+      if (active.faults.storageUpload) throw new Error("injected storage upload failure");
+      active.objects.set(p, Buffer.from(buf));
+      active.calls.push({ action: "storage_upload", path: p, bytes: buf.length });
+      return { storagePath: p, publicUrl: `https://stub.invalid/${p}` };
+    },
+    getPublicUrl: (p) => `https://stub.invalid/${p}`,
+    listStorageFolder: async () => [],
+    removeStorageObjects: async () => {},
+    deleteStorageFolder: async () => {},
+    downloadFromStorage: async () => Buffer.alloc(0),
+  },
+});
+mock.module(USERKEYS_MOD, { namedExports: { getEffectiveKey: async () => "stub-key" } });
 mock.module(AUTH_MOD, {
   namedExports: {
     requireAuth: (req, _res, next) => { req.userId = TEACHER; next(); },
@@ -149,12 +172,12 @@ mock.module(AUTH_MOD, {
   },
 });
 
-async function mountRoute(moduleHref, adapter) {
+async function mountRoute(moduleHref, adapter, mountPath = "/api/library") {
   active = adapter;
   const mod = await import(`${moduleHref}?t=${Math.random()}`);
   const app = express();
   app.use(express.json({ limit: "8mb" }));
-  app.use("/api/library", mod.default);
+  app.use(mountPath, mod.default);
   const server = app.listen(0);
   await new Promise((r) => server.once("listening", r));
   return { base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
@@ -191,7 +214,7 @@ const fixture = () => ({
     { id: "same-name-other-path", user_id: TEACHER, storage_path: "u/t/OTHER/page.png", filename: "page.png", source: "code-output", source_project_id: "p1" },
     { id: "other-owner", user_id: OTHER, storage_path: "u/t/out/page.png", filename: "page.png", source: "code-output", source_project_id: "p1" },
   ],
-  objects: new Set(["u/t/out/page.png", "u/t/OTHER/page.png"]),
+  objects: new Map([["u/t/out/page.png", Buffer.from("SHARED")], ["u/t/OTHER/page.png", Buffer.from("OTHER")]]),
 });
 
 const CURRENT = new URL("../api/_routes/library.routes.ts", HERE).href;
@@ -254,6 +277,103 @@ async function main() {
     const orphan = rows.some((r) => r.id === "alias-b") && !objects.has("u/t/out/page.png");
     check("F3old", "the single-alias rule orphans its sibling (control is effective)", orphan,
       orphan ? "alias-b survives with its object gone" : "no orphan produced");
+  }
+
+  // --- S: the SAVE route's dependency boundaries ---------------------------
+  const TOOLS = new URL("../api/_routes/tools.routes.ts", HERE).href;
+  const saveBody = (b64) => ({
+    projectId: "p1", filename: "page.png", mimeType: "image/png",
+    dataBase64: b64, kind: "image", source: "code-output",
+  });
+  const A_BYTES = Buffer.from("VERSION-A").toString("base64");
+  const B_BYTES = Buffer.from("VERSION-B").toString("base64");
+
+  // S1 upload fails BEFORE commit: no object, no row, API error
+  {
+    const ad = makeAdapter([], new Map(), { storageUpload: true });
+    const srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const res = await fetch(`${srv.base}/api/tools/output`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(saveBody(A_BYTES)),
+    });
+    srv.close();
+    check("S1", "upload rejected before commit → error, no object, no row",
+      res.status >= 400 && ad.objects.size === 0 && ad.rows.length === 0,
+      `HTTP ${res.status}, objects=${ad.objects.size}, rows=${ad.rows.length}`);
+  }
+
+  // S2 object WRITTEN then metadata fails: object exists, API fails, no row
+  {
+    const ad = makeAdapter([], new Map(), { metadataWrite: true });
+    const srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const res = await fetch(`${srv.base}/api/tools/output`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(saveBody(A_BYTES)),
+    });
+    srv.close();
+    const wrote = [...ad.objects.keys()].some((k) => k.endsWith("page.png"));
+    check("S2", "object written but metadata fails → API error, object observable, no row",
+      res.status >= 400 && wrote && ad.rows.length === 0,
+      `HTTP ${res.status}, objectWritten=${wrote}, rows=${ad.rows.length}`);
+  }
+
+  // S3 retry after S2 repairs the record, and the stored BYTES are the retry's
+  {
+    const ad = makeAdapter([], new Map(), { metadataWrite: true });
+    let srv = await mountRoute(TOOLS, ad, "/api/tools");
+    await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(A_BYTES)) });
+    srv.close();
+    ad.faults.metadataWrite = false;                       // the retry succeeds
+    srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const res = await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(B_BYTES)) });
+    srv.close();
+    const key = [...ad.objects.keys()].find((k) => k.endsWith("page.png"));
+    const stored = key ? ad.objects.get(key).toString() : "";
+    check("S3", "retry repairs the record and the stored BYTES are the retry's",
+      res.status === 200 && ad.rows.length === 1 && stored === "VERSION-B",
+      `HTTP ${res.status}, rows=${ad.rows.length}, stored=${JSON.stringify(stored)}`);
+  }
+
+  // S4 a second save REPLACES rather than duplicating, bytes follow
+  {
+    const ad = makeAdapter([], new Map());
+    let srv = await mountRoute(TOOLS, ad, "/api/tools");
+    await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(A_BYTES)) });
+    srv.close();
+    srv = await mountRoute(TOOLS, ad, "/api/tools");
+    await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(B_BYTES)) });
+    srv.close();
+    const key = [...ad.objects.keys()].find((k) => k.endsWith("page.png"));
+    check("S4", "corrected save replaces the row and the bytes",
+      ad.rows.length === 1 && ad.objects.get(key).toString() === "VERSION-B",
+      `rows=${ad.rows.length}, stored=${ad.objects.get(key)?.toString()}`);
+  }
+
+  // S5 the EXISTING-row path: object write succeeds, metadata UPDATE fails,
+  //    identical retry repairs the record and the stored bytes are the retry's.
+  //    S2/S3 covered a fresh INSERT; a same-name row already present takes the
+  //    update branch, which is the one a corrected teacher save actually uses.
+  {
+    const ad = makeAdapter([], new Map());
+    let srv = await mountRoute(TOOLS, ad, "/api/tools");
+    await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(A_BYTES)) });
+    srv.close();
+    const rowIdBefore = ad.rows[0]?.id;
+    ad.faults.metadataWrite = true;                        // object will write; UPDATE will fail
+    srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const failed = await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(B_BYTES)) });
+    srv.close();
+    const key = [...ad.objects.keys()].find((k) => k.endsWith("page.png"));
+    const objAfterFail = ad.objects.get(key)?.toString();
+    const rowUrlAfterFail = ad.rows[0]?.public_url;
+    ad.faults.metadataWrite = false;
+    srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const retry = await fetch(`${srv.base}/api/tools/output`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saveBody(B_BYTES)) });
+    srv.close();
+    check("S5", "existing row: object written, UPDATE fails → API error; row unchanged; identical retry repairs, one row, bytes B",
+      failed.status >= 400 && objAfterFail === "VERSION-B" && ad.rows.length === 1 && ad.rows[0].id === rowIdBefore
+        && retry.status === 200 && ad.rows.length === 1 && ad.objects.get(key).toString() === "VERSION-B" && ad.rows[0].public_url !== rowUrlAfterFail,
+      `fail HTTP ${failed.status}, objectAfterFail=${objAfterFail}, retry HTTP ${retry.status}, rows=${ad.rows.length}, sameRowId=${ad.rows[0]?.id === rowIdBefore}, urlRefreshed=${ad.rows[0]?.public_url !== rowUrlAfterFail}`);
   }
 
   const failed = results.filter((r) => !r.ok);

@@ -149,9 +149,20 @@ type ProjectRec = {
  *  filename collision, then outputs, then lesson seed assets. */
 function stageInputs(p: ProjectRec, assets: Record<string, Asset>, seeds: { filename: string; body: string }[]) {
   const staged = new Map<string, string>();
-  for (const id of p.assetIds) { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); }
+  // Mirrors ProjectWorkspacePage: source assets NEWEST first (a regeneration
+  // appends, and first-wins used to hand Python the previous strip), then
+  // outputs, then seeds.
+  for (const id of [...p.assetIds].reverse()) { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); }
   for (const id of p.outputIds) { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); }
   for (const s of seeds) { if (!staged.has(s.filename)) staged.set(s.filename, s.body); }
+  return staged;
+}
+
+/** The superseded staging order (oldest source first), kept so the regeneration
+ *  case can show it staged the stale strip. */
+function stageInputsOldestFirst(p: ProjectRec, assets: Record<string, Asset>): Map<string, string> {
+  const staged = new Map<string, string>();
+  for (const id of p.assetIds) { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); }
   return staged;
 }
 
@@ -219,6 +230,16 @@ function derivCases(hA: string, hB: string): DerivCase[] {
       seeds: [],
       writes: { filename: "panel1.png", body: "P1" },
       expectStagedInput: "",
+      expectPersist: true,
+    },
+    {
+      id: "D7",
+      what: "regeneration appended a NEW same-name source; Python must be handed the NEW one (§3 pipeline)",
+      project: { assetIds: ["s-old", "s-new"], outputIds: [], outputHashes: {} },
+      assets: { "s-old": { id: "s-old", filename: "strip.png", body: "OLD-5-PANEL" }, "s-new": { id: "s-new", filename: "strip.png", body: "NEW-2x2" } },
+      seeds: [],
+      writes: { filename: "panel1.png", body: "P1" },
+      expectStagedInput: "",           // panel1.png is not an input; the staging assertion below is explicit
       expectPersist: true,
     },
     {
@@ -395,6 +416,18 @@ async function main() {
     if (!ok) fails++;
     console.log(`  ${c.id.padEnd(5)} ${mark(ok).padEnd(5)} ${c.what}`);
     if (!ok) console.log(`         expected persist=${c.expect} got ${got}`);
+  }
+
+  // D7 staging assertions: current order hands Python the NEW strip; the
+  // superseded oldest-first order handed it the OLD one.
+  {
+    const d7 = derivCases(hA, hB).find((c) => c.id === "D7")!;
+    const now = stageInputs(d7.project, d7.assets, d7.seeds).get("strip.png");
+    const old = stageInputsOldestFirst(d7.project, d7.assets).get("strip.png");
+    const okNow = now === "NEW-2x2", okOld = old === "OLD-5-PANEL";
+    if (!okNow) fails++;
+    if (okOld) supersededFails++;
+    console.log(`\n  D7s   ${mark(!okOld).padEnd(5)} ${mark(okNow).padEnd(5)} strip.png staged for Python: newest-first="${now}", oldest-first(superseded)="${old}"`);
   }
 
   console.log(`\n  superseded rules fail ${supersededFails} case(s) — the defects being fixed`);
