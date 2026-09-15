@@ -74,9 +74,12 @@ export const TRIANGLE_WINDOW: Window = { x0: 0, x1: 12, y0: 8, y1: 34, xScale: 2
  * a smaller px-per-unit zooms out without changing any angle. y dips just far
  * enough below zero for a falling line to read as falling. */
 export const CONTROL_WINDOW: Window = { x0: 0, x1: 12, y0: -6, y1: 36, xScale: 13, yScale: 13, xPad: 36 };
-/* The rate scene shows no triangle, and the fee toggle's whole point is the
- * line landing on y = 0 — so its window starts at 0 and compresses y alone. */
-export const RATE_WINDOW: Window = { x0: 0, x1: 12, y0: 0, y1: 34, xScale: 21, yScale: 546 / 34 };
+/* The rate scene's fee toggle lands the line on y = 0, so its window starts
+ * at 0. It stays EQUAL-AXIS like every other board (content review 2026-09:
+ * one month and one dollar must be the same physical length on every graph),
+ * so the top is 26 instead of 34: the taps stop at month 6 ($22) and the
+ * whole-year value lives in the table, not on the plot. */
+export const RATE_WINDOW: Window = { x0: 0, x1: 12, y0: 0, y1: 26, xScale: 21, yScale: 21 };
 
 /** Plot-area anchor in the 1200x720 design space (left edge, bottom edge). */
 export const PLOT = { left: 130, bottom: 652 } as const;
@@ -128,7 +131,9 @@ export function risePredictOptions(run: number, m: number): { label: string; cor
  * Graded by what the line ACTUALLY did between the challenge's start snapshot
  * and the moment the child presses Check. A failed check is never "wrong":
  * `note` names the parameter that moved and the effect it had, and the ghost
- * line stays on screen so before and after are visible together. */
+ * line stays on screen so before and after are visible together. Every note
+ * uses the Grade 8 words (slope, y-intercept, shifted vertically); the
+ * playground words tilt / slide never reach a child. */
 
 export type ChallengeId = "steeper" | "shift" | "falling" | "flat";
 
@@ -143,37 +148,37 @@ export function gradeChallenge(id: ChallengeId, start: Line, now: Line): Verdict
   switch (id) {
     case "steeper": {
       if (Math.abs(now.m) > Math.abs(start.m) && !db)
-        return { pass: true, note: `${M_GLYPH} m went ${start.m} to ${now.m}: same start, faster change. That is steeper.` };
+        return { pass: true, note: `The slope increased: ${M_GLYPH} m went ${start.m} to ${now.m}, while the y-intercept stayed ${start.b}. A slope further from 0 is a steeper line.` };
       if (!dm && db)
-        return { pass: false, note: `The line slid from ${money(start.b)} to ${money(now.b)} without tilting. That is ${B_GLYPH} b's job. Steeper needs ${M_GLYPH} m.` };
+        return { pass: false, note: `${B_GLYPH} b went ${start.b} to ${now.b}: the line shifted vertically, but its slope is still ${start.m}. Steeper needs a larger slope, so change ${M_GLYPH} m.` };
       if (Math.abs(now.m) > Math.abs(start.m) && db)
-        return { pass: false, note: `Steeper, yes. But the start also moved, ${money(start.b)} to ${money(now.b)}. Put ${B_GLYPH} b back to ${start.b}.` };
+        return { pass: false, note: `The slope increased, but the y-intercept also changed, ${start.b} to ${now.b}. Put ${B_GLYPH} b back to ${start.b}.` };
       if (dm && Math.abs(now.m) === Math.abs(start.m))
-        return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: the change is the same size, only the direction flipped. Steeper means further from 0.` };
-      return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: the change per month got smaller. Steeper means further from 0.` };
+        return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: the same size, opposite sign. Steeper means a slope further from 0.` };
+      return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: the rate of change got smaller. Steeper means a slope further from 0.` };
     }
     case "shift": {
       if (!dm && db)
-        return { pass: true, note: `${B_GLYPH} b went ${start.b} to ${now.b}: the whole line moved, and the tilt never changed.` };
+        return { pass: true, note: `The y-intercept changed: ${B_GLYPH} b went ${start.b} to ${now.b}, while the slope remained ${now.m}. The line shifted vertically without changing its slope.` };
       if (dm && !db)
-        return { pass: false, note: `The line tilted: ${M_GLYPH} m went ${start.m} to ${now.m}. That changes steepness. Moving without tilting is ${B_GLYPH} b's job.` };
-      return { pass: false, note: `Both controls moved, so the line tilted AND slid. Put ${M_GLYPH} m back to ${start.m}, then move only ${B_GLYPH} b.` };
+        return { pass: false, note: `${M_GLYPH} m went ${start.m} to ${now.m}: that changes the slope. Shifting the line without changing its slope is ${B_GLYPH} b's job.` };
+      return { pass: false, note: `Both m and b changed, so the slope AND the y-intercept moved. Put ${M_GLYPH} m back to ${start.m}, then change only ${B_GLYPH} b.` };
     }
     case "falling": {
       if (now.m < 0)
-        return { pass: true, note: `${M_GLYPH} m = ${now.m}: y drops ${money(Math.abs(now.m))} every month now. A rate below 0 makes a falling line.` };
+        return { pass: true, note: `${M_GLYPH} m = ${now.m}: y decreases by ${money(Math.abs(now.m))} for every 1-month increase in x. A negative slope gives a decreasing relationship.` };
       if (now.m === 0)
-        return { pass: false, note: `${M_GLYPH} m = 0 is flat: y never changes. Falling needs the rate BELOW 0.` };
-      return { pass: false, note: `${M_GLYPH} m = ${now.m} still climbs ${money(now.m)} each month. Falling needs the rate below 0.` };
+        return { pass: false, note: `${M_GLYPH} m = 0 gives a constant value: y never changes. A decreasing relationship needs a slope BELOW 0.` };
+      return { pass: false, note: `${M_GLYPH} m = ${now.m} still increases y by ${money(now.m)} each month. A decreasing relationship needs a negative slope.` };
     }
     case "flat": {
       if (now.m === 0)
-        return { pass: true, note: `${M_GLYPH} m = 0: y is ${money(now.b)} at every month. No rate, no tilt. Flat.` };
+        return { pass: true, note: `${M_GLYPH} m = 0: y remains ${money(now.b)} as x increases. A slope of 0 gives a horizontal line.` };
       return {
         pass: false,
         note: now.m > 0
-          ? `y still climbs ${money(now.m)} each month. Flat means the rate is exactly 0.`
-          : `y still falls ${money(Math.abs(now.m))} each month. Flat means the rate is exactly 0.`,
+          ? `y still increases by ${money(now.m)} each month. Flat means the slope is exactly 0.`
+          : `y still decreases by ${money(Math.abs(now.m))} each month. Flat means the slope is exactly 0.`,
       };
     }
   }

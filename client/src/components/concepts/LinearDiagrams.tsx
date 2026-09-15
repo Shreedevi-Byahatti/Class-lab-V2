@@ -88,12 +88,22 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
 
   const gx = niceStep(spanX, compact ? 2 : 1), gy = niceStep(spanY, compact ? 4 : 1);
   const gridEls: React.ReactNode[] = [];
+  // Equal-axis figures also draw a thin line on EVERY unit of both axes, so
+  // the cells are visibly square (the labelled lines keep their nice step).
+  // On a non-equal figure unit cells would be rectangles and would mislead.
+  const unitCells = !!equalAxis && sx >= 7;
+  if (unitCells) {
+    for (let x = Math.ceil(w.x0); x <= w.x1; x += 1)
+      if (x % gx !== 0) gridEls.push(<line key={`uv${x}`} x1={px(x)} y1={MT} x2={px(x)} y2={MT + plotH} stroke={GRID} strokeWidth={0.6} />);
+    for (let y = Math.ceil(w.y0); y <= w.y1; y += 1)
+      if (y % gy !== 0) gridEls.push(<line key={`uh${y}`} x1={ML} y1={py(y)} x2={ML + plotW} y2={py(y)} stroke={GRID} strokeWidth={0.6} />);
+  }
   for (let x = Math.ceil(w.x0 / gx) * gx; x <= w.x1; x += gx) {
-    gridEls.push(<line key={`v${x}`} x1={px(x)} y1={MT} x2={px(x)} y2={MT + plotH} stroke={GRID} strokeWidth={1} />);
+    gridEls.push(<line key={`v${x}`} x1={px(x)} y1={MT} x2={px(x)} y2={MT + plotH} stroke={GRID} strokeWidth={unitCells ? 1.3 : 1} />);
     gridEls.push(<text key={`vt${x}`} x={px(x)} y={MT + plotH + 16} textAnchor="middle" fontSize={11} fill={INK_SOFT}>{x}</text>);
   }
   for (let y = Math.ceil(w.y0 / gy) * gy; y <= w.y1; y += gy) {
-    gridEls.push(<line key={`h${y}`} x1={ML} y1={py(y)} x2={ML + plotW} y2={py(y)} stroke={y === 0 ? AXIS : GRID} strokeWidth={y === 0 ? 1.4 : 1} />);
+    gridEls.push(<line key={`h${y}`} x1={ML} y1={py(y)} x2={ML + plotW} y2={py(y)} stroke={y === 0 ? AXIS : GRID} strokeWidth={y === 0 ? 1.4 : unitCells ? 1.3 : 1} />);
     gridEls.push(<text key={`ht${y}`} x={ML - 6} y={py(y) + 4} textAnchor="end" fontSize={11} fill={INK_SOFT}>{y}</text>);
   }
 
@@ -146,12 +156,23 @@ export function LinearGraphFigure(spec: LinearGraphSpec) {
           );
         })}
 
-        {points.map((pt, i) => (
-          <g key={`pt${i}`}>
-            <circle cx={px(pt.x)} cy={py(pt.y)} r={5} fill="#fff" stroke={INK} strokeWidth={2.4} />
-            {pt.label && <text x={px(pt.x) + 9} y={py(pt.y) - 7} fontSize={11.5} fontWeight={800} fill={INK} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>{pt.label}</text>}
-          </g>
-        ))}
+        {points.map((pt, i) => {
+          // a label near the frame's right edge reads to the LEFT of its
+          // point, and one near the bottom edge sits above it (the review
+          // saw "(4, 1" and a hidden "week 10: $0" clipped by the frame)
+          const cx = px(pt.x), cy = py(pt.y);
+          const flipX = cx + 9 + (pt.label?.length ?? 0) * 6.6 > ML + plotW;
+          const flipY = cy + 12 > MT + plotH - 4;
+          return (
+            <g key={`pt${i}`}>
+              <circle cx={cx} cy={cy} r={5} fill="#fff" stroke={INK} strokeWidth={2.4} />
+              {pt.label && (
+                <text x={flipX ? cx - 9 : cx + 9} y={flipY ? cy - 9 : cy - 7} textAnchor={flipX ? "end" : "start"}
+                      fontSize={11.5} fontWeight={800} fill={INK} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>{pt.label}</text>
+              )}
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
@@ -178,16 +199,17 @@ const InterceptDiagram = () => (
   />
 );
 
-/* The six skills, in the same words the onboarding chips use — objectives
- * board at the start, ticked report card at the end (the G7 SkillsBoard
- * loop, in the linear palette). */
+/* The six skills, in the same words the onboarding chips and the lesson's
+ * outcomes use (content review 2026-09: precise mathematical terms) —
+ * ticked report card at the end (the G7 SkillsBoard loop, in the linear
+ * palette). */
 const SKILLS = [
-  "Find a constant rate in a table",
-  "Read slope from any two points",
-  "Tell m from b, and use both",
-  "Build y = mx + b from a real situation",
-  "Match a story, a table, a graph and an equation",
-  "Compare two plans over time",
+  "Determine the constant rate of change from a table",
+  "Calculate slope from two points",
+  "Identify the slope and the y-intercept",
+  "Write a linear equation in the form y = mx + b",
+  "Match equivalent linear representations",
+  "Compare two linear functions over time",
 ];
 
 function SkillsBoard({ done }: { done?: boolean }) {
@@ -204,7 +226,7 @@ function SkillsBoard({ done }: { done?: boolean }) {
                     fill={done ? "#dcfce7" : "#f8fafc"} stroke={done ? "#16a34a" : "#e2e8f0"} strokeWidth={1.2} />
               <circle cx={22} cy={y + 8} r={8} fill={done ? "#16a34a" : "#fff"} stroke={done ? "#16a34a" : "#94a3b8"} strokeWidth={1.6} />
               {done && <path d={`M 18 ${y + 8} L 21 ${y + 11} L 26.5 ${y + 4.5}`} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
-              <text x={38} y={y + 12.5} fontSize={13.5} fontWeight={700} fill={INK}>{done ? "I can " : ""}{done ? t[0].toLowerCase() + t.slice(1) : t}</text>
+              <text x={38} y={y + 12.5} fontSize={13} fontWeight={700} fill={INK}>{done ? "I can " : ""}{done ? t[0].toLowerCase() + t.slice(1) : t}</text>
             </g>
           );
         })}
