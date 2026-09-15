@@ -128,7 +128,7 @@ export function apiGenerateImage(args: {
   // Student sessions route through the play API (token auth, server keys,
   // per-student event logging). Same response shape.
   if (isStudentSession()) {
-    return playRequest<{ asset: LibraryAsset; costCents: number }>("POST", "/api/play/ai/image", {
+    return playRequest<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/play/ai/image", {
       prompt: args.prompt,
       filename: args.filename,
       aspectRatio: args.aspectRatio,
@@ -136,7 +136,8 @@ export function apiGenerateImage(args: {
       transparent: args.transparent,
     });
   }
-  return request<{ asset: LibraryAsset; costCents: number }>("POST", "/api/tools/image", args);
+  // `assets` carries every row a regeneration reconciled on the teacher path.
+  return request<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/tools/image", args);
 }
 
 export function apiSubmitVideo(args: {

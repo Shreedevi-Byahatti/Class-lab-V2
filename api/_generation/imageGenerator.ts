@@ -135,6 +135,10 @@ async function generateWithOpenAI(opts: {
 export async function downloadAndStoreImage(
   sourceUrl: string,
   storagePath: string,
+  /** Pass "0" when storagePath is STABLE across regenerations: the public URL
+   *  does not change on upsert, so without it the browser keeps showing the
+   *  previous image. Omitted = unchanged behaviour for timestamped paths. */
+  cacheControl?: string,
 ): Promise<{ storagePath: string; publicUrl: string }> {
   let buffer: Buffer;
   if (sourceUrl.startsWith("data:")) {
@@ -144,5 +148,5 @@ export async function downloadAndStoreImage(
     const resp = await axios.get<ArrayBuffer>(sourceUrl, { responseType: "arraybuffer", timeout: 60000 });
     buffer = Buffer.from(resp.data);
   }
-  return uploadToStorage(storagePath, buffer, "image/png");
+  return uploadToStorage(storagePath, buffer, "image/png", cacheControl);
 }

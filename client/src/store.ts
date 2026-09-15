@@ -1357,7 +1357,10 @@ export const useStore = create<StoreState>()(
           return {
             projects: {
               ...s.projects,
-              [projectId]: { ...p, assetIds: [...p.assetIds, assetId] },
+              // Idempotent: a regeneration that REPLACED a same-name row hands back
+              // an id already in the list, and appending it again would make the
+              // newest-first loader see a stale duplicate.
+              [projectId]: { ...p, assetIds: p.assetIds.includes(assetId) ? p.assetIds : [...p.assetIds, assetId] },
             },
           };
         }),

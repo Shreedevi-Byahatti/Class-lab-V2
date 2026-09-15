@@ -63,29 +63,53 @@ router.post("/image", requireAuth, async (req, res) => {
       folder: "assets",
       filename: body.filename,
     });
-    const stored = await downloadAndStoreImage(result.url, storagePath);
+    // buildStoragePath is STABLE per (user, project, filename), so a regenerated
+    // strip.png overwrites the same object at the same URL. Without Cache-Control
+    // 0 and a version marker the Files preview kept serving the PREVIOUS image
+    // after a re-prompt -- "the same wrong picture again" produced by us, not by
+    // the model. Same fix as the accepted one for code outputs.
+    const stored = await downloadAndStoreImage(result.url, storagePath, "0");
+    const publicUrl = `${stored.publicUrl}?v=${Date.now()}`;
 
-    // Persist library entry
-    const { data: row, error } = await supabase
+    // One row per (project, filename) for AI images too: each regeneration used
+    // to INSERT another row on the same storage path, and the input loader then
+    // walked those rows oldest-first. Replace the existing rows' metadata rather
+    // than adding a sibling; existing ids stay valid.
+    const { data: priorRows } = await supabase
       .from("library_assets")
-      .insert({
-        user_id: req.userId,
-        filename: body.filename,
-        storage_path: stored.storagePath,
-        public_url: stored.publicUrl,
-        mime_type: "image/png",
-        kind: "image",
-        source: "ai-image",
-        source_project_id: body.projectId,
-        cost_cents: result.costCents,
-        metadata: { model: result.model, prompt: body.prompt },
-      })
-      .select()
-      .single();
+      .select("id")
+      .eq("user_id", req.userId)
+      .eq("source_project_id", body.projectId)
+      .eq("filename", body.filename)
+      .eq("source", "ai-image");
+    const priorIds = Array.isArray(priorRows) ? priorRows.map((r) => r.id) : [];
+    const rowPatch = {
+      storage_path: stored.storagePath,
+      public_url: publicUrl,
+      mime_type: "image/png",
+      kind: "image",
+      cost_cents: result.costCents,
+      metadata: { model: result.model, prompt: body.prompt },
+    };
+    const q = priorIds.length
+      ? supabase.from("library_assets").update(rowPatch).in("id", priorIds)
+      : supabase.from("library_assets").insert({
+          user_id: req.userId,
+          filename: body.filename,
+          source: "ai-image",
+          source_project_id: body.projectId,
+          ...rowPatch,
+        });
+    const { data: rows, error } = await q.select();
     if (error) throw new Error(error.message);
+    const rowList = Array.isArray(rows) ? rows : rows ? [rows] : [];
+    const row = rowList[0];
 
     guard.settle(result.costCents);
-    res.json({ asset: row, costCents: result.costCents });
+    // `assets` = every reconciled row, so the client can refresh each cached
+    // alias (the E1 lesson): updating rows is not enough while the browser
+    // still holds their previous URLs.
+    res.json({ asset: row, assets: rowList, costCents: result.costCents });
   } catch (e: any) {
     guard.settle(0); // refund the reservation — no actual spend on failure
     // Bare 'Forbidden' / 'Unauthorized' from FAL is opaque to a kid +
