@@ -3,6 +3,8 @@
 
 import { parseValidatorRule } from "./validatorOps";
 import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
+import { decodePng, type RgbImage } from "./pngDecode";
+import { checkDiffBands, checkQuadrants } from "./artifactChecks";
 
 declare global {
   interface Window {
@@ -455,9 +457,31 @@ export async function gradeSolution(
     // Run threw. Optional so every existing Python caller compiles unchanged.
     web?: { html: string; css: string; js: string };
     previewOk?: boolean;
+    /** Names of the files THIS run wrote (RunResult.newFiles). The pixel ops
+     *  require their subject to be in here, so a correct artifact left by an
+     *  earlier attempt cannot pass a run that produced nothing. Omitted by the
+     *  web-runtime caller, where every op is source-based. */
+    producedNames?: string[];
   },
 ): Promise<GradeVerdict> {
   const clauses = parseValidatorRule(rule);
+  // The pixel ops grade the picture a step made. Everything they need is
+  // resolved here so each case reads as its rule.
+  const notFresh = (name: string): GradeVerdict | null => {
+    if (!ctx.producedNames) return null;
+    if (ctx.producedNames.includes(name)) return null;
+    return { ok: false, message: `${name} wasn't written by this Run, an older copy doesn't count. Check that the save line actually ran.` };
+  };
+  const decodeNamed = async (name: string): Promise<{ img: RgbImage } | { fail: GradeVerdict }> => {
+    const f = ctx.files.find((x) => x.name === name);
+    if (!f) return { fail: { ok: false, message: `${name} wasn't created.` } };
+    if (!isValidPng(f.bytes)) return { fail: { ok: false, message: `${name} isn't a real image, did your save line actually write it?` } };
+    try {
+      return { img: await decodePng(f.bytes) };
+    } catch (e) {
+      return { fail: { ok: false, message: `${name} couldn't be read as a picture (${(e as Error).message}).` } };
+    }
+  };
   if (clauses.length === 0) {
     return { ok: false, message: `This step's check is empty or malformed ("${rule}").` };
   }
@@ -518,6 +542,43 @@ export async function gradeSolution(
         const f = ctx.files.find((x) => x.name === payload);
         if (!f) return { ok: false, message: `${payload} wasn't created.` };
         if (!isValidPdf(f.bytes)) return { ok: false, message: `${payload} isn't a valid PDF, did the save line run?` };
+        break;
+      }
+      case "png_quadrants": {
+        // payload: page,tl,tr,bl,br — the page this run wrote is the four
+        // panels back in the quarters they were cut from (artifactChecks.ts).
+        const [pageName, ...panelNames] = payload.split(",").map((s) => s.trim()).filter(Boolean);
+        if (!pageName || panelNames.length !== 4) return { ok: false, message: `this step's check is misconfigured (png_quadrants needs a page and four panels), flag it to your teacher.` };
+        const stale = notFresh(pageName);
+        if (stale) return stale;
+        const missing = panelNames.filter((n) => !hasFile(ctx.files, n));
+        if (missing.length) return { ok: false, message: `the sealed panels from the loop step are missing: ${missing.join(", ")}. Go back and Run that step first.` };
+        const pageR = await decodeNamed(pageName);
+        if ("fail" in pageR) return pageR.fail;
+        const panels: RgbImage[] = [];
+        for (const n of panelNames) {
+          const r = await decodeNamed(n);
+          if ("fail" in r) return r.fail;
+          panels.push(r.img);
+        }
+        const verdict = checkQuadrants(pageR.img, panels, { page: pageName, panels: panelNames });
+        if (!verdict.ok) return verdict;
+        break;
+      }
+      case "png_diff_bands": {
+        // payload: after,before,N — `after` (written this run) differs from
+        // `before` in at least N separate horizontal bands, one per text line.
+        const [afterName, beforeName, nStr] = payload.split(",").map((s) => s.trim());
+        const min = Number(nStr);
+        if (!afterName || !beforeName || !Number.isFinite(min) || min < 1) return { ok: false, message: `this step's check is misconfigured (png_diff_bands needs after,before,N), flag it to your teacher.` };
+        const stale = notFresh(afterName);
+        if (stale) return stale;
+        const afterR = await decodeNamed(afterName);
+        if ("fail" in afterR) return afterR.fail;
+        const beforeR = await decodeNamed(beforeName);
+        if ("fail" in beforeR) return beforeR.fail;
+        const verdict = checkDiffBands(afterR.img, beforeR.img, min, { cover: afterName, base: beforeName });
+        if (!verdict.ok) return verdict;
         break;
       }
       case "gif_min_frames": {

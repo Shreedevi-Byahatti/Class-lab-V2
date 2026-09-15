@@ -866,6 +866,9 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
+          // The pixel ops (png_quadrants, png_diff_bands) only accept a subject
+          // this run wrote, so a stale correct artifact can't carry a no-write run.
+          producedNames: result.newFiles.map((f) => f.name),
           // Grade against the WHOLE post-run FS because a step legitimately
           // READS files earlier steps produced (assemble-page opens the four
           // sealed panels it did not write), so files_exist/png_valid must see
