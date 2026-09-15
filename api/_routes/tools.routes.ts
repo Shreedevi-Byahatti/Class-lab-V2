@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import { requireAuth } from "../_utils/auth.js";
 import {
   generateImage,
@@ -57,59 +58,48 @@ router.post("/image", requireAuth, async (req, res) => {
       falKey,
       openaiKey,
     });
+    // Every generation is its OWN object and its OWN row. Two earlier rules both
+    // failed the learner: the original wrote every generation to the one stable
+    // path (a stale preview) and INSERTed rows that all aliased it; cfe0e7b8 then
+    // REPLACED the existing same-name row and overwrote its object, which made a
+    // regeneration invisible to the acceptance flow and destroyed the picture the
+    // learner had already kept before anyone could ask (Codex, staging
+    // 2026-09-15). A timestamp plus a random tag never collides (the handler
+    // suite's I1b caught two same-millisecond generations sharing a path), so
+    // no cache marker is needed, and a fresh row has a fresh id, which is the
+    // identity the client's review relies on. The lesson filename stays on the row; WHICH row a
+    // filename means is the client's decision (lib/artReview.ts: the kept
+    // picture first, else the newest), never this handler's. The student route
+    // (/api/play/ai/image) has always worked this way.
     const storagePath = buildStoragePath({
       userId: req.userId!,
       projectId: body.projectId,
       folder: "assets",
-      filename: body.filename,
+      filename: `${Date.now()}-${randomUUID().slice(0, 8)}-${body.filename}`,
     });
-    // buildStoragePath is STABLE per (user, project, filename), so a regenerated
-    // strip.png overwrites the same object at the same URL. Without Cache-Control
-    // 0 and a version marker the Files preview kept serving the PREVIOUS image
-    // after a re-prompt -- "the same wrong picture again" produced by us, not by
-    // the model. Same fix as the accepted one for code outputs.
-    const stored = await downloadAndStoreImage(result.url, storagePath, "0");
-    const publicUrl = `${stored.publicUrl}?v=${Date.now()}`;
-
-    // One row per (project, filename) for AI images too: each regeneration used
-    // to INSERT another row on the same storage path, and the input loader then
-    // walked those rows oldest-first. Replace the existing rows' metadata rather
-    // than adding a sibling; existing ids stay valid.
-    const { data: priorRows } = await supabase
+    const stored = await downloadAndStoreImage(result.url, storagePath);
+    const { data: row, error } = await supabase
       .from("library_assets")
-      .select("id")
-      .eq("user_id", req.userId)
-      .eq("source_project_id", body.projectId)
-      .eq("filename", body.filename)
-      .eq("source", "ai-image");
-    const priorIds = Array.isArray(priorRows) ? priorRows.map((r) => r.id) : [];
-    const rowPatch = {
-      storage_path: stored.storagePath,
-      public_url: publicUrl,
-      mime_type: "image/png",
-      kind: "image",
-      cost_cents: result.costCents,
-      metadata: { model: result.model, prompt: body.prompt },
-    };
-    const q = priorIds.length
-      ? supabase.from("library_assets").update(rowPatch).in("id", priorIds)
-      : supabase.from("library_assets").insert({
-          user_id: req.userId,
-          filename: body.filename,
-          source: "ai-image",
-          source_project_id: body.projectId,
-          ...rowPatch,
-        });
-    const { data: rows, error } = await q.select();
+      .insert({
+        user_id: req.userId,
+        filename: body.filename,
+        storage_path: stored.storagePath,
+        public_url: stored.publicUrl,
+        mime_type: "image/png",
+        kind: "image",
+        source: "ai-image",
+        source_project_id: body.projectId,
+        cost_cents: result.costCents,
+        metadata: { model: result.model, prompt: body.prompt },
+      })
+      .select()
+      .single();
     if (error) throw new Error(error.message);
-    const rowList = Array.isArray(rows) ? rows : rows ? [rows] : [];
-    const row = rowList[0];
 
     guard.settle(result.costCents);
-    // `assets` = every reconciled row, so the client can refresh each cached
-    // alias (the E1 lesson): updating rows is not enough while the browser
-    // still holds their previous URLs.
-    res.json({ asset: row, assets: rowList, costCents: result.costCents });
+    // `assets` stays in the shape the client already consumes (putAssets); with
+    // one fresh row per generation it carries exactly that row.
+    res.json({ asset: row, assets: [row], costCents: result.costCents });
   } catch (e: any) {
     guard.settle(0); // refund the reservation — no actual spend on failure
     // Bare 'Forbidden' / 'Unauthorized' from FAL is opaque to a kid +

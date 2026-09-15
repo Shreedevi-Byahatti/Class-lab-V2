@@ -143,17 +143,25 @@ type ProjectRec = {
   assetIds: string[];      // source assets (AI-generated / uploaded)
   outputIds: string[];     // code outputs
   outputHashes: Record<string, string>;
+  /** filename -> asset id the learner KEPT (lib/artReview.ts) */
+  acceptedArt?: Record<string, string>;
+  /** asset id -> keep | reject */
+  artDecisions?: Record<string, "keep" | "reject">;
 };
 
-/** Replicates ProjectWorkspacePage's input staging EXACTLY: source assets win a
- *  filename collision, then outputs, then lesson seed assets. */
+/** Replicates ProjectWorkspacePage's input staging EXACTLY: the learner's kept
+ *  picture first, then source assets newest-first leaving out pictures they set
+ *  aside, then those set-aside pictures (stand-ins), then outputs, then seeds.
+ *  First-wins by filename throughout. */
 function stageInputs(p: ProjectRec, assets: Record<string, Asset>, seeds: { filename: string; body: string }[]) {
   const staged = new Map<string, string>();
-  // Mirrors ProjectWorkspacePage: source assets NEWEST first (a regeneration
-  // appends, and first-wins used to hand Python the previous strip), then
-  // outputs, then seeds.
-  for (const id of [...p.assetIds].reverse()) { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); }
-  for (const id of p.outputIds) { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); }
+  const put = (id: string) => { const a = assets[id]; if (a && !staged.has(a.filename)) staged.set(a.filename, a.body); };
+  for (const id of Object.values(p.acceptedArt ?? {})) put(id);
+  const newestFirst = [...p.assetIds].reverse();
+  const setAside = (id: string) => p.artDecisions?.[id] === "reject";
+  for (const id of newestFirst.filter((id) => !setAside(id))) put(id);
+  for (const id of newestFirst.filter(setAside)) put(id);
+  for (const id of p.outputIds) put(id);
   for (const s of seeds) { if (!staged.has(s.filename)) staged.set(s.filename, s.body); }
   return staged;
 }
@@ -428,6 +436,30 @@ async function main() {
     if (!okNow) fails++;
     if (okOld) supersededFails++;
     console.log(`\n  D7s   ${mark(!okOld).padEnd(5)} ${mark(okNow).padEnd(5)} strip.png staged for Python: newest-first="${now}", oldest-first(superseded)="${old}"`);
+  }
+
+  // D8/D9 staging assertions: the learner's decisions outrank recency. A kept
+  // older picture beats a newer unreviewed one (a late regeneration must not
+  // swap the picture they built on); a set-aside picture yields to any other
+  // candidate and only stands in when it is all there is.
+  {
+    const assets = {
+      "h-old": { id: "h-old", filename: "hero.png", body: "KEPT-OLD" },
+      "h-new": { id: "h-new", filename: "hero.png", body: "NEW-UNREVIEWED" },
+    };
+    const kept = { assetIds: ["h-old", "h-new"], outputIds: [], outputHashes: {}, acceptedArt: { "hero.png": "h-old" }, artDecisions: { "h-old": "keep" as const } };
+    const gotKept = stageInputs(kept, assets, []).get("hero.png");
+    const okKept = gotKept === "KEPT-OLD";
+    if (!okKept) fails++;
+    console.log(`  D8s   ${"".padEnd(5)} ${mark(okKept).padEnd(5)} kept older hero.png beats the newer unreviewed one: staged="${gotKept}"`);
+
+    const setAside = { assetIds: ["h-old", "h-new"], outputIds: [], outputHashes: {}, artDecisions: { "h-new": "reject" as const } };
+    const gotAside = stageInputs(setAside, assets, []).get("hero.png");
+    const alone = { assetIds: ["h-new"], outputIds: [], outputHashes: {}, artDecisions: { "h-new": "reject" as const } };
+    const gotAlone = stageInputs(alone, assets, []).get("hero.png");
+    const okAside = gotAside === "KEPT-OLD" && gotAlone === "NEW-UNREVIEWED";
+    if (!okAside) fails++;
+    console.log(`  D9s   ${"".padEnd(5)} ${mark(okAside).padEnd(5)} a set-aside newer hero.png yields to the other one ("${gotAside}"), stands in when alone ("${gotAlone}")`);
   }
 
   console.log(`\n  superseded rules fail ${supersededFails} case(s) — the defects being fixed`);

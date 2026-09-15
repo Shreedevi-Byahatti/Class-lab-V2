@@ -40,6 +40,19 @@ export function FilesSections({
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const inputs = (project?.assetIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
+  // Several pictures can carry the same lesson filename (every generation is its
+  // own row): say which one the learner KEPT, which is a new candidate, and
+  // which they set aside, so two "hero.png" rows are never a mystery.
+  const byName = new Map<string, number>();
+  for (const a of inputs) byName.set(a.filename, (byName.get(a.filename) ?? 0) + 1);
+  const tagFor = (a: LibraryAsset): "chosen" | "new" | "not used" | undefined => {
+    const accepted = project?.acceptedArt?.[a.filename];
+    const decision = project?.artDecisions?.[a.id];
+    if (accepted === a.id) return (byName.get(a.filename) ?? 0) > 1 ? "chosen" : undefined;
+    if (decision === "reject") return "not used";
+    if (accepted || (byName.get(a.filename) ?? 0) > 1) return "new";
+    return undefined;
+  };
   const outputs = (project?.outputIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
   const forgetOutputHash = useStore((s) => s.forgetOutputHash);
 
@@ -133,7 +146,7 @@ export function FilesSections({
           />
         ))}
         {inputs.map((a) => (
-          <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
+          <FileRow key={a.id} asset={a} tag={tagFor(a)} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
         ))}
       </Section>
       {codeFiles.length > 0 && (
@@ -439,11 +452,14 @@ function PendingRow({ pending, onDismiss, onRetry }: { pending: PendingGeneratio
 
 function FileRow({
   asset,
+  tag,
   onOpen,
   onDelete,
   onRename,
 }: {
   asset: LibraryAsset;
+  /** Same-name AI candidates: which one the learner kept / a new one / set aside. */
+  tag?: "chosen" | "new" | "not used";
   onOpen: (a: LibraryAsset) => void;
   onDelete: (a: LibraryAsset) => void;
   onRename: (a: LibraryAsset, newName: string) => void;
@@ -519,6 +535,18 @@ function FileRow({
           <IconFor kind={asset.kind} />
         </span>
         <span className="truncate text-[13px] font-medium">{asset.filename}</span>
+        {tag && (
+          <span
+            className="shrink-0 text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+            style={{
+              backgroundColor: tag === "chosen" ? "rgba(166,227,161,0.22)" : tag === "new" ? "rgba(203,166,247,0.18)" : "var(--ctp-surface1)",
+              color: tag === "chosen" ? "var(--ctp-green)" : tag === "new" ? "var(--ctp-mauve)" : "var(--ctp-overlay1)",
+            }}
+            title={tag === "chosen" ? "The picture you kept: your code and the remix use this one." : tag === "new" ? "A new picture waiting for your check in the rail." : "Set aside; your code doesn't use it."}
+          >
+            {tag}
+          </span>
+        )}
       </button>
       <button
         onClick={(e) => { e.stopPropagation(); setRenaming(true); }}

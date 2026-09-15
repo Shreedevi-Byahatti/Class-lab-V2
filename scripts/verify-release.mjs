@@ -104,6 +104,18 @@ const check = (name, pass, detail = "") => results.push({ name, pass: !!pass, de
   check("api.rooms unauth → 401 (auth path alive, not crashed, not open)", r.status === 401, `HTTP ${r.status}: ${r.text.slice(0, 80)}`);
 }
 
+// ── 2b. The TOOLS router mounted and is guarded. tools.routes.ts is the
+//       AI-image route (deploy-affecting; imports node:crypto): an
+//       unauthenticated generation must be 401, never 500 (boot/import crash)
+//       and never 200 (open spend).
+{
+  const r = await http("POST", "/api/tools/image", {
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  check("api.tools/image unauth → 401 (image route mounted, auth path alive)", r.status === 401, `HTTP ${r.status}: ${r.text.slice(0, 80)}`);
+}
+
 // ── 3. The STUDENT path runs — a junk play token is a clean 4xx, never 500.
 {
   const r = await http("POST", "/api/play/hello", {

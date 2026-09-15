@@ -779,7 +779,15 @@ export function ProjectWorkspacePage() {
       // the good one in the preview, and the comic was still cut from the bad
       // one. The remix picker already takes the newest (mine[mine.length-1]);
       // staging now agrees with it.
-      for (const id of [...(project?.assetIds ?? [])].reverse()) {
+      const newestFirst = [...(project?.assetIds ?? [])].reverse();
+      const setAside = (id: string) => project?.artDecisions?.[id] === "reject";
+      for (const id of newestFirst.filter((id) => !setAside(id))) {
+        const a = assets[id];
+        if (a) await fetchInput(a.public_url, a.filename);
+      }
+      // A picture the learner set aside ("make it again") stands in only when
+      // nothing else by that name exists; the step is not complete in that state.
+      for (const id of newestFirst.filter(setAside)) {
         const a = assets[id];
         if (a) await fetchInput(a.public_url, a.filename);
       }
