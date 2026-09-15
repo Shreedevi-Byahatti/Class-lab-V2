@@ -26,6 +26,16 @@ export const VALIDATOR_OPS = [
   "png_differs", //         payload: "a,b", both real PNGs AND their bytes differ —
   //                        catches a wrong crop that duplicates another panel
   "pdf_valid", //           payload: filename, real PDF (starts %PDF, ends %%EOF)
+  // --- pixel assertions (decode the PNG; see pngDecode.ts / artifactChecks.ts) ---
+  "png_quadrants", //       payload: "page,tl,tr,bl,br" — `page` was written by THIS
+  //                        run, is 2x2 of the four (sealed) panels, and each quarter
+  //                        holds its own panel pixel-for-pixel. Grades the picture,
+  //                        not the code, so loops/computed corners pass and a
+  //                        half-empty or swapped page fails naming the quarters.
+  "png_diff_bands", //      payload: "after,before,N" — `after` was written by THIS
+  //                        run and differs from `before` in >= N separate horizontal
+  //                        bands (one per drawn line of text). Overlapping lines
+  //                        merge into one band and fail.
   "gif_min_frames", //      payload: "name,N", animated GIF with >= N frames
   // --- AST structural forcing (the text analog of requireBlockType) ---
   "require_def", //         payload: function name that must be `def`-ined

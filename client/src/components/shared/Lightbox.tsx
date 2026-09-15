@@ -84,12 +84,40 @@ export function Lightbox({
         ) : asset.kind === "video" ? (
           <video src={asset.public_url} controls autoPlay className="max-w-full max-h-[88vh] rounded-lg" style={{ boxShadow: "0 24px 64px rgba(0,0,0,0.6)" }} />
         ) : asset.kind === "pdf" ? (
-          <iframe
-            src={asset.public_url}
-            title={asset.filename}
-            className="w-[92vw] h-[88vh] rounded-lg"
-            style={{ background: "white", boxShadow: "0 24px 64px rgba(0,0,0,0.6)" }}
-          />
+          // The inline viewer is the browser's PDF plugin inside an <iframe>. Some
+          // embedded/managed browsers render that frame BLANK with no error and
+          // no event we can catch (seen on the staging walkthrough), so the way
+          // out sits above the frame, always: open the file itself, or save it.
+          <div className="w-[92vw] h-[88vh] flex flex-col gap-2">
+            <div className="flex items-center justify-end gap-2 text-[12px]">
+              <span className="mr-auto" style={{ color: "var(--ctp-subtext0)" }}>
+                Blank below? Your browser can't show PDFs inline, open or download it instead.
+              </span>
+              <a
+                href={asset.public_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1 rounded-md font-bold no-underline"
+                style={{ background: "var(--ctp-surface0)", color: "var(--ctp-text)" }}
+              >
+                Open in a new tab ↗
+              </a>
+              <a
+                href={asset.public_url}
+                download={asset.filename}
+                className="px-2.5 py-1 rounded-md font-bold no-underline"
+                style={{ background: "var(--ctp-green)", color: "var(--ctp-crust)" }}
+              >
+                ⬇ Download
+              </a>
+            </div>
+            <iframe
+              src={asset.public_url}
+              title={asset.filename}
+              className="flex-1 min-h-0 w-full rounded-lg"
+              style={{ background: "white", boxShadow: "0 24px 64px rgba(0,0,0,0.6)" }}
+            />
+          </div>
         ) : (
           <div className="text-center p-12 rounded-lg" style={{ background: "var(--ctp-mantle)", color: "var(--ctp-text)" }}>
             <div className="text-5xl mb-2">📦</div>

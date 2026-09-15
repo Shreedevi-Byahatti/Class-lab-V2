@@ -128,15 +128,16 @@ export function apiGenerateImage(args: {
   // Student sessions route through the play API (token auth, server keys,
   // per-student event logging). Same response shape.
   if (isStudentSession()) {
-    return playRequest<{ asset: LibraryAsset; costCents: number }>("POST", "/api/play/ai/image", {
+    return playRequest<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/play/ai/image", {
       prompt: args.prompt,
       filename: args.filename,
       aspectRatio: args.aspectRatio,
       imageUrls: args.imageUrls,
       transparent: args.transparent,
-    });
+    }, { timeoutMs: PLAY_IMAGE_TIMEOUT_MS });
   }
-  return request<{ asset: LibraryAsset; costCents: number }>("POST", "/api/tools/image", args);
+  // `assets` carries every row a regeneration reconciled on the teacher path.
+  return request<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/tools/image", args);
 }
 
 export function apiSubmitVideo(args: {
@@ -198,7 +199,49 @@ export function apiSaveOutput(args: {
   kind: LibraryAsset["kind"];
   source: "code-output" | "design-export";
 }) {
-  return request<{ asset: LibraryAsset }>("POST", "/api/tools/output", args);
+  // Student sessions route through the play API (token auth, server-derived
+  // ownership). Without this branch the call went to the teacher-authenticated
+  // route and came back 401, so a student's program output never left the
+  // browser. Same response shape, like apiGenerateImage above.
+  if (isStudentSession()) {
+    // Same shape as the teacher branch. A student's save has no aliases to
+    // reconcile -- one stable path, one synthetic record -- so `assets` is
+    // simply absent, and the caller's `r.assets?.length` check falls through
+    // to the single-asset path.
+    return playRequest<{ asset: LibraryAsset; assets?: LibraryAsset[] }>("POST", "/api/play/output", {
+      projectId: args.projectId,
+      filename: args.filename,
+      mimeType: args.mimeType,
+      dataBase64: args.dataBase64,
+      kind: args.kind,
+    });
+  }
+  // `assets` carries every row the save reconciled: a project can hold more
+  // than one row aliasing the same stored file, and refreshing only the first
+  // leaves the others serving the version before this correction.
+  return request<{ asset: LibraryAsset; assets?: LibraryAsset[] }>("POST", "/api/tools/output", args);
+}
+
+/** A student's saved code outputs for one project. The progress blob stores
+ *  only asset ids and student assets have no DB row, so a reload needs these
+ *  back before `outputIds` can resolve to anything. */
+export function apiPlayListOutputs(projectId: string) {
+  // `complete` is false when the listing was truncated. The caller may only
+  // treat an ABSENT file as deleted when the listing is complete.
+  return playRequest<{ assets: LibraryAsset[]; complete?: boolean }>(
+    "GET",
+    `/api/play/outputs?projectId=${encodeURIComponent(projectId)}`,
+  );
+}
+
+/** Delete one of the student's own saved outputs. The Files panel's delete
+ *  action used the teacher library route, which 401s for a student and has no
+ *  row to delete in any case. */
+export function apiPlayDeleteOutput(projectId: string, filename: string) {
+  return playRequest<{ ok: true; filename: string }>(
+    "DELETE",
+    `/api/play/output?projectId=${encodeURIComponent(projectId)}&filename=${encodeURIComponent(filename)}`,
+  );
 }
 
 /**
@@ -335,7 +378,10 @@ export function apiListLibrary(filters: { kind?: string; source?: string; projec
 }
 
 export function apiDeleteAsset(assetId: string) {
-  return request<{ ok: true }>("DELETE", `/api/library/${assetId}`);
+  // `deletedIds` lists every row that aliased the same storage object, all of
+  // which the caller must forget: the object is gone, so a surviving sibling
+  // would reference bytes that no longer exist.
+  return request<{ ok: true; deletedIds?: string[] }>("DELETE", `/api/library/${assetId}`);
 }
 
 export function apiRenameAsset(assetId: string, filename: string) {
@@ -498,11 +544,18 @@ export type PlayProgress = {
  *  play.routes.ts), and nothing on this side ever gave up. 30s is far above a
  *  normal call — /hello answers in ~2s, AI generation has its own longer path. */
 const PLAY_TIMEOUT_MS = 30_000;
+/** Image generation is the one student call that legitimately runs long: the
+ *  server polls fal for up to ~120s and then downloads the result. Under the
+ *  30s ceiling the client declared failure (and the child saw a retry) while
+ *  the server finished, stored the picture and charged for it -- a late result
+ *  nobody owned. This bound sits above the server's own, so the client only
+ *  gives up after the server has. */
+export const PLAY_IMAGE_TIMEOUT_MS = 150_000;
 
-async function playRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function playRequest<T>(method: string, path: string, body?: unknown, opts: { timeoutMs?: number } = {}): Promise<T> {
   const token = getStudentToken();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), PLAY_TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? PLAY_TIMEOUT_MS);
   let r: Response;
   try {
     r = await fetch(path, {

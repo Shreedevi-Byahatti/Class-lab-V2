@@ -5,9 +5,10 @@
 // one iPad never collide. Computed once at module load, /play/:token does
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
+import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
-import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
+import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
@@ -81,13 +82,25 @@ export type ToastEntry =
 
 /** Optimistic placeholder for an asset that's mid-generation. Renders in
  *  FilesPanel as a shimmer + filename so the student sees progress. */
+/** Everything needed to ask for the same picture again (imageGeneration.ts). */
+export type ImageGenRequest = {
+  projectId: string;
+  filename: string;
+  prompt: string;
+  model: string;
+  imageUrls?: string[];
+  aspectRatio?: string;
+};
+
 export type PendingGeneration = {
   id: string;          // local temp id
   projectId: string;
   filename: string;
   kind: "image" | "video" | "audio" | "other";
   startedAt: number;
-  error?: string;      // non-null = failed; FilesPanel can offer a retry
+  error?: string;      // non-null = failed; stays until the learner acts on it
+  /** The request behind this row, so a failed row can be retried as-is. */
+  request?: ImageGenRequest;
 };
 
 export type ChatMessage = { role: "user" | "assistant"; content: string; ts: number };
@@ -100,6 +113,13 @@ export type ProjectStateLocal = {
   totalElapsedMs: number;
   assetIds: string[]; // references to library_assets.id
   outputIds: string[];
+  /** filename -> content hash recorded when that output was last SUCCESSFULLY
+   *  uploaded. The persistence gate compares against this: "an output with this
+   *  name exists" does not establish that it holds the CURRENT bytes (a source
+   *  asset and an output can share a name, and a replacement upload can fail
+   *  leaving an older same-name output in place). Absent entry = unknown = save,
+   *  because the alternative is silently losing the learner's work. */
+  outputHashes?: Record<string, string>;
   codeBuffers: Record<string, string>;
   designCanvases: Record<string, { konvaJson: unknown; lastEditedAt: number }>;
   /** Markdown notes per lesson task. Empty string = no notes yet. */
@@ -109,6 +129,16 @@ export type ProjectStateLocal = {
    *  AI prompts + starter code so the artifact is genuinely THEIRS. Persists
    *  locally (partialize) + in the server jsonb blob. */
   characterSheet?: Record<string, string>;
+  /** AI art the learner CHOSE: filename -> asset id, set by the rail's
+   *  check-the-AI's-work card (or by taking the sample). Code inputs and remix
+   *  sources resolve a filename to this first, so a later or late-arriving
+   *  picture never replaces a chosen one silently (lib/artReview.ts). */
+  acceptedArt?: Record<string, string>;
+  /** Per-asset verdicts from that card, so a rejected picture stops asking. */
+  artDecisions?: Record<string, "keep" | "reject">;
+  /** The last generation request per filename: "make it again" and a retry
+   *  after a failure reopen with the learner's own words, not the template. */
+  artRequests?: Record<string, ImageGenRequest>;
   /** AI Studio: the doodles this child drew and labelled on the training bench,
    *  so a later step can put THEIR cards back in the buckets instead of a fresh
    *  authored set. Each is a 32x32 greyscale grid quantised to one byte per
@@ -227,6 +257,12 @@ export type StoreState = {
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
+  /** Projects whose server state has finished loading. A run that stages
+   *  persisted outputs as its inputs must not start before this: after a reload
+   *  the editor is ready long before the Output files are restored, and a
+   *  program that opens one then dies on FileNotFoundError. Mirrors wipeGuard's
+   *  hydrated set, but as store state so the UI can react to it. */
+  projectHydrated: Record<string, boolean>;
 
   // per-project local state
   projects: Record<string, ProjectStateLocal>;
@@ -303,6 +339,11 @@ export type StoreState = {
   startGeneration(p: Omit<PendingGeneration, "id" | "startedAt" | "error">): string;
   failGeneration(id: string, error: string): void;
   finishGeneration(id: string): void;
+  /** A failed row goes back to in-flight (same id, same request). */
+  retryGeneration(id: string): void;
+  acceptArt(projectId: string, filename: string, assetId: string): void;
+  decideArt(projectId: string, assetId: string, decision: "keep" | "reject"): void;
+  noteArtRequest(projectId: string, filename: string, req: ImageGenRequest): void;
 
   putAsset(asset: LibraryAsset): void;
   putAssets(assets: LibraryAsset[]): void;
@@ -391,6 +432,11 @@ export type StoreState = {
   addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): Promise<void>;
   addAssetToProject(projectId: string, assetId: string): void;
   addOutputToProject(projectId: string, assetId: string): void;
+  /** Record the hash of bytes just successfully uploaded for this filename. */
+  noteOutputHash(projectId: string, filename: string, hash: string): void;
+  /** Drop stored-content evidence for a filename: its object may have changed or
+   *  gone (a failed/uncertain save, or a deleted output). Unknown must recover. */
+  forgetOutputHash(projectId: string, filename: string): void;
   bumpCost(projectId: string, cents: number): void;
   markProjectComplete(projectId: string): void;
   /** Record that the full-screen completion finale has been shown for this
@@ -580,6 +626,7 @@ export const useStore = create<StoreState>()(
       toasts: [],
       pendingGenerations: [],
       assets: {},
+      projectHydrated: {},
       projects: {},
       blipCarry: {},
       rightSidebarOpen: false,
@@ -874,6 +921,29 @@ export const useStore = create<StoreState>()(
         set((s) => ({
           pendingGenerations: s.pendingGenerations.filter((g) => g.id !== id),
         })),
+      retryGeneration: (id) =>
+        set((s) => ({
+          pendingGenerations: s.pendingGenerations.map((g) =>
+            g.id === id ? { ...g, error: undefined, startedAt: Date.now() } : g,
+          ),
+        })),
+      acceptArt: (projectId, filename, assetId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          if (p.acceptedArt?.[filename] === assetId) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, acceptedArt: { ...(p.acceptedArt ?? {}), [filename]: assetId } } } };
+        }),
+      decideArt: (projectId, assetId, decision) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          if (p.artDecisions?.[assetId] === decision) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, artDecisions: { ...(p.artDecisions ?? {}), [assetId]: decision } } } };
+        }),
+      noteArtRequest: (projectId, filename, req) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return { projects: { ...s.projects, [projectId]: { ...p, artRequests: { ...(p.artRequests ?? {}), [filename]: req } } } };
+        }),
       setPyodideReady: (ready) => set({ pyodideReady: ready }),
       toggleSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
       toggleLeftSidebar: () => set((s) => ({ leftSidebarOpen: !s.leftSidebarOpen })),
@@ -901,6 +971,7 @@ export const useStore = create<StoreState>()(
       removeAsset: (assetId) =>
         set((s) => {
           // Drop from the assets cache
+          const removedName = s.assets[assetId]?.filename;
           const nextAssets = { ...s.assets };
           delete nextAssets[assetId];
           // Strip from every project's assetIds/outputIds
@@ -908,10 +979,34 @@ export const useStore = create<StoreState>()(
           for (const [pid, p] of Object.entries(s.projects)) {
             const a = p.assetIds.filter((id) => id !== assetId);
             const o = p.outputIds.filter((id) => id !== assetId);
-            nextProjects[pid] =
-              a.length !== p.assetIds.length || o.length !== p.outputIds.length
-                ? { ...p, assetIds: a, outputIds: o }
-                : p;
+            const touched = a.length !== p.assetIds.length || o.length !== p.outputIds.length;
+            // Deleting an output also destroys the stored-content evidence for
+            // its name. Duplicate rows can share one storage object and the
+            // delete removes that object, so a surviving same-name row does not
+            // mean the bytes we hashed are still there. Without this, the gate
+            // reads a stale hash as proof and refuses to re-save the learner's
+            // work.
+            let hashes = p.outputHashes;
+            if (touched && removedName && hashes && removedName in hashes) {
+              hashes = { ...hashes };
+              delete hashes[removedName];
+            }
+            // Removing a picture removes any decision about it. A kept id with no
+            // row behind it would keep "the one you chose" pointing at nothing,
+            // and the Files tags and the rail card would describe a picture that
+            // is gone. (The step's completion is not revoked: no flow un-marks.)
+            let acceptedArt = p.acceptedArt;
+            if (touched && acceptedArt && Object.values(acceptedArt).includes(assetId)) {
+              acceptedArt = Object.fromEntries(Object.entries(acceptedArt).filter(([, id]) => id !== assetId));
+            }
+            let artDecisions = p.artDecisions;
+            if (touched && artDecisions && assetId in artDecisions) {
+              artDecisions = { ...artDecisions };
+              delete artDecisions[assetId];
+            }
+            nextProjects[pid] = touched
+              ? { ...p, assetIds: a, outputIds: o, outputHashes: hashes, acceptedArt, artDecisions }
+              : p;
           }
           return { assets: nextAssets, projects: nextProjects };
         }),
@@ -1325,10 +1420,53 @@ export const useStore = create<StoreState>()(
           return {
             projects: {
               ...s.projects,
-              [projectId]: { ...p, assetIds: [...p.assetIds, assetId] },
+              // Idempotent: a retry or a hydration can hand back an id already in
+              // the list, and appending it again would make the newest-first
+              // loader see a duplicate.
+              [projectId]: { ...p, assetIds: p.assetIds.includes(assetId) ? p.assetIds : [...p.assetIds, assetId] },
             },
           };
         }),
+
+      forgetOutputHash: (projectId, filename) =>
+
+        set((s) => {
+
+          const p = s.projects[projectId];
+
+          if (!p?.outputHashes || !(filename in p.outputHashes)) return {};
+
+          const next = { ...p.outputHashes };
+
+          delete next[filename];
+
+          return { projects: { ...s.projects, [projectId]: { ...p, outputHashes: next } } };
+
+        }),
+
+
+      noteOutputHash: (projectId, filename, hash) =>
+
+        set((s) => {
+
+          const p = s.projects[projectId] ?? newProject(projectId);
+
+          if (p.outputHashes?.[filename] === hash) return {};
+
+          return {
+
+            projects: {
+
+              ...s.projects,
+
+              [projectId]: { ...p, outputHashes: { ...(p.outputHashes ?? {}), [filename]: hash } },
+
+            },
+
+          };
+
+        }),
+
 
       addOutputToProject: (projectId, assetId) =>
         set((s) => {
@@ -1488,7 +1626,20 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+                  // AI-picture decisions: local wins per key (see the sandbox merge).
+                  acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
+                  artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+                  artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // `...serverState` above would take the server's map whole,
+                  // resurrecting evidence a local deletion or failed save had
+                  // invalidated. Absence of a local key is treated as
+                  // invalidation on any device that has state for this project.
+                  outputHashes: reconcileOutputHashes(
+                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                    union(local?.outputIds, serverState.outputIds),
+                    s.assets,
+                  ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1499,6 +1650,7 @@ export const useStore = create<StoreState>()(
             console.warn("[store] teacher room loadProject failed, using local:", e);
           }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
+          set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
         if (isStudentSession()) {
@@ -1519,7 +1671,20 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+                  // AI-picture decisions: local wins per key (see the sandbox merge).
+                  acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
+                  artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+                  artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // `...serverState` above would take the server's map whole,
+                  // resurrecting evidence a local deletion or failed save had
+                  // invalidated. Absence of a local key is treated as
+                  // invalidation on any device that has state for this project.
+                  outputHashes: reconcileOutputHashes(
+                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                    union(local?.outputIds, serverState.outputIds),
+                    s.assets,
+                  ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1529,12 +1694,77 @@ export const useStore = create<StoreState>()(
           } catch (e) {
             console.warn("[store] student loadProject failed, using local:", e);
           }
+          // Rehydrate the saved OUTPUTS. The blob stores only asset ids and a
+          // student's assets have no DB row, so without this the ids restored
+          // above resolve to nothing: the Output folder looks empty and the
+          // next step cannot open what the last step wrote. Ids are derived
+          // server-side from the storage path, so they match the ones already
+          // in outputIds. Failure here is not fatal -- the lesson still runs
+          // from seed assets, it just cannot see earlier artifacts.
+          try {
+            const { assets: savedOutputs, complete } = await apiPlayListOutputs(projectId);
+            const returned = savedOutputs ?? [];
+            set((s) => {
+              const nextAssets = { ...s.assets };
+              for (const a of returned) nextAssets[a.id] = a;
+              const p = s.projects[projectId] ?? newProject(projectId);
+              const nextHashes = { ...(p.outputHashes ?? {}) };
+              const returnedIds = new Set(returned.map((a) => a.id));
+
+              // A COMPLETE listing is authoritative: an output the server does
+              // not have was deleted, and every trace of it has to go --
+              // including its stored-content hash, or the persistence gate
+              // would see "these bytes are stored" and skip the identical
+              // rerun that is exactly how a learner recovers. An empty list is
+              // the case that matters most and is not special.
+              //
+              // Two things it must NOT do. A TRUNCATED listing only says
+              // "here are some of your files", so absence proves nothing and
+              // nothing is dropped. And a FAILED request never reaches here at
+              // all (it throws to the catch below), so a network blip can never
+              // be read as a deletion.
+              const isOwnOutput = (id: string) => id.startsWith("play-out-");
+              const keptIds = complete
+                ? p.outputIds.filter((id) => (isOwnOutput(id) ? returnedIds.has(id) : true))
+                : p.outputIds;
+              for (const id of complete ? p.outputIds.filter((id2) => !keptIds.includes(id2)) : []) {
+                delete nextAssets[id];
+              }
+              // Drop stale hashes BY FILENAME, not by looking the id up in the
+              // assets cache: that cache is not persisted, so on a fresh page
+              // load it is empty and an id-based lookup silently found nothing,
+              // leaving the invalidated hash behind. A complete listing is
+              // authoritative about which filenames are stored, which is
+              // exactly what a hash claims.
+              if (complete) {
+                const storedNames = new Set(returned.map((a) => a.filename));
+                for (const fn of Object.keys(nextHashes)) {
+                  if (!storedNames.has(fn)) delete nextHashes[fn];
+                }
+              }
+              const outputIds = Array.from(new Set([...keptIds, ...returned.map((a) => a.id)]));
+              return {
+                assets: nextAssets,
+                projects: {
+                  ...s.projects,
+                  [projectId]: { ...p, outputIds, outputHashes: Object.keys(nextHashes).length ? nextHashes : undefined },
+                },
+              };
+            });
+          } catch (e) {
+            console.warn("[store] student outputs rehydrate failed:", e);
+          }
           markHydrated(projectId); // wipe-guard: safe to persist after load settles
+          set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
         try {
           const { projectState } = await apiGetState(projectId);
-          if (!projectState?.state) { markHydrated(projectId); return; }
+          if (!projectState?.state) {
+            markHydrated(projectId);
+            set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
+            return;
+          }
           // Merge server state in. Per-field rules:
           //   assetIds + outputIds + completedTaskIds → UNION (preserve everything)
           //   codeBuffers + taskTimings              → key-merge, local wins
@@ -1558,6 +1788,19 @@ export const useStore = create<StoreState>()(
               completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
               assetIds:        union(local?.assetIds,        serverState.assetIds),
               outputIds:       union(local?.outputIds,       serverState.outputIds),
+              // Stored-content evidence survives hydration, reconciled against
+              // the outputs that actually survived. Dropping it entirely (the
+              // previous behaviour) re-uploaded every unchanged artifact on
+              // each reload; copying it blindly would resurrect a hash for an
+              // output another device deleted.
+              outputHashes: reconcileOutputHashes(
+                // NOT a spread-merge: a locally deleted key is not a tombstone,
+                // so an older server blob would resurrect evidence that a
+                // deletion or failed save had just invalidated.
+                mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
+                union(local?.outputIds, serverState.outputIds),
+                s.assets,
+              ),
               codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
               taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
               designCanvases: { ...(serverState.designCanvases ?? {}), ...(local?.designCanvases ?? {}) },
@@ -1580,6 +1823,14 @@ export const useStore = create<StoreState>()(
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+              // The learner's AI-picture decisions (lib/artReview.ts): key-merge,
+              // local wins, like characterSheet. This explicit field list used to
+              // drop all three on every reload, so "Keep mine" was forgotten and
+              // the newest picture silently became the input again (review
+              // 2026-09-15). The server blob carries them (serverSafe spreads p).
+              acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
+              artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+              artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
               aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
@@ -1602,6 +1853,7 @@ export const useStore = create<StoreState>()(
           console.warn("[store] loadProject network failed, using local:", e);
         }
         markHydrated(projectId); // wipe-guard: safe to persist after load settles
+        set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
       },
 
       loadBlipCarry: async (projectId) => {

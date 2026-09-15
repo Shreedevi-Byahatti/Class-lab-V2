@@ -78,12 +78,21 @@
       "conceptIds": [
         "prompt-anatomy"
       ],
-      "instructions": "Tap Make my hero, add ONE word of your own to the prompt, then Generate.",
+      "instructions": "Tap Make my hero, add ONE word of your own to the prompt, then Generate. When the picture lands, check it: Looks right, or Make it again.",
       "estimatedMinutes": 4,
       "cta": {
         "action": "image",
         "label": "Make my hero",
         "saveAs": "hero.png",
+        "artCheck": {
+          "title": "Check the AI's work",
+          "checks": [
+            "ONE hero, full body, nothing cut off?",
+            "Can you spot your real detail from the sheet?",
+            "Is your signature colour in the picture?",
+            "No words or letters anywhere?"
+          ]
+        },
         "promptTemplate": "Superhero portrait of a teenager named {hero_name} whose power is {power}, with {detail}, in signature colour {color}, comic book style, dramatic lighting, full body, dynamic heroic pose, vibrant colours. No text, no words, no letters anywhere in the image"
       },
       "theory": {
@@ -121,12 +130,21 @@
       "conceptIds": [
         "batch-vs-single-call"
       ],
-      "instructions": "Tap Make my 4-panel strip, then Generate. Your hero picture is attached, so all four panels stay you.",
+      "instructions": "Tap Make my 4-panel strip, then Generate. Your hero picture is attached, so all four panels stay you. Then count the panels on the grid: exactly four, or Make it again.",
       "estimatedMinutes": 5,
       "cta": {
         "action": "image",
         "label": "Make my 4-panel strip",
         "saveAs": "strip.png",
+        "artCheck": {
+          "title": "Check the AI's work",
+          "grid": "2x2",
+          "checks": [
+            "Count the panels: exactly 4, one in each box of the grid?",
+            "Same face, hair and costume in all four?",
+            "No words, captions or labels?"
+          ]
+        },
         "sourceAsset": "hero.png",
         "promptTemplate": "ONE comic page divided into a clean even 2x2 grid of four panels with bold black borders, showing the EXACT SAME hero as the source image (same face, same hair, same costume, same colours) across four moments: confident pose, spotting danger, leaping into action, victory. The identical hero named {hero_name} in all four panels. Strictly no text, no words, no letters, no captions, no labels in any panel"
       },
@@ -293,7 +311,7 @@
       "estimatedMinutes": 5,
       "starterCode": "from PIL import Image\n\n# Your four sealed panels, loaded back in.\np1 = Image.open('panel1_b.png')\np2 = Image.open('panel2_b.png')\np3 = Image.open('panel3_b.png')\np4 = Image.open('panel4_b.png')\n\npw, ph = p1.size            # one sealed panel: its width, its height\npage = Image.new('RGB', (pw * 2, ph * 2), \"{color}\")   # a blank 2x2 page in YOUR colour\n\n# Pasting is the OPPOSITE of cropping: the SAME (x, y) map, panels going back on.\n# Pattern:  page.paste(panel, (x, y))   <- (x, y) is the panel's TOP-LEFT corner.\npage.paste(p1, (0, 0))     # top-left  (exactly where panel 1 was cut from)\npage.paste(p2, (pw, 0))    # top-right\n\n# YOUR TURN, two lines, same pattern:\n#   3) bottom-left  goes at (0, ph):    page.paste(p3, (0, ph))\n#   4) bottom-right goes at (pw, ph):   page.paste(p4, (pw, ph))\n\npage.save('comic_page.png')\nprint('assembled the comic page')\n",
       "language": "python",
-      "validator": "png_valid:comic_page.png && require_call:paste",
+      "validator": "png_quadrants:comic_page.png,panel1_b.png,panel2_b.png,panel3_b.png,panel4_b.png && require_call:paste",
       "cta": {
         "action": "open-editor",
         "label": "Open assemble-page.py"
@@ -338,21 +356,21 @@
       "conceptIds": [
         "typography"
       ],
-      "instructions": "In sign-cover.py, write the two lines from the pattern: your hero's NAME at (40, 84), then the byline at (40, 156). Tap ▶️ Run.",
+      "instructions": "In sign-cover.py, write the two lines from the pattern: your hero's NAME at (40, 100), then the byline at (40, 220). Tap ▶️ Run.",
       "estimatedMinutes": 6,
-      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=60)\nname = ImageFont.load_default(size=92)\nsmall = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Small y = high up. Three lines stack DOWN the cover, so even a long name fits.\n# The label line is done for you:\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\n\n# YOUR TURN, two lines from the pattern  draw.text((x, y), words, fill='white', font=font):\n#   1) the hero NAME (big font), on its own line:  draw.text((40, 84), hero_name, fill='white', font=name)\n#   2) the byline (small font), lower down:         draw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=60)\nname = ImageFont.load_default(size=92)\nsmall = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Small y = high up. Three lines stack DOWN the cover, so even a long name fits.\n# The label line is done for you:\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\n\n# YOUR TURN, two lines from the pattern  draw.text((x, y), words, fill='white', font=font):\n#   1) the hero NAME (big font), on its own line:  draw.text((40, 100), hero_name, fill='white', font=name)\n#   2) the byline (small font), lower down:         draw.text((40, 220), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
       "language": "python",
-      "validator": "png_valid:cover_signed.png && require_call:text",
+      "validator": "png_diff_bands:cover_signed.png,hero.png,3 && require_call:text",
       "cta": {
         "action": "open-editor",
         "label": "Open sign-cover.py"
       },
       "theory": {
         "title": "Same map, new power",
-        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x`: how far from the **left**. The second is `y`: how far **down**, so a small `y` means **high up**. Keeping `x` the **same** on each line stacks the title neatly down the corner.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\nThe title stacks in **three lines** so even a long name fits: the label at `(40, 40)`, your **name** at `(40, 84)` in a big font, and the byline at `(40, 156)`. Bigger `y` = lower down the cover."
+        "body": "`draw.text` places words on an image at `(x, y)`: the **same coordinate map** you used for cropping. The first number is `x`: how far from the **left**. The second is `y`: how far **down**, so a small `y` means **high up**. Keeping `x` the **same** on each line stacks the title neatly down the corner.\n\n## Words land where you point them\n\n```python\ndraw.text((x, y), words, fill='white', font=font)\n```\n\n![Where draw.text places words](/demo/comic/sign-coords.png){full}\n\nThe title stacks in **three lines** so even a long name fits: the label at `(40, 40)`, your **name** at `(40, 100)` in a big font, and the byline at `(40, 220)`. Bigger `y` = lower down the cover."
       },
-      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=60)\nname = ImageFont.load_default(size=92)\nsmall = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 84), hero_name, fill='white', font=name)\ndraw.text((40, 156), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)",
-      "teacherNote": "Answer: two draw.text lines from the pattern, the name at (40, 84) in the big font, the byline at (40, 156) in the small. Keeping x at 40 stacks the lines; a bigger y sits LOWER (y counts down from the top). Watch for loose retyping: the commas and double brackets matter, so copy the pattern exactly.",
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nlabel = ImageFont.load_default(size=60)\nname = ImageFont.load_default(size=92)\nsmall = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\ndraw.text((40, 40), \"THE ORIGIN OF\", fill='white', font=label)\ndraw.text((40, 100), hero_name, fill='white', font=name)\ndraw.text((40, 220), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)",
+      "teacherNote": "Answer: two draw.text lines from the pattern, the name at (40, 100) in the big font, the byline at (40, 220) in the small. Keeping x at 40 stacks the lines; a bigger y sits LOWER (y counts down from the top). Watch for loose retyping: the commas and double brackets matter, so copy the pattern exactly.",
       "teacherKey": {
         "teaches": "Words are placed by the same (x, y) map, so keeping x equal stacks the lines."
       }

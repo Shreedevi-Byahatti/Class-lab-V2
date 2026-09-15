@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "@/store";
-import { apiDeleteAsset, apiRenameAsset, LibraryAsset } from "@/lib/api";
+import { useStore, type PendingGeneration } from "@/store";
+import { runImageGeneration } from "@/lib/imageGeneration";
+import { apiDeleteAsset, apiRenameAsset, apiPlayDeleteOutput, LibraryAsset } from "@/lib/api";
+import { isStudentSession } from "@/lib/studentSession";
 import { Lightbox } from "@/components/shared/Lightbox";
 import { UploadModal } from "@/components/tools/UploadModal";
 import type { EditorTab } from "./EditorTabs";
@@ -32,20 +34,59 @@ export function FilesSections({
   const removeAsset = useStore((s) => s.removeAsset);
   const putAsset = useStore((s) => s.putAsset);
   const deleteCodeFile = useStore((s) => s.deleteCodeFile);
+  const finishGeneration = useStore((s) => s.finishGeneration);
 
   const [preview, setPreview] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const inputs = (project?.assetIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
+  // Several pictures can carry the same lesson filename (every generation is its
+  // own row): say which one the learner KEPT, which is a new candidate, and
+  // which they set aside, so two "hero.png" rows are never a mystery.
+  const byName = new Map<string, number>();
+  for (const a of inputs) byName.set(a.filename, (byName.get(a.filename) ?? 0) + 1);
+  const tagFor = (a: LibraryAsset): "chosen" | "new" | "not used" | undefined => {
+    const accepted = project?.acceptedArt?.[a.filename];
+    const decision = project?.artDecisions?.[a.id];
+    if (accepted === a.id) return (byName.get(a.filename) ?? 0) > 1 ? "chosen" : undefined;
+    if (decision === "reject") return "not used";
+    if (accepted || (byName.get(a.filename) ?? 0) > 1) return "new";
+    return undefined;
+  };
   const outputs = (project?.outputIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
+  const forgetOutputHash = useStore((s) => s.forgetOutputHash);
 
   // Pending generations for THIS project, only ones still "in flight"
   const pendingForProject = pendingGenerations.filter((g) => g.projectId === projectId);
 
+  /** A student's saved code output has no library row, so the teacher route
+   *  this used to call answered 401 and the control did nothing. Route those to
+   *  the student endpoint, and drop the stored-content hash with them -- keeping
+   *  it would tell the persistence gate those bytes are still stored and
+   *  suppress the identical rerun that puts the file back. */
+  const isOwnOutput = (asset: LibraryAsset) => isStudentSession() && asset.id.startsWith("play-out-");
+
   async function handleDelete(asset: LibraryAsset) {
     if (!confirm(`Delete ${asset.filename}? This can't be undone.`)) return;
     try {
-      await apiDeleteAsset(asset.id);
+      // The lesson's bundled sample art is a local row only (no server object).
+      if (asset.id.startsWith("seed-")) {
+        removeAsset(asset.id);
+        setPreview(null);
+        return;
+      }
+      if (isOwnOutput(asset)) {
+        await apiPlayDeleteOutput(projectId, asset.filename);
+        forgetOutputHash(projectId, asset.filename);
+      } else {
+        // Forget EVERY row that aliased the same storage object. Removing only
+        // the clicked one left a sibling in the panel pointing at bytes the
+        // delete had already removed.
+        const del = await apiDeleteAsset(asset.id);
+        for (const id of del.deletedIds ?? []) {
+          if (id !== asset.id) removeAsset(id);
+        }
+      }
       removeAsset(asset.id);
       setPreview(null);
     } catch (e: any) {
@@ -56,7 +97,16 @@ export function FilesSections({
   async function handleRename(asset: LibraryAsset, newName: string) {
     const trimmed = newName.trim();
     if (!trimmed || trimmed === asset.filename) return;
-    try {
+    // Explicit decision rather than a silently broken control: a student's
+    // output filename is the name their Python wrote and the key it is stored
+    // under, and the next step opens it by that name, so renaming it would
+    // break the lesson rather than help. There is deliberately no student
+    // rename route; say so instead of calling a teacher route that 401s.
+    if (isOwnOutput(asset)) {
+      alert("This file is named by your code. Change the name in your program, then Run again.");
+      return;
+    }
+    try{
       const r = await apiRenameAsset(asset.id, trimmed);
       putAsset(r.asset);
     } catch (e: any) {
@@ -87,9 +137,16 @@ export function FilesSections({
           </button>
         }
       >
-        {pendingForProject.map((g) => <PendingRow key={g.id} pending={g} />)}
+        {pendingForProject.map((g) => (
+          <PendingRow
+            key={g.id}
+            pending={g}
+            onDismiss={() => finishGeneration(g.id)}
+            onRetry={g.request ? () => void runImageGeneration(g.request!, { retryOf: g.id }) : undefined}
+          />
+        ))}
         {inputs.map((a) => (
-          <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
+          <FileRow key={a.id} asset={a} tag={tagFor(a)} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
         ))}
       </Section>
       {codeFiles.length > 0 && (
@@ -328,8 +385,9 @@ function Section({
   );
 }
 
-/** A row for an in-flight generation, shimmer dot + filename + tiny label. */
-function PendingRow({ pending }: { pending: { filename: string; error?: string } }) {
+/** A row for an in-flight generation, shimmer dot + filename + tiny label. A
+ *  FAILED row stays (no self-erase) and offers retry / dismiss right here. */
+function PendingRow({ pending, onDismiss, onRetry }: { pending: PendingGeneration; onDismiss: () => void; onRetry?: () => void }) {
   const failed = !!pending.error;
   return (
     <div
@@ -358,26 +416,50 @@ function PendingRow({ pending }: { pending: { filename: string; error?: string }
         )}
       </span>
       <span className="flex-1 min-w-0 truncate text-[13px] font-medium">{pending.filename}</span>
-      <span
-        className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
-        style={{
-          backgroundColor: failed ? "rgba(243,139,168,0.18)" : "rgba(203,166,247,0.18)",
-          color: failed ? "var(--ctp-red)" : "var(--ctp-mauve)",
-        }}
-      >
-        {failed ? "failed" : "gen…"}
-      </span>
+      {failed && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded"
+          style={{ backgroundColor: "rgba(166,227,161,0.22)", color: "var(--ctp-green)" }}
+          title="Ask for the same picture again"
+        >
+          retry
+        </button>
+      )}
+      {failed ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+          style={{ backgroundColor: "rgba(243,139,168,0.18)", color: "var(--ctp-red)" }}
+          title={`Failed: ${pending.error}. Dismiss.`}
+          aria-label={`Dismiss failed ${pending.filename}`}
+        >
+          failed ✕
+        </button>
+      ) : (
+        <span
+          className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+          style={{ backgroundColor: "rgba(203,166,247,0.18)", color: "var(--ctp-mauve)" }}
+        >
+          gen…
+        </span>
+      )}
     </div>
   );
 }
 
 function FileRow({
   asset,
+  tag,
   onOpen,
   onDelete,
   onRename,
 }: {
   asset: LibraryAsset;
+  /** Same-name AI candidates: which one the learner kept / a new one / set aside. */
+  tag?: "chosen" | "new" | "not used";
   onOpen: (a: LibraryAsset) => void;
   onDelete: (a: LibraryAsset) => void;
   onRename: (a: LibraryAsset, newName: string) => void;
@@ -453,6 +535,18 @@ function FileRow({
           <IconFor kind={asset.kind} />
         </span>
         <span className="truncate text-[13px] font-medium">{asset.filename}</span>
+        {tag && (
+          <span
+            className="shrink-0 text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+            style={{
+              backgroundColor: tag === "chosen" ? "rgba(166,227,161,0.22)" : tag === "new" ? "rgba(203,166,247,0.18)" : "var(--ctp-surface1)",
+              color: tag === "chosen" ? "var(--ctp-green)" : tag === "new" ? "var(--ctp-mauve)" : "var(--ctp-overlay1)",
+            }}
+            title={tag === "chosen" ? "The picture you kept: your code and the remix use this one." : tag === "new" ? "A new picture waiting for your check in the rail." : "Set aside; your code doesn't use it."}
+          >
+            {tag}
+          </span>
+        )}
       </button>
       <button
         onClick={(e) => { e.stopPropagation(); setRenaming(true); }}

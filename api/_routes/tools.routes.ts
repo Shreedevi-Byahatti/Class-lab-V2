@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import { requireAuth } from "../_utils/auth.js";
 import {
   generateImage,
@@ -57,15 +58,26 @@ router.post("/image", requireAuth, async (req, res) => {
       falKey,
       openaiKey,
     });
+    // Every generation is its OWN object and its OWN row. Two earlier rules both
+    // failed the learner: the original wrote every generation to the one stable
+    // path (a stale preview) and INSERTed rows that all aliased it; cfe0e7b8 then
+    // REPLACED the existing same-name row and overwrote its object, which made a
+    // regeneration invisible to the acceptance flow and destroyed the picture the
+    // learner had already kept before anyone could ask (Codex, staging
+    // 2026-09-15). A timestamp plus a random tag never collides (the handler
+    // suite's I1b caught two same-millisecond generations sharing a path), so
+    // no cache marker is needed, and a fresh row has a fresh id, which is the
+    // identity the client's review relies on. The lesson filename stays on the row; WHICH row a
+    // filename means is the client's decision (lib/artReview.ts: the kept
+    // picture first, else the newest), never this handler's. The student route
+    // (/api/play/ai/image) has always worked this way.
     const storagePath = buildStoragePath({
       userId: req.userId!,
       projectId: body.projectId,
       folder: "assets",
-      filename: body.filename,
+      filename: `${Date.now()}-${randomUUID().slice(0, 8)}-${body.filename}`,
     });
     const stored = await downloadAndStoreImage(result.url, storagePath);
-
-    // Persist library entry
     const { data: row, error } = await supabase
       .from("library_assets")
       .insert({
@@ -85,7 +97,9 @@ router.post("/image", requireAuth, async (req, res) => {
     if (error) throw new Error(error.message);
 
     guard.settle(result.costCents);
-    res.json({ asset: row, costCents: result.costCents });
+    // `assets` stays in the shape the client already consumes (putAssets); with
+    // one fresh row per generation it carries exactly that row.
+    res.json({ asset: row, assets: [row], costCents: result.costCents });
   } catch (e: any) {
     guard.settle(0); // refund the reservation — no actual spend on failure
     // Bare 'Forbidden' / 'Unauthorized' from FAL is opaque to a kid +
@@ -286,25 +300,64 @@ router.post("/output", requireAuth, async (req, res) => {
       folder: "output",
       filename: body.filename,
     });
-    const stored = await uploadToStorage(storagePath, buffer, body.mimeType);
-    const { data: row, error } = await supabase
+    // Cache-Control 0 + a version marker, for the same reason the student route
+    // needs them: buildStoragePath is STABLE per (user, project, filename), so
+    // the upsert replaces the bytes while the public URL stays identical.
+    // Without both, a teacher who corrects their code keeps being served the
+    // PREVIOUS artifact from cache -- in the Files preview and, worse, as the
+    // input staged for the next program, so the correction silently does not
+    // take even though storage holds the new bytes.
+    const stored = await uploadToStorage(storagePath, buffer, body.mimeType, "0");
+    const publicUrl = `${stored.publicUrl}?v=${Date.now()}`;
+    // One artifact per (project, filename), matching the student contract: a
+    // corrected save REPLACES its row instead of adding a second entry for the
+    // same storage path. Two rows aliasing one object also left deletion and
+    // recovery ambiguous, and re-pointing the existing row is what refreshes a
+    // URL the browser has already cached.
+    const { data: existing } = await supabase
       .from("library_assets")
-      .insert({
-        user_id: req.userId,
-        filename: body.filename,
-        storage_path: stored.storagePath,
-        public_url: stored.publicUrl,
-        mime_type: body.mimeType,
-        kind: body.kind,
-        source: body.source,
-        source_project_id: body.projectId,
-        cost_cents: 0,
-        metadata: {},
-      })
-      .select()
-      .single();
+      .select("id")
+      .eq("user_id", req.userId)
+      .eq("source_project_id", body.projectId)
+      .eq("filename", body.filename)
+      .eq("source", body.source);
+    // EVERY matching row, not just one. A project saved before replacement
+    // existed can hold several rows aliasing the same storage object, and
+    // refreshing only one leaves the others pointing at a bare, cacheable URL
+    // that still serves the version before this correction. They are not
+    // harmless aliases: the stale sibling is what the Files panel may render.
+    // Metadata is reconciled rather than rows deleted, so nothing that
+    // references an existing id breaks.
+    const priorIds = Array.isArray(existing) ? existing.map((r) => r.id) : [];
+    const q = priorIds.length
+      ? supabase.from("library_assets")
+          .update({
+            storage_path: stored.storagePath,
+            public_url: publicUrl,
+            mime_type: body.mimeType,
+            kind: body.kind,
+          })
+          .in("id", priorIds)
+      : supabase.from("library_assets").insert({
+          user_id: req.userId,
+          filename: body.filename,
+          storage_path: stored.storagePath,
+          public_url: publicUrl,
+          mime_type: body.mimeType,
+          kind: body.kind,
+          source: body.source,
+          source_project_id: body.projectId,
+          cost_cents: 0,
+          metadata: {},
+        });
+    const { data: rows, error } = await q.select();
     if (error) throw new Error(error.message);
-    res.json({ asset: row });
+    const list = Array.isArray(rows) ? rows : rows ? [rows] : [];
+    // `asset` stays the first row so existing callers are unaffected, but the
+    // client needs ALL of them: updating every database row is not enough while
+    // the browser still holds the other aliases' previous URLs in its cache,
+    // and it would keep rendering the pre-correction version from one of them.
+    res.json({ asset: list[0], assets: list });
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
   }

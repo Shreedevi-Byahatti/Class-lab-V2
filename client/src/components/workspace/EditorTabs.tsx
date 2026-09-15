@@ -50,6 +50,7 @@ export function EditorTabs({
   onCloseTab,
   onRun,
   running,
+  restoring = false,
   chatbotPanel,
   whiteboardPanel,
   conceptsPanel,
@@ -69,6 +70,9 @@ export function EditorTabs({
   onCloseTab?: (id: string) => void;
   onRun: () => void;
   running: boolean;
+  /** Server state still loading. Running now would stage inputs that have not
+   *  been restored yet, so the program dies on a missing file. */
+  restoring?: boolean;
   /** Rendered when the chatbot pseudo-tab is active. */
   chatbotPanel?: React.ReactNode;
   /** Rendered when the whiteboard pseudo-tab is active. */
@@ -456,23 +460,23 @@ export function EditorTabs({
             )}
             <button
               onClick={onRun}
-              disabled={running}
+              disabled={running || restoring}
               type="button"
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-extrabold transition-colors"
               style={{
                 color: "var(--ctp-crust)",
-                backgroundColor: running ? "var(--ctp-overlay0)" : "var(--ctp-green)",
-                opacity: running ? 0.6 : 1,
+                backgroundColor: running || restoring ? "var(--ctp-overlay0)" : "var(--ctp-green)",
+                opacity: running || restoring ? 0.6 : 1,
                 boxShadow: "0 4px 12px rgba(166,227,161,0.4)",
                 pointerEvents: "auto",
               }}
-              onMouseEnter={(e) => { if (!running) e.currentTarget.style.backgroundColor = "#94d68f"; }}
-              onMouseLeave={(e) => { if (!running) e.currentTarget.style.backgroundColor = "var(--ctp-green)"; }}
+              onMouseEnter={(e) => { if (!running && !restoring) e.currentTarget.style.backgroundColor = "#94d68f"; }}
+              onMouseLeave={(e) => { if (!running && !restoring) e.currentTarget.style.backgroundColor = "var(--ctp-green)"; }}
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              {running ? "Running…" : "Run"}
+              {running ? "Running…" : restoring ? "Restoring…" : "Run"}
             </button>
           </div>
         </div>

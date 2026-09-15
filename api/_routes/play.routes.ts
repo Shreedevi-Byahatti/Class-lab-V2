@@ -9,7 +9,7 @@ import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
 import { chat, expandImagePrompt } from "../_generation/aiAssist.js";
-import { uploadToStorage } from "../_utils/storage.js";
+import { uploadToStorage, getPublicUrl, listStorageFolder, removeStorageObjects } from "../_utils/storage.js";
 import {
   LIMITS,
   rateLimit,
@@ -542,6 +542,205 @@ const PlayUploadBody = z.object({
   mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif"]),
   dataBase64: z.string().min(1).max(4 * 1024 * 1024),
   kind: z.literal("image"),
+});
+
+/* ── code outputs ──────────────────────────────────────────────────────────
+ * A student's program writes files (panels, the comic page, the bound PDF).
+ * The teacher route for this is POST /api/tools/output behind requireAuth, and
+ * the client called it for BOTH roles, so in a /play session every save came
+ * back 401 and the artifact never left the browser. These two routes are the
+ * student-side equivalent.
+ *
+ * Two deliberate differences from the teacher route:
+ *
+ *  - The storage path is STABLE per (student, project, filename) rather than
+ *    timestamped. A corrected rerun must REPLACE the artifact, not add a second
+ *    one; a stable path makes that true by construction and keeps the asset id
+ *    stable across reloads, which is what lets GET /outputs rehydrate a blob
+ *    that only stores ids.
+ *  - Because the path is stable, upsert leaves the public URL unchanged while
+ *    the bytes change, so the object is stored with Cache-Control 0 AND the
+ *    returned URL carries a version marker. Without both, a learner who fixes
+ *    their code sees the old artifact served from cache.
+ *
+ * No AI spend is charged here: the bytes were produced by the learner's own
+ * Python, and the generation that made any source image was already paid for.
+ * Storage is still rate-limited, in its own bucket.
+ */
+const PlayOutputBody = z.object({
+  projectId: z.string().min(1),
+  filename: z.string().min(1).max(200),
+  // Allowlist, not a denylist: the bucket is public-read, so a client-chosen
+  // contentType like text/html or image/svg+xml would hand any play-token
+  // holder a world-readable active-content URL. PDF is included because the
+  // lesson's final artifact is one.
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]),
+  // The serverless body cap is 4mb; a larger payload is rejected upstream as an
+  // opaque 413, so bound it here and say something useful instead.
+  dataBase64: z.string().min(1).max(4 * 1024 * 1024),
+  kind: z.enum(["image", "pdf", "other"]),
+});
+
+/** Stable, sanitised storage prefix for one student's outputs in one project. */
+function outputsPrefix(studentId: string, projectId: string): string {
+  return `students/${studentId}/${canonicalProjectId(projectId)}/outputs`;
+}
+/** Deterministic asset id, so ids recorded in the progress blob still resolve
+ *  after a reload (student assets have no DB row to look up). */
+function outputAssetId(studentId: string, projectId: string, safeFilename: string): string {
+  return `play-out-${studentId}-${canonicalProjectId(projectId)}-${safeFilename}`;
+}
+/** Sanitise to a single safe path segment. The character class already strips
+ *  separators, but "." and ".." survive it and are relative segments, so they
+ *  are rejected outright rather than normalised into something surprising. */
+function safeName(n: string): string {
+  let cleaned = n.replace(/[^a-zA-Z0-9._-]/g, "_");
+  // A leading dot would be stored happily and then filtered out of the listing,
+  // so a save could succeed and the file still vanish on reload. Fold leading
+  // dots away at the point of naming, so accepted names and returned names
+  // cannot disagree.
+  cleaned = cleaned.replace(/^\.+/, "_");
+  if (cleaned === "." || cleaned === ".." || cleaned.length === 0) return "_";
+  return cleaned;
+}
+
+/** Lesson access, mirroring PUT /progress and POST /upload exactly. */
+function lessonLocked(req: { student?: { type: string; unlockedProjects: string[]; projectId: string } }, projectId: string): boolean {
+  const s = req.student!;
+  if (s.type === "paid") return !s.unlockedProjects.includes(projectId);
+  if (s.type === "demo") return canonicalProjectId(projectId) !== canonicalProjectId(s.projectId);
+  return false;
+}
+
+router.post("/output", requireStudent, async (req, res) => {
+  try {
+    const parsed = PlayOutputBody.safeParse(req.body);
+    if (!parsed.success) {
+      const tooBig = parsed.error.issues.some((i) => i.path[0] === "dataBase64");
+      const typeIssue = parsed.error.issues.some((i) => i.path[0] === "mimeType" || i.path[0] === "kind");
+      return res.status(400).json({
+        error: tooBig
+          ? "That file is too big to save. Make the picture smaller, then run again."
+          : typeIssue
+            ? "That file type can't be saved."
+            : "save failed",
+      });
+    }
+    const body = parsed.data;
+    // Identity comes from the authenticated session, never from the body.
+    const studentId = req.student!.id;
+    const projectId = canonicalProjectId(body.projectId);
+    if (lessonLocked(req, body.projectId)) return res.status(403).json({ error: "lesson_locked" });
+
+    // Storage brake only — no AI spend. Its own bucket so saving a comic page
+    // cannot exhaust the image-generation or upload allowance, or vice versa.
+    const rl = rateLimit(`output:${studentId}`, LIMITS.studentOutputsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({
+        error: "You have saved a lot just now! Try again in a little while.",
+        reason: "rate_capped",
+      });
+    }
+
+    const buffer = Buffer.from(body.dataBase64, "base64");
+    const filename = safeName(body.filename);
+    const storagePath = `${outputsPrefix(studentId, projectId)}/${filename}`;
+    // Cache-Control 0: the path is stable, so without it the CDN would keep
+    // serving the previous version of a corrected artifact.
+    const stored = await uploadToStorage(storagePath, buffer, body.mimeType, "0");
+    const version = Date.now();
+
+    void supabaseAdmin.from("student_events").insert({
+      student_id: studentId,
+      type: "output",
+      payload: { bytes: buffer.length, mime: body.mimeType, filename },
+    }).then(({ error }) => { if (error) console.warn("[play] output event insert failed:", error.message); });
+
+    res.json({
+      asset: {
+        id: outputAssetId(studentId, projectId, filename),
+        // Versioned URL as well as Cache-Control, because an already-cached
+        // response for the bare URL would otherwise survive this replacement.
+        public_url: `${stored.publicUrl}?v=${version}`,
+        // The SANITISED name, which is what is actually stored and therefore
+        // what GET /outputs reports after a reload. Returning the raw name here
+        // would make the client stage this file under one name now and a
+        // different one after reloading, so the next step's open() would fail
+        // on exactly the filenames that needed sanitising.
+        filename,
+        kind: body.kind,
+        mime_type: body.mimeType,
+        source: "code-output",
+        source_project_id: projectId,
+        created_at: new Date().toISOString(),
+      },
+    });
+  } catch (e: any) {
+    console.error("[/api/play/output] error:", String(e?.message ?? "failed"));
+    res.status(400).json({ error: "save failed" });
+  }
+});
+
+/** The other half: a blob that stores only ids needs these back after a reload.
+ *  Scoped to the caller's own prefix, so one student can never list another's. */
+router.get("/outputs", requireStudent, async (req, res) => {
+  try {
+    const rawProject = String(req.query.projectId ?? "");
+    if (!rawProject) return res.status(400).json({ error: "projectId required" });
+    const studentId = req.student!.id;
+    const projectId = canonicalProjectId(rawProject);
+    if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
+
+    const prefix = outputsPrefix(studentId, projectId);
+    const LIST_LIMIT = 200;
+    const files = await listStorageFolder(prefix, LIST_LIMIT);
+    const assets = files
+      .filter((f) => f.name && !f.name.startsWith("."))
+      .map((f) => {
+        const mime = (f.metadata as { mimetype?: string } | null)?.mimetype ?? "application/octet-stream";
+        // updated_at moves whenever the object is replaced, so the URL a
+        // reload hands to the browser changes with the bytes.
+        const version = f.updated_at ? Date.parse(f.updated_at) : 0;
+        return {
+          id: outputAssetId(studentId, projectId, f.name),
+          public_url: `${getPublicUrl(`${prefix}/${f.name}`)}?v=${version}`,
+          filename: f.name,
+          kind: mime === "application/pdf" ? "pdf" : mime.startsWith("image/") ? "image" : "other",
+          mime_type: mime,
+          source: "code-output",
+          source_project_id: projectId,
+          created_at: f.created_at ?? new Date().toISOString(),
+        };
+      });
+    // `complete` is what makes it safe for the client to treat an ABSENT file as
+    // deleted. A truncated page means "these are some of your files", and
+    // deleting cached state on that basis would throw away a learner's work.
+    res.json({ assets, complete: files.length < LIST_LIMIT });
+  } catch (e: any) {
+    console.error("[/api/play/outputs] error:", String(e?.message ?? "failed"));
+    res.status(400).json({ error: "could not load your saved files" });
+  }
+});
+
+/** P2: the Files panel's delete action. It previously called the teacher library
+ *  route, which 401s for a student and has no row to delete anyway, leaving an
+ *  actionable control that could not work. */
+router.delete("/output", requireStudent, async (req, res) => {
+  try {
+    const rawProject = String(req.query.projectId ?? "");
+    const rawFilename = String(req.query.filename ?? "");
+    if (!rawProject || !rawFilename) return res.status(400).json({ error: "projectId and filename required" });
+    const studentId = req.student!.id;
+    const projectId = canonicalProjectId(rawProject);
+    if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
+    const filename = safeName(rawFilename);
+    await removeStorageObjects([`${outputsPrefix(studentId, projectId)}/${filename}`]);
+    res.json({ ok: true, filename });
+  } catch (e: any) {
+    console.error("[/api/play/output DELETE] error:", String(e?.message ?? "failed"));
+    res.status(400).json({ error: "could not delete that file" });
+  }
 });
 
 router.post("/upload", requireStudent, async (req, res) => {

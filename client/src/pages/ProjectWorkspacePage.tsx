@@ -40,6 +40,10 @@ import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@
 import { deriveQuizAnswers } from "@/lib/teacherKey";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
+import { ArtCheckCard } from "@/components/workspace/ArtCheckCard";
+import { artCard, artStepComplete, preferredAssetId, type ArtAssetRef, type ArtTask, type FailedGen } from "@/lib/artReview";
+import { runImageGeneration } from "@/lib/imageGeneration";
+import type { LibraryAsset } from "@/lib/api";
 import { CharacterSheetModal } from "@/components/tools/CharacterSheetModal";
 
 /** Fill {key} placeholders from a Character Sheet — ONLY known sheet keys are
@@ -82,6 +86,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
@@ -186,9 +191,15 @@ export function ProjectWorkspacePage() {
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
   const setLastPdf = useStore((s) => s.setLastPdf);
   const putAsset = useStore((s) => s.putAsset);
+  const addAssetToProject = useStore((s) => s.addAssetToProject);
+  const acceptArt = useStore((s) => s.acceptArt);
+  const decideArt = useStore((s) => s.decideArt);
+  const finishGeneration = useStore((s) => s.finishGeneration);
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
+  const noteOutputHash = useStore((s) => s.noteOutputHash);
+  const forgetOutputHash = useStore((s) => s.forgetOutputHash);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
   const addAiStudioDrawing = useStore((s) => s.addAiStudioDrawing);
   const spendCredits = useStore((s) => s.spendCredits);
@@ -221,6 +232,33 @@ export function ProjectWorkspacePage() {
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
+  // Gate Run on hydration: after a reload the editor is interactive long before
+  // the Output files are restored, and a program that opens one then fails with
+  // FileNotFoundError on inputs that were only moments away.
+  /** Asset RECORDS restored (teacher library, or trivially true for students).
+   *  Run waits on this as well as project state: ids without records stage no
+   *  input files. `assetsFailed` keeps the failure visible instead of silently
+   *  running without inputs. */
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [assetsFailed, setAssetsFailed] = useState(false);
+  // Announce a library failure when it HAPPENS. It used to be reported only
+  // inside the pending-run guard, but that branch is skipped once hydration
+  // settles -- and the failure path deliberately sets assetsReady so Run is not
+  // dead forever, which meant the note could never render. A teacher would have
+  // seen a normal Run button and silently missing inputs.
+  const announcedAssetFailure = useRef(false);
+  useEffect(() => {
+    if (!assetsFailed || announcedAssetFailure.current) return;
+    announcedAssetFailure.current = true;
+    setOutput((c) => [...c, {
+      kind: "info",
+      text: "Your saved files could not be loaded, so a Run may not find them. Reload the page to try again.",
+      ts: Date.now(),
+    }]);
+  }, [assetsFailed]);
+  const hydratedNow = useStore((s) => !!s.projectHydrated[projectId]);
+  /** Both halves, because either alone leaves a run without its inputs. */
+  const runReady = hydratedNow && assetsReady;
   // Block steps hide the Console, so their Check result shows in the WebBlockLab
   // header instead (green on pass, amber "not done yet" on a miss).
   const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -304,10 +342,25 @@ export function ProjectWorkspacePage() {
     // Supabase JWT, so calling this for a student session always 401s with
     // "missing Bearer token". Skip it entirely for students, there's nothing
     // to list, and it just adds a guaranteed-failing request on every load.
+    // Readiness must include THIS, not just loadProject. The project row
+    // restores the output IDS; this restores the asset records those ids point
+    // at. Gating Run on loadProject alone let a teacher run a program whose
+    // inputs had not arrived, which fails on a missing file for reasons that
+    // have nothing to do with their code. Settles on failure too, with a
+    // visible note, so a library outage degrades to "run anyway" instead of a
+    // permanently dead Run button.
     if (!isStudentSession()) {
       apiListLibrary({ projectId })
-        .then((r) => putAssets(r.assets))
-        .catch((e) => console.warn("[workspace] loadLibrary failed:", e));
+        .then((r) => { putAssets(r.assets); setAssetsReady(true); })
+        .catch((e) => {
+          console.warn("[workspace] loadLibrary failed:", e);
+          setAssetsFailed(true);
+          setAssetsReady(true);
+        });
+    } else {
+      // Students have no library; their saved outputs are restored inside
+      // loadProject via apiPlayListOutputs, so that flag already covers them.
+      setAssetsReady(true);
     }
 
     (async () => {
@@ -662,6 +715,20 @@ export function ProjectWorkspacePage() {
       ]);
       return;
     }
+    // Guard execution itself, not only the button: a keyboard shortcut or any
+    // other entry point would otherwise start a run whose inputs are still
+    // restoring, and fail on a missing file for reasons that are not the
+    // learner's code.
+    if (!runReady) {
+      setOutput((c) => [...c, {
+        kind: "info",
+        text: assetsFailed
+          ? "Your saved files could not be loaded. Reload the page, then Run again."
+          : "Still restoring your saved files — try Run again in a moment.",
+        ts: Date.now(),
+      }]);
+      return;
+    }
     setRunning(true);
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running…", ts: Date.now() }]);
     // Surface the bottom Console tab so the student sees Run output without
@@ -700,7 +767,27 @@ export function ProjectWorkspacePage() {
           console.warn("[run] could not fetch input", name, e);
         }
       };
-      for (const id of project?.assetIds ?? []) {
+      // The learner's ACCEPTED picture for a name wins over anything newer: a
+      // late-arriving regeneration must not swap the picture they built on.
+      for (const id of Object.values(project?.acceptedArt ?? {})) {
+        const a = assets[id];
+        if (a) await fetchInput(a.public_url, a.filename);
+      }
+      // NEWEST first. assetIds is appended in generation order and fetchInput is
+      // first-wins by filename, so walking it oldest-first handed Python the
+      // PREVIOUS strip after a regeneration -- the child fixed a bad strip, saw
+      // the good one in the preview, and the comic was still cut from the bad
+      // one. The remix picker already takes the newest (mine[mine.length-1]);
+      // staging now agrees with it.
+      const newestFirst = [...(project?.assetIds ?? [])].reverse();
+      const setAside = (id: string) => project?.artDecisions?.[id] === "reject";
+      for (const id of newestFirst.filter((id) => !setAside(id))) {
+        const a = assets[id];
+        if (a) await fetchInput(a.public_url, a.filename);
+      }
+      // A picture the learner set aside ("make it again") stands in only when
+      // nothing else by that name exists; the step is not complete in that state.
+      for (const id of newestFirst.filter(setAside)) {
         const a = assets[id];
         if (a) await fetchInput(a.public_url, a.filename);
       }
@@ -751,7 +838,17 @@ export function ProjectWorkspacePage() {
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
-        // Persist to Supabase Output folder
+        // Persist to the Output folder unless we can positively establish that
+        // these exact bytes are the ones already stored under this name. A
+        // same-name output does NOT establish that: the input loader prefers a
+        // source asset over an output of the same name, so the program can
+        // rewrite source content A while output B sits in storage; and a failed
+        // replacement upload leaves an older same-name output in place. So the
+        // comparison is against the hash recorded on the last SUCCESSFUL upload,
+        // and anything unknown saves. See shouldPersist().
+        const storedPresent = (project?.outputIds ?? []).some((id) => assets[id]?.filename === f.name);
+        const storedHash = project?.outputHashes?.[f.name];
+        if (!shouldPersist({ producedHash: f.contentHash, storedHash, storedPresent })) continue;
         try {
           const dataBase64 = uint8ToBase64(f.bytes);
           const r = await apiSaveOutput({
@@ -762,9 +859,22 @@ export function ProjectWorkspacePage() {
             kind: f.mimeType === "application/pdf" ? "pdf" : f.mimeType.startsWith("image/") ? "image" : "other",
             source: "code-output",
           });
-          putAsset(r.asset);
+          // Every reconciled row, not just the returned one: any other alias
+          // already in the cache still points at its old URL and would render
+          // the pre-correction version in the Files panel.
+          if (r.assets?.length) putAssets(r.assets); else putAsset(r.asset);
           addOutputToProject(projectId, r.asset.id);
+          // Only after the upload RESOLVED: this hash is the promise that these
+          // exact bytes are in storage, so it must never be recorded on a path
+          // where the save threw.
+          noteOutputHash(projectId, f.name, f.contentHash);
         } catch (e) {
+          // The save may have replaced the stored object before failing -- the
+          // teacher route uploads bytes BEFORE inserting the row, so a rejected
+          // call does not mean storage is untouched. Whatever we believed about
+          // this filename is no longer evidence; drop it so the next run saves
+          // rather than trusting a hash that may now describe nothing.
+          forgetOutputHash(projectId, f.name);
           console.warn("[run] failed to save output", f.name, e);
         }
       }
@@ -778,9 +888,17 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
-          // Grade against the WHOLE post-run FS: a re-run of a passed step
-          // re-feeds its own outputs as inputs, which drops them from newFiles
-          // and would falsely fail files_exist/png_valid.
+          // The pixel ops (png_quadrants, png_diff_bands) only accept a subject
+          // this run wrote, so a stale correct artifact can't carry a no-write run.
+          producedNames: result.newFiles.map((f) => f.name),
+          // Grade against the WHOLE post-run FS because a step legitimately
+          // READS files earlier steps produced (assemble-page opens the four
+          // sealed panels it did not write), so files_exist/png_valid must see
+          // them. NOTE: this alone cannot establish that the CURRENT attempt
+          // succeeded -- a correct artifact left by an earlier attempt is also
+          // in here. Tying success to this run's own output is task 2
+          // (semantic validation), a separate slice; runPython now reports
+          // which files this execution produced (RunResult.newFiles).
           files: result.allFiles,
           code,
         });
@@ -847,6 +965,9 @@ export function ProjectWorkspacePage() {
   // Remix source pre-selected from cta.sourceAsset (e.g. the student's own
   // hero.png feeds the strip generation -> likeness locked). null = off.
   const [forcedSourceUrls, setForcedSourceUrls] = useState<string[] | null>(null);
+  // The learner's PREVIOUS words for this file (make it again / retry after a
+  // failure), so the wizard reopens with their prompt, not the template.
+  const [forcedSeedPrompt, setForcedSeedPrompt] = useState<{ prompt: string; aspect?: string } | null>(null);
   // The task whose Character Sheet capture modal is open (cta.action "character-sheet").
   const [characterTask, setCharacterTask] = useState<LessonTask | null>(null);
   const [quizTask, setQuizTask] = useState<LessonTask | null>(null);
@@ -867,17 +988,21 @@ export function ProjectWorkspacePage() {
         // else the lesson's bundled seed (absolute URL). No match -> no seed.
         const wantSrc = task.cta?.sourceAsset;
         if (wantSrc) {
-          const mine = (project?.assetIds ?? [])
-            .map((id) => assets[id])
-            .filter((a) => a && a.filename === wantSrc);
+          // The learner's ACCEPTED picture by that name, else the newest, else
+          // the lesson's bundled seed (absolute URL). No match -> no seed.
+          const chosenId = project ? preferredAssetId(project, artAssets, wantSrc) : null;
           const seed = lesson?.seedAssets?.find((sa) => sa.filename === wantSrc);
-          const url = mine.length > 0
-            ? mine[mine.length - 1]!.public_url
+          const url = chosenId && assets[chosenId]
+            ? assets[chosenId].public_url
             : seed ? new URL(seed.url, window.location.origin).href : null;
           setForcedSourceUrls(url ? [url] : null);
         } else {
           setForcedSourceUrls(null);
         }
+        // Making it again (or retrying after a failure) brings THEIR last words
+        // back, not the template: a failure used to throw the prompt away.
+        const prev = task.cta?.saveAs ? project?.artRequests?.[task.cta.saveAs] : undefined;
+        setForcedSeedPrompt(prev ? { prompt: prev.prompt, aspect: prev.aspectRatio } : null);
         setFabOpen("image");
         return;
       }
@@ -1082,29 +1207,21 @@ export function ProjectWorkspacePage() {
   // is watching), show a transient "drawing…" line in the Output rail; clear it
   // when the generation finishes (store.finishGeneration removes the pending row).
   const genMsgShownRef = useRef(false);
-  const genFailShownRef = useRef(false);
   useEffect(() => {
     if (!lesson?.outputInRail) return;
     const rows = (pendingGenerations ?? []).filter((g) => g.projectId === projectId);
     const active = rows.some((g) => !g.error); // still drawing (no error yet)
-    const failed = rows.some((g) => g.error);  // failed but not yet reaped
     // "Drawing…" shows only while ACTIVELY generating; clears the instant a gen
     // finishes OR fails (a failed row keeps .error set, so active flips false).
+    // A FAILURE is not a console line any more: it is the ArtCheckCard above the
+    // console, which stays until the learner retries, changes the words, takes
+    // the sample or dismisses it (the old line self-erased with the row).
     if (active && !genMsgShownRef.current) {
       genMsgShownRef.current = true;
-      setOutput((c) => [...c, { kind: "info", text: "✨ Drawing your picture… this takes a few seconds.", ts: Date.now() }]);
+      setOutput((c) => [...c, { kind: "info", text: "✨ Drawing your picture… this can take a minute.", ts: Date.now() }]);
     } else if (!active && genMsgShownRef.current) {
       genMsgShownRef.current = false;
       setOutput((c) => c.filter((e) => !(e.kind === "info" && typeof e.text === "string" && e.text.startsWith("✨ Drawing your picture"))));
-    }
-    // On failure, surface a child-legible retry line in the rail (cleared when the
-    // failed row is reaped) — otherwise the gen just vanishes with no trace.
-    if (failed && !genFailShownRef.current) {
-      genFailShownRef.current = true;
-      setOutput((c) => [...c, { kind: "stderr", text: "😕 That picture didn't work — tap Generate to try again.", ts: Date.now() }]);
-    } else if (!failed && genFailShownRef.current) {
-      genFailShownRef.current = false;
-      setOutput((c) => c.filter((e) => !(e.kind === "stderr" && typeof e.text === "string" && e.text.startsWith("😕 That picture didn't work"))));
     }
   }, [pendingGenerations, lesson?.outputInRail, projectId]);
 
@@ -1299,6 +1416,29 @@ export function ProjectWorkspacePage() {
     }
   }, [petSpriteUrl, lesson, projectId, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
 
+  // ── AI art: which assets exist by name, and which steps are art steps ──
+  // (lib/artReview.ts decides the rail card and step completion from these.)
+  const artAssets = useMemo(() => {
+    const m: Record<string, ArtAssetRef | undefined> = {};
+    for (const id of project?.assetIds ?? []) {
+      const a = assets[id];
+      if (a) m[id] = { id, filename: a.filename, url: a.public_url };
+    }
+    return m;
+  }, [project?.assetIds, assets]);
+  const artTasks: ArtTask[] = useMemo(
+    () =>
+      (lesson?.tasks ?? [])
+        .filter((t) => t.cta?.action === "image" && !!t.cta.saveAs)
+        .map((t) => ({
+          id: t.id,
+          filename: t.cta!.saveAs!,
+          check: t.cta!.artCheck,
+          hasSample: !!lesson?.seedAssets?.some((sa) => sa.filename === t.cta!.saveAs),
+        })),
+    [lesson],
+  );
+
   // Auto-complete an image step once its target file (cta.saveAs) exists as a
   // real asset (generated or uploaded) — no extra "I did it" tap. Only touches
   // tasks that declare cta.saveAs (comic-demo-style image steps); every other
@@ -1307,13 +1447,13 @@ export function ProjectWorkspacePage() {
     if (!lesson) return;
     const ps = useStore.getState().projects[projectId];
     if (!ps) return;
-    const names = new Set(
-      (ps.assetIds ?? []).map((id) => assets[id]?.filename).filter((n): n is string => !!n),
-    );
     for (const t of lesson.tasks) {
       if (t.cta?.action !== "image" || !t.cta.saveAs) continue;
       if (ps.completedTaskIds.includes(t.id)) continue;
-      if (!names.has(t.cta.saveAs)) continue;
+      // With an artCheck the step is done when the LEARNER kept a picture (the
+      // rail card), not when a file by that name exists (lib/artReview.ts).
+      const art = artTasks.find((a) => a.id === t.id) ?? { id: t.id, filename: t.cta.saveAs, hasSample: false };
+      if (!artStepComplete(art, ps, artAssets)) continue;
       stopTimer(projectId, t.id);
       markTaskComplete(projectId, t.id);
       unlockConcepts(t.conceptIds ?? [], projectId, t.id);
@@ -1323,7 +1463,88 @@ export function ProjectWorkspacePage() {
         if (next) { setCurrentTask(projectId, next.id); startTimer(projectId, next.id); }
       }
     }
-  }, [project?.assetIds, lesson, projectId, assets, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
+  }, [project?.assetIds, project?.acceptedArt, lesson, projectId, artAssets, artTasks, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
+
+  /** The lesson's bundled sample art as a real (local) asset row, so taking the
+   *  sample completes the step and the code chain runs on it exactly as on a
+   *  generated picture. Deterministic id; the row is rebuilt from the lesson on
+   *  every load (assets aren't persisted), so it survives a reload wherever the
+   *  project does. */
+  const sampleAssetFor = useCallback((filename: string): LibraryAsset | null => {
+    const seed = lesson?.seedAssets?.find((sa) => sa.filename === filename);
+    if (!seed) return null;
+    return {
+      id: `seed-${projectId}-${filename}`,
+      user_id: "",
+      filename,
+      storage_path: "",
+      public_url: new URL(seed.url, window.location.origin).href,
+      mime_type: "image/png",
+      kind: "image",
+      source: "upload",
+      source_project_id: projectId,
+      cost_cents: 0,
+      metadata: { sample: true },
+      created_at: new Date(0).toISOString(),
+    };
+  }, [lesson, projectId]);
+  function takeSampleArt(task: LessonTask) {
+    const filename = task.cta?.saveAs;
+    if (!filename) return;
+    const a = sampleAssetFor(filename);
+    if (!a) return;
+    putAsset(a);
+    addAssetToProject(projectId, a.id);
+    decideArt(projectId, a.id, "keep");
+    acceptArt(projectId, filename, a.id);
+    for (const g of pendingGenerations) {
+      if (g.projectId === projectId && g.filename === filename && g.error) finishGeneration(g.id);
+    }
+  }
+  useEffect(() => {
+    for (const id of project?.assetIds ?? []) {
+      if (!id.startsWith("seed-") || assets[id]) continue;
+      const a = sampleAssetFor(id.slice(`seed-${projectId}-`.length));
+      if (a) putAsset(a);
+    }
+  }, [project?.assetIds, assets, projectId, sampleAssetFor, putAsset]);
+
+  // The rail card: a failure waiting for the learner, or a fresh picture to check.
+  const failedGens: FailedGen[] = useMemo(
+    () =>
+      pendingGenerations
+        .filter((g) => g.projectId === projectId && g.error)
+        .map((g) => ({ id: g.id, filename: g.filename, error: g.error!, canRetry: !!g.request })),
+    [pendingGenerations, projectId],
+  );
+  const railArtCard = lesson?.outputInRail && project ? artCard(artTasks, project, artAssets, failedGens, project.currentTaskId) : null;
+  const artHandlers = {
+    onRetry: (gen: FailedGen) => {
+      const g = pendingGenerations.find((x) => x.id === gen.id);
+      if (g?.request) void runImageGeneration(g.request, { retryOf: g.id });
+    },
+    // The failed row is NOT dismissed here: a new attempt supersedes it
+    // (imageGeneration.ts), so cancelling the wizard leaves the card in place.
+    onChangeWords: (task: ArtTask) => {
+      const t = lesson?.tasks.find((x) => x.id === task.id);
+      if (t) handleTaskCta("image", t);
+    },
+    onUseSample: (task: ArtTask) => {
+      const t = lesson?.tasks.find((x) => x.id === task.id);
+      if (t) takeSampleArt(t);
+    },
+    onDismiss: (gen: FailedGen) => finishGeneration(gen.id),
+    onAccept: (task: ArtTask, asset: ArtAssetRef) => {
+      decideArt(projectId, asset.id, "keep");
+      acceptArt(projectId, task.filename, asset.id);
+    },
+    onRegenerate: (task: ArtTask, asset: ArtAssetRef) => {
+      decideArt(projectId, asset.id, "reject");
+      const t = lesson?.tasks.find((x) => x.id === task.id);
+      if (t) handleTaskCta("image", t);
+    },
+    onKeepMine: (_task: ArtTask, asset: ArtAssetRef) => decideArt(projectId, asset.id, "reject"),
+  };
 
   // ── Maze "level complete" splash + auto-advance ──────────────────────
   // Tracks the task the kid just won (snapshot at win time so the splash's
@@ -2068,6 +2289,7 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
+            restoring={!runReady}
             /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
              * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
              * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */
@@ -2298,6 +2520,7 @@ export function ProjectWorkspacePage() {
               // never collapse. ConsolePanel scrolls internally either way.
               <div className="mt-1 flex flex-col" style={{ height: "clamp(300px, calc(100vh - 420px), 426px)", borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
                 {railPdfChip}
+                {railArtCard && <ArtCheckCard card={railArtCard} {...artHandlers} />}
                 <div className="flex-1 min-h-0">
                   <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
                 </div>
@@ -2400,7 +2623,7 @@ export function ProjectWorkspacePage() {
         />
       )}
 
-      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} forcedFilename={forcedImageName ?? undefined} seedIdea={forcedSeedIdea ?? undefined} seedSourceUrls={forcedSourceUrls ?? undefined} onClose={() => { setFabOpen(null); setForcedSeedIdea(null); setForcedSourceUrls(null); }} />}
+      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} forcedFilename={forcedImageName ?? undefined} seedIdea={forcedSeedIdea ?? undefined} seedSourceUrls={forcedSourceUrls ?? undefined} seedPrompt={forcedSeedPrompt?.prompt} seedAspect={forcedSeedPrompt?.aspect} onClose={() => { setFabOpen(null); setForcedSeedIdea(null); setForcedSourceUrls(null); setForcedSeedPrompt(null); }} />}
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
