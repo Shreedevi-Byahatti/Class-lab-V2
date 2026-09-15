@@ -18,6 +18,10 @@ export function legibleGenError(e: unknown): string {
   const err = e as { message?: string; timeout?: boolean; status?: number } | null;
   const raw = String(err?.message ?? "");
   if (err?.timeout) return "The drawing took too long and we stopped waiting.";
+  // The server answers a bad request with its validator's raw JSON (a child saw
+  // `{"code":"too_big","maximum":2000…}` on staging). Say it in words instead.
+  if (/too_big/.test(raw) && /prompt|maximum/.test(raw)) return "Those words are too long for the drawing service. Shorten your prompt and try again.";
+  if (/^\s*\[?\s*\{[\s\S]*"code"\s*:/.test(raw)) return "The drawing service didn't accept that request. Change the words and try again.";
   if (err?.status === 429 || /capped|used up|rate/i.test(raw)) return "You've used up your AI pictures for now.";
   if (/Failed to fetch|NetworkError|network|ECONN/i.test(raw)) return "We couldn't reach the drawing service.";
   return raw ? raw.slice(0, 140) : "The picture didn't come back.";
