@@ -1053,8 +1053,15 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 the panel is 440px, so to the right of the handle always fits */}
             {(scene === "handles" || scene === "build") && (
               <g style={{ pointerEvents: "none", opacity: lineDragOn ? 1 : 0.35 }}>
-                <text x={startPt.x + 16} y={Math.max(startPt.y - 12, 118)} fontSize={13} fontWeight={900} fill={PL.b} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{B_GLYPH} b · y-intercept</text>
-                <text x={tiltPt.x + 16} y={Math.max(tiltPt.y - 12, 118)} fontSize={13} fontWeight={900} fill={PL.m} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{M_GLYPH} m · slope</text>
+                {/* a name sits above its handle, but drops BELOW it near the plot's
+                    top so it never lands on the before / now legend (y ≈ 116) */}
+                {(() => {
+                  const labelY = (cy: number) => (cy - 12 < 136 ? cy + 26 : cy - 12);
+                  return (<>
+                    <text x={startPt.x + 16} y={labelY(startPt.y)} fontSize={13} fontWeight={900} fill={PL.b} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{B_GLYPH} b · y-intercept</text>
+                    <text x={tiltPt.x + 16} y={labelY(tiltPt.y)} fontSize={13} fontWeight={900} fill={PL.m} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{M_GLYPH} m · slope</text>
+                  </>);
+                })()}
               </g>
             )}
           </svg>

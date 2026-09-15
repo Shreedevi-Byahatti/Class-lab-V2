@@ -116,8 +116,11 @@ const BOARD = {
 
 /* ── the run ── */
 try {
-  await p.goto(`http://localhost:${PORT}/projects/linear-plans-g8`, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await p.waitForTimeout(4000);
+  /* against a PRODUCTION build (vite preview) the dev auth bypass is off:
+     ?bypass=on sets the per-device flag and reloads (AuthGate.computeBypass) */
+  const query = process.env.BYPASS ? "?bypass=on" : "";
+  await p.goto(`http://localhost:${PORT}/projects/linear-plans-g8${query}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await p.waitForTimeout(process.env.BYPASS ? 7000 : 4000);
   await shot("onboarding");
   const skip = p.getByRole("button", { name: /Skip story/i });
   if (await skip.count()) { await skip.first().click(); await p.waitForTimeout(800); }
