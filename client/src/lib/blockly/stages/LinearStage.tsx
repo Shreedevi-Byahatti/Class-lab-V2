@@ -424,6 +424,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const onWinRef = useRef(onWin);
     onWinRef.current = onWin;
     const winTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    /* the rate scene lets a right fee answer land for 1.8s before solve():
+       tracked here so a step change inside that window flushes the EARNED win
+       to this task instead of firing solve() on a dead instance (which would
+       credit whatever task is current 2s later) */
+    const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const winFlushed = useRef(false);
     const flushWin = useCallback(() => {
       if (winFlushed.current) return;
@@ -432,6 +437,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     }, []);
     useEffect(() => () => {
       if (winTimer.current) clearTimeout(winTimer.current);
+      if (answerTimer.current) {
+        clearTimeout(answerTimer.current);
+        answerTimer.current = null;
+        wonRef.current = true; // the answer was right: the win is earned
+      }
       if (wonRef.current) flushWin();
     }, [flushWin]);
 
@@ -469,6 +479,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       wonRef.current = false;
       winFlushed.current = false;
       if (winTimer.current) { clearTimeout(winTimer.current); winTimer.current = null; }
+      if (answerTimer.current) { clearTimeout(answerTimer.current); answerTimer.current = null; }
       setWon(false); setCelebrating(false);
       setPhase(START_PHASE[scene] ?? { k: "done" });
       setLine(plan); setChallengeStart(plan);
@@ -920,9 +931,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <LinePath l={{ m: plan.m, b: 0 }} w={window_} color={PL.tri1} width={2.6} dash={fee ? "6 5" : undefined} />
                 <g style={{ transform: `translateY(${fee ? 0 : plan.b * window_.yScale}px)`, transition: "transform 500ms ease" }}>
                   <LinePath l={plan} w={window_} color={PL.line} width={4} />
-                  {(() => {
+                  {fee && (() => {
                     /* below-right of the line, so it never clips at the plot's
-                       left edge and never collides with the y = 2x label */
+                       left edge and never collides with the y = 2x label. With
+                       the fee OFF the indigo line lies on y = 2x, so only the
+                       green label may name it (two labels on one line lied). */
                     const lp = toPx(window_, 4, yAt(plan, 4));
                     return <text x={lp.x + 12} y={lp.y + 18} textAnchor="start" fontSize={12.5} fontWeight={900} fill={PL.line} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>y = {plan.m}x + {plan.b}</text>;
                   })()}
@@ -1024,17 +1037,26 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {(scene === "handles" || scene === "build") && (
               <g>
                 <LinePath l={line} w={window_} color={PL.line} width={4} />
-                <Handle cx={startPt.x} cy={startPt.y} color={PL.b} label={`${B_GLYPH} b · y-intercept`}
+                <Handle cx={startPt.x} cy={startPt.y} color={PL.b}
                         onDown={beginDrag("start")} testId="handle-start"
                         pulse={!dragging && line.b === challengeStart.b && line.m === challengeStart.m}
                         disabled={!lineDragOn} />
-                <Handle cx={tiltPt.x} cy={tiltPt.y} color={PL.m} label={`${M_GLYPH} m · slope`} labelSide="left"
+                <Handle cx={tiltPt.x} cy={tiltPt.y} color={PL.m}
                         onDown={beginDrag("tilt")} testId="handle-tilt"
                         pulse={!dragging && line.b === challengeStart.b && line.m === challengeStart.m}
                         disabled={!lineDragOn} />
               </g>
             )}
             </g>
+            {/* the handle NAMES live outside the plot clip: the plot is ~160px
+                wide and an 85px label clipped at either edge for steep lines;
+                the panel is 440px, so to the right of the handle always fits */}
+            {(scene === "handles" || scene === "build") && (
+              <g style={{ pointerEvents: "none", opacity: lineDragOn ? 1 : 0.35 }}>
+                <text x={startPt.x + 16} y={Math.max(startPt.y - 12, 118)} fontSize={13} fontWeight={900} fill={PL.b} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{B_GLYPH} b · y-intercept</text>
+                <text x={tiltPt.x + 16} y={Math.max(tiltPt.y - 12, 118)} fontSize={13} fontWeight={900} fill={PL.m} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{M_GLYPH} m · slope</text>
+              </g>
+            )}
           </svg>
 
           {/* THE STEPPER — where am I in this board? done / current / next */}
@@ -1183,7 +1205,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                           setCoach({ text: "Right: the line shifted by $10, so the y-intercept changed from 0 to 10. The slope stayed 2.", tone: "good" });
                           /* let the answer land before the celebration takes over */
                           setPhase({ k: "done" });
-                          setTimeout(solve, 1800);
+                          answerTimer.current = setTimeout(() => { answerTimer.current = null; solve(); }, 1800);
                         }}>{t}</Pill>
                       ))}
                     </div>

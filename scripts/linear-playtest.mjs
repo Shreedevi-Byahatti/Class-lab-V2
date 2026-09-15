@@ -23,7 +23,7 @@
  * (NODE_PATH); it is not a repo dependency.
  */
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 
 const require = createRequire(import.meta.url);
@@ -43,12 +43,18 @@ const ONLY = process.env.STEP || null;
 mkdirSync(SHOTS, { recursive: true });
 
 const DESIGN_W = 1200, DESIGN_H = 720;
-/* plot geometry, mirrored from linearEngine.ts (PLOT + the windows) */
-const PLOT = { left: 130, bottom: 652 };
-const WIN = {
-  triangle: { x0: 0, y0: 8, xScale: 21, yScale: 21, xPad: 0 },
-  control: { x0: 0, y0: -6, xScale: 13, yScale: 13, xPad: 36 },
+/* plot geometry READ from linearEngine.ts at run time, so a window edit can
+   never silently mis-aim every drag */
+const engineSrc = readFileSync(new URL("../client/src/lib/blockly/stages/linearEngine.ts", import.meta.url), "utf8");
+const winFrom = (name) => {
+  const m = engineSrc.match(new RegExp(`export const ${name}: Window = \\{([^}]*)\\}`));
+  if (!m) throw new Error(`cannot read ${name} from linearEngine.ts`);
+  const o = Function(`return ({${m[1]}})`)();
+  return { x0: o.x0, y0: o.y0, xScale: o.xScale, yScale: o.yScale, xPad: o.xPad ?? 0 };
 };
+const plotM = engineSrc.match(/export const PLOT = \{ left: (\d+), bottom: (\d+) \}/);
+const PLOT = { left: Number(plotM[1]), bottom: Number(plotM[2]) };
+const WIN = { triangle: winFrom("TRIANGLE_WINDOW"), control: winFrom("CONTROL_WINDOW") };
 
 let fails = 0;
 const rows = [];
@@ -88,7 +94,9 @@ async function board(step, play) {
     await p.goto(`http://localhost:${PORT}/preview-linear.html?step=${step}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await p.waitForTimeout(1200);
     await play({ p, shot, coach, expect, expectCoach, dragTo, notes });
-    await p.waitForTimeout(2400);
+    /* the win is HELD ~2s (plus 1.8s on the rate board): wait for it, never sleep for it */
+    await p.waitForFunction(() => /WIN/.test(document.querySelector("[data-testid=win-banner]")?.textContent ?? ""), null, { timeout: 8000 })
+      .catch(() => {});
     const win = await p.locator("[data-testid=win-banner]").innerText();
     expect(/WIN/.test(win), `no win banner (${win})`);
   } catch (e) { fails++; notes.push("THREW " + String(e.message ?? e).slice(0, 160)); }
@@ -140,6 +148,8 @@ await board("the-triangle", async ({ p, shot, expect, expectCoach, dragTo }) => 
   await shot("drag-start");
   /* t1 = 2, t2 = 3 to begin; three more runs: 2, 4, 6 */
   for (const x2 of [4, 6, 8]) await dragTo("handle-t2", WIN.triangle, x2, 2 * x2 + 10);
+  const ghosts = await p.locator("svg[role=img][aria-label^='Graph of'] g[opacity='0.55'] path").count();
+  expect(ghosts >= 3, `released triangles persist on the graph: ${ghosts} ghost outlines (want 3)`);
   const ratio = await p.locator("[data-testid=ratio]").innerText();
   expect(/rise \$12 ÷ run 6 =\s+\$2 per month/.test(ratio), `ratio chip = "${ratio.replace(/\s+/g, " ")}"`);
   await shot("three-sizes-persist");

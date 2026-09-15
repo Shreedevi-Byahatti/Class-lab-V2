@@ -110,7 +110,7 @@ positions were kept identical to the shipped lesson wherever a student could
 already hold an answer:
 
 - `use-it`: the new "For y = 3x + 7, what are m and b?" check is the LAST beat
-  (index 7), not the third, so the five shipped questions keep indices 2 to 6.
+  (index 6), not the third, so the four shipped questions keep indices 2 to 5.
 - `the-transfer`: the correct equation stays in option slot 3; the rate and
   initial-value questions keep their correct slots (1 and 2).
 - `slope-check`: the new zero-balance question sits at index 5, which was a
