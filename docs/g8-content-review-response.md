@@ -70,10 +70,10 @@ the same length on every board and every equal-axis slide figure.
 | 49 | Fast finisher | Major | **Done differently.** "y = 3x + 7 fits ALL three. Pick one: why is 3 the rate and 7 the initial value?" The caption itself states that every option fits, so the "Locked in 🔒" chip records a pick rather than marking an answer (commit questions have no right/wrong state and the chip is the platform's, not this lesson's). |
 | 50 | Cliffhanger | Minor | **Done.** "Find when the two linear relationships are equal", "Find the month when Plan A cost = Plan B cost". (4, $18) is still never shown. |
 
-## Open decision for Suneet: sliders or handles
+## Decision: the handles stay (Suneet, 2026-09-15)
 
 The review asks (screens 25, 39, 40) to replace the two graph handles with two
-sliders, one for m and one for b. Not done in this pass, on purpose.
+sliders, one for m and one for b. Not done, by decision.
 
 The handles already ARE one control per parameter: ● changes only b, ▲ changes
 only m, and the challenge grader locks on exactly that. What the review was
@@ -85,9 +85,9 @@ Sliders would move the child's hands off the graph. The review itself notes
 that "dragging a graph handle can shift attention toward manipulating the line
 rather than reasoning about m and b"; sliders shift it toward a number box
 instead. The storyboard's stated goal (screen 14, "m control, b control") is met
-either way. If the content team still wants sliders after seeing the renamed
-handles on staging, it is a contained change to `LinearStage.tsx` (the drag
-math already lives in one place).
+either way. Suneet reviewed the renamed handles and decided to keep them. If the content
+team later wants sliders, it is a contained change to `LinearStage.tsx` (the
+drag math already lives in one place).
 
 ## Verification
 
