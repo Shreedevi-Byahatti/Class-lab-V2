@@ -32,6 +32,8 @@ const SUPABASE_MOD = new URL("../api/_utils/supabase.ts", HERE).href;
 const AUTH_MOD = new URL("../api/_utils/auth.ts", HERE).href;
 const STORAGE_MOD = new URL("../api/_utils/storage.ts", HERE).href;
 const USERKEYS_MOD = new URL("../api/_utils/userKeys.ts", HERE).href;
+const LIMITS_MOD = new URL("../api/_utils/limits.ts", HERE).href;
+const IMAGEGEN_MOD = new URL("../api/_generation/imageGenerator.ts", HERE).href;
 
 const TEACHER = "teacher-under-test";
 const OTHER = "a-different-teacher";
@@ -101,7 +103,8 @@ function makeAdapter(rows, objects, faults = {}) {
         const created = { id: `row-${rows.length + 1}`, ...state.payload };
         rows.push(created);
         note("insert_row", { id: created.id });
-        return { data: [created], error: null };
+        // `.single()` yields the row itself, `.select()` an array -- as supabase-js does.
+        return { data: singleRow ? created : [created], error: null };
       }
       return { data: null, error: null };
     }
@@ -163,6 +166,29 @@ mock.module(STORAGE_MOD, {
   },
 });
 mock.module(USERKEYS_MOD, { namedExports: { getEffectiveKey: async () => "stub-key" } });
+// The image route's paid call and its download, stubbed: each generation yields
+// a distinct marker URL, and "downloading" stores that marker as the object's
+// bytes, so a later object can be told from an earlier one.
+let genCounter = 0;
+mock.module(IMAGEGEN_MOD, {
+  namedExports: {
+    generateImage: async (opts) => {
+      if (active.faults.generate) throw new Error("injected generation failure");
+      genCounter += 1;
+      return { url: `https://fal.invalid/gen-${genCounter}`, model: opts.model ?? "nano-banana-2", costCents: 4, requestId: `req-${genCounter}` };
+    },
+    downloadAndStoreImage: async (sourceUrl, storagePath) => {
+      active.objects.set(storagePath, Buffer.from(sourceUrl));
+      active.calls.push({ action: "storage_upload", path: storagePath, from: sourceUrl });
+      return { storagePath, publicUrl: `https://stub.invalid/${storagePath}` };
+    },
+  },
+});
+mock.module(LIMITS_MOD, {
+  namedExports: {
+    reserveTeacherAi: async () => ({ ok: true, settle: () => {} }),
+  },
+});
 mock.module(AUTH_MOD, {
   namedExports: {
     requireAuth: (req, _res, next) => { req.userId = TEACHER; next(); },
@@ -185,19 +211,19 @@ async function mountRoute(moduleHref, adapter, mountPath = "/api/library") {
 
 /** The superseded handler, taken from git history rather than re-implemented,
  *  so "the old rule fails this" is a fact about the real old code. */
-function historicalRoute(sha) {
-  const src = execFileSync("git", ["show", `${sha}:api/_routes/library.routes.ts`],
+function historicalRoute(sha, file = "library.routes.ts") {
+  const src = execFileSync("git", ["show", `${sha}:api/_routes/${file}`],
     { cwd: new URL("..", HERE).pathname, encoding: "utf8" });
   // Inside the api workspace so `express` resolves the same way it does for the
   // real route; under node_modules so it is gitignored. Removed on exit.
   const dir = path.join(new URL("../api/node_modules/.histroute", HERE).pathname, sha);
   mkdirSync(dir, { recursive: true });
   histDirs.add(dir);
-  const f = path.join(dir, "library.routes.ts");
-  // rewrite the two relative imports to absolute hrefs so the copy resolves
-  writeFileSync(f, src
-    .replace('from "../_utils/auth.js"', `from ${JSON.stringify(AUTH_MOD)}`)
-    .replace('from "../_utils/supabase.js"', `from ${JSON.stringify(SUPABASE_MOD)}`));
+  const f = path.join(dir, file);
+  // Rewrite every relative `../_dir/name.js` import to the absolute .ts href, so
+  // the copy resolves the SAME module specifiers the mocks above are keyed on.
+  writeFileSync(f, src.replace(/from "\.\.\/(_[a-z]+)\/([A-Za-z]+)\.js"/g,
+    (_m, dir, name) => `from ${JSON.stringify(new URL(`../api/${dir}/${name}.ts`, HERE).href)}`));
   return `file://${f}`;
 }
 
@@ -374,6 +400,83 @@ async function main() {
       failed.status >= 400 && objAfterFail === "VERSION-B" && ad.rows.length === 1 && ad.rows[0].id === rowIdBefore
         && retry.status === 200 && ad.rows.length === 1 && ad.objects.get(key).toString() === "VERSION-B" && ad.rows[0].public_url !== rowUrlAfterFail,
       `fail HTTP ${failed.status}, objectAfterFail=${objAfterFail}, retry HTTP ${retry.status}, rows=${ad.rows.length}, sameRowId=${ad.rows[0]?.id === rowIdBefore}, urlRefreshed=${ad.rows[0]?.public_url !== rowUrlAfterFail}`);
+  }
+
+  // --- I: every AI-image generation is its OWN object and row -------------
+  // Codex reproduced on staging (2026-09-15): with the cfe0e7b8 rule a
+  // regeneration REPLACED the same-name row and overwrote its object, so the
+  // picture the learner had kept was gone before the review card could ask,
+  // and the id-keyed review never saw a new candidate.
+  const imageBody = (prompt) => ({ prompt, model: "nano-banana-2", projectId: "p1", filename: "hero.png", aspectRatio: "1:1" });
+  const gen = (srv, prompt) => fetch(`${srv.base}/api/tools/image`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(imageBody(prompt)),
+  });
+  const heroRows = (ad) => ad.rows.filter((r) => r.user_id === TEACHER && r.filename === "hero.png" && r.source === "ai-image");
+
+  // I1 current handler: keep A, generate B → two rows, two ids, two objects, A's bytes untouched
+  {
+    genCounter = 0;
+    const ad = makeAdapter([
+      { id: "other-owner-hero", user_id: OTHER, storage_path: "users/o/projects/p1/assets/hero.png", public_url: "https://stub.invalid/o", filename: "hero.png", source: "ai-image", source_project_id: "p1" },
+    ], new Map());
+    const srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const ra = await (await gen(srv, "hero A")).json();
+    const aPath = ra.asset?.storage_path;
+    const aBytesBefore = ad.objects.get(aPath)?.toString();
+    const rb = await (await gen(srv, "hero B")).json();
+    srv.close();
+    const mine = heroRows(ad);
+    check("I1", "two generations of hero.png → two rows with distinct ids",
+      mine.length === 2 && ra.asset?.id !== rb.asset?.id, `rows=${mine.length}, ids=${ra.asset?.id},${rb.asset?.id}`);
+    check("I1b", "two distinct storage objects, both present",
+      aPath && rb.asset?.storage_path && aPath !== rb.asset.storage_path && ad.objects.has(aPath) && ad.objects.has(rb.asset.storage_path),
+      `paths=${aPath} | ${rb.asset?.storage_path}`);
+    check("I1c", "the FIRST picture's bytes are untouched by the second generation",
+      aBytesBefore === "https://fal.invalid/gen-1" && ad.objects.get(aPath)?.toString() === aBytesBefore,
+      `before=${aBytesBefore} after=${ad.objects.get(aPath)?.toString()}`);
+    check("I1d", "each response carries exactly its own row in `assets`",
+      ra.assets?.length === 1 && ra.assets[0].id === ra.asset.id && rb.assets?.length === 1 && rb.assets[0].id === rb.asset.id);
+    check("I1e", "another owner's same-name row is untouched",
+      ad.rows.some((r) => r.id === "other-owner-hero" && r.storage_path === "users/o/projects/p1/assets/hero.png"));
+    check("I1f", "rows are owned by the caller and the lesson filename stays on them",
+      mine.every((r) => r.user_id === TEACHER && r.filename === "hero.png" && r.source_project_id === "p1"));
+  }
+
+  // I1old the superseded handler (cfe0e7b8) replaces the row and the object (control is effective)
+  {
+    genCounter = 0;
+    const ad = makeAdapter([], new Map());
+    const srv = await mountRoute(historicalRoute("cfe0e7b8", "tools.routes.ts"), ad, "/api/tools");
+    const ra = await (await gen(srv, "hero A")).json();
+    const aPath = ra.asset?.storage_path;
+    const rb = await (await gen(srv, "hero B")).json();
+    srv.close();
+    const mine = heroRows(ad);
+    const replaced = mine.length === 1 && ra.asset?.id === rb.asset?.id && aPath === rb.asset?.storage_path
+      && ad.objects.get(aPath)?.toString() === "https://fal.invalid/gen-2";
+    check("I1old", "the superseded handler REPLACES the kept picture in place (one id, one path, bytes now B)",
+      replaced, `rows=${mine.length}, sameId=${ra.asset?.id === rb.asset?.id}, samePath=${aPath === rb.asset?.storage_path}, bytes=${ad.objects.get(aPath)?.toString()}`);
+  }
+
+  // I2 a failed generation leaves nothing behind
+  {
+    const ad = makeAdapter([], new Map(), { generate: true });
+    const srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const res = await gen(srv, "hero A");
+    srv.close();
+    check("I2", "generation failure → API error, no row, no object",
+      res.status >= 400 && ad.rows.length === 0 && ad.objects.size === 0, `HTTP ${res.status}, rows=${ad.rows.length}, objects=${ad.objects.size}`);
+  }
+
+  // I3 a metadata insert failure after the object is stored is an API error, not a phantom row
+  {
+    genCounter = 0;
+    const ad = makeAdapter([], new Map(), { metadataWrite: true });
+    const srv = await mountRoute(TOOLS, ad, "/api/tools");
+    const res = await gen(srv, "hero A");
+    srv.close();
+    check("I3", "row insert fails → API error and no row (the stored object is observable, as for outputs)",
+      res.status >= 400 && ad.rows.length === 0 && ad.objects.size === 1, `HTTP ${res.status}, rows=${ad.rows.length}, objects=${ad.objects.size}`);
   }
 
   const failed = results.filter((r) => !r.ok);

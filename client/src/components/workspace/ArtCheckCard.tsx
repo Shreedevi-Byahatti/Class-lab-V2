@@ -85,7 +85,7 @@ function Review({ card, onAccept, onRegenerate, onUseSample, onKeepMine }: {
   return (
     <>
       <div className="text-[12px] font-extrabold">
-        {late ? `🆕 A new ${asset.filename} arrived` : `🔍 ${task.check?.title ?? "Check the AI's work"}`}
+        {late ? `🆕 New ${asset.filename}` : `🔍 ${task.check?.title ?? "Check the AI's work"}`}
       </div>
       {/* The wrapper shrinks to the picture, so the grid lines sit on the
           picture itself, not on letterboxing around it. */}
@@ -100,19 +100,18 @@ function Review({ card, onAccept, onRegenerate, onUseSample, onKeepMine }: {
           )}
         </div>
       </div>
-      {late ? (
+      {late && (
         <div className="text-[11px] mt-1.5" style={{ color: "#4b5563" }}>
-          You already chose a {asset.filename}. Use this new one, or keep yours?
+          You already kept a {asset.filename}, and your code still uses that one. Check this new one, then decide.
         </div>
-      ) : (
-        <ul className="mt-1.5 pl-4 list-disc text-[11px] space-y-0.5" style={{ color: "#4b5563" }}>
-          {task.check?.checks.map((c, i) => <li key={i}>{c}</li>)}
-        </ul>
       )}
+      <ul className="mt-1.5 pl-4 list-disc text-[11px] space-y-0.5" style={{ color: "#4b5563" }}>
+        {task.check?.checks.map((c, i) => <li key={i}>{c}</li>)}
+      </ul>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {late ? (
           <>
-            <Btn tone="primary" onClick={() => onAccept(task, asset)}>Use the new one</Btn>
+            <Btn tone="primary" onClick={() => onAccept(task, asset)}>Use this one ✓</Btn>
             <Btn onClick={() => onKeepMine(task, asset)}>Keep mine</Btn>
           </>
         ) : (

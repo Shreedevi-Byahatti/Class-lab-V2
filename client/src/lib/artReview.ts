@@ -22,6 +22,13 @@ export type ArtTask = {
   hasSample: boolean;
 };
 
+/** Identity here is the asset ROW id. That only works because every generation
+ *  is its own row and its own storage object: a route that replaced the row in
+ *  place would make a regeneration invisible here and overwrite the kept
+ *  picture's bytes (that was the teacher route until 2026-09-15). The teacher
+ *  route is pinned by scripts/eval-handler-faults.mjs (I1/I1old); the student
+ *  route has stored one timestamped object and id per generation since it was
+ *  written, but no suite mounts it. */
 export type ArtAssetRef = { id: string; filename: string; url: string };
 export type ArtDecision = "keep" | "reject";
 
@@ -40,11 +47,20 @@ export type ArtCard =
 
 type AssetMap = Record<string, ArtAssetRef | undefined>;
 
-/** The most recently added asset carrying this filename (assetIds is append-order). */
-export function newestByName(project: ArtProjectState, assets: AssetMap, filename: string): ArtAssetRef | null {
+/** The most recently added asset carrying this filename (assetIds is append-order).
+ *  `skipRejected` leaves out pictures the learner set aside. */
+export function newestByName(
+  project: ArtProjectState,
+  assets: AssetMap,
+  filename: string,
+  opts: { skipRejected?: boolean } = {},
+): ArtAssetRef | null {
   for (let i = project.assetIds.length - 1; i >= 0; i--) {
-    const a = assets[project.assetIds[i]];
-    if (a && a.filename === filename) return a;
+    const id = project.assetIds[i];
+    const a = assets[id];
+    if (!a || a.filename !== filename) continue;
+    if (opts.skipRejected && project.artDecisions?.[id] === "reject") continue;
+    return a;
   }
   return null;
 }
@@ -82,9 +98,13 @@ export function artStepComplete(task: ArtTask, project: ArtProjectState, assets:
 }
 
 /** Which asset a filename means for code inputs and remix sources: the
- *  learner's accepted picture, else the newest. */
+ *  learner's accepted picture; else the newest they have not set aside; else
+ *  (only a set-aside picture exists) that one, so the code still has an input
+ *  while the step stays incomplete. */
 export function preferredAssetId(project: ArtProjectState, assets: AssetMap, filename: string): string | null {
   const acc = project.acceptedArt?.[filename];
   if (acc && assets[acc]) return acc;
-  return newestByName(project, assets, filename)?.id ?? null;
+  return newestByName(project, assets, filename, { skipRejected: true })?.id
+    ?? newestByName(project, assets, filename)?.id
+    ?? null;
 }

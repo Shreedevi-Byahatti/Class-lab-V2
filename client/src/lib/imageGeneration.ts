@@ -58,9 +58,8 @@ export async function runImageGeneration(
       filename: req.filename,
     });
     const st = useStore.getState();
-    // Every reconciled row, not only the returned one: a regeneration on the
-    // teacher path REPLACES same-name rows, and any alias already cached would
-    // otherwise keep its previous URL and show the old picture.
+    // Every row the server returned (one per generation now, on both routes),
+    // so the cache never holds a stale record for any of them.
     if (r.assets?.length) st.putAssets(r.assets); else st.putAsset(r.asset);
     st.addAssetToProject(req.projectId, r.asset.id);
     st.bumpCost(req.projectId, r.costCents);

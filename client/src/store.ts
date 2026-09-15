@@ -991,8 +991,21 @@ export const useStore = create<StoreState>()(
               hashes = { ...hashes };
               delete hashes[removedName];
             }
+            // Removing a picture removes any decision about it. A kept id with no
+            // row behind it would keep "the one you chose" pointing at nothing,
+            // and the Files tags and the rail card would describe a picture that
+            // is gone. (The step's completion is not revoked: no flow un-marks.)
+            let acceptedArt = p.acceptedArt;
+            if (touched && acceptedArt && Object.values(acceptedArt).includes(assetId)) {
+              acceptedArt = Object.fromEntries(Object.entries(acceptedArt).filter(([, id]) => id !== assetId));
+            }
+            let artDecisions = p.artDecisions;
+            if (touched && artDecisions && assetId in artDecisions) {
+              artDecisions = { ...artDecisions };
+              delete artDecisions[assetId];
+            }
             nextProjects[pid] = touched
-              ? { ...p, assetIds: a, outputIds: o, outputHashes: hashes }
+              ? { ...p, assetIds: a, outputIds: o, outputHashes: hashes, acceptedArt, artDecisions }
               : p;
           }
           return { assets: nextAssets, projects: nextProjects };
@@ -1407,9 +1420,9 @@ export const useStore = create<StoreState>()(
           return {
             projects: {
               ...s.projects,
-              // Idempotent: a regeneration that REPLACED a same-name row hands back
-              // an id already in the list, and appending it again would make the
-              // newest-first loader see a stale duplicate.
+              // Idempotent: a retry or a hydration can hand back an id already in
+              // the list, and appending it again would make the newest-first
+              // loader see a duplicate.
               [projectId]: { ...p, assetIds: p.assetIds.includes(assetId) ? p.assetIds : [...p.assetIds, assetId] },
             },
           };
@@ -1613,6 +1626,10 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+                  // AI-picture decisions: local wins per key (see the sandbox merge).
+                  acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
+                  artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+                  artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
@@ -1654,6 +1671,10 @@ export const useStore = create<StoreState>()(
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+                  // AI-picture decisions: local wins per key (see the sandbox merge).
+                  acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
+                  artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+                  artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
@@ -1802,6 +1823,14 @@ export const useStore = create<StoreState>()(
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
+              // The learner's AI-picture decisions (lib/artReview.ts): key-merge,
+              // local wins, like characterSheet. This explicit field list used to
+              // drop all three on every reload, so "Keep mine" was forgotten and
+              // the newest picture silently became the input again (review
+              // 2026-09-15). The server blob carries them (serverSafe spreads p).
+              acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
+              artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+              artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
               aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
