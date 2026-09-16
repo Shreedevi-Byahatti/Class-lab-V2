@@ -23,6 +23,9 @@ import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage
 import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
+import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
+import type { DoodleConfig } from "@/data/projects/schema";
+import { emptyLedger } from "@/lib/doodle/types";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -1594,7 +1597,7 @@ export function ProjectWorkspacePage() {
     // could never see their own result. Credit the step here (the record must
     // not depend on which door they leave by), then stay put: the board's own
     // success strip and the rail CTA carry them forward when they are ready.
-    if (winTask?.stageType === "trainer") {
+    if (winTask?.stageType === "trainer" || winTask?.stageType === "doodle") {
       markTaskComplete(projectId, tid);
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
       return;
@@ -1846,6 +1849,7 @@ export function ProjectWorkspacePage() {
             // it plainly ("Make the pizza") instead of the generic "Let's try".
             if (cur.stageType === "pizza") return "🍕 Make the pizza! →";
             if (cur.stageType === "trainer") return "⚡ Train time! →";
+            if (cur.stageType === "doodle") return "✏️ Let's try! →";
             return "Let's try! →";
           }
           // Block step: the finish button sends the kid to the canvas — it never
@@ -1965,7 +1969,9 @@ export function ProjectWorkspacePage() {
   const isProbStage = lesson.stage === "probability";
   const isTrainerStage = lesson.stage === "trainer";
   const isLinearStage = lesson.stage === "linear";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage;
+  // Teach the Machine (G1-2): the doodle bench is a board like the trainer.
+  const isDoodleStage = lesson.stage === "doodle";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
   // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
@@ -1980,7 +1986,7 @@ export function ProjectWorkspacePage() {
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
   // every /play student, so a child never sees the strip on these lessons.
-  const teacherStripOnly = isTrainerStage && focusTeacherAllowed && onCodeSurface;
+  const teacherStripOnly = (isTrainerStage || isDoodleStage) && focusTeacherAllowed && onCodeSurface;
   const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
@@ -1988,14 +1994,30 @@ export function ProjectWorkspacePage() {
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear" || mathBoardTask?.stageType === "doodle") && !!mathBoardTask?.stageConfig;
   // Hoisted so the Blip's own cards can be filtered against this bench's
   // buckets before they are handed to the stage (see blipCardsForBench).
   const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isLinearStage ? "#101432" : "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
       {isMathPuzzle ? (
-        isTrainerStage ? (
+        isDoodleStage ? (
+          <DoodleStage
+            key={mathBoardTask?.id ?? "doodle-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as DoodleConfig}
+            ledger={project?.doodle ?? emptyLedger(projectId)}
+            onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
+            taskId={mathBoardTask?.id ?? ""}
+            goal={mathBoardTask?.instructions}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage ? (
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
@@ -2119,6 +2141,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#2f7a68", lineHeight: 1.5 }}>
             Read the story on the left. When there's a place to find, tap{" "}
             <b style={{ color: "#1f9e86" }}>Let's try! →</b> to read the grid and plot the point.
+          </div>
+        </div>
+      ) : isDoodleStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🎨</div>
+          <div className="text-lg font-extrabold" style={{ color: "#2e1065" }}>The studio bench is waiting</div>
+          <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
+            Read the story on the left. When there is drawing to do, tap{" "}
+            <b style={{ color: "#7c3aed" }}>Let's try! →</b> and the bench opens here.
           </div>
         </div>
       ) : isTrainerStage ? (
@@ -2311,6 +2342,8 @@ export function ProjectWorkspacePage() {
                           ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : isDoodleStage
+                              ? { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" }
                             : isLinearStage
                               ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"

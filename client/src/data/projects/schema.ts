@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -1189,7 +1189,60 @@ const LinearConfig = z
       need(c.plan.m < 4, "lab: plan.m must be below 4 or the steeper challenge cannot be won", "plan");
   });
 
+/** The "doodle" stage — Teach the Machine (Grades 1–2), "My Picture Learner".
+ *  Three modes, one bench, one per-lesson ledger (lib/doodle):
+ *    demo   a PREPARED teacher model (seedPack) and a tray the child predicts
+ *           on, one card at a time — recorded as source:"prepared", never as
+ *           the child's own model
+ *    learn  the child draws labelled examples into two trays; Teach (when
+ *           `teach` is not false) freezes a dataset + model version
+ *    test   a SEPARATE test pad: draw → Guess → human check
+ *  Results are never authored: every verdict comes from lib/trainer/engine
+ *  over the child's own cards, k = 1 ("closest memory wins"). */
+const DoodleClass = z.object({
+  id: z.string().min(1).max(32),
+  label: z.string().min(1).max(24),
+  emoji: z.string().min(1),
+}).strict();
+export const DoodleConfig = z
+  .object({
+    mode: z.enum(["demo", "learn", "test"]),
+    /** exactly two groups — the module's whole point is a two-label learner */
+    classes: z.array(DoodleClass).length(2),
+    /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
+    seedPack: z.string().min(1).optional(),
+    /** demo: the tray the child predicts on, one card at a time */
+    tray: z.string().min(1).optional(),
+    /** shown over the prepared shelf, e.g. "Teacher's example" */
+    seedTitle: z.string().max(40).optional(),
+    /** learn: Teach wakes up at this many drawings per group (default 4) */
+    minPerClass: z.number().int().positive().max(10).optional(),
+    /** learn: false = a save-only step (saving is not teaching) */
+    teach: z.boolean().optional(),
+    /** test: how many judged fresh tests finish the step (default 1) */
+    tests: z.number().int().positive().max(6).optional(),
+    /** pinned at 1 for this module: the child's mental model is
+     *  "closest memory wins", and the wall shows the card that won */
+    k: z.literal(1).optional(),
+    inkThreshold: z.number().positive().max(0.2).optional(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    if (c.mode === "demo" && (!c.seedPack || !c.tray))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
+    if (c.mode !== "demo" && (c.seedPack || c.tray))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack/tray are demo-only (the child's model is their own cards)", path: ["seedPack"] });
+    if (c.mode !== "learn" && (c.minPerClass !== undefined || c.teach !== undefined))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "minPerClass/teach are learn-only", path: ["minPerClass"] });
+    if (c.mode !== "test" && c.tests !== undefined)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tests is test-only", path: ["tests"] });
+    if (c.classes[0].id === c.classes[1].id)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "the two groups must differ", path: ["classes"] });
+  });
+export type DoodleConfig = z.infer<typeof DoodleConfig>;
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
+  doodle: DoodleConfig,
   maze: MazeConfig,
   workshop: WorkshopConfig,
   scavenge: ScavengeConfig,

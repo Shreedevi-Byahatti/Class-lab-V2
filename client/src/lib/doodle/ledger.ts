@@ -43,6 +43,17 @@ export function addCard(l: DoodleLedger, card: NewCard, now = Date.now()): Resul
   return { ok: true, ledger: { ...ledger, cards: [...ledger.cards, full] }, id };
 }
 
+/** Take a card out of its tray. Only for a card this ledger owns that was
+ *  never in any dataset version here — once taught, a card leaves training
+ *  through a new version (`remove-card`), so the history stays honest. */
+export function retireCard(l: DoodleLedger, cardId: string, now = Date.now()): Result {
+  const card = l.cards.find((c) => c.id === cardId);
+  if (!card) return { ok: false, reason: "unknown_card" };
+  if (card.retiredAt) return { ok: true, ledger: l };
+  if (l.datasetVersions.some((d) => d.cardIds.includes(cardId))) return { ok: false, reason: "card_was_trained" };
+  return { ok: true, ledger: { ...l, cards: l.cards.map((c) => (c.id === cardId ? { ...c, retiredAt: now } : c)) } };
+}
+
 export type MintDataset = {
   cardIds: string[];
   labels: Record<string, string>;
@@ -92,6 +103,7 @@ export type NewTrial = {
   modelId: string;
   cardId: string | null;
   inputHash?: string;
+  predicted?: string | null;
   returned: string | null;
   judgment: Judgment;
   corrected?: string | null;

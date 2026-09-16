@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+/**
+ * doodle-playtest — plays the Teach the Machine bench like a six-year-old, in
+ * a real browser, and asserts what the child would SEE.
+ *
+ * Companion to scripts/doodle-check.ts (headless engine + reducer proofs).
+ * This one proves the BENCH: that Add-to needs ink, that Teach wakes up at
+ * N and N, that the test pad asks for a human check and records the judgment,
+ * that Neither records without a world event, and that the demo shelf runs.
+ *
+ * MANUAL tool (needs the client dev server + Playwright's Chromium):
+ *     pnpm -F @class-lab/client dev --port 5186 --strictPort
+ *     pnpm playtest:doodle            # PORT=5186 by default
+ * CHROMIUM=/path/to/chromium overrides the browser binary; otherwise
+ * Playwright's own download is used (pnpm browsers:install).
+ */
+let chromium;
+try { ({ chromium } = await import("playwright")); }
+catch { console.error("doodle-playtest needs Playwright: pnpm browsers:install"); process.exit(2); }
+
+const PORT = process.env.PORT || "5186";
+const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
+await requirePreviewServer(PORT);
+const BASE = `http://localhost:${PORT}/preview-doodle.html`;
+const SHOTS = process.env.SHOTS; // optional dir for evidence frames
+
+let failures = 0;
+const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`); if (!ok) failures++; };
+
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await ctx.newPage();
+const pageErrors = [];
+page.on("pageerror", (e) => pageErrors.push(e.message.slice(0, 200)));
+const wins = [];
+page.on("console", (m) => { const t = m.text(); if (t.startsWith("WIN ")) wins.push(t.slice(4)); });
+
+async function open(step) {
+  await page.goto(`${BASE}?step=${step}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.getByText("My Picture Learner").first().waitFor({ timeout: 30000 });
+}
+async function shot(name) { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); }
+
+/** draw a stroke path (0..1 pad coords) on a pad found by test id */
+async function stroke(testId, pts) {
+  const box = await page.getByTestId(testId).locator("canvas").boundingBox();
+  const at = ([x, y]) => [box.x + x * box.width, box.y + y * box.height];
+  const [x0, y0] = at(pts[0]);
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  for (const p of pts.slice(1)) { const [x, y] = at(p); await page.mouse.move(x, y, { steps: 4 }); }
+  await page.mouse.up();
+  await page.waitForTimeout(60);
+}
+const circlePts = (cx = 0.5, cy = 0.5, r = 0.3, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const trianglePts = (cx = 0.5, cy = 0.55, r = 0.32, rot = -Math.PI / 2) => Array.from({ length: 4 }, (_, i) => { const a = rot + (i / 3) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const zigzagPts = [[0.1, 0.6], [0.25, 0.3], [0.4, 0.6], [0.55, 0.3], [0.7, 0.6], [0.85, 0.3]];
+
+const btn = (re) => page.getByRole("button", { name: re });
+const text = (re) => page.getByText(re).first();
+
+// ── 1. LEARN, save-only step (L2 s3): 2 + 2, Teach absent ──────────────────
+await open("draw-two-and-two");
+await page.getByRole("button", { name: "reset ledger" }).click();
+await open("draw-two-and-two");
+check("learn: Add-to is disabled with a blank pad", await btn(/Add to .*Circle/).isDisabled());
+await stroke("doodle-pad", circlePts(0.5, 0.5, 0.3));
+check("learn: Add-to enables once there is ink", !(await btn(/Add to .*Circle/).isDisabled()));
+await btn(/Add to .*Circle/).click();
+await stroke("doodle-pad", circlePts(0.52, 0.48, 0.22)); await btn(/Add to .*Circle/).click();
+await stroke("doodle-pad", trianglePts()); await btn(/Add to .*Triangle/).click();
+await stroke("doodle-pad", trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.2)); await btn(/Add to .*Triangle/).click();
+await page.waitForTimeout(200);
+check("learn: both trays read 2 of 2", (await page.getByText("2 of 2").count()) === 2, `${await page.getByText("2 of 2").count()} trays`);
+check("learn: a save-only step has NO Teach button", (await page.getByTestId("doodle-teach").count()) === 0);
+check("learn: save-only step wins at 2 + 2", wins.includes("draw-two-and-two"));
+await shot("l2-s3-two-and-two");
+
+// ── 2. LEARN with Teach (L2 s5): 4 + 4 on the SAME ledger ──────────────────
+await open("four-and-four-teach");
+check("learn: the 2 + 2 carried into the next step", (await page.getByText("2 of 4").count()) === 2, `${await page.getByText("2 of 4").count()} trays at 2 of 4`);
+check("learn: Teach is asleep before 4 and 4", await page.getByTestId("doodle-teach").isDisabled());
+await stroke("doodle-pad", circlePts(0.45, 0.5, 0.33)); await btn(/Add to .*Circle/).click();
+await stroke("doodle-pad", circlePts(0.55, 0.52, 0.2)); await btn(/Add to .*Circle/).click();
+await stroke("doodle-pad", trianglePts(0.5, 0.56, 0.34, -Math.PI / 2 - 0.15)); await btn(/Add to .*Triangle/).click();
+await stroke("doodle-pad", trianglePts(0.48, 0.55, 0.24)); await btn(/Add to .*Triangle/).click();
+await page.waitForTimeout(200);
+check("learn: Teach wakes up at 4 and 4", !(await page.getByTestId("doodle-teach").isDisabled()));
+check("learn: not won before Teach", !wins.includes("four-and-four-teach"));
+await page.getByTestId("doodle-teach").click();
+await page.waitForTimeout(1200);
+check("learn: Teach freezes a model — header says taught with 8", (await text(/Taught with 8 drawings/).count()) === 1);
+check("learn: Teach step wins only after Teach", wins.includes("four-and-four-teach"));
+await shot("l2-s5-taught");
+
+// ── 3. TEST on the child's OWN model (L2 s6) ────────────────────────────────
+await open("one-new-drawing");
+check("test: Guess is disabled with a blank pad", await page.getByTestId("doodle-guess").isDisabled());
+await stroke("doodle-test-pad", trianglePts(0.5, 0.55, 0.3, -Math.PI / 2 + 0.1));
+await page.getByTestId("doodle-guess").click();
+await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
+const verdict = await page.getByTestId("doodle-verdict").innerText();
+check("test: a guess is shown as a guess to check", /My guess:/.test(verdict) && /Does that match your drawing\? A guess can be wrong\./.test(verdict), verdict.split("\n")[0]);
+check("test: no percentage anywhere on the bench", !/%/.test(await page.locator("body").innerText()));
+const saidTriangle = /Triangle/.test(verdict.split("\n")[0]);
+if (saidTriangle) await btn(/Yes, it matches/).click();
+else { await btn(/Not what I drew/).click(); await btn(/Triangle$/).click(); }
+await page.waitForTimeout(300);
+const strip = await page.getByTestId("doodle-trials").innerText();
+check("test: the judgment is recorded in the trial strip", /guess .* · (✅ matched|❌ did not match)/.test(strip), strip.replace(/\n/g, " | ").slice(0, 120));
+check("test: step wins after one judged fresh test", wins.includes("one-new-drawing"));
+// Neither on an outside-group drawing, then check the strip
+await stroke("doodle-test-pad", zigzagPts);
+await page.getByTestId("doodle-guess").click();
+await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
+const v2 = await page.getByTestId("doodle-verdict").innerText();
+check("test: a two-label learner still answers with one of its labels", /My guess: .*(Circle|Triangle)/.test(v2), v2.split("\n")[0]);
+await btn(/Neither group/).click();
+await page.waitForTimeout(300);
+check("test: Neither is recorded as the person's judgment", /🚫 neither/.test(await page.getByTestId("doodle-trials").innerText()));
+await shot("l2-s6-tested");
+
+// ── 4. DEMO (L1 s3): the teacher's prepared model, three tray cards ─────────
+await open("meet-the-picture-learner");
+check("demo: the teacher's shelf shows 3 + 3 prepared cards", (await page.locator('canvas[aria-label^="teacher\'s"]').count()) === 6, `${await page.locator('canvas[aria-label^="teacher\'s"]').count()} cards`);
+for (let i = 0; i < 3; i++) {
+  await page.getByTestId("doodle-demo-card").waitFor({ timeout: 5000 });
+  await btn(/Not sure/).first().click();
+  await page.getByTestId("doodle-guess").click();
+  await page.waitForTimeout(150);
+  await btn(i === 2 ? /Not sure/ : /It matched/).click();
+  await page.waitForTimeout(150);
+}
+check("demo: three tray cards judged → step wins", wins.includes("meet-the-picture-learner"));
+check("demo: the summary claims only these tries", /You tried 3 new drawings\. In these tries it matched \d\. People still need to check\./.test(await page.locator("body").innerText()));
+await shot("l1-s3-demo");
+
+check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));
+await browser.close();
+console.log(failures ? `\n${failures} FAILURE(S)` : "\nALL PLAYED");
+process.exit(failures ? 1 : 0);

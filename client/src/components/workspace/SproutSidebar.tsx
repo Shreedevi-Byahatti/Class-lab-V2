@@ -565,7 +565,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -1048,12 +1048,13 @@ export function SproutSidebar({
             // have no program to run — the child plays the board directly. On
             // pizza, candy, tower, bridge and probability it told them to do
             // something the lesson never asks for.
-            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear", "trainer"].includes(currentTask.stageType ?? "");
+            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear", "trainer", "doodle"].includes(currentTask.stageType ?? "");
             // A trainer step has no program and no Run button, so the generic
             // "Run your program first" sent children hunting for a control
             // that does not exist on this board.
             const lockedLabel = currentTask.stageType === "trainer"
               ? "Finish the training first"
+              : currentTask.stageType === "doodle" ? "Finish the drawing first"
               : directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {

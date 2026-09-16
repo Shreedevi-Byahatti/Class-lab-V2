@@ -25,6 +25,7 @@ export const DoodleCardSchema = z.object({
   b64: z.string().length(PACKED_CARD_LEN).optional(),
   pack: z.object({ id: z.string().min(1), cardId: z.string().min(1) }).strict().optional(),
   ephemeral: z.literal(true).optional(),
+  retiredAt: at.optional(),
 }).strict();
 
 export const DatasetVersionSchema = z.object({
@@ -49,6 +50,7 @@ export const TrialSchema = z.object({
   modelId: id,
   cardId: id.nullable(),
   inputHash: z.string().max(16).optional(),
+  predicted: z.string().min(1).max(32).nullable().optional(),
   returned: z.string().min(1).max(32).nullable(),
   judgment: z.enum(["matches", "not-what-i-drew", "neither", "unclear", "no-result"]),
   corrected: z.string().min(1).max(32).nullable().optional(),

@@ -45,6 +45,9 @@ export type DoodleCard = {
   pack?: { id: string; cardId: string };
   /** guest card whose bytes were NOT kept */
   ephemeral?: true;
+  /** the child took it out of a tray BEFORE it was ever trained on (own
+   *  lesson only; a trained card leaves training via a new dataset version) */
+  retiredAt?: number;
 };
 
 export type DatasetReason = "first-teach" | "add-examples" | "relabel" | "remove-card" | "move-test-to-train" | "prepared";
@@ -84,6 +87,8 @@ export type Trial = {
   /** null only for an unpermitted guest drawing */
   cardId: string | null;
   inputHash?: string;
+  /** what the child SAID it would say, before Guess (demo mode); null = not sure */
+  predicted?: string | null;
   /** classId returned; null = no result (blank pad / engine null) */
   returned: string | null;
   judgment: Judgment;
