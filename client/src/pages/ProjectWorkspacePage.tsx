@@ -174,6 +174,16 @@ export function ProjectWorkspacePage() {
     );
   const [lesson, setLesson] = useState<LessonProject | null>(null);
 
+  // Per-page browser title: the lesson name, so tabs are identifiable (teachers
+  // often run several ClassLab tabs at once) and any distilled/reader-mode view
+  // shows the lesson instead of the generic "build, code, ship" tagline. Restore
+  // the default on unmount.
+  useEffect(() => {
+    const prev = document.title;
+    document.title = lesson?.title ? `${lesson.title} · ClassLab` : "ClassLab";
+    return () => { document.title = prev; };
+  }, [lesson?.title]);
+
   const navigate = useNavigate();
   const markProjectComplete = useStore((s) => s.markProjectComplete);
   const saveProject = useStore((s) => s.saveProject);

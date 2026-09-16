@@ -3,23 +3,25 @@ import { useEffect, lazy, Suspense } from "react";
 import { AuthGate } from "./components/auth/AuthGate";
 import { TopNav } from "./components/TopNav";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
+import { lazyRetry } from "./lib/lazyRetry";
+import { OfflineBanner } from "./components/shared/OfflineBanner";
 // Route components are LAZY so the heavy workspace subtree (Blockly, CodeMirror,
 // all 12 stages) and every other page split OUT of the initial bundle — a
 // landing/rooms visitor no longer downloads the editor. Pages are named exports,
 // so map them onto `default` for React.lazy.
-const LandingPage = lazy(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })));
-const ModulePage = lazy(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })));
-const ProjectWorkspacePage = lazy(() => import("./pages/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage })));
-const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
-const PortfolioPage = lazy(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })));
-const ConceptsPage = lazy(() => import("./pages/ConceptsPage").then((m) => ({ default: m.ConceptsPage })));
-const WhatsNewPage = lazy(() => import("./pages/WhatsNewPage").then((m) => ({ default: m.WhatsNewPage })));
-const InvitesPage = lazy(() => import("./pages/InvitesPage").then((m) => ({ default: m.InvitesPage })));
-const AppPlayerPage = lazy(() => import("./pages/AppPlayerPage").then((m) => ({ default: m.AppPlayerPage })));
-const AuthWelcomePage = lazy(() => import("./pages/AuthWelcomePage").then((m) => ({ default: m.AuthWelcomePage })));
-const PlayPage = lazy(() => import("./pages/PlayPage").then((m) => ({ default: m.PlayPage })));
-const RoomDetailPage = lazy(() => import("./pages/RoomDetailPage").then((m) => ({ default: m.RoomDetailPage })));
-const RoomsListPage = lazy(() => import("./pages/RoomsListPage").then((m) => ({ default: m.RoomsListPage })));
+const LandingPage = lazy(() => lazyRetry(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage }))));
+const ModulePage = lazy(() => lazyRetry(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage }))));
+const ProjectWorkspacePage = lazy(() => lazyRetry(() => import("./pages/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage }))));
+const LibraryPage = lazy(() => lazyRetry(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage }))));
+const PortfolioPage = lazy(() => lazyRetry(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage }))));
+const ConceptsPage = lazy(() => lazyRetry(() => import("./pages/ConceptsPage").then((m) => ({ default: m.ConceptsPage }))));
+const WhatsNewPage = lazy(() => lazyRetry(() => import("./pages/WhatsNewPage").then((m) => ({ default: m.WhatsNewPage }))));
+const InvitesPage = lazy(() => lazyRetry(() => import("./pages/InvitesPage").then((m) => ({ default: m.InvitesPage }))));
+const AppPlayerPage = lazy(() => lazyRetry(() => import("./pages/AppPlayerPage").then((m) => ({ default: m.AppPlayerPage }))));
+const AuthWelcomePage = lazy(() => lazyRetry(() => import("./pages/AuthWelcomePage").then((m) => ({ default: m.AuthWelcomePage }))));
+const PlayPage = lazy(() => lazyRetry(() => import("./pages/PlayPage").then((m) => ({ default: m.PlayPage }))));
+const RoomDetailPage = lazy(() => lazyRetry(() => import("./pages/RoomDetailPage").then((m) => ({ default: m.RoomDetailPage }))));
+const RoomsListPage = lazy(() => lazyRetry(() => import("./pages/RoomsListPage").then((m) => ({ default: m.RoomsListPage }))));
 import { isStudentSession } from "./lib/studentSession";
 import { apiPlayPing } from "./lib/api";
 import { useStore } from "./store";
@@ -86,6 +88,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+    <OfflineBanner />
     <Suspense fallback={<RouteFallback />}>
     <Routes>
       {/* Public read-only share player, no auth, no TopNav, no Onboarding.
