@@ -864,6 +864,232 @@
     ]
   },
   {
+    "id": "doodle-l3-tester",
+    "tasks": [
+      {
+        "id": "become-the-tester",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "new-or-same",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "four-fair-tries",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "look-at-what-happened",
+        "conceptIds": [
+          "honest-record"
+        ]
+      },
+      {
+        "id": "kind-detective",
+        "conceptIds": [
+          "honest-record"
+        ]
+      },
+      {
+        "id": "confusion-card",
+        "conceptIds": [
+          "honest-record",
+          "new-test"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "new-test",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "notebook-truth",
+        "conceptIds": [
+          "new-test",
+          "honest-record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l4-which-way-up",
+    "tasks": [
+      {
+        "id": "the-guest-draws-differently",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "more-ways-up",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "before-test",
+        "conceptIds": [
+          "new-test",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "what-might-help",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "add-with-a-purpose",
+        "conceptIds": [
+          "useful-variation",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "compare",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "changed-for-a-reason",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l5-mixed-up-tray",
+    "tasks": [
+      {
+        "id": "inspect-before-repair",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "label-detectives",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "spare-repair",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "wobbly-not-wrong",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "audit-my-tray",
+        "conceptIds": [
+          "label-is-a-choice",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "teach-again-only-if",
+        "conceptIds": [
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "label-is-a-choice",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "checked-collection",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l6-mystery",
+    "tasks": [
+      {
+        "id": "only-two-names",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "missing-third-drawer",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "mystery-trials",
+        "conceptIds": [
+          "two-names-limit",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "guess-not-command",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "use-correct-decline",
+        "conceptIds": [
+          "two-names-limit",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "explain-the-limit",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "two-names-limit",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "person-in-charge",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      }
+    ]
+  },
+  {
     "id": "hero-comic-studio",
     "tasks": [
       {

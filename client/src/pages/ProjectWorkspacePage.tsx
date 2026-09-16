@@ -25,7 +25,8 @@ import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import type { DoodleConfig } from "@/data/projects/schema";
-import { emptyLedger } from "@/lib/doodle/types";
+import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
+import { isDoodleProject } from "@/lib/doodleWorld";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -2007,6 +2008,10 @@ export function ProjectWorkspacePage() {
             ref={mazeStageRef}
             config={mathBoardTask?.stageConfig as unknown as DoodleConfig}
             ledger={project?.doodle ?? emptyLedger(projectId)}
+            // Lesson 3 tests the model Lesson 2 taught: hand the bench the
+            // module's OTHER lessons' ledgers from the local store (the
+            // server-side gather across devices comes with the play lane).
+            siblings={Object.fromEntries(Object.values(useStore.getState().projects).filter((p) => isDoodleProject(p.projectId) && p.projectId !== projectId && p.doodle).map((p) => [p.projectId, p.doodle as DoodleLedger]))}
             onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
             taskId={mathBoardTask?.id ?? ""}
             goal={mathBoardTask?.instructions}

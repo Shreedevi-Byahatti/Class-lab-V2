@@ -7,7 +7,7 @@
  */
 import {
   CAPS, type ArtifactEvent, type DatasetReason, type DoodleCard, type DoodleLedger,
-  type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
+  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
 } from "./types";
 
 export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
@@ -139,6 +139,33 @@ export function setPlan(l: DoodleLedger, plan: Omit<WorldPlan, "at">, now = Date
   if (plan.a.world === plan.b.world) return { ok: false, reason: "worlds_must_differ" };
   if (plan.a.classId === plan.b.classId) return { ok: false, reason: "classes_must_differ" };
   return { ok: true, ledger: { ...l, plan: { ...plan, at: now } } };
+}
+
+/** L4: a before/after record. The summary is DERIVED from the paired trials,
+ *  never typed: same probe card, before model vs after model. */
+export function recordChange(l: DoodleLedger, c: { beforeModelId: string; afterModelId: string; pairs: { cardId: string; beforeTrialId: string; afterTrialId: string }[] }, now = Date.now()): Result<{ id: string; summary: ChangeRecord["summary"] }> {
+  if (c.pairs.length === 0) return { ok: false, reason: "no_pairs" };
+  if (c.beforeModelId === c.afterModelId) return { ok: false, reason: "same_model" };
+  const byId = new Map(l.trials.map((t) => [t.id, t]));
+  let up = 0, down = 0;
+  for (const p of c.pairs) {
+    const b = byId.get(p.beforeTrialId), a = byId.get(p.afterTrialId);
+    if (!b || !a) return { ok: false, reason: "trial_missing" };
+    if (b.modelId !== c.beforeModelId || a.modelId !== c.afterModelId) return { ok: false, reason: "trial_model_mismatch" };
+    const bm = b.judgment === "matches", am = a.judgment === "matches";
+    if (!bm && am) up++; else if (bm && !am) down++;
+  }
+  const summary: ChangeRecord["summary"] = up && down ? "mixed" : up ? "went-up" : down ? "went-down" : "same";
+  const { ledger, id } = next(l, "x");
+  const rec: ChangeRecord = { id, lessonId: l.lessonId, at: now, beforeModelId: c.beforeModelId, afterModelId: c.afterModelId, probeCardIds: c.pairs.map((p) => p.cardId), beforeTrialIds: c.pairs.map((p) => p.beforeTrialId), afterTrialIds: c.pairs.map((p) => p.afterTrialId), summary };
+  return { ok: true, ledger: { ...ledger, changes: [...ledger.changes, rec] }, id, summary };
+}
+
+/** L5: the audit result. k=0 is a full, truthful result ("checked, no changes"). */
+export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: number; changed: number; datasetId: string | null }, now = Date.now()): Result<{ id: string }> {
+  if (a.changed > 0 && !a.datasetId) return { ok: false, reason: "changed_needs_dataset" };
+  const { ledger, id } = next(l, "a");
+  return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId }] }, id };
 }
 
 /** L1: the maker brief. Re-setting keeps an earlier guest question. */

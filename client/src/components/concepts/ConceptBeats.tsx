@@ -20,6 +20,7 @@ import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
+import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
 import { LINEAR_DIAGRAMS, LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
@@ -50,7 +51,7 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
-  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS };
+  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type

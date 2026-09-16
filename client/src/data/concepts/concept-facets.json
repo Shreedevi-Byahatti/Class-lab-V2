@@ -315,5 +315,55 @@
       "core": true,
       "explain": "New or changed examples need Teach pressed again."
     }
+  },
+  "new-test": {
+    "not-in-the-tray": {
+      "core": true,
+      "explain": "A test drawing was never a teaching example."
+    },
+    "copy-is-not-new": {
+      "core": true,
+      "explain": "A renamed copy of a tray card is still the same picture."
+    }
+  },
+  "honest-record": {
+    "keep-the-picture": {
+      "core": true,
+      "explain": "Keep the drawing, the guess and what you noticed, not only a score."
+    },
+    "no-invented-mistake": {
+      "core": true,
+      "explain": "If every try matched, say so. Never make up a confusion."
+    }
+  },
+  "useful-variation": {
+    "cover-the-kinds": {
+      "core": true,
+      "explain": "Examples that point different ways cover more of the group."
+    },
+    "retest-vs-new": {
+      "core": true,
+      "explain": "A retest is the same drawing again; a new test is new."
+    }
+  },
+  "label-is-a-choice": {
+    "check-the-label": {
+      "core": true,
+      "explain": "Compare the label with what the maker meant, then fix only real mismatches."
+    },
+    "wobbly-not-wrong": {
+      "core": true,
+      "explain": "A wobbly drawing with the right name is not a wrong label."
+    }
+  },
+  "two-names-limit": {
+    "always-answers": {
+      "core": true,
+      "explain": "A two-name learner answers with one of its names for any drawing."
+    },
+    "neither-is-mine": {
+      "core": true,
+      "explain": "Neither is the person's judgment; it sends no signal."
+    }
   }
 }

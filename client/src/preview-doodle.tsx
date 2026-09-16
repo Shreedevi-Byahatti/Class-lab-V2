@@ -1,11 +1,12 @@
 /**
  * Standalone LOCAL preview of the doodle bench (no auth/DB/API).
- * Open /preview-doodle.html?step=<id> to drive ONE step's real stageConfig
- * with an in-memory ledger that persists across the picker (so "learn" then
- * "test" behaves like the lesson: teach first, then test on YOUR cards).
+ * Open /preview-doodle.html?step=<taskId> to drive ONE bench step's REAL
+ * stageConfig straight out of the doodle lesson JSONs. The ledgers live in
+ * sessionStorage so the lesson flow works across steps and lessons: Lesson 3
+ * tests the model Lesson 2 taught, exactly as the workspace does.
  *
- * Steps come from the doodle lesson JSONs once they exist; until then the
- * INLINE configs below mirror Lesson 1 step 3 and Lesson 2 steps 3 / 5 / 6.
+ * "seed 4+4 (taught)" fills Lesson 2 with a taught model from the prepared
+ * packs, so a later step can be exercised without drawing eight shapes first.
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
@@ -18,11 +19,25 @@ import { addCard, mintDataset, mintModel } from "@/lib/doodle/ledger";
 import { getPack } from "@/lib/trainer/packs";
 import { rasterize } from "@/lib/trainer/raster";
 import { packPixels } from "@/lib/trainer/pack64";
+import l1 from "@/data/projects/doodle-l1-two-jobs.json";
+import l2 from "@/data/projects/doodle-l2-teach-it.json";
+import l3 from "@/data/projects/doodle-l3-tester.json";
+import l4 from "@/data/projects/doodle-l4-which-way-up.json";
+import l5 from "@/data/projects/doodle-l5-mixed-up-tray.json";
+import l6 from "@/data/projects/doodle-l6-mystery.json";
 
-/** Harness-only: a taught 4+4 Lesson-2 ledger from the prepared packs, so the
- *  test step can be exercised without drawing eight shapes by mouse first. */
+type Lesson = { id: string; title: string; tasks: Array<Record<string, unknown>> };
+const LESSONS = [l1, l2, l3, l4, l5, l6] as unknown as Lesson[];
+const STEPS = LESSONS.flatMap((L, li) =>
+  L.tasks.filter((t) => t.stageType === "doodle").map((t) => ({
+    id: t.id as string, lesson: L.id, n: li + 1, title: `L${li + 1} · ${t.title as string}`,
+    goal: t.instructions as string | undefined, config: t.stageConfig,
+  })),
+);
+
+/** Harness-only: a taught 4+4 Lesson-2 ledger from the prepared packs. */
 function seededL2(): DoodleLedger {
-  let l = emptyLedger("doodle-l2");
+  let l = emptyLedger("doodle-l2-teach-it");
   const ids: string[] = []; const labels: Record<string, string> = {};
   const cards = [...(getPack("doodle-l1-teacher")?.cards ?? []), ...(getPack("doodle-l1-tray")?.cards.filter((c) => !c.tag) ?? [])];
   for (const pc of cards) {
@@ -36,25 +51,11 @@ function seededL2(): DoodleLedger {
   return m.ok ? m.ledger : d.ledger;
 }
 
-const CLASSES = [
-  { id: "circle", label: "Circle", emoji: "⭕" },
-  { id: "triangle", label: "Triangle", emoji: "🔺" },
-];
-
-const STEPS: { id: string; lesson: string; title: string; goal: string; config: unknown }[] = [
-  { id: "meet-the-picture-learner", lesson: "doodle-l1", title: "L1 · Meet the picture learner", goal: "Say your guess first. Then press Guess. Then check.", config: { mode: "demo", classes: CLASSES, seedPack: "doodle-l1-teacher", tray: "doodle-l1-tray", seedTitle: "Teacher's example", k: 1 } },
-  { id: "draw-two-and-two", lesson: "doodle-l2", title: "L2 · Draw 2 and 2", goal: "Draw 2 circles and 2 triangles. Pick the group before you save.", config: { mode: "learn", classes: CLASSES, minPerClass: 2, teach: false, k: 1 } },
-  { id: "four-and-four-teach", lesson: "doodle-l2", title: "L2 · 4 and 4, then Teach", goal: "Add 2 more of each. Then press Teach.", config: { mode: "learn", classes: CLASSES, minPerClass: 4, k: 1 } },
-  { id: "one-new-drawing", lesson: "doodle-l2", title: "L2 · One new drawing", goal: "Draw ONE new shape on the test pad. Press Guess. Then check.", config: { mode: "test", classes: CLASSES, tests: 1, k: 1 } },
-];
-
 const want = new URLSearchParams(location.search).get("step");
 const step = STEPS.find((s) => s.id === want) ?? STEPS[0];
 const parsed = DoodleConfig.safeParse(step.config);
 
 function App() {
-  // the picker reloads the page, so the ledgers live in sessionStorage — the
-  // lesson flow (draw → teach → test) only makes sense across steps
   const [ledgers, setLedgersState] = useState<Record<string, DoodleLedger>>(() => {
     try { return JSON.parse(sessionStorage.getItem("preview-doodle-ledgers") ?? "{}"); } catch { return {}; }
   });
@@ -62,16 +63,18 @@ function App() {
     setLedgersState((m) => { const next = fn(m); try { sessionStorage.setItem("preview-doodle-ledgers", JSON.stringify(next)); } catch { /* fine */ } return next; });
   const [resetKey, setResetKey] = useState(0);
   const ledger = ledgers[step.lesson] ?? emptyLedger(step.lesson);
+  const siblings = Object.fromEntries(Object.entries(ledgers).filter(([k]) => k !== step.lesson));
+  const pill = (on: boolean): React.CSSProperties => ({ fontSize: 12, fontWeight: 800, textDecoration: "none", padding: "4px 10px", borderRadius: 999, background: on ? "#7c3aed" : "#f1ecfb", color: on ? "#fff" : "#6b6478" });
   return (
     <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", background: "#faf8ff" }}>
-      <div style={{ display: "flex", gap: 8, padding: "8px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
-        <strong style={{ fontSize: 13 }}>Doodle step:</strong>
-        {STEPS.map((s) => (
-          <a key={s.id} href={`?step=${s.id}`} style={{ fontSize: 12, fontWeight: 800, textDecoration: "none", padding: "4px 10px", borderRadius: 999, background: s.id === step.id ? "#7c3aed" : "#f1ecfb", color: s.id === step.id ? "#fff" : "#6b6478" }}>{s.title}</a>
-        ))}
-        <button type="button" onClick={() => { setLedgers((m) => ({ ...m, "doodle-l2": seededL2() })); setResetKey((n) => n + 1); }} style={{ marginLeft: "auto", fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, border: "1px solid #cbbdf0", background: "#fff" }}>seed 4+4 (taught)</button>
+      <div style={{ display: "flex", gap: 6, padding: "6px 12px", flexWrap: "wrap", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
+        <strong style={{ fontSize: 13 }}>Bench steps:</strong>
+        {STEPS.map((s) => <a key={s.id} href={`?step=${s.id}`} style={pill(s.id === step.id)}>{s.title}</a>)}
+      </div>
+      <div style={{ display: "flex", gap: 8, padding: "6px 12px", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
+        <button type="button" onClick={() => { setLedgers((m) => ({ ...m, "doodle-l2-teach-it": seededL2() })); setResetKey((n) => n + 1); }} style={{ fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, border: "1px solid #cbbdf0", background: "#fff" }}>seed 4+4 (taught)</button>
         <button type="button" onClick={() => { setLedgers(() => ({})); setResetKey((n) => n + 1); }} style={{ fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, border: "1px solid #cbbdf0", background: "#fff" }}>reset ledger</button>
-        <code style={{ fontSize: 11, color: "#6b6478" }}>cards {ledger.cards.length} · models {ledger.modelVersions.length} · trials {ledger.trials.length}</code>
+        <code style={{ fontSize: 11, color: "#6b6478", marginLeft: "auto" }}>{step.lesson} · cards {ledger.cards.length} · models {ledger.modelVersions.length} · trials {ledger.trials.length} · siblings {Object.keys(siblings).length}</code>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
         {parsed.success ? (
@@ -79,6 +82,7 @@ function App() {
             key={`${step.id}:${resetKey}`}
             config={parsed.data}
             ledger={ledger}
+            siblings={siblings}
             onLedger={(next) => setLedgers((m) => ({ ...m, [step.lesson]: next }))}
             taskId={step.id}
             goal={step.goal}

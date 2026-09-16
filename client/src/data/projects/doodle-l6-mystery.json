@@ -1,0 +1,454 @@
+{
+  "id": "doodle-l6-mystery",
+  "title": "Lesson 6 · The Mystery Drawing",
+  "subtitle": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "doodle",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "draft",
+  "badge": "Guard",
+  "outcomes": {
+    "skills": [
+      "Try drawings outside the two groups",
+      "Use, correct, or decline a guess",
+      "Explain the limit to a guest"
+    ],
+    "concepts": [
+      "Two Names Cannot Name Everything",
+      "Guess, Then Check"
+    ],
+    "tools": [
+      "My Picture Learner"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "only-two-names",
+      "title": "Only two group names",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Listen to the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Only two group names",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "say": "Your picture learner has two group names. Circle. Triangle. What happens when a drawing fits neither? Let us investigate, not assume.",
+            "explainer": {
+              "term": "🚫 Your picture learner has two group names",
+              "text": "What happens when a drawing fits neither?"
+            },
+            "teacherNote": "Do not promise it will say I don't know. It is a two-name predictor."
+          },
+          {
+            "type": "story",
+            "say": "We do not guess what it will do. We find out.",
+            "explainer": {
+              "term": "🔍 Investigate, not assume",
+              "text": "We find out what it really does."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-third-drawer",
+      "title": "The missing third drawer",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Where would you put a zigzag? The tool has only two drawers.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The missing third drawer",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "The practice machine has two drawers: circle and triangle. There is a separate human tray: neither group. A person can see the groups do not fit. The tool may still pick one.",
+            "explainer": {
+              "term": "🗄️ Two drawers, and a human tray",
+              "text": "A person can see the offered groups do not fit. The tool may still choose one of its two names.",
+              "points": [
+                "Neither is the person's choice.",
+                "The tool always picks one of two."
+              ]
+            }
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-neither-sort",
+            "say": "Sort the four cards as a person. Then answer the second question.",
+            "teacherNote": "Keep the human judgment separate from the model output. No third class is trained."
+          }
+        ]
+      },
+      "introducesConcept": "two-names-limit",
+      "facets": [
+        "always-answers",
+        "neither-is-mine"
+      ],
+      "hints": [
+        "Is the line a complete circle or triangle?",
+        "Count the names the tool is allowed to return."
+      ],
+      "teacherKey": {
+        "teaches": "Neither is a human judgment; a two-name tool still returns one of its two names."
+      },
+      "teacherNote": "This is not a covert third class."
+    },
+    {
+      "id": "mystery-trials",
+      "title": "Try something outside the groups",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 9,
+      "conceptIds": [
+        "two-names-limit",
+        "guess-then-check"
+      ],
+      "instructions": "Draw a cloud, a zigzag, and a circle with a triangle together. Read the real guess. Say if you accept it.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "test",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "tests": 3,
+        "prompts": [
+          "Draw a cloud",
+          "Draw a zigzag",
+          "Draw a circle AND a triangle together"
+        ],
+        "k": 1
+      },
+      "success": "Three honest outside-group trials with the person's judgment on each.",
+      "intendedSolution": "Draw, Guess, then Neither for the cloud and zigzag; unclear or neither for the composite.",
+      "hints": [
+        "Look at the two names it can return.",
+        "For the combined picture, ask whether there is just one answer."
+      ],
+      "teacherKey": {
+        "teaches": "Outside-group drawings still get a name; the person decides whether it fits."
+      },
+      "teacherNote": "Log a technical failure as no result, never as intelligent abstention.",
+      "theory": {
+        "title": "Try something outside the groups",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Draw something outside your two groups. A cloud. A zigzag. Then both shapes together. Read the real guess. Then say: does that name fit what you meant?",
+            "explainer": {
+              "term": "☁️ Outside the groups",
+              "text": "Draw a cloud, a zigzag, and both shapes together. Read its actual guess. Accept it, correct it, or choose neither."
+            }
+          }
+        ]
+      },
+      "facets": [
+        "always-answers"
+      ]
+    },
+    {
+      "id": "guess-not-command",
+      "title": "A guess is not a command",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "A wrong guess should not control everything.",
+      "stageType": "teach",
+      "theory": {
+        "title": "A guess is not a command",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A wrong guess should not control everything. The label stops at a check. A person decides before the world reacts.",
+            "explainer": {
+              "term": "🛑 A visible check before the world",
+              "text": "The machine's label stops at a human check before anything happens.",
+              "points": [
+                "Guess, then check, then act.",
+                "The check controls are supplied by the studio."
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "A wrong guess should…",
+            "say": "A wrong guess should do what?",
+            "teacherNote": "The check controls are supplied; children learn to use and explain them.",
+            "concept": "two-names-limit",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Wait for a person to check",
+                "correct": true,
+                "feedback": "Yes. Nothing happens until a person checks."
+              },
+              {
+                "label": "Make the world react right away",
+                "feedback": "A wrong guess would make the wrong thing happen. Check first.",
+                "misconception": "guess-acts"
+              }
+            ],
+            "reveal": "Only a checked signal can make the world react."
+          }
+        ]
+      }
+    },
+    {
+      "id": "use-correct-decline",
+      "title": "Use it, correct it, or decline",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "two-names-limit",
+        "guess-then-check"
+      ],
+      "instructions": "Use a guess only when it fits. Correct a supported symbol. Choose neither when both names are wrong.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Use it, correct it, or decline",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Three choices after a guess. Use it when it fits. Correct it when you drew the other shape. Choose neither when both names are wrong.",
+            "explainer": {
+              "term": "✅✏️🚫 Three choices",
+              "text": "Use this guess. Not what I drew. Neither group.",
+              "points": [
+                "Use · Correct · Neither",
+                "Neither sends no signal."
+              ]
+            }
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-gate-practice",
+            "say": "Three practice cases. Choose for each one. Watch the signal light.",
+            "teacherNote": "Scripted interaction tests for all three branches. The scripted result is not recorded as an AI prediction."
+          }
+        ]
+      },
+      "facets": [
+        "neither-is-mine"
+      ],
+      "hints": [
+        "Check what the person meant to draw.",
+        "Which choice stops both labels from being used?"
+      ],
+      "teacherKey": {
+        "teaches": "Use when it fits, correct when you drew the other shape, neither when both names are wrong."
+      },
+      "teacherNote": "Ask where the machine guess ends and the human choice begins."
+    },
+    {
+      "id": "explain-the-limit",
+      "title": "Explain the limit to a guest",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Draw one of your two shapes for a guest. Check the guess. Say what a guest can do after a wrong guess.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "test",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "tests": 1,
+        "prompts": [
+          "Draw one of your two shapes, as a guest would"
+        ],
+        "k": 1
+      },
+      "success": "One live attempt with the check used honestly, and the limit said in the child's words.",
+      "intendedSolution": "Draw one supported shape, Guess, check honestly.",
+      "hints": [
+        "Show the two group names first.",
+        "Say what to do after a wrong guess."
+      ],
+      "teacherKey": {
+        "teaches": "Directions name the two supported drawings and what to do after a wrong guess."
+      },
+      "teacherNote": "Have the teacher play guest for one turn over the shared screen.",
+      "theory": {
+        "title": "Explain the limit to a guest",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "A guest needs to know the two supported drawings. Other pictures may get a wrong guess. Tell them: you can check, correct, or choose neither.",
+            "explainer": {
+              "term": "🪧 A guest needs to know the supported drawings",
+              "text": "Show the two group names. Other pictures may get a wrong guess. You can choose neither."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "exit-check",
+      "title": "Show what you noticed",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "two-names-limit",
+        "guess-then-check"
+      ],
+      "instructions": "Three quick questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Neither trains nothing and sends no signal; the person decides if a guess fits."
+      },
+      "teacherNote": "Keep machine result and human decision in separate columns.",
+      "theory": {
+        "title": "Exit check",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "You tapped Neither. Did the learner learn a third group?",
+            "say": "Did the learner learn a third group when you tapped Neither?",
+            "teacherNote": "Correct the misconception explicitly.",
+            "concept": "two-names-limit",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "No",
+                "correct": true,
+                "feedback": "Yes. Neither is your choice, not a new group."
+              },
+              {
+                "label": "Yes",
+                "feedback": "Clicking Neither trains nothing. It is a human decision.",
+                "misconception": "neither-trains"
+              }
+            ],
+            "objective": "Know Neither is not a trained group"
+          },
+          {
+            "type": "question",
+            "caption": "After Neither, what happens in the world?",
+            "say": "After Neither, what happens in the world?",
+            "teacherNote": "Look for whether the checked-signal indicator turned on.",
+            "concept": "two-names-limit",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Nothing new",
+                "correct": true,
+                "feedback": "Yes. No signal, no reaction."
+              },
+              {
+                "label": "The world reacts",
+                "feedback": "Neither sends no signal. The world stays as it is.",
+                "misconception": "neither-reacts"
+              }
+            ],
+            "objective": "Know Neither sends no signal"
+          },
+          {
+            "type": "question",
+            "caption": "A cloud gets the name Circle. Who decides if that fits?",
+            "say": "A cloud gets the name Circle. Who decides if that fits?",
+            "teacherNote": "Point to the machine's result and your decision.",
+            "concept": "guess-then-check",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "The person",
+                "correct": true,
+                "feedback": "Yes. The person checks the guess."
+              },
+              {
+                "label": "The tool",
+                "feedback": "The tool only guesses. The person decides.",
+                "misconception": "tool-decides"
+              }
+            ],
+            "objective": "Say who decides"
+          }
+        ]
+      }
+    },
+    {
+      "id": "person-in-charge",
+      "title": "You kept the person in charge",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Saved.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Save the limitation explanation in child language.",
+      "theory": {
+        "title": "You kept the person in charge",
+        "body": "",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "Your exhibit will let guests check a guess. Your evidence shows a limit of the tool. You kept the person in charge.",
+            "explainer": {
+              "term": "🎉 Your exhibit will let guests check a guess",
+              "text": "Your evidence shows a limit of the tool."
+            }
+          },
+          {
+            "type": "cliffhanger",
+            "say": "Next time, your checked signals will open worlds. A circle opens the ocean. What will your triangle do?",
+            "explainer": {
+              "term": "➡️ Next time",
+              "text": "Your checked signals will open worlds."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

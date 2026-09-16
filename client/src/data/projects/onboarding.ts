@@ -17,6 +17,7 @@ import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import { BLIP_L1_SLIDES, BLIP_L1_CONCEPT_CHIPS } from "./blip-l1-hatch-slides";
 import { DOODLE_L1_SLIDES, DOODLE_L1_CONCEPT_CHIPS } from "./doodle-l1-two-jobs-slides";
 import { DOODLE_L2_SLIDES, DOODLE_L2_CONCEPT_CHIPS } from "./doodle-l2-teach-it-slides";
+import { DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS } from "./doodle-l3-l6-slides";
 import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides";
 import { BLIP_L3_SLIDES, BLIP_L3_CONCEPT_CHIPS } from "./blip-l3-train-test-slides";
 import { BLIP_L4_SLIDES, BLIP_L4_CONCEPT_CHIPS } from "./blip-l4-new-eyes-slides";
@@ -323,10 +324,21 @@ const DOODLE_L2: Onboarding = {
   ctaLabel: "Open the bench ✏️",
 };
 
+const doodleDeck = (slides: typeof DOODLE_L3_SLIDES, chips: typeof DOODLE_L3_CONCEPT_CHIPS, titleEmoji: string, kicker: string, ctaLabel: string): Onboarding =>
+  ({ slides, chips, titleEmoji, kicker, storyLabel: "The Doodle Studio", ctaLabel });
+const DOODLE_L3 = doodleDeck(DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, "🔍", "Four fresh drawings. What really happens?", "Open the test pad 🧪");
+const DOODLE_L4 = doodleDeck(DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, "🙃", "A triangle upside down. Does it know?", "Start the investigation 🔎");
+const DOODLE_L5 = doodleDeck(DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, "🕵️", "A card in the wrong tray", "Open my tray 🔎");
+const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "☁️", "What does it say to a cloud?", "Draw the mystery ☁️");
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "doodle-l1-two-jobs") return DOODLE_L1;
   if (projectId === "doodle-l2-teach-it") return DOODLE_L2;
+  if (projectId === "doodle-l3-tester") return DOODLE_L3;
+  if (projectId === "doodle-l4-which-way-up") return DOODLE_L4;
+  if (projectId === "doodle-l5-mixed-up-tray") return DOODLE_L5;
+  if (projectId === "doodle-l6-mystery") return DOODLE_L6;
   if (projectId === "maya-tower-crew") return TOWER;
   if (projectId === "bridge-builder") return BRIDGE;
   if (projectId === "coord-city-g5") return COORD_G5;

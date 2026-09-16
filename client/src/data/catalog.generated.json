@@ -390,7 +390,11 @@
       "title": "Teach the Machine",
       "lessonIds": [
         "doodle-l1-two-jobs",
-        "doodle-l2-teach-it"
+        "doodle-l2-teach-it",
+        "doodle-l3-tester",
+        "doodle-l4-which-way-up",
+        "doodle-l5-mixed-up-tray",
+        "doodle-l6-mystery"
       ]
     }
   ],
@@ -1279,6 +1283,113 @@
           "order": 2
         }
       ]
+    },
+    {
+      "id": "doodle-l3-tester",
+      "title": "Lesson 3 · A Guess Is Not a Promise",
+      "subtitle": "Four fresh drawings on the same learner. Some guesses match, some may not. You keep the picture, not just a score.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "guess-then-check",
+        "honest-record",
+        "new-test"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "doodle-l4-which-way-up",
+      "title": "Lesson 4 · Not Every Drawing Looks the Same",
+      "subtitle": "A triangle upside down. Does the learner know it? Add one example with a reason and compare before and after.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "honest-record",
+        "new-test",
+        "saving-vs-teaching",
+        "useful-variation"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "doodle-l5-mixed-up-tray",
+      "title": "Lesson 5 · The Mixed-Up Tray",
+      "subtitle": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "label-is-a-choice",
+        "saving-vs-teaching"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "doodle-l6-mystery",
+      "title": "Lesson 6 · The Mystery Drawing",
+      "subtitle": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "guess-then-check",
+        "two-names-limit"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 6
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1447,6 +1558,11 @@
       "category": "ml-basics",
       "level": "basic"
     },
+    "honest-record": {
+      "title": "Say What Happened",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "html-structure": {
       "title": "HTML Tags",
       "category": "engineering",
@@ -1465,6 +1581,11 @@
     "input-vs-output": {
       "title": "Input vs. Output",
       "category": "engineering",
+      "level": "basic"
+    },
+    "label-is-a-choice": {
+      "title": "A Label Is a Choice",
+      "category": "ml-basics",
       "level": "basic"
     },
     "law-of-large-numbers": {
@@ -1510,6 +1631,11 @@
     "nested-loops": {
       "title": "Nested Loops",
       "category": "engineering",
+      "level": "basic"
+    },
+    "new-test": {
+      "title": "A New Test",
+      "category": "ml-basics",
       "level": "basic"
     },
     "number-bonds": {
@@ -1607,9 +1733,19 @@
       "category": "ml-basics",
       "level": "basic"
     },
+    "two-names-limit": {
+      "title": "Two Names Cannot Name Everything",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "typography": {
       "title": "Typography",
       "category": "design",
+      "level": "basic"
+    },
+    "useful-variation": {
+      "title": "Different Ways, Same Group",
+      "category": "ml-basics",
       "level": "basic"
     },
     "variables": {

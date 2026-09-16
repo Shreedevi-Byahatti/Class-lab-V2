@@ -4,12 +4,12 @@
  * item lands in `rejected`, never costs a lesson. Pure and DOM-free.
  */
 import {
-  ArtifactEventSchema, ChangeRecordSchema, DatasetVersionSchema, DoodleCardSchema, DoodleLedgerEnvelopeSchema,
+  ArtifactEventSchema, AuditRecordSchema, ChangeRecordSchema, DatasetVersionSchema, DoodleCardSchema, DoodleLedgerEnvelopeSchema,
   EvidenceCardSchema, GuestSessionSchema, MakerBriefSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, WorldPlanSchema,
 } from "./schema";
 import {
   emptyLedger, type ArtifactEvent, type ChangeRecord, type DatasetVersion, type DoodleCard, type DoodleLedger,
-  type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type WorldPlan,
+  type AuditRecord, type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type WorldPlan,
 } from "./types";
 
 export type Rejected = { lessonId: string; path: string; reason: string };
@@ -29,6 +29,7 @@ export type DoodleWorld = {
   triedHashes: Set<string>;
   evidence: EvidenceCard[];
   changes: ChangeRecord[];
+  audits: AuditRecord[];
   programs: ProgramRef[];
   guestSessions: GuestSession[];
   plan: WorldPlan | null;
@@ -63,6 +64,7 @@ export function sanitizeLedger(raw: unknown, fallbackLessonId: string, rejected:
   keep<ProgramRef>(e.programs, ProgramRefSchema, "programs", out.programs);
   keep<GuestSession>(e.guestSessions, GuestSessionSchema, "guestSessions", out.guestSessions);
   keep<ArtifactEvent>(e.artifactEvents, ArtifactEventSchema, "artifactEvents", out.artifactEvents);
+  keep<AuditRecord>(e.audits ?? [], AuditRecordSchema, "audits", out.audits);
   if (e.plan !== undefined) {
     const p = WorldPlanSchema.safeParse(e.plan);
     if (p.success) out.plan = p.data; else rejected.push({ lessonId: e.lessonId, path: "plan", reason: p.error.issues[0]?.message ?? "invalid" });
@@ -101,6 +103,7 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
   const triedHashes = new Set<string>();
   const evidence: EvidenceCard[] = [];
   const changes: ChangeRecord[] = [];
+  const audits: AuditRecord[] = [];
   const programs: ProgramRef[] = [];
   const guestSessions: GuestSession[] = [];
   let plan: WorldPlan | null = null;
@@ -127,6 +130,7 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
       evidence.push(e);
     }
     changes.push(...l.changes);
+    audits.push(...l.audits);
     programs.push(...l.programs);
     guestSessions.push(...l.guestSessions);
     if (l.plan && (!plan || l.plan.at >= plan.at)) plan = l.plan;
@@ -143,7 +147,7 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
     currentDataset: datasets[datasets.length - 1] ?? null,
     models, currentModel: models[models.length - 1] ?? null,
     trialsByModel, triedCardIds, triedHashes,
-    evidence, changes, programs, guestSessions, plan, brief, artifact, rejected,
+    evidence, changes, audits, programs, guestSessions, plan, brief, artifact, rejected,
   };
 }
 

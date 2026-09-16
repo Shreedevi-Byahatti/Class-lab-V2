@@ -11,6 +11,8 @@
  * The classifier is a separate, neutral TOOL with its own name. The mentor
  * asks questions; the tool guesses. They are never the same character.
  */
+import projectIndex from "../data/projects/index.json";
+
 export const MENTOR_NAME = "Concy";
 export const LEARNER_TOOL_NAME = "My Picture Learner";
 export const MODULE_TITLE = "Teach the Machine";
@@ -20,3 +22,7 @@ export const DOODLE_PREFIX = "doodle-";
 export function isDoodleProject(id: string | undefined | null): boolean {
   return !!id && id.startsWith(DOODLE_PREFIX);
 }
+
+/** The module's lesson ids in order — the fold sorts ledgers by it. Relative
+ *  import (not "@/") so headless scripts can load this module too. */
+export const DOODLE_LESSON_ORDER: string[] = (projectIndex as string[]).filter(isDoodleProject);

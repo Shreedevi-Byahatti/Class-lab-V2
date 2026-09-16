@@ -2300,6 +2300,51 @@
       "icon": "⚡",
       "summary": "Saved examples do nothing until you press Teach.",
       "body": "You can save many drawings in the trays. The picture learner still knows **nothing**.\n\nOnly when you press **Teach** does it look at every example and get ready to guess. Add more examples later? Press Teach **again**.\n\n## Remember\n- Saving puts a card in a tray.\n- Teaching makes the learner ready.\n- New examples need a new Teach."
+    },
+    {
+      "id": "new-test",
+      "title": "A New Test",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "✨",
+      "summary": "A drawing the learner has never seen before.",
+      "body": "A **new test** is a drawing that was never in the teaching tray.\n\nA copy of a tray card is not new, even with a new name. Another circle can still be new, if the learner never saw that drawing.\n\n## Remember\n- Test on drawings it has not seen.\n- A copy is not a test.\n- Keep tests out of the teaching tray."
+    },
+    {
+      "id": "honest-record",
+      "title": "Say What Happened",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "📓",
+      "summary": "Keep the picture and what really happened, not just a score.",
+      "body": "After a test, keep the **picture**, the **guess**, and what you **noticed**.\n\nFour matches mean four tries matched. Not 'always right'. If nothing went wrong, write 'no mismatch found in these tries'. Never invent a mistake.\n\n## Remember\n- Say what happened in THESE tries.\n- A surprising guess is useful evidence.\n- We do not blame the person drawing."
+    },
+    {
+      "id": "useful-variation",
+      "title": "Different Ways, Same Group",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🔄",
+      "summary": "Examples that look different can teach more. Testing tells.",
+      "body": "A triangle can point up, down, or sideways. It is still a triangle.\n\nIf every example points up, the learner may not know an upside-down one. Adding a different example **might** help. We test to find out.\n\n## Remember\n- Cover the different ways.\n- 'Might help' is not 'will help'.\n- A retest is the same drawing again. A new test is new."
+    },
+    {
+      "id": "label-is-a-choice",
+      "title": "A Label Is a Choice",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🕵️",
+      "summary": "People put the labels on. A wobbly drawing is not a wrong label.",
+      "body": "Every label was put there by a **person**. A person can put a card in the wrong tray.\n\nThat is different from a wobbly drawing. A wobbly triangle labelled TRIANGLE is **right**. A neat triangle labelled CIRCLE is **wrong**.\n\n## Remember\n- Check the label against what the maker meant.\n- Neatness does not decide the label.\n- Finding no mistake is real work too."
+    },
+    {
+      "id": "two-names-limit",
+      "title": "Two Names Cannot Name Everything",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🚫",
+      "summary": "The learner always answers with one of its two names. Neither is your choice.",
+      "body": "Your learner knows two names: circle and triangle. Draw a cloud, and it still says circle or triangle. It **always** picks one.\n\nSo a person checks first. **Use** the guess, **correct** it, or choose **neither**. Neither is your judgment, not a third group the learner learned.\n\n## Remember\n- Two names cannot name everything.\n- A guess is not a command.\n- Neither sends no signal."
     }
   ]
 }

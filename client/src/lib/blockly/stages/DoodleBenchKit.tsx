@@ -1,0 +1,120 @@
+/**
+ * Shared pieces of the doodle bench (chrome, thumbs, card pixels, the trial
+ * strip) so the mode components can live in more than one file without a
+ * circular import. Nothing here holds state.
+ */
+import { useEffect, useRef, type CSSProperties } from "react";
+import { rasterize } from "@/lib/trainer/raster";
+import { makeExample, GRID, type Example } from "@/lib/trainer/engine";
+import { unpackPixels } from "@/lib/trainer/pack64";
+import { getPack } from "@/lib/trainer/packs";
+import type { DoodleConfig } from "@/data/projects/schema";
+import type { Result } from "@/lib/doodle/ledger";
+import type { DoodleWorld } from "@/lib/doodle/fold";
+import type { DoodleCard, DoodleLedger, Judgment } from "@/lib/doodle/types";
+
+export type DoodleClass = DoodleConfig["classes"][number];
+
+/* ── pixels for a card, wherever its bytes live ─────────────────────────── */
+export function cardPixels(card: DoodleCard): Float32Array | null {
+  if (card.b64) return unpackPixels(card.b64);
+  if (card.pack) {
+    const pc = getPack(card.pack.id)?.cards.find((c) => c.id === card.pack!.cardId);
+    if (pc) return rasterize(pc.doodle);
+  }
+  return null;
+}
+
+/** The engine's example set for the world's current model (k=1 memories). */
+export function modelExamples(world: DoodleWorld): Example[] {
+  const ds = world.currentDataset;
+  if (!ds) return [];
+  const out: Example[] = [];
+  for (const id of ds.cardIds) {
+    const card = world.cards.get(id);
+    const px = card ? cardPixels(card) : null;
+    if (px) out.push(makeExample(id, ds.labels[id], px, card!.source === "prepared" ? "pack" : "draw"));
+  }
+  return out;
+}
+
+/* ── a 32×32 card, drawn crisp ─────────────────────────────────────────── */
+export function PixelThumb({ pixels, size = 56, ring, title }: { pixels: Float32Array | null; size?: number; ring?: string; title?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current; if (!cv || !pixels) return;
+    const ctx = cv.getContext("2d")!;
+    const img = ctx.createImageData(GRID, GRID);
+    for (let i = 0; i < GRID * GRID; i++) {
+      const v = Math.round(255 - Math.min(1, pixels[i]) * 210);
+      img.data[i * 4] = v; img.data[i * 4 + 1] = v - 6; img.data[i * 4 + 2] = v + 6; img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }, [pixels]);
+  return <canvas ref={ref} width={GRID} height={GRID} title={title} aria-label={title} style={{ width: size, height: size, imageRendering: "pixelated", borderRadius: 10, border: `3px solid ${ring ?? "#e6dff5"}`, background: "#fff" }} />;
+}
+
+/* ── chrome ─────────────────────────────────────────────────────────────── */
+export const BIG: CSSProperties = { alignSelf: "flex-start", minHeight: 48, padding: "0 18px", borderRadius: 999, fontWeight: 900, fontSize: 16, border: "none", cursor: "pointer", color: "#fff", background: "#7c3aed", boxShadow: "0 3px 0 #5b21b6" };
+export const GREEN: CSSProperties = { ...BIG, background: "#059669", boxShadow: "0 3px 0 #047857" };
+export const GHOST: CSSProperties = { ...BIG, color: "#4c1d95", background: "#f3ecff", boxShadow: "0 3px 0 #ddd0f5" };
+export const OFF: CSSProperties = { opacity: 0.45, cursor: "not-allowed", boxShadow: "none" };
+export const CARD: CSSProperties = { background: "#fff", borderRadius: 16, border: "2px solid #e9e2f7", padding: 12 };
+export const INK = "#2e1065";
+export const MUTED = "#5b5372";
+
+export function Pill({ children, tone = "#6d28d9", bg = "#f3ecff" }: { children: React.ReactNode; tone?: string; bg?: string }) {
+  return <span style={{ display: "inline-block", padding: "4px 10px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, color: tone, background: bg }}>{children}</span>;
+}
+
+export function refusal(reason: string): string {
+  if (reason === "training_full") return "The tray is full. Take one out first.";
+  if (reason === "test_cards_full") return "The test pad is full for today.";
+  if (reason === "card_was_trained") return "This card already taught the learner. It stays.";
+  return "That did not save. Try again.";
+}
+
+/** Apply a reducer result: refusal → note, success → onLedger. */
+export function makeApply(ledger: DoodleLedger, onLedger: (l: DoodleLedger) => void, setNote: (s: string | null) => void) {
+  return <T extends object>(r: Result<T>): Extract<Result<T>, { ok: true }> | null => {
+    if (!r.ok) { setNote(refusal(r.reason)); return null; }
+    if (r.ledger !== ledger) onLedger(r.ledger);
+    return r as Extract<Result<T>, { ok: true }>;
+  };
+}
+export type Apply = ReturnType<typeof makeApply>;
+
+export type ModeProps = {
+  config: DoodleConfig; ledger: DoodleLedger; world: DoodleWorld;
+  apply: Apply;
+  a: DoodleClass; b: DoodleClass;
+  classOrder: string[]; classOf: (id: string | null | undefined) => DoodleClass | null;
+  win: (ok: boolean) => void; setNote: (s: string | null) => void; taskId: string;
+};
+
+export const judgmentWord = (j: Judgment) => j === "matches" ? "✅ matched" : j === "not-what-i-drew" ? "❌ did not match" : j === "neither" ? "🚫 neither" : j === "unclear" ? "🤷 not sure" : "⚠️ no result";
+
+/* ── the truthful record: what happened in THESE tries ─────────────────── */
+export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What happened in these tries" }: { world: DoodleWorld; modelId: string; taskId?: string; classOf: ModeProps["classOf"]; title?: string }) {
+  const trials = (world.trialsByModel.get(modelId) ?? []).filter((t) => !taskId || t.taskId === taskId);
+  if (trials.length === 0) return null;
+  return (
+    <div style={CARD} data-testid="doodle-trials">
+      <div style={{ fontWeight: 900, fontSize: 14, color: INK, marginBottom: 6 }}>{title}</div>
+      <div className="flex flex-wrap gap-3">
+        {trials.map((t) => {
+          const card = t.cardId ? world.cards.get(t.cardId) : undefined;
+          const got = classOf(t.returned);
+          return (
+            <div key={t.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED }}>
+              <PixelThumb pixels={card ? cardPixels(card) : null} size={40} />
+              <span>guess {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function sameSet(a: string[], b: string[]) { if (a.length !== b.length) return false; const s = new Set(a); return b.every((x) => s.has(x)); }

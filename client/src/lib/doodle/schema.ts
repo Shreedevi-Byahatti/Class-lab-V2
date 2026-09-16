@@ -87,6 +87,8 @@ export const GuestSessionSchema = z.object({
   id, lessonId: id, startedAt: at, kind: z.enum(["teacher", "family"]), permitted: z.boolean(), trialIds: z.array(id).max(64),
 }).strict();
 
+export const AuditRecordSchema = z.object({ id, lessonId: id, at, taskId: z.string().max(64), checked: z.number().int().nonnegative(), changed: z.number().int().nonnegative(), datasetId: id.nullable() }).strict();
+
 export const MakerBriefSchema = z.object({ at, drawing: z.string().min(1).max(32), response: z.string().min(1).max(32), guestQuestion: z.string().max(CAPS.textMax).optional() }).strict();
 
 export const AliasSchema = z.string().regex(/^[A-Za-z0-9 ]{1,16}$/);
@@ -111,6 +113,8 @@ export const DoodleLedgerEnvelopeSchema = z.object({
   programs: z.array(z.unknown()),
   guestSessions: z.array(z.unknown()),
   artifactEvents: z.array(z.unknown()),
+  /** optional for ledgers written before audits existed */
+  audits: z.array(z.unknown()).optional(),
   plan: z.unknown().optional(),
   brief: z.unknown().optional(),
 }).passthrough();

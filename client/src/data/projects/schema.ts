@@ -1206,7 +1206,7 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit"]),
     /** exactly two groups — the module's whole point is a two-label learner */
     classes: z.array(DoodleClass).length(2),
     /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
@@ -1221,6 +1221,10 @@ export const DoodleConfig = z
     teach: z.boolean().optional(),
     /** test: how many judged fresh tests finish the step (default 1) */
     tests: z.number().int().positive().max(6).optional(),
+    /** test: one child-facing prompt per test, in order ("Draw a triangle upside down") */
+    prompts: z.array(z.string().min(1).max(60)).max(6).optional(),
+    /** compare / audit: fresh tests required after the retest / the audit (default 2) */
+    fresh: z.number().int().nonnegative().max(4).optional(),
     /** pinned at 1 for this module: the child's mental model is
      *  "closest memory wins", and the wall shows the card that won */
     k: z.literal(1).optional(),
@@ -1234,8 +1238,12 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack/tray are demo-only (the child's model is their own cards)", path: ["seedPack"] });
     if (c.mode !== "learn" && (c.minPerClass !== undefined || c.teach !== undefined))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "minPerClass/teach are learn-only", path: ["minPerClass"] });
-    if (c.mode !== "test" && c.tests !== undefined)
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tests is test-only", path: ["tests"] });
+    if (c.mode !== "test" && (c.tests !== undefined || c.prompts !== undefined))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tests/prompts are test-only", path: ["tests"] });
+    if (c.mode === "test" && c.prompts && c.prompts.length !== (c.tests ?? 1))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "one prompt per test", path: ["prompts"] });
+    if (c.mode !== "compare" && c.mode !== "audit" && c.fresh !== undefined)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fresh is compare/audit-only", path: ["fresh"] });
     if (c.classes[0].id === c.classes[1].id)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "the two groups must differ", path: ["classes"] });
   });

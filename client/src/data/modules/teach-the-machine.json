@@ -51,7 +51,8 @@
         "Run four fair tests",
         "Make a confusion or investigation card"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l3-tester"
     },
     {
       "n": 4,
@@ -64,7 +65,8 @@
         "Add examples with a purpose",
         "Tell a retest from a new test"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l4-which-way-up"
     },
     {
       "n": 5,
@@ -77,7 +79,8 @@
         "Check your own labels",
         "Teach again only if something changed"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l5-mixed-up-tray"
     },
     {
       "n": 6,
@@ -90,7 +93,8 @@
         "Use, correct, or decline a guess",
         "Explain the limit to a guest"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l6-mystery"
     },
     {
       "n": 7,

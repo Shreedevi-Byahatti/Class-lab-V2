@@ -154,6 +154,11 @@ export type ArtifactEvent =
   | { at: number; kind: "alias"; alias: string }
   | { at: number; kind: "select"; evidenceIds: string[] };
 
+/** Lesson 5's label audit: every training card reviewed, k labels changed
+ *  (a relabel is a new dataset version; `datasetId` points at it, null when
+ *  nothing changed — a clean audit is real work too). */
+export type AuditRecord = { id: string; lessonId: string; at: number; taskId: string; checked: number; changed: number; datasetId: string | null };
+
 /** Lesson 1's maker brief: "I draw … / My world does …", plus the one
  *  question a guest asked. The plan (two worlds, two actions) comes in L7. */
 export type MakerBrief = { at: number; drawing: string; response: string; guestQuestion?: string };
@@ -172,6 +177,7 @@ export type DoodleLedger = {
   programs: ProgramRef[];
   guestSessions: GuestSession[];
   artifactEvents: ArtifactEvent[];
+  audits: AuditRecord[];
   plan?: WorldPlan;
   brief?: MakerBrief;
 };
@@ -180,7 +186,7 @@ export function emptyLedger(lessonId: string): DoodleLedger {
   return {
     v: 1, lessonId, seq: 0,
     cards: [], datasetVersions: [], modelVersions: [], trials: [], evidence: [],
-    changes: [], programs: [], guestSessions: [], artifactEvents: [],
+    changes: [], programs: [], guestSessions: [], artifactEvents: [], audits: [],
   };
 }
 
