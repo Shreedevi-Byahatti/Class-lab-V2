@@ -76,7 +76,7 @@
       "instructions": "Find the first place each trace goes wrong.",
       "stageType": "teach",
       "theory": {
-        "title": "A guess problem or a program problem?",
+        "title": "Guess or program?",
         "body": "",
         "beats": [
           {
@@ -152,7 +152,7 @@
       },
       "teacherNote": "Child to child over shared screen: the guest draws and the maker watches WITHOUT guiding their hand. The third child writes down what happened. Rotate all three. Be the guest yourself only if a child is alone. Tap “my guest” on the pad before they draw, so their tries are recorded as theirs and not yours.",
       "theory": {
-        "title": "A fresh hand, a fresh test",
+        "title": "A fresh pair of hands",
         "body": "",
         "beats": [
           {
@@ -246,7 +246,7 @@
       "instructions": "Look at the evidence before changing anything.",
       "stageType": "teach",
       "theory": {
-        "title": "Choose a reasoned next step",
+        "title": "Choose your next step",
         "body": "",
         "beats": [
           {
@@ -449,7 +449,7 @@
       },
       "teacherNote": "Spoken or pointed answers are fine.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -544,7 +544,7 @@
       "quietWin": true,
       "teacherNote": "Attribute guest drawings as guest examples, not the maker's own.",
       "theory": {
-        "title": "Your creation met a real user",
+        "title": "It met a real user",
         "body": "",
         "beats": [
           {

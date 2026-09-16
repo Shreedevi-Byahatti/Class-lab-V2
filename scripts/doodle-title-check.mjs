@@ -13,6 +13,12 @@
  * (blip-l1…l5) averages 12.5 characters and never exceeds 23 — so 23 is not an
  * invented number, it is the bar the shipped module already meets.
  *
+ * It also holds the SECOND half of the same rule: one step, one name. The rail
+ * shows `task.title` and the teaching panel shows `task.theory.title`, and 66
+ * of the module's 84 steps carried two different ones — the rail said "Use,
+ * fix, or say no" while the panel above it said "Use it, correct it, or
+ * decline". Grades 3–5 never does this: 0 of its 59 headings differ.
+ *
  * Scope is the doodle module on purpose: 69 task titles across the catalogue
  * are over the limit, and re-titling other people's shipped lessons is a
  * separate, deliberate decision. See docs/teach-the-machine-fix-plan.md.
@@ -45,6 +51,10 @@ ORDER.forEach((id, li) => {
     if (t.length > MAX) {
       errors.push(`L${li + 1} ${task.id}: ${t.length} chars, ${t.length - MAX} over — the rail shows "${t.slice(0, MAX - 1)}…"\n      ${t}`);
     }
+    const head = task.theory?.title;
+    if (typeof head === "string" && head !== t) {
+      errors.push(`L${li + 1} ${task.id}: two names for one step — the rail says "${t}", the panel heading says "${head}"`);
+    }
   }
 });
 
@@ -53,4 +63,4 @@ if (errors.length) {
   for (const e of errors) console.error(`  • ${e}`);
   process.exit(1);
 }
-console.log(`✓ doodle titles: ${titles} step titles all fit the rail (longest ${longest}/${MAX})`);
+console.log(`✓ doodle titles: ${titles} step titles fit the rail (longest ${longest}/${MAX}) and every panel heading matches its step`);

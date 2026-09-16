@@ -76,7 +76,7 @@
       "instructions": "Choose the pictures we have not used.",
       "stageType": "teach",
       "theory": {
-        "title": "New picture, or the same picture?",
+        "title": "New picture or same?",
         "body": "",
         "beats": [
           {
@@ -329,7 +329,7 @@
       },
       "teacherNote": "If all trials matched, the card is titled No mismatch found in these tries. Do not force a wrong result to finish.",
       "theory": {
-        "title": "Start the confusion collection",
+        "title": "Save a mix-up",
         "body": "",
         "beats": [
           {
@@ -366,7 +366,7 @@
       },
       "teacherNote": "Accept oral or pointed answers.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -462,7 +462,7 @@
       "quietWin": true,
       "teacherNote": "Include the evidence card in the progress feed. Never rewrite the child's words.",
       "theory": {
-        "title": "Your notebook tells the truth",
+        "title": "Your honest notebook",
         "body": "",
         "beats": [
           {

@@ -39,7 +39,7 @@
       "instructions": "Listen to the story.",
       "stageType": "teach",
       "theory": {
-        "title": "The guest draws differently",
+        "title": "A different way up",
         "body": "",
         "beats": [
           {
@@ -76,7 +76,7 @@
       "instructions": "Which tray shows more ways up? Does that prove it works better?",
       "stageType": "teach",
       "theory": {
-        "title": "More copies or more kinds?",
+        "title": "More kinds, not copies",
         "body": "",
         "beats": [
           {
@@ -276,7 +276,7 @@
       },
       "teacherNote": "The additions reflect the chosen variable. Do not silently retrain anything.",
       "theory": {
-        "title": "Add examples with a purpose",
+        "title": "Add one on purpose",
         "body": "",
         "beats": [
           {
@@ -339,7 +339,7 @@
       },
       "teacherNote": "Improvement, no change and worse are all possible findings. Do not reward better when the record disagrees.",
       "theory": {
-        "title": "Retest, then try something fresh",
+        "title": "Retest, then test new",
         "body": "",
         "beats": [
           {
@@ -375,7 +375,7 @@
       },
       "teacherNote": "Require the child to point to actual evidence.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -471,7 +471,7 @@
       "quietWin": true,
       "teacherNote": "Save the hypothesis, change and observation together.",
       "theory": {
-        "title": "You changed something for a reason",
+        "title": "Changed for a reason",
         "body": "",
         "beats": [
           {

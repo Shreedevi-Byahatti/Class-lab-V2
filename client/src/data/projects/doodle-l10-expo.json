@@ -39,7 +39,7 @@
       "instructions": "Listen to the story.",
       "stageType": "teach",
       "theory": {
-        "title": "Your stand, your creation",
+        "title": "Your stand at the Expo",
         "body": "",
         "beats": [
           {
@@ -80,7 +80,7 @@
       "instructions": "Choose one change that makes the exhibit yours. Keep both signals working.",
       "stageType": "teach",
       "theory": {
-        "title": "Choose a meaningful final change",
+        "title": "Choose one last change",
         "body": "",
         "beats": [
           {
@@ -142,7 +142,7 @@
       },
       "teacherNote": "No adaptive hints. Read-aloud is fine; record any leading help. Today the child works without hints. If a child has not pressed GO by minute 6, hand them their Lesson 7 block order and note that you did.",
       "theory": {
-        "title": "Build the change yourself",
+        "title": "Build it yourself",
         "body": "",
         "beats": [
           {
@@ -173,7 +173,7 @@
       "instructions": "A useful exhibit still tells the truth about mistakes.",
       "stageType": "teach",
       "theory": {
-        "title": "Ready does not mean perfect guesses",
+        "title": "Ready is not perfect",
         "body": "",
         "beats": [
           {
@@ -255,7 +255,7 @@
       },
       "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone. Tap “my guest” on the pad before the visitor draws, so their tries stay separate from the maker's.",
       "theory": {
-        "title": "Let a visitor use the final version",
+        "title": "Let a visitor try it",
         "body": "",
         "beats": [
           {
@@ -340,7 +340,7 @@
       "instructions": "Check the title, evidence and privacy. An adult approves who can open your exhibit.",
       "stageType": "teach",
       "theory": {
-        "title": "Approve the exhibit, then share",
+        "title": "Approve, then share",
         "body": "",
         "beats": [
           {
@@ -404,7 +404,7 @@
       },
       "teacherNote": "Ask the same core questions of every child; no public ranking.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -499,7 +499,7 @@
       "quietWin": true,
       "teacherNote": "Read the actual state: shared, approved, or draft with a next step. No fictional badge.",
       "theory": {
-        "title": "A maker's first AI exhibit",
+        "title": "Your first AI exhibit",
         "body": "",
         "beats": [
           {

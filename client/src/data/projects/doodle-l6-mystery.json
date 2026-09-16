@@ -75,7 +75,7 @@
       "instructions": "Where would you put a zigzag? The tool has only two drawers.",
       "stageType": "teach",
       "theory": {
-        "title": "The missing third drawer",
+        "title": "No third drawer",
         "body": "",
         "beats": [
           {
@@ -159,7 +159,7 @@
       },
       "teacherNote": "Log a technical failure as no result, never as intelligent abstention.",
       "theory": {
-        "title": "Try something outside the groups",
+        "title": "Draw something else",
         "body": "",
         "beats": [
           {
@@ -193,7 +193,7 @@
       "instructions": "A wrong guess should not control everything.",
       "stageType": "teach",
       "theory": {
-        "title": "A guess is not a command",
+        "title": "A guess is not an order",
         "body": "",
         "beats": [
           {
@@ -250,7 +250,7 @@
       "instructions": "Use a guess when it fits. Fix it when you drew the other shape. Choose neither when no name fits.",
       "stageType": "teach",
       "theory": {
-        "title": "Use it, correct it, or decline",
+        "title": "Use, fix, or say no",
         "body": "",
         "beats": [
           {
@@ -331,7 +331,7 @@
       },
       "teacherNote": "Child to child over shared screen: the guest draws, the maker explains the limit, the third watches. Rotate. Take a turn yourself only if a child is alone.",
       "theory": {
-        "title": "Explain the limit to a guest",
+        "title": "Explain your limit",
         "body": "",
         "beats": [
           {
@@ -367,7 +367,7 @@
       },
       "teacherNote": "Keep machine result and human decision in separate columns.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -462,7 +462,7 @@
       "quietWin": true,
       "teacherNote": "Save the limitation explanation in child language.",
       "theory": {
-        "title": "You kept the person in charge",
+        "title": "You stayed in charge",
         "body": "",
         "beats": [
           {

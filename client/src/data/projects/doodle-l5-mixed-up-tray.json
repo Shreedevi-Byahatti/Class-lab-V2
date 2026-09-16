@@ -39,7 +39,7 @@
       "instructions": "Listen to the story.",
       "stageType": "teach",
       "theory": {
-        "title": "Inspect before you repair",
+        "title": "Look before you fix",
         "body": "",
         "beats": [
           {
@@ -167,7 +167,7 @@
       "instructions": "A wobbly triangle can still mean triangle.",
       "stageType": "teach",
       "theory": {
-        "title": "A strange drawing is not always mislabeled",
+        "title": "Wobbly is not wrong",
         "body": "",
         "beats": [
           {
@@ -254,7 +254,7 @@
       },
       "teacherNote": "The valid outcome can be no correction. Do not create an artificial defect so every child has a repair story.",
       "theory": {
-        "title": "Give your tray a careful check",
+        "title": "Check every card",
         "body": "",
         "beats": [
           {
@@ -288,7 +288,7 @@
       "instructions": "Teach again only when your collection changed.",
       "stageType": "teach",
       "theory": {
-        "title": "Does a change need teaching again?",
+        "title": "Teach again or not?",
         "body": "",
         "beats": [
           {
@@ -366,7 +366,7 @@
       },
       "teacherNote": "Do not demand a technical theory of why a model was wrong.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -461,7 +461,7 @@
       "quietWin": true,
       "teacherNote": "Celebrate a clean audit equally with an actual correction.",
       "theory": {
-        "title": "A checked collection is useful work",
+        "title": "A checked collection",
         "body": "",
         "beats": [
           {

@@ -50,6 +50,10 @@ const BANNED = {
 function childStrings(task) {
   const out = [];
   for (const k of ["title", "instructions"]) if (typeof task[k] === "string") out.push([k, task[k]]);
+  // The panel heading is child-facing copy too. It was NOT read here, and
+  // "Make your portfolio page" sat in it for the whole of Lesson 9 while this
+  // check reported the module clean of the word.
+  if (typeof task.theory?.title === "string") out.push(["theory.title", task.theory.title]);
   (task.theory?.beats ?? []).forEach((b, i) => {
     for (const k of ["say", "caption"]) if (typeof b[k] === "string") out.push([`b${i}.${k}`, b[k]]);
     const ex = b.explainer ?? {};

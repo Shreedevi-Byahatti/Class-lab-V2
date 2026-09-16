@@ -38,7 +38,7 @@
       "instructions": "Listen to the story.",
       "stageType": "teach",
       "theory": {
-        "title": "A response",
+        "title": "Make something happen",
         "body": "",
         "beats": [
           {
@@ -89,7 +89,7 @@
       },
       "teacherNote": "A practice program, not a stack to copy. Ask children to predict the visible effect.",
       "theory": {
-        "title": "What runs first",
+        "title": "What runs first?",
         "body": "",
         "beats": [
           {
@@ -130,7 +130,7 @@
       "stageType": "teach",
       "teacherNote": "Offer the same choices to all. The child chooses both mappings. Read labels aloud without choosing for them.",
       "theory": {
-        "title": "My two worlds",
+        "title": "Choose two worlds",
         "body": "",
         "beats": [
           {
@@ -225,7 +225,7 @@
       "instructions": "The guess did not write your blocks. You did.",
       "stageType": "teach",
       "theory": {
-        "title": "Your decision",
+        "title": "You decide the program",
         "body": "",
         "beats": [
           {
@@ -311,7 +311,7 @@
       },
       "teacherNote": "Confirm the two worlds are different and both actions belong to their scenes.",
       "theory": {
-        "title": "Both signals",
+        "title": "Make both signals work",
         "body": "",
         "beats": [
           {
@@ -402,7 +402,7 @@
       },
       "teacherNote": "Cards and pointing are fine; no memorised speech.",
       "theory": {
-        "title": "Exit check",
+        "title": "Explain the whole path",
         "body": "",
         "beats": [
           {
@@ -497,7 +497,7 @@
       "quietWin": true,
       "teacherNote": "Save a replay if supported, labelled as evidence, not the product.",
       "theory": {
-        "title": "Taking shape",
+        "title": "It is taking shape",
         "body": "",
         "beats": [
           {

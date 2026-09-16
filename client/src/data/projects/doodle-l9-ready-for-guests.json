@@ -39,7 +39,7 @@
       "instructions": "Listen to the story.",
       "stageType": "teach",
       "theory": {
-        "title": "A guest will not know our lessons",
+        "title": "A guest knows nothing",
         "body": "",
         "beats": [
           {
@@ -128,7 +128,7 @@
       "instructions": "Choose a maker name, two examples per group, and one evidence card. Keep every claim true to your work.",
       "stageType": "teach",
       "theory": {
-        "title": "Make your portfolio page",
+        "title": "Make your exhibit page",
         "body": "",
         "beats": [
           {
@@ -182,7 +182,7 @@
       "instructions": "Show something that worked. Show a limit. Show what you made and what the studio supplied.",
       "stageType": "teach",
       "theory": {
-        "title": "Tell the whole maker story",
+        "title": "Tell the whole story",
         "body": "",
         "beats": [
           {
@@ -293,7 +293,7 @@
       "instructions": "Sort what the guest noticed: needed to work, needed to understand, nice later.",
       "stageType": "teach",
       "theory": {
-        "title": "Finish the important things first",
+        "title": "Most important first",
         "body": "",
         "beats": [
           {
@@ -349,7 +349,7 @@
       },
       "teacherNote": "Record understanding separately from whether the page is finished.",
       "theory": {
-        "title": "Exit check",
+        "title": "Show what you noticed",
         "body": "",
         "beats": [
           {
@@ -444,7 +444,7 @@
       "quietWin": true,
       "teacherNote": "Inspect pending blockers before Lesson 10. Never surprise a child at the Expo.",
       "theory": {
-        "title": "Ready for a final build and show",
+        "title": "Ready for the Expo",
         "body": "",
         "beats": [
           {

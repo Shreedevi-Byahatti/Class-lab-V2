@@ -39,7 +39,7 @@
       "instructions": "Listen to the story.",
       "stageType": "teach",
       "theory": {
-        "title": "Your machine",
+        "title": "Your drawings teach it",
         "body": "",
         "beats": [
           {
@@ -87,7 +87,7 @@
       },
       "teacherNote": "Note that size does not change the group in these clear cards.",
       "theory": {
-        "title": "Shape, not size",
+        "title": "A picture and its label",
         "body": "",
         "beats": [
           {
@@ -157,7 +157,7 @@
       },
       "teacherNote": "Ask what each mark is meant to be. Never let a tool overrule the child's own label.",
       "theory": {
-        "title": "A teaching example",
+        "title": "Choose your two shapes",
         "body": "",
         "beats": [
           {
@@ -211,7 +211,7 @@
       },
       "teacherNote": "Distinguish saving a drawing from teaching the tool. The model is not trained yet.",
       "theory": {
-        "title": "Saved is not taught",
+        "title": "Look before teaching",
         "body": "",
         "beats": [
           {
@@ -304,7 +304,7 @@
       },
       "teacherNote": "Four per group is a workshop target, not proof of quality. Do not promise eight examples make it accurate.",
       "theory": {
-        "title": "Press Teach",
+        "title": "Four and four",
         "body": "",
         "beats": [
           {
@@ -362,7 +362,7 @@
       },
       "teacherNote": "The test pad is separate from the trays. Do not move the test into the examples.",
       "theory": {
-        "title": "First guess",
+        "title": "Try the first guess",
         "body": "",
         "beats": [
           {
@@ -424,7 +424,7 @@
       },
       "teacherNote": "Listen for drawing plus group and an explicit Teach. No technical words needed.",
       "theory": {
-        "title": "Exit check",
+        "title": "What did you teach?",
         "body": "",
         "beats": [
           {
@@ -521,7 +521,7 @@
       "quietWin": true,
       "teacherNote": "Celebrate authorship and checking. If training failed, save it as pending, never as a finished model.",
       "theory": {
-        "title": "First model",
+        "title": "Your first model",
         "body": "",
         "beats": [
           {
