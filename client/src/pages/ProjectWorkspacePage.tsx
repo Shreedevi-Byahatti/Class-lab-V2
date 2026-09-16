@@ -448,7 +448,9 @@ export function ProjectWorkspacePage() {
     const hasPythonTask = lesson.tasks.some(
       (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
     );
-    const hasFreeFile = Object.keys(buffers).some((id) => id.startsWith("code:"));
+    // Same suffix rule as the free-file tabs below: .html and .js files are not
+    // Python, so creating one must not pull the runtime.
+    const hasFreeFile = Object.keys(buffers).some((id) => id.startsWith("code:") && !id.endsWith(".html") && !id.endsWith(".js"));
     return hasPythonTask || hasFreeFile;
   }, [lesson, project?.codeBuffers]);
   useEffect(() => {
