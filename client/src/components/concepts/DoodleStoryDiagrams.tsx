@@ -154,12 +154,21 @@ function LearnerIcon({ state = "on", label = "learner", w = 88 }: { state?: "on"
 }
 
 /** A labelled drawer: one of the learner's two possible answers. */
+const TRAY_S = 0.8;           // 30px glyph → 24px inside a 42-tall tray
+const TRAY_CX = 46, TRAY_CY = 23;  // the centre of the tray rect (2..90, 2..44)
 function TrayIcon({ name, kind }: { name: string; kind: Glyph }) {
   return (
     <div className="flex flex-col items-center" style={{ gap: 5 }}>
       <svg viewBox="0 0 92 46" width={92} height={46}>
         <rect x={2} y={2} width={88} height={42} rx={8} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.2} />
-        <g transform="translate(14,-9) scale(0.58)">{glyphPath(kind, 0)}</g>
+        {/* glyphPath draws a ~30px shape centred on (32,32). The offset here
+         *  used to be hand-tuned to translate(14,-9) scale(0.58), which put the
+         *  shape's centre at (32.6, 9.6) — small, off to the left, and half
+         *  above the tray's top edge. Every tray in the module rendered that
+         *  way. Put its centre ON the tray's centre instead of guessing. */}
+        <g transform={`translate(${TRAY_CX - 32 * TRAY_S},${TRAY_CY - 32 * TRAY_S}) scale(${TRAY_S})`}>
+          {glyphPath(kind, 0)}
+        </g>
       </svg>
       <Pill text={name} />
     </div>

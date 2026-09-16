@@ -2014,7 +2014,16 @@ export function ProjectWorkspacePage() {
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
   // every /play student, so a child never sees the strip on these lessons.
-  const teacherStripOnly = (isTrainerStage || isDoodleStage) && focusTeacherAllowed && onCodeSurface;
+  // OFF. The bottom strip was hidden on purpose on 2026-09-02 — see the comment
+  // at the render site: "Tips → relocating to a new position + function (TBD)".
+  // The trainer commit and then the doodle commit each re-enabled it for their
+  // own stage, which put 💡 Tips back along the bottom of every AI Studio lesson
+  // — the one place it had been decided it should not live. Nothing is deleted:
+  // TipsPanel, the tab strip and all the state stay wired, and the condition
+  // below is the single switch that turns them back on once the new home is
+  // chosen.
+  const TEACHER_TIPS_STRIP = false;
+  const teacherStripOnly = TEACHER_TIPS_STRIP && (isTrainerStage || isDoodleStage) && focusTeacherAllowed && onCodeSurface;
   const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
