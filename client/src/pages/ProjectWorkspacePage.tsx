@@ -15,13 +15,13 @@ import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
 import { assembleDoc, type WebFile } from "@/lib/webPreview";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
-import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
-import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
-import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
-import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
-import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
-import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
-import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
+import type { PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
+import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
+import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import type { ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import type { LinearConfig } from "@/lib/blockly/stages/LinearStage";
+import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
+import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
@@ -100,6 +100,20 @@ import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 // their identity across renders.
 const AppLabPanel = lazy(() => lazyRetry(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel }))));
 const WebBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab }))));
+
+// The math/game stage boards are code-split for the same reason: a pizza lesson
+// no longer ships the tower, coord, probability, linear, … boards it never
+// renders (they used to all sit in this page's chunk). Each is a named export,
+// hence the default-remap shim; lazyRetry survives a mid-download wifi blip the
+// same way the two hosts above do. (TrainerStage stays static for now — its
+// helpers are called synchronously in render; it splits in a follow-up.)
+const PizzaStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/PizzaStage").then((m) => ({ default: m.PizzaStage }))));
+const CandyStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CandyStage").then((m) => ({ default: m.CandyStage }))));
+const TowerStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/TowerStage").then((m) => ({ default: m.TowerStage }))));
+const ProbabilityStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ProbabilityStage").then((m) => ({ default: m.ProbabilityStage }))));
+const LinearStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/LinearStage").then((m) => ({ default: m.LinearStage }))));
+const BridgeStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/BridgeStage").then((m) => ({ default: m.BridgeStage }))));
+const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CoordStage").then((m) => ({ default: m.CoordStage }))));
 
 /** Fills the BlockLab tab slot while its chunk downloads (first open per session). */
 function BlockLabLoading() {
@@ -2195,7 +2209,7 @@ export function ProjectWorkspacePage() {
   ) : null;
 
   const appLabNode = isMathStage
-    ? mathBoardNode
+    ? <Suspense fallback={<BlockLabLoading />}>{mathBoardNode}</Suspense>
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <Suspense fallback={<BlockLabLoading />}>
       <AppLabPanel
