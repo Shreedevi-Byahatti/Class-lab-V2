@@ -69,7 +69,7 @@
       "title": "Two different jobs",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 7,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "steps-vs-examples"
       ],
@@ -208,7 +208,7 @@
       "title": "A result is still a guess",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "guess-then-check"
       ],
@@ -278,11 +278,77 @@
       }
     },
     {
+      "id": "try-your-own-drawing",
+      "title": "Try your own drawing on it",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "guess-then-check",
+        "predict-then-run"
+      ],
+      "instructions": "Say what you think it will guess. Then draw one shape and press Guess. Then check.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "test",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "tests": 2,
+        "k": 1,
+        "prompts": [
+          "Draw a circle, any way you like",
+          "Draw a triangle, any way you like"
+        ]
+      },
+      "success": "Two drawings of your own, two real guesses, two honest checks.",
+      "intendedSolution": "Draw a circle, press Guess, judge it. Then a triangle, and judge that one.",
+      "hints": [
+        "Draw it your own way. Big or small is fine.",
+        "Look at the card it matched. Is it like yours?"
+      ],
+      "teacherKey": {
+        "teaches": "The learner is somebody else's, but the drawing is the child's. A guess on their own hand is the first real check."
+      },
+      "teacherNote": "This collection was made before the class; the child has not taught anything yet. That is the point: they test a ready-made tool with their own hand.",
+      "theory": {
+        "title": "Your own drawing",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "That collection is not yours yet. But the drawing can be. Draw one, and see what it says.",
+            "caption": "Your hand, their collection",
+            "explainer": {
+              "term": "✏️ Your drawing, their learner",
+              "text": "You have not taught anything yet. You are testing a ready-made one with your own hand.",
+              "points": [
+                "Say your guess first.",
+                "Then draw, and press Guess.",
+                "Then check the card it matched."
+              ],
+              "diagram": "doodle-predict-then-check"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "maker-brief",
       "title": "Imagine your exhibit",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 7,
       "conceptIds": [
         "guess-then-check"
       ],
@@ -312,20 +378,24 @@
             "teacherNote": "Keep the plan to two symbols and two responses. Save whatever the child chooses."
           }
         ]
-      }
+      },
+      "hints": [
+        "Pick the shape you find easier to draw the same way twice.",
+        "Your world can do something small. A bubble is enough."
+      ]
     },
     {
       "id": "show-a-guest",
       "title": "Let a guest understand",
       "stepType": "unplugged",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "guess-then-check"
       ],
       "instructions": "Show your idea to your guest. Save the question they asked.",
       "stageType": "teach",
-      "teacherNote": "You are the guest today over the shared screen. Ask one real question. Let the maker listen before explaining.",
+      "teacherNote": "Child to child: one shows, the second is the guest and asks one real question, the third listens. Rotate all three, about two minutes each. Be the guest yourself only if a child is alone.",
       "theory": {
         "title": "Show a guest",
         "body": "",
@@ -353,7 +423,7 @@
       "title": "Show what you noticed",
       "stepType": "checkpoint",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "guess-then-check",
         "predict-then-run",
@@ -452,7 +522,7 @@
       "title": "Your studio has begun",
       "stepType": "celebrate",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "conceptIds": [
         "steps-vs-examples",
         "guess-then-check"

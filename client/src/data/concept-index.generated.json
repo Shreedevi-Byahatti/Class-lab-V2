@@ -779,6 +779,13 @@
         ]
       },
       {
+        "id": "try-your-own-drawing",
+        "conceptIds": [
+          "guess-then-check",
+          "predict-then-run"
+        ]
+      },
+      {
         "id": "maker-brief",
         "conceptIds": [
           "guess-then-check"

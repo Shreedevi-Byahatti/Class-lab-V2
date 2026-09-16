@@ -368,7 +368,7 @@
       "teacherKey": {
         "teaches": "The full path: drawing, guess, a person's check, then the programmed response."
       },
-      "teacherNote": "If the prediction is wrong, correct it honestly; that is different from a code failure.",
+      "teacherNote": "If the prediction is wrong, correct it honestly; that is different from a code failure. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone.",
       "theory": {
         "title": "Draw, check, discover",
         "body": "",

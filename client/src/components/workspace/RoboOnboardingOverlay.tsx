@@ -115,10 +115,16 @@ export function RoboOnboardingOverlay({
       if (pct < 100) raf = window.requestAnimationFrame(tick);
     });
 
-    // Advance after SLIDE_MS.
-    const advance = window.setTimeout(() => {
-      if (!cancelled) setIdx((i) => (i + 1) % total);
-    }, SLIDE_MS);
+    // Advance after SLIDE_MS — but STOP on the last slide. This used to wrap
+    // (`(i + 1) % total`), so a deck left alone rolled past the final slide back
+    // to slide 1 and looped for ever: a child who simply watched never reached
+    // the lesson, and the closing call to action scrolled away every few
+    // seconds. The last slide now holds until they tap it.
+    const advance = idx >= total - 1
+      ? undefined
+      : window.setTimeout(() => {
+          if (!cancelled) setIdx((i) => Math.min(i + 1, total - 1));
+        }, SLIDE_MS);
 
     // Voice (silent today since voice.ts is stubbed), fire-and-forget.
     void import("@/lib/voice").then(({ speak, cancel }) => {
@@ -132,7 +138,7 @@ export function RoboOnboardingOverlay({
 
     return () => {
       cancelled = true;
-      window.clearTimeout(advance);
+      if (advance !== undefined) window.clearTimeout(advance);
       window.cancelAnimationFrame(raf);
       void import("@/lib/voice").then(({ cancel }) => cancel());
     };

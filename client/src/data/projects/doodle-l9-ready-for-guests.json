@@ -69,7 +69,7 @@
       "title": "The guest's four steps",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "clear-directions"
       ],
@@ -119,7 +119,7 @@
       "title": "Make your exhibit page",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 11,
+      "estimatedMinutes": 8,
       "conceptIds": [
         "honest-claim",
         "clear-directions",
@@ -229,8 +229,8 @@
       "title": "Watch a guest use it",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 10,
+      "difficulty": "hard",
+      "estimatedMinutes": 15,
       "conceptIds": [
         "clear-directions",
         "guess-then-check"
@@ -254,12 +254,12 @@
         "liveChecks": 2,
         "k": 1
       },
-      "success": "Two supported guest trials traced and one outside-group drawing declined.",
+      "success": "A real guest ran your exhibit end to end, and you wrote down what happened without stepping in.",
       "intendedSolution": "GO; guest draws three times; check each; Neither for the outside one.",
       "teacherKey": {
         "teaches": "A first-user test keeps every result and notes where the guest paused."
       },
-      "teacherNote": "The teacher is the guest; the observer checklist is the teacher's.",
+      "teacherNote": "Child to child over shared screen: one is the guest, the maker watches without helping, the third keeps the observation list. Rotate so each child is watched once. Be the guest yourself only if a child is alone.",
       "theory": {
         "title": "Watch a guest use it",
         "body": "",
@@ -285,7 +285,7 @@
       "title": "Finish the important things first",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "clear-directions",
         "finish-what-matters"

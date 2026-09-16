@@ -116,7 +116,7 @@
       "conceptIds": [
         "checked-event"
       ],
-      "instructions": "Change your blocks to match your new plan. Press ▶ GO and check both signals. No hints today.",
+      "instructions": "Change your blocks to match your new plan. Press ▶ GO and check both signals.",
       "stageType": "world",
       "stageConfig": {
         "mode": "check",
@@ -140,7 +140,7 @@
       "teacherKey": {
         "teaches": "The final change is the child's own; both code checks prove both signals still work."
       },
-      "teacherNote": "No adaptive hints. Read-aloud is fine; record any leading help.",
+      "teacherNote": "No adaptive hints. Read-aloud is fine; record any leading help. Today the child works without hints. If a child has not pressed GO by minute 6, hand them their Lesson 7 block order and note that you did.",
       "theory": {
         "title": "Build the change yourself",
         "body": "",
@@ -253,7 +253,7 @@
       "teacherKey": {
         "teaches": "The final record keeps what matched and what did not."
       },
-      "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial.",
+      "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone.",
       "theory": {
         "title": "Let a visitor use the final version",
         "body": "",
@@ -268,7 +268,11 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "One of your two shapes first. Then the other.",
+        "Last, something that is neither. Keep whatever it says."
+      ]
     },
     {
       "id": "maker-microphone",
@@ -314,7 +318,11 @@
       "teacherKey": {
         "teaches": "On a copy, the wrong open-world block is found and restored; the classifier is not the fix."
       },
-      "teacherNote": "About four minutes per child. Listeners notice one choice and one limit."
+      "teacherNote": "About four minutes per child. Listeners notice one choice and one limit.",
+      "hints": [
+        "Show one drawing and what your world did with it.",
+        "A limit is something your tool cannot do. Yours knows two shapes."
+      ]
     },
     {
       "id": "approve-then-share",
