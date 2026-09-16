@@ -26,6 +26,7 @@
  * recognisable at a glance; ten different celebration pictures would read as
  * ten unrelated events instead of one running story.
  */
+import { useId } from "react";
 import type { ComponentType, ReactNode } from "react";
 // relative, not "@/": validate-lessons reads this headless, where no vite alias resolves
 import { LD_KEYFRAMES, fx, INK, SUB, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "./LessonDiagrams";
@@ -181,7 +182,13 @@ function TrayIcon({ name, kind }: { name: string; kind: Glyph }) {
 
 /** A world tile: what a checked drawing is allowed to open. */
 function WorldIcon({ name, night, dim, bare, w = 88 }: { name: string; night?: boolean; dim?: boolean; bare?: boolean; w?: number }) {
-  const id = `sk-${name.replace(/\W/g, "")}${night ? "n" : ""}${w}`;
+  // Per INSTANCE, not per appearance. The id used to be derived from the props,
+  // so two tiles of the same world on one page shared one <defs>. A lesson only
+  // ever renders one figure at a time so it never showed there — but the figure
+  // contact sheet renders all 95 at once, and a tile whose gradient was defined
+  // inside a hidden card painted white. A tool that lies about the artwork is
+  // worse than no tool.
+  const id = `sk${useId().replace(/:/g, "")}`;
   return (
     <div className="flex flex-col items-center" style={{ gap: 5, opacity: dim ? 0.55 : 1 }}>
       <svg viewBox="0 0 92 58" width={w} height={(w * 58) / 92}>

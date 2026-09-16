@@ -103,9 +103,15 @@ export function Learner({ x, y, w = 96, h = 74, state = "on", label = "My Pictur
   const lit = state === "on" ? OPEN_GREEN : state === "thinking" ? EVENT_AMBER : "#c9c4dd";
   return (
     <g>
+      {/* A LENS, not three grey bars. The bars read as a loading skeleton — an
+       *  image that had not arrived — which is the wrong thing for the module's
+       *  central noun to look like in the fifteen figures it appears in. The
+       *  story-diagram file had the identical problem and was fixed first; this
+       *  is the second implementation of the same object. Keep them in step. */}
       <rect x={x} y={y} width={w} height={h} rx={10} fill="#f3f0fb" stroke="#b9b0d8" strokeWidth={2.2} />
-      <rect x={x + 9} y={y + 10} width={w - 18} height={h - 34} rx={6} fill="#efe9ff" stroke="#cfc6ea" strokeWidth={1.6} />
-      {[0, 1, 2].map((i) => <rect key={i} x={x + 15} y={y + 17 + i * 9} width={(w - 30) * (i === 1 ? 0.62 : 0.86)} height={4} rx={2} fill={state === "off" ? "#ddd6f0" : "#c4b5fd"} />)}
+      <circle cx={x + w / 2} cy={y + (h - 22) / 2 + 6} r={(h - 34) / 2} fill="#fff" stroke="#8b7ec8" strokeWidth={2.2} />
+      <circle cx={x + w / 2} cy={y + (h - 22) / 2 + 6} r={(h - 34) / 4.6} fill={state === "off" ? "#c9c4dd" : "#7c3aed"} />
+      <circle cx={x + w / 2 - (h - 34) / 8} cy={y + (h - 22) / 2 + 6 - (h - 34) / 8} r={(h - 34) / 14} fill="#fff" opacity={0.9} />
       <circle cx={x + 16} cy={y + h - 13} r={5} fill={lit} />
       {state === "off" && <text x={x + 28} y={y + h - 9} fontSize={8.5} fontWeight="800" fill={MUTED}>not taught</text>}
       {state === "on" && <text x={x + 28} y={y + h - 9} fontSize={8.5} fontWeight="800" fill={OPEN_GREEN}>ready</text>}

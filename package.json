@@ -19,6 +19,7 @@
     "check:doodletitles": "node scripts/doodle-title-check.mjs",
     "check:doodlepacing": "node scripts/doodle-pacing-check.mjs",
     "check:diagrams": "node scripts/diagram-layout-check.mjs",
+    "figures:sheet": "node scripts/doodle-figuresheet.mjs",
     "gen:tiles": "node scripts/gen-lesson-tiles.mjs",
     "playtest:doodle": "node scripts/doodle-playtest.mjs",
     "playtest:world": "node scripts/world-playtest.mjs",
