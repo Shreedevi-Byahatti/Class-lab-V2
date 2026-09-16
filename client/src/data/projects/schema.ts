@@ -1275,6 +1275,11 @@ const TheoryFigure = z.union([
      *  deliberately NOT about candy ("5 birds on a branch, 2 more fly in") —
      *  the 5-and-2 structure stays, the candy context goes. Omit for candy. */
     token: z.string().optional(),
+    /** Colour of the loose "extra" counters beside the frame. Default gold marks
+     *  the leftover as a THIRD quantity so a make-a-ten split (8 + 2 + 3) stays
+     *  visible; "blue" matches the blue jar when a lesson prefers jar-colour (the
+     *  derived number sentence still carries the 2 + 3 split). */
+    extraColor: z.enum(["gold", "blue"]).optional(),
   }).refine((f) => f.a + (f.b ?? 0) <= f.frame, { message: "tenFrame: a + b must be <= frame" }),
   z.object({ kind: z.literal("bondCherry"), whole: z.number().int().nonnegative(), a: z.number().int().nonnegative(), b: z.number().int().nonnegative() }).refine((f) => f.a + f.b === f.whole, { message: "bondCherry: a + b must equal whole" }),
   z.object({

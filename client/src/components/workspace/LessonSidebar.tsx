@@ -106,7 +106,7 @@ export type LessonTaskTheory = {
       | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
       | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
-      | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
+      | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number; extraColor?: "gold" | "blue" }
       | { kind: "bondCherry"; whole: number; a: number; b: number }
       | { kind: "bondStaircase"; whole: number; filled?: number }
       | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
@@ -173,7 +173,7 @@ export type LessonTheoryBeat = {
       | { kind: "pizzaChoices"; items: { label: string; n?: number; uneven?: boolean }[] }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
     | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
-    | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number }
+    | { kind: "tenFrame"; frame: number; a: number; b?: number; extra?: number; extraFilled?: number; extraColor?: "gold" | "blue" }
     | { kind: "bondCherry"; whole: number; a: number; b: number }
     | { kind: "bondStaircase"; whole: number; filled?: number }
     | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
