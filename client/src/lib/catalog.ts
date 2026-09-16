@@ -98,8 +98,14 @@ export const getConcept = (conceptId: string): ConceptRef | undefined => snapsho
 
 // ── Content-safety (P2.1): a lesson is student-visible ONLY when published.
 //    teacher-preview / draft lessons (e.g. comic-origin — Grade 7-8 Python with
-//    real AI spend) must never open for a student, by grid OR deep-link. Enforced
-//    client-side (ProjectWorkspacePage gate) and server-side (play.routes backstop).
+//    real AI spend) must never open for a student, by grid OR deep-link.
+//    CLIENT-ONLY. This comment used to claim a server-side twin in play.routes;
+//    there is none — grepping api/ for `teacher-preview`, `isStudentVisible` or
+//    `catalog.generated` returns nothing. The server backstops ROOM MEMBERSHIP
+//    and TEACHER UNLOCK (play.routes.ts:608 lessonLocked), which happens to
+//    cover a paid student and, for writes, a demo one. Publication status has no
+//    server enforcement at all, so publishing a lesson is a client-only access
+//    decision. Worth knowing before trusting this function as a security gate.
 export const isStudentVisible = (projectId: string): boolean =>
   getLesson(projectId)?.status === "published";
 
@@ -114,6 +120,20 @@ export const isStudentVisible = (projectId: string): boolean =>
  *  the blip lessons) was invisible to it. A lesson that ALSO sits in a demo
  *  curriculum (tiny-l1-signal does) is deliberately not paid-only here; the
  *  prefix clause still covers that case, so no shipped lesson changes hands. */
+/** Content that belongs to the paid curriculum: a DEMO student may never open
+ *  it, and a PAID student may open it only once the teacher has unlocked it for
+ *  their room.
+ *
+ *  Both halves of the workspace gate must use THIS, not one of its halves. They
+ *  briefly did not: the demo clause was taught about the catalog while the
+ *  teacher-unlock clause was left on `startsWith("tiny-")`. Because publishing
+ *  the doodle and blip lessons removed the `isStudentVisible` block that had
+ *  been incidentally standing in for it, a paid child could deep-link an
+ *  un-unlocked lesson, play it, and have every save rejected 403 lesson_locked
+ *  (play.routes.ts:174) — silent progress loss. */
+export const isPaidContent = (projectId: string): boolean =>
+  projectId.startsWith("tiny-") || isPaidOnly(projectId);
+
 export const isPaidOnly = (projectId: string): boolean => {
   const m = getLesson(projectId)?.memberships;
   return !!m && m.length > 0 && m.every((x) => x.audience === "paid");

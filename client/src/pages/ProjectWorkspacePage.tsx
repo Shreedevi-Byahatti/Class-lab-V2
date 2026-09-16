@@ -97,7 +97,7 @@ import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
-import { isPaidOnly, isStudentVisible } from "@/lib/catalog";
+import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 
@@ -172,14 +172,15 @@ export function ProjectWorkspacePage() {
       // gate turned a child's own finished work into "This project isn't
       // available", at the moment of celebration. Both halves land together,
       // log-only behind PROJECTID_ENFORCE, once the real rate is known.
-    // Paid content, paid students. `startsWith("tiny-")` was the whole test,
-    // so every paid module added after Tiny was unguarded here; isPaidOnly asks
-    // the catalog instead. The prefix stays because tiny-l1-signal sits in a
-    // demo curriculum too and must keep the treatment it ships with today.
-    !(isStudentSession() && (projectId.startsWith("tiny-") || isPaidOnly(projectId)) && !routeIsPaid) &&
+    // Paid content, paid students. `startsWith("tiny-")` was the whole test, so
+    // every paid module added after Tiny was unguarded. BOTH clauses ask the
+    // catalog now, through one predicate — an earlier pass fixed only the first
+    // and left the teacher-unlock backstop on the prefix, which let a paid child
+    // deep-link an un-unlocked doodle or blip lesson (see isPaidContent).
+    !(isStudentSession() && isPaidContent(projectId) && !routeIsPaid) &&
     !(
       routeIsPaid &&
-      projectId.startsWith("tiny-") &&
+      isPaidContent(projectId) &&
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
   const [lesson, setLesson] = useState<LessonProject | null>(null);

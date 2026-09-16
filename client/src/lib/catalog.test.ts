@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   getCourses, getCurricula, getCurriculum, getModules, getLesson,
-  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly,
+  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
 } from "./catalog.ts";
 
 test("courses = the 2 subjects (coding, math)", () => {
@@ -96,4 +96,23 @@ test("paid content is published AND paid-only: a demo student cannot reach the p
   // A demo lesson is never paid-only.
   assert.equal(isPaidOnly("robo-big-day-out"), false);
   assert.equal(isPaidOnly("world-cup-penalties"), false);
+});
+
+test("both halves of the workspace gate ask the same question", () => {
+  // The bug this covers: the demo clause was taught about the catalog while the
+  // teacher-unlock clause was left on `startsWith("tiny-")`. Publishing the
+  // doodle and blip lessons removed the isStudentVisible block that had been
+  // incidentally standing in for it, so a paid child could deep-link an
+  // un-unlocked lesson and lose every save to a 403.
+  for (const id of ["doodle-l1-two-jobs", "doodle-l10-expo", "blip-l1-hatch", "tiny-l9-synthesis"]) {
+    assert.equal(isPaidContent(id), true, `${id} must need a teacher unlock`);
+  }
+  // tiny-l1-signal is NOT paid-only (it carries a demo membership) but IS paid
+  // content by prefix — it must keep the treatment it ships with today.
+  assert.equal(isPaidOnly("tiny-l1-signal"), false);
+  assert.equal(isPaidContent("tiny-l1-signal"), true);
+  // Demo lessons are never paid content, so neither clause ever fires on them.
+  for (const id of ["robo-big-day-out", "world-cup-penalties"]) {
+    assert.equal(isPaidContent(id), false, `${id} must stay open to demo students`);
+  }
 });
