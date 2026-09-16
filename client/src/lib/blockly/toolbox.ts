@@ -1104,11 +1104,10 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
 };
 
 /** Pick the toolbox for a given project. A lesson's declared `toolbox` name
- *  wins (data-driven); otherwise fall back to the legacy id mapping so Robo /
- *  robot-home stay byte-for-byte unchanged. Magic-Pet toolbox is the default. */
+ *  wins (data-driven); otherwise fall back to the legacy id mapping so Robo
+ *  stays byte-for-byte unchanged. The default toolbox covers the rest. */
 export function toolboxForProject(projectId: string, toolboxName?: string) {
   if (toolboxName && TOOLBOXES_BY_NAME[toolboxName]) return TOOLBOXES_BY_NAME[toolboxName];
-  if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
   if (isRoboProject(projectId)) return TOOLBOX_ROBO_BIG_DAY_OUT;
   return TOOLBOX;
 }

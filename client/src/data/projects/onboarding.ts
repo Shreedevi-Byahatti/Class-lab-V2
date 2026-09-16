@@ -24,7 +24,6 @@ import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-s
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
-import { PLANNER_SLIDES, PLANNER_CONCEPT_CHIPS } from "./planner-app-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
 import { COORD_G5_SLIDES, COORD_G5_CONCEPT_CHIPS } from "./coord-city-g5-slides";
@@ -192,15 +191,6 @@ const ROBO_JR: Onboarding = {
   ctaLabel: "Let's fix the rocket! 🚀",
 };
 
-const PLANNER: Onboarding = {
-  slides: PLANNER_SLIDES,
-  chips: PLANNER_CONCEPT_CHIPS,
-  titleEmoji: "🗓️",
-  kicker: "New Project",
-  storyLabel: "Why build a planner?",
-  ctaLabel: "Build my planner →",
-};
-
 const TOWER: Onboarding = {
   slides: TOWER_SLIDES,
   chips: TOWER_CONCEPT_CHIPS,
@@ -325,7 +315,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
-  if (projectId === "planner-app") return PLANNER;
   if (projectId === "probability-claims-g7") return PROB;
   if (projectId === "blip-l1-hatch") return BLIP_L1;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;
