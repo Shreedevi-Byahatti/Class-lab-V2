@@ -1,0 +1,188 @@
+# Teach the Machine (Grades 1–2) — findings and fix plan
+
+Written 2026-09-16, after **playing all ten lessons end to end in the real
+workspace** as a child would: drawing with a pointer, training on my own eight
+drawings, judging each guess, and carrying state from Lesson 1 through to
+Lesson 10. Four static audits (learning design, skill progression, content,
+pacing) ran first; everything below is either confirmed by play or found by it.
+
+Playing changed the picture. Three things the audits ranked as serious turned
+out to be fine in practice, and three blockers only appeared once a real child's
+hands were on it.
+
+---
+
+## What is genuinely good, and must not be broken by any fix
+
+Verified by playing, not by reading:
+
+- **The classifier is real and the lessons tell the truth about it.** Trained on
+  eight drawings I made with a mouse, it read a point-down triangle as **Circle**
+  (Lesson 4's entire premise), a cloud as **Circle** and a zigzag as **Triangle**
+  (Lesson 6's entire premise). Nothing is faked or scripted.
+- **State carries correctly across ten lessons.** The plan I built in Lesson 7
+  appeared in Lesson 10's brief; the evidence card I wrote in Lesson 3 appeared
+  on Lesson 9's exhibit page. The append-only ledger and fold work.
+- **"No changes were needed. That is real work too."** Lesson 5 genuinely
+  accepts a clean audit as a correct outcome.
+- **The human check is the authority.** Nothing reaches a world without a person
+  confirming it, exactly as the curriculum requires.
+
+---
+
+## P0 — blocks a child from finishing the module
+
+### P0.1 Lesson 7's build step cannot be completed as laid out
+**Found by playing.** The BlockLab column is 536px wide with the step rail open.
+The `when a checked drawing is ⭕ Circle` block is **388px wide on its own**, and
+the tap tray occupies that same column. A dragged block lands at x=532 — at the
+edge of a 536px canvas. I could not assemble three connected blocks.
+
+Collapsing the step rail widens the column to **859px** and makes it workable.
+Nothing tells the child or the teacher to do that.
+
+Because Lessons 8, 9 and 10 all run the program built here, **the whole back half
+of the module is gated on a step that does not fit on screen.**
+
+*Fix:* when a task's `stageType` is `world` and authoring is `tap`, collapse the
+step rail by default and give the BlockLab column a minimum width. Add a
+`teacherNote` naming the collapse control. Re-measure at 1024×768 (iPad
+landscape) and 1280×800, and add the measurement to `world-playtest`.
+
+### P0.2 Lesson 2 marks the attentive child wrong
+**Found by the audit, confirmed by playing.** The sequence is:
+
+1. Widget: *"Is the learner taught yet? 💤 Not taught. Knows nothing yet."* with a
+   **⚡ Teach** button the child must press to continue.
+2. Child presses it. Widget changes to *"🧠 Taught. Ready to guess."*
+3. Next beat asks *"Did we teach it yet?"*
+4. Child answers **"Yes, it is trained"** — what they just did and just read.
+5. ❌ Wrong. The entire explanation is **"👆 The answer is highlighted above 👆"**.
+
+*Fix:* ask before the demo, or re-stem to *"Before you pressed Teach, was it
+taught?"*. Add a `reveal`.
+
+### P0.3 The locked step button names a blocker that does not exist
+**Found by playing.** On Lesson 1's prediction demo, Lesson 3's evidence card and
+Lesson 4's probe step, the disabled continue button reads **"🔒 Finish the
+drawing first"** when there is no drawing to make. In Lesson 4 the real blocker
+was *"you have run 1 of 2 tests"*.
+
+*Fix:* derive the lock message from the actual unmet gate.
+
+---
+
+## P1 — the module cannot tell whether a child learned anything
+
+### P1.1 The assessment instrument is not one
+44 of 45 questions are two-option, and a wrong tap immediately reveals the answer
+and unlocks the next question. A random tapper passes a three-question exit check
+**one time in eight**. All 45 sit at `recognize` level; none ask the child to
+apply or reason, while the module's stated skills are all doing-skills.
+
+*Fix:* three or four options on every checkpoint item; one `apply` item per exit
+check using the `figure`/`blocks` support the schema already has and no doodle
+question uses.
+
+### P1.2 No exit question explains itself
+**0 of 30** checkpoint items carry a `reveal`. The schema's own comment calls the
+fallback *"a POINTER, not a reason, at the one moment the child has proved they
+need the reason."* I saw exactly that in Lesson 2.
+
+*Fix:* author `reveal` on all 30.
+
+### P1.3 Five concepts are never assessed, six items are mis-tagged
+`predict-then-run`, `human-approval-gate`, `approved-before-shared`,
+`finish-what-matters` and `behaviour-not-person` have no question anywhere. Six
+existing items do test them but are attributed to other concepts, so mastery
+reporting credits the wrong thing.
+
+*Fix:* retag the six (one line each), then spend the four dead exit slots
+(absurd distractors in L3, L5; a stem that contains its own key in L4; a
+self-contradicting distractor in L9) on the unassessed concepts.
+
+### P1.4 Six questions are answered verbatim by the slide before them
+*Fix:* change the scenario, not the wording.
+
+---
+
+## P2 — the child is asked to use what they were never told
+
+Confirmed on screen while playing:
+
+| Thing | First required | First explained |
+|---|---|---|
+| **🚫 Neither group** button | Lesson 2 | Lesson 6 |
+| **"Closest memory"** panel, the one element that explains every answer | Lesson 2 | never |
+| **"checked signal"**, the title concept of L7/L8/L10 | Lesson 6 | never |
+| **"limit"** (L9's exit check asks the child to name one) | Lesson 6 | never |
+| **"supported"**, **"version"**, **"audit"** | L4–L6 | never |
+
+*Fix:* one line in Lesson 2 naming the third button and the closest-memory card;
+child-language definitions for the five terms at first use. This is the cheapest
+high-value change in the plan.
+
+---
+
+## P3 — pacing and the live classroom
+
+- **Six of ten lessons** fall below the 45–60% hands-on bar. **Lesson 1 is at 20%
+  and has no `practice` step at all** — its one board task is a teacher-seeded
+  demo, so on day one the child never makes anything of their own.
+- **Six tasks, 44 minutes of module time**, need the teacher to serve one child
+  while the other two wait. Two of them have no `teacherNote` saying who the
+  guest is.
+- **Lesson 10 is 26 of 45 minutes hint-free**, including a 10-minute step whose
+  instruction says *"No hints today"* to the child rather than to the teacher.
+- Every lesson ends with two passive beats; three lessons spend five minutes on
+  them, at minute 42, with six-year-olds.
+
+*Fix:* convert Lesson 1's `maker-brief` to a real `doodle` stage; split Lesson
+5's 12-minute audit and Lesson 10's `maker-microphone`; move "No hints today"
+into the teacher note; write the child-to-child rotation into all six guest steps.
+
+---
+
+## P4 — the capstone does not assess the module
+
+Lesson 10 exercises Lessons 7–9 thoroughly and Lessons 2–5 not at all. **No
+drawing, labelling or training happens in it.** The module is called Teach the
+Machine and its assessment never asks the child to teach the machine.
+
+*Fix (needs your decision):* replace one of Lesson 10's two block-editing steps
+with a six-minute *"teach it one more example and retest"* step. That exercises
+`teaching-example`, `saving-vs-teaching` and `new-test` in one move and gives the
+capstone a real before/after. This changes what the capstone is, so I have not
+done it.
+
+---
+
+## P5 — smaller, confirmed while playing
+
+- **Five different controls named "Next"** are on screen at once. This is also
+  why my first automated walker kept clicking the wrong one.
+- The story deck **auto-advances and has a Next button**; taps race the timer.
+- **Lesson 9's exhibit says "Matched 3 of 3 in this set"** — it counts only the
+  current model version, so it hides Lessons 2–4's testing, which is most of the
+  child's work.
+- **Lesson 6 asks for three drawings in one sentence** and the prompt never
+  changes between them.
+- Finished doodle lessons still show **"Completed 0"** on the Projects page.
+- **Guest attribution is modelled but never written.** The teacher's drawings in
+  L8–L10 are recorded as the child's own and inflate their exhibit count.
+
+---
+
+## Order of work
+
+1. **P0.1** BlockLab width — unblocks the back half of the module.
+2. **P0.2, P0.3** the two wrong-answer/wrong-message defects.
+3. **P2** vocabulary and use-before-teach — cheapest real learning gain.
+4. **P1** the assessment rebuild.
+5. **P3** pacing and the live-class rotation.
+6. **P4** the capstone, on your call.
+
+Already fixed and verified by playing: the Lesson 10 brief now records the plan
+the child chooses (the repair step read back my new plan, not Lesson 7's stale
+one); the fabricated-plan fallback is gone; the code check now compares the
+traced mapping against the plan; Lesson 9 passes `eval-lesson` again.
