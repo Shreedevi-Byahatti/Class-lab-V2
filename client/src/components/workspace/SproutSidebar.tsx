@@ -1115,7 +1115,11 @@ export function SproutSidebar({
             };
             const worldLocked: Record<string, string> = {
               check: "Check your code first",
-              live: "Try a real drawing first",
+              // Not "a REAL drawing": in Lessons 8-10 the drawing legitimately
+              // comes from the visitor's sheet, and calling that unreal told the
+              // child the thing they had just correctly done did not count. What
+              // the step is waiting for is a CHECKED one.
+              live: "Check a drawing first",
             };
             const lockedLabel = currentTask.stageType === "trainer"
               ? "Finish the training first"

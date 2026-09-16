@@ -361,7 +361,7 @@
         "guess-then-check",
         "clear-directions"
       ],
-      "instructions": "Press ▶ GO. The visitor tries each of your two shapes, then one outside drawing. Keep the actual results.",
+      "instructions": "Press ▶ GO. Try each drawing on the visitor's sheet, including the one that is neither. Keep the real results.",
       "stageType": "world",
       "stageConfig": {
         "mode": "live",
@@ -378,21 +378,22 @@
           }
         ],
         "liveChecks": 2,
-        "k": 1
+        "k": 1,
+        "visitorPack": "doodle-visitor"
       },
-      "success": "Two supported visitor trials traced; one outside drawing declined.",
-      "intendedSolution": "GO; visitor draws; check honestly; Neither for the outside one.",
+      "success": "Two visitor trials confirmed and traced; the outside drawing declined.",
+      "intendedSolution": "GO; try each visitor drawing; check honestly; Neither for the one outside both groups.",
       "teacherKey": {
         "teaches": "The final record keeps what matched and what did not."
       },
-      "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone. Tap “my guest” on the pad before the visitor draws, so their tries stay separate from the maker's.",
+      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
       "theory": {
         "title": "Let a visitor try it",
         "body": "",
         "beats": [
           {
             "type": "demo",
-            "say": "Let a guest try each of your two shapes. Also try something outside your two groups. Keep the actual results in your final record.",
+            "say": "A visitor tries your exhibit. Two of their drawings belong to your groups. One belongs to neither. Keep the real results, not the good ones.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 The final visitor",
               "text": "Each of your two shapes, then something outside. Keep every result.",
@@ -403,7 +404,7 @@
       },
       "hints": [
         "One of your two shapes first. Then the other.",
-        "Last, something that is neither. Keep whatever it says."
+        "Last, the one that is neither. Keep whatever it says."
       ]
     },
     {

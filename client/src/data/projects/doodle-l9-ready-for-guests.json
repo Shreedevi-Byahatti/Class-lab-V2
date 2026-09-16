@@ -226,7 +226,7 @@
     },
     {
       "id": "watch-a-guest",
-      "title": "Watch a guest use it",
+      "title": "Watch a visitor try it",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -235,7 +235,7 @@
         "clear-directions",
         "guess-then-check"
       ],
-      "instructions": "Press ▶ GO. Your guest follows your directions: one circle, one triangle, and one drawing outside both groups. Watch before you explain.",
+      "instructions": "Press ▶ GO. Try all three drawings on the visitor's sheet: a circle, a triangle, and one that is neither.",
       "stageType": "world",
       "stageConfig": {
         "mode": "live",
@@ -252,21 +252,22 @@
           }
         ],
         "liveChecks": 2,
-        "k": 1
+        "k": 1,
+        "visitorPack": "doodle-visitor"
       },
-      "success": "A real guest ran your exhibit end to end, and you wrote down what happened without stepping in.",
-      "intendedSolution": "GO; guest draws three times; check each; Neither for the outside one.",
+      "success": "All three visitor drawings run through your exhibit, with what really happened kept.",
+      "intendedSolution": "GO; try each visitor drawing; check each; Neither for the one outside both groups.",
       "teacherKey": {
         "teaches": "A first-user test keeps every result and notes where the guest paused."
       },
-      "teacherNote": "Child to child over shared screen: one is the guest, the maker watches without helping, the third keeps the observation list. Rotate so each child is watched once. Be the guest yourself only if a child is alone. Tap “my guest” on the pad before they draw, so their tries are recorded as theirs and not the maker's.",
+      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
       "theory": {
-        "title": "Watch a guest use it",
+        "title": "Watch a visitor try it",
         "body": "",
         "beats": [
           {
             "type": "demo",
-            "say": "Let a guest follow your directions. Watch before you explain. Notice where they pause or need help. Keep every result.",
+            "say": "The visitor did not take our lessons. Run all three of their drawings through your exhibit. Keep what really happens, even the wrong guess.",
             "explainer": {
               "term": "👀 Watch before you explain",
               "text": "Notice where the guest pauses or needs help.",
@@ -276,8 +277,8 @@
         ]
       },
       "hints": [
-        "Look for the first pause before offering help.",
-        "Choose a fix connected to something the guest actually needed."
+        "Try the cloud too. It belongs to neither group.",
+        "Fix the thing that actually went wrong, not the easiest thing."
       ]
     },
     {

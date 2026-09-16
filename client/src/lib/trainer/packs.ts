@@ -237,6 +237,31 @@ const OVAL: Doodle = (() => {
   }
   return [pts];
 })();
+/** A triangle the way somebody else draws it: turned well off upright. The
+ *  rotation is FIXED, not sampled, because that is the whole point of the card.
+ *  Proven on the real engine: embed() normalises size and position away but NOT
+ *  rotation, so a triangle on its side is genuinely hard for a learner taught
+ *  only on upright ones. This card is honest difficulty, not a trick. */
+const TRIANGLE_SIDE: Doodle = (() => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 3; i++) {
+    const a = Math.PI * 0.62 + (i / 3) * Math.PI * 2;
+    pts.push([0.5 + 0.36 * Math.cos(a), 0.5 + 0.36 * Math.sin(a)]);
+  }
+  return [pts];
+})();
+
+/** Outside both groups. A two-name learner still answers with one of its two
+ *  names — which is what makes "Neither group" a judgment only a person makes. */
+const CLOUD: Doodle = (() => {
+  const arc = (cx: number, cy: number, r: number): [number, number][] =>
+    Array.from({ length: 21 }, (_, i) => {
+      const a = (i / 20) * Math.PI * 2;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as [number, number];
+    });
+  return [arc(0.36, 0.55, 0.13), arc(0.5, 0.46, 0.16), arc(0.64, 0.55, 0.13)];
+})();
+
 /** A six-year-old's hand: bigger tilt and wobble than the G3-5 packs. */
 const KID_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.03, shift: 0.05 };
 /** The G1-2 shapes, for the module's tap puzzles (LessonInteractions) — the
@@ -808,6 +833,24 @@ export const PACKS: Record<string, Pack> = {
       { id: "l1teach-triangle-1", classId: "triangle", doodle: vary(TRIANGLE, 61101, KID_HAND) },
       { id: "l1teach-triangle-2", classId: "triangle", doodle: vary(TRIANGLE, 61102, KID_HAND) },
       { id: "l1teach-triangle-3", classId: "triangle", doodle: vary(TRIANGLE, 61103, KID_HAND) },
+    ],
+  },
+  // The visitor's sheet: drawings made by somebody who is NOT the child.
+  //
+  // Lessons 8-10 ask "does my exhibit work for other people?" and a child
+  // cannot answer that with their own hand — they draw circles the way they
+  // taught it. The curriculum's answer was a second person at the child's
+  // device, which a live online 1:3 class does not have. These cards are that
+  // second hand, and they are honestly other: a wobblier circle, a triangle
+  // turned on its side (the case the engine really does get wrong), and a
+  // cloud that belongs to neither group.
+  "doodle-visitor": {
+    id: "doodle-visitor",
+    title: "The visitor's sheet",
+    cards: [
+      { id: "vis-circle-1", classId: "circle", doodle: vary(CIRCLE, 62001, { rot: 0.3, scale: [0.6, 0.95], jitter: 0.05, shift: 0.07 }) },
+      { id: "vis-triangle-1", classId: "triangle", doodle: vary(TRIANGLE_SIDE, 62002, { rot: 0.08, scale: [0.8, 1], jitter: 0.04, shift: 0.05 }) },
+      { id: "vis-cloud-1", classId: "neither", doodle: vary(CLOUD, 62003, { rot: 0.06, scale: [0.85, 1], jitter: 0.03, shift: 0.04 }), tag: "outside" },
     ],
   },
   "doodle-l1-tray": {

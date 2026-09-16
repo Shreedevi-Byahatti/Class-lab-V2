@@ -1265,6 +1265,12 @@ export const WorldConfig = z
     labelsNeeded: z.number().int().min(1).max(2).optional(),
     /** live: how many CONFIRMED live signals finish the step (default 1) */
     liveChecks: z.number().int().positive().max(6).optional(),
+    /** live: a pack of drawings made by somebody who is NOT the child, offered
+     *  beside the pad. Lessons 8-10 ask whether the exhibit works for OTHER
+     *  people, and a child cannot answer that with their own hand. The
+     *  curriculum's answer was a second person at the device; a live online
+     *  class does not have one. See packs.ts "doodle-visitor". */
+    visitorPack: z.string().min(1).max(48).optional(),
     /** generated scene art per world (placeholders otherwise) */
     art: z.record(z.string()).optional(),
     inkThreshold: z.number().positive().max(0.2).optional(),

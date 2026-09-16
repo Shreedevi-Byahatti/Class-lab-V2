@@ -126,7 +126,7 @@
         "first-mismatch",
         "guess-then-check"
       ],
-      "instructions": "Press ▶ GO. Your guest draws one circle and one triangle on your pad. You check each guess honestly and watch the world.",
+      "instructions": "Press ▶ GO. Take two drawings from the visitor's sheet. Check each guess honestly and watch your world.",
       "stageType": "world",
       "stageConfig": {
         "mode": "live",
@@ -143,21 +143,22 @@
           }
         ],
         "liveChecks": 2,
-        "k": 1
+        "k": 1,
+        "visitorPack": "doodle-visitor"
       },
-      "success": "Two guest drawings, two real guesses, two honest checks, two world responses.",
-      "intendedSolution": "GO; guest draws; Guess; Use or correct; watch; repeat.",
+      "success": "Two visitor drawings, two real guesses, two honest checks, two world responses.",
+      "intendedSolution": "GO; pick a visitor drawing; Guess; Use it or correct it; watch; repeat.",
       "teacherKey": {
         "teaches": "A guest's drawing is a fresh test; the maker checks and watches."
       },
-      "teacherNote": "Child to child over shared screen: the guest draws and the maker watches WITHOUT guiding their hand. The third child writes down what happened. Rotate all three. Be the guest yourself only if a child is alone. Tap “my guest” on the pad before they draw, so their tries are recorded as theirs and not yours.",
+      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
       "theory": {
         "title": "A fresh pair of hands",
         "body": "",
         "beats": [
           {
             "type": "demo",
-            "say": "Your guest draws one circle and one triangle. Let your learner try them. You check each guess. Then watch what your program does.",
+            "say": "The visitor's sheet holds drawings somebody else made. Let your learner try two of them. You check each guess. Then watch what your program does.",
             "explainer": {
               "term": "✏️ A guest draws",
               "text": "Two drawings from another hand. Record the guess and the judgment.",
@@ -167,8 +168,8 @@
         ]
       },
       "hints": [
-        "Name the behaviour you saw rather than rating the maker.",
-        "Look at the plan before deciding the response was wrong."
+        "The sheet is beside the pad. Tap a drawing to try it.",
+        "Say what the guess did, not whether the drawing was good."
       ]
     },
     {
@@ -378,7 +379,7 @@
     },
     {
       "id": "ask-a-guest-again",
-      "title": "Ask a guest again",
+      "title": "Try another visitor",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -387,7 +388,7 @@
         "first-mismatch",
         "guess-then-check"
       ],
-      "instructions": "Press ▶ GO. Your guest draws one more shape. Check the guess. Did the evidence support your decision?",
+      "instructions": "Press ▶ GO. Take one more drawing from the visitor's sheet. Check the guess. Did your change help?",
       "stageType": "world",
       "stageConfig": {
         "mode": "live",
@@ -404,21 +405,22 @@
           }
         ],
         "liveChecks": 1,
-        "k": 1
+        "k": 1,
+        "visitorPack": "doodle-visitor"
       },
-      "success": "One more guest trial after the change.",
-      "intendedSolution": "GO; guest draws; check; watch.",
+      "success": "One more visitor trial after the change.",
+      "intendedSolution": "GO; pick a visitor drawing; check; watch.",
       "teacherKey": {
         "teaches": "A change is checked with a new guest drawing, not by hoping."
       },
-      "teacherNote": "Label the new result separately from the old one. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone. Tap “my guest” on the pad before they draw.",
+      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
       "theory": {
-        "title": "Ask a guest again",
+        "title": "Try another visitor",
         "body": "",
         "beats": [
           {
             "type": "demo",
-            "say": "Your guest draws one more shape. Check the guess. Watch the world. Did the evidence support your decision?",
+            "say": "Take one more drawing from the visitor's sheet. Check the guess. Watch the world. Did your change help?",
             "explainer": {
               "term": "🔁 Retest with a fresh hand",
               "text": "One new guest drawing. Did your change hold?",
@@ -428,7 +430,7 @@
         ]
       },
       "hints": [
-        "What did they draw? What did the guess say?",
+        "What was drawn? What did the guess say?",
         "Did the world match your plan for that shape?"
       ]
     },

@@ -25,7 +25,8 @@ import type { MazeStageRef } from "./MazeStage";
 import type { WorldConfig } from "@/data/projects/schema";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
-import type { Stroke } from "@/lib/trainer/raster";
+import { rasterize, type Stroke } from "@/lib/trainer/raster";
+import { getPack } from "@/lib/trainer/packs";
 import { classify, type Verdict } from "@/lib/trainer/engine";
 import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
@@ -238,8 +239,19 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => { setGate((g) => reduceGate(g, { type: "listening", on: listening }).state); }, [listening]);
   useEffect(() => { setGate((g) => reduceGate(g, { type: "busy", on: busy }).state); }, [busy]);
-  const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
-  const blank = strokes.length === 0 || isBlank(pixels);
+  // A drawing on this bench can now come from two places: the child's hand, or
+  // the visitor's sheet — a pack of drawings made by somebody else. The gate,
+  // the guess and the ledger path below are identical for both; only the SOURCE
+  // differs, and `guestDrawing` already records that truthfully.
+  const [visitorCard, setVisitorCard] = useState<string | null>(null);
+  const visitorPixels = useMemo(() => {
+    if (!visitorCard || !config.visitorPack) return null;
+    const card = getPack(config.visitorPack)?.cards.find((c) => c.id === visitorCard);
+    return card ? rasterize(card.doodle) : null;
+  }, [visitorCard, config.visitorPack]);
+  const drawnPixels = useMemo(() => strokesToPixels(strokes), [strokes]);
+  const pixels = visitorPixels ?? drawnPixels;
+  const blank = visitorPixels ? false : (strokes.length === 0 || isBlank(drawnPixels));
 
   const guess = () => {
     if (!model || examples.length === 0) { setNote("Your picture learner is not taught yet."); return; }
@@ -266,7 +278,7 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
     if (r.emit) emit(r.emit);
     else if (r.blocked === "not-listening") setNote("Press ▶ GO first, so your code can hear the checked drawing.");
     else if (kind === "neither") setNote("No signal sent. Try one of the two supported drawings.");
-    setStrokes([]); setVerdict(null);
+    setStrokes([]); setVerdict(null); setVisitorCard(null);
   };
   const codecheck = (label: string) => {
     const r = reduceGate(gate, { type: "codecheck", label });
@@ -295,7 +307,22 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
                   ))}
                 </div>
               )}
-              <DrawPad strokes={strokes} onChange={setStrokes} onStrokeStart={() => { setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} label="Draw for the picture learner" size={150} testId="doodle-test-pad" />
+              {config.visitorPack && (
+                <div className="flex flex-col gap-1" style={{ marginBottom: 6 }}>
+                  <div style={{ fontWeight: 800, fontSize: 12.5, color: MUTED }}>🧑 The visitor's sheet — drawings somebody else made</div>
+                  <div className="flex flex-wrap gap-2">
+                    {(getPack(config.visitorPack)?.cards ?? []).map((card) => (
+                      <button key={card.id} type="button" data-testid={`visitor-${card.id}`}
+                        aria-label={`Use the visitor's drawing ${card.id}`}
+                        onClick={() => { setStrokes([]); setVerdict(null); setVisitorCard(card.id); setGuestDrawing(true); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }}
+                        style={{ padding: 2, borderRadius: 12, border: `3px solid ${visitorCard === card.id ? "#7c3aed" : "#e6dff5"}`, background: "#fff", cursor: "pointer" }}>
+                        <PixelThumb pixels={rasterize(card.doodle)} size={44} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <DrawPad strokes={strokes} onChange={(st) => { setStrokes(st); if (visitorCard) { setVisitorCard(null); setGuestDrawing(false); } }} onStrokeStart={() => { setVisitorCard(null); setGuestDrawing(false); setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} label="Draw for the picture learner" size={150} testId="doodle-test-pad" />
               <DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} />
             </div>
             <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 200 }}>
