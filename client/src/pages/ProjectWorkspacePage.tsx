@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,7 +13,6 @@ import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
 import { assembleDoc, type WebFile } from "@/lib/webPreview";
-import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
@@ -28,7 +27,6 @@ import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOver
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
-import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
 // NotesPanel intentionally un-mounted (P0.2): Notes was dropped from the bottom
@@ -91,10 +89,25 @@ import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
-import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+
+// The two Blockly hosts are their own chunks: every lesson used to download
+// Blockly (+ every custom block set) inside this page's chunk, including the
+// math lessons that never show a block. Module scope, so the components keep
+// their identity across renders.
+const AppLabPanel = lazy(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel })));
+const WebBlockLab = lazy(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab })));
+
+/** Fills the BlockLab tab slot while its chunk downloads (first open per session). */
+function BlockLabLoading() {
+  return (
+    <div className="flex-1 min-h-0 w-full h-full flex items-center justify-center text-sm" style={{ color: "var(--ctp-subtext0)" }}>
+      Loading BlockLab…
+    </div>
+  );
+}
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -2171,6 +2184,7 @@ export function ProjectWorkspacePage() {
   const appLabNode = isMathStage
     ? mathBoardNode
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <AppLabPanel
         projectId={projectId}
         authoring={lesson.authoring}
@@ -2212,6 +2226,7 @@ export function ProjectWorkspacePage() {
         externalTapRef={characterTapRef}
         onConsole={pushBlocklyConsole}
       />
+      </Suspense>
     ) : null;
 
   // runtime:"web" block steps host the block canvas as the BlockLab center TAB
@@ -2219,6 +2234,7 @@ export function ProjectWorkspacePage() {
   // step navigation all stay — the canvas replaces only the editor, not the shell.
   const webBlockLabNode =
     isBlocksStep && currentTaskDef ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <WebBlockLab
         teacherKeyAllowed={teacherKeyAllowed}
         teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
@@ -2236,6 +2252,7 @@ export function ProjectWorkspacePage() {
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}
       />
+      </Suspense>
     ) : null;
 
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.

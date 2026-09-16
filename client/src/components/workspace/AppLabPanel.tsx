@@ -6,6 +6,7 @@ import type { ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
+import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
 // always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
 // to be called once at module load so Blockly knows the string component
@@ -48,6 +49,12 @@ const TAP_TRAY_H = 112;
 
 // Wire English translations (+ kid-vocabulary overrides) into Blockly.
 installBlocklyLocale();
+// Let Blockly-free chunks (LevelCompleteSplash) force-close an open field
+// editor without importing blockly/core (see lib/blockly/chaff.ts).
+registerBlocklyChaffHider(() => {
+  Blockly.WidgetDiv.hide();
+  Blockly.DropDownDiv.hideWithoutAnimation();
+});
 
 /**
  * Built-in pet roster, the kid picks one as their character on first open
