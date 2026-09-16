@@ -75,8 +75,11 @@ never had `"world"` added to it.
 4. Child answers **"Yes, it is trained"** — what they just did and just read.
 5. ❌ Wrong. The entire explanation is **"👆 The answer is highlighted above 👆"**.
 
-*Fix:* ask before the demo, or re-stem to *"Before you pressed Teach, was it
-taught?"*. Add a `reveal`.
+**FIXED.** Re-stemmed to *"Before you pressed Teach, was the learner taught?"*,
+options rewritten to name what each claims, and given the `reveal` it never had.
+A wrong answer now reads: *"Saving a card and teaching the learner are two
+different actions. The cards sat in the trays doing nothing until you pressed
+Teach."* Verified in the browser.
 
 ### P0.3 The locked step button names a blocker that does not exist
 **Found by playing.** On Lesson 1's prediction demo, Lesson 3's evidence card and
@@ -84,7 +87,9 @@ Lesson 4's probe step, the disabled continue button reads **"🔒 Finish the
 drawing first"** when there is no drawing to make. In Lesson 4 the real blocker
 was *"you have run 1 of 2 tests"*.
 
-*Fix:* derive the lock message from the actual unmet gate.
+**FIXED.** The message is derived from the stage MODE rather than one string per
+stageType. All 21 doodle/world stage tasks are covered, so nothing falls through
+to the generic wording.
 
 ---
 
@@ -149,9 +154,13 @@ Confirmed on screen while playing:
 | **"limit"** (L9's exit check asks the child to name one) | Lesson 6 | never |
 | **"supported"**, **"version"**, **"audit"** | L4–L6 | never |
 
-*Fix:* one line in Lesson 2 naming the third button and the closest-memory card;
-child-language definitions for the five terms at first use. This is the cheapest
-high-value change in the plan.
+**PARTLY FIXED.** Lesson 2 now names the **closest-memory card** (at k=1 that card
+IS the reason for the answer, and it was unnamed in all ten lessons and all three
+decks) and all **three judgment buttons**, each with a diagram. Lesson 6 still
+owns the outside-group case, which is genuinely new there.
+
+Still open: child-language definitions for *"checked signal"*, *"limit"*,
+*"supported"*, *"version"* and *"audit"* at first use.
 
 ---
 
@@ -189,6 +198,15 @@ done it.
 ---
 
 ## P5 — smaller, confirmed while playing
+
+**FIXED in this pass:** the five controls named "Next" (each now has a distinct
+accessible name); Lesson 6's instruction asking for three drawings at once when
+the board asks for one; Lesson 9's exhibit count, which read as the child's whole
+record but counts one model version; and a Lesson 5 gate bug found by playing —
+the audit step's gate counted the raw ledger including retests while its own
+counter counted the folded model excluding them, so the step could pass while the
+screen still said "0 of 2".
+
 
 - **Five different controls named "Next"** are on screen at once. This is also
   why my first automated walker kept clicking the wrong one.
