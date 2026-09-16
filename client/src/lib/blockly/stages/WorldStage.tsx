@@ -168,7 +168,14 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
     <div className="w-full h-full flex flex-col" style={{ minHeight: 0 }} data-world={world.world ?? ""} data-anim={world.playing ?? ""} data-listening={listening ? "1" : "0"} data-busy={busy ? "1" : "0"}>
       <style>{KEYFRAMES}</style>
       {/* ── scene ── */}
-      <div style={{ position: "relative", flex: "0 0 46%", minHeight: 180, background: scene ? `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[1]})` : "linear-gradient(180deg, #ede9fe, #ddd6fe)", overflow: "hidden" }}>
+      {/* The scene reserved 46% of the rail even with NOTHING in it, and filled
+          that space by repeating the instruction: the step already says "Press
+          ▶ GO", the empty state said "Press ▶ GO, then a checked drawing opens
+          one", and an absolutely-positioned pill said "▶ GO first" on top of it.
+          Three sentences, one message, and the drawing pad pushed below the fold.
+          With no world open this is now a slim bar carrying the live status and
+          nothing else; it grows into the full scene the moment one opens. */}
+      <div style={{ position: "relative", flex: scene ? "0 0 46%" : "0 0 auto", minHeight: scene ? 180 : 0, background: scene ? `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[1]})` : "linear-gradient(180deg, #ede9fe, #ddd6fe)", overflow: "hidden" }}>
         {config.art && scene && config.art[scene.id] && <img src={config.art[scene.id]} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />}
         {scene ? (
           <>
@@ -178,15 +185,17 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
             <div style={{ position: "absolute", left: 10, top: 8 }}><Pill tone="#1e1b4b" bg="rgba(255,255,255,.85)">{scene.emoji} {scene.label}</Pill></div>
           </>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-1" style={{ color: "#4c1d95", fontWeight: 900 }}>
-            <div style={{ fontSize: 44 }}>🌍</div><div>No world is open yet</div>
-            <div style={{ fontWeight: 700, color: MUTED, fontSize: 13 }}>Press ▶ GO, then a checked drawing opens one.</div>
+          <div className="w-full flex items-center justify-center" style={{ gap: 8, padding: "10px 12px", color: "#4c1d95", fontWeight: 800, fontSize: 13 }}>
+            <span aria-hidden style={{ fontSize: 18 }}>🌍</span>
+            <span>{listening ? "Listening. Draw, and check the guess." : running ? "Starting…" : "No world open yet."}</span>
           </div>
         )}
         {world.note && <div role="status" style={{ position: "absolute", right: 10, top: 8 }}><Pill tone="#9a3412" bg="rgba(255,237,213,.95)">{world.note}</Pill></div>}
-        <div style={{ position: "absolute", right: 10, bottom: 8 }}>
-          <Pill tone={listening ? "#065f46" : "#6b7280"} bg={listening ? "rgba(209,250,229,.95)" : "rgba(243,244,246,.95)"}>{listening ? "👂 listening for a checked drawing" : running ? "…" : "▶ GO first, so your code can hear"}</Pill>
-        </div>
+        {scene && (
+          <div style={{ position: "absolute", right: 10, bottom: 8 }}>
+            <Pill tone={listening ? "#065f46" : "#6b7280"} bg={listening ? "rgba(209,250,229,.95)" : "rgba(243,244,246,.95)"}>{listening ? "👂 listening" : running ? "…" : "▶ GO first"}</Pill>
+          </div>
+        )}
       </div>
       {/* ── bench ── */}
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: 10, background: "#f7f3ff" }}>
@@ -291,7 +300,7 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
             <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 200 }}>
               {!verdict ? (
                 <>
-                  <div style={{ fontWeight: 800, fontSize: 13.5, color: MUTED }}>{model ? `Supported: ${a.emoji} ${a.label} · ${b.emoji} ${b.label}. Other pictures may get a wrong guess.` : "Teach your picture learner first (Lesson 2)."}</div>
+                  <div style={{ fontWeight: 800, fontSize: 13.5, color: MUTED }}>{model ? `Your two shapes: ${a.emoji} ${a.label} · ${b.emoji} ${b.label}. Draw something else and the guess may be wrong.` : "Teach your picture learner first (Lesson 2)."}</div>
                   <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank || !model ? OFF : {}) }} disabled={blank || !model} onClick={guess}>🔍 Guess</button>
                 </>
               ) : (

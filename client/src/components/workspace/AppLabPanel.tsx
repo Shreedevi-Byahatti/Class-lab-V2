@@ -115,6 +115,52 @@ function ensureHat(ws: Blockly.WorkspaceSvg, hatType = "event_when_flag_clicked"
     /* a missing block def shouldn't ever crash the editor */
   }
 }
+/** Where the top block should sit, in workspace-viewport pixels from the
+ *  viewport's top. 24 when the block clears the floating toolbar cluster,
+ *  otherwise just below it — a block wide enough to reach the cluster's
+ *  x-range renders underneath the buttons and is unreadable. Measures the live
+ *  DOM: which buttons a step shows changes with the lesson (tap mode hides the
+ *  run cluster; a step with no teacher key drops the 🗝️). */
+function topOffset(ws: Blockly.WorkspaceSvg, top: Blockly.BlockSvg): number {
+  const CLEAR = 24;
+  try {
+    const host = ws.getInjectionDiv() as HTMLElement | null;
+    if (!host) return CLEAR;
+    const canvas = host.getBoundingClientRect();
+    // The workspace viewport starts AFTER the category rail + open flyout.
+    const metrics = ws.getMetrics();
+    const viewLeftPx = canvas.left + metrics.absoluteLeft;
+    let barLeft = Infinity;
+    let barBottom = 0;
+    for (const bar of Array.from(document.querySelectorAll<HTMLElement>("[data-applab-toolbar]"))) {
+      if (!bar.offsetParent) continue; // hidden (tap mode)
+      const r = bar.getBoundingClientRect();
+      if (r.width < 1) continue;
+      barLeft = Math.min(barLeft, r.left - viewLeftPx);
+      barBottom = Math.max(barBottom, r.bottom - canvas.top - metrics.absoluteTop);
+    }
+    if (!Number.isFinite(barLeft) || barBottom <= 0) return CLEAR;
+    const blockRight = CLEAR + top.getHeightWidth().width * ws.scale;
+    return blockRight <= barLeft - 8 ? CLEAR : Math.round(barBottom) + 12;
+  } catch {
+    return CLEAR;
+  }
+}
+
+/** Scroll the view so the step's first block opens in the same readable spot
+ *  every time: ~24px from the canvas's left edge, and clear of the floating
+ *  toolbar cluster. VIEW-ONLY — the kid's own block layout is never touched. */
+function placeTopBlock(ws: Blockly.WorkspaceSvg) {
+  try {
+    const top = ws.getTopBlocks(true)[0] as Blockly.BlockSvg | undefined;
+    if (!top) { ws.scrollCenter(); return; }
+    const rel = top.getRelativeToSurfaceXY();
+    ws.scroll(24 - rel.x * ws.scale, topOffset(ws, top) - rel.y * ws.scale);
+  } catch (e) {
+    console.warn("[applab] view reset failed:", e);
+  }
+}
+
 /** Mastery star for a winning run. 3★ = within `maxBlocks` AND contains every
  *  `requireBlockType` (the loop / fewest-blocks path); 2★ = a brute-force win.
  *  No forcing declared on stageConfig ⇒ 3★. Counts the child's MEANINGFUL
@@ -583,7 +629,7 @@ export function AppLabPanel({
       const flyout = ws.getFlyout();
       const flyoutWs = (flyout as { getWorkspace?: () => Blockly.WorkspaceSvg } | null)?.getWorkspace?.();
       if (flyoutWs) flyoutWs.setScale(0.85);
-    } catch (e) {
+      } catch (e) {
       console.warn("[AppLab] per-task updateToolbox failed:", e);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -757,6 +803,7 @@ export function AppLabPanel({
       // never leave the canvas blank after a Reset — with the palette's own
       // driver hat on whistle-only steps (C4).
       ensureHat(ws, hatFor(toolboxName));
+      requestAnimationFrame(() => placeTopBlock(ws));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, stageType, starterBlocks, toolboxName]);
@@ -854,21 +901,7 @@ export function AppLabPanel({
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws) return;
-    const reset = () => {
-      try {
-        const top = ws.getTopBlocks(true)[0];
-        if (top) {
-          const rel = top.getRelativeToSurfaceXY();
-          // Place the top block ~24px from the workspace's top-left ,
-          // scroll only, blocks stay exactly where the kid put them.
-          ws.scroll(24 - rel.x * ws.scale, 24 - rel.y * ws.scale);
-        } else {
-          ws.scrollCenter();
-        }
-      } catch (e) {
-        console.warn("[applab] view reset failed:", e);
-      }
-    };
+    const reset = () => placeTopBlock(ws);
     // Let Blockly finish loading/laying out the task's blocks first.
     const t = window.setTimeout(reset, 60);
     return () => window.clearTimeout(t);
@@ -924,6 +957,12 @@ export function AppLabPanel({
           ws.clear();
           if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
           ensureHat(ws, hatFor(toolboxName));
+          // Blockly has to paint the block before we can measure its width,
+          // and the panel may have just mounted (a tab switch remounts it, and
+          // the step-change view reset below has already run against a null
+          // workspace by then — that is how the wide Teach-the-Machine hat kept
+          // opening underneath the toolbar).
+          requestAnimationFrame(() => placeTopBlock(ws));
         } catch (e) {
           console.warn("[applab] per-task load failed:", e);
         }
@@ -1016,7 +1055,7 @@ export function AppLabPanel({
            *  hidden on TAP lessons (the tray owns the run control), and the key
            *  is not a run control — hiding it there left Robo Junior's six keys
            *  unreachable for a teacher. */}
-          <div className="absolute top-3 right-3 z-30 flex items-center pointer-events-none">
+          <div data-applab-toolbar className="absolute top-3 right-3 z-30 flex items-center pointer-events-none">
             {/* TEACHER KEY (🗝️, facilitators only — never /play students):
                 the step's solution as blocks/code + the one-line idea. Steps
                 whose solution was never authored (robo-big-day-out, planner)
@@ -1075,6 +1114,7 @@ export function AppLabPanel({
             /* TAP lessons run from the tray's single green GO button, so the
              *  floating Play/Reset/Share cluster is hidden to avoid a second,
              *  differently-named run control (two run buttons confused kids). */
+            data-applab-toolbar
             className={`absolute top-3 z-20 flex items-center gap-3 pointer-events-none${tapMode ? " hidden" : ""}`}
             style={{ right: teacherKeyAllowed && (teacherSolutionBlocks || teacherSolution || teacherNote) ? 60 : 12 }}
           >

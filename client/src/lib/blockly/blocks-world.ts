@@ -34,9 +34,14 @@ const classOptions = (): [string, string][] => doodleClasses.map((c) => [`${c.em
 
 Blockly.Blocks["doodle_when_checked"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput()
-      .appendField("✅ when a checked drawing is")
-      .appendField(new Blockly.FieldDropdown(classOptions), "LABEL");
+    // Two ROWS, not one. On one row this hat renders 388px wide, and the
+    // BlockLab column a Teach-the-Machine step leaves (the right rail holds the
+    // bench) gives the workspace ~373px — the child's own first block could not
+    // fit on screen at any scroll position, and the floating Play/Reset cluster
+    // covered its dropdown. Stacked, it is ~230px and reads as two lines.
+    this.appendDummyInput().appendField("✅ when a checked drawing is");
+    this.appendDummyInput().appendField(new Blockly.FieldDropdown(classOptions), "LABEL");
+    this.setInputsInline(false);
     this.appendStatementInput("DO");
     this.setColour(COLOR_EVENT);
     this.setTooltip("These blocks run when a PERSON has checked the drawing and said it is this group.");
