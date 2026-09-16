@@ -1024,10 +1024,13 @@ function TraceStrip() {
         </g>
       ))}
       {[0, 1, 2].map((i) => <Arrow key={i} x={128 + i * 118} y={73} delay={0.24 + i * 0.08} len={16} />)}
+      {/* ONE pointer, at the seam between "drew" and "guess" — that is where
+          the first difference is. Two ticks (one under "drew", one dashed at
+          the seam) read as two separate claims and the label sat across the
+          dashed one. */}
       <g style={fx("ld-pop", 0.56)}>
-        <path d="M 72 108 L 72 124" stroke={COVER_RED} strokeWidth={2.4} />
-        <text x={138} y={140} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>first difference is HERE</text>
-        <path d="M 138 108 L 138 126" stroke={COVER_RED} strokeWidth={2.4} strokeDasharray="4 3" />
+        <path d="M 131 106 L 131 122" stroke={COVER_RED} strokeWidth={2.4} />
+        <text x={131} y={138} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>first difference is HERE</text>
       </g>
       <g style={fx("ld-rise", 0.7)}><Caption cx={330} y={140} text="the blocks did what the check told them" /></g>
     </D>

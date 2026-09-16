@@ -193,7 +193,7 @@
     },
     {
       "id": "look-before-teaching",
-      "title": "Look before teaching",
+      "title": "Saved is not taught",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -211,7 +211,7 @@
       },
       "teacherNote": "Distinguish saving a drawing from teaching the tool. The model is not trained yet.",
       "theory": {
-        "title": "Look before teaching",
+        "title": "Saved is not taught",
         "body": "",
         "beats": [
           {
