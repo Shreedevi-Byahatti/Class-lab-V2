@@ -281,7 +281,7 @@ function GatePractice({ onDone }: Props) {
   if (!c) return null;
   return (
     <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap"><span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 999, fontWeight: 800, fontSize: 11.5, color: "#9a3412", background: "#ffedd5" }}>Interaction practice, not an AI guess</span><span style={{ fontWeight: 800, color: MUTED }}>Case {i + 1} of {GATE_CASES.length}</span></div>
+      <div className="flex items-center gap-2 flex-wrap"><span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 999, fontWeight: 800, fontSize: 11.5, color: "#9a3412", background: "#ffedd5" }}>Practice case · not an AI guess</span><span style={{ fontWeight: 800, color: MUTED }}>Case {i + 1} of {GATE_CASES.length}</span></div>
       <div style={{ ...CARD, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
         <Thumb doodle={c.doodle} size={96} ring="#c4b5fd" />
         <div className="flex flex-col gap-1">
@@ -299,8 +299,17 @@ function GatePractice({ onDone }: Props) {
           )}
         </div>
       </div>
-      <div style={{ ...CARD, fontWeight: 900, color: signal?.startsWith("✅") ? "#065f46" : INK }} data-testid="doodle-signal">{signal ?? "Checked-signal indicator: off"}</div>
-      {note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{note}</div> : <div style={{ fontWeight: 700, color: MUTED }}>{c.line}</div>}
+      {/* `c.line` IS the answer ("The guess fits. Use it."). It used to print
+       *  under the three buttons before the child had chosen anything, so the
+       *  step read the drawing for them and the choice was a formality. It is
+       *  the REASON now, shown once they have chosen correctly; a wrong tap
+       *  still gets `note`, which nudges without naming the choice.
+       *  It sits ABOVE the signal card so the thing the child has to act on is
+       *  the thing that fits on the screen. */}
+      {note ? <div role="status" style={{ fontWeight: 800, fontSize: 15, color: "#9a3412" }}>{note}</div>
+        : signal ? <div style={{ fontWeight: 800, fontSize: 15, color: "#065f46" }}>{c.line}</div>
+        : <div style={{ fontWeight: 800, fontSize: 15, color: MUTED }}>Does the guess match the drawing?</div>}
+      <div style={{ ...CARD, fontWeight: 900, color: signal?.startsWith("✅") ? "#065f46" : INK }} data-testid="doodle-signal">{signal ?? "🔇 No signal has been sent yet."}</div>
     </div>
   );
 }

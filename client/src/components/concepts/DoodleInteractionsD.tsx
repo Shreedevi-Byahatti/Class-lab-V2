@@ -170,7 +170,7 @@ function ExpoRepair({ onDone, projectId }: Props) {
   const rowStyle = (on: boolean, color: string): CSSProperties => ({ ...BIG, textAlign: "left", background: color, boxShadow: on ? "0 0 0 3px #fde68a" : "0 3px 0 rgba(0,0,0,.25)", cursor: "pointer" });
   return (
     <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap"><span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 999, fontWeight: 800, fontSize: 11.5, color: "#9a3412", background: "#ffedd5" }}>Expo code challenge · a diagnostic COPY</span><span style={{ fontWeight: 800, color: MUTED }}>Your plan says ⭕ → {WORLDS[plan.a.world].label}. Run the A check. Find the first block that does not match. Fix only that.</span></div>
+      <div className="flex items-center gap-2 flex-wrap"><span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 999, fontWeight: 800, fontSize: 11.5, color: "#9a3412", background: "#ffedd5" }}>Expo code challenge · a diagnostic COPY</span><span style={{ fontWeight: 800, color: MUTED }}>Your plan says ⭕ → 🌍 {WORLDS[plan.a.world].label} → 🎬 {ACTIONS[plan.a.action].label}. Run the A check. Find the first block that does not match. Fix only that.</span></div>
       <div className="flex gap-3 flex-wrap">
         <div style={{ ...CARD, flex: 1, minWidth: 220 }}>
           <div style={{ fontWeight: 900, color: INK, marginBottom: 6 }}>Copy of stack A</div>
@@ -188,8 +188,12 @@ function ExpoRepair({ onDone, projectId }: Props) {
         </div>
         <div style={{ ...CARD, flex: 1, minWidth: 220 }}>
           <div style={{ fontWeight: 900, color: INK, marginBottom: 6 }}>🧪 Code check traces</div>
-          <div style={{ fontWeight: 800, color: fixed ? "#065f46" : "#9a3412" }}>{traceA} {fixed ? "✔ matches the plan" : "✗ the plan says " + WORLDS[plan.a.world].label}</div>
-          <div style={{ fontWeight: 800, color: "#065f46", marginTop: 4 }}>{traceB} ✔</div>
+          {/* The trace reports what RAN. It used to also print "✗ the plan says
+           *  Ocean" beside it, which is the comparison the step exists to make
+           *  — and the answer. A ✔ on B with nothing on A gave it away just as
+           *  well, so neither row carries a verdict until the repair lands. */}
+          <div style={{ fontWeight: 800, color: fixed ? "#065f46" : INK }}>{traceA} {fixed ? "✔ matches the plan" : ""}</div>
+          <div style={{ fontWeight: 800, color: INK, marginTop: 4 }}>{traceB}</div>
         </div>
       </div>
       {fixed ? <button type="button" style={{ ...GREEN, alignSelf: "flex-start" }} onClick={onDone}>✅ Repaired. Retraining was not the fix, the blocks were.</button>

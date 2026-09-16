@@ -105,6 +105,29 @@ for (const id of lessons) {
     const cut = await clipped();
     if (cut.length) { clips += cut.length; console.log(`  ✂ ${n} ${task.id}: text cut off — ${cut.join(" | ")}`); }
 
+    // Beats that declare an `interaction` are hands-on work inside the panel —
+    // 22 of them across the module, and no sweep had ever photographed one.
+    // (The first one looked at was giving the answer away before the child
+    // chose.) Walk to each and save it.
+    const beats = task.theory?.beats ?? [];
+    for (let bi = 0; bi < beats.length; bi++) {
+      if (!beats[bi].interaction) continue;
+      await page.evaluate((t) => window.__selectTask(t), task.id);
+      await page.waitForTimeout(700);
+      for (let k = 0; k < bi; k++) {
+        const n = page.locator('[data-beat-panel] button:has-text("Next"), [data-beat-panel] button:has-text("Continue")').first();
+        if (await n.count()) { await n.click().catch(() => {}); await page.waitForTimeout(550); }
+      }
+      await page.waitForTimeout(600);
+      await dismissStory();
+      await page.screenshot({ path: `${OUT}/${id}-${n}-${task.id}-int${bi}-${beats[bi].interaction}.png` });
+      shots++;
+      const c2 = await clipped();
+      if (c2.length) { clips += c2.length; console.log(`  ✂ ${n} ${task.id} int${bi}: ${c2.join(" | ")}`); }
+    }
+
+    await page.evaluate((t) => window.__selectTask(t), task.id);
+    await page.waitForTimeout(700);
     const cta = page.locator('button:has-text("Let\'s try"), button:has-text("Try it"), button:has-text("Start")').first();
     if (await cta.count()) {
       await cta.click().catch(() => {});
