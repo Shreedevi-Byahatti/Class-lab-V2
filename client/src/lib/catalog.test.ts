@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   getCourses, getCurricula, getCurriculum, getModules, getLesson,
-  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible,
+  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly,
 } from "./catalog.ts";
 
 test("courses = the 2 subjects (coding, math)", () => {
@@ -76,4 +76,24 @@ test("content-safety: comic-origin retired (draft) → NOT student-visible; hero
   assert.equal(isStudentVisible("hero-comic-studio"), true);
   assert.equal(getLesson("world-cup-penalties")?.status, "published");
   assert.equal(isStudentVisible("world-cup-penalties"), true);
+});
+
+test("paid content is published AND paid-only: a demo student cannot reach the paid modules", () => {
+  // The doodle and blip lessons were status:"teacher-preview", which kept them
+  // from every student including the paid ones they were written for. They are
+  // published now, so the gate that keeps them out of demo hands is membership,
+  // not status — and that gate used to be `projectId.startsWith("tiny-")`,
+  // which knew about exactly one paid module.
+  for (const id of ["doodle-l1-two-jobs", "doodle-l10-expo", "blip-l1-hatch", "blip-l5-break-it"]) {
+    assert.equal(getLesson(id)?.status, "published", `${id} should be published`);
+    assert.equal(isStudentVisible(id), true, `${id} should be student-visible`);
+    assert.equal(isPaidOnly(id), true, `${id} should be reachable by paid students only`);
+  }
+  // tiny-l1-signal also sits in a DEMO curriculum, so it is not paid-only and
+  // keeps the prefix treatment it ships with. tiny-l9-synthesis is paid-only.
+  assert.equal(isPaidOnly("tiny-l1-signal"), false);
+  assert.equal(isPaidOnly("tiny-l9-synthesis"), true);
+  // A demo lesson is never paid-only.
+  assert.equal(isPaidOnly("robo-big-day-out"), false);
+  assert.equal(isPaidOnly("world-cup-penalties"), false);
 });

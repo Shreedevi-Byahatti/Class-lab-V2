@@ -102,3 +102,19 @@ export const getConcept = (conceptId: string): ConceptRef | undefined => snapsho
 //    client-side (ProjectWorkspacePage gate) and server-side (play.routes backstop).
 export const isStudentVisible = (projectId: string): boolean =>
   getLesson(projectId)?.status === "published";
+
+/** A lesson that lives ONLY in paid curricula. Published, so a paid student
+ *  reaches it through their own grade band on the landing page and through a
+ *  teacher-unlocked room — and a DEMO student never reaches it, by grid or by
+ *  deep link.
+ *
+ *  This replaces a hardcoded `projectId.startsWith("tiny-")` test in the
+ *  workspace gate, which is the same class of one-project hardcoding CLAUDE.md
+ *  §6 asks to unwind: every paid module added after Tiny (the doodle lessons,
+ *  the blip lessons) was invisible to it. A lesson that ALSO sits in a demo
+ *  curriculum (tiny-l1-signal does) is deliberately not paid-only here; the
+ *  prefix clause still covers that case, so no shipped lesson changes hands. */
+export const isPaidOnly = (projectId: string): boolean => {
+  const m = getLesson(projectId)?.memberships;
+  return !!m && m.length > 0 && m.every((x) => x.audience === "paid");
+};

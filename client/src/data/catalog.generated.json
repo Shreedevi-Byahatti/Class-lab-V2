@@ -1079,7 +1079,7 @@
       "thumbnail": "/tiny/blip/crate-found.webp",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "ai-vs-rule-based",
@@ -1107,7 +1107,7 @@
       "thumbnail": "/tiny/blip/cards-table.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "debugging",
@@ -1134,7 +1134,7 @@
       "thumbnail": "/tiny/blip/blip-first-light.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "accuracy-testing",
@@ -1161,7 +1161,7 @@
       "thumbnail": "/tiny/blip/eye-lit.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 12,
       "concepts": [
         "accuracy-testing",
@@ -1188,7 +1188,7 @@
       "thumbnail": "/tiny/blip/blip-asleep.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 11,
       "concepts": [
         "debugging",
@@ -1244,7 +1244,7 @@
       "thumbnail": "/tiny/doodle/l1-4.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 9,
       "concepts": [
         "guess-then-check",
@@ -1271,7 +1271,7 @@
       "thumbnail": "/tiny/doodle/l2-5.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
@@ -1298,7 +1298,7 @@
       "thumbnail": "/tiny/doodle/l3-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 8,
       "concepts": [
         "behaviour-not-person",
@@ -1326,7 +1326,7 @@
       "thumbnail": "/tiny/doodle/l4-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 8,
       "concepts": [
         "honest-record",
@@ -1355,7 +1355,7 @@
       "thumbnail": "/tiny/doodle/l5-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 8,
       "concepts": [
         "label-is-a-choice",
@@ -1381,7 +1381,7 @@
       "thumbnail": "/tiny/doodle/l6-3.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
@@ -1408,7 +1408,7 @@
       "thumbnail": "/tiny/doodle/l7-5.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 9,
       "concepts": [
         "checked-event",
@@ -1435,7 +1435,7 @@
       "thumbnail": "/tiny/doodle/l8-1.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 9,
       "concepts": [
         "behaviour-not-person",
@@ -1464,7 +1464,7 @@
       "thumbnail": "/tiny/doodle/l9-3.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 8,
       "concepts": [
         "approved-before-shared",
@@ -1493,7 +1493,7 @@
       "thumbnail": "/tiny/doodle/l10-1.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 11,
       "concepts": [
         "approved-before-shared",
