@@ -1018,7 +1018,7 @@ export function SproutSidebar({
           // lesson that has nothing to do with Robo, and silent, because the
           // stage list above is hand-maintained (CLAUDE.md §7). The lesson map
           // is the honest answer, and DEV says so out loud.
-          if (import.meta.env.DEV) console.warn(`[SproutSidebar] no rail for stageType "${activeStageType}" — showing the step list`);
+          if (import.meta.env.DEV) console.warn(`[SproutSidebar] no rail for stageType "${activeStageType}", showing the step list`);
           return (
             <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
               {tocItems()}
