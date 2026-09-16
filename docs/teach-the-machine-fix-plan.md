@@ -108,7 +108,7 @@ Teacher notes still say "teacher"; those are addressed to the teacher.
 One grammar bug fell out of the same sweep: *"These drawings show it our two
 groups"* in Lesson 1.
 
-## P1 — the module cannot tell whether a child learned anything
+## P1 — the assessment — REBUILT
 
 ### P1.1 The assessment instrument is not one
 44 of 45 questions are two-option, and a wrong tap immediately reveals the answer
@@ -116,16 +116,15 @@ and unlocks the next question. A random tapper passes a three-question exit chec
 **one time in eight**. All 45 sit at `recognize` level; none ask the child to
 apply or reason, while the module's stated skills are all doing-skills.
 
-*Fix:* three or four options on every checkpoint item; one `apply` item per exit
-check using the `figure`/`blocks` support the schema already has and no doodle
-question uses.
+**DONE.** Every one of the 45 questions now offers 3 options, so the retry path
+exists; 14 are `apply` level where there were none.
 
 ### P1.2 No exit question explains itself
 **0 of 30** checkpoint items carry a `reveal`. The schema's own comment calls the
 fallback *"a POINTER, not a reason, at the one moment the child has proved they
 need the reason."* I saw exactly that in Lesson 2.
 
-*Fix:* author `reveal` on all 30.
+**DONE.** All 45 questions carry a written reason, including all 30 exit items.
 
 ### P1.3 Five concepts are never assessed, six items are mis-tagged
 `predict-then-run`, `human-approval-gate`, `approved-before-shared`,
@@ -133,12 +132,10 @@ need the reason."* I saw exactly that in Lesson 2.
 existing items do test them but are attributed to other concepts, so mastery
 reporting credits the wrong thing.
 
-*Fix:* retag the six (one line each), then spend the four dead exit slots
-(absurd distractors in L3, L5; a stem that contains its own key in L4; a
-self-contradicting distractor in L9) on the unassessed concepts.
+**DONE.** 18 of 18 concepts are assessed. The four dead slots paid for it.
 
 ### P1.4 Six questions are answered verbatim by the slide before them
-*Fix:* change the scenario, not the wording.
+**DONE.** Seven questions got a new scenario, not new wording.
 
 ---
 
@@ -173,7 +170,7 @@ SHAPES in Lesson 2 and a human-confirmed guess from Lesson 6. Lesson 2 now says
 
 ---
 
-## P3 — pacing and the live classroom
+## P3 — pacing and the live classroom — MOSTLY DONE
 
 - **Six of ten lessons** fall below the 45–60% hands-on bar. **Lesson 1 is at 20%
   and has no `practice` step at all** — its one board task is a teacher-seeded
@@ -244,3 +241,34 @@ Already fixed and verified by playing: the Lesson 10 brief now records the plan
 the child chooses (the repair step read back my new plan, not Lesson 7's stale
 one); the fabricated-plan fallback is gone; the code check now compares the
 traced mapping against the plan; Lesson 9 passes `eval-lesson` again.
+
+
+---
+
+## Where it stands (2026-09-16, after the fix passes)
+
+**Done:** the art and its delivery · 95 coded diagrams with a layout gate ·
+teacher keys 10/10 and the gate that was blind to them · 5 missing concepts ·
+the difficulty curve · the capstone plan bugs · the stage-in-rail integration ·
+classroom narration in the copy · the Lesson 2 contradiction · the lock message ·
+the five controls called "Next" · the vocabulary (6 terms defined, 2 adult words
+removed) · **the assessment rebuild** · Lesson 1's first hands-on step ·
+Lesson 9's board time and peak · the story deck that looped for ever · guest
+attribution · child-to-child guest rotations · hints on the long open steps.
+
+**Five gates now guard it:** `check:diagrams`, `check:doodleart`,
+`check:doodlevocab`, `check:doodleassess`, and the teacher-key and tile checks,
+all inside `validate:lessons`.
+
+**Still open, and why:**
+
+1. **Six lessons sit below the 45% hands-on bar** (L1 36%, L3 38%, L5 27%,
+   L6 33%, L9 33%, L10 40%). Each remaining gap is a deliberate shape rather
+   than an oversight: L5 runs learn → practise on a spare → rule → audit your
+   own, which is the right order and costs teach minutes; L10 is a presentation
+   lesson. Moving these further means changing what the lessons ARE.
+2. **The capstone still skips the first half of the module.** Lesson 10 never
+   asks the child to teach the machine. Fixing it means replacing one of its two
+   block-editing steps with a short teach-and-retest. That changes what the
+   capstone is, so it is Suneet's call.
+3. **Lessons 1 and 2 have no `hard` step.** Deliberate: they are first contact.
