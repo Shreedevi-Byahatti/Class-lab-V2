@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,7 +13,6 @@ import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
 import { assembleDoc, type WebFile } from "@/lib/webPreview";
-import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
@@ -28,7 +27,6 @@ import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOver
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
-import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
 // NotesPanel intentionally un-mounted (P0.2): Notes was dropped from the bottom
@@ -85,16 +83,31 @@ function blipCardsForBench(
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
-import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isStudentVisible } from "@/lib/catalog";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+
+// The two Blockly hosts are their own chunks: every lesson used to download
+// Blockly (+ every custom block set) inside this page's chunk, including the
+// math lessons that never show a block. Module scope, so the components keep
+// their identity across renders.
+const AppLabPanel = lazy(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel })));
+const WebBlockLab = lazy(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab })));
+
+/** Fills the BlockLab tab slot while its chunk downloads (first open per session). */
+function BlockLabLoading() {
+  return (
+    <div className="flex-1 min-h-0 w-full h-full flex items-center justify-center text-sm" style={{ color: "var(--ctp-subtext0)" }}>
+      Loading BlockLab…
+    </div>
+  );
+}
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -419,16 +432,33 @@ export function ProjectWorkspacePage() {
     })();
   }, [projectId, ensureProject, loadProject, loadBlipCarry, putAssets, setCurrentTask, startTimer]);
 
-  // Warm Pyodide on workspace entry. Moved off the global App mount so
-  // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only
-  // ProjectWorkspacePage runs Python (runPython below), and getPyodide() is a
-  // window singleton so re-mounts are no-ops. This is the earliest point a
-  // Python lesson could need it, so there's no cold-start regression.
+  // Warm Pyodide on workspace entry, but ONLY when this lesson can actually run
+  // Python: a python-runtime lesson with a python code tab (same rule as the
+  // tab list below: starterCode or a saved buffer, language python/default), or
+  // a project that already holds a free `code:` file. Math and Blockly lessons
+  // (pizza, tiny, robo, ...) never run Python, and the multi-MB CDN wasm was
+  // competing with their lesson art on classroom networks. run() and
+  // gradeSolution() call getPyodide() themselves, so a lesson that needs Python
+  // later still works: it just pays the download on its first Run (with a
+  // console note, see run()). getPyodide() is a window singleton, so re-mounts
+  // and repeat warms are no-ops.
+  const lessonCanRunPython = useMemo(() => {
+    if (!lesson || lesson.runtime === "web") return false;
+    const buffers = project?.codeBuffers ?? {};
+    const hasPythonTask = lesson.tasks.some(
+      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
+    );
+    // Same suffix rule as the free-file tabs below: .html and .js files are not
+    // Python, so creating one must not pull the runtime.
+    const hasFreeFile = Object.keys(buffers).some((id) => id.startsWith("code:") && !id.endsWith(".html") && !id.endsWith(".js"));
+    return hasPythonTask || hasFreeFile;
+  }, [lesson, project?.codeBuffers]);
   useEffect(() => {
+    if (!lessonCanRunPython) return;
     getPyodide()
       .then(() => setPyodideReady(true))
       .catch((e) => console.warn("[pyodide] warm-up failed:", e));
-  }, [setPyodideReady]);
+  }, [lessonCanRunPython, setPyodideReady]);
 
   // All code files that EXIST in this project (used by FilesPanel for the
   // explorer list). Includes lesson tasks with starterCode + any "free"
@@ -748,6 +778,14 @@ export function ProjectWorkspacePage() {
           },
         ]);
         return;
+      }
+
+      // The runtime is warmed on entry only for lessons that declare Python
+      // (see lessonCanRunPython); a free file created in any other lesson pays
+      // the CDN download here on its first Run, so say so instead of sitting
+      // silent behind "Running…".
+      if (!isPyodideReady()) {
+        setOutput((c) => [...c, { kind: "info", text: "🐍 Starting Python… the first run downloads the runtime, this can take a minute.", ts: Date.now() }]);
       }
 
       // Fetch project files as input files for Pyodide. Precedence: real assets
@@ -2148,6 +2186,7 @@ export function ProjectWorkspacePage() {
   const appLabNode = isMathStage
     ? mathBoardNode
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <AppLabPanel
         projectId={projectId}
         authoring={lesson.authoring}
@@ -2189,6 +2228,7 @@ export function ProjectWorkspacePage() {
         externalTapRef={characterTapRef}
         onConsole={pushBlocklyConsole}
       />
+      </Suspense>
     ) : null;
 
   // runtime:"web" block steps host the block canvas as the BlockLab center TAB
@@ -2196,6 +2236,7 @@ export function ProjectWorkspacePage() {
   // step navigation all stay — the canvas replaces only the editor, not the shell.
   const webBlockLabNode =
     isBlocksStep && currentTaskDef ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <WebBlockLab
         teacherKeyAllowed={teacherKeyAllowed}
         teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
@@ -2213,6 +2254,7 @@ export function ProjectWorkspacePage() {
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}
       />
+      </Suspense>
     ) : null;
 
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
