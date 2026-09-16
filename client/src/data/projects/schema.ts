@@ -2088,7 +2088,6 @@ export const ProjectSchema = z.object({
   /** Blockly lessons whose stage must sit in the BlockLab panel's stage column
    *  (not the narrow right rail), e.g. the doodle worlds: a drawing pad, a
    *  human-check gate and a scene do not fit a rail. */
-  stageInPanel: z.boolean().optional(),
   /** Immersive beats: the LabConcepts board fills the whole panel with the
    *  title + caption + navigation overlaid on top (more room for content).
    *  Opt-in per project; unset = the classic card layout. */

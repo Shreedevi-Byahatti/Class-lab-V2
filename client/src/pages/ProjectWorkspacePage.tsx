@@ -2279,9 +2279,9 @@ export function ProjectWorkspacePage() {
         // shared/cumulative program can opt out with `sharedWorkspace: true`.
         perTaskRetain={(lesson as { sharedWorkspace?: boolean }).sharedWorkspace !== true}
         onWin={handleMazeWin}
-        embeddedStage={(lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell") && !lesson.stageInPanel}
+        embeddedStage={lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell"}
         externalMazeStageRef={
-          (lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell") && !lesson.stageInPanel ? mazeStageRef : undefined
+          lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
         onConsole={pushBlocklyConsole}

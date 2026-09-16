@@ -363,3 +363,38 @@ picking a card records the trial as the guest's, not the child's.
 `docs/teacher-driven-navigation-brief.md`. The room has no slide sync at all
 today, which is a bigger lever on "can a teacher deliver this" than anything in
 this file.
+
+---
+
+## Known gaps left open, deliberately (2026-09-16)
+
+**Five concepts have no `concept-facets.json` entry** — `approved-before-shared`,
+`behaviour-not-person`, `finish-what-matters`, `human-approval-gate`,
+`predict-then-run`. Nothing breaks: facets feed only `eval-lesson`'s optional
+coverage/variety report and the concept panel body, never `validate:lessons` or
+the client. The effect is that those five are invisible to that report.
+
+Not filled in at the end of this branch on purpose. `eval-lesson.mjs:213` FAILS
+when a `core: true` facet of a lesson's headline concept is not taught, and
+these concepts appear across several lessons with different facets —
+`predict-then-run` in L1, L4 and L10; `human-approval-gate` in L6 and L7;
+`approved-before-shared` in L9 and L10. A core facet added for one lesson has to
+be satisfied in all of them, so a guess here reddens CI on lessons nobody was
+editing. Worth doing as its own pass, with `eval-lesson` run per lesson after
+each entry.
+
+**The workspace chunk grew 48 KB gzipped (+8.9%).** Measured, not estimated:
+prod `ad535f78` builds `ProjectWorkspacePage` at 2,182,164 B (gzip 612.63 kB);
+this branch at 2,376,859 B (gzip 660.62 kB). Cause: `ConceptBeats.tsx` statically
+imports the doodle diagrams and interactions, and `ProjectWorkspacePage` the
+doodle stage, so every child downloads them when entering ANY lesson. The
+per-lesson chunks are correctly lazy (11-17 KB each). Making the diagram registry
+lazy means changing the lookup for every lesson in a 3.4k-line shared file; not
+worth doing at the end of a content branch for 8%, but it is the obvious next
+performance win and now has a real number attached.
+
+**`validate:lessons` went from 3 steps to 9**, so every future PR — including
+ones that never touch this module — must satisfy the doodle vocabulary, title,
+pacing and assessment gates. That is deliberate (they catch real defects) but it
+is a velocity cost on other people's work, and it is the reason to keep those
+gates fast and scoped.

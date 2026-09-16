@@ -11,6 +11,14 @@
  * invisible in typecheck, and invisible to anyone testing on a browser without
  * WebP. So it gets a gate.
  *
+ * SCOPE, stated so nobody reads this as "all the art is gated": ART_DIR below
+ * is client/public/tiny/doodle only. The module-page tiles that live elsewhere
+ * (client/public/tiny/blip/*, tiny/l1..l9/*) are covered by a DIFFERENT gate,
+ * `gen-lesson-tiles.mjs --check`, which walks every module lesson's cover (24
+ * today) and also runs inside validate:lessons. Those tiles are webp-only by
+ * design — they are srcSet members, not <picture> fallbacks — so the
+ * render-nothing failure above cannot happen to them.
+ *
  * Checks, against the real filesystem:
  *   1. the 50 onboarding slide images the decks derive  (/tiny/doodle/<l>-<n>.jpg)
  *   2. the 10 lesson `thumbnail` fields, each with the small -tile.webp the
