@@ -768,7 +768,8 @@
         "id": "meet-the-picture-learner",
         "conceptIds": [
           "steps-vs-examples",
-          "guess-then-check"
+          "guess-then-check",
+          "predict-then-run"
         ]
       },
       {
@@ -817,7 +818,8 @@
       {
         "id": "choose-final-change",
         "conceptIds": [
-          "checked-event"
+          "checked-event",
+          "predict-then-run"
         ]
       },
       {
@@ -849,7 +851,8 @@
       {
         "id": "approve-then-share",
         "conceptIds": [
-          "honest-claim"
+          "honest-claim",
+          "approved-before-shared"
         ]
       },
       {
@@ -957,7 +960,8 @@
       {
         "id": "kind-detective",
         "conceptIds": [
-          "honest-record"
+          "honest-record",
+          "behaviour-not-person"
         ]
       },
       {
@@ -1002,7 +1006,8 @@
         "id": "before-test",
         "conceptIds": [
           "new-test",
-          "useful-variation"
+          "useful-variation",
+          "predict-then-run"
         ]
       },
       {
@@ -1128,7 +1133,8 @@
         "id": "use-correct-decline",
         "conceptIds": [
           "two-names-limit",
-          "guess-then-check"
+          "guess-then-check",
+          "human-approval-gate"
         ]
       },
       {
@@ -1164,7 +1170,8 @@
       {
         "id": "what-runs-first",
         "conceptIds": [
-          "checked-event"
+          "checked-event",
+          "human-approval-gate"
         ]
       },
       {
@@ -1238,7 +1245,8 @@
       {
         "id": "give-a-useful-review",
         "conceptIds": [
-          "honest-record"
+          "honest-record",
+          "behaviour-not-person"
         ]
       },
       {
@@ -1295,7 +1303,8 @@
         "id": "make-your-portfolio-page",
         "conceptIds": [
           "honest-claim",
-          "clear-directions"
+          "clear-directions",
+          "approved-before-shared"
         ]
       },
       {
@@ -1314,7 +1323,8 @@
       {
         "id": "finish-important-first",
         "conceptIds": [
-          "clear-directions"
+          "clear-directions",
+          "finish-what-matters"
         ]
       },
       {

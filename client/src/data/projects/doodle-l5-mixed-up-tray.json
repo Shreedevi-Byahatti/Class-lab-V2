@@ -165,6 +165,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "A label is right when it matches what the maker meant. Untidy is not wrongly labelled."
+      },
       "conceptIds": [
         "label-is-a-choice"
       ],
@@ -219,7 +222,7 @@
       "title": "Give your tray a careful check",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 12,
       "conceptIds": [
         "label-is-a-choice",

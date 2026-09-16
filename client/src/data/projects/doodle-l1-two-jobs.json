@@ -140,11 +140,12 @@
       "title": "Meet the picture learner",
       "stepType": "guided",
       "track": "core",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "estimatedMinutes": 9,
       "conceptIds": [
         "steps-vs-examples",
-        "guess-then-check"
+        "guess-then-check",
+        "predict-then-run"
       ],
       "facets": [
         "say-matched"
@@ -205,7 +206,8 @@
             "teacherNote": "Every child says a prediction before Run."
           }
         ]
-      }
+      },
+      "introducesConcept": "predict-then-run"
     },
     {
       "id": "still-a-guess",

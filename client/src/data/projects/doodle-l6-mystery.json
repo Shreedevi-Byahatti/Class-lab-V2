@@ -116,7 +116,7 @@
       "title": "Try something outside the groups",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 9,
       "conceptIds": [
         "two-names-limit",
@@ -181,6 +181,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "A guess is a suggestion, not an instruction. Nothing in the world moves until a person confirms it."
+      },
       "conceptIds": [
         "two-names-limit"
       ],
@@ -235,7 +238,8 @@
       "estimatedMinutes": 8,
       "conceptIds": [
         "two-names-limit",
-        "guess-then-check"
+        "guess-then-check",
+        "human-approval-gate"
       ],
       "instructions": "Use a guess only when it fits. Correct a supported symbol. Choose neither when both names are wrong.",
       "stageType": "teach",
@@ -274,7 +278,8 @@
       "teacherKey": {
         "teaches": "Use when it fits, correct when you drew the other shape, neither when both names are wrong."
       },
-      "teacherNote": "Ask where the machine guess ends and the human choice begins."
+      "teacherNote": "Ask where the machine guess ends and the human choice begins.",
+      "introducesConcept": "human-approval-gate"
     },
     {
       "id": "explain-the-limit",

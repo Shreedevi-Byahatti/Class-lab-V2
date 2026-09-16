@@ -50,9 +50,16 @@ const warn = (m) => { console.log(`  ! ${m}`); warns++; };
 
 const isQuestion = (b) => b?.type === "question" && Array.isArray(b.options);
 const questionBeats = (t) => (t.theory?.beats ?? []).filter(isQuestion);
-/** Mirrors hasTeacherKey() in TeacherKeyCard.tsx — keep the two in lockstep. */
+/** Mirrors hasTeacherKey() in TeacherKeyCard.tsx — keep the two in lockstep.
+ *
+ *  The two HAD drifted: hasTeacherKey returns true on `teaches` alone ("a check
+ *  step carries the idea but no solution of its own"), while this predicate
+ *  ignored it. Rule 3 below therefore reported "has a teaches line but NO key
+ *  is shown" for steps whose key renders perfectly well — 14 false failures
+ *  across the doodle lessons. `teaches` counts here too. */
 const keyEligible = (t) =>
-  t.stepType !== "create" && (!!t.solutionBlocks || !!t.intendedSolution || questionBeats(t).length > 0);
+  t.stepType !== "create" &&
+  (!!t.solutionBlocks || !!t.intendedSolution || !!t.teacherKey?.teaches || questionBeats(t).length > 0);
 
 /** Every block type reachable in a Blockly serialization. */
 function blockTypes(node, out = new Set()) {
@@ -80,7 +87,13 @@ for (const f of files) {
   let j;
   try { j = JSON.parse(readFileSync(join(DIR, f), "utf8")); } catch { continue; }
   if (!Array.isArray(j.tasks)) continue;
-  if (j.status && j.status !== "published") continue;
+  // teacher-preview lessons ARE open to teachers — they list on the Projects
+  // page and a teacher can play them — so the teacher key renders for them and
+  // its coverage must be checked. Skipping everything but "published" made this
+  // gate blind to 15 live lessons (all 10 doodle-* and all 5 blip-*), and it is
+  // exactly those lessons where the keys were missing. Only `draft`, which
+  // nobody can open, is out of scope.
+  if (j.status && j.status !== "published" && j.status !== "teacher-preview") continue;
   lessons.push({ id, project: j });
 }
 

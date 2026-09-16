@@ -183,6 +183,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "A result describes the tries you ran, not every try you could run. Say “it matched these four”, never “it is always right”."
+      },
       "conceptIds": [
         "honest-record"
       ],
@@ -236,7 +239,8 @@
       "track": "core",
       "estimatedMinutes": 6,
       "conceptIds": [
-        "honest-record"
+        "honest-record",
+        "behaviour-not-person"
       ],
       "instructions": "Say what you noticed. Do not blame the person drawing.",
       "stageType": "teach",
@@ -285,7 +289,7 @@
       "title": "Start the confusion collection",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 8,
       "conceptIds": [
         "honest-record",

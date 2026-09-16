@@ -71,7 +71,8 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "checked-event"
+        "checked-event",
+        "human-approval-gate"
       ],
       "introducesConcept": "checked-event",
       "facets": [
@@ -120,6 +121,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 5,
+      "teacherKey": {
+        "teaches": "A plan stated before the build is testable; an unstated one can always be claimed correct."
+      },
       "conceptIds": [
         "checked-event"
       ],
@@ -153,7 +157,7 @@
       "title": "Build response one",
       "stepType": "guided",
       "track": "core",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "estimatedMinutes": 9,
       "conceptIds": [
         "checked-event"
@@ -213,6 +217,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "The learner supplies a guess. The child's blocks decide what that guess does, so the behaviour belongs to the child."
+      },
       "conceptIds": [
         "checked-event"
       ],

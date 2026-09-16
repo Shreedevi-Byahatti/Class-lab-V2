@@ -71,8 +71,12 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
+      "teacherKey": {
+        "teaches": "A change predicted in advance can be checked. One judged afterwards cannot."
+      },
       "conceptIds": [
-        "checked-event"
+        "checked-event",
+        "predict-then-run"
       ],
       "instructions": "Choose one change that makes the exhibit yours. Keep both signals working.",
       "stageType": "teach",
@@ -108,7 +112,7 @@
       "title": "Build the change yourself",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 10,
       "conceptIds": [
         "checked-event"
@@ -160,6 +164,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "Ready means the thing works and the person stays in charge. It does not mean every guess is correct."
+      },
       "conceptIds": [
         "honest-claim"
       ],
@@ -311,8 +318,12 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
+      "teacherKey": {
+        "teaches": "Sharing needs two separate things: an adult's approval, and a link that really opens. Pressing a button is neither."
+      },
       "conceptIds": [
-        "honest-claim"
+        "honest-claim",
+        "approved-before-shared"
       ],
       "instructions": "Check the title, evidence and privacy. An adult approves who can open your exhibit.",
       "stageType": "teach",
@@ -357,7 +368,8 @@
             "reveal": "Draft, ready, approved, shared are four different states."
           }
         ]
-      }
+      },
+      "introducesConcept": "approved-before-shared"
     },
     {
       "id": "exit-check",

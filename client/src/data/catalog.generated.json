@@ -1248,6 +1248,7 @@
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
+        "predict-then-run",
         "steps-vs-examples"
       ],
       "memberships": [
@@ -1300,6 +1301,7 @@
       "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
+        "behaviour-not-person",
         "guess-then-check",
         "honest-record",
         "new-test"
@@ -1329,6 +1331,7 @@
       "concepts": [
         "honest-record",
         "new-test",
+        "predict-then-run",
         "saving-vs-teaching",
         "useful-variation"
       ],
@@ -1382,6 +1385,7 @@
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
+        "human-approval-gate",
         "two-names-limit"
       ],
       "memberships": [
@@ -1408,7 +1412,8 @@
       "taskCount": 9,
       "concepts": [
         "checked-event",
-        "guess-then-check"
+        "guess-then-check",
+        "human-approval-gate"
       ],
       "memberships": [
         {
@@ -1433,6 +1438,7 @@
       "status": "teacher-preview",
       "taskCount": 9,
       "concepts": [
+        "behaviour-not-person",
         "checked-event",
         "first-mismatch",
         "guess-then-check",
@@ -1461,7 +1467,9 @@
       "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
+        "approved-before-shared",
         "clear-directions",
+        "finish-what-matters",
         "guess-then-check",
         "honest-claim"
       ],
@@ -1488,11 +1496,13 @@
       "status": "teacher-preview",
       "taskCount": 9,
       "concepts": [
+        "approved-before-shared",
         "checked-event",
         "clear-directions",
         "first-mismatch",
         "guess-then-check",
-        "honest-claim"
+        "honest-claim",
+        "predict-then-run"
       ],
       "memberships": [
         {
@@ -1527,10 +1537,20 @@
       "category": "gen-ai",
       "level": "basic"
     },
+    "approved-before-shared": {
+      "title": "Approved, Then Shared",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "batch-vs-single-call": {
       "title": "Batch vs. Single Call",
       "category": "gen-ai",
       "level": "intermediate"
+    },
+    "behaviour-not-person": {
+      "title": "Say What Happened, Not Who Made It",
+      "category": "ml-basics",
+      "level": "basic"
     },
     "block-programming": {
       "title": "Block Programming",
@@ -1657,6 +1677,11 @@
       "category": "python",
       "level": "intermediate"
     },
+    "finish-what-matters": {
+      "title": "Fix What Breaks It First",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "first-mismatch": {
       "title": "Find the First Mismatch",
       "category": "ml-basics",
@@ -1700,6 +1725,11 @@
     "html-structure": {
       "title": "HTML Tags",
       "category": "engineering",
+      "level": "basic"
+    },
+    "human-approval-gate": {
+      "title": "Use It, Correct It, or Neither",
+      "category": "ml-basics",
       "level": "basic"
     },
     "independence": {
@@ -1790,6 +1820,11 @@
     "place-value": {
       "title": "Place Value",
       "category": "math",
+      "level": "basic"
+    },
+    "predict-then-run": {
+      "title": "Say It First, Then Find Out",
+      "category": "ml-basics",
       "level": "basic"
     },
     "prompt-anatomy": {

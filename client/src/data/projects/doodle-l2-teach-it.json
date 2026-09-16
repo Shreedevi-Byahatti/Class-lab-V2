@@ -115,7 +115,7 @@
       "title": "Choose your two signals",
       "stepType": "guided",
       "track": "core",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "estimatedMinutes": 7,
       "conceptIds": [
         "teaching-example"

@@ -120,7 +120,8 @@
       "estimatedMinutes": 8,
       "conceptIds": [
         "new-test",
-        "useful-variation"
+        "useful-variation",
+        "predict-then-run"
       ],
       "instructions": "Draw a triangle upside down, and a circle any way. Save what the current learner guesses.",
       "stageType": "doodle",
@@ -180,6 +181,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "A learner only matches what its examples show. Add the missing way, not a neater drawing."
+      },
       "conceptIds": [
         "useful-variation"
       ],
@@ -291,7 +295,7 @@
       "title": "Retest, then try something fresh",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 9,
       "conceptIds": [
         "useful-variation",

@@ -123,7 +123,8 @@
       "estimatedMinutes": 11,
       "conceptIds": [
         "honest-claim",
-        "clear-directions"
+        "clear-directions",
+        "approved-before-shared"
       ],
       "instructions": "Choose a maker name, two examples per group, and one evidence card. Keep every claim true to your work.",
       "stageType": "teach",
@@ -173,6 +174,9 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
+      "teacherKey": {
+        "teaches": "An honest exhibit shows a real result AND a real limit. Showing only the best results is advertising, not evidence."
+      },
       "conceptIds": [
         "honest-claim"
       ],
@@ -280,7 +284,8 @@
       "track": "core",
       "estimatedMinutes": 6,
       "conceptIds": [
-        "clear-directions"
+        "clear-directions",
+        "finish-what-matters"
       ],
       "instructions": "Sort what the guest noticed: needed to work, needed to understand, nice later.",
       "stageType": "teach",
@@ -320,7 +325,8 @@
       "teacherKey": {
         "teaches": "Fix what stops a guest, then what confuses one; wishes go to the next version."
       },
-      "teacherNote": "Do not expand the module into a third category here."
+      "teacherNote": "Do not expand the module into a third category here.",
+      "introducesConcept": "finish-what-matters"
     },
     {
       "id": "exit-check",

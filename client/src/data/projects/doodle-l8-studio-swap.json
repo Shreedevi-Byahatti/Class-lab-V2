@@ -177,8 +177,12 @@
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
+      "teacherKey": {
+        "teaches": "A useful review names the behaviour that happened, never the person who made it."
+      },
       "conceptIds": [
-        "honest-record"
+        "honest-record",
+        "behaviour-not-person"
       ],
       "instructions": "Say what you expected. Say what happened. Ask one question.",
       "stageType": "teach",
@@ -310,7 +314,7 @@
       "title": "Revise with a reason",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 8,
       "conceptIds": [
         "first-mismatch",
