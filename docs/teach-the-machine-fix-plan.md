@@ -272,3 +272,55 @@ all inside `validate:lessons`.
    block-editing steps with a short teach-and-retest. That changes what the
    capstone is, so it is Suneet's call.
 3. **Lessons 1 and 2 have no `hard` step.** Deliberate: they are first contact.
+
+---
+
+## The screen pass (2026-09-16) — measured against the Grades 3–5 module
+
+Suneet: *"the lab/studio in grade 3-5 AI studio module … is more cleaner then
+the work you've done in studio."* So the next pass compared Teach the Machine
+against `blip-l1…l5` by **picture**, one per step, with a new tool
+(`scripts/screenwalk.mjs`, `pnpm playtest:screens`). It saves the teaching
+screen and the work screen for every step and asserts that no visible text is
+cut off by its own box.
+
+That assertion is the point. `validate:lessons` proves the contract,
+`doodle-beatwalk` proves a figure mounted, `diagram-layout-check` measures the
+boxes inside a figure — and all three were green while half the right rail was
+unreadable. Nothing that reads the DOM can see a screen.
+
+**What the comparison actually showed, with numbers:**
+
+| | Grades 3–5 (blip) | Teach the Machine, before |
+|---|---|---|
+| step titles | avg 12.5 chars, max 23 | avg 25, max 42 — **41 of 84 truncated** |
+| step named twice (rail vs panel heading) | 0 of 59 | **66 of 84** |
+| the work surface | one composed card, fills the panel | pad + button + a grey count, ~60% empty |
+
+**Fixed, each verified on the rendered screen:**
+
+- **41 truncated step titles** → all 84 ≤ 23 chars. `doodle-title-check.mjs`.
+- **66 steps with two names** → `theory.title` = `task.title` everywhere; the
+  same gate fails on a heading that disagrees with its step. The vocabulary
+  gate could not see `theory.title` at all, which is how "Make your portfolio
+  page" survived the vocabulary pass as Lesson 9's heading; it reads it now.
+- **The child's own first block did not fit the workspace.** `when a checked
+  drawing is [Circle]` rendered 388px wide on one row; a Teach the Machine step
+  leaves BlockLab a 900px column, of which the always-open palette takes 527.
+  Two rows: block 270, palette 305, workspace 491. The step-open view reset also
+  never ran on a tab switch, and placed the block under the floating toolbar.
+- **The test bench** (L1, L3 ×6, L4, L6 — the most repeated surface in the
+  module) now shows its tries as places that fill in, and what the learner
+  remembers, instead of a grey "Tests so far: 0 of 4". Pad 190 → 240.
+- **L5's way out** was under the Tips strip; pinned.
+- **L7–L10's rail** went blank below the check card; it shows the plan the child
+  wrote in Lesson 7 — which `getResult` already marks the code check against.
+- The 📖 detached from headings that wrapped; the L8 trace drew two pointers;
+  refusals named no way back; the bench said "Supported:" after the vocabulary
+  pass removed that word from every lesson.
+
+**Found and NOT fixed, deliberately:** 69 task titles across the rest of the
+catalogue also truncate (superhero-comic 11, bridge-builder 9, hero-comic-studio
+7, comic-origin 6, coord-city-g6 6, world-cup-penalties 5 …). Re-titling other
+people's shipped lessons is a separate decision, so `doodle-title-check.mjs` is
+scoped to this module.
