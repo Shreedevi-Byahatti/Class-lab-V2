@@ -140,13 +140,17 @@ function LearnerIcon({ state = "on", label = "learner", w = 88 }: { state?: "on"
   const lit = state === "on" ? OPEN_GREEN : "#c9c4dd";
   return (
     <div className="flex flex-col items-center" style={{ gap: 4 }}>
+      {/* The module's central noun, drawn in ~30 figures. It used to be three
+       *  grey bars and a dot, which reads as a loading skeleton — an unloaded
+       *  image sitting next to two crisp tray cards. A lens says what the thing
+       *  actually does: it LOOKS at a drawing and says one of two names. */}
       <svg viewBox="0 0 92 62" width={w} height={(w * 62) / 92}>
         <rect x={2} y={2} width={88} height={58} rx={9} fill={WASH} stroke={BLOCK_PURPLE} strokeWidth={2.2} />
-        {[0, 1, 2].map((i) => (
-          <rect key={i} x={13} y={14 + i * 9} width={66 - i * 16} height={5} rx={2.5} fill={EDGE} />
-        ))}
-        <circle cx={16} cy={48} r={4.5} fill={lit} />
-        <rect x={26} y={44} width={30} height={7} rx={3.5} fill={EDGE} />
+        <circle cx={46} cy={28} r={15} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.4} />
+        <circle cx={46} cy={28} r={6.5} fill={BLOCK_PURPLE} />
+        <circle cx={41.5} cy={23.5} r={2.2} fill="#fff" opacity={0.9} />
+        <circle cx={16} cy={51} r={4.5} fill={lit} />
+        <rect x={26} y={47} width={30} height={7} rx={3.5} fill={EDGE} />
       </svg>
       {label ? <span style={{ fontSize: 10, fontWeight: 700, color: MUTED }}>{label}</span> : null}
     </div>
