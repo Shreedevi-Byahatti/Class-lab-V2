@@ -10,6 +10,10 @@
  * the picture so a human (or I) can look.
  *
  * Per step it captures up to two surfaces:
+ * It also ASSERTS what a picture makes obvious but no static gate can see:
+ * that no visible text on the screen is cut off by its own box. That is how
+ * the rail's truncated step titles were found.
+ *
  *   <lesson>-NN-<task>-teach.png   the concept panel as the step opens
  *   <lesson>-NN-<task>-work.png    after the "Let's try!" handoff (the rail or
  *                                  BlockLab the child then works in)
@@ -56,7 +60,28 @@ async function dismissStory() {
   }
 }
 
+/** Every visible element whose text does not fit the box it is drawn in. */
+async function clipped() {
+  return page.evaluate(() => {
+    const out = [];
+    for (const el of Array.from(document.querySelectorAll("body *"))) {
+      if (el.children.length) continue;                   // leaf text only
+      const t = (el.textContent || "").trim();
+      if (t.length < 4) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 6) continue;         // not on screen
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      const st = getComputedStyle(el);
+      if (st.visibility === "hidden" || st.opacity === "0") continue;
+      const hidden = st.overflowX !== "visible" || st.textOverflow === "ellipsis";
+      if (hidden && el.scrollWidth > el.clientWidth + 1) out.push(t.slice(0, 60));
+    }
+    return out;
+  });
+}
+
 let shots = 0;
+let clips = 0;
 for (const id of lessons) {
   const lesson = JSON.parse(readFileSync(join(ROOT, "client/src/data/projects", `${id}.json`), "utf8"));
   console.log(`\n── ${id}  (${lesson.tasks.length} steps)`);
@@ -77,6 +102,8 @@ for (const id of lessons) {
     await dismissStory();
     await page.screenshot({ path: `${OUT}/${id}-${n}-${task.id}-teach.png` });
     shots++;
+    const cut = await clipped();
+    if (cut.length) { clips += cut.length; console.log(`  ✂ ${n} ${task.id}: text cut off — ${cut.join(" | ")}`); }
 
     const cta = page.locator('button:has-text("Let\'s try"), button:has-text("Try it"), button:has-text("Start")').first();
     if (await cta.count()) {
@@ -91,3 +118,5 @@ for (const id of lessons) {
 }
 await browser.close();
 console.log(`\n${shots} screen(s) → ${OUT}`);
+console.log(clips ? `✗ ${clips} piece(s) of text are cut off by their own box` : "✓ no text is cut off by its own box");
+process.exit(clips ? 1 : 0);
