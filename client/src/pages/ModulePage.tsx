@@ -59,11 +59,14 @@ function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; ope
       ✓
     </span>
   ) : null;
-  // No artwork yet (a "coming soon" placeholder). The number went from here for
-  // the same reason it went from the thumbnail — the row already says
-  // "Lesson 6 · Dataset bias" beside it. The lock is what the module header
-  // already uses to count these ("🔒 4 coming soon"), so the tile says the one
-  // thing about the lesson that is not written anywhere else on the row.
+  // No artwork. Two different cases share this branch and they must not say the
+  // same thing:
+  //   · a "coming soon" placeholder → 🔒, which is what the module header
+  //     already counts with ("🔒 4 coming soon").
+  //   · an OPEN, playable lesson that simply has no cover art yet → its number.
+  //     A lock there would tell a child a lesson they can play is locked. No
+  //     shipped lesson hits this today (every open row has a catalog thumbnail),
+  //     which is exactly why it would ship unnoticed the day one does not.
   if (!src) {
     return (
       <div
@@ -75,7 +78,7 @@ function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; ope
         }}
         aria-hidden
       >
-        {done ? "✓" : "🔒"}
+        {done ? "✓" : open ? lesson.n : "🔒"}
       </div>
     );
   }
