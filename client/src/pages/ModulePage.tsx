@@ -41,30 +41,41 @@ function tileFor(src: string): string {
  */
 function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; open: boolean }) {
   const src = open ? thumbOf(lesson.projectId) : undefined;
-  const badge = (
+  // Only the DONE tick. The number used to sit here too, over the artwork,
+  // repeating the "Lesson 3 · Testing" line two centimetres to its right. The
+  // tick is not repeated anywhere, so it stays — and on a lesson not yet
+  // finished the thumbnail is now just the thumbnail.
+  const badge = done ? (
     <span
       className="grid place-items-center font-extrabold rounded-lg"
       style={{
         width: 26,
         height: 26,
-        fontSize: 13,
-        backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
-        color: open ? "#11111b" : "var(--ctp-overlay1)",
+        fontSize: 15,
+        backgroundColor: "var(--ctp-mauve)",
+        color: "#11111b",
       }}
     >
-      {done ? "✓" : lesson.n}
+      ✓
     </span>
-  );
+  ) : null;
+  // No artwork yet (a "coming soon" placeholder). The number went from here for
+  // the same reason it went from the thumbnail — the row already says
+  // "Lesson 6 · Dataset bias" beside it. The lock is what the module header
+  // already uses to count these ("🔒 4 coming soon"), so the tile says the one
+  // thing about the lesson that is not written anywhere else on the row.
   if (!src) {
     return (
       <div
-        className="w-10 h-10 rounded-xl grid place-items-center font-extrabold shrink-0"
+        className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
         style={{
           backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
           color: open ? "#11111b" : "var(--ctp-overlay1)",
+          fontSize: 15,
         }}
+        aria-hidden
       >
-        {done ? "✓" : lesson.n}
+        {done ? "✓" : "🔒"}
       </div>
     );
   }
@@ -79,7 +90,7 @@ function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; ope
         loading="lazy"
         className="absolute inset-0 w-full h-full object-cover"
       />
-      <div className="absolute left-1 bottom-1">{badge}</div>
+      {badge && <div className="absolute left-1 bottom-1">{badge}</div>}
     </div>
   );
 }
