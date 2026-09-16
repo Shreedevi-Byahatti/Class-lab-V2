@@ -88,7 +88,8 @@
               "points": [
                 "Guess problem → look at examples.",
                 "Program problem → look at blocks."
-              ]
+              ],
+              "diagram": "doodle-trace-strip"
             }
           },
           {
@@ -158,7 +159,8 @@
             "say": "Your guest draws one circle and one triangle. Let your learner try them. You check each guess. Then watch what your program does.",
             "explainer": {
               "term": "✏️ A guest draws",
-              "text": "Two drawings from another hand. Record the guess and the judgment."
+              "text": "Two drawings from another hand. Record the guess and the judgment.",
+              "diagram": "doodle-guest-draws"
             }
           }
         ]
@@ -193,7 +195,8 @@
                 "I expected the Ocean.",
                 "I saw Space.",
                 "Could you try the triangle again?"
-              ]
+              ],
+              "diagram": "doodle-review-frames"
             }
           },
           {
@@ -247,7 +250,8 @@
               "points": [
                 "One change, one reason.",
                 "Keep is a valid choice."
-              ]
+              ],
+              "diagram": "doodle-decision-board"
             }
           },
           {
@@ -345,7 +349,8 @@
             "say": "Make one change for a reason. Or keep it, and say why. Then press GO and test both signals with Check my code.",
             "explainer": {
               "term": "🔧 One change, one reason",
-              "text": "Change one thing. Then check both signals still work."
+              "text": "Change one thing. Then check both signals still work.",
+              "diagram": "doodle-one-change"
             }
           }
         ]
@@ -400,7 +405,8 @@
             "say": "Your guest draws one more shape. Check the guess. Watch the world. Did the evidence support your decision?",
             "explainer": {
               "term": "🔁 Retest with a fresh hand",
-              "text": "One new guest drawing. Did your change hold?"
+              "text": "One new guest drawing. Did your change hold?",
+              "diagram": "doodle-retest-guest"
             }
           }
         ]

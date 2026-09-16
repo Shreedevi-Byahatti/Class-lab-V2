@@ -85,7 +85,8 @@
               "points": [
                 "Look at the kinds, not just the count.",
                 "A difference in examples still needs testing."
-              ]
+              ],
+              "diagram": "doodle-ways-up"
             }
           },
           {
@@ -162,7 +163,8 @@
             "say": "Two new tests on the learner as it is now. A triangle upside down. A circle any way you like. Say what you think might happen. Then find out.",
             "explainer": {
               "term": "🧪 Before",
-              "text": "Two new tests on the learner as it is now. Say what you think might happen."
+              "text": "Two new tests on the learner as it is now. Say what you think might happen.",
+              "diagram": "doodle-before-probe"
             }
           }
         ]
@@ -195,7 +197,8 @@
               "points": [
                 "Might, not will.",
                 "Add with a reason."
-              ]
+              ],
+              "diagram": "doodle-might-not-will"
             }
           },
           {
@@ -271,7 +274,8 @@
             "say": "Draw one upside-down triangle and one new circle. Keep your test pictures out of the trays. Then press Teach. That makes a new version.",
             "explainer": {
               "term": "➕ One useful new example for each group",
-              "text": "Keep your earlier test pictures separate. Teach a new version."
+              "text": "Keep your earlier test pictures separate. Teach a new version.",
+              "diagram": "doodle-add-one-each"
             }
           }
         ]
@@ -330,7 +334,8 @@
             "say": "First, try the same challenge again on the new learner. Then draw something new for each group. Did the result change, stay the same, or surprise you?",
             "explainer": {
               "term": "🔁 Tried before, then new",
-              "text": "Same drawings again first. Then fresh ones. Did it change, stay, or surprise you?"
+              "text": "Same drawings again first. Then fresh ones. Did it change, stay, or surprise you?",
+              "diagram": "doodle-before-after-lanes"
             }
           }
         ]

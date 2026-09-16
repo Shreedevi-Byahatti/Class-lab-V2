@@ -106,7 +106,8 @@
               "points": [
                 "Steps tell an action.",
                 "You wrote the steps."
-              ]
+              ],
+              "diagram": "doodle-steps-side"
             },
             "teacherNote": "Act out step, step, clap with the class."
           },
@@ -119,7 +120,8 @@
               "points": [
                 "Examples show a group.",
                 "Each picture has its name on it."
-              ]
+              ],
+              "diagram": "doodle-examples-side"
             },
             "teacherNote": "Point to the names under the pictures."
           },
@@ -186,7 +188,8 @@
             "say": "People built this picture tool before our class. These drawings show it our two groups. Circle. Triangle.",
             "explainer": {
               "term": "👩‍🏫 People built this before our class",
-              "text": "This is the teacher's example. Circles and triangles, with names."
+              "text": "This is the teacher's example. Circles and triangles, with names.",
+              "diagram": "doodle-teacher-shelf"
             },
             "teacherNote": "This is a prepared teacher model, clearly labelled. It is not the child's model."
           },
@@ -195,7 +198,8 @@
             "say": "Now we try a new drawing. First YOU say what it will guess. Then press Guess. Then we check together.",
             "explainer": {
               "term": "🔍 Predict, then check",
-              "text": "Say your guess first. Then press Guess. Then check."
+              "text": "Say your guess first. Then press Guess. Then check.",
+              "diagram": "doodle-predict-then-check"
             },
             "teacherNote": "Every child says a prediction before Run."
           }
@@ -239,7 +243,8 @@
               "points": [
                 "Every answer is a guess.",
                 "A person checks."
-              ]
+              ],
+              "diagram": "doodle-guess-not-fact"
             }
           },
           {

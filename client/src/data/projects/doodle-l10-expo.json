@@ -89,7 +89,8 @@
                 "Change one world's action",
                 "Move one signal to a new world",
                 "Swap the two responses"
-              ]
+              ],
+              "diagram": "doodle-three-briefs"
             }
           },
           {
@@ -145,7 +146,8 @@
             "say": "Change your plan and the matching blocks. Press GO. Run a check for both signals. Show the difference between before and now.",
             "explainer": {
               "term": "🧩 Build it yourself",
-              "text": "Change the blocks. Check both signals. Show the difference."
+              "text": "Change the blocks. Check both signals. Show the difference.",
+              "diagram": "doodle-before-now"
             }
           }
         ]
@@ -177,7 +179,8 @@
                 "Checked",
                 "Explained",
                 "Limits visible"
-              ]
+              ],
+              "diagram": "doodle-ready-checklist"
             }
           },
           {
@@ -248,7 +251,8 @@
             "say": "Let a guest try each supported symbol. Also try something outside your two groups. Keep the actual results in your final record.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 The final visitor",
-              "text": "Each supported symbol, then something outside. Keep every result."
+              "text": "Each supported symbol, then something outside. Keep every result.",
+              "diagram": "doodle-limit-card"
             }
           }
         ]
@@ -279,7 +283,8 @@
               "points": [
                 "Your project is never changed here.",
                 "Retraining is not the fix."
-              ]
+              ],
+              "diagram": "doodle-show-explain-repair"
             }
           },
           {
@@ -325,7 +330,8 @@
                 "Ready for review",
                 "Approved by an adult",
                 "Shared, when the link works"
-              ]
+              ],
+              "diagram": "doodle-release-states"
             }
           },
           {

@@ -85,7 +85,8 @@
               "points": [
                 "A copy is not new, even with a new name.",
                 "A new drawing of the same shape is new."
-              ]
+              ],
+              "diagram": "doodle-copy-vs-new"
             }
           },
           {
@@ -165,7 +166,8 @@
             "say": "Make two new drawings for each group. Keep them out of the teaching trays. Run the same learner on all four and judge each one.",
             "explainer": {
               "term": "🧪 Four fair tries",
-              "text": "Two new circles, two new triangles. Same learner, four guesses."
+              "text": "Two new circles, two new triangles. Same learner, four guesses.",
+              "diagram": "doodle-four-tries"
             }
           }
         ]
@@ -198,7 +200,8 @@
               "points": [
                 "Say what happened in these tries.",
                 "Do not say always."
-              ]
+              ],
+              "diagram": "doodle-four-of-four"
             }
           },
           {
@@ -250,7 +253,8 @@
                 "I noticed…",
                 "I wonder whether…",
                 "What could we try next?"
-              ]
+              ],
+              "diagram": "doodle-kind-words"
             }
           },
           {
@@ -323,7 +327,8 @@
             "say": "Keep the picture, not just a score. Pick one try. Say what you noticed. Say what you would try next. If every try matched, your card says so.",
             "explainer": {
               "term": "🃏 Keep the picture, not just a score",
-              "text": "Show what you meant and what it guessed. Tell us what you would try next."
+              "text": "Show what you meant and what it guessed. Tell us what you would try next.",
+              "diagram": "doodle-evidence-card"
             }
           }
         ]

@@ -85,7 +85,8 @@
               "points": [
                 "Read the tray name.",
                 "Compare the outline with the other tray."
-              ]
+              ],
+              "diagram": "doodle-tray-names"
             }
           },
           {
@@ -133,7 +134,8 @@
               "points": [
                 "Change the label, not the picture.",
                 "One field changes."
-              ]
+              ],
+              "diagram": "doodle-spare-copy"
             }
           },
           {
@@ -180,7 +182,8 @@
               "points": [
                 "Neatness does not decide the label.",
                 "Ask what the maker meant."
-              ]
+              ],
+              "diagram": "doodle-wobbly-vs-neat"
             }
           },
           {
@@ -259,7 +262,8 @@
             "say": "Look at each drawing you saved. Does the label say what you meant? Repair a real mismatch, or say it looks right. Teach again only if something changed. Then test twice.",
             "explainer": {
               "term": "🔎 Your own tray",
-              "text": "Repair a real mismatch, or mark the tray checked. Teach again only if something changed."
+              "text": "Repair a real mismatch, or mark the tray checked. Teach again only if something changed.",
+              "diagram": "doodle-audit-row"
             }
           }
         ]

@@ -100,7 +100,8 @@
               "points": [
                 "When → open → play.",
                 "Open before play."
-              ]
+              ],
+              "diagram": "doodle-when-open-play"
             }
           },
           {
@@ -133,7 +134,8 @@
             "say": "Choose a world for your circle. Choose a different world for your triangle. Pick one action each. This is your plan.",
             "explainer": {
               "term": "🗺️ Your plan",
-              "text": "A circle opens one world. A triangle opens a different one. One action each."
+              "text": "A circle opens one world. A triangle opens a different one. One action each.",
+              "diagram": "doodle-two-worlds-plan"
             }
           },
           {
@@ -197,7 +199,8 @@
             "say": "Build the first rule from your plan. When a checked drawing is a circle, open your world, play your action. Press GO. Then test the circle with Check my code.",
             "explainer": {
               "term": "🧩 Your first rule",
-              "text": "One hat. One open world. One play. Then GO and Check my code."
+              "text": "One hat. One open world. One play. Then GO and Check my code.",
+              "diagram": "doodle-one-rule"
             }
           }
         ]
@@ -227,7 +230,8 @@
               "points": [
                 "Guess ≠ check ≠ program.",
                 "A wrong world is a program problem, not a training problem."
-              ]
+              ],
+              "diagram": "doodle-three-parts"
             }
           },
           {
@@ -305,7 +309,8 @@
             "say": "Build your second rule for the triangle. Then press GO and test both signals with Check my code.",
             "explainer": {
               "term": "🧩🧩 Two rules",
-              "text": "Build the second rule. Check each signal against your plan."
+              "text": "Build the second rule. Check each signal against your plan.",
+              "diagram": "doodle-two-rules"
             }
           }
         ]
@@ -363,7 +368,8 @@
             "say": "Press GO. Draw one of your two shapes. Check the guess before using it. Does your programmed world do what you planned?",
             "explainer": {
               "term": "✏️➡️🌍 The whole path",
-              "text": "Draw. Guess. Check. Discover."
+              "text": "Draw. Guess. Check. Discover.",
+              "diagram": "doodle-whole-path"
             }
           }
         ]

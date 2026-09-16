@@ -84,7 +84,8 @@
               "points": [
                 "Neither is the person's choice.",
                 "The tool always picks one of two."
-              ]
+              ],
+              "diagram": "doodle-two-drawers"
             }
           },
           {
@@ -163,7 +164,8 @@
             "say": "Draw something outside your two groups. A cloud. A zigzag. Then both shapes together. Read the real guess. Then say: does that name fit what you meant?",
             "explainer": {
               "term": "☁️ Outside the groups",
-              "text": "Draw a cloud, a zigzag, and both shapes together. Read its actual guess. Accept it, correct it, or choose neither."
+              "text": "Draw a cloud, a zigzag, and both shapes together. Read its actual guess. Accept it, correct it, or choose neither.",
+              "diagram": "doodle-outside-group"
             }
           }
         ]
@@ -196,7 +198,8 @@
               "points": [
                 "Guess, then check, then act.",
                 "The check controls are supplied by the studio."
-              ]
+              ],
+              "diagram": "doodle-check-gate"
             }
           },
           {
@@ -248,7 +251,8 @@
               "points": [
                 "Use · Correct · Neither",
                 "Neither sends no signal."
-              ]
+              ],
+              "diagram": "doodle-three-choices"
             }
           },
           {
@@ -322,7 +326,8 @@
             "say": "A guest needs to know the two supported drawings. Other pictures may get a wrong guess. Tell them: you can check, correct, or choose neither.",
             "explainer": {
               "term": "🪧 A guest needs to know the supported drawings",
-              "text": "Show the two group names. Other pictures may get a wrong guess. You can choose neither."
+              "text": "Show the two group names. Other pictures may get a wrong guess. You can choose neither.",
+              "diagram": "doodle-limit-card"
             }
           }
         ]

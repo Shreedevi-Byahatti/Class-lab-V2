@@ -88,7 +88,8 @@
               "points": [
                 "Check comes before discover.",
                 "Neither can stop at check."
-              ]
+              ],
+              "diagram": "doodle-four-directions"
             }
           },
           {
@@ -139,7 +140,8 @@
                 "Two examples per group.",
                 "One real evidence card.",
                 "Credits: mine, and supplied."
-              ]
+              ],
+              "diagram": "doodle-exhibit-page"
             }
           },
           {
@@ -187,7 +189,8 @@
               "text": "A page should show judgment, not hide mistakes.",
               "points": [
                 "Worked · limit · credits"
-              ]
+              ],
+              "diagram": "doodle-worked-limit-credits"
             }
           },
           {
@@ -258,7 +261,8 @@
             "say": "Let a guest follow your directions. Watch before you explain. Notice where they pause or need help. Keep every result.",
             "explainer": {
               "term": "👀 Watch before you explain",
-              "text": "Notice where the guest pauses or needs help."
+              "text": "Notice where the guest pauses or needs help.",
+              "diagram": "doodle-watch-pause"
             }
           }
         ]
@@ -293,7 +297,8 @@
                 "Needed to work",
                 "Needed to understand",
                 "Nice later"
-              ]
+              ],
+              "diagram": "doodle-three-bins"
             }
           },
           {

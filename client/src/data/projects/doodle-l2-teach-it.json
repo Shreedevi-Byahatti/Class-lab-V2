@@ -96,7 +96,8 @@
               "points": [
                 "Big or small, same group.",
                 "Left or right, same group."
-              ]
+              ],
+              "diagram": "doodle-shape-not-size"
             }
           },
           {
@@ -165,7 +166,8 @@
               "points": [
                 "Drawing only is not enough.",
                 "Name only is not enough."
-              ]
+              ],
+              "diagram": "doodle-drawing-plus-name"
             }
           },
           {
@@ -179,7 +181,8 @@
             "say": "Your turn. Draw two circles and two triangles. Pick the group before you save each one.",
             "explainer": {
               "term": "✏️ Your turn",
-              "text": "Draw two circles and two triangles. Check the label before you save."
+              "text": "Draw two circles and two triangles. Check the label before you save.",
+              "diagram": "doodle-two-and-two"
             }
           }
         ]
@@ -217,7 +220,8 @@
               "points": [
                 "A tray holds cards.",
                 "Teach comes next."
-              ]
+              ],
+              "diagram": "doodle-saved-not-taught"
             }
           },
           {
@@ -301,7 +305,8 @@
             "say": "Add two more drawings to each group. Look at all your labels. Then press Teach. Teach is grey until you have four and four.",
             "explainer": {
               "term": "⚡ Press Teach when your collection is ready",
-              "text": "Add two more drawings to each group. Then press Teach."
+              "text": "Add two more drawings to each group. Then press Teach.",
+              "diagram": "doodle-press-teach"
             }
           }
         ]
@@ -358,7 +363,8 @@
             "say": "Draw something new on the test pad. It is not a teaching tray. Let your picture learner make a guess. Then check if it matches.",
             "explainer": {
               "term": "🧪 A fresh test pad",
-              "text": "Draw something new on the test pad. Let your picture learner guess. Then check."
+              "text": "Draw something new on the test pad. Let your picture learner guess. Then check.",
+              "diagram": "doodle-test-pad"
             }
           }
         ]
