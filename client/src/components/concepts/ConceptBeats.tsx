@@ -2095,8 +2095,9 @@ export function ExplainerSlide({
         <div className="flex flex-col items-start text-left gap-3" style={{ flex: "1 1 42%", minWidth: 0 }}>
           {term ? (
             <div className="flex items-center gap-2">
-              <span style={{ fontSize: 24 }} aria-hidden>📖</span>
-              <span className="font-extrabold leading-tight" style={{ fontSize: 21, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+              <span className="font-extrabold leading-tight" style={{ fontSize: 21, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>
+                <span aria-hidden style={{ marginRight: 8 }}>📖</span>{renderCaption(term)}
+              </span>
             </div>
           ) : null}
           {text ? (
@@ -2120,9 +2121,15 @@ export function ExplainerSlide({
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {term ? (
+        // The 📖 used to be a flex SIBLING of the heading. A heading short
+        // enough to sit on one line looked right; one that wrapped left the
+        // emoji stranded at the far edge of the row while the balanced text
+        // centred itself inside its own box (L10 "Approve, then share"). Inline
+        // it flows and centres with the first word, at any length.
         <div className="flex items-center justify-center gap-2">
-          <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>
+            <span aria-hidden style={{ marginRight: 8 }}>📖</span>{renderCaption(term)}
+          </span>
         </div>
       ) : null}
       {/* pre-line: an authored line break becomes a real one. The review asked
