@@ -259,7 +259,7 @@
       "teacherKey": {
         "teaches": "A first-user test keeps every result and notes where the guest paused."
       },
-      "teacherNote": "Child to child over shared screen: one is the guest, the maker watches without helping, the third keeps the observation list. Rotate so each child is watched once. Be the guest yourself only if a child is alone.",
+      "teacherNote": "Child to child over shared screen: one is the guest, the maker watches without helping, the third keeps the observation list. Rotate so each child is watched once. Be the guest yourself only if a child is alone. Tap “my guest” on the pad before they draw, so their tries are recorded as theirs and not the maker's.",
       "theory": {
         "title": "Watch a guest use it",
         "body": "",

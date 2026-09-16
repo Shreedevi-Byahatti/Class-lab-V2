@@ -253,7 +253,7 @@
       "teacherKey": {
         "teaches": "The final record keeps what matched and what did not."
       },
-      "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone.",
+      "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone. Tap “my guest” on the pad before the visitor draws, so their tries stay separate from the maker's.",
       "theory": {
         "title": "Let a visitor use the final version",
         "body": "",

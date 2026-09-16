@@ -150,7 +150,7 @@
       "teacherKey": {
         "teaches": "A guest's drawing is a fresh test; the maker checks and watches."
       },
-      "teacherNote": "Child to child over shared screen: the guest draws and the maker watches WITHOUT guiding their hand. The third child writes down what happened. Rotate all three. Be the guest yourself only if a child is alone.",
+      "teacherNote": "Child to child over shared screen: the guest draws and the maker watches WITHOUT guiding their hand. The third child writes down what happened. Rotate all three. Be the guest yourself only if a child is alone. Tap “my guest” on the pad before they draw, so their tries are recorded as theirs and not yours.",
       "theory": {
         "title": "A fresh hand, a fresh test",
         "body": "",
@@ -411,7 +411,7 @@
       "teacherKey": {
         "teaches": "A change is checked with a new guest drawing, not by hoping."
       },
-      "teacherNote": "Label the new result separately from the old one. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone.",
+      "teacherNote": "Label the new result separately from the old one. Child to child by default: one drives, the second is the guest over shared screen, the third writes down what happened. Rotate so each child does all three. Play guest yourself only if a child is alone. Tap “my guest” on the pad before they draw.",
       "theory": {
         "title": "Ask a guest again",
         "body": "",

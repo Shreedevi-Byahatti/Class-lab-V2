@@ -217,6 +217,13 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [relabel, setRelabel] = useState(false);
+  // WHO drew this one. `CardSource` has carried "teacher-guest" since the ledger
+  // was written and `roleForNewTrial` already returns "guest" for it, but nothing
+  // ever WROTE it: every drawing on this bench was recorded as the child's own.
+  // So in Lessons 8-10, where the whole point is that somebody else tries the
+  // exhibit, the guest's drawings went into the child's record and inflated the
+  // count on their Lesson 9 exhibit page.
+  const [guestDrawing, setGuestDrawing] = useState(false);
   const [gate, setGate] = useState<GateState>(GATE_INITIAL);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => { setGate((g) => reduceGate(g, { type: "listening", on: listening }).state); }, [listening]);
@@ -240,7 +247,7 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
     const judgment: Judgment = r.judgment.outcome;
     const intended = judgment === "matches" ? verdict.classId : judgment === "not-what-i-drew" ? label! : null;
     useStore.getState().doodleApply(projectId, (l) => {
-      const c = addCard(l, { source: "child", drawnAs: intended ? "test" : "outside", intendedClassId: intended, b64: packPixels(pixels) });
+      const c = addCard(l, { source: guestDrawing ? "teacher-guest" : "child", drawnAs: intended ? "test" : "outside", intendedClassId: intended, b64: packPixels(pixels) });
       if (!c.ok) return l;
       const card = c.ledger.cards.find((x) => x.id === c.id)!;
       const t = recordTrial(c.ledger, { modelId: model.id, cardId: c.id, inputHash: inputHash(pixels), returned: verdict.classId, judgment, corrected: label ?? null, role: roleForNewTrial(world, card, classOrder, inputHash(pixels)), taskId });
@@ -265,7 +272,19 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
         {config.mode === "live" && (
           <div style={{ ...CARD, display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap", flex: 1 }}>
             <div className="flex flex-col gap-2">
-              <div style={{ fontWeight: 900, fontSize: 14, color: INK }}>✏️ Draw a supported drawing</div>
+              <div style={{ fontWeight: 900, fontSize: 14, color: INK }}>✏️ Draw one of your two shapes</div>
+              {config.mode === "live" && (
+                <div className="flex items-center" style={{ gap: 6, marginBottom: 6 }}>
+                  <span style={{ fontWeight: 800, fontSize: 12, color: MUTED }}>Who is drawing?</span>
+                  {([["me", false], ["my guest", true]] as const).map(([label, isGuest]) => (
+                    <button key={label} type="button" onClick={() => setGuestDrawing(isGuest)}
+                      aria-pressed={guestDrawing === isGuest}
+                      style={{ minHeight: 30, padding: "0 12px", borderRadius: 999, border: "none", cursor: "pointer", fontWeight: 800, fontSize: 12,
+                        color: guestDrawing === isGuest ? "#fff" : "#4c1d95",
+                        background: guestDrawing === isGuest ? "#7c3aed" : "#f3ecff" }}>{label}</button>
+                  ))}
+                </div>
+              )}
               <DrawPad strokes={strokes} onChange={setStrokes} onStrokeStart={() => { setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} label="Draw for the picture learner" size={150} testId="doodle-test-pad" />
               <DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} />
             </div>
