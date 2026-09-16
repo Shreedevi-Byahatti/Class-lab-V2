@@ -14,11 +14,12 @@
  * lookalike) against real lesson JSON, with no auth and no DB.
  */
 import { lazy, Suspense } from "react";
+import { lazyRetry } from "@/lib/lazyRetry";
 
 // The real-blocks canvas is the only part of the key that needs blockly/core;
 // it lives in its own chunk (TeacherKeyBlocks.tsx) so this card, which every
 // lesson's teaching board renders, never pulls Blockly into the workspace chunk.
-const TeacherKeyBlocks = lazy(() => import("./TeacherKeyBlocks"));
+const TeacherKeyBlocks = lazy(() => lazyRetry(() => import("./TeacherKeyBlocks")));
 
 /** The teacher-key glyph: a graduation cap. ONE icon shared by every surface
  *  that opens a key, so BlockLab and the teaching board can never drift. The

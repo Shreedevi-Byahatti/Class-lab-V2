@@ -6,7 +6,7 @@ type State = { error: Error | null; isChunkError: boolean };
 /** A failed lazy-chunk fetch surfaces with these messages across browsers. */
 function isChunkLoadError(e: unknown): boolean {
   const msg = (e instanceof Error ? e.message : String(e)) || "";
-  return /dynamically imported module|Loading chunk|Failed to fetch|ChunkLoadError|error loading dynamically|importing a module script failed/i.test(msg);
+  return /dynamically imported module|Loading chunk|ChunkLoadError|error loading dynamically|importing a module script failed/i.test(msg);
 }
 
 /**
@@ -41,7 +41,16 @@ export class ErrorBoundary extends Component<Props, State> {
   // When wifi returns after a chunk failed to load, refresh so the teacher
   // doesn't have to know to do it themselves.
   handleOnline = () => {
-    if (this.state.isChunkError) window.location.reload();
+    if (!this.state.isChunkError) return;
+    // Share main.tsx's one-reload-per-minute stamp so flapping wifi can't loop
+    // reloads. Without this, this path reloaded on EVERY `online` event, bypassing
+    // that cap and re-introducing the very loop the stamp exists to prevent.
+    const KEY = "classlab:chunk-reload-at";
+    try {
+      if (Date.now() - Number(sessionStorage.getItem(KEY) ?? 0) < 60_000) return;
+      sessionStorage.setItem(KEY, String(Date.now()));
+    } catch { /* storage blocked: fall through and reload once */ }
+    window.location.reload();
   };
 
   render() {
