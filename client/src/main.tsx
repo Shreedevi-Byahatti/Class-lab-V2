@@ -19,6 +19,11 @@ installErrorBuffer();
 // minute, so a genuinely broken deploy still surfaces the ErrorBoundary screen
 // instead of a reload loop.
 window.addEventListener("vite:preloadError", (event) => {
+  // A transient wifi drop rejects a dynamic import too, but a reload cannot fix an
+  // offline network — it just discards the in-progress lesson mid-use. Only reload
+  // for a genuine (online) stale-deploy 404; a wifi drop falls through to
+  // lazyRetry's backoff and the ErrorBoundary's reconnect-reload.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
   const KEY = "classlab:chunk-reload-at";
   let last = 0;
   try { last = Number(sessionStorage.getItem(KEY) ?? 0); } catch { /* storage blocked: fall through to the boundary */ }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazyRetry } from "@/lib/lazyRetry";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -97,8 +98,8 @@ import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 // Blockly (+ every custom block set) inside this page's chunk, including the
 // math lessons that never show a block. Module scope, so the components keep
 // their identity across renders.
-const AppLabPanel = lazy(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel })));
-const WebBlockLab = lazy(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab })));
+const AppLabPanel = lazy(() => lazyRetry(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel }))));
+const WebBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab }))));
 
 /** Fills the BlockLab tab slot while its chunk downloads (first open per session). */
 function BlockLabLoading() {

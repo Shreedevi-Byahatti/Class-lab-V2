@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { useStore } from "@/store";
+import { lazyRetry } from "@/lib/lazyRetry";
 import { apiAiCode } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { EditorContextMenu, EditorMenuAction } from "./EditorContextMenu";
@@ -8,7 +9,7 @@ import { BugReportButton } from "./BugReportButton";
 // The CodeMirror pane is its own chunk (see CodeEditorPane.tsx): lessons with no
 // code files (every math + Blockly lesson) never download the editor bundle.
 // Module scope, NOT inside the component, or the editor would remount per render.
-const CodeEditorPane = lazy(() => import("./CodeEditorPane"));
+const CodeEditorPane = lazy(() => lazyRetry(() => import("./CodeEditorPane")));
 
 export type EditorTab = {
   id: string;
