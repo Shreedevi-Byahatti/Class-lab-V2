@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
-import { OptImage } from "@/components/shared/OptImage";
+import { OptImage, webpFor } from "@/components/shared/OptImage";
 import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
 
@@ -465,6 +465,21 @@ function StoryCard({
 }) {
   const slide = slides[idx];
   const advances = !!slide.cta && idx < total - 1;
+
+  // Only the CURRENT slide is mounted, so without this the next picture is not
+  // fetched until the child taps Next — a visible blank-then-pop on every
+  // advance, with the narration for the new slide already talking over it.
+  // Warm the next one (and the first) in the background instead. The browser
+  // picks the .webp for a local raster path exactly as OptImage's <picture>
+  // does, so this primes the same cache entry the <img> will ask for.
+  useEffect(() => {
+    const next = slides[idx + 1]?.image;
+    if (!next) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = next.startsWith("/") ? webpFor(next) : next;
+  }, [idx, slides]);
+
   return (
     <div>
       {/* Header row with skip back to BlockLab */}

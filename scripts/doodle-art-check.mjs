@@ -13,7 +13,8 @@
  *
  * Checks, against the real filesystem:
  *   1. the 50 onboarding slide images the decks derive  (/tiny/doodle/<l>-<n>.jpg)
- *   2. the 10 lesson `thumbnail` fields
+ *   2. the 10 lesson `thumbnail` fields, each with the small -tile.webp the
+ *      module page asks for
  *   3. no orphans — every file in public/tiny/doodle is referenced by something
  *
  *   node scripts/doodle-art-check.mjs
@@ -78,6 +79,14 @@ for (const id of LESSONS) {
   const file = join(PUBLIC, json.thumbnail.replace(/^\//, ""));
   referenced.add(file);
   if (!existsSync(file)) errors.push(`${id}: thumbnail ${json.thumbnail} does not exist`);
+  // The module page draws covers at 104x60 and 168x96 and asks for the small
+  // variant unconditionally (tileFor in ModulePage.tsx), so a missing tile is a
+  // broken picture there even though the full-size cover is fine.
+  const tile = file.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
+  referenced.add(tile);
+  if (!existsSync(tile)) {
+    errors.push(`${id}: no -tile.webp beside ${json.thumbnail} — the module page shows nothing (run: pnpm gen:tiles)`);
+  }
 }
 
 // 3 · orphans — art we pay to generate but nothing shows.
@@ -96,4 +105,4 @@ if (errors.length) {
   process.exit(1);
 }
 const count = existsSync(ART_DIR) ? readdirSync(ART_DIR).filter((f) => f.endsWith(".jpg")).length : 0;
-console.log(`✓ doodle art: ${count} images, all with .webp twins; 50 slides + 10 thumbnails resolve; no orphans`);
+console.log(`✓ doodle art: ${count} images, all with .webp twins; 50 slides + 10 thumbnails (+ tiles) resolve; no orphans`);

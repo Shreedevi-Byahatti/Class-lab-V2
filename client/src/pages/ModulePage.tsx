@@ -19,6 +19,19 @@ function thumbOf(projectId?: string): string | undefined {
 }
 
 /**
+ * The SMALL variant of a cover, written beside it by scripts/gen-lesson-tiles.mjs
+ * and enforced by `pnpm gen:tiles --check`.
+ *
+ * This page draws covers at 104x60 and 168x96. The full-size cover is ~57 KB —
+ * 588 KB of art on a ten-lesson module page, for pictures the size of a stamp.
+ * The tile is ~10 KB and still 360px wide, so it stays crisp on a retina iPad.
+ * Keep this replacement in lockstep with tilePath() in that script.
+ */
+function tileFor(src: string): string {
+  return src.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
+}
+
+/**
  * The lesson's tile. A module page is the first thing a teacher sees of a
  * module, and a column of numbered dots tells them nothing about what the ten
  * lessons actually are — so where the lesson HAS cover art, the tile becomes
@@ -60,7 +73,12 @@ function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; ope
       className="relative rounded-xl overflow-hidden shrink-0"
       style={{ width: 104, height: 60, backgroundColor: "var(--ctp-surface0)" }}
     >
-      <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <OptImage
+        src={tileFor(src)}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
       <div className="absolute left-1 bottom-1">{badge}</div>
     </div>
   );
@@ -150,7 +168,7 @@ export function ModulePage() {
                 className="rounded-2xl overflow-hidden shrink-0"
                 style={{ width: 168, height: 96, border: "1px solid var(--ctp-surface0)" }}
               >
-                <OptImage src={cover} alt="" className="w-full h-full object-cover" />
+                <OptImage src={tileFor(cover)} alt="" className="w-full h-full object-cover" />
               </div>
             );
           })()}
