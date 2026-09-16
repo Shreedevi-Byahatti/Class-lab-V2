@@ -8,6 +8,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 
 export const DOODLE_L2_SLIDES: RoboSlide[] = [
   {
+    image: "/tiny/doodle/l2-1.jpg",
     caption: "Your drawings. Your machine.",
     narration: "Your picture learner needs teaching examples. You will draw every one of them yourself.",
     emoji: "🖍️",
@@ -15,6 +16,7 @@ export const DOODLE_L2_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l2-2.jpg",
     caption: "Big or small, a circle is a circle.",
     narration: "Some pictures are big. Some are small. Check the shape, not the size.",
     emoji: "⭕",
@@ -22,6 +24,7 @@ export const DOODLE_L2_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l2-3.jpg",
     caption: "A drawing and its name, together.",
     sub: "That is one teaching example.",
     narration: "A teaching example is two things stuck together. Your drawing, and the name of its group.",
@@ -30,6 +33,7 @@ export const DOODLE_L2_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l2-4.jpg",
     caption: "Saved is not taught yet.",
     narration: "Cards in a tray do nothing yet. Only Teach wakes the learner up.",
     emoji: "💤",
@@ -37,6 +41,7 @@ export const DOODLE_L2_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l2-5.jpg",
     caption: "Press Teach. Then test one new drawing.",
     narration: "Four and four, then Teach. Then one new drawing on the test pad. What will it say?",
     emoji: "🧪",

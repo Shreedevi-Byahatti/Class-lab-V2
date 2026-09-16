@@ -1,5 +1,6 @@
 {
   "id": "doodle-l7-make-it-do",
+  "thumbnail": "/tiny/doodle/l7-5.webp",
   "title": "Lesson 7 · Make Drawings Do Something",
   "subtitle": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open a world and play an action. Your worlds, your blocks.",
   "ageBand": "1-2",

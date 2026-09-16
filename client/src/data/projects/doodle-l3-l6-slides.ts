@@ -14,10 +14,22 @@ const BG = [
   "linear-gradient(180deg, #14202a 0%, #2b5c6a 55%, #6fc0b0 110%)",
   "linear-gradient(180deg, #2b1030 0%, #7a2d6a 55%, #e07ab5 110%)",
 ];
-const deck = (rows: [string, string, string][], cta: string): RoboSlide[] =>
-  rows.map(([emoji, caption, narration], i) => ({ emoji, caption, narration, bg: BG[i % BG.length], cta: i === rows.length - 1 ? cta : "Next →" }));
+/**
+ * `key` is the lesson's art prefix. Every slide's image path is DERIVED from it
+ * and the slide's position — `/tiny/doodle/<key>-<n>.jpg` — the exact name
+ * scripts/generate-doodle-art.ts writes, so art and copy can never drift apart
+ * and there is no per-slide path to mistype. A missing file falls back to the
+ * gradient placeholder (RoboOnboardingOverlay's onError), so this is safe to
+ * land before the art does.
+ */
+const deck = (key: string, rows: [string, string, string][], cta: string): RoboSlide[] =>
+  rows.map(([emoji, caption, narration], i) => ({
+    image: `/tiny/doodle/${key}-${i + 1}.jpg`,
+    emoji, caption, narration, bg: BG[i % BG.length],
+    cta: i === rows.length - 1 ? cta : "Next →",
+  }));
 
-export const DOODLE_L3_SLIDES = deck([
+export const DOODLE_L3_SLIDES = deck("l3", [
   ["🔍", "You taught it. Now test it.", `${MENTOR_NAME} has a question. What really happens with a drawing it has never seen?`],
   ["♻️", "A copy is not a new test.", "A card from the tray, with a new name, is still the same picture. A new drawing is new."],
   ["🧪", "Four fair tries.", "Two new circles. Two new triangles. The same learner for all four."],
@@ -28,7 +40,7 @@ export const DOODLE_L3_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "👀", label: "Guess, Then Check" },
 ];
 
-export const DOODLE_L4_SLIDES = deck([
+export const DOODLE_L4_SLIDES = deck("l4", [
   ["🙃", "A triangle upside down.", "People do not draw everything the same way. Upside down is still a triangle."],
   ["🔄", "More copies, or more kinds?", "Two trays, same number of cards. One shows more ways up. Does that prove anything yet?"],
   ["🧪", "Test before you change.", "Draw a triangle upside down. See what the learner says NOW. That is your before."],
@@ -39,7 +51,7 @@ export const DOODLE_L4_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔄", label: "Different Ways, Same Group" }, { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" },
 ];
 
-export const DOODLE_L5_SLIDES = deck([
+export const DOODLE_L5_SLIDES = deck("l5", [
   ["🕵️", "A card in the wrong tray.", "A label can be wrong. That is different from a wobbly drawing."],
   ["🏷️", "Find the misplaced cards.", "Two cards sit in the wrong tray. Move only those two."],
   ["🧰", "Practice on a spare copy first.", "A spare collection with one wrong label. Fix it. Your own learner is safe."],
@@ -50,7 +62,7 @@ export const DOODLE_L5_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🕵️", label: "A Label Is a Choice" }, { icon: "⚡", label: "Saving Is Not Teaching" }, { icon: "📓", label: "Say What Happened" },
 ];
 
-export const DOODLE_L6_SLIDES = deck([
+export const DOODLE_L6_SLIDES = deck("l6", [
   ["🚫", "Only two names.", "Your learner knows circle and triangle. What does it say to a cloud?"],
   ["🗄️", "Two drawers and a human tray.", "The tool has two drawers. You have a third choice the tool does not: neither."],
   ["☁️", "Try a cloud. Try a zigzag.", "Read what it really says. Does that name fit what you meant?"],
@@ -61,7 +73,7 @@ export const DOODLE_L6_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🚫", label: "Two Names Cannot Name Everything" }, { icon: "👀", label: "Guess, Then Check" },
 ];
 
-export const DOODLE_L7_SLIDES = deck([
+export const DOODLE_L7_SLIDES = deck("l7", [
   ["✅", "A checked drawing is a signal.", "The learner guesses. A person checks. Then YOUR rule runs."],
   ["🗺️", "Two worlds. Your choice.", "A circle could open the ocean. A triangle could launch a rocket. You decide."],
   ["🧩", "When → open → play.", "One hat, one open-world block, one play block. That is a rule."],
@@ -72,7 +84,7 @@ export const DOODLE_L7_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "👀", label: "Guess, Then Check" },
 ];
 
-export const DOODLE_L8_SLIDES = deck([
+export const DOODLE_L8_SLIDES = deck("l8", [
   ["🧑‍🤝‍🧑", "Someone else draws differently.", "Today a guest tries your creation. You watch, and you do not guide their hand."],
   ["🔎", "Guess problem, or program problem?", "Read the trace left to right. Find the FIRST place it goes wrong."],
   ["💬", "I expected. I saw. Could you try.", "A useful review names a behaviour. Never a person."],
@@ -82,7 +94,7 @@ export const DOODLE_L8_SLIDES = deck([
 export const DOODLE_L8_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔎", label: "Find the First Mismatch" }, { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "📓", label: "Say What Happened" },
 ];
-export const DOODLE_L9_SLIDES = deck([
+export const DOODLE_L9_SLIDES = deck("l9", [
   ["🚪", "A guest will not know our lessons.", "They need a clear way to begin, and the truth about the limits."],
   ["🪧", "Draw, guess, check, discover.", "Four picture directions. Check comes before discover."],
   ["🎪", "Build your exhibit page.", "Your real cards, your real test, one real evidence card, honest credits."],
@@ -92,7 +104,7 @@ export const DOODLE_L9_SLIDES = deck([
 export const DOODLE_L9_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🪧", label: "Directions a Guest Can Follow" }, { icon: "🏷️", label: "Say What I Made" }, { icon: "👀", label: "Guess, Then Check" },
 ];
-export const DOODLE_L10_SLIDES = deck([
+export const DOODLE_L10_SLIDES = deck("l10", [
   ["🎪", "Expo day.", "Your creation becomes an exhibit. You make one final change and test it."],
   ["✏️", "One change that makes it yours.", "Change an action, move a signal, or swap the two. Keep both signals working."],
   ["🧑‍🤝‍🧑", "A final visitor.", "Each supported shape, then something outside. Keep the real results."],

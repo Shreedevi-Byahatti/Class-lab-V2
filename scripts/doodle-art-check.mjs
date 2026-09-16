@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+/**
+ * Every Teach the Machine picture path must resolve to a real file — AND to its
+ * .webp twin.
+ *
+ * Why the twin is not a nicety: OptImage rewrites every root-relative raster
+ * path to a <source srcSet="…webp">, and <picture> picks a source by MIME
+ * support, NOT by availability (client/src/components/OptImage.tsx). A missing
+ * twin therefore renders NOTHING on every modern browser while the .jpg sits
+ * right there on disk looking fine. That failure is invisible in code review,
+ * invisible in typecheck, and invisible to anyone testing on a browser without
+ * WebP. So it gets a gate.
+ *
+ * Checks, against the real filesystem:
+ *   1. the 50 onboarding slide images the decks derive  (/tiny/doodle/<l>-<n>.jpg)
+ *   2. the 10 lesson `thumbnail` fields
+ *   3. no orphans — every file in public/tiny/doodle is referenced by something
+ *
+ *   node scripts/doodle-art-check.mjs
+ */
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PUBLIC = join(ROOT, "client", "public");
+const ART_DIR = join(PUBLIC, "tiny", "doodle");
+const SLIDES = ["doodle-l1-two-jobs-slides.ts", "doodle-l2-teach-it-slides.ts", "doodle-l3-l6-slides.ts"];
+const LESSONS = [
+  "doodle-l1-two-jobs", "doodle-l2-teach-it", "doodle-l3-tester", "doodle-l4-which-way-up",
+  "doodle-l5-mixed-up-tray", "doodle-l6-mystery", "doodle-l7-make-it-do", "doodle-l8-studio-swap",
+  "doodle-l9-ready-for-guests", "doodle-l10-expo",
+];
+
+const errors = [];
+const referenced = new Set();
+
+/** A path is only OK if the file AND its webp twin are both on disk. */
+function requirePair(publicPath, where) {
+  const file = join(PUBLIC, publicPath.replace(/^\//, ""));
+  const webp = file.replace(/\.(png|jpe?g)$/i, ".webp");
+  referenced.add(file);
+  referenced.add(webp);
+  if (!existsSync(file)) errors.push(`${where}: missing file ${publicPath}`);
+  if (!existsSync(webp)) {
+    errors.push(`${where}: missing .webp twin for ${publicPath} — OptImage will render NOTHING (regenerate: pnpm art:doodle)`);
+  }
+}
+
+// 1 · the slide decks. L1/L2 spell each path out; L3-L10 derive it in deck(),
+//     so we reproduce that derivation rather than trusting a literal.
+const seen = new Map();
+for (const f of SLIDES) {
+  const src = readFileSync(join(ROOT, "client", "src", "data", "projects", f), "utf8");
+  for (const m of src.matchAll(/image:\s*"(\/tiny\/doodle\/[^"]+)"/g)) {
+    const [, p] = m;
+    const key = p.match(/(l\d+)-\d+\./)?.[1];
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    requirePair(p, `${f} literal`);
+  }
+  for (const m of src.matchAll(/DOODLE_(L\d+)_SLIDES = deck\("(l\d+)",\s*\[([\s\S]*?)\n\],/g)) {
+    const [, konst, key, rows] = m;
+    if (konst.toLowerCase() !== key) errors.push(`${f}: DOODLE_${konst}_SLIDES is keyed "${key}" — art would land under the wrong lesson`);
+    const n = (rows.match(/^\s*\["/gm) ?? []).length;
+    seen.set(key, (seen.get(key) ?? 0) + n);
+    for (let i = 1; i <= n; i++) requirePair(`/tiny/doodle/${key}-${i}.jpg`, `${f} ${konst} slide ${i}`);
+  }
+}
+for (let i = 1; i <= 10; i++) {
+  const got = seen.get(`l${i}`) ?? 0;
+  if (got !== 5) errors.push(`lesson l${i}: found ${got} slide image(s), expected 5`);
+}
+
+// 2 · lesson thumbnails — the module and Projects cards.
+for (const id of LESSONS) {
+  const json = JSON.parse(readFileSync(join(ROOT, "client", "src", "data", "projects", `${id}.json`), "utf8"));
+  if (!json.thumbnail) { errors.push(`${id}: no thumbnail — its card falls back to a generic tile`); continue; }
+  const file = join(PUBLIC, json.thumbnail.replace(/^\//, ""));
+  referenced.add(file);
+  if (!existsSync(file)) errors.push(`${id}: thumbnail ${json.thumbnail} does not exist`);
+}
+
+// 3 · orphans — art we pay to generate but nothing shows.
+if (existsSync(ART_DIR)) {
+  for (const name of readdirSync(ART_DIR)) {
+    const full = join(ART_DIR, name);
+    if (name === ".DS_Store") continue;
+    if (/\.png$/i.test(name)) errors.push(`${name}: raw .png left in public — optimize drops these (pnpm art:doodle)`);
+    else if (!referenced.has(full)) errors.push(`${name}: on disk but referenced by nothing`);
+  }
+}
+
+if (errors.length) {
+  console.error(`\n✗ doodle art check FAILED — ${errors.length} problem(s):`);
+  for (const e of errors) console.error(`  • ${e}`);
+  process.exit(1);
+}
+const count = existsSync(ART_DIR) ? readdirSync(ART_DIR).filter((f) => f.endsWith(".jpg")).length : 0;
+console.log(`✓ doodle art: ${count} images, all with .webp twins; 50 slides + 10 thumbnails resolve; no orphans`);

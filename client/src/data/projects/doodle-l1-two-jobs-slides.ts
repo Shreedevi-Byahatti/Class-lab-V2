@@ -1,8 +1,8 @@
 /**
  * Onboarding storyboard for "Welcome to the Doodle Studio" (doodle-l1-two-jobs),
  * Teach the Machine lesson 1, Grades 1–2. Mirrors the RoboSlide shape so the
- * shared overlay renders it. No art yet: gradient + emoji placeholders, the
- * `image` slots are filled when the studio art lands.
+ * shared overlay renders it. Slide art at /tiny/doodle/ (scripts/generate-doodle-art.ts); a missing
+ * file falls back to the gradient + emoji placeholder.
  *
  * No AI vocabulary. The mentor is named through ONE constant (lib/doodleWorld).
  */
@@ -12,6 +12,7 @@ import { MENTOR_NAME } from "@/lib/doodleWorld";
 
 export const DOODLE_L1_SLIDES: RoboSlide[] = [
   {
+    image: "/tiny/doodle/l1-1.jpg",
     caption: "The Doodle Expo is coming.",
     narration: `Hello, maker. I am ${MENTOR_NAME}. People will come to try things at the Doodle Expo. What will you make?`,
     emoji: "🎪",
@@ -19,6 +20,7 @@ export const DOODLE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l1-2.jpg",
     caption: "Could a drawing make a world react?",
     narration: "You draw a circle. A bubble grows. You draw a triangle. A rocket goes up. That is the dream.",
     emoji: "✏️",
@@ -26,6 +28,7 @@ export const DOODLE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l1-3.jpg",
     caption: "Two jobs. Steps, or examples.",
     sub: "Some things follow steps. Some learn from pictures with names.",
     narration: "A character follows arrow steps. A picture learner looks at pictures with their names on. Two different jobs.",
@@ -34,6 +37,7 @@ export const DOODLE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l1-4.jpg",
     caption: "It guesses. You check.",
     narration: "The picture learner gives a guess. A guess is not a fact. You look, and you check.",
     emoji: "👀",
@@ -41,6 +45,7 @@ export const DOODLE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/doodle/l1-5.jpg",
     caption: "Make it. Test it. Show it.",
     narration: "Today your studio begins. Draw your idea, and show it to a guest.",
     emoji: "🛠️",

@@ -5,11 +5,65 @@ import teachTheMachine from "@/data/modules/teach-the-machine.json";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
 import { getLesson } from "@/lib/catalog";
+import { OptImage } from "@/components/shared/OptImage";
 
 /** An "open" lesson whose catalog status is teacher-preview: teachers can play
  *  it, students are turned away at the door, so the page must say so. */
 function isTeacherPreview(projectId?: string): boolean {
   return !!projectId && getLesson(projectId)?.status === "teacher-preview";
+}
+
+/** Cover art for a lesson, if the catalog has any. */
+function thumbOf(projectId?: string): string | undefined {
+  return (projectId && getLesson(projectId)?.thumbnail) || undefined;
+}
+
+/**
+ * The lesson's tile. A module page is the first thing a teacher sees of a
+ * module, and a column of numbered dots tells them nothing about what the ten
+ * lessons actually are — so where the lesson HAS cover art, the tile becomes
+ * that art with the step number badged onto it. Lessons with no art (and the
+ * placeholder "coming soon" rows) keep the plain numbered square, so nothing
+ * regresses for a module whose lessons are not illustrated yet.
+ */
+function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; open: boolean }) {
+  const src = open ? thumbOf(lesson.projectId) : undefined;
+  const badge = (
+    <span
+      className="grid place-items-center font-extrabold rounded-lg"
+      style={{
+        width: 26,
+        height: 26,
+        fontSize: 13,
+        backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+        color: open ? "#11111b" : "var(--ctp-overlay1)",
+      }}
+    >
+      {done ? "✓" : lesson.n}
+    </span>
+  );
+  if (!src) {
+    return (
+      <div
+        className="w-10 h-10 rounded-xl grid place-items-center font-extrabold shrink-0"
+        style={{
+          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+          color: open ? "#11111b" : "var(--ctp-overlay1)",
+        }}
+      >
+        {done ? "✓" : lesson.n}
+      </div>
+    );
+  }
+  return (
+    <div
+      className="relative rounded-xl overflow-hidden shrink-0"
+      style={{ width: 104, height: 60, backgroundColor: "var(--ctp-surface0)" }}
+    >
+      <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute left-1 bottom-1">{badge}</div>
+    </div>
+  );
 }
 
 /** A structured, multi-lesson course (net-new layer above projects). One module
@@ -77,12 +131,29 @@ export function ModulePage() {
           className="rounded-lg p-6 mb-8 flex items-start gap-4"
           style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
         >
-          <div
-            className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
-            style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-          >
-            {mod.emoji}
-          </div>
+          {(() => {
+            // The module's own face: the first ready lesson's cover, falling
+            // back to the emoji tile for a module with no art yet.
+            const cover = thumbOf(mod.lessons.find((l) => l.status === "open")?.projectId);
+            if (!cover) {
+              return (
+                <div
+                  className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
+                  style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+                >
+                  {mod.emoji}
+                </div>
+              );
+            }
+            return (
+              <div
+                className="rounded-2xl overflow-hidden shrink-0"
+                style={{ width: 168, height: 96, border: "1px solid var(--ctp-surface0)" }}
+              >
+                <OptImage src={cover} alt="" className="w-full h-full object-cover" />
+              </div>
+            );
+          })()}
           <div className="flex-1 min-w-0">
             <div
               className="text-[10px] uppercase tracking-wider font-bold mb-1"
@@ -138,15 +209,7 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
         opacity: open ? 1 : 0.6,
       }}
     >
-      <div
-        className="w-10 h-10 rounded-xl grid place-items-center font-extrabold shrink-0"
-        style={{
-          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
-          color: open ? "#11111b" : "var(--ctp-overlay1)",
-        }}
-      >
-        {done ? "✓" : lesson.n}
-      </div>
+      <LessonTile lesson={lesson} done={done} open={open} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span
