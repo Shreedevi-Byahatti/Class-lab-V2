@@ -85,7 +85,7 @@ function blipCardsForBench(
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
@@ -419,16 +419,31 @@ export function ProjectWorkspacePage() {
     })();
   }, [projectId, ensureProject, loadProject, loadBlipCarry, putAssets, setCurrentTask, startTimer]);
 
-  // Warm Pyodide on workspace entry. Moved off the global App mount so
-  // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only
-  // ProjectWorkspacePage runs Python (runPython below), and getPyodide() is a
-  // window singleton so re-mounts are no-ops. This is the earliest point a
-  // Python lesson could need it, so there's no cold-start regression.
+  // Warm Pyodide on workspace entry, but ONLY when this lesson can actually run
+  // Python: a python-runtime lesson with a python code tab (same rule as the
+  // tab list below: starterCode or a saved buffer, language python/default), or
+  // a project that already holds a free `code:` file. Math and Blockly lessons
+  // (pizza, tiny, robo, ...) never run Python, and the multi-MB CDN wasm was
+  // competing with their lesson art on classroom networks. run() and
+  // gradeSolution() call getPyodide() themselves, so a lesson that needs Python
+  // later still works: it just pays the download on its first Run (with a
+  // console note, see run()). getPyodide() is a window singleton, so re-mounts
+  // and repeat warms are no-ops.
+  const lessonCanRunPython = useMemo(() => {
+    if (!lesson || lesson.runtime === "web") return false;
+    const buffers = project?.codeBuffers ?? {};
+    const hasPythonTask = lesson.tasks.some(
+      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
+    );
+    const hasFreeFile = Object.keys(buffers).some((id) => id.startsWith("code:"));
+    return hasPythonTask || hasFreeFile;
+  }, [lesson, project?.codeBuffers]);
   useEffect(() => {
+    if (!lessonCanRunPython) return;
     getPyodide()
       .then(() => setPyodideReady(true))
       .catch((e) => console.warn("[pyodide] warm-up failed:", e));
-  }, [setPyodideReady]);
+  }, [lessonCanRunPython, setPyodideReady]);
 
   // All code files that EXIST in this project (used by FilesPanel for the
   // explorer list). Includes lesson tasks with starterCode + any "free"
@@ -748,6 +763,14 @@ export function ProjectWorkspacePage() {
           },
         ]);
         return;
+      }
+
+      // The runtime is warmed on entry only for lessons that declare Python
+      // (see lessonCanRunPython); a free file created in any other lesson pays
+      // the CDN download here on its first Run, so say so instead of sitting
+      // silent behind "Running…".
+      if (!isPyodideReady()) {
+        setOutput((c) => [...c, { kind: "info", text: "🐍 Starting Python… the first run downloads the runtime, this can take a minute.", ts: Date.now() }]);
       }
 
       // Fetch project files as input files for Pyodide. Precedence: real assets
