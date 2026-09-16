@@ -7,10 +7,7 @@
   "estimatedMinutes": 45,
   "stage": "world",
   "toolbox": "world-l7",
-  "stageInPanel": true,
   "sidebarMode": "stepFocus",
-  "focusMode": true,
-  "railCollapsible": true,
   "status": "teacher-preview",
   "badge": "Reviewer",
   "outcomes": {
@@ -47,7 +44,7 @@
         "beats": [
           {
             "type": "story",
-            "say": "You know how you draw. A guest may draw differently. Today your teacher is the guest, and you watch.",
+            "say": "You know how you draw. A guest may draw differently. Today someone else tries your creation, and you watch.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 You know how you draw",
               "text": "A guest may draw differently. Today, someone else tests your creation.",

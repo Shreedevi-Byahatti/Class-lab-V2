@@ -69,7 +69,13 @@ const go = async () => {
 const settle = () => page.waitForSelector('[data-busy="0"]', { timeout: 8000 });
 const traces = () => page.locator("[data-trace]").evaluateAll((els) => els.map((e) => e.getAttribute("data-trace")));
 async function stroke(testId, pts) {
-  const box = await page.getByTestId(testId).locator("canvas").boundingBox();
+  // The pad now lives in the RIGHT RAIL with the rest of the world stage (the
+  // arrangement Hawkeye and World Cup use), so it can sit below the rail's fold.
+  // boundingBox() reports scroll-adjusted coordinates, so without this the mouse
+  // moved to a point outside the viewport and the stroke never reached the pad.
+  const pad = page.getByTestId(testId).locator("canvas");
+  await pad.scrollIntoViewIfNeeded();
+  const box = await pad.boundingBox();
   const at = ([x, y]) => [box.x + x * box.width, box.y + y * box.height];
   const [x0, y0] = at(pts[0]); await page.mouse.move(x0, y0); await page.mouse.down();
   for (const p of pts.slice(1)) { const [x, y] = at(p); await page.mouse.move(x, y, { steps: 4 }); }
@@ -80,7 +86,7 @@ const zigzagPts = [[0.1, 0.6], [0.25, 0.3], [0.4, 0.6], [0.55, 0.3], [0.7, 0.6],
 
 // ── step 4: one rule, one code check ─────────────────────────────────────
 await openStep("build-response-one");
-check("L7: the world stage mounts in the BlockLab panel", (await page.locator("[data-world]").count()) === 1);
+check("L7: the world stage mounts in the right rail", (await page.locator("[data-world]").count()) === 1);
 const seeded = await page.evaluate(() => window.__ws.getAllBlocks(false).map((b) => b.type).join(","));
 check("L7: the workspace starts with ONE seeded hat and nothing else", seeded === "doodle_when_checked", `blocks: ${seeded || "(none)"}`);
 check("L7: a code check before GO is refused", await (async () => { await page.getByTestId("codecheck-circle").click(); return /GO first/.test(await page.locator("body").innerText()); })());

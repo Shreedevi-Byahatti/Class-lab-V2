@@ -7,10 +7,7 @@
   "estimatedMinutes": 45,
   "stage": "world",
   "toolbox": "world-l7",
-  "stageInPanel": true,
   "sidebarMode": "stepFocus",
-  "focusMode": true,
-  "railCollapsible": true,
   "status": "teacher-preview",
   "badge": "Exhibitor",
   "outcomes": {
@@ -337,7 +334,7 @@
             "type": "concept",
             "say": "Check the title, the evidence and the privacy setting. An adult approves who can open your exhibit. A link appears only when it really works.",
             "explainer": {
-              "term": "🔒 Private draft → teacher review → approved",
+              "term": "🔒 Private draft, then a grown-up checks, then approved",
               "text": "A real link appears only after sharing really works.",
               "points": [
                 "Draft",
@@ -451,7 +448,7 @@
               },
               {
                 "label": "Everything, including the picture tool",
-                "feedback": "People built the picture tool before our class.",
+                "feedback": "People built the picture tool before you started.",
                 "misconception": "everything-mine"
               }
             ],

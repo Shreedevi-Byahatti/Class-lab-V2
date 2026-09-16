@@ -44,10 +44,26 @@ Nothing tells the child or the teacher to do that.
 Because Lessons 8, 9 and 10 all run the program built here, **the whole back half
 of the module is gated on a step that does not fit on screen.**
 
-*Fix:* when a task's `stageType` is `world` and authoring is `tap`, collapse the
-step rail by default and give the BlockLab column a minimum width. Add a
-`teacherNote` naming the collapse control. Re-measure at 1024×768 (iPad
-landscape) and 1280×800, and add the measurement to `world-playtest`.
+**FIXED, and my first attempt was wrong.** I began by collapsing the step rail
+by default, which Suneet correctly called another layer. The shipped answer was
+already there: **World Cup Shootout and Hawkeye put the STAGE in the right rail**
+and let BlockLab own the whole centre, with the step list in the dots dropdown.
+Those lessons carry no `focusMode`, no `stageInPanel`, no `railCollapsible` —
+just `sidebarMode: "stepFocus"` — and `SproutSidebar` has an explicit branch that
+renders their stage in the rail.
+
+The doodle world lessons had opted out of all of it. The fix was to join the
+pattern: add a `world` branch to `SproutSidebar` alongside `archery` and
+`shootout`, and drop the three flags from L7–L10. Two things made this look
+harder than it was — `WorldStage` demanded a `running` prop (it only labels one
+pill and clears listening, which `reset()` already does, so it is now optional),
+and `LessonSidebar` keeps a hand-maintained copy of the stage union that had
+never had `"world"` added to it.
+
+| viewport | BlockLab before | after |
+|---|---|---|
+| 1280 × 800 | 536px | **900px** |
+| 1024 × 768 | 443px | 554px |
 
 ### P0.2 Lesson 2 marks the attentive child wrong
 **Found by the audit, confirmed by playing.** The sequence is:
@@ -71,6 +87,21 @@ was *"you have run 1 of 2 tests"*.
 *Fix:* derive the lock message from the actual unmet gate.
 
 ---
+
+### P0.4 The copy narrates who is in the room — FIXED
+**Raised by Suneet.** These are live 1:3 classes with the teacher present, so
+on-screen text that assigns roles to people is redundant at best and wrong at
+worst: the guest may be another child, a parent at home, or a visitor.
+
+Removed from child-facing copy: *"Your teacher is the guest today"*, *"Your
+teacher will review it"*, *"Teacher's example"* (the demo tray's own badge),
+*"people made this before our class"* ×3, and *"Private draft → teacher review →
+approved"*. The text now names the WORK — "a guest tried your idea", "a grown-up
+checks it first", "made before you started" — and leaves the room to the room.
+Teacher notes still say "teacher"; those are addressed to the teacher.
+
+One grammar bug fell out of the same sweep: *"These drawings show it our two
+groups"* in Lesson 1.
 
 ## P1 — the module cannot tell whether a child learned anything
 

@@ -180,7 +180,7 @@ function GuestQuestion({ onDone, projectId }: Props) {
         <div style={{ fontWeight: 900, color: INK }}>📋 Your idea</div>
         <div style={{ fontWeight: 800, color: MUTED }}>{brief ? `I draw a ${brief.drawing}. My world does: ${brief.response}.` : "Show your guest what you planned."}</div>
       </div>
-      <div style={{ fontWeight: 800, color: MUTED }}>Your teacher is the guest today. Which question did your guest ask?</div>
+      <div style={{ fontWeight: 800, color: MUTED }}>A guest tried your idea. Which question did they ask?</div>
       <div className="flex gap-2 flex-wrap">{GUEST_QS.map((x) => <button type="button" key={x} onClick={() => setQ(x)} style={{ ...(q === x ? BIG : GHOST) }}>{x}</button>)}</div>
       <button type="button" style={{ ...BIG, alignSelf: "flex-start", ...(q ? {} : { opacity: 0.45, cursor: "not-allowed", boxShadow: "none" }) }} disabled={!q} onClick={save}>💾 Save the question</button>
     </div>

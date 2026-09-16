@@ -7,10 +7,7 @@
   "estimatedMinutes": 45,
   "stage": "world",
   "toolbox": "world-l7",
-  "stageInPanel": true,
   "sidebarMode": "stepFocus",
-  "focusMode": true,
-  "railCollapsible": true,
   "status": "teacher-preview",
   "badge": "Builder",
   "outcomes": {

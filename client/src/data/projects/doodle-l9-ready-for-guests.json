@@ -7,10 +7,7 @@
   "estimatedMinutes": 45,
   "stage": "world",
   "toolbox": "world-l7",
-  "stageInPanel": true,
   "sidebarMode": "stepFocus",
-  "focusMode": true,
-  "railCollapsible": true,
   "status": "teacher-preview",
   "badge": "Host",
   "outcomes": {
@@ -435,10 +432,10 @@
         "beats": [
           {
             "type": "celebrate",
-            "say": "Your exhibit is saved as a private draft. Your teacher will review it. A link appears only when it really works.",
+            "say": "Your exhibit is saved as a private draft. A grown-up checks it first. A link appears only when it really works.",
             "explainer": {
               "term": "💾 Saved as a private draft",
-              "text": "Your teacher will review it. No link exists until it really works.",
+              "text": "A grown-up checks it first. No link exists until it really works.",
               "diagram": "doodle-made-l9"
             }
           },

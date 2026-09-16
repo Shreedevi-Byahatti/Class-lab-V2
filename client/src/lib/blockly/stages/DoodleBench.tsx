@@ -69,7 +69,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   const header = (
     <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10 }}>
       <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {LEARNER_TOOL_NAME}</div>
-      {config.mode === "demo" ? <Pill tone="#9a3412" bg="#ffedd5">{config.seedTitle ?? "Teacher's example"}</Pill>
+      {config.mode === "demo" ? <Pill tone="#9a3412" bg="#ffedd5">{config.seedTitle ?? "Ready-made example"}</Pill>
         : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Taught with {world.currentDataset?.cardIds.length ?? 0} drawings{childVersion > 1 ? ` · version ${childVersion}` : ""}</Pill>
         : <Pill tone="#6b7280" bg="#f3f4f6">Not taught yet</Pill>}
       {goal && <span style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>🎯 {goal}</span>}
@@ -338,7 +338,7 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   return (
     <div className="flex flex-col gap-3">
       <div style={CARD}>
-        <div style={{ fontWeight: 900, fontSize: 15, color: INK, marginBottom: 8 }}>👩‍🏫 {config.seedTitle ?? "Teacher's example"}: people made this before our class</div>
+        <div style={{ fontWeight: 900, fontSize: 15, color: INK, marginBottom: 8 }}>🗂️ {config.seedTitle ?? "Ready-made example"}: made before you started</div>
         <div className="flex gap-4 flex-wrap">
           {[a, b].map((cls) => (
             <div key={cls.id} className="flex items-center gap-2">

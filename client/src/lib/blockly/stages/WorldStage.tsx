@@ -39,7 +39,11 @@ import { BIG, CARD, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, cardPixels,
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type Props = { config: WorldConfig; projectId: string; taskId: string; running: boolean };
+/** `running` is OPTIONAL: it only labels the listening pill and clears listening
+ *  on stop, which reset() already does. Leaving it out lets this stage mount in
+ *  the right rail the way ArcheryStage and ShootoutStage do, where the panel's
+ *  run status is not in scope. */
+type Props = { config: WorldConfig; projectId: string; taskId: string; running?: boolean };
 
 /** One traced signal: event → world → action, with its source. */
 type Trace = { label: string; source: GateEmit["source"]; world: string | null; action: string | null; complete: boolean };
@@ -146,7 +150,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
   }), [handlers, config.mode, config.labelsNeeded, config.liveChecks]);
 
   // once the program stops listening, nothing more can be traced
-  useEffect(() => { if (!running) { listeningRef.current = false; setListening(false); } }, [running]);
+  useEffect(() => { if (running === false) { listeningRef.current = false; setListening(false); } }, [running]);
 
   /** A signal leaves the bench: start a trace, then tell the program. */
   const emit = useCallback((e: GateEmit) => {

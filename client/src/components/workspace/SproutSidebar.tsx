@@ -21,6 +21,8 @@ import { BridgeStage } from "@/lib/blockly/stages/BridgeStage";
 import { CoordStage } from "@/lib/blockly/stages/CoordStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
+import { WorldStage } from "@/lib/blockly/stages/WorldStage";
+import type { WorldConfig } from "@/data/projects/schema";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
@@ -974,6 +976,26 @@ export function SproutSidebar({
                   key={currentTask.id}
                   ref={mazeStageRef}
                   config={currentTask.stageConfig as unknown as ArcheryConfig}
+                />
+              </div>
+            );
+          }
+          if (activeStageType === "world") {
+            // Teach the Machine L7-L10 — the doodle pad + human-check gate + the
+            // world the child's blocks open. Same arrangement Hawkeye and World
+            // Cup use: the STAGE is the right rail and BlockLab owns the whole
+            // centre. These lessons used to set `stageInPanel`, which put the
+            // stage inside the BlockLab column instead — that left the column
+            // 536px wide at 1280, and the `when a checked drawing is` hat block
+            // is 388px on its own, so a child could not assemble three blocks.
+            return (
+              <div className="absolute inset-0">
+                <WorldStage
+                  key={currentTask.id}
+                  ref={mazeStageRef}
+                  config={currentTask.stageConfig as unknown as WorldConfig}
+                  projectId={lesson.id}
+                  taskId={currentTask.id}
                 />
               </div>
             );

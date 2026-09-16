@@ -162,7 +162,7 @@
         ],
         "seedPack": "doodle-l1-teacher",
         "tray": "doodle-l1-tray",
-        "seedTitle": "Teacher's example",
+        "seedTitle": "Ready-made example",
         "k": 1
       },
       "success": "Three new drawings tried, each one predicted first and checked after.",
@@ -181,10 +181,10 @@
         "beats": [
           {
             "type": "concept",
-            "say": "People built this picture tool before our class. These drawings show it our two groups. Circle. Triangle.",
+            "say": "People built this picture tool before you started. These drawings show it your two groups. Circle. Triangle.",
             "explainer": {
-              "term": "👩‍🏫 People built this before our class",
-              "text": "This is the teacher's example. Circles and triangles, with names.",
+              "term": "🗂️ People built this before you started",
+              "text": "This collection was made before you started. Circles and triangles, with names.",
               "diagram": "doodle-teacher-shelf"
             },
             "teacherNote": "This is a prepared teacher model, clearly labelled. It is not the child's model."
