@@ -844,6 +844,21 @@
         ]
       },
       {
+        "id": "teach-one-more",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "retest-after-teaching",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check"
+        ]
+      },
+      {
         "id": "final-visitor-test",
         "conceptIds": [
           "guess-then-check",

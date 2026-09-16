@@ -1494,7 +1494,7 @@
       "stage": "world",
       "sidebarMode": "stepFocus",
       "status": "teacher-preview",
-      "taskCount": 9,
+      "taskCount": 11,
       "concepts": [
         "approved-before-shared",
         "checked-event",
@@ -1502,7 +1502,11 @@
         "first-mismatch",
         "guess-then-check",
         "honest-claim",
-        "predict-then-run"
+        "new-test",
+        "predict-then-run",
+        "saving-vs-teaching",
+        "teaching-example",
+        "useful-variation"
       ],
       "memberships": [
         {

@@ -32,7 +32,7 @@
       "title": "Your stand at the Expo",
       "stepType": "story",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "conceptIds": [
         "honest-claim"
       ],
@@ -69,7 +69,7 @@
       "title": "Choose one last change",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "teacherKey": {
         "teaches": "A change predicted in advance can be checked. One judged afterwards cannot."
       },
@@ -112,7 +112,7 @@
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 8,
       "conceptIds": [
         "checked-event"
       ],
@@ -162,7 +162,7 @@
       "title": "Ready is not perfect",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "teacherKey": {
         "teaches": "Ready means the thing works and the person stays in charge. It does not mean every guess is correct."
       },
@@ -219,12 +219,144 @@
       }
     },
     {
+      "id": "teach-one-more",
+      "title": "Teach it one more",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "teaching-example",
+        "saving-vs-teaching",
+        "useful-variation"
+      ],
+      "instructions": "Draw ONE more circle and ONE more triangle, the way a visitor might. Then press Teach.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "learn",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "minPerClass": 6,
+        "k": 1
+      },
+      "success": "Six drawings in each tray and a new version taught.",
+      "intendedSolution": "One circle into the circle tray, one triangle into the triangle tray, then Teach.",
+      "hints": [
+        "Draw it the way a visitor would, not your neatest one.",
+        "Teach wakes up at 6 and 6."
+      ],
+      "teacherKey": {
+        "teaches": "Your blocks never changed the guessing. Only new examples plus Teach can do that."
+      },
+      "teacherNote": "The child chooses what to add. Do not tell them which shape was weak. Let the visitor's drawing be the reason.",
+      "theory": {
+        "title": "Teach it one more",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Your visitor draws their own way. Add one more circle and one more triangle, drawn the way THEY would. Then press Teach. That makes a new version.",
+            "teacherNote": "Ask which drawing surprised the learner, and what the new example should look like because of it.",
+            "explainer": {
+              "term": "➕ One more for each group",
+              "text": "Changing blocks never changes a guess. Only new examples and Teach can.",
+              "diagram": "doodle-add-one-each",
+              "points": [
+                "Pressing Teach again makes a new version. Your old one is kept."
+              ]
+            }
+          }
+        ]
+      },
+      "facets": [
+        "cover-the-kinds",
+        "teach-again"
+      ]
+    },
+    {
+      "id": "retest-after-teaching",
+      "title": "Test the new version",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test",
+        "guess-then-check"
+      ],
+      "instructions": "Make two fresh drawings. Keep them out of the trays. Check each guess honestly.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "test",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "tests": 2,
+        "prompts": [
+          "Draw a circle you have not drawn today",
+          "Draw a triangle you have not drawn today"
+        ],
+        "k": 1
+      },
+      "success": "Two fresh tests judged on the new version.",
+      "intendedSolution": "Draw, Guess, then Use it or say Not what I drew, whichever is true.",
+      "hints": [
+        "A drawing from a tray is not a fresh test.",
+        "Say what really happened, even if it did not improve."
+      ],
+      "teacherKey": {
+        "teaches": "A new version has to be tested again. Teaching more does not promise better guesses."
+      },
+      "teacherNote": "If the guesses did not improve, that IS the result. Do not retry until it looks good.",
+      "theory": {
+        "title": "Test the new version",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "A new version is not a better version until you test it. Draw two fresh pictures, keep them out of the trays, and say honestly what happened.",
+            "teacherNote": "Record what happened, not what was hoped for. No mismatch found is a real result.",
+            "explainer": {
+              "term": "🔁 A new version needs a new test",
+              "text": "Teaching more does not promise better guesses. Only a test can say.",
+              "diagram": "doodle-retest-guest",
+              "points": [
+                "A picture from a tray cannot be a fresh test."
+              ]
+            }
+          }
+        ]
+      },
+      "facets": [
+        "fresh-test"
+      ]
+    },
+    {
       "id": "final-visitor-test",
       "title": "Let a visitor try it",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 7,
       "conceptIds": [
         "guess-then-check",
         "clear-directions"
@@ -279,7 +411,7 @@
       "title": "The maker microphone",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "first-mismatch",
         "checked-event"
@@ -329,7 +461,7 @@
       "title": "Approve, then share",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 2,
       "teacherKey": {
         "teaches": "Sharing needs two separate things: an adult's approval, and a link that really opens. Pressing a button is neither."
       },
@@ -391,7 +523,7 @@
       "title": "Show what you noticed",
       "stepType": "checkpoint",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "approved-before-shared",
         "checked-event",
@@ -431,6 +563,31 @@
             ],
             "objective": "Fix a mapping error",
             "reveal": "The check had already confirmed the right name, so the mistake was further along, in the blocks that run after it."
+          },
+          {
+            "type": "question",
+            "caption": "At your Expo the learner keeps calling a visitor's circle a triangle. What can change its guessing?",
+            "say": "At your Expo the learner keeps calling a visitor's circle a triangle. What can change its guessing?",
+            "teacherNote": "The mirror of the question before it. There the fix was in the blocks; here the blocks cannot help at all.",
+            "concept": "saving-vs-teaching",
+            "level": "apply",
+            "options": [
+              {
+                "label": "Add circles drawn like theirs, then press Teach",
+                "correct": true,
+                "feedback": "Yes. New examples and Teach are the only things that change a guess."
+              },
+              {
+                "label": "Change the open-world block",
+                "feedback": "That changes what happens AFTER a guess. The guess would stay the same."
+              },
+              {
+                "label": "Press GO again",
+                "feedback": "GO starts your program listening. It does not teach the learner anything new."
+              }
+            ],
+            "objective": "Choose the fix that changes a guess",
+            "reveal": "Your blocks decide what happens after a checked guess. Only new examples plus Teach can change the guess itself."
           },
           {
             "type": "question",

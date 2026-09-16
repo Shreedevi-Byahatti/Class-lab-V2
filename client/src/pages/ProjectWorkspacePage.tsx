@@ -1986,7 +1986,15 @@ export function ProjectWorkspacePage() {
   const isTrainerStage = lesson.stage === "trainer";
   const isLinearStage = lesson.stage === "linear";
   // Teach the Machine (G1-2): the doodle bench is a board like the trainer.
-  const isDoodleStage = lesson.stage === "doodle";
+  //
+  // Per TASK, not just per lesson. Lessons 7-10 are `stage: "world"` — BlockLab
+  // in the centre, the world bench in the rail — which meant the capstone could
+  // not ask the child to teach the machine at all: a module called Teach the
+  // Machine whose final assessment exercised only its second half. A step that
+  // declares `stageType: "doodle"` now opens the bench in the centre wherever
+  // it lives, and every other step of that lesson is untouched.
+  const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const isDoodleStage = lesson.stage === "doodle" || currentTask?.stageType === "doodle";
   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
@@ -2006,7 +2014,7 @@ export function ProjectWorkspacePage() {
   const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
-  const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const mathBoardTask = currentTask;
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).

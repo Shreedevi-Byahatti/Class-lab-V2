@@ -632,6 +632,19 @@ export function SproutSidebar({
               </div>
             );
           }
+          // Teach the Machine: a `doodle` step puts the bench in the CENTRE (the
+          // Studio tab), exactly as Lessons 1-6 do, so the rail's job here is
+          // the same as on a teach step — be the map of the lesson. Without
+          // this branch the Lesson 10 teaching step fell through to the
+          // terminal fallback below and showed a child at the Doodle Expo
+          // "🚀 MISSION COMPLETE · Robo is HOME!", from a different lesson.
+          if (activeStageType === "doodle") {
+            return (
+              <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
+                {tocItems()}
+              </div>
+            );
+          }
           if (!currentTask?.stageConfig) return renderFinaleCard();
           if (activeStageType === "trainer") {
             // Trainer (AI Studio): the rail is HATCH'S MIND — the one lesson
@@ -1000,7 +1013,17 @@ export function SproutSidebar({
               </div>
             );
           }
-          return renderFinaleCard();
+          // Reaching here means the step HAS an activity the rail does not host.
+          // That used to render Robo's finale — a wrong, confident screen for a
+          // lesson that has nothing to do with Robo, and silent, because the
+          // stage list above is hand-maintained (CLAUDE.md §7). The lesson map
+          // is the honest answer, and DEV says so out loud.
+          if (import.meta.env.DEV) console.warn(`[SproutSidebar] no rail for stageType "${activeStageType}" — showing the step list`);
+          return (
+            <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
+              {tocItems()}
+            </div>
+          );
         })()}
       </div>
 
