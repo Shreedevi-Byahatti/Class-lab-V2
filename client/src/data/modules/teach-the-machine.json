@@ -16,7 +16,6 @@
       "n": 1,
       "title": "Welcome to the Doodle Studio",
       "concept": "Steps or Examples",
-      "wing": "Maker",
       "summary": "Written steps and a picture learner are two different jobs. You meet the teacher's picture learner, predict, check, and plan your own exhibit.",
       "objectives": [
         "Tell written steps from labelled examples",
@@ -30,7 +29,6 @@
       "n": 2,
       "title": "Teach With Your Drawings",
       "concept": "A Teaching Example",
-      "wing": "Teacher",
       "summary": "A teaching example is a drawing and its name together. You draw eight, press Teach, and try one new drawing.",
       "objectives": [
         "Draw a teaching example and pick its group",
@@ -44,7 +42,6 @@
       "n": 3,
       "title": "A Guess Is Not a Promise",
       "concept": "Testing",
-      "wing": "Tester",
       "summary": "Four fresh drawings on the same model. Some guesses match. Some do not. You keep the picture, not just a score, and write your first honest evidence card.",
       "objectives": [
         "Tell a new test from a copied example",
@@ -58,7 +55,6 @@
       "n": 4,
       "title": "Not Every Drawing Looks the Same",
       "concept": "Useful Variation",
-      "wing": "Explorer",
       "summary": "A triangle drawn upside down. Does the learner still know it? You add one example with a reason and compare before and after.",
       "objectives": [
         "Choose one thing to investigate",
@@ -72,7 +68,6 @@
       "n": 5,
       "title": "The Mixed-Up Tray",
       "concept": "Labels Are Choices",
-      "wing": "Detective",
       "summary": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
       "objectives": [
         "Find a misplaced card",
@@ -86,7 +81,6 @@
       "n": 6,
       "title": "The Mystery Drawing",
       "concept": "A Guess Has Limits",
-      "wing": "Guard",
       "summary": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
       "objectives": [
         "Try drawings outside the two groups",
@@ -100,7 +94,6 @@
       "n": 7,
       "title": "Make Drawings Do Something",
       "concept": "Events",
-      "wing": "Builder",
       "summary": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open the ocean and make the fish swim. Your worlds, your blocks.",
       "objectives": [
         "Choose two worlds and two actions",
@@ -114,7 +107,6 @@
       "n": 8,
       "title": "The Studio Swap",
       "concept": "Debugging",
-      "wing": "Reviewer",
       "summary": "Someone else draws differently. Was it a guess problem or a program problem? You find the first place the trace goes wrong and change one thing for a reason.",
       "objectives": [
         "Let a guest test your creation",
@@ -128,7 +120,6 @@
       "n": 9,
       "title": "Make It Ready for Guests",
       "concept": "Clear Directions",
-      "wing": "Host",
       "summary": "A guest will not know our lessons. You write four picture directions, build your exhibit page from real evidence, and watch a visitor use it.",
       "objectives": [
         "Order the guest's four steps",
@@ -142,7 +133,6 @@
       "n": 10,
       "title": "The Doodle Expo",
       "concept": "Show Your Thinking",
-      "wing": "Exhibitor",
       "summary": "Expo day. You make one final change yourself, test it with a visitor, explain your work, and repair a small code surprise. Your exhibit is approved by an adult.",
       "objectives": [
         "Make a meaningful final change",

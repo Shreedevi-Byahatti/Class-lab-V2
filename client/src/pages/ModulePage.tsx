@@ -93,7 +93,6 @@ type Lesson = {
   n: number;
   title: string;
   concept: string;
-  wing: string;
   summary: string;
   objectives: string[];
   status: string; // "open" | "placeholder"
@@ -263,21 +262,23 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
           {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
         </p>
       </div>
-      {/* right column, wing badge + Play stacked & right-aligned so they line up */}
+      {/* right column: the one control, right-aligned.
+          There used to be a yellow "Guard 🏅" / "Golden 🏅" / "Ghost-Hunter 🏅"
+          chip above it — a per-lesson `wing` label that named nothing the child
+          or the teacher can act on and that no other screen ever showed. It
+          stacked a third badge onto a row that already carries the concept and
+          the access state, so it went, along with the field behind it. */}
       <div className="shrink-0 self-center flex flex-col items-end gap-2">
-        <span
-          className="text-[11px] px-2 py-0.5 rounded font-bold"
-          style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-yellow)" }}
-        >
-          {`${lesson.wing} 🏅`}
-        </span>
         {open && lesson.projectId && (
           <Link
             to={`/projects/${lesson.projectId}`}
             className="inline-block px-6 py-2.5 rounded-full font-extrabold text-[13px] text-center press-bounce"
             style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
           >
-            {preview ? "▶ Preview" : "▶ Play"}
+            {/* Always "Play". A teacher-preview lesson opens the REAL, complete,
+                playable lesson — "Preview" promised something lesser and named
+                the access state a second time, which the badge already does. */}
+            ▶ Play
           </Link>
         )}
       </div>
