@@ -5,11 +5,11 @@
  */
 import {
   ArtifactEventSchema, ChangeRecordSchema, DatasetVersionSchema, DoodleCardSchema, DoodleLedgerEnvelopeSchema,
-  EvidenceCardSchema, GuestSessionSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, WorldPlanSchema,
+  EvidenceCardSchema, GuestSessionSchema, MakerBriefSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, WorldPlanSchema,
 } from "./schema";
 import {
   emptyLedger, type ArtifactEvent, type ChangeRecord, type DatasetVersion, type DoodleCard, type DoodleLedger,
-  type EvidenceCard, type GuestSession, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type WorldPlan,
+  type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type WorldPlan,
 } from "./types";
 
 export type Rejected = { lessonId: string; path: string; reason: string };
@@ -32,6 +32,7 @@ export type DoodleWorld = {
   programs: ProgramRef[];
   guestSessions: GuestSession[];
   plan: WorldPlan | null;
+  brief: MakerBrief | null;
   artifact: { state: "draft" | "ready"; alias: string | null; selectedEvidenceIds: string[] };
   rejected: Rejected[];
 };
@@ -66,6 +67,10 @@ export function sanitizeLedger(raw: unknown, fallbackLessonId: string, rejected:
     const p = WorldPlanSchema.safeParse(e.plan);
     if (p.success) out.plan = p.data; else rejected.push({ lessonId: e.lessonId, path: "plan", reason: p.error.issues[0]?.message ?? "invalid" });
   }
+  if (e.brief !== undefined) {
+    const p = MakerBriefSchema.safeParse(e.brief);
+    if (p.success) out.brief = p.data; else rejected.push({ lessonId: e.lessonId, path: "brief", reason: p.error.issues[0]?.message ?? "invalid" });
+  }
   return out;
 }
 
@@ -99,6 +104,7 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
   const programs: ProgramRef[] = [];
   const guestSessions: GuestSession[] = [];
   let plan: WorldPlan | null = null;
+  let brief: MakerBrief | null = null;
   const artifact = { state: "draft" as "draft" | "ready", alias: null as string | null, selectedEvidenceIds: [] as string[] };
 
   for (const l of ledgers) {
@@ -124,6 +130,7 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
     programs.push(...l.programs);
     guestSessions.push(...l.guestSessions);
     if (l.plan && (!plan || l.plan.at >= plan.at)) plan = l.plan;
+    if (l.brief && (!brief || l.brief.at >= brief.at)) brief = l.brief;
     for (const ev of l.artifactEvents) {
       if (ev.kind === "state") artifact.state = ev.state;
       else if (ev.kind === "alias") artifact.alias = ev.alias;
@@ -136,7 +143,7 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
     currentDataset: datasets[datasets.length - 1] ?? null,
     models, currentModel: models[models.length - 1] ?? null,
     trialsByModel, triedCardIds, triedHashes,
-    evidence, changes, programs, guestSessions, plan, artifact, rejected,
+    evidence, changes, programs, guestSessions, plan, brief, artifact, rejected,
   };
 }
 

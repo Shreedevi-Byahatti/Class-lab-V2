@@ -154,6 +154,10 @@ export type ArtifactEvent =
   | { at: number; kind: "alias"; alias: string }
   | { at: number; kind: "select"; evidenceIds: string[] };
 
+/** Lesson 1's maker brief: "I draw … / My world does …", plus the one
+ *  question a guest asked. The plan (two worlds, two actions) comes in L7. */
+export type MakerBrief = { at: number; drawing: string; response: string; guestQuestion?: string };
+
 export type DoodleLedger = {
   v: 1;
   lessonId: string;
@@ -169,6 +173,7 @@ export type DoodleLedger = {
   guestSessions: GuestSession[];
   artifactEvents: ArtifactEvent[];
   plan?: WorldPlan;
+  brief?: MakerBrief;
 };
 
 export function emptyLedger(lessonId: string): DoodleLedger {

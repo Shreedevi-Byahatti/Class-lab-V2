@@ -15,6 +15,8 @@ import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides"
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import { BLIP_L1_SLIDES, BLIP_L1_CONCEPT_CHIPS } from "./blip-l1-hatch-slides";
+import { DOODLE_L1_SLIDES, DOODLE_L1_CONCEPT_CHIPS } from "./doodle-l1-two-jobs-slides";
+import { DOODLE_L2_SLIDES, DOODLE_L2_CONCEPT_CHIPS } from "./doodle-l2-teach-it-slides";
 import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides";
 import { BLIP_L3_SLIDES, BLIP_L3_CONCEPT_CHIPS } from "./blip-l3-train-test-slides";
 import { BLIP_L4_SLIDES, BLIP_L4_CONCEPT_CHIPS } from "./blip-l4-new-eyes-slides";
@@ -303,8 +305,28 @@ const LINEAR: Onboarding = {
   ctaLabel: "Pick her plan 📱",
 };
 
+// Teach the Machine (Grades 1-2): the Doodle Studio storyboards.
+const DOODLE_L1: Onboarding = {
+  slides: DOODLE_L1_SLIDES,
+  chips: DOODLE_L1_CONCEPT_CHIPS,
+  titleEmoji: "🎨",
+  kicker: "Two jobs: written steps, or a learner you show",
+  storyLabel: "The Doodle Studio",
+  ctaLabel: "Into the studio 🎨",
+};
+const DOODLE_L2: Onboarding = {
+  slides: DOODLE_L2_SLIDES,
+  chips: DOODLE_L2_CONCEPT_CHIPS,
+  titleEmoji: "✏️",
+  kicker: "Your drawings become teaching examples",
+  storyLabel: "The Doodle Studio",
+  ctaLabel: "Open the bench ✏️",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
+  if (projectId === "doodle-l1-two-jobs") return DOODLE_L1;
+  if (projectId === "doodle-l2-teach-it") return DOODLE_L2;
   if (projectId === "maya-tower-crew") return TOWER;
   if (projectId === "bridge-builder") return BRIDGE;
   if (projectId === "coord-city-g5") return COORD_G5;

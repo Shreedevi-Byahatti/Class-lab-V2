@@ -55,7 +55,8 @@
       "audience": "paid",
       "title": "Coding Fundamentals · Grades 1-2",
       "moduleIds": [
-        "coding-fundamentals"
+        "coding-fundamentals",
+        "teach-the-machine"
       ]
     },
     {
@@ -378,6 +379,18 @@
         "blip-l3-train-test",
         "blip-l4-new-eyes",
         "blip-l5-break-it"
+      ]
+    },
+    {
+      "id": "teach-the-machine",
+      "curriculum": "coding-g1-2-paid",
+      "course": "coding",
+      "gradeBand": "1-2",
+      "audience": "paid",
+      "title": "Teach the Machine",
+      "lessonIds": [
+        "doodle-l1-two-jobs",
+        "doodle-l2-teach-it"
       ]
     }
   ],
@@ -1213,6 +1226,59 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "doodle-l1-two-jobs",
+      "title": "Lesson 1 · Welcome to the Doodle Studio",
+      "subtitle": "Two different jobs: written steps, and a picture learner that guesses from examples. You make it, test it, and show it.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "guess-then-check",
+        "steps-vs-examples"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "doodle-l2-teach-it",
+      "title": "Lesson 2 · Teach With Your Drawings",
+      "subtitle": "A teaching example is a drawing and its name together. You draw eight, press Teach, and try one new drawing.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "guess-then-check",
+        "saving-vs-teaching",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 2
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1376,6 +1442,11 @@
       "category": "ml-basics",
       "level": "intermediate"
     },
+    "guess-then-check": {
+      "title": "Guess, Then Check",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "html-structure": {
       "title": "HTML Tags",
       "category": "engineering",
@@ -1486,6 +1557,11 @@
       "category": "math",
       "level": "basic"
     },
+    "saving-vs-teaching": {
+      "title": "Saving Is Not Teaching",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "sequencing": {
       "title": "Sequencing",
       "category": "engineering",
@@ -1506,10 +1582,20 @@
       "category": "math",
       "level": "intermediate"
     },
+    "steps-vs-examples": {
+      "title": "Steps or Examples",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",
       "category": "math",
       "level": "intermediate"
+    },
+    "teaching-example": {
+      "title": "A Teaching Example",
+      "category": "ml-basics",
+      "level": "basic"
     },
     "theoretical-probability": {
       "title": "Theoretical Probability",

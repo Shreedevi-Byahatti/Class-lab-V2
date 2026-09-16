@@ -1,0 +1,148 @@
+{
+  "id": "teach-the-machine",
+  "curriculum": "coding",
+  "curriculumTitle": "Coding",
+  "course": "coding-g1-2",
+  "courseTitle": "Coding · Grades 1-2",
+  "title": "Teach the Machine",
+  "subtitle": "Ten lessons for Grades 1-2. You teach a picture learner with your own drawings, test what it really does, and program two worlds that react when a person checks the guess. Then you show it at the Doodle Expo. 🎨",
+  "ageBand": "1-2",
+  "world": "The Doodle Studio",
+  "hero": "Concy",
+  "estimatedWeeks": 10,
+  "emoji": "🎨",
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Welcome to the Doodle Studio",
+      "concept": "Steps or Examples",
+      "wing": "Maker",
+      "summary": "Written steps and a picture learner are two different jobs. You meet the teacher's picture learner, predict, check, and plan your own exhibit.",
+      "objectives": [
+        "Tell written steps from labelled examples",
+        "Say a guess first, then check it",
+        "Plan a drawing and a world reaction"
+      ],
+      "status": "open",
+      "projectId": "doodle-l1-two-jobs"
+    },
+    {
+      "n": 2,
+      "title": "Teach With Your Drawings",
+      "concept": "A Teaching Example",
+      "wing": "Teacher",
+      "summary": "A teaching example is a drawing and its name together. You draw eight, press Teach, and try one new drawing.",
+      "objectives": [
+        "Draw a teaching example and pick its group",
+        "Sort by shape, not size",
+        "Press Teach, then test one new drawing"
+      ],
+      "status": "open",
+      "projectId": "doodle-l2-teach-it"
+    },
+    {
+      "n": 3,
+      "title": "A Guess Is Not a Promise",
+      "concept": "Testing",
+      "wing": "Tester",
+      "summary": "Four fresh drawings on the same model. Some guesses match. Some do not. You keep the picture, not just a score, and write your first honest evidence card.",
+      "objectives": [
+        "Tell a new test from a copied example",
+        "Run four fair tests",
+        "Make a confusion or investigation card"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 4,
+      "title": "Not Every Drawing Looks the Same",
+      "concept": "Useful Variation",
+      "wing": "Explorer",
+      "summary": "A triangle drawn upside down. Does the learner still know it? You add one example with a reason and compare before and after.",
+      "objectives": [
+        "Choose one thing to investigate",
+        "Add examples with a purpose",
+        "Tell a retest from a new test"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 5,
+      "title": "The Mixed-Up Tray",
+      "concept": "Labels Are Choices",
+      "wing": "Detective",
+      "summary": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
+      "objectives": [
+        "Find a misplaced card",
+        "Check your own labels",
+        "Teach again only if something changed"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 6,
+      "title": "The Mystery Drawing",
+      "concept": "A Guess Has Limits",
+      "wing": "Guard",
+      "summary": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
+      "objectives": [
+        "Try drawings outside the two groups",
+        "Use, correct, or decline a guess",
+        "Explain the limit to a guest"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 7,
+      "title": "Make Drawings Do Something",
+      "concept": "Events",
+      "wing": "Builder",
+      "summary": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open the ocean and make the fish swim. Your worlds, your blocks.",
+      "objectives": [
+        "Choose two worlds and two actions",
+        "Build two event programs",
+        "Check my code, then try the real thing"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 8,
+      "title": "The Studio Swap",
+      "concept": "Debugging",
+      "wing": "Reviewer",
+      "summary": "Someone else draws differently. Was it a guess problem or a program problem? You find the first place the trace goes wrong and change one thing for a reason.",
+      "objectives": [
+        "Let a guest test your creation",
+        "Tell a guess problem from a program problem",
+        "Make one reasoned change"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 9,
+      "title": "Make It Ready for Guests",
+      "concept": "Clear Directions",
+      "wing": "Host",
+      "summary": "A guest will not know our lessons. You write four picture directions, build your exhibit page from real evidence, and watch a visitor use it.",
+      "objectives": [
+        "Order the guest's four steps",
+        "Build an honest exhibit page",
+        "Watch a guest and fix one real thing"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 10,
+      "title": "The Doodle Expo",
+      "concept": "Show Your Thinking",
+      "wing": "Exhibitor",
+      "summary": "Expo day. You make one final change yourself, test it with a visitor, explain your work, and repair a small code surprise. Your exhibit is approved by an adult.",
+      "objectives": [
+        "Make a meaningful final change",
+        "Run a final visitor test",
+        "Explain what you made and what confuses it"
+      ],
+      "status": "placeholder"
+    }
+  ]
+}

@@ -1,0 +1,465 @@
+{
+  "id": "doodle-l1-two-jobs",
+  "title": "Lesson 1 · Welcome to the Doodle Studio",
+  "subtitle": "Two different jobs: written steps, and a picture learner that guesses from examples. You make it, test it, and show it.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "doodle",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "draft",
+  "badge": "Maker",
+  "outcomes": {
+    "skills": [
+      "Tell written steps from labelled examples",
+      "Say a guess first, then check it",
+      "Plan a drawing and a world reaction"
+    ],
+    "concepts": [
+      "Steps or Examples",
+      "Guess, Then Check"
+    ],
+    "tools": [
+      "My Picture Learner"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-invitation",
+      "title": "An invitation for a maker",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "steps-vs-examples"
+      ],
+      "instructions": "Listen to the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Doodle Expo",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "say": "Hello, maker. I am Concy. The Doodle Expo is coming. People will come to try things. What will you make?",
+            "explainer": {
+              "term": "🎪 The Doodle Expo",
+              "text": "The Doodle Expo needs something people can try."
+            },
+            "teacherNote": "Ask each child what they enjoy making. Do not begin with an AI definition."
+          },
+          {
+            "type": "story",
+            "say": "You draw a circle. Something in your world grows. You draw a triangle. A rocket goes up. That is the dream.",
+            "explainer": {
+              "term": "✏️ A drawing that does something",
+              "text": "Could a drawing make your own world react?"
+            },
+            "teacherNote": "Show a short teacher-owned example and label it as an example, not the child's work."
+          },
+          {
+            "type": "story",
+            "say": "You will make it. You will test it. And you will show it to a guest. Let us enter your studio.",
+            "explainer": {
+              "term": "🛠️ Make it. Test it. Show it.",
+              "text": "You will make it, test it, and show it."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-jobs",
+      "title": "Two different jobs",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "steps-vs-examples"
+      ],
+      "introducesConcept": "steps-vs-examples",
+      "facets": [
+        "steps-tell-action",
+        "examples-show-group"
+      ],
+      "instructions": "Sort the four cards. Does it tell an action, or show a picture group?",
+      "stageType": "teach",
+      "hints": [
+        "Point to what happens after the first arrow.",
+        "Point to the words attached to the pictures."
+      ],
+      "teacherKey": {
+        "teaches": "Written steps tell an action; labelled examples show a picture group."
+      },
+      "teacherNote": "Act out step, step, clap together. Then ask whether those steps teach the word circle.",
+      "theory": {
+        "title": "Two jobs",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "This character follows the steps we wrote. Step, step, clap. It does exactly what the steps say.",
+            "explainer": {
+              "term": "➡️ This character follows steps",
+              "text": "Step, step, clap. The character follows written steps.",
+              "points": [
+                "Steps tell an action.",
+                "You wrote the steps."
+              ]
+            },
+            "teacherNote": "Act out step, step, clap with the class."
+          },
+          {
+            "type": "concept",
+            "say": "This picture tool is different. Nobody types it a rule. People show it pictures with names. Then it guesses.",
+            "explainer": {
+              "term": "🏷️ This tool uses examples",
+              "text": "A picture learner uses examples to make a guess.",
+              "points": [
+                "Examples show a group.",
+                "Each picture has its name on it."
+              ]
+            },
+            "teacherNote": "Point to the names under the pictures."
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-two-jobs-sort",
+            "say": "Which kind of help does each tool need? Sort the four cards.",
+            "teacherNote": "Introduce the practice badge before the puzzle. It is a sorting practice, not live AI."
+          }
+        ]
+      }
+    },
+    {
+      "id": "meet-the-picture-learner",
+      "title": "Meet the picture learner",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 9,
+      "conceptIds": [
+        "steps-vs-examples",
+        "guess-then-check"
+      ],
+      "facets": [
+        "say-matched"
+      ],
+      "instructions": "Say your guess first. Then press Guess. Then check.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "demo",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "seedPack": "doodle-l1-teacher",
+        "tray": "doodle-l1-tray",
+        "seedTitle": "Teacher's example",
+        "k": 1
+      },
+      "success": "Three new drawings tried, each one predicted first and checked after.",
+      "intendedSolution": "Predict, Guess, judge for the circle, the triangle and the oval. The oval is the honest not-sure.",
+      "hints": [
+        "Look at the teacher's cards. Which one looks most like this?",
+        "Say your guess out loud before you press."
+      ],
+      "teacherKey": {
+        "teaches": "The learner's answer is a guess to check, never a fact."
+      },
+      "teacherNote": "Read the labels aloud. Children predict before each result. A wrong guess is a discussion, not a mistake to hide.",
+      "theory": {
+        "title": "Meet the picture learner",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "People built this picture tool before our class. These drawings show it our two groups. Circle. Triangle.",
+            "explainer": {
+              "term": "👩‍🏫 People built this before our class",
+              "text": "This is the teacher's example. Circles and triangles, with names."
+            },
+            "teacherNote": "This is a prepared teacher model, clearly labelled. It is not the child's model."
+          },
+          {
+            "type": "demo",
+            "say": "Now we try a new drawing. First YOU say what it will guess. Then press Guess. Then we check together.",
+            "explainer": {
+              "term": "🔍 Predict, then check",
+              "text": "Say your guess first. Then press Guess. Then check."
+            },
+            "teacherNote": "Every child says a prediction before Run."
+          }
+        ]
+      }
+    },
+    {
+      "id": "still-a-guess",
+      "title": "A result is still a guess",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "introducesConcept": "guess-then-check",
+      "facets": [
+        "say-matched",
+        "check-the-drawing"
+      ],
+      "instructions": "The tool gave a guess. Does the guess match the drawing?",
+      "stageType": "teach",
+      "hints": [
+        "Look at the drawing, then at the word.",
+        "Not sure is allowed."
+      ],
+      "teacherKey": {
+        "teaches": "After a try we say it matched or it did not match, not that it knows."
+      },
+      "teacherNote": "Say 'in this try it matched', never 'it knows triangles'.",
+      "theory": {
+        "title": "A guess",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "The tool gave a guess. A guess can be wrong. So a person looks and checks. Did it match the drawing?",
+            "explainer": {
+              "term": "👀 A guess is not a fact",
+              "text": "The tool gave a guess. People still need to check.",
+              "points": [
+                "Every answer is a guess.",
+                "A person checks."
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "After a try, what do we say?",
+            "say": "What do we say after one good try?",
+            "teacherNote": "Listen for 'in this try'. Correct 'it knows' gently.",
+            "concept": "guess-then-check",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "In this try it matched",
+                "correct": true,
+                "feedback": "Yes. We say what happened in this try."
+              },
+              {
+                "label": "Now it knows triangles",
+                "feedback": "It matched once. Next try, we check again.",
+                "misconception": "one-match-means-knows"
+              }
+            ],
+            "reveal": "One match is one try. The next drawing gets checked too."
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-match-judge",
+            "say": "Three cards. The tool guessed. You check each one.",
+            "teacherNote": "Ask the child to point to the evidence: the drawing and the word."
+          }
+        ]
+      }
+    },
+    {
+      "id": "maker-brief",
+      "title": "Imagine your exhibit",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Left: what will you draw? Right: what will your world do?",
+      "stageType": "teach",
+      "teacherNote": "Children choose. A dragon dancing is welcome in words; the tool will be a two-symbol, two-response toy.",
+      "theory": {
+        "title": "My maker brief",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "say": "Your exhibit starts with your idea. What would you like a drawing to make happen? Pick a shape. Pick what your world does.",
+            "explainer": {
+              "term": "💡 Your exhibit starts with your idea",
+              "text": "What would you like a drawing to make happen?"
+            }
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-maker-brief",
+            "say": "Sketch your idea. What do you draw? What does your world do?",
+            "teacherNote": "Keep the plan to two symbols and two responses. Save whatever the child chooses."
+          }
+        ]
+      }
+    },
+    {
+      "id": "show-a-guest",
+      "title": "Let a guest understand",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Show your idea to your guest. Save the question they asked.",
+      "stageType": "teach",
+      "teacherNote": "You are the guest today over the shared screen. Ask one real question. Let the maker listen before explaining.",
+      "theory": {
+        "title": "Show a guest",
+        "body": "",
+        "beats": [
+          {
+            "type": "unplugged",
+            "say": "A guest has not taken this class. Show your idea. Do not touch their screen. Ask what they think will happen.",
+            "explainer": {
+              "term": "🧑‍🤝‍🧑 A guest will need to know what to draw",
+              "text": "Show your idea. Ask them what they think will happen."
+            }
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-guest-question",
+            "say": "Which question did your guest ask? Save it.",
+            "teacherNote": "Rotate maker and guest across the three children, about two minutes each."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exit-check",
+      "title": "Show what you noticed",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "steps-vs-examples",
+        "guess-then-check"
+      ],
+      "instructions": "Three quick questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Labelled pictures teach groups; every guess gets compared with the drawing."
+      },
+      "teacherNote": "Individual. Reading aloud is allowed; choosing for the child is not.",
+      "theory": {
+        "title": "Exit check",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Which helps teach picture groups?",
+            "say": "Which one helps teach picture groups?",
+            "teacherNote": "Point to the pictures with their group names.",
+            "concept": "steps-vs-examples",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Pictures with names",
+                "correct": true,
+                "feedback": "Yes. Examples with names teach groups."
+              },
+              {
+                "label": "Arrow steps",
+                "feedback": "Arrow steps tell an action. They do not name a picture.",
+                "misconception": "steps-teach-pictures"
+              }
+            ],
+            "objective": "Tell labelled examples from written steps"
+          },
+          {
+            "type": "question",
+            "caption": "After a guess, what do we do?",
+            "say": "After a guess, what do we do?",
+            "teacherNote": "Ask: could a guess ever need changing?",
+            "concept": "guess-then-check",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Accept every guess",
+                "feedback": "A guess can be wrong. We check it.",
+                "misconception": "accept-every-guess"
+              },
+              {
+                "label": "Compare it with the drawing",
+                "correct": true,
+                "feedback": "Yes. We check the guess against the drawing."
+              }
+            ],
+            "objective": "Check a guess against the drawing"
+          },
+          {
+            "type": "question",
+            "caption": "A guess is…",
+            "say": "A guess is what?",
+            "teacherNote": "Keep it concrete. Point to a card from today.",
+            "concept": "guess-then-check",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Always right",
+                "feedback": "No. A guess can miss.",
+                "misconception": "guess-always-right"
+              },
+              {
+                "label": "Something we check",
+                "correct": true,
+                "feedback": "Yes. A guess is something we check."
+              }
+            ],
+            "objective": "Say what a guess is"
+          }
+        ]
+      }
+    },
+    {
+      "id": "studio-begun",
+      "title": "Your studio has begun",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "steps-vs-examples",
+        "guess-then-check"
+      ],
+      "instructions": "Your maker plan is saved.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Show the saved plan, not a badge. Optional family talk: explain the drawing and the action. No homework gate.",
+      "theory": {
+        "title": "Studio begun",
+        "body": "",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "Today you planned something people can use. Your maker plan is saved.",
+            "explainer": {
+              "term": "🎉 You planned something people can use",
+              "text": "Today you planned something people can use."
+            }
+          },
+          {
+            "type": "cliffhanger",
+            "say": "Next time, your own drawings become teaching examples. Your picture learner will learn from YOU.",
+            "explainer": {
+              "term": "➡️ Next time",
+              "text": "Your own drawings become teaching examples."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

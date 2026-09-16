@@ -2264,6 +2264,42 @@
       "icon": "🔀",
       "summary": "One relationship, four faces: a story, a table, a graph and an equation.",
       "body": "One linear relationship can be shown four ways: a **story** in words, a **table** of values, a **graph**, and an **equation**. Same relationship, four representations.\n\nMatching them is a check, not a guess: the **rates must agree** and the **starting values must agree**. If either fails, the representations belong to different relationships.\n\n## In Two Plans\nOn the matcher board you took one story, \"Ana saves $4 first, then $3 every week\", and found its table, its graph and its equation among lookalikes. The traps were real: a table with the right start but wrong jumps, an equation with the two numbers swapped (y = 4x + 3 instead of y = 3x + 4).\n\n## See it everywhere\n- 📊 A table's equal jumps ARE the graph's slope\n- 📈 A graph's y-axis crossing IS the equation's b\n- 🗣️ \"starts with… then per week…\" IS m and b in words\n\n## Watch out\nSwapped numbers are the classic trap. y = 3x + 4 and y = 4x + 3 use the same digits and describe different lines. Always ask: which number **repeats** (that is m), and which happens **once** (that is b)?"
+    },
+    {
+      "id": "steps-vs-examples",
+      "title": "Steps or Examples",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🃏",
+      "summary": "Written steps tell an action. Labelled examples show a picture group.",
+      "body": "Some tools follow **written steps**: step, step, clap. You wrote the steps, so it does exactly that.\n\nA **picture learner** is different. You cannot write it a rule for 'circle'. You **show it examples**: a drawing with its name on it.\n\n## Remember\n- Steps tell an action.\n- Examples show a group.\n- Both need a person to make them."
+    },
+    {
+      "id": "guess-then-check",
+      "title": "Guess, Then Check",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "👀",
+      "summary": "The learner gives a guess. People look and check.",
+      "body": "When you show the picture learner a new drawing, it gives a **guess**. A guess is not a fact.\n\nSo a person **looks and checks**: did the guess match the drawing? We say 'in this try it matched'. We never say 'now it knows'.\n\n## Remember\n- Every answer is a guess.\n- A guess can be wrong.\n- A person checks before anything happens."
+    },
+    {
+      "id": "teaching-example",
+      "title": "A Teaching Example",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "A drawing and its name, together.",
+      "body": "A **teaching example** is two things stuck together: your **drawing** and the **name** of its group.\n\nA drawing with no name teaches nothing. A name with no drawing teaches nothing. Together, they teach.\n\nYou pick the name **before** you save. Nobody picks it for you.\n\n## Remember\n- Drawing + name = one example.\n- Big or small, wobbly or neat, a circle is still a circle.\n- You choose the name."
+    },
+    {
+      "id": "saving-vs-teaching",
+      "title": "Saving Is Not Teaching",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "⚡",
+      "summary": "Saved examples do nothing until you press Teach.",
+      "body": "You can save many drawings in the trays. The picture learner still knows **nothing**.\n\nOnly when you press **Teach** does it look at every example and get ready to guess. Add more examples later? Press Teach **again**.\n\n## Remember\n- Saving puts a card in a tray.\n- Teaching makes the learner ready.\n- New examples need a new Teach."
     }
   ]
 }

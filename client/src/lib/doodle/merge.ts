@@ -36,6 +36,8 @@ export function mergeDoodleLedger(server: unknown, local: unknown, lessonId: str
   };
   const plan = [s.plan, l.plan].filter(Boolean).sort((a, b) => (b!.at - a!.at))[0];
   if (plan) out.plan = plan;
+  const brief = [s.brief, l.brief].filter(Boolean).sort((a, b) => (b!.at - a!.at))[0];
+  if (brief) out.brief = brief;
   return out;
 }
 

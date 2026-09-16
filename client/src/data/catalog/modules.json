@@ -140,5 +140,14 @@
       "blip-l4-new-eyes",
       "blip-l5-break-it"
     ]
+  },
+  {
+    "id": "teach-the-machine",
+    "curriculum": "coding-g1-2-paid",
+    "title": "Teach the Machine",
+    "lessonIds": [
+      "doodle-l1-two-jobs",
+      "doodle-l2-teach-it"
+    ]
   }
 ]

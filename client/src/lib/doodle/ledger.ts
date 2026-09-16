@@ -7,7 +7,7 @@
  */
 import {
   CAPS, type ArtifactEvent, type DatasetReason, type DoodleCard, type DoodleLedger,
-  type EvidenceCard, type Judgment, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
+  type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
 } from "./types";
 
 export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
@@ -139,6 +139,18 @@ export function setPlan(l: DoodleLedger, plan: Omit<WorldPlan, "at">, now = Date
   if (plan.a.world === plan.b.world) return { ok: false, reason: "worlds_must_differ" };
   if (plan.a.classId === plan.b.classId) return { ok: false, reason: "classes_must_differ" };
   return { ok: true, ledger: { ...l, plan: { ...plan, at: now } } };
+}
+
+/** L1: the maker brief. Re-setting keeps an earlier guest question. */
+export function setBrief(l: DoodleLedger, b: Partial<Omit<MakerBrief, "at">>, now = Date.now()): Result {
+  const prev = l.brief;
+  const drawing = b.drawing ?? prev?.drawing;
+  const response = b.response ?? prev?.response;
+  if (!drawing || !response) return { ok: false, reason: "brief_incomplete" };
+  const next: MakerBrief = { at: now, drawing, response };
+  const q = b.guestQuestion ?? prev?.guestQuestion;
+  if (q) next.guestQuestion = q;
+  return { ok: true, ledger: { ...l, brief: next } };
 }
 
 export function noteProgram(l: DoodleLedger, p: { taskId: string; stack: "a" | "b"; checked?: boolean }, now = Date.now()): Result<{ id: string }> {

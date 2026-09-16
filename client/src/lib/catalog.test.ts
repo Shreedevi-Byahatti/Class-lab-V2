@@ -16,12 +16,12 @@ test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 16 total; paid G1-2 holds coding-fundamentals; math has 8", () => {
+test("curricula: 16 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
   // Counts follow catalog/curricula.json: 8 coding (6 demo + 2 paid) + 8 maths demos.
   assert.equal(getCurricula().length, 16);
-  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals"]);
+  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine"]);
   assert.equal(getCurricula({ course: "math" }).length, 8);
-  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals"]);
+  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals", "teach-the-machine"]);
 });
 
 test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {
@@ -37,8 +37,8 @@ test("lessonsFor({audience:'demo'}) includes the taster + showcases, excludes pa
   assert.ok(!demo.has("tiny-l2-kitchen")); // paid-only never leaks into demo
 });
 
-test("lessonsFor the paid curriculum = the 9 tiny lessons", () => {
-  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 9);
+test("lessonsFor the paid curriculum = the 9 tiny lessons + the 2 doodle lessons", () => {
+  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 11);
 });
 
 test("reverse lookups: courseOf / curriculumOf", () => {

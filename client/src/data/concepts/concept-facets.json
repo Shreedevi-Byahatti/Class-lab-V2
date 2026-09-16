@@ -275,5 +275,45 @@
       "core": false,
       "explain": "No alarm goes off. It answers confidently while it is wrong, so checking is always your job."
     }
+  },
+  "steps-vs-examples": {
+    "steps-tell-action": {
+      "core": true,
+      "explain": "Arrow steps tell a character what to do, in order."
+    },
+    "examples-show-group": {
+      "core": true,
+      "explain": "Labelled pictures show a group; there is no rule to type."
+    }
+  },
+  "guess-then-check": {
+    "say-matched": {
+      "core": true,
+      "explain": "After a try we say 'it matched' or 'it did not match', never 'it knows'."
+    },
+    "check-the-drawing": {
+      "core": true,
+      "explain": "Compare the guess with the drawing before anything happens."
+    }
+  },
+  "teaching-example": {
+    "drawing-plus-name": {
+      "core": true,
+      "explain": "An example is a drawing AND the group name you chose, together."
+    },
+    "shape-not-size": {
+      "core": true,
+      "explain": "Size or position does not change the group; the shape does."
+    }
+  },
+  "saving-vs-teaching": {
+    "saved-not-taught": {
+      "core": true,
+      "explain": "A saved card in a tray teaches nothing yet."
+    },
+    "teach-again": {
+      "core": true,
+      "explain": "New or changed examples need Teach pressed again."
+    }
   }
 }

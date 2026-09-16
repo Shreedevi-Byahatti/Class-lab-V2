@@ -239,6 +239,10 @@ const OVAL: Doodle = (() => {
 })();
 /** A six-year-old's hand: bigger tilt and wobble than the G3-5 packs. */
 const KID_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.03, shift: 0.05 };
+/** The G1-2 shapes, for the module's tap puzzles (LessonInteractions) — the
+ *  same vectors the packs use, so a card in a puzzle and a card on the bench
+ *  are visibly the same kind of thing. */
+export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, KID_HAND } as const;
 
 export type PackCard = {
   id: string;

@@ -750,6 +750,120 @@
     ]
   },
   {
+    "id": "doodle-l1-two-jobs",
+    "tasks": [
+      {
+        "id": "the-invitation",
+        "conceptIds": [
+          "steps-vs-examples"
+        ]
+      },
+      {
+        "id": "two-jobs",
+        "conceptIds": [
+          "steps-vs-examples"
+        ]
+      },
+      {
+        "id": "meet-the-picture-learner",
+        "conceptIds": [
+          "steps-vs-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "still-a-guess",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "maker-brief",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "show-a-guest",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "steps-vs-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "studio-begun",
+        "conceptIds": [
+          "steps-vs-examples",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l2-teach-it",
+    "tasks": [
+      {
+        "id": "your-examples",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "sort-the-cards",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "draw-two-and-two",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "look-before-teaching",
+        "conceptIds": [
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "four-and-four-teach",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "one-new-drawing",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "first-model",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "hero-comic-studio",
     "tasks": [
       {
