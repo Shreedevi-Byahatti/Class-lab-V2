@@ -282,10 +282,9 @@
     {
       "id": "finish-important-first",
       "title": "Finish the important things first",
-      "stepType": "practice",
+      "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 6,
-      "difficulty": "hard",
       "conceptIds": [
         "clear-directions",
         "finish-what-matters"

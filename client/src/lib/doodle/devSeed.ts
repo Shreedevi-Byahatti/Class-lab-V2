@@ -5,7 +5,7 @@
  * a real lesson; the child's cards are always their own.
  */
 import { emptyLedger, type DoodleLedger } from "./types";
-import { addCard, mintDataset, mintModel } from "./ledger";
+import { addCard, mintDataset, mintModel, setPlan } from "./ledger";
 import { getPack } from "../trainer/packs";
 import { rasterize } from "../trainer/raster";
 import { packPixels } from "../trainer/pack64";
@@ -23,4 +23,24 @@ export function seededL2Ledger(lessonId = "doodle-l2-teach-it"): DoodleLedger {
   if (!d.ok) return l;
   const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder: ["circle", "triangle"], source: "child" });
   return m.ok ? m.ledger : d.ledger;
+}
+
+/**
+ * DEV / harness only: the Lesson-7 world plan, so Lessons 8-10 can be opened in
+ * a test without building blocks by hand first.
+ *
+ * This exists because L10's brief and repair steps USED to invent a plan when
+ * none was in the ledger — which is how the world playtest passed while the
+ * capstone was quietly grading children against work they had never done. With
+ * the fabrication removed, those steps correctly refuse without a real plan, so
+ * a harness that wants to reach them has to seed one, exactly as a child who
+ * played Lesson 7 would have.
+ */
+export function seededL7Plan(lessonId = "doodle-l7-make-it-do"): DoodleLedger {
+  const l = emptyLedger(lessonId);
+  const r = setPlan(l, {
+    a: { classId: "circle", world: "ocean", action: "fish-swim" },
+    b: { classId: "triangle", world: "space", action: "rocket-launch" },
+  });
+  return r.ok ? r.ledger : l;
 }

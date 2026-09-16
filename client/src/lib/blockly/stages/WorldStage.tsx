@@ -31,7 +31,7 @@ import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { emptyLedger, type DoodleLedger, type Judgment } from "@/lib/doodle/types";
 import { addCard, noteProgram, recordTrial } from "@/lib/doodle/ledger";
-import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
+import { resolveDoodleWorld, roleForNewTrial, type DoodleWorld } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateEmit, type GateState } from "@/lib/doodle/checkGate";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import { ACTIONS, WORLDS, WORLD_INITIAL, applyWorldEvent, isActionId, isWorldId, type WorldState } from "./worlds";
@@ -45,6 +45,16 @@ type Props = { config: WorldConfig; projectId: string; taskId: string; running: 
 type Trace = { label: string; source: GateEmit["source"]; world: string | null; action: string | null; complete: boolean };
 
 export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ config, projectId, taskId, running }, ref) {
+  // getResult is memoised on config, so it cannot close over state. Keep the
+  // child's saved plan in a ref it can read at call time.
+  const allProjects = useStore((s) => s.projects);
+  const savedPlan = useMemo<DoodleWorld["plan"]>(() => {
+    const rows: Record<string, unknown> = {};
+    for (const p of Object.values(allProjects)) if (isDoodleProject(p.projectId) && p.doodle) rows[p.projectId] = p.doodle;
+    return resolveDoodleWorld(rows, DOODLE_LESSON_ORDER).plan;
+  }, [allProjects]);
+  const planRef = useRef<DoodleWorld["plan"]>(null);
+  planRef.current = savedPlan;
   const [a, b] = config.classes;
   const classOrder = useMemo(() => [a.id, b.id], [a.id, b.id]);
   const classOf = (id: string | null | undefined) => (id === a.id ? a : id === b.id ? b : null);
@@ -113,7 +123,24 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
     },
     getResult() {
       const done = tracesRef.current.filter((t) => t.complete);
-      if (config.mode === "check") return new Set(done.filter((t) => t.source === "codecheck").map((t) => t.label)).size >= (config.labelsNeeded ?? 2) ? "win" : "running";
+      if (config.mode === "check") {
+        const checks = done.filter((t) => t.source === "codecheck");
+        if (new Set(checks.map((t) => t.label)).size < (config.labelsNeeded ?? 2)) return "running";
+        // The lesson copy says a code check "proves the mapping". It did not: it
+        // only proved that two hats fired, so a child who changed NOTHING passed
+        // Lesson 10's "meaningful functional change" with two green checks.
+        // When the child has a saved plan, each traced stack must actually match
+        // the world and action that plan promises.
+        const plan = planRef.current;
+        if (plan) {
+          for (const side of [plan.a, plan.b]) {
+            const t = checks.find((x) => x.label === side.classId);
+            if (!t) continue; // that label was not required by labelsNeeded
+            if (t.world !== side.world || t.action !== side.action) return "running";
+          }
+        }
+        return "win";
+      }
       return done.filter((t) => t.source !== "codecheck").length >= (config.liveChecks ?? 1) ? "win" : "running";
     },
   }), [handlers, config.mode, config.labelsNeeded, config.liveChecks]);

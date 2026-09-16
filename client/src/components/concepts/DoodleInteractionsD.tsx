@@ -147,11 +147,23 @@ function FinishList({ onDone }: Props) {
 /* ── L10 · expo repair (a diagnostic COPY, never the child's project) ────── */
 function ExpoRepair({ onDone, projectId }: Props) {
   const world = useWorld(projectId);
-  const plan = world.plan ?? { at: 0, a: { classId: "circle", world: "ocean" as WorldId, action: "fish-swim" as const }, b: { classId: "triangle", world: "space" as WorldId, action: "rocket-launch" as const } };
-  const wrong = plan.b.world; // the copy's A stack opens B's world
+  const plan = world.plan;
+  // No fabricated plan. This used to fall back to a hardcoded circle→Ocean /
+  // triangle→Space mapping and tell the child "Your plan says ⭕ → Ocean" about
+  // work they may never have done — inventing the evidence the whole module
+  // says it never invents.
+  const wrong = plan ? plan.b.world : ("space" as WorldId);
   const [openWorld, setOpenWorld] = useState<WorldId>(wrong);
   const [tapped, setTapped] = useState<"when" | "open" | "play" | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  // every hook is called before this early return, so the order stays stable
+  if (!plan) {
+    return (
+      <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
+        <div style={{ fontWeight: 800, color: "#9a3412" }}>No plan yet. Your plan is made in Lesson 7. Go back and make it, then come here.</div>
+      </div>
+    );
+  }
   const fixed = openWorld === plan.a.world;
   const traceA = `⭕ code check → 🌍 ${WORLDS[openWorld].label} → 🎬 ${ACTIONS[plan.a.action].label}`;
   const traceB = `🔺 code check → 🌍 ${WORLDS[plan.b.world].label} → 🎬 ${ACTIONS[plan.b.action].label}`;

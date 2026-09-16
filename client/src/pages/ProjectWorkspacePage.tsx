@@ -27,7 +27,7 @@ import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
-import { seededL2Ledger } from "@/lib/doodle/devSeed";
+import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -139,7 +139,12 @@ export function ProjectWorkspacePage() {
     if (!import.meta.env.DEV) return;
     const w = window as unknown as { __selectTask?: (id: string) => void; __doodleSeed?: () => void };
     w.__selectTask = (id: string) => useStore.getState().setCurrentTask(projectId, id);
-    w.__doodleSeed = () => useStore.getState().doodleApply("doodle-l2-teach-it", () => seededL2Ledger());
+    w.__doodleSeed = () => {
+      useStore.getState().doodleApply("doodle-l2-teach-it", () => seededL2Ledger());
+      // L8-L10 read the Lesson-7 plan; seed it too, or those steps correctly
+      // refuse to run (they no longer invent one).
+      useStore.getState().doodleApply("doodle-l7-make-it-do", () => seededL7Plan());
+    };
     return () => { delete w.__selectTask; delete w.__doodleSeed; };
   }, [projectId]);
   // Route-level gate for Tiny lessons (mirrors the LandingPage grid + the

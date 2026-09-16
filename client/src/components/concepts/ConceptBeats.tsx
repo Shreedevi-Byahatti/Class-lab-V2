@@ -590,6 +590,11 @@ export function ConceptBeatsPlayer({
 
   return (
     <div
+      // A stable hook for the beat surface. scripts/doodle-beatwalk.mjs scopes
+      // its "did this beat actually paint anything?" checks to this element;
+      // without it a test has to match on Tailwind classes, which silently stop
+      // matching the moment someone restyles the panel.
+      data-beat-panel=""
       className={`select-none relative ${fill ? "flex flex-col items-center" : ""} ${className}`}
     >
       {/* Classic fill mode: the measurer IS the full-bleed stage surface —
@@ -2083,7 +2088,7 @@ export function ExplainerSlide({
     return (
       <div className="absolute inset-0 flex items-center justify-center gap-8 px-8 py-6 overflow-hidden">
         <div className="flex items-center justify-center" style={{ flex: "1 1 55%", minWidth: 0, maxWidth: "56%" }}>
-          {DiagramCmp ? <div style={{ width: "100%" }}><DiagramCmp /></div>
+          {DiagramCmp ? <div data-figure={diagram} style={{ width: "100%" }}><DiagramCmp /></div>
             : <img src={image} alt="" style={{ maxWidth: "100%", maxHeight: 340, objectFit: "contain" }} draggable={false} />}
         </div>
         <div className="flex flex-col items-start text-left gap-3" style={{ flex: "1 1 42%", minWidth: 0 }}>
@@ -2143,7 +2148,7 @@ export function ExplainerSlide({
       {blocks ? <BlockBeat blocks={blocks} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
-      {DiagramCmp ? <DiagramCmp projectId={projectId} /> : null}
+      {DiagramCmp ? <div data-figure={diagram}><DiagramCmp projectId={projectId} /></div> : null}
 
       {/* the coded model:
           · model + numberLine → area pizza + NUMBER LINE side by side (compact); the
