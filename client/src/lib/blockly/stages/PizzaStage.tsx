@@ -325,6 +325,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
             className="absolute rounded-full"
             style={{
               top: `${c.t}%`,
+              left: "-20%",
               width: "12%",
               height: "2.6%",
               background: "rgba(255,255,255,0.9)",
@@ -448,7 +449,11 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
       )}
 
       <style>{`
-        @keyframes pz-cloud { 0% { left: -20%; opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { left: 118%; opacity: 0; } }
+        /* clouds travel by transform (compositor-only), NOT left: animating a layout
+           property forced a full main-thread style+layout pass every frame for the whole
+           rail. The element is 12% wide and travels 138% of the sky (-20% → 118%), which
+           is 1150% of its own width, so the path and timing are unchanged. */
+        @keyframes pz-cloud { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { transform: translateX(1150%); opacity: 0; } }
         @keyframes pz-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
         @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-46px) scale(1.6); opacity: 0; } }
         @keyframes pz-bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
