@@ -86,6 +86,7 @@
               "term": "➡️ Read the trace left to right",
               "text": "Drawing → guess → check → response. Where is the first difference?",
               "points": [
+                "A trace is the row that shows what happened, step by step.",
                 "Guess problem → look at examples.",
                 "Program problem → look at blocks."
               ],

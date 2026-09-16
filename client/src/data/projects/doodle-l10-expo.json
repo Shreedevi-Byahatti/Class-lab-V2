@@ -224,7 +224,7 @@
         "guess-then-check",
         "clear-directions"
       ],
-      "instructions": "Press ▶ GO. The visitor tries each supported shape, then one outside drawing. Keep the actual results.",
+      "instructions": "Press ▶ GO. The visitor tries each of your two shapes, then one outside drawing. Keep the actual results.",
       "stageType": "world",
       "stageConfig": {
         "mode": "live",
@@ -255,10 +255,10 @@
         "beats": [
           {
             "type": "demo",
-            "say": "Let a guest try each supported symbol. Also try something outside your two groups. Keep the actual results in your final record.",
+            "say": "Let a guest try each of your two shapes. Also try something outside your two groups. Keep the actual results in your final record.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 The final visitor",
-              "text": "Each supported symbol, then something outside. Keep every result.",
+              "text": "Each of your two shapes, then something outside. Keep every result.",
               "diagram": "doodle-limit-card"
             }
           }

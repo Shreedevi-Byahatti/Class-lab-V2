@@ -296,7 +296,10 @@
             "explainer": {
               "term": "💡 Your exhibit starts with your idea",
               "text": "What would you like a drawing to make happen?",
-              "diagram": "doodle-story-maker-brief"
+              "diagram": "doodle-story-maker-brief",
+              "points": [
+                "An exhibit is a table where people come and try what you made."
+              ]
             }
           },
           {

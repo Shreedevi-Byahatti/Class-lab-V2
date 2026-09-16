@@ -159,8 +159,17 @@ IS the reason for the answer, and it was unnamed in all ten lessons and all thre
 decks) and all **three judgment buttons**, each with a diagram. Lesson 6 still
 owns the outside-group case, which is genuinely new there.
 
-Still open: child-language definitions for *"checked signal"*, *"limit"*,
-*"supported"*, *"version"* and *"audit"* at first use.
+**NOW FIXED TOO.** Six terms are explained in the lesson where the child first
+meets them: **exhibit** (L1), **version** (L4), **audit** (L5), **limit** and
+**checked signal** (L6), **trace** (L8). Two adult words are gone from child copy
+entirely — *"supported"* became "your two shapes", and L9's *"portfolio page"*
+became "exhibit page", which is what every other beat already called it.
+
+*"signal"* had been used for two different things with neither defined — the two
+SHAPES in Lesson 2 and a human-confirmed guess from Lesson 6. Lesson 2 now says
+"shapes", so the word has one meaning, defined where it starts.
+
+`pnpm check:doodlevocab` gates all of it and runs inside `validate:lessons`.
 
 ---
 

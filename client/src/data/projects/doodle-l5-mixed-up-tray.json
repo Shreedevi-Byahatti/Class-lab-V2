@@ -260,7 +260,10 @@
             "explainer": {
               "term": "🔎 Your own tray",
               "text": "Repair a real mismatch, or mark the tray checked. Teach again only if something changed.",
-              "diagram": "doodle-audit-row"
+              "diagram": "doodle-audit-row",
+              "points": [
+                "Checking every card one by one is called an audit."
+              ]
             }
           }
         ]

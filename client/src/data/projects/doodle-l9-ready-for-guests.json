@@ -87,7 +87,7 @@
           },
           {
             "type": "concept",
-            "say": "First a guest draws a supported symbol. Then they ask for a guess and check it. Only then does the world respond.",
+            "say": "First a guest draws one of your two shapes. Then they ask for a guess and check it. Only then does the world respond.",
             "explainer": {
               "term": "1️⃣2️⃣3️⃣4️⃣ Draw, guess, check, discover",
               "text": "First a guest draws. Then they ask for and check the guess. Then the world.",
@@ -116,7 +116,7 @@
     },
     {
       "id": "make-your-portfolio-page",
-      "title": "Make your portfolio page",
+      "title": "Make your exhibit page",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 11,

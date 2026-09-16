@@ -620,7 +620,10 @@ const ClosestMemory = () => (
   </Fig>
 );
 
-/** The three judgment buttons, which are required from Lesson 2 on. */
+/** The three judgment buttons, which are required from Lesson 2 on.
+ *  Keyed `doodle-three-buttons`: `doodle-three-choices` is Lesson 6's own
+ *  teaching diagram and ALL_DIAGRAMS spreads this file LAST, so reusing that
+ *  name silently replaced it. */
 const ThreeChoices = () => (
   <Fig>
     <Pill text="a person always decides" color={EVENT_AMBER} />
@@ -643,7 +646,7 @@ const ThreeChoices = () => (
 
 export const DOODLE_STORY_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
   "doodle-closest-memory": ClosestMemory,
-  "doodle-three-choices": ThreeChoices,
+  "doodle-three-buttons": ThreeChoices,
 
   "doodle-story-expo-invite": ExpoInvite,
   "doodle-story-drawing-acts": DrawingActs,

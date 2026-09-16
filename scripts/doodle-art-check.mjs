@@ -89,6 +89,21 @@ for (const id of LESSONS) {
   }
 }
 
+// 2b · duplicate diagram keys. ConceptBeats merges the two files with a spread,
+//      so a repeated key silently REPLACES the earlier figure. That is how
+//      `doodle-three-choices` (Lesson 6's own) got shadowed by a new one.
+{
+  const seen = new Map();
+  for (const f of ["DoodleDiagrams.tsx", "DoodleStoryDiagrams.tsx"]) {
+    const src = readFileSync(join(ROOT, "client/src/components/concepts", f), "utf8");
+    for (const m of src.matchAll(/^\s*"(doodle-[a-z0-9-]+)":/gm)) {
+      const key = m[1];
+      if (seen.has(key)) errors.push(`diagram key "${key}" is declared in BOTH ${seen.get(key)} and ${f} — the later one silently replaces the earlier figure`);
+      else seen.set(key, f);
+    }
+  }
+}
+
 // 3 · orphans — art we pay to generate but nothing shows.
 if (existsSync(ART_DIR)) {
   for (const name of readdirSync(ART_DIR)) {

@@ -243,7 +243,7 @@
         "guess-then-check",
         "human-approval-gate"
       ],
-      "instructions": "Use a guess only when it fits. Correct a supported symbol. Choose neither when both names are wrong.",
+      "instructions": "Use a guess when it fits. Fix it when you drew the other shape. Choose neither when no name fits.",
       "stageType": "teach",
       "theory": {
         "title": "Use it, correct it, or decline",
@@ -257,6 +257,7 @@
               "text": "Use this guess. Not what I drew. Neither group.",
               "points": [
                 "Use · Correct · Neither",
+                "A guess you say YES to is a checked signal. Only that can reach your blocks.",
                 "Neither sends no signal."
               ],
               "diagram": "doodle-three-choices"
@@ -331,11 +332,14 @@
         "beats": [
           {
             "type": "demo",
-            "say": "A guest needs to know the two supported drawings. Other pictures may get a wrong guess. Tell them: you can check, correct, or choose neither.",
+            "say": "A guest needs to know your two shapes. Other pictures may get a wrong guess. Tell them: you can check, correct, or choose neither.",
             "explainer": {
-              "term": "🪧 A guest needs to know the supported drawings",
+              "term": "🪧 A guest needs to know your two shapes",
               "text": "Show the two group names. Other pictures may get a wrong guess. You can choose neither.",
-              "diagram": "doodle-limit-card"
+              "diagram": "doodle-limit-card",
+              "points": [
+                "A limit is something your tool cannot do."
+              ]
             }
           }
         ]

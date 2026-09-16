@@ -282,7 +282,10 @@
             "explainer": {
               "term": "➕ One useful new example for each group",
               "text": "Keep your earlier test pictures separate. Teach a new version.",
-              "diagram": "doodle-add-one-each"
+              "diagram": "doodle-add-one-each",
+              "points": [
+                "Pressing Teach again makes a new version. Your old one is kept."
+              ]
             }
           }
         ]
