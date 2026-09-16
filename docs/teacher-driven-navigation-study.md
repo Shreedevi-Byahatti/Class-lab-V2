@@ -1,6 +1,6 @@
 # Teacher-driven navigation — study report
 
-**Status:** STUDY ONLY. No feature code was written. Branch `agent/grade8-demo`, cut from
+**Status:** STUDY ONLY. No feature code was written. Branch `agent/teacher-driven-nav-study`, cut from
 `origin/claude/relaxed-galileo-vspgn` at `99541ac` (2026-09-16).
 **Brief:** `docs/teacher-driven-navigation-brief.md` (committed beside this file, verbatim as received).
 **Method:** every claim below was re-read on this checkout. The brief's line numbers were stale
