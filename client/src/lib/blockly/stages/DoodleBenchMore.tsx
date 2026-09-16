@@ -242,7 +242,14 @@ export function AuditMode(p: ModeProps) {
   const ds = world.currentDataset;
   const audit = ledger.audits.find((x) => x.taskId === taskId);
   const freshNeed = config.fresh ?? 2;
-  const freshDone = world.currentModel ? ledger.trials.filter((t) => t.modelId === world.currentModel!.id && t.taskId === taskId).length : 0;
+  // Counted EXACTLY as FreshTests displays it below. These had drifted: the gate
+  // read this lesson's raw ledger and counted `tried-before` retests, while the
+  // counter read the folded model and excluded them. A child could therefore
+  // finish the step while the screen still said "0 of 2" — the step passed on
+  // trials the child was never shown credit for.
+  const freshDone = world.currentModel
+    ? (world.trialsByModel.get(world.currentModel.id) ?? []).filter((t) => t.taskId === taskId && t.role !== "tried-before").length
+    : 0;
   if (audit && freshDone >= freshNeed) win(true);
   if (!ds) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach your picture learner first, then check its labels.</div>;
   const cards = ds.cardIds.map((id) => world.cards.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof world.cards.get>>[];

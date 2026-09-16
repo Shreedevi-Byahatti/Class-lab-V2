@@ -604,9 +604,47 @@ const StillYours = () => (
   </Fig>
 );
 
+/* ─── two things the bench shows from Lesson 2 and never named ───────────── */
+
+/** The ONE saved card that produced the answer. At k=1 that card IS the reason,
+ *  and the bench has printed it since Lesson 2 with nothing to explain it. */
+const ClosestMemory = () => (
+  <Fig>
+    <Pill text="why it said that" color={BLOCK_PURPLE} />
+    <Row gap={12}>
+      <Under label="your new drawing"><PadIcon kind="triangle" size={54} /></Under>
+      <Then />
+      <Under label="the card it matched"><Doodle kind="triangle" rot={-12} tag="triangle" size={54} /></Under>
+    </Row>
+    <Cap text="The learner shows you the one saved card your drawing looked most like." />
+  </Fig>
+);
+
+/** The three judgment buttons, which are required from Lesson 2 on. */
+const ThreeChoices = () => (
+  <Fig>
+    <Pill text="a person always decides" color={EVENT_AMBER} />
+    <Row gap={10}>
+      <Under label="the name is right">
+        <div className="flex items-center" style={{ gap: 6 }}><Tick size={20} /><Bubble text="It matches" tone={OPEN_GREEN} fill="#f2fbf4" /></div>
+      </Under>
+      <Under label="you drew the other one">
+        <Bubble text="Not what I drew" tone={BLOCK_PURPLE} fill={WASH} />
+      </Under>
+      <Under label="no name fits">
+        <Bubble text="Neither group" tone={COVER_RED} fill="#fdf0f0" />
+      </Under>
+    </Row>
+    <Cap text="Nothing happens until you pick one of the three." />
+  </Fig>
+);
+
 /* ─── registry ───────────────────────────────────────────────────────────── */
 
 export const DOODLE_STORY_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
+  "doodle-closest-memory": ClosestMemory,
+  "doodle-three-choices": ThreeChoices,
+
   "doodle-story-expo-invite": ExpoInvite,
   "doodle-story-drawing-acts": DrawingActs,
   "doodle-story-maker-brief": MakerBrief,

@@ -96,7 +96,7 @@ function ExhibitBuilder({ onDone, projectId }: Props) {
       </div>
       <div style={CARD}>
         <div style={{ fontWeight: 900, color: INK, marginBottom: 4 }}>3 · What I tested</div>
-        <div style={{ fontWeight: 800, color: MUTED }}>Matched {count.matched} of {count.checked} checked drawings in this set. Outside-group drawings are counted separately. A guess can be wrong.</div>
+        <div style={{ fontWeight: 800, color: MUTED }}>Matched {count.matched} of {count.checked} checked drawings on THIS version of my learner. Earlier versions were tested separately. Outside-group drawings are counted separately. A guess can be wrong.</div>
       </div>
       <div style={CARD}>
         <div style={{ fontWeight: 900, color: INK, marginBottom: 6 }}>4 · What confuses it: pick one evidence card</div>

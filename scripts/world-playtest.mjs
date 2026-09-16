@@ -156,7 +156,10 @@ async function puzzleMounts(lesson, taskId, text, clicks = 4) {
   if (await concepts.count()) await concepts.click().catch(() => {});
   for (let i = 0; i < clicks; i++) {
     if ((await page.locator("body").innerText()).includes(text)) return true;
-    const next = page.getByRole("button", { name: "Next →", exact: true }).first();
+    // The beat advance now has a DISTINCT accessible name. Five controls used to
+    // answer to "Next" at once (story deck, beat, step rail, quiz, bench), which
+    // is exactly why this had to pin `exact: true` on the glyph.
+    const next = page.getByRole("button", { name: "Next part of this step", exact: true }).first();
     if (!(await next.count()) || !(await next.isEnabled())) break;
     await next.click(); await page.waitForTimeout(350);
   }

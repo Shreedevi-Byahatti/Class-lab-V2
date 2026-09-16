@@ -235,23 +235,24 @@
           },
           {
             "type": "question",
-            "caption": "Did we teach it yet?",
-            "say": "Did we teach the learner yet?",
+            "caption": "Before you pressed Teach, was the learner taught?",
+            "say": "Before you pressed Teach, was the learner taught?",
             "teacherNote": "Point to the trays and the sleeping learner.",
             "concept": "saving-vs-teaching",
             "level": "recognize",
             "options": [
               {
-                "label": "Yes, it is trained",
-                "feedback": "Not yet. Saved cards do nothing until Teach.",
+                "label": "Yes, the four saved cards taught it",
+                "feedback": "No. Saving puts a card in a tray. Teaching happens when you press Teach.",
                 "misconception": "saved-equals-taught"
               },
               {
-                "label": "No, we only saved",
+                "label": "No, the cards were only saved",
                 "correct": true,
                 "feedback": "Yes. Saving is not teaching."
               }
-            ]
+            ],
+            "reveal": "Saving a card and teaching the learner are two different actions. The cards sat in the trays doing nothing until you pressed Teach."
           }
         ]
       }
@@ -328,7 +329,7 @@
       "facets": [
         "check-the-drawing"
       ],
-      "instructions": "Draw ONE new shape on the test pad. Press Guess. Then check.",
+      "instructions": "Draw ONE new shape on the test pad. Press Guess. Look at the card it matched. Then check.",
       "stageType": "doodle",
       "stageConfig": {
         "mode": "test",
@@ -368,6 +369,35 @@
               "term": "🧪 A fresh test pad",
               "text": "Draw something new on the test pad. Let your picture learner guess. Then check.",
               "diagram": "doodle-test-pad"
+            }
+          },
+          {
+            "type": "demo",
+            "say": "After a guess, look at the card it matched. That card is why it said that name.",
+            "caption": "Look at the card it matched",
+            "explainer": {
+              "term": "🃏 Closest memory",
+              "text": "The learner shows you the ONE saved card your drawing looked most like.",
+              "points": [
+                "It picks the closest card it has.",
+                "That card is the reason for the name."
+              ],
+              "diagram": "doodle-closest-memory"
+            }
+          },
+          {
+            "type": "demo",
+            "say": "You get three buttons. It matches. Not what I drew. Or neither group, when no name fits.",
+            "caption": "Three buttons, and they are yours",
+            "explainer": {
+              "term": "🚦 Your three choices",
+              "text": "A person always decides what happens after a guess.",
+              "points": [
+                "It matches, when the name is right.",
+                "Not what I drew, when you drew the other one.",
+                "Neither group, when no name fits."
+              ],
+              "diagram": "doodle-three-choices"
             }
           }
         ]

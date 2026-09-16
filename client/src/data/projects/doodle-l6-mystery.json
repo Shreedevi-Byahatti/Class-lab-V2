@@ -124,7 +124,7 @@
         "two-names-limit",
         "guess-then-check"
       ],
-      "instructions": "Draw a cloud, a zigzag, and a circle with a triangle together. Read the real guess. Say if you accept it.",
+      "instructions": "Draw what the board asks, one at a time. Read the real guess. Then say if you accept it.",
       "stageType": "doodle",
       "stageConfig": {
         "mode": "test",

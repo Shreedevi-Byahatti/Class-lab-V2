@@ -751,6 +751,7 @@ export function ConceptBeatsPlayer({
           )
         ) : !isLast ? (
           <button
+            aria-label={isQuestion ? "Next question" : "Next part of this step"}
             type="button"
             onClick={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
             className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap"

@@ -1074,9 +1074,30 @@ export function SproutSidebar({
             // A trainer step has no program and no Run button, so the generic
             // "Run your program first" sent children hunting for a control
             // that does not exist on this board.
+            // The lock has to name the thing the child has NOT done. One label
+            // per stageType was too blunt: a `doodle` step said "Finish the
+            // drawing first" on the Lesson 1 prediction demo and the Lesson 3
+            // evidence card, neither of which has a drawing to make, and on the
+            // Lesson 4 probe step where the real blocker was "1 of 2 tests run".
+            // The doodle and world stages each run several modes; the mode is
+            // what the child is actually being asked for.
+            const mode = (currentTask.stageConfig as { mode?: string } | undefined)?.mode;
+            const doodleLocked: Record<string, string> = {
+              demo: "Try all the drawings first",
+              learn: "Finish the drawing first",
+              test: "Finish the tests first",
+              evidence: "Keep one try first",
+              compare: "Finish before and after first",
+              audit: "Finish checking your tray first",
+            };
+            const worldLocked: Record<string, string> = {
+              check: "Check your code first",
+              live: "Try a real drawing first",
+            };
             const lockedLabel = currentTask.stageType === "trainer"
               ? "Finish the training first"
-              : currentTask.stageType === "doodle" ? "Finish the drawing first"
+              : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
+              : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {
@@ -1087,6 +1108,7 @@ export function SproutSidebar({
                   aria-disabled
                   title={currentTask.stageType === "trainer"
                     ? "Finish the training on the board first."
+                    : currentTask.stageType === "doodle" || currentTask.stageType === "world" ? `${lockedLabel}.`
                     : directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}

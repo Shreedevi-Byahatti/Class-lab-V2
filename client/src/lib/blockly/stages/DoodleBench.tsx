@@ -87,7 +87,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "audit" && <AuditMode {...mp} />}
       {note && <div role="status" style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {won && onAdvance && (
-        <div style={{ marginTop: 12 }}><button type="button" style={BIG} onClick={onAdvance}>Next →</button></div>
+        <div style={{ marginTop: 12 }}><button type="button" aria-label="Next drawing" style={BIG} onClick={onAdvance}>Next →</button></div>
       )}
     </div>
   );
