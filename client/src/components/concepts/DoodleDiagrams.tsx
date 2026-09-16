@@ -27,19 +27,19 @@ import type { ComponentType, ReactNode } from "react";
 import { Frame, fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "./LessonDiagrams";
 
 /* ─── palette ─────────────────────────────────────────────────────────────── */
-const PAPER = "#ffffff";
-const EDGE = "#d9d2ee";
-const MUTED = "#8b86a4";
-const WORLD_BLUE = "#4EA1FF";
-const EVENT_AMBER = "#d9a012";
-const WASH = "#faf8ff";
+export const PAPER = "#ffffff";
+export const EDGE = "#d9d2ee";
+export const MUTED = "#8b86a4";
+export const WORLD_BLUE = "#4EA1FF";
+export const EVENT_AMBER = "#d9a012";
+export const WASH = "#faf8ff";
 
 /* ─── the kit ─────────────────────────────────────────────────────────────── */
 
 /** The shapes the module teaches, as outlines a child could have drawn.
  *  `rot` tilts a triangle so "which way up" is drawable (lesson 4). */
-type Glyph = "circle" | "triangle" | "oval" | "zigzag" | "cloud" | "square" | "blank";
-function Shape({ cx, cy, r, kind, rot = 0, tone = INK, w = 3 }: { cx: number; cy: number; r: number; kind: Glyph; rot?: number; tone?: string; w?: number }) {
+export type Glyph = "circle" | "triangle" | "oval" | "zigzag" | "cloud" | "square" | "blank";
+export function Shape({ cx, cy, r, kind, rot = 0, tone = INK, w = 3 }: { cx: number; cy: number; r: number; kind: Glyph; rot?: number; tone?: string; w?: number }) {
   const common = { fill: "none", stroke: tone, strokeWidth: w, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   if (kind === "blank") return null;
   if (kind === "circle") return <circle cx={cx} cy={cy} r={r} {...common} />;
@@ -63,7 +63,7 @@ function Shape({ cx, cy, r, kind, rot = 0, tone = INK, w = 3 }: { cx: number; cy
 
 /** A doodle card: the white square the bench draws. `tag` prints the group
  *  name under it — a drawing WITH its name is the whole point of lesson 2. */
-function Card({ x, y, s = 46, kind, rot = 0, tilt = 0, tag, tagTone = BLOCK_PURPLE, dim, ring }: {
+export function Card({ x, y, s = 46, kind, rot = 0, tilt = 0, tag, tagTone = BLOCK_PURPLE, dim, ring }: {
   x: number; y: number; s?: number; kind: Glyph; rot?: number; tilt?: number; tag?: string; tagTone?: string; dim?: boolean; ring?: string;
 }) {
   return (
@@ -81,7 +81,7 @@ function Card({ x, y, s = 46, kind, rot = 0, tilt = 0, tag, tagTone = BLOCK_PURP
 }
 
 /** A labelled tray: the named box a card is filed into. */
-function Tray({ x, y, w = 150, h = 78, name, kind, tone = BLOCK_PURPLE, children }: {
+export function Tray({ x, y, w = 150, h = 78, name, kind, tone = BLOCK_PURPLE, children }: {
   x: number; y: number; w?: number; h?: number; name: string; kind?: Glyph; tone?: string; children?: ReactNode;
 }) {
   return (
@@ -97,7 +97,7 @@ function Tray({ x, y, w = 150, h = 78, name, kind, tone = BLOCK_PURPLE, children
 }
 
 /** The picture learner: a neutral instrument panel. Never a face. */
-function Learner({ x, y, w = 96, h = 74, state = "on", label = "My Picture Learner" }: {
+export function Learner({ x, y, w = 96, h = 74, state = "on", label = "My Picture Learner" }: {
   x: number; y: number; w?: number; h?: number; state?: "on" | "off" | "thinking"; label?: string;
 }) {
   const lit = state === "on" ? OPEN_GREEN : state === "thinking" ? EVENT_AMBER : "#c9c4dd";
@@ -116,7 +116,7 @@ function Learner({ x, y, w = 96, h = 74, state = "on", label = "My Picture Learn
 }
 
 /** The separate test pad: dashed, so it reads as NOT a teaching tray. */
-function Pad({ x, y, s = 74, kind, rot = 0, label = "test pad" }: { x: number; y: number; s?: number; kind?: Glyph; rot?: number; label?: string }) {
+export function Pad({ x, y, s = 74, kind, rot = 0, label = "test pad" }: { x: number; y: number; s?: number; kind?: Glyph; rot?: number; label?: string }) {
   return (
     <g>
       <rect x={x} y={y} width={s} height={s} rx={9} fill={PAPER} stroke="#93b9f5" strokeWidth={2.4} strokeDasharray="7 5" />
@@ -126,10 +126,10 @@ function Pad({ x, y, s = 74, kind, rot = 0, label = "test pad" }: { x: number; y
   );
 }
 
-function Flow({ d, tone = MUTED, delay = 0, dashed = true }: { d: string; tone?: string; delay?: number; dashed?: boolean }) {
+export function Flow({ d, tone = MUTED, delay = 0, dashed = true }: { d: string; tone?: string; delay?: number; dashed?: boolean }) {
   return <path d={d} fill="none" stroke={tone} strokeWidth={2.4} strokeDasharray={dashed ? "6 5" : undefined} strokeLinecap="round" markerEnd="" style={{ animation: `ld-flow .5s cubic-bezier(.22,.8,.36,1) ${delay}s both` }} />;
 }
-function Arrow({ x, y, tone = MUTED, len = 34, delay = 0 }: { x: number; y: number; tone?: string; len?: number; delay?: number }) {
+export function Arrow({ x, y, tone = MUTED, len = 34, delay = 0 }: { x: number; y: number; tone?: string; len?: number; delay?: number }) {
   return (
     <g style={fx("ld-rise", delay)}>
       <path d={`M ${x} ${y} L ${x + len} ${y}`} stroke={tone} strokeWidth={2.6} strokeLinecap="round" fill="none" />
@@ -138,7 +138,7 @@ function Arrow({ x, y, tone = MUTED, len = 34, delay = 0 }: { x: number; y: numb
   );
 }
 
-function Mark({ x, y, kind, r = 11 }: { x: number; y: number; kind: "tick" | "cross" | "shrug"; r?: number }) {
+export function Mark({ x, y, kind, r = 11 }: { x: number; y: number; kind: "tick" | "cross" | "shrug"; r?: number }) {
   const tone = kind === "tick" ? OPEN_GREEN : kind === "cross" ? COVER_RED : MUTED;
   return (
     <g>
@@ -149,7 +149,7 @@ function Mark({ x, y, kind, r = 11 }: { x: number; y: number; kind: "tick" | "cr
 }
 
 /** A speech line: what a PERSON says, the module's recurring move. */
-function Says({ x, y, w, text, tone = INK, fill = "#fff7ed" }: { x: number; y: number; w: number; text: string; tone?: string; fill?: string }) {
+export function Says({ x, y, w, text, tone = INK, fill = "#fff7ed" }: { x: number; y: number; w: number; text: string; tone?: string; fill?: string }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={26} rx={13} fill={fill} stroke={tone} strokeWidth={1.8} />
@@ -159,7 +159,7 @@ function Says({ x, y, w, text, tone = INK, fill = "#fff7ed" }: { x: number; y: n
 }
 
 /** A mini block, in the palette's own colours: hat / open world / play. */
-function Block({ x, y, w = 148, kind, text }: { x: number; y: number; w?: number; kind: "hat" | "open" | "play"; text: string }) {
+export function Block({ x, y, w = 148, kind, text }: { x: number; y: number; w?: number; kind: "hat" | "open" | "play"; text: string }) {
   const tone = kind === "hat" ? EVENT_AMBER : kind === "open" ? WORLD_BLUE : BLOCK_PURPLE;
   return (
     <g>
@@ -171,7 +171,7 @@ function Block({ x, y, w = 148, kind, text }: { x: number; y: number; w?: number
 }
 
 /** A world tile: the scene a checked signal opens. */
-function World({ x, y, w = 92, h = 58, name, sky = ["#7fd3ff", "#1b7fbf"], ground = "#0f5c8f", dim }: {
+export function World({ x, y, w = 92, h = 58, name, sky = ["#7fd3ff", "#1b7fbf"], ground = "#0f5c8f", dim }: {
   x: number; y: number; w?: number; h?: number; name: string; sky?: [string, string]; ground?: string; dim?: boolean;
 }) {
   const id = `sky-${name.replace(/\W/g, "")}-${x}`;
@@ -186,7 +186,7 @@ function World({ x, y, w = 92, h = 58, name, sky = ["#7fd3ff", "#1b7fbf"], groun
 }
 
 /** The drawing surface every diagram sits on. */
-function D({ h = 190, children }: { h?: number; children: ReactNode }) {
+export function D({ h = 190, children }: { h?: number; children: ReactNode }) {
   return (
     <Frame w={500} h={h}>
       <svg viewBox={`0 0 500 ${h}`} width="100%" height="100%" className="absolute inset-0">{children}</svg>
@@ -676,7 +676,7 @@ function TrayNames() {
 /** Practise the repair on a spare copy: your own learner is untouched. */
 function SpareCopy() {
   return (
-    <D h={182}>
+    <D h={142}>
       <g style={fx("ld-rise", 0)}>
         <rect x={24} y={30} width={196} height={86} rx={11} fill="#fff7ed" stroke="#f59e0b" strokeWidth={2.4} strokeDasharray="8 5" />
         <TagPill cx={122} y={18} label="SPARE COPY" color="#b45309" />
@@ -1015,7 +1015,7 @@ function TraceStrip() {
     { h: "ran", v: "🌊 Ocean", tone: MUTED },
   ];
   return (
-    <D h={184}>
+    <D h={144}>
       {cells.map((c, i) => (
         <g key={c.h} style={fx("ld-rise", i * 0.1)}>
           <rect x={20 + i * 118} y={44} width={104} height={58} rx={10} fill={i === 1 ? "#fff1f2" : WASH} stroke={i === 1 ? COVER_RED : EDGE} strokeWidth={i === 1 ? 3 : 2} />
@@ -1322,15 +1322,15 @@ function ReadyChecklist() {
     <D h={180}>
       {items.map((t, i) => (
         <g key={t} style={fx("ld-rise", i * 0.1)}>
-          <rect x={92} y={26 + i * 30} width={230} height={24} rx={8} fill="#ecfdf5" stroke={OPEN_GREEN} strokeWidth={2} />
-          <Mark x={108} y={38 + i * 30} kind="tick" r={8} />
-          <text x={132} y={42 + i * 30} fontSize={11} fontWeight="800" fill={INK}>{t}</text>
+          <rect x={57} y={26 + i * 30} width={230} height={24} rx={8} fill="#ecfdf5" stroke={OPEN_GREEN} strokeWidth={2} />
+          <Mark x={73} y={38 + i * 30} kind="tick" r={8} />
+          <text x={97} y={42 + i * 30} fontSize={11} fontWeight="800" fill={INK}>{t}</text>
         </g>
       ))}
       <g style={fx("ld-pop", 0.46)}>
-        <rect x={336} y={56} width={142} height={56} rx={11} fill="#fff1f2" stroke={COVER_RED} strokeWidth={2.4} strokeDasharray="7 5" />
-        <text x={407} y={80} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>“always right”</text>
-        <Mark x={407} y={98} kind="cross" r={10} />
+        <rect x={301} y={56} width={142} height={56} rx={11} fill="#fff1f2" stroke={COVER_RED} strokeWidth={2.4} strokeDasharray="7 5" />
+        <text x={372} y={80} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>“always right”</text>
+        <Mark x={372} y={98} kind="cross" r={10} />
       </g>
       <g style={fx("ld-rise", 0.6)}><Caption cx={250} y={162} text="ready does not mean perfect guesses" /></g>
     </D>
@@ -1368,7 +1368,7 @@ function ReleaseStates() {
     { t: "shared", sub: "the link works", tone: OPEN_GREEN },
   ];
   return (
-    <D h={180}>
+    <D h={144}>
       {states.map((s, i) => (
         <g key={s.t} style={fx("ld-pop", i * 0.11)}>
           <rect x={16 + i * 120} y={44} width={106} height={56} rx={12} fill={i === 3 ? "#ecfdf5" : WASH} stroke={s.tone} strokeWidth={i === 3 ? 3.2 : 2.2} />

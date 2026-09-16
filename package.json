@@ -14,6 +14,7 @@
     "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts",
     "check:doodle": "pnpm -F @class-lab/api exec tsx ../scripts/doodle-check.ts",
     "check:doodleart": "node scripts/doodle-art-check.mjs",
+    "check:diagrams": "node scripts/diagram-layout-check.mjs",
     "gen:tiles": "node scripts/gen-lesson-tiles.mjs",
     "playtest:doodle": "node scripts/doodle-playtest.mjs",
     "playtest:world": "node scripts/world-playtest.mjs",

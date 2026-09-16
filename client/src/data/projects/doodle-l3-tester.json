@@ -47,7 +47,8 @@
             "say": "You taught your picture learner. Now you become its tester. Concy has a question: what really happens with a drawing it has never seen?",
             "explainer": {
               "term": "🔍 You taught it. Now test it.",
-              "text": "Give it drawings from outside its teaching tray."
+              "text": "Give it drawings from outside its teaching tray.",
+              "diagram": "doodle-story-become-tester"
             },
             "teacherNote": "Ask what the first attempt showed and what it did not show."
           },
@@ -56,7 +57,8 @@
             "say": "A tester does not hope. A tester notices what really happens. We keep the same learner for all four tests today.",
             "explainer": {
               "term": "📓 A tester notices what really happens",
-              "text": "Keep the same learner for this whole test set."
+              "text": "Keep the same learner for this whole test set.",
+              "diagram": "doodle-story-tester-truth"
             }
           }
         ]
@@ -452,7 +454,8 @@
             "say": "You saved what really happened, matches and misses. Your next question is saved too.",
             "explainer": {
               "term": "📓 You saved what really happened",
-              "text": "Your next question is saved too."
+              "text": "Your next question is saved too.",
+              "diagram": "doodle-made-l3"
             }
           },
           {
@@ -460,7 +463,8 @@
             "say": "Next time we investigate drawings that look different. What about a triangle upside down?",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "We investigate drawings that look different. Upside down, for a start."
+              "text": "We investigate drawings that look different. Upside down, for a start.",
+              "diagram": "doodle-next-l3"
             }
           }
         ]

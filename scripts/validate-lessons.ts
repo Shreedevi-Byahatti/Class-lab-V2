@@ -40,6 +40,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/BlipDiagrams.tsx",
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
+  "client/src/components/concepts/DoodleStoryDiagrams.tsx",
   ];
   const keys = new Set<string>();
   for (const f of files) {

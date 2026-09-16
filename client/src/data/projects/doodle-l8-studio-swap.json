@@ -50,7 +50,8 @@
             "say": "You know how you draw. A guest may draw differently. Today your teacher is the guest, and you watch.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 You know how you draw",
-              "text": "A guest may draw differently. Today, someone else tests your creation."
+              "text": "A guest may draw differently. Today, someone else tests your creation.",
+              "diagram": "doodle-story-someone-elses-hand"
             },
             "teacherNote": "Feedback describes the product, not the maker's skill."
           },
@@ -59,7 +60,8 @@
             "say": "When something surprises us, we find where it started. A wrong guess is one thing. A wrong world is another.",
             "explainer": {
               "term": "🔎 Find where a problem starts",
-              "text": "A wrong guess and a wrong world are different problems."
+              "text": "A wrong guess and a wrong world are different problems.",
+              "diagram": "doodle-story-where-it-started"
             }
           }
         ]
@@ -525,7 +527,8 @@
             "say": "Someone else tried your creation. Their experience helped you investigate it. That is what makers do.",
             "explainer": {
               "term": "🎉 Someone else tried your creation",
-              "text": "Their experience helped you investigate it."
+              "text": "Their experience helped you investigate it.",
+              "diagram": "doodle-made-l8"
             }
           },
           {
@@ -533,7 +536,8 @@
             "say": "Next time we make your exhibit ready for guests. Clear directions and true evidence.",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "We prepare the exhibit for visitors."
+              "text": "We prepare the exhibit for visitors.",
+              "diagram": "doodle-next-l8"
             }
           }
         ]

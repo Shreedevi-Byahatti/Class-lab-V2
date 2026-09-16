@@ -46,7 +46,8 @@
             "say": "Your picture learner has two group names. Circle. Triangle. What happens when a drawing fits neither? Let us investigate, not assume.",
             "explainer": {
               "term": "🚫 Your picture learner has two group names",
-              "text": "What happens when a drawing fits neither?"
+              "text": "What happens when a drawing fits neither?",
+              "diagram": "doodle-story-only-two-names"
             },
             "teacherNote": "Do not promise it will say I don't know. It is a two-name predictor."
           },
@@ -55,7 +56,8 @@
             "say": "We do not guess what it will do. We find out.",
             "explainer": {
               "term": "🔍 Investigate, not assume",
-              "text": "We find out what it really does."
+              "text": "We find out what it really does.",
+              "diagram": "doodle-story-find-out"
             }
           }
         ]
@@ -447,7 +449,8 @@
             "say": "Your exhibit will let guests check a guess. Your evidence shows a limit of the tool. You kept the person in charge.",
             "explainer": {
               "term": "🎉 Your exhibit will let guests check a guess",
-              "text": "Your evidence shows a limit of the tool."
+              "text": "Your evidence shows a limit of the tool.",
+              "diagram": "doodle-made-l6"
             }
           },
           {
@@ -455,7 +458,8 @@
             "say": "Next time, your checked signals will open worlds. A circle opens the ocean. What will your triangle do?",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "Your checked signals will open worlds."
+              "text": "Your checked signals will open worlds.",
+              "diagram": "doodle-next-l6"
             }
           }
         ]

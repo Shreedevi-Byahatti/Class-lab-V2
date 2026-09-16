@@ -44,20 +44,13 @@
         "beats": [
           {
             "type": "story",
-            "say": "An example can have the wrong label. That is different from a wobbly drawing. Look carefully before changing anything.",
+            "say": "An example can have the wrong label. That is different from a wobbly drawing. Ask what the maker meant, then check the label.",
             "explainer": {
               "term": "🕵️ An example can have the wrong label",
-              "text": "That is different from an unusual drawing."
+              "text": "A wrong label is not the same as an unusual drawing.",
+              "diagram": "doodle-story-wrong-label"
             },
             "teacherNote": "This is a spare practice tray, not sabotage of a child's project."
-          },
-          {
-            "type": "story",
-            "say": "Ask what the maker meant. Then check the label. Look carefully before you change anything.",
-            "explainer": {
-              "term": "👀 Look carefully before changing anything",
-              "text": "Ask what the drawing's maker intended."
-            }
           }
         ]
       }
@@ -450,7 +443,8 @@
             "say": "You checked before changing. Your record says exactly what you found. Changed, or checked and clean. Both are real work.",
             "explainer": {
               "term": "🎉 You checked before changing",
-              "text": "Your record says exactly what you found."
+              "text": "Your record says exactly what you found.",
+              "diagram": "doodle-made-l5"
             }
           },
           {
@@ -458,7 +452,8 @@
             "say": "Next time we try drawings beyond our two groups. What does the learner say to a cloud?",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "We try drawings beyond our two groups."
+              "text": "We try drawings beyond our two groups.",
+              "diagram": "doodle-next-l5"
             }
           }
         ]

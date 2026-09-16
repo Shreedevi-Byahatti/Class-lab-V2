@@ -46,7 +46,8 @@
             "say": "Hello, maker. I am Concy. The Doodle Expo is coming. People will come to try things. What will you make?",
             "explainer": {
               "term": "🎪 The Doodle Expo",
-              "text": "The Doodle Expo needs something people can try."
+              "text": "The Doodle Expo needs something people can try.",
+              "diagram": "doodle-story-expo-invite"
             },
             "teacherNote": "Ask each child what they enjoy making. Do not begin with an AI definition."
           },
@@ -55,17 +56,10 @@
             "say": "You draw a circle. Something in your world grows. You draw a triangle. A rocket goes up. That is the dream.",
             "explainer": {
               "term": "✏️ A drawing that does something",
-              "text": "Could a drawing make your own world react?"
+              "text": "Could a drawing make your own world react?",
+              "diagram": "doodle-story-drawing-acts"
             },
             "teacherNote": "Show a short teacher-owned example and label it as an example, not the child's work."
-          },
-          {
-            "type": "story",
-            "say": "You will make it. You will test it. And you will show it to a guest. Let us enter your studio.",
-            "explainer": {
-              "term": "🛠️ Make it. Test it. Show it.",
-              "text": "You will make it, test it, and show it."
-            }
           }
         ]
       }
@@ -113,6 +107,12 @@
             "teacherNote": "Act out step, step, clap with the class."
           },
           {
+            "type": "demo",
+            "interaction": "doodle-two-jobs-sort",
+            "say": "Which kind of help does each tool need? Sort the four cards.",
+            "teacherNote": "Introduce the practice badge before the puzzle. It is a sorting practice, not live AI."
+          },
+          {
             "type": "concept",
             "say": "This picture tool is different. Nobody types it a rule. People show it pictures with names. Then it guesses.",
             "explainer": {
@@ -125,12 +125,6 @@
               "diagram": "doodle-examples-side"
             },
             "teacherNote": "Point to the names under the pictures."
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-two-jobs-sort",
-            "say": "Which kind of help does each tool need? Sort the four cards.",
-            "teacherNote": "Introduce the practice badge before the puzzle. It is a sorting practice, not live AI."
           }
         ]
       }
@@ -301,7 +295,8 @@
             "say": "Your exhibit starts with your idea. What would you like a drawing to make happen? Pick a shape. Pick what your world does.",
             "explainer": {
               "term": "💡 Your exhibit starts with your idea",
-              "text": "What would you like a drawing to make happen?"
+              "text": "What would you like a drawing to make happen?",
+              "diagram": "doodle-story-maker-brief"
             }
           },
           {
@@ -334,7 +329,8 @@
             "say": "A guest has not taken this class. Show your idea. Do not touch their screen. Ask what they think will happen.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 A guest will need to know what to draw",
-              "text": "Show your idea. Ask them what they think will happen."
+              "text": "Show your idea. Ask them what they think will happen.",
+              "diagram": "doodle-story-show-a-guest"
             }
           },
           {
@@ -455,7 +451,8 @@
             "say": "Today you planned something people can use. Your maker plan is saved.",
             "explainer": {
               "term": "🎉 You planned something people can use",
-              "text": "Today you planned something people can use."
+              "text": "Today you planned something people can use.",
+              "diagram": "doodle-made-l1"
             }
           },
           {
@@ -463,7 +460,8 @@
             "say": "Next time, your own drawings become teaching examples. Your picture learner will learn from YOU.",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "Your own drawings become teaching examples."
+              "text": "Your own drawings become teaching examples.",
+              "diagram": "doodle-next-l1"
             }
           }
         ]

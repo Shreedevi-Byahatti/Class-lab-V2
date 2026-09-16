@@ -47,7 +47,8 @@
             "say": "Your picture learner needs teaching examples. You will draw them yourself. Concy only asks questions. The drawings are yours.",
             "explainer": {
               "term": "🖍️ Your examples, your machine",
-              "text": "Your picture learner needs teaching examples. You will draw them yourself."
+              "text": "Your picture learner needs teaching examples. You will draw them yourself.",
+              "diagram": "doodle-story-your-examples"
             },
             "teacherNote": "Connect to the maker plan from Lesson 1."
           },
@@ -56,7 +57,8 @@
             "say": "First, each picture needs the right group. A label says which group a picture belongs to.",
             "explainer": {
               "term": "🏷️ First, each picture needs the right group",
-              "text": "A label says which group a picture belongs to."
+              "text": "A label says which group a picture belongs to.",
+              "diagram": "doodle-story-name-goes-with-it"
             }
           }
         ]
@@ -487,7 +489,8 @@
             "say": "Your first picture learner is saved. You drew the examples. You picked the names. You pressed Teach.",
             "explainer": {
               "term": "🎉 Your first picture learner is saved",
-              "text": "Eight drawings, your names, one real model."
+              "text": "Eight drawings, your names, one real model.",
+              "diagram": "doodle-made-l2"
             }
           },
           {
@@ -495,7 +498,8 @@
             "say": "One guess does not tell the whole story. Next time, you become its tester. Four new drawings. What will it say?",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "One guess does not tell the whole story. Next, you become its tester."
+              "text": "One guess does not tell the whole story. Next, you become its tester.",
+              "diagram": "doodle-next-l2"
             }
           }
         ]

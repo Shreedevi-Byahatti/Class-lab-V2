@@ -47,7 +47,8 @@
             "say": "People do not draw everything the same way. Some draw a triangle pointing up. Some draw it pointing down. It is still a triangle.",
             "explainer": {
               "term": "🙃 People do not draw everything the same way",
-              "text": "A triangle upside down is still a triangle."
+              "text": "A triangle upside down is still a triangle.",
+              "diagram": "doodle-story-everyone-draws"
             },
             "teacherNote": "Air-draw a triangle up, then down. The point is variation, not drawing skill."
           },
@@ -56,7 +57,8 @@
             "say": "Which differences should we investigate? Today we pick one: which way up.",
             "explainer": {
               "term": "🔎 Which differences should we investigate?",
-              "text": "Today: which way up."
+              "text": "Today: which way up.",
+              "diagram": "doodle-story-pick-one-difference"
             }
           }
         ]
@@ -459,7 +461,8 @@
             "say": "You made a change with a reason. Your evidence shows what happened next. That is how makers investigate.",
             "explainer": {
               "term": "🎉 You made a change with a reason",
-              "text": "Your evidence shows what happened next."
+              "text": "Your evidence shows what happened next.",
+              "diagram": "doodle-made-l4"
             }
           },
           {
@@ -467,7 +470,8 @@
             "say": "Next time, we look at the labels themselves. Is every card in the right tray?",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "We inspect the labels themselves."
+              "text": "We inspect the labels themselves.",
+              "diagram": "doodle-next-l4"
             }
           }
         ]

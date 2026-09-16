@@ -12,6 +12,7 @@ import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
 import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
+import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
 import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
@@ -51,7 +52,7 @@ const SUB = "#475069";
  *  sparse authoring becomes a sparse board — the G8 2/10 layout lesson. */
 export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 
-const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS, ...DOODLE_DIAGRAMS };
+const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS, ...DOODLE_DIAGRAMS, ...DOODLE_STORY_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
   { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D };

@@ -50,7 +50,8 @@
             "say": "Today your creation becomes an exhibit. You make a final change. You test it. Then you show what you understand about your build.",
             "explainer": {
               "term": "🎪 Today your creation becomes an exhibit",
-              "text": "You will make a final change and test it. Then show what you understand."
+              "text": "You will make a final change and test it. Then show what you understand.",
+              "diagram": "doodle-story-expo-day"
             },
             "teacherNote": "A supportive celebration, not a high-pressure exam. The mentor gives no solutions today."
           },
@@ -59,7 +60,8 @@
             "say": "The picture learner still runs. The blocks are yours. Let us open your final build.",
             "explainer": {
               "term": "🙌 Your build",
-              "text": "The picture learner still runs. The blocks are yours."
+              "text": "The picture learner still runs. The blocks are yours.",
+              "diagram": "doodle-story-still-yours"
             }
           }
         ]
@@ -480,7 +482,8 @@
             "say": "You taught examples. You checked guesses. You wrote responses. Your exhibit shows your work and your discoveries.",
             "explainer": {
               "term": "🎉 You taught examples, checked guesses and wrote responses",
-              "text": "Your exhibit shows your work and your discoveries."
+              "text": "Your exhibit shows your work and your discoveries.",
+              "diagram": "doodle-made-l10"
             }
           },
           {
@@ -488,7 +491,8 @@
             "say": "What would you investigate in your next version? Save that idea. Your studio stays open.",
             "explainer": {
               "term": "➡️ Your next version",
-              "text": "What would you investigate next?"
+              "text": "What would you investigate next?",
+              "diagram": "doodle-next-l10"
             }
           }
         ]

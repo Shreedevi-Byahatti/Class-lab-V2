@@ -49,7 +49,8 @@
             "say": "Your picture learner can make a guess. A person checks it. Now YOU decide what a checked signal does. Concy will not write your blocks.",
             "explainer": {
               "term": "✅ Your picture learner can make a guess",
-              "text": "A person checks the guess. Now you decide what the checked signal does."
+              "text": "A person checks the guess. Now you decide what the checked signal does.",
+              "diagram": "doodle-story-signals-response"
             },
             "teacherNote": "Revisit the Lesson 1 maker brief. Training a classifier does not write the actions."
           },
@@ -58,7 +59,8 @@
             "say": "Two empty worlds are waiting. Your plan says which drawing opens which world.",
             "explainer": {
               "term": "🌍 Two worlds are waiting",
-              "text": "A circle could open the ocean. A triangle could launch a rocket."
+              "text": "A circle could open the ocean. A triangle could launch a rocket.",
+              "diagram": "doodle-story-two-empty-worlds"
             }
           }
         ]
@@ -491,7 +493,8 @@
             "say": "You taught the groups. You programmed the responses. Your drawing-powered creation is saved.",
             "explainer": {
               "term": "🎉 You taught the groups and programmed the responses",
-              "text": "Your drawing-powered creation is saved."
+              "text": "Your drawing-powered creation is saved.",
+              "diagram": "doodle-made-l7"
             }
           },
           {
@@ -499,7 +502,8 @@
             "say": "Next time, someone else will try your creation. What will they draw?",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "Someone else will try it."
+              "text": "Someone else will try it.",
+              "diagram": "doodle-next-l7"
             }
           }
         ]

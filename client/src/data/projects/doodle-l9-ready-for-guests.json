@@ -50,7 +50,8 @@
             "say": "A new guest arrives at your stand. They have not taken this course. They need a clear way to begin.",
             "explainer": {
               "term": "🚪 A new guest arrives",
-              "text": "They have not taken this course. They need a clear way to begin."
+              "text": "They have not taken this course. They need a clear way to begin.",
+              "diagram": "doodle-story-guest-arrives"
             },
             "teacherNote": "Frame the user problem. Decoration is not usability."
           },
@@ -59,7 +60,8 @@
             "say": "Let us make your exhibit easy to understand. Clear directions. True evidence. And the limit, said plainly.",
             "explainer": {
               "term": "🪧 Make it easy to understand",
-              "text": "Directions, true evidence, and the limit."
+              "text": "Directions, true evidence, and the limit.",
+              "diagram": "doodle-story-clear-true-limit"
             }
           }
         ]
@@ -81,6 +83,12 @@
         "body": "",
         "beats": [
           {
+            "type": "demo",
+            "interaction": "doodle-guest-steps",
+            "say": "Arrange the four directions.",
+            "teacherNote": "The check cannot come after the response."
+          },
+          {
             "type": "concept",
             "say": "First a guest draws a supported symbol. Then they ask for a guess and check it. Only then does the world respond.",
             "explainer": {
@@ -92,12 +100,6 @@
               ],
               "diagram": "doodle-four-directions"
             }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-guest-steps",
-            "say": "Arrange the four directions.",
-            "teacherNote": "The check cannot come after the response."
           }
         ]
       },
@@ -280,9 +282,10 @@
     {
       "id": "finish-important-first",
       "title": "Finish the important things first",
-      "stepType": "teach",
+      "stepType": "practice",
       "track": "core",
       "estimatedMinutes": 6,
+      "difficulty": "hard",
       "conceptIds": [
         "clear-directions",
         "finish-what-matters"
@@ -436,7 +439,8 @@
             "say": "Your exhibit is saved as a private draft. Your teacher will review it. A link appears only when it really works.",
             "explainer": {
               "term": "💾 Saved as a private draft",
-              "text": "Your teacher will review it. No link exists until it really works."
+              "text": "Your teacher will review it. No link exists until it really works.",
+              "diagram": "doodle-made-l9"
             }
           },
           {
@@ -444,7 +448,8 @@
             "say": "Next time you make a final personal change. Then you show how your creation works.",
             "explainer": {
               "term": "➡️ Next time",
-              "text": "One final change, then you show how it works."
+              "text": "One final change, then you show how it works.",
+              "diagram": "doodle-next-l9"
             }
           }
         ]
