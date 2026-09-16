@@ -212,7 +212,10 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   useEffect(() => { win(judged >= need); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged]);
 
   if (!model || examples.length === 0) {
-    return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Your picture learner is not taught yet. Go back and press Teach first.</div>;
+    return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>
+      <div style={{ fontSize: 15, color: INK, marginBottom: 4 }}>🧠 Your picture learner is not taught yet.</div>
+      <div style={{ fontSize: 13.5, fontWeight: 700 }}>Open Lesson 2 from the list on the right and press Teach. Then come back here.</div>
+    </div>;
   }
 
   const guess = () => {

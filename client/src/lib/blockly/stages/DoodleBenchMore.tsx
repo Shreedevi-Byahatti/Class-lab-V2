@@ -172,7 +172,10 @@ export function CompareMode(p: ModeProps) {
   if (change) win(true);
 
   if (!model) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach the new version first.</div>;
-  if (probes.length === 0) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>No before-tests found in this lesson. Do the before step first.</div>;
+  if (probes.length === 0) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>
+    <div style={{ fontSize: 15, color: INK, marginBottom: 4 }}>📓 You have no before-tests yet.</div>
+    <div style={{ fontSize: 13.5, fontWeight: 700 }}>Go back to the before-test step in the list on the right and make them. There is nothing to compare against until you do.</div>
+  </div>;
 
   const retestAll = () => {
     let l = ledger;
@@ -251,7 +254,10 @@ export function AuditMode(p: ModeProps) {
     ? (world.trialsByModel.get(world.currentModel.id) ?? []).filter((t) => t.taskId === taskId && t.role !== "tried-before").length
     : 0;
   if (audit && freshDone >= freshNeed) win(true);
-  if (!ds) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach your picture learner first, then check its labels.</div>;
+  if (!ds) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>
+    <div style={{ fontSize: 15, color: INK, marginBottom: 4 }}>🧠 Your picture learner is not taught yet.</div>
+    <div style={{ fontSize: 13.5, fontWeight: 700 }}>Open Lesson 2 from the list on the right and press Teach. Then come back and check its labels.</div>
+  </div>;
   const cards = ds.cardIds.map((id) => world.cards.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof world.cards.get>>[];
   const allReviewed = cards.every((c) => reviewed[c.id]);
   const changed = cards.filter((c) => reviewed[c.id] && reviewed[c.id] !== ds.labels[c.id]).length;
