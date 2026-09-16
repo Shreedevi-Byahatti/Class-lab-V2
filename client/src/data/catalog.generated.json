@@ -1244,7 +1244,7 @@
       "thumbnail": null,
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
@@ -1270,7 +1270,7 @@
       "thumbnail": null,
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
@@ -1297,7 +1297,7 @@
       "thumbnail": null,
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
@@ -1324,7 +1324,7 @@
       "thumbnail": null,
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "honest-record",
@@ -1352,7 +1352,7 @@
       "thumbnail": null,
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "label-is-a-choice",
@@ -1378,7 +1378,7 @@
       "thumbnail": null,
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "guess-then-check",
@@ -1404,7 +1404,7 @@
       "thumbnail": null,
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 9,
       "concepts": [
         "checked-event",
@@ -1430,7 +1430,7 @@
       "thumbnail": null,
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 9,
       "concepts": [
         "checked-event",
@@ -1458,7 +1458,7 @@
       "thumbnail": null,
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 8,
       "concepts": [
         "clear-directions",
@@ -1485,7 +1485,7 @@
       "thumbnail": null,
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "draft",
+      "status": "teacher-preview",
       "taskCount": 9,
       "concepts": [
         "checked-event",
