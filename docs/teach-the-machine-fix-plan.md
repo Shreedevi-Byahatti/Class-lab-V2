@@ -324,3 +324,42 @@ catalogue also truncate (superhero-comic 11, bridge-builder 9, hero-comic-studio
 7, comic-origin 6, coord-city-g6 6, world-cup-penalties 5 …). Re-titling other
 people's shipped lessons is a separate decision, so `doodle-title-check.mjs` is
 scoped to this module.
+
+---
+
+## The guest, resolved (2026-09-16)
+
+`docs/teach-the-machine-fix-plan.md` flagged this as P2 at the start: *"Paid
+classes are live, 1 teacher : ~3 kids on separate devices. A peer cannot draw on
+the maker's pad."* The module was then authored with a guest in it anyway — four
+practice steps, 36 minutes, all requiring a second body at the child's device,
+and teacher notes instructing "child to child over shared screen", which the
+platform cannot do (there is no cross-student drawing transfer).
+
+**Resolved by splitting the guest steps by what they actually need:**
+
+| Need | Answer |
+|---|---|
+| a guest **draws** (L8 ×2, L9, L10) | the `doodle-visitor` pack — drawings genuinely made by someone else |
+| a guest **listens** (L1 `show-a-guest`, L6 `explain-the-limit`) | the teacher and the other children, over the call. Real audience, works today |
+
+The rejected option was "the teacher dictates and the child draws". It is still
+the child's hand, which is the exact thing those steps exist to get away from.
+
+**The pack is honest difficulty, proved on the real engine before any UI:**
+
+```
+vis-circle-1     drawn as circle    → learner says circle    matched
+vis-triangle-1   drawn as triangle  → learner says circle    MISSED
+vis-cloud-1      drawn as neither   → learner says triangle  (a person must judge)
+(control) the child's own upright triangle → triangle
+```
+
+One works, one fails (embed() normalises size and position away but NOT
+rotation), one has no right answer. `WorldConfig.visitorPack` turns the sheet on;
+picking a card records the trial as the guest's, not the child's.
+
+**Still open:** platform-wide teacher-driven navigation — see
+`docs/teacher-driven-navigation-brief.md`. The room has no slide sync at all
+today, which is a bigger lever on "can a teacher deliver this" than anything in
+this file.
