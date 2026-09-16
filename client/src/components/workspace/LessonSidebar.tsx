@@ -259,9 +259,9 @@ export type LessonTask = {
   blockCanvas?: { toolbox: string };
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
-   *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
-   *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer";
+   *  stage flavors step-by-step (e.g. Robo uses "maze" for path-walking
+   *  steps and "workshop" for build steps). */
+  stageType?: "sprite" | "maze" | "workshop" | "teach" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -333,10 +333,9 @@ export type LessonProject = {
   ageBand?: string;
   /** Which Stage component to mount inside BlockLab. "sprite" (default) =
    *  pet + answer buttons (Magic Pet style). "maze" = grid + robot (Robot
-   *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
-   *  path-walking steps). New stages register in client/src/lib/blockly/
+   *  Home style). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer";
+  stage?: "sprite" | "maze" | "workshop" | "teach" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */

@@ -13,8 +13,6 @@
  * Stage config shapes are kept in lockstep with the engine's TypeScript types:
  *   - MazeConfig      → lib/blockly/stages/MazeStage.tsx
  *   - WorkshopConfig  → lib/blockly/stages/WorkshopStage.tsx
- *   - ScavengeConfig  → lib/blockly/stages/ScavengeStage.tsx
- *   - CockpitConfig   → lib/blockly/stages/CockpitStage.tsx
  * If you add a field or a theme there, add it here too, keeping them in sync is
  * the feature, not the friction.
  */
@@ -58,10 +56,7 @@ const ThemeName = z.enum([
 /** Workshop slot ids, keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
 const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "decal"]);
 
-/** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
-const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
-
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -211,30 +206,6 @@ const WorkshopConfig = z
   })
   .strict();
 
-const ScavengeConfig = z
-  .object({
-    gridSize: GridSize,
-    startPos: Cell,
-    targetPos: Cell,
-    obstacles: z.array(Cell.extend({ emoji: z.string().optional() }).strict()).optional(),
-    scene: ScavengeScene.optional(),
-    robotEmoji: z.string().optional(),
-    targetEmoji: z.string().optional(),
-    goalHint: z.string().optional(),
-  })
-  .strict();
-
-const CockpitConfig = z
-  .object({
-    destinationEmoji: z.string().optional(),
-    destinationLabel: z.string().optional(),
-    asteroidCount: z.number().int().positive().optional(),
-    speed: z.number().positive().optional(),
-    goalHint: z.string().optional(),
-    movesToWin: z.number().int().positive().optional(),
-  })
-  .strict();
-
 /** The sprite stage (parked Magic Pet) has no grounded config type yet, accept
  *  any object rather than fabricate constraints we can't verify. */
 const SpriteConfig = z.object({}).passthrough();
@@ -245,79 +216,6 @@ const TeachConfig = z
   .object({
     kind: z.enum(["story", "concept", "unplugged", "checkpoint", "celebrate"]).optional(),
     materials: z.array(z.string()).optional(),
-  })
-  .strict();
-
-/** The "sky" stage, vertical climb. Win = land on `targetFlaps` exactly. In
- *  "cliff" theme, `gaps` are missing ledges you must Jump (+2) over. */
-const SkyConfig = z
-  .object({
-    targetFlaps: z.number().int().positive().optional(),
-    free: z.boolean().optional(),
-    gaps: z.array(z.number().int().positive()).optional(),
-    robotEmoji: z.string().optional(),
-    robotImage: z.string().optional(),
-    targetEmoji: z.string().optional(),
-    theme: z.enum(["sky", "cliff", "stairs"]).optional(),
-    bgImage: z.string().optional(),
-    /** Illustrated tread PNG, tiled onto every computed step (game-like art
-     *  without coordinate-tuning). Falls back to the CSS tread if missing. */
-    stepSprite: z.string().optional(),
-    /** (stairs) A seamless back-wall tile that repeats to fill any screen
-     *  height (resolution-independent). CSS gradient wall if missing. */
-    bgTile: z.string().optional(),
-    /** A non-interactive sleeping cat beside a step, story only in L3 (the
-     *  real cat interaction is L5). `image` overrides the emoji. */
-    cat: z.object({ step: z.number().int().nonnegative(), image: z.string().optional() }).strict().optional(),
-  })
-  .strict();
-
-/** ToyRoomStage (L4 events), a horizontal room: Tiny walks to the door, a
- *  cat blocks a chokepoint, a tappable toy lures it via `when toy tapped →
- *  make a noise`. See ToyRoomStage.tsx. */
-const ToyRoomConfig = z
-  .object({
-    length: z.number().int().min(2),
-    cat: z.object({ x: z.number().int().nonnegative() }).strict().optional(),
-    toy: z.object({ x: z.number().int().nonnegative() }).strict().optional(),
-    lureWindowMs: z.number().int().positive().optional(),
-    robotEmoji: z.string().optional(),
-    catEmoji: z.string().optional(),
-    toyEmoji: z.string().optional(),
-    doorEmoji: z.string().optional(),
-    assets: z.object({ robot: z.string().optional() }).strict().optional(),
-  })
-  .strict();
-
-/** TurtleStage (L3 Artist), draw shapes with a loop. A level declares the
- *  intended shape as `targetShape { sides, turn }` (the outline `repeat sides
- *  [forward, turn]` traces), or `free` for a free-draw canvas. */
-const TurtleConfig = z
-  .object({
-    start: z.object({ x: z.number(), y: z.number() }).strict().optional(),
-    startHeading: z.number().optional(),
-    step: z.number().positive().optional(),
-    targetShape: z
-      .object({ sides: z.number().int().min(1), turn: z.number(), step: z.number().positive().optional() })
-      .strict()
-      .optional(),
-    free: z.boolean().optional(),
-    minSegments: z.number().int().positive().optional(),
-    brushColor: z.string().optional(),
-    bg: z.string().optional(),
-    robotEmoji: z.string().optional(),
-    /** Real-art sprites: `robot` (Tiny at the pen), `pib` (the bird the light
-     *  is for), `dressing` (night-silhouette furniture ring around the canvas
-     *  edge). All graceful, missing files fall back to the emoji/plain dark. */
-    assets: z.object({
-      robot: z.string().optional(),
-      pib: z.string().optional(),
-      dressing: z.array(z.string()).optional(),
-    }).strict().optional(),
-    /** Mastery forcing (read by AppLabPanel, same as MazeConfig): a shape drawn
-     *  with a loop earns 3★; a long hand-stacked forward/turn list earns 2★. */
-    maxBlocks: z.number().int().positive().optional(),
-    requireBlockType: z.array(z.string()).optional(),
   })
   .strict();
 
@@ -1192,13 +1090,8 @@ const LinearConfig = z
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
-  scavenge: ScavengeConfig,
-  cockpit: CockpitConfig,
   sprite: SpriteConfig,
   teach: TeachConfig,
-  sky: SkyConfig,
-  toyroom: ToyRoomConfig,
-  turtle: TurtleConfig,
   sink: SinkConfig,
   pizza: PizzaConfig,
   candy: CandyConfig,

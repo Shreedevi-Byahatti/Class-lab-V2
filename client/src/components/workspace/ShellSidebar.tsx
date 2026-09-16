@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
-import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
-import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { CrewPanel } from "./CrewPanel";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
@@ -75,9 +73,7 @@ export function ShellSidebar({
         </div>
       );
     }
-    if (activeStageType === "scavenge") return <ScavengeStage ref={mazeStageRef} config={currentTask.stageConfig as unknown as ScavengeConfig} solved={isDone} />;
     if (activeStageType === "workshop") return <WorkshopStage ref={mazeStageRef} config={currentTask.stageConfig as unknown as WorkshopConfig} projectId={lesson.id} solved={isDone} />;
-    if (activeStageType === "cockpit") return <CockpitStage ref={mazeStageRef} config={currentTask.stageConfig as unknown as CockpitConfig} solved={isDone} />;
     return <MazeStage ref={mazeStageRef} config={currentTask.stageConfig as unknown as MazeConfig} solved={isDone} />;
   })();
 
