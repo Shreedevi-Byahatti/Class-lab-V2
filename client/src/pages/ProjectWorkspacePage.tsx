@@ -98,6 +98,7 @@ import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
+import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 
@@ -2046,8 +2047,21 @@ export function ProjectWorkspacePage() {
   // Hoisted so the Blip's own cards can be filtered against this bench's
   // buckets before they are handed to the stage (see blipCardsForBench).
   const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
+  // The 🗝️ over a BOARD step. The concepts reader, BlockLab and the codeLab
+  // editor each have their own key; a board step had none, and on trainer
+  // lessons the key line rode along inside the Tips strip — so switching that
+  // strip off took the key with it. A key is not a tip.
+  const boardKey = (() => {
+    if (!teacherKeyAllowed) return null;
+    const t = mathBoardTask as { stepType?: string; intendedSolution?: string; teacherNote?: string; teacherKey?: { teaches?: string } } | undefined;
+    // A `create` step is open-ended and offers no key, same as the other three surfaces.
+    if (!t || t.stepType === "create") return null;
+    return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
+  })();
+
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
+    <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
+      {boardKey}
       {isMathPuzzle ? (
         isDoodleStage ? (
           <DoodleStage
